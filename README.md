@@ -1,0 +1,1 @@
+##Por ahora las instrucciones de instalaccion guardaditas bajo llave

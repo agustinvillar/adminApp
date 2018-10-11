@@ -1,0 +1,83 @@
+<ion-header>
+
+  <ion-navbar color="primary">
+    <button ion-button menuToggle>
+      <ion-icon name="menu"></ion-icon>
+    </button>
+    <ion-title>Ajustes</ion-title>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+  <ion-list class="list-full-border">
+    <ion-item class="item-divider">Ajustes de Restaurante</ion-item>
+
+      <ion-grid>
+    <ion-row>
+      <ion-col col-12 col-lg-6 class="col-thumb">
+        <img class="cat-thumb" src="{{ restaurant.photo }}" (click)="chooseFile()" alt="Thumbnail">
+        <form ngNoForm>
+          <input id="file" name="file" type="file" (change)="upload()">
+        </form>
+      </ion-col>
+      <ion-col col-12 col-lg-6>
+        <ion-list class="list-no-border list-form">
+          <ion-item>
+            <ion-label stacked>Nombre de Restaurant</ion-label>
+            <ion-input type="text" [(ngModel)]="restaurant.name" placeholder="Nombre"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Direccion Restaurant</ion-label>
+            <ion-input type="text" [(ngModel)]="restaurant.address" placeholder="Dirección"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Ciudad de Restaurant</ion-label>
+            <ion-input type="text" [(ngModel)]="restaurant.city" placeholder="Ciudad"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Telefono de Restaurant</ion-label>
+            <ion-input type="text" [(ngModel)]="restaurant.phone" placeholder="Teléfono"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Especialidad de Restaurant</ion-label>
+            <ion-input type="text" [(ngModel)]="restaurant.speciality" placeholder="Especialidad"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Descripción de Restaurat</ion-label>
+            <ion-textarea  type="text" [(ngModel)]="restaurant.description" placeholder="Descripción"></ion-textarea >
+          </ion-item>
+          <!-- <ion-item>
+            <ion-label stacked>Tipos de Comida</ion-label>
+            <ion-input type="text" [(ngModel)]="restaurant.foodType" placeholder="Tipos de Comida"></ion-input>
+          </ion-item> -->
+          <!-- <ion-item>
+            <ion-label stacked>Hora a la que Abre al medio día</ion-label>
+            <ion-input  [(ngModel)]="restaurant.openDay" placeholder="Formato 00:00"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Hora de Cierre al medio dia</ion-label>
+            <ion-input [(ngModel)]="restaurant.closesDay" placeholder="Formato 00:00"></ion-input>
+          </ion-item>-->
+          <ion-item>
+            <ion-label stacked>Hora a la que Abre</ion-label>
+            <ion-input [(ngModel)]="restaurant.open" placeholder="Formato 00:00"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Hora de Cierre </ion-label>
+            <ion-input [(ngModel)]="restaurant.closes" placeholder="Formato 00:00"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Dia Cerrado</ion-label>
+            <ion-input [(ngModel)]="restaurant.closedDay" placeholder="Ej.: Lunes"></ion-input>
+          </ion-item>
+        </ion-list>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+  </ion-list>
+  <button ion-button block color="primary" (click)="save()">
+    GUARDAR
+  </button>
+</ion-content>

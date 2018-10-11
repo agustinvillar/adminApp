@@ -1,0 +1,128 @@
+import { Injectable } from '@angular/core';
+import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import { Store } from "../../models/store";
+import { ItemProvider } from "../../providers/item/item";
+import { Item } from "../../models/item";
+import { Table } from "../../models/table";
+import { CategoryStore } from "../../models/categoryStore";
+import { Observable } from 'rxjs/Observable';
+
+/*
+  Generated class for the StoreProvider provider.
+
+  See https://angular.io/guide/dependency-injection for more info on providers
+  and Angular DI.
+*/
+@Injectable()
+export class StoreProvider {
+  private storeId: string;
+  private storesCollection: AngularFirestoreCollection<Store>;
+  private currentStore: Store;
+  stores: Observable<Store[]>;
+
+  constructor(public afs: AngularFirestore,public itemProvider: ItemProvider) {
+    this.storesCollection = afs.collection<Store>('stores');
+    this.stores = this.storesCollection.valueChanges();
+  }
+
+  init(storeId) {
+    this.storeId = storeId;
+    this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
+      store.id  = storeId;
+      this.setCurrent(store);
+    });
+  }
+
+  add(store: Store) {
+    return this.storesCollection.add(store);
+  }
+
+  addCategoryStore(categoryStore: CategoryStore){
+
+    categoryStore.storeId = this.storeId;
+    let store = this.currentStore;
+    store.categoryStore.push(categoryStore);
+    return this.afs.doc('stores/' + store.id).update(store);
+  }
+
+  getCategories(){
+    return this.currentStore.categoryStore;
+  }
+
+  getTables(){
+    return this.currentStore.tables;
+  }
+
+  addTable(table: Table){
+    this.currentStore.tables.push(table);
+    this.currentStore.tables.sort((n1,n2) => n1.numberId - n2.numberId);
+    return this.update(this.currentStore);
+  }
+
+  categoryExists(category: CategoryStore){
+    return this.currentStore.categoryStore.find(e => e.name === category.name)
+  }
+
+  addItem(category: CategoryStore, item: Item){
+    let isCategory = false;
+    if (!this.categoryExists(category)){
+
+      this.addCategoryStore(category);
+    }
+    item.categoryId = category.categoryId;
+    item.storeId = this.storeId;
+    this.itemProvider.add(item);
+  }
+
+  removeTable(table: Table){
+    this.currentStore.tables = this.currentStore.tables.filter(obj => obj !== table);
+    this.currentStore.tables.sort((n1,n2) => n1.numberId - n2.numberId);
+    return this.update(this.currentStore);
+  }
+
+  updateTable(table: Table){
+    this.currentStore.tables = this.currentStore.tables.filter(obj => obj.numberId !== table.numberId);
+    this.currentStore.tables.push(table);
+    this.currentStore.tables.sort((n1,n2) => n1.numberId - n2.numberId);
+    return this.update(this.currentStore);
+  }
+
+  removeCategory(category: CategoryStore){
+    console.log(this.currentStore);
+    this.currentStore.categoryStore = this.currentStore.categoryStore.filter(obj => obj !== category);
+    return this.update(this.currentStore);
+  }
+
+  update(store: Store) {
+    return this.afs.doc('stores/' + store.id).update(store);
+  }
+
+  setStoreAvailability(available: boolean) {
+      this.currentStore.hasAvailability = available
+      return this.afs.doc('stores/' + this.currentStore.id).update(this.currentStore);
+
+  }
+
+  checkStoreAvailability(){
+    let hasAvailability = false;
+    for (let i = 0; i < this.currentStore.tables.length; i++)
+    {
+      if (!this.currentStore.tables[i].isBusy){
+        hasAvailability = true;
+      }
+    }
+    this.setStoreAvailability(hasAvailability);
+  }
+
+  setCurrent(store: Store) {
+    this.currentStore = store;
+  }
+
+  getCurrent() {
+    return this.currentStore;
+  }
+
+  get(id: string) {
+    return this.afs.doc<Store>('stores/' + id).valueChanges();
+  }
+}

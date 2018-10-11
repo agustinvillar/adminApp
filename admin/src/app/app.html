@@ -1,0 +1,34 @@
+<ion-split-pane>
+  <ion-menu name = "menu" [content]="content" *ngIf="user">
+
+    <ion-content class="menu-left">
+      <ion-navbar color="primary">
+        <ion-title>Morfi</ion-title>
+      </ion-navbar>
+
+      <!-- User profile -->
+      <div text-left padding class="menu-left">
+        <a menuClose>
+          <!-- <img class="profile-picture" src="{{ user.photoUrl }}"> -->
+          <h1 color="primary" >{{ user.storeName }}</h1>
+          <h5 color="dark">{{ user.name }}</h5>
+        </a>
+      </div>
+
+      <ion-list class="list-full-border">
+        <button ion-item menuClose *ngFor="let page of pages" (click)="openPage(page)">
+          {{ page.title }}
+          <ion-badge danger item-right *ngIf="page.count">{{ page.count }}</ion-badge>
+        </button>
+        <button ion-item menuClose (click)="logout()">
+          <!--<ion-icon item-left name="ios-exit-outline"></ion-icon>-->
+          Salir
+        </button>
+      </ion-list>
+    </ion-content>
+
+  </ion-menu>
+
+  <ion-nav [root]="rootPage" main #content></ion-nav>
+
+</ion-split-pane>

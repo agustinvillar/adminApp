@@ -1,0 +1,46 @@
+page-home {
+
+  // report grid style
+  .report-grid {
+
+    ion-col {
+      min-height: 3em;
+      padding: 10px;
+      border: 1px solid #FFF;
+
+      &.total {
+        background: color($reports, total);
+      }
+      &.year {
+        background: color($reports, year);
+      }
+      &.month {
+        background: color($reports, month);
+      }
+      &.today {
+        background: color($reports, today);
+      }
+      &.pendiente {
+        background: color($colors, pendiente);
+      }
+      &.preparando {
+        background: color($colors, preparando);
+      }
+      &.servido {
+        background: color($colors, servido);
+      }
+      &.cancelado {
+        background: color($colors, cancelado);
+      }
+
+      .report-label, .report-numb {
+        color: color($colors, white);
+      }
+
+      .report-numb {
+        display: block;
+        font-size: 2em;
+      }
+    }
+  }
+}

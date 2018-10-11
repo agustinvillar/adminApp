@@ -1,0 +1,142 @@
+<!--
+  Generated template for the ProfilePage page.
+
+  See http://ionicframework.com/docs/v2/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header>
+
+  <ion-navbar color="primary">
+    <button ion-button menuToggle>
+      <ion-icon name="menu"></ion-icon>
+    </button>
+    <ion-buttons end>
+      <button ion-button (click)="submit()">
+        <ion-icon name="md-checkmark"></ion-icon>
+      </button>
+    </ion-buttons>
+    <ion-title>{{ isEditing ? 'Detalle de Plato' : 'Agregar Plato'}}</ion-title>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+  <ion-grid>
+    <ion-row>
+
+      <ion-col col-12 col-lg-6 class="col-thumb" (click)="chooseFile()">
+        <img class="item-thumb" src="{{ item.thumbnail }}" alt="Thumbnail">
+        <div class="middle">
+          <div class="text">Click para cambiar imagen</div>
+        </div>
+        <form ngNoForm>
+          <input id="item-thumb" name="file" type="file" (change)="upload()">
+        </form>
+      </ion-col>
+
+      <ion-col col-12 col-lg-6>
+        <form [formGroup]="itemForm">
+          <ion-list class="list-no-border list-form">
+            <ion-item>
+              <ion-label>Categoría de Plato</ion-label>
+              <ion-select formControlName="category" [disabled] = "isFromCategoryCreated" [(ngModel)]="item.category" multiple="false"
+                okText="Ok" cancelText="Cancelar">
+                <ion-option *ngFor="let cat of totalCategories" [value] = "cat.name">
+                  {{ cat.name }}
+                </ion-option>
+              </ion-select>
+            </ion-item>
+            <ion-item>
+              <ion-input type="text" formControlName="name" [(ngModel)]="item.name" placeholder="Nombre para Mostrar"></ion-input>
+            </ion-item>
+            <ion-item *ngIf="!itemForm.controls.name.valid  && (itemForm.controls.name.dirty || submitAttempt)">
+              <p>Ingresa un Nombre</p>
+            </ion-item>
+            <ion-item>
+              <ion-textarea type="text" formControlName="description" [(ngModel)]="item.description" placeholder="Descripción"></ion-textarea>
+            </ion-item>
+            <!-- <ion-item *ngIf="!itemForm.controls.description.valid  && (itemForm.controls.description.dirty || submitAttempt)">
+              <p>Ingresa una Descripción	</p>
+            </ion-item> -->
+            <ion-item>
+              <ion-input type="number" formControlName="price" [(ngModel)]="item.price" placeholder="Precio"></ion-input>
+            </ion-item>
+            <ion-item *ngIf="!itemForm.controls.price.valid  && (itemForm.controls.price.dirty || submitAttempt)">
+              <p>Ingresa un Precio</p>
+            </ion-item>
+          </ion-list>
+        </form>
+      </ion-col>
+    </ion-row>
+
+    <ion-row>
+      <ion-col col-lg-6 col-12>
+        <ion-list class="list-no-border list-form" *ngIf="item.sizes != null">
+          <ion-list-header>
+            Tamaño
+          </ion-list-header>
+
+          <ion-item *ngFor="let size of item.sizes, let i = index">
+            <ion-grid no-padding>
+              <ion-row>
+                <ion-col col-5>
+                  <ion-item>
+                    <ion-input type="text" [(ngModel)]="size.name" placeholder="Size" required></ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col col-5>
+                  <ion-item>
+                    <ion-input type="number" [(ngModel)]="size.price" placeholder="Price" required></ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col col-2>
+                  <button ion-button no-margin color="danger" (click)="removeSize(i)">
+                    <ion-icon name="close" color="white"></ion-icon>
+                  </button>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-item>
+        </ion-list>
+        <button ion-button color="primary" (click)="addSize()">
+          <ion-icon name="add" color="white"></ion-icon>
+        </button>
+      </ion-col>
+
+      <ion-col col-lg-6 col-12>
+        <ion-list class="list-no-border list-form" >
+          <ion-list-header>
+            Extras
+          </ion-list-header>
+
+          <ion-item *ngFor="let variation of item.variations, let i = index">
+            <ion-grid no-padding>
+              <ion-row>
+                <ion-col col-5>
+                  <ion-item>
+                    <ion-input type="text" [(ngModel)]="variation.name" placeholder="Name" required></ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col col-5>
+                  <ion-item>
+                    <ion-input type="number" [(ngModel)]="variation.price" placeholder="Price" required></ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col col-2>
+                  <button ion-button no-margin color="danger" (click)="removeOption(i)">
+                    <ion-icon name="close" color="white"></ion-icon>
+                  </button>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-item>
+        </ion-list>
+        <button ion-button no-margin color="primary" (click)="addOption()">
+          <ion-icon name="add" color="white"></ion-icon>
+        </button>
+
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>

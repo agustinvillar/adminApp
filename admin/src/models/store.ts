@@ -1,0 +1,42 @@
+
+import { Table } from "./table";
+import { CategoryStore } from "./categoryStore";
+import { StoreFeedback } from "./StoreFeedback";
+
+export class Store {
+  id?: string;
+  name: string;
+  address: string;
+  city?: string;
+  neighborhood?: string;
+  speciality?: string;
+  costPerPerson?: number;
+  closes?: string;
+  open?: string;
+  openDay?: number;
+  closesDay?: number;
+  openNight?: number;
+  closesNight?: number;
+  closedDay?: string;
+  itemCount?: number;
+  photo?: string;
+  phone?: string;
+  hasAvailability: boolean;
+  lat: number;
+  long: number;
+  price?: number;
+  commentNumber?: number;
+  feedbackCount?: number;
+  rating?: number;
+  isFav?:boolean;
+  categoryStore?: Array<CategoryStore>;
+  tables?: Array<Table>;
+  storeFeedbacks?: Array<StoreFeedback>;
+  distanceFromUser?: number;
+  isActive?:boolean;
+  isResto?:boolean;
+  isTakeAway?:boolean;
+  logoImage?:string;
+  constructor() {
+  }
+}

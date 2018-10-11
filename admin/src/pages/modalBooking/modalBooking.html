@@ -1,0 +1,62 @@
+<!--
+  Generated template for the ProfilePage page.
+
+  See http://ionicframework.com/docs/v2/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header>
+
+  <ion-navbar color="{{ booking.bookingState }}">
+    <ion-title>#{{ booking.bookingNumber }}</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+  <!-- order items -->
+  <ion-list>
+    <ion-item>
+      <div>
+        <span class="pull-left"><span ion-text >Cantidad de Personas</span></span>
+        <span ion-text class="pull-right" color="secondary" >{{booking.guestQuantity}}</span>
+        <div class="clear"></div>
+      </div>
+    </ion-item>
+    <ion-item>
+      <h6 class="pull-left">Fecha de Reserva</h6>
+      <span ion-text color="primary" class="pull-right">{{ booking.bookingDate }}, {{ booking.bookingHour }} Hrs</span>
+    </ion-item>
+    <ion-item>
+      <span class="pull-left">Observaciones</span>
+      <span class="pull-right" ion-text color="primary" >{{ booking.bookingObservations }}</span>
+    </ion-item>
+    <ion-item>
+      <span class="pull-left">Fecha Creación</span>
+      <span ion-text class="pull-right" color="secondary">{{ booking.createdAt | date: 'y/MM/d H:mm'}}</span>
+    </ion-item>
+    <ion-item *ngIf="booking.bookingState == 'creada'">
+      <ion-label stacked>Número de Mesa Asignada</ion-label>
+      <ion-input  type="number" [(ngModel)]="bookingTable" placeholder="Mesa "></ion-input>
+      <span color="secondary" *ngIf="booking.bookingState == 'aceptada' ||
+      booking.bookingState == 'cancelada'">{{ booking.createdAt}}</span>
+    </ion-item>
+    <ion-item *ngIf="booking.bookingState == 'aceptada' ||
+    booking.bookingState == 'cancelada'">
+      <span class="pull-left">Número de Mesa Asignada</span>
+      <span ion-text class="pull-right" color="secondary" >{{ booking.table}}</span>
+    </ion-item>
+  </ion-list>
+
+  <!--buttons-->
+  <button ion-button block color="preparando" *ngIf="booking.bookingState == 'creada'" (click)="confirmBooking()">ACEPTAR</button>
+  <button ion-button block color="cancelado" *ngIf="booking.bookingState == 'creada' || booking.bookingState == 'aceptada'"
+          (click)="cancel()">CANCELAR
+  </button>
+  <button ion-button block color="preparando" *ngIf="booking.bookingState == 'cancelada'" (click)="eraseBooking()">BORRAR</button>
+</ion-content>

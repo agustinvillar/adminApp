@@ -1,0 +1,72 @@
+<!--
+  Generated template for the ProfilePage page.
+
+  See http://ionicframework.com/docs/v2/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header>
+
+  <ion-navbar color="primary">
+    <button ion-button menuToggle>
+      <ion-icon name="menu"></ion-icon>
+    </button>
+    <ion-title>Inicio</ion-title>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+  <canvas baseChart
+          [datasets]="barChartData"
+          [labels]="barChartLabels"
+          [options]="barChartOptions"
+          [legend]="barChartLegend"
+          [chartType]="barChartType">
+  </canvas>
+  <canvas *ngIf="pieChartData.length && pieChartLabels.length" baseChart
+          [data]="pieChartData"
+          [labels]="pieChartLabels"
+          [options]="pieChartOptions"
+          [chartType]="pieChartType">
+  </canvas>
+
+  <ion-grid class="report-grid">
+    <ion-row>
+      <ion-col class="total" col-6 col-sm-6 col-md-6 col-lg-3>
+        <span class="report-label">LIQUIDACIÓN TOTAL</span>
+        <span class="report-numb">${{ total }}</span>
+      </ion-col>
+      <ion-col class="year" col-6 col-sm-6 col-md-6 col-lg-3>
+        <span class="report-label">EL AÑO</span>
+        <span class="report-numb">${{ thisYear }}</span>
+      </ion-col>
+      <ion-col class="month" col-6 col-sm-6 col-md-6 col-lg-3>
+        <span class="report-label">EL MES</span>
+        <span class="report-numb">${{ thisMonth }}</span>
+      </ion-col>
+      <ion-col class="today" col-6 col-sm-6 col-md-6 col-lg-3>
+        <span class="report-label">EL DIA</span>
+        <span class="report-numb">${{ today }}</span>
+      </ion-col>
+    </ion-row>
+    <ion-row>
+      <ion-col class="pendiente" col-6 col-sm-6 col-md-6 col-lg-3>
+        <span class="report-label">POR CONFIRMAR</span>
+        <span class="report-numb">{{ pendiente }}</span>
+      </ion-col>
+      <ion-col class="preparando" col-6 col-sm-6 col-md-6 col-lg-3>
+        <span class="report-label">PREPARANDO</span>
+        <span class="report-numb">{{ preparando }}</span>
+      </ion-col>
+      <ion-col class="servido" col-6 col-sm-6 col-md-6 col-lg-3>
+        <span class="report-label">COMPLETOS</span>
+        <span class="report-numb">{{ servido }}</span>
+      </ion-col>
+      <ion-col class="cancelado" col-6 col-sm-6 col-md-6 col-lg-3>
+        <span class="report-label">CANCELADOS</span>
+        <span class="report-numb">{{ cancelado }}</span>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>
