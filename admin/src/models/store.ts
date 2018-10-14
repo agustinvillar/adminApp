@@ -11,6 +11,7 @@ export class Store {
   neighborhood?: string;
   speciality?: string;
   costPerPerson?: number;
+  costPerPersonSign?: string;
   closes?: string;
   open?: string;
   openDay?: number;

@@ -33,7 +33,27 @@
             <ion-input type="text" [(ngModel)]="restaurant.address" placeholder="Dirección"></ion-input>
           </ion-item>
           <ion-item>
-            <ion-label stacked>Ciudad de Restaurant</ion-label>
+            <ion-label>Barrio</ion-label>
+            <ion-select [(ngModel)]="restaurant.neighborhood" multiple="false"
+              okText="Ok" cancelText="Cancelar">
+              <ion-option>Buceo</ion-option>
+              <ion-option>Ciudad Vieja</ion-option>
+              <ion-option>Centro</ion-option>
+              <ion-option>Cordón</ion-option>
+              <ion-option>Carrasco</ion-option>
+              <ion-option>Malvín</ion-option>
+              <ion-option>Parque Batlle</ion-option>
+              <ion-option>Parque Rodó</ion-option>
+              <ion-option>Pocitos</ion-option>
+              <ion-option>Prado</ion-option>
+              <ion-option>Punta Carretas</ion-option>
+              <ion-option>Punta Gorda</ion-option>
+              <ion-option>Tres Cruces</ion-option>
+              <ion-option>Unión</ion-option>
+            </ion-select>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Ciudad</ion-label>
             <ion-input type="text" [(ngModel)]="restaurant.city" placeholder="Ciudad"></ion-input>
           </ion-item>
           <ion-item>
@@ -43,6 +63,10 @@
           <ion-item>
             <ion-label stacked>Especialidad de Restaurant</ion-label>
             <ion-input type="text" [(ngModel)]="restaurant.speciality" placeholder="Especialidad"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Costo por Persona</ion-label>
+            <ion-input type="text" [(ngModel)]="restaurant.costPerPerson" placeholder="$500"></ion-input>
           </ion-item>
           <ion-item>
             <ion-label stacked>Descripción de Restaurat</ion-label>
@@ -71,6 +95,15 @@
           <ion-item>
             <ion-label stacked>Dia Cerrado</ion-label>
             <ion-input [(ngModel)]="restaurant.closedDay" placeholder="Ej.: Lunes"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label>Es Restaurante</ion-label>
+            <ion-toggle [(ngModel)]="restaurant.isResto"></ion-toggle>
+          </ion-item>
+
+          <ion-item>
+            <ion-label>Tiene Take Away</ion-label>
+            <ion-toggle [(ngModel)]="restaurant.isTakeAway"></ion-toggle>
           </ion-item>
         </ion-list>
       </ion-col>

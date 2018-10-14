@@ -68,7 +68,12 @@ export class UserProvider {
         this.storeProvider.add({
           name: storeName,
           address: '',
+          costPerPersonSign: '$',
+          costPerPerson: 0,
           hasAvailability: true,
+          isActive : false,
+          isResto: false,
+          isTakeAway: false,
           lat: -34.894064,
           long: -56.1684877,
           rating: 0,
