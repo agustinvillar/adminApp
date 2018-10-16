@@ -1,0 +1,40 @@
+import { Component } from '@angular/core';
+import { NavController, AlertController } from 'ionic-angular';
+import { RegisterPage } from "../register/register";
+import { UserProvider } from "../../providers/user/user";
+import { LoadingProvider } from "../../providers/loading/loading";
+import { StoreProvider } from "../../providers/store/store";
+import { Store } from "../../models/store";
+
+
+/*
+ Generated class for the LoginPage page.
+
+ See http://ionicframework.com/docs/v2/components/#navigation for more info on
+ Ionic pages and navigation.
+ */
+@Component({
+  selector: 'page-superLogin',
+  templateUrl: 'superLogin.html'
+})
+export class SuperLoginPage {
+  email: any;
+  password: any;
+  storeList:  Array<Store>;
+  storeSelected: string;
+
+  constructor(public nav: NavController, public alertCtrl: AlertController,
+              public userProvider: UserProvider, public loadingProvider: LoadingProvider, public storeProvider: StoreProvider) {
+                storeProvider.all().subscribe(snapshot => {
+                  this.storeList = snapshot;
+                });
+  }
+
+  // login and go to home page
+  login() {
+    console.log("store ", this.storeSelected);
+    this.userProvider.initProvidersSuperUser(this.storeSelected);
+
+  }
+
+}

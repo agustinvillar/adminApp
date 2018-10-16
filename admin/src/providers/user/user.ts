@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
+import { AlertController } from 'ionic-angular';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { StoreProvider } from "../store/store";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
@@ -91,7 +92,8 @@ export class UserProvider {
             photoUrl: DEFAULT_AVATAR,
             storeId: store.id,
             storeName: storeName,
-            firstLogin: true
+            firstLogin: true,
+            isSuperUser: false
           });
           console.log("llego a grabar el los datos... ahora inicializo providers");
           this.initProviders(authData);
@@ -128,20 +130,43 @@ export class UserProvider {
 
     this.getCurrent().take(1).subscribe(user => {
       if (user) {
-        this.itemProvider.init(user.storeId);
-        this.bookingProvider.init(user.storeId);
-        this.orderProvider.init(user.storeId);
-        this.notiProvider.init(user.storeId);
-        this.reportProvider.init(user.storeId);
-        this.storeProvider.init(user.storeId);
-        this.categoryProvider.init(user.storeId);
-        this.newCategoryProvider.init(user.storeId);
-        this.categoryStoreProvider.init(user.storeId);
-        this.tableProvider.init(user.storeId);
-        this.authenticated.next(user);
+        if (!user.isSuperUser)
+        {
+          this.itemProvider.init(user.storeId);
+          this.bookingProvider.init(user.storeId);
+          this.orderProvider.init(user.storeId);
+          this.notiProvider.init(user.storeId);
+          this.reportProvider.init(user.storeId);
+          this.storeProvider.init(user.storeId);
+          this.categoryProvider.init(user.storeId);
+          this.newCategoryProvider.init(user.storeId);
+          this.categoryStoreProvider.init(user.storeId);
+          this.tableProvider.init(user.storeId);
+          this.authenticated.next(user);
+        }
+        else{
+          this.authenticated.next(user);
+        }
       } else {
         this.authenticated.next(AUTH_ERROR_NO_PERMISSION);
       }
     });
   }
+
+  initProvidersSuperUser(storeId) {
+    // set current user
+          // let storeName = this.storeProvider.init(storeId);
+
+          this.itemProvider.init(storeId);
+          this.bookingProvider.init(storeId);
+          this.orderProvider.init(storeId);
+          this.notiProvider.init(storeId);
+          this.reportProvider.init(storeId);
+
+          this.categoryProvider.init(storeId);
+          this.newCategoryProvider.init(storeId);
+          this.categoryStoreProvider.init(storeId);
+          this.tableProvider.init(storeId);
+          this.storeProvider.init(storeId);
+        }
 }

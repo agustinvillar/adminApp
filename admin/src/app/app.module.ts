@@ -48,6 +48,7 @@ import { CategoryDetailPage } from '../pages/category-detail/category-detail';
 import { KeysPipe } from "../pipes/keys";
 import { ModalOrderPage } from '../pages/modal-order/modal-order';
 import { LoginPage } from "../pages/login/login";
+import { SuperLoginPage } from "../pages/superLogin/superLogin";
 import { RegisterPage } from '../pages/register/register';
 import { SettingPage } from '../pages/setting/setting';
 // end import pages
@@ -87,6 +88,7 @@ import { SettingPage } from '../pages/setting/setting';
     CategoryDetailPage,
     ModalOrderPage,
     LoginPage,
+    SuperLoginPage,
     RegisterPage,
     SettingPage,
     /* import pages */
@@ -115,6 +117,7 @@ import { SettingPage } from '../pages/setting/setting';
     CategoryDetailPage,
     ModalOrderPage,
     LoginPage,
+    SuperLoginPage,
     RegisterPage,
     SettingPage,
     /* import pages */
