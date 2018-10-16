@@ -4,6 +4,8 @@ import { MyApp } from './app.component';
 import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
+import { Geolocation } from '@ionic-native/geolocation';
+import { NativeGeocoder } from '@ionic-native/native-geocoder';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -30,6 +32,7 @@ import { TaxProvider } from '../providers/tax/tax';
 import { StoreProvider } from '../providers/store/store';
 import { LoadingProvider } from '../providers/loading/loading';
 import { ToastProvider } from '../providers/toast/toast';
+
 
 // import pages ModalBookingPage
 import { ItemsPage } from '../pages/items/items';
@@ -132,8 +135,10 @@ import { SettingPage } from '../pages/setting/setting';
     SettingProvider,
     TaxProvider,
     StoreProvider,
+    Geolocation,
     LoadingProvider,
-    ToastProvider
+    ToastProvider,
+    NativeGeocoder
     /* import services */
   ]
 })

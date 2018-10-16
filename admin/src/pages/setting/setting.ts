@@ -1,8 +1,10 @@
 import { Component } from '@angular/core';
 import { NavController, ToastController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
+import { Geolocation, Geoposition } from '@ionic-native/geolocation';
 import { Store } from "../../models/store";
 import * as firebase from 'firebase';
+declare var google: any;
 
 
 /*
@@ -18,20 +20,39 @@ import * as firebase from 'firebase';
 export class SettingPage {
   restaurant: Store;
 
-  constructor(public nav: NavController, public toastCtrl: ToastController,
+  constructor(public nav: NavController, public toastCtrl: ToastController,private geolocation: Geolocation,
               public storeProvider: StoreProvider) {
     this.restaurant = storeProvider.getCurrent();
   }
 
+  showResult(result) {
+    this.restaurant.lat = result.geometry.location.lat();
+    this.restaurant.long = result.geometry.location.lng();
+}
+
   // save form
   save() {
-    this.storeProvider.update(this.restaurant);
-    let toast = this.toastCtrl.create({
-      message: 'Cambios Guardados!',
-      duration: 3000,
-      position: 'middle'
-    });
-    toast.present();
+
+  let geocoder = new google.maps.Geocoder();
+  console.log('va a crear el coder');
+  let dirToQuery = this.restaurant.address + ','+ this.restaurant.city;
+  if (geocoder) {
+      geocoder.geocode({'address': dirToQuery}, (result, status) => {
+        this.restaurant.lat = result[0].geometry.location.lat();
+        this.restaurant.long = result[0].geometry.location.lng();
+
+        this.storeProvider.update(this.restaurant);
+        let toast = this.toastCtrl.create({
+          message: 'Cambios Guardados!',
+          duration: 3000,
+          position: 'middle'
+        });
+        toast.present();
+      });
+
+  }
+
+
   }
 
   // choose file for upload

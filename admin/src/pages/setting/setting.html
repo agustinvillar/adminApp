@@ -26,14 +26,14 @@
         <ion-list class="list-no-border list-form">
           <ion-item>
             <ion-label stacked>Nombre de Restaurant</ion-label>
-            <ion-input type="text" [(ngModel)]="restaurant.name" placeholder="Nombre"></ion-input>
+            <ion-input type="text"  [(ngModel)]="restaurant.name" placeholder="Nombre"></ion-input>
           </ion-item>
           <ion-item>
             <ion-label stacked>Direccion Restaurant</ion-label>
             <ion-input type="text" [(ngModel)]="restaurant.address" placeholder="Dirección"></ion-input>
           </ion-item>
           <ion-item>
-            <ion-label>Barrio</ion-label>
+            <ion-label stacked>Barrio</ion-label>
             <ion-select [(ngModel)]="restaurant.neighborhood" multiple="false"
               okText="Ok" cancelText="Cancelar">
               <ion-option>Buceo</ion-option>
@@ -66,7 +66,7 @@
           </ion-item>
           <ion-item>
             <ion-label stacked>Costo por Persona</ion-label>
-            <ion-input type="text" [(ngModel)]="restaurant.costPerPerson" placeholder="$500"></ion-input>
+            <ion-input type="text"  [(ngModel)]="restaurant.costPerPerson" placeholder="$500"></ion-input>
           </ion-item>
           <ion-item>
             <ion-label stacked>Descripción de Restaurat</ion-label>
@@ -97,12 +97,12 @@
             <ion-input [(ngModel)]="restaurant.closedDay" placeholder="Ej.: Lunes"></ion-input>
           </ion-item>
           <ion-item>
-            <ion-label>Es Restaurante</ion-label>
+            <ion-label stacked>Es Restaurante</ion-label>
             <ion-toggle [(ngModel)]="restaurant.isResto"></ion-toggle>
           </ion-item>
 
           <ion-item>
-            <ion-label>Tiene Take Away</ion-label>
+            <ion-label stacked>Tiene Take Away</ion-label>
             <ion-toggle [(ngModel)]="restaurant.isTakeAway"></ion-toggle>
           </ion-item>
         </ion-list>
