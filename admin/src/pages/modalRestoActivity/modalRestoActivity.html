@@ -1,0 +1,72 @@
+<!--
+  Generated template for the ProfilePage page.
+
+  See http://ionicframework.com/docs/v2/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header>
+
+  <ion-navbar color="primary">
+    <ion-title>Mesa {{ tableOpening.tableNumber }}</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+
+          <div class="pull-left" text-left>
+            <p >Apertura de Mesa</p>
+            <p >Cantidad de Personas</p>
+            <p >Tiempo en Mesa</p>
+          </div>
+
+          <div class="pull-right" text-right>
+            <p class="text-1xPrimary">{{ tableOpening.openedAt }}</p>
+            <p class="text-1xPrimary">{{ tableOpening.guestQuantity }}</p>
+            <p class="text-1xPrimary">{{ timeInTable }} hrs</p>
+          </div>
+
+  <div class="clear"></div>
+  <h5 style ="font-size: 1.1em; color: primary;">Pedidos</h5>
+  <ion-list>
+    <ion-item *ngFor="let order of tableOpening.orders" (click)="goToOrders()">
+      <div>
+        <span class="pull-left" *ngIf="order.items.length > 0"><span ion-text color="primary">{{ order.items[0].name }} </span>x {{ order.items[0].quantity }} unidades</span>
+        <span class="pull-right" *ngIf="order.items.length > 0">${{ order.items[0].subTotal }}</span>
+        <div class="clear"></div>
+      </div>
+      <div class="text-sm" padding-left *ngIf="order.items[0].size != null && order.items[0].size != undefined">
+        {{ order.items[0].size.name }}
+      </div>
+      <div padding-left *ngIf="order.items.length > 0">
+        <span class="text-sm" *ngFor="let variation of order.items[0].variations, let i = index">
+        <span ion-text color="light-dark" *ngIf="i > 0">,</span>
+        <span ion-text color="light-dark">{{ variation.name }}</span>
+      </span>
+      </div>
+    </ion-item>
+    <ion-item>
+      <h5 class="pull-left"><strong>TOTAL</strong></h5>
+      <span class="pull-right"><strong>${{ tableOpening.totalToPay }}</strong></span>
+    </ion-item>
+    <!-- <ion-item>
+      <span class="pull-left">Fecha Creación</span>
+      <span ion-text class="pull-right" color="secondary">{{ order.createdAt | date: 'y/MM/d H:mm'}}</span>
+    </ion-item> -->
+    <!-- <ion-item>
+      <h6>Servir en Mesa</h6>
+      <p>{{ order.address }}</p>
+    </ion-item> -->
+  </ion-list>
+
+  <!--buttons-->
+  <button ion-button block outline color="primary" (click)="sendWaiter()">Enviar Mozo</button>
+  <button ion-button block outline color="primary">Generar Factura</button>
+  <button ion-button block outline color="primary">Cerrar Mesa</button>
+</ion-content>

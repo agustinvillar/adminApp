@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { NavController, AlertController } from 'ionic-angular';
 import { RegisterPage } from "../register/register";
+import { RestoActivityPage } from "../restoActivity/restoActivity";
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
 import { StoreProvider } from "../../providers/store/store";
@@ -34,7 +35,9 @@ export class SuperLoginPage {
   login() {
     console.log("store ", this.storeSelected);
     this.userProvider.initProvidersSuperUser(this.storeSelected);
+    this.nav.setRoot(RestoActivityPage);
 
   }
+
 
 }

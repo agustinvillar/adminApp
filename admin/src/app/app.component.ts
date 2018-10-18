@@ -17,6 +17,7 @@ import { TablesPage } from '../pages/tables/tables';
 import { OrderPage } from '../pages/order/order';
 import { BookingPage } from '../pages/booking/booking';
 import { HomePage } from '../pages/home/home';
+import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { LoginPage } from "../pages/login/login";
 import { SuperLoginPage } from "../pages/superLogin/superLogin";
 import { SettingPage } from '../pages/setting/setting';
@@ -38,13 +39,13 @@ export class MyApp {
   //public store: Store;
   public pages = [
     {
-      title: 'Inicio',
+      title: 'Actividad del Lugar',
       icon: 'ios-home-outline',
       count: 0,
-      component: HomePage
+      component: RestoActivityPage
     },
     {
-      title: 'Actividad del Lugar',
+      title: 'Finanzas',
       icon: 'ios-home-outline',
       count: 0,
       component: HomePage
@@ -140,7 +141,7 @@ export class MyApp {
 
             }
             this.subNoti();
-            this.nav.setRoot(HomePage);
+            this.nav.setRoot(RestoActivityPage);
           }
 
         } else if (user === false) {

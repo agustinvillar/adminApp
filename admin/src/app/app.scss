@@ -32,6 +32,11 @@
   background-color: color($colors, gray);
 }
 
+.text-1xPrimary {
+  font-size: 1em;
+  color: color($colors, primary);
+}
+
 .padding-xs {
   padding: 10px;
 }
@@ -94,6 +99,18 @@
 
 .border-bottom {
   border-bottom: 1px solid color($colors, border-color);
+}
+
+.ratingNew {
+  font-size: 0.8em;
+  display: inline-block;
+  padding: 3px 5px;
+  border-radius: 5px 5px 5px 5px;
+  color: color($colors, light);
+   border-color: color($colors, white);
+   border-style: solid;
+   border-width: thin;
+   background: transparent;
 }
 
 // badge style

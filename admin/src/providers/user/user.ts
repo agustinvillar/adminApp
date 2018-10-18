@@ -15,6 +15,7 @@ import { CategoryProvider } from "../category/category";
 import { CategoryStoreProvider } from "../categoryStore/categoryStore";
 import { NewCategoryProvider } from "../newCategory/newCategory";
 import { TableProvider } from "../table/table";
+import { TableMovementsProvider } from "../tableMovements/tableMovements";
 
 import 'rxjs/add/operator/take';
 import * as firebase from 'firebase/app';
@@ -38,7 +39,7 @@ export class UserProvider {
               public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
               public categoryProvider: CategoryProvider,public tableProvider: TableProvider,
               public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
-              public categoryStoreProvider: CategoryStoreProvider) {
+              public categoryStoreProvider: CategoryStoreProvider, public tableMovementsProvider: TableMovementsProvider) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
   }
@@ -142,6 +143,8 @@ export class UserProvider {
           this.newCategoryProvider.init(user.storeId);
           this.categoryStoreProvider.init(user.storeId);
           this.tableProvider.init(user.storeId);
+          this.tableProvider.init(user.storeId);
+          this.tableMovementsProvider.init(user.storeId);
           this.authenticated.next(user);
         }
         else{
@@ -167,6 +170,7 @@ export class UserProvider {
           this.newCategoryProvider.init(storeId);
           this.categoryStoreProvider.init(storeId);
           this.tableProvider.init(storeId);
+          this.tableMovementsProvider.init(storeId);
           this.storeProvider.init(storeId);
         }
 }

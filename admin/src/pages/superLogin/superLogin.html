@@ -17,7 +17,7 @@
 
     <!-- Login form -->
     <ion-list class="list-form list-no-border">
-      <ion-item>
+      <ion-item >
         <ion-label>Seleccione Restaurante a Administrar</ion-label>
         <ion-select [(ngModel)]="storeSelected" multiple="false"
           okText="Ok" cancelText="Cancelar">
@@ -31,7 +31,7 @@
     <!--<p text-right ion-text color="light">Forgot Password?</p>-->
 
     <div margin-top>
-      <button ion-button block color="primary" (click)="login()">
+      <button ion-button block color="primary" (click)="login()" [disabled]="storeSelected == undefined">
         Elegir Resto
       </button>
     </div>
