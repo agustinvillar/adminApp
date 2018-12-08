@@ -39,5 +39,9 @@ export class SuperLoginPage {
 
   }
 
+  register() {
+    this.nav.setRoot(RegisterPage);
+  }
+
 
 }

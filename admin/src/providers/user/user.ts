@@ -138,7 +138,7 @@ export class UserProvider {
           this.orderProvider.init(user.storeId);
           this.notiProvider.init(user.storeId);
           this.reportProvider.init(user.storeId);
-          this.storeProvider.init(user.storeId);
+          this.storeProvider.init(user.storeId,user.isSuperUser);
           this.categoryProvider.init(user.storeId);
           this.newCategoryProvider.init(user.storeId);
           this.categoryStoreProvider.init(user.storeId);
@@ -171,6 +171,6 @@ export class UserProvider {
           this.categoryStoreProvider.init(storeId);
           this.tableProvider.init(storeId);
           this.tableMovementsProvider.init(storeId);
-          this.storeProvider.init(storeId);
+          this.storeProvider.init(storeId, true);
         }
 }

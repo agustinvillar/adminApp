@@ -36,19 +36,22 @@ export class StoreProvider {
     });
   }
 
-  init(storeId) {
+  init(storeId, isSuperUser) {
     this.storeId = storeId;
     this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
       store.id  = storeId;
       console.log("este es el store desde el provider ", store.name);
       this.setCurrent(store);
-      let alert = this.alertCtrl.create({
-        title: 'Hola Super Admin',
-        subTitle: 'Ingresaste a la configuración de ' + store.name,
-        buttons: ['OK']
-      });
-      alert.present();
-    });
+      if (isSuperUser){
+
+        let alert = this.alertCtrl.create({
+          title: 'Hola Super Admin',
+          subTitle: 'Ingresaste a la configuración de ' + store.name,
+          buttons: ['OK']
+        });
+        alert.present();
+
+    }});
   }
 
   add(store: Store) {
