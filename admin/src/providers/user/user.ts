@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
+import { AlertController } from 'ionic-angular';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { StoreProvider } from "../store/store";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
@@ -14,6 +15,7 @@ import { CategoryProvider } from "../category/category";
 import { CategoryStoreProvider } from "../categoryStore/categoryStore";
 import { NewCategoryProvider } from "../newCategory/newCategory";
 import { TableProvider } from "../table/table";
+import { TableMovementsProvider } from "../tableMovements/tableMovements";
 
 import 'rxjs/add/operator/take';
 import * as firebase from 'firebase/app';
@@ -37,7 +39,7 @@ export class UserProvider {
               public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
               public categoryProvider: CategoryProvider,public tableProvider: TableProvider,
               public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
-              public categoryStoreProvider: CategoryStoreProvider) {
+              public categoryStoreProvider: CategoryStoreProvider, public tableMovementsProvider: TableMovementsProvider) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
   }
@@ -68,7 +70,12 @@ export class UserProvider {
         this.storeProvider.add({
           name: storeName,
           address: '',
+          costPerPersonSign: '$',
+          costPerPerson: 0,
           hasAvailability: true,
+          isActive : false,
+          isResto: false,
+          isTakeAway: false,
           lat: -34.894064,
           long: -56.1684877,
           rating: 0,
@@ -86,7 +93,8 @@ export class UserProvider {
             photoUrl: DEFAULT_AVATAR,
             storeId: store.id,
             storeName: storeName,
-            firstLogin: true
+            firstLogin: true,
+            isSuperUser: false
           });
           console.log("llego a grabar el los datos... ahora inicializo providers");
           this.initProviders(authData);
@@ -123,20 +131,46 @@ export class UserProvider {
 
     this.getCurrent().take(1).subscribe(user => {
       if (user) {
-        this.itemProvider.init(user.storeId);
-        this.bookingProvider.init(user.storeId);
-        this.orderProvider.init(user.storeId);
-        this.notiProvider.init(user.storeId);
-        this.reportProvider.init(user.storeId);
-        this.storeProvider.init(user.storeId);
-        this.categoryProvider.init(user.storeId);
-        this.newCategoryProvider.init(user.storeId);
-        this.categoryStoreProvider.init(user.storeId);
-        this.tableProvider.init(user.storeId);
-        this.authenticated.next(user);
+        if (!user.isSuperUser)
+        {
+          this.itemProvider.init(user.storeId);
+          this.bookingProvider.init(user.storeId);
+          this.orderProvider.init(user.storeId);
+          this.notiProvider.init(user.storeId);
+          this.reportProvider.init(user.storeId);
+          this.storeProvider.init(user.storeId,user.isSuperUser);
+          this.categoryProvider.init(user.storeId);
+          this.newCategoryProvider.init(user.storeId);
+          this.categoryStoreProvider.init(user.storeId);
+          this.tableProvider.init(user.storeId);
+          this.tableProvider.init(user.storeId);
+          this.tableMovementsProvider.init(user.storeId);
+          this.authenticated.next(user);
+        }
+        else{
+          this.authenticated.next(user);
+        }
       } else {
         this.authenticated.next(AUTH_ERROR_NO_PERMISSION);
       }
     });
   }
+
+  initProvidersSuperUser(storeId) {
+    // set current user
+          // let storeName = this.storeProvider.init(storeId);
+
+          this.itemProvider.init(storeId);
+          this.bookingProvider.init(storeId);
+          this.orderProvider.init(storeId);
+          this.notiProvider.init(storeId);
+          this.reportProvider.init(storeId);
+
+          this.categoryProvider.init(storeId);
+          this.newCategoryProvider.init(storeId);
+          this.categoryStoreProvider.init(storeId);
+          this.tableProvider.init(storeId);
+          this.tableMovementsProvider.init(storeId);
+          this.storeProvider.init(storeId, true);
+        }
 }

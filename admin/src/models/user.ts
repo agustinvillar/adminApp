@@ -5,6 +5,7 @@ export class User {
   storeId: string;
   storeName: string;
   firstLogin: boolean;
+  isSuperUser: boolean;
 
   constructor() {
   }

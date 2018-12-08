@@ -4,6 +4,8 @@ import { MyApp } from './app.component';
 import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
+import { Geolocation } from '@ionic-native/geolocation';
+import { NativeGeocoder } from '@ionic-native/native-geocoder';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -21,6 +23,7 @@ import { CategoryProvider } from '../providers/category/category';
 import { CategoryStoreProvider } from '../providers/categoryStore/categoryStore';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { TableProvider } from '../providers/table/table';
+import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
 import { BookingProvider } from '../providers/booking/booking';
 import { NotificationProvider } from '../providers/notification/notification';
 import { OrderProvider } from '../providers/order/order';
@@ -30,6 +33,7 @@ import { TaxProvider } from '../providers/tax/tax';
 import { StoreProvider } from '../providers/store/store';
 import { LoadingProvider } from '../providers/loading/loading';
 import { ToastProvider } from '../providers/toast/toast';
+
 
 // import pages ModalBookingPage
 import { ItemsPage } from '../pages/items/items';
@@ -44,8 +48,11 @@ import { HomePage } from '../pages/home/home';
 import { CategoryDetailPage } from '../pages/category-detail/category-detail';
 import { KeysPipe } from "../pipes/keys";
 import { ModalOrderPage } from '../pages/modal-order/modal-order';
+import { ModalRestoActivityPage } from '../pages/modalRestoActivity/modalRestoActivity';
 import { LoginPage } from "../pages/login/login";
+import { SuperLoginPage } from "../pages/superLogin/superLogin";
 import { RegisterPage } from '../pages/register/register';
+import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { SettingPage } from '../pages/setting/setting';
 // end import pages
 
@@ -83,8 +90,11 @@ import { SettingPage } from '../pages/setting/setting';
     HomePage,
     CategoryDetailPage,
     ModalOrderPage,
+    ModalRestoActivityPage,
     LoginPage,
+    SuperLoginPage,
     RegisterPage,
+    RestoActivityPage,
     SettingPage,
     /* import pages */
   ],
@@ -111,8 +121,11 @@ import { SettingPage } from '../pages/setting/setting';
     HomePage,
     CategoryDetailPage,
     ModalOrderPage,
+    ModalRestoActivityPage,
     LoginPage,
+    SuperLoginPage,
     RegisterPage,
+    RestoActivityPage,
     SettingPage,
     /* import pages */
   ],
@@ -125,6 +138,7 @@ import { SettingPage } from '../pages/setting/setting';
     CategoryStoreProvider,
     NewCategoryProvider,
     TableProvider,
+    TableMovementsProvider,
     NotificationProvider,
     BookingProvider,
     OrderProvider,
@@ -132,8 +146,10 @@ import { SettingPage } from '../pages/setting/setting';
     SettingProvider,
     TaxProvider,
     StoreProvider,
+    Geolocation,
     LoadingProvider,
-    ToastProvider
+    ToastProvider,
+    NativeGeocoder
     /* import services */
   ]
 })

@@ -17,7 +17,9 @@ import { TablesPage } from '../pages/tables/tables';
 import { OrderPage } from '../pages/order/order';
 import { BookingPage } from '../pages/booking/booking';
 import { HomePage } from '../pages/home/home';
+import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { LoginPage } from "../pages/login/login";
+import { SuperLoginPage } from "../pages/superLogin/superLogin";
 import { SettingPage } from '../pages/setting/setting';
 import { User } from "../models/user";
 // end import pages
@@ -37,7 +39,13 @@ export class MyApp {
   //public store: Store;
   public pages = [
     {
-      title: 'Inicio',
+      title: 'Actividad del Lugar',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: RestoActivityPage
+    },
+    {
+      title: 'Finanzas',
       icon: 'ios-home-outline',
       count: 0,
       component: HomePage
@@ -109,26 +117,33 @@ export class MyApp {
           this.userProvider.logout();
         } else if (user) {
           this.user = user;
-          if(user.firstLogin){
-            let alert = this.alertCtrl.create({
-              title: 'Completar Registro',
-              subTitle: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!',
-              buttons: [
-                {
-                  text: 'OK',
-                  handler: data => {
-                    this.subNoti();
-                    this.nav.setRoot(SettingPage);
-                    this.userProvider.setNotFirstLogin(user);
-                  }
-                }
-              ]
-            });
-            alert.present();
-
+          console.log("es admin posta ", this.user.isSuperUser);
+          if (user.isSuperUser){
+            this.nav.setRoot(SuperLoginPage);
           }
-          this.subNoti();
-          this.nav.setRoot(HomePage);
+          else{
+            if(user.firstLogin){
+              let alert = this.alertCtrl.create({
+                title: 'Completar Registro',
+                subTitle: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!',
+                buttons: [
+                  {
+                    text: 'OK',
+                    handler: data => {
+                      this.subNoti();
+                      this.nav.setRoot(SettingPage);
+                      this.userProvider.setNotFirstLogin(user);
+                    }
+                  }
+                ]
+              });
+              alert.present();
+
+            }
+            this.subNoti();
+            this.nav.setRoot(RestoActivityPage);
+          }
+
         } else if (user === false) {
           this.unSubNoti();
           this.nav.setRoot(LoginPage);
