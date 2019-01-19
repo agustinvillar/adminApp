@@ -1,0 +1,90 @@
+<!--
+Generated template for the ProfilePage page.
+
+See http://ionicframework.com/docs/v2/components/#navigation for more info on
+Ionic pages and navigation.
+-->
+<ion-header>
+
+  <ion-navbar color="primary">
+    <button ion-button menuToggle>
+      <ion-icon name="menu"></ion-icon>
+    </button>
+    <ion-title>Administración de Extras</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="submit()">
+        <ion-icon name="md-checkmark"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+
+
+  <!-- <ion-list class="list-no-border list-form" *ngIf="extras.length != 0">
+  <ion-list-header>
+  Tamaño
+</ion-list-header> -->
+<!-- <ion-list class="list-full-border" *ngFor="let extra of extras, let i = index">
+<ion-item >
+<div item-left style="max-width:5%;"><ion-checkbox [(ngModel)]="extra.checked" name="extra.checked" style="max-width:5%;"></ion-checkbox></div>
+<div item-left style="max-width:20%;">{{extra.name}}</div>
+<div item-right style="min-width:10%;"><ion-input type="number" placeholder="price" required></ion-input></div>
+</ion-item>
+</ion-list> -->
+
+<div *ngIf="extras.length!=0"  >
+<ion-list class="list-full-border" *ngFor="let extra of extrasMostrar, let i = index">
+
+  <ion-grid item-content style="padding: 0px" style="text-align:left;">
+    <ion-row >
+      <ion-item  no-lines>
+        <ion-col style="max-width:6%;" item-left ><ion-checkbox [(ngModel)]="extra.checked"></ion-checkbox></ion-col>
+        <ion-col item-left >{{extra.name}}</ion-col>
+        <ion-col item-left >  <ion-input type="number" oninput="this.value = Math.abs(this.value)" placeholder="Price" disabled="{{!extra.checked}}" [(ngModel)]="extra.price" min="0"></ion-input></ion-col>
+      </ion-item>
+    </ion-row>
+  </ion-grid>
+</ion-list>
+</div>
+
+
+
+
+<!-- <ion-item *ngFor="let extra of extras, let i = index">
+<ion-grid no-padding item-content, item-left>
+<ion-row>
+<ion-col col-5>
+<ion-label>{{extra.name}}</ion-label>
+<ion-checkbox [(ngModel)]="extra.checked" name="extra.checked"></ion-checkbox>
+<ion-input type="number"placeholder="Price" required></ion-input>
+</ion-col>
+
+</ion-row>
+</ion-grid>
+</ion-item>
+</ion-list> -->
+
+
+
+
+
+
+<!-- <ion-grid *ngIf="extras.length != 0">
+<ion-row>
+<ion-col col-lg-6 col-12>
+<ion-item *ngFor="let extra of extras, let i = index">
+
+<ion-label>{{extra.name}}</ion-label>
+
+<ion-checkbox [(ngModel)]="extra.checked" name="extra.checked"></ion-checkbox>
+
+</ion-item>
+</ion-col>
+</ion-row>
+</ion-grid> -->
+
+</ion-content>
