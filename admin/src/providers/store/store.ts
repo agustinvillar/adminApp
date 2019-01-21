@@ -96,7 +96,10 @@ export class StoreProvider {
   }
 
   removeTable(table: Table){
-    this.currentStore.tables = this.currentStore.tables.filter(obj => obj !== table);
+
+    let removeIndex = this.currentStore.tables.map(function(table) { return table.numberId; })
+    .indexOf(table.numberId);
+    this.currentStore.tables.splice(removeIndex, 1);
     this.currentStore.tables.sort((n1,n2) => n1.numberId - n2.numberId);
     return this.update(this.currentStore);
   }
