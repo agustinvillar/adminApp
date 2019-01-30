@@ -45,8 +45,9 @@ export class ModalRestoActivityPage {
     alert.present();
   }
 
-  goToOrders(){
-    let data = {  'goToOrders': true};
+  goToOrders(order){
+      console.log("estoy en actividad y mi orden id es ",order );
+    let data = {  'goToOrders': true, 'order': order};
     this.viewCtrl.dismiss(data);
   }
 

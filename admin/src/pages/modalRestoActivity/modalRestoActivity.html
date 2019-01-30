@@ -35,7 +35,7 @@
   <div class="clear"></div>
   <h5 style ="font-size: 1.1em; color: primary;">Pedidos</h5>
   <ion-list>
-    <ion-item *ngFor="let order of tableOpening.orders" (click)="goToOrders()">
+    <ion-item *ngFor="let order of tableOpening.orders" (click)="goToOrders(order)">
       <div>
         <span class="pull-left" *ngIf="order.items.length > 0"><span ion-text color="primary">{{ order.items[0].name }} </span>x {{ order.items[0].quantity }} unidades</span>
         <span class="pull-right" *ngIf="order.items.length > 0">${{ order.items[0].subTotal }}</span>

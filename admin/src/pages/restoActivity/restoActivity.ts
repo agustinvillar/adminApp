@@ -39,10 +39,11 @@ export class RestoActivityPage {
 
   viewMovement(movement: TableOpening){
     let modal = this.modalCtrl.create(ModalRestoActivityPage, {tableOpening: movement});
+    console.log("mando el table opening y mis ordenes son ",movement.orders );
     modal.onDidDismiss(data => {
         if (data != null){
           if (data.goToOrders == true){
-            this.nav.setRoot(OrderPage);
+            this.nav.setRoot(OrderPage,{'order':data.order});
           }
         }
       });
