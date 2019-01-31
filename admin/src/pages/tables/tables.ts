@@ -43,7 +43,6 @@ export class TablesPage {
 
   // show options
   showOptions(table) {
-    console.log('showOptions clicked ' + table.numberId);
     let actionSheet = this.actionSheetCtrl.create({
       title: 'Action',
       buttons: [
