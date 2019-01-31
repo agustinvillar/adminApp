@@ -25,7 +25,6 @@ export class TablesPage {
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
               public tableProvider: TableProvider, public itemProvider: ItemProvider, public storeProvider: StoreProvider) {
     this.tables = storeProvider.getTables();
-    console.log('entro');
 
   }
 
