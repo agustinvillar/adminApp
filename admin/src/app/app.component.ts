@@ -171,6 +171,17 @@ export class MyApp {
       if (records.length > notiCount && !isShowing) {
         isShowing = true;
         // show the notifications
+        let count = 10;
+        let countdown = setInterval(function () {
+        	if (count > 0) {
+        		count--;
+        	} else {
+        		clearInterval(countdown);
+        		 alert.dismiss();
+             isShowing = false;
+        	}
+        }, 1000);
+
         alert = this.alertCtrl.create({
           title: 'Nueva Orden!',
           subTitle: 'Hay ordenes que han sido creadas.',
@@ -181,6 +192,7 @@ export class MyApp {
                 this.nav.setRoot(OrderPage);
                 // remove this notifications
                 this.notificationProvider.removeAll(records);
+                clearInterval(countdown);
                 isShowing = false;
               }
             },
@@ -188,6 +200,7 @@ export class MyApp {
               text: 'Cerrar',
               handler: data => {
                 this.notificationProvider.removeAll(records);
+                clearInterval(countdown);
                 isShowing = false;
               }
             }
