@@ -10,6 +10,9 @@ import { AngularFireAuth } from "angularfire2/auth/auth";
 import { NotificationProvider } from "../providers/notification/notification";
 import { UserProvider } from "../providers/user/user";
 import { StoreProvider } from "../providers/store/store";
+import { OrderProvider } from "../providers/order/order";
+import { TableMovementsProvider } from "../providers/tableMovements/tableMovements";
+import { BookingProvider } from "../providers/booking/booking";
 
 // import pages
 import { CategoriesPage } from '../pages/categories/categories';
@@ -23,6 +26,8 @@ import { LoginPage } from "../pages/login/login";
 import { SuperLoginPage } from "../pages/superLogin/superLogin";
 import { SettingPage } from '../pages/setting/setting';
 import { User } from "../models/user";
+import { Order } from "../models/order";
+import * as firebase from 'firebase';
 // end import pages
 @Component({
   templateUrl: 'app.html',
@@ -31,7 +36,8 @@ import { User } from "../models/user";
   }
 })
 export class MyApp {
-
+  public firstLoad: boolean;
+  public providerAllLenght:number;
   public rootPage: any;
   public nav: any;
   public notiSubcriber: any;
@@ -92,14 +98,18 @@ export class MyApp {
 
   constructor(platform: Platform, statusBar: StatusBar, splashScreen: SplashScreen, public alertCtrl: AlertController,
               public afAuth: AngularFireAuth, public userProvider: UserProvider,
-              public notificationProvider: NotificationProvider,public storeProvider: StoreProvider) {
+              public notificationProvider: NotificationProvider,public storeProvider: StoreProvider,
+              public orderProvider: OrderProvider,public tableMovementsProvider: TableMovementsProvider,public bookingProvider: BookingProvider) {
 
     platform.ready().then(() => {
       // Okay, so the platform is ready and our plugins are available.
       // Here you can do any higher level native things you might need.
+      this.firstLoad = true;
       statusBar.styleDefault();
       splashScreen.hide();
-
+      if(!this.providerAllLenght){
+        this.providerAllLenght = 0;
+      }
       // check auth on init
       afAuth.authState.take(1).subscribe(authData => {
         // if user logged in
@@ -147,6 +157,17 @@ export class MyApp {
               alert.present();
 
             }
+            this.badgeUpdate(orderProvider,OrderPage);
+            this.badgeUpdate(tableMovementsProvider,RestoActivityPage);
+            this.badgeUpdate(bookingProvider, BookingPage);
+            //the first time it always loads with a 1 notification badge, so this is to fix that.
+            if(this.firstLoad){
+              this.pages[this.findIndexOfPage(OrderPage)].count--;
+              this.pages[this.findIndexOfPage(RestoActivityPage)].count--;
+              this.pages[this.findIndexOfPage(BookingPage)].count--;
+              this.firstLoad = false;
+            }
+
             this.subNoti();
             this.nav.setRoot(RestoActivityPage);
           }
@@ -157,6 +178,29 @@ export class MyApp {
         }
       });
     });
+  }
+
+// returns the index of the menu page
+  findIndexOfPage(pageName){
+    return this.pages.map(function(page) {return page.component; }).indexOf(pageName);
+  }
+
+//listens for changes in the providers of order,tablemovment, and booking to update notification badge
+  badgeUpdate(provider, pageTitle){
+    provider.all().subscribe(x => {
+      if(pageTitle == OrderPage){
+        if(this.providerAllLenght < x.length){
+            this.updateBadge(pageTitle);
+            this.providerAllLenght = x.length;
+        }
+      }else{
+          this.updateBadge(pageTitle);
+      }
+    });
+  }
+
+  updateBadge(pageTitle){
+    this.pages[this.findIndexOfPage(pageTitle)].count++;
   }
 
   // subscribe for notifications
@@ -209,6 +253,7 @@ export class MyApp {
   openPage(page) {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario
+    page.count = 0;
     this.nav.setRoot(page.component);
   }
 
