@@ -37,6 +37,7 @@ export class MyApp {
   public notiSubcriber: any;
   public user: User;
   public resto: any;
+  public timerCount: any;
   //public store: Store;
   public pages = [
     {
@@ -99,7 +100,7 @@ export class MyApp {
       // Here you can do any higher level native things you might need.
       statusBar.styleDefault();
       splashScreen.hide();
-
+      this.timerCount = 15;
       // check auth on init
       afAuth.authState.take(1).subscribe(authData => {
         // if user logged in
@@ -171,10 +172,10 @@ export class MyApp {
       if (records.length > notiCount && !isShowing) {
         isShowing = true;
         // show the notifications
-        let count = 10;
+        let timerCount = this.timerCount;
         let countdown = setInterval(function () {
-        	if (count > 0) {
-        		count--;
+        	if (timerCount > 0) {
+        		timerCount--;
         	} else {
         		clearInterval(countdown);
         		 alert.dismiss();
