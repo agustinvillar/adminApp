@@ -66,7 +66,8 @@
   </ion-list>
 
   <!--buttons-->
-  <button ion-button block outline color="primary" (click)="sendWaiter()">Enviar Mozo</button>
-  <button ion-button block outline color="primary">Generar Factura</button>
-  <button ion-button block outline color="primary">Cerrar Mesa</button>
+  <button *ngIf="!tableOpening.closed" ion-button block outline color="primary" (click)="sendWaiter()">Enviar Mozo</button>
+  <button *ngIf="!tableOpening.closed" ion-button block outline color="primary">Generar Factura</button>
+  <button *ngIf="tableOpening.closed" ion-button block outline color="primary">Reeimprimir Factura</button>
+  <button *ngIf="!tableOpening.closed" ion-button block outline color="primary">Cerrar Mesa</button>
 </ion-content>
