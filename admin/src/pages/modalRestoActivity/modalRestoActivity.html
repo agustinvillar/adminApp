@@ -47,7 +47,7 @@
       <div padding-left *ngIf="order.items.length > 0">
         <span class="text-sm" *ngFor="let variation of order.items[0].variations, let i = index">
         <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-        <span ion-text color="light-dark">{{ variation.name }}</span>
+        <span ion-text color="light-dark">{{ variationl.name }}</span>
       </span>
       </div>
     </ion-item>
@@ -68,6 +68,6 @@
   <!--buttons-->
   <button *ngIf="!tableOpening.closed" ion-button block outline color="primary" (click)="sendWaiter()">Enviar Mozo</button>
   <button *ngIf="!tableOpening.closed" ion-button block outline color="primary">Generar Factura</button>
-  <button *ngIf="tableOpening.closed" ion-button block outline color="primary">Reeimprimir Factura</button>
+  <button *ngIf="tableOpening.closed" ion-button block outline color="primary">Reimprimir Factura</button>
   <button *ngIf="!tableOpening.closed" ion-button block outline color="primary">Cerrar Mesa</button>
 </ion-content>
