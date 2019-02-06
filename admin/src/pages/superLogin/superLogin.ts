@@ -35,7 +35,6 @@ export class SuperLoginPage {
   // login and go to home page
   login() {
     console.log("store ", this.storeSelected);
-    console.log("me inicio los providers");
     this.userProvider.initProvidersSuperUser(this.storeSelected);
     this.events.publish('superUserLogin');
     this.nav.setRoot(RestoActivityPage);
