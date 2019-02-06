@@ -121,6 +121,7 @@ export class MyApp {
         }
       });
       events.subscribe('superUserLogin', () => {
+        //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
         this.userLoginSubscribeNotificationsAndBadges();
       });
 
@@ -161,6 +162,7 @@ export class MyApp {
               alert.present();
 
             }
+              //subscribes normal user to notifications and initializes badges
             this.userLoginSubscribeNotificationsAndBadges();
             this.nav.setRoot(RestoActivityPage);
           }
