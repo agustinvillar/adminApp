@@ -121,7 +121,7 @@ export class MyApp {
         }
       });
       events.subscribe('superUserLogin', () => {
-        this.superUserLogin();
+        this.userLoginSubscribeNotificationsAndBadges();
       });
 
       // listen for auth change
@@ -161,18 +161,7 @@ export class MyApp {
               alert.present();
 
             }
-            this.badgeUpdate(orderProvider,OrderPage);
-            this.badgeUpdate(tableMovementsProvider,RestoActivityPage);
-            this.badgeUpdate(bookingProvider, BookingPage);
-            //the first time it always loads with a 1 notification badge, so this is to fix that.
-            if(this.firstLoad){
-              this.pages[this.findIndexOfPage(OrderPage)].count--;
-              this.pages[this.findIndexOfPage(RestoActivityPage)].count--;
-              this.pages[this.findIndexOfPage(BookingPage)].count--;
-              this.firstLoad = false;
-            }
-
-            this.subNoti();
+            this.userLoginSubscribeNotificationsAndBadges();
             this.nav.setRoot(RestoActivityPage);
           }
 
@@ -184,7 +173,7 @@ export class MyApp {
     });
   }
 
-  superUserLogin(){
+  userLoginSubscribeNotificationsAndBadges(){
     this.badgeUpdate(this.orderProvider,OrderPage);
     this.badgeUpdate(this.tableMovementsProvider,RestoActivityPage);
     this.badgeUpdate(this.bookingProvider, BookingPage);
