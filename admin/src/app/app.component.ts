@@ -27,6 +27,7 @@ import { SuperLoginPage } from "../pages/superLogin/superLogin";
 import { SettingPage } from '../pages/setting/setting';
 import { User } from "../models/user";
 import { Order } from "../models/order";
+import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
 // end import pages
 @Component({
@@ -96,7 +97,7 @@ export class MyApp {
     // import menu
   ];
 
-  constructor(platform: Platform, statusBar: StatusBar, splashScreen: SplashScreen, public alertCtrl: AlertController,
+  constructor(platform: Platform, statusBar: StatusBar, splashScreen: SplashScreen, public alertCtrl: AlertController,public events: Events,
               public afAuth: AngularFireAuth, public userProvider: UserProvider,
               public notificationProvider: NotificationProvider,public storeProvider: StoreProvider,
               public orderProvider: OrderProvider,public tableMovementsProvider: TableMovementsProvider,public bookingProvider: BookingProvider) {
@@ -118,6 +119,9 @@ export class MyApp {
         } else {
           this.nav.setRoot(LoginPage);
         }
+      });
+      events.subscribe('superUserLogin', () => {
+        this.superUserLogin();
       });
 
       // listen for auth change
@@ -178,6 +182,21 @@ export class MyApp {
         }
       });
     });
+  }
+
+  superUserLogin(){
+    this.badgeUpdate(this.orderProvider,OrderPage);
+    this.badgeUpdate(this.tableMovementsProvider,RestoActivityPage);
+    this.badgeUpdate(this.bookingProvider, BookingPage);
+    //the first time it always loads with a 1 notification badge, so this is to fix that.
+    if(this.firstLoad){
+      this.pages[this.findIndexOfPage(OrderPage)].count--;
+      this.pages[this.findIndexOfPage(RestoActivityPage)].count--;
+      this.pages[this.findIndexOfPage(BookingPage)].count--;
+      this.firstLoad = false;
+    }
+
+    this.subNoti();
   }
 
 // returns the index of the menu page
