@@ -6,6 +6,7 @@ import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
 import { StoreProvider } from "../../providers/store/store";
 import { Store } from "../../models/store";
+import { Events } from 'ionic-angular';
 
 
 /*
@@ -24,7 +25,7 @@ export class SuperLoginPage {
   storeList:  Array<Store>;
   storeSelected: string;
 
-  constructor(public nav: NavController, public alertCtrl: AlertController,
+  constructor(public nav: NavController, public alertCtrl: AlertController,public events: Events,
               public userProvider: UserProvider, public loadingProvider: LoadingProvider, public storeProvider: StoreProvider) {
                 storeProvider.all().subscribe(snapshot => {
                   this.storeList = snapshot;
@@ -35,8 +36,8 @@ export class SuperLoginPage {
   login() {
     console.log("store ", this.storeSelected);
     this.userProvider.initProvidersSuperUser(this.storeSelected);
+    this.events.publish('superUserLogin');
     this.nav.setRoot(RestoActivityPage);
-
   }
 
   register() {
