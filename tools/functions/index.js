@@ -410,7 +410,7 @@ exports.sendWelcomeEmail = functions.auth.user().onCreate((user) => {
 // [END onCreateTrigger]
   // [START eventAttributes]
   const email = user.email; // The email of the user.
-  const displayName = user.displayName; // The display name of the user.
+  const displayName = user.name; // The display name of the user.
   // [END eventAttributes]
 
    return sendWelcomeEmail(email, displayName);
