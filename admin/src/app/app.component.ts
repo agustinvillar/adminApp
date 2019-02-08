@@ -3,7 +3,8 @@ import { Platform, AlertController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
-import { AUTH_ERROR_NO_PERMISSION } from "../providers/constants";
+import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION } from "../providers/constants";
+
 
 // import providers
 import { AngularFireAuth } from "angularfire2/auth/auth";
@@ -38,6 +39,7 @@ export class MyApp {
   public notiSubcriber: any;
   public user: User;
   public resto: any;
+  public timerCount = SECONDS_TO_CLOSE_NOTIFICATION;
 
   //public store: Store;
   public pages = [
@@ -166,7 +168,6 @@ export class MyApp {
     let isShowing = false;
     let notiCount = 0;
     let alert;
-    const timerCount = 15;
     // subscribe to notifications
     this.notiSubcriber = this.notificationProvider.all().subscribe(records => {
       // Only listen for new notifcation
@@ -174,7 +175,7 @@ export class MyApp {
       if (records.length > notiCount && !isShowing) {
         isShowing = true;
         // show the notifications
-        let timerCountDown = timerCount;
+        let timerCountDown = this.timerCount;
         let countdown = setInterval(function () {
         	if (timerCountDown > 0) {
         		timerCountDown--;
