@@ -33,7 +33,6 @@ import { TaxProvider } from '../providers/tax/tax';
 import { StoreProvider } from '../providers/store/store';
 import { LoadingProvider } from '../providers/loading/loading';
 import { ToastProvider } from '../providers/toast/toast';
-import { ExtraProvider } from '../providers/extra/extra';
 
 
 // import pages ModalBookingPage
@@ -55,7 +54,6 @@ import { SuperLoginPage } from "../pages/superLogin/superLogin";
 import { RegisterPage } from '../pages/register/register';
 import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { SettingPage } from '../pages/setting/setting';
-import { ExtraPage } from '../pages/extra/extra';
 // end import pages
 
 // AF2 Settings
@@ -98,7 +96,6 @@ import { ExtraPage } from '../pages/extra/extra';
     RegisterPage,
     RestoActivityPage,
     SettingPage,
-    ExtraPage,
     /* import pages */
   ],
   imports: [
@@ -130,7 +127,6 @@ import { ExtraPage } from '../pages/extra/extra';
     RegisterPage,
     RestoActivityPage,
     SettingPage,
-    ExtraPage,
     /* import pages */
   ],
   providers: [
@@ -153,9 +149,7 @@ import { ExtraPage } from '../pages/extra/extra';
     Geolocation,
     LoadingProvider,
     ToastProvider,
-    ExtraProvider,
     NativeGeocoder
-
     /* import services */
   ]
 })

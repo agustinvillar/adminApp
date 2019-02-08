@@ -21,7 +21,6 @@ import { TablesPage } from '../pages/tables/tables';
 import { OrderPage } from '../pages/order/order';
 import { BookingPage } from '../pages/booking/booking';
 import { HomePage } from '../pages/home/home';
-import { ExtraPage } from '../pages/extra/extra';
 import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { LoginPage } from "../pages/login/login";
 import { SuperLoginPage } from "../pages/superLogin/superLogin";
@@ -79,12 +78,6 @@ export class MyApp {
       icon: 'ios-home-outline',
       count: 0,
       component: TablesPage
-    },
-    {
-      title: 'Admin. Extras',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: ExtraPage
     },
     {
       title: 'Ordenes',

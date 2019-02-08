@@ -1,6 +1,5 @@
 
 import { Table } from "./table";
-import { Extra } from "./extra";
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./StoreFeedback";
 
@@ -34,7 +33,6 @@ export class Store {
   categoryStore?: Array<CategoryStore>;
   tables?: Array<Table>;
   storeFeedbacks?: Array<StoreFeedback>;
-  extras?:Array<Extra>;
   distanceFromUser?: number;
   isActive?:boolean;
   isResto?:boolean;
