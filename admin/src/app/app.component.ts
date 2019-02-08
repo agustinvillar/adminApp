@@ -3,7 +3,8 @@ import { Platform, AlertController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
-import { AUTH_ERROR_NO_PERMISSION } from "../providers/constants";
+import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION } from "../providers/constants";
+
 
 // import providers
 import { AngularFireAuth } from "angularfire2/auth/auth";
@@ -36,6 +37,7 @@ import * as firebase from 'firebase';
     nav: new ViewChild('content')
   }
 })
+
 export class MyApp {
   public firstLoad: boolean;
   public providerAllLenght:number;
@@ -44,6 +46,8 @@ export class MyApp {
   public notiSubcriber: any;
   public user: User;
   public resto: any;
+  public timerCount = SECONDS_TO_CLOSE_NOTIFICATION;
+
   //public store: Store;
   public pages = [
     {
@@ -103,6 +107,7 @@ export class MyApp {
               public orderProvider: OrderProvider,public tableMovementsProvider: TableMovementsProvider,public bookingProvider: BookingProvider) {
 
     platform.ready().then(() => {
+
       // Okay, so the platform is ready and our plugins are available.
       // Here you can do any higher level native things you might need.
       this.firstLoad = true;
@@ -218,13 +223,24 @@ export class MyApp {
     let isShowing = false;
     let notiCount = 0;
     let alert;
-
     // subscribe to notifications
     this.notiSubcriber = this.notificationProvider.all().subscribe(records => {
       // Only listen for new notifcation
+
       if (records.length > notiCount && !isShowing) {
         isShowing = true;
         // show the notifications
+        let timerCountDown = this.timerCount;
+        let countdown = setInterval(function () {
+        	if (timerCountDown > 0) {
+        		timerCountDown--;
+        	} else {
+        		clearInterval(countdown);
+        		 alert.dismiss();
+             isShowing = false;
+        	}
+        }, 1000);
+
         alert = this.alertCtrl.create({
           title: 'Nueva Orden!',
           subTitle: 'Hay ordenes que han sido creadas.',
@@ -235,6 +251,7 @@ export class MyApp {
                 this.nav.setRoot(OrderPage);
                 // remove this notifications
                 this.notificationProvider.removeAll(records);
+                clearInterval(countdown);
                 isShowing = false;
               }
             },
@@ -242,6 +259,7 @@ export class MyApp {
               text: 'Cerrar',
               handler: data => {
                 this.notificationProvider.removeAll(records);
+                clearInterval(countdown);
                 isShowing = false;
               }
             }
