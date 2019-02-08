@@ -30,6 +30,7 @@ import { User } from "../models/user";
     nav: new ViewChild('content')
   }
 })
+
 export class MyApp {
 
   public rootPage: any;
@@ -37,7 +38,7 @@ export class MyApp {
   public notiSubcriber: any;
   public user: User;
   public resto: any;
-  public timerCount: any;
+
   //public store: Store;
   public pages = [
     {
@@ -96,11 +97,11 @@ export class MyApp {
               public notificationProvider: NotificationProvider,public storeProvider: StoreProvider) {
 
     platform.ready().then(() => {
+
       // Okay, so the platform is ready and our plugins are available.
       // Here you can do any higher level native things you might need.
       statusBar.styleDefault();
       splashScreen.hide();
-      this.timerCount = 15;
       // check auth on init
       afAuth.authState.take(1).subscribe(authData => {
         // if user logged in
@@ -165,17 +166,18 @@ export class MyApp {
     let isShowing = false;
     let notiCount = 0;
     let alert;
-
+    const timerCount = 15;
     // subscribe to notifications
     this.notiSubcriber = this.notificationProvider.all().subscribe(records => {
       // Only listen for new notifcation
+
       if (records.length > notiCount && !isShowing) {
         isShowing = true;
         // show the notifications
-        let timerCount = this.timerCount;
+        let timerCountDown = timerCount;
         let countdown = setInterval(function () {
-        	if (timerCount > 0) {
-        		timerCount--;
+        	if (timerCountDown > 0) {
+        		timerCountDown--;
         	} else {
         		clearInterval(countdown);
         		 alert.dismiss();
