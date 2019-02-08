@@ -16,11 +16,14 @@
 
       <ion-grid>
     <ion-row>
-      <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant!= undefined">
+      <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant!= undefined && isSuper">
         <img class="cat-thumb" src="{{ restaurant.photo }}" (click)="chooseFile()" alt="Thumbnail">
         <form ngNoForm>
           <input id="file" name="file" type="file" (change)="upload()">
         </form>
+      </ion-col>
+      <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant!= undefined && !isSuper">
+        <img class="cat-thumb" src="{{ restaurant.photo }}" alt="Thumbnail">
       </ion-col>
       <ion-col col-12 col-lg-6 *ngIf="restaurant!= undefined">
         <ion-list class="list-no-border list-form">
