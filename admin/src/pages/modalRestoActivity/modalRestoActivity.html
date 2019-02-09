@@ -47,7 +47,7 @@
       <div padding-left *ngIf="order.items.length > 0">
         <span class="text-sm" *ngFor="let variation of order.items[0].variations, let i = index">
         <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-        <span ion-text color="light-dark">{{ variationl.name }}</span>
+        <span ion-text color="light-dark">{{ variation.name }}</span>
       </span>
       </div>
     </ion-item>
