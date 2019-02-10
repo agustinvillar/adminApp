@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { NavController, ToastController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
+import { UserProvider } from "../../providers/user/user";
 import { Geolocation, Geoposition } from '@ionic-native/geolocation';
 import { Store } from "../../models/store";
 import * as firebase from 'firebase';
@@ -19,10 +20,16 @@ declare var google: any;
 })
 export class SettingPage {
   restaurant: Store;
+  isSuper:boolean;
 
   constructor(public nav: NavController, public toastCtrl: ToastController,private geolocation: Geolocation,
-              public storeProvider: StoreProvider) {
+              public storeProvider: StoreProvider, public userProvider: UserProvider) {
     this.restaurant = storeProvider.getCurrent();
+    this.isSuper =false;
+    userProvider.authenticated.subscribe(user => {
+      this.isSuper = user.isSuperUser;
+    });
+
   }
 
   showResult(result) {
