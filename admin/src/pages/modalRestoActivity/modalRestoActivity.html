@@ -41,7 +41,7 @@
         <span class="pull-right" *ngIf="order.items.length > 0">${{ order.items[0].subTotal }}</span>
         <div class="clear"></div>
       </div>
-      <div class="text-sm" padding-left *ngIf="order.items[0].size != null && order.items[0].size != undefined">
+      <div class="text-sm" padding-left *ngIf="order.items[0] != undefined && order.items[0].size != null ">
         {{ order.items[0].size.name }}
       </div>
       <div padding-left *ngIf="order.items.length > 0">
