@@ -81,4 +81,14 @@ export class SettingPage {
       });
     }
   }
+
+  setMax(number){
+    if(number){
+    this.restaurant.openTableMargin = parseInt(number);
+    if(this.restaurant.openTableMargin > 120){
+      this.restaurant.openTableMargin = 120;
+      }
+    }
+  }
+
 }
