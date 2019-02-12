@@ -100,6 +100,10 @@
             <ion-input [(ngModel)]="restaurant.closedDay" placeholder="Ej.: Lunes"></ion-input>
           </ion-item>
           <ion-item>
+            <ion-label stacked>Margen de Apertura de Mesa</ion-label>
+            <ion-input [(ngModel)]="restaurant.openTableMargin" type="number" oninput="this.value = Math.abs(this.value)" placeholder="Cantidad de Minutos" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
+          </ion-item>
+          <ion-item>
             <ion-label stacked>Es Restaurante</ion-label>
             <ion-toggle [(ngModel)]="restaurant.isResto"></ion-toggle>
           </ion-item>

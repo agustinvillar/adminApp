@@ -30,6 +30,7 @@ export class Store {
   commentNumber?: number;
   feedbackCount?: number;
   rating?: number;
+  openTableMargin?: number;
   isFav?:boolean;
   categoryStore?: Array<CategoryStore>;
   tables?: Array<Table>;
