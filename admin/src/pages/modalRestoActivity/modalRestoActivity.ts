@@ -3,6 +3,7 @@ import { NavController, ViewController, NavParams, AlertController } from 'ionic
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { TableOpening } from "../../models/tableOpening";
 import { OrderPage } from '../order/order';
+import * as moment from 'moment';
 
 
 /*
@@ -22,6 +23,19 @@ export class ModalRestoActivityPage {
   constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
               public alertCtrl: AlertController, public tableMovementsProvider: TableMovementsProvider) {
     this.tableOpening = navParams.get('tableOpening');
+// Sets the Time in Table with how many hours passed since it opened
+    var rightNow = moment();
+    var endTime = rightNow;
+    if(this.tableOpening.closed){
+      var endTime = moment(this.tableOpening.closedAt, "DD-MM-YYYY HH:mm:ss");
+    }
+    var startedAt =  moment(this.tableOpening.openedAt,"DD-MM-YYYY HH:mm:ss");
+    var differenceInHours = (endTime.diff(startedAt, 'hours', true)).toFixed();
+    var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true)%60).toFixed();
+    if(Number(differenceInMinutes)<10){
+      differenceInMinutes="0"+differenceInMinutes;
+    }
+    this.timeInTable =  differenceInHours+":"+differenceInMinutes;
   }
 
   // dismiss modal
