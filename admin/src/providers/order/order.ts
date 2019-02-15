@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Order } from "../../models/order";
 import { AngularFirestoreCollection, AngularFirestore } from "angularfire2/firestore";
+import { TableOpening } from "../../models/tableOpening";
 
 /*
  Generated class for the OrderProvider provider.
@@ -12,7 +13,7 @@ import { AngularFirestoreCollection, AngularFirestore } from "angularfire2/fires
 export class OrderProvider {
   private orderCollection: AngularFirestoreCollection<Order>;
   private storeId: string;
-  
+
 
   constructor(public afs: AngularFirestore) {
 
@@ -34,7 +35,10 @@ export class OrderProvider {
       });
     });
   }
-
+  getOrdersForTable(tableOpening: TableOpening){
+    console.log("la orden me llega asi ", tableOpening);
+    return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpening.id);
+  }
   // update order status
   updateStatus(orderId: string, status: string) {
     return this.afs.doc<Order>('orders/' + orderId).update({
