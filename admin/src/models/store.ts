@@ -1,5 +1,6 @@
 
 import { Table } from "./table";
+import { Extra } from "./extra";
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./StoreFeedback";
 
@@ -29,13 +30,18 @@ export class Store {
   commentNumber?: number;
   feedbackCount?: number;
   rating?: number;
+  openTableMargin?: number;
   isFav?:boolean;
   categoryStore?: Array<CategoryStore>;
   tables?: Array<Table>;
   storeFeedbacks?: Array<StoreFeedback>;
+  extras?:Array<Extra>;
   distanceFromUser?: number;
   isActive?:boolean;
   isResto?:boolean;
+  isCeliac?:boolean;
+  isHyperTense?:boolean;
+  isDiabetic?:boolean;
   isTakeAway?:boolean;
   logoImage?:string;
   constructor() {

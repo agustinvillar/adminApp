@@ -40,7 +40,7 @@ export class TablesDetailPage {
       this.table = navParams.get('table');
     } else {
       this.table = this.defaultTable;
-      this.table.numberId = navParams.get('tablesCunt') + 1;
+      this.table.numberId = navParams.get('tablesCount') + 1;
       this.table.storeId = this.storeProvider.getCurrent().id;
     }
   }
@@ -64,6 +64,7 @@ export class TablesDetailPage {
       }
     } else {
       this.storeProvider.addTable(this.table);
+      
     }
     this.nav.pop();
   }

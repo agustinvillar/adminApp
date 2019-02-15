@@ -16,11 +16,14 @@
 
       <ion-grid>
     <ion-row>
-      <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant!= undefined">
+      <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant!= undefined && isSuper">
         <img class="cat-thumb" src="{{ restaurant.photo }}" (click)="chooseFile()" alt="Thumbnail">
         <form ngNoForm>
           <input id="file" name="file" type="file" (change)="upload()">
         </form>
+      </ion-col>
+      <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant!= undefined && !isSuper">
+        <img class="cat-thumb" src="{{ restaurant.photo }}" alt="Thumbnail">
       </ion-col>
       <ion-col col-12 col-lg-6 *ngIf="restaurant!= undefined">
         <ion-list class="list-no-border list-form">
@@ -97,6 +100,10 @@
             <ion-input [(ngModel)]="restaurant.closedDay" placeholder="Ej.: Lunes"></ion-input>
           </ion-item>
           <ion-item>
+            <ion-label stacked>Margen de Apertura de Mesa</ion-label>
+            <ion-input [(ngModel)]="restaurant.openTableMargin" type="number" oninput="this.value = Math.abs(this.value)" placeholder="Cantidad de Minutos" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
+          </ion-item>
+          <ion-item>
             <ion-label stacked>Es Restaurante</ion-label>
             <ion-toggle [(ngModel)]="restaurant.isResto"></ion-toggle>
           </ion-item>
@@ -104,6 +111,18 @@
           <ion-item>
             <ion-label stacked>Tiene Take Away</ion-label>
             <ion-toggle [(ngModel)]="restaurant.isTakeAway"></ion-toggle>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Hipertensos</ion-label>
+            <ion-toggle [(ngModel)]="restaurant.isHyperTense"></ion-toggle>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Diabeticos</ion-label>
+            <ion-toggle [(ngModel)]="restaurant.isDiabetic"></ion-toggle>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Celiacos</ion-label>
+            <ion-toggle [(ngModel)]="restaurant.isCeliac"></ion-toggle>
           </ion-item>
         </ion-list>
       </ion-col>

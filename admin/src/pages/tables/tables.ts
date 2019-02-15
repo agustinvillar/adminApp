@@ -25,16 +25,19 @@ export class TablesPage {
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
               public tableProvider: TableProvider, public itemProvider: ItemProvider, public storeProvider: StoreProvider) {
     this.tables = storeProvider.getTables();
+
   }
 
   // view table detail
   viewCat(cat) {
     this.nav.push(TablesDetailPage, {table: cat});
+    this.tables = this.storeProvider.getTables();
   }
 
   // go to add table page
   addCat() {
-    this.nav.push(TablesDetailPage, {tablesCunt: this.tables.length});
+    this.nav.push(TablesDetailPage, {tablesCount: this.tables.length});
+    this.tables = this.storeProvider.getTables();
   }
 
   // show options
