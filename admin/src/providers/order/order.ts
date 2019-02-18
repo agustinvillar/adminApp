@@ -37,8 +37,7 @@ export class OrderProvider {
   }
   getOrdersForTable(tableOpening: TableOpening){
     console.log("la orden me llega asi ", tableOpening);
-    return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpening.id)
-      .where('userId', '==', tableOpening.userId))
+    return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpening.id))
       .snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as Order;

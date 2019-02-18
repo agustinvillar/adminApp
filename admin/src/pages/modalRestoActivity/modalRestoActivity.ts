@@ -3,7 +3,6 @@ import { NavController, ViewController, NavParams, AlertController } from 'ionic
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { TableOpening } from "../../models/tableOpening";
 import { OrderPage } from '../order/order';
-import {OrderProvider} from '../../providers/order/order';
 import * as moment from 'moment';
 
 
@@ -23,11 +22,9 @@ export class ModalRestoActivityPage {
   timeInTable = "01:25";
 
   constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
-              public alertCtrl: AlertController, public tableMovementsProvider: TableMovementsProvider,public orderProvider: OrderProvider) {
+              public alertCtrl: AlertController, public tableMovementsProvider: TableMovementsProvider) {
     this.tableOpening = navParams.get('tableOpening');
-    orderProvider.getOrdersForTable(this.tableOpening).subscribe(orders => {
-      this.tableOpening.orders = orders;
-    });
+
     console.log("MI TABLE OPENING ORDERS UPDATED  ",this.tableOpening.orders);
 // Sets the Time in Table with how many hours passed since it opened
     var rightNow = moment();
@@ -66,7 +63,7 @@ export class ModalRestoActivityPage {
   }
 
   goToOrders(order){
-      console.log("estoy en actividad y mi orden id es ",order );
+      console.log("estoy en actividad y mi orden id es ",order.orderNumber );
     let data = {  'goToOrders': true, 'order': order};
     this.viewCtrl.dismiss(data);
   }
