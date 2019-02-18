@@ -44,6 +44,11 @@ export class Store {
   isDiabetic?:boolean;
   isTakeAway?:boolean;
   logoImage?:string;
+  acceptedCards?:Array<string>;
+  payMethods?:Array<string>;
+  publicInPlace?: string;
+  moodInPlace?: string;
+  
   constructor() {
   }
 }
