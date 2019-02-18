@@ -4,6 +4,8 @@ import { TableMovementsProvider } from "../../providers/tableMovements/tableMove
 import { TableOpening } from "../../models/tableOpening";
 import { OrderPage } from '../order/order';
 import {OrderProvider} from '../../providers/order/order';
+import * as moment from 'moment';
+
 
 
 /*
@@ -26,6 +28,20 @@ export class ModalRestoActivityPage {
     orderProvider.getOrdersForTable(this.tableOpening).subscribe(orders => {
       this.tableOpening.orders = orders;
     });
+    console.log("MI TABLE OPENING ORDERS UPDATED  ",this.tableOpening.orders);
+// Sets the Time in Table with how many hours passed since it opened
+    var rightNow = moment();
+    var endTime = rightNow;
+    if(this.tableOpening.closed){
+      var endTime = moment(this.tableOpening.closedAt, "DD-MM-YYYY HH:mm:ss");
+    }
+    var startedAt =  moment(this.tableOpening.openedAt,"DD-MM-YYYY HH:mm:ss");
+    var differenceInHours = (endTime.diff(startedAt, 'hours', true)).toFixed();
+    var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true)%60).toFixed();
+    if(Number(differenceInMinutes)<10){
+      differenceInMinutes="0"+differenceInMinutes;
+    }
+    this.timeInTable =  differenceInHours+":"+differenceInMinutes;
   }
 
   // dismiss modal
