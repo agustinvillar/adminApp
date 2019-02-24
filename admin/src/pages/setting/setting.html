@@ -8,12 +8,9 @@
   </ion-navbar>
 
 </ion-header>
-
-
 <ion-content padding >
   <ion-list class="list-full-border">
     <ion-item class="item-divider">Ajustes de Restaurante</ion-item>
-
       <ion-grid>
     <ion-row>
       <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant!= undefined && isSuper">
@@ -104,10 +101,56 @@
             <ion-input [(ngModel)]="restaurant.openTableMargin" type="number" oninput="this.value = Math.abs(this.value)" placeholder="Cantidad de Minutos" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
           </ion-item>
           <ion-item>
+            <ion-label stacked>Métodos de Pago</ion-label>
+            <ion-select [(ngModel)]="restaurant.payMethods" multiple="true"
+              okText="Ok" cancelText="Cancelar">
+              <ion-option>Efectivo</ion-option>
+              <ion-option>Crédito</ion-option>
+              <ion-option>Débito</ion-option>
+              <ion-option>Ticket Restaurat</ion-option>
+            </ion-select>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Tarjetas Aceptadas</ion-label>
+            <ion-select [(ngModel)]="restaurant.acceptedCards" multiple="true"
+              okText="Ok" cancelText="Cancelar">
+              <ion-option>Visa</ion-option>
+              <ion-option>Master Card</ion-option>
+              <ion-option>Oca</ion-option>
+              <ion-option>Maestro</ion-option>
+              <ion-option>Amex</ion-option>
+            </ion-select>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Publico Objetivo</ion-label>
+            <ion-select [(ngModel)]="restaurant.publicInPlace" multiple="false"
+              okText="Ok" cancelText="Cancelar">
+              <ion-option>+15</ion-option>
+              <ion-option>+20</ion-option>
+              <ion-option>+30</ion-option>
+              <ion-option>+40</ion-option>
+              <ion-option>+50</ion-option>
+            </ion-select>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Ambiente</ion-label>
+            <ion-select [(ngModel)]="restaurant.moodInPlace" multiple="true"
+              okText="Ok" cancelText="Cancelar">
+              <ion-option>Familiar</ion-option>
+              <ion-option>Ejecutivo</ion-option>
+              <ion-option>After Office</ion-option>
+              <ion-option>Almuerzos</ion-option>
+              <ion-option>Take Away</ion-option>
+              <ion-option>Nocturno Distendido</ion-option>
+              <ion-option>Nocturno Discoteca</ion-option>
+              <ion-option>Parejas</ion-option>
+              <ion-option>Encuentros</ion-option>
+            </ion-select>
+          </ion-item>
+          <ion-item>
             <ion-label stacked>Es Restaurante</ion-label>
             <ion-toggle [(ngModel)]="restaurant.isResto"></ion-toggle>
           </ion-item>
-
           <ion-item>
             <ion-label stacked>Tiene Take Away</ion-label>
             <ion-toggle [(ngModel)]="restaurant.isTakeAway"></ion-toggle>
