@@ -28,21 +28,26 @@ export class RestoActivityPage {
 
 
   constructor(public nav: NavController, public reportProvider: ReportProvider,public tableMovementsProvider: TableMovementsProvider,
-    public modalCtrl: ModalController) {
+    public modalCtrl: ModalController,public orderProvider: OrderProvider) {
     // get data from firebase
     tableMovementsProvider.all().subscribe(movements => {
       this.tablesCollection = movements;
     });
-
     // TODO report by most sale item
   }
 
   viewMovement(movement: TableOpening){
+    this.orderProvider.getOrdersForTable(movement).subscribe(orders => {
+
+      movement.orders = orders;
+
+    });
     let modal = this.modalCtrl.create(ModalRestoActivityPage, {tableOpening: movement});
+    console.log("mando el table opening y mis ordenes son ",movement.orders );
     modal.onDidDismiss(data => {
         if (data != null){
           if (data.goToOrders == true){
-            this.nav.setRoot(OrderPage);
+            this.nav.setRoot(OrderPage,{'order':data.order});
           }
         }
       });

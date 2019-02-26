@@ -6,6 +6,7 @@ import { OrderPage } from '../order/order';
 import * as moment from 'moment';
 
 
+
 /*
  Generated class for the LoginPage page.
 
@@ -23,6 +24,8 @@ export class ModalRestoActivityPage {
   constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
               public alertCtrl: AlertController, public tableMovementsProvider: TableMovementsProvider) {
     this.tableOpening = navParams.get('tableOpening');
+
+    console.log("MI TABLE OPENING ORDERS UPDATED  ",this.tableOpening.orders);
 // Sets the Time in Table with how many hours passed since it opened
     var rightNow = moment();
     var endTime = rightNow;
@@ -59,8 +62,9 @@ export class ModalRestoActivityPage {
     alert.present();
   }
 
-  goToOrders(){
-    let data = {  'goToOrders': true};
+  goToOrders(order){
+      console.log("estoy en actividad y mi orden id es ",order.orderNumber );
+    let data = {  'goToOrders': true, 'order': order};
     this.viewCtrl.dismiss(data);
   }
 
