@@ -3,7 +3,7 @@ import { NavController, ViewController, NavParams, AlertController } from 'ionic
 import { OrderProvider } from "../../providers/order/order";
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
-
+import { TableOpening } from "../../models/tableOpening";
 
 /*
  Generated class for the LoginPage page.
@@ -18,6 +18,7 @@ import { Order } from "../../models/order";
  export class ModalOrderPage {
    order: Order;
    closed: boolean;
+   tableOpening: TableOpening;
 
    constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
      public alertCtrl: AlertController, public orderProvider: OrderProvider, public tableOpeningProvider: TableMovementsProvider) {
@@ -25,6 +26,8 @@ import { Order } from "../../models/order";
        this.closed=false;
        if(this.order.tableOpeningId){
          this.tableOpeningProvider.getIfTableOpeningIsClosed(this.order.tableOpeningId).subscribe(tOpening => {
+           console.log("entro");
+           this.tableOpening = tOpening;
            if(tOpening.closed){
              this.closed = tOpening.closed;
            }

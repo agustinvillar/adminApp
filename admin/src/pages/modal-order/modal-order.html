@@ -38,6 +38,13 @@
       </span>
       </div>
     </ion-item>
+    <ion-item *ngIf="tableOpening && tableOpening.extras">
+        <div  *ngFor="let extra of tableOpening.extras">
+          <span class="pull-left" *ngIf="(extra.price>0)"><span ion-text color="primary">{{ extra.name}} </span></span>
+          <span class="pull-right" *ngIf="(extra.price>0)">$ {{ extra.price}}</span>
+          <div class="clear"></div>
+        </div>
+    </ion-item>
     <ion-item>
       <h6 class="pull-left">TOTAL</h6>
       <span class="pull-right">${{ order.total }}</span>
