@@ -57,7 +57,7 @@
     </ion-item>
 
 
-      <ion-item *ngIf="tableOpening.extras">
+      <ion-item *ngIf="tableOpening.extras.length>0">
           <div  *ngFor="let extra of tableOpening.extras">
             <span class="pull-left" *ngIf="(extra.price>0)"><span ion-text color="primary">{{ extra.name}} </span></span>
             <span class="pull-right" *ngIf="(extra.price>0)">$ {{ extra.price}}</span>
