@@ -23,7 +23,7 @@ import { Order } from "../../models/order";
      public alertCtrl: AlertController, public orderProvider: OrderProvider, public tableOpeningProvider: TableMovementsProvider) {
        this.order = navParams.get('order');
        this.closed=false;
-       if(this.order.tableOpeningId){
+       if(this.order.tableOpeningId && this.order.takeAwayHour=="Resto"){
          this.tableOpeningProvider.getIfTableOpeningIsClosed(this.order.tableOpeningId).subscribe(tOpening => {
            if(tOpening.closed){
              this.closed = tOpening.closed;
