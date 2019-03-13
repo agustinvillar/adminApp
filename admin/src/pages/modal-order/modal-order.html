@@ -7,7 +7,8 @@
 <ion-header>
 
   <ion-navbar color="{{ order.status }}">
-    <ion-title>#{{ order.orderNumber }}</ion-title>
+    <ion-title *ngIf="closed">#{{ order.orderNumber }} - MESA CERRADA</ion-title>
+    <ion-title *ngIf="!closed">#{{ order.orderNumber }}</ion-title>
     <ion-buttons end>
       <button ion-button (click)="dismiss()">
         <ion-icon name="close"></ion-icon>
@@ -52,9 +53,9 @@
   </ion-list>
 
   <!--buttons-->
-  <button ion-button block color="preparando" *ngIf="order.status == 'pendiente'" (click)="serve()">SERVIR</button>
-  <button ion-button block color="servido" *ngIf="order.status == 'preparando'" (click)="complete()">COMPLETAR</button>
-  <button ion-button block color="cancelado" *ngIf="order.status == 'pendiente' || order.status == 'preparando'"
+  <button ion-button block color="preparando" *ngIf="order.status == 'pendiente' && !closed" (click)="serve()">SERVIR</button>
+  <button ion-button block color="servido" *ngIf="order.status == 'preparando' && !closed" (click)="complete()">COMPLETAR</button>
+  <button ion-button block color="cancelado" *ngIf="!closed  &&  order.status == 'pendiente' || order.status == 'preparando'"
           (click)="cancel()">CANCELAR
   </button>
 </ion-content>

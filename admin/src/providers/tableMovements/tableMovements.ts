@@ -44,6 +44,9 @@ export class TableMovementsProvider {
   //     openedAt: createdAt
   //   });
   // }
+  getIfTableOpeningIsClosed(tableOpeningId){
+      return this.afs.doc<TableOpening>('tableOpenings/' + tableOpeningId).valueChanges();
+    }
 
   all() {
     return this.tableOpeningCollection.snapshotChanges().map(actions => {

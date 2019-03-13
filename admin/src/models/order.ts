@@ -10,5 +10,6 @@ export class Order {
   orderNumber?: string;
   createdAt?: number;
   updatedAt?: number;
+  tableOpeningId?: string;
   items: Array<CartItem>;
 }
