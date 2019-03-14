@@ -38,10 +38,17 @@
       </span>
       </div>
     </ion-item>
-    <ion-item *ngIf="tableOpening && tableOpening.extras">
+    <ion-item *ngIf=" tableOpening &&  tableOpening.extras.length>0">
         <div  *ngFor="let extra of tableOpening.extras">
-          <span class="pull-left" *ngIf="(extra.price>0)"><span ion-text color="primary">{{ extra.name}} </span></span>
-          <span class="pull-right" *ngIf="(extra.price>0)">$ {{ extra.price}}</span>
+          <span class="pull-left" ><span ion-text color="primary">{{ extra.name}} </span></span>
+          <span class="pull-right">$ {{ extra.price}}</span>
+          <div class="clear"></div>
+        </div>
+    </ion-item>
+    <ion-item *ngIf="takeAwayOpening && takeAwayOpening.extras.length>0">
+        <div  *ngFor="let extra of takeAwayOpening.extras">
+          <span class="pull-left"><span ion-text color="primary">{{ extra.name}} </span></span>
+          <span class="pull-right">$ {{ extra.price}}</span>
           <div class="clear"></div>
         </div>
     </ion-item>

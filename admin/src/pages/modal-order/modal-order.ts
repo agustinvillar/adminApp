@@ -2,8 +2,10 @@ import { Component } from '@angular/core';
 import { NavController, ViewController, NavParams, AlertController } from 'ionic-angular';
 import { OrderProvider } from "../../providers/order/order";
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
+import { TakeAwayProvider } from "../../providers/takeAway/takeAway";
 import { Order } from "../../models/order";
 import { TableOpening } from "../../models/tableOpening";
+import { TakeAwayOpening } from "../../models/takeAwayOpening";
 
 /*
  Generated class for the LoginPage page.
@@ -19,19 +21,23 @@ import { TableOpening } from "../../models/tableOpening";
    order: Order;
    closed: boolean;
    tableOpening: TableOpening;
+   takeAwayOpening: TakeAwayOpening;
 
    constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
-     public alertCtrl: AlertController, public orderProvider: OrderProvider, public tableOpeningProvider: TableMovementsProvider) {
+     public alertCtrl: AlertController, public orderProvider: OrderProvider, public tableOpeningProvider: TableMovementsProvider, public taOpeningProvider: TakeAwayProvider) {
        this.order = navParams.get('order');
        this.closed=false;
-       if(this.order.tableOpeningId){
-         this.tableOpeningProvider.getIfTableOpeningIsClosed(this.order.tableOpeningId).subscribe(tOpening => {
-           console.log("entro");
-           this.tableOpening = tOpening;
+       if(this.order.tableOpeningId && this.order.takeAwayHour=="Resto"){
+         this.tableOpeningProvider.getTableOpeningFromOrder(this.order.tableOpeningId).subscribe(tOpening => {
+           this. tableOpening = tOpening;
            if(tOpening.closed){
              this.closed = tOpening.closed;
            }
          });
+       }else if(this.order.takeAwayHour!="Resto"){
+          this.taOpeningProvider.getTaOpeningFromOrder(this.order.tableOpeningId).subscribe(tOpening => {
+            this.takeAwayOpening = tOpening;
+          });
        }
      }
 

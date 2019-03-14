@@ -24,6 +24,7 @@ import { CategoryStoreProvider } from '../providers/categoryStore/categoryStore'
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { TableProvider } from '../providers/table/table';
 import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
+import { TakeAwayProvider } from '../providers/takeAway/takeAway';
 import { BookingProvider } from '../providers/booking/booking';
 import { NotificationProvider } from '../providers/notification/notification';
 import { OrderProvider } from '../providers/order/order';
@@ -154,7 +155,8 @@ import { ExtraPage } from '../pages/extra/extra';
     LoadingProvider,
     ToastProvider,
     ExtraProvider,
-    NativeGeocoder
+    NativeGeocoder,
+    TakeAwayProvider
 
     /* import services */
   ]
