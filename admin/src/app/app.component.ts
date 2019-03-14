@@ -157,7 +157,7 @@ export class MyApp {
                   {
                     text: 'OK',
                     handler: data => {
-                      // this.subNoti();
+                      this.subNoti();
                       this.nav.setRoot(SettingPage);
                       this.userProvider.setNotFirstLogin(user);
                     }
@@ -173,7 +173,7 @@ export class MyApp {
           }
 
         } else if (user === false) {
-          // this.unSubNoti();
+          this.unSubNoti();
           this.nav.setRoot(LoginPage);
         }
       });
@@ -191,6 +191,8 @@ export class MyApp {
       this.pages[this.findIndexOfPage(BookingPage)].count--;
       this.firstLoad = false;
     }
+
+    this.subNoti();
   }
 
 // returns the index of the menu page
@@ -207,7 +209,6 @@ export class MyApp {
             this.providerAllLenght = x.length;
         }
       }else{
-          console.log("llego ", x);
           this.updateBadge(pageTitle);
       }
     });
@@ -218,64 +219,64 @@ export class MyApp {
   }
 
   // subscribe for notifications
-  // subNoti() {
-  //   let isShowing = false;
-  //   let notiCount = 0;
-  //   let alert;
-  //   // subscribe to notifications
-  //   this.notiSubcriber = this.notificationProvider.all().subscribe(records => {
-  //     // Only listen for new notifcation
-  //
-  //     if (records.length > notiCount && !isShowing) {
-  //       isShowing = true;
-  //       // show the notifications
-  //       let timerCountDown = this.timerCount;
-  //       let countdown = setInterval(function () {
-  //       	if (timerCountDown > 0) {
-  //       		timerCountDown--;
-  //       	} else {
-  //       		clearInterval(countdown);
-  //       		 alert.dismiss();
-  //            isShowing = false;
-  //       	}
-  //       }, 1000);
-  //
-  //       alert = this.alertCtrl.create({
-  //         title: 'Nueva Orden!',
-  //         subTitle: 'Hay ordenes que han sido creadas.',
-  //         buttons: [
-  //           {
-  //             text: 'Ver Orden',
-  //             handler: data => {
-  //               this.nav.setRoot(OrderPage);
-  //               // remove this notifications
-  //               this.notificationProvider.removeAll(records);
-  //               clearInterval(countdown);
-  //               isShowing = false;
-  //             }
-  //           },
-  //           {
-  //             text: 'Cerrar',
-  //             handler: data => {
-  //               this.notificationProvider.removeAll(records);
-  //               clearInterval(countdown);
-  //               isShowing = false;
-  //             }
-  //           }
-  //         ]
-  //       });
-  //       alert.present();
-  //     }
-  //
-  //     notiCount = records.length;
-  //   });
-  // }
-  //
-  // unSubNoti() {
-  //   if (this.notiSubcriber) {
-  //     this.notiSubcriber.unsubscribe();
-  //   }
-  // }
+  subNoti() {
+    let isShowing = false;
+    let notiCount = 0;
+    let alert;
+    // subscribe to notifications
+    this.notiSubcriber = this.notificationProvider.all().subscribe(records => {
+      // Only listen for new notifcation
+
+      if (records.length > notiCount && !isShowing) {
+        isShowing = true;
+        // show the notifications
+        let timerCountDown = this.timerCount;
+        let countdown = setInterval(function () {
+        	if (timerCountDown > 0) {
+        		timerCountDown--;
+        	} else {
+        		clearInterval(countdown);
+        		 alert.dismiss();
+             isShowing = false;
+        	}
+        }, 1000);
+
+        alert = this.alertCtrl.create({
+          title: 'Nueva Orden!',
+          subTitle: 'Hay ordenes que han sido creadas.',
+          buttons: [
+            {
+              text: 'Ver Orden',
+              handler: data => {
+                this.nav.setRoot(OrderPage);
+                // remove this notifications
+                this.notificationProvider.removeAll(records);
+                clearInterval(countdown);
+                isShowing = false;
+              }
+            },
+            {
+              text: 'Cerrar',
+              handler: data => {
+                this.notificationProvider.removeAll(records);
+                clearInterval(countdown);
+                isShowing = false;
+              }
+            }
+          ]
+        });
+        alert.present();
+      }
+
+      notiCount = records.length;
+    });
+  }
+
+  unSubNoti() {
+    if (this.notiSubcriber) {
+      this.notiSubcriber.unsubscribe();
+    }
+  }
 
   openPage(page) {
     // Reset the content nav to have just this page
