@@ -3,6 +3,8 @@ import { NavController, ViewController, NavParams, AlertController } from 'ionic
 import { OrderProvider } from "../../providers/order/order";
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
+import Swal from 'sweetalert2'
+declare let swal: any;
 
 
 /*
@@ -23,15 +25,26 @@ import { Order } from "../../models/order";
      public alertCtrl: AlertController, public orderProvider: OrderProvider, public tableOpeningProvider: TableMovementsProvider) {
        this.order = navParams.get('order');
        this.closed=false;
+       this.setClosedVariable();
+     }
+
+     setClosedVariable(){
        if(this.order.tableOpeningId && this.order.takeAwayHour=="Resto"){
-         this.tableOpeningProvider.getIfTableOpeningIsClosed(this.order.tableOpeningId).subscribe(tOpening => {
-           if(tOpening.closed){
+         this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).take(1).subscribe(tOpening => {
              this.closed = tOpening.closed;
-           }
+             console.log("entro veces",tOpening.closed);
          });
        }
      }
-
+     checkIfVariableClosedIsTrue(){
+       this.setClosedVariable();
+       if(this.closed){
+         console.log("HERE I AM");
+         return false;
+       }else{
+         return true;
+       }
+     }
      // dismiss modal
      dismiss() {
        this.viewCtrl.dismiss();
@@ -39,14 +52,18 @@ import { Order } from "../../models/order";
 
      // change status to preparando
      serve() {
-       this.orderProvider.updateStatus(this.order.id, 'preparando');
-       this.dismiss();
+       if(!this.checkIfVariableClosedIsTrue()){
+          this.orderProvider.updateStatus(this.order.id, 'preparando');
+          this.dismiss();
+       }
      }
 
      // change status to servido
      complete() {
-       this.orderProvider.updateStatus(this.order.id, 'servido');
-       this.dismiss();
+       if(!this.checkIfVariableClosedIsTrue()){
+         this.orderProvider.updateStatus(this.order.id, 'servido');
+         this.dismiss();
+       }
      }
 
      // cancel order
