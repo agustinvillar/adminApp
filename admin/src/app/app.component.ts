@@ -129,7 +129,10 @@ export class MyApp {
         //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
         this.userLoginSubscribeNotificationsAndBadges();
       });
-
+      events.subscribe('tableMovementUpdate', () => {
+        //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
+          this.updateBadge(RestoActivityPage);
+      });
       // listen for auth change
       userProvider.authenticated.subscribe(user => {
         if (user == AUTH_ERROR_NO_PERMISSION) {
@@ -181,8 +184,7 @@ export class MyApp {
   }
 
   userLoginSubscribeNotificationsAndBadges(){
-    this.badgeUpdate(this.orderProvider,OrderPage);
-    this.badgeUpdate(this.tableMovementsProvider,RestoActivityPage);
+    this.badgeUpdate(this.orderProvider, OrderPage);
     this.badgeUpdate(this.bookingProvider, BookingPage);
     //the first time it always loads with a 1 notification badge, so this is to fix that.
     if(this.firstLoad){
@@ -213,7 +215,6 @@ export class MyApp {
       }
     });
   }
-
   updateBadge(pageTitle){
     this.pages[this.findIndexOfPage(pageTitle)].count++;
   }
