@@ -39,7 +39,7 @@ export class CategoriesPage {
     this.categoryStore = storeProvider.getCategories();
     for(let cat of this.categoryStore){
       var count = 0;
-      itemProvider.findByCategory(cat.categoryId, cat.storeId).take(1).subscribe(items => {
+      itemProvider.findByCategory(cat.categoryId, cat.storeId).subscribe(items => {
       count = items.length;
       cat.itemCount = count;
         console.log("cat store count",count);
