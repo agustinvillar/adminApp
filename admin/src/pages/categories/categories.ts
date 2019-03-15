@@ -37,7 +37,14 @@ export class CategoriesPage {
       this.categorys = cats;
     });
     this.categoryStore = storeProvider.getCategories();
-
+    for(let cat of this.categoryStore){
+      var count = 0;
+      itemProvider.findByCategory(cat.categoryId, cat.storeId).take(1).subscribe(items => {
+      count = items.length;
+      cat.itemCount = count;
+        console.log("cat store count",count);
+     });
+    }
   }
   viewCat(cat) {
     this.nav.push(CategoryDetailPage, {category: cat});
