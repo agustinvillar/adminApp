@@ -3,8 +3,6 @@ import { NavController, ViewController, NavParams, AlertController } from 'ionic
 import { OrderProvider } from "../../providers/order/order";
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
-import Swal from 'sweetalert2'
-declare let swal: any;
 
 
 /*
