@@ -37,7 +37,6 @@ import { Order } from "../../models/order";
      checkIfVariableClosedIsTrue(){
        this.setClosedVariable();
        if(this.closed){
-         console.log("HERE I AM");
          return false;
        }else{
          return true;
@@ -67,7 +66,7 @@ import { Order } from "../../models/order";
      // cancel order
      cancel() {
        let alert = this.alertCtrl.create({
-         message: 'Seguro de canelar la orden?',
+         message: '¿Seguro que quiere canelar la orden?',
          buttons: [
            {
              text: 'No',
