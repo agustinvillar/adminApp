@@ -38,14 +38,17 @@
       <ion-col col-12 col-lg-6>
         <form [formGroup]="itemForm">
           <ion-list class="list-no-border list-form">
-            <ion-item>
+            <ion-item *ngIf="!isFromCategoryCreated">
               <ion-label>Categoría de Plato</ion-label>
-              <ion-select formControlName="category" [disabled] = "isFromCategoryCreated" [(ngModel)]="item.category" multiple="false"
+              <ion-select formControlName="category" [(ngModel)]="item.category" multiple="false"
                 okText="Ok" cancelText="Cancelar">
                 <ion-option *ngFor="let cat of totalCategories" [value] = "cat.name">
                   {{ cat.name }}
                 </ion-option>
               </ion-select>
+            </ion-item>
+            <ion-item *ngIf="isFromCategoryCreated">
+              <h2 >{{item.category}}</h2>
             </ion-item>
             <ion-item>
               <ion-input type="text" formControlName="name" [(ngModel)]="item.name" placeholder="Nombre para Mostrar"></ion-input>
