@@ -30,7 +30,6 @@ import { Order } from "../../models/order";
        if(this.order.tableOpeningId && this.order.takeAwayHour=="Resto"){
          this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).take(1).subscribe(tOpening => {
              this.closed = tOpening.closed;
-             console.log("entro veces",tOpening.closed);
          });
        }
      }
