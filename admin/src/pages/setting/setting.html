@@ -101,6 +101,12 @@
             <ion-input [(ngModel)]="restaurant.openTableMargin" type="number" oninput="this.value = Math.abs(this.value)" placeholder="Cantidad de Minutos" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
           </ion-item>
           <ion-item>
+            <ion-label stacked>Costo por cubiertos</ion-label>
+
+            <ion-input [(ngModel)]="restaurant.culteryPrice" type="number" [disabled] ="!restaurant.cultery" oninput="this.value = Math.abs(this.value)" placeholder="costo por cubiertos"></ion-input>
+            <ion-toggle [(ngModel)]="restaurant.cultery"></ion-toggle>
+          </ion-item>
+          <ion-item>
             <ion-label stacked>Métodos de Pago</ion-label>
             <ion-select [(ngModel)]="restaurant.payMethods" multiple="true"
               okText="Ok" cancelText="Cancelar">

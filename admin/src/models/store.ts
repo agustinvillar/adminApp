@@ -48,7 +48,9 @@ export class Store {
   payMethods?:Array<string>;
   publicInPlace?: string;
   moodInPlace?: string;
-  
+  cutlery?: boolean;
+  culteryPrice?:number;
+
   constructor() {
   }
 }
