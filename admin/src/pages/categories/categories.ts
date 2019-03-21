@@ -53,7 +53,7 @@ export class CategoriesPage {
   }
   viewCat(cat) {
     this.nav.push(CategoryDetailPage, {category: cat});
-    this.categoryStore = storeProvider.getCategories();
+    this.categoryStore = this.storeProvider.getCategories();
   }
 
   addCat() {
