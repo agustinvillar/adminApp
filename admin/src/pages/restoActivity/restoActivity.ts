@@ -8,6 +8,7 @@ import { Store } from "../../models/store";
 import { Table } from "../../models/table";
 import { TableOpening } from "../../models/tableOpening";
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
+import { NotificationBadgesProvider } from "../../providers/notificationBadges/notificationBadges";
 import { OrderPage } from '../order/order';
 import { Events } from 'ionic-angular';
 
@@ -29,11 +30,11 @@ export class RestoActivityPage {
 
 
   constructor(public nav: NavController, public reportProvider: ReportProvider,public events: Events,public tableMovementsProvider: TableMovementsProvider,
-    public modalCtrl: ModalController,public orderProvider: OrderProvider) {
+    public modalCtrl: ModalController,public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider) {
     // get data from firebase
+    notificationBadgesProvider.removeActivity();
     tableMovementsProvider.all().subscribe(movements => {
       this.tablesCollection = movements;
-      this.events.publish('tableMovementUpdate');
     });
     // TODO report by most sale item
   }

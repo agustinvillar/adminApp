@@ -14,6 +14,7 @@ import { ReportProvider } from "../report/report";
 import { CategoryProvider } from "../category/category";
 import { CategoryStoreProvider } from "../categoryStore/categoryStore";
 import { NewCategoryProvider } from "../newCategory/newCategory";
+import { NotificationBadgesProvider } from "../notificationBadges/notificationBadges";
 import { TableProvider } from "../table/table";
 import { TableMovementsProvider } from "../tableMovements/tableMovements";
 
@@ -39,7 +40,7 @@ export class UserProvider {
               public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
               public categoryProvider: CategoryProvider,public tableProvider: TableProvider,
               public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
-              public categoryStoreProvider: CategoryStoreProvider, public tableMovementsProvider: TableMovementsProvider) {
+              public categoryStoreProvider: CategoryStoreProvider, public tableMovementsProvider: TableMovementsProvider, public notificationBadgesProvider: NotificationBadgesProvider) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
   }
@@ -144,7 +145,7 @@ export class UserProvider {
           this.newCategoryProvider.init(user.storeId);
           this.categoryStoreProvider.init(user.storeId);
           this.tableProvider.init(user.storeId);
-          this.tableProvider.init(user.storeId);
+          this.notificationBadgesProvider.init(user.storeId);
           this.tableMovementsProvider.init(user.storeId);
           this.authenticated.next(user);
         }
@@ -171,6 +172,7 @@ export class UserProvider {
           this.newCategoryProvider.init(storeId);
           this.categoryStoreProvider.init(storeId);
           this.tableProvider.init(storeId);
+          this.notificationBadgesProvider.init(storeId);
           this.tableMovementsProvider.init(storeId);
           this.storeProvider.init(storeId, true);
         }
