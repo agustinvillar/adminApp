@@ -115,6 +115,10 @@ export class CategoryDetailPage {
           handler: () => {
             // remove item
             this.itemProvider.remove(item.id);
+            this.categoryStore.itemCount--;
+            if(this.categoryStore.itemCount==0){
+                this.nav.pop();
+            }
           }
         }, {
           text: 'Cancel',
