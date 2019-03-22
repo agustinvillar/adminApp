@@ -211,12 +211,7 @@ export class MyApp {
   // }
 
   updateBadge(){
-      console.log("noti provider", this.notificationBadgesProvider);
       this.notificationBadgesProvider.getCurrent().subscribe(x => {
-        console.log("que mierda devuelvo",x);
-        if(x==undefined|| x==null){
-            this.notificationBadgesProvider.createNew();
-        }
       this.pages[this.findIndexOfPage(OrderPage)].count = x.orders;
       this.pages[this.findIndexOfPage(RestoActivityPage)].count= x.tableActivity;
       this.pages[this.findIndexOfPage(BookingPage)].count= x.bookings;

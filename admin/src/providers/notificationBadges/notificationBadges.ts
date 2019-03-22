@@ -23,13 +23,6 @@ export class NotificationBadgesProvider {
   getCurrent(){
     return this.afs.doc<NotificationBadges>('notificationBadges/' + this.storeId).valueChanges();
   }
-  createNew(){
-    this.afs.collection<NotificationBadges>('notificationBadges/').doc(this.storeId).set({
-      orders:0,
-      tableActivity:0,
-      bookings:0
-    }, { merge: true });
-  }
 
 
   removeOrders() {
