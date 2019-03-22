@@ -52,7 +52,6 @@
     </ion-item>
   </ion-list>
 
-  <!--buttons-->
   <button ion-button block color="preparando" *ngIf="order.status == 'pendiente' && !closed" (click)="serve()">SERVIR</button>
   <button ion-button block color="servido" *ngIf="order.status == 'preparando' && !closed" (click)="complete()">COMPLETAR</button>
   <button ion-button block color="cancelado" *ngIf="!closed  &&  order.status == 'pendiente' || order.status == 'preparando'"
