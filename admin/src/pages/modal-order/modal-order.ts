@@ -33,14 +33,7 @@ import { Order } from "../../models/order";
          });
        }
      }
-     checkIfVariableClosedIsTrue(){
-       this.setClosedVariable();
-       if(this.closed){
-         return false;
-       }else{
-         return true;
-       }
-     }
+
      // dismiss modal
      dismiss() {
        this.viewCtrl.dismiss();
@@ -48,7 +41,7 @@ import { Order } from "../../models/order";
 
      // change status to preparando
      serve() {
-       if(!this.checkIfVariableClosedIsTrue()){
+       if(!this.closed){
           this.orderProvider.updateStatus(this.order.id, 'preparando');
           this.dismiss();
        }
@@ -56,7 +49,7 @@ import { Order } from "../../models/order";
 
      // change status to servido
      complete() {
-       if(!this.checkIfVariableClosedIsTrue()){
+       if(!this.closed){
          this.orderProvider.updateStatus(this.order.id, 'servido');
          this.dismiss();
        }
