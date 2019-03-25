@@ -48,7 +48,8 @@ export class Store {
   payMethods?:Array<string>;
   publicInPlace?: string;
   moodInPlace?: string;
-  
+  allowNotifications?:boolean;
+
   constructor() {
   }
 }
