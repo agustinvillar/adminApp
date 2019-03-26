@@ -54,14 +54,6 @@
       <span class="pull-left">Hora de Retiro</span>
       <span ion-text class="pull-right" color="secondary">{{ order.takeAwayHour }}</span>
     </ion-item>
-    <ion-item *ngIf="order.isBooking">
-      <span class="pull-left">Hora de Reserva</span>
-      <span ion-text class="pull-right" color="secondary">{{ order.takeAwayHour }}</span>
-    </ion-item>
-    <ion-item *ngIf="(order.address == 'Take Away') && (!order.isBooking)">
-      <span class="pull-left">Hora de Retiro</span>
-      <span ion-text class="pull-right" color="secondary">{{ order.takeAwayHour }}</span>
-    </ion-item>
     <ion-item>
       <h6>Servir en Mesa</h6>
       <p *ngIf="!order.isBooking"> {{ order.address }} </p>
