@@ -48,7 +48,8 @@
     </ion-item>
     <ion-item>
       <h6>Servir en Mesa</h6>
-      <p>{{ order.address }}</p>
+      <p *ngIf="!order.isBooking"> {{ order.address }} </p>
+      <p *ngIf="order.isBooking"> Reserva </p>
     </ion-item>
   </ion-list>
 
