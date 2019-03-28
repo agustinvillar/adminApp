@@ -313,7 +313,7 @@ exports.calRate = functions.firestore.document('items/{itemId}/reviews/{reviewId
     }
 
     itemDocRef.update({
-      rating: item.rating.toFixed(2),
+      rating: item.rating.toFixed(1),
       rateCount: item.rateCount
     });
 
@@ -329,7 +329,7 @@ exports.calRate = functions.firestore.document('items/{itemId}/reviews/{reviewId
       }
 
       storeDocRef.update({
-        rating: store.rating.toFixed(2),
+        rating: store.rating.toFixed(1),
         rateCount: store.rateCount
       });
     });
