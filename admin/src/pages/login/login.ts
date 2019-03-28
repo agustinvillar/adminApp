@@ -40,7 +40,7 @@ export class LoginPage {
     }, error => {
       this.loadingProvider.dismiss();
       let alert = this.alertCtrl.create({
-        message: error.message,
+        message: "La contraseña o email no son validos, o el usuario no existe",
         buttons: ['OK']
       });
       alert.present();
