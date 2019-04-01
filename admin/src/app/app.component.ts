@@ -29,6 +29,7 @@ import { SettingPage } from '../pages/setting/setting';
 import { User } from "../models/user";
 import { Order } from "../models/order";
 import { Events } from 'ionic-angular';
+import { Store } from '../models/store';
 import * as firebase from 'firebase';
 // end import pages
 @Component({
@@ -46,6 +47,7 @@ export class MyApp {
   public notiSubcriber: any;
   public user: User;
   public resto: any;
+  public restaurant: Store;
   public timerCount = SECONDS_TO_CLOSE_NOTIFICATION;
 
   //public store: Store;
@@ -129,6 +131,9 @@ export class MyApp {
         //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
         this.userLoginSubscribeNotificationsAndBadges();
       });
+      events.subscribe('notiAllowChange', () => {
+  this.checkIfUserAllowsNotifications();
+      })
 
       // listen for auth change
       userProvider.authenticated.subscribe(user => {
@@ -190,9 +195,25 @@ export class MyApp {
       this.pages[this.findIndexOfPage(RestoActivityPage)].count--;
       this.pages[this.findIndexOfPage(BookingPage)].count--;
       this.firstLoad = false;
+      this.storeProvider.get(this.user.storeId).take(1).subscribe(resto => {
+         this.resto = resto;
+         if(!this.resto.allowNotifications){
+           this.resto.allowNotifications = false;
+         }
+      });
     }
+    this.checkIfUserAllowsNotifications();
+  }
 
-    this.subNoti();
+  checkIfUserAllowsNotifications(){
+    this.storeProvider.get(this.user.storeId).take(1).subscribe(resto => {
+       this.resto = resto;
+      if(this.resto.allowNotifications){
+           this.subNoti();
+       }else{
+           this.unSubNoti();
+       }
+    });
   }
 
 // returns the index of the menu page
