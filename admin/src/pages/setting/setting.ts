@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ToastController } from 'ionic-angular';
+import { NavController, ToastController, AlertController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { Geolocation, Geoposition } from '@ionic-native/geolocation';
@@ -7,6 +7,7 @@ import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
 declare var google: any;
+import moment from 'moment';
 
 
 /*
@@ -25,7 +26,7 @@ export class SettingPage {
   notificationChange:boolean;
 
   constructor(public nav: NavController, public toastCtrl: ToastController,private geolocation: Geolocation,
-              public storeProvider: StoreProvider, public userProvider: UserProvider,public events: Events) {
+              public storeProvider: StoreProvider, public userProvider: UserProvider,public events: Events,public alertCtrl: AlertController) {
     this.restaurant = storeProvider.getCurrent();
     this.isSuper =false;
     userProvider.authenticated.subscribe(user => {
@@ -41,34 +42,44 @@ export class SettingPage {
     this.restaurant.lat = result.geometry.location.lat();
     this.restaurant.long = result.geometry.location.lng();
 }
+ checkIfTimeIsCorrect(){
+  let open = moment(this.restaurant.open);
+  let closes = moment(this.restaurant.closes);
+  let diference = closes.diff(open, 'hours');
+  return diference==0;
+}
 
   // save form
   save() {
-
-  let geocoder = new google.maps.Geocoder();
-  console.log('va a crear el coder');
-  let dirToQuery = this.restaurant.address + ','+ this.restaurant.city;
-  if (geocoder) {
-      geocoder.geocode({'address': dirToQuery}, (result, status) => {
-        this.restaurant.lat = result[0].geometry.location.lat();
-        this.restaurant.long = result[0].geometry.location.lng();
-
-        this.storeProvider.update(this.restaurant);
-        if(this.notificationChange != this.restaurant.allowNotifications){
-          this.events.publish('notiAllowChange');
-        }
-        let toast = this.toastCtrl.create({
-          message: 'Cambios Guardados!',
-          duration: 3000,
-          position: 'middle'
-        });
-        toast.present();
+    if(!this.checkIfTimeIsCorrect()){
+      let alert = this.alertCtrl.create({
+        title: 'Error',
+        subTitle: "La hora de cierre debe ser diferente a la hora de apertura",
+        buttons: ['OK']
       });
+      alert.present();
+    }else{
+      let geocoder = new google.maps.Geocoder();
+      console.log('va a crear el coder');
+      let dirToQuery = this.restaurant.address + ','+ this.restaurant.city;
+      if (geocoder) {
+        geocoder.geocode({'address': dirToQuery}, (result, status) => {
+          this.restaurant.lat = result[0].geometry.location.lat();
+          this.restaurant.long = result[0].geometry.location.lng();
 
-
-  }
-
-
+          this.storeProvider.update(this.restaurant);
+          if(this.notificationChange != this.restaurant.allowNotifications){
+            this.events.publish('notiAllowChange');
+          }
+          let toast = this.toastCtrl.create({
+            message: 'Cambios Guardados!',
+            duration: 3000,
+            position: 'middle'
+          });
+          toast.present();
+        });
+      }
+    }
   }
 
   // choose file for upload
