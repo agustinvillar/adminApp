@@ -40,7 +40,8 @@
     </ion-item>
     <ion-item>
       <h6 class="pull-left">TOTAL</h6>
-      <span class="pull-right">${{ order.total }}</span>
+      <span *ngIf="(order.status == 'cancelado')"class="pull-right">Cancelado</span>
+      <span *ngIf="(order.status != 'cancelado')"class="pull-right">${{ order.total }}</span>
     </ion-item>
     <ion-item>
       <span class="pull-left">Fecha Creación</span>

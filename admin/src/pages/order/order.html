@@ -28,7 +28,8 @@
             <h4 ion-text color="primary">#{{ order.orderNumber }}</h4></div>
           <div class="light-bg padding-xs">
             <span class="pull-left">TOTAL</span>
-            <strong class="pull-right">${{ order.total }}</strong>
+            <strong *ngIf="(order.status == 'cancelado')" class="pull-right">Cancelado</strong>
+            <strong *ngIf="(order.status != 'cancelado')" class="pull-right">${{ order.total }}</strong>
             <div class="clear"></div>
           </div>
         </div>
