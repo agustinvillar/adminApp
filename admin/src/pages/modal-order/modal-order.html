@@ -22,6 +22,10 @@
 <ion-content padding>
   <!-- order items -->
   <ion-list>
+    <ion-item *ngIf=" order.isBooking">
+      <h6 class="pull-left">N° DE RESERVA: </h6>
+      <span class="pull-right">#{{ order.bookingId }}</span>
+    </ion-item>
     <ion-item *ngFor="let item of order.items">
       <div>
         <span class="pull-left"><span ion-text color="primary">{{ item.name }} </span>x {{ item.quantity }}</span>
