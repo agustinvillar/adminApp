@@ -19,4 +19,5 @@ export class TableOpening {
   subTotal?: number;
   discountAmmount?: number;
   waiterNeeded?: boolean;
+  culteryPricePerHead?:number;
 }
