@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { NavController, ViewController, NavParams, AlertController } from 'ionic-angular';
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
+import * as moment from 'moment';
 
 
 /*
@@ -16,10 +17,12 @@ import { Order } from "../../models/order";
 })
 export class ModalOrderPage {
   order: Order;
+  takeAwayDate: string;
 
   constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
               public alertCtrl: AlertController, public orderProvider: OrderProvider) {
     this.order = navParams.get('order');
+    this.takeAwayDate = moment(this.order.takeAwayHour).format("HH:mm");
   }
 
   // dismiss modal

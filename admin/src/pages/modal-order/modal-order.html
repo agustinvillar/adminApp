@@ -45,8 +45,8 @@
       <span class="pull-left">Fecha Creación</span>
       <span ion-text class="pull-right" color="secondary">{{ order.createdAt | date: 'y/MM/d H:mm'}}</span>
     </ion-item>
-    <ion-item>
-      <span *ngIf="order.address=='Take Away'" class="pull-left">Hora de retiro de Take Away</span>
+    <ion-item *ngIf="order.address=='Take Away'">
+      <span class="pull-left">Hora de retiro de Take Away</span>
       <span ion-text class="pull-right" color="secondary">{{ order.takeAwayHour}}</span>
     </ion-item>
     <ion-item>
