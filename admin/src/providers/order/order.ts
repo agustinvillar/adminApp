@@ -35,6 +35,10 @@ export class OrderProvider {
       });
     });
   }
+
+  getTakeAwayTotal(){
+    
+  }
   getOrdersForTable(tableOpening: TableOpening){
     console.log("la orden me llega asi ", tableOpening);
     return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpening.id))

@@ -1,8 +1,10 @@
 import { Component } from '@angular/core';
 import { NavController, ViewController, NavParams, AlertController } from 'ionic-angular';
 import { OrderProvider } from "../../providers/order/order";
+import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
 import { Order } from "../../models/order";
 import * as moment from 'moment';
+import { Extra } from '../../models/extra';
 
 
 /*
@@ -18,11 +20,20 @@ import * as moment from 'moment';
 export class ModalOrderPage {
   order: Order;
   takeAwayDate: string;
+  takeAwayExtras: Array<Extra>;
+  takeAwayTotal: string;
 
   constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
-              public alertCtrl: AlertController, public orderProvider: OrderProvider) {
+              public alertCtrl: AlertController, public orderProvider: OrderProvider, public takeAwayOpeningProvider: TakeAwayOpeningProvider) {
     this.order = navParams.get('order');
     this.takeAwayDate = moment(this.order.takeAwayHour).format("HH:mm");
+    console.log(this.order.tableOpeningId);
+    takeAwayOpeningProvider.getExtras(this.order.tableOpeningId).then(result => {
+      this.takeAwayExtras = result;
+    });
+    takeAwayOpeningProvider.getTotalToPay(this.order.tableOpeningId).then(result => {
+      this.takeAwayTotal = result;
+    });
   }
 
   // dismiss modal

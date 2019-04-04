@@ -11,4 +11,6 @@ export class Order {
   createdAt?: number;
   updatedAt?: number;
   items: Array<CartItem>;
+  takeAwayHour?: string;
+  tableOpeningId?: string;
 }
