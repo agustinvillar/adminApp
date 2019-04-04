@@ -37,7 +37,7 @@
       </span>
       </div>
     </ion-item>
-    <ion-item *ngIf="takeAwayExtras!=null && takeAwayExtras">
+    <ion-item *ngIf="takeAwayExtras!=null && takeAwayExtras.length>0">
       <div *ngFor="let extra of takeAwayExtras">
         <span class="pull-left">{{ extra.name }} </span>
         <span class="pull-right">${{ extra.price }}</span>

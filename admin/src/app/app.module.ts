@@ -6,6 +6,7 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Geolocation } from '@ionic-native/geolocation';
 import { NativeGeocoder } from '@ionic-native/native-geocoder';
+import { HttpModule } from '@angular/http';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -103,6 +104,7 @@ import { ExtraPage } from '../pages/extra/extra';
     /* import pages */
   ],
   imports: [
+    HttpModule,
     BrowserModule,
     IonicModule.forRoot(MyApp),
     AngularFireModule.initializeApp(firebaseConfig),
