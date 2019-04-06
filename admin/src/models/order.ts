@@ -13,4 +13,5 @@ export class Order {
   tableOpeningId?: string;
   takeAwayHour?:string;
   items: Array<CartItem>;
+  isBooking: boolean;
 }

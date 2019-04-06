@@ -17,7 +17,13 @@ import { Order } from "../../models/order";
 })
 export class OrderPage {
   orders: Array<Order>;
+  filteredOrderList: Array<Order>;
+  filteredOrderListPend: Array<Order>;
+  filteredOrderListPrep: Array<Order>;
+  filteredOrderListServ: Array<Order>;
+  filteredOrderListCanc: Array<Order>;
   order:Order;
+  orderType: string;
 
   constructor(public nav: NavController,  public modalCtrl: ModalController, public navParams: NavParams,public orderProvider: OrderProvider) {
 
@@ -28,6 +34,7 @@ export class OrderPage {
     }
     orderProvider.all().subscribe(orders => {
       this.orders = orders;
+      this.filteredOrderList = orders;
     });
   }
 
@@ -36,4 +43,43 @@ export class OrderPage {
     let modal = this.modalCtrl.create(ModalOrderPage, {order: order});
     modal.present();
   }
+
+  segmentChanged() {
+    this.filteredOrderList = this.orders;
+    console.log('Segment changed', this.orderType);
+    if (this.orderType == "Mesas"){
+      this.filteredOrderList = this.orders.filter((order) => {
+        return (order.address != "Take Away");
+      });
+    }
+
+    if (this.orderType == "Take Away")
+      {
+        this.filteredOrderList = this.orders.filter((order) => {
+          return (order.isBooking == undefined && order.address == "Take Away");
+        });
+      }
+
+    if (this.orderType == "Reservas")
+      {
+        this.filteredOrderList = this.orders.filter((order) => {
+          return (order.isBooking == true);
+        });
+      }
+    }
+
+    generateSortedOrderLists(){
+      this.filteredOrderListPend = this.filteredOrderList.filter((order) => {
+        return (order.status = "pendiente");
+      });
+      this.filteredOrderListPrep = this.filteredOrderList.filter((order) => {
+        return (order.status = "preparando");
+      });
+      this.filteredOrderListServ = this.filteredOrderList.filter((order) => {
+        return (order.status = "servido");
+      });
+      this.filteredOrderListCanc = this.filteredOrderList.filter((order) => {
+        return (order.status = "cancelado");
+      });
+    }
 }
