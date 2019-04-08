@@ -26,8 +26,6 @@ export class ModalOrderPage {
   constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
               public alertCtrl: AlertController, public orderProvider: OrderProvider, public takeAwayOpeningProvider: TakeAwayOpeningProvider) {
     this.order = navParams.get('order');
-    this.takeAwayDate = moment(this.order.takeAwayHour).format("HH:mm");
-    console.log(this.order.tableOpeningId);
     takeAwayOpeningProvider.getExtras(this.order.tableOpeningId).then(result => {
       this.takeAwayExtras = result;
     });
