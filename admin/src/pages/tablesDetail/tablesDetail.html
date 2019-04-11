@@ -46,6 +46,11 @@
           <ion-toggle class="pull-right"[(ngModel)]="table.isBusy" (ionChange)="verifyRestoAvailability()"></ion-toggle>
           <div class="clear"></div>
         </div>
+        <ion-card *ngIf="table.qrCode">
+          <ngx-qrcode [qrc-value]="table.qrCode" style="height:100%;">
+         
+          </ngx-qrcode>
+        </ion-card>
       </ion-col>
     </ion-row>
   </ion-grid>

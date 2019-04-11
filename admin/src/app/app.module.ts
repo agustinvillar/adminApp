@@ -15,6 +15,7 @@ import { AngularFirestoreModule } from "angularfire2/firestore";
 
 // Import chart module
 import { ChartsModule } from 'ng2-charts';
+import { NgxQRCodeModule } from 'ngx-qrcode3';
 
 // import providers
 import { UserProvider } from '../providers/user/user';
@@ -109,6 +110,7 @@ import { ExtraPage } from '../pages/extra/extra';
     AngularFireDatabaseModule,
     AngularFireAuthModule,
     ChartsModule,
+    NgxQRCodeModule,
   ],
   bootstrap: [IonicApp],
   entryComponents: [
