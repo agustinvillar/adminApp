@@ -37,15 +37,28 @@ export class CategoriesPage {
       this.categorys = cats;
     });
     this.categoryStore = storeProvider.getCategories();
+    for(let cat of this.categoryStore){
+      var count = 0;
 
+      itemProvider.findByCategory(cat.categoryId, cat.storeId).subscribe(items => {
+      count = items.length;
+      cat.itemCount = count;
+      if(cat.itemCount==0){
+      storeProvider.removeCategory(cat);
+      this.categoryStore = storeProvider.getCategories();
+      console.log("mis categories", this.categoryStore);
+      }
+     });
+    }
   }
   viewCat(cat) {
     this.nav.push(CategoryDetailPage, {category: cat});
+    this.categoryStore = this.storeProvider.getCategories();
   }
 
   addCat() {
-  console.log(this.categorys);
     this.nav.push(ItemDetailPage, {categorys: this.categorys});
+    this.categoryStore = this.storeProvider.getCategories();
   }
 
   // show options
@@ -60,7 +73,9 @@ export class CategoriesPage {
             // remove category
             this.storeProvider.removeCategory(category).then(() => {
               this.itemProvider.removeByCategory(category.categoryId, category.storeId);
+              this.categoryStore = this.storeProvider.getCategories();
              });
+
           }
         }, {
           text: 'Cancelar',

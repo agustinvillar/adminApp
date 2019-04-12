@@ -112,8 +112,7 @@ export class StoreProvider {
   }
 
   removeCategory(category: CategoryStore){
-    console.log(this.currentStore);
-    this.currentStore.categoryStore = this.currentStore.categoryStore.filter(obj => obj !== category);
+    this.currentStore.categoryStore = this.currentStore.categoryStore.filter(obj => obj.categoryId !== category.categoryId);
     return this.update(this.currentStore);
   }
 

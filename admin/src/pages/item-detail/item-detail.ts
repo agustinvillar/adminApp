@@ -70,6 +70,10 @@ export class ItemDetailPage {
 
       this.totalCategories = navParams.get('categorys');
     }
+
+    if(this.isEditing|| this.isFromCategoryCreated) {
+      this.itemForm.removeControl('category');
+    }
   }
 
   // choose file for upload

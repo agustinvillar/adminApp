@@ -49,6 +49,11 @@ export class CategoryDetailPage {
       this.category = this.defaultCategory;
       this.category.storeId = this.storeProvider.getCurrent().id;
     }
+
+      itemProvider.findByCategory(this.categoryStore.categoryId, this.categoryStore.storeId).subscribe(items => {
+      this.categoryStore.itemCount = items.length;
+    });
+
   }
 
   // handle form submit
@@ -110,6 +115,10 @@ export class CategoryDetailPage {
           handler: () => {
             // remove item
             this.itemProvider.remove(item.id);
+            this.categoryStore.itemCount--;
+            if(this.categoryStore.itemCount==0){
+                this.nav.pop();
+            }
           }
         }, {
           text: 'Cancel',

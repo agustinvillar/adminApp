@@ -4,6 +4,7 @@ import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { Geolocation, Geoposition } from '@ionic-native/geolocation';
 import { Store } from "../../models/store";
+import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
 declare var google: any;
 
@@ -21,15 +22,19 @@ declare var google: any;
 export class SettingPage {
   restaurant: Store;
   isSuper:boolean;
+  notificationChange:boolean;
 
   constructor(public nav: NavController, public toastCtrl: ToastController,private geolocation: Geolocation,
-              public storeProvider: StoreProvider, public userProvider: UserProvider) {
+              public storeProvider: StoreProvider, public userProvider: UserProvider,public events: Events) {
     this.restaurant = storeProvider.getCurrent();
     this.isSuper =false;
     userProvider.authenticated.subscribe(user => {
       this.isSuper = user.isSuperUser;
     });
-
+    if(!this.restaurant.allowNotifications){
+      this.restaurant.allowNotifications = false;
+    }
+    this.notificationChange = this.restaurant.allowNotifications;
   }
 
   showResult(result) {
@@ -49,6 +54,9 @@ export class SettingPage {
         this.restaurant.long = result[0].geometry.location.lng();
 
         this.storeProvider.update(this.restaurant);
+        if(this.notificationChange != this.restaurant.allowNotifications){
+          this.events.publish('notiAllowChange');
+        }
         let toast = this.toastCtrl.create({
           message: 'Cambios Guardados!',
           duration: 3000,
@@ -56,6 +64,7 @@ export class SettingPage {
         });
         toast.present();
       });
+
 
   }
 
