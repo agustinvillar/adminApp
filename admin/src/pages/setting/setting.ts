@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ToastController } from 'ionic-angular';
+import { NavController, ToastController, AlertController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { Geolocation, Geoposition } from '@ionic-native/geolocation';
@@ -23,7 +23,7 @@ export class SettingPage {
   isSuper:boolean;
 
   constructor(public nav: NavController, public toastCtrl: ToastController,private geolocation: Geolocation,
-              public storeProvider: StoreProvider, public userProvider: UserProvider) {
+              public storeProvider: StoreProvider,public alertCtrl: AlertController, public userProvider: UserProvider) {
     this.restaurant = storeProvider.getCurrent();
     this.isSuper =false;
     userProvider.authenticated.subscribe(user => {
@@ -89,6 +89,23 @@ export class SettingPage {
       this.restaurant.openTableMargin = 120;
       }
     }
+  }
+
+  setMaxTa(number){
+    if(number){
+    this.restaurant.takeAwayMargin = parseInt(number);
+    if(this.restaurant.takeAwayMargin > 60){
+      this.restaurant.takeAwayMargin = 60;
+      }
+    }
+  }
+
+    marginTaInfo(){
+      let alert = this.alertCtrl.create({
+        message: 'El margen de entrega de Take Away se refiere al tiempo minimo necesario (en minutos) que el restaurante necesita para entregar un pedido. De forma que los clientes no puedan concretar una entrega antes de que haya pasado dicho tiempo',
+        buttons: ['OK']
+      });
+      return alert.present();
   }
 
 }

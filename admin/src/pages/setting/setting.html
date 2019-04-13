@@ -97,8 +97,13 @@
             <ion-input [(ngModel)]="restaurant.closedDay" placeholder="Ej.: Lunes"></ion-input>
           </ion-item>
           <ion-item>
-            <ion-label stacked>Margen de Apertura de Mesa</ion-label>
+            <ion-label stacked>Margen para aceptar aperturas de Mesa (hora cierre - minutos)</ion-label>
             <ion-input [(ngModel)]="restaurant.openTableMargin" type="number" oninput="this.value = Math.abs(this.value)" placeholder="Cantidad de Minutos" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked >Margen para entregar Take Away (hora actual + minutos)
+              <ion-icon name="information-circle" ></ion-icon></ion-label>
+            <ion-input [(ngModel)]="restaurant.takeAwayMargin" type="number" oninput="this.value = Math.abs(this.value)" placeholder="Cantidad de Minutos" (keyup)="setMaxTa(restaurant.takeAwayMargin)"></ion-input>
           </ion-item>
           <ion-item>
             <ion-label stacked>Métodos de Pago</ion-label>

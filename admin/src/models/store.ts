@@ -31,6 +31,7 @@ export class Store {
   feedbackCount?: number;
   rating?: number;
   openTableMargin?: number;
+  takeAwayMargin?: number;
   isFav?:boolean;
   categoryStore?: Array<CategoryStore>;
   tables?: Array<Table>;
@@ -48,7 +49,7 @@ export class Store {
   payMethods?:Array<string>;
   publicInPlace?: string;
   moodInPlace?: string;
-  
+
   constructor() {
   }
 }

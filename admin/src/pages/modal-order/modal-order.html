@@ -37,13 +37,24 @@
       </span>
       </div>
     </ion-item>
+    <ion-item *ngIf="takeAwayExtras!=null && takeAwayExtras.length>0">
+      <div *ngFor="let extra of takeAwayExtras">
+        <span class="pull-left">{{ extra.name }} </span>
+        <span class="pull-right">${{ extra.price }}</span>
+        <div class="clear"></div>
+      </div>
+    </ion-item>
     <ion-item>
       <h6 class="pull-left">TOTAL</h6>
-      <span class="pull-right">${{ order.total }}</span>
+      <span class="pull-right">${{ takeAwayTotal }}</span>
     </ion-item>
     <ion-item>
       <span class="pull-left">Fecha Creación</span>
       <span ion-text class="pull-right" color="secondary">{{ order.createdAt | date: 'y/MM/d H:mm'}}</span>
+    </ion-item>
+    <ion-item *ngIf="order.address=='Take Away'">
+      <span class="pull-left">Hora de retiro de Take Away</span>
+      <span ion-text class="pull-right" color="secondary">{{ order.takeAwayHour }}</span>
     </ion-item>
     <ion-item>
       <h6>Servir en Mesa</h6>

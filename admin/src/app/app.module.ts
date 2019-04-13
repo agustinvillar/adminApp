@@ -6,6 +6,7 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Geolocation } from '@ionic-native/geolocation';
 import { NativeGeocoder } from '@ionic-native/native-geocoder';
+import { HttpModule } from '@angular/http';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -24,6 +25,7 @@ import { CategoryStoreProvider } from '../providers/categoryStore/categoryStore'
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { TableProvider } from '../providers/table/table';
 import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
+import { TakeAwayOpeningProvider } from '../providers/takeAway/takeAway';
 import { BookingProvider } from '../providers/booking/booking';
 import { NotificationProvider } from '../providers/notification/notification';
 import { OrderProvider } from '../providers/order/order';
@@ -102,6 +104,7 @@ import { ExtraPage } from '../pages/extra/extra';
     /* import pages */
   ],
   imports: [
+    HttpModule,
     BrowserModule,
     IonicModule.forRoot(MyApp),
     AngularFireModule.initializeApp(firebaseConfig),
@@ -143,6 +146,7 @@ import { ExtraPage } from '../pages/extra/extra';
     NewCategoryProvider,
     TableProvider,
     TableMovementsProvider,
+    TakeAwayOpeningProvider,
     NotificationProvider,
     BookingProvider,
     OrderProvider,
