@@ -75,8 +75,8 @@ export class StoreProvider {
   }
 
   addTable(table: Table){
-
-    table.qrCode =this.currentStore.name + table.numberId;
+    table.qrCode = btoa(this.currentStore.id +"_"+ table.numberId);
+    console.log(atob(table.qrCode));
     this.currentStore.tables.push(table);
     this.currentStore.tables.sort((n1,n2) => n1.numberId - n2.numberId);
     return this.update(this.currentStore);
