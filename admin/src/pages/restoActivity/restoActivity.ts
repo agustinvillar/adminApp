@@ -32,6 +32,7 @@ export class RestoActivityPage {
   constructor(public nav: NavController, public reportProvider: ReportProvider,public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController,public events: Events) {
     // get data from firebase
+    this.tablesCollectionFamily =  tableMovementsProvider.getFamilyInitiated();
     events.subscribe('LoadedAllTableMovements', (movements) => {
       this.tablesCollectionFamily = movements;
     });

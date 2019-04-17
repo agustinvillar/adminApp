@@ -43,6 +43,10 @@ export class TableMovementsProvider {
     
   }
 
+  getFamilyInitiated(){
+    return this.tableOpeningFamilyArray;
+  }
+
 
 
   //create new booking
