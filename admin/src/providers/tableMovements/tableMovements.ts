@@ -4,30 +4,35 @@ import { TableOpening } from "../../models/tableOpening";
 import { Table } from "../../models/table";
 import { Store } from '../../models/store';
 import { StoreProvider } from "../store/store";
+import { OrderProvider } from "../../providers/order/order";
 import { Observable } from "rxjs/Observable";
 import moment from 'moment';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 @Injectable()
 export class TableMovementsProvider {
   private storeId: string;
   private tableOpened: TableOpening;
-  private tableOpeningCollection: AngularFirestoreCollection<TableOpening>;
+  private tableOpeningCollection: Array<TableOpening>;
+  private tableOpeningFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
   tablesOpening: Observable<TableOpening>;
   selectedTableOpening : TableOpening;
 
 
-  constructor(public afs: AngularFirestore,public storeProvider: StoreProvider) {
-
+  constructor(public afs: AngularFirestore,public storeProvider: StoreProvider,public orderProvider: OrderProvider) {
+    this.tableOpeningCollection = [];
   }
 
   // find orders by userId, sort by created time
   init(storeId) {
-
+    
 
     this.storeId = storeId;
-    this.tableOpeningCollection = this.afs.collection<TableOpening>('tableOpenings',
-      ref => ref.where('storeId', '==', storeId).orderBy('createdAt', 'desc'));
+    console.log("mi store id es", storeId);
+    this.tableOpeningFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
+    ref => ref.where('storeId', '==', storeId).orderBy('createdAt', 'desc'));
   }
+
 
 
   //create new booking
@@ -44,14 +49,30 @@ export class TableMovementsProvider {
   //     openedAt: createdAt
   //   });
   // }
+    getTableMovementsFromFamily(tableOpeningFamily:TableOpeningFamily){
+     for(let tofamily of tableOpeningFamily.tableOpenings){
+      this.tableOpeningCollection = [];
+      this.getIfTableOpeningFromOrder(tofamily.tableOpeningId).take(1).subscribe( res => {
+        this.orderProvider.getOrdersForTable(res).subscribe(orders => {
+          res.orders = orders;
+          this.tableOpeningCollection.push(res);
+        });
+      });
+     }
+    }
+
+    getTableMovements(){
+      return this.tableOpeningCollection;
+    }
+
   getIfTableOpeningFromOrder(tableOpeningId){
       return this.afs.doc<TableOpening>('tableOpenings/' + tableOpeningId).valueChanges();
     }
 
   all() {
-    return this.tableOpeningCollection.snapshotChanges().map(actions => {
+    return this.tableOpeningFamilyCollection.snapshotChanges().map(actions => {
       return actions.map(a =>  {
-        const data = a.payload.doc.data() as TableOpening;
+        const data = a.payload.doc.data() as TableOpeningFamily;
         const id = a.payload.doc.id;
         return {id, ...data};
       });

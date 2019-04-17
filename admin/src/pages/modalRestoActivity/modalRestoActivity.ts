@@ -4,6 +4,7 @@ import { TableMovementsProvider } from "../../providers/tableMovements/tableMove
 import { TableOpening } from "../../models/tableOpening";
 import { OrderPage } from '../order/order';
 import * as moment from 'moment';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 
 
@@ -18,21 +19,22 @@ import * as moment from 'moment';
   templateUrl: 'modalRestoActivity.html',
 })
 export class ModalRestoActivityPage {
-  tableOpening: TableOpening;
+  tableOpeningFamily: TableOpeningFamily;
   timeInTable = "01:25";
 
   constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
               public alertCtrl: AlertController, public tableMovementsProvider: TableMovementsProvider) {
-    this.tableOpening = navParams.get('tableOpening');
+    this.tableOpeningFamily = navParams.get('tableOpeningFamily');
+    this.tableOpeningFamily.tableOpeningsDetails = this.tableMovementsProvider.getTableMovements();
 
-    console.log("MI TABLE OPENING ORDERS UPDATED  ",this.tableOpening.orders);
+
 // Sets the Time in Table with how many hours passed since it opened
     var rightNow = moment();
     var endTime = rightNow;
-    if(this.tableOpening.closed){
-      var endTime = moment(this.tableOpening.closedAt, "DD-MM-YYYY HH:mm:ss");
+    if(this.tableOpeningFamily.closed){
+      var endTime = moment(this.tableOpeningFamily.closedAt, "DD-MM-YYYY HH:mm:ss");
     }
-    var startedAt =  moment(this.tableOpening.openedAt,"DD-MM-YYYY HH:mm:ss");
+    var startedAt =  moment(this.tableOpeningFamily.openedAt,"DD-MM-YYYY HH:mm:ss");
     var differenceInHours = (endTime.diff(startedAt, 'hours', true)).toFixed();
     var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true)%60).toFixed();
     if(Number(differenceInMinutes)<10){
@@ -47,7 +49,7 @@ export class ModalRestoActivityPage {
   }
 
   sendWaiter(){
-    this.tableOpening.waiterNeeded = false;
+    this.tableOpeningFamily.waiterNeeded = false;
     let alert = this.alertCtrl.create({
       title: 'Mesa Atendida',
       subTitle: 'Mozo enviado a mesa',
@@ -63,8 +65,8 @@ export class ModalRestoActivityPage {
   }
 
   goToOrders(order){
-      console.log("estoy en actividad y mi orden id es ",order.orderNumber );
     let data = {  'goToOrders': true, 'order': order};
+    
     this.viewCtrl.dismiss(data);
   }
 
