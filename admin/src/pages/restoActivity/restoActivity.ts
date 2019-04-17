@@ -8,6 +8,7 @@ import { Table } from "../../models/table";
 import { TableOpening } from "../../models/tableOpening";
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { OrderPage } from '../order/order';
+import { Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 /*
@@ -29,17 +30,17 @@ export class RestoActivityPage {
 
 
   constructor(public nav: NavController, public reportProvider: ReportProvider,public tableMovementsProvider: TableMovementsProvider,
-    public modalCtrl: ModalController) {
+    public modalCtrl: ModalController,public events: Events) {
     // get data from firebase
-    tableMovementsProvider.all().subscribe(movements => {
-      console.log("my movements", movements);
+    events.subscribe('LoadedAllTableMovements', (movements) => {
       this.tablesCollectionFamily = movements;
     });
+   
     // TODO report by most sale item
   }
 
-  async viewMovement(movement: TableOpeningFamily){
-    await this.tableMovementsProvider.getTableMovementsFromFamily(movement);
+ viewMovement(movement: TableOpeningFamily){
+
     let modal = this.modalCtrl.create(ModalRestoActivityPage, {tableOpeningFamily: movement});
     modal.onDidDismiss(data => {
         if (data != null){

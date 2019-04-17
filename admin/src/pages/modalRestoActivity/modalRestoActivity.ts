@@ -25,7 +25,6 @@ export class ModalRestoActivityPage {
   constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
               public alertCtrl: AlertController, public tableMovementsProvider: TableMovementsProvider) {
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
-    this.tableOpeningFamily.tableOpeningsDetails = this.tableMovementsProvider.getTableMovements();
 
 
 // Sets the Time in Table with how many hours passed since it opened

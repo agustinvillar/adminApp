@@ -7,6 +7,7 @@ import { StoreProvider } from "../store/store";
 import { OrderProvider } from "../../providers/order/order";
 import { Observable } from "rxjs/Observable";
 import moment from 'moment';
+import { Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 @Injectable()
@@ -15,22 +16,31 @@ export class TableMovementsProvider {
   private tableOpened: TableOpening;
   private tableOpeningCollection: Array<TableOpening>;
   private tableOpeningFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
+  private tableOpeningFamilyArray: Array<TableOpeningFamily>;
   tablesOpening: Observable<TableOpening>;
   selectedTableOpening : TableOpening;
 
 
-  constructor(public afs: AngularFirestore,public storeProvider: StoreProvider,public orderProvider: OrderProvider) {
+  constructor(public afs: AngularFirestore,public storeProvider: StoreProvider,public orderProvider: OrderProvider,public events: Events) {
     this.tableOpeningCollection = [];
   }
 
   // find orders by userId, sort by created time
   init(storeId) {
-    
-
     this.storeId = storeId;
     console.log("mi store id es", storeId);
-    this.tableOpeningFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
+     this.tableOpeningFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
     ref => ref.where('storeId', '==', storeId).orderBy('createdAt', 'desc'));
+    
+    this.all().subscribe(movements => {
+      console.log("my movements", movements);
+      this.tableOpeningFamilyArray = movements;
+      for(let mov of this.tableOpeningFamilyArray){
+        this.getTableMovementsFromFamily(mov);
+      }
+      this.events.publish('LoadedAllTableMovements',this.tableOpeningFamilyArray);
+    });
+    
   }
 
 
@@ -49,13 +59,15 @@ export class TableMovementsProvider {
   //     openedAt: createdAt
   //   });
   // }
+
+   
     getTableMovementsFromFamily(tableOpeningFamily:TableOpeningFamily){
      for(let tofamily of tableOpeningFamily.tableOpenings){
-      this.tableOpeningCollection = [];
-      this.getIfTableOpeningFromOrder(tofamily.tableOpeningId).take(1).subscribe( res => {
+      tableOpeningFamily.tableOpeningsDetails = [];
+      this.getIfTableOpeningFromOrder(tofamily.tableOpeningId).subscribe( res => {
         this.orderProvider.getOrdersForTable(res).subscribe(orders => {
           res.orders = orders;
-          this.tableOpeningCollection.push(res);
+          tableOpeningFamily.tableOpeningsDetails.push(res);
         });
       });
      }
