@@ -25,7 +25,6 @@ export class ModalRestoActivityPage {
   constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
               public alertCtrl: AlertController, public tableMovementsProvider: TableMovementsProvider) {
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
-    console.log("I got my table family",  this.tableOpeningFamily);
 
 
 // Sets the Time in Table with how many hours passed since it opened
@@ -41,6 +40,7 @@ export class ModalRestoActivityPage {
       differenceInMinutes="0"+differenceInMinutes;
     }
     this.timeInTable =  differenceInHours+":"+differenceInMinutes;
+   
   }
 
   // dismiss modal

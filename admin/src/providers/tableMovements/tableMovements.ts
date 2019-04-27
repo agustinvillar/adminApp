@@ -63,7 +63,6 @@ export class TableMovementsProvider {
     getTableMovementsFromFamily(tableOpeningFamily:TableOpeningFamily){
       tableOpeningFamily.tableOpeningsDetails = [];
      for(var i= 0; i<tableOpeningFamily.tableOpenings.length;i++){
-      console.log("estoy haciendo un push", i);
       this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).subscribe( res => {
         this.tableMomvementFamilySubscription = this.orderProvider.getOrdersForTable(res).take(1).subscribe(orders => {
           res.orders = orders;

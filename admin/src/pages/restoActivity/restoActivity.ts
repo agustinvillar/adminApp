@@ -55,6 +55,5 @@ export class RestoActivityPage {
       modal.present();
       this.events.unsubscribe('GotAllTableMovementsFromFamily');
     });
-   
   }
 }
