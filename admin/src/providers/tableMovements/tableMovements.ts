@@ -9,6 +9,7 @@ import { Observable } from "rxjs/Observable";
 import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { Subscription } from 'rxjs/Subscription';
 
 @Injectable()
 export class TableMovementsProvider {
@@ -17,6 +18,7 @@ export class TableMovementsProvider {
   private tableOpeningCollection: Array<TableOpening>;
   private tableOpeningFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
   private tableOpeningFamilyArray: Array<TableOpeningFamily>;
+  private tableMomvementFamilySubscription: Subscription;
   tablesOpening: Observable<TableOpening>;
   selectedTableOpening : TableOpening;
 
@@ -28,19 +30,12 @@ export class TableMovementsProvider {
   // find orders by userId, sort by created time
   init(storeId) {
     this.storeId = storeId;
-    console.log("mi store id es", storeId);
      this.tableOpeningFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
     ref => ref.where('storeId', '==', storeId).orderBy('createdAt', 'desc'));
-    
     this.all().subscribe(movements => {
-      console.log("my movements", movements);
       this.tableOpeningFamilyArray = movements;
-      for(let mov of this.tableOpeningFamilyArray){
-        this.getTableMovementsFromFamily(mov);
-      }
       this.events.publish('LoadedAllTableMovements',this.tableOpeningFamilyArray);
     });
-    
   }
 
   getFamilyInitiated(){
@@ -66,15 +61,23 @@ export class TableMovementsProvider {
 
    
     getTableMovementsFromFamily(tableOpeningFamily:TableOpeningFamily){
-     for(let tofamily of tableOpeningFamily.tableOpenings){
       tableOpeningFamily.tableOpeningsDetails = [];
-      this.getIfTableOpeningFromOrder(tofamily.tableOpeningId).subscribe( res => {
-        this.orderProvider.getOrdersForTable(res).subscribe(orders => {
+     for(var i= 0; i<tableOpeningFamily.tableOpenings.length;i++){
+      console.log("estoy haciendo un push", i);
+      this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).subscribe( res => {
+        this.tableMomvementFamilySubscription = this.orderProvider.getOrdersForTable(res).take(1).subscribe(orders => {
           res.orders = orders;
-          tableOpeningFamily.tableOpeningsDetails.push(res);
         });
+        tableOpeningFamily.tableOpeningsDetails.push(res);
       });
+      if(i+1==tableOpeningFamily.tableOpenings.length){
+        this.events.publish("GotAllTableMovementsFromFamily", tableOpeningFamily);
+      }
      }
+    }
+
+    unsubscribeFromTableMovementFamily(){
+      this.tableMomvementFamilySubscription.unsubscribe();
     }
 
     getTableMovements(){

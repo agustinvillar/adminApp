@@ -35,21 +35,26 @@ export class RestoActivityPage {
     this.tablesCollectionFamily =  tableMovementsProvider.getFamilyInitiated();
     events.subscribe('LoadedAllTableMovements', (movements) => {
       this.tablesCollectionFamily = movements;
+      events.unsubscribe('LoadedAllTableMovements');
     });
-   
     // TODO report by most sale item
   }
 
- viewMovement(movement: TableOpeningFamily){
-
-    let modal = this.modalCtrl.create(ModalRestoActivityPage, {tableOpeningFamily: movement});
-    modal.onDidDismiss(data => {
-        if (data != null){
-          if (data.goToOrders == true){
-            this.nav.setRoot(OrderPage,{'order':data.order});
+ async viewMovement(movement: TableOpeningFamily){
+    this.tableMovementsProvider.getTableMovementsFromFamily(movement);
+    this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
+      console.log("I got this family",family);
+      let modal = this.modalCtrl.create(ModalRestoActivityPage, {tableOpeningFamily: family });
+      modal.onDidDismiss(data => {
+          if (data != null){
+            if (data.goToOrders == true){
+              this.nav.setRoot(OrderPage,{'order':data.order});
+            }
           }
-        }
-      });
-    modal.present();
+        });
+      modal.present();
+      this.events.unsubscribe('GotAllTableMovementsFromFamily');
+    });
+   
   }
 }

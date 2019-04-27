@@ -35,9 +35,9 @@
   <div class="clear"></div>
   <h5 style ="font-size: 1.1em; color: primary;">Pedidos</h5>
   <ion-list>
-    <ion-item *ngFor="let tableOpening of tableOpeningFamily.tableOpeningsDetails">
+    <ion-item *ngFor="let tableOpening of tableOpeningFamily.tableOpeningsDetails; let i = index">
         <ion-item *ngIf="tableOpeningFamily.tableOpeningsDetails.length>1">
-            <h5 style ="font-size: 1.1em; color: primary;">Persona: </h5>
+            <h5 style ="font-size: 1.1em; color: primary;">Persona: {{i+1}}</h5>
         </ion-item>
     <ion-item *ngFor="let order of tableOpening.orders" (click)="goToOrders(order)">
       <div>
@@ -78,7 +78,7 @@
 
     <ion-item>
       <h5 class="pull-left"><strong>TOTAL</strong></h5>
-      <span class="pull-right"><strong>${{ tableOpening.totalToPay}}</strong></span>
+      <span class="pull-right"><strong>${{ tableOpeningFamily.totalToPay}}</strong></span>
     </ion-item>
     <!-- <ion-item>
       <span class="pull-left">Fecha Creación</span>
