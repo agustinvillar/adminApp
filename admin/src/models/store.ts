@@ -15,6 +15,7 @@ export class Store {
   costPerPersonSign?: string;
   closes?: string;
   open?: string;
+  open24Hours?: boolean;
   openDay?: number;
   closesDay?: number;
   openNight?: number;
