@@ -43,7 +43,6 @@ export class RestoActivityPage {
  async viewMovement(movement: TableOpeningFamily){
     this.tableMovementsProvider.getTableMovementsFromFamily(movement);
     this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
-      console.log("I got this family",family);
       let modal = this.modalCtrl.create(ModalRestoActivityPage, {tableOpeningFamily: family });
       modal.onDidDismiss(data => {
           if (data != null){
