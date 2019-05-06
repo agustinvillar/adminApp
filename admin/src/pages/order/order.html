@@ -32,72 +32,158 @@
                       <ion-list-header>
                         <ion-label>Pendiente</ion-label>
                       </ion-list-header>
-                      <ion-item>Orden 1</ion-item>
-                      <ion-item>Orden 2</ion-item>
-                      <ion-item>Orden 3</ion-item>
-                      <ion-item>Orden 4</ion-item>
+                      <ion-card *ngFor="let order of filteredOrderListPend" (click)="viewOrder(order)"  id="Pend" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListPend">
+                          <div class="card" >
+                              <div class="padding-xs">
+                                <ion-badge color="{{ order.status }}">
+                                  {{ order.status }}
+                                </ion-badge>
+                                <h4 ion-text color="primary">#{{ order.orderNumber }}</h4>
+                                <ion-item *ngFor="let item of order.items">
+                                    <div >
+                                      <span class="pull-left" style=" word-wrap: break-word;  display:block; width:80px"><span ion-text color="primary" style=" word-wrap: break-word;  display:block; width:150px">{{ item.name }} </span>x {{ item.quantity }}</span>
+                                      <span class="pull-right" >${{ item.subTotal }}</span>
+                                      <div class="clear"></div>
+                                    </div>
+                                    <div class="text-sm" padding-left *ngIf="item.size">
+                                      {{ item.size.name }}
+                                    </div>
+                                    <div padding-left>
+                                      <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
+                                      <span ion-text color="light-dark" *ngIf="i > 0">,</span>
+                                      <span ion-text color="light-dark">{{ variation.name }}</span>
+                                    </span>
+                                    </div>
+                                  </ion-item></div>
+                              <div class="light-bg padding-xs">
+                                <span class="pull-left">TOTAL</span>
+                                <strong class="pull-right">${{ order.total }}</strong>
+                                <div class="clear"></div>
+                              </div>
+                            </div>
+                      </ion-card>
+                      
                     </ion-list>
               </div>
             </ion-col>
             <ion-col>
               <div>
-                  <ion-list>
+                  <ion-list >
                       <ion-list-header>
                         <ion-label>Preparado</ion-label>
                       </ion-list-header>
-                      <ion-item>Orden 1</ion-item>
-                      <ion-item>Orden 2</ion-item>
-                      <ion-item>Orden 3</ion-item>
-                      <ion-item>Orden 4</ion-item>
+                      <ion-card *ngFor="let order of filteredOrderListPrep" (click)="viewOrder(order)"  id="Prep" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListPrep">
+                          <div class="card">
+                              <div class="padding-xs">
+                                <ion-badge color="{{ order.status }}">
+                                  {{ order.status }}
+                                </ion-badge>
+                                <h4 ion-text color="primary">#{{ order.orderNumber }}</h4>
+                                <ion-item *ngFor="let item of order.items">
+                                    <div >
+                                      <span class="pull-left"><span ion-text color="primary" >{{ item.name }} </span>x {{ item.quantity }}</span>
+                                      <span class="pull-right" >${{ item.subTotal }}</span>
+                                      <div class="clear"></div>
+                                    </div>
+                                    <div class="text-sm" padding-left *ngIf="item.size">
+                                      {{ item.size.name }}
+                                    </div>
+                                    <div padding-left>
+                                      <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
+                                      <span ion-text color="light-dark" *ngIf="i > 0">,</span>
+                                      <span ion-text color="light-dark">{{ variation.name }}</span>
+                                    </span>
+                                    </div>
+                                  </ion-item></div>
+                              <div class="light-bg padding-xs">
+                                <span class="pull-left">TOTAL</span>
+                                <strong class="pull-right">${{ order.total }}</strong>
+                                <div class="clear"></div>
+                              </div>
+                            </div>
+                      </ion-card>
                     </ion-list>
               </div>
             </ion-col>
             <ion-col>
               <div>
-                  <ion-list>
+                  <ion-list id="Serv" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListServ">
                       <ion-list-header>
                         <ion-label>Servido</ion-label>
                       </ion-list-header>
-                      <ion-item>Orden 1</ion-item>
-                      <ion-item>Orden 2</ion-item>
-                      <ion-item>Orden 3</ion-item>
-                      <ion-item>Orden 4</ion-item>
+                      <ion-card *ngFor="let order of filteredOrderListServ" (click)="viewOrder(order)">
+                          <div class="card" >
+                              <div class="padding-xs">
+                                <ion-badge color="{{ order.status }}">
+                                  {{ order.status }}
+                                </ion-badge>
+                                <h4 ion-text color="primary">#{{ order.orderNumber }}</h4>
+                                <ion-item *ngFor="let item of order.items">
+                                    <div >
+                                      <span class="pull-left"><span ion-text color="primary" >{{ item.name }} </span>x {{ item.quantity }}</span>
+                                      <span class="pull-right" >${{ item.subTotal }}</span>
+                                      <div class="clear"></div>
+                                    </div>
+                                    <div class="text-sm" padding-left *ngIf="item.size">
+                                      {{ item.size.name }}
+                                    </div>
+                                    <div padding-left>
+                                      <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
+                                      <span ion-text color="light-dark" *ngIf="i > 0">,</span>
+                                      <span ion-text color="light-dark">{{ variation.name }}</span>
+                                    </span>
+                                    </div>
+                                  </ion-item>
+                              </div>
+                              <div class="light-bg padding-xs">
+                                <span class="pull-left">TOTAL</span>
+                                <strong class="pull-right">${{ order.total }}</strong>
+                                <div class="clear"></div>
+                              </div>
+                            </div>
+                      </ion-card>
                     </ion-list>
               </div>
             </ion-col>
             <ion-col>
                 <div>
-                    <ion-list>
+                    <ion-list  id="Canc" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListCanc">
                         <ion-list-header>
                           <ion-label>Cancelado</ion-label>
                         </ion-list-header>
-                        <ion-item>Orden 1</ion-item>
-                        <ion-item>Orden 2</ion-item>
-                        <ion-item>Orden 3</ion-item>
-                        <ion-item>Orden 4</ion-item>
+                        <ion-card *ngFor="let order of filteredOrderListCanc" (click)="viewOrder(order)">
+                            <div class="card" >
+                                <div class="padding-xs">
+                                  <ion-badge color="{{ order.status }}">
+                                    {{ order.status }}
+                                  </ion-badge>
+                                  <h4 ion-text color="primary">#{{ order.orderNumber }}</h4>
+                                  <ion-item *ngFor="let item of order.items">
+                                      <div >
+                                        <span class="pull-left"><span ion-text color="primary" >{{ item.name }} </span>x {{ item.quantity }}</span>
+                                        <span class="pull-right" >${{ item.subTotal }}</span>
+                                        <div class="clear"></div>
+                                      </div>
+                                      <div class="text-sm" padding-left *ngIf="item.size">
+                                        {{ item.size.name }}
+                                      </div>
+                                      <div padding-left>
+                                        <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
+                                        <span ion-text color="light-dark" *ngIf="i > 0">,</span>
+                                        <span ion-text color="light-dark">{{ variation.name }}</span>
+                                      </span>
+                                      </div>
+                                    </ion-item>
+                                </div>
+                                <div class="light-bg padding-xs">
+                                  <span class="pull-left">TOTAL</span>
+                                  <strong class="pull-right">${{ order.total }}</strong>
+                                  <div class="clear"></div>
+                                </div>
+                              </div>
+                        </ion-card>
                       </ion-list>
                 </div>
               </ion-col>
           </ion-row>
       </ion-grid>
-
-
-  <ion-grid>
-    <ion-row>
-      <ion-col col-6 col-sm-4 col-md-3 col-lg-3 *ngFor="let order of filteredOrderList" (click)="viewOrder(order)">
-        <div class="card">
-          <div class="padding-xs">
-            <ion-badge color="{{ order.status }}">
-              {{ order.status }}
-            </ion-badge>
-            <h4 ion-text color="primary">#{{ order.orderNumber }}</h4></div>
-          <div class="light-bg padding-xs">
-            <span class="pull-left">TOTAL</span>
-            <strong class="pull-right">${{ order.total }}</strong>
-            <div class="clear"></div>
-          </div>
-        </div>
-      </ion-col>
-    </ion-row>
-  </ion-grid>
-</ion-content>  

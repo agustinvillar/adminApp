@@ -12,6 +12,8 @@ import { AngularFireModule } from 'angularfire2';
 import { AngularFireDatabaseModule } from 'angularfire2/database';
 import { AngularFireAuthModule } from 'angularfire2/auth';
 import { AngularFirestoreModule } from "angularfire2/firestore";
+import { DragulaModule } from 'ng2-dragula';
+import { DragulaService } from 'ng2-dragula';
 
 // Import chart module
 import { ChartsModule } from 'ng2-charts';
@@ -109,6 +111,7 @@ import { ExtraPage } from '../pages/extra/extra';
     AngularFireDatabaseModule,
     AngularFireAuthModule,
     ChartsModule,
+    DragulaModule
   ],
   bootstrap: [IonicApp],
   entryComponents: [
@@ -154,7 +157,8 @@ import { ExtraPage } from '../pages/extra/extra';
     LoadingProvider,
     ToastProvider,
     ExtraProvider,
-    NativeGeocoder
+    NativeGeocoder,
+    DragulaService,
 
     /* import services */
   ]
