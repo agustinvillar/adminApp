@@ -66,7 +66,7 @@ export class MyApp {
       component: HomePage
     },
     {
-      title: 'Abrir/Cerrar Restaurante',
+      title: 'Calendario de Restaurante',
       icon: 'ios-home-outline',
       count: 0,
       component: AvailabilityPage
