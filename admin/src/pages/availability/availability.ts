@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ModalController,ActionSheetController } from 'ionic-angular';
+import { NavController, ModalController,ActionSheetController, ToastController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { CalendarComponentOptions } from 'ion2-calendar'
@@ -23,7 +23,7 @@ export class AvailabilityPage {
   };
 
   constructor(public nav: NavController,  public modalCtrl: ModalController, public storeProvider: StoreProvider,
-    public actionSheetCtrl: ActionSheetController) {
+    public toastCtrl: ToastController, public actionSheetCtrl: ActionSheetController) {
     // get data from firebase
     this.resto = this.storeProvider.getCurrent();
     if(this.resto.closedDays){
@@ -35,9 +35,15 @@ export class AvailabilityPage {
   }
   saveCalendar(){
 
-    if(this.resto.closedDays){
+    if(this.dateMulti){
         this.resto.closedDays = this.dateMulti;
         }
         this.storeProvider.update(this.resto);
+        let toast = this.toastCtrl.create({
+            message: 'Cambios Guardados!',
+            duration: 3000,
+            position: 'middle'
+          });
+          toast.present();
   }
 }
