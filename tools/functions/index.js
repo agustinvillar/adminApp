@@ -25,7 +25,7 @@ const spawn = require('child-process-promise').spawn;
 const path = require('path');
 const os = require('os');
 const fs = require('fs');
-
+const mp = require('mercadopago');
 // Thumbnail size
 const THUMB_MAX_HEIGHT = 256; // Max height and width of the thumbnail in pixels.
 const THUMB_MAX_WIDTH = 512;
@@ -395,3 +395,37 @@ exports.calOrder = functions.firestore.document('tableOpenings/{id}').onCreate(f
   }, {merge: true});
 
 });
+
+mercadopago.configure({
+  sandbox: true,
+  access_token: 'ACCESS_TOKEN'
+});
+
+//TODO: agregar un trigger en un post.
+function crearCliente(cardToken, customerEmail) {
+  customer_data = { "email" : customerEmail }
+  mercadopago.customers.create(customer_data).then(function (customer) {
+
+    card_data = {
+      "token": cardToken,
+      "customer": customer.id
+    }
+  
+    mercadopago.cards.create(card_data).then(function (card) {
+  
+    }).catch(function (error) {
+      switch (error) {
+        case 100: console.log("Las credenciales son requeridas.");
+        case 101: console.log("El cliente ya existe.")
+        // ...
+      }
+    });
+  
+  }).catch(function (error) {
+      switch(error) {
+        case 100: console.log("Las credenciales son requeridas.");
+        case 101: console.log("El cliente ya existe.")
+        // ...
+      }
+  });
+};
