@@ -23,21 +23,34 @@
         <ion-segment-button value="Reservas">
             <ion-label>Orden en Reserva</ion-label>
           </ion-segment-button>
-      </ion-segment>
+      </ion-segment >
+
+    </div>
+    <div style="width:100%;  display: flex;"  class="orderHeader">
+        <ion-badge color="pendiente" style="width:25%;">
+            Pendiente
+          </ion-badge>
+          <ion-badge color="preparando" style="width:25%;">
+              Preparando
+            </ion-badge>
+            <ion-badge color="servido" style="width:25%;">
+                Servido
+              </ion-badge>
+        <ion-badge color="cancelado" style="width:25%;">
+            Cancelado
+          </ion-badge>
+
     </div>
       <br>
       <ion-grid>
           <ion-row>
             <ion-col>
               <div>
-                  <ion-list>
-                      <ion-list-header class="orderHeader">
-                          <ion-badge color="pendiente">
-                              Pendiente
-                            </ion-badge>
-                      </ion-list-header>
-                      <ion-card *ngFor="let order of filteredOrderListPend" (click)="viewOrder(order)"  id="Pend" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListPend">
-                          <div class="card" >
+                  <ion-list id="Pend" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListPend">
+
+
+                      <ion-card *ngFor="let order of filteredOrderListPend" (click)="viewOrder(order)"  [attr.data-id]="order.id" >
+                          <div class="cardDiv" >
                               <div class="padding-xs">
                                 <h4 ion-text color="primary">#{{ order.orderNumber }}</h4>
                                 <ion-item *ngFor="let item of order.items">
@@ -69,14 +82,13 @@
             </ion-col>
             <ion-col>
               <div>
-                  <ion-list >
-                      <ion-list-header class="orderHeader">
-                          <ion-badge color="preparando">
-                              Preparando
-                            </ion-badge>
-                      </ion-list-header>
-                      <ion-card *ngFor="let order of filteredOrderListPrep" (click)="viewOrder(order)"  id="Prep" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListPrep">
-                          <div class="card">
+                  <ion-list id="Prep" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListPrep">
+                      <ion-card *ngIf="emptyPrep">
+                          <ion-label style="color:darkslategrey; text-align: center">Arrastre pedidos aqui!</ion-label>
+  
+                      </ion-card>
+                      <ion-card *ngFor="let order of filteredOrderListPrep" (click)="viewOrder(order)"  [attr.data-id]="order.id">
+                          <div class="cardDiv">
                               <div class="padding-xs">
 
                                 <h4 ion-text color="primary">#{{ order.orderNumber }}</h4>
@@ -109,13 +121,11 @@
             <ion-col>
               <div>
                   <ion-list id="Serv" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListServ">
-                      <ion-list-header class="orderHeader">
-                          <ion-badge color="servido">
-                              Servido
-                            </ion-badge>
-                      </ion-list-header>
-                      <ion-card *ngFor="let order of filteredOrderListServ" (click)="viewOrder(order)">
-                          <div class="card" >
+                      <ion-card *ngIf="emptyServe">
+                          <ion-label style="color:darkslategrey; text-align: center">Arrastre pedidos aqui!</ion-label>
+                      </ion-card>
+                      <ion-card *ngFor="let order of filteredOrderListServ" (click)="viewOrder(order)"[attr.data-id]="order.id">
+                          <div class="cardDiv" >
                               <div class="padding-xs">
                                
                                 <h4 ion-text color="primary">#{{ order.orderNumber }}</h4>
@@ -149,13 +159,12 @@
             <ion-col>
                 <div>
                     <ion-list  id="Canc" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListCanc">
-                        <ion-list-header class="orderHeader">
-                            <ion-badge color="cancelado">
-                                Cancelado
-                              </ion-badge>
-                        </ion-list-header>
-                        <ion-card *ngFor="let order of filteredOrderListCanc" (click)="viewOrder(order)">
-                            <div class="card" >
+                        <ion-card *ngIf="emptyCanc">
+                            <ion-label style="color:darkslategrey; text-align: center">Arrastre pedidos aqui!</ion-label>
+    
+                        </ion-card>
+                        <ion-card *ngFor="let order of filteredOrderListCanc" (click)="viewOrder(order)" [attr.data-id]="order.id" >
+                            <div class="cardDiv" >
                                 <div class="padding-xs">
                                  
                                   <h4 ion-text color="primary">#{{ order.orderNumber }}</h4>

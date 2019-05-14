@@ -3,9 +3,10 @@ import { NavController, ModalController,NavParams } from 'ionic-angular';
 import { ModalOrderPage } from "../modal-order/modal-order";
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
-import { DragulaService } from 'ng2-dragula';
+import { DragulaService, Group } from 'ng2-dragula';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import dragula from 'dragula';
+
 
 /*
   Generated class for the LoginPage page.
@@ -20,48 +21,61 @@ import dragula from 'dragula';
 })
 export class OrderPage {
   orders: Array<Order>;
-  filteredOrderList: Array<Order>;
   filteredOrderListPend: Array<Order>;
   filteredOrderListPrep: Array<Order>;
   filteredOrderListServ: Array<Order>;
   filteredOrderListCanc: Array<Order>;
+  emptyPrep:boolean;
+  emptyServe:boolean;
+  emptyCanc:boolean;
   order:Order;
   orderType: string;
   orderStatus: ["pendiente","preparando","servido","cancelado"];
   closed: boolean;
+  dragulaGroup: Group;
 
   constructor(public nav: NavController,  public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService,public tableOpeningProvider: TableMovementsProvider) {
-
+      this.filteredOrderListPend  = new Array<Order>();
+      this.filteredOrderListPrep  =new Array<Order>();
+      this. filteredOrderListServ  =new Array<Order>();
+      this.filteredOrderListCanc  =new Array<Order>();
     this.order = this.navParams.get('order');
     this.orderType = "Mesas";
     this.closed=false;
-    console.log("vengo de actividad y mi orden id es ",this.order );
     if(this.order){
         this.viewOrder(this.order);
     }
-    orderProvider.all().subscribe(orders => {
-      console.log("hello");
-      this.orders = orders;
-      this.filteredOrderList = orders;
-      this.generateSortedOrderLists();
-    });
 
+    this.orders = orderProvider.getOrdersMemory();
+    this.generateSortedOrderListsResto();
+    this.emptyPrep = this.filteredOrderListPrep.length == 0;
+    this.emptyServe = this.filteredOrderListServ.length == 0;
+    this.emptyCanc = this.filteredOrderListCanc.length == 0;
 
-
+    
       dragulaService.dropModel().subscribe((value) => {
-        if(value.target.id == "Prep"){
-          this.orderProvider.updateStatus(value.item.id, 'preparando');
-        }
+        let id = value.target.children[value.targetIndex].attributes[1].value;
+        this.emptyPrep = false;
+        console.log("como viene mi lista",value);
+        let prepLength = this.filteredOrderListPrep.length ;
+          if(value.target.id == "Prep"){
+            this.orderProvider.updateStatus(id, 'preparando');
+            this.emptyPrep = false;
+          }
           if(value.target.id == "Serv"){
-            this.orderProvider.updateStatus(value.item.id, 'servido');
+            this.orderProvider.updateStatus(id, 'servido');
+            this.emptyServe = false;
+            this.emptyPrep = value.source.children.length == 0 && value.source.id == "Prep";
           }
           if(value.target.id == "Canc"){
-            this.orderProvider.updateStatus(value.item.id, 'cancelado');
+            this.orderProvider.updateStatus(id, 'cancelado');
+            this.emptyCanc = false;
+            this.emptyPrep = value.source.children.length == 0 && value.source.id == "Prep";
           }
       });
-
-      dragulaService.createGroup('dragAndDropLists', {
+      this.dragulaService.destroy("dragAndDropLists");
+      this.dragulaGroup = dragulaService.createGroup('dragAndDropLists', {
         revertOnSpill: true,
           
           
@@ -71,9 +85,24 @@ export class OrderPage {
           }
           
        });
-     
+       orderProvider.subscribeToLastChild().subscribe( res => {
+        if(orderProvider.evaluateLastOrderAndUpdate(res[0])){
+          console.log("mi orderss", res[0]);
+
+          setTimeout(() => 
+          {
+            orderProvider.getByCreatedAtUser(res[0].userId).take(1).subscribe( order => {
+              this.orderProvider.addOrderMemory(order);
+              this.orders = orderProvider.getOrdersMemory();
+              this.segmentChanged();
+            });
+          },
+          500);
+        }
+      });
 
   }
+
 
   setClosedVariable(){
     if(this.order.tableOpeningId && this.order.takeAwayHour=="Resto"){
@@ -90,8 +119,6 @@ export class OrderPage {
   }
 
   segmentChanged() {
-    this.filteredOrderList = this.orders;
-    console.log('Segment changed', this.orderType);
     if (this.orderType == "Mesas"){
       this.generateSortedOrderListsResto();
     }
@@ -99,42 +126,29 @@ export class OrderPage {
     if (this.orderType == "Take Away")
       {
         this.generateSortedOrderListsTakeAway();
+        console.log("mi filter ta",this.filteredOrderListPend);
       }
 
     if (this.orderType == "Reservas")
       {
         this.generateSortedOrderListsBookings();
       }
+      this.emptyPrep = this.filteredOrderListPrep.length == 0;
+      this.emptyServe = this.filteredOrderListServ.length == 0;
+      this.emptyCanc = this.filteredOrderListCanc.length == 0;
     }
-
-
-    generateSortedOrderLists(){
-      this.filteredOrderListPend = this.orders.filter((order) => {
-        return (order.status == "pendiente");
-      });
-      this.filteredOrderListPrep =this.orders.filter((order) => {
-        return (order.status == "preparando");
-      });
-      this.filteredOrderListServ = this.orders.filter((order) => {
-        return (order.status == "servido");
-      });
-      this.filteredOrderListCanc = this.orders.filter((order) => {
-        return (order.status == "cancelado");
-      });
-    }
-
     generateSortedOrderListsTakeAway(){
       this.filteredOrderListPend = this.orders.filter((order) => {
-        return (order.status == "pendiente" && order.isBooking == undefined && order.address == "Take Away");
+        return (order.status == "pendiente" && order.isBooking == false && order.address == "Take Away");
       });
       this.filteredOrderListPrep =this.orders.filter((order) => {
-        return (order.status == "preparando" && order.isBooking == undefined && order.address == "Take Away");
+        return (order.status == "preparando" && order.isBooking == false && order.address == "Take Away");
       });
       this.filteredOrderListServ = this.orders.filter((order) => {
-        return (order.status == "servido" && order.isBooking == undefined && order.address == "Take Away");
+        return (order.status == "servido" && order.isBooking == false && order.address == "Take Away");
       });
       this.filteredOrderListCanc = this.orders.filter((order) => {
-        return (order.status == "cancelado" && order.isBooking == undefined && order.address == "Take Away");
+        return (order.status == "cancelado" && order.isBooking == false && order.address == "Take Away");
       });
     }
     generateSortedOrderListsResto(){

@@ -8,6 +8,7 @@ export class Order {
   address: string;
   status?: string;
   orderNumber?: string;
+  madeAt?: string;
   createdAt?: number;
   updatedAt?: number;
   tableOpeningId?: string;

@@ -12,9 +12,17 @@ page-order {
     margin-top:0%;
     height: 10%;
   }
-
+  .cardDiv{
+    border: 1px orangered solid;
+  }
+   #canc{
+    height: 100%!important; 
+    display: flex; 
+    flex-flow: column;
+   }
   .scroll-content{
     padding-top:0px!important;
+    height: 100%!important; 
   }
   .orderHeader{
     position: sticky; 
@@ -22,6 +30,7 @@ page-order {
     z-index: 5; 
     background-color: white; 
     padding:5px; 
+    flex-grow: 1;
   }
 }
 
