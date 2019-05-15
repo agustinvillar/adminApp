@@ -35,7 +35,14 @@ export class AvailabilityPage {
     }
   }
   saveCalendar(){
-
+    if(!this.resto.availability){
+      let day = moment(moment().format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+      this.bookingProvider.getBookingsForDay(day).take(1).subscribe( bookings => {
+        for(let book of bookings){
+          this.bookingProvider.cancelBooking(book.id);
+        }
+    });
+    }
     if(this.dateMulti){
         this.resto.closedDays = this.dateMulti;
         }
