@@ -38,6 +38,18 @@ export class BookingProvider {
     return this.afs.doc('bookings/' + bookingId).update({'bookingState': 'cancelada'});
   }
 
+  getBookingsForDay(date){
+    let dateParsed = JSON.parse(JSON.stringify(date));
+    return this.afs.collection<Bookings>('bookings',
+    ref => ref.where('store.id', '==', this.storeId).where('bookingDate', '==', dateParsed)).snapshotChanges().map(actions => {
+      return actions.map(a =>  {
+        const data = a.payload.doc.data() as Bookings;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
+
   // mark order as reviewed
   confirmBooking(bookingId) {
     return this.afs.doc('bookings/' + bookingId).update({'bookingState': 'aceptada'});

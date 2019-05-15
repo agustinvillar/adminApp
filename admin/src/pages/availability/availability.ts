@@ -3,7 +3,8 @@ import { NavController, ModalController,ActionSheetController, ToastController }
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { CalendarComponentOptions } from 'ion2-calendar'
-
+import { BookingProvider } from '../../providers/booking/booking';
+import moment from 'moment';
 /*
   Generated class for the LoginPage page.
 
@@ -23,7 +24,7 @@ export class AvailabilityPage {
   };
 
   constructor(public nav: NavController,  public modalCtrl: ModalController, public storeProvider: StoreProvider,
-    public toastCtrl: ToastController, public actionSheetCtrl: ActionSheetController) {
+    public toastCtrl: ToastController, public actionSheetCtrl: ActionSheetController, private bookingProvider: BookingProvider) {
     // get data from firebase
     this.resto = this.storeProvider.getCurrent();
     if(this.resto.closedDays){
@@ -37,6 +38,14 @@ export class AvailabilityPage {
 
     if(this.dateMulti){
         this.resto.closedDays = this.dateMulti;
+        }
+        for(let mom of this.resto.closedDays){
+          let day = moment(mom, moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+          this.bookingProvider.getBookingsForDay(day).take(1).subscribe( bookings => {
+            for(let book of bookings){
+              this.bookingProvider.cancelBooking(book.id);
+            }
+          });
         }
         this.storeProvider.update(this.resto);
         let toast = this.toastCtrl.create({
