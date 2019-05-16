@@ -30,7 +30,7 @@ export class AvailabilityPage {
     if(this.resto.closedDays){
         this.dateMulti = this.resto.closedDays;
     }
-    if(!this.resto.availability){
+    if(this.resto.availability==undefined){
         this.resto.availability = true;
     }
   }
