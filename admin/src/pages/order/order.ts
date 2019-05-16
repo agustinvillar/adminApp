@@ -87,7 +87,7 @@ export class OrderPage {
        });
        orderProvider.subscribeToLastChild().subscribe( res => {
         if(orderProvider.evaluateLastOrderAndUpdate(res[0])){
-          console.log("mi orderss", res[0]);
+        
 
           setTimeout(() => 
           {
@@ -126,7 +126,6 @@ export class OrderPage {
     if (this.orderType == "Take Away")
       {
         this.generateSortedOrderListsTakeAway();
-        console.log("mi filter ta",this.filteredOrderListPend);
       }
 
     if (this.orderType == "Reservas")
@@ -141,9 +140,11 @@ export class OrderPage {
       this.filteredOrderListPend = this.orders.filter((order) => {
         return (order.status == "pendiente" && order.isBooking == false && order.address == "Take Away");
       });
+      this.orderByTakeAwayHour(this.filteredOrderListPend);
       this.filteredOrderListPrep =this.orders.filter((order) => {
         return (order.status == "preparando" && order.isBooking == false && order.address == "Take Away");
       });
+      this.orderByTakeAwayHour(this.filteredOrderListPrep);
       this.filteredOrderListServ = this.orders.filter((order) => {
         return (order.status == "servido" && order.isBooking == false && order.address == "Take Away");
       });
@@ -155,9 +156,11 @@ export class OrderPage {
       this.filteredOrderListPend = this.orders.filter((order) => {
         return (order.status == "pendiente" && order.address != "Take Away");
       });
+    
       this.filteredOrderListPrep =this.orders.filter((order) => {
         return (order.status == "preparando" && order.address != "Take Away");
       });
+     
       this.filteredOrderListServ = this.orders.filter((order) => {
         return (order.status == "servido" && order.address != "Take Away");
       });
@@ -169,14 +172,28 @@ export class OrderPage {
       this.filteredOrderListPend = this.orders.filter((order) => {
         return (order.status == "pendiente" && order.isBooking == true);
       });
+      this.orderByTakeAwayHour(this.filteredOrderListPend);
       this.filteredOrderListPrep =this.orders.filter((order) => {
         return (order.status == "preparando" && order.isBooking == true);
       });
+      this.orderByTakeAwayHour(this.filteredOrderListPrep);
       this.filteredOrderListServ = this.orders.filter((order) => {
         return (order.status == "servido" && order.isBooking == true);
       });
       this.filteredOrderListCanc = this.orders.filter((order) => {
         return (order.status == "cancelado" && order.isBooking == true);
+      });
+    }
+
+    orderByTakeAwayHour(list){
+     list.sort(function(a, b) {
+        if(a.takeAwayHour < b.takeAwayHour){
+          return -1;
+        }
+        if(a.takeAwayHour > b.takeAwayHour){
+          return 1;
+        }
+        return 0;
       });
     }
 }
