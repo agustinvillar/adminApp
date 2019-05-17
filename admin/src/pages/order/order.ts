@@ -33,6 +33,9 @@ export class OrderPage {
   orderStatus: ["pendiente","preparando","servido","cancelado"];
   closed: boolean;
   dragulaGroup: Group;
+  badgeTa: number = 0;
+  badgeTo: number = 0;
+  badgeBook: number = 0;
 
   constructor(public nav: NavController,  public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService,public tableOpeningProvider: TableMovementsProvider) {

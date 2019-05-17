@@ -15,13 +15,14 @@
   
     <ion-segment [(ngModel)]="orderType" (ionChange)="segmentChanged($event)" value = "Mesas">
         <ion-segment-button value="Mesas">
-          <ion-label>Mesas</ion-label>
+          <ion-label>Mesas</ion-label><ion-badge danger item-right *ngIf="badgeTo>0 && orderType!='Mesas'">{{ page.count }}</ion-badge>
+              Pendiente
         </ion-segment-button>
-        <ion-segment-button value="Take Away">
+        <ion-segment-button value="Take Away"><ion-badge danger item-right *ngIf="badgeTa>0 && orderType!='Take Away'">{{ page.count }}</ion-badge>
           <ion-label>Take Away</ion-label>
         </ion-segment-button>
         <ion-segment-button value="Reservas">
-            <ion-label>Orden en Reserva</ion-label>
+            <ion-label>Orden en Reserva</ion-label><ion-badge danger item-right *ngIf="badgeBook>0 && orderType!='Reservas'">{{ page.count }}</ion-badge>
           </ion-segment-button>
       </ion-segment >
 
