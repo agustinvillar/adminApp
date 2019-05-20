@@ -33,7 +33,7 @@ import { NotificationBadges } from "../models/notificationBadges";
 import { Order } from "../models/order";
 import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
-¿
+
 @Component({
   templateUrl: 'app.html',
   queries: {
