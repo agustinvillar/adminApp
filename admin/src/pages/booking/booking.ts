@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { NavController, ModalController,ActionSheetController } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
+import { NotificationBadgesProvider } from "../../providers/notificationBadges/notificationBadges";
 import { Bookings } from "../../models/bookings";
 
 /*
@@ -18,8 +19,9 @@ export class BookingPage {
   bookings: Array<Bookings>;
 
   constructor(public nav: NavController,  public modalCtrl: ModalController, public bookingProvider: BookingProvider,
-    public actionSheetCtrl: ActionSheetController) {
+    public actionSheetCtrl: ActionSheetController, public notificationBadgesProvider: NotificationBadgesProvider) {
     // get data from firebase
+    notificationBadgesProvider.removeBookings();
     bookingProvider.all().subscribe(bookings => {
       this.bookings = bookings;
     });

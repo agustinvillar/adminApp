@@ -28,6 +28,7 @@ import { TableMovementsProvider } from '../providers/tableMovements/tableMovemen
 import { TakeAwayOpeningProvider } from '../providers/takeAway/takeAway';
 import { BookingProvider } from '../providers/booking/booking';
 import { NotificationProvider } from '../providers/notification/notification';
+import { NotificationBadgesProvider } from "../providers/notificationBadges/notificationBadges";
 import { OrderProvider } from '../providers/order/order';
 import { ReportProvider } from '../providers/report/report';
 import { SettingProvider } from '../providers/setting/setting';
@@ -158,6 +159,7 @@ import { ExtraPage } from '../pages/extra/extra';
     LoadingProvider,
     ToastProvider,
     ExtraProvider,
+    NotificationBadgesProvider,
     NativeGeocoder
 
     /* import services */

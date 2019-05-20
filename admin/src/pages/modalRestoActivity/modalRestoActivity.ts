@@ -24,8 +24,6 @@ export class ModalRestoActivityPage {
   constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
               public alertCtrl: AlertController, public tableMovementsProvider: TableMovementsProvider) {
     this.tableOpening = navParams.get('tableOpening');
-
-    console.log("MI TABLE OPENING ORDERS UPDATED  ",this.tableOpening.orders);
 // Sets the Time in Table with how many hours passed since it opened
     var rightNow = moment();
     var endTime = rightNow;

@@ -14,6 +14,8 @@ import { StoreProvider } from "../providers/store/store";
 import { OrderProvider } from "../providers/order/order";
 import { TableMovementsProvider } from "../providers/tableMovements/tableMovements";
 import { BookingProvider } from "../providers/booking/booking";
+import { NotificationBadgesProvider } from "../providers/notificationBadges/notificationBadges";
+
 
 // import pages
 import { CategoriesPage } from '../pages/categories/categories';
@@ -27,10 +29,11 @@ import { LoginPage } from "../pages/login/login";
 import { SuperLoginPage } from "../pages/superLogin/superLogin";
 import { SettingPage } from '../pages/setting/setting';
 import { User } from "../models/user";
+import { NotificationBadges } from "../models/notificationBadges";
 import { Order } from "../models/order";
 import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
-// end import pages
+
 @Component({
   templateUrl: 'app.html',
   queries: {
@@ -40,7 +43,6 @@ import * as firebase from 'firebase';
 
 export class MyApp {
   public firstLoad: boolean;
-  public providerAllLenght:number;
   public rootPage: any;
   public nav: any;
   public notiSubcriber: any;
@@ -104,18 +106,14 @@ export class MyApp {
   constructor(platform: Platform, statusBar: StatusBar, splashScreen: SplashScreen, public alertCtrl: AlertController,public events: Events,
               public afAuth: AngularFireAuth, public userProvider: UserProvider,
               public notificationProvider: NotificationProvider,public storeProvider: StoreProvider,
-              public orderProvider: OrderProvider,public tableMovementsProvider: TableMovementsProvider,public bookingProvider: BookingProvider) {
+              public orderProvider: OrderProvider,public tableMovementsProvider: TableMovementsProvider,
+              public bookingProvider: BookingProvider, public notificationBadgesProvider: NotificationBadgesProvider) {
 
     platform.ready().then(() => {
 
-      // Okay, so the platform is ready and our plugins are available.
-      // Here you can do any higher level native things you might need.
       this.firstLoad = true;
       statusBar.styleDefault();
       splashScreen.hide();
-      if(!this.providerAllLenght){
-        this.providerAllLenght = 0;
-      }
       // check auth on init
       afAuth.authState.take(1).subscribe(authData => {
         // if user logged in
@@ -129,8 +127,6 @@ export class MyApp {
         //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
         this.userLoginSubscribeNotificationsAndBadges();
       });
-
-      // listen for auth change
       userProvider.authenticated.subscribe(user => {
         if (user == AUTH_ERROR_NO_PERMISSION) {
           // user has no admin permission
@@ -140,7 +136,6 @@ export class MyApp {
             buttons: ['OK']
           });
           alert.present();
-          // logout
           this.userProvider.logout();
         } else if (user) {
           this.user = user;
@@ -181,51 +176,26 @@ export class MyApp {
   }
 
   userLoginSubscribeNotificationsAndBadges(){
-    this.badgeUpdate(this.orderProvider,OrderPage);
-    this.badgeUpdate(this.tableMovementsProvider,RestoActivityPage);
-    this.badgeUpdate(this.bookingProvider, BookingPage);
-    //the first time it always loads with a 1 notification badge, so this is to fix that.
-    if(this.firstLoad){
-      this.pages[this.findIndexOfPage(OrderPage)].count--;
-      this.pages[this.findIndexOfPage(RestoActivityPage)].count--;
-      this.pages[this.findIndexOfPage(BookingPage)].count--;
-      this.firstLoad = false;
-    }
-
+    this.updateBadge();
     this.subNoti();
   }
 
-// returns the index of the menu page
   findIndexOfPage(pageName){
     return this.pages.map(function(page) {return page.component; }).indexOf(pageName);
   }
-
-//listens for changes in the providers of order,tablemovment, and booking to update notification badge
-  badgeUpdate(provider, pageTitle){
-    provider.all().subscribe(x => {
-      if(pageTitle == OrderPage){
-        if(this.providerAllLenght < x.length){
-            this.updateBadge(pageTitle);
-            this.providerAllLenght = x.length;
-        }
-      }else{
-          this.updateBadge(pageTitle);
-      }
+  updateBadge(){
+      this.notificationBadgesProvider.getCurrent().subscribe(x => {
+      this.pages[this.findIndexOfPage(OrderPage)].count = x.orders;
+      this.pages[this.findIndexOfPage(RestoActivityPage)].count= x.tableActivity;
+      this.pages[this.findIndexOfPage(BookingPage)].count= x.bookings;
     });
   }
 
-  updateBadge(pageTitle){
-    this.pages[this.findIndexOfPage(pageTitle)].count++;
-  }
-
-  // subscribe for notifications
   subNoti() {
     let isShowing = false;
     let notiCount = 0;
     let alert;
-    // subscribe to notifications
     this.notiSubcriber = this.notificationProvider.all().subscribe(records => {
-      // Only listen for new notifcation
 
       if (records.length > notiCount && !isShowing) {
         isShowing = true;
@@ -249,7 +219,6 @@ export class MyApp {
               text: 'Ver Orden',
               handler: data => {
                 this.nav.setRoot(OrderPage);
-                // remove this notifications
                 this.notificationProvider.removeAll(records);
                 clearInterval(countdown);
                 isShowing = false;
@@ -279,8 +248,6 @@ export class MyApp {
   }
 
   openPage(page) {
-    // Reset the content nav to have just this page
-    // we wouldn't want the back button to show in this scenario
     page.count = 0;
     this.nav.setRoot(page.component);
   }

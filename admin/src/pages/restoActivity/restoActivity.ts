@@ -8,7 +8,9 @@ import { Store } from "../../models/store";
 import { Table } from "../../models/table";
 import { TableOpening } from "../../models/tableOpening";
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
+import { NotificationBadgesProvider } from "../../providers/notificationBadges/notificationBadges";
 import { OrderPage } from '../order/order';
+import { Events } from 'ionic-angular';
 
 /*
  Generated class for the LoginPage page.
@@ -27,9 +29,10 @@ export class RestoActivityPage {
   selectedMovement: TableOpening;
 
 
-  constructor(public nav: NavController, public reportProvider: ReportProvider,public tableMovementsProvider: TableMovementsProvider,
-    public modalCtrl: ModalController,public orderProvider: OrderProvider) {
+  constructor(public nav: NavController, public reportProvider: ReportProvider,public events: Events,public tableMovementsProvider: TableMovementsProvider,
+    public modalCtrl: ModalController,public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider) {
     // get data from firebase
+    notificationBadgesProvider.removeActivity();
     tableMovementsProvider.all().subscribe(movements => {
       this.tablesCollection = movements;
     });

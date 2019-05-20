@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { NavController, ModalController,NavParams } from 'ionic-angular';
 import { ModalOrderPage } from "../modal-order/modal-order";
 import { OrderProvider } from "../../providers/order/order";
+import { NotificationBadgesProvider } from "../../providers/notificationBadges/notificationBadges";
 import { Order } from "../../models/order";
 
 /*
@@ -19,10 +20,11 @@ export class OrderPage {
   orders: Array<Order>;
   order:Order;
 
-  constructor(public nav: NavController,  public modalCtrl: ModalController, public navParams: NavParams,public orderProvider: OrderProvider) {
-
+  constructor(public nav: NavController,  public modalCtrl: ModalController, public navParams: NavParams,public orderProvider: OrderProvider
+  , public notificationBadgesProvider: NotificationBadgesProvider) {
+    notificationBadgesProvider.removeOrders();
     this.order = this.navParams.get('order');
-    console.log("vengo de actividad y mi orden id es ",this.order );
+
     if(this.order){
         this.viewOrder(this.order);
     }
