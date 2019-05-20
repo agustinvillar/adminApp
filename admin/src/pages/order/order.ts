@@ -67,9 +67,11 @@ export class OrderPage {
             this.emptyPrep = false;
           }
           if(value.target.id == "Serv"){
-            this.orderProvider.updateStatus(id, 'servido');
-            this.emptyServe = false;
-            this.emptyPrep = value.source.children.length == 0 && value.source.id == "Prep";
+            
+                this.orderProvider.updateStatus(id, 'servido');
+                this.emptyServe = false;
+                this.emptyPrep = value.source.children.length == 0 && value.source.id == "Prep";
+              
           }
           if(value.target.id == "Canc"){
             this.orderProvider.updateStatus(id, 'cancelado');
@@ -84,7 +86,7 @@ export class OrderPage {
           
         accepts: (el, target, source, sibling) => {
             // To avoid dragging from right to left container
-           return(source.id != "Canc" && source.id != "Serv" && target.id != "Pend");
+           return(source.id != "Canc" && source.id != "Serv" && target.id != "Pend" && !(source.id == "Prep" && this.emptyPrep));
           }
           
        });
