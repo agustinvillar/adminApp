@@ -29,7 +29,7 @@ export class OrderProvider {
     this.subscribeToLastChild().take(1).subscribe( res => {
       this.lastOrder = res[0];
     });
-    let today = moment().utcOffset(0);
+    let today = moment();
     today.set({hour:0,minute:0,second:0,millisecond:0})
     let date = JSON.parse(JSON.stringify(today));
    

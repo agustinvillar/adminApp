@@ -54,7 +54,7 @@
                           <div class="cardDiv" >
                               <div class="padding-xs">
                                 <h4 ion-text color="primary">#{{ order.orderNumber }}</h4>
-                                <h4 *ngIf="orderType == 'Take Away' " ion-text color="primary" style="float:right;">{{ order.takeAwayHour }}</h4>
+                                <h4 *ngIf="orderType == 'Take Away' || orderType== 'Reservas' " ion-text color="primary" style="float:right;">{{ order.takeAwayHour }}</h4>
                                 <ion-item *ngFor="let item of order.items" >
                                     <div >
                                      <span class="pull-left" ion-text color="primary" style="width: 60%;display: block;word-wrap: break-word;white-space: normal;">{{ item.name }} x {{ item.quantity }}</span> 
@@ -94,7 +94,7 @@
                               <div class="padding-xs">
 
                                 <h4 ion-text color="primary">#{{ order.orderNumber }}</h4>
-                                <h4 *ngIf="orderType == 'Take Away' " ion-text color="primary" style="float:right;">{{ order.takeAwayHour }}</h4>
+                                <h4 *ngIf="orderType == 'Take Away' || orderType== 'Reservas'  " ion-text color="primary" style="float:right;">{{ order.takeAwayHour }}</h4>
                                 <ion-item *ngFor="let item of order.items">
                                     <div >
                                         <span class="pull-left" ion-text color="primary" style="width: 60%;display: block;word-wrap: break-word;white-space: normal;">{{ item.name }} x {{ item.quantity }}</span> 
@@ -132,7 +132,7 @@
                               <div class="padding-xs">
                                
                                 <h4 ion-text color="primary">#{{ order.orderNumber }}</h4>
-                                <h4 *ngIf="orderType == 'Take Away' " ion-text color="primary" style="float:right;">{{ order.takeAwayHour }}</h4>
+                                <h4 *ngIf="orderType == 'Take Away' || orderType== 'Reservas'  " ion-text color="primary" style="float:right;">{{ order.takeAwayHour }}</h4>
                                 <ion-item *ngFor="let item of order.items">
                                     <div >
                                         <span class="pull-left" ion-text color="primary" style="width: 60%;display: block;word-wrap: break-word;white-space: normal;">{{ item.name }} x {{ item.quantity }}</span> 
@@ -172,7 +172,7 @@
                                 <div class="padding-xs">
                                  
                                   <h4 ion-text color="primary">#{{ order.orderNumber }}</h4>
-                                  <h4 *ngIf="orderType == 'Take Away' " ion-text color="primary" style="float:right;">{{ order.takeAwayHour }}</h4>
+                                  <h4 *ngIf="orderType == 'Take Away' || orderType== 'Reservas'  " ion-text color="primary" style="float:right;">{{ order.takeAwayHour }}</h4>
                                  
                                   <ion-item *ngFor="let item of order.items">
                                       <div >
