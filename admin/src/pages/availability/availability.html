@@ -19,8 +19,8 @@
       <ion-content padding>
        <p>Atencion, de proseguir el restaurante aparecera como cerrado y sin disponibilidad desde la aplicacion</p>
        <ion-item>
-            <<ion-label *ngIf="resto.availability"> Desactivar </ion-label>
-            <ion-label *ngIf="!resto.availability"> Activar </ion-label>
+            <<ion-label *ngIf="resto.availability"> El restaurante está abierto </ion-label>
+            <ion-label *ngIf="!resto.availability"> El restaurante está cerrado </ion-label>
             <ion-toggle [(ngModel)]="resto.availability"></ion-toggle> 
             
           </ion-item>
