@@ -69,13 +69,13 @@ export class OrderPage {
             
                 this.orderProvider.updateStatus(id, 'servido');
                 this.emptyServe = false;
-                this.emptyPrep = value.source.children.length == 0 && value.source.id == "Prep";
+                this.emptyPrep = value.source.children.length == 0;
               
           }
           if(value.target.id == "Canc"){
             this.orderProvider.updateStatus(id, 'cancelado');
             this.emptyCanc = false;
-            this.emptyPrep = value.source.children.length == 0 && value.source.id == "Prep";
+            this.emptyPrep = value.source.children.length == 0;
           }
       });
       this.dragulaService.destroy("dragAndDropLists");

@@ -38,44 +38,4 @@ import { Order } from "../../models/order";
      dismiss() {
        this.viewCtrl.dismiss();
      }
-
-     // change status to preparando
-     serve() {
-       if(!this.closed){
-          this.orderProvider.updateStatus(this.order.id, 'preparando');
-          this.dismiss();
-       }
-     }
-
-     // change status to servido
-     complete() {
-       if(!this.closed){
-         this.orderProvider.updateStatus(this.order.id, 'servido');
-         this.dismiss();
-       }
-     }
-
-     // cancel order
-     cancel() {
-       let alert = this.alertCtrl.create({
-         message: '¿Seguro que quiere canelar la orden?',
-         buttons: [
-           {
-             text: 'No',
-             role: 'cancel',
-             handler: () => {
-
-             }
-           },
-           {
-             text: 'Si',
-             handler: () => {
-               this.orderProvider.updateStatus(this.order.id, 'cancelado');
-               this.dismiss();
-             }
-           }
-         ]
-       });
-       alert.present();
-     }
    }
