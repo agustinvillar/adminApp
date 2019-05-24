@@ -60,8 +60,6 @@ export class OrderPage {
 
     
       dragulaService.dropModel().subscribe((value) => {
-        console.log("val", value);
-        console.log("vale", value.item);
         let id = value.item.id;
         this.emptyPrep = false;
         let prepLength = this.filteredOrderListPrep.length ;
@@ -97,7 +95,6 @@ export class OrderPage {
 
   subscribeToUpdated(){
     this.orderProvider.subscribeToLastUpdated().subscribe( res => {
-      console.log("Im entering");
       let myOrder = res[0];
       if(myOrder.orderNumber){
         this.orders = this.orderProvider.getOrdersMemory();
