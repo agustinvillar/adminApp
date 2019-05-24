@@ -50,7 +50,7 @@
                   <ion-list id="Pend" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListPend">
 
 
-                      <ion-card *ngFor="let order of filteredOrderListPend" (click)="viewOrder(order)"  [attr.data-id]="order.id" >
+                      <ion-card *ngFor="let order of filteredOrderListPend" (click)="viewOrder(order)" >
                           <div class="cardDiv" >
                               <div class="padding-xs">
                                 <h4 ion-text color="primary">#{{ order.orderNumber }}</h4>
@@ -89,7 +89,7 @@
                           <ion-label style="color:darkslategrey; text-align: center">Arrastre pedidos aqui!</ion-label>
   
                       </ion-card>
-                      <ion-card *ngFor="let order of filteredOrderListPrep" (click)="viewOrder(order)"  [attr.data-id]="order.id">
+                      <ion-card *ngFor="let order of filteredOrderListPrep" (click)="viewOrder(order)">
                           <div class="cardDiv">
                               <div class="padding-xs">
 
@@ -127,7 +127,7 @@
                       <ion-card *ngIf="emptyServe">
                           <ion-label style="color:darkslategrey; text-align: center">Arrastre pedidos aqui!</ion-label>
                       </ion-card>
-                      <ion-card *ngFor="let order of filteredOrderListServ" (click)="viewOrder(order)"[attr.data-id]="order.id">
+                      <ion-card *ngFor="let order of filteredOrderListServ" (click)="viewOrder(order)">
                           <div class="cardDiv" >
                               <div class="padding-xs">
                                
@@ -167,7 +167,7 @@
                             <ion-label style="color:darkslategrey; text-align: center">Arrastre pedidos aqui!</ion-label>
     
                         </ion-card>
-                        <ion-card *ngFor="let order of filteredOrderListCanc" (click)="viewOrder(order)" [attr.data-id]="order.id" >
+                        <ion-card *ngFor="let order of filteredOrderListCanc" (click)="viewOrder(order)" >
                             <div class="cardDiv" >
                                 <div class="padding-xs">
                                  

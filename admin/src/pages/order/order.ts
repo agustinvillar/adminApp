@@ -6,6 +6,7 @@ import { Order } from "../../models/order";
 import { DragulaService, Group } from 'ng2-dragula';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import dragula from 'dragula';
+import { identifierModuleUrl } from '@angular/compiler';
 
 
 /*
@@ -52,13 +53,16 @@ export class OrderPage {
 
     this.orders = orderProvider.getOrdersMemory();
     this.generateSortedOrderListsResto();
+    this.subscribeToUpdated();
     this.emptyPrep = this.filteredOrderListPrep.length == 0;
     this.emptyServe = this.filteredOrderListServ.length == 0;
     this.emptyCanc = this.filteredOrderListCanc.length == 0;
 
     
       dragulaService.dropModel().subscribe((value) => {
-        let id = value.target.children[value.targetIndex].attributes[1].value;
+        console.log("val", value);
+        console.log("vale", value.item);
+        let id = value.item.id;
         this.emptyPrep = false;
         let prepLength = this.filteredOrderListPrep.length ;
           if(value.target.id == "Prep"){
@@ -89,23 +93,24 @@ export class OrderPage {
           }
           
        });
-       orderProvider.subscribeToLastChild().subscribe( res => {
-        if(orderProvider.evaluateLastOrderAndUpdate(res[0])){
-        
-
-          setTimeout(() => 
-          {
-            orderProvider.getByCreatedAtUser(res[0].userId).take(1).subscribe( order => {
-              this.orderProvider.addOrderMemory(order);
-              this.orders = orderProvider.getOrdersMemory();
-              this.segmentChanged();
-            });
-          },
-          500);
-        }
-      });
-
   }
+
+  subscribeToUpdated(){
+    this.orderProvider.subscribeToLastUpdated().subscribe( res => {
+      console.log("Im entering");
+      let myOrder = res[0];
+      if(myOrder.orderNumber){
+        this.orders = this.orderProvider.getOrdersMemory();
+        this.orders = this.orders.filter((order) => {
+          return order.orderNumber != myOrder.orderNumber;
+      });
+        this.orders.push (myOrder);
+        this.orderProvider.setOrdersMemory(this.orders);
+        this.segmentChanged();
+        this.emptyPrep = this.filteredOrderListPrep.length == 0;
+      }
+  });
+}
 
 
   setClosedVariable(){

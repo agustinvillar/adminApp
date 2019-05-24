@@ -36,10 +36,13 @@ export class OrderProvider {
     this.orderCollection = this.afs.collection<Order>('orders',
       ref => ref.where('store.id', '==', this.storeId).where('madeAt', ">=", date).orderBy('madeAt', 'asc'));
 
-      this.all().subscribe(orders => {
+      this.all().take(1).subscribe(orders => {
         this.orders = orders;
-        console.log(orders);
       });
+  }
+
+  setOrdersMemory(orders){
+    this.orders = orders;
   }
 
   addOrderMemory(order){
@@ -72,17 +75,40 @@ export class OrderProvider {
   }
 
   subscribeToLastChild(){
-    return this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId).orderBy("createdAt", "desc").limit(1)).valueChanges();
+    return this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId).orderBy("createdAt", "desc").limit(1)).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Order;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
+
+  subscribeToLastUpdated(){
+    return this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId).orderBy("updatedAt", "desc").limit(1)).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Order;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
   }
   // update order status
   updateStatus(orderId: string, status: string) {
     return this.afs.doc<Order>('orders/' + orderId).update({
-      status: status
+      status: status,
+      updatedAt: Date.now(),
     });
   }
 
   getByCreatedAtUser(userId){
-    return this.afs.collection<Order>('orders', ref => ref.where('userId', '==', userId).orderBy("createdAt", "desc").limit(1)).valueChanges();
+    return this.afs.collection<Order>('orders', ref => ref.where('userId', '==', userId).orderBy("createdAt", "desc").limit(1)).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Order;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
   }
 
   evaluateLastOrderAndUpdate(order: Order){
