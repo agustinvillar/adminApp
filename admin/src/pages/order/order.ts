@@ -7,6 +7,7 @@ import { DragulaService, Group } from 'ng2-dragula';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import dragula from 'dragula';
 import { identifierModuleUrl } from '@angular/compiler';
+import moment from 'moment';
 
 
 /*
@@ -96,7 +97,9 @@ export class OrderPage {
   subscribeToUpdated(){
     this.orderProvider.subscribeToLastUpdated().subscribe( res => {
       let myOrder = res[0];
-      if(myOrder.orderNumber){
+      let today = moment();
+      today.set({hour:0,minute:0,second:0,millisecond:0})
+      if(myOrder.orderNumber && moment(myOrder.updatedAt)>today){
         this.orders = this.orderProvider.getOrdersMemory();
         this.orders = this.orders.filter((order) => {
           return order.orderNumber != myOrder.orderNumber;
