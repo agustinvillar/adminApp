@@ -23,7 +23,6 @@ export class BookingProvider {
   // find orders by userId, sort by created time
   init(storeId) {
   this.storeId = storeId;
-  // default order by latest
   this.bookingCollection = this.afs.collection<Bookings>('bookings',
     ref => ref.where('store.id', '==', this.storeId).orderBy('bookingDate', 'desc'));
     console.log(this.bookingCollection);
@@ -33,15 +32,14 @@ export class BookingProvider {
         return Math.floor(Math.random() * (max - min)) + min;
     }
 
-  // mark order as reviewed
   cancelBooking(bookingId) {
     return this.afs.doc('bookings/' + bookingId).update({'bookingState': 'cancelada'});
   }
 
   getBookingsForDay(date){
-    let dateParsed = JSON.parse(JSON.stringify(date));
     return this.afs.collection<Bookings>('bookings',
-    ref => ref.where('store.id', '==', this.storeId).where('bookingDate', '==', dateParsed)).snapshotChanges().map(actions => {
+    ref => ref.where('store.id', '==', this.storeId).where('bookingDate', '==', JSON.parse(JSON.stringify(date))))
+      .snapshotChanges().map(actions => {
       return actions.map(a =>  {
         const data = a.payload.doc.data() as Bookings;
         const id = a.payload.doc.id;
@@ -50,7 +48,6 @@ export class BookingProvider {
     });
   }
 
-  // mark order as reviewed
   confirmBooking(bookingId) {
     return this.afs.doc('bookings/' + bookingId).update({'bookingState': 'aceptada'});
   }
