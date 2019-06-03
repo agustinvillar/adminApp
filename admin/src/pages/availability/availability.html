@@ -17,7 +17,7 @@
       
       
       <ion-content padding>
-       <p>Atencion, de proseguir el restaurante aparecera como cerrado y sin disponibilidad desde la aplicacion</p>
+       <p>Atención, de proseguir el restaurante aparecerá como cerrado y sin disponibilidad desde la aplicación</p>
        <ion-item>
             <<ion-label *ngIf="resto.availability"> El restaurante está abierto </ion-label>
             <ion-label *ngIf="!resto.availability"> El restaurante está cerrado </ion-label>
@@ -25,7 +25,7 @@
             
           </ion-item>
 
-          <p style="word-break: normal">En el calendario puede seleccionar días para los cuales el resto permanecera cerrado</p>
+          <p style="word-break: normal">Aquí podrás seleccionar días en los cuales el resto permanecerá cerrado</p>
        <ion-calendar [(ngModel)]="dateMulti"
             [options]="optionsMulti"
             [type]="type"
