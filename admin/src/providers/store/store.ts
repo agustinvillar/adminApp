@@ -118,6 +118,9 @@ export class StoreProvider {
 
   update(store: Store) {
     store.updatedAt = Date.now();
+    if(store.closedDays){
+      store.closedDays = JSON.parse(JSON.stringify(store.closedDays));
+    }
     return this.afs.doc('stores/' + store.id).update(store);
   }
 

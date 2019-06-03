@@ -31,6 +31,7 @@ import { Order } from "../models/order";
 import { Events } from 'ionic-angular';
 import { Store } from '../models/store';
 import * as firebase from 'firebase';
+import { AvailabilityPage } from '../pages/availability/availability';
 // end import pages
 @Component({
   templateUrl: 'app.html',
@@ -63,6 +64,12 @@ export class MyApp {
       icon: 'ios-home-outline',
       count: 0,
       component: HomePage
+    },
+    {
+      title: 'Calendario de Restaurante',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: AvailabilityPage
     },
     {
       title: 'Admin. Platos',
