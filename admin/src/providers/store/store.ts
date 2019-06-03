@@ -40,7 +40,6 @@ export class StoreProvider {
     this.storeId = storeId;
     this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
       store.id  = storeId;
-      console.log("este es el store desde el provider ", store.name);
       this.setCurrent(store);
       if (isSuperUser){
 
@@ -54,6 +53,7 @@ export class StoreProvider {
   }
 
   add(store: Store) {
+    store.updatedAt = Date.now();
     return this.storesCollection.add(store);
   }
 
@@ -117,6 +117,10 @@ export class StoreProvider {
   }
 
   update(store: Store) {
+    store.updatedAt = Date.now();
+    if(store.closedDays){
+      store.closedDays = JSON.parse(JSON.stringify(store.closedDays));
+    }
     return this.afs.doc('stores/' + store.id).update(store);
   }
 

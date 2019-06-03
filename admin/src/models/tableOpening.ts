@@ -18,4 +18,6 @@ export class TableOpening {
   propina?: number;
   subTotal?: number;
   discountAmmount?: number;
+  waiterNeeded?: boolean;
+  culteryPricePerHead?:number;
 }
