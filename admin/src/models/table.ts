@@ -4,6 +4,7 @@ export class Table {
   numberId: number;
   capacity: number;
   isBusy?: boolean;
+  qrCode?: string;
 
   constructor() {
   }

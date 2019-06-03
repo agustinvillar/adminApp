@@ -49,7 +49,6 @@ export class StoreProvider {
           buttons: ['OK']
         });
         alert.present();
-
     }});
   }
 
@@ -75,6 +74,7 @@ export class StoreProvider {
   }
 
   addTable(table: Table){
+    table.qrCode = btoa(this.currentStore.id +"_"+ table.numberId+"_"+false);
     this.currentStore.tables.push(table);
     this.currentStore.tables.sort((n1,n2) => n1.numberId - n2.numberId);
     return this.update(this.currentStore);

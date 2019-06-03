@@ -7,7 +7,7 @@
 <ion-header>
 
   <ion-navbar color="primary">
-    <ion-title>Mesa {{ tableOpening.tableNumber }}</ion-title>
+    <ion-title>Mesa {{ tableOpeningFamily.tableNumber }}</ion-title>
     <ion-buttons end>
       <button ion-button (click)="dismiss()">
         <ion-icon name="close"></ion-icon>
@@ -22,19 +22,23 @@
 
           <div class="pull-left" text-left>
             <p >Apertura de Mesa</p>
-            <p >Cantidad de Personas</p>
+<!--             <p >Cantidad de Personas</p> -->
             <p >Tiempo en Mesa</p>
           </div>
 
           <div class="pull-right" text-right>
-            <p class="text-1xPrimary">{{ tableOpening.openedAt }}</p>
-            <p class="text-1xPrimary">{{ tableOpening.guestQuantity }}</p>
+            <p class="text-1xPrimary">{{ tableOpeningFamily.openedAt }}</p>
+<!--             <p class="text-1xPrimary">{{ tableOpeningFamily.guestQuantity }}</p> -->
             <p class="text-1xPrimary">{{ timeInTable }} hrs</p>
           </div>
 
   <div class="clear"></div>
   <h5 style ="font-size: 1.1em; color: primary;">Pedidos</h5>
   <ion-list>
+    <ion-item *ngFor="let tableOpening of tableOpeningFamily.tableOpeningsDetails; let i = index">
+        <ion-item *ngIf="tableOpeningFamily.tableOpeningsDetails.length>1">
+            <h5 style ="font-size: 1.1em; color: primary;">Persona: {{i+1}}</h5>
+        </ion-item>
     <ion-item *ngFor="let order of tableOpening.orders" (click)="goToOrders(order)">
       <div>
         <span class="pull-left" *ngIf="order.items.length > 0"><span ion-text color="primary">{{ order.items[0].name }} </span>x {{ order.items[0].quantity }} unidades &nbsp;</span>
@@ -55,6 +59,7 @@
       </span>
       </div>
     </ion-item>
+
 
 
       <ion-item *ngIf="tableOpening.extras && tableOpening.extras.length>0">
@@ -90,11 +95,16 @@
       <h6>Servir en Mesa</h6>
       <p>{{ order.address }}</p>
     </ion-item> -->
+  </ion-item>
+  <ion-item *ngIf="tableOpeningFamily.tableOpeningsDetails.length>1">
+      <h5 class="pull-left"><strong>TOTAL</strong></h5>
+      <span class="pull-right"><strong>${{ tableOpeningFamily.totalToPay}}</strong></span>
+    </ion-item>
   </ion-list>
 
   <!--buttons-->
-  <button *ngIf="!tableOpening.closed" ion-button block outline color="primary" (click)="sendWaiter()">Enviar Mozo</button>
-  <button *ngIf="!tableOpening.closed" ion-button block outline color="primary">Generar Factura</button>
-  <button *ngIf="tableOpening.closed" ion-button block outline color="primary">Reimprimir Factura</button>
-  <button *ngIf="!tableOpening.closed" ion-button block outline color="primary">Cerrar Mesa</button>
+  <button *ngIf="!tableOpeningFamily.closed" ion-button block outline color="primary" (click)="sendWaiter()">Enviar Mozo</button>
+  <button *ngIf="!tableOpeningFamily.closed" ion-button block outline color="primary">Generar Factura</button>
+  <button *ngIf="tableOpeningFamily.closed" ion-button block outline color="primary">Reimprimir Factura</button>
+  <button *ngIf="!tableOpeningFamily.closed" ion-button block outline color="primary">Cerrar Mesa</button>
 </ion-content>

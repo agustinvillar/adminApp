@@ -15,7 +15,9 @@ import { AngularFirestoreModule } from "angularfire2/firestore";
 
 // Import chart module
 import { ChartsModule } from 'ng2-charts';
+import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { CalendarModule } from "ion2-calendar";
+
 
 // import providers
 import { UserProvider } from '../providers/user/user';
@@ -112,6 +114,7 @@ import { AvailabilityPage } from '../pages/availability/availability';
     AngularFireDatabaseModule,
     AngularFireAuthModule,
     ChartsModule,
+    NgxQRCodeModule,
     CalendarModule,
   ],
   bootstrap: [IonicApp],
