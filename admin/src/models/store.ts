@@ -55,6 +55,7 @@ export class Store {
   culteryPrice?:number;
 
   allowNotifications?:boolean;
+  updatedAt: number;
 
   constructor() {
   }
