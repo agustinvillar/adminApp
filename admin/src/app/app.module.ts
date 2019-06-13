@@ -17,6 +17,9 @@ import { DragulaService } from 'ng2-dragula';
 
 // Import chart module
 import { ChartsModule } from 'ng2-charts';
+import { NgxQRCodeModule } from 'ngx-qrcode3';
+import { CalendarModule } from "ion2-calendar";
+
 
 // import providers
 import { UserProvider } from '../providers/user/user';
@@ -58,6 +61,7 @@ import { RegisterPage } from '../pages/register/register';
 import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { SettingPage } from '../pages/setting/setting';
 import { ExtraPage } from '../pages/extra/extra';
+import { AvailabilityPage } from '../pages/availability/availability';
 // end import pages
 
 // AF2 Settings
@@ -101,6 +105,7 @@ import { ExtraPage } from '../pages/extra/extra';
     RestoActivityPage,
     SettingPage,
     ExtraPage,
+    AvailabilityPage,
     /* import pages */
   ],
   imports: [
@@ -111,7 +116,9 @@ import { ExtraPage } from '../pages/extra/extra';
     AngularFireDatabaseModule,
     AngularFireAuthModule,
     ChartsModule,
-    DragulaModule
+    DragulaModule,
+    NgxQRCodeModule,
+    CalendarModule,
   ],
   bootstrap: [IonicApp],
   entryComponents: [
@@ -134,6 +141,7 @@ import { ExtraPage } from '../pages/extra/extra';
     RestoActivityPage,
     SettingPage,
     ExtraPage,
+    AvailabilityPage,
     /* import pages */
   ],
   providers: [
