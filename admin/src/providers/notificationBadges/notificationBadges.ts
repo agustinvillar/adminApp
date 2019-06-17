@@ -47,6 +47,7 @@ export class NotificationBadgesProvider {
         }
     }
       this.notificationBadges = res;
+      this.events.publish("updateMyBadges", res);
     });
   }
 
@@ -59,19 +60,22 @@ export class NotificationBadgesProvider {
   }
 
   resetOrderTo() {
-      this.notificationBadges.orderTo = 0;
-      this.events.publish("orderToUpdate", this.notificationBadges.orderTo);
-      this.update();
+    this.afs.doc('notificationBadges/' + this.storeId).update({'orderTo': 0});
   }
   resetOrderTa(){
-      this.notificationBadges.orderTa = 0;
-      this.events.publish("orderTaUpdate", this.notificationBadges.orderTa);
-      this.update();
+    this.afs.doc('notificationBadges/' + this.storeId).update({'orderTa': 0});
   }
   resetOrderBookings(){
-      this.notificationBadges.orderBook = 0;
-      this.events.publish("orderBookUpdate", this.notificationBadges.orderBook);
-      this.update();
+    this.afs.doc('notificationBadges/' + this.storeId).update({'orderBook': 0});
+  }
+  resetOrders() {
+    this.afs.doc('notificationBadges/' + this.storeId).update({'orders': 0});
+  }
+  resetActivity() {
+    this.afs.doc('notificationBadges/' + this.storeId).update({'tableActivity': 0});
+  }
+  resetBookings() {
+    this.afs.doc('notificationBadges/' + this.storeId).update({'bookings': 0});
   }
 
   update(){
