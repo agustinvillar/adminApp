@@ -1,0 +1,81 @@
+import { Injectable } from '@angular/core';
+import { AngularFirestoreCollection, AngularFirestore, AngularFirestoreDocument } from "angularfire2/firestore";
+import { NotificationBadges } from '../../models/notificationBadges';
+import { Events } from 'ionic-angular';
+import { THIS_EXPR } from '@angular/compiler/src/output/output_ast';
+import { Bookings } from '../../models/bookings';
+
+/*
+ Generated class for the NotificationProvider provider.
+
+ See https://angular.io/guide/dependency-injection for more info on providers
+ and Angular DI.
+ */
+@Injectable()
+export class NotificationBadgesProvider {
+  private notiCollection: AngularFirestoreDocument<NotificationBadges>;
+  private storeId: string;
+  private notificationBadges: NotificationBadges;
+
+  constructor(public afs: AngularFirestore, public events: Events) {
+  }
+
+  // check for notifications by storeId
+  init(storeId) {
+    this.storeId = storeId;
+    this.notiCollection = this.afs.doc<NotificationBadges>('notificationBadges/' + this.storeId);
+    this.get().subscribe(res => {
+    if(!res.orderTa){
+        this.notificationBadges = {
+            orders: res.orders,
+            bookings: res.bookings,
+            tableActivity: res.tableActivity,
+            orderTa: 0,
+            orderTo: 0,
+            orderBook: 0,
+        }
+        this.update();
+    }else{
+        if(this.notificationBadges){
+            if(res.orderTa != this.notificationBadges.orderTa){
+                this.events.publish("orderTaUpdate", res.orderTa);
+            }else if(res.orderBook != this.notificationBadges.orderBook){
+                this.events.publish("orderBookUpdate", res.orderBook);
+            }else if(res.orderTo != this.notificationBadges.orderTo){
+                this.events.publish("orderToUpdate", res.orderTo);
+            }
+        }
+    }
+      this.notificationBadges = res;
+    });
+  }
+
+  get() {
+    return this.notiCollection.valueChanges();
+  }
+
+  getNotificationBadges(){
+      return this.notificationBadges;
+  }
+
+  resetOrderTo() {
+      this.notificationBadges.orderTo = 0;
+      this.events.publish("orderToUpdate", this.notificationBadges.orderTo);
+      this.update();
+  }
+  resetOrderTa(){
+      this.notificationBadges.orderTa = 0;
+      this.events.publish("orderTaUpdate", this.notificationBadges.orderTa);
+      this.update();
+  }
+  resetOrderBookings(){
+      this.notificationBadges.orderBook = 0;
+      this.events.publish("orderBookUpdate", this.notificationBadges.orderBook);
+      this.update();
+  }
+
+  update(){
+   return this.afs.doc('notificationBadges/' + this.storeId).update(this.notificationBadges);
+  }
+
+}

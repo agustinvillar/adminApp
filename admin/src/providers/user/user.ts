@@ -20,6 +20,7 @@ import { TableMovementsProvider } from "../tableMovements/tableMovements";
 import 'rxjs/add/operator/take';
 import * as firebase from 'firebase/app';
 import { BehaviorSubject } from "rxjs/BehaviorSubject";
+import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
 
 /*
  Generated class for the UserProvider provider.
@@ -39,7 +40,7 @@ export class UserProvider {
               public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
               public categoryProvider: CategoryProvider,public tableProvider: TableProvider,
               public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
-              public categoryStoreProvider: CategoryStoreProvider, public tableMovementsProvider: TableMovementsProvider) {
+              public categoryStoreProvider: CategoryStoreProvider,public notificationBadgesProvider:NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
   }
@@ -139,6 +140,7 @@ export class UserProvider {
           this.bookingProvider.init(user.storeId);
           this.orderProvider.init(user.storeId);
           this.notiProvider.init(user.storeId);
+          this.notificationBadgesProvider.init(user.storeId);
           this.reportProvider.init(user.storeId);
           this.storeProvider.init(user.storeId,user.isSuperUser);
           this.categoryProvider.init(user.storeId);
@@ -167,7 +169,7 @@ export class UserProvider {
           this.orderProvider.init(storeId);
           this.notiProvider.init(storeId);
           this.reportProvider.init(storeId);
-
+          this.notificationBadgesProvider.init(storeId);
           this.categoryProvider.init(storeId);
           this.newCategoryProvider.init(storeId);
           this.categoryStoreProvider.init(storeId);

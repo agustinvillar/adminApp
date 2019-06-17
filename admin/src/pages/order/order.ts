@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ModalController,NavParams } from 'ionic-angular';
+import { NavController, ModalController,NavParams, Events } from 'ionic-angular';
 import { ModalOrderPage } from "../modal-order/modal-order";
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
@@ -8,6 +8,9 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import dragula from 'dragula';
 import { identifierModuleUrl } from '@angular/compiler';
 import moment from 'moment';
+import { NotificationBadges } from '../../models/notificationBadges';
+import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
+import { THIS_EXPR } from '@angular/compiler/src/output/output_ast';
 
 
 /*
@@ -40,7 +43,8 @@ export class OrderPage {
   badgeBook: number = 0;
 
   constructor(public nav: NavController,  public modalCtrl: ModalController, public navParams: NavParams,
-    public orderProvider: OrderProvider, private dragulaService: DragulaService,public tableOpeningProvider: TableMovementsProvider) {
+    public orderProvider: OrderProvider, private dragulaService: DragulaService,
+    public tableOpeningProvider: TableMovementsProvider, public notificationBadgesProvider: NotificationBadgesProvider, public events: Events) {
       this.filteredOrderListPend  = new Array<Order>();
       this.filteredOrderListPrep  =new Array<Order>();
       this. filteredOrderListServ  =new Array<Order>();
@@ -52,6 +56,11 @@ export class OrderPage {
         this.viewOrder(this.order);
     }
 
+
+    let noti = this.notificationBadgesProvider.getNotificationBadges();
+    this.badgeBook = noti.orderBook;
+    this.badgeTa = noti.orderTa;
+    this.badgeTo = noti.orderTo;
     this.orders = orderProvider.getOrdersMemory();
     this.generateSortedOrderListsResto();
     this.subscribeToUpdated();
@@ -92,6 +101,17 @@ export class OrderPage {
           }
           
        });
+
+      this.events.subscribe("orderTaUpdate", res => {
+        this.badgeTa = res;
+      });
+      this.events.subscribe("orderToUpdate", res => {
+        this.badgeTo = res;
+      });
+      this.events.subscribe("orderBookUpdate", res => {
+        this.badgeBook = res;
+      });
+
   }
 
   subscribeToUpdated(){
@@ -130,16 +150,19 @@ export class OrderPage {
   segmentChanged() {
     if (this.orderType == "Mesas"){
       this.generateSortedOrderListsResto();
+      this.notificationBadgesProvider.resetOrderTo();
     }
 
     if (this.orderType == "Take Away")
       {
         this.generateSortedOrderListsTakeAway();
+        this.notificationBadgesProvider.resetOrderTa();
       }
 
     if (this.orderType == "Reservas")
       {
         this.generateSortedOrderListsBookings();
+        this.notificationBadgesProvider.resetOrderBookings();
       }
       this.emptyPrep = this.filteredOrderListPrep.length == 0;
       this.emptyServe = this.filteredOrderListServ.length == 0;
