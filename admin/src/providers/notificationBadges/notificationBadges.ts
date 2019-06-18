@@ -16,9 +16,6 @@ export class NotificationBadgesProvider {
   private notiCollection: AngularFirestoreDocument<NotificationBadges>;
   private storeId: string;
   private notificationBadges: NotificationBadges;
-  private orderBook: number; 
-  private orderTa: number;
-  private orderTo: number;
 
   constructor(public afs: AngularFirestore, public events: Events) {
   }
@@ -26,36 +23,32 @@ export class NotificationBadgesProvider {
   // check for notifications by storeId
   init(storeId) {
     this.storeId = storeId;
-    this.orderBook = this.orderTa = this.orderTo = 0;
-    console.log(this.orderBook); 
-    console.log("mi order ta", this.orderTa);
     this.notiCollection = this.afs.doc<NotificationBadges>('notificationBadges/' + this.storeId);
     this.get().subscribe(res => {
+    if(!res.orderTa){
+        this.notificationBadges = {
+            orders: res.orders,
+            bookings: res.bookings,
+            tableActivity: res.tableActivity,
+            orderTa: 0,
+            orderTo: 0,
+            orderBook: 0,
+        }
+        this.update();
+    }else{
+        if(this.notificationBadges){
+            if(res.orderTa != this.notificationBadges.orderTa){
+                this.events.publish("orderTaUpdate", res.orderTa);
+            }else if(res.orderBook != this.notificationBadges.orderBook){
+                this.events.publish("orderBookUpdate", res.orderBook);
+            }else if(res.orderTo != this.notificationBadges.orderTo){
+                this.events.publish("orderToUpdate", res.orderTo);
+            }
+        }
+    }
       this.notificationBadges = res;
       this.events.publish("updateMyBadges", res);
     });
-  }
-
-  getOrderBook(){
-    return this.orderBook;
-  }
-  addOrderbook(){
-    this.orderBook++;
-  }
-
-  getOrderTa(){
-    return this.orderTa;
-  }
-
-  addOrderTa(){
-    this.orderTa++;
-  }
-
-  getOrderTo(){
-    return this.orderTo;
-  }
-  addOrderTo(){
-    this.orderTo++;
   }
 
   get() {
@@ -65,14 +58,15 @@ export class NotificationBadgesProvider {
   getNotificationBadges(){
       return this.notificationBadges;
   }
+
   resetOrderTo() {
-   this.orderTo = 0;
+    this.afs.doc('notificationBadges/' + this.storeId).update({'orderTo': 0});
   }
   resetOrderTa(){
-   this.orderTa = 0;
+    this.afs.doc('notificationBadges/' + this.storeId).update({'orderTa': 0});
   }
   resetOrderBookings(){
-    this.orderBook = 0;
+    this.afs.doc('notificationBadges/' + this.storeId).update({'orderBook': 0});
   }
   resetOrders() {
     this.afs.doc('notificationBadges/' + this.storeId).update({'orders': 0});
