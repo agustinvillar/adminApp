@@ -57,10 +57,10 @@ export class OrderPage {
     }
 
 
-    let noti = this.notificationBadgesProvider.getNotificationBadges();
-    this.badgeBook = noti.orderBook;
-    this.badgeTa = noti.orderTa;
-    this.badgeTo = noti.orderTo;
+    
+    this.badgeBook = this.notificationBadgesProvider.getOrderBook();
+    this.badgeTa =  this.notificationBadgesProvider.getOrderTa();;
+    this.badgeTo =  this.notificationBadgesProvider.getOrderTo();
     this.orders = orderProvider.getOrdersMemory();
     this.generateSortedOrderListsResto();
     this.subscribeToUpdated();
@@ -101,29 +101,39 @@ export class OrderPage {
           }
           
        });
-
-      this.events.subscribe("orderTaUpdate", res => {
-        this.badgeTa = res;
-      });
-      this.events.subscribe("orderToUpdate", res => {
-        this.badgeTo = res;
-      });
-      this.events.subscribe("orderBookUpdate", res => {
-        this.badgeBook = res;
-      });
-
   }
 
   subscribeToUpdated(){
     this.orderProvider.subscribeToLastUpdated().subscribe( res => {
       let myOrder = res[0];
       let today = moment();
-      today.set({hour:0,minute:0,second:0,millisecond:0})
-      if(myOrder.orderNumber && moment(myOrder.updatedAt)>today){
+      today.set({hour:0,minute:0,second:0,millisecond:0});
+      let tomorrow = moment().add(1, "days");
+      console.log("today",today);
+      console.log("tomorrow",tomorrow);
+      console.log("the date",  moment(myOrder.orderDate))
+      console.log("mayor a today?", moment(myOrder.orderDate)>=today);
+      console.log("menor que tomorrow?", moment(myOrder.orderDate)<tomorrow);
+      console.log("boolean"+today+" manana "+tomorrow+" orderDate "+myOrder.orderDate);
+      
+      if(myOrder.orderNumber && moment(myOrder.orderDate)>=today){
         this.orders = this.orderProvider.getOrdersMemory();
         this.orders = this.orders.filter((order) => {
           return order.orderNumber != myOrder.orderNumber;
       });
+      console.log("myOrder", myOrder);
+      if(myOrder.address != "Take Away"){
+          this.badgeTo++;
+          this.notificationBadgesProvider.addOrderTo();
+        }else if(!myOrder.isBooking){
+          this.badgeTa++;
+          this.notificationBadgesProvider.addOrderTa();
+        }else{
+          if(myOrder.orderDate == myOrder.madeAt){
+            this.badgeBook++;
+            this.notificationBadgesProvider.addOrderbook();
+          }
+        }
         this.orders.push (myOrder);
         this.orderProvider.setOrdersMemory(this.orders);
         this.segmentChanged();
@@ -149,18 +159,21 @@ export class OrderPage {
 
   segmentChanged() {
     if (this.orderType == "Mesas"){
+      this.badgeTo = 0;
       this.generateSortedOrderListsResto();
       this.notificationBadgesProvider.resetOrderTo();
     }
 
     if (this.orderType == "Take Away")
       {
+        this.badgeTa = 0;
         this.generateSortedOrderListsTakeAway();
         this.notificationBadgesProvider.resetOrderTa();
       }
 
     if (this.orderType == "Reservas")
       {
+        this.badgeBook = 0;
         this.generateSortedOrderListsBookings();
         this.notificationBadgesProvider.resetOrderBookings();
       }

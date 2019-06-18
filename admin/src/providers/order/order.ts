@@ -32,9 +32,10 @@ export class OrderProvider {
     let today = moment();
     today.set({hour:0,minute:0,second:0,millisecond:0})
     let date = JSON.parse(JSON.stringify(today));
-   
+    let tomorrow = today.add(1, "days");
+    let dateTomorrow = JSON.parse(JSON.stringify(tomorrow));
     this.orderCollection = this.afs.collection<Order>('orders',
-      ref => ref.where('store.id', '==', this.storeId).where('madeAt', ">=", date).orderBy('madeAt', 'asc'));
+      ref => ref.where('store.id', '==', this.storeId).where('orderDate', ">=", date).where('orderDate', "<", dateTomorrow).orderBy('orderDate', 'asc'));
 
       this.all().take(1).subscribe(orders => {
         this.orders = orders;
