@@ -58,9 +58,9 @@ export class OrderPage {
 
 
     
-    this.badgeBook = this.notificationBadgesProvider.getOrderBook();
-    this.badgeTa =  this.notificationBadgesProvider.getOrderTa();;
-    this.badgeTo =  this.notificationBadgesProvider.getOrderTo();
+    this.badgeBook = 0;
+    this.badgeTa =  0;
+    this.badgeTo =  0;
     this.orders = orderProvider.getOrdersMemory();
     this.generateSortedOrderListsResto();
     this.subscribeToUpdated();
@@ -106,38 +106,34 @@ export class OrderPage {
   subscribeToUpdated(){
     this.orderProvider.subscribeToLastUpdated().subscribe( res => {
       let myOrder = res[0];
-      let today = moment();
-      today.set({hour:0,minute:0,second:0,millisecond:0});
-      let tomorrow = moment().add(1, "days");
-      console.log("today",today);
-      console.log("tomorrow",tomorrow);
-      console.log("the date",  moment(myOrder.orderDate))
-      console.log("mayor a today?", moment(myOrder.orderDate)>=today);
-      console.log("menor que tomorrow?", moment(myOrder.orderDate)<tomorrow);
-      console.log("boolean"+today+" manana "+tomorrow+" orderDate "+myOrder.orderDate);
-      
-      if(myOrder.orderNumber && moment(myOrder.orderDate)>=today){
-        this.orders = this.orderProvider.getOrdersMemory();
-        this.orders = this.orders.filter((order) => {
-          return order.orderNumber != myOrder.orderNumber;
-      });
-      console.log("myOrder", myOrder);
-      if(myOrder.address != "Take Away"){
-          this.badgeTo++;
-          this.notificationBadgesProvider.addOrderTo();
-        }else if(!myOrder.isBooking){
-          this.badgeTa++;
-          this.notificationBadgesProvider.addOrderTa();
-        }else{
-          if(myOrder.orderDate == myOrder.madeAt){
-            this.badgeBook++;
-            this.notificationBadgesProvider.addOrderbook();
+      if(this.orderProvider.evaluateLastOrderAndUpdate(myOrder)){
+        let today = moment();
+        today.set({hour:0,minute:0,second:0,millisecond:0});
+        let tomorrow = moment().add(1, "days");
+        
+        if(myOrder.orderNumber && moment(myOrder.orderDate)>=today &&  moment(myOrder.orderDate)<tomorrow){
+          this.orders = this.orderProvider.getOrdersMemory();
+          this.orders = this.orders.filter((order) => {
+            return order.orderNumber != myOrder.orderNumber;
+        });
+  
+        if(myOrder.address != "Take Away"){
+            this.badgeTo++;
+            this.notificationBadgesProvider.addOrderTo();
+          }else if(!myOrder.isBooking){
+            this.badgeTa++;
+            this.notificationBadgesProvider.addOrderTa();
+          }else{
+            if(myOrder.orderDate == myOrder.madeAt){
+              this.badgeBook++;
+              this.notificationBadgesProvider.addOrderbook();
+            }
           }
+          this.orders.push (myOrder);
+          this.orderProvider.setOrdersMemory(this.orders);
+          this.segmentChanged();
+          this.emptyPrep = this.filteredOrderListPrep.length == 0;
         }
-        this.orders.push (myOrder);
-        this.orderProvider.setOrdersMemory(this.orders);
-        this.segmentChanged();
-        this.emptyPrep = this.filteredOrderListPrep.length == 0;
       }
   });
 }
