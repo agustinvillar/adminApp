@@ -151,18 +151,21 @@ export class OrderPage {
     if (this.orderType == "Mesas"){
       this.generateSortedOrderListsResto();
       this.notificationBadgesProvider.resetOrderTo();
+      this.badgeTo = 0 ;
     }
 
     if (this.orderType == "Take Away")
       {
         this.generateSortedOrderListsTakeAway();
         this.notificationBadgesProvider.resetOrderTa();
+        this.badgeTa = 0;
       }
 
     if (this.orderType == "Reservas")
       {
         this.generateSortedOrderListsBookings();
         this.notificationBadgesProvider.resetOrderBookings();
+        this.badgeBook = 0;
       }
       this.emptyPrep = this.filteredOrderListPrep.length == 0;
       this.emptyServe = this.filteredOrderListServ.length == 0;
