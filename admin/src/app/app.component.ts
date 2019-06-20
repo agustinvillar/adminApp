@@ -216,7 +216,7 @@ export class MyApp {
 
 
   updateBadge(x){
-    this.pages[this.findIndexOfPage(OrderPage)].count = x.orders;
+    this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
     this.pages[this.findIndexOfPage(RestoActivityPage)].count= x.tableActivity;
     this.pages[this.findIndexOfPage(BookingPage)].count= x.bookings;
   }
@@ -284,13 +284,13 @@ export class MyApp {
   openPage(page) {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario
-    page.count = 0;
-    if(page==this.pages[this.findIndexOfPage(OrderPage)]){
-      this.notificationBadgesProvider.resetOrders();
-    }else if(page==this.pages[this.findIndexOfPage(RestoActivityPage)]){
+
+    if(page==this.pages[this.findIndexOfPage(RestoActivityPage)]){
       this.notificationBadgesProvider.resetActivity()
+      page.count = 0;
     }else  if(page==this.pages[this.findIndexOfPage(BookingPage)]){
       this.notificationBadgesProvider.resetBookings();
+      page.count = 0;
     }
     this.nav.setRoot(page.component);
   }

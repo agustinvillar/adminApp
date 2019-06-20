@@ -25,7 +25,7 @@ export class NotificationBadgesProvider {
     this.storeId = storeId;
     this.notiCollection = this.afs.doc<NotificationBadges>('notificationBadges/' + this.storeId);
     this.get().subscribe(res => {
-    if(!res.orderTa){
+    if(res.orderTa == undefined){
         this.notificationBadges = {
             orders: res.orders,
             bookings: res.bookings,
