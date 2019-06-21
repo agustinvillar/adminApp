@@ -147,17 +147,17 @@
             Promociones
           </ion-list-header>
 
-          <ion-item *ngFor="let size of item.sizes, let i = index">
+          <ion-item>
             <ion-grid no-padding>
               <ion-row>
                 <ion-col col-5>
                   <ion-item>
-                    <ion-input type="text" required></ion-input>
+                    <ion-input type="text" placeholder="Nombre" required></ion-input>
                   </ion-item>
                 </ion-col>
                 <ion-col col-5>
                   <ion-item>
-                    <ion-input type="number" required></ion-input>
+                    <ion-input type="number" placeholder="Descuento" required></ion-input>
                   </ion-item>
                 </ion-col>
                 <ion-col col-2>
@@ -169,7 +169,7 @@
             </ion-grid>
           </ion-item>
         </ion-list>
-        <button ion-button color="primary" (click)="addSize()">
+        <button ion-button color="primary">
           <ion-icon name="add" color="white"></ion-icon>
         </button>
       </ion-col>
