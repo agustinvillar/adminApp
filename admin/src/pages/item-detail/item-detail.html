@@ -138,7 +138,40 @@
         <button ion-button no-margin color="primary" (click)="addOption()">
           <ion-icon name="add" color="white"></ion-icon>
         </button>
+      </ion-col>
+    </ion-row>
+    <ion-row>
+      <ion-col col-lg-6 col-12>
+        <ion-list class="list-no-border list-form" *ngIf="item.sizes != null">
+          <ion-list-header>
+            Promociones
+          </ion-list-header>
 
+          <ion-item *ngFor="let size of item.sizes, let i = index">
+            <ion-grid no-padding>
+              <ion-row>
+                <ion-col col-5>
+                  <ion-item>
+                    <ion-input type="text" required></ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col col-5>
+                  <ion-item>
+                    <ion-input type="number" required></ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col col-2>
+                  <button ion-button no-margin color="danger">
+                    <ion-icon name="close" color="white"></ion-icon>
+                  </button>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-item>
+        </ion-list>
+        <button ion-button color="primary" (click)="addSize()">
+          <ion-icon name="add" color="white"></ion-icon>
+        </button>
       </ion-col>
     </ion-row>
   </ion-grid>
