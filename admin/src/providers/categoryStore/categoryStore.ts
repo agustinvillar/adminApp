@@ -1,7 +1,5 @@
 import { Injectable } from '@angular/core';
 import { CategoryStore } from "../../models/categoryStore";
-import { ItemProvider } from "../../providers/item/item";
-import { Item } from "../../models/item";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Observable } from "rxjs/Observable";
 import { DEFAULT_ITEM_THUMB } from "../constants";
@@ -27,7 +25,7 @@ export class CategoryStoreProvider {
     itemCount:0
   };
 
-  constructor(public afs: AngularFirestore, public itemProvider: ItemProvider) {
+  constructor(public afs: AngularFirestore) {
   }
 
   // get all categories

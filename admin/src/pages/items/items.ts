@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
 
 /*
   Generated class for the LoginPage page.
@@ -13,6 +12,6 @@ import { NavController } from 'ionic-angular';
 })
 export class ItemsPage {
 
-  constructor(public nav: NavController) {
+  constructor() {
   }
 }

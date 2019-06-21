@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
 import { ReportProvider } from "../../providers/report/report";
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
@@ -55,7 +54,7 @@ export class HomePage {
   avg: number;
   total: number;
 
-  constructor(public nav: NavController, public reportProvider: ReportProvider,public orderProvider: OrderProvider) {
+  constructor(public reportProvider: ReportProvider,public orderProvider: OrderProvider) {
     // get data from firebase
     orderProvider.all().subscribe(orders => {
       this.orders = orders;

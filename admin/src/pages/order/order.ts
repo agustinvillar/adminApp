@@ -1,12 +1,10 @@
 import { Component } from '@angular/core';
-import { NavController, ModalController,NavParams } from 'ionic-angular';
+import { ModalController,NavParams } from 'ionic-angular';
 import { ModalOrderPage } from "../modal-order/modal-order";
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
 import { DragulaService, Group } from 'ng2-dragula';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
-import dragula from 'dragula';
-import { identifierModuleUrl } from '@angular/compiler';
 import moment from 'moment';
 
 
@@ -39,7 +37,7 @@ export class OrderPage {
   badgeTo: number = 0;
   badgeBook: number = 0;
 
-  constructor(public nav: NavController,  public modalCtrl: ModalController, public navParams: NavParams,
+  constructor(public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService,public tableOpeningProvider: TableMovementsProvider) {
       this.filteredOrderListPend  = new Array<Order>();
       this.filteredOrderListPrep  =new Array<Order>();
