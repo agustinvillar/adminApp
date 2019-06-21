@@ -1,6 +1,6 @@
 {
   "name": "ionic-hello-world",
-  "author": "Ionic Framework",
+  "author": "Morfi",
   "homepage": "http://ionicframework.com/",
   "private": true,
   "scripts": {
@@ -24,13 +24,16 @@
     "@ionic-native/native-geocoder": "^4.15.0",
     "@ionic-native/splash-screen": "4.3.3",
     "@ionic-native/status-bar": "4.3.3",
-    "@ionic/app-scripts": "^3.2.1",
+    "@ionic/app-scripts": "^3.2.4",
     "@ionic/storage": "2.1.3",
     "angularfire2": "^5.0.0-rc.6",
     "autoprefixer": "^7.1.6",
-    "chart.js": "^2.6.0",
+    "chart.js": "^2.8.0",
+    "cordova": "^8.1.2",
     "cordova-android": "6.2.3",
     "cordova-browser": "5.0.4",
+    "cordova-ios": "5.0.1",
+    "cordova-plugin-add-swift-support": "^1.7.1",
     "cordova-plugin-compat": "^1.2.0",
     "cordova-plugin-console": "^1.0.5",
     "cordova-plugin-device": "^1.1.4",
@@ -41,11 +44,13 @@
     "cordova-plugin-whitelist": "^1.3.1",
     "firebase": "^4.12.1",
     "hoek": "^4.2.1",
+    "ion2-calendar": "2.2.0",
     "ionic-angular": "3.9.2",
     "ionic-plugin-keyboard": "^2.2.1",
     "ionicons": "3.0.0",
     "moment": "^2.22.2",
     "ng2-charts": "^1.5.0",
+    "ng2-dragula": "2.1.1",
     "ngx-qrcode3": "^0.3.0",
     "promise-polyfill": "6.0.2",
     "rxjs": "5.5.2",
@@ -65,7 +70,7 @@
     "ionic-plugin-keyboard"
   ],
   "cordovaPlatforms": [],
-  "description": "ion_restaurant_admin: An Ionic project",
+  "description": "Morfi: Reserva, ordena y paga al instante",
   "cordova": {
     "plugins": {
       "cordova-plugin-console": {},
@@ -78,7 +83,6 @@
       "cordova-plugin-nativegeocoder": {}
     },
     "platforms": [
-      "android",
       "browser"
     ]
   }
