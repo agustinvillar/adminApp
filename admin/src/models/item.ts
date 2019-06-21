@@ -1,6 +1,7 @@
 import { Variation } from "./variation";
 import { Image } from "./image";
 import { Size } from "./size";
+import { Promotion } from "./promotion";
 
 export class Item {
   id?: string;
@@ -17,6 +18,7 @@ export class Item {
   images: Array<Image>;
   variations: Array<Variation>;
   sizes: Array<Size>;
+  promotions: Array<Promotion>;
 
   constructor() {
   }

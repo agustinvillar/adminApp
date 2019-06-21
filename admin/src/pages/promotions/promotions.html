@@ -1,0 +1,29 @@
+<ion-header>
+  <ion-navbar color="primary">
+    <button ion-button menuToggle>
+      <ion-icon name="menu"></ion-icon>
+    </button>
+    <ion-buttons end>
+      <button ion-button (click)="submit()">
+        <ion-icon name="md-checkmark"></ion-icon>
+      </button>
+    </ion-buttons>
+    <ion-title>{{ isEditing ? 'Detalle de Plato' : 'Agregar Promocion'}}</ion-title>
+  </ion-navbar>
+</ion-header>
+
+<ion-content>
+  <ion-grid>
+    <ion-row>
+      <ion-col col-12 col-lg-6 class="col-thumb" (click)="chooseFile()">
+        <img class="item-thumb" src="{{ item.thumbnail }}" alt="Thumbnail">
+        <div class="middle">
+          <div class="text">Click para cambiar imagen</div>
+        </div>
+        <form ngNoForm>
+          <input id="item-thumb" name="file" type="file" (change)="upload()">
+        </form>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>

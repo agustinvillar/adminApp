@@ -25,6 +25,7 @@ export class ItemDetailPage {
   categoryStore: CategoryStore;
   itemForm: any;
   sizeForm = [];
+  promotionForm = [];
   variationForm = [];
   submitAttempt = false;
   currentNewCat: any;
@@ -43,7 +44,6 @@ export class ItemDetailPage {
       category: ['', Validators.compose([Validators.required])],
     });
 
-
     // set current editing item
     if (navParams.get('item')) {
       this.isEditing = true;
@@ -52,6 +52,9 @@ export class ItemDetailPage {
       // need to set sizes and option as array
       if (!this.item.sizes) {
         this.item.sizes = [];
+      }
+      if(!this.item.promotions) {
+        this.item.promotions = [];
       }
       if (!this.item.variations) {
         this.item.variations = [];
@@ -141,6 +144,22 @@ export class ItemDetailPage {
   // remove size from list
   removeSize(index) {
     this.item.sizes.splice(index, 1);
+  }
+
+  addPromotion(){
+    this.item.promotions.push({
+      name: '',
+      discount:0,
+      activated: false
+    })
+    this.promotionForm.push(this.formBuilder.group({
+      name: ['', Validators.compose([Validators.required])],
+      discount: ['', Validators.compose([Validators.required])],
+    }));
+  }
+
+  removePromotion(index){
+    this.item.promotions.splice(index, 1);
   }
 
   // add item variation
