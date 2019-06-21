@@ -157,7 +157,7 @@
                 </ion-col>
                 <ion-col col-5>
                   <ion-item>
-                    <ion-input type="text" name="percent" placeholder="% Percent" [brmasker]="{percent: true}" value=""[(ngModel)]="promotion.discount" required></ion-input><ion-toggle></ion-toggle>
+                    <ion-input type="text" name="percent" placeholder="% Percent" [brmasker]="{percent: true}" value=""[(ngModel)]="promotion.discount" required></ion-input><ion-toggle [(ngModel)]="promotion.activated"></ion-toggle>
                   </ion-item>
                 </ion-col>
                 <ion-col col-2>
