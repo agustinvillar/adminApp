@@ -72,5 +72,6 @@
     <preference name="SplashScreen" value="screen" />
     <preference name="SplashShowOnlyFirstTime" value="false" />
     <engine name="browser" spec="5.0.4" />
-    <engine name="ios" spec="4.5.5" />
+    <engine name="ios" spec="~4.5.5" />
+    <preference name="SplashScreenDelay" value="3000" />
 </widget>
