@@ -83,7 +83,8 @@
       "cordova-plugin-nativegeocoder": {}
     },
     "platforms": [
-      "browser"
+      "browser",
+      "ios"
     ]
   }
 }
