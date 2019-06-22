@@ -32,7 +32,7 @@
     "cordova": "^8.1.2",
     "cordova-android": "6.2.3",
     "cordova-browser": "5.0.4",
-    "cordova-ios": "5.0.1",
+    "cordova-ios": "4.5.5",
     "cordova-plugin-add-swift-support": "^1.7.1",
     "cordova-plugin-compat": "^1.2.0",
     "cordova-plugin-console": "^1.0.5",
@@ -83,7 +83,8 @@
       "cordova-plugin-nativegeocoder": {}
     },
     "platforms": [
-      "browser"
+      "browser",
+      "ios"
     ]
   }
 }
