@@ -32,7 +32,10 @@ import { User } from "../models/user";
 import { NotificationBadges } from "../models/notificationBadges";
 import { Order } from "../models/order";
 import { Events } from 'ionic-angular';
+import { Store } from '../models/store';
 import * as firebase from 'firebase';
+import { AvailabilityPage } from '../pages/availability/availability';
+// end import pages
 
 @Component({
   templateUrl: 'app.html',
@@ -48,6 +51,7 @@ export class MyApp {
   public notiSubcriber: any;
   public user: User;
   public resto: any;
+  public restaurant: Store;
   public timerCount = SECONDS_TO_CLOSE_NOTIFICATION;
 
   //public store: Store;
@@ -63,6 +67,12 @@ export class MyApp {
       icon: 'ios-home-outline',
       count: 0,
       component: HomePage
+    },
+    {
+      title: 'Calendario de Restaurante',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: AvailabilityPage
     },
     {
       title: 'Admin. Platos',
@@ -103,7 +113,7 @@ export class MyApp {
     // import menu
   ];
 
-  constructor(platform: Platform, statusBar: StatusBar, splashScreen: SplashScreen, public alertCtrl: AlertController,public events: Events,
+  constructor(platform: Platform, statusBar: StatusBar, public alertCtrl: AlertController,public events: Events,
               public afAuth: AngularFireAuth, public userProvider: UserProvider,
               public notificationProvider: NotificationProvider,public storeProvider: StoreProvider,
               public orderProvider: OrderProvider,public tableMovementsProvider: TableMovementsProvider,
@@ -113,7 +123,6 @@ export class MyApp {
 
       this.firstLoad = true;
       statusBar.styleDefault();
-      splashScreen.hide();
       // check auth on init
       afAuth.authState.take(1).subscribe(authData => {
         // if user logged in
@@ -127,6 +136,14 @@ export class MyApp {
         //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
         this.userLoginSubscribeNotificationsAndBadges();
       });
+
+
+      events.subscribe('notiAllowChange', () => {
+  this.checkIfUserAllowsNotifications();
+      });
+
+      // listen for auth change
+
       userProvider.authenticated.subscribe(user => {
         if (user == AUTH_ERROR_NO_PERMISSION) {
           // user has no admin permission
@@ -176,8 +193,39 @@ export class MyApp {
   }
 
   userLoginSubscribeNotificationsAndBadges(){
+
     this.updateBadge();
     this.subNoti();
+
+    /* this.badgeUpdate(this.orderProvider,OrderPage);
+    this.badgeUpdate(this.tableMovementsProvider,RestoActivityPage);
+    this.badgeUpdate(this.bookingProvider, BookingPage); */
+    //the first time it always loads with a 1 notification badge, so this is to fix that.
+    if(this.firstLoad){
+      this.pages[this.findIndexOfPage(OrderPage)].count--;
+      this.pages[this.findIndexOfPage(RestoActivityPage)].count--;
+      this.pages[this.findIndexOfPage(BookingPage)].count--;
+      this.firstLoad = false;
+      this.storeProvider.get(this.user.storeId).take(1).subscribe(resto => {
+         this.resto = resto;
+         if(!this.resto.allowNotifications){
+           this.resto.allowNotifications = false;
+         }
+      });
+    }
+    this.checkIfUserAllowsNotifications();
+  }
+
+  checkIfUserAllowsNotifications(){
+    this.storeProvider.get(this.user.storeId).take(1).subscribe(resto => {
+       this.resto = resto;
+      if(this.resto.allowNotifications){
+           this.subNoti();
+       }else{
+           this.unSubNoti();
+       }
+    });
+
   }
 
   findIndexOfPage(pageName){

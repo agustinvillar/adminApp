@@ -87,7 +87,8 @@ export class UserProvider {
           feedbackCount:0,
           tables: [],
           storeFeedbacks: [],
-          categoryStore: []
+          categoryStore: [],
+          updatedAt: Date.now()
         }).then(store => {
           // add user to users collection
           this.add(authData.uid, {

@@ -8,9 +8,11 @@ export class Order {
   address: string;
   status?: string;
   orderNumber?: string;
+  madeAt?: string;
   createdAt?: number;
   updatedAt?: number;
-  items: Array<CartItem>;
-  takeAwayHour?: string;
   tableOpeningId?: string;
+  takeAwayHour?:string;
+  items: Array<CartItem>;
+  isBooking: boolean;
 }

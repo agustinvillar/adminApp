@@ -40,7 +40,6 @@ export class StoreProvider {
     this.storeId = storeId;
     this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
       store.id  = storeId;
-      console.log("este es el store desde el provider ", store.name);
       this.setCurrent(store);
       if (isSuperUser){
 
@@ -50,11 +49,11 @@ export class StoreProvider {
           buttons: ['OK']
         });
         alert.present();
-
     }});
   }
 
   add(store: Store) {
+    store.updatedAt = Date.now();
     return this.storesCollection.add(store);
   }
 
@@ -75,6 +74,7 @@ export class StoreProvider {
   }
 
   addTable(table: Table){
+    table.qrCode = btoa(this.currentStore.id +"_"+ table.numberId+"_"+false);
     this.currentStore.tables.push(table);
     this.currentStore.tables.sort((n1,n2) => n1.numberId - n2.numberId);
     return this.update(this.currentStore);
@@ -112,12 +112,15 @@ export class StoreProvider {
   }
 
   removeCategory(category: CategoryStore){
-    console.log(this.currentStore);
-    this.currentStore.categoryStore = this.currentStore.categoryStore.filter(obj => obj !== category);
+    this.currentStore.categoryStore = this.currentStore.categoryStore.filter(obj => obj.categoryId !== category.categoryId);
     return this.update(this.currentStore);
   }
 
   update(store: Store) {
+    store.updatedAt = Date.now();
+    if(store.closedDays){
+      store.closedDays = JSON.parse(JSON.stringify(store.closedDays));
+    }
     return this.afs.doc('stores/' + store.id).update(store);
   }
 

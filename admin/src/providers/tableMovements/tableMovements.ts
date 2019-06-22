@@ -4,30 +4,44 @@ import { TableOpening } from "../../models/tableOpening";
 import { Table } from "../../models/table";
 import { Store } from '../../models/store';
 import { StoreProvider } from "../store/store";
+import { OrderProvider } from "../../providers/order/order";
 import { Observable } from "rxjs/Observable";
 import moment from 'moment';
+import { Events } from 'ionic-angular';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { Subscription } from 'rxjs/Subscription';
 
 @Injectable()
 export class TableMovementsProvider {
   private storeId: string;
   private tableOpened: TableOpening;
-  private tableOpeningCollection: AngularFirestoreCollection<TableOpening>;
+  private tableOpeningCollection: Array<TableOpening>;
+  private tableOpeningFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
+  private tableOpeningFamilyArray: Array<TableOpeningFamily>;
+  private tableMomvementFamilySubscription: Subscription;
   tablesOpening: Observable<TableOpening>;
   selectedTableOpening : TableOpening;
 
 
-  constructor(public afs: AngularFirestore,public storeProvider: StoreProvider) {
-
+  constructor(public afs: AngularFirestore,public storeProvider: StoreProvider,public orderProvider: OrderProvider,public events: Events) {
+    this.tableOpeningCollection = [];
   }
 
   // find orders by userId, sort by created time
   init(storeId) {
-
-
     this.storeId = storeId;
-    this.tableOpeningCollection = this.afs.collection<TableOpening>('tableOpenings',
-      ref => ref.where('storeId', '==', storeId).orderBy('createdAt', 'desc'));
+     this.tableOpeningFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
+    ref => ref.where('storeId', '==', storeId).orderBy('createdAt', 'desc'));
+    this.all().subscribe(movements => {
+      this.tableOpeningFamilyArray = movements;
+      this.events.publish('LoadedAllTableMovements',this.tableOpeningFamilyArray);
+    });
   }
+
+  getFamilyInitiated(){
+    return this.tableOpeningFamilyArray;
+  }
+
 
 
   //create new booking
@@ -45,10 +59,38 @@ export class TableMovementsProvider {
   //   });
   // }
 
+   
+    getTableMovementsFromFamily(tableOpeningFamily:TableOpeningFamily){
+      tableOpeningFamily.tableOpeningsDetails = [];
+     for(var i= 0; i<tableOpeningFamily.tableOpenings.length;i++){
+      this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).take(1).subscribe( res => {  
+        this.tableMomvementFamilySubscription = this.orderProvider.getOrdersForTable(res).take(1).subscribe(orders => {
+          res.orders = orders;
+        });
+        tableOpeningFamily.tableOpeningsDetails.push(res);
+      });
+      if(i+1==tableOpeningFamily.tableOpenings.length){
+        this.events.publish("GotAllTableMovementsFromFamily", tableOpeningFamily);
+      }
+     }
+    }
+
+    unsubscribeFromTableMovementFamily(){
+      this.tableMomvementFamilySubscription.unsubscribe();
+    }
+
+    getTableMovements(){
+      return this.tableOpeningCollection;
+    }
+
+  getIfTableOpeningFromOrder(tableOpeningId){
+      return this.afs.doc<TableOpening>('tableOpenings/' + tableOpeningId).valueChanges();
+    }
+
   all() {
-    return this.tableOpeningCollection.snapshotChanges().map(actions => {
+    return this.tableOpeningFamilyCollection.snapshotChanges().map(actions => {
       return actions.map(a =>  {
-        const data = a.payload.doc.data() as TableOpening;
+        const data = a.payload.doc.data() as TableOpeningFamily;
         const id = a.payload.doc.id;
         return {id, ...data};
       });

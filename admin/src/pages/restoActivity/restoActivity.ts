@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController , ModalController} from 'ionic-angular';
 import { ReportProvider } from "../../providers/report/report";
-import { OrderProvider } from "../../providers/order/order";
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
 import { Store } from "../../models/store";
@@ -11,6 +10,9 @@ import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity
 import { NotificationBadgesProvider } from "../../providers/notificationBadges/notificationBadges";
 import { OrderPage } from '../order/order';
 import { Events } from 'ionic-angular';
+
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+
 
 /*
  Generated class for the LoginPage page.
@@ -26,34 +28,35 @@ export class RestoActivityPage {
   orders: Array<Order>;
   store: Store;
   tablesCollection : Array<TableOpening>;
+  tablesCollectionFamily : Array<TableOpeningFamily>;
   selectedMovement: TableOpening;
 
 
-  constructor(public nav: NavController, public reportProvider: ReportProvider,public events: Events,public tableMovementsProvider: TableMovementsProvider,
-    public modalCtrl: ModalController,public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider) {
+
+  constructor(public nav: NavController, public reportProvider: ReportProvider,public tableMovementsProvider: TableMovementsProvider,
+    public modalCtrl: ModalController,public events: Events) {
     // get data from firebase
-    notificationBadgesProvider.removeActivity();
-    tableMovementsProvider.all().subscribe(movements => {
-      this.tablesCollection = movements;
+    this.tablesCollectionFamily =  tableMovementsProvider.getFamilyInitiated();
+    events.subscribe('LoadedAllTableMovements', (movements) => {
+      this.tablesCollectionFamily = movements;
+      events.unsubscribe('LoadedAllTableMovements');
     });
     // TODO report by most sale item
   }
 
-  viewMovement(movement: TableOpening){
-    this.orderProvider.getOrdersForTable(movement).subscribe(orders => {
-
-      movement.orders = orders;
-
-    });
-    let modal = this.modalCtrl.create(ModalRestoActivityPage, {tableOpening: movement});
-    console.log("mando el table opening y mis ordenes son ",movement.orders );
-    modal.onDidDismiss(data => {
-        if (data != null){
-          if (data.goToOrders == true){
-            this.nav.setRoot(OrderPage,{'order':data.order});
+ async viewMovement(movement: TableOpeningFamily){
+    this.tableMovementsProvider.getTableMovementsFromFamily(movement);
+    this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
+      let modal = this.modalCtrl.create(ModalRestoActivityPage, {tableOpeningFamily: family });
+      modal.onDidDismiss(data => {
+          if (data != null){
+            if (data.goToOrders == true){
+              this.nav.setRoot(OrderPage,{'order':data.order});
+            }
           }
-        }
-      });
-    modal.present();
+        });
+      modal.present();
+      this.events.unsubscribe('GotAllTableMovementsFromFamily');
+    });
   }
 }

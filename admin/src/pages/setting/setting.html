@@ -85,10 +85,14 @@
             <ion-input [(ngModel)]="restaurant.closesDay" placeholder="Formato 00:00"></ion-input>
           </ion-item>-->
           <ion-item>
+              <ion-label stacked>Abierto las 24 Horas</ion-label>
+              <ion-toggle [(ngModel)]="restaurant.open24Hours"></ion-toggle>
+          </ion-item>
+          <ion-item *ngIf="!restaurant.open24Hours">
             <ion-label stacked>Hora a la que Abre</ion-label>
             <ion-input [(ngModel)]="restaurant.open" placeholder="Formato 00:00"></ion-input>
           </ion-item>
-          <ion-item>
+          <ion-item *ngIf="!restaurant.open24Hours">
             <ion-label stacked>Hora de Cierre </ion-label>
             <ion-input [(ngModel)]="restaurant.closes" placeholder="Formato 00:00"></ion-input>
           </ion-item>
@@ -104,6 +108,11 @@
             <ion-label stacked >Margen para entregar Take Away (hora actual + minutos)
               <ion-icon name="information-circle" ></ion-icon></ion-label>
             <ion-input [(ngModel)]="restaurant.takeAwayMargin" type="number" oninput="this.value = Math.abs(this.value)" placeholder="Cantidad de Minutos" (keyup)="setMaxTa(restaurant.takeAwayMargin)"></ion-input>
+
+            <ion-label stacked>Costo por cubiertos</ion-label>
+
+            <ion-input [(ngModel)]="restaurant.culteryPrice" type="number" [disabled] ="!restaurant.cultery" oninput="this.value = Math.abs(this.value)" placeholder="costo por cubiertos"></ion-input>
+            <ion-toggle [(ngModel)]="restaurant.cultery"></ion-toggle>
           </ion-item>
           <ion-item>
             <ion-label stacked>Métodos de Pago</ion-label>
@@ -171,6 +180,10 @@
           <ion-item>
             <ion-label stacked>Celiacos</ion-label>
             <ion-toggle [(ngModel)]="restaurant.isCeliac"></ion-toggle>
+          </ion-item>
+          <ion-item>
+            <ion-label stacked>Permitir Notificaciones</ion-label>
+            <ion-toggle [(ngModel)]="restaurant.allowNotifications"></ion-toggle>
           </ion-item>
         </ion-list>
       </ion-col>

@@ -13,8 +13,10 @@ export class Store {
   speciality?: string;
   costPerPerson?: number;
   costPerPersonSign?: string;
+  availability?:boolean;
   closes?: string;
   open?: string;
+  open24Hours?: boolean;
   openDay?: number;
   closesDay?: number;
   openNight?: number;
@@ -49,6 +51,13 @@ export class Store {
   payMethods?:Array<string>;
   publicInPlace?: string;
   moodInPlace?: string;
+
+  closedDays?:string[];
+  cutlery?: boolean;
+  culteryPrice?:number;
+
+  allowNotifications?:boolean;
+  updatedAt: number;
 
   constructor() {
   }
