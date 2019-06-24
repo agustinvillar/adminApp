@@ -158,6 +158,21 @@
             </ion-select>
           </ion-item>
           <ion-item>
+            <ion-label stacked>Servicios Brindados</ion-label>
+            <ion-select [(ngModel)]="restaurant.services" multiple="true"
+              okText="Ok" cancelText="Cancelar">
+              <ion-option>Servicio 1</ion-option>
+              <ion-option>Servicio 2</ion-option>
+              <ion-option>Servicio 3</ion-option>
+              <ion-option>Servicio 4</ion-option>
+              <ion-option>Servicio 5</ion-option>
+              <ion-option>Servicio 6</ion-option>
+              <ion-option>Servicio 7</ion-option>
+              <ion-option>Servicio 8</ion-option>
+              <ion-option>Servicio 9</ion-option>
+            </ion-select>
+          </ion-item>
+          <ion-item>
             <ion-label stacked>Es Restaurante</ion-label>
             <ion-toggle [(ngModel)]="restaurant.isResto"></ion-toggle>
           </ion-item>

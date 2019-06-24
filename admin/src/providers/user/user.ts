@@ -84,6 +84,7 @@ export class UserProvider {
           openTableMargin:60,
           feedbackCount:0,
           tables: [],
+          services:[],
           storeFeedbacks: [],
           categoryStore: [],
           updatedAt: Date.now()

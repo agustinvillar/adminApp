@@ -53,7 +53,7 @@ export class Store {
   closedDays?:string[];
   cutlery?: boolean;
   culteryPrice?:number;
-
+  services: Array<string>;
   allowNotifications?:boolean;
   updatedAt: number;
 
