@@ -3,6 +3,7 @@ import { Table } from "./table";
 import { Extra } from "./extra";
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./StoreFeedback";
+import { Services } from "./services";
 
 export class Store {
   id?: string;
@@ -38,6 +39,7 @@ export class Store {
   tables?: Array<Table>;
   storeFeedbacks?: Array<StoreFeedback>;
   extras?:Array<Extra>;
+  services?:Array<Services>;
   distanceFromUser?: number;
   isActive?:boolean;
   isResto?:boolean;

@@ -62,6 +62,8 @@ import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { SettingPage } from '../pages/setting/setting';
 import { ExtraPage } from '../pages/extra/extra';
 import { AvailabilityPage } from '../pages/availability/availability';
+import { ServicesPage } from '../pages/services/services';
+import { ServicesProvider } from '../providers/services/services';
 // end import pages
 
 // AF2 Settings
@@ -106,6 +108,7 @@ import { AvailabilityPage } from '../pages/availability/availability';
     SettingPage,
     ExtraPage,
     AvailabilityPage,
+    ServicesPage,
     /* import pages */
   ],
   imports: [
@@ -142,6 +145,7 @@ import { AvailabilityPage } from '../pages/availability/availability';
     SettingPage,
     ExtraPage,
     AvailabilityPage,
+    ServicesPage,
     /* import pages */
   ],
   providers: [
@@ -167,6 +171,7 @@ import { AvailabilityPage } from '../pages/availability/availability';
     ExtraProvider,
     NativeGeocoder,
     DragulaService,
+    ServicesProvider,
 
     /* import services */
   ]

@@ -1,0 +1,33 @@
+<ion-header>
+
+    <ion-navbar color="primary">
+      <button ion-button menuToggle>
+        <ion-icon name="menu"></ion-icon>
+      </button>
+      <ion-title>Administración de Servicios</ion-title>
+      <ion-buttons end>
+        <button ion-button (click)="submit()">
+          <ion-icon name="md-checkmark"></ion-icon>
+        </button>
+      </ion-buttons>
+    </ion-navbar>
+  
+  </ion-header>
+
+  <ion-content padding>
+      <ion-item>
+          <ion-label stacked>Servicios</ion-label>
+          <ion-select [(ngModel)]="restaurant.moodInPlace" multiple="true"
+            okText="Ok" cancelText="Cancelar">
+            <ion-option>Servicio 1</ion-option>
+            <ion-option>Servicio 2</ion-option>
+            <ion-option>Servicio 3</ion-option>
+            <ion-option>Servicio 4</ion-option>
+            <ion-option>Servicio 5</ion-option>
+            <ion-option>Servicio 6</ion-option>
+            <ion-option>Servicio 7</ion-option>
+            <ion-option>Servicio 8</ion-option>
+            <ion-option>Servicio 9</ion-option>
+          </ion-select>
+        </ion-item>
+  </ion-content>

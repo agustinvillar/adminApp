@@ -32,6 +32,7 @@ import { Events } from 'ionic-angular';
 import { Store } from '../models/store';
 import * as firebase from 'firebase';
 import { AvailabilityPage } from '../pages/availability/availability';
+import { ServicesPage } from '../pages/services/services';
 // end import pages
 @Component({
   templateUrl: 'app.html',
@@ -94,6 +95,12 @@ export class MyApp {
       icon: 'ios-home-outline',
       count: 0,
       component: ExtraPage
+    },
+    {
+      title: 'Admin. Servicios',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: ServicesPage
     },
     {
       title: 'Ordenes',
