@@ -61,12 +61,18 @@ export class OrderPage {
     this.badgeBook = noti.orderBook;
     this.badgeTa = noti.orderTa;
     this.badgeTo = noti.orderTo;
-    this.orders = orderProvider.getOrdersMemory();
-    this.generateSortedOrderListsResto();
-    this.subscribeToUpdated();
-    this.emptyPrep = this.filteredOrderListPrep.length == 0;
-    this.emptyServe = this.filteredOrderListServ.length == 0;
-    this.emptyCanc = this.filteredOrderListCanc.length == 0;
+    
+    
+    this.orderProvider.all().take(1).subscribe(res => {
+      this.orders = res;
+      this.orderProvider.setOrdersMemory(this.orders);
+      this.generateSortedOrderListsResto();
+      this.subscribeToUpdated();
+      this.emptyPrep = this.filteredOrderListPrep.length == 0;
+      this.emptyServe = this.filteredOrderListServ.length == 0;
+      this.emptyCanc = this.filteredOrderListCanc.length == 0;
+    })
+   
 
     
       dragulaService.dropModel().subscribe((value) => {

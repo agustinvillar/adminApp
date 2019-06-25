@@ -31,14 +31,16 @@ export class OrderProvider {
     });
     let today = moment();
     today.set({hour:0,minute:0,second:0,millisecond:0})
-    let date = JSON.parse(JSON.stringify(today));
+    let date = today.format("YYYY-MM-DD");
     let tomorrow = today.add(1, "days");
-    let dateTomorrow = JSON.parse(JSON.stringify(tomorrow));
+    let dateTomorrow = tomorrow.format("YYYY-MM-DD");
+    
     this.orderCollection = this.afs.collection<Order>('orders',
       ref => ref.where('store.id', '==', this.storeId).where('orderDate', ">=", date).where('orderDate', "<", dateTomorrow).orderBy('orderDate', 'asc'));
 
       this.all().take(1).subscribe(orders => {
         this.orders = orders;
+        console.log("mis orders", orders);
       });
   }
 
@@ -101,15 +103,6 @@ export class OrderProvider {
     });
   }
 
-  getByCreatedAtUser(userId){
-    return this.afs.collection<Order>('orders', ref => ref.where('userId', '==', userId).orderBy("createdAt", "desc").limit(1)).snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as Order;
-        const id = a.payload.doc.id;
-        return {id, ...data};
-      });
-    });
-  }
 
   evaluateLastOrderAndUpdate(order: Order){
     if(this.lastOrder.createdAt < order.createdAt){
