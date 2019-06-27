@@ -64,6 +64,7 @@ export class OrderPage {
     
     
     this.orderProvider.all().take(1).subscribe(res => {
+      console.log("mis orders", res);
       this.orders = res;
       this.orderProvider.setOrdersMemory(this.orders);
       this.generateSortedOrderListsResto();
@@ -128,8 +129,10 @@ export class OrderPage {
       let date = today.format("YYYY-MM-DD");
       let tomorrow = today.add(1, "days");
       let dateTomorrow = tomorrow.format("YYYY-MM-DD");
-
-      if(myOrder.orderNumber && moment(myOrder.orderDate).format("YYYY-MM-DD")>date && moment(myOrder.orderDate).format("YYYY-MM-DD")<dateTomorrow){
+      console.log(myOrder);
+      console.log(date);
+      console.log(dateTomorrow);
+      if(myOrder.orderNumber && moment(myOrder.orderDate).format("YYYY-MM-DD")>=date && moment(myOrder.orderDate).format("YYYY-MM-DD")<dateTomorrow){
         this.orders = this.orderProvider.getOrdersMemory();
         this.orders = this.orders.filter((order) => {
           return order.orderNumber != myOrder.orderNumber;
@@ -141,8 +144,6 @@ export class OrderPage {
       }
   });
 }
-
-
   setClosedVariable(){
     if(this.order.tableOpeningId && this.order.takeAwayHour=="Resto"){
       this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).take(1).subscribe(tOpening => {

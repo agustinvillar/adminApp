@@ -40,7 +40,6 @@ export class OrderProvider {
 
       this.all().take(1).subscribe(orders => {
         this.orders = orders;
-        console.log("mis orders", orders);
       });
   }
 
