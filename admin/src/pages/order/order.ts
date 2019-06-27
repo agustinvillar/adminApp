@@ -57,24 +57,18 @@ export class OrderPage {
     }
 
 
+
     let noti = this.notificationBadgesProvider.getNotificationBadges();
     this.badgeBook = noti.orderBook;
     this.badgeTa = noti.orderTa;
     this.badgeTo = noti.orderTo;
     
-    
-    this.orderProvider.all().take(1).subscribe(res => {
-      console.log("mis orders", res);
-      this.orders = res;
-      this.orderProvider.setOrdersMemory(this.orders);
-      this.generateSortedOrderListsResto();
-      this.subscribeToUpdated();
-      this.emptyPrep = this.filteredOrderListPrep.length == 0;
-      this.emptyServe = this.filteredOrderListServ.length == 0;
-      this.emptyCanc = this.filteredOrderListCanc.length == 0;
-    })
-   
-
+    this.orders = this.orderProvider.getOrdersMemory();
+    this.generateSortedOrderListsResto();
+    this.subscribeToUpdated();
+    this.emptyPrep = this.filteredOrderListPrep.length == 0;
+    this.emptyServe = this.filteredOrderListServ.length == 0;
+    this.emptyCanc = this.filteredOrderListCanc.length == 0;
     
       dragulaService.dropModel().subscribe((value) => {
         let id = value.item.id;
@@ -122,24 +116,12 @@ export class OrderPage {
   }
 
   subscribeToUpdated(){
-    this.orderProvider.subscribeToLastUpdated().subscribe( res => {
-      let myOrder = res[0];
-      let today = moment();
-      today.set({hour:0,minute:0,second:0,millisecond:0})
-      let date = today.format("YYYY-MM-DD");
-      let tomorrow = today.add(1, "days");
-      let dateTomorrow = tomorrow.format("YYYY-MM-DD");
-      if(myOrder.orderNumber && moment(myOrder.orderDate).format("YYYY-MM-DD")>=date && moment(myOrder.orderDate).format("YYYY-MM-DD")<dateTomorrow){
-        this.orders = this.orderProvider.getOrdersMemory();
-        this.orders = this.orders.filter((order) => {
-          return order.orderNumber != myOrder.orderNumber;
-      });
-        this.orders.push (myOrder);
-        this.orderProvider.setOrdersMemory(this.orders);
-        this.segmentChanged();
-        this.emptyPrep = this.filteredOrderListPrep.length == 0;
-      }
-  });
+    this.events.subscribe("OrderWasUpdated", res => {
+      this.orders = res; 
+      this.segmentChanged();
+      this.emptyPrep = this.filteredOrderListPrep.length == 0;
+    });
+   
 }
   setClosedVariable(){
     if(this.order.tableOpeningId && this.order.takeAwayHour=="Resto"){
