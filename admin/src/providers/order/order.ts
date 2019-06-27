@@ -15,7 +15,6 @@ import moment from 'moment';
 export class OrderProvider {
   private orderCollection: AngularFirestoreCollection<Order>;
   private storeId: string;
-  private lastOrder: Order;
   private orders: Array<Order>;
 
 
@@ -26,9 +25,6 @@ export class OrderProvider {
   init(storeId) {
     this.storeId = storeId;
     // default order by latest
-    this.subscribeToLastChild().take(1).subscribe( res => {
-      this.lastOrder = res[0];
-    });
     let today = moment();
     today.set({hour:0,minute:0,second:0,millisecond:0})
     let date = today.format("YYYY-MM-DD");
@@ -100,14 +96,5 @@ export class OrderProvider {
       status: status,
       updatedAt: Date.now(),
     });
-  }
-
-
-  evaluateLastOrderAndUpdate(order: Order){
-    if(this.lastOrder.createdAt < order.createdAt){
-      this.lastOrder = order;
-      return true;
-    }
-    return false;
   }
 }
