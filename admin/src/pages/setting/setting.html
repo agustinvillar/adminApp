@@ -107,8 +107,8 @@
           <ion-item>
             <ion-label stacked>Costo por cubiertos</ion-label>
 
-            <ion-input formControlName="culteryPrice" type="number" [disabled] ="!restaurant.cultery" oninput="this.value = Math.abs(this.value)" placeholder="Costo por cubiertos"></ion-input>
-            <ion-toggle formControlName="cutlery"></ion-toggle>
+            <ion-input formControlName="cutleryPrice" type="number" [disabled] ="!restaurant.cultery" oninput="this.value = Math.abs(this.value)" placeholder="Costo por cubiertos"></ion-input>
+            <ion-toggle formControlName="cutlery" (ionChange)="toogleCutlery()"></ion-toggle>
           </ion-item>
           <ion-item>
             <ion-label stacked>Métodos de Pago</ion-label>

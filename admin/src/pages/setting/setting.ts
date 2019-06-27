@@ -1,7 +1,7 @@
-import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
+import { Validators, ValidatorFn, AbstractControl, ControlContainer } from '@angular/forms';
 import { DragulaService } from 'ng2-dragula';
 import { FormBuilder, FormControl } from '@angular/forms';
-import { Component } from '@angular/core';
+import { Component, ComponentFactoryResolver } from '@angular/core';
 import { NavController, ToastController, AlertController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
@@ -26,8 +26,8 @@ declare var google: any;
 export class SettingPage {
   restaurant: Store;
   isSuper:boolean;
-  notificationChange:boolean;
-  settingsForm : FormGroup;
+  notificationChange: boolean;
+  settingsForm: FormGroup;
 
   constructor(public nav: NavController, public toastCtrl: ToastController,private geolocation: Geolocation,
               public storeProvider: StoreProvider, public userProvider: UserProvider,public events: Events,
@@ -54,7 +54,6 @@ export class SettingPage {
       acceptedCards: new FormControl(this.restaurant.acceptedCards, Validators.compose([Validators.required, this.emptyValidator()])),
       phone: new FormControl(this.restaurant.phone, Validators.compose([Validators.required,this.numberValidator()])),
       moodInPlace: new FormControl(this.restaurant.moodInPlace, Validators.compose([Validators.required, this.emptyValidator()])),
-      culteryPrice: new FormControl(this.restaurant.culteryPrice, Validators.compose([Validators.required, this.numberValidator()])),
       costPerPerson: new FormControl(this.restaurant.costPerPerson, Validators.compose([Validators.required, this.numberValidator()])),
       openTableMargin: new FormControl(this.restaurant.openTableMargin, Validators.compose([Validators.required,this.numberValidator()])),
       cutlery: new FormControl(this.restaurant.cutlery),
@@ -68,6 +67,24 @@ export class SettingPage {
       publicInPlace: new FormControl(this.restaurant.publicInPlace),
       allowNotifications: new FormControl(this.restaurant.allowNotifications)
     });
+    this.toogleCutlery();
+  }
+  cutleryPriceValidator(): ValidatorFn {
+    let pattern: RegExp = /^[0-9]+$/;
+    return (control: AbstractControl): { [key: string]: any } => {
+      return pattern.test(control.value) && parseFloat(control.value) > 0 ? null : { 'invalid': 'Invalid input' };
+    };
+  }
+  toogleCutlery() {
+    let cutlery: boolean = this.settingsForm.controls.cutlery.value;
+    if (cutlery) {
+      this.settingsForm.removeControl('cutleryPrice');
+      this.settingsForm.addControl('cutleryPrice', new FormControl(this.restaurant.culteryPrice, Validators.compose([Validators.required, this.numberValidator(), this.cutleryPriceValidator()])));
+    }
+    else {
+      this.settingsForm.removeControl('cutleryPrice');
+      this.settingsForm.addControl('cutleryPrice', new FormControl(this.restaurant.culteryPrice));
+    }
   }
   onlyLetters(): ValidatorFn {
     //Validates input has letters
@@ -120,7 +137,7 @@ export class SettingPage {
       this.restaurant.moodInPlace = controls.moodInPlace.value;
       this.restaurant.open24Hours = controls.open24Hours.value;
       this.restaurant.isHyperTense = controls.isHyperTense.value;
-      this.restaurant.culteryPrice = controls.culteryPrice.value;
+      this.restaurant.culteryPrice = controls.cutleryPrice.value;
       this.restaurant.neighborhood = controls.neighborhood.value;
       this.restaurant.acceptedCards = controls.acceptedCards.value;
       this.restaurant.publicInPlace = controls.publicInPlace.value;
@@ -128,6 +145,8 @@ export class SettingPage {
       this.restaurant.openTableMargin = controls.openTableMargin.value;
       this.restaurant.allowNotifications = controls.allowNotifications.value;
     }
+    else if (!controls.cutleryPrice.valid)
+      throw 'Precio de cubiertos no es válido';
     else
       throw 'Revise los campos que no son válidos';
   }
