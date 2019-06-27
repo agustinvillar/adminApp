@@ -48,8 +48,8 @@
       <span *ngIf="(order.status != 'cancelado')"class="pull-right">${{ order.total }}</span>
     </ion-item>
     <ion-item>
-      <span class="pull-left">Fecha de consumo</span>
-      <span ion-text class="pull-right">{{ order.orderDate }}</span>
+      <span class="pull-left">Fecha de pedido:</span>
+      <span ion-text class="pull-right">{{ order.madeAt }}</span>
     </ion-item>
     <ion-item *ngIf="order.isBooking">
       <span class="pull-left">Hora de Reserva</span>
