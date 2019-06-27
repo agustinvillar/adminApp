@@ -50,7 +50,7 @@ export class TablesDetailPage {
       this.table.numberId = this.tables.length + 1;
       this.table.storeId = this.storeProvider.getCurrent().id;
     }
-    let numericPattern = /[1-9]+/;
+    let numericPattern = /^[1-9]+$/;
     this.tablesDetailForm = formBuilder.group({
       tableNumber: new FormControl(this.table.numberId, Validators.compose([Validators.pattern(numericPattern), Validators.required, this.checkTablesExists()])),
       tableCapacity: new FormControl(this.table.capacity, Validators.compose([Validators.pattern(numericPattern), Validators.required])),
