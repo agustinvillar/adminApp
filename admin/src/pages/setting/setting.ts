@@ -206,6 +206,16 @@ export class SettingPage {
   upload() {
     // Create a root reference
     let storageRef = firebase.storage().ref();
+    //Validates extension
+    let file: File = (<HTMLInputElement>document.getElementById('file')).files[0];
+    let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
+    if (!supported.some(t => t == file.type.trim().toLowerCase())) {
+      let alert = this.alertCtrl.create({
+        message: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG',
+        buttons: ['OK']
+      });
+      return alert.present();
+    }
 
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
