@@ -63,7 +63,7 @@ export class TablesDetailPage {
     } else if (this.tablesDetailForm.controls.tableNumber.hasError('tableExists'))
       throw 'La mesa ya existe';
     else
-      throw 'Algunos campos no están completos o son incorrectos!';
+      throw 'Cantidad de personas no es válido';
   }
 
   checkTablesExists(): ValidatorFn {
