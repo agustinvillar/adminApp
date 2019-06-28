@@ -60,10 +60,17 @@ export class TablesDetailPage {
     if (this.tablesDetailForm.valid) {
       this.table.numberId = parseInt(this.tablesDetailForm.controls.tableNumber.value);
       this.table.capacity = parseInt(this.tablesDetailForm.controls.tableCapacity.value);
-    } else if (this.tablesDetailForm.controls.tableNumber.hasError('tableExists'))
-      throw 'La mesa ya existe';
-    else
-      throw 'Cantidad de personas no es válido';
+    } 
+    else if (this.tablesDetailForm.controls.tableNumber.hasError('tableExists'))
+      throw 'Número de mesa ya existe';
+    else if (this.tablesDetailForm.controls.tableNumber.hasError('pattern'))
+      throw 'Número de mesa debe ser un número';
+    else if (this.tablesDetailForm.controls.tableNumber.hasError('required'))
+      throw 'Número de mesa es requerida';
+    else if (this.tablesDetailForm.controls.tableCapacity.hasError('pattern'))
+      throw 'Capacidad debe ser un número';
+    else if (this.tablesDetailForm.controls.tableCapacity.hasError('required'))
+      throw 'Capacidad es requerida';
   }
 
   checkTablesExists(): ValidatorFn {
