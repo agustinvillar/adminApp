@@ -79,15 +79,23 @@ export class ItemDetailPage {
 
   // choose file for upload
   chooseFile() {
-  console.log("sube foto1");
     document.getElementById('item-thumb').click();
   }
 
   // upload thumb for item
   upload() {
     // Create a root reference
-    console.log("sube foto2");
     let storageRef = firebase.storage().ref();
+    //Validates extension
+    let file: File = (<HTMLInputElement>document.getElementById('item-thumb')).files[0];
+    let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
+    if (!supported.some(t => t == file.type.trim().toLowerCase())) {
+      let alert = this.alertCtrl.create({
+        message: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG',
+        buttons: ['OK']
+      });
+      return alert.present();
+    }
 
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('item-thumb')).files[0]]) {
       let path = "/images/${selectedFile.name}";
