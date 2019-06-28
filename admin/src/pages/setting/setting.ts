@@ -42,7 +42,7 @@ export class SettingPage {
     }
     this.notificationChange = this.restaurant.allowNotifications;
     this.settingsForm = formBuilder.group({
-      city: new FormControl(this.restaurant.city, Validators.compose([Validators.required, this.onlyLetters()])),
+      city: new FormControl(this.restaurant.city, Validators.compose([Validators.required, this.cityValidator()])),
       open: new FormControl(this.restaurant.open, Validators.compose([Validators.required, this.timeValidator()])),
       closes: new FormControl(this.restaurant.closes, Validators.compose([Validators.required, this.timeValidator()])),
       name: new FormControl(this.restaurant.name, Validators.compose([Validators.required, this.emptyValidator()])),
@@ -100,6 +100,14 @@ export class SettingPage {
       return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };
     };
   }
+  cityValidator(): ValidatorFn {
+    //Validates input has letters
+    let pattern: RegExp = /^[a-zA-Z ]+$/
+    return (control: AbstractControl): { [key: string]: any } => {
+      let value: string = control.value;
+      return pattern.test(value.trim()) ? null : { 'city': 'Invalid city' };
+    };
+  }
   numberValidator(): ValidatorFn {
     //Validates input is only numbers
     let pattern: RegExp = /^[0-9]+$/;
@@ -117,7 +125,6 @@ export class SettingPage {
 
   validateForm() {
     let controls = this.settingsForm.controls;
-    console.log(this.settingsForm.controls);
     if (this.settingsForm.valid) {
       this.restaurant.name = controls.name.value;
       this.restaurant.city = controls.city.value;
@@ -170,7 +177,6 @@ export class SettingPage {
     }
 
     let geocoder = new google.maps.Geocoder();
-    console.log('va a crear el coder');
     let dirToQuery = this.restaurant.address + ',' + this.restaurant.city;
     if (geocoder) {
       geocoder.geocode({ 'address': dirToQuery }, (result, status) => {
@@ -188,11 +194,7 @@ export class SettingPage {
         });
         toast.present();
       });
-
-
     }
-
-
   }
 
   // choose file for upload
