@@ -5,6 +5,8 @@ import { TableOpening } from "../../models/tableOpening";
 import { OrderPage } from '../order/order';
 import * as moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { Table } from '../../models/table';
+import { StoreProvider } from '../../providers/store/store';
 
 
 
@@ -19,13 +21,17 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
   templateUrl: 'modalRestoActivity.html',
 })
 export class ModalRestoActivityPage {
+  tables: Table;
   tableOpeningFamily: TableOpeningFamily;
   timeInTable = "01:25";
+  tablesCollectionFamily : Array<TableOpeningFamily>;
+  table: Array<Table>;
 
   constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
-              public alertCtrl: AlertController, public tableMovementsProvider: TableMovementsProvider) {
+              public alertCtrl: AlertController, public tableMovementsProvider: TableMovementsProvider, public storeProvider: StoreProvider) {
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
-
+    this.tables = navParams.get('table');
+    this.table = storeProvider.getTables();
 
 // Sets the Time in Table with how many hours passed since it opened
     var rightNow = moment();

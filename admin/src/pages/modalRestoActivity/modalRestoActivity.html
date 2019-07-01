@@ -106,5 +106,11 @@
   <button *ngIf="!tableOpeningFamily.closed" ion-button block outline color="primary" (click)="sendWaiter()">Enviar Mozo</button>
   <button *ngIf="!tableOpeningFamily.closed" ion-button block outline color="primary">Generar Factura</button>
   <button *ngIf="tableOpeningFamily.closed" ion-button block outline color="primary">Reimprimir Factura</button>
-  <button *ngIf="!tableOpeningFamily.closed" ion-button block outline color="primary">Cerrar Mesa</button>
+  <button *ngIf="!tableOpeningFamily.closed" ion-button block outline color="primary">Cerrar Mesa</button>            
+  <ion-item *ngIf="!tableOpeningFamily.closed">
+    <ion-label  class="pull-right text-1xPrimary" stacked>Cambiar Usuario de Mesa</ion-label>
+  </ion-item>
+  <ion-select>
+    <ion-option *ngFor="let openings of table || table.isBusy == false" >Mesa Nro: {{ openings.numberId }}</ion-option>
+  </ion-select>
 </ion-content>
