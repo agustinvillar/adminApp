@@ -77,4 +77,14 @@ export class ModalRestoActivityPage {
     this.viewCtrl.dismiss(data);
   }
 
+  hide(){
+    let x = document.getElementById('hidethis');
+    if(x.style.display === "none"){
+      x.style.display = "block";
+    }
+    else{
+      x.style.display = "none";
+    }
+  }
+
 }
