@@ -55,12 +55,10 @@ export class AvailabilityPage {
 
   simplifyArray(){
     let newArray:string[] = [];
-    console.log("mi resto array", this.resto.closedDays);
     for(let day of this.resto.closedDays){
 
       newArray.push(day.day);
     }
-    console.log("mi new date", newArray);
     return newArray;
   }
 
