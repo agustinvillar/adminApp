@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { NavController, ToastController, AlertController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
-import { Geolocation, Geoposition } from '@ionic-native/geolocation';
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
