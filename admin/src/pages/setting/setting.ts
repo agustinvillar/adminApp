@@ -104,7 +104,9 @@ export class SettingPage {
           return firstOpen < firstCloses && secondOpen > firstCloses && secondCloses > secondOpen;
         }
       }
+      return true;
     }
+    return true;
   }
 
   // choose file for upload
