@@ -22,9 +22,18 @@ export class BookingPage {
     // get data from firebase
     bookingProvider.all().subscribe(bookings => {
       this.bookings = bookings;
+      this.filterDeteledBookings();
     });
-    console.log(this.bookings);
   }
+
+  filterDeteledBookings(){
+    if (this.bookings != null){
+     this.bookings = this.bookings.filter((book) => {
+      return book.bookingState != "eliminada";
+    });
+    }
+  }
+
 
   // show order modal
   viewBooking(booking) {
