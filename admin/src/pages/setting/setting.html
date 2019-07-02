@@ -115,10 +115,19 @@
               <ion-input [(ngModel)]="restaurant.secondCloses" placeholder="Formato 00:00"></ion-input>
             </ion-item>
            
-          <ion-item>
-            <ion-label stacked>Dia Cerrado</ion-label>
-            <ion-input [(ngModel)]="restaurant.closedDay" placeholder="Ej.: Lunes"></ion-input>
-          </ion-item>
+            <ion-item>
+                <ion-label stacked>Dias de Cierre</ion-label>
+                <ion-select [(ngModel)]="restaurant.closedDay" multiple="true"
+                  okText="Ok" cancelText="Cancelar">
+                  <ion-option>Lunes</ion-option>
+                  <ion-option>Martes</ion-option>
+                  <ion-option>Miercoles</ion-option>
+                  <ion-option>Jueves</ion-option>
+                  <ion-option>Viernes</ion-option>
+                  <ion-option>Sabado</ion-option>
+                  <ion-option>Domingo</ion-option>
+                </ion-select>
+              </ion-item>
           <ion-item>
             <ion-label stacked>Margen de Apertura de Mesa</ion-label>
             <ion-input [(ngModel)]="restaurant.openTableMargin" type="number" oninput="this.value = Math.abs(this.value)" placeholder="Cantidad de Minutos" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
