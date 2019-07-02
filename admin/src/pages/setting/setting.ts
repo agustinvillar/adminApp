@@ -5,6 +5,7 @@ import { UserProvider } from "../../providers/user/user";
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
+import { Geolocation } from '@ionic-native/geolocation';
 import { switchAll } from 'rxjs/operators';
 declare var google: any;
 
