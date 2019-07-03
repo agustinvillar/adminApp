@@ -27,10 +27,8 @@ import { LoginPage } from "../pages/login/login";
 import { SuperLoginPage } from "../pages/superLogin/superLogin";
 import { SettingPage } from '../pages/setting/setting';
 import { User } from "../models/user";
-import { Order } from "../models/order";
 import { Events } from 'ionic-angular';
 import { Store } from '../models/store';
-import * as firebase from 'firebase';
 import { AvailabilityPage } from '../pages/availability/availability';
 // end import pages
 @Component({
@@ -110,7 +108,7 @@ export class MyApp {
     // import menu
   ];
 
-  constructor(platform: Platform, statusBar: StatusBar, splashScreen: SplashScreen, public alertCtrl: AlertController,public events: Events,
+  constructor(platform: Platform, statusBar: StatusBar, public alertCtrl: AlertController,public events: Events,
               public afAuth: AngularFireAuth, public userProvider: UserProvider,
               public notificationProvider: NotificationProvider,public storeProvider: StoreProvider,
               public orderProvider: OrderProvider,public tableMovementsProvider: TableMovementsProvider,public bookingProvider: BookingProvider) {
@@ -121,7 +119,6 @@ export class MyApp {
       // Here you can do any higher level native things you might need.
       this.firstLoad = true;
       statusBar.styleDefault();
-      splashScreen.hide();
       if(!this.providerAllLenght){
         this.providerAllLenght = 0;
       }

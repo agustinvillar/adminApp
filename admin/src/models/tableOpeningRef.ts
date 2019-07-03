@@ -1,4 +1,3 @@
-
 export class TableOpeningRef {
     tableOpeningId?:string;  
     closed?:boolean; 
