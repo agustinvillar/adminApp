@@ -9,6 +9,7 @@ import { Subscription } from 'rxjs/Subscription';
 
 @Injectable()
 export class TableMovementsProvider {
+  public storeId: string;
   private tableOpeningCollection: Array<TableOpening>;
   private tableOpeningFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
   private tableOpeningFamilyArray: Array<TableOpeningFamily>;
