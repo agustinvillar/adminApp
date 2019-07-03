@@ -153,8 +153,6 @@ export class SettingPage {
 
   let geocoder = new google.maps.Geocoder();
 
-  console.log('va a crear el coder');
-  let dirToQuery = this.restaurant.address + ','+ this.restaurant.city;
   if(this.currentClosedDays != this.restaurant.closedDay){
     this.checkClosedDaysAndGeneratArray();
     this.generateNewClosedDays();
