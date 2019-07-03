@@ -13,8 +13,6 @@ import { DEFAULT_ITEM_THUMB } from "../constants";
 @Injectable()
 export class CategoryStoreProvider {
   public newCategoryIdCreated : string;
-  private storeId: string;
-  private categoryId: string;
   private categoryCollection: AngularFirestoreCollection<CategoryStore>;
   categories: Observable<CategoryStore>;
   public defaultCat: CategoryStore = {

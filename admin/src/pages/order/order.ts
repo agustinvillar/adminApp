@@ -61,7 +61,7 @@ export class OrderPage {
       dragulaService.dropModel().subscribe((value) => {
         let id = value.item.id;
         this.emptyPrep = false;
-        let prepLength = this.filteredOrderListPrep.length ;
+        this.filteredOrderListPrep.length ;
           if(value.target.id == "Prep"){
             this.orderProvider.updateStatus(id, 'preparando');
             this.emptyPrep = false;

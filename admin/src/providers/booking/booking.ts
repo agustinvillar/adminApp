@@ -9,7 +9,6 @@ import { Bookings } from "../../models/bookings";
  */
 @Injectable()
 export class BookingProvider {
-  private userId: string;
   private bookingCollection: AngularFirestoreCollection<Bookings>;
   private storeId: string;
 
