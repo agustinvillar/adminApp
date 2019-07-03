@@ -1,9 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Bookings } from "../../models/bookings";
-import { Store } from '../../models/store';
-import moment from 'moment';
-
 /*
  Generated class for the OrderProvider provider.
 
@@ -12,7 +9,7 @@ import moment from 'moment';
  */
 @Injectable()
 export class BookingProvider {
-  private userId: string;
+  public userId: string;
   private bookingCollection: AngularFirestoreCollection<Bookings>;
   private storeId: string;
 

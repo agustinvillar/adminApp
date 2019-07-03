@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { Platform, AlertController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
-import { SplashScreen } from '@ionic-native/splash-screen';
 import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION } from "../providers/constants";
 
 
@@ -27,10 +26,8 @@ import { LoginPage } from "../pages/login/login";
 import { SuperLoginPage } from "../pages/superLogin/superLogin";
 import { SettingPage } from '../pages/setting/setting';
 import { User } from "../models/user";
-import { Order } from "../models/order";
 import { Events } from 'ionic-angular';
 import { Store } from '../models/store';
-import * as firebase from 'firebase';
 import { AvailabilityPage } from '../pages/availability/availability';
 // end import pages
 @Component({

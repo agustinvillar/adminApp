@@ -5,8 +5,6 @@ import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
 import { DragulaService, Group } from 'ng2-dragula';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
-import dragula from 'dragula';
-import { identifierModuleUrl } from '@angular/compiler';
 import moment from 'moment';
 
 
@@ -63,7 +61,7 @@ export class OrderPage {
       dragulaService.dropModel().subscribe((value) => {
         let id = value.item.id;
         this.emptyPrep = false;
-        let prepLength = this.filteredOrderListPrep.length ;
+        this.filteredOrderListPrep.length ;
           if(value.target.id == "Prep"){
             this.orderProvider.updateStatus(id, 'preparando');
             this.emptyPrep = false;

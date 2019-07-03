@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { NavController, ToastController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
-import { Geolocation, Geoposition } from '@ionic-native/geolocation';
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
@@ -24,7 +23,7 @@ export class SettingPage {
   isSuper:boolean;
   notificationChange:boolean;
 
-  constructor(public nav: NavController, public toastCtrl: ToastController,private geolocation: Geolocation,
+  constructor(public nav: NavController, public toastCtrl: ToastController,
               public storeProvider: StoreProvider, public userProvider: UserProvider,public events: Events) {
     this.restaurant = storeProvider.getCurrent();
     this.isSuper =false;
