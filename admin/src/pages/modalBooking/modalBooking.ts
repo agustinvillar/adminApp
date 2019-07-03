@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ViewController, NavParams, AlertController } from 'ionic-angular';
+import { ViewController, NavParams, AlertController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
 
@@ -18,7 +18,7 @@ export class ModalBookingPage {
   booking: Bookings;
   bookingTable: any;
 
-  constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
+  constructor(public viewCtrl: ViewController, public navParams: NavParams,
               public alertCtrl: AlertController, public bookingProvider: BookingProvider) {
     this.booking = navParams.get('booking');
   }

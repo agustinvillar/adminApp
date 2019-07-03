@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
-import { AlertController } from 'ionic-angular';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { StoreProvider } from "../store/store";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";

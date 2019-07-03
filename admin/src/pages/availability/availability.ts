@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ModalController,ActionSheetController, ToastController } from 'ionic-angular';
+import {ToastController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { CalendarComponentOptions, DayConfig } from 'ion2-calendar'
@@ -27,8 +27,8 @@ export class AvailabilityPage {
     from: new Date()
   };
 
-  constructor(public nav: NavController,  public modalCtrl: ModalController, public storeProvider: StoreProvider,
-    public toastCtrl: ToastController, public actionSheetCtrl: ActionSheetController, private bookingProvider: BookingProvider) {
+  constructor(public storeProvider: StoreProvider,
+    public toastCtrl: ToastController,private bookingProvider: BookingProvider) {
     // get data from firebase
     
     this.resto = this.storeProvider.getCurrent();

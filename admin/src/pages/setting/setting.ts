@@ -1,13 +1,16 @@
+
 import { Component, ɵConsole } from '@angular/core';
-import { NavController, ToastController } from 'ionic-angular';
+import { NavController, ToastController, AlertController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
-import { Geolocation, Geoposition } from '@ionic-native/geolocation';
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
+import { Geolocation } from '@ionic-native/geolocation';
+import { switchAll } from 'rxjs/operators';
 declare var google: any;
 import moment from 'moment';
+
 
 
 /*
@@ -29,7 +32,8 @@ export class SettingPage {
   closedDaysArray: number[];
 
   constructor(public nav: NavController, public toastCtrl: ToastController,private geolocation: Geolocation,
-              public storeProvider: StoreProvider, public userProvider: UserProvider,public events: Events) {
+              public storeProvider: StoreProvider, public userProvider: UserProvider,public events: Events,
+              public alertCtrl: AlertController) {
     this.restaurant = storeProvider.getCurrent();
     this.isSuper =false;
     this.currentClosedDays = this.restaurant.closedDay;
@@ -148,6 +152,7 @@ export class SettingPage {
   save() {
 
   let geocoder = new google.maps.Geocoder();
+
   console.log('va a crear el coder');
   let dirToQuery = this.restaurant.address + ','+ this.restaurant.city;
   if(this.currentClosedDays != this.restaurant.closedDay){
@@ -156,7 +161,12 @@ export class SettingPage {
 
     this.currentClosedDays = this.restaurant.closedDay;
   }
-  if (geocoder) {
+
+
+  let dirToQuery = this.restaurant.address + ',' + this.restaurant.city;
+  if(this.validateDates()){
+    if (geocoder) {
+
       geocoder.geocode({'address': dirToQuery}, (result, status) => {
         this.restaurant.lat = result[0].geometry.location.lat();
         this.restaurant.long = result[0].geometry.location.lng();
@@ -175,8 +185,42 @@ export class SettingPage {
 
 
   }
+  }else{ 
+    let alert = this.alertCtrl.create({
+      message: "Los intervalos de horarios ingresados no son validos",
+      buttons: ['OK']
+    });
+    alert.present();
+  }
+  }
 
 
+  validateDates(){
+    if(!this.restaurant.open24Hours){
+      if(this.restaurant.secondShift){
+        let firstOpen = this.restaurant.open;
+        let firstCloses = this.restaurant.closes;
+        let secondOpen = this.restaurant.secondOpen;
+        let secondCloses = this.restaurant.secondCloses;
+        if(firstCloses < firstOpen){
+          return secondOpen < secondCloses && secondCloses < firstOpen && secondOpen > firstCloses;
+        }else if(secondOpen < firstOpen){
+          this.restaurant.secondOpen = this.restaurant.open;
+          this.restaurant.secondCloses = this.restaurant.closes; 
+          this.restaurant.open = secondOpen;
+          this.restaurant.closes = secondCloses;
+          return firstOpen < firstCloses && secondOpen < secondCloses && secondCloses < firstOpen;
+        }else if(secondOpen < firstCloses){
+          return secondOpen < secondCloses && firstOpen < firstCloses && secondCloses < firstOpen
+        }else if(secondCloses < secondOpen){
+          return firstOpen < firstCloses && secondCloses < firstOpen && firstCloses < secondOpen;
+        }else{ 
+          return firstOpen < firstCloses && secondOpen > firstCloses && secondCloses > secondOpen;
+        }
+      }
+      return true;
+    }
+    return true;
   }
 
   // choose file for upload
