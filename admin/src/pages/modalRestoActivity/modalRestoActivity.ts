@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ViewController, NavParams, AlertController } from 'ionic-angular';
+import { ViewController, NavParams, AlertController } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import * as moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
@@ -20,7 +20,7 @@ export class ModalRestoActivityPage {
   tableOpeningFamily: TableOpeningFamily;
   timeInTable = "01:25";
 
-  constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
+  constructor(public viewCtrl: ViewController, public navParams: NavParams,
               public alertCtrl: AlertController, public tableMovementsProvider: TableMovementsProvider) {
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
 

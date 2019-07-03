@@ -26,8 +26,7 @@ export class TablesDetailPage {
   checkAvailability = false;
 
 
-  constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
-              public itemProvider: ItemProvider, public tableProvider: TableProvider,
+  constructor(public nav: NavController, public navParams: NavParams,
               public alertCtrl: AlertController, public storeProvider: StoreProvider) {
 
     // set current editing table

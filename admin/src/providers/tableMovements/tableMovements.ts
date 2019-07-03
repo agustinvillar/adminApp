@@ -20,7 +20,7 @@ export class TableMovementsProvider {
   selectedTableOpening : TableOpening;
 
 
-  constructor(public afs: AngularFirestore,public storeProvider: StoreProvider,public orderProvider: OrderProvider,public events: Events) {
+  constructor(public afs: AngularFirestore, public orderProvider: OrderProvider,public events: Events) {
     this.tableOpeningCollection = [];
   }
 

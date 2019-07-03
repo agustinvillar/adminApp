@@ -1,4 +1,3 @@
-
 import { TableOpeningRef } from "./tableOpeningRef";
 import { TableOpening } from "./tableOpening";
 

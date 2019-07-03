@@ -1,7 +1,5 @@
 import { Component } from '@angular/core';
 import { NavController, ActionSheetController } from 'ionic-angular';
-import { TableProvider } from "../../providers/table/table";
-import { ItemProvider } from "../../providers/item/item";
 import { StoreProvider } from "../../providers/store/store";
 import { Table } from "../../models/table";
 import { Store } from "../../models/store";
@@ -23,7 +21,7 @@ export class TablesPage {
   tablesCount:any;
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
-              public tableProvider: TableProvider, public itemProvider: ItemProvider, public storeProvider: StoreProvider) {
+              public storeProvider: StoreProvider) {
     this.tables = storeProvider.getTables();
 
   }

@@ -26,7 +26,7 @@ export class CategoryStoreProvider {
     itemCount:0
   };
 
-  constructor(public afs: AngularFirestore, public itemProvider: ItemProvider) {
+  constructor(public afs: AngularFirestore) {
   }
 
   // get all categories
