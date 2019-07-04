@@ -307,3 +307,25 @@ input[type="file"] {
   -ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=20)";
   filter: alpha(opacity=20);
 }
+
+.customSwalBtnRed{
+  background-color:rgb(241, 76, 19); 
+  border-left-color: rgb(241, 76, 19); 
+  border-right-color:rgb(241, 76, 19);
+  border-radius: 3px;
+  box-shadow: none;
+  color: #fff;
+  cursor: pointer;
+  width:80%;
+  font-size: 1.0625em;
+  font-weight: 500;
+  padding: 10px 32px;
+}
+
+.swalButtonContainer{
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  margin: 1.25em auto 0;
+  padding-bottom: 10px;
+}
