@@ -104,7 +104,7 @@ export class SettingPage {
     //Validates input has letters
     let pattern: RegExp = /^[a-zA-Z ]+$/
     return (control: AbstractControl): { [key: string]: any } => {
-      let value: string = control.value;
+      let value: string = control.value ? control.value : "";
       return pattern.test(value.trim()) ? null : { 'city': 'Invalid city' };
     };
   }
