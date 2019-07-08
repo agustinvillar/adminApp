@@ -67,13 +67,6 @@ export class SettingPage {
 
   }
 
-  cleanGeneratedClosedDays(){
-    if(this.restaurant.closedDays){
-      this.restaurant.closedDays=  this.restaurant.closedDays.filter(e => e.generated == false);
-    }
-  }
-
-
   createDaysAndAddToDateMulti(daysLength, currentYear,currentMonth){
     let currentDay;
     let flag = false;
