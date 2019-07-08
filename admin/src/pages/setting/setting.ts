@@ -74,8 +74,6 @@ export class SettingPage {
   }
 
 
-
-
   createDaysAndAddToDateMulti(daysLength, currentYear,currentMonth){
     let currentDay;
     let flag = false;
@@ -156,7 +154,6 @@ export class SettingPage {
   if(this.currentClosedDays != this.restaurant.closedDay){
     this.checkClosedDaysAndGeneratArray();
     this.generateNewClosedDays();
-
     this.currentClosedDays = this.restaurant.closedDay;
   }
 

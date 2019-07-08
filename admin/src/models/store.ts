@@ -60,6 +60,7 @@ export class Store {
 
   allowNotifications?:boolean;
   updatedAt: number;
+  isEditing?:boolean;
 
   constructor() {
   }
