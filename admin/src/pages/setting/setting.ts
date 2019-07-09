@@ -152,10 +152,38 @@ export class SettingPage {
       this.restaurant.openTableMargin = controls.openTableMargin.value;
       this.restaurant.allowNotifications = controls.allowNotifications.value;
     }
-    else if (!controls.cutleryPrice.valid)
+    else if (!controls.name.valid)
+      throw 'Nombre no es válido';
+    else if (!controls.address.valid)
+      throw 'Dirección no es válida';
+    else if (!controls.neighborhood.valid)
+      throw 'Barrio no es válido';
+    else if (!controls.city.valid)
+      throw 'Ciudad no es válida';
+    else if (!controls.phone.valid)
+      throw 'Telefono no es válido';
+    else if (!controls.speciality.valid)
+      throw 'Especialidades no son válidas';
+    else if (!controls.costPerPerson.valid)
+      throw 'Precio por persona no es válido';
+    else if (!controls.description.valid)
+      throw 'Descripción no es válida';
+    else if (!controls.open.valid)
+      throw 'Hora de apertura no es válida';
+    else if (!controls.closes.valid)
+      throw 'Hora de cierre no es válida';
+    else if (!controls.culteryPrice.valid)
       throw 'Precio de cubiertos no es válido';
-    else
-      throw 'Revise los campos que no son válidos';
+    else if (!controls.payMethods.valid)
+      throw 'Metodos de pago no son válidos';
+    else if (!controls.acceptedCards.valid)
+      throw 'Tarjetas Aceptadas no son válidas';
+    else if (!controls.publicInPlace.valid)
+      throw 'Publico Objetivo no es válido';
+    else if (!controls.moodInPlace.valid)
+      throw 'Ambiente no es válido';
+    else if (!controls.openTableMargin.valid)
+      throw 'Margen de Apertura de Mesa no es válida';
   }
 
   showResult(result) {
