@@ -177,6 +177,20 @@
             </ion-select>
           </ion-item>
           <ion-item>
+            <ion-label stacked>Servicios Brindados</ion-label>
+            <ion-select [(ngModel)]="restaurant.services" multiple="true"
+              okText="Ok" cancelText="Cancelar">
+              <ion-option>Wi-Fi</ion-option>
+              <ion-option>Baño Embarazadas</ion-option>
+              <ion-option>Baño Discapacitados</ion-option>
+              <ion-option>Entrada Discapacitados</ion-option>
+              <ion-option>Segundo Piso</ion-option>
+              <ion-option>Terraza</ion-option>
+              <ion-option>Aire Libre</ion-option>
+              <ion-option>Parking</ion-option>
+            </ion-select>
+          </ion-item>
+          <ion-item>
             <ion-label stacked>Es Restaurante</ion-label>
             <ion-toggle [(ngModel)]="restaurant.isResto"></ion-toggle>
           </ion-item>

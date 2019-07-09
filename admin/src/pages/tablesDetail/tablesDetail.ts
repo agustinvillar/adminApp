@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController } from 'ionic-angular';
+import { NavController, NavParams, ActionSheetController, AlertController } from 'ionic-angular';
+import { ItemProvider } from "../../providers/item/item";
+import { TableProvider } from "../../providers/table/table";
 import { Table } from "../../models/table";
 import { StoreProvider } from "../../providers/store/store";
 /*

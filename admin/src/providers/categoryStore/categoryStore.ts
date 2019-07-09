@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CategoryStore } from "../../models/categoryStore";
+import { ItemProvider } from "../../providers/item/item";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Observable } from "rxjs/Observable";
 import { DEFAULT_ITEM_THUMB } from "../constants";
@@ -13,8 +14,8 @@ import { DEFAULT_ITEM_THUMB } from "../constants";
 @Injectable()
 export class CategoryStoreProvider {
   public newCategoryIdCreated : string;
-  private storeId: string;
-  private categoryId: string;
+  public storeId: string;
+  public categoryId: string;
   private categoryCollection: AngularFirestoreCollection<CategoryStore>;
   categories: Observable<CategoryStore>;
   public defaultCat: CategoryStore = {

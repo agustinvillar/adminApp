@@ -29,7 +29,7 @@ export class ModalRestoActivityPage {
     var rightNow = moment();
     var endTime = rightNow;
     if(this.tableOpeningFamily.closed){
-      var endTime = moment(this.tableOpeningFamily.closedAt, "DD-MM-YYYY HH:mm:ss");
+    endTime = moment(this.tableOpeningFamily.closedAt, "DD-MM-YYYY HH:mm:ss");
     }
     var startedAt =  moment(this.tableOpeningFamily.openedAt,"DD-MM-YYYY HH:mm:ss");
     var differenceInHours = (endTime.diff(startedAt, 'hours', true)).toFixed();

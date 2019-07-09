@@ -32,8 +32,7 @@ export class SettingPage {
   closedDaysArray: number[];
 
   constructor(public nav: NavController, public toastCtrl: ToastController,private geolocation: Geolocation,
-              public storeProvider: StoreProvider, public userProvider: UserProvider,public events: Events,
-              public alertCtrl: AlertController) {
+              public storeProvider: StoreProvider, public userProvider: UserProvider,public events: Events, public alertCtrl: AlertController) {
     this.restaurant = storeProvider.getCurrent();
     this.isSuper =false;
     this.currentClosedDays = this.restaurant.closedDay;
