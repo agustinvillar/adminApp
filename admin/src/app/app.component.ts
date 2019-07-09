@@ -46,6 +46,7 @@ export class MyApp {
   public notiSubcriber: any;
   public user: User;
   public resto: any;
+  public providerAllLenght:number;
   public restaurant: Store;
   public timerCount = SECONDS_TO_CLOSE_NOTIFICATION;
 
@@ -112,7 +113,7 @@ export class MyApp {
               public afAuth: AngularFireAuth, public userProvider: UserProvider,
               public notificationProvider: NotificationProvider,public storeProvider: StoreProvider,
               public orderProvider: OrderProvider,public notificationBadgesProvider: NotificationBadgesProvider,
-              public tableMovementsProvider: TableMovementsProvider,public bookingProvider: BookingProvider) {
+              public tableMovementsProvider: TableMovementsProvider,public bookingProvider: BookingProvider, splashScreen : SplashScreen) {
 
     platform.ready().then(() => {
 
