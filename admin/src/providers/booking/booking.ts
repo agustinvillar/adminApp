@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Bookings } from "../../models/bookings";
 import { BookingsCalendar } from '../../models/bookingsCalendar';
+import { Store } from '../../models/store';
+import moment from 'moment';
 /*
  Generated class for the OrderProvider provider.
 
@@ -10,7 +12,6 @@ import { BookingsCalendar } from '../../models/bookingsCalendar';
  */
 @Injectable()
 export class BookingProvider {
-  private userId: string;
   private bookingCollection: AngularFirestoreCollection<Bookings>;
   private storeId: string;
 
@@ -45,6 +46,37 @@ export class BookingProvider {
     });
   }
 
+  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, userId: string) {
+    let now = moment();
+    let orders = [];
+    let bookingDateFormatted =  moment(bookingDate.dateObj, moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+        return this.afs.collection<Bookings>('bookings').add({
+          bookingDate: bookingDateFormatted,
+          bookingHour: bookingHour,
+          bookingNumber: this.randomise(10000, 99999),
+          guestQuantity: Number(guestQuantity),
+          bookingObservations: observations,
+          userId: userId,
+          bookingState: 'creada',
+          createdAt : createdAt,
+          store: {
+            id: store.id,
+            name: store.name,
+            city: store.city,
+            address: store.address,
+            closes: store.closes,
+            hasAvailability : store.hasAvailability,
+            lat: store.lat,
+            long: store.long,
+            open: store.open,
+            photo: store.photo,
+            rating: store.rating,
+            updatedAt: store.updatedAt
+          },
+          orders: orders
+        });
+    }
   getBookingsForDay(date){
     return this.afs.collection<Bookings>('bookings',
     ref => ref.where('store.id', '==', this.storeId).where('bookingDate', '==', JSON.parse(JSON.stringify(date))))

@@ -2,7 +2,7 @@ import { Order } from "./order";
 import { OfferCupon } from "./offerCupon";
 export class TableOpening {
   id?: string;
-  userId: string;
+  userId?: string;
   bookingId: string;
   storeId: string;
   tableNumber?: number;
