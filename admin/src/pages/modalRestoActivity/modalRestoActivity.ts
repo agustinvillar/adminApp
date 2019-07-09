@@ -49,6 +49,7 @@ export class ModalRestoActivityPage {
 
   sendWaiter(){
     this.tableOpeningFamily.waiterNeeded = false;
+    this.tableMovementsProvider.sendWaiter(this.tableOpeningFamily);
     let alert = this.alertCtrl.create({
       title: 'Mesa Atendida',
       subTitle: 'Mozo enviado a mesa',

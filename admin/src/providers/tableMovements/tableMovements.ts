@@ -83,6 +83,12 @@ export class TableMovementsProvider {
       return this.afs.doc<TableOpening>('tableOpenings/' + tableOpeningId).valueChanges();
     }
 
+  sendWaiter(tableOpeningFamily){
+    return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
+      waiterNeeded:false,
+    });
+  }
+
   all() {
     return this.tableOpeningFamilyCollection.snapshotChanges().map(actions => {
       return actions.map(a =>  {

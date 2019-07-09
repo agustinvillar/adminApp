@@ -30,6 +30,7 @@ import { User } from "../models/user";
 import { Events } from 'ionic-angular';
 import { Store } from '../models/store';
 import { AvailabilityPage } from '../pages/availability/availability';
+import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
 // end import pages
 @Component({
   templateUrl: 'app.html',
@@ -40,7 +41,6 @@ import { AvailabilityPage } from '../pages/availability/availability';
 
 export class MyApp {
   public firstLoad: boolean;
-  public providerAllLenght:number;
   public rootPage: any;
   public nav: any;
   public notiSubcriber: any;
@@ -111,7 +111,8 @@ export class MyApp {
   constructor(platform: Platform, statusBar: StatusBar, public alertCtrl: AlertController,public events: Events,
               public afAuth: AngularFireAuth, public userProvider: UserProvider,
               public notificationProvider: NotificationProvider,public storeProvider: StoreProvider,
-              public orderProvider: OrderProvider,public tableMovementsProvider: TableMovementsProvider,public bookingProvider: BookingProvider) {
+              public orderProvider: OrderProvider,public notificationBadgesProvider: NotificationBadgesProvider,
+              public tableMovementsProvider: TableMovementsProvider,public bookingProvider: BookingProvider) {
 
     platform.ready().then(() => {
 
@@ -119,9 +120,13 @@ export class MyApp {
       // Here you can do any higher level native things you might need.
       this.firstLoad = true;
       statusBar.styleDefault();
+
+      splashScreen.hide();
+
       if(!this.providerAllLenght){
         this.providerAllLenght = 0;
       }
+
       // check auth on init
       afAuth.authState.take(1).subscribe(authData => {
         // if user logged in
@@ -190,23 +195,9 @@ export class MyApp {
   }
 
   userLoginSubscribeNotificationsAndBadges(){
-    this.badgeUpdate(this.orderProvider,OrderPage);
-    this.badgeUpdate(this.tableMovementsProvider,RestoActivityPage);
-    this.badgeUpdate(this.bookingProvider, BookingPage);
-    //the first time it always loads with a 1 notification badge, so this is to fix that.
-    if(this.firstLoad){
-      this.pages[this.findIndexOfPage(OrderPage)].count--;
-      this.pages[this.findIndexOfPage(RestoActivityPage)].count--;
-      this.pages[this.findIndexOfPage(BookingPage)].count--;
-      this.firstLoad = false;
-      this.storeProvider.get(this.user.storeId).take(1).subscribe(resto => {
-         this.resto = resto;
-         if(!this.resto.allowNotifications){
-           this.resto.allowNotifications = false;
-         }
-      });
-    }
-    this.checkIfUserAllowsNotifications();
+    this.events.subscribe("updateMyBadges", res => {
+      this.updateBadge(res);
+    });
   }
 
   checkIfUserAllowsNotifications(){
@@ -226,21 +217,12 @@ export class MyApp {
   }
 
 //listens for changes in the providers of order,tablemovment, and booking to update notification badge
-  badgeUpdate(provider, pageTitle){
-    provider.all().subscribe(x => {
-      if(pageTitle == OrderPage){
-        if(this.providerAllLenght < x.length){
-            this.updateBadge(pageTitle);
-            this.providerAllLenght = x.length;
-        }
-      }else{
-          this.updateBadge(pageTitle);
-      }
-    });
-  }
 
-  updateBadge(pageTitle){
-    this.pages[this.findIndexOfPage(pageTitle)].count++;
+
+  updateBadge(x){
+    this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
+    this.pages[this.findIndexOfPage(RestoActivityPage)].count= x.tableActivity;
+    this.pages[this.findIndexOfPage(BookingPage)].count= x.bookings;
   }
 
   // subscribe for notifications
@@ -306,7 +288,14 @@ export class MyApp {
   openPage(page) {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario
-    page.count = 0;
+
+    if(page==this.pages[this.findIndexOfPage(RestoActivityPage)]){
+      this.notificationBadgesProvider.resetActivity()
+      page.count = 0;
+    }else  if(page==this.pages[this.findIndexOfPage(BookingPage)]){
+      this.notificationBadgesProvider.resetBookings();
+      page.count = 0;
+    }
     this.nav.setRoot(page.component);
   }
 
