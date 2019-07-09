@@ -120,7 +120,7 @@ export class StoreProvider {
 
   update(store: Store) {
     store.updatedAt = Date.now();
-    this.currentStore.isEditing = true;
+    store.isEditing = true;
     if(store.closedDays){
       store.closedDays = JSON.parse(JSON.stringify(store.closedDays));
     }
@@ -131,12 +131,6 @@ export class StoreProvider {
       this.currentStore.hasAvailability = available
       return this.afs.doc('stores/' + this.currentStore.id).update(this.currentStore);
   }
-  setStoreIsEditing(editing:boolean) {
-    return this.afs.doc('stores/' + this.currentStore.id).update({
-      isEditing:editing,
-    });
-}
-
 
   checkStoreAvailability(){
     let hasAvailability = false;
