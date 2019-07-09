@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { Order } from "../../models/order";
 import { AngularFirestoreCollection, AngularFirestore } from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
-import * as firebase from 'firebase';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
 

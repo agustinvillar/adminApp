@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ModalController,ActionSheetController } from 'ionic-angular';
+import { ModalController,ActionSheetController } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
@@ -17,14 +17,23 @@ import { Bookings } from "../../models/bookings";
 export class BookingPage {
   bookings: Array<Bookings>;
 
-  constructor(public nav: NavController,  public modalCtrl: ModalController, public bookingProvider: BookingProvider,
+  constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
     public actionSheetCtrl: ActionSheetController) {
     // get data from firebase
     bookingProvider.all().subscribe(bookings => {
       this.bookings = bookings;
+      this.filterDeteledBookings();
     });
-    console.log(this.bookings);
   }
+
+  filterDeteledBookings(){
+    if (this.bookings != null){
+     this.bookings = this.bookings.filter((book) => {
+      return book.bookingState != "eliminada";
+    });
+    }
+  }
+
 
   // show order modal
   viewBooking(booking) {

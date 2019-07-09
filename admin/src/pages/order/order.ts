@@ -5,8 +5,6 @@ import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
 import { DragulaService, Group } from 'ng2-dragula';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
-import dragula from 'dragula';
-import { identifierModuleUrl } from '@angular/compiler';
 import moment from 'moment';
 import { NotificationBadges } from '../../models/notificationBadges';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
@@ -42,9 +40,11 @@ export class OrderPage {
   badgeTo: number = 0;
   badgeBook: number = 0;
 
+
   constructor(public nav: NavController,  public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService,
     public tableOpeningProvider: TableMovementsProvider, public notificationBadgesProvider: NotificationBadgesProvider, public events: Events) {
+
       this.filteredOrderListPend  = new Array<Order>();
       this.filteredOrderListPrep  =new Array<Order>();
       this. filteredOrderListServ  =new Array<Order>();

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { AlertController,NavController, NavParams } from 'ionic-angular';
+import { AlertController,NavController} from 'ionic-angular';
 import { ExtraProvider } from "../../providers/extra/extra";
 import { StoreProvider } from "../../providers/store/store";
 import { Extra } from "../../models/extra";
@@ -22,7 +22,7 @@ export class ExtraPage {
   extrasMostrar: Array<Extra>;
   isChecked: boolean = false;
 
-  constructor(public nav: NavController, public navParams: NavParams,
+  constructor(public nav: NavController,
             public extraProvider: ExtraProvider, public alertCtrl: AlertController,public storeProvider: StoreProvider) {
               this.restaurant = this.storeProvider.getCurrent();
               this.extras = [];

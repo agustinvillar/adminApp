@@ -1,12 +1,8 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
-import { Table } from "../../models/table";
-import { Store } from '../../models/store';
-import { StoreProvider } from "../store/store";
 import { OrderProvider } from "../../providers/order/order";
 import { Observable } from "rxjs/Observable";
-import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Subscription } from 'rxjs/Subscription';
@@ -23,7 +19,7 @@ export class TableMovementsProvider {
   selectedTableOpening : TableOpening;
 
 
-  constructor(public afs: AngularFirestore,public storeProvider: StoreProvider,public orderProvider: OrderProvider,public events: Events) {
+  constructor(public afs: AngularFirestore, public orderProvider: OrderProvider,public events: Events) {
     this.tableOpeningCollection = [];
   }
 
