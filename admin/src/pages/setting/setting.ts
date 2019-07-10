@@ -158,9 +158,11 @@ export class SettingPage {
 
   let dirToQuery = this.restaurant.address + ',' + this.restaurant.city;
   if (geocoder) {
-    geocoder.geocode({'address': dirToQuery}, (result, status) => {
-      this.restaurant.lat = result[0].geometry.location.lat();
-      this.restaurant.long = result[0].geometry.location.lng();
+    geocoder.geocode({ 'address': dirToQuery }, (result, status) => {
+      if (status == "OK") {
+        this.restaurant.lat = result[0].geometry.location.lat();
+        this.restaurant.long = result[0].geometry.location.lng();
+      }
     });
   }
   if(this.validateDates()){
