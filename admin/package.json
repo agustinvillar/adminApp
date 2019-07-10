@@ -24,6 +24,7 @@
     "@ionic-native/native-geocoder": "^4.15.0",
     "@ionic-native/splash-screen": "4.3.3",
     "@ionic-native/status-bar": "4.3.3",
+    "@ionic-native/wheel-selector": "^4.20.0",
     "@ionic/app-scripts": "^3.2.4",
     "@ionic/storage": "2.1.3",
     "angularfire2": "^5.0.0-rc.6",
@@ -42,6 +43,7 @@
     "cordova-plugin-splashscreen": "^4.0.3",
     "cordova-plugin-statusbar": "^2.2.1",
     "cordova-plugin-whitelist": "^1.3.1",
+    "cordova-wheel-selector-plugin": "1.1.3",
     "firebase": "^4.12.1",
     "hoek": "^4.2.1",
     "ion2-calendar": "^2.2.0",
@@ -80,7 +82,8 @@
       "cordova-plugin-whitelist": {},
       "ionic-plugin-keyboard": {},
       "cordova-plugin-geolocation": {},
-      "cordova-plugin-nativegeocoder": {}
+      "cordova-plugin-nativegeocoder": {},
+      "cordova-wheel-selector-plugin": {}
     },
     "platforms": [
       "browser"

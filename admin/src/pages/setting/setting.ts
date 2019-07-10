@@ -4,6 +4,7 @@ import { NavController, ToastController, AlertController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { Store } from "../../models/store";
+import { WheelSelector } from '@ionic-native/wheel-selector'; 
 import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
 import { Geolocation } from '@ionic-native/geolocation';
@@ -24,6 +25,7 @@ import moment from 'moment';
   templateUrl: 'setting.html',
 })
 export class SettingPage {
+  jsonData: any;
   restaurant: Store;
   isSuper:boolean;
   notificationChange:boolean;
@@ -32,11 +34,25 @@ export class SettingPage {
   closedDaysArray: number[];
 
   constructor(public nav: NavController, public toastCtrl: ToastController,private geolocation: Geolocation,
-              public storeProvider: StoreProvider, public userProvider: UserProvider,public events: Events, public alertCtrl: AlertController) {
+              public storeProvider: StoreProvider, public userProvider: UserProvider,public events: Events, public alertCtrl: AlertController,
+              private selector: WheelSelector) {
+
+                this.jsonData = {
+                  numbers: [
+                   { description: "15" },
+                   { description: "30" },
+                   { description: "45" },
+                   { description: "60" },
+                   { description: "75" },
+                   { description: "90" },
+                   { description: "105" }
+                 ]
+               };
+
     this.restaurant = storeProvider.getCurrent();
     this.isSuper =false;
     this.currentClosedDays = this.restaurant.closedDay;
-    this.checkClosedDaysAndGeneratArray();
+    // this.checkClosedDaysAndGeneratArray();
     this.formerClosedDaysArray = this.closedDaysArray;
     userProvider.authenticated.subscribe(user => {
       this.isSuper = user.isSuperUser;
@@ -46,6 +62,7 @@ export class SettingPage {
     }
     this.notificationChange = this.restaurant.allowNotifications;
   }
+
 
   showResult(result) {
     this.restaurant.lat = result.geometry.location.lat();
@@ -71,9 +88,6 @@ export class SettingPage {
       this.restaurant.closedDays=  this.restaurant.closedDays.filter(e => e.generated == false);
     }
   }
-
-
-
 
   createDaysAndAddToDateMulti(daysLength, currentYear,currentMonth){
     let currentDay;
@@ -103,46 +117,62 @@ export class SettingPage {
     }
   }
 
-
-  checkClosedDaysAndGeneratArray(){
-    this.closedDaysArray = [];
-    if(this.restaurant.closedDay){
-      let string = this.restaurant.closedDay.replace(/\s/g, "");
-      let array = string.split(',');
-      for(let day of array){
-        switch(day) { 
-          case "Lunes": { 
-            this.closedDaysArray.push(1);
-            break;
-          }
-          case "Martes": { 
-            this.closedDaysArray.push(2);
-            break;
-          } 
-          case "Miercoles": { 
-            this.closedDaysArray.push(3);
-            break;
-          } 
-          case "Jueves": { 
-            this.closedDaysArray.push(4);
-            break;
-          } 
-          case "Viernes": { 
-            this.closedDaysArray.push(5);
-            break;
-          } 
-          case "Sabado": { 
-            this.closedDaysArray.push(6);
-            break;
-          } 
-          case "Domingo": { 
-            this.closedDaysArray.push(0);
-            break;
-          } 
-      }
-    }
+  openPicker(){
+    this.selector.show({
+      title: "Seleccione el Tiempo",
+      positiveButtonText: "Elegir",
+      negativeButtonText: "Cancelar",
+      items: [
+        this.jsonData.numbers
+      ]
+    }).then(result =>{
+      let msg = "Ha seleccionado un tiempo de espera de" + result[0].description;
+      let toast = this.toastCtrl.create({
+        message: msg,
+        duration: 4000
+      });
+      toast.present();
+    });
   }
-}
+//   checkClosedDaysAndGeneratArray(){
+//     this.closedDaysArray = [];
+//     if(this.restaurant.closedDay){
+//       let string = this.restaurant.closedDay.replace(/\s/g, "");
+//       let array = string.split(',');
+//       for(let day of array){
+//         switch(day) { 
+//           case "Lunes": { 
+//             this.closedDaysArray.push(1);
+//             break;
+//           }
+//           case "Martes": { 
+//             this.closedDaysArray.push(2);
+//             break;
+//           } 
+//           case "Miercoles": { 
+//             this.closedDaysArray.push(3);
+//             break;
+//           } 
+//           case "Jueves": { 
+//             this.closedDaysArray.push(4);
+//             break;
+//           } 
+//           case "Viernes": { 
+//             this.closedDaysArray.push(5);
+//             break;
+//           } 
+//           case "Sabado": { 
+//             this.closedDaysArray.push(6);
+//             break;
+//           } 
+//           case "Domingo": { 
+//             this.closedDaysArray.push(0);
+//             break;
+//           } 
+//       }
+//     }
+//   }
+// }
 
 
 
@@ -153,7 +183,7 @@ export class SettingPage {
   let geocoder = new google.maps.Geocoder();
 
   if(this.currentClosedDays != this.restaurant.closedDay){
-    this.checkClosedDaysAndGeneratArray();
+    // this.checkClosedDaysAndGeneratArray();
     this.generateNewClosedDays();
 
     this.currentClosedDays = this.restaurant.closedDay;

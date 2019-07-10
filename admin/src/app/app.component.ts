@@ -121,12 +121,6 @@ export class MyApp {
       this.firstLoad = true;
       statusBar.styleDefault();
 
-      splashScreen.hide();
-
-      if(!this.providerAllLenght){
-        this.providerAllLenght = 0;
-      }
-
       // check auth on init
       afAuth.authState.take(1).subscribe(authData => {
         // if user logged in

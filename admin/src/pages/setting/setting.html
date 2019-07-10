@@ -190,6 +190,11 @@
               <ion-option>Parking</ion-option>
             </ion-select>
           </ion-item>
+          <ion-buttons>
+            <ion-label stacked>Tiempo estimado de Estadia</ion-label>
+            <button ion-button (click)="openPicker()">Elegir Tiempo</button>
+          </ion-buttons>
+          <br>
           <ion-item>
             <ion-label stacked>Es Restaurante</ion-label>
             <ion-toggle [(ngModel)]="restaurant.isResto"></ion-toggle>
