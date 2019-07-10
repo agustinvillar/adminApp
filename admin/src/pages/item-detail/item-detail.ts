@@ -119,15 +119,15 @@ export class ItemDetailPage {
     }
     this.item.sizes.forEach(function (size, i, array) {
       if (!this.validateName(size.name))
-        throw `Nombre ${size.name} de extra es incorrecto`;
+        throw `Nombre ${size.name} de tamaño es incorrecto`;
       if (!this.validatePrice(size.price))
-        throw `Precio del extra ${size.name} no es correcto`;
+        throw `Precio del tamaño ${size.name} no es correcto`;
     }.bind(this));
     this.item.variations.forEach(function (variation, i, array) {
       if (!this.validateName(variation.name))
-        throw `Nombre ${variation.name} de tamaño es incorrecto`;
+        throw `Nombre ${variation.name} de extra es incorrecto`;
       if (!this.validatePrice(variation.price))
-        throw `Precio del tamaño ${variation.name} no es correcto`;
+        throw `Precio del extra ${variation.name} no es correcto`;
     }.bind(this));
   }
   validateName(name: string) {
