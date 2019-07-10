@@ -6,6 +6,7 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Geolocation } from '@ionic-native/geolocation';
 import { NativeGeocoder } from '@ionic-native/native-geocoder';
+import { BrMaskerModule } from 'brmasker-ionic-3';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -120,6 +121,7 @@ import { AvailabilityPage } from '../pages/availability/availability';
     DragulaModule,
     NgxQRCodeModule,
     CalendarModule,
+    BrMaskerModule
   ],
   bootstrap: [IonicApp],
   entryComponents: [

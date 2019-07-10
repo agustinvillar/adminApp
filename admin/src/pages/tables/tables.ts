@@ -34,14 +34,14 @@ export class TablesPage {
 
   // go to add table page
   addCat() {
-    this.nav.push(TablesDetailPage, {tablesCount: this.tables.length});
+    this.nav.push(TablesDetailPage, {tables: this.tables});
     this.tables = this.storeProvider.getTables();
   }
 
   // show options
   showOptions(table) {
     let actionSheet = this.actionSheetCtrl.create({
-      title: 'Action',
+      title: 'Accion',
       buttons: [
         {
           text: 'Eliminar',
