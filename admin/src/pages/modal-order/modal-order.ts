@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ViewController, NavParams, AlertController } from 'ionic-angular';
-import { OrderProvider } from "../../providers/order/order";
+import { ViewController, NavParams } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
 
@@ -19,8 +18,7 @@ import { Order } from "../../models/order";
    order: Order;
    closed: boolean;
 
-   constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
-     public alertCtrl: AlertController, public orderProvider: OrderProvider, public tableOpeningProvider: TableMovementsProvider) {
+   constructor(public viewCtrl: ViewController, public navParams: NavParams, public tableOpeningProvider: TableMovementsProvider) {
        this.order = navParams.get('order');
        this.closed=false;
        this.setClosedVariable();

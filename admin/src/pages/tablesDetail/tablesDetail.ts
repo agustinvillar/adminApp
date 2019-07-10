@@ -2,15 +2,10 @@ import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
 import { Component } from '@angular/core';
 import { NavController, NavParams, ActionSheetController, AlertController } from 'ionic-angular';
-import { ItemDetailPage } from "../item-detail/item-detail";
-import * as firebase from 'firebase';
 import { ItemProvider } from "../../providers/item/item";
 import { TableProvider } from "../../providers/table/table";
 import { Table } from "../../models/table";
 import { StoreProvider } from "../../providers/store/store";
-import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
-import { NgxQRCodeModule } from 'ngx-qrcode3';
-
 /*
  Generated class for the LoginPage page.
 
@@ -39,6 +34,7 @@ export class TablesDetailPage {
               public itemProvider: ItemProvider, public tableProvider: TableProvider,
               public alertCtrl: AlertController, public storeProvider: StoreProvider,
               public formBuilder : FormBuilder) {
+
 
     // set current editing table
     if (navParams.get('table')) {

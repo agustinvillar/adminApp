@@ -3,6 +3,7 @@ import { Table } from "./table";
 import { Extra } from "./extra";
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./StoreFeedback";
+import { ClosedDay } from "./closedDay";
 
 export class Store {
   id?: string;
@@ -17,6 +18,9 @@ export class Store {
   closes?: string;
   open?: string;
   open24Hours?: boolean;
+  secondShift?:boolean;
+  secondOpen?:string;
+  secondCloses?:string;
   openDay?: number;
   closesDay?: number;
   openNight?: number;
@@ -50,11 +54,11 @@ export class Store {
   payMethods?:Array<string>;
   publicInPlace?: string;
   moodInPlace?: string;
-  closedDays?:string[];
+  closedDays?:Array<ClosedDay>;
   cutlery?: boolean;
   culteryPrice?:number;
   description?:string;
-
+  services: Array<string>;
   allowNotifications?:boolean;
   updatedAt: number;
 

@@ -150,6 +150,7 @@ export class ItemDetailPage {
       return alert.present();
     }
     this.submitAttempt = true;
+
     // update current item
     if (this.isEditing) {
       this.itemProvider.update(this.item.id, this.item);
@@ -169,6 +170,7 @@ export class ItemDetailPage {
       else {
         this.item.categoryId = this.categoryStore.categoryId;
         this.itemProvider.add(this.item);
+
       }
     }
     this.nav.pop();

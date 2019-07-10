@@ -1,16 +1,23 @@
+
 import { Validators, ValidatorFn, AbstractControl, ControlContainer } from '@angular/forms';
 import { DragulaService } from 'ng2-dragula';
 import { FormBuilder, FormControl } from '@angular/forms';
-import { Component, ComponentFactoryResolver } from '@angular/core';
+import { Component, ComponentFactoryResolver, ɵConsole } from '@angular/core';
+
 import { NavController, ToastController, AlertController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
-import { Geolocation, Geoposition } from '@ionic-native/geolocation';
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
+
 import { FormGroup } from '@angular/forms';
+
+import { Geolocation } from '@ionic-native/geolocation';
+import { switchAll } from 'rxjs/operators';
 declare var google: any;
+import moment from 'moment';
+
 
 
 /*
@@ -26,14 +33,22 @@ declare var google: any;
 export class SettingPage {
   restaurant: Store;
   isSuper:boolean;
+
   notificationChange: boolean;
   settingsForm: FormGroup;
+  currentClosedDays: string;
+  formerClosedDaysArray: number[];
+  closedDaysArray: number[];
 
   constructor(public nav: NavController, public toastCtrl: ToastController,private geolocation: Geolocation,
               public storeProvider: StoreProvider, public userProvider: UserProvider,public events: Events,
               public formBuilder : FormBuilder, public alertCtrl : AlertController) {
+
     this.restaurant = storeProvider.getCurrent();
     this.isSuper =false;
+    this.currentClosedDays = this.restaurant.closedDay;
+    this.checkClosedDaysAndGeneratArray();
+    this.formerClosedDaysArray = this.closedDaysArray;
     userProvider.authenticated.subscribe(user => {
       this.isSuper = user.isSuperUser;
     });
@@ -191,8 +206,104 @@ export class SettingPage {
     this.restaurant.long = result.geometry.location.lng();
 }
 
+  generateNewClosedDays(){
+    let today = moment();
+    let daysLength =moment().daysInMonth();
+    let currentYear = today.year();
+    let currentMonth = today.month()+1;
+    let nextMonth = currentMonth+1;
+    let firstDayNextmonth = moment(currentYear+"-"+nextMonth+"-"+1);
+    let daysLengthNextMonth= firstDayNextmonth.daysInMonth();
+
+    this.createDaysAndAddToDateMulti(daysLength, currentYear,currentMonth);
+    this.createDaysAndAddToDateMulti(daysLengthNextMonth, currentYear,nextMonth);
+
+  }
+
+  cleanGeneratedClosedDays(){
+    if(this.restaurant.closedDays){
+      this.restaurant.closedDays=  this.restaurant.closedDays.filter(e => e.generated == false);
+    }
+  }
+
+
+
+
+  createDaysAndAddToDateMulti(daysLength, currentYear,currentMonth){
+    let currentDay;
+    let flag = false;
+
+    let toDelete = this.formerClosedDaysArray.filter(o => this.closedDaysArray.indexOf(o) < 0);
+    let toAdd = this.closedDaysArray.filter(o => this.formerClosedDaysArray.indexOf(o) < 0);
+
+    for(var i = 0; i<=daysLength; i++){
+      currentDay = moment(currentYear+"-"+currentMonth+"-"+i); 
+
+      for(let addDay of toAdd){
+          flag = true;
+          if(currentDay.weekday() == addDay){
+            this.restaurant.closedDays.push({
+              day:currentDay,
+              generated:true,
+            })
+          }
+
+     }
+     for(let deleteDay of toDelete){
+      if(currentDay.weekday() == deleteDay){
+        this.restaurant.closedDays = this.restaurant.closedDays.filter(e => moment(e.day).format("YYYY-MM-DD") != moment(currentDay).format("YYYY-MM-DD") || !e.generated );
+      }
+    }
+    }
+  }
+
+
+  checkClosedDaysAndGeneratArray(){
+    this.closedDaysArray = [];
+    if(this.restaurant.closedDay){
+      let string = this.restaurant.closedDay.replace(/\s/g, "");
+      let array = string.split(',');
+      for(let day of array){
+        switch(day) { 
+          case "Lunes": { 
+            this.closedDaysArray.push(1);
+            break;
+          }
+          case "Martes": { 
+            this.closedDaysArray.push(2);
+            break;
+          } 
+          case "Miercoles": { 
+            this.closedDaysArray.push(3);
+            break;
+          } 
+          case "Jueves": { 
+            this.closedDaysArray.push(4);
+            break;
+          } 
+          case "Viernes": { 
+            this.closedDaysArray.push(5);
+            break;
+          } 
+          case "Sabado": { 
+            this.closedDaysArray.push(6);
+            break;
+          } 
+          case "Domingo": { 
+            this.closedDaysArray.push(0);
+            break;
+          } 
+      }
+    }
+  }
+}
+
+
+
+
   // save form
   save() {
+
 
     try {
       this.validateForm();
@@ -205,9 +316,18 @@ export class SettingPage {
     }
 
     let geocoder = new google.maps.Geocoder();
+    
+    if(this.currentClosedDays != this.restaurant.closedDay){
+    this.checkClosedDaysAndGeneratArray();
+    this.generateNewClosedDays();
+
+    this.currentClosedDays = this.restaurant.closedDay;
+  }
+    
     let dirToQuery = this.restaurant.address + ',' + this.restaurant.city;
     if (geocoder) {
       geocoder.geocode({ 'address': dirToQuery }, (result, status) => {
+
         this.restaurant.lat = result[0].geometry.location.lat();
         this.restaurant.long = result[0].geometry.location.lng();
 
@@ -222,7 +342,9 @@ export class SettingPage {
         });
         toast.present();
       });
+
     }
+
   }
 
   // choose file for upload
