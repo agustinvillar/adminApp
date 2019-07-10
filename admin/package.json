@@ -30,7 +30,6 @@
     "autoprefixer": "^7.1.6",
     "brmasker-ionic-3": "^1.6.3",
     "chart.js": "^2.6.0",
-    "cordova": "^8.1.2",
     "cordova-android": "6.2.3",
     "cordova-browser": "5.0.4",
     "cordova-ios": "5.0.1",
