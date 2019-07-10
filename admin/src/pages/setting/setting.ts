@@ -157,27 +157,24 @@ export class SettingPage {
 
 
   let dirToQuery = this.restaurant.address + ',' + this.restaurant.city;
-  if(this.validateDates()){
-    if (geocoder) {
-
-      geocoder.geocode({'address': dirToQuery}, (result, status) => {
-        this.restaurant.lat = result[0].geometry.location.lat();
-        this.restaurant.long = result[0].geometry.location.lng();
-
-        this.storeProvider.update(this.restaurant);
-        if(this.notificationChange != this.restaurant.allowNotifications){
-          this.events.publish('notiAllowChange');
-        }
-        let toast = this.toastCtrl.create({
-          message: 'Cambios Guardados!',
-          duration: 3000,
-          position: 'middle'
-        });
-        toast.present();
-      });
-
-
+  if (geocoder) {
+    geocoder.geocode({'address': dirToQuery}, (result, status) => {
+      this.restaurant.lat = result[0].geometry.location.lat();
+      this.restaurant.long = result[0].geometry.location.lng();
+    });
   }
+  if(this.validateDates()){
+    this.storeProvider.update(this.restaurant);
+    if(this.notificationChange != this.restaurant.allowNotifications){
+      this.events.publish('notiAllowChange');
+    }
+    let toast = this.toastCtrl.create({
+      message: 'Cambios Guardados!',
+      duration: 3000,
+      position: 'middle'
+    });
+    toast.present();
+
   }else{ 
     let alert = this.alertCtrl.create({
       message: "Los intervalos de horarios ingresados no son validos",
