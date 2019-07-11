@@ -329,3 +329,6 @@ input[type="file"] {
   margin: 1.25em auto 0;
   padding-bottom: 10px;
 }
+.swal2-container.swal-shown{
+  background-color: #FFF; opacity: 0;
+}

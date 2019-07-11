@@ -6,7 +6,7 @@ import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
 import { HomePage } from '../home/home';
-import Swal from 'sweetalert2'
+import Swal from 'sweetalert2';
 declare let swal: any;
 declare var google: any;
 
@@ -48,22 +48,6 @@ export class SettingPage {
 
   // save form
   save() {
-
-  if(this.restaurant.closedDay == 'Lunes,Martes,Miercoles,Jueves,Viernes,Sabado,Domingo'){
-    Swal.fire({
-      title: '<strong>Error en dias de cierre</strong>',
-      type: 'error',
-      html:'No se pueden seleccionar todos los dias de la semana!. Por favor modifique los parametros'+
-      '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn = document.getElementById("btnAccept");
-    btn.addEventListener("click", (e:Event) => {
-      Swal.close();
-    });
-  }
-  else{
   let geocoder = new google.maps.Geocoder();
 
   let dirToQuery = this.restaurant.address + ',' + this.restaurant.city;
@@ -94,10 +78,26 @@ export class SettingPage {
     });
     alert.present();
   }
-}
+
   }
 
-
+checkDays(){
+  if(this.restaurant.closedDay == 'Lunes,Martes,Miercoles,Jueves,Viernes,Sabado,Domingo'){
+    Swal.fire({
+      title: '<strong>Error en dias de cierre</strong>',
+      type: 'error',
+      text:'No se pueden seleccionar todos los dias de la semana!. Por favor modifique los parametros'+
+      '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnAccept");
+    btn.addEventListener("click", (e:Event) => {
+      Swal.close();
+      this.restaurant.closedDay = '';
+    });
+  }
+}
   validateDates(){
     if(!this.restaurant.open24Hours){
       if(this.restaurant.secondShift){

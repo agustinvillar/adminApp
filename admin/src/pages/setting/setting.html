@@ -117,7 +117,7 @@
            
             <ion-item>
                 <ion-label stacked>Dias de Cierre</ion-label>
-                <ion-select [(ngModel)]="restaurant.closedDay" multiple="true"
+                <ion-select [(ngModel)]="restaurant.closedDay" (ionChange)="checkDays()" multiple="true"
                   okText="Ok" cancelText="Cancelar">
                   <ion-option>Lunes</ion-option>
                   <ion-option>Martes</ion-option>
