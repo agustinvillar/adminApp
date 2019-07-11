@@ -47,7 +47,7 @@ export class SettingPage {
     this.restaurant = storeProvider.getCurrent();
     this.isSuper =false;
     this.currentClosedDays = this.restaurant.closedDay;
-    this.checkClosedDaysAndGeneratArray();
+    // this.checkClosedDaysAndGeneratArray();
     this.formerClosedDaysArray = this.closedDaysArray;
     userProvider.authenticated.subscribe(user => {
       this.isSuper = user.isSuperUser;
@@ -76,6 +76,9 @@ export class SettingPage {
       isCeliac: new FormControl(this.restaurant.isCeliac),
       closedDay: new FormControl(this.restaurant.closedDay),
       isTakeAway: new FormControl(this.restaurant.isTakeAway),
+      services: new FormControl(this.restaurant.services),
+      secondOpen: new FormControl(this.restaurant.secondOpen),
+      secondCloses: new FormControl(this.restaurant.secondCloses),
       isDiabetic: new FormControl(this.restaurant.isDiabetic),
       open24Hours: new FormControl(this.restaurant.open24Hours),
       isHyperTense: new FormControl(this.restaurant.isHyperTense),
@@ -258,45 +261,45 @@ export class SettingPage {
   }
 
 
-  checkClosedDaysAndGeneratArray(){
-    this.closedDaysArray = [];
-    if(this.restaurant.closedDay){
-      let string = this.restaurant.closedDay.replace(/\s/g, "");
-      let array = string.split(',');
-      for(let day of array){
-        switch(day) {
-          case "Lunes": {
-            this.closedDaysArray.push(1);
-            break;
-          }
-          case "Martes": {
-            this.closedDaysArray.push(2);
-            break;
-          }
-          case "Miercoles": {
-            this.closedDaysArray.push(3);
-            break;
-          }
-          case "Jueves": {
-            this.closedDaysArray.push(4);
-            break;
-          }
-          case "Viernes": {
-            this.closedDaysArray.push(5);
-            break;
-          }
-          case "Sabado": {
-            this.closedDaysArray.push(6);
-            break;
-          }
-          case "Domingo": {
-            this.closedDaysArray.push(0);
-            break;
-          }
-      }
-    }
-  }
-}
+//   checkClosedDaysAndGeneratArray(){
+//     this.closedDaysArray = [];
+//     if(this.restaurant.closedDay){
+//       let string = this.restaurant.closedDay.replace(/\s/g, "");
+//       let array = string.split(',');
+//       for(let day of array){
+//         switch(day) {
+//           case "Lunes": {
+//             this.closedDaysArray.push(1);
+//             break;
+//           }
+//           case "Martes": {
+//             this.closedDaysArray.push(2);
+//             break;
+//           }
+//           case "Miercoles": {
+//             this.closedDaysArray.push(3);
+//             break;
+//           }
+//           case "Jueves": {
+//             this.closedDaysArray.push(4);
+//             break;
+//           }
+//           case "Viernes": {
+//             this.closedDaysArray.push(5);
+//             break;
+//           }
+//           case "Sabado": {
+//             this.closedDaysArray.push(6);
+//             break;
+//           }
+//           case "Domingo": {
+//             this.closedDaysArray.push(0);
+//             break;
+//           }
+//       }
+//     }
+//   }
+// }
 
 
 
@@ -318,7 +321,7 @@ export class SettingPage {
     let geocoder = new google.maps.Geocoder();
 
     if(this.currentClosedDays != this.restaurant.closedDay){
-    this.checkClosedDaysAndGeneratArray();
+    // this.checkClosedDaysAndGeneratArray();
     this.generateNewClosedDays();
 
     this.currentClosedDays = this.restaurant.closedDay;
@@ -357,11 +360,12 @@ export class SettingPage {
   }
 
 checkDays(){
+  console.log(this.restaurant.closedDay);
   if(this.restaurant.closedDay == 'Lunes,Martes,Miercoles,Jueves,Viernes,Sabado,Domingo'){
     Swal.fire({
       title: '<strong>Error en dias de cierre</strong>',
       type: 'error',
-      text:'No se pueden seleccionar todos los dias de la semana!. Por favor modifique los parametros'+
+      html:'No se pueden seleccionar todos los dias de la semana!. Por favor modifique los parametros'+
       '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,
@@ -369,7 +373,6 @@ checkDays(){
     let btn = document.getElementById("btnAccept");
     btn.addEventListener("click", (e:Event) => {
       Swal.close();
-      this.restaurant.closedDay = '';
     });
   }
 }

@@ -108,16 +108,16 @@
           </ion-item>
           <ion-item *ngIf="!restaurant.open24Hours && restaurant.secondShift">
               <ion-label stacked>Segunda hora a la que Abre</ion-label>
-              <ion-input [(ngModel)]="restaurant.secondOpen" placeholder="Formato 00:00"></ion-input>
+              <ion-input formControlName="secondOpen" placeholder="Formato 00:00"></ion-input>
             </ion-item>
             <ion-item *ngIf="!restaurant.open24Hours && restaurant.secondShift">
               <ion-label stacked>segunda hora de Cierre </ion-label>
-              <ion-input [(ngModel)]="restaurant.secondCloses" placeholder="Formato 00:00"></ion-input>
+              <ion-input formControlName="secondCloses" placeholder="Formato 00:00"></ion-input>
             </ion-item>
 
             <ion-item>
                 <ion-label stacked>Dias de Cierre</ion-label>
-                <ion-select [(ngModel)]="restaurant.closedDay" (ionChange)="checkDays()" multiple="true"
+                <ion-select formControlName="closedDay" (ionChange)="checkDays()" multiple="true"
                   okText="Ok" cancelText="Cancelar">
                   <ion-option>Lunes</ion-option>
                   <ion-option>Martes</ion-option>
@@ -187,7 +187,7 @@
           </ion-item>
           <ion-item>
             <ion-label stacked>Servicios Brindados</ion-label>
-            <ion-select [(ngModel)]="restaurant.services" multiple="true"
+            <ion-select formControlName="services" multiple="true"
               okText="Ok" cancelText="Cancelar">
               <ion-option>Wi-Fi</ion-option>
               <ion-option>Baño Embarazadas</ion-option>
