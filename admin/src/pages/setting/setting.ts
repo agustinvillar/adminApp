@@ -345,7 +345,8 @@ export class SettingPage {
 
 
   }
-  }else{
+  
+  else{
     let alert = this.alertCtrl.create({
       message: "Los intervalos de horarios ingresados no son validos",
       buttons: ['OK']
