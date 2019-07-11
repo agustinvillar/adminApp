@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
+import { StoreProvider } from "../store/store";
 import { OrderProvider } from "../../providers/order/order";
 import { Observable } from "rxjs/Observable";
 import { Events } from 'ionic-angular';
@@ -10,6 +11,7 @@ import { Subscription } from 'rxjs/Subscription';
 @Injectable()
 export class TableMovementsProvider {
   public storeId: string;
+  public tableOpened: TableOpening;
   private tableOpeningCollection: Array<TableOpening>;
   private tableOpeningFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
   private tableOpeningFamilyArray: Array<TableOpeningFamily>;
@@ -54,11 +56,11 @@ export class TableMovementsProvider {
   //   });
   // }
 
-   
+
     getTableMovementsFromFamily(tableOpeningFamily:TableOpeningFamily){
       tableOpeningFamily.tableOpeningsDetails = [];
      for(var i= 0; i<tableOpeningFamily.tableOpenings.length;i++){
-      this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).take(1).subscribe( res => {  
+      this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).take(1).subscribe( res => {
         this.tableMomvementFamilySubscription = this.orderProvider.getOrdersForTable(res).take(1).subscribe(orders => {
           res.orders = orders;
         });
@@ -81,6 +83,12 @@ export class TableMovementsProvider {
   getIfTableOpeningFromOrder(tableOpeningId){
       return this.afs.doc<TableOpening>('tableOpenings/' + tableOpeningId).valueChanges();
     }
+
+  sendWaiter(tableOpeningFamily){
+    return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
+      waiterNeeded:false,
+    });
+  }
 
   all() {
     return this.tableOpeningFamilyCollection.snapshotChanges().map(actions => {

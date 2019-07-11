@@ -1,6 +1,10 @@
 page-setting {
-.class1{
-  padding-left: 10px;
-  color: #3095C8;
-}
+  .class1 {
+    padding-left: 10px;
+    color: #3095C8;
+  }
+
+  .list-form .item.ng-invalid {
+    border: none;
+  }
 }

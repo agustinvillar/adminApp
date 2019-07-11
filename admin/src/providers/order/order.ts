@@ -3,6 +3,7 @@ import { Order } from "../../models/order";
 import { AngularFirestoreCollection, AngularFirestore } from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
+import { Events } from 'ionic-angular';
 
 /*
  Generated class for the OrderProvider provider.
@@ -14,29 +15,52 @@ import moment from 'moment';
 export class OrderProvider {
   private orderCollection: AngularFirestoreCollection<Order>;
   private storeId: string;
-  private lastOrder: Order;
   private orders: Array<Order>;
 
 
-  constructor(public afs: AngularFirestore) {
+  constructor(public afs: AngularFirestore, public events: Events) {
 
   }
 
   init(storeId) {
     this.storeId = storeId;
     // default order by latest
-    this.subscribeToLastChild().take(1).subscribe( res => {
-      this.lastOrder = res[0];
-    });
+      this.getOrdersForDate().take(1).subscribe(orders => {
+        this.orders = orders;
+
+          this.subscribeToLastUpdated().subscribe( res => {
+            let myOrder = res[0];
+            let today = moment();
+            today.set({hour:0,minute:0,second:0,millisecond:0})
+            let date = today.format("YYYY-MM-DD");
+            let tomorrow = today.add(1, "days");
+            let dateTomorrow = tomorrow.format("YYYY-MM-DD");
+            if(myOrder.orderNumber && moment(myOrder.orderDate).format("YYYY-MM-DD")>=date && moment(myOrder.orderDate).format("YYYY-MM-DD")<dateTomorrow){
+              this.orders = this.orders.filter((order) => {
+                return order.orderNumber != myOrder.orderNumber;
+            });
+              this.orders.push (myOrder);
+              this.events.publish("OrderWasUpdated", this.orders);
+            }
+        });
+      });
+
+  }
+
+
+  getOrdersForDate(){
     let today = moment();
     today.set({hour:0,minute:0,second:0,millisecond:0})
-    let date = JSON.parse(JSON.stringify(today));
-   
-    this.orderCollection = this.afs.collection<Order>('orders',
-      ref => ref.where('store.id', '==', this.storeId).where('madeAt', ">=", date).orderBy('madeAt', 'asc'));
-
-      this.all().take(1).subscribe(orders => {
-        this.orders = orders;
+    let date = today.format("YYYY-MM-DD");
+    let tomorrow = today.add(1, "days");
+    let dateTomorrow = tomorrow.format("YYYY-MM-DD");
+    return this.afs.collection<Order>('orders',
+      ref => ref.where('store.id', '==', this.storeId).where('orderDate', ">=", date).where('orderDate', "<", dateTomorrow).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as Order;
+          const id = a.payload.doc.id;
+          return {id, ...data};
+        });
       });
   }
 
@@ -97,23 +121,5 @@ export class OrderProvider {
       status: status,
       updatedAt: Date.now(),
     });
-  }
-
-  getByCreatedAtUser(userId){
-    return this.afs.collection<Order>('orders', ref => ref.where('userId', '==', userId).orderBy("createdAt", "desc").limit(1)).snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as Order;
-        const id = a.payload.doc.id;
-        return {id, ...data};
-      });
-    });
-  }
-
-  evaluateLastOrderAndUpdate(order: Order){
-    if(this.lastOrder.createdAt < order.createdAt){
-      this.lastOrder = order;
-      return true;
-    }
-    return false;
   }
 }

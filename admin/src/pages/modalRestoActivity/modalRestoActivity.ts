@@ -29,7 +29,7 @@ export class ModalRestoActivityPage {
     var rightNow = moment();
     var endTime = rightNow;
     if(this.tableOpeningFamily.closed){
-      endTime = moment(this.tableOpeningFamily.closedAt, "DD-MM-YYYY HH:mm:ss");
+    endTime = moment(this.tableOpeningFamily.closedAt, "DD-MM-YYYY HH:mm:ss");
     }
     var startedAt =  moment(this.tableOpeningFamily.openedAt,"DD-MM-YYYY HH:mm:ss");
     var differenceInHours = (endTime.diff(startedAt, 'hours', true)).toFixed();
@@ -38,7 +38,7 @@ export class ModalRestoActivityPage {
       differenceInMinutes="0"+differenceInMinutes;
     }
     this.timeInTable =  differenceInHours+":"+differenceInMinutes;
-   
+
   }
 
   // dismiss modal
@@ -49,6 +49,7 @@ export class ModalRestoActivityPage {
 
   sendWaiter(){
     this.tableOpeningFamily.waiterNeeded = false;
+    this.tableMovementsProvider.sendWaiter(this.tableOpeningFamily);
     let alert = this.alertCtrl.create({
       title: 'Mesa Atendida',
       subTitle: 'Mozo enviado a mesa',
@@ -65,7 +66,7 @@ export class ModalRestoActivityPage {
 
   goToOrders(order){
     let data = {  'goToOrders': true, 'order': order};
-    
+
     this.viewCtrl.dismiss(data);
   }
 
