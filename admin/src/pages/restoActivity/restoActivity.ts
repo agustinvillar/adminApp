@@ -1,10 +1,8 @@
 import { Component } from '@angular/core';
 import { NavController , ModalController} from 'ionic-angular';
-import { ReportProvider } from "../../providers/report/report";
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
 import { Store } from "../../models/store";
-import { Table } from "../../models/table";
 import { TableOpening } from "../../models/tableOpening";
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { NotificationBadgesProvider } from "../../providers/notificationBadges/notificationBadges";
@@ -32,8 +30,7 @@ export class RestoActivityPage {
   selectedMovement: TableOpening;
 
 
-
-  constructor(public nav: NavController, public reportProvider: ReportProvider,public tableMovementsProvider: TableMovementsProvider,
+  constructor(public nav: NavController, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController,public events: Events) {
     // get data from firebase
     this.tablesCollectionFamily =  tableMovementsProvider.getFamilyInitiated();

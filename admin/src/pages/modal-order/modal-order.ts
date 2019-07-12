@@ -1,7 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ViewController, NavParams, AlertController } from 'ionic-angular';
-import { OrderProvider } from "../../providers/order/order";
-import { TakeAwayOpeningProvider } from "../../providers/takeAway/takeAway";
+import { ViewController, NavParams } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
 import * as moment from 'moment';
@@ -14,65 +12,30 @@ import { Extra } from '../../models/extra';
  See http://ionicframework.com/docs/v2/components/#navigation for more info on
  Ionic pages and navigation.
  */
-@Component({
-  selector: 'page-modal-order',
-  templateUrl: 'modal-order.html',
-})
-export class ModalOrderPage {
-  order: Order;
-  takeAwayDate: string;
-  takeAwayExtras: Array<Extra>;
-  takeAwayTotal: string;
+ @Component({
+   selector: 'page-modal-order',
+   templateUrl: 'modal-order.html',
+ })
+ export class ModalOrderPage {
+   order: Order;
+   closed: boolean;
 
-  constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
-              public alertCtrl: AlertController, public orderProvider: OrderProvider, public takeAwayOpeningProvider: TakeAwayOpeningProvider) {
-    this.order = navParams.get('order');
-    takeAwayOpeningProvider.getExtras(this.order.tableOpeningId).then(result => {
-      this.takeAwayExtras = result;
-    });
-    takeAwayOpeningProvider.getTotalToPay(this.order.tableOpeningId).then(result => {
-      this.takeAwayTotal = result;
-    });
-  }
+   constructor(public viewCtrl: ViewController, public navParams: NavParams, public tableOpeningProvider: TableMovementsProvider) {
+       this.order = navParams.get('order');
+       this.closed=false;
+       this.setClosedVariable();
+     }
 
-  // dismiss modal
-  dismiss() {
-    this.viewCtrl.dismiss();
-  }
+     setClosedVariable(){
+       if(this.order.tableOpeningId && this.order.takeAwayHour=="Resto"){
+         this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).take(1).subscribe(tOpening => {
+             this.closed = tOpening.closed;
+         });
+       }
+     }
 
-  // change status to preparando
-  serve() {
-    this.orderProvider.updateStatus(this.order.id, 'preparando');
-    this.dismiss();
-  }
-
-  // change status to servido
-  complete() {
-    this.orderProvider.updateStatus(this.order.id, 'servido');
-    this.dismiss();
-  }
-
-  // cancel order
-  cancel() {
-    let alert = this.alertCtrl.create({
-      message: 'Seguro de canelar la orden?',
-      buttons: [
-        {
-          text: 'No',
-          role: 'cancel',
-          handler: () => {
-
-          }
-        },
-        {
-          text: 'Si',
-          handler: () => {
-            this.orderProvider.updateStatus(this.order.id, 'cancelado');
-            this.dismiss();
-          }
-        }
-      ]
-    });
-    alert.present();
-  }
-}
+     // dismiss modal
+     dismiss() {
+       this.viewCtrl.dismiss();
+     }
+   }

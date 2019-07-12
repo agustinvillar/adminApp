@@ -1,8 +1,6 @@
 import { Component } from '@angular/core';
-import { NavController, ViewController, NavParams, AlertController } from 'ionic-angular';
+import { ViewController, NavParams, AlertController } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
-import { TableOpening } from "../../models/tableOpening";
-import { OrderPage } from '../order/order';
 import * as moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
@@ -22,7 +20,7 @@ export class ModalRestoActivityPage {
   tableOpeningFamily: TableOpeningFamily;
   timeInTable = "01:25";
 
-  constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
+  constructor(public viewCtrl: ViewController, public navParams: NavParams,
               public alertCtrl: AlertController, public tableMovementsProvider: TableMovementsProvider) {
 
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
@@ -32,7 +30,7 @@ export class ModalRestoActivityPage {
     var rightNow = moment();
     var endTime = rightNow;
     if(this.tableOpeningFamily.closed){
-      var endTime = moment(this.tableOpeningFamily.closedAt, "DD-MM-YYYY HH:mm:ss");
+    endTime = moment(this.tableOpeningFamily.closedAt, "DD-MM-YYYY HH:mm:ss");
     }
     var startedAt =  moment(this.tableOpeningFamily.openedAt,"DD-MM-YYYY HH:mm:ss");
     var differenceInHours = (endTime.diff(startedAt, 'hours', true)).toFixed();
@@ -52,6 +50,7 @@ export class ModalRestoActivityPage {
 
   sendWaiter(){
     this.tableOpeningFamily.waiterNeeded = false;
+    this.tableMovementsProvider.sendWaiter(this.tableOpeningFamily);
     let alert = this.alertCtrl.create({
       title: 'Mesa Atendida',
       subTitle: 'Mozo enviado a mesa',

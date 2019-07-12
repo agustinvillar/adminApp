@@ -1,9 +1,8 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController } from 'ionic-angular';
+import { NavController } from 'ionic-angular';
 import { RegisterPage } from "../register/register";
 import { RestoActivityPage } from "../restoActivity/restoActivity";
 import { UserProvider } from "../../providers/user/user";
-import { LoadingProvider } from "../../providers/loading/loading";
 import { StoreProvider } from "../../providers/store/store";
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
@@ -25,8 +24,8 @@ export class SuperLoginPage {
   storeList:  Array<Store>;
   storeSelected: string;
 
-  constructor(public nav: NavController, public alertCtrl: AlertController,public events: Events,
-              public userProvider: UserProvider, public loadingProvider: LoadingProvider, public storeProvider: StoreProvider) {
+  constructor(public nav: NavController,public events: Events,
+              public userProvider: UserProvider, public storeProvider: StoreProvider) {
                 storeProvider.all().subscribe(snapshot => {
                   this.storeList = snapshot;
                 });

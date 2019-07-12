@@ -1,8 +1,14 @@
 export class NotificationBadges {
-  orders?: number;
-  bookings?: number;
-  tableActivity?: number;
 
-  constructor() {
+    orderTa?:number;
+    orderTo?:number;
+    orderBook?:number;
+    bookings?:number;
+    orders?:number;
+    tableActivity?:number;
+
+  
+    constructor() {
+    }
   }
-}
+

@@ -1,8 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController, ActionSheetController } from 'ionic-angular';
 import { CategoryDetailPage } from "../category-detail/category-detail";
-import { CategoryProvider } from "../../providers/category/category";
-import { CategoryStoreProvider } from "../../providers/categoryStore/categoryStore";
 import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
 import { ItemDetailPage } from "../item-detail/item-detail";
 import { ItemProvider } from "../../providers/item/item";
@@ -27,8 +25,8 @@ export class CategoriesPage {
   categorys: Array<NewCategory>;
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
-              public categoryProvider: CategoryProvider, public newCategoryProvider: NewCategoryProvider,
-              public itemProvider: ItemProvider, public categoryStoreProvider: CategoryStoreProvider,
+              public newCategoryProvider: NewCategoryProvider,
+              public itemProvider: ItemProvider,
               public storeProvider: StoreProvider) {
     // categoryProvider.all().subscribe(cats => {
     //   this.categories = cats;

@@ -1,16 +1,11 @@
 import { Component } from '@angular/core';
-import { NavController, ModalController,ActionSheetController } from 'ionic-angular';
+import { ModalController,ActionSheetController } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { NotificationBadgesProvider } from "../../providers/notificationBadges/notificationBadges";
 import { Bookings } from "../../models/bookings";
 
-/*
-  Generated class for the LoginPage page.
 
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
-*/
 @Component({
   selector: 'page-booking',
   templateUrl: 'booking.html',
@@ -18,15 +13,25 @@ import { Bookings } from "../../models/bookings";
 export class BookingPage {
   bookings: Array<Bookings>;
 
-  constructor(public nav: NavController,  public modalCtrl: ModalController, public bookingProvider: BookingProvider,
+  constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
     public actionSheetCtrl: ActionSheetController, public notificationBadgesProvider: NotificationBadgesProvider) {
+
     // get data from firebase
     notificationBadgesProvider.removeBookings();
     bookingProvider.all().subscribe(bookings => {
       this.bookings = bookings;
+      this.filterDeteledBookings();
     });
-    console.log(this.bookings);
   }
+
+  filterDeteledBookings(){
+    if (this.bookings != null){
+     this.bookings = this.bookings.filter((book) => {
+      return book.bookingState != "eliminada";
+    });
+    }
+  }
+
 
   // show order modal
   viewBooking(booking) {
