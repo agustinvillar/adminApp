@@ -7,7 +7,6 @@ import { Store } from "../../models/store";
 import { WheelSelector } from '@ionic-native/wheel-selector'; 
 import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
-import { Geolocation } from '@ionic-native/geolocation';
 declare var google: any;
 import moment from 'moment';
 
