@@ -1,5 +1,5 @@
 
-import { Component, ɵConsole } from '@angular/core';
+import { Component } from '@angular/core';
 import { NavController, ToastController, AlertController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
@@ -8,7 +8,6 @@ import { WheelSelector } from '@ionic-native/wheel-selector';
 import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
 import { Geolocation } from '@ionic-native/geolocation';
-import { switchAll } from 'rxjs/operators';
 declare var google: any;
 import moment from 'moment';
 
