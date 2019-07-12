@@ -54,7 +54,7 @@ export class SettingPage {
     this.restaurant.stay = 15;
     this.storeProvider.update(this.restaurant);
   }
-    // this.checkClosedDaysAndGeneratArray();
+    this.checkClosedDaysAndGeneratArray();
     this.formerClosedDaysArray = this.closedDaysArray;
     userProvider.authenticated.subscribe(user => {
       this.isSuper = user.isSuperUser;
@@ -261,63 +261,45 @@ export class SettingPage {
     }
     }
   }
-
-  openPicker(){
-    this.selector.show({
-      title: "Seleccione el Tiempo",
-      positiveButtonText: "Elegir",
-      negativeButtonText: "Cancelar",
-      items: [
-        this.jsonData.numbers
-      ]
-    }).then(result =>{
-      let msg = "Ha seleccionado un tiempo de espera de" + result[0].description;
-      let toast = this.toastCtrl.create({
-        message: msg,
-        duration: 4000
-      });
-      toast.present();
-    });
+  checkClosedDaysAndGeneratArray(){
+    this.closedDaysArray = [];
+    if(this.restaurant.closedDay){
+      let string = this.restaurant.closedDay.replace(/\s/g, "");
+      let array = string.split(',');
+      for(let day of array){
+        switch(day) {
+          case "Lunes": {
+            this.closedDaysArray.push(1);
+            break;
+          }
+          case "Martes": {
+            this.closedDaysArray.push(2);
+            break;
+          }
+          case "Miercoles": {
+            this.closedDaysArray.push(3);
+            break;
+          }
+          case "Jueves": {
+            this.closedDaysArray.push(4);
+            break;
+          }
+          case "Viernes": {
+            this.closedDaysArray.push(5);
+            break;
+          }
+          case "Sabado": {
+            this.closedDaysArray.push(6);
+            break;
+          }
+          case "Domingo": {
+            this.closedDaysArray.push(0);
+            break;
+          }
+      }
+    }
   }
-//   checkClosedDaysAndGeneratArray(){
-//     this.closedDaysArray = [];
-//     if(this.restaurant.closedDay){
-//       let string = this.restaurant.closedDay.replace(/\s/g, "");
-//       let array = string.split(',');
-//       for(let day of array){
-//         switch(day) {
-//           case "Lunes": {
-//             this.closedDaysArray.push(1);
-//             break;
-//           }
-//           case "Martes": {
-//             this.closedDaysArray.push(2);
-//             break;
-//           }
-//           case "Miercoles": {
-//             this.closedDaysArray.push(3);
-//             break;
-//           }
-//           case "Jueves": {
-//             this.closedDaysArray.push(4);
-//             break;
-//           }
-//           case "Viernes": {
-//             this.closedDaysArray.push(5);
-//             break;
-//           }
-//           case "Sabado": {
-//             this.closedDaysArray.push(6);
-//             break;
-//           }
-//           case "Domingo": {
-//             this.closedDaysArray.push(0);
-//             break;
-//           }
-//       }
-//     }
-//   }
-// }
+}
 
 
 
