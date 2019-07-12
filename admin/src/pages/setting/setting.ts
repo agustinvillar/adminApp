@@ -1,15 +1,16 @@
-import { Validators, ValidatorFn, AbstractControl, ControlContainer } from '@angular/forms';
-import { DragulaService } from 'ng2-dragula';
+import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
-import { Component, ComponentFactoryResolver } from '@angular/core';
-import { NavController, ToastController, AlertController } from 'ionic-angular';
+import { Component } from '@angular/core';
+import { NavController, ToastController, AlertController, ModalController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
-import { Geolocation, Geoposition } from '@ionic-native/geolocation';
+import { Geolocation } from '@ionic-native/geolocation';
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import * as firebase from 'firebase';
 import { FormGroup } from '@angular/forms';
+import { PreviewRestoModalPage } from '../previewRestoModal/previewRestoModal';
+
 declare var google: any;
 
 
@@ -31,7 +32,7 @@ export class SettingPage {
 
   constructor(public nav: NavController, public toastCtrl: ToastController,private geolocation: Geolocation,
               public storeProvider: StoreProvider, public userProvider: UserProvider,public events: Events,
-              public formBuilder : FormBuilder, public alertCtrl : AlertController) {
+              public formBuilder : FormBuilder, public alertCtrl : AlertController, public modalController: ModalController) {
     this.restaurant = storeProvider.getCurrent();
     this.isSuper =false;
     userProvider.authenticated.subscribe(user => {
@@ -208,8 +209,10 @@ export class SettingPage {
     let dirToQuery = this.restaurant.address + ',' + this.restaurant.city;
     if (geocoder) {
       geocoder.geocode({ 'address': dirToQuery }, (result, status) => {
-        this.restaurant.lat = result[0].geometry.location.lat();
-        this.restaurant.long = result[0].geometry.location.lng();
+        if(status == "OK"){
+          this.restaurant.lat = result[0].geometry.location.lat();
+          this.restaurant.long = result[0].geometry.location.lng();
+        }
 
         this.storeProvider.update(this.restaurant);
         if (this.notificationChange != this.restaurant.allowNotifications) {
@@ -228,6 +231,13 @@ export class SettingPage {
   // choose file for upload
   chooseFile() {
     document.getElementById('file').click();
+  }
+  chooseLogo() {
+    document.getElementById('logoFile').click();
+  }
+
+  rest(prop: string) {
+    return this.settingsForm.get(prop).value;
   }
 
   // upload thumb for category
@@ -254,6 +264,32 @@ export class SettingPage {
       });
     }
   }
+   // upload thumb for category
+   uploadLogo() {
+     console.log('entro al upload logo');
+     
+    // Create a root reference
+    let storageRef = firebase.storage().ref();
+    //Validates extension
+    let file: File = (<HTMLInputElement>document.getElementById('logoFile')).files[0];
+    let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
+    if (!supported.some(t => t == file.type.trim().toLowerCase())) {
+      let alert = this.alertCtrl.create({
+        message: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG',
+        buttons: ['OK']
+      });
+      return alert.present();
+    }
+
+    // This currently only grabs category 0, TODO refactor it to grab them all
+    for (let selectedFile of [(<HTMLInputElement>document.getElementById('logoFile')).files[0]]) {
+      let path = `/images/${selectedFile.name}`;
+      let iRef = storageRef.child(path);
+      iRef.put(selectedFile).then((snapshot) => {
+        this.restaurant.logoImage = snapshot.downloadURL;
+      });
+    }
+  }
 
   setMax(number){
     if(number){
@@ -262,6 +298,18 @@ export class SettingPage {
       this.restaurant.openTableMargin = 120;
       }
     }
+  }
+  preview() {
+    let resto = this.restaurant;
+    let controls = this.settingsForm.controls;
+    resto.isTakeAway = controls.isTakeAway.value;
+    resto.open24Hours = controls.open24Hours.value;
+    resto.speciality = controls.speciality.value;
+    resto.name = controls.name.value;
+    resto.address = controls.address.value;
+    resto.city = controls.city.value;
+    const modal = this.modalController.create(PreviewRestoModalPage, { "resto": resto });
+    return modal.present();
   }
 
 }
