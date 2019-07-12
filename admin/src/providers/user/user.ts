@@ -82,6 +82,7 @@ export class UserProvider {
           price:0,
           commentNumber: 0,
           openTableMargin:60,
+          stay: 15,
           feedbackCount:0,
           tables: [],
           services:[],

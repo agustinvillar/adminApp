@@ -28,6 +28,7 @@ export class Store {
   closedDay?: string;
   itemCount?: number;
   photo?: string;
+  stay: number;
   phone?: string;
   hasAvailability: boolean;
   lat: number;

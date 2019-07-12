@@ -26,6 +26,7 @@ import moment from 'moment';
 })
 export class SettingPage {
   jsonData: any;
+  stay: number = 15;
   restaurant: Store;
   isSuper:boolean;
   notificationChange:boolean;
@@ -52,6 +53,10 @@ export class SettingPage {
     this.restaurant = storeProvider.getCurrent();
     this.isSuper =false;
     this.currentClosedDays = this.restaurant.closedDay;
+    if(this.restaurant.stay == null){
+    this.restaurant.stay = 15;
+    this.storeProvider.update(this.restaurant);
+  }
     // this.checkClosedDaysAndGeneratArray();
     this.formerClosedDaysArray = this.closedDaysArray;
     userProvider.authenticated.subscribe(user => {
@@ -278,5 +283,17 @@ export class SettingPage {
       }
     }
   }
+  decrement(){
+    if(this.restaurant.stay > 15)
+    {
+    this.restaurant.stay-=15;
+    }
+  }
+  increment(){
+    if(this.restaurant.stay < 180){
+    this.restaurant.stay+=15;
+    console.log(this.restaurant.stay);
+  }
+}
 
 }

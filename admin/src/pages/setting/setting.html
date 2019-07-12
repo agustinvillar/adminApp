@@ -190,11 +190,16 @@
               <ion-option>Parking</ion-option>
             </ion-select>
           </ion-item>
-          <ion-buttons>
-            <ion-label stacked>Tiempo estimado de Estadia</ion-label>
-            <button ion-button (click)="openPicker()">Elegir Tiempo</button>
-          </ion-buttons>
-          <br>
+          <ion-item>
+              <div class="pull-left">
+
+                  <label stacked>Tiempo de Estadia Promedio</label>
+              </div>
+                  <ion-icon class ="pull-right text-2x" name="ios-add-circle-outline" color="primary" (click)="increment()"></ion-icon>&nbsp;
+                  <!-- <input type="text" [(ngModel)]="item.quantity"> -->
+                  <span class="pull-right text-12xSec" style ="margin-right: 5px; margin-top: 5px; margin-left: 3px">{{ restaurant.stay }}</span>
+                  <ion-icon class ="pull-right text-2x" name="ios-remove-circle-outline" color="primary" (click)="decrement()"></ion-icon>
+          </ion-item>
           <ion-item>
             <ion-label stacked>Es Restaurante</ion-label>
             <ion-toggle [(ngModel)]="restaurant.isResto"></ion-toggle>
