@@ -17,7 +17,7 @@ export class BookingPage {
     public actionSheetCtrl: ActionSheetController, public notificationBadgesProvider: NotificationBadgesProvider) {
 
     // get data from firebase
-    notificationBadgesProvider.removeBookings();
+
     bookingProvider.all().subscribe(bookings => {
       this.bookings = bookings;
       this.filterDeteledBookings();
