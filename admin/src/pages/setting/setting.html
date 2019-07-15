@@ -208,7 +208,7 @@
           <ion-card-content>
             <ion-item>
               <ion-label stacked>Abierto las 24 Horas</ion-label>
-              <ion-toggle formControlName="open24Hours"></ion-toggle>
+              <ion-toggle formControlName="open24Hours" (ionChange)="toogleTime();"></ion-toggle>
             </ion-item>
             <ion-item *ngIf="!settingsForm.controls.open24Hours.value">
               <ion-label floating>Hora apertura</ion-label>
@@ -235,7 +235,7 @@
               </ion-label>
             </ion-item>
             <ion-item *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value">
-              <ion-label (click)="settingsForm.controls.secondShift.value = false;">
+              <ion-label (click)="settingsForm.controls.secondShift.value = false;this.toogleSecondTime();">
                 <p style="color: orangered; margin: 0px 0px;">Quitar segundo horario</p>
               </ion-label>
             </ion-item>
@@ -270,7 +270,7 @@
             </ion-item>
             <ion-item>
               <ion-label floating>Métodos de Pago</ion-label>
-              <ion-select formControlName="payMethods" multiple="true" okText="Ok" cancelText="Cancelar">
+              <ion-select formControlName="payMethods" multiple="true" okText="Ok" cancelText="Cancelar" (ionChange)="initAcceptedCards()">
                 <ion-option>Efectivo</ion-option>
                 <ion-option>Crédito</ion-option>
                 <ion-option>Débito</ion-option>
