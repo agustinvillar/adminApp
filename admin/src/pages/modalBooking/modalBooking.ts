@@ -1,7 +1,11 @@
 import { Component } from '@angular/core';
-import { NavController, ViewController, NavParams, AlertController } from 'ionic-angular';
+import { ViewController, NavParams, AlertController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
+import { BookingsCalendar } from '../../models/bookingsCalendar';
+import * as firebase from 'firebase';
+import { AngularFirestore } from 'angularfire2/firestore';
+import moment from 'moment';
 
 
 /*
@@ -18,7 +22,7 @@ export class ModalBookingPage {
   booking: Bookings;
   bookingTable: any;
 
-  constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
+  constructor(public afs: AngularFirestore,public viewCtrl: ViewController, public navParams: NavParams,
               public alertCtrl: AlertController, public bookingProvider: BookingProvider) {
     this.booking = navParams.get('booking');
   }
@@ -27,6 +31,8 @@ export class ModalBookingPage {
   dismiss() {
     this.viewCtrl.dismiss();
   }
+
+  
 
   // change status to preparando
   confirmBooking() {
@@ -53,6 +59,41 @@ export class ModalBookingPage {
     }
     
   }
+  cancelBookingTransaction(cal, booking){
+
+
+    const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + cal.id);
+
+       // running the transaction
+          firebase.firestore().runTransaction(t => {
+
+                         // returning the transaction function
+           return t.get(documentReference.ref)
+             .then(doc => {
+               let flag = true;
+                const calendar = doc.data();
+                for(let interval of calendar.intervals){
+                  if(interval.time == booking.bookingHour){
+                      flag = false;
+                      interval.qty++;
+                        t.update(documentReference.ref, {
+                           intervals: calendar.intervals
+                       });
+                       this.bookingProvider.cancelBooking(this.booking.id);
+                       }
+                  
+                 }
+                 if(flag){
+                   throw "reserva no encontrada";
+                 }   
+                 });                                              
+       }).then(res => {console.log('Transaction completed!');
+      
+       }, 
+       err => {
+       console.error(err)}
+       );              
+ }
 
   // change status to preparando
   eraseBooking() {
@@ -62,6 +103,10 @@ export class ModalBookingPage {
 
   // cancel order
   cancel() {
+    let date = moment(this.booking.bookingDate);
+    let day = date.date();
+
+    let month = date.month()+1;
     let alert = this.alertCtrl.create({
       message: 'Seguro de canelar la reserva?',
       buttons: [
@@ -75,7 +120,11 @@ export class ModalBookingPage {
         {
           text: 'Si',
           handler: () => {
-            this.bookingProvider.cancelBooking(this.booking.id);
+            this.bookingProvider.getBookingCalendarForDay(this.booking.store.id, day, month,this.booking.guestQuantity).take(1).subscribe(res=>{
+              if(res && res[0]){
+                this.cancelBookingTransaction(res[0],this.booking);
+              }
+            });
             this.dismiss();
           }
         }
