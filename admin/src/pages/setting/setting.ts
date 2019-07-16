@@ -214,7 +214,7 @@ export class SettingPage {
     let nextMonth = currentMonth+1;
     let firstDayNextmonth = moment(currentYear+"-"+nextMonth+"-"+1);
     let daysLengthNextMonth= firstDayNextmonth.daysInMonth();
-
+    this.restaurant.closedDays = [];
     this.createDaysAndAddToDateMulti(daysLength, currentYear,currentMonth);
     this.createDaysAndAddToDateMulti(daysLengthNextMonth, currentYear,nextMonth);
 
