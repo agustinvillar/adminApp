@@ -24,7 +24,8 @@ export class CategoryStoreProvider {
     categoryId: '',
     name: '',
     thumbnail: DEFAULT_ITEM_THUMB,
-    itemCount:0
+    itemCount:0,
+    promotions: []
   };
 
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider) {

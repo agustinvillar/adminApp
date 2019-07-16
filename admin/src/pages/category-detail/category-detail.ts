@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component } from '@angular/core';
 import { NavController, NavParams, ActionSheetController, AlertController } from 'ionic-angular';
 import { ItemDetailPage } from "../item-detail/item-detail";
 import * as firebase from 'firebase';
@@ -8,6 +8,7 @@ import { Category } from "../../models/category";
 import { CategoryStore } from "../../models/categoryStore";
 import { StoreProvider } from "../../providers/store/store";
 import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
+import { FormBuilder, Validators } from '@angular/forms';
 
 /*
  Generated class for the LoginPage page.
@@ -22,19 +23,30 @@ import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
 export class CategoryDetailPage {
   items: any;
   category: Category;
+  categoryForm: any;
   isEditing = false;
+  promotionForm = [];
   defaultCategory: Category = {
     storeId: '',
     name: '',
     thumbnail: DEFAULT_ITEM_THUMB,
-    itemCount: 0
+    itemCount: 0,
+    promotions: []
   };
   categoryStore : CategoryStore;
 
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
               public itemProvider: ItemProvider, public categoryStoreProvider: CategoryStoreProvider,
-              public alertCtrl: AlertController, public storeProvider: StoreProvider) {
+              public alertCtrl: AlertController, public storeProvider: StoreProvider, public formBuilder: FormBuilder) {
+
+
+      this.categoryForm = formBuilder.group({
+        name: ['', Validators.compose([Validators.required])],
+        description: ['', Validators.compose([Validators.required])],
+        price: ['', Validators.compose([Validators.required])],
+        category: ['', Validators.compose([Validators.required])],
+      })
 
     // set current editing category
     if (navParams.get('category')) {
@@ -45,6 +57,9 @@ export class CategoryDetailPage {
       itemProvider.findByCategory(this.categoryStore.categoryId, storeProvider.getCurrent().id).subscribe(items => {
         this.items = items;
       });
+      if(this.categoryStore.promotions){
+        this.categoryStore.promotions = [];
+      }
     } else {
       this.category = this.defaultCategory;
       this.category.storeId = this.storeProvider.getCurrent().id;
@@ -131,4 +146,20 @@ export class CategoryDetailPage {
     });
     actionSheet.present();
   }
+  
+  addPromotion(){
+    this.categoryStore.promotions.push({
+      name: '',
+      discount:0,
+      activated: false
+    })
+    this.promotionForm.push(this.formBuilder.group({
+      name: ['', Validators.compose([Validators.required])],
+      discount: ['', Validators.compose([Validators.required])],
+    }));
+  }
+  removePromotion(index){
+    this.categoryStore.promotions.splice(index, 1);
+  }
+
 }
