@@ -120,7 +120,6 @@ export class MyApp {
       // Here you can do any higher level native things you might need.
       this.firstLoad = true;
       statusBar.styleDefault();
-      splashScreen.hide();
       // check auth on init
       afAuth.authState.take(1).subscribe(authData => {
         // if user logged in
