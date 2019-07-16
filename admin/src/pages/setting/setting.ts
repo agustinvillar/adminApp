@@ -11,6 +11,7 @@ import * as firebase from 'firebase';
 import { FormGroup } from '@angular/forms';
 import { PreviewRestoModalPage } from '../previewRestoModal/previewRestoModal';
 import moment from 'moment';
+import { ClosedDay } from '../../models/closedDay';
 declare var google: any;
 
 
