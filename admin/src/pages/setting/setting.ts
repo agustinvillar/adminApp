@@ -72,6 +72,7 @@ export class SettingPage {
       costPerPerson: new FormControl(this.restaurant.costPerPerson, Validators.compose([Validators.required, this.numberValidator()])),
       openTableMargin: new FormControl(this.restaurant.openTableMargin, Validators.compose([Validators.required, this.numberValidator()])),
       cutlery: new FormControl(this.restaurant.cutlery),
+      secondShift : new FormControl(this.restaurant.secondShift),
       isResto: new FormControl(this.restaurant.isResto),
       isCeliac: new FormControl(this.restaurant.isCeliac),
       closedDay: new FormControl(this.restaurant.closedDay),
@@ -80,9 +81,52 @@ export class SettingPage {
       open24Hours: new FormControl(this.restaurant.open24Hours),
       isHyperTense: new FormControl(this.restaurant.isHyperTense),
       publicInPlace: new FormControl(this.restaurant.publicInPlace),
-      allowNotifications: new FormControl(this.restaurant.allowNotifications)
+      allowNotifications: new FormControl(this.restaurant.allowNotifications),
+      services : new FormControl(this.restaurant.services),
     });
-    this.toogleCutlery();
+    this.toggleCutlery();
+    this.toggleSecondTime();
+    this.toggleTime();
+    this.initAcceptedCards();
+    
+  }
+  toggleSecondTime() {	
+    let secondShift = this.settingsForm.controls.secondShift.value;	
+    if (secondShift) {	
+      this.settingsForm.removeControl('secondOpen');	
+      this.settingsForm.removeControl('secondCloses');	
+      this.settingsForm.addControl('secondOpen', new FormControl(this.restaurant.secondOpen, Validators.compose([Validators.required, this.timeValidator()])));	
+      this.settingsForm.addControl('secondCloses', new FormControl(this.restaurant.secondCloses, Validators.compose([Validators.required, this.timeValidator()])));	
+    } else {	
+      this.settingsForm.removeControl('secondOpen');	
+      this.settingsForm.removeControl('secondCloses');	
+      this.settingsForm.addControl('secondOpen', new FormControl(this.restaurant.secondOpen));	
+      this.settingsForm.addControl('secondCloses', new FormControl(this.restaurant.secondCloses));	
+    }	
+  }	
+  toggleTime() {	
+    let opens24 = this.settingsForm.controls.open24Hours.value;	
+    if (!opens24) {	
+      this.settingsForm.removeControl('open');	
+      this.settingsForm.removeControl('closes');	
+      this.settingsForm.addControl('open', new FormControl(this.restaurant.open, Validators.compose([Validators.required, this.timeValidator()])));	
+      this.settingsForm.addControl('closes', new FormControl(this.restaurant.closes, Validators.compose([Validators.required, this.timeValidator()])));	
+    } else {	
+      this.settingsForm.removeControl('open');	
+      this.settingsForm.removeControl('closes');	
+      this.settingsForm.addControl('open', new FormControl(this.restaurant.open));	
+      this.settingsForm.addControl('closes', new FormControl(this.restaurant.closes));	
+    }	
+  }	
+  initAcceptedCards() {	
+    let hasCards: string = this.settingsForm.controls.payMethods.value;	
+    if (hasCards.includes('Crédito') || hasCards.includes('Débito')) {	
+      this.settingsForm.removeControl('acceptedCards');	
+      this.settingsForm.addControl('acceptedCards', new FormControl(this.restaurant.acceptedCards, Validators.compose([Validators.required, this.emptyValidator()])));	
+    } else {	
+      this.settingsForm.removeControl('acceptedCards');	
+      this.settingsForm.addControl('acceptedCards', new FormControl(this.restaurant.acceptedCards, Validators.compose([this.emptyCards()])));	
+    }	
   }
   cutleryPriceValidator(): ValidatorFn {
     let pattern: RegExp = /^[0-9]+$/;
@@ -90,7 +134,7 @@ export class SettingPage {
       return pattern.test(control.value) && parseFloat(control.value) > 0 ? null : { 'invalid': 'Invalid input' };
     };
   }
-  toogleCutlery() {
+  toggleCutlery() {
     let cutlery: boolean = this.settingsForm.controls.cutlery.value;
     if (cutlery) {
       this.settingsForm.removeControl('cutleryPrice');
@@ -166,6 +210,10 @@ export class SettingPage {
       this.restaurant.costPerPerson = controls.costPerPerson.value;
       this.restaurant.openTableMargin = controls.openTableMargin.value;
       this.restaurant.allowNotifications = controls.allowNotifications.value;
+      this.restaurant.services = controls.services.value;	
+      this.restaurant.secondShift = controls.secondShift.value;	
+      this.restaurant.secondOpen = controls.secondOpen.value;	
+      this.restaurant.secondCloses = controls.secondCloses.value;
     }
     else if (!controls.name.valid)
       throw 'Nombre no es válido';
@@ -199,6 +247,16 @@ export class SettingPage {
       throw 'Ambiente no es válido';
     else if (!controls.openTableMargin.valid)
       throw 'Margen de Apertura de Mesa no es válida';
+      else if (!controls.services.valid)	
+      throw 'Servicios no son válidos';	
+    else if (!controls.secondShift.valid)	
+      throw 'Segundo horario no es válido'	
+    else if (!controls.secondOpen.valid)	
+      throw 'Ingrese un horario de segunda apertura de válida'	
+    else if (!controls.secondCloses.valid)	
+      throw 'Ingrese un horario de segundo cierre válido'	
+    else	
+      throw 'Algun dato no es valido';
   }
 
   showResult(result) {
@@ -329,7 +387,6 @@ export class SettingPage {
       });
       return alert.present();
     }
-
     if (this.validateDates()) {
       this.storeProvider.update(this.restaurant);
       if (this.notificationChange != this.restaurant.allowNotifications) {
@@ -377,9 +434,8 @@ export class SettingPage {
         }
       }
       return true;
-
     }
-
+    return true;
   }
 
   // choose file for upload
