@@ -225,10 +225,6 @@ export class SettingPage {
       this.restaurant.closedDays=  this.restaurant.closedDays.filter(e => e.generated == false);
     }
   }
-
-
-
-
   createDaysAndAddToDateMulti(daysLength, currentYear,currentMonth){
     let currentDay;
     let flag = false;
@@ -323,25 +319,61 @@ export class SettingPage {
 
     this.currentClosedDays = this.restaurant.closedDay;
   }
-    
-    let dirToQuery = this.restaurant.address + ',' + this.restaurant.city;
-    if (geocoder) {
-      geocoder.geocode({ 'address': dirToQuery }, (result, status) => {
-
+  let dirToQuery = this.restaurant.address + ',' + this.restaurant.city;
+  if (geocoder) {
+    geocoder.geocode({ 'address': dirToQuery }, (result, status) => {
+      if (status == "OK") {
         this.restaurant.lat = result[0].geometry.location.lat();
         this.restaurant.long = result[0].geometry.location.lng();
+      }
+    });
+  }
+  if(this.validateDates()){
+    this.storeProvider.update(this.restaurant);
+    if(this.notificationChange != this.restaurant.allowNotifications){
+      this.events.publish('notiAllowChange');
+    }
+    let toast = this.toastCtrl.create({
+      message: 'Cambios Guardados!',
+      duration: 3000,
+      position: 'middle'
+    });
+    toast.present();
 
-        this.storeProvider.update(this.restaurant);
-        if (this.notificationChange != this.restaurant.allowNotifications) {
-          this.events.publish('notiAllowChange');
+  }else{ 
+    let alert = this.alertCtrl.create({
+      message: "Los intervalos de horarios ingresados no son validos",
+      buttons: ['OK']
+    });
+    alert.present();
+  }
+  }
+
+
+  validateDates(){
+    if(!this.restaurant.open24Hours){
+      if(this.restaurant.secondShift){
+        let firstOpen = this.restaurant.open;
+        let firstCloses = this.restaurant.closes;
+        let secondOpen = this.restaurant.secondOpen;
+        let secondCloses = this.restaurant.secondCloses;
+        if(firstCloses < firstOpen){
+          return secondOpen < secondCloses && secondCloses < firstOpen && secondOpen > firstCloses;
+        }else if(secondOpen < firstOpen){
+          this.restaurant.secondOpen = this.restaurant.open;
+          this.restaurant.secondCloses = this.restaurant.closes; 
+          this.restaurant.open = secondOpen;
+          this.restaurant.closes = secondCloses;
+          return firstOpen < firstCloses && secondOpen < secondCloses && secondCloses < firstOpen;
+        }else if(secondOpen < firstCloses){
+          return secondOpen < secondCloses && firstOpen < firstCloses && secondCloses < firstOpen
+        }else if(secondCloses < secondOpen){
+          return firstOpen < firstCloses && secondCloses < firstOpen && firstCloses < secondOpen;
+        }else{ 
+          return firstOpen < firstCloses && secondOpen > firstCloses && secondCloses > secondOpen;
         }
-        let toast = this.toastCtrl.create({
-          message: 'Cambios Guardados!',
-          duration: 3000,
-          position: 'middle'
-        });
-        toast.present();
-      });
+      }
+      return true;
 
     }
 
@@ -384,6 +416,22 @@ export class SettingPage {
       this.restaurant.openTableMargin = 120;
       }
     }
+  }
+  setMaxTa(number){
+    if(number){
+    this.restaurant.takeAwayMargin = parseInt(number);
+    if(this.restaurant.takeAwayMargin > 60){
+      this.restaurant.takeAwayMargin = 60;
+      }
+    }
+  }
+
+     marginTaInfo(){
+      let alert = this.alertCtrl.create({
+        message: 'El margen de entrega de Take Away se refiere al tiempo minimo necesario (en minutos) que el restaurante necesita para entregar un pedido. De forma que los clientes no puedan concretar una entrega antes de que haya pasado dicho tiempo',
+        buttons: ['OK']
+      });
+      return alert.present();
   }
 
 }

@@ -124,6 +124,11 @@
             <ion-input formControlName="openTableMargin" type="number" oninput="this.value = Math.abs(this.value)" placeholder="Cantidad de Minutos" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
           </ion-item>
           <ion-item>
+              <ion-label stacked >Margen para entregar Take Away (hora actual + minutos)
+                <ion-icon name="information-circle" ></ion-icon></ion-label>
+              <ion-input [(ngModel)]="restaurant.takeAwayMargin" type="number" oninput="this.value = Math.abs(this.value)" placeholder="Cantidad de Minutos" (keyup)="setMaxTa(restaurant.takeAwayMargin)"></ion-input>
+            </ion-item>
+          <ion-item>
             <ion-label stacked>Costo por cubiertos</ion-label>
 
             <ion-input formControlName="cutleryPrice" type="number" [disabled] ="!restaurant.cultery" oninput="this.value = Math.abs(this.value)" placeholder="Costo por cubiertos"></ion-input>
