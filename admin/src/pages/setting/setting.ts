@@ -420,14 +420,6 @@ export class SettingPage {
       }
     }
   }
-  setMaxTa(number) {
-    if (number) {
-      this.restaurant.takeAwayMargin = parseInt(number);
-      if (this.restaurant.takeAwayMargin > 60) {
-        this.restaurant.takeAwayMargin = 60;
-      }
-    }
-  }
   setMaxTa(number){
     if(number){
     this.restaurant.takeAwayMargin = parseInt(number);
@@ -435,14 +427,6 @@ export class SettingPage {
       this.restaurant.takeAwayMargin = 60;
       }
     }
-  }
-
-     marginTaInfo(){
-      let alert = this.alertCtrl.create({
-        message: 'El margen de entrega de Take Away se refiere al tiempo minimo necesario (en minutos) que el restaurante necesita para entregar un pedido. De forma que los clientes no puedan concretar una entrega antes de que haya pasado dicho tiempo',
-        buttons: ['OK']
-      });
-      return alert.present();
   }
 
   marginTaInfo() {
