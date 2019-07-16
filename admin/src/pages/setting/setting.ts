@@ -145,6 +145,13 @@ export class SettingPage {
       this.settingsForm.addControl('cutleryPrice', new FormControl(this.restaurant.culteryPrice));
     }
   }
+  emptyCards(){	
+    //Validates input has letters	
+    let pattern: RegExp = /^$/	
+    return (control: AbstractControl): { [key: string]: any } => {	
+      return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };	
+    };	
+}
   onlyLetters(): ValidatorFn {
     //Validates input has letters
     let pattern: RegExp = /^[a-zA-Z]+$/
