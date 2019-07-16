@@ -4,11 +4,12 @@ import { DragulaService } from 'ng2-dragula';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ComponentFactoryResolver, ɵConsole } from '@angular/core';
 
-import { NavController, ToastController, AlertController } from 'ionic-angular';
+import { NavController, ToastController, AlertController, ModalController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
+import { PreviewRestoModalPage } from "../previewRestoModal/previewRestoModal";
 import * as firebase from 'firebase';
 
 import { FormGroup } from '@angular/forms';
@@ -42,7 +43,7 @@ export class SettingPage {
 
   constructor(public nav: NavController, public toastCtrl: ToastController, private geolocation: Geolocation,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
-    public formBuilder: FormBuilder, public alertCtrl: AlertController) {
+    public formBuilder: FormBuilder, public alertCtrl: AlertController,public modalController: ModalController) {
 
     this.restaurant = storeProvider.getCurrent();
     this.isSuper = false;
@@ -265,6 +266,18 @@ export class SettingPage {
     else	
       throw 'Algun dato no es valido';
   }
+  preview() {
+    let resto = this.restaurant;
+    let controls = this.settingsForm.controls;
+    resto.isTakeAway = controls.isTakeAway.value;
+    resto.open24Hours = controls.open24Hours.value;
+    resto.speciality = controls.speciality.value;
+    resto.name = controls.name.value;
+    resto.address = controls.address.value;
+    resto.city = controls.city.value;
+    const modal = this.modalController.create(PreviewRestoModalPage, { "resto": resto });
+    return modal.present();
+  }
 
   showResult(result) {
     this.restaurant.lat = result.geometry.location.lat();
@@ -449,6 +462,39 @@ export class SettingPage {
   chooseFile() {
     document.getElementById('file').click();
   }
+  chooseLogo() {
+    document.getElementById('logoFile').click();
+  }
+
+   rest(prop: string) {
+    return this.settingsForm.get(prop).value;
+  }
+  uploadLogo() {
+    console.log('entro al upload logo');
+
+    // Create a root reference
+   let storageRef = firebase.storage().ref();
+   //Validates extension
+   let file: File = (<HTMLInputElement>document.getElementById('logoFile')).files[0];
+   let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
+   if (!supported.some(t => t == file.type.trim().toLowerCase())) {
+     let alert = this.alertCtrl.create({
+       message: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG',
+       buttons: ['OK']
+     });
+     return alert.present();
+   }
+
+    // This currently only grabs category 0, TODO refactor it to grab them all
+   for (let selectedFile of [(<HTMLInputElement>document.getElementById('logoFile')).files[0]]) {
+     let path = `/images/${selectedFile.name}`;
+     let iRef = storageRef.child(path);
+     iRef.put(selectedFile).then((snapshot) => {
+       this.restaurant.logoImage = snapshot.downloadURL;
+     });
+   }
+ }
+
 
   // upload thumb for category
   upload() {
