@@ -17,6 +17,7 @@ declare var google: any;
 
 /*
   Generated class for the LoginPage page.
+import { ClosedDay } from '../../models/closedDay';
 
   See http://ionicframework.com/docs/v2/components/#navigation for more info on
   Ionic pages and navigation.
@@ -269,7 +270,10 @@ export class SettingPage {
     let nextMonth = currentMonth+1;
     let firstDayNextmonth = moment(currentYear+"-"+nextMonth+"-"+1);
     let daysLengthNextMonth= firstDayNextmonth.daysInMonth();
-
+    console.log(this.restaurant.closedDays);
+    if(!this.restaurant.closedDays){
+      this.restaurant.closedDays = new Array<ClosedDay>();
+    }
     this.createDaysAndAddToDateMulti(daysLength, currentYear,currentMonth);
     this.createDaysAndAddToDateMulti(daysLengthNextMonth, currentYear,nextMonth);
 
