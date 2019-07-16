@@ -305,9 +305,6 @@ export class SettingPage {
       });
       return alert.present();
     }
-
-    let geocoder = new google.maps.Geocoder();
-
     if (this.currentClosedDays != this.restaurant.closedDay) {
       this.checkClosedDaysAndGeneratArray();
       this.generateNewClosedDays();
@@ -358,23 +355,24 @@ export class SettingPage {
   validateDates() {
     if (!this.restaurant.open24Hours) {
       if (this.restaurant.secondShift) {
+
         let firstOpen = this.restaurant.open;
         let firstCloses = this.restaurant.closes;
         let secondOpen = this.restaurant.secondOpen;
         let secondCloses = this.restaurant.secondCloses;
-        if (firstCloses < firstOpen) {
+        if(firstCloses < firstOpen){
           return secondOpen < secondCloses && secondCloses < firstOpen && secondOpen > firstCloses;
-        } else if (secondOpen < firstOpen) {
+        }else if(secondOpen < firstOpen){
           this.restaurant.secondOpen = this.restaurant.open;
-          this.restaurant.secondCloses = this.restaurant.closes;
+          this.restaurant.secondCloses = this.restaurant.closes; 
           this.restaurant.open = secondOpen;
           this.restaurant.closes = secondCloses;
           return firstOpen < firstCloses && secondOpen < secondCloses && secondCloses < firstOpen;
-        } else if (secondOpen < firstCloses) {
+        }else if(secondOpen < firstCloses){
           return secondOpen < secondCloses && firstOpen < firstCloses && secondCloses < firstOpen
-        } else if (secondCloses < secondOpen) {
+        }else if(secondCloses < secondOpen){
           return firstOpen < firstCloses && secondCloses < firstOpen && firstCloses < secondOpen;
-        } else {
+        }else{ 
           return firstOpen < firstCloses && secondOpen > firstCloses && secondCloses > secondOpen;
         }
       }
@@ -429,6 +427,22 @@ export class SettingPage {
         this.restaurant.takeAwayMargin = 60;
       }
     }
+  }
+  setMaxTa(number){
+    if(number){
+    this.restaurant.takeAwayMargin = parseInt(number);
+    if(this.restaurant.takeAwayMargin > 60){
+      this.restaurant.takeAwayMargin = 60;
+      }
+    }
+  }
+
+     marginTaInfo(){
+      let alert = this.alertCtrl.create({
+        message: 'El margen de entrega de Take Away se refiere al tiempo minimo necesario (en minutos) que el restaurante necesita para entregar un pedido. De forma que los clientes no puedan concretar una entrega antes de que haya pasado dicho tiempo',
+        buttons: ['OK']
+      });
+      return alert.present();
   }
 
   marginTaInfo() {

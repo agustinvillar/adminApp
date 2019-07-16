@@ -5,6 +5,7 @@ export class Table {
   capacity: number;
   isBusy?: boolean;
   qrCode?: string;
+  takeAwayMargin?: number;
 
   constructor() {
   }

@@ -61,6 +61,7 @@ export class Store {
   services: Array<string>;
   allowNotifications?:boolean;
   updatedAt: number;
+  takeAwayMargin?: number;
 
   constructor() {
   }
