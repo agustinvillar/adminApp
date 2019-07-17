@@ -548,7 +548,6 @@ checkClosedDaysAndGeneratArray() {
   increment(){
     if(this.restaurant.stay < 180){
     this.restaurant.stay+=15;
-    console.log(this.restaurant.stay);
   }
 }
 
