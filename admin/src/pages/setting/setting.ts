@@ -79,6 +79,7 @@ export class SettingPage {
       moodInPlace: new FormControl(this.restaurant.moodInPlace, Validators.compose([Validators.required, this.emptyValidator()])),
       costPerPerson: new FormControl(this.restaurant.costPerPerson, Validators.compose([Validators.required, this.numberValidator()])),
       openTableMargin: new FormControl(this.restaurant.openTableMargin, Validators.compose([Validators.required, this.numberValidator()])),
+      takeAwayMargin: new FormControl(this.restaurant.takeAwayMargin, Validators.compose([Validators.required, this.numberValidator()])),
       cutlery: new FormControl(this.restaurant.cutlery),
       secondShift : new FormControl(this.restaurant.secondShift),
       isResto: new FormControl(this.restaurant.isResto),
@@ -224,6 +225,7 @@ export class SettingPage {
       this.restaurant.publicInPlace = controls.publicInPlace.value;
       this.restaurant.costPerPerson = controls.costPerPerson.value;
       this.restaurant.openTableMargin = controls.openTableMargin.value;
+      this.restaurant.takeAwayMargin = controls.takeAwayMargin.value;
       this.restaurant.allowNotifications = controls.allowNotifications.value;
       this.restaurant.services = controls.services.value;	
       this.restaurant.secondShift = controls.secondShift.value;	
@@ -552,6 +554,7 @@ checkClosedDaysAndGeneratArray() {
 }
 
   marginTaInfo() {
+    console.log("why am i here?");
     let alert = this.alertCtrl.create({
       message: 'El margen de entrega de Take Away se refiere al tiempo minimo necesario (en minutos) que el restaurante necesita para entregar un pedido. De forma que los clientes no puedan concretar una entrega antes de que haya pasado dicho tiempo',
       buttons: ['OK']

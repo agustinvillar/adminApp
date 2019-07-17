@@ -230,6 +230,14 @@
                 placeholder="Cantidad de Minutos" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
             </ion-item>
             <ion-item>
+              
+                <ion-label stacked >Margen para entregar Take Away (hora actual + minutos) <ion-icon (click)="marginTaInfo()" name="information-circle" ></ion-icon>
+                </ion-label>
+                <ion-input formControlName="takeAwayMargin" type="number" oninput="this.value = Math.abs(this.value)"
+                  placeholder="Cantidad de Minutos" (keyup)="setMaxTa(restaurant.takeAwayMargin)"></ion-input>
+                  
+              </ion-item>
+            <ion-item>
                 <label stacked>Tiempo de Estadia Promedio</label>
                 <ion-icon class ="pull-right text-2x" name="ios-add-circle-outline" color="primary" (click)="increment()"></ion-icon>&nbsp;
                 <!-- <input type="text" [(ngModel)]="item.quantity"> -->
