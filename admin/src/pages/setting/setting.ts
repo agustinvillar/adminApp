@@ -308,13 +308,7 @@ export class SettingPage {
 
   }
 
-  cleanGeneratedClosedDays() {
-    if (this.restaurant.closedDays) {
-      this.restaurant.closedDays = this.restaurant.closedDays.filter(e => e.generated == false);
-    }
-  }
-
-  createDaysAndAddToDateMulti(daysLength, currentYear, currentMonth) {
+  createDaysAndAddToDateMulti(daysLength, currentYear,currentMonth){
     let currentDay;
     let flag = false;
 
@@ -415,6 +409,11 @@ checkClosedDaysAndGeneratArray() {
       return alert.present();
     }
     if (this.validateDates()) {
+       if(this.currentClosedDays != this.restaurant.closedDay){
+          this.checkClosedDaysAndGeneratArray();
+          this.generateNewClosedDays();
+          this.currentClosedDays = this.restaurant.closedDay;
+        }
       this.storeProvider.update(this.restaurant);
       if (this.notificationChange != this.restaurant.allowNotifications) {
         this.events.publish('notiAllowChange');
