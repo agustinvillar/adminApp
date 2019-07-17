@@ -30,6 +30,7 @@ import { Events } from 'ionic-angular';
 import { Store } from '../models/store';
 import { AvailabilityPage } from '../pages/availability/availability';
 import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
+import { SplashScreen } from '@ionic-native/splash-screen';
 // end import pages
 @Component({
   templateUrl: 'app.html',

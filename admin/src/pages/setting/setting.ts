@@ -375,7 +375,9 @@ checkClosedDaysAndGeneratArray() {
           }
       }
     }
+    
   }
+}
 
   // save form
   save() {
