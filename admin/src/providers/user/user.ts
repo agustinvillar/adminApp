@@ -83,6 +83,7 @@ export class UserProvider {
           commentNumber: 0,
           openTableMargin:60,
           stay: 15,
+          takeAwayMargin:30,
           feedbackCount:0,
           tables: [],
           services:[],
