@@ -129,7 +129,7 @@ export class SettingPage {
   }	
   initAcceptedCards() {	
     let hasCards: string = this.settingsForm.controls.payMethods.value;	
-    if (hasCards.includes('Crédito') || hasCards.includes('Débito')) {	
+    if (hasCards && (hasCards.includes('Crédito') || hasCards.includes('Débito'))) {	
       this.settingsForm.removeControl('acceptedCards');	
       this.settingsForm.addControl('acceptedCards', new FormControl(this.restaurant.acceptedCards, Validators.compose([Validators.required, this.emptyValidator()])));	
     } else {	

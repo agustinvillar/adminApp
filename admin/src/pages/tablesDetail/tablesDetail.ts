@@ -40,6 +40,7 @@ export class TablesDetailPage {
     if (navParams.get('table')) {
       this.isEditing = true;
       this.table = navParams.get('table');
+      this.tables = null;
     } else {
       this.tables = navParams.get('tables');
       this.table = this.defaultTable;
@@ -70,10 +71,8 @@ export class TablesDetailPage {
   }
 
   checkTablesExists(): ValidatorFn {
-    console.log(this.tables);
     return (control: AbstractControl): { [key: string]: any } => {
-      console.log(control.value);
-      return !this.tables.some(t => t.numberId == parseInt(control.value)) ? null : { 'tableExists': 'Table already exists' };
+      return !this.tables || !this.tables.some(t => t.numberId == parseInt(control.value)) ? null : { 'tableExists': 'Table already exists' };
     };
   }
   
