@@ -8,6 +8,7 @@ import { NavController, ToastController, AlertController, ModalController } from
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { Store } from "../../models/store";
+import { WheelSelector } from '@ionic-native/wheel-selector';
 import { Events } from 'ionic-angular';
 import { PreviewRestoModalPage } from "../previewRestoModal/previewRestoModal";
 import * as firebase from 'firebase';
@@ -32,6 +33,8 @@ import moment from 'moment';
   templateUrl: 'setting.html',
 })
 export class SettingPage {
+  jsonData: any;
+  stay: number = 15;
   restaurant: Store;
   isSuper: boolean;
 
@@ -48,6 +51,10 @@ export class SettingPage {
     this.restaurant = storeProvider.getCurrent();
     this.isSuper = false;
     this.currentClosedDays = this.restaurant.closedDay;
+    if(this.restaurant.stay == null){
+    this.restaurant.stay = 15;
+    this.storeProvider.update(this.restaurant);
+  }
     this.checkClosedDaysAndGeneratArray();
     this.formerClosedDaysArray = this.closedDaysArray;
     userProvider.authenticated.subscribe(user => {
@@ -279,6 +286,7 @@ export class SettingPage {
     return modal.present();
   }
 
+
   showResult(result) {
     this.restaurant.lat = result.geometry.location.lat();
     this.restaurant.long = result.geometry.location.lng();
@@ -303,6 +311,7 @@ export class SettingPage {
       this.restaurant.closedDays = this.restaurant.closedDays.filter(e => e.generated == false);
     }
   }
+
   createDaysAndAddToDateMulti(daysLength, currentYear, currentMonth) {
     let currentDay;
     let flag = false;
@@ -312,7 +321,6 @@ export class SettingPage {
 
     for (var i = 0; i <= daysLength; i++) {
       currentDay = moment(currentYear + "-" + currentMonth + "-" + i);
-
       for (let addDay of toAdd) {
         flag = true;
         if (currentDay.weekday() == addDay) {
@@ -330,15 +338,13 @@ export class SettingPage {
       }
     }
   }
-
-
-  checkClosedDaysAndGeneratArray() {
+checkClosedDaysAndGeneratArray() {
     this.closedDaysArray = [];
     if (this.restaurant.closedDay) {
       let string = this.restaurant.closedDay.replace(/\s/g, "");
       let array = string.split(',');
-      for (let day of array) {
-        switch (day) {
+      for(let day of array){
+        switch(day) {
           case "Lunes": {
             this.closedDaysArray.push(1);
             break;
@@ -367,10 +373,11 @@ export class SettingPage {
             this.closedDaysArray.push(0);
             break;
           }
-        }
       }
     }
+    
   }
+}
 
   // save form
   save() {
@@ -386,8 +393,6 @@ export class SettingPage {
     if (this.currentClosedDays != this.restaurant.closedDay) {
       this.checkClosedDaysAndGeneratArray();
       this.generateNewClosedDays();
-
-      this.currentClosedDays = this.restaurant.closedDay;
     }
     try {
       let geocoder = new google.maps.Geocoder();
@@ -418,7 +423,6 @@ export class SettingPage {
         position: 'middle'
       });
       toast.present();
-
     } else {
       let alert = this.alertCtrl.create({
         message: "Los intervalos de horarios ingresados no son validos",
@@ -427,8 +431,6 @@ export class SettingPage {
       alert.present();
     }
   }
-
-
   validateDates() {
     if (!this.restaurant.open24Hours) {
       if (this.restaurant.secondShift) {
@@ -537,6 +539,17 @@ export class SettingPage {
       }
     }
   }
+  decrement(){
+    if(this.restaurant.stay > 15)
+    {
+    this.restaurant.stay-=15;
+    }
+  }
+  increment(){
+    if(this.restaurant.stay < 180){
+    this.restaurant.stay+=15;
+  }
+}
 
   marginTaInfo() {
     let alert = this.alertCtrl.create({

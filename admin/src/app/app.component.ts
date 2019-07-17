@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { Platform, AlertController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
-import { SplashScreen } from '@ionic-native/splash-screen';
 import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION } from "../providers/constants";
 
 
@@ -31,6 +30,7 @@ import { Events } from 'ionic-angular';
 import { Store } from '../models/store';
 import { AvailabilityPage } from '../pages/availability/availability';
 import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
+import { SplashScreen } from '@ionic-native/splash-screen';
 // end import pages
 @Component({
   templateUrl: 'app.html',

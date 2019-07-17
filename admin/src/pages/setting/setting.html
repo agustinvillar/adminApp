@@ -229,6 +229,13 @@
               <ion-input formControlName="openTableMargin" type="number" oninput="this.value = Math.abs(this.value)"
                 placeholder="Cantidad de Minutos" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
             </ion-item>
+            <ion-item>
+                <label stacked>Tiempo de Estadia Promedio</label>
+                <ion-icon class ="pull-right text-2x" name="ios-add-circle-outline" color="primary" (click)="increment()"></ion-icon>&nbsp;
+                <!-- <input type="text" [(ngModel)]="item.quantity"> -->
+                <span class="pull-right text-12xSec" style ="margin-right: 5px; margin-top: 5px; margin-left: 3px">{{ restaurant.stay }}</span>
+                <ion-icon class ="pull-right text-2x" name="ios-remove-circle-outline" color="primary" (click)="decrement()"></ion-icon>
+           </ion-item>
             <ion-item *ngIf="!settingsForm.controls.open24Hours.value && !settingsForm.controls.secondShift.value">
               <ion-label (click)="this.settingsForm.controls.secondShift.value = true;this.toogleSecondTime();">
                 <p style="color: orangered; margin: 0px 0px;">Agregar segundo horario</p>

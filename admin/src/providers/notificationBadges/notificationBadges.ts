@@ -1,9 +1,7 @@
 import { Injectable } from '@angular/core';
-import { AngularFirestoreCollection, AngularFirestore, AngularFirestoreDocument } from "angularfire2/firestore";
+import { AngularFirestore, AngularFirestoreDocument } from "angularfire2/firestore";
 import { NotificationBadges } from '../../models/notificationBadges';
 import { Events } from 'ionic-angular';
-import { THIS_EXPR } from '@angular/compiler/src/output/output_ast';
-import { Bookings } from '../../models/bookings';
 
 /*
  Generated class for the NotificationProvider provider.

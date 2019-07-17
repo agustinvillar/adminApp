@@ -5,10 +5,7 @@ import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
 import { DragulaService, Group } from 'ng2-dragula';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
-import moment from 'moment';
-import { NotificationBadges } from '../../models/notificationBadges';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
-import { THIS_EXPR } from '@angular/compiler/src/output/output_ast';
 
 
 /*

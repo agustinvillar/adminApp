@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import {ToastController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
-import { CalendarComponentOptions, DayConfig } from 'ion2-calendar'
+import { CalendarComponentOptions } from 'ion2-calendar'
 import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
 import { ClosedDay } from '../../models/closedDay';
