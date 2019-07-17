@@ -86,7 +86,6 @@ export class StoreProvider {
   }
 
   addItem(category: CategoryStore, item: Item){
-    let isCategory = false;
     if (!this.categoryExists(category)){
 
       this.addCategoryStore(category);

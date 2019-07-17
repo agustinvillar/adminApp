@@ -1,5 +1,4 @@
 <ion-header>
-
   <ion-navbar color="primary">
     <button ion-button menuToggle>
       <ion-icon name="menu"></ion-icon>
@@ -8,203 +7,320 @@
   </ion-navbar>
 
 </ion-header>
-<ion-content padding >
-  <ion-list class="list-full-border">
-    <ion-item class="item-divider">Ajustes de Restaurante</ion-item>
-      <ion-grid>
+<ion-content padding [formGroup]="settingsForm">
+  <ion-grid>
     <ion-row>
-      <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant!= undefined && isSuper">
-        <img class="cat-thumb" src="{{ restaurant.photo }}" (click)="chooseFile()" alt="Thumbnail">
-        <form ngNoForm>
-          <input id="file" name="file" type="file" (change)="upload()">
-        </form>
-      </ion-col>
-      <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant!= undefined && !isSuper">
-        <img class="cat-thumb" src="{{ restaurant.photo }}" alt="Thumbnail">
-      </ion-col>
-      <ion-col col-12 col-lg-6 *ngIf="restaurant!= undefined">
-        <ion-list class="list-no-border list-form">
-          <ion-item>
-            <ion-label stacked>Nombre de Restaurant</ion-label>
-            <ion-input type="text"  [(ngModel)]="restaurant.name" placeholder="Nombre"></ion-input>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Direccion Restaurant</ion-label>
-            <ion-input type="text" [(ngModel)]="restaurant.address" placeholder="Dirección"></ion-input>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Barrio</ion-label>
-            <ion-select [(ngModel)]="restaurant.neighborhood" multiple="false"
-              okText="Ok" cancelText="Cancelar">
-              <ion-option>Buceo</ion-option>
-              <ion-option>Ciudad Vieja</ion-option>
-              <ion-option>Centro</ion-option>
-              <ion-option>Cordón</ion-option>
-              <ion-option>Carrasco</ion-option>
-              <ion-option>Malvín</ion-option>
-              <ion-option>Parque Batlle</ion-option>
-              <ion-option>Parque Rodó</ion-option>
-              <ion-option>Pocitos</ion-option>
-              <ion-option>Prado</ion-option>
-              <ion-option>Punta Carretas</ion-option>
-              <ion-option>Punta Gorda</ion-option>
-              <ion-option>Tres Cruces</ion-option>
-              <ion-option>Unión</ion-option>
-            </ion-select>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Ciudad</ion-label>
-            <ion-input type="text" [(ngModel)]="restaurant.city" placeholder="Ciudad"></ion-input>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Telefono de Restaurant</ion-label>
-            <ion-input type="text" [(ngModel)]="restaurant.phone" placeholder="Teléfono"></ion-input>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Especialidad de Restaurant</ion-label>
-            <ion-input type="text" [(ngModel)]="restaurant.speciality" placeholder="Especialidad"></ion-input>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Costo por Persona</ion-label>
-            <ion-input type="text"  [(ngModel)]="restaurant.costPerPerson" placeholder="$500"></ion-input>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Descripción de Restaurat</ion-label>
-            <ion-textarea  type="text" [(ngModel)]="restaurant.description" placeholder="Descripción"></ion-textarea >
-          </ion-item>
-          <!-- <ion-item>
-            <ion-label stacked>Tipos de Comida</ion-label>
-            <ion-input type="text" [(ngModel)]="restaurant.foodType" placeholder="Tipos de Comida"></ion-input>
-          </ion-item> -->
-          <!-- <ion-item>
-            <ion-label stacked>Hora a la que Abre al medio día</ion-label>
-            <ion-input  [(ngModel)]="restaurant.openDay" placeholder="Formato 00:00"></ion-input>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Hora de Cierre al medio dia</ion-label>
-            <ion-input [(ngModel)]="restaurant.closesDay" placeholder="Formato 00:00"></ion-input>
-          </ion-item>-->
-          <ion-item>
-              <ion-label stacked>Abierto las 24 Horas</ion-label>
-              <ion-toggle [(ngModel)]="restaurant.open24Hours"></ion-toggle>
-          </ion-item>
-          <ion-item *ngIf="!restaurant.open24Hours">
-            <ion-label stacked>Hora a la que Abre</ion-label>
-            <ion-input [(ngModel)]="restaurant.open" placeholder="Formato 00:00"></ion-input>
-          </ion-item>
-          <ion-item *ngIf="!restaurant.open24Hours">
-            <ion-label stacked>Hora de Cierre </ion-label>
-            <ion-input [(ngModel)]="restaurant.closes" placeholder="Formato 00:00"></ion-input>
-          </ion-item>
-          <ion-item *ngIf="!restaurant.open24Hours && !restaurant.secondShift">
-              <ion-label (click)="restaurant.secondShift = true;" >
-                  <p style="color: orangered; margin: 0px 10px;">Agregar segundo horario</p>
-                </ion-label>
-          </ion-item>
-          <ion-item *ngIf="!restaurant.open24Hours && restaurant.secondShift">
-              <ion-label (click)="restaurant.secondShift = false;" >
-                  <p style="color: orangered; margin: 0px 10px;">Quitar segundo horario</p>
-                </ion-label>
-          </ion-item>
-          <ion-item *ngIf="!restaurant.open24Hours && restaurant.secondShift">
-              <ion-label stacked>Segunda hora a la que Abre</ion-label>
-              <ion-input [(ngModel)]="restaurant.secondOpen" placeholder="Formato 00:00"></ion-input>
-            </ion-item>
-            <ion-item *ngIf="!restaurant.open24Hours && restaurant.secondShift">
-              <ion-label stacked>segunda hora de Cierre </ion-label>
-              <ion-input [(ngModel)]="restaurant.secondCloses" placeholder="Formato 00:00"></ion-input>
-            </ion-item>
-           
-          <ion-item>
-            <ion-label stacked>Dia Cerrado</ion-label>
-            <ion-input [(ngModel)]="restaurant.closedDay" placeholder="Ej.: Lunes"></ion-input>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Margen de Apertura de Mesa</ion-label>
-            <ion-input [(ngModel)]="restaurant.openTableMargin" type="number" oninput="this.value = Math.abs(this.value)" placeholder="Cantidad de Minutos" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Costo por cubiertos</ion-label>
+      <ion-col>
 
-            <ion-input [(ngModel)]="restaurant.culteryPrice" type="number" [disabled] ="!restaurant.cultery" oninput="this.value = Math.abs(this.value)" placeholder="costo por cubiertos"></ion-input>
-            <ion-toggle [(ngModel)]="restaurant.cultery"></ion-toggle>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Métodos de Pago</ion-label>
-            <ion-select [(ngModel)]="restaurant.payMethods" multiple="true"
-              okText="Ok" cancelText="Cancelar">
-              <ion-option>Efectivo</ion-option>
-              <ion-option>Crédito</ion-option>
-              <ion-option>Débito</ion-option>
-              <ion-option>Ticket Restaurat</ion-option>
-            </ion-select>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Tarjetas Aceptadas</ion-label>
-            <ion-select [(ngModel)]="restaurant.acceptedCards" multiple="true"
-              okText="Ok" cancelText="Cancelar">
-              <ion-option>Visa</ion-option>
-              <ion-option>Master Card</ion-option>
-              <ion-option>Oca</ion-option>
-              <ion-option>Maestro</ion-option>
-              <ion-option>Amex</ion-option>
-            </ion-select>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Publico Objetivo</ion-label>
-            <ion-select [(ngModel)]="restaurant.publicInPlace" multiple="false"
-              okText="Ok" cancelText="Cancelar">
-              <ion-option>+15</ion-option>
-              <ion-option>+20</ion-option>
-              <ion-option>+30</ion-option>
-              <ion-option>+40</ion-option>
-              <ion-option>+50</ion-option>
-            </ion-select>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Ambiente</ion-label>
-            <ion-select [(ngModel)]="restaurant.moodInPlace" multiple="true"
-              okText="Ok" cancelText="Cancelar">
-              <ion-option>Familiar</ion-option>
-              <ion-option>Ejecutivo</ion-option>
-              <ion-option>After Office</ion-option>
-              <ion-option>Almuerzos</ion-option>
-              <ion-option>Take Away</ion-option>
-              <ion-option>Nocturno Distendido</ion-option>
-              <ion-option>Nocturno Discoteca</ion-option>
-              <ion-option>Parejas</ion-option>
-              <ion-option>Encuentros</ion-option>
-            </ion-select>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Es Restaurante</ion-label>
-            <ion-toggle [(ngModel)]="restaurant.isResto"></ion-toggle>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Tiene Take Away</ion-label>
-            <ion-toggle [(ngModel)]="restaurant.isTakeAway"></ion-toggle>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Hipertensos</ion-label>
-            <ion-toggle [(ngModel)]="restaurant.isHyperTense"></ion-toggle>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Diabeticos</ion-label>
-            <ion-toggle [(ngModel)]="restaurant.isDiabetic"></ion-toggle>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Celiacos</ion-label>
-            <ion-toggle [(ngModel)]="restaurant.isCeliac"></ion-toggle>
-          </ion-item>
-          <ion-item>
-            <ion-label stacked>Permitir Notificaciones</ion-label>
-            <ion-toggle [(ngModel)]="restaurant.allowNotifications"></ion-toggle>
-          </ion-item>
-        </ion-list>
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="image" color="primary" style="font-size: 30px;"></ion-icon>
+              Fotos
+            </ion-card-title>
+          </ion-card-header>
+
+          <ion-card-content>
+            <ion-list class="list-full-border">
+              <ion-grid>
+                <ion-row>
+                  <!-- Portada -->
+                  <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant && isSuper">
+                    <img class="cat-thumb" src="{{ restaurant.photo }}" (click)="chooseFile()" alt="Foto">
+                    <form ngNoForm>
+                      <input id="file" name="file" type="file" (change)="upload()">
+                    </form>
+                  </ion-col>
+                  <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant && !isSuper">
+                    <img class="cat-thumb" src="{{ restaurant.photo }}" alt="Foto">
+                  </ion-col>
+                  <!-- Fin Portada -->
+
+                  <!-- Logo -->
+                  <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant && isSuper">
+                    <img class="cat-thumb"
+                      src="{{ restaurant && restaurant.logoImage ? restaurant.logoImage : '../assets/img/default-thumbnail.jpg' }}"
+                      (click)="chooseLogo()" alt="Logo">
+                    <form ngNoForm>
+                      <input id="logoFile" name="logoFile" type="file" (change)="uploadLogo()">
+                    </form>
+                  </ion-col>
+                  <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant && !isSuper">
+                    <img class="cat-thumb"
+                      src="{{ restaurant && restaurant.logoImage ? restaurant.logoImage : '../assets/img/default-thumbnail.jpg' }}"
+                      alt="Logo">
+                  </ion-col>
+                  <!-- Fin Logo -->
+                </ion-row>
+              </ion-grid>
+            </ion-list>
+
+            <button *ngIf="isSuper" ion-button block color="white" (click)="preview()">
+              <ion-icon name="eye" color="primary" style="font-size: 30px;"> </ion-icon>
+              Previsualizar
+            </button>
+
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="information-circle" color="primary" style="font-size: 30px;"></ion-icon>
+              General
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-item>
+              <ion-label floating>Nombre de Restaurant</ion-label>
+              <ion-input type="text" formControlName="name"></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-label floating>Dirección</ion-label>
+              <ion-input type="text" formControlName="address"></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-label floating>Barrio</ion-label>
+              <ion-select formControlName="neighborhood" multiple="false" okText="Ok" cancelText="Cancelar">
+                <ion-option>Buceo</ion-option>
+                <ion-option>Ciudad Vieja</ion-option>
+                <ion-option>Centro</ion-option>
+                <ion-option>Cordón</ion-option>
+                <ion-option>Carrasco</ion-option>
+                <ion-option>Malvín</ion-option>
+                <ion-option>Parque Batlle</ion-option>
+                <ion-option>Parque Rodó</ion-option>
+                <ion-option>Pocitos</ion-option>
+                <ion-option>Prado</ion-option>
+                <ion-option>Punta Carretas</ion-option>
+                <ion-option>Punta Gorda</ion-option>
+                <ion-option>Tres Cruces</ion-option>
+                <ion-option>Unión</ion-option>
+              </ion-select>
+            </ion-item>
+            <ion-item>
+              <ion-label floating>Ciudad</ion-label>
+              <ion-input type="text" formControlName="city"></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-label floating>Teléfono</ion-label>
+              <ion-input type="text" formControlName="phone"></ion-input>
+            </ion-item>
+          </ion-card-content>
+        </ion-card>
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="options" color="primary" style="font-size: 30px;"></ion-icon>
+              Opciónes
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-item>
+              <ion-label stacked>Es Restaurante</ion-label>
+              <ion-toggle formControlName="isResto"></ion-toggle>
+            </ion-item>
+            <ion-item>
+              <ion-label stacked>Tiene Take Away</ion-label>
+              <ion-toggle formControlName="isTakeAway"></ion-toggle>
+            </ion-item>
+            <ion-item>
+              <ion-label stacked>Hipertensos</ion-label>
+              <ion-toggle formControlName="isHyperTense"></ion-toggle>
+            </ion-item>
+            <ion-item>
+              <ion-label stacked>Diabeticos</ion-label>
+              <ion-toggle formControlName="isDiabetic"></ion-toggle>
+            </ion-item>
+            <ion-item>
+              <ion-label stacked>Celiacos</ion-label>
+              <ion-toggle formControlName="isCeliac"></ion-toggle>
+            </ion-item>
+            <ion-item>
+              <ion-label stacked>Permitir Notificaciones</ion-label>
+              <ion-toggle formControlName="allowNotifications"></ion-toggle>
+            </ion-item>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+      <ion-col>
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="people" color="primary" style="font-size: 30px;"></ion-icon>
+              Público
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-item>
+              <ion-label floating>Publico Objetivo</ion-label>
+              <ion-select formControlName="publicInPlace" multiple="false" okText="Ok" cancelText="Cancelar">
+                <ion-option>+15</ion-option>
+                <ion-option>+20</ion-option>
+                <ion-option>+30</ion-option>
+                <ion-option>+40</ion-option>
+                <ion-option>+50</ion-option>
+              </ion-select>
+            </ion-item>
+            <ion-item>
+              <ion-label floating>Ambiente</ion-label>
+              <ion-select formControlName="moodInPlace" multiple="true" okText="Ok" cancelText="Cancelar">
+                <ion-option>Familiar</ion-option>
+                <ion-option>Ejecutivo</ion-option>
+                <ion-option>After Office</ion-option>
+                <ion-option>Almuerzos</ion-option>
+                <ion-option>Take Away</ion-option>
+                <ion-option>Nocturno Distendido</ion-option>
+                <ion-option>Nocturno Discoteca</ion-option>
+                <ion-option>Parejas</ion-option>
+                <ion-option>Encuentros</ion-option>
+              </ion-select>
+            </ion-item>
+          </ion-card-content>
+        </ion-card>
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="restaurant" color="primary" style="font-size: 30px;"></ion-icon>
+              Descripción
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-item>
+              <ion-label floating>Especialidad de Restaurant</ion-label>
+              <ion-input type="text" formControlName="speciality"></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-label floating>Descripción de Restaurat</ion-label>
+              <ion-textarea type="text" formControlName="description"></ion-textarea>
+            </ion-item>
+          </ion-card-content>
+        </ion-card>
+        <ion-card>
+          <ion-card-header>
+            <ion-card-header>
+              <ion-card-title>
+                <ion-icon name="time" color="primary" style="font-size: 30px;"></ion-icon>
+                Horarios
+              </ion-card-title>
+            </ion-card-header>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-item>
+              <ion-label stacked>Abierto las 24 Horas</ion-label>
+              <ion-toggle formControlName="open24Hours" (ionChange)="toogleTime();"></ion-toggle>
+            </ion-item>
+            <ion-item *ngIf="!settingsForm.controls.open24Hours.value">
+              <ion-label floating>Hora apertura</ion-label>
+              <ion-input formControlName="open" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+              </ion-input>
+            </ion-item>
+            <ion-item *ngIf="!settingsForm.controls.open24Hours.value">
+              <ion-label floating>Hora de Cierre </ion-label>
+              <ion-input formControlName="closes" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+              </ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-label floating>Dia Cerrado</ion-label>
+              <ion-input formControlName="closedDay"></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-label floating>Margen de Apertura de Mesa</ion-label>
+              <ion-input formControlName="openTableMargin" type="number" oninput="this.value = Math.abs(this.value)"
+                placeholder="Cantidad de Minutos" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
+            </ion-item>
+            <ion-item>
+              
+                <ion-label stacked >Margen para entregar Take Away (hora actual + minutos) <ion-icon (click)="marginTaInfo()" name="information-circle" ></ion-icon>
+                </ion-label>
+                <ion-input formControlName="takeAwayMargin" type="number" oninput="this.value = Math.abs(this.value)"
+                  placeholder="Cantidad de Minutos" (keyup)="setMaxTa(restaurant.takeAwayMargin)"></ion-input>
+                  
+              </ion-item>
+            <ion-item>
+                <label stacked>Tiempo de Estadia Promedio</label>
+                <ion-icon class ="pull-right text-2x" name="ios-add-circle-outline" color="primary" (click)="increment()"></ion-icon>&nbsp;
+                <!-- <input type="text" [(ngModel)]="item.quantity"> -->
+                <span class="pull-right text-12xSec" style ="margin-right: 5px; margin-top: 5px; margin-left: 3px">{{ restaurant.stay }}</span>
+                <ion-icon class ="pull-right text-2x" name="ios-remove-circle-outline" color="primary" (click)="decrement()"></ion-icon>
+           </ion-item>
+            <ion-item *ngIf="!settingsForm.controls.open24Hours.value && !settingsForm.controls.secondShift.value">
+              <ion-label (click)="this.settingsForm.controls.secondShift.value = true;this.toogleSecondTime();">
+                <p style="color: orangered; margin: 0px 0px;">Agregar segundo horario</p>
+              </ion-label>
+            </ion-item>
+            <ion-item *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value">
+              <ion-label (click)="settingsForm.controls.secondShift.value = false;this.toogleSecondTime();">
+                <p style="color: orangered; margin: 0px 0px;">Quitar segundo horario</p>
+              </ion-label>
+            </ion-item>
+            <ion-item *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value">
+              <ion-label floating>Segunda hora a la que Abre</ion-label>
+              <ion-input formControlName="secondOpen" [brmasker]="{mask:'00:00'}" maxlength="5" type="text"></ion-input>
+            </ion-item>
+            <ion-item *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value">
+              <ion-label floating>Segunda hora de Cierre </ion-label>
+              <ion-input formControlName="secondCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text"></ion-input>
+            </ion-item>
+          </ion-card-content>
+        </ion-card>
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="cash" color="primary" style="font-size: 30px;"></ion-icon>
+              Costos y Pagos
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-item>
+              <ion-label stacked>Costo por cubiertos</ion-label>
+              <ion-input formControlName="cutleryPrice" type="number" [disabled]="!settingsForm.controls.cutlery.value"
+                oninput="this.value = Math.abs(this.value)" placeholder="Costo por cubiertos"></ion-input>
+              <ion-toggle formControlName="cutlery" (ionChange)="toogleCutlery()"></ion-toggle>
+            </ion-item>
+            <ion-item>
+              <ion-label floating>Costo por Persona</ion-label>
+              <ion-input type="number" formControlName="costPerPerson" oninput="this.value = Math.abs(this.value)">
+              </ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-label floating>Métodos de Pago</ion-label>
+              <ion-select formControlName="payMethods" multiple="true" okText="Ok" cancelText="Cancelar" (ionChange)="initAcceptedCards()">
+                <ion-option>Efectivo</ion-option>
+                <ion-option>Crédito</ion-option>
+                <ion-option>Débito</ion-option>
+                <ion-option>Ticket Restaurat</ion-option>
+              </ion-select>
+            </ion-item>
+            <ion-item>
+              <ion-label floating>Tarjetas Aceptadas</ion-label>
+              <ion-select formControlName="acceptedCards" multiple="true" okText="Ok" cancelText="Cancelar">
+                <ion-option>Visa</ion-option>
+                <ion-option>Master Card</ion-option>
+                <ion-option>Oca</ion-option>
+                <ion-option>Maestro</ion-option>
+                <ion-option>Amex</ion-option>
+              </ion-select>
+            </ion-item>
+            <ion-item>
+              <ion-label floating>Servicios Brindados</ion-label>
+              <ion-select formControlName="services" multiple="true" okText="Ok" cancelText="Cancelar">
+                <ion-option>Wi-Fi</ion-option>
+                <ion-option>Baño Embarazadas</ion-option>
+                <ion-option>Baño Discapacitados</ion-option>
+                <ion-option>Entrada Discapacitados</ion-option>
+                <ion-option>Segundo Piso</ion-option>
+                <ion-option>Terraza</ion-option>
+                <ion-option>Aire Libre</ion-option>
+                <ion-option>Parking</ion-option>
+              </ion-select>
+            </ion-item>
+          </ion-card-content>
+        </ion-card>
       </ion-col>
     </ion-row>
   </ion-grid>
-  </ion-list>
+
   <button ion-button block color="primary" (click)="save()">
     GUARDAR
   </button>

@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import {ToastController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
-import { CalendarComponentOptions, DayConfig } from 'ion2-calendar'
+import { CalendarComponentOptions } from 'ion2-calendar'
 import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
 import { ClosedDay } from '../../models/closedDay';
@@ -32,16 +32,15 @@ export class AvailabilityPage {
     // get data from firebase
     
     this.resto = this.storeProvider.getCurrent();
-    
-    if(this.resto.closedDays){
-      
+    this.storeProvider.get(this.resto.id).subscribe(res => {
+      this.resto = res;
+      if(this.resto.closedDays){
         this.dateMulti = this.simplifyArray();
-    }
-    if(this.resto.availability==undefined){
-        this.resto.availability = true;
-    }
-
-
+      }
+      if(this.resto.availability==undefined){
+          this.resto.availability = true;
+      }
+    });
     let today = moment();
     let currentYear = today.year();
     let currentMonth = today.month()+1;
@@ -49,7 +48,6 @@ export class AvailabilityPage {
     let firstDayNextmonth = moment(currentYear+"-"+nextMonth+"-"+1);
     let lastDayOfNextMonth = firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1);
     this.optionsMulti.to = new Date(lastDayOfNextMonth.format("YYYY-MM-DD"));
-
   }
 
 

@@ -9,8 +9,8 @@ import { Subscription } from 'rxjs/Subscription';
 
 @Injectable()
 export class TableMovementsProvider {
-  private storeId: string;
-  private tableOpened: TableOpening;
+  public storeId: string;
+  public tableOpened: TableOpening;
   private tableOpeningCollection: Array<TableOpening>;
   private tableOpeningFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
   private tableOpeningFamilyArray: Array<TableOpeningFamily>;
@@ -82,6 +82,12 @@ export class TableMovementsProvider {
   getIfTableOpeningFromOrder(tableOpeningId){
       return this.afs.doc<TableOpening>('tableOpenings/' + tableOpeningId).valueChanges();
     }
+
+  sendWaiter(tableOpeningFamily){
+    return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
+      waiterNeeded:false,
+    });
+  }
 
   all() {
     return this.tableOpeningFamilyCollection.snapshotChanges().map(actions => {
