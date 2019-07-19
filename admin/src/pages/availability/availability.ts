@@ -61,17 +61,19 @@ export class AvailabilityPage {
   }
 
   transformArray(){
-
+    debugger;
     let newArray = new Array<ClosedDay>();
     let flag = false;
 
     for(let day of this.dateMulti){
       flag = false;
-      for(let data of this.resto.closedDays){
-        if(moment(data.day).format("YYYY-MM-DD")==moment(day).format("YYYY-MM-DD")){
-
-          newArray.push(data);
-          flag = true;
+      if(this.resto.closedDays){
+        for(let data of this.resto.closedDays){
+          if(moment(data.day).format("YYYY-MM-DD")==moment(day).format("YYYY-MM-DD")){
+  
+            newArray.push(data);
+            flag = true;
+          }
         }
       }
       if(!flag){
@@ -83,8 +85,6 @@ export class AvailabilityPage {
         
       }
     }
-
-    console.log(this.resto.closedDays.filter(o => this.dateMulti.some((e) => moment(o.day) == moment(e) )));
     console.log(newArray);
     return newArray;
 
@@ -95,24 +95,8 @@ export class AvailabilityPage {
 
   
   saveCalendar(){
-    if(!this.resto.availability){
-      let day = moment(moment().format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-      this.bookingProvider.getBookingsForDay(day).take(1).subscribe( bookings => {
-        for(let book of bookings){
-          this.bookingProvider.cancelBooking(book.id);
-        }
-    });
-    }
     if(this.dateMulti){
         this.resto.closedDays = this.transformArray();
-        }
-        for(let mom of this.resto.closedDays){
-          let day = moment(mom.day, moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-          this.bookingProvider.getBookingsForDay(day).take(1).subscribe( bookings => {
-            for(let book of bookings){
-              this.bookingProvider.cancelBooking(book.id);
-            }
-          });
         }
         this.storeProvider.update(this.resto);
         let toast = this.toastCtrl.create({
@@ -122,4 +106,5 @@ export class AvailabilityPage {
           });
           toast.present();
   }
+  
 }
