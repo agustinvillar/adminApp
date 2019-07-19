@@ -61,7 +61,6 @@ export class AvailabilityPage {
   }
 
   transformArray(){
-    debugger;
     let newArray = new Array<ClosedDay>();
     let flag = false;
 

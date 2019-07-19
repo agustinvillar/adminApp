@@ -118,7 +118,6 @@ export class StoreProvider {
   }
 
   update(store: Store) {
-    debugger;
     store.updatedAt = Date.now();
     store.isEditing = true;
     if(store.closedDays){
