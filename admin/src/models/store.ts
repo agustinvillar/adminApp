@@ -64,6 +64,7 @@ export class Store {
   updatedAt: number;
   isEditing?:boolean;
   takeAwayMargin?: number;
+  inProduction?:boolean;
 
   constructor() {
   }

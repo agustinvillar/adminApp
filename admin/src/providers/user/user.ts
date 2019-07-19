@@ -75,6 +75,8 @@ export class UserProvider {
           hasAvailability: true,
           isActive : false,
           isResto: false,
+          isEditing:false,
+          inProduction:false,
           isTakeAway: false,
           lat: -34.894064,
           long: -56.1684877,
