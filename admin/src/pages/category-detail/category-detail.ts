@@ -57,7 +57,7 @@ export class CategoryDetailPage {
       itemProvider.findByCategory(this.categoryStore.categoryId, storeProvider.getCurrent().id).subscribe(items => {
         this.items = items;
       });
-      if(this.categoryStore.promotions){
+      if(this.categoryStore){
         this.categoryStore.promotions = [];
       }
     } else {
