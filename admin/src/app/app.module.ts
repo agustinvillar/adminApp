@@ -6,6 +6,7 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Geolocation } from '@ionic-native/geolocation';
 import { NativeGeocoder } from '@ionic-native/native-geocoder';
+import { BrMaskerModule } from 'brmasker-ionic-3';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -31,6 +32,7 @@ import { TableProvider } from '../providers/table/table';
 import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
 import { BookingProvider } from '../providers/booking/booking';
 import { NotificationProvider } from '../providers/notification/notification';
+import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
 import { OrderProvider } from '../providers/order/order';
 import { ReportProvider } from '../providers/report/report';
 import { SettingProvider } from '../providers/setting/setting';
@@ -64,13 +66,14 @@ import { ExtraPage } from '../pages/extra/extra';
 import { AvailabilityPage } from '../pages/availability/availability';
 import { CommonCodeProvider } from '../providers/common-code/common-code';
 import { ModalmanualbookingPage } from '../pages/modalmanualbooking/modalmanualbooking';
+import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewRestoModal';
 // end import pages
 
 // AF2 Settings
 // export const firebaseConfig = {
-// apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-//   authDomain: "comemosya.firebaseapp.com",
-//   databaseURL: "https://comemosya.firebaseio.com",
+  // apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
+  //   authDomain: "comemosya.firebaseapp.com",
+  //   databaseURL: "https://comemosya.firebaseio.com",
 //   projectId: "comemosya",
 //   storageBucket: "comemosya.appspot.com",
 //   messagingSenderId: "713407117701"
@@ -109,6 +112,7 @@ import { ModalmanualbookingPage } from '../pages/modalmanualbooking/modalmanualb
     ExtraPage,
     AvailabilityPage,
     ModalmanualbookingPage,
+    PreviewRestoModalPage
     /* import pages */
   ],
   imports: [
@@ -122,6 +126,7 @@ import { ModalmanualbookingPage } from '../pages/modalmanualbooking/modalmanualb
     DragulaModule,
     NgxQRCodeModule,
     CalendarModule,
+    BrMaskerModule
   ],
   bootstrap: [IonicApp],
   entryComponents: [
@@ -146,6 +151,7 @@ import { ModalmanualbookingPage } from '../pages/modalmanualbooking/modalmanualb
     ExtraPage,
     AvailabilityPage,
     ModalmanualbookingPage,
+    PreviewRestoModalPage
     /* import pages */
   ],
   providers: [
@@ -172,6 +178,7 @@ import { ModalmanualbookingPage } from '../pages/modalmanualbooking/modalmanualb
     NativeGeocoder,
     DragulaService,
     CommonCodeProvider,
+    NotificationBadgesProvider,
 
     /* import services */
   ]

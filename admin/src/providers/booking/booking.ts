@@ -12,6 +12,7 @@ import moment from 'moment';
  */
 @Injectable()
 export class BookingProvider {
+  public userId: string;
   private bookingCollection: AngularFirestoreCollection<Bookings>;
   private storeId: string;
 
