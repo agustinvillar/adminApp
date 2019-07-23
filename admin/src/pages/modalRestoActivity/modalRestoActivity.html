@@ -36,8 +36,8 @@
   <h5 style ="font-size: 1.1em; color: primary;">Pedidos</h5>
   <ion-list>
     <ion-item *ngFor="let tableOpening of tableOpeningFamily.tableOpeningsDetails; let i = index">
-        <ion-item *ngIf="tableOpeningFamily.tableOpeningsDetails.length>1">
-            <h5 style ="font-size: 1.1em; color: primary;">Persona: {{i+1}}</h5>
+        <ion-item *ngIf="tableOpeningFamily.tableOpeningsDetails[i].orders.length>0">
+            <h5 style ="font-size: 1.1em; color: primary;">{{tableOpening.userName}}:</h5>
         </ion-item>
     <ion-item *ngFor="let order of tableOpening.orders" (click)="goToOrders(order)">
       <div>
