@@ -92,7 +92,7 @@ deleteBooking(bookingId) {
        return this.generateIntervalArray("00:00","23:59",15);
     }else{
        this.generateIntervalArray(store.open, store.closes, 15);
-       this.firstArrayLenght = this.generateIntervalArray.length;
+       this.firstArrayLenght = this.invervals.length;
         if(store.secondShift){
             this.generateIntervalArray(store.secondOpen, store.secondCloses, 15);
         }
@@ -194,17 +194,17 @@ deleteBooking(bookingId) {
       return this.returnArrayPos(0,0,timehour,timeMinutes);
    }else{
        
-      let ret = this.evaluateIfHourIsContainedInShift(store.open,store.closes,timehour,timeMinutes);
+      let ret = this.evaluateIfHourIsContainedInShift(store.open,store.closes,timehour,timeMinutes,false);
       if(ret>=0){
         return ret;
       }
     if(store.secondShift){
-        return this.evaluateIfHourIsContainedInShift(store.secondOpen,store.secondCloses,timehour,timeMinutes);
+        return this.evaluateIfHourIsContainedInShift(store.secondOpen,store.secondCloses,timehour,timeMinutes,true);
       }
    }  
   }
 
-  evaluateIfHourIsContainedInShift(open, close, timehour, timeMinutes){
+  evaluateIfHourIsContainedInShift(open, close, timehour, timeMinutes,secondShift){
      let startTimeArray;
       let endTimeArray;
       let startHour;
@@ -228,7 +228,10 @@ deleteBooking(bookingId) {
         evaluate = timeMinutes < endMinute;
       }
       if(evaluate){
-        return this.firstArrayLenght-1 + this.returnArrayPos(startHour,startMinute,timehour,timeMinutes);
+        if(secondShift){
+          return this.firstArrayLenght-1 + this.returnArrayPos(startHour,startMinute,timehour,timeMinutes);
+        }
+        return this.returnArrayPos(startHour,startMinute,timehour,timeMinutes);
       }
       return -1;
   }
