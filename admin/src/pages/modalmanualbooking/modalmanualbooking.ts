@@ -1,13 +1,16 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController, LoadingController, ModalController } from 'ionic-angular';
+import { NavController, NavParams, AlertController, LoadingController, ModalController, ViewController } from 'ionic-angular';
 import { BookingProvider } from '../../providers/booking/booking';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import moment from 'moment';
 import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
 import Swal from 'sweetalert2';
 declare let swal: any;
+import { BookingsCalendar } from '../../models/bookingsCalendar';
+import * as firebase from 'firebase';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
+import { AngularFirestore } from 'angularfire2/firestore';
 /**
  * Generated class for the ModalmanualbookingPage page.
  *
@@ -24,15 +27,18 @@ export class ModalmanualbookingPage {
   bookingHours: any;
   tableNumber : any;
   customerNumber : number = 2;
+  bookingListFlag:  boolean;
   bookingNumber: any;
   myDate: any;
   nextMonth:string;
   store: Store;
+  hourText: string = "Seleccione un día para ver horarios";
   isOpen : boolean = true;
   userId: string = '';
   selectedDate : any;
   displayedDate : any;
   selectedTime : any;
+  selectedCalendarRef: BookingsCalendar;
   selectedCustomers: any;
   bookingObservations: string = "";
   openedHours : number[];
@@ -45,7 +51,8 @@ export class ModalmanualbookingPage {
 
   constructor(public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController, 
     public bookingProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
-    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider) {
+    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public afs: AngularFirestore,
+    public viewCtrl: ViewController) {
       this.store = storeProvider.getCurrent();
       let now = moment();
       let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
@@ -58,8 +65,9 @@ export class ModalmanualbookingPage {
       // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
       this.displayedDate = "";
       this.selectedDate = null;
+      this.bookingListFlag = false;
   /*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
-      this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
+      this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */ 
       this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
   
   
@@ -89,49 +97,107 @@ export class ModalmanualbookingPage {
 
   openCalendar() {
 
+    let _daysConfig: DayConfig[] = [];
     if(this.store.closedDays){
-      let _daysConfig: DayConfig[] = [];
-       for(let day of this.store.closedDays){
-            _daysConfig.push({
-              date: new Date(day.day),
-              disable: true
-            })
-         }
-         if(!this.store.availability){
+     for(let day of this.store.closedDays){
           _daysConfig.push({
-            date: new Date(moment().format()),
+            date: new Date(day.day),
             disable: true
           })
-         }
-        const options: CalendarModalOptions = {
-          monthFormat: 'MMM YYYY',
-          weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
-          weekStart: 1,
-          to: new Date(this.nextMonth),
-          defaultDate: null,
-          daysConfig: _daysConfig,
-          title: "Elige el dia",
-          closeIcon:true,
-          doneLabel:"Reservar"
-        };
-        
-        let myCalendar =  this.modalCtrl.create(CalendarModal, {
-          options: options
-        });
-        myCalendar.present();
- 
-        myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
-          if(date){
-            this.selectedDate = date;
-            this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
-          }else{
-            this.selectedDate = null;
-            this.displayedDate = "";
-          }
-        
+       }
+       if(!this.store.availability){
+        _daysConfig.push({
+          date: new Date(moment().format()),
+          disable: true
         })
-     }
+       }
+      }
+      const options: CalendarModalOptions = {
+        monthFormat: 'MMM YYYY',
+        weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
+        weekStart: 1,
+        to: new Date(this.nextMonth),
+        defaultDate: null,
+        daysConfig: _daysConfig,
+        title: "Elige el día",
+        closeIcon:true,
+        doneLabel:"Reservar"
+      };
+      
+      let myCalendar =  this.modalCtrl.create(CalendarModal, {
+        options: options
+      });
+      myCalendar.present();
+
+      myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
+        if(date){
+          this.selectedDate = date;
+          let removeMonth = moment(this.selectedDate).subtract(1, 'months');
+          this.displayedDate = moment(removeMonth).format("DD [de] MMM");
+          this.getHoursFromDataBase();
+
+        }else{
+          this.selectedDate = null;
+          this.displayedDate = "";
+          this.bookingListFlag = false;
+          this.hourText = "Seleccione un día para ver horarios";
+        }
+      
+      })
+   
+
   }
+  getHoursFromDataBase(){
+    let date = moment(this.selectedDate);
+    let day = date.date();
+    let month = date.month();
+    let today = moment();
+    let now =  moment(today, "HH:mm");
+    let todayDay = today.date();
+    let todayMonth = today.month()+1;
+    let flag = todayDay==day && todayMonth == month;
+    
+    this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month,this.customerNumber).subscribe( res => {
+      this.selectedCalendarRef= res[0];
+       this.bookingHours = [];
+       
+      if(res && res.length > 0){
+        this.bookingListFlag = true;
+
+        for(let i=0; i<this.selectedCalendarRef.intervals.length;i++){
+          if(this.selectedCalendarRef.intervals[i].qty>0){
+            if(flag){
+              let hour = moment(this.selectedCalendarRef.intervals[i].time, "HH:mm");
+              if(hour.diff(now,"minutes")>60){
+                this.bookingHours.push({
+                  index:i,
+                  hour:this.selectedCalendarRef.intervals[i].time
+                });
+              }
+            }else{
+              this.bookingHours.push({
+                index:i,
+                hour:this.selectedCalendarRef.intervals[i].time
+              });
+            }
+          }
+        }
+        if(this.bookingHours.length==0){
+          this.bookingListFlag = false;
+          this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
+        }
+      }else{
+        if(this.selectedDate == null ){
+          this.bookingListFlag = false;
+          this.hourText ="Seleccione un día para ver horarios";
+        }else{
+          this.bookingListFlag = false;
+          this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.";
+        }
+      }
+    });
+  } 
+
   decrement(){
     if(this.customerNumber > 1)
     {
@@ -149,15 +215,6 @@ export class ModalmanualbookingPage {
       let alert = this.alertCtrl.create({
       title: 'Día',
         message: 'Elija un día por favor',
-        buttons: ['OK']
-      });
-      return alert.present();
-    }
-    if (!this.bookingHourisValid(this.store.open, this.store.closes, this.selectedHour))
-    {
-      let alert = this.alertCtrl.create({
-        title: 'Horario',
-        message: 'Ajuste el horario seleccionado con el horario del restaurante',
         buttons: ['OK']
       });
       return alert.present();
@@ -183,22 +240,7 @@ export class ModalmanualbookingPage {
     let btn = document.getElementById("btnCreateBookingOk");
     btn.addEventListener("click", (e:Event) => {
       Swal.close();
-      this.bookingProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
-        '', this.userId).then((x)=> {
-        Swal.fire({
-          type: 'success',
-          title: 'Tu reserva fue creada exitosamente.',
-          showConfirmButton: false,
-          timer: 1200
-        });
-      } , (x) => {
-        Swal.fire({
-          type: 'error',
-          title: 'Ocurrio un problema con tu reserva',
-          showConfirmButton: false,
-          timer:1200
-        });
-      });
+      this.createBookingTransaction(this.selectedHour);
     });
     let btn2 = document.getElementById("btnCreateBookingCancel");
     btn2.addEventListener("click", (e:Event) => {
@@ -216,7 +258,59 @@ export class ModalmanualbookingPage {
     this.openedHours = auxArray;
     console.log(this.openedHours);
   }
-
+  createBookingTransaction(time){
+    const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + this.selectedCalendarRef.id);
+       // running the transaction
+          firebase.firestore().runTransaction(t => {
+                         // returning the transaction function
+           return t.get(documentReference.ref)
+             .then(doc => {
+                const calendar = doc.data();
+                for(let interval of calendar.intervals){
+                  if(interval.time == time){
+                    if(interval.qty>0){
+                      interval.qty--;
+                        t.update(documentReference.ref, {
+                           intervals: calendar.intervals
+                       });
+                       this.bookingProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
+                       '', this.userId).then((x)=> {
+                       Swal.fire({
+                         type: 'success',
+                         title: 'Tu reserva fue creada exitosamente.',
+                         showConfirmButton: false,
+                         timer: 1200
+                       });
+                     } , (x) => {
+                      
+                       Swal.fire({
+                         type: 'error',
+                         title: 'Ocurrió un problema con tu reserva',
+                         showConfirmButton: false,
+                         timer:1200
+                       });
+                     });
+                    }else{
+                      throw "reservado";
+                    }
+                  }
+                   }   
+                 });                                              
+       }).then(res => {console.log('Transaction completed!');
+      
+       }, 
+       err => {
+       if(err == "reservado"){
+           Swal.fire({
+               type: 'error',
+                title: 'Lo sentimos, el horario ya fue reservado',
+                showConfirmButton: false,
+                timer:1200
+              });              
+       }
+       console.error(err)}
+       );              
+ }
   setDisplayedDate(){
     this.displayedDate = moment(this.selectedDate).format("DD [de] MMM");
     this.recalculateAvailableBookings();
@@ -264,6 +358,9 @@ export class ModalmanualbookingPage {
 
 
     loading.dismiss();
+  }
+  dismissModal(){
+    this.viewCtrl.dismiss();
   }
 
 }

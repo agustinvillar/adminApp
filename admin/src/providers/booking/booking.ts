@@ -73,7 +73,9 @@ export class BookingProvider {
             open: store.open,
             photo: store.photo,
             rating: store.rating,
-            updatedAt: store.updatedAt
+            updatedAt: store.updatedAt,
+            stay: store.stay,
+            services: store.services
           },
           orders: orders
         });
