@@ -92,7 +92,7 @@ deleteBooking(bookingId) {
        return this.generateIntervalArray("00:00","23:59",15);
     }else{
        this.generateIntervalArray(store.open, store.closes, 15);
-       this.firstArrayLenght = this.invervals.length;
+       this.firstArrayLenght = this.intervals.length;
         if(store.secondShift){
             this.generateIntervalArray(store.secondOpen, store.secondCloses, 15);
         }
@@ -135,9 +135,7 @@ deleteBooking(bookingId) {
     if(!this.firstArrayLenght || posEnd<this.firstArrayLenght || (posStart > this.firstArrayLenght && posEnd < this.intervals.length)){
       for(let i = posStart; i<posEnd; i++){
         if(cal.intervals[i].qty>0){
-          if(!evaluate){
             cal.intervals[i].qty--;
-          }
         }else{
           return false;
         }
