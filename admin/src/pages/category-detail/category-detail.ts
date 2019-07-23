@@ -3,12 +3,13 @@ import { NavController, NavParams, ActionSheetController, AlertController } from
 import { ItemDetailPage } from "../item-detail/item-detail";
 import * as firebase from 'firebase';
 import { ItemProvider } from "../../providers/item/item";
-import { CategoryStoreProvider } from "../../providers/categoryStore/categoryStore";
 import { Category } from "../../models/category";
 import { CategoryStore } from "../../models/categoryStore";
 import { StoreProvider } from "../../providers/store/store";
 import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
 import { FormBuilder, Validators } from '@angular/forms';
+import { Promotion } from '../../models/promotion';
+import { Store } from '../../models/store';
 
 /*
  Generated class for the LoginPage page.
@@ -22,6 +23,7 @@ import { FormBuilder, Validators } from '@angular/forms';
 })
 export class CategoryDetailPage {
   items: any;
+  store:Store;
   category: Category;
   categoryForm: any;
   isEditing = false;
@@ -31,13 +33,13 @@ export class CategoryDetailPage {
     name: '',
     thumbnail: DEFAULT_ITEM_THUMB,
     itemCount: 0,
-    promotions: []
+    promotions: new Array<Promotion>()
   };
   categoryStore : CategoryStore;
 
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
-              public itemProvider: ItemProvider, public categoryStoreProvider: CategoryStoreProvider,
+              public itemProvider: ItemProvider,
               public alertCtrl: AlertController, public storeProvider: StoreProvider, public formBuilder: FormBuilder) {
 
 
@@ -47,22 +49,22 @@ export class CategoryDetailPage {
         price: ['', Validators.compose([Validators.required])],
         category: ['', Validators.compose([Validators.required])],
       })
-
+      this.store =  this.storeProvider.getCurrent();
     // set current editing category
     if (navParams.get('category')) {
       this.isEditing = true;
       // this.category = navParams.get('category');
       this.categoryStore = navParams.get('category');
       console.log("la categoryStore por param es ", this.categoryStore);
-      itemProvider.findByCategory(this.categoryStore.categoryId, storeProvider.getCurrent().id).subscribe(items => {
+      itemProvider.findByCategory(this.categoryStore.categoryId,  this.store.id).subscribe(items => {
         this.items = items;
       });
-      if(this.categoryStore){
+      if(this.categoryStore && !this.categoryStore.promotions){
         this.categoryStore.promotions = [];
       }
     } else {
       this.category = this.defaultCategory;
-      this.category.storeId = this.storeProvider.getCurrent().id;
+      this.category.storeId = this.store.id;
     }
 
       itemProvider.findByCategory(this.categoryStore.categoryId, this.categoryStore.storeId).subscribe(items => {
@@ -80,12 +82,13 @@ export class CategoryDetailPage {
       });
       return alert.present();
     }
+      this.store.categoryStore = this.store.categoryStore.filter( cat => { 
+        return this.categoryStore.categoryId != cat.categoryId;
+      })
+      this.store.categoryStore.push(this.categoryStore);
+      this.storeProvider.setCurrent(this.store);
+      this.storeProvider.update(this.store);
 
-    if (this.isEditing) {
-      //this.categoryStoreProvider.update(this.categoryStore.id, this.categoryStore);
-    } else {
-      // this.categoryStoreProvider.add(this.categoryStore);
-    }
     this.nav.pop();
   }
 
