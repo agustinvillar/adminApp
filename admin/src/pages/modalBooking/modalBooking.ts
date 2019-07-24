@@ -6,6 +6,8 @@ import { BookingsCalendar } from '../../models/bookingsCalendar';
 import * as firebase from 'firebase';
 import { AngularFirestore } from 'angularfire2/firestore';
 import moment from 'moment';
+import { Store } from '../../models/store';
+import { StoreProvider } from '../../providers/store/store';
 
 
 /*
@@ -21,10 +23,12 @@ import moment from 'moment';
 export class ModalBookingPage {
   booking: Bookings;
   bookingTable: any;
+  store:Store;
 
   constructor(public afs: AngularFirestore,public viewCtrl: ViewController, public navParams: NavParams,
-              public alertCtrl: AlertController, public bookingProvider: BookingProvider) {
+              public alertCtrl: AlertController, public bookingProvider: BookingProvider, public storeProvider:StoreProvider) {
     this.booking = navParams.get('booking');
+    this.store = this.storeProvider.getCurrent();
   }
 
   // dismiss modal
@@ -62,37 +66,46 @@ export class ModalBookingPage {
   cancelBookingTransaction(cal, booking){
 
 
-    const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + cal.id);
+    if(!this.store.isEditing){
+      const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + cal.id);
 
-       // running the transaction
-          firebase.firestore().runTransaction(t => {
+      // running the transaction
+         firebase.firestore().runTransaction(t => {
 
-                         // returning the transaction function
-           return t.get(documentReference.ref)
-             .then(doc => {
-               let flag = true;
-                const calendar = doc.data();
-                for(let interval of calendar.intervals){
-                  if(interval.time == booking.bookingHour){
-                      flag = false;
-                      interval.qty++;
-                        t.update(documentReference.ref, {
-                           intervals: calendar.intervals
-                       });
-                       this.bookingProvider.cancelBooking(this.booking.id);
-                       }
-                  
-                 }
-                 if(flag){
-                   throw "reserva no encontrada";
-                 }   
-                 });                                              
-       }).then(res => {console.log('Transaction completed!');
-      
-       }, 
-       err => {
-       console.error(err)}
-       );              
+                        // returning the transaction function
+          return t.get(documentReference.ref)
+            .then(doc => {
+              let flag = true;
+               const calendar = doc.data();
+               for(let interval of calendar.intervals){
+                 if(interval.time == booking.bookingHour){
+                     flag = false;
+                     interval.qty++;
+                       t.update(documentReference.ref, {
+                          intervals: calendar.intervals
+                      });
+                      this.bookingProvider.cancelBooking(this.booking.id);
+                      }
+                 
+                }
+                if(flag){
+                  throw "reserva no encontrada";
+                }   
+                });                                              
+      }).then(res => {console.log('Transaction completed!');
+     
+      }, 
+      err => {
+      console.error(err)}
+      );              
+    }else{
+      let alert = this.alertCtrl.create({
+        title: 'Restuarante en edicion',
+          message: 'Espere un minuto e intente cancelar de nuevo',
+          buttons: ['OK']
+        });
+        return alert.present();
+    }
  }
 
   // change status to preparando
