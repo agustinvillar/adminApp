@@ -1,8 +1,11 @@
+import { Observable } from 'rxjs/Observable';
+import { HttpClient } from '@angular/common/http';
+import { mercadoPago, api } from './../../app/app.module';
 
 import { Validators, ValidatorFn, AbstractControl, ControlContainer } from '@angular/forms';
 import { DragulaService } from 'ng2-dragula';
 import { FormBuilder, FormControl } from '@angular/forms';
-import { Component, ComponentFactoryResolver, ɵConsole } from '@angular/core';
+import { Component, ComponentFactoryResolver, ɵConsole, Injectable } from '@angular/core';
 
 import { NavController, ToastController, AlertController, ModalController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
@@ -37,16 +40,18 @@ export class SettingPage {
   stay: number = 15;
   restaurant: Store;
   isSuper: boolean;
+  billingAutorization: boolean;
 
   notificationChange: boolean;
   settingsForm: FormGroup;
   currentClosedDays: string;
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
-
+  
   constructor(public nav: NavController, public toastCtrl: ToastController, private geolocation: Geolocation,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
-    public formBuilder: FormBuilder, public alertCtrl: AlertController,public modalController: ModalController) {
+    public formBuilder: FormBuilder, public alertCtrl: AlertController,public modalController: ModalController,
+    public http : HttpClient) {
 
     this.restaurant = storeProvider.getCurrent();
     this.isSuper = false;
@@ -97,7 +102,7 @@ export class SettingPage {
     this.toggleSecondTime();
     this.toggleTime();
     this.initAcceptedCards();
-    
+    this.restoGavePermissions();
   }
   toggleSecondTime() {	
     let secondShift = this.settingsForm.controls.secondShift.value;	
@@ -553,7 +558,6 @@ checkClosedDaysAndGeneratArray() {
 }
 
   marginTaInfo() {
-    console.log("why am i here?");
     let alert = this.alertCtrl.create({
       message: 'El margen de entrega de Take Away se refiere al tiempo minimo necesario (en minutos) que el restaurante necesita para entregar un pedido. De forma que los clientes no puedan concretar una entrega antes de que haya pasado dicho tiempo',
       buttons: ['OK']
@@ -561,4 +565,23 @@ checkClosedDaysAndGeneratArray() {
     return alert.present();
   }
 
+  autorize_mp() {
+    const app_id = mercadoPago.app_id;
+    const redirect_url = mercadoPago.redirect_url + `?resto_id=${this.restaurant.name}`;
+    const url = `https://auth.mercadopago.com.uy/authorization?client_id=${app_id}&response_type=code&platform_id=mp&redirect_uri=${redirect_url}`;
+    window.open(url);
+    this.billingAutorization = true;
+    window.onfocus = () => {
+      this.restoGavePermissions()
+    }
+  }
+  restoGavePermissions() {
+    this.http.get(api.url + 'MercadoPago/GetTokens', { params: { resto_id: this.restaurant.name } }).subscribe((res) => {
+      console.log(res);
+      this.billingAutorization = true;
+    }, error => {
+      console.log(error.error);
+      this.billingAutorization = false;
+    });
+  }
 }
