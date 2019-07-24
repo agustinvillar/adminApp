@@ -21,10 +21,13 @@ import moment from 'moment';
 export class ModalBookingPage {
   booking: Bookings;
   bookingTable: any;
+  manualBooking: boolean;
 
   constructor(public afs: AngularFirestore,public viewCtrl: ViewController, public navParams: NavParams,
               public alertCtrl: AlertController, public bookingProvider: BookingProvider) {
     this.booking = navParams.get('booking');
+    this.manualBooking = this.booking.manualBooking;
+    console.log('Reserva Manual', this.manualBooking)
   }
 
   // dismiss modal

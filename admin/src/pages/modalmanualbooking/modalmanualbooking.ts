@@ -29,6 +29,7 @@ export class ModalmanualbookingPage {
   customerNumber : number = 2;
   bookingListFlag:  boolean;
   bookingNumber: any;
+  manualBooking: boolean = false;
   myDate: any;
   nextMonth:string;
   store: Store;
@@ -42,7 +43,7 @@ export class ModalmanualbookingPage {
   selectedCustomers: any;
   bookingObservations: string = "";
   openedHours : number[];
-  selectedHour : string = '22:00';
+  selectedHour : string = '';
   selectedHourColor : string = '#ffffff';
   selectedHourText : string = '#ff8000';
   type: 'string'; // 'string' | 'js-date' | 'moment' | 'time' | 'object'
@@ -214,7 +215,23 @@ export class ModalmanualbookingPage {
     if(this.selectedDate == null){
       let alert = this.alertCtrl.create({
       title: 'Día',
-        message: 'Elija un día por favor',
+        message: 'Elija un día por favor.',
+        buttons: ['OK']
+      });
+      return alert.present();
+    }
+    if(this.userId == ''){
+      let alert = this.alertCtrl.create({
+      title: 'Día',
+        message: 'Coloque un nombre de Cliente por favor.',
+        buttons: ['OK']
+      });
+      return alert.present();
+    }
+    if(this.selectedHour == ''){
+      let alert = this.alertCtrl.create({
+      title: 'Día',
+        message: 'Seleccione un horario por favor.',
         buttons: ['OK']
       });
       return alert.present();
@@ -273,14 +290,16 @@ export class ModalmanualbookingPage {
                         t.update(documentReference.ref, {
                            intervals: calendar.intervals
                        });
+                       this.manualBooking = true;
                        this.bookingProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
-                       '', this.userId).then((x)=> {
+                       '', this.userId, this.manualBooking).then((x)=> {
                        Swal.fire({
                          type: 'success',
                          title: 'Tu reserva fue creada exitosamente.',
                          showConfirmButton: false,
                          timer: 1200
                        });
+                       console.log('Reserva Manual', this.manualBooking)
                      } , (x) => {
                       
                        Swal.fire({

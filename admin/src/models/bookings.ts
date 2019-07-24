@@ -13,6 +13,7 @@ export class Bookings {
   bookingState?: string;
   createdAt?: string;
   updatedAt?: string;
+  manualBooking?: boolean;
   store: Store;
   orders: Array<Order>;
 }

@@ -60,9 +60,9 @@
             <ion-item>
 
               
-                <ion-label class = "text-1xPrimary" >Fecha</ion-label>
+                <ion-label class = "text-1xPrimary" style="margin-left: 8px;" >Fecha</ion-label>
                 <ion-label *ngIf=" displayedDate!=''" class = "text-1xPrimary" >{{displayedDate}}</ion-label>
-                <ion-label  class = "text-1xPrimary" style="right:0px; text-align:right;" (click)="openCalendar()" >Elegir día</ion-label>
+                <ion-label  class = "text-1xPrimary" style="right:0px; text-align:right; margin-right: 8px" (click)="openCalendar()" >Elegir día</ion-label>
                 
             </ion-item>
 
@@ -70,15 +70,19 @@
 
               <div class="pull-left">
 
-                <span class = "text-1xPrimary">Mesa Para</span>
-                <h6 class = "text-08Gray">{{ customerNumber }} personas</h6>
+                <span class = "text-1xPrimary" style="margin-left: 8px;">Mesa Para</span>
+                <h6 class = "text-08Gray" style="margin-left: 8px;">{{ customerNumber }} personas</h6>
               </div>
-
               <div class="pull-right" text-right>
-                <ion-icon class ="text-2x" name="ios-remove-circle-outline" color="primary" (click)="decrement()"></ion-icon>&nbsp;
-                <ion-icon class ="text-2x" name="ios-add-circle-outline" color="primary" (click)="increment()"></ion-icon>
+                <ion-icon class ="text-2x" name="ios-remove-circle-outline" color="primary" (click)="decrement()" ></ion-icon>&nbsp;
+                <ion-icon class ="text-2x" name="ios-add-circle-outline" color="primary" (click)="increment()" style="margin-right: 8px"></ion-icon>
               </div>
             </ion-item>
+            <br>
+            <div class="pull-left">
+              <span class="text-1xPrimary" style="margin-left: 8px;">Ingrese nombre del Cliente</span>
+              <ion-input placeholder="Nombre de Cliente" [(ngModel)]="userId" required></ion-input>
+            </div>
             <ion-item *ngIf="bookingListFlag">
               <ion-row class = "foodRow">
                 <ion-col col-4 *ngFor="let hour of bookingHours">
@@ -94,6 +98,8 @@
           <ion-item *ngIf="!bookingListFlag">
             <span class = "text-1xPrimary" style="white-space:normal;">{{hourText}}</span>
           </ion-item>
+          <br>
+          <br>
           </ion-list>
     </div>
 </ion-content>

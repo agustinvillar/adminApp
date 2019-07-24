@@ -43,7 +43,7 @@ export class BookingPage {
   }
 
   viewManualBooking(booking){
-    let modal2 = this.modalCtrl.create(ModalmanualbookingPage, {booking: booking});
+    let modal2 = this.modalCtrl.create(ModalmanualbookingPage, {booking: booking}, {cssClass: 'custom-modal'});
     modal2.present();
   }
 
