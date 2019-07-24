@@ -55,7 +55,6 @@ export class CategoryDetailPage {
       this.isEditing = true;
       // this.category = navParams.get('category');
       this.categoryStore = navParams.get('category');
-      console.log("la categoryStore por param es ", this.categoryStore);
       itemProvider.findByCategory(this.categoryStore.categoryId,  this.store.id).subscribe(items => {
         this.items = items;
       });

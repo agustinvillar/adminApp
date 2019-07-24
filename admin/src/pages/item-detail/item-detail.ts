@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { NavController, NavParams } from 'ionic-angular';
 import { FormBuilder, Validators } from "@angular/forms";
 import { ItemProvider } from "../../providers/item/item";
-import { CategoryStoreProvider } from "../../providers/categoryStore/categoryStore";
 import { StoreProvider } from "../../providers/store/store";
 import { Item } from "../../models/item";
 import { NewCategory } from "../../models/newCategory";
@@ -34,7 +33,7 @@ export class ItemDetailPage {
   totalCategories: Array<NewCategory>;
 
   constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
-              public itemProvider: ItemProvider, public categoryStoreProvider: CategoryStoreProvider,
+              public itemProvider: ItemProvider,
               public storeProvider: StoreProvider) {
     // define form validator
     this.itemForm = formBuilder.group({
@@ -65,10 +64,6 @@ export class ItemDetailPage {
         this.categoryStore =navParams.get('category');
         this.isFromCategoryCreated = true;
         this.item.category = this.categoryStore.name;
-      }
-      else
-      {
-        this.categoryStore = categoryStoreProvider.defaultCat;
       }
 
       this.totalCategories = navParams.get('categorys');

@@ -26,7 +26,6 @@ import { CalendarModule } from "ion2-calendar";
 import { UserProvider } from '../providers/user/user';
 import { ItemProvider } from '../providers/item/item';
 import { CategoryProvider } from '../providers/category/category';
-import { CategoryStoreProvider } from '../providers/categoryStore/categoryStore';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { TableProvider } from '../providers/table/table';
 import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
@@ -152,7 +151,6 @@ import { AvailabilityPage } from '../pages/availability/availability';
     UserProvider,
     ItemProvider,
     CategoryProvider,
-    CategoryStoreProvider,
     NewCategoryProvider,
     TableProvider,
     TableMovementsProvider,
