@@ -1,9 +1,11 @@
+import { SettingProvider } from './../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { AlertController,NavController} from 'ionic-angular';
+import { AlertController, NavController } from 'ionic-angular';
 import { ExtraProvider } from "../../providers/extra/extra";
 import { StoreProvider } from "../../providers/store/store";
 import { Extra } from "../../models/extra";
 import { Store } from "../../models/store";
+import { mercadoPago } from '../../app/app.module';
 
 /*
   Generated class for the LoginPage page.
@@ -22,71 +24,62 @@ export class ExtraPage {
   extrasMostrar: Array<Extra>;
   isChecked: boolean = false;
 
-  constructor(public nav: NavController,
-            public extraProvider: ExtraProvider, public alertCtrl: AlertController,public storeProvider: StoreProvider) {
-              this.restaurant = this.storeProvider.getCurrent();
-              this.extras = [];
-              this.extrasMostrar = [];
-              this.extrasRestaurante = [];
-              this.extrasRestaurante = this.restaurant.extras;
-              extraProvider.all().subscribe(snapshot => {
-                this.extras= snapshot;
-                this.extrasMostrar = this.extras.map(item=>({...item}));
-                this.includeChecked();
-              });
+  constructor(public nav: NavController, public extraProvider: ExtraProvider, public alertCtrl: AlertController,
+    public storeProvider: StoreProvider, public settingProvider: SettingProvider) {
 
+    this.restaurant = this.storeProvider.getCurrent();
+    this.extras = [];
+    this.extrasMostrar = [];
+    this.extrasRestaurante = [];
+    this.extrasRestaurante = this.restaurant.extras;
+    extraProvider.all().subscribe(snapshot => {
+      this.extras = snapshot;
+      this.extrasMostrar = this.extras.map(item => ({ ...item }));
+      this.includeChecked();
+    });
+    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
+    
   }
-
-
-
-  // extraChecked(extra: Extra){
-  //   if(extra.checked){
-  //     this.extrasRestaurante.push(extra);
-  //   }else{
-  //     this.extrasRestaurante.splice();
-  //   }
-  // }
-
-  submit(){
+  submit() {
     this.saveChecked();
     this.restaurant.extras = this.extrasRestaurante;
     this.storeProvider.update(this.restaurant);
     this.nav.pop();
   }
-  includeChecked(){
-    if(this.extrasMostrar.length > this.extrasRestaurante.length){
-      for(let extra of this.extrasMostrar){
-          for(let extra2 of this.extrasRestaurante){
-              if(extra.name == extra2.name){
-                extra.checked = extra2.checked;
-                extra.price = extra2.price;
-              }
+  includeChecked() {
+    if (this.extrasMostrar.length > this.extrasRestaurante.length) {
+      for (let extra of this.extrasMostrar) {
+        for (let extra2 of this.extrasRestaurante) {
+          if (extra.name == extra2.name) {
+            extra.checked = extra2.checked;
+            extra.price = extra2.price;
           }
+        }
       }
-    }else{
+    } else {
       this.extrasMostrar = this.extrasRestaurante;
     }
   }
-  saveChecked(){
+  saveChecked() {
     this.extrasRestaurante = [];
-      for(let extra of this.extrasMostrar){
-            if(extra.checked){
-              if(!extra.price){
-                extra.price = 0;
-              }
-               this.extrasRestaurante.push(extra);
-              }
+    for (let extra of this.extrasMostrar) {
+      if (extra.checked) {
+        if (!extra.price) {
+          extra.price = 0;
+        }
+        this.extrasRestaurante.push(extra);
       }
-      this.createAlertSucess();
     }
+    this.createAlertSucess();
+  }
 
- createAlertSucess(){
-   let alert = this.alertCtrl.create({
-     message: "Su configuracion ha sido guardada!",
-     buttons: ['OK']
-   });
-   alert.present();
- }
+  createAlertSucess() {
+    let alert = this.alertCtrl.create({
+      message: "Su configuracion ha sido guardada!",
+      buttons: ['OK']
+    });
+    alert.present();
+  }
 
 
 

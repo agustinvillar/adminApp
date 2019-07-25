@@ -1,34 +1,21 @@
-import { Observable } from 'rxjs/Observable';
+import { SettingProvider } from './../../providers/setting/setting';
 import { HttpClient } from '@angular/common/http';
 import { mercadoPago, api } from './../../app/app.module';
-
-import { Validators, ValidatorFn, AbstractControl, ControlContainer } from '@angular/forms';
-import { DragulaService } from 'ng2-dragula';
+import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
-import { Component, ComponentFactoryResolver, ɵConsole, Injectable } from '@angular/core';
-
+import { Component } from '@angular/core';
 import { NavController, ToastController, AlertController, ModalController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { Store } from "../../models/store";
-import { WheelSelector } from '@ionic-native/wheel-selector';
 import { Events } from 'ionic-angular';
 import { PreviewRestoModalPage } from "../previewRestoModal/previewRestoModal";
-import * as firebase from 'firebase';
-
 import { FormGroup } from '@angular/forms';
-
 import { Geolocation } from '@ionic-native/geolocation';
-import { switchAll } from 'rxjs/operators';
-declare var google: any;
 import moment from 'moment';
-
-export enum BillingAutorization {
-  CHECKING = 0,
-  NOT_CONNECTION = 1,
-  AUTORIZATION_OK = 2,
-  AUTORIZATION_DENIED = 3
-}
+import { BillingAutorization } from '../../providers/setting/setting';
+import * as firebase from 'firebase';
+declare var google: any;
 
 /*
   Generated class for the LoginPage page.
@@ -56,7 +43,7 @@ export class SettingPage {
   constructor(public nav: NavController, public toastCtrl: ToastController, private geolocation: Geolocation,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
     public formBuilder: FormBuilder, public alertCtrl: AlertController,public modalController: ModalController,
-    public http : HttpClient) {
+    public http : HttpClient, public settingProvider : SettingProvider) {
 
     this.restaurant = storeProvider.getCurrent();
     this.isSuper = false;
@@ -107,8 +94,10 @@ export class SettingPage {
     this.toggleSecondTime();
     this.toggleTime();
     this.initAcceptedCards();
-    this.restoGavePermissions();
     this.billingAutorization = BillingAutorization.CHECKING;
+    this.settingProvider.restoGavePermissions(this.restaurant.name).then(res=>{
+      this.billingAutorization = res;
+    });
   }
   toggleSecondTime() {	
     let secondShift = this.settingsForm.controls.secondShift.value;	
@@ -577,20 +566,10 @@ checkClosedDaysAndGeneratArray() {
     const url = `https://auth.mercadopago.com.uy/authorization?client_id=${app_id}&response_type=code&platform_id=mp&redirect_uri=${redirect_url}`;
     window.open(url);
     window.onfocus = () => {
-      this.restoGavePermissions()
+      this.settingProvider.restoGavePermissions(this.restaurant.name).then(res=>{
+        this.billingAutorization = res;
+      });
     }
-  }
-  restoGavePermissions() {
-    this.http.get(api.url + 'MercadoPago/GetTokens', { params: { resto_id: this.restaurant.name } }).subscribe((res) => {
-      this.billingAutorization = BillingAutorization.AUTORIZATION_OK;
-    }, error => {
-      //500, token was not created
-      if (error.status != 400)
-        this.billingAutorization = BillingAutorization.NOT_CONNECTION;
-      // status != 400 is connection problems
-      else
-        this.billingAutorization = BillingAutorization.AUTORIZATION_DENIED;
-    });
   }
   getBillingStatus(){
     return BillingAutorization;

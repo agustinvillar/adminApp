@@ -1,3 +1,4 @@
+import { SettingProvider, BillingAutorization } from './../providers/setting/setting';
 import { Component } from '@angular/core';
 import { Platform, AlertController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
@@ -31,7 +32,10 @@ import { Store } from '../models/store';
 import { AvailabilityPage } from '../pages/availability/availability';
 import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
 import { SplashScreen } from '@ionic-native/splash-screen';
+import { mercadoPago } from './app.module';
+import Swal from 'sweetalert2'
 // end import pages
+
 @Component({
   templateUrl: 'app.html',
   queries: {
@@ -112,7 +116,8 @@ export class MyApp {
               public afAuth: AngularFireAuth, public userProvider: UserProvider,
               public notificationProvider: NotificationProvider,public storeProvider: StoreProvider,
               public orderProvider: OrderProvider,public notificationBadgesProvider: NotificationBadgesProvider,
-              public tableMovementsProvider: TableMovementsProvider,public bookingProvider: BookingProvider) {
+              public tableMovementsProvider: TableMovementsProvider,public bookingProvider: BookingProvider,
+              public settingProvider : SettingProvider) {
 
     platform.ready().then(() => {
 
@@ -172,12 +177,25 @@ export class MyApp {
                 ]
               });
               alert.present();
-
-            }
+            } 
               //subscribes normal user to notifications and initializes badges
             this.userLoginSubscribeNotificationsAndBadges();
+            mercadoPago.store_id = this.user.storeName;
             this.nav.setRoot(RestoActivityPage);
           }
+
+          this.events.subscribe('mercadopago', (res) => {
+            const status: BillingAutorization = res;
+            if (status == BillingAutorization.AUTORIZATION_DENIED) {
+              Swal.fire({
+                allowOutsideClick : false,
+                html : "<img src='../assets/img/logomp.svg'><p style='font-size:20px'>Por favor, recuerda otorgarnos permisos de pago en Mercado Pago</p>",
+                backdrop : "rgb(0, 158, 227)"
+              }).then(()=> {
+                this.nav.setRoot(SettingPage);
+              });
+            }
+          });
 
         } else if (user === false) {
           this.unSubNoti();
