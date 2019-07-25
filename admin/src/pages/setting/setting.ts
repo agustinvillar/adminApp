@@ -94,7 +94,6 @@ export class SettingPage {
       isHyperTense: new FormControl(this.restaurant.isHyperTense),
       publicInPlace: new FormControl(this.restaurant.publicInPlace),
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
-      services : new FormControl(this.restaurant.services),
     });
     this.toggleCutlery();
     this.toggleSecondTime();
@@ -412,16 +411,7 @@ checkClosedDaysAndGeneratArray() {
 
 
   }
-
-  else{
-    let alert = this.alertCtrl.create({
-      message: "Los intervalos de horarios ingresados no son validos",
-      buttons: ['OK']
-    });
-    alert.present();
-  }
-
-  }
+}
 
 checkDays(){
   console.log(this.restaurant.closedDay);
@@ -463,7 +453,6 @@ checkDays(){
           return firstOpen < firstCloses && secondOpen > firstCloses && secondCloses > secondOpen;
         }
       }
-      return alert.present();
     }
     if (this.validateDates()) {
        if(this.currentClosedDays != this.restaurant.closedDay){
@@ -489,35 +478,6 @@ checkDays(){
       alert.present();
     }
   }
-  validateDates() {
-    if (!this.restaurant.open24Hours) {
-      if (this.restaurant.secondShift) {
-
-        let firstOpen = this.restaurant.open;
-        let firstCloses = this.restaurant.closes;
-        let secondOpen = this.restaurant.secondOpen;
-        let secondCloses = this.restaurant.secondCloses;
-        if(firstCloses < firstOpen){
-          return secondOpen < secondCloses && secondCloses < firstOpen && secondOpen > firstCloses;
-        }else if(secondOpen < firstOpen){
-          this.restaurant.secondOpen = this.restaurant.open;
-          this.restaurant.secondCloses = this.restaurant.closes;
-          this.restaurant.open = secondOpen;
-          this.restaurant.closes = secondCloses;
-          return firstOpen < firstCloses && secondOpen < secondCloses && secondCloses < firstOpen;
-        }else if(secondOpen < firstCloses){
-          return secondOpen < secondCloses && firstOpen < firstCloses && secondCloses < firstOpen
-        }else if(secondCloses < secondOpen){
-          return firstOpen < firstCloses && secondCloses < firstOpen && firstCloses < secondOpen;
-        }else{
-          return firstOpen < firstCloses && secondOpen > firstCloses && secondCloses > secondOpen;
-        }
-      }
-      return true;
-    }
-    return true;
-  }
-
   // choose file for upload
   chooseFile() {
     document.getElementById('file').click();
