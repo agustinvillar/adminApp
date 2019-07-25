@@ -35,6 +35,13 @@
         <div class="clear"></div>
       </div>
     </ion-item>
+    <ion-item *ngIf="manualBooking == true">
+      <div>
+        <span class="pull-left"><span ion-text>Telefono del Cliente</span></span>
+        <span ion-text class="pull-right" color="secondary" >{{booking.userPhone}}</span>
+        <div class="clear"></div>
+      </div>
+    </ion-item>
     <ion-item>
       <h6 class="pull-left">Fecha de Reserva</h6>
       <span ion-text color="primary" class="pull-right">{{ booking.bookingDate }}, {{ booking.bookingHour }} Hrs</span>

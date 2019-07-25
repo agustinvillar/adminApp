@@ -47,7 +47,7 @@ export class BookingProvider {
     });
   }
 
-  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, userId: string, manualBooking: boolean) {
+  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, userId: string, manualBooking: boolean, userPhone: string) {
     let now = moment();
     let orders = [];
     let bookingDateFormatted =  moment(bookingDate.dateObj, moment.ISO_8601).format("YYYY-MM-DD HH:mm");
@@ -78,7 +78,8 @@ export class BookingProvider {
             services: store.services
           },
           orders: orders,
-          manualBooking: manualBooking
+          manualBooking: manualBooking,
+          userPhone: userPhone
         });
     }
   getBookingsForDay(date){

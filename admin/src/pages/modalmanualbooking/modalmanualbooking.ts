@@ -11,6 +11,7 @@ import * as firebase from 'firebase';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { AngularFirestore } from 'angularfire2/firestore';
+import { FormGroup, FormControl, Validators } from '@angular/forms';
 /**
  * Generated class for the ModalmanualbookingPage page.
  *
@@ -36,6 +37,8 @@ export class ModalmanualbookingPage {
   hourText: string = "Seleccione un día para ver horarios";
   isOpen : boolean = true;
   userId: string = '';
+  userPhone: string = '';
+  myForm: FormGroup;
   selectedDate : any;
   displayedDate : any;
   selectedTime : any;
@@ -70,8 +73,7 @@ export class ModalmanualbookingPage {
   /*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
       this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */ 
       this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
-  
-  
+      
       let _daysConfig: DayConfig[] = [];
       let today = moment();;
       let currentYear = today.year();
@@ -222,7 +224,7 @@ export class ModalmanualbookingPage {
     }
     if(this.userId == ''){
       let alert = this.alertCtrl.create({
-      title: 'Día',
+      title: 'Nombre',
         message: 'Coloque un nombre de Cliente por favor.',
         buttons: ['OK']
       });
@@ -230,8 +232,16 @@ export class ModalmanualbookingPage {
     }
     if(this.selectedHour == ''){
       let alert = this.alertCtrl.create({
-      title: 'Día',
+      title: 'Horario',
         message: 'Seleccione un horario por favor.',
+        buttons: ['OK']
+      });
+      return alert.present();
+    }
+    if(this.userPhone == ''){
+      let alert = this.alertCtrl.create({
+      title: 'Telefono',
+        message: 'Coloque numero para el Cliente',
         buttons: ['OK']
       });
       return alert.present();
@@ -292,7 +302,7 @@ export class ModalmanualbookingPage {
                        });
                        this.manualBooking = true;
                        this.bookingProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
-                       '', this.userId, this.manualBooking).then((x)=> {
+                       '', this.userId, this.manualBooking, this.userPhone).then((x)=> {
                        Swal.fire({
                          type: 'success',
                          title: 'Tu reserva fue creada exitosamente.',
