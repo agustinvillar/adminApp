@@ -30,6 +30,7 @@ import { Events } from 'ionic-angular';
 import { Store } from '../models/store';
 import { AvailabilityPage } from '../pages/availability/availability';
 import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
+import { SplashScreen } from '@ionic-native/splash-screen';
 // end import pages
 @Component({
   templateUrl: 'app.html',
@@ -107,7 +108,7 @@ export class MyApp {
     // import menu
   ];
 
-  constructor(platform: Platform, statusBar: StatusBar, public alertCtrl: AlertController,public events: Events,
+  constructor(platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,public events: Events,
               public afAuth: AngularFireAuth, public userProvider: UserProvider,
               public notificationProvider: NotificationProvider,public storeProvider: StoreProvider,
               public orderProvider: OrderProvider,public notificationBadgesProvider: NotificationBadgesProvider,
@@ -119,7 +120,6 @@ export class MyApp {
       // Here you can do any higher level native things you might need.
       this.firstLoad = true;
       statusBar.styleDefault();
-
       // check auth on init
       afAuth.authState.take(1).subscribe(authData => {
         // if user logged in

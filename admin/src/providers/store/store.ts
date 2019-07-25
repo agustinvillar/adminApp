@@ -74,6 +74,7 @@ export class StoreProvider {
   }
 
   addTable(table: Table){
+    this.currentStore.updatedAt = Date.now();
     table.qrCode = btoa(this.currentStore.id +"_"+ table.numberId+"_"+false);
     this.currentStore.tables.push(table);
     this.currentStore.tables.sort((n1,n2) => n1.numberId - n2.numberId);
@@ -95,7 +96,7 @@ export class StoreProvider {
   }
 
   removeTable(table: Table){
-
+    this.currentStore.updatedAt = Date.now();
     let removeIndex = this.currentStore.tables.map(function(table) { return table.numberId; })
     .indexOf(table.numberId);
     this.currentStore.tables.splice(removeIndex, 1);
@@ -104,6 +105,7 @@ export class StoreProvider {
   }
 
   updateTable(table: Table){
+    this.currentStore.updatedAt = Date.now();
     this.currentStore.tables = this.currentStore.tables.filter(obj => obj.numberId !== table.numberId);
     this.currentStore.tables.push(table);
     this.currentStore.tables.sort((n1,n2) => n1.numberId - n2.numberId);
@@ -117,6 +119,7 @@ export class StoreProvider {
 
   update(store: Store) {
     store.updatedAt = Date.now();
+    store.isEditing = true;
     if(store.closedDays){
       store.closedDays = JSON.parse(JSON.stringify(store.closedDays));
     }
@@ -126,7 +129,6 @@ export class StoreProvider {
   setStoreAvailability(available: boolean) {
       this.currentStore.hasAvailability = available
       return this.afs.doc('stores/' + this.currentStore.id).update(this.currentStore);
-
   }
 
   checkStoreAvailability(){

@@ -1,11 +1,11 @@
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, NavParams, ActionSheetController, AlertController } from 'ionic-angular';
-import { ItemProvider } from "../../providers/item/item";
-import { TableProvider } from "../../providers/table/table";
+import { NavController, NavParams, AlertController, ActionSheetController } from 'ionic-angular';
 import { Table } from "../../models/table";
 import { StoreProvider } from "../../providers/store/store";
+import { TableProvider } from '../../providers/table/table';
+import { ItemProvider } from '../../providers/item/item';
 /*
  Generated class for the LoginPage page.
 
@@ -40,6 +40,7 @@ export class TablesDetailPage {
     if (navParams.get('table')) {
       this.isEditing = true;
       this.table = navParams.get('table');
+      this.tables = null;
     } else {
       this.tables = navParams.get('tables');
       this.table = this.defaultTable;
@@ -70,10 +71,8 @@ export class TablesDetailPage {
   }
 
   checkTablesExists(): ValidatorFn {
-    console.log(this.tables);
     return (control: AbstractControl): { [key: string]: any } => {
-      console.log(control.value);
-      return !this.tables.some(t => t.numberId == parseInt(control.value)) ? null : { 'tableExists': 'Table already exists' };
+      return !this.tables || !this.tables.some(t => t.numberId == parseInt(control.value)) ? null : { 'tableExists': 'Table already exists' };
     };
   }
   

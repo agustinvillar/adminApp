@@ -65,13 +65,14 @@ import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { SettingPage } from '../pages/setting/setting';
 import { ExtraPage } from '../pages/extra/extra';
 import { AvailabilityPage } from '../pages/availability/availability';
+import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewRestoModal';
 // end import pages
 
 // AF2 Settings
 // export const firebaseConfig = {
-// apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-//   authDomain: "comemosya.firebaseapp.com",
-//   databaseURL: "https://comemosya.firebaseio.com",
+  // apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
+  //   authDomain: "comemosya.firebaseapp.com",
+  //   databaseURL: "https://comemosya.firebaseio.com",
 //   projectId: "comemosya",
 //   storageBucket: "comemosya.appspot.com",
 //   messagingSenderId: "713407117701"
@@ -109,6 +110,7 @@ import { AvailabilityPage } from '../pages/availability/availability';
     SettingPage,
     ExtraPage,
     AvailabilityPage,
+    PreviewRestoModalPage
     /* import pages */
   ],
   imports: [
@@ -147,6 +149,7 @@ import { AvailabilityPage } from '../pages/availability/availability';
     SettingPage,
     ExtraPage,
     AvailabilityPage,
+    PreviewRestoModalPage
     /* import pages */
   ],
   providers: [

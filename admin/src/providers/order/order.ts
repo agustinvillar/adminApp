@@ -31,16 +31,18 @@ export class OrderProvider {
           this.subscribeToLastUpdated().subscribe( res => {
             let myOrder = res[0];
             let today = moment();
-            today.set({hour:0,minute:0,second:0,millisecond:0})
-            let date = today.format("YYYY-MM-DD");
-            let tomorrow = today.add(1, "days");
-            let dateTomorrow = tomorrow.format("YYYY-MM-DD");
-            if(myOrder.orderNumber && moment(myOrder.orderDate).format("YYYY-MM-DD")>=date && moment(myOrder.orderDate).format("YYYY-MM-DD")<dateTomorrow){
-              this.orders = this.orders.filter((order) => {
-                return order.orderNumber != myOrder.orderNumber;
-            });
-              this.orders.push (myOrder);
-              this.events.publish("OrderWasUpdated", this.orders);
+            if(myOrder){
+              today.set({hour:0,minute:0,second:0,millisecond:0})
+              let date = today.format("YYYY-MM-DD");
+              let tomorrow = today.add(1, "days");
+              let dateTomorrow = tomorrow.format("YYYY-MM-DD");
+              if(myOrder.orderNumber && moment(myOrder.orderDate).format("YYYY-MM-DD")>=date && moment(myOrder.orderDate).format("YYYY-MM-DD")<dateTomorrow){
+                this.orders = this.orders.filter((order) => {
+                  return order.orderNumber != myOrder.orderNumber;
+              });
+                this.orders.push (myOrder);
+                this.events.publish("OrderWasUpdated", this.orders);
+              }
             }
         });
       });

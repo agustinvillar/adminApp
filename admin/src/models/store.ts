@@ -28,6 +28,7 @@ export class Store {
   closedDay?: string;
   itemCount?: number;
   photo?: string;
+  stay: number;
   phone?: string;
   hasAvailability: boolean;
   lat: number;
@@ -61,6 +62,8 @@ export class Store {
   services: Array<string>;
   allowNotifications?:boolean;
   updatedAt: number;
+  isEditing?:boolean;
+  takeAwayMargin?: number;
 
   constructor() {
   }
