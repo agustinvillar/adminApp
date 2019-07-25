@@ -150,15 +150,28 @@
             </ion-card-title>
           </ion-card-header>
           <ion-card-content>
-            <!-- Entregar permiso para recibir pagos a través de Mercado Pago -->
-            <button *ngIf="!this.billingAutorization" ion-button block style="background-color: #00b1ea;height: 60px;"
-              (click)="autorize_mp()">
-              <img src="../../assets/img/logomp.svg" style="width:150px;">
-            </button>
-            <ion-label *ngIf="this.billingAutorization">
+
+            <div *ngIf="this.billingAutorization == this.getBillingStatus().CHECKING">
+              <ion-spinner color="primary" name="bubbles"></ion-spinner>
+              <ion-label style="display: inline;">Buscando permisos en Mercado Pago...</ion-label>
+            </div>
+
+            <div *ngIf="this.billingAutorization == this.getBillingStatus().AUTORIZATION_DENIED">
+              <button ion-button block style="background-color: #00b1ea;height: 60px;" (click)="autorize_mp()">
+                <img src="../../assets/img/logomp.svg" style="width:150px;">
+              </button>
+            </div>
+
+            <div *ngIf="this.billingAutorization == this.getBillingStatus().AUTORIZATION_OK">
               <ion-icon name="checkmark-circle" color="primary"></ion-icon>
-              Usted otorgó permisos de facturación desde MercadoPago a Morfi
-            </ion-label>
+              <ion-label style="display: inline;">Usted otorgó permisos de facturación desde MercadoPago a Morfi</ion-label>
+            </div>
+
+            <div *ngIf="this.billingAutorization == this.getBillingStatus().NOT_CONNECTION">
+              <ion-icon name="warning" color="primary"></ion-icon>
+              <ion-label style="display: inline;">Hubo un problema, intente mas tarde.</ion-label>
+            </div>
+
           </ion-card-content>
         </ion-card>
       </ion-col>
@@ -250,8 +263,8 @@
             </ion-item>
             <ion-item>
 
-              <ion-label stacked>Margen para entregar Take Away (hora actual + minutos) <ion-icon
-                  (click)="marginTaInfo()" name="information-circle"></ion-icon>
+              <ion-label stacked>Margen para entregar Take Away (hora actual + minutos)
+                (click)="marginTaInfo()" name="information-circle">
               </ion-label>
               <ion-input formControlName="takeAwayMargin" type="number" oninput="this.value = Math.abs(this.value)"
                 placeholder="Cantidad de Minutos" (keyup)="setMaxTa(restaurant.takeAwayMargin)"></ion-input>

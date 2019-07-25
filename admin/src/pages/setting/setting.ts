@@ -23,7 +23,12 @@ import { switchAll } from 'rxjs/operators';
 declare var google: any;
 import moment from 'moment';
 
-
+export enum BillingAutorization {
+  CHECKING = 0,
+  NOT_CONNECTION = 1,
+  AUTORIZATION_OK = 2,
+  AUTORIZATION_DENIED = 3
+}
 
 /*
   Generated class for the LoginPage page.
@@ -40,8 +45,8 @@ export class SettingPage {
   stay: number = 15;
   restaurant: Store;
   isSuper: boolean;
-  billingAutorization: boolean;
-
+  billingAutorization: BillingAutorization;
+ 
   notificationChange: boolean;
   settingsForm: FormGroup;
   currentClosedDays: string;
@@ -103,6 +108,7 @@ export class SettingPage {
     this.toggleTime();
     this.initAcceptedCards();
     this.restoGavePermissions();
+    this.billingAutorization = BillingAutorization.CHECKING;
   }
   toggleSecondTime() {	
     let secondShift = this.settingsForm.controls.secondShift.value;	
@@ -570,18 +576,23 @@ checkClosedDaysAndGeneratArray() {
     const redirect_url = mercadoPago.redirect_url + `?resto_id=${this.restaurant.name}`;
     const url = `https://auth.mercadopago.com.uy/authorization?client_id=${app_id}&response_type=code&platform_id=mp&redirect_uri=${redirect_url}`;
     window.open(url);
-    this.billingAutorization = true;
     window.onfocus = () => {
       this.restoGavePermissions()
     }
   }
   restoGavePermissions() {
     this.http.get(api.url + 'MercadoPago/GetTokens', { params: { resto_id: this.restaurant.name } }).subscribe((res) => {
-      console.log(res);
-      this.billingAutorization = true;
+      this.billingAutorization = BillingAutorization.AUTORIZATION_OK;
     }, error => {
-      console.log(error.error);
-      this.billingAutorization = false;
+      //500, token was not created
+      if (error.status != 400)
+        this.billingAutorization = BillingAutorization.NOT_CONNECTION;
+      // status != 400 is connection problems
+      else
+        this.billingAutorization = BillingAutorization.AUTORIZATION_DENIED;
     });
+  }
+  getBillingStatus(){
+    return BillingAutorization;
   }
 }
