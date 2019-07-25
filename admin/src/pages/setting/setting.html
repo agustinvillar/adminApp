@@ -164,7 +164,8 @@
 
             <div *ngIf="this.billingAutorization == this.getBillingStatus().AUTORIZATION_OK">
               <ion-icon name="checkmark-circle" color="primary"></ion-icon>
-              <ion-label style="display: inline;">Usted otorgó permisos de facturación desde MercadoPago a Morfi</ion-label>
+              <ion-label style="display: inline;">Usted otorgó permisos de facturación desde MercadoPago a Morfi
+              </ion-label>
             </div>
 
             <div *ngIf="this.billingAutorization == this.getBillingStatus().NOT_CONNECTION">
@@ -264,7 +265,7 @@
             <ion-item>
 
               <ion-label stacked>Margen para entregar Take Away (hora actual + minutos)
-                (click)="marginTaInfo()" name="information-circle">
+                <ion-icon (click)="marginTaInfo()" name="information-circle"></ion-icon>
               </ion-label>
               <ion-input formControlName="takeAwayMargin" type="number" oninput="this.value = Math.abs(this.value)"
                 placeholder="Cantidad de Minutos" (keyup)="setMaxTa(restaurant.takeAwayMargin)"></ion-input>
