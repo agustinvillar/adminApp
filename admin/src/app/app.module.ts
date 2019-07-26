@@ -31,6 +31,7 @@ import { TableProvider } from '../providers/table/table';
 import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
 import { BookingProvider } from '../providers/booking/booking';
 import { NotificationProvider } from '../providers/notification/notification';
+import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
 import { OrderProvider } from '../providers/order/order';
 import { ReportProvider } from '../providers/report/report';
 import { SettingProvider } from '../providers/setting/setting';
@@ -62,13 +63,14 @@ import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { SettingPage } from '../pages/setting/setting';
 import { ExtraPage } from '../pages/extra/extra';
 import { AvailabilityPage } from '../pages/availability/availability';
+import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewRestoModal';
 // end import pages
 
 // AF2 Settings
 // export const firebaseConfig = {
-// apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-//   authDomain: "comemosya.firebaseapp.com",
-//   databaseURL: "https://comemosya.firebaseio.com",
+  // apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
+  //   authDomain: "comemosya.firebaseapp.com",
+  //   databaseURL: "https://comemosya.firebaseio.com",
 //   projectId: "comemosya",
 //   storageBucket: "comemosya.appspot.com",
 //   messagingSenderId: "713407117701"
@@ -106,6 +108,7 @@ import { AvailabilityPage } from '../pages/availability/availability';
     SettingPage,
     ExtraPage,
     AvailabilityPage,
+    PreviewRestoModalPage
     /* import pages */
   ],
   imports: [
@@ -143,6 +146,7 @@ import { AvailabilityPage } from '../pages/availability/availability';
     SettingPage,
     ExtraPage,
     AvailabilityPage,
+    PreviewRestoModalPage
     /* import pages */
   ],
   providers: [
@@ -167,6 +171,7 @@ import { AvailabilityPage } from '../pages/availability/availability';
     ExtraProvider,
     NativeGeocoder,
     DragulaService,
+    NotificationBadgesProvider,
 
     /* import services */
   ]

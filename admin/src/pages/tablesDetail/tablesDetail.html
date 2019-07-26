@@ -26,14 +26,14 @@
   <ion-grid>
     <ion-row>
       <ion-col col-12 col-lg-6>
-        <ion-list class="list-no-border list-form">
+        <ion-list class="list-no-border list-form" [formGroup]="tablesDetailForm">
           <ion-item>
             <ion-label stacked>Número de Mesa</ion-label>
-            <ion-input type="text" [(ngModel)]="table.numberId" placeholder="Numero"></ion-input>
+            <ion-input type="text" formControlName="tableNumber" placeholder="Numero"></ion-input>
           </ion-item>
           <ion-item>
             <ion-label stacked>Capacidad de Mesa</ion-label>
-            <ion-input type="text" [(ngModel)]="table.capacity" placeholder="Capacidad"></ion-input>
+            <ion-input type="text" formControlName="tableCapacity" placeholder="Capacidad"></ion-input>
           </ion-item>
           <!-- <ion-item>
             <label stacked>Capacidad de Mesa</label>

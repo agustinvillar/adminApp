@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
-import { AlertController } from 'ionic-angular';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { StoreProvider } from "../store/store";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
@@ -19,6 +18,7 @@ import { TableMovementsProvider } from "../tableMovements/tableMovements";
 import 'rxjs/add/operator/take';
 import * as firebase from 'firebase/app';
 import { BehaviorSubject } from "rxjs/BehaviorSubject";
+import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
 
 /*
  Generated class for the UserProvider provider.
@@ -38,7 +38,7 @@ export class UserProvider {
               public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
               public categoryProvider: CategoryProvider,public tableProvider: TableProvider,
               public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
-              public tableMovementsProvider: TableMovementsProvider) {
+              public notificationBadgesProvider:NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
   }
@@ -72,6 +72,7 @@ export class UserProvider {
           costPerPersonSign: '$',
           costPerPerson: 0,
           hasAvailability: true,
+          availability:true,
           isActive : false,
           isResto: false,
           isTakeAway: false,
@@ -81,8 +82,11 @@ export class UserProvider {
           price:0,
           commentNumber: 0,
           openTableMargin:60,
+          stay: 15,
+          takeAwayMargin:30,
           feedbackCount:0,
           tables: [],
+          services:[],
           storeFeedbacks: [],
           categoryStore: [],
           updatedAt: Date.now()
@@ -138,6 +142,7 @@ export class UserProvider {
           this.bookingProvider.init(user.storeId);
           this.orderProvider.init(user.storeId);
           this.notiProvider.init(user.storeId);
+          this.notificationBadgesProvider.init(user.storeId);
           this.reportProvider.init(user.storeId);
           this.storeProvider.init(user.storeId,user.isSuperUser);
           this.categoryProvider.init(user.storeId);
@@ -165,7 +170,7 @@ export class UserProvider {
           this.orderProvider.init(storeId);
           this.notiProvider.init(storeId);
           this.reportProvider.init(storeId);
-
+          this.notificationBadgesProvider.init(storeId);
           this.categoryProvider.init(storeId);
           this.newCategoryProvider.init(storeId);
           this.tableProvider.init(storeId);

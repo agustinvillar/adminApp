@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
-import { FormBuilder, Validators } from "@angular/forms";
+import { NavController, NavParams, AlertController, RadioGroup } from 'ionic-angular';
+import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import { ItemProvider } from "../../providers/item/item";
 import { StoreProvider } from "../../providers/store/store";
 import { Item } from "../../models/item";
@@ -22,25 +22,27 @@ export class ItemDetailPage {
   isEditing = false;
   item: Item;
   categoryStore: CategoryStore;
-  itemForm: any;
+  itemForm: FormGroup;
   sizeForm = [];
   promotionForm = [];
   variationForm = [];
   submitAttempt = false;
   currentNewCat: any;
   isFromCategoryCreated = false;
+  onlyLetters: RegExp = /[a-zA-Z]+/;
+  onlyNumbers: RegExp = /^[0-9]+$/;
 
   totalCategories: Array<NewCategory>;
 
   constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
               public itemProvider: ItemProvider,
-              public storeProvider: StoreProvider) {
+    public storeProvider: StoreProvider, public alertCtrl : AlertController) {
     // define form validator
     this.itemForm = formBuilder.group({
-      name: ['', Validators.compose([Validators.required])],
-      description: ['', Validators.compose([Validators.required])],
-      price: ['', Validators.compose([Validators.required])],
-      category: ['', Validators.compose([Validators.required])],
+      name: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
+      description: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
+      price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
+      category: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
     });
 
     // set current editing item
@@ -76,15 +78,23 @@ export class ItemDetailPage {
 
   // choose file for upload
   chooseFile() {
-  console.log("sube foto1");
     document.getElementById('item-thumb').click();
   }
 
   // upload thumb for item
   upload() {
     // Create a root reference
-    console.log("sube foto2");
     let storageRef = firebase.storage().ref();
+    //Validates extension
+    let file: File = (<HTMLInputElement>document.getElementById('item-thumb')).files[0];
+    let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
+    if (!supported.some(t => t == file.type.trim().toLowerCase())) {
+      let alert = this.alertCtrl.create({
+        message: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG',
+        buttons: ['OK']
+      });
+      return alert.present();
+    }
 
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('item-thumb')).files[0]]) {
       let path = "/images/${selectedFile.name}";
@@ -94,34 +104,75 @@ export class ItemDetailPage {
       });
     }
   }
+  valiidateForm() {
+    if (!this.itemForm.valid) {
+      let controls = this.itemForm.controls;
+      if (!controls.name.valid)
+        throw 'Nombre no es válido';
+      if (!controls.description.valid)
+        throw 'Descripción no es válida';
+      if (!controls.price.valid)
+        throw 'Precio es incorrecto';
+      if (!controls.category.valid)
+        throw 'Ingrese una categoria';
+    }
+    this.item.sizes.forEach(function (size, i, array) {
+      if (!this.validateName(size.name))
+        throw `Nombre ${size.name} de tamaño es incorrecto`;
+      if (!this.validatePrice(size.price))
+        throw `Precio del tamaño ${size.name} no es correcto`;
+    }.bind(this));
+    this.item.variations.forEach(function (variation, i, array) {
+      if (!this.validateName(variation.name))
+        throw `Nombre ${variation.name} de extra es incorrecto`;
+      if (!this.validatePrice(variation.price))
+        throw `Precio del extra ${variation.name} no es correcto`;
+    }.bind(this));
+  }
+  validateName(name: string) {
+    let pattern: RegExp = /^[a-zA-Z0-9]+$/;
+    return pattern.test(name)
+  }
+  validatePrice(price: number) {
+    return price > 0
+  }
 
   // submit form
   submit() {
-    this.submitAttempt = true;
-    if (this.itemForm.valid) {
-      // update current item
-      if (this.isEditing) {
-        this.itemProvider.update(this.item.id, this.item);
-      } else {
-        if (!this.isFromCategoryCreated){
-          let catAux = this.getCategoryPhotoByName(this.item.category);
-          this.categoryStore.name = this.item.category;
-          this.categoryStore.itemCount = 1;
-          this.categoryStore.categoryId  = catAux.id;
-          this.categoryStore.thumbnail  = catAux.photo;
-
-          let promise = new Promise((resolve, reject) => {
-            //this.storeProvider.addCategoryStore(this.categoryStore);
-            this.storeProvider.addItem(this.categoryStore,this.item);
-          });
-        }
-        else{
-          this.item.categoryId = this.categoryStore.categoryId;
-          this.itemProvider.add(this.item);
-        }
-      }
-      this.nav.pop();
+    try {
+      this.valiidateForm();
+    } catch (error) {
+      let alert = this.alertCtrl.create({
+        message: error,
+        buttons: ['OK']
+      });
+      return alert.present();
     }
+    this.submitAttempt = true;
+
+    // update current item
+    if (this.isEditing) {
+      this.itemProvider.update(this.item.id, this.item);
+    } else {
+      if (!this.isFromCategoryCreated) {
+        let catAux = this.getCategoryPhotoByName(this.item.category);
+        this.categoryStore.name = this.item.category;
+        this.categoryStore.itemCount = 1;
+        this.categoryStore.categoryId = catAux.id;
+        this.categoryStore.thumbnail = catAux.photo;
+
+        let promise = new Promise((resolve, reject) => {
+          //this.storeProvider.addCategoryStore(this.categoryStore);
+          this.storeProvider.addItem(this.categoryStore, this.item);
+        });
+      }
+      else {
+        this.item.categoryId = this.categoryStore.categoryId;
+        this.itemProvider.add(this.item);
+
+      }
+    }
+    this.nav.pop();
   }
 
   // add sizes
@@ -130,10 +181,6 @@ export class ItemDetailPage {
       name: '',
       price: 0
     })
-    this.sizeForm.push(this.formBuilder.group({
-      name: ['', Validators.compose([Validators.required])],
-      price: ['', Validators.compose([Validators.required])],
-    }));
   }
 
   // remove size from list
@@ -163,10 +210,6 @@ export class ItemDetailPage {
       name: '',
       price: 0
     });
-    this.variationForm.push(this.formBuilder.group({
-      name: ['', Validators.compose([Validators.required])],
-      price: ['', Validators.compose([Validators.required])],
-    }));
   }
 
   // remove variation from list
