@@ -72,6 +72,16 @@ export class StoreProvider {
   getTables(){
     return this.currentStore.tables;
   }
+  getFreeTables(){
+    let tables = [];
+    for (let i = 0; i < this.currentStore.tables.length; i++)
+    {
+      if (!this.currentStore.tables[i].isBusy){
+        tables.push(this.currentStore.tables[i].numberId);
+      }
+    }
+   return tables;
+  }
 
   addTable(table: Table){
     this.currentStore.updatedAt = Date.now();

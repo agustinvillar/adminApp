@@ -109,15 +109,13 @@
   <button *ngIf="!tableOpeningFamily.closed" ion-button block outline color="primary">Cerrar Mesa</button> 
   <button *ngIf="!tableOpeningFamily.closed" ion-button block outline color="primary" (click)="hide()">Cambiar Usuario de Mesa</button>           
   <div id="hidethis" style="display: none">
-  <ion-item>
-    <ion-select *ngIf="!tableOpeningFamily.closed">
-      <ion-option *ngFor="let openings of table || table.isBusy == false" >Mesa Nro: {{ openings.numberId }}</ion-option>
+  <ion-item *ngIf="!tableOpeningFamily.closed">
+   <ion-select >
+      <ion-option *ngFor="let table of tables" >Mesa Nro: {{ table }}</ion-option>
     </ion-select>
     </ion-item>
     <ion-item>
-    <button ion-button block outline color="primary" *ngIf="!tableOpeningFamily.closed">
-      <ion-icon name="save">Guardar Mesa</ion-icon>
-    </button>
+     <button ion-button block outline color="primary" (click)="changeTable()">Guardar Mesa</button>
     </ion-item>
   </div>
 </ion-content>

@@ -7,7 +7,6 @@ import { Table } from '../../models/table';
 import { StoreProvider } from '../../providers/store/store';
 
 
-
 /*
  Generated class for the LoginPage page.
 
@@ -19,17 +18,17 @@ import { StoreProvider } from '../../providers/store/store';
   templateUrl: 'modalRestoActivity.html',
 })
 export class ModalRestoActivityPage {
-  tables: Table;
+  table: Table;
   tableOpeningFamily: TableOpeningFamily;
   timeInTable = "01:25";
   tablesCollectionFamily : Array<TableOpeningFamily>;
-  table: Array<Table>;
+  tables: Array<Table>;
 
   constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
               public alertCtrl: AlertController, public tableMovementsProvider: TableMovementsProvider,public storeProvider: StoreProvider) {
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
-    this.tables = navParams.get('table');
-    this.table = storeProvider.getTables();
+    this.table = navParams.get('table');
+    this.tables = this.storeProvider.getFreeTables();
 
 // Sets the Time in Table with how many hours passed since it opened
     var rightNow = moment();
@@ -51,6 +50,10 @@ export class ModalRestoActivityPage {
   dismiss() {
     this.tableMovementsProvider.unsubscribeFromTableMovementFamily();
     this.viewCtrl.dismiss();
+  }
+
+  changeTable(){
+    
   }
 
   sendWaiter(){
