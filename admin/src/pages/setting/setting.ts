@@ -339,9 +339,7 @@ export class SettingPage {
 checkClosedDaysAndGeneratArray() {
     this.closedDaysArray = [];
     if (this.restaurant.closedDay) {
-      let string = this.restaurant.closedDay.replace(/\s/g, "");
-      let array = string.split(',');
-      for(let day of array){
+      for(let day of this.restaurant.closedDay){
         switch(day) {
           case "Lunes": {
             this.closedDaysArray.push(1);
@@ -403,19 +401,17 @@ checkClosedDaysAndGeneratArray() {
           }
         });
       }
+      this.storeProvider.update(this.restaurant);
     } catch (error) {
       let alert = this.alertCtrl.create({
         message: error,
         buttons: ['OK']
       });
-
-
   }
 }
 
 checkDays(){
-  console.log(this.restaurant.closedDay);
-  if(this.restaurant.closedDay == 'Lunes,Martes,Miercoles,Jueves,Viernes,Sabado,Domingo'){
+  if(this.currentClosedDays == 'Lunes,Martes,Miercoles,Jueves,Viernes,Sabado,Domingo'){
     Swal.fire({
       title: '<strong>Error en dias de cierre</strong>',
       type: 'error',

@@ -15,7 +15,6 @@ import { AngularFireAuthModule } from 'angularfire2/auth';
 import { AngularFirestoreModule } from "angularfire2/firestore";
 import { DragulaModule } from 'ng2-dragula';
 import { DragulaService } from 'ng2-dragula';
-import { SweetAlert2Module } from '@sweetalert2/ngx-sweetalert2';
 
 // Import chart module
 import { ChartsModule } from 'ng2-charts';
@@ -115,7 +114,6 @@ import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewResto
   ],
   imports: [
     BrowserModule,
-    SweetAlert2Module.forRoot(),
     IonicModule.forRoot(MyApp),
     AngularFireModule.initializeApp(firebaseConfig),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
