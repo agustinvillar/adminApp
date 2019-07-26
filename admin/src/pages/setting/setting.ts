@@ -374,39 +374,60 @@ checkClosedDaysAndGeneratArray() {
 
   }
 }
-
-  // save form
-  save() {
-    try {
-      this.validateForm();
-    } catch (error) {
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
+save() {
+  try {
+    this.validateForm();
+  } catch (error) {
+    let alert = this.alertCtrl.create({
+      message: error,
+      buttons: ['OK']
+    });
+    return alert.present();
+  }
+  if (this.currentClosedDays != this.restaurant.closedDay) {
+    this.checkClosedDaysAndGeneratArray();
+    this.generateNewClosedDays();
+  }
+  try {
+    let geocoder = new google.maps.Geocoder();
+    let dirToQuery = this.restaurant.address + ',' + this.restaurant.city;
+    if (geocoder) {
+      geocoder.geocode({ 'address': dirToQuery }, (result, status) => {
+        if (status == "OK") {
+          this.restaurant.lat = result[0].geometry.location.lat();
+          this.restaurant.long = result[0].geometry.location.lng();
+        }
       });
-      return alert.present();
     }
-    if (this.currentClosedDays != this.restaurant.closedDay) {
-      this.checkClosedDaysAndGeneratArray();
-      this.generateNewClosedDays();
-    }
-    try {
-      let geocoder = new google.maps.Geocoder();
-      let dirToQuery = this.restaurant.address + ',' + this.restaurant.city;
-      if (geocoder) {
-        geocoder.geocode({ 'address': dirToQuery }, (result, status) => {
-          if (status == "OK") {
-            this.restaurant.lat = result[0].geometry.location.lat();
-            this.restaurant.long = result[0].geometry.location.lng();
-          }
-        });
+  } catch (error) {
+    let alert = this.alertCtrl.create({
+      message: error,
+      buttons: ['OK']
+    });
+    return alert.present();
+  }
+  if (this.validateDates()) {
+     if(this.currentClosedDays != this.restaurant.closedDay){
+        this.checkClosedDaysAndGeneratArray();
+        this.generateNewClosedDays();
+        this.currentClosedDays = this.restaurant.closedDay;
       }
-      this.storeProvider.update(this.restaurant);
-    } catch (error) {
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
-      });
+    this.storeProvider.update(this.restaurant);
+    if (this.notificationChange != this.restaurant.allowNotifications) {
+      this.events.publish('notiAllowChange');
+    }
+    let toast = this.toastCtrl.create({
+      message: 'Cambios Guardados!',
+      duration: 3000,
+      position: 'middle'
+    });
+    toast.present();
+  } else {
+    let alert = this.alertCtrl.create({
+      message: "Los intervalos de horarios ingresados no son validos",
+      buttons: ['OK']
+    });
+    alert.present();
   }
 }
 
@@ -449,30 +470,8 @@ checkDays(){
           return firstOpen < firstCloses && secondOpen > firstCloses && secondCloses > secondOpen;
         }
       }
-    }
-    if (this.validateDates()) {
-       if(this.currentClosedDays != this.restaurant.closedDay){
-          this.checkClosedDaysAndGeneratArray();
-          this.generateNewClosedDays();
-          this.currentClosedDays = this.restaurant.closedDay;
-        }
-      this.storeProvider.update(this.restaurant);
-      if (this.notificationChange != this.restaurant.allowNotifications) {
-        this.events.publish('notiAllowChange');
-      }
-      let toast = this.toastCtrl.create({
-        message: 'Cambios Guardados!',
-        duration: 3000,
-        position: 'middle'
-      });
-      toast.present();
-    } else {
-      let alert = this.alertCtrl.create({
-        message: "Los intervalos de horarios ingresados no son validos",
-        buttons: ['OK']
-      });
-      alert.present();
-    }
+      return true;
+    }return true;
   }
   // choose file for upload
   chooseFile() {
