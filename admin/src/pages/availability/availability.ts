@@ -36,6 +36,8 @@ export class AvailabilityPage {
       this.resto = res;
       if(this.resto.closedDays){
         this.dateMulti = this.simplifyArray();
+      }else{
+        this.dateMulti = [];
       }
       if(this.resto.availability==undefined){
           this.resto.availability = true;
@@ -84,7 +86,6 @@ export class AvailabilityPage {
         
       }
     }
-    console.log(newArray);
     return newArray;
 
   }
