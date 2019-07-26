@@ -1,13 +1,11 @@
 import { Component } from '@angular/core';
-import { NavController, ModalController,NavParams } from 'ionic-angular';
+import { NavController, ModalController,NavParams, Events } from 'ionic-angular';
 import { ModalOrderPage } from "../modal-order/modal-order";
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
 import { DragulaService, Group } from 'ng2-dragula';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
-import dragula from 'dragula';
-import { identifierModuleUrl } from '@angular/compiler';
-import moment from 'moment';
+import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 
 
 /*
@@ -39,8 +37,11 @@ export class OrderPage {
   badgeTo: number = 0;
   badgeBook: number = 0;
 
+
   constructor(public nav: NavController,  public modalCtrl: ModalController, public navParams: NavParams,
-    public orderProvider: OrderProvider, private dragulaService: DragulaService,public tableOpeningProvider: TableMovementsProvider) {
+    public orderProvider: OrderProvider, private dragulaService: DragulaService,
+    public tableOpeningProvider: TableMovementsProvider, public notificationBadgesProvider: NotificationBadgesProvider, public events: Events) {
+
       this.filteredOrderListPend  = new Array<Order>();
       this.filteredOrderListPrep  =new Array<Order>();
       this. filteredOrderListServ  =new Array<Order>();
@@ -52,18 +53,24 @@ export class OrderPage {
         this.viewOrder(this.order);
     }
 
-    this.orders = orderProvider.getOrdersMemory();
+
+
+    let noti = this.notificationBadgesProvider.getNotificationBadges();
+    this.badgeBook = noti.orderBook;
+    this.badgeTa = noti.orderTa;
+    this.badgeTo = noti.orderTo;
+    
+    this.orders = this.orderProvider.getOrdersMemory();
     this.generateSortedOrderListsResto();
     this.subscribeToUpdated();
     this.emptyPrep = this.filteredOrderListPrep.length == 0;
     this.emptyServe = this.filteredOrderListServ.length == 0;
     this.emptyCanc = this.filteredOrderListCanc.length == 0;
-
     
       dragulaService.dropModel().subscribe((value) => {
         let id = value.item.id;
         this.emptyPrep = false;
-        let prepLength = this.filteredOrderListPrep.length ;
+        this.filteredOrderListPrep.length ;
           if(value.target.id == "Prep"){
             this.orderProvider.updateStatus(id, 'preparando');
             this.emptyPrep = false;
@@ -92,27 +99,27 @@ export class OrderPage {
           }
           
        });
+
+      this.events.subscribe("orderTaUpdate", res => {
+        this.badgeTa = res;
+      });
+      this.events.subscribe("orderToUpdate", res => {
+        this.badgeTo = res;
+      });
+      this.events.subscribe("orderBookUpdate", res => {
+        this.badgeBook = res;
+      });
+
   }
 
   subscribeToUpdated(){
-    this.orderProvider.subscribeToLastUpdated().subscribe( res => {
-      let myOrder = res[0];
-      let today = moment();
-      today.set({hour:0,minute:0,second:0,millisecond:0})
-      if(myOrder.orderNumber && moment(myOrder.updatedAt)>today){
-        this.orders = this.orderProvider.getOrdersMemory();
-        this.orders = this.orders.filter((order) => {
-          return order.orderNumber != myOrder.orderNumber;
-      });
-        this.orders.push (myOrder);
-        this.orderProvider.setOrdersMemory(this.orders);
-        this.segmentChanged();
-        this.emptyPrep = this.filteredOrderListPrep.length == 0;
-      }
-  });
+    this.events.subscribe("OrderWasUpdated", res => {
+      this.orders = res; 
+      this.segmentChanged();
+      this.emptyPrep = this.filteredOrderListPrep.length == 0;
+    });
+   
 }
-
-
   setClosedVariable(){
     if(this.order.tableOpeningId && this.order.takeAwayHour=="Resto"){
       this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).take(1).subscribe(tOpening => {
@@ -130,16 +137,22 @@ export class OrderPage {
   segmentChanged() {
     if (this.orderType == "Mesas"){
       this.generateSortedOrderListsResto();
+      this.notificationBadgesProvider.resetOrderTo();
+      this.badgeTo = 0 ;
     }
 
     if (this.orderType == "Take Away")
       {
         this.generateSortedOrderListsTakeAway();
+        this.notificationBadgesProvider.resetOrderTa();
+        this.badgeTa = 0;
       }
 
     if (this.orderType == "Reservas")
       {
         this.generateSortedOrderListsBookings();
+        this.notificationBadgesProvider.resetOrderBookings();
+        this.badgeBook = 0;
       }
       this.emptyPrep = this.filteredOrderListPrep.length == 0;
       this.emptyServe = this.filteredOrderListServ.length == 0;

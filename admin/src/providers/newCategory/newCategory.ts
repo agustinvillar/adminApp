@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { NewCategory } from "../../models/newCategory";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Observable } from "rxjs/Observable";
-import { DEFAULT_ITEM_THUMB } from "../constants";
 
 /*
   Generated class for the CategoryProvider provider.

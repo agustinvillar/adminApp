@@ -1,9 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Bookings } from "../../models/bookings";
-import { Store } from '../../models/store';
-import moment from 'moment';
-
+import { BookingsCalendar } from '../../models/bookingsCalendar';
 /*
  Generated class for the OrderProvider provider.
 
@@ -12,7 +10,7 @@ import moment from 'moment';
  */
 @Injectable()
 export class BookingProvider {
-  private userId: string;
+  public userId: string;
   private bookingCollection: AngularFirestoreCollection<Bookings>;
   private storeId: string;
 
@@ -36,6 +34,17 @@ export class BookingProvider {
     return this.afs.doc('bookings/' + bookingId).update({'bookingState': 'cancelada'});
   }
 
+  getBookingCalendarForDay(storeId,day,month,customerNumber){
+    return this.afs.collection<BookingsCalendar>('bookingsCalendar',
+    ref => ref.where('storeId', '==', storeId).where('day', '==', day).where('month', '==', month).where('guestQty', '==', customerNumber)).snapshotChanges().map(actions => {
+      return actions.map(a =>  {
+        const data = a.payload.doc.data() as BookingsCalendar;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
+
   getBookingsForDay(date){
     return this.afs.collection<Bookings>('bookings',
     ref => ref.where('store.id', '==', this.storeId).where('bookingDate', '==', JSON.parse(JSON.stringify(date))))
@@ -53,8 +62,10 @@ export class BookingProvider {
   }
 
 //TODO:: Esto no puede ser asi... tiene que ser un estado "eliminada", que filtre por eso... se ve luego
-  deleteBooking(bookingId) {
-    return this.afs.doc('bookings/' + bookingId).delete();
+deleteBooking(bookingId) {
+    return this.afs.doc('bookings/' + bookingId).update({
+      bookingState:"eliminada"
+    });
   }
 
   setBookingTable(bookingId, tableId) {

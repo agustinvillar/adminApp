@@ -53,9 +53,9 @@
             <ion-item>
               <ion-input type="text" formControlName="name" [(ngModel)]="item.name" placeholder="Nombre para Mostrar"></ion-input>
             </ion-item>
-            <ion-item *ngIf="!itemForm.controls.name.valid  && (itemForm.controls.name.dirty || submitAttempt)">
+            <!-- <ion-item *ngIf="!itemForm.controls.name.valid  && (itemForm.controls.name.dirty || submitAttempt)">
               <p>Ingresa un Nombre</p>
-            </ion-item>
+            </ion-item> -->
             <ion-item>
               <ion-textarea type="text" formControlName="description" [(ngModel)]="item.description" placeholder="Descripción"></ion-textarea>
             </ion-item>
@@ -63,11 +63,11 @@
               <p>Ingresa una Descripción	</p>
             </ion-item> -->
             <ion-item>
-              <ion-input type="number" formControlName="price" [(ngModel)]="item.price" placeholder="Precio"></ion-input>
+              <ion-input type="text" formControlName="price" [(ngModel)]="item.price" placeholder="Precio"></ion-input>
             </ion-item>
-            <ion-item *ngIf="!itemForm.controls.price.valid  && (itemForm.controls.price.dirty || submitAttempt)">
+            <!-- <ion-item *ngIf="!itemForm.controls.price.valid  && (itemForm.controls.price.dirty || submitAttempt)">
               <p>Ingresa un Precio</p>
-            </ion-item>
+            </ion-item> -->
           </ion-list>
         </form>
       </ion-col>
@@ -85,12 +85,12 @@
               <ion-row>
                 <ion-col col-5>
                   <ion-item>
-                    <ion-input type="text" [(ngModel)]="size.name" placeholder="Size" required></ion-input>
+                    <ion-input type="text" [(ngModel)]="size.name" placeholder="Tamaño"></ion-input>
                   </ion-item>
                 </ion-col>
                 <ion-col col-5>
                   <ion-item>
-                    <ion-input type="number" [(ngModel)]="size.price" placeholder="Price" required></ion-input>
+                    <ion-input type="number" [(ngModel)]="size.price" placeholder="Price"></ion-input>
                   </ion-item>
                 </ion-col>
                 <ion-col col-2>
@@ -118,12 +118,12 @@
               <ion-row>
                 <ion-col col-5>
                   <ion-item>
-                    <ion-input type="text" [(ngModel)]="variation.name" placeholder="Name" required></ion-input>
+                    <ion-input type="text" [(ngModel)]="variation.name" placeholder="Nombre"></ion-input>
                   </ion-item>
                 </ion-col>
                 <ion-col col-5>
                   <ion-item>
-                    <ion-input type="number" [(ngModel)]="variation.price" placeholder="Price" required></ion-input>
+                    <ion-input type="number" [(ngModel)]="variation.price" placeholder="Precio"></ion-input>
                   </ion-item>
                 </ion-col>
                 <ion-col col-2>
