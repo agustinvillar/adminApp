@@ -25,7 +25,7 @@ export class Store {
   closesDay?: number;
   openNight?: number;
   closesNight?: number;
-  closedDay?: string;
+  closedDay?: string[];
   itemCount?: number;
   photo?: string;
   stay: number;

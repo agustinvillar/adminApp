@@ -40,7 +40,7 @@ export class SettingPage {
 
   notificationChange: boolean;
   settingsForm: FormGroup;
-  currentClosedDays: string;
+  currentClosedDays: string[];
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
 
@@ -406,33 +406,44 @@ save() {
     });
     return alert.present();
   }
-  if (this.validateDates()) {
-     if(this.currentClosedDays != this.restaurant.closedDay){
-        this.checkClosedDaysAndGeneratArray();
-        this.generateNewClosedDays();
-        this.currentClosedDays = this.restaurant.closedDay;
-      }
-    this.storeProvider.update(this.restaurant);
-    if (this.notificationChange != this.restaurant.allowNotifications) {
-      this.events.publish('notiAllowChange');
-    }
-    let toast = this.toastCtrl.create({
-      message: 'Cambios Guardados!',
-      duration: 3000,
-      position: 'middle'
-    });
-    toast.present();
-  } else {
+  if(this.settingsForm.controls.closedDay.value.length != 7){
+    if (this.validateDates()) {
+      if(this.currentClosedDays != this.restaurant.closedDay){
+         this.checkClosedDaysAndGeneratArray();
+         this.generateNewClosedDays();
+         this.currentClosedDays = this.restaurant.closedDay;
+       }
+     this.storeProvider.update(this.restaurant);
+     if (this.notificationChange != this.restaurant.allowNotifications) {
+       this.events.publish('notiAllowChange');
+     }
+     let toast = this.toastCtrl.create({
+       message: 'Cambios Guardados!',
+       duration: 3000,
+       position: 'middle'
+     });
+     toast.present();
+   } else {
+     let alert = this.alertCtrl.create({
+       message: "Los intervalos de horarios ingresados no son validos",
+       buttons: ['OK']
+     });
+     alert.present();
+   }
+  }else{
+    console.log("hello");
     let alert = this.alertCtrl.create({
-      message: "Los intervalos de horarios ingresados no son validos",
+      message: "No puede seleccionar todos los dias como cerrados",
       buttons: ['OK']
     });
     alert.present();
   }
+  
 }
 
 checkDays(){
-  if(this.currentClosedDays == 'Lunes,Martes,Miercoles,Jueves,Viernes,Sabado,Domingo'){
+  if(this.settingsForm.controls.closedDay.value.length == 7){
+    console.log("helloooo");
     Swal.fire({
       title: '<strong>Error en dias de cierre</strong>',
       type: 'error',
