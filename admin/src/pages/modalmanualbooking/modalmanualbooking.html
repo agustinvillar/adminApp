@@ -50,7 +50,7 @@
     </div>
   </div>
   </div>
-<form [formGroup]="manualData">
+
     <div class="common-bg rlt" >
         <div margin>
 
@@ -81,7 +81,7 @@
             <br>
             <div class="pull-left">
               <span class="text-1xPrimary" style="margin-left: 8px;">Ingrese nombre del Cliente</span>
-              <ion-input placeholder="Nombre de Cliente" formControlName="userId" required></ion-input>
+              <ion-input placeholder="Nombre de Cliente" [(ngModel)]="userId" required></ion-input>
             </div>
             <br>
             <br>
@@ -89,7 +89,7 @@
             <br>
             <div class="pull-left">
               <span class="text-1xPrimary" style="margin-left: 8px;">Ingrese Numero de Telefono de Cliente</span>
-              <ion-input type="tel" maxlength="9" placeholder="Tel." formControlName="userPhone" required></ion-input>
+              <ion-input type="tel" maxlength="9" placeholder="Tel." [(ngModel)]="userPhone" required></ion-input>
             </div>
             <ion-item *ngIf="bookingListFlag">
               <ion-row class = "foodRow">
@@ -110,7 +110,6 @@
           <br>
           </ion-list>
     </div>
-  </form>
 </ion-content>
 
 
