@@ -96,6 +96,10 @@ export class ModalmanualbookingPage {
       this.userId = controls.userId.value;
       this.userPhone = controls.userPhone.value;
     }
+    else if(!controls.userId.valid)
+    throw 'Nombre de Cliente no Valido';
+    else if(!controls.userPhone.valid)
+    throw 'Telefono no Valido';
   }
 
   storeIsOpen(open, close) {
@@ -299,7 +303,16 @@ export class ModalmanualbookingPage {
                         t.update(documentReference.ref, {
                            intervals: calendar.intervals
                        });
+                       try{
                        this.validateForm();
+                      }
+                      catch(error){
+                        let alert = this.alertCtrl.create({
+                          message: error,
+                          buttons: ['OK']
+                        })
+                        return alert.present();
+                      }
                        this.manualBooking = true;
                        this.bookingProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
                        '', this.userId, this.manualBooking, this.userPhone).then((x)=> {
