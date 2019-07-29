@@ -11,7 +11,7 @@ import * as firebase from 'firebase';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { AngularFirestore } from 'angularfire2/firestore';
-import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
 /**
  * Generated class for the ModalmanualbookingPage page.
  *
@@ -33,6 +33,7 @@ export class ModalmanualbookingPage {
   manualBooking: boolean = false;
   myDate: any;
   nextMonth:string;
+  manualForm: FormGroup;
   store: Store;
   hourText: string = "Seleccione un día para ver horarios";
   isOpen : boolean = true;
@@ -56,7 +57,7 @@ export class ModalmanualbookingPage {
   constructor(public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController, 
     public bookingProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public afs: AngularFirestore,
-    public viewCtrl: ViewController) {
+    public viewCtrl: ViewController, public formBuilder: FormBuilder) {
       this.store = storeProvider.getCurrent();
       let now = moment();
       let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
@@ -81,8 +82,22 @@ export class ModalmanualbookingPage {
       let nextMonth = currentMonth+1;
       let firstDayNextmonth = moment(currentYear+"-"+nextMonth+"-"+1);
       this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
+      
+
+      this.manualForm = formBuilder.group({
+        userId: new FormControl(this.userId, Validators.compose([Validators.required, Validators.minLength(4), Validators.maxLength(50), Validators.pattern('^[a-zA-Z]+$')])),
+        userPhone: new FormControl(this.userPhone, Validators.compose([Validators.required, Validators.minLength(7), Validators.maxLength(9), Validators.pattern('^[0-9]+$')]))
+      })
   }
   
+  validateForm(){
+    let controls = this.manualForm.controls;
+    if(this.manualForm.valid){
+      this.userId = controls.userId.value;
+      this.userPhone = controls.userPhone.value;
+    }
+  }
+
   storeIsOpen(open, close) {
     if(this.store.open24Hours){
       this.isOpen = true;
@@ -222,26 +237,10 @@ export class ModalmanualbookingPage {
       });
       return alert.present();
     }
-    if(this.userId == ''){
-      let alert = this.alertCtrl.create({
-      title: 'Nombre',
-        message: 'Coloque un nombre de Cliente por favor.',
-        buttons: ['OK']
-      });
-      return alert.present();
-    }
     if(this.selectedHour == ''){
       let alert = this.alertCtrl.create({
       title: 'Horario',
         message: 'Seleccione un horario por favor.',
-        buttons: ['OK']
-      });
-      return alert.present();
-    }
-    if(this.userPhone == ''){
-      let alert = this.alertCtrl.create({
-      title: 'Telefono',
-        message: 'Coloque numero para el Cliente',
         buttons: ['OK']
       });
       return alert.present();
@@ -300,6 +299,7 @@ export class ModalmanualbookingPage {
                         t.update(documentReference.ref, {
                            intervals: calendar.intervals
                        });
+                       this.validateForm();
                        this.manualBooking = true;
                        this.bookingProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
                        '', this.userId, this.manualBooking, this.userPhone).then((x)=> {
