@@ -55,6 +55,11 @@ export class TableMovementsProvider {
   //   });
   // }
 
+    changeTableNumberInFamily(tableOpeningFamily:TableOpeningFamily){
+    for(var i= 0; i<tableOpeningFamily.tableOpenings.length;i++){
+      this.updateToTable(tableOpeningFamily.tableOpenings[i].tableOpeningId,tableOpeningFamily.tableNumberId);
+    }
+    }
 
     getTableMovementsFromFamily(tableOpeningFamily:TableOpeningFamily){
       tableOpeningFamily.tableOpeningsDetails = [];
@@ -86,6 +91,18 @@ export class TableMovementsProvider {
   sendWaiter(tableOpeningFamily){
     return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
       waiterNeeded:false,
+    });
+  }
+
+  changeTable(tableOpeningFamily){
+    return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
+      tableNumberId:tableOpeningFamily.tableNumberId,
+    });
+  }
+
+  updateToTable(tableOpeningId,number){
+    return this.afs.doc<TableOpening>('tableOpenings/' + tableOpeningId).update({
+      tableNumber:number,
     });
   }
 

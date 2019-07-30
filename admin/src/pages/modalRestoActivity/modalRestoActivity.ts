@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
-import { ViewController, NavParams, AlertController } from 'ionic-angular';
+import { ViewController, NavParams, AlertController, NavController, ToastController } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import * as moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-
+import { Table } from '../../models/table';
+import { StoreProvider } from '../../providers/store/store';
 
 
 /*
@@ -17,13 +18,20 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
   templateUrl: 'modalRestoActivity.html',
 })
 export class ModalRestoActivityPage {
+  table: Table;
   tableOpeningFamily: TableOpeningFamily;
   timeInTable = "01:25";
+  tablesCollectionFamily : Array<TableOpeningFamily>;
+  selectedTable:number;
+  tables: Array<Table>;
 
-  constructor(public viewCtrl: ViewController, public navParams: NavParams,
-              public alertCtrl: AlertController, public tableMovementsProvider: TableMovementsProvider) {
+  constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
+              public alertCtrl: AlertController,public toastCtrl: ToastController, 
+              public tableMovementsProvider: TableMovementsProvider,public storeProvider: StoreProvider) {
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
-
+    this.table = navParams.get('table');
+    this.tables = this.storeProvider.getFreeTables();
+    this.selectedTable = this.tableOpeningFamily.tableNumberId;
 
 // Sets the Time in Table with how many hours passed since it opened
     var rightNow = moment();
@@ -47,6 +55,39 @@ export class ModalRestoActivityPage {
     this.viewCtrl.dismiss();
   }
 
+  changeTable(){
+    let alert = this.alertCtrl.create({
+      title: 'Mover mesa',
+      subTitle: 'Estás seguro de cambiar el numero de mesa?',
+      buttons: [
+        {
+          text: 'No',
+          handler: data => {
+            console.log('Cancel clicked');
+          }
+        },
+        {
+          text: 'Si',
+          handler: data => {
+            this.storeProvider.setTableFreeOrBusy(this.tableOpeningFamily.tableNumberId,false);
+            this.storeProvider.setTableFreeOrBusy(this.selectedTable,true);
+            this.tableOpeningFamily.tableNumberId = this.selectedTable;
+            this.tableMovementsProvider.changeTable(this.tableOpeningFamily);
+            this.tableMovementsProvider.changeTableNumberInFamily(this.tableOpeningFamily);
+            this.tables = this.storeProvider.getFreeTables();
+            let toast = this.toastCtrl.create({
+              message: 'Cambios Guardados!',
+              duration: 3000,
+              position: 'middle'
+            });
+            toast.present();
+          }
+        }
+      ]
+    });
+    alert.present();
+  }
+
   sendWaiter(){
     this.tableOpeningFamily.waiterNeeded = false;
     this.tableMovementsProvider.sendWaiter(this.tableOpeningFamily);
@@ -68,6 +109,16 @@ export class ModalRestoActivityPage {
     let data = {  'goToOrders': true, 'order': order};
 
     this.viewCtrl.dismiss(data);
+  }
+
+  hide(){
+    let x = document.getElementById('hidethis');
+    if(x.style.display === "none"){
+      x.style.display = "block";
+    }
+    else{
+      x.style.display = "none";
+    }
   }
 
 }
