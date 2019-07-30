@@ -72,6 +72,16 @@ export class StoreProvider {
   getTables(){
     return this.currentStore.tables;
   }
+  getFreeTables(){
+    let tables = [];
+    for (let i = 0; i < this.currentStore.tables.length; i++)
+    {
+      if (!this.currentStore.tables[i].isBusy){
+        tables.push(this.currentStore.tables[i].numberId);
+      }
+    }
+   return tables;
+  }
 
   addTable(table: Table){
     this.currentStore.updatedAt = Date.now();
@@ -141,7 +151,12 @@ export class StoreProvider {
     }
     this.setStoreAvailability(hasAvailability);
   }
-
+  setTableFreeOrBusy(tableNumber: number, busy) {
+    this.currentStore.tables[tableNumber - 1].isBusy = busy;
+    return this.afs.doc('stores/' + this.currentStore.id).update(this.currentStore).
+      then((x) => this.checkStoreAvailability());
+  }
+  
   setCurrent(store: Store) {
     this.currentStore = store;
   }

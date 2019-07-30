@@ -39,7 +39,7 @@
                   <!-- Logo -->
                   <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant && isSuper">
                     <img class="cat-thumb"
-                      src="{{ restaurant && restaurant.logoImage ? restaurant.logoImage : '../assets/img/default-thumbnail.jpg' }}"
+                      src="{{ restaurant && restaurant.logoImage ? restaurant.logoImage : './assets/img/default-thumbnail.jpg' }}"
                       (click)="chooseLogo()" alt="Logo">
                     <form ngNoForm>
                       <input id="logoFile" name="logoFile" type="file" (change)="uploadLogo()">
@@ -47,7 +47,7 @@
                   </ion-col>
                   <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant && !isSuper">
                     <img class="cat-thumb"
-                      src="{{ restaurant && restaurant.logoImage ? restaurant.logoImage : '../assets/img/default-thumbnail.jpg' }}"
+                      src="{{ restaurant && restaurant.logoImage ? restaurant.logoImage : './assets/img/default-thumbnail.jpg' }}"
                       alt="Logo">
                   </ion-col>
                   <!-- Fin Logo -->
@@ -221,8 +221,17 @@
               </ion-input>
             </ion-item>
             <ion-item>
-              <ion-label floating>Dia Cerrado</ion-label>
-              <ion-input formControlName="closedDay"></ion-input>
+              <ion-label floating>Dias de Cierre</ion-label>
+              <ion-select formControlName="closedDay" (ionChange)="checkDays()" multiple="true"
+                okText="Ok" cancelText="Cancelar">
+                <ion-option>Lunes</ion-option>
+                <ion-option>Martes</ion-option>
+                <ion-option>Miercoles</ion-option>
+                <ion-option>Jueves</ion-option>
+                <ion-option>Viernes</ion-option>
+                <ion-option>Sabado</ion-option>
+                <ion-option>Domingo</ion-option>
+              </ion-select>
             </ion-item>
             <ion-item>
               <ion-label floating>Margen de Apertura de Mesa</ion-label>
@@ -230,12 +239,12 @@
                 placeholder="Cantidad de Minutos" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
             </ion-item>
             <ion-item>
-              
+
                 <ion-label stacked >Margen para entregar Take Away (hora actual + minutos) <ion-icon (click)="marginTaInfo()" name="information-circle" ></ion-icon>
                 </ion-label>
                 <ion-input formControlName="takeAwayMargin" type="number" oninput="this.value = Math.abs(this.value)"
                   placeholder="Cantidad de Minutos" (keyup)="setMaxTa(restaurant.takeAwayMargin)"></ion-input>
-                  
+
               </ion-item>
             <ion-item>
                 <label stacked>Tiempo de Estadia Promedio</label>
