@@ -46,7 +46,7 @@ export class ModalRestoActivityPage {
       differenceInMinutes="0"+differenceInMinutes;
     }
     this.timeInTable =  differenceInHours+":"+differenceInMinutes;
-   
+
   }
 
   // dismiss modal
@@ -107,7 +107,7 @@ export class ModalRestoActivityPage {
 
   goToOrders(order){
     let data = {  'goToOrders': true, 'order': order};
-    
+
     this.viewCtrl.dismiss(data);
   }
 
