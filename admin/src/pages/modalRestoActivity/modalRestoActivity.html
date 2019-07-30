@@ -110,8 +110,9 @@
   <button *ngIf="!tableOpeningFamily.closed" ion-button block outline color="primary" (click)="hide()">Cambiar Usuario de Mesa</button>           
   <div id="hidethis" style="display: none">
   <ion-item *ngIf="!tableOpeningFamily.closed">
-   <ion-select >
-      <ion-option *ngFor="let table of tables" >Mesa Nro: {{ table }}</ion-option>
+    <ion-label style="color:black">Mesa Nro:{{selectedTable}}</ion-label>
+   <ion-select [(ngModel)]="selectedTable">
+      <ion-option *ngFor="let table of tables" [value] = "table" >Mesa Nro: {{ table }}</ion-option>
     </ion-select>
     </ion-item>
     <ion-item>

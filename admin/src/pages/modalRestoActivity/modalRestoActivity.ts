@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ViewController, NavParams, AlertController, NavController } from 'ionic-angular';
+import { ViewController, NavParams, AlertController, NavController, ToastController } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import * as moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
@@ -22,13 +22,16 @@ export class ModalRestoActivityPage {
   tableOpeningFamily: TableOpeningFamily;
   timeInTable = "01:25";
   tablesCollectionFamily : Array<TableOpeningFamily>;
+  selectedTable:number;
   tables: Array<Table>;
 
   constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
-              public alertCtrl: AlertController, public tableMovementsProvider: TableMovementsProvider,public storeProvider: StoreProvider) {
+              public alertCtrl: AlertController,public toastCtrl: ToastController, 
+              public tableMovementsProvider: TableMovementsProvider,public storeProvider: StoreProvider) {
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
     this.tables = this.storeProvider.getFreeTables();
+    this.selectedTable = this.tableOpeningFamily.tableNumberId;
 
 // Sets the Time in Table with how many hours passed since it opened
     var rightNow = moment();
@@ -53,7 +56,36 @@ export class ModalRestoActivityPage {
   }
 
   changeTable(){
-    
+    let alert = this.alertCtrl.create({
+      title: 'Mover mesa',
+      subTitle: 'Estás seguro de cambiar el numero de mesa?',
+      buttons: [
+        {
+          text: 'No',
+          handler: data => {
+            console.log('Cancel clicked');
+          }
+        },
+        {
+          text: 'Si',
+          handler: data => {
+            this.storeProvider.setTableFreeOrBusy(this.tableOpeningFamily.tableNumberId,false);
+            this.storeProvider.setTableFreeOrBusy(this.selectedTable,true);
+            this.tableOpeningFamily.tableNumberId = this.selectedTable;
+            this.tableMovementsProvider.changeTable(this.tableOpeningFamily);
+            this.tableMovementsProvider.changeTableNumberInFamily(this.tableOpeningFamily);
+            this.tables = this.storeProvider.getFreeTables();
+            let toast = this.toastCtrl.create({
+              message: 'Cambios Guardados!',
+              duration: 3000,
+              position: 'middle'
+            });
+            toast.present();
+          }
+        }
+      ]
+    });
+    alert.present();
   }
 
   sendWaiter(){
