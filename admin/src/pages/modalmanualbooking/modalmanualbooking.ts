@@ -39,6 +39,7 @@ export class ModalmanualbookingPage {
   isOpen : boolean = true;
   userId: string = '';
   userPhone: string = '';
+  userEmail: string = '';
   myForm: FormGroup;
   selectedDate : any;
   displayedDate : any;
@@ -86,7 +87,8 @@ export class ModalmanualbookingPage {
 
       this.manualForm = formBuilder.group({
         userId: new FormControl(this.userId, Validators.compose([Validators.required, Validators.minLength(4), Validators.maxLength(50), Validators.pattern('^[a-zA-Z]+$')])),
-        userPhone: new FormControl(this.userPhone, Validators.compose([Validators.required, Validators.minLength(7), Validators.maxLength(9), Validators.pattern('^[0-9]+$')]))
+        userPhone: new FormControl(this.userPhone, Validators.compose([Validators.required, Validators.minLength(7), Validators.maxLength(9), Validators.pattern('^[0-9]+$')])),
+        userEmail: new FormControl(this.userEmail, Validators.compose([Validators.required, Validators.pattern(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/)]))
       })
   }
   
@@ -95,11 +97,14 @@ export class ModalmanualbookingPage {
     if(this.manualForm.valid){
       this.userId = controls.userId.value;
       this.userPhone = controls.userPhone.value;
+      this.userEmail = controls.userEmail.value;
     }
     else if(!controls.userId.valid)
     throw 'Nombre de Cliente no Valido';
     else if(!controls.userPhone.valid)
     throw 'Telefono no Valido';
+    else if(!controls.userEmail.valid)
+    throw 'Email no valido';
   }
 
   storeIsOpen(open, close) {
@@ -249,6 +254,7 @@ export class ModalmanualbookingPage {
       });
       return alert.present();
     }
+    if(this.manualForm.valid){
 
     Swal.fire({
       title: 'Confirmar Reserva?',
@@ -276,6 +282,34 @@ export class ModalmanualbookingPage {
     btn2.addEventListener("click", (e:Event) => {
       Swal.close();
     });
+  }
+  else{
+    let controls = this.manualForm.controls;
+    if(!controls.userId.valid){
+    let alert = this.alertCtrl.create({
+      title: 'Nombre del Usuario no valido',
+        message: 'Por favor, ingrese un nombre de usuario valido',
+        buttons: ['OK']
+      });
+      return alert.present();
+    }
+    else if(!controls.userPhone.valid){
+      let alert = this.alertCtrl.create({
+        title: 'Telefono no valido',
+          message: 'Por favor, ingrese un telefono valido',
+          buttons: ['OK']
+        });
+        return alert.present();
+    }
+    else if(!controls.userEmail.valid){
+      let alert = this.alertCtrl.create({
+        title: 'Email no valido',
+          message: 'Por favor, ingrese un email valido',
+          buttons: ['OK']
+        });
+        return alert.present();
+    }
+  }
   }
 
   setOpenHours(open,close)
@@ -313,9 +347,10 @@ export class ModalmanualbookingPage {
                         })
                         return alert.present();
                       }
+                      
                        this.manualBooking = true;
                        this.bookingProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
-                       '', this.userId, this.manualBooking, this.userPhone).then((x)=> {
+                       '', this.userId, this.manualBooking, this.userPhone, this.userEmail).then((x)=> {
                        Swal.fire({
                          type: 'success',
                          title: 'Tu reserva fue creada exitosamente.',

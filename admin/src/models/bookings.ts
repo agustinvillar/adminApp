@@ -5,6 +5,7 @@ export class Bookings {
   id?: string;
   userId: string;
   table?: number;
+  userEmail?: string;
   guestQuantity: number;
   bookingDate: string;
   bookingHour: string;

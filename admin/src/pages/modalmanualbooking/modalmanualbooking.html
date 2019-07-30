@@ -91,6 +91,14 @@
               <span class="text-1xPrimary" style="margin-left: 8px;">Ingrese Numero de Telefono de Cliente</span>
               <ion-input type="tel" maxlength="9" placeholder="Tel." formControlName="userPhone" required></ion-input>
             </div>
+            <br>
+            <br>
+            <br>
+            <br>
+            <div class="pull-left">
+              <span class="text-1xPrimary" style="margin-left: 8px;">Ingrese E-Mail del Cliente</span>
+              <ion-input type="tel" placeholder="usuario@dominio.com" formControlName="userEmail" required></ion-input>
+            </div>
             <ion-item *ngIf="bookingListFlag">
               <ion-row class = "foodRow">
                 <ion-col col-4 *ngFor="let hour of bookingHours">
