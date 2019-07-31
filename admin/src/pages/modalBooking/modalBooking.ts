@@ -23,11 +23,13 @@ import { StoreProvider } from '../../providers/store/store';
 export class ModalBookingPage {
   booking: Bookings;
   bookingTable: any;
+  manualBooking: boolean;
   store:Store;
 
   constructor(public afs: AngularFirestore, public viewCtrl: ViewController, public navParams: NavParams,
     public alertCtrl: AlertController, public bookingProvider: BookingProvider, public storeProvider:StoreProvider) {
     this.booking = navParams.get('booking');
+    this.manualBooking = this.booking.manualBooking;
     this.store = this.storeProvider.getCurrent();
   }
 

@@ -61,7 +61,7 @@ export class Store {
   description?:string;
   services: Array<string>;
   allowNotifications?:boolean;
-  updatedAt: number;
+  updatedAt?: number;
   isEditing?:boolean;
   takeAwayMargin?: number;
   inProduction?:boolean;

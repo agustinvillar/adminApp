@@ -310,6 +310,20 @@ input[type="file"] {
   -ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=20)";
   filter: alpha(opacity=20);
 }
+.customSwalBtnGreen{
+  background-color: rgb(74, 189, 172); 
+  border-left-color: rgb(74, 189, 172); 
+  border-right-color: rgb(74, 189, 172);
+  border-radius: 3px;
+  box-shadow: none;
+  color: #fff;
+  cursor: pointer;
+  width:80%;
+  font-size: 1.0625em;
+  font-weight: 500;
+  margin-top: 10px;
+  padding: 10px 32px;
+}
 
 .customSwalBtnRed{
   background-color:rgb(241, 76, 19); 
@@ -332,6 +346,18 @@ input[type="file"] {
   margin: 1.25em auto 0;
   padding-bottom: 10px;
 }
+.custom-modal{
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  margin-left: 100px;
+}
+
+ion-modal ion-backdrop{
+  visibility: hidden;
+}
+
 .swal2-container.swal-shown{
   background-color: #FFF; opacity: 0;
+
 }
