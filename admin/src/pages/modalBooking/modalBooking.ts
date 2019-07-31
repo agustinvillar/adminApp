@@ -65,32 +65,47 @@ export class ModalBookingPage {
 
   }
   cancelBookingTransaction(cal, booking) {
+    if(!this.store.isEditing){
+      const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + cal.id);
 
+      // running the transaction
+         firebase.firestore().runTransaction(t => {
 
-    const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + cal.id);
-
-    firebase.firestore().runTransaction(t => {
-
-      // returning the transaction function
-      return t.get(documentReference.ref)
-        .then(doc => {
-          const calendar = doc.data();
-          let intervals = this.bookingProvider.getIntervalsToCancel(this.store, booking.bookingHour, calendar);
-
-          t.update(documentReference.ref, {
-            intervals: intervals
-          });
-          this.bookingProvider.deleteBooking(booking.id);
-        });
-    }).then(res => {      
-console.log('Transaction completed!');
-
-    },
+                        // returning the transaction function
+          return t.get(documentReference.ref)
+            .then(doc => {
+              let flag = true;
+               const calendar = doc.data();
+               for(let interval of calendar.intervals){
+                 if(interval.time == booking.bookingHour){
+                     flag = false;
+                     interval.qty++;
+                       t.update(documentReference.ref, {
+                          intervals: calendar.intervals
+                      });
+                      this.bookingProvider.cancelBooking(this.booking.id);
+                      }
+                 
+                }
+                if(flag){
+                  throw "reserva no encontrada";
+                }   
+                });                                              
+      }).then(res => {console.log('Transaction completed!');
+     
+      }, 
       err => {
-        console.error(err)
-      }
-    );
-  }
+      console.error(err)}
+      );              
+    }else{
+      let alert = this.alertCtrl.create({
+        title: 'Restuarante en edicion',
+          message: 'Espere un minuto e intente cancelar de nuevo',
+          buttons: ['OK']
+        });
+        return alert.present();
+    }
+ }
 
   // change status to preparando
   eraseBooking() {
