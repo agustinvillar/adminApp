@@ -1,3 +1,4 @@
+import { Order } from './../../models/order';
 import { SettingProvider } from './../../providers/setting/setting';
 import { Component } from '@angular/core';
 import { ReportProvider } from "../../providers/report/report";
@@ -113,7 +114,7 @@ export class HomePage {
       let startHour = new Date().setHours(i, 0, 0, 0);
       let endHour = new Date().setHours(i, 59, 0, 0);
 
-      let ordenes = this.orders.filter(o => o.updatedAt >= startHour && o.updatedAt <= endHour);
+      let ordenes = this.filterOrders(startHour, endHour);
 
       if (type == GRAPH_TYPE.MONEY)
         data.push(this.sumTotal(ordenes));
@@ -135,7 +136,7 @@ export class HomePage {
       let startDay = Date.UTC(today.getFullYear(), today.getMonth(), i, 0, 0, 0, 0);
       let endDay = Date.UTC(today.getFullYear(), today.getMonth(), i, 23, 59, 59, 999);
 
-      let ordenes = this.orders.filter(o => o.updatedAt >= startDay && o.updatedAt <= endDay);
+      let ordenes = this.filterOrders(startDay, endDay);
       if (type == GRAPH_TYPE.MONEY)
         data.push(this.sumTotal(ordenes));
       else
@@ -166,7 +167,7 @@ export class HomePage {
         end = Date.UTC(today.getFullYear(), i - 1, days, 23, 59, 59, 999);
       }
 
-      let ordenes = this.orders.filter(o => o.updatedAt >= start && o.updatedAt <= end);
+      let ordenes = this.filterOrders(start, end);
 
       if (type == GRAPH_TYPE.MONEY)
         data.push(this.sumTotal(ordenes));
@@ -245,5 +246,8 @@ export class HomePage {
   }
   sumQuantity(orders: Order[]): number {
     return orders.length;
+  }
+  filterOrders(start: number, end: number) {
+    return this.orders.filter(o => o.updatedAt >= start && o.updatedAt <= end && o.status == 'servido');
   }
 }
