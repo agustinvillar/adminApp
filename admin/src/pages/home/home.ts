@@ -1,4 +1,3 @@
-import { Order } from './../../models/order';
 import { SettingProvider } from './../../providers/setting/setting';
 import { Component } from '@angular/core';
 import { ReportProvider } from "../../providers/report/report";
