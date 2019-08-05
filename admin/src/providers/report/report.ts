@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
-import { AngularFirestore, AngularFirestoreDocument } from "angularfire2/firestore";
-
+import { AngularFirestore } from "angularfire2/firestore";
+import { Order } from '../../models/order';
+import { Observable } from 'rxjs';
 /*
   Generated class for the ReportProvider provider.
 
@@ -9,9 +10,8 @@ import { AngularFirestore, AngularFirestoreDocument } from "angularfire2/firesto
 */
 @Injectable()
 export class ReportProvider {
-  private storeId: string;
-  private reportDoc: AngularFirestoreDocument<any>;
-  private today = new Date();
+
+  private storeId: any;
 
   constructor(public afs: AngularFirestore) {
 
@@ -19,57 +19,88 @@ export class ReportProvider {
 
   init(storeId) {
     this.storeId = storeId;
-    this.reportDoc = this.afs.doc('reports/' + this.storeId);
   }
 
-  all() {
-    return this.reportDoc.valueChanges();
+
+  getReport(): Observable<any> {
+
+    return new Observable<any>(observer => {
+
+      const currentYear = new Date().getFullYear();
+      //* Miliseconds passed from 1 January 1970 to current year
+      const miliseconds = Date.UTC(currentYear, 0);
+
+      this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId).where('updatedAt', '>=', miliseconds))
+        .valueChanges().subscribe(orders => {
+
+          const today = this.getTotalDays(orders);
+          const thisMonth = this.getTotalMonth(orders);
+          const thisYear = this.getTotalYear(orders);
+          const pendiente = this.getTotalPendientes(orders);
+          const preparando = this.getTotalPreparando(orders);
+          const servido = this.getTotalServido(orders);
+          const cancelado = this.getTotalCancelado(orders);
+          const averange = this.getTotalAvg(orders);
+          const total = this.getTotal(orders);
+
+          let reporte = {
+            today: today,
+            thisMonth: thisMonth,
+            thisYear: thisYear,
+            pendiente: pendiente,
+            preparando: preparando,
+            servido: servido,
+            averange: averange,
+            cancelados: cancelado,
+            total: total,
+            orders: orders
+          }
+
+          observer.next(reporte);
+        });
+    });
   }
-
-  // calculate report for last {number} days
-  getLastDays(reportObject, number) {
-    let year, month, day;
-    let currentDate = new Date();
-    let i = 0;
-    let reports = {};
-
-    while (i < number) {
-      year = currentDate.getFullYear();
-      month = currentDate.getMonth() + 1;
-      day = currentDate.getDate();
-
-      if (reportObject
-        && reportObject.sale
-        && reportObject.sale[year]
-        && reportObject.sale[year][month]
-        && reportObject.sale[year][month][day]
-      ) {
-        reports[year + '/' + month + '/' + day] = reportObject.sale[year][month][day].total;
-      } else {
-        reports[year + '/' + month + '/' + day] = 0;
-      }
-      currentDate.setDate(currentDate.getDate() - 1);
-      i++;
-    }
-
-    return reports;
+  sumOrders(orders: Order[]) {
+    return orders.reduce((sum, current) => sum += current.total, 0);
   }
-
-  // get report for this year
-  getTotalThisYear(reportObject) {
-    return (reportObject &&reportObject.sale && reportObject.sale[this.today.getFullYear()]) ? reportObject.sale[this.today.getFullYear()] : {total: 0};
+  getTotalAvg(orders: Order[]) {
+    return this.sumOrders(orders) / orders.length;
   }
-
-  // get report for this month
-  getTotalThisMonth(reportObject) {
-    let thisYear = this.getTotalThisYear(reportObject);
-
-    return thisYear[this.today.getMonth() + 1] ? thisYear[this.today.getMonth() + 1] : {total: 0};
+  getTotalCancelado(orders: Order[]) {
+    return orders.filter(orden => orden.status == 'cancelado').length;
   }
+  getTotalServido(orders: Order[]) {
+    return orders.filter(orden => orden.status == 'servido').length;
+  }
+  getTotalPreparando(orders: Order[]) {
+    return orders.filter(orden => orden.status == 'preparando').length;
+  }
+  getTotalPendientes(orders: Order[]) {
+    return orders.filter(orden => orden.status == 'pendiente').length;
+  }
+  getTotalYear(orders: Order[]) {
+    return this.sumOrders(orders.filter(orden => orden.status == 'servido'));
+  }
+  getTotalMonth(orders: Order[]) {
 
-  // get report for today
-  getTotalToday(reportObject) {
-    let thisMonth = this.getTotalThisMonth(reportObject);
-    return thisMonth[this.today.getDate()] ? thisMonth[this.today.getDate()] : {total: 0};
+    const month = new Date().getMonth();
+    const year = new Date().getFullYear();
+    const miliseconds = Date.UTC(year, month);
+
+    const filtradas = orders.filter(o => o.updatedAt >= miliseconds && o.status == 'servido');
+    return this.sumOrders(filtradas);
+  }
+  getTotalDays(orders: Order[]) {
+
+    const day = new Date().getDate();
+    const month = new Date().getMonth()
+    const year = new Date().getFullYear();
+    const miliseconds = Date.UTC(year, month, day);
+
+    const filtradas = orders.filter(o => o.updatedAt >= miliseconds && o.status == 'servido');
+    return this.sumOrders(filtradas);
+  }
+  getTotal(orders: Order[]) {
+    return this.sumOrders(orders.filter(o => o.status == 'servido'));
   }
 }

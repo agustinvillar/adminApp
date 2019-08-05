@@ -1,14 +1,13 @@
-
-import { Validators, ValidatorFn, AbstractControl, ControlContainer } from '@angular/forms';
-import { DragulaService } from 'ng2-dragula';
+import { SettingProvider } from './../../providers/setting/setting';
+import { HttpClient } from '@angular/common/http';
+import { mercadoPago, api } from './../../app/app.module';
+import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
-import { Component, ComponentFactoryResolver, ɵConsole } from '@angular/core';
-
+import { Component } from '@angular/core';
 import { NavController, ToastController, AlertController, ModalController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { Store } from "../../models/store";
-import { WheelSelector } from '@ionic-native/wheel-selector';
 import { Events } from 'ionic-angular';
 import { PreviewRestoModalPage } from "../previewRestoModal/previewRestoModal";
 import * as firebase from 'firebase';
@@ -19,8 +18,9 @@ import { FormGroup } from '@angular/forms';
 import { Geolocation } from '@ionic-native/geolocation';
 import { switchAll } from 'rxjs/operators';declare var google: any;
 import moment from 'moment';
-
-
+import { BillingAutorization } from '../../providers/setting/setting';
+import * as firebase from 'firebase';
+declare var google: any;
 
 /*
   Generated class for the LoginPage page.
@@ -37,16 +37,18 @@ export class SettingPage {
   stay: number = 15;
   restaurant: Store;
   isSuper: boolean;
-
+  billingAutorization: BillingAutorization;
+ 
   notificationChange: boolean;
   settingsForm: FormGroup;
   currentClosedDays: string[];
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
-
+  
   constructor(public nav: NavController, public toastCtrl: ToastController, private geolocation: Geolocation,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
-    public formBuilder: FormBuilder, public alertCtrl: AlertController,public modalController: ModalController) {
+    public formBuilder: FormBuilder, public alertCtrl: AlertController,public modalController: ModalController,
+    public http : HttpClient, public settingProvider : SettingProvider) {
 
     this.restaurant = storeProvider.getCurrent();
     this.isSuper = false;
@@ -99,45 +101,48 @@ export class SettingPage {
     this.toggleSecondTime();
     this.toggleTime();
     this.initAcceptedCards();
-
+    this.billingAutorization = BillingAutorization.CHECKING;
+    this.settingProvider.restoGavePermissions(this.restaurant.name).then(res=>{
+      this.billingAutorization = res;
+    });
   }
-  toggleSecondTime() {
-    let secondShift = this.settingsForm.controls.secondShift.value;
-    if (secondShift) {
-      this.settingsForm.removeControl('secondOpen');
-      this.settingsForm.removeControl('secondCloses');
-      this.settingsForm.addControl('secondOpen', new FormControl(this.restaurant.secondOpen, Validators.compose([Validators.required, this.timeValidator()])));
-      this.settingsForm.addControl('secondCloses', new FormControl(this.restaurant.secondCloses, Validators.compose([Validators.required, this.timeValidator()])));
-    } else {
-      this.settingsForm.removeControl('secondOpen');
-      this.settingsForm.removeControl('secondCloses');
-      this.settingsForm.addControl('secondOpen', new FormControl(this.restaurant.secondOpen));
-      this.settingsForm.addControl('secondCloses', new FormControl(this.restaurant.secondCloses));
-    }
-  }
-  toggleTime() {
-    let opens24 = this.settingsForm.controls.open24Hours.value;
-    if (!opens24) {
-      this.settingsForm.removeControl('open');
-      this.settingsForm.removeControl('closes');
-      this.settingsForm.addControl('open', new FormControl(this.restaurant.open, Validators.compose([Validators.required, this.timeValidator()])));
-      this.settingsForm.addControl('closes', new FormControl(this.restaurant.closes, Validators.compose([Validators.required, this.timeValidator()])));
-    } else {
-      this.settingsForm.removeControl('open');
-      this.settingsForm.removeControl('closes');
-      this.settingsForm.addControl('open', new FormControl(this.restaurant.open));
-      this.settingsForm.addControl('closes', new FormControl(this.restaurant.closes));
-    }
-  }
-  initAcceptedCards() {
-    let hasCards: string = this.settingsForm.controls.payMethods.value;
-    if (hasCards && (hasCards.includes('Crédito') || hasCards.includes('Débito'))) {
-      this.settingsForm.removeControl('acceptedCards');
-      this.settingsForm.addControl('acceptedCards', new FormControl(this.restaurant.acceptedCards, Validators.compose([Validators.required, this.emptyValidator()])));
-    } else {
-      this.settingsForm.removeControl('acceptedCards');
-      this.settingsForm.addControl('acceptedCards', new FormControl(this.restaurant.acceptedCards, Validators.compose([this.emptyCards()])));
-    }
+  toggleSecondTime() {	
+    let secondShift = this.settingsForm.controls.secondShift.value;	
+    if (secondShift) {	
+      this.settingsForm.removeControl('secondOpen');	
+      this.settingsForm.removeControl('secondCloses');	
+      this.settingsForm.addControl('secondOpen', new FormControl(this.restaurant.secondOpen, Validators.compose([Validators.required, this.timeValidator()])));	
+      this.settingsForm.addControl('secondCloses', new FormControl(this.restaurant.secondCloses, Validators.compose([Validators.required, this.timeValidator()])));	
+    } else {	
+      this.settingsForm.removeControl('secondOpen');	
+      this.settingsForm.removeControl('secondCloses');	
+      this.settingsForm.addControl('secondOpen', new FormControl(this.restaurant.secondOpen));	
+      this.settingsForm.addControl('secondCloses', new FormControl(this.restaurant.secondCloses));	
+    }	
+  }	
+  toggleTime() {	
+    let opens24 = this.settingsForm.controls.open24Hours.value;	
+    if (!opens24) {	
+      this.settingsForm.removeControl('open');	
+      this.settingsForm.removeControl('closes');	
+      this.settingsForm.addControl('open', new FormControl(this.restaurant.open, Validators.compose([Validators.required, this.timeValidator()])));	
+      this.settingsForm.addControl('closes', new FormControl(this.restaurant.closes, Validators.compose([Validators.required, this.timeValidator()])));	
+    } else {	
+      this.settingsForm.removeControl('open');	
+      this.settingsForm.removeControl('closes');	
+      this.settingsForm.addControl('open', new FormControl(this.restaurant.open));	
+      this.settingsForm.addControl('closes', new FormControl(this.restaurant.closes));	
+    }	
+  }	
+  initAcceptedCards() {	
+    let hasCards: string = this.settingsForm.controls.payMethods.value;	
+    if (hasCards && (hasCards.includes('Crédito') || hasCards.includes('Débito'))) {	
+      this.settingsForm.removeControl('acceptedCards');	
+      this.settingsForm.addControl('acceptedCards', new FormControl(this.restaurant.acceptedCards, Validators.compose([Validators.required, this.emptyValidator()])));	
+    } else {	
+      this.settingsForm.removeControl('acceptedCards');	
+      this.settingsForm.addControl('acceptedCards', new FormControl(this.restaurant.acceptedCards, Validators.compose([this.emptyCards()])));	
+    }	
   }
   cutleryPriceValidator(): ValidatorFn {
     let pattern: RegExp = /^[0-9]+$/;
@@ -576,7 +581,6 @@ checkDays(){
 }
 
   marginTaInfo() {
-    console.log("why am i here?");
     let alert = this.alertCtrl.create({
       message: 'El margen de entrega de Take Away se refiere al tiempo minimo necesario (en minutos) que el restaurante necesita para entregar un pedido. De forma que los clientes no puedan concretar una entrega antes de que haya pasado dicho tiempo',
       buttons: ['OK']
@@ -584,4 +588,18 @@ checkDays(){
     return alert.present();
   }
 
+  autorize_mp() {
+    const app_id = mercadoPago.app_id;
+    const redirect_url = mercadoPago.redirect_url + `?resto_id=${this.restaurant.name}`;
+    const url = `https://auth.mercadopago.com.uy/authorization?client_id=${app_id}&response_type=code&platform_id=mp&redirect_uri=${redirect_url}`;
+    window.open(url);
+    window.onfocus = () => {
+      this.settingProvider.restoGavePermissions(this.restaurant.name).then(res=>{
+        this.billingAutorization = res;
+      });
+    }
+  }
+  getBillingStatus(){
+    return BillingAutorization;
+  }
 }

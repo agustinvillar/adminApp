@@ -142,6 +142,39 @@
             </ion-item>
           </ion-card-content>
         </ion-card>
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="cash" color="primary" style="font-size: 30px;"></ion-icon>
+              Facturación
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+
+            <div *ngIf="this.billingAutorization == this.getBillingStatus().CHECKING">
+              <ion-spinner color="primary" name="bubbles"></ion-spinner>
+              <ion-label style="display: inline;">Buscando permisos en Mercado Pago...</ion-label>
+            </div>
+
+            <div *ngIf="this.billingAutorization == this.getBillingStatus().AUTORIZATION_DENIED">
+              <button ion-button block style="background-color: #00b1ea;height: 60px;" (click)="autorize_mp()">
+                <img src="../../assets/img/logomp.svg" style="width:150px;">
+              </button>
+            </div>
+
+            <div *ngIf="this.billingAutorization == this.getBillingStatus().AUTORIZATION_OK">
+              <ion-icon name="checkmark-circle" color="primary"></ion-icon>
+              <ion-label style="display: inline;">Usted otorgó permisos de facturación desde MercadoPago a Morfi
+              </ion-label>
+            </div>
+
+            <div *ngIf="this.billingAutorization == this.getBillingStatus().NOT_CONNECTION">
+              <ion-icon name="warning" color="primary"></ion-icon>
+              <ion-label style="display: inline;">Hubo un problema, intente mas tarde.</ion-label>
+            </div>
+
+          </ion-card-content>
+        </ion-card>
       </ion-col>
       <ion-col>
         <ion-card>
@@ -239,20 +272,23 @@
                 placeholder="Cantidad de Minutos" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
             </ion-item>
             <ion-item>
+              <ion-label stacked>Margen para entregar Take Away (hora actual + minutos)
+                <ion-icon (click)="marginTaInfo()" name="information-circle"></ion-icon>
+              </ion-label>
+              <ion-input formControlName="takeAwayMargin" type="number" oninput="this.value = Math.abs(this.value)"
+                placeholder="Cantidad de Minutos" (keyup)="setMaxTa(restaurant.takeAwayMargin)"></ion-input>
 
-                <ion-label stacked >Margen para entregar Take Away (hora actual + minutos) <ion-icon (click)="marginTaInfo()" name="information-circle" ></ion-icon>
-                </ion-label>
-                <ion-input formControlName="takeAwayMargin" type="number" oninput="this.value = Math.abs(this.value)"
-                  placeholder="Cantidad de Minutos" (keyup)="setMaxTa(restaurant.takeAwayMargin)"></ion-input>
-
-              </ion-item>
+            </ion-item>
             <ion-item>
-                <label stacked>Tiempo de Estadia Promedio</label>
-                <ion-icon class ="pull-right text-2x" name="ios-add-circle-outline" color="primary" (click)="increment()"></ion-icon>&nbsp;
-                <!-- <input type="text" [(ngModel)]="item.quantity"> -->
-                <span class="pull-right text-12xSec" style ="margin-right: 5px; margin-top: 5px; margin-left: 3px">{{ restaurant.stay }}</span>
-                <ion-icon class ="pull-right text-2x" name="ios-remove-circle-outline" color="primary" (click)="decrement()"></ion-icon>
-           </ion-item>
+              <label stacked>Tiempo de Estadia Promedio</label>
+              <ion-icon class="pull-right text-2x" name="ios-add-circle-outline" color="primary" (click)="increment()">
+              </ion-icon>&nbsp;
+              <!-- <input type="text" [(ngModel)]="item.quantity"> -->
+              <span class="pull-right text-12xSec"
+                style="margin-right: 5px; margin-top: 5px; margin-left: 3px">{{ restaurant.stay }}</span>
+              <ion-icon class="pull-right text-2x" name="ios-remove-circle-outline" color="primary"
+                (click)="decrement()"></ion-icon>
+            </ion-item>
             <ion-item *ngIf="!settingsForm.controls.open24Hours.value && !settingsForm.controls.secondShift.value">
               <ion-label (click)="this.settingsForm.controls.secondShift.value = true;this.toogleSecondTime();">
                 <p style="color: orangered; margin: 0px 0px;">Agregar segundo horario</p>
@@ -269,7 +305,8 @@
             </ion-item>
             <ion-item *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value">
               <ion-label floating>Segunda hora de Cierre </ion-label>
-              <ion-input formControlName="secondCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text"></ion-input>
+              <ion-input formControlName="secondCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+              </ion-input>
             </ion-item>
           </ion-card-content>
         </ion-card>
@@ -294,7 +331,8 @@
             </ion-item>
             <ion-item>
               <ion-label floating>Métodos de Pago</ion-label>
-              <ion-select formControlName="payMethods" multiple="true" okText="Ok" cancelText="Cancelar" (ionChange)="initAcceptedCards()">
+              <ion-select formControlName="payMethods" multiple="true" okText="Ok" cancelText="Cancelar"
+                (ionChange)="initAcceptedCards()">
                 <ion-option>Efectivo</ion-option>
                 <ion-option>Crédito</ion-option>
                 <ion-option>Débito</ion-option>
