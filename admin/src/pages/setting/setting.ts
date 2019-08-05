@@ -10,17 +10,16 @@ import { UserProvider } from "../../providers/user/user";
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import { PreviewRestoModalPage } from "../previewRestoModal/previewRestoModal";
-import * as firebase from 'firebase';
 import { HomePage } from '../home/home';
 import Swal from 'sweetalert2';
 declare let swal: any;
 import { FormGroup } from '@angular/forms';
 import { Geolocation } from '@ionic-native/geolocation';
-import { switchAll } from 'rxjs/operators';declare var google: any;
+import { switchAll } from 'rxjs/operators';
+declare var google: any;
 import moment from 'moment';
 import { BillingAutorization } from '../../providers/setting/setting';
 import * as firebase from 'firebase';
-declare var google: any;
 
 /*
   Generated class for the LoginPage page.
