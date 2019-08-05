@@ -10,6 +10,9 @@ import { OrderPage } from '../order/order';
 import { Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { mercadoPago } from '../../app/app.module';
+import { TablesPage } from '../tables/tables';
+import { ModalBookingPage } from '../modalBooking/modalBooking';
+import { Bookings } from '../../models/bookings';
 
 /*
  Generated class for the LoginPage page.

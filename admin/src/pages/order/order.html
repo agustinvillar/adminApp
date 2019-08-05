@@ -53,6 +53,7 @@
                           <div class="cardDiv" >
                               <div class="padding-xs">
                                 <h4 ion-text color="primary">#{{ order.orderNumber }}</h4>
+                                <h4  *ngIf="order.address!='Take Away'" ion-text color="primary" style="float:left;">Mesa: {{ order.address }}</h4>
                                 <h4  ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
                                 <ion-item *ngFor="let item of order.items" >
                                     <div >
@@ -92,6 +93,7 @@
                               <div class="padding-xs">
 
                                 <h4 ion-text color="primary">#{{ order.orderNumber }}</h4>
+                                <h4  *ngIf="order.address!='Take Away'" ion-text color="primary" style="float:left;">Mesa: {{ order.address }}</h4>
                                 <h4  ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
                                 <ion-item *ngFor="let item of order.items">
                                     <div >
@@ -129,6 +131,7 @@
                               <div class="padding-xs">
                                
                                 <h4 ion-text color="primary">#{{ order.orderNumber }}</h4>
+                                <h4  *ngIf="order.address!='Take Away'" ion-text color="primary" style="float:left;">Mesa: {{ order.address }}</h4>
                                 <h4  ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
                                 <ion-item *ngFor="let item of order.items">
                                     <div >
@@ -168,6 +171,7 @@
                                 <div class="padding-xs">
                                  
                                   <h4 ion-text color="primary">#{{ order.orderNumber }}</h4>
+                                  <h4  *ngIf="order.address!='Take Away'" ion-text color="primary" style="float:left;">Mesa: {{ order.address }}</h4>
                                   <h4  ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
                                  
                                   <ion-item *ngFor="let item of order.items">

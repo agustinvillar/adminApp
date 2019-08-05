@@ -19,6 +19,7 @@
     "@angular/platform-browser": "5.0.0",
     "@angular/platform-browser-dynamic": "5.0.0",
     "@angular/tsc-wrapped": "^4.4.6",
+    "@ionic-native/calendar": "^5.9.0",
     "@ionic-native/core": "4.3.3",
     "@ionic-native/geolocation": "^4.15.0",
     "@ionic-native/native-geocoder": "^4.15.0",
@@ -27,6 +28,7 @@
     "@ionic-native/wheel-selector": "^4.20.0",
     "@ionic/app-scripts": "^3.2.4",
     "@ionic/storage": "2.1.3",
+    "@sweetalert2/ngx-sweetalert2": "^5.1.0",
     "angularfire2": "^5.0.0-rc.6",
     "autoprefixer": "^7.1.6",
     "brmasker-ionic-3": "^1.6.3",
@@ -35,6 +37,7 @@
     "cordova-browser": "5.0.4",
     "cordova-ios": "5.0.1",
     "cordova-plugin-add-swift-support": "^1.7.1",
+    "cordova-plugin-calendar": "5.1.4",
     "cordova-plugin-compat": "^1.2.0",
     "cordova-plugin-console": "^1.0.5",
     "cordova-plugin-device": "^1.1.4",
@@ -84,7 +87,7 @@
       "ionic-plugin-keyboard": {},
       "cordova-plugin-geolocation": {},
       "cordova-plugin-nativegeocoder": {},
-      "cordova-wheel-selector-plugin": {}
+      "cordova-plugin-calendar": {}
     },
     "platforms": [
       "browser"

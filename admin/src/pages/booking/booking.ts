@@ -5,6 +5,7 @@ import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
 import { mercadoPago } from '../../app/app.module';
+import { ModalmanualbookingPage } from '../modalmanualbooking/modalmanualbooking';
 
 /*
   Generated class for the LoginPage page.
@@ -42,6 +43,11 @@ export class BookingPage {
   viewBooking(booking) {
     let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking});
     modal.present();
+  }
+
+  viewManualBooking(booking){
+    let modal2 = this.modalCtrl.create(ModalmanualbookingPage, {booking: booking}, {cssClass: 'custom-modal'});
+    modal2.present();
   }
 
   // show options

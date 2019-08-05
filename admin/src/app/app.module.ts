@@ -65,6 +65,8 @@ import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { SettingPage } from '../pages/setting/setting';
 import { ExtraPage } from '../pages/extra/extra';
 import { AvailabilityPage } from '../pages/availability/availability';
+import { CommonCodeProvider } from '../providers/common-code/common-code';
+import { ModalmanualbookingPage } from '../pages/modalmanualbooking/modalmanualbooking';
 import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewRestoModal';
 // end import pages
 
@@ -122,6 +124,7 @@ import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewResto
     SettingPage,
     ExtraPage,
     AvailabilityPage,
+    ModalmanualbookingPage,
     PreviewRestoModalPage
     /* import pages */
   ],
@@ -161,6 +164,7 @@ import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewResto
     SettingPage,
     ExtraPage,
     AvailabilityPage,
+    ModalmanualbookingPage,
     PreviewRestoModalPage
     /* import pages */
   ],
@@ -187,6 +191,7 @@ import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewResto
     ExtraProvider,
     NativeGeocoder,
     DragulaService,
+    CommonCodeProvider,
     NotificationBadgesProvider,
 
     /* import services */

@@ -10,8 +10,13 @@ import { UserProvider } from "../../providers/user/user";
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import { PreviewRestoModalPage } from "../previewRestoModal/previewRestoModal";
+import * as firebase from 'firebase';
+import { HomePage } from '../home/home';
+import Swal from 'sweetalert2';
+declare let swal: any;
 import { FormGroup } from '@angular/forms';
 import { Geolocation } from '@ionic-native/geolocation';
+import { switchAll } from 'rxjs/operators';declare var google: any;
 import moment from 'moment';
 import { BillingAutorization } from '../../providers/setting/setting';
 import * as firebase from 'firebase';
@@ -36,7 +41,7 @@ export class SettingPage {
  
   notificationChange: boolean;
   settingsForm: FormGroup;
-  currentClosedDays: string;
+  currentClosedDays: string[];
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
   
@@ -83,12 +88,14 @@ export class SettingPage {
       isCeliac: new FormControl(this.restaurant.isCeliac),
       closedDay: new FormControl(this.restaurant.closedDay),
       isTakeAway: new FormControl(this.restaurant.isTakeAway),
+      services: new FormControl(this.restaurant.services),
+      secondOpen: new FormControl(this.restaurant.secondOpen),
+      secondCloses: new FormControl(this.restaurant.secondCloses),
       isDiabetic: new FormControl(this.restaurant.isDiabetic),
       open24Hours: new FormControl(this.restaurant.open24Hours),
       isHyperTense: new FormControl(this.restaurant.isHyperTense),
       publicInPlace: new FormControl(this.restaurant.publicInPlace),
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
-      services : new FormControl(this.restaurant.services),
     });
     this.toggleCutlery();
     this.toggleSecondTime();
@@ -154,12 +161,12 @@ export class SettingPage {
       this.settingsForm.addControl('cutleryPrice', new FormControl(this.restaurant.culteryPrice));
     }
   }
-  emptyCards(){	
-    //Validates input has letters	
-    let pattern: RegExp = /^$/	
-    return (control: AbstractControl): { [key: string]: any } => {	
-      return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };	
-    };	
+  emptyCards(){
+    //Validates input has letters
+    let pattern: RegExp = /^$/
+    return (control: AbstractControl): { [key: string]: any } => {
+      return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };
+    };
 }
   onlyLetters(): ValidatorFn {
     //Validates input has letters
@@ -227,9 +234,9 @@ export class SettingPage {
       this.restaurant.openTableMargin = controls.openTableMargin.value;
       this.restaurant.takeAwayMargin = controls.takeAwayMargin.value;
       this.restaurant.allowNotifications = controls.allowNotifications.value;
-      this.restaurant.services = controls.services.value;	
-      this.restaurant.secondShift = controls.secondShift.value;	
-      this.restaurant.secondOpen = controls.secondOpen.value;	
+      this.restaurant.services = controls.services.value;
+      this.restaurant.secondShift = controls.secondShift.value;
+      this.restaurant.secondOpen = controls.secondOpen.value;
       this.restaurant.secondCloses = controls.secondCloses.value;
     }
     else if (!controls.name.valid)
@@ -264,15 +271,15 @@ export class SettingPage {
       throw 'Ambiente no es válido';
     else if (!controls.openTableMargin.valid)
       throw 'Margen de Apertura de Mesa no es válida';
-      else if (!controls.services.valid)	
-      throw 'Servicios no son válidos';	
-    else if (!controls.secondShift.valid)	
-      throw 'Segundo horario no es válido'	
-    else if (!controls.secondOpen.valid)	
-      throw 'Ingrese un horario de segunda apertura de válida'	
-    else if (!controls.secondCloses.valid)	
-      throw 'Ingrese un horario de segundo cierre válido'	
-    else	
+      else if (!controls.services.valid)
+      throw 'Servicios no son válidos';
+    else if (!controls.secondShift.valid)
+      throw 'Segundo horario no es válido'
+    else if (!controls.secondOpen.valid)
+      throw 'Ingrese un horario de segunda apertura de válida'
+    else if (!controls.secondCloses.valid)
+      throw 'Ingrese un horario de segundo cierre válido'
+    else
       throw 'Algun dato no es valido';
   }
   preview() {
@@ -337,9 +344,7 @@ export class SettingPage {
 checkClosedDaysAndGeneratArray() {
     this.closedDaysArray = [];
     if (this.restaurant.closedDay) {
-      let string = this.restaurant.closedDay.replace(/\s/g, "");
-      let array = string.split(',');
-      for(let day of array){
+      for(let day of this.restaurant.closedDay){
         switch(day) {
           case "Lunes": {
             this.closedDaysArray.push(1);
@@ -371,71 +376,96 @@ checkClosedDaysAndGeneratArray() {
           }
       }
     }
-    
+
   }
 }
-
-  // save form
-  save() {
-    try {
-      this.validateForm();
-    } catch (error) {
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
-      });
-      return alert.present();
-    }
-    if (this.currentClosedDays != this.restaurant.closedDay) {
-      this.checkClosedDaysAndGeneratArray();
-      this.generateNewClosedDays();
-    }
-    try {
-      let geocoder = new google.maps.Geocoder();
-      let dirToQuery = this.restaurant.address + ',' + this.restaurant.city;
-      if (geocoder) {
-        geocoder.geocode({ 'address': dirToQuery }, (result, status) => {
-          if (status == "OK") {
-            this.restaurant.lat = result[0].geometry.location.lat();
-            this.restaurant.long = result[0].geometry.location.lng();
-          }
-        });
-      }
-    } catch (error) {
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
-      });
-      return alert.present();
-    }
-    if (this.validateDates()) {
-       if(this.currentClosedDays != this.restaurant.closedDay){
-          this.checkClosedDaysAndGeneratArray();
-          this.generateNewClosedDays();
-          this.currentClosedDays = this.restaurant.closedDay;
-        }
-      this.storeProvider.update(this.restaurant);
-      if (this.notificationChange != this.restaurant.allowNotifications) {
-        this.events.publish('notiAllowChange');
-      }
-      let toast = this.toastCtrl.create({
-        message: 'Cambios Guardados!',
-        duration: 3000,
-        position: 'middle'
-      });
-      toast.present();
-    } else {
-      let alert = this.alertCtrl.create({
-        message: "Los intervalos de horarios ingresados no son validos",
-        buttons: ['OK']
-      });
-      alert.present();
-    }
+save() {
+  try {
+    this.validateForm();
+  } catch (error) {
+    let alert = this.alertCtrl.create({
+      message: error,
+      buttons: ['OK']
+    });
+    return alert.present();
   }
-  validateDates() {
-    if (!this.restaurant.open24Hours) {
-      if (this.restaurant.secondShift) {
+  if (this.currentClosedDays != this.restaurant.closedDay) {
+    this.checkClosedDaysAndGeneratArray();
+    this.generateNewClosedDays();
+  }
+  try {
+    let geocoder = new google.maps.Geocoder();
+    let dirToQuery = this.restaurant.address + ',' + this.restaurant.city;
+    if (geocoder) {
+      geocoder.geocode({ 'address': dirToQuery }, (result, status) => {
+        if (status == "OK") {
+          this.restaurant.lat = result[0].geometry.location.lat();
+          this.restaurant.long = result[0].geometry.location.lng();
+        }
+      });
+    }
+  } catch (error) {
+    let alert = this.alertCtrl.create({
+      message: error,
+      buttons: ['OK']
+    });
+    return alert.present();
+  }
+  if(this.settingsForm.controls.closedDay.value.length != 7){
+    if (this.validateDates()) {
+      if(this.currentClosedDays != this.restaurant.closedDay){
+         this.checkClosedDaysAndGeneratArray();
+         this.generateNewClosedDays();
+         this.currentClosedDays = this.restaurant.closedDay;
+       }
+     this.storeProvider.update(this.restaurant);
+     if (this.notificationChange != this.restaurant.allowNotifications) {
+       this.events.publish('notiAllowChange');
+     }
+     let toast = this.toastCtrl.create({
+       message: 'Cambios Guardados!',
+       duration: 3000,
+       position: 'middle'
+     });
+     toast.present();
+   } else {
+     let alert = this.alertCtrl.create({
+       message: "Los intervalos de horarios ingresados no son validos",
+       buttons: ['OK']
+     });
+     alert.present();
+   }
+  }else{
+    console.log("hello");
+    let alert = this.alertCtrl.create({
+      message: "No puede seleccionar todos los dias como cerrados",
+      buttons: ['OK']
+    });
+    alert.present();
+  }
+  
+}
 
+checkDays(){
+  if(this.settingsForm.controls.closedDay.value.length == 7){
+    console.log("helloooo");
+    Swal.fire({
+      title: '<strong>Error en dias de cierre</strong>',
+      type: 'error',
+      html:'No se pueden seleccionar todos los dias de la semana!. Por favor modifique los parametros'+
+      '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnAccept");
+    btn.addEventListener("click", (e:Event) => {
+      Swal.close();
+    });
+  }
+}
+  validateDates(){
+    if(!this.restaurant.open24Hours){
+      if(this.restaurant.secondShift){
         let firstOpen = this.restaurant.open;
         let firstCloses = this.restaurant.closes;
         let secondOpen = this.restaurant.secondOpen;
@@ -444,7 +474,7 @@ checkClosedDaysAndGeneratArray() {
           return secondOpen < secondCloses && secondCloses < firstOpen && secondOpen > firstCloses;
         }else if(secondOpen < firstOpen){
           this.restaurant.secondOpen = this.restaurant.open;
-          this.restaurant.secondCloses = this.restaurant.closes; 
+          this.restaurant.secondCloses = this.restaurant.closes;
           this.restaurant.open = secondOpen;
           this.restaurant.closes = secondCloses;
           return firstOpen < firstCloses && secondOpen < secondCloses && secondCloses < firstOpen;
@@ -452,15 +482,13 @@ checkClosedDaysAndGeneratArray() {
           return secondOpen < secondCloses && firstOpen < firstCloses && secondCloses < firstOpen
         }else if(secondCloses < secondOpen){
           return firstOpen < firstCloses && secondCloses < firstOpen && firstCloses < secondOpen;
-        }else{ 
+        }else{
           return firstOpen < firstCloses && secondOpen > firstCloses && secondCloses > secondOpen;
         }
       }
       return true;
-    }
-    return true;
+    }return true;
   }
-
   // choose file for upload
   chooseFile() {
     document.getElementById('file').click();
