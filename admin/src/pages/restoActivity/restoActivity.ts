@@ -35,7 +35,8 @@ export class RestoActivityPage {
 
 
   constructor(public nav: NavController, public tableMovementsProvider: TableMovementsProvider,
-    public modalCtrl: ModalController,public events: Events, public userProvider: UserProvider) {
+    public modalCtrl: ModalController,public events: Events, public userProvider: UserProvider,
+    public settingProvider: SettingProvider) {
       events.subscribe('restostatus', (restostatus) =>{
         if(restostatus == false){
           this.userProvider.logout();
