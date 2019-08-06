@@ -35,6 +35,7 @@ import { SplashScreen } from '@ionic-native/splash-screen';
 import { SettingProvider } from '../providers/setting/setting';
 import Swal from 'sweetalert2';
 import { RegisterPage } from '../pages/register/register';
+import { PruebaPage } from '../pages/prueba/prueba';
 // end import pages
 @Component({
   templateUrl: 'app.html',
@@ -223,6 +224,10 @@ export class MyApp {
             events.subscribe('restostatus', (restostatus) =>{
               if(restostatus == false){
                 this.userProvider.logout();
+                this.user = null;
+                this.restaurant = null;
+                this.resto = null;
+                this.nav.push(LoginPage);
                 Swal.fire({
                   type: 'info',
                   title: 'Problema con Base de Datos' ,
