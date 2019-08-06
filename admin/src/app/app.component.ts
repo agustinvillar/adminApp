@@ -166,6 +166,10 @@ export class MyApp {
             events.subscribe('restostatus', (restostatus) =>{
               if(restostatus == false){
                 this.userProvider.logout();
+                this.user = null;
+              this.restaurant = null;
+              this.resto = null;
+              this.nav.push(LoginPage);
                 Swal.fire({
                   type: 'info',
                   title: 'Problema con Base de Datos' ,
@@ -191,6 +195,10 @@ export class MyApp {
               events.subscribe('restostatus', (restostatus) =>{
                 if(restostatus == false){
                   this.userProvider.logout();
+                  this.user = null;
+                this.restaurant = null;
+                this.resto = null;
+                this.nav.push(LoginPage);
                   Swal.fire({
                     type: 'info',
                     title: 'Problema con Base de Datos' ,
