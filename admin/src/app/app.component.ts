@@ -1,3 +1,4 @@
+import { SettingProvider, BillingAutorization } from './../providers/setting/setting';
 import { Component } from '@angular/core';
 import { Platform, AlertController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
@@ -33,10 +34,12 @@ import { AvailabilityPage } from '../pages/availability/availability';
 import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { SettingProvider } from '../providers/setting/setting';
-import Swal from 'sweetalert2';
 import { RegisterPage } from '../pages/register/register';
 import { PruebaPage } from '../pages/prueba/prueba';
+import { mercadoPago } from './app.module';
+import Swal from 'sweetalert2'
 // end import pages
+
 @Component({
   templateUrl: 'app.html',
   queries: {
@@ -247,8 +250,20 @@ export class MyApp {
               }
             });
               //subscribes normal user to notifications and initializes badges
-
           }
+
+          this.events.subscribe('mercadopago', (res) => {
+            const status: BillingAutorization = res;
+            if (status == BillingAutorization.AUTORIZATION_DENIED) {
+              Swal.fire({
+                allowOutsideClick : false,
+                html : "<img src='../assets/img/logomp.svg'><p style='font-size:20px'>Por favor, recuerda otorgarnos permisos de pago en Mercado Pago</p>",
+                backdrop : "rgb(0, 158, 227)"
+              }).then(()=> {
+                this.nav.setRoot(SettingPage);
+              });
+            }
+          });
 
         } else if (user === false) {
           this.unSubNoti();

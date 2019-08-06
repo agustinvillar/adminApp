@@ -25,7 +25,7 @@ export class Store {
   closesDay?: number;
   openNight?: number;
   closesNight?: number;
-  closedDay?: string;
+  closedDay?: string[];
   itemCount?: number;
   photo?: string;
   stay: number;
@@ -61,9 +61,10 @@ export class Store {
   description?:string;
   services: Array<string>;
   allowNotifications?:boolean;
-  updatedAt: number;
+  updatedAt?: number;
   isEditing?:boolean;
   takeAwayMargin?: number;
+  inProduction?:boolean;
 
   constructor() {
   }
