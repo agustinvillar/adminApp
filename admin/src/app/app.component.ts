@@ -26,11 +26,15 @@ import { LoginPage } from "../pages/login/login";
 import { SuperLoginPage } from "../pages/superLogin/superLogin";
 import { SettingPage } from '../pages/setting/setting';
 import { User } from "../models/user";
+import { BehaviorSubject } from "rxjs/BehaviorSubject";
 import { Events } from 'ionic-angular';
 import { Store } from '../models/store';
 import { AvailabilityPage } from '../pages/availability/availability';
 import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
 import { SplashScreen } from '@ionic-native/splash-screen';
+import { SettingProvider } from '../providers/setting/setting';
+import Swal from 'sweetalert2';
+import { RegisterPage } from '../pages/register/register';
 // end import pages
 @Component({
   templateUrl: 'app.html',
@@ -43,6 +47,7 @@ export class MyApp {
   public firstLoad: boolean;
   public rootPage: any;
   public nav: any;
+  authenticated = new BehaviorSubject(null);
   public notiSubcriber: any;
   public user: User;
   public resto: any;
@@ -112,10 +117,10 @@ export class MyApp {
               public afAuth: AngularFireAuth, public userProvider: UserProvider,
               public notificationProvider: NotificationProvider,public storeProvider: StoreProvider,
               public orderProvider: OrderProvider,public notificationBadgesProvider: NotificationBadgesProvider,
-              public tableMovementsProvider: TableMovementsProvider,public bookingProvider: BookingProvider) {
+              public tableMovementsProvider: TableMovementsProvider,public bookingProvider: BookingProvider,
+              public settingsProvider: SettingProvider) {
 
     platform.ready().then(() => {
-
       // Okay, so the platform is ready and our plugins are available.
       // Here you can do any higher level native things you might need.
       this.firstLoad = true;
@@ -153,30 +158,91 @@ export class MyApp {
           this.user = user;
           console.log("es admin posta ", this.user.isSuperUser);
           if (user.isSuperUser){
-            this.nav.setRoot(SuperLoginPage);
+            this.settingsProvider.adminStatus();
+            events.subscribe('restostatus', (restostatus) =>{
+              if(restostatus == false){
+                this.userProvider.logout();
+                Swal.fire({
+                  type: 'info',
+                  title: 'Problema con Base de Datos' ,
+                  html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
+                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                  showCancelButton: false,
+                  showConfirmButton: false,
+                });
+                let btn3 = document.getElementById("btnGiveOptionsAccept");
+                btn3.addEventListener("click", (e:Event) => {
+                  Swal.close();
+                });
+              }
+              else{
+                this.nav.setRoot(SuperLoginPage);
+              }
+            });
+
           }
           else{
             if(user.firstLogin){
-              let alert = this.alertCtrl.create({
-                title: 'Completar Registro',
-                subTitle: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!',
-                buttons: [
-                  {
-                    text: 'OK',
-                    handler: data => {
-                      this.subNoti();
-                      this.nav.setRoot(SettingPage);
-                      this.userProvider.setNotFirstLogin(user);
-                    }
-                  }
-                ]
+              this.settingsProvider.adminStatus();
+              events.subscribe('restostatus', (restostatus) =>{
+                if(restostatus == false){
+                  this.userProvider.logout();
+                  Swal.fire({
+                    type: 'info',
+                    title: 'Problema con Base de Datos' ,
+                    html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
+                    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                    showCancelButton: false,
+                    showConfirmButton: false,
+                  });
+                  let btn3 = document.getElementById("btnGiveOptionsAccept");
+                  btn3.addEventListener("click", (e:Event) => {
+                    Swal.close();
+                  });
+                }
+                else{
+                  let alert = this.alertCtrl.create({
+                    title: 'Completar Registro',
+                    subTitle: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!',
+                    buttons: [
+                      {
+                        text: 'OK',
+                        handler: data => {
+                          this.subNoti();
+                          this.nav.setRoot(SettingPage);
+                          this.userProvider.setNotFirstLogin(user);
+                        }
+                      }
+                    ]
+                  });
+                  alert.present();
+                }
               });
-              alert.present();
-
             }
+            this.settingsProvider.adminStatus();
+            events.subscribe('restostatus', (restostatus) =>{
+              if(restostatus == false){
+                this.userProvider.logout();
+                Swal.fire({
+                  type: 'info',
+                  title: 'Problema con Base de Datos' ,
+                  html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
+                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                  showCancelButton: false,
+                  showConfirmButton: false,
+                });
+                let btn3 = document.getElementById("btnGiveOptionsAccept");
+                btn3.addEventListener("click", (e:Event) => {
+                  Swal.close();
+                });
+              }
+              else{
+                this.userLoginSubscribeNotificationsAndBadges();
+                this.nav.setRoot(RestoActivityPage);
+              }
+            });
               //subscribes normal user to notifications and initializes badges
-            this.userLoginSubscribeNotificationsAndBadges();
-            this.nav.setRoot(RestoActivityPage);
+
           }
 
         } else if (user === false) {
