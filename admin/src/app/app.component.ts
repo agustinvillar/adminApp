@@ -1,9 +1,9 @@
+import { SearchPage } from './../pages/search/search';
 import { Component } from '@angular/core';
 import { Platform, AlertController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION } from "../providers/constants";
-
 
 // import providers
 import { AngularFireAuth } from "angularfire2/auth/auth";
@@ -31,6 +31,7 @@ import { Store } from '../models/store';
 import { AvailabilityPage } from '../pages/availability/availability';
 import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
 import { SplashScreen } from '@ionic-native/splash-screen';
+
 // end import pages
 @Component({
   templateUrl: 'app.html',
@@ -62,6 +63,12 @@ export class MyApp {
       icon: 'ios-home-outline',
       count: 0,
       component: HomePage
+    },
+    {
+      title: 'Buscador',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: SearchPage
     },
     {
       title: 'Calendario de Restaurante',
@@ -108,11 +115,11 @@ export class MyApp {
     // import menu
   ];
 
-  constructor(platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,public events: Events,
-              public afAuth: AngularFireAuth, public userProvider: UserProvider,
-              public notificationProvider: NotificationProvider,public storeProvider: StoreProvider,
-              public orderProvider: OrderProvider,public notificationBadgesProvider: NotificationBadgesProvider,
-              public tableMovementsProvider: TableMovementsProvider,public bookingProvider: BookingProvider) {
+  constructor(platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public alertCtrl: AlertController, public events: Events,
+    public afAuth: AngularFireAuth, public userProvider: UserProvider,
+    public notificationProvider: NotificationProvider, public storeProvider: StoreProvider,
+    public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider,
+    public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider) {
 
     platform.ready().then(() => {
 
@@ -134,7 +141,7 @@ export class MyApp {
         this.userLoginSubscribeNotificationsAndBadges();
       });
       events.subscribe('notiAllowChange', () => {
-  this.checkIfUserAllowsNotifications();
+        this.checkIfUserAllowsNotifications();
       })
 
       // listen for auth change
@@ -152,11 +159,11 @@ export class MyApp {
         } else if (user) {
           this.user = user;
           console.log("es admin posta ", this.user.isSuperUser);
-          if (user.isSuperUser){
+          if (user.isSuperUser) {
             this.nav.setRoot(SuperLoginPage);
           }
-          else{
-            if(user.firstLogin){
+          else {
+            if (user.firstLogin) {
               let alert = this.alertCtrl.create({
                 title: 'Completar Registro',
                 subTitle: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!',
@@ -174,7 +181,7 @@ export class MyApp {
               alert.present();
 
             }
-              //subscribes normal user to notifications and initializes badges
+            //subscribes normal user to notifications and initializes badges
             this.userLoginSubscribeNotificationsAndBadges();
             this.nav.setRoot(RestoActivityPage);
           }
@@ -187,35 +194,35 @@ export class MyApp {
     });
   }
 
-  userLoginSubscribeNotificationsAndBadges(){
+  userLoginSubscribeNotificationsAndBadges() {
     this.events.subscribe("updateMyBadges", res => {
       this.updateBadge(res);
     });
   }
 
-  checkIfUserAllowsNotifications(){
+  checkIfUserAllowsNotifications() {
     this.storeProvider.get(this.user.storeId).take(1).subscribe(resto => {
-       this.resto = resto;
-      if(this.resto.allowNotifications){
-           this.subNoti();
-       }else{
-           this.unSubNoti();
-       }
+      this.resto = resto;
+      if (this.resto.allowNotifications) {
+        this.subNoti();
+      } else {
+        this.unSubNoti();
+      }
     });
   }
 
-// returns the index of the menu page
-  findIndexOfPage(pageName){
-    return this.pages.map(function(page) {return page.component; }).indexOf(pageName);
+  // returns the index of the menu page
+  findIndexOfPage(pageName) {
+    return this.pages.map(function (page) { return page.component; }).indexOf(pageName);
   }
 
-//listens for changes in the providers of order,tablemovment, and booking to update notification badge
+  //listens for changes in the providers of order,tablemovment, and booking to update notification badge
 
 
-  updateBadge(x){
+  updateBadge(x) {
     this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
-    this.pages[this.findIndexOfPage(RestoActivityPage)].count= x.tableActivity;
-    this.pages[this.findIndexOfPage(BookingPage)].count= x.bookings;
+    this.pages[this.findIndexOfPage(RestoActivityPage)].count = x.tableActivity;
+    this.pages[this.findIndexOfPage(BookingPage)].count = x.bookings;
   }
 
   // subscribe for notifications
@@ -232,13 +239,13 @@ export class MyApp {
         // show the notifications
         let timerCountDown = this.timerCount;
         let countdown = setInterval(function () {
-        	if (timerCountDown > 0) {
-        		timerCountDown--;
-        	} else {
-        		clearInterval(countdown);
-        		 alert.dismiss();
-             isShowing = false;
-        	}
+          if (timerCountDown > 0) {
+            timerCountDown--;
+          } else {
+            clearInterval(countdown);
+            alert.dismiss();
+            isShowing = false;
+          }
         }, 1000);
 
         alert = this.alertCtrl.create({
@@ -282,10 +289,10 @@ export class MyApp {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario
 
-    if(page==this.pages[this.findIndexOfPage(RestoActivityPage)]){
+    if (page == this.pages[this.findIndexOfPage(RestoActivityPage)]) {
       this.notificationBadgesProvider.resetActivity()
       page.count = 0;
-    }else  if(page==this.pages[this.findIndexOfPage(BookingPage)]){
+    } else if (page == this.pages[this.findIndexOfPage(BookingPage)]) {
       this.notificationBadgesProvider.resetBookings();
       page.count = 0;
     }

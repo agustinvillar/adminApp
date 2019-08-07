@@ -16,102 +16,85 @@ export class TableMovementsProvider {
   private tableOpeningFamilyArray: Array<TableOpeningFamily>;
   private tableMomvementFamilySubscription: Subscription;
   tablesOpening: Observable<TableOpening>;
-  selectedTableOpening : TableOpening;
+  selectedTableOpening: TableOpening;
 
 
-  constructor(public afs: AngularFirestore, public orderProvider: OrderProvider,public events: Events) {
+  constructor(public afs: AngularFirestore, public orderProvider: OrderProvider, public events: Events) {
     this.tableOpeningCollection = [];
   }
 
   // find orders by userId, sort by created time
   init(storeId) {
     this.storeId = storeId;
-     this.tableOpeningFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
-    ref => ref.where('storeId', '==', storeId).orderBy('createdAt', 'desc'));
+    this.tableOpeningFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
+      ref => ref.where('storeId', '==', storeId).orderBy('createdAt', 'desc'));
     this.all().subscribe(movements => {
       this.tableOpeningFamilyArray = movements;
-      this.events.publish('LoadedAllTableMovements',this.tableOpeningFamilyArray);
+      this.events.publish('LoadedAllTableMovements', this.tableOpeningFamilyArray);
     });
   }
 
-  getFamilyInitiated(){
+  getFamilyInitiated() {
     return this.tableOpeningFamilyArray;
   }
 
-
-
-  //create new booking
-  // registerTableOpening(store: Store, bookingId: string, tableNumber : number, guestQuantity: number, observations: string) {
-  //   let now = moment();
-  //   let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-  //   this.afs.collection<TableOpening>('tableOpenings').add({
-  //     userId: this.userId,
-  //     storeId: store.id,
-  //     bookingId: bookingId,
-  //     tableNumber: tableNumber,
-  //     guestQuantity: guestQuantity,
-  //     bookingObservations: observations,
-  //     openedAt: createdAt
-  //   });
-  // }
-
-    changeTableNumberInFamily(tableOpeningFamily:TableOpeningFamily){
-    for(var i= 0; i<tableOpeningFamily.tableOpenings.length;i++){
-      this.updateToTable(tableOpeningFamily.tableOpenings[i].tableOpeningId,tableOpeningFamily.tableNumberId);
+  changeTableNumberInFamily(tableOpeningFamily: TableOpeningFamily) {
+    for (var i = 0; i < tableOpeningFamily.tableOpenings.length; i++) {
+      this.updateToTable(tableOpeningFamily.tableOpenings[i].tableOpeningId, tableOpeningFamily.tableNumberId);
     }
-    }
+  }
 
-    getTableMovementsFromFamily(tableOpeningFamily:TableOpeningFamily){
-      tableOpeningFamily.tableOpeningsDetails = [];
-     for(var i= 0; i<tableOpeningFamily.tableOpenings.length;i++){
-      this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).take(1).subscribe( res => {
+  getTableMovementsFromFamily(tableOpeningFamily: TableOpeningFamily) {
+    tableOpeningFamily.tableOpeningsDetails = [];
+    for (var i = 0; i < tableOpeningFamily.tableOpenings.length; i++) {
+      this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).take(1).subscribe(res => {
         this.tableMomvementFamilySubscription = this.orderProvider.getOrdersForTable(res).take(1).subscribe(orders => {
           res.orders = orders;
         });
         tableOpeningFamily.tableOpeningsDetails.push(res);
       });
-      if(i+1==tableOpeningFamily.tableOpenings.length){
+      if (i + 1 == tableOpeningFamily.tableOpenings.length) {
         this.events.publish("GotAllTableMovementsFromFamily", tableOpeningFamily);
       }
-     }
     }
+  }
 
-    unsubscribeFromTableMovementFamily(){
-      this.tableMomvementFamilySubscription.unsubscribe();
-    }
+  unsubscribeFromTableMovementFamily() {
+    this.tableMomvementFamilySubscription.unsubscribe();
+  }
 
-    getTableMovements(){
-      return this.tableOpeningCollection;
-    }
+  getTableMovements() {
+    return this.tableOpeningCollection;
+  }
 
-  getIfTableOpeningFromOrder(tableOpeningId){
-      return this.afs.doc<TableOpening>('tableOpenings/' + tableOpeningId).valueChanges();
-    }
+  getIfTableOpeningFromOrder(tableOpeningId) {
+    return this.afs.doc<TableOpening>('tableOpenings/' + tableOpeningId).valueChanges();
+  }
 
-  sendWaiter(tableOpeningFamily){
+  sendWaiter(tableOpeningFamily) {
     return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
-      waiterNeeded:false,
+      waiterNeeded: false,
     });
   }
 
-  changeTable(tableOpeningFamily){
+  changeTable(tableOpeningFamily) {
     return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
-      tableNumberId:tableOpeningFamily.tableNumberId,
+      tableNumberId: tableOpeningFamily.tableNumberId,
     });
   }
 
-  updateToTable(tableOpeningId,number){
+  updateToTable(tableOpeningId, number) {
     return this.afs.doc<TableOpening>('tableOpenings/' + tableOpeningId).update({
-      tableNumber:number,
+      tableNumber: number,
     });
   }
 
   all() {
     return this.tableOpeningFamilyCollection.snapshotChanges().map(actions => {
-      return actions.map(a =>  {
+      return actions.map(a => {
         const data = a.payload.doc.data() as TableOpeningFamily;
         const id = a.payload.doc.id;
-        return {id, ...data};
+        return { id, ...data };
       });
     });
   }
