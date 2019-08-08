@@ -17,6 +17,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import {MatSnackBarModule} from '@angular/material/snack-bar'; 
+import { HttpClientModule } from '@angular/common/http'; 
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -162,7 +163,8 @@ import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
     MatSlideToggleModule,
     MatRadioModule,
     MatProgressBarModule,
-    MatSnackBarModule
+    MatSnackBarModule,
+    HttpClientModule
   ],
   bootstrap: [IonicApp],
   entryComponents: [
