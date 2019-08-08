@@ -19,7 +19,7 @@
       <ion-content padding>
        <p>Atención, de proseguir el restaurante aparecerá como cerrado y sin disponibilidad desde la aplicación</p>
        <ion-item>
-            <<ion-label *ngIf="resto.availability"> El restaurante está abierto </ion-label>
+            <ion-label *ngIf="resto.availability"> El restaurante está abierto </ion-label>
             <ion-label *ngIf="!resto.availability"> El restaurante está cerrado </ion-label>
             <ion-toggle [(ngModel)]="resto.availability"></ion-toggle> 
             

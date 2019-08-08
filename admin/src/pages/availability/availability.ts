@@ -1,3 +1,4 @@
+import { SettingProvider } from './../../providers/setting/setting';
 import { Component } from '@angular/core';
 import {ToastController } from 'ionic-angular';
 import { Store } from '../../models/store';
@@ -6,6 +7,7 @@ import { CalendarComponentOptions } from 'ion2-calendar'
 import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
 import { ClosedDay } from '../../models/closedDay';
+import { mercadoPago } from '../../app/app.module';
 /*
   Generated class for the LoginPage page.
 
@@ -28,7 +30,7 @@ export class AvailabilityPage {
   };
 
   constructor(public storeProvider: StoreProvider,
-    public toastCtrl: ToastController,private bookingProvider: BookingProvider) {
+    public toastCtrl: ToastController,private bookingProvider: BookingProvider, public settingProvider : SettingProvider) {
     // get data from firebase
     
     this.resto = this.storeProvider.getCurrent();
@@ -50,6 +52,7 @@ export class AvailabilityPage {
     let firstDayNextmonth = moment(currentYear+"-"+nextMonth+"-"+1);
     let lastDayOfNextMonth = firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1);
     this.optionsMulti.to = new Date(lastDayOfNextMonth.format("YYYY-MM-DD"));
+    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
 
@@ -90,10 +93,6 @@ export class AvailabilityPage {
 
   }
 
-  
-
-
-  
   saveCalendar(){
     if(this.dateMulti){
         this.resto.closedDays = this.transformArray();

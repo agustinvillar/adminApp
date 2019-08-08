@@ -56,14 +56,15 @@ export class TableMovementsProvider {
     });
   }
 
-  getTableMovementsFromFamily(tableOpeningFamily: TableOpeningFamily) {
-    tableOpeningFamily.tableOpeningsDetails = [];
-    for (var i = 0; i < tableOpeningFamily.tableOpenings.length; i++) {
-      this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).take(1).subscribe(res => {
-        this.tableMomvementFamilySubscription = this.orderProvider.getOrdersForTable(res).take(1).subscribe(orders => {
+    getTableMovementsFromFamily(tableOpeningFamily:TableOpeningFamily){
+      tableOpeningFamily.tableOpeningsDetails = [];
+     for(var i= 0; i<tableOpeningFamily.tableOpenings.length;i++){
+      this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).take(1).subscribe( res => {
+       let subs = this.tableMomvementFamilySubscription = this.orderProvider.getOrdersForTable(res).subscribe(orders => {
           res.orders = orders;
         });
         tableOpeningFamily.tableOpeningsDetails.push(res);
+        subs.unsubscribe();
       });
       if (i + 1 == tableOpeningFamily.tableOpenings.length) {
         this.events.publish("GotAllTableMovementsFromFamily", tableOpeningFamily);

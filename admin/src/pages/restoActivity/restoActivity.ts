@@ -1,3 +1,4 @@
+import { SettingProvider } from './../../providers/setting/setting';
 import { Component } from '@angular/core';
 import { NavController , ModalController} from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
@@ -8,6 +9,7 @@ import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity
 import { OrderPage } from '../order/order';
 import { Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { mercadoPago } from '../../app/app.module';
 import { TablesPage } from '../tables/tables';
 import { ModalBookingPage } from '../modalBooking/modalBooking';
 import { Bookings } from '../../models/bookings';
@@ -31,7 +33,7 @@ export class RestoActivityPage {
 
 
   constructor(public nav: NavController, public tableMovementsProvider: TableMovementsProvider,
-    public modalCtrl: ModalController,public events: Events) {
+    public modalCtrl: ModalController,public events: Events, public settingProvider : SettingProvider) {
     // get data from firebase
     this.tablesCollectionFamily =  tableMovementsProvider.getFamilyInitiated();
     events.subscribe('LoadedAllTableMovements', (movements) => {
@@ -39,6 +41,7 @@ export class RestoActivityPage {
       events.unsubscribe('LoadedAllTableMovements');
     });
     // TODO report by most sale item
+    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
  async viewMovement(movement: TableOpeningFamily){
