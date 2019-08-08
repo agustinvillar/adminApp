@@ -26,14 +26,8 @@ export class TableMovementsProvider {
   // find orders by userId, sort by created time
   init(storeId) {
     this.storeId = storeId;
-    let date = new Date();
-    let start = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
-    let end = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
     this.tableOpeningFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
-      ref => ref.where('storeId', '==', storeId)
-        .where('createdAt', '>=', Number(start))
-        .where('createdAt', '<=', end)
-        .orderBy('createdAt', 'desc'));
+      ref => ref.where('storeId', '==', storeId).orderBy('createdAt', 'desc'));
     this.all().subscribe(movements => {
       this.tableOpeningFamilyArray = movements;
       this.events.publish('LoadedAllTableMovements', this.tableOpeningFamilyArray);
@@ -62,11 +56,11 @@ export class TableMovementsProvider {
     });
   }
 
-  getTableMovementsFromFamily(tableOpeningFamily: TableOpeningFamily) {
-    tableOpeningFamily.tableOpeningsDetails = [];
-    for (var i = 0; i < tableOpeningFamily.tableOpenings.length; i++) {
-      this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).take(1).subscribe(res => {
-        let subs = this.tableMomvementFamilySubscription = this.orderProvider.getOrdersForTable(res).subscribe(orders => {
+    getTableMovementsFromFamily(tableOpeningFamily:TableOpeningFamily){
+      tableOpeningFamily.tableOpeningsDetails = [];
+     for(var i= 0; i<tableOpeningFamily.tableOpenings.length;i++){
+      this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).take(1).subscribe( res => {
+       let subs = this.tableMomvementFamilySubscription = this.orderProvider.getOrdersForTable(res).subscribe(orders => {
           res.orders = orders;
         });
         tableOpeningFamily.tableOpeningsDetails.push(res);
