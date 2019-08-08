@@ -15,6 +15,8 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatRadioModule } from '@angular/material/radio';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import {MatSnackBarModule} from '@angular/material/snack-bar'; 
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -147,6 +149,8 @@ export const firebaseConfig = {
     MatSelectModule,
     MatSlideToggleModule,
     MatRadioModule,
+    MatProgressBarModule,
+    MatSnackBarModule
   ],
   bootstrap: [IonicApp],
   entryComponents: [

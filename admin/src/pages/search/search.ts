@@ -4,6 +4,7 @@ import { NavController, NavParams, Events, ModalController } from 'ionic-angular
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { OrderPage } from '../order/order';
+import { MatSnackBar } from '@angular/material';
 
 @Component({
   selector: 'page-search',
@@ -18,54 +19,88 @@ export class SearchPage {
   dateFrom: Date;
   dateTo: Date;
   tablesCollectionFamily: Array<TableOpeningFamily>;
+  until: boolean;
+  waiting: boolean;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public tableMovementsProvider: TableMovementsProvider,
-    public events: Events, public nav: NavController, public modalCtrl: ModalController) {
-
-    // this.tablesCollectionFamily = tableMovementsProvider.getFamilyInitiated();
-    // events.subscribe('LoadedAllTableMovements', (movements) => {
-    //   this.tablesCollectionFamily = movements;
-    //   events.unsubscribe('LoadedAllTableMovements');
-    // });
+    public events: Events, public nav: NavController, public modalCtrl: ModalController, public snackBar: MatSnackBar) {
 
     this.init();
   }
 
   init() {
     this.fillHours();
+    this.tablesCollectionFamily = [];
   }
   fillHours() {
     this.hours = [];
     for (let i = 0; i < 24; i++)
       this.hours.push({ text: i + ':00', value: i });
   }
-  // inputDate(event) {
-  //   this.dateFrom = event;
-  //   if (!this.dateTo)
-  //     this.dateTo = this.dateFrom;
-  // }
   hourChange(event) {
     this.fromHour = event.value;
     if (!this.toHour)
       this.toHour = this.fromHour + 1;
   }
+  clean() {
+    this.tablesCollectionFamily = [];
+  }
   search() {
 
-    if (this.hour && this.toHour && this.fromHour) {
-      this.dateFrom.setHours(this.fromHour);
-      this.dateTo.setHours(this.toHour);
-    } else {
-      this.dateFrom.setHours(0);
-      this.dateTo.setHours(0);
+    this.waiting = true;
+
+    try {
+      if (this.until) {
+        if (this.hour) {
+
+          if (!this.dateFrom || !this.dateTo || !this.fromHour || !this.toHour)
+            throw "Debe selecionar una fecha y hora";
+
+          this.dateFrom.setHours(this.fromHour);
+          this.dateTo.setHours(this.toHour);
+        }
+        else {
+
+          if (!this.dateFrom || !this.dateTo)
+            throw "Debe selecionar una fecha";
+
+          this.dateFrom.setHours(0, 0, 0, 0);
+          this.dateTo.setHours(23, 59, 59, 999);
+        }
+      } else {
+        this.dateTo = new Date(this.dateFrom);
+        if (this.hour) {
+
+          if (!this.dateFrom || !this.dateTo || !this.fromHour || !this.toHour)
+            throw "Debe selecionar una fecha y hora";
+
+          this.dateFrom.setHours(this.fromHour, 0, 0, 0);
+          this.dateTo.setHours(this.toHour, 0, 0, 0);
+
+        } else {
+
+          if (!this.dateFrom || !this.dateTo)
+            throw "Debe selecionar una fecha";
+
+          this.dateFrom.setHours(0, 0, 0, 0);
+          this.dateTo.setHours(23, 59, 59, 999);
+        }
+      }
+
+      this.tableMovementsProvider.getTableMovementsByDates(this.dateFrom.getTime(), this.dateTo.getTime()).then(tables => {
+
+        this.tablesCollectionFamily = tables;
+        this.waiting = false;
+
+        if (this.tablesCollectionFamily.length == 0)
+          this.snackBar.open("No se encontraron resultados", 'OK', { duration: 3000 });
+
+      });
+
+    } catch (error) {
+      this.snackBar.open(error, 'OK');
+      this.waiting = false;
     }
-
-    console.log(this.fromHour);
-    console.log(this.toHour);
-
-
-    console.log(this.dateFrom);
-    console.log(this.dateTo);
-
   }
   async viewMovement(movement: TableOpeningFamily) {
     this.tableMovementsProvider.getTableMovementsFromFamily(movement);

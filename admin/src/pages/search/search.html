@@ -6,7 +6,6 @@
 
 
 <ion-content padding>
-
   <ion-row>
     <ion-col>
       <ion-card>
@@ -18,13 +17,12 @@
         <ion-card-content>
 
           <mat-form-field class="example-full-width">
-            <input matInput [matDatepicker]="picker" placeholder="Fecha desde" [(ngModel)]="dateFrom">
+            <input matInput [matDatepicker]="picker" placeholder="Fecha" [(ngModel)]="dateFrom">
             <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
             <mat-datepicker touchUi #picker></mat-datepicker>
-            <!-- <mat-datepicker touchUi #picker (selectedChanged)='inputDate($event);'></mat-datepicker> -->
           </mat-form-field>
 
-          <mat-form-field class="example-full-width">
+          <mat-form-field class="example-full-width" *ngIf='until'>
             <input matInput [matDatepicker]="picker2" placeholder="Fecha hasta" [(ngModel)]="dateTo">
             <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
             <mat-datepicker touchUi #picker2></mat-datepicker>
@@ -32,7 +30,16 @@
         </ion-card-content>
 
         <ion-item>
+          <mat-slide-toggle [(ngModel)]="until" color='primary'>Filtrar por período</mat-slide-toggle>
+        </ion-item>
+
+        <ion-item>
           <mat-slide-toggle [(ngModel)]="hour" color='primary'>Buscar por hora</mat-slide-toggle>
+        </ion-item>
+
+        <ion-item>
+          <button ion-button color='primary' (click)="search()">Buscar</button>
+          <button ion-button color='secondary' (click)="clean()">Limpiar</button>
         </ion-item>
 
       </ion-card>
@@ -66,28 +73,22 @@
         </ion-card-content>
       </ion-card>
     </ion-col>
-
   </ion-row>
+
+  <mat-progress-bar mode="indeterminate" *ngIf="this.waiting" color='warn'></mat-progress-bar>
 
   <ion-row>
     <ion-col>
-      <button ion-button color='primary' (click)="search()">Buscar</button>
-    </ion-col>
-  </ion-row>
 
 
 
-  <ion-row>
-
-
-
-    <ion-col>
       <div class="card white-bg" margin-top>
         <ion-list *ngFor="let movement of tablesCollectionFamily">
           <ion-item *ngIf="movement.closed" style="background-color:#d02c39;" (click)="viewMovement(movement)">
             <div>
               <div class="pull-left">
-                <h3 style="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement.tableNumberId }} &bull;
+                <h3 style="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement.tableNumberId }}
+                  &bull;
                 </h3>
                 <span color="tunned-gray" style="padding-left: 5px; font-style: italic; left:0;font-size: 0.9em;">
                   Se abrió {{ movement.openedAt }}
@@ -106,11 +107,13 @@
           <ion-item *ngIf="!movement.closed" style="background-color:#6F9373;" (click)="viewMovement(movement)">
             <div>
               <div class="pull-left">
-                <h3 style="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement.tableNumberId }} &bull;
+                <h3 style="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement.tableNumberId }}
+                  &bull;
                 </h3>
                 <span color="tunned-gray" style="padding-left: 5px; font-style: italic; left:0;font-size: 0.9em;">
                   Abierta {{ movement.openedAt }} &bull;
-                  <div class="pull-right" text-right *ngIf="movement.waiterNeeded" class="ratingNew round"> A la espera
+                  <div class="pull-right" text-right *ngIf="movement.waiterNeeded" class="ratingNew round"> A la
+                    espera
                     de Mozo</div>
                 </span>
               </div>
@@ -124,8 +127,7 @@
           </ion-item>
         </ion-list>
       </div>
+
     </ion-col>
-
-
   </ion-row>
 </ion-content>

@@ -44,6 +44,18 @@ export class TableMovementsProvider {
     }
   }
 
+  getTableMovementsByDates(from: number, to: number): Promise<TableOpeningFamily[]> {
+    return new Promise(resolve => {
+      this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
+        ref => ref.where('storeId', '==', this.storeId)
+          .where('createdAt', '>=', Number(from))
+          .where('createdAt', '<=', Number(to))
+          .orderBy('createdAt', 'desc')).valueChanges().subscribe(tables => {
+            resolve(tables);
+          });
+    });
+  }
+
   getTableMovementsFromFamily(tableOpeningFamily: TableOpeningFamily) {
     tableOpeningFamily.tableOpeningsDetails = [];
     for (var i = 0; i < tableOpeningFamily.tableOpenings.length; i++) {
