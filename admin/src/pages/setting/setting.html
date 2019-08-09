@@ -255,15 +255,15 @@
             </ion-item>
             <ion-item>
               <ion-label floating>Dias de Cierre</ion-label>
-              <ion-select formControlName="closedDay" (ionChange)="checkDays()" multiple="true"
-                okText="Ok" cancelText="Cancelar">
-                <ion-option>Lunes</ion-option>
-                <ion-option>Martes</ion-option>
-                <ion-option>Miercoles</ion-option>
-                <ion-option>Jueves</ion-option>
-                <ion-option>Viernes</ion-option>
-                <ion-option>Sabado</ion-option>
-                <ion-option>Domingo</ion-option>
+              <ion-select formControlName="closedDay" (ionChange)="checkDays()" multiple="true" okText="Ok"
+                cancelText="Cancelar">
+                <ion-option value='Lunes'>Lunes</ion-option>
+                <ion-option value='Martes'>Martes</ion-option>
+                <ion-option value='Miercoles'>Miercoles</ion-option>
+                <ion-option value='Jueves'>Jueves</ion-option>
+                <ion-option value='Viernes'>Viernes</ion-option>
+                <ion-option value='Sabado'>Sabado</ion-option>
+                <ion-option value='Domingo'>Domingo</ion-option>
               </ion-select>
             </ion-item>
             <ion-item>
