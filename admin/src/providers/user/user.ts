@@ -102,12 +102,37 @@ export class UserProvider {
             storeId: store.id,
             storeName: storeName,
             firstLogin: true,
-            isSuperUser: false
+            isSuperUser: false,
+            type:"Admin"
           });
           console.log("llego a grabar el los datos... ahora inicializo providers");
           this.initProviders(authData);
           observer.next();
         });
+      }).catch(error => {
+        observer.error(error);
+      });
+    });
+  }
+
+  registerWaiter(name, email, password, store, photo){
+    if(!photo){
+      photo = DEFAULT_AVATAR;
+    }
+    return Observable.create(observer => {
+      this.afAuth.auth.createUserWithEmailAndPassword(email, password).then(authData => {
+                // setup default data for store
+          // add user to users collection
+          this.add(authData.uid, {
+            email: authData.email,
+            name: name,
+            photoUrl: photo,
+            storeId: store.id,
+            firstLogin: false,
+            type:"Mozo"
+          });
+          observer.next();
+
       }).catch(error => {
         observer.error(error);
       });
@@ -121,6 +146,10 @@ export class UserProvider {
 
   update(user: User) {
     return this.afs.doc<User>('admins/' + this.authUser.uid).update(user);
+  }
+
+  delete(user: User) {
+    return this.afs.doc<User>('admins/' + user.id).delete();
   }
 
   getCurrent() {
@@ -182,4 +211,15 @@ export class UserProvider {
           this.tableMovementsProvider.init(storeId);
           this.storeProvider.init(storeId, true);
         }
+
+  getWaiters(storeId){
+    return  this.afs.collection<User>('admins',
+    ref => ref.where('storeId', '==', storeId).where('type', '==', 'Mozo')).snapshotChanges().map(actions => {
+      return actions.map(a =>  {
+        const data = a.payload.doc.data() as User;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
 }
