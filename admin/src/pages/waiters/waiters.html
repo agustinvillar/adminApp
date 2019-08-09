@@ -1,0 +1,55 @@
+<!--
+  Generated template for the ProfilePage page.
+
+  See http://ionicframework.com/docs/v2/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header>
+
+    <ion-navbar color="primary">
+      <button ion-button menuToggle>
+        <ion-icon name="menu"></ion-icon>
+      </button>
+      <ion-title>Gestión de Mozos</ion-title>
+    </ion-navbar>
+  
+  </ion-header>
+  
+  
+  <ion-content padding>
+    <h5 color="dark">Nuevo</h5>
+    <button ion-button style="width: 13em;" color="statusOn" (click)="newWaiter()">AGREGAR MOZO</button>
+    <h5 color="dark">Búsqueda</h5>
+    <ion-label class="title" *ngIf="!this.waiters || this.waiters.length == 0">No
+      hay resultados.
+    </ion-label>
+  
+    <ion-list>
+      <div *ngFor="let waiter of waiters">
+        <ion-item>
+          <ion-thumbnail item-start>
+            <img src="{{waiter.photoUrl}}" style="border-radius: 15%">
+          </ion-thumbnail>
+          <ion-label>
+            <h2 style="margin:2% 0"><b>{{ waiter.name }}</b></h2>
+          </ion-label>
+          <ion-chip outline class="btn" color="primary" item-end (click)="delete(waiter)">
+                <ion-label>Eliminar</ion-label>
+              </ion-chip>
+          <!-- <ion-chip *ngIf="!store.inProduction" outline class="btn" color="secondary" item-end (click)="toggleInProduction(store)">
+              <ion-label>Mover a Produccion</ion-label>
+            </ion-chip>
+            <ion-chip *ngIf="store.inProduction" outline class="btn" color="statusOn" item-end (click)="toggleInProduction(store)">
+              <ion-label>Quitar de Produccion</ion-label>
+            </ion-chip>
+          <ion-chip *ngIf="!store.isBlocked" outline class="btn" color="secondary" item-end (click)="block(store)">
+            <ion-label>Bloquear</ion-label>
+          </ion-chip>
+          <ion-chip *ngIf="store.isBlocked" outline class="btn" color="statusOn" item-end (click)="unBlock(store)">
+            <ion-label>Desbloquear</ion-label>
+          </ion-chip> -->
+        </ion-item>
+      </div>
+    </ion-list>
+  </ion-content>
+  

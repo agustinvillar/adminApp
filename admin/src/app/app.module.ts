@@ -68,6 +68,7 @@ import { AvailabilityPage } from '../pages/availability/availability';
 import { CommonCodeProvider } from '../providers/common-code/common-code';
 import { ModalmanualbookingPage } from '../pages/modalmanualbooking/modalmanualbooking';
 import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewRestoModal';
+import { WaitersPage } from './../pages/waiters/waiters';
 // end import pages
 
 // AF2 Settings
@@ -125,7 +126,8 @@ import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewResto
     ExtraPage,
     AvailabilityPage,
     ModalmanualbookingPage,
-    PreviewRestoModalPage
+    PreviewRestoModalPage,
+    WaitersPage 
     /* import pages */
   ],
   imports: [
@@ -165,7 +167,8 @@ import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewResto
     ExtraPage,
     AvailabilityPage,
     ModalmanualbookingPage,
-    PreviewRestoModalPage
+    PreviewRestoModalPage,
+    WaitersPage 
     /* import pages */
   ],
   providers: [
