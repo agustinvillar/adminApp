@@ -207,10 +207,10 @@ export class MyApp {
                   alert.present();
                 }
               });
-            }
-
+      
                 this.userLoginSubscribeNotificationsAndBadges();
                 this.nav.setRoot(RestoActivityPage);
+              }
               //subscribes normal user to notifications and initializes badges
 
           this.events.subscribe('mercadopago', (res) => {
