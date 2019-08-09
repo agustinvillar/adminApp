@@ -161,58 +161,35 @@ export class MyApp {
         } else if (user) {
           this.user = user;
           console.log("es admin posta ", this.user.isSuperUser);
+          this.settingsProvider.adminStatus();
+          events.subscribe('restostatus', (restostatus) =>{
+            if(restostatus == false){
+              this.userProvider.logout();
+              this.user = null;
+            this.restaurant = null;
+            this.resto = null;
+            this.nav.push(LoginPage);
+              Swal.fire({
+                type: 'info',
+                title: 'Problema con Base de Datos' ,
+                html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
+                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                showCancelButton: false,
+                showConfirmButton: false,
+              });
+              let btn3 = document.getElementById("btnGiveOptionsAccept");
+              btn3.addEventListener("click", (e:Event) => {
+                Swal.close();
+              });
+            }
+          });
           if (user.isSuperUser){
-            this.settingsProvider.adminStatus();
-            events.subscribe('restostatus', (restostatus) =>{
-              if(restostatus == false){
-                this.userProvider.logout();
-                this.user = null;
-              this.restaurant = null;
-              this.resto = null;
-              this.nav.push(LoginPage);
-                Swal.fire({
-                  type: 'info',
-                  title: 'Problema con Base de Datos' ,
-                  html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
-                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-                  showCancelButton: false,
-                  showConfirmButton: false,
-                });
-                let btn3 = document.getElementById("btnGiveOptionsAccept");
-                btn3.addEventListener("click", (e:Event) => {
-                  Swal.close();
-                });
-              }
-              else{
-                this.nav.setRoot(SuperLoginPage);
-              }
-            });
-
+            this.nav.setRoot(SuperLoginPage);
           }
-          else{
             if(user.firstLogin){
               this.settingsProvider.adminStatus();
               events.subscribe('restostatus', (restostatus) =>{
                 if(restostatus == false){
-                  this.userProvider.logout();
-                  this.user = null;
-                this.restaurant = null;
-                this.resto = null;
-                this.nav.push(LoginPage);
-                  Swal.fire({
-                    type: 'info',
-                    title: 'Problema con Base de Datos' ,
-                    html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
-                    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-                    showCancelButton: false,
-                    showConfirmButton: false,
-                  });
-                  let btn3 = document.getElementById("btnGiveOptionsAccept");
-                  btn3.addEventListener("click", (e:Event) => {
-                    Swal.close();
-                  });
-                }
-                else{
                   let alert = this.alertCtrl.create({
                     title: 'Completar Registro',
                     subTitle: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!',
@@ -231,34 +208,10 @@ export class MyApp {
                 }
               });
             }
-            this.settingsProvider.adminStatus();
-            events.subscribe('restostatus', (restostatus) =>{
-              if(restostatus == false){
-                this.userProvider.logout();
-                this.user = null;
-                this.restaurant = null;
-                this.resto = null;
-                this.nav.push(LoginPage);
-                Swal.fire({
-                  type: 'info',
-                  title: 'Problema con Base de Datos' ,
-                  html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
-                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-                  showCancelButton: false,
-                  showConfirmButton: false,
-                });
-                let btn3 = document.getElementById("btnGiveOptionsAccept");
-                btn3.addEventListener("click", (e:Event) => {
-                  Swal.close();
-                });
-              }
-              else{
+
                 this.userLoginSubscribeNotificationsAndBadges();
                 this.nav.setRoot(RestoActivityPage);
-              }
-            });
               //subscribes normal user to notifications and initializes badges
-          }
 
           this.events.subscribe('mercadopago', (res) => {
             const status: BillingAutorization = res;

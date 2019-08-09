@@ -37,24 +37,6 @@ export class RestoActivityPage {
   constructor(public nav: NavController, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController,public events: Events, public userProvider: UserProvider,
     public settingProvider: SettingProvider) {
-      events.subscribe('restostatus', (restostatus) =>{
-        if(restostatus == false){
-          this.userProvider.logout();
-          Swal.fire({
-            type: 'info',
-            title: 'Problema con Base de Datos' ,
-            html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-            showCancelButton: false,
-            showConfirmButton: false,
-          });
-          let btn3 = document.getElementById("btnGiveOptionsAccept");
-          btn3.addEventListener("click", (e:Event) => {
-            Swal.close();
-          });
-        }
-      });
-
     // get data from firebase
     this.tablesCollectionFamily =  tableMovementsProvider.getFamilyInitiated();
     events.subscribe('LoadedAllTableMovements', (movements) => {
