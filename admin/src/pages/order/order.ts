@@ -137,19 +137,19 @@ export class OrderPage {
   }
 
   segmentChanged() {
-    if (this.orderType == "Mesas") {
+    if (this.order.orderType == "Mesas") {
       this.generateSortedOrderListsResto();
       this.notificationBadgesProvider.resetOrderTo();
       this.badgeTo = 0;
     }
 
-    if (this.orderType == "Take Away") {
+    if (this.order.orderType == "Take Away") {
       this.generateSortedOrderListsTakeAway();
       this.notificationBadgesProvider.resetOrderTa();
       this.badgeTa = 0;
     }
 
-    if (this.orderType == "Reservas") {
+    if (this.order.orderType == "Reservas") {
       this.generateSortedOrderListsBookings();
       this.notificationBadgesProvider.resetOrderBookings();
       this.badgeBook = 0;
@@ -160,50 +160,50 @@ export class OrderPage {
   }
   generateSortedOrderListsTakeAway() {
     this.filteredOrderListPend = this.orders.filter((order) => {
-      return (order.status == "pendiente" && order.isBooking == false && order.address == "Take Away");
+      return (order.status == "pendiente" && order.isBooking == false && order.orderType == "TakeAway");
     });
     this.orderByTakeAwayHour(this.filteredOrderListPend);
     this.filteredOrderListPrep = this.orders.filter((order) => {
-      return (order.status == "preparando" && order.isBooking == false && order.address == "Take Away");
+      return (order.status == "preparando" && order.isBooking == false && order.orderType== "TakeAway");
     });
     this.orderByTakeAwayHour(this.filteredOrderListPrep);
     this.filteredOrderListServ = this.orders.filter((order) => {
-      return (order.status == "servido" && order.isBooking == false && order.address == "Take Away");
+      return (order.status == "servido" && order.isBooking == false && order.orderType == "TakeAway");
     });
     this.filteredOrderListCanc = this.orders.filter((order) => {
-      return (order.status == "cancelado" && order.isBooking == false && order.address == "Take Away");
+      return (order.status == "cancelado" && order.isBooking == false && order.orderType == "TakeAway");
     });
   }
   generateSortedOrderListsResto() {
     this.filteredOrderListPend = this.orders.filter((order) => {
-      return (order.status == "pendiente" && order.address != "Take Away");
+      return (order.status == "pendiente" && order.orderType == "Mesas");
     });
 
     this.filteredOrderListPrep = this.orders.filter((order) => {
-      return (order.status == "preparando" && order.address != "Take Away");
+      return (order.status == "preparando" && order.orderType == "Mesas");
     });
 
     this.filteredOrderListServ = this.orders.filter((order) => {
-      return (order.status == "servido" && order.address != "Take Away");
+      return (order.status == "servido" && order.orderType == "Mesas");
     });
     this.filteredOrderListCanc = this.orders.filter((order) => {
-      return (order.status == "cancelado" && order.address != "Take Away");
+      return (order.status == "cancelado" && order.orderType == "Mesas");
     });
   }
   generateSortedOrderListsBookings() {
     this.filteredOrderListPend = this.orders.filter((order) => {
-      return (order.status == "pendiente" && order.isBooking == true);
+      return (order.status == "pendiente" && order.orderType == "Reserva");
     });
     this.orderByTakeAwayHour(this.filteredOrderListPend);
     this.filteredOrderListPrep = this.orders.filter((order) => {
-      return (order.status == "preparando" && order.isBooking == true);
+      return (order.status == "preparando" && order.orderType == "Reserva");
     });
     this.orderByTakeAwayHour(this.filteredOrderListPrep);
     this.filteredOrderListServ = this.orders.filter((order) => {
-      return (order.status == "servido" && order.isBooking == true);
+      return (order.status == "servido" && order.orderType == "Reserva");
     });
     this.filteredOrderListCanc = this.orders.filter((order) => {
-      return (order.status == "cancelado" && order.isBooking == true);
+      return (order.status == "cancelado" && order.orderType == "Reserva");
     });
   }
 
