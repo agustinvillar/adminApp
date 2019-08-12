@@ -83,7 +83,7 @@ export class ModalRestoActivityPage {
             this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month,tables[this.selectedTable-1].capacity).take(1).subscribe(cal => {
               let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0]);
               if (fits) {
-                  let updateIntervals = this.tables[this.selectedTable].capacity != this.tables[this.tableOpeningFamily.tableNumberId].capacity
+                  let updateIntervals = tables[this.selectedTable-1].capacity != tables[this.tableOpeningFamily.tableNumberId -1].capacity
                   this.commonCodeProvider.occuppyTransaction(cal[0],date,this.store,this.selectedTable,true,updateIntervals);
                   this.commonCodeProvider.occuppyTransaction(cal[0],date,this.store,this.tableOpeningFamily.tableNumberId,false,updateIntervals);
                   this.tableOpeningFamily.tableNumberId = this.selectedTable;
