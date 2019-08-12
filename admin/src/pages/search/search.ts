@@ -1,6 +1,6 @@
 import { TableMovementsProvider } from './../../providers/tableMovements/tableMovements';
 import { Component } from '@angular/core';
-import { NavController, NavParams, Events, ModalController } from 'ionic-angular';
+import { NavController, NavParams, Events, ModalController, AlertController } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { OrderPage } from '../order/order';
@@ -21,9 +21,10 @@ export class SearchPage {
   tablesCollectionFamily: Array<TableOpeningFamily>;
   until: boolean;
   waiting: boolean;
+  hasResults: boolean;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public tableMovementsProvider: TableMovementsProvider,
-    public events: Events, public nav: NavController, public modalCtrl: ModalController, public snackBar: MatSnackBar) {
+    public events: Events, public nav: NavController, public modalCtrl: ModalController, public alertController: AlertController) {
 
     this.init();
   }
@@ -31,6 +32,7 @@ export class SearchPage {
   init() {
     this.fillHours();
     this.tablesCollectionFamily = [];
+    this.hasResults = true;
   }
   fillHours() {
     this.hours = [];
@@ -44,6 +46,7 @@ export class SearchPage {
   }
   clean() {
     this.tablesCollectionFamily = [];
+    this.hasResults = true;
   }
   search() {
 
@@ -74,8 +77,18 @@ export class SearchPage {
           if (!this.dateFrom || !this.dateTo || !this.fromHour || !this.toHour)
             throw "Debe selecionar una fecha y hora";
 
-          this.dateFrom.setHours(this.fromHour, 0, 0, 0);
-          this.dateTo.setHours(this.toHour, 0, 0, 0);
+          if (this.fromHour == this.toHour)
+            throw "Las horas no pueden coincidir";
+
+          if (this.fromHour > this.toHour) {
+            this.dateFrom.setHours(this.toHour, 0, 0, 0);
+            this.dateTo.setHours(this.fromHour, 0, 0, 0);
+          }
+          else {
+            this.dateFrom.setHours(this.fromHour, 0, 0, 0);
+            this.dateTo.setHours(this.toHour, 0, 0, 0);
+          }
+
 
         } else {
 
@@ -93,12 +106,13 @@ export class SearchPage {
         this.waiting = false;
 
         if (this.tablesCollectionFamily.length == 0)
-          this.snackBar.open("No se encontraron resultados", 'OK', { duration: 3000 });
-
+          this.hasResults = false;
+        else
+          this.hasResults = true;
       });
 
     } catch (error) {
-      this.snackBar.open(error, 'OK');
+      this.alert(error);
       this.waiting = false;
     }
   }
@@ -116,5 +130,12 @@ export class SearchPage {
       modal.present();
       this.events.unsubscribe('GotAllTableMovementsFromFamily');
     });
+  }
+  alert(mensaje) {
+    const alert = this.alertController.create({
+      message: mensaje,
+      buttons: ['OK']
+    });
+    alert.present();
   }
 }

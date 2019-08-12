@@ -4,7 +4,6 @@
   </ion-navbar>
 </ion-header>
 
-
 <ion-content padding>
   <ion-row>
     <ion-col>
@@ -42,6 +41,11 @@
           <button ion-button color='secondary' (click)="clean()">Limpiar</button>
         </ion-item>
 
+        <ion-item *ngIf='!this.hasResults'>
+          <ion-label>No se encontraron resultados</ion-label>
+        </ion-item>
+
+        <mat-progress-bar mode="indeterminate" *ngIf="this.waiting" color='warn'></mat-progress-bar>
       </ion-card>
     </ion-col>
 
@@ -51,7 +55,6 @@
           <ion-label>Hora</ion-label>
         </ion-card-header>
         <ion-card-content>
-
 
           <mat-form-field>
             <mat-label>Hora desde</mat-label>
@@ -75,13 +78,8 @@
     </ion-col>
   </ion-row>
 
-  <mat-progress-bar mode="indeterminate" *ngIf="this.waiting" color='warn'></mat-progress-bar>
-
   <ion-row>
     <ion-col>
-
-
-
       <div class="card white-bg" margin-top>
         <ion-list *ngFor="let movement of tablesCollectionFamily">
           <ion-item *ngIf="movement.closed" style="background-color:#d02c39;" (click)="viewMovement(movement)">
@@ -127,7 +125,6 @@
           </ion-item>
         </ion-list>
       </div>
-
     </ion-col>
   </ion-row>
 </ion-content>
