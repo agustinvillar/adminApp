@@ -22,6 +22,8 @@ export class SearchPage {
   until: boolean;
   waiting: boolean;
   hasResults: boolean;
+  minDate: Date;
+  maxDate: Date;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public tableMovementsProvider: TableMovementsProvider,
     public events: Events, public nav: NavController, public modalCtrl: ModalController, public alertController: AlertController) {
@@ -33,6 +35,8 @@ export class SearchPage {
     this.fillHours();
     this.tablesCollectionFamily = [];
     this.hasResults = true;
+    this.minDate = new Date(2018, 1, 1);
+    this.maxDate = new Date();
   }
   fillHours() {
     this.hours = [];

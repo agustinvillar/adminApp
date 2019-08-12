@@ -16,13 +16,13 @@
         <ion-card-content>
 
           <mat-form-field class="example-full-width">
-            <input matInput [matDatepicker]="picker" placeholder="Fecha" [(ngModel)]="dateFrom">
+            <input matInput [matDatepicker]="picker" placeholder="Fecha" [(ngModel)]="dateFrom" [min]='minDate' [max]='maxDate'>
             <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
             <mat-datepicker touchUi #picker></mat-datepicker>
           </mat-form-field>
 
           <mat-form-field class="example-full-width" *ngIf='until'>
-            <input matInput [matDatepicker]="picker2" placeholder="Fecha hasta" [(ngModel)]="dateTo">
+            <input matInput [matDatepicker]="picker2" placeholder="Fecha hasta" [(ngModel)]="dateTo" [min]='minDate' [max]='maxDate'>
             <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
             <mat-datepicker touchUi #picker2></mat-datepicker>
           </mat-form-field>
