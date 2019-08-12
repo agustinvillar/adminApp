@@ -95,6 +95,7 @@ export class SettingPage {
       isHyperTense: new FormControl(this.restaurant.isHyperTense),
       publicInPlace: new FormControl(this.restaurant.publicInPlace),
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
+      disableBookings: new FormControl(this.restaurant.disableBookings),
     });
     this.toggleCutlery();
     this.toggleSecondTime();
@@ -233,6 +234,7 @@ export class SettingPage {
       this.restaurant.openTableMargin = controls.openTableMargin.value;
       this.restaurant.takeAwayMargin = controls.takeAwayMargin.value;
       this.restaurant.allowNotifications = controls.allowNotifications.value;
+      this.restaurant.disableBookings = controls.disableBookings.value;
       this.restaurant.services = controls.services.value;
       this.restaurant.secondShift = controls.secondShift.value;
       this.restaurant.secondOpen = controls.secondOpen.value;
@@ -285,6 +287,7 @@ export class SettingPage {
     let resto = this.restaurant;
     let controls = this.settingsForm.controls;
     resto.isTakeAway = controls.isTakeAway.value;
+    resto.disableBookings = controls.allowBookings.value;
     resto.open24Hours = controls.open24Hours.value;
     resto.speciality = controls.speciality.value;
     resto.name = controls.name.value;

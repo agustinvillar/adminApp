@@ -78,7 +78,8 @@ export class BookingProvider {
             rating: store.rating,
             updatedAt: store.updatedAt,
             stay: store.stay,
-            services: store.services
+            services: store.services,
+            disableBookings: store.disableBookings,
           },
           orders: orders,
           manualBooking: manualBooking,
