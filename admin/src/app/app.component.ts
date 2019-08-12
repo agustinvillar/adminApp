@@ -121,7 +121,7 @@ export class MyApp {
     },
     // import menu
   ];
-  public pagesWaiter= [
+  public pagesWaiter = [
     {
       title: 'Actividad del Lugar',
       icon: 'ios-home-outline',
@@ -140,12 +140,12 @@ export class MyApp {
   //public store: Store;
   public pages = [];
 
-  constructor(platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,public events: Events,
-              public afAuth: AngularFireAuth, public userProvider: UserProvider,
-              public notificationProvider: NotificationProvider,public storeProvider: StoreProvider,
-              public orderProvider: OrderProvider,public notificationBadgesProvider: NotificationBadgesProvider,
-              public tableMovementsProvider: TableMovementsProvider,public bookingProvider: BookingProvider,
-              public settingsProvider: SettingProvider) {
+  constructor(platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public alertCtrl: AlertController, public events: Events,
+    public afAuth: AngularFireAuth, public userProvider: UserProvider,
+    public notificationProvider: NotificationProvider, public storeProvider: StoreProvider,
+    public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider,
+    public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
+    public settingsProvider: SettingProvider) {
 
     platform.ready().then(() => {
       // Okay, so the platform is ready and our plugins are available.
@@ -166,7 +166,7 @@ export class MyApp {
         this.userLoginSubscribeNotificationsAndBadges();
       });
       events.subscribe('notiAllowChange', () => {
-  this.checkIfUserAllowsNotifications();
+        this.checkIfUserAllowsNotifications();
       })
 
       // listen for auth change
@@ -185,36 +185,36 @@ export class MyApp {
           this.user = user;
           console.log("es admin posta ", this.user.isSuperUser);
           this.settingsProvider.adminStatus();
-          events.subscribe('restostatus', (restostatus) =>{
-            if(restostatus == false){
+          events.subscribe('restostatus', (restostatus) => {
+            if (restostatus == false) {
               this.userProvider.logout();
               this.user = null;
-            this.restaurant = null;
-            this.resto = null;
-            this.nav.push(LoginPage);
+              this.restaurant = null;
+              this.resto = null;
+              this.nav.push(LoginPage);
               Swal.fire({
                 type: 'info',
-                title: 'Problema con Base de Datos' ,
-                html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
-                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                title: 'Problema con Base de Datos',
+                html: 'Error al conectarse con la base de datos. Intente mas tarde.' +
+                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
                 showCancelButton: false,
                 showConfirmButton: false,
               });
               let btn3 = document.getElementById("btnGiveOptionsAccept");
-              btn3.addEventListener("click", (e:Event) => {
+              btn3.addEventListener("click", (e: Event) => {
                 Swal.close();
               });
             }
           });
-          if (user.isSuperUser){
+          if (user.isSuperUser) {
             this.pages = this.pagesAdmin;
             this.nav.setRoot(SuperLoginPage);
-          }else{
-            if(this.user.type == "Mozo"){
+          } else {
+            if (this.user.type == "Mozo") {
               this.pages = this.pagesWaiter;
-            }else{
+            } else {
               this.pages = this.pagesAdmin;
-              if(user.firstLogin){
+              if (user.firstLogin) {
                 let alert = this.alertCtrl.create({
                   title: 'Completar Registro',
                   subTitle: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!',
@@ -230,24 +230,23 @@ export class MyApp {
                   ]
                 });
                 alert.present();
-              } 
+              }
             }
-              //subscribes normal user to notifications and initializes badges
-
-          this.events.subscribe('mercadopago', (res) => {
-            const status: BillingAutorization = res;
-            if (status == BillingAutorization.AUTORIZATION_DENIED) {
-              Swal.fire({
-                allowOutsideClick : false,
-                html : "<img src='../assets/img/logomp.svg'><p style='font-size:20px'>Por favor, recuerda otorgarnos permisos de pago en Mercado Pago</p>",
-                backdrop : "rgb(0, 158, 227)"
-              }).then(()=> {
-                this.nav.setRoot(SettingPage);
-              });
-            }
-          });
-        }
-        }else if (user === false) {
+            //subscribes normal user to notifications and initializes badges
+            this.events.subscribe('mercadopago', (res) => {
+              const status: BillingAutorization = res;
+              if (status == BillingAutorization.AUTORIZATION_DENIED) {
+                Swal.fire({
+                  allowOutsideClick: false,
+                  html: "<img src='../assets/img/logomp.svg'><p style='font-size:20px'>Por favor, recuerda otorgarnos permisos de pago en Mercado Pago</p>",
+                  backdrop: "rgb(0, 158, 227)"
+                }).then(() => {
+                  this.nav.setRoot(SettingPage);
+                });
+              }
+            });
+          }
+        } else if (user === false) {
           this.unSubNoti();
           this.nav.setRoot(LoginPage);
         }
@@ -255,35 +254,35 @@ export class MyApp {
     });
   }
 
-  userLoginSubscribeNotificationsAndBadges(){
+  userLoginSubscribeNotificationsAndBadges() {
     this.events.subscribe("updateMyBadges", res => {
       this.updateBadge(res);
     });
   }
 
-  checkIfUserAllowsNotifications(){
+  checkIfUserAllowsNotifications() {
     this.storeProvider.get(this.user.storeId).take(1).subscribe(resto => {
-       this.resto = resto;
-      if(this.resto.allowNotifications){
-           this.subNoti();
-       }else{
-           this.unSubNoti();
-       }
+      this.resto = resto;
+      if (this.resto.allowNotifications) {
+        this.subNoti();
+      } else {
+        this.unSubNoti();
+      }
     });
   }
 
-// returns the index of the menu page
-  findIndexOfPage(pageName){
-    return this.pages.map(function(page) {return page.component; }).indexOf(pageName);
+  // returns the index of the menu page
+  findIndexOfPage(pageName) {
+    return this.pages.map(function(page) { return page.component; }).indexOf(pageName);
   }
 
-//listens for changes in the providers of order,tablemovment, and booking to update notification badge
+  //listens for changes in the providers of order,tablemovment, and booking to update notification badge
 
 
-  updateBadge(x){
+  updateBadge(x) {
     this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
-    this.pages[this.findIndexOfPage(RestoActivityPage)].count= x.tableActivity;
-    this.pages[this.findIndexOfPage(BookingPage)].count= x.bookings;
+    this.pages[this.findIndexOfPage(RestoActivityPage)].count = x.tableActivity;
+    this.pages[this.findIndexOfPage(BookingPage)].count = x.bookings;
   }
 
   // subscribe for notifications
@@ -299,14 +298,14 @@ export class MyApp {
         isShowing = true;
         // show the notifications
         let timerCountDown = this.timerCount;
-        let countdown = setInterval(function () {
-        	if (timerCountDown > 0) {
-        		timerCountDown--;
-        	} else {
-        		clearInterval(countdown);
-        		 alert.dismiss();
-             isShowing = false;
-        	}
+        let countdown = setInterval(function() {
+          if (timerCountDown > 0) {
+            timerCountDown--;
+          } else {
+            clearInterval(countdown);
+            alert.dismiss();
+            isShowing = false;
+          }
         }, 1000);
 
         alert = this.alertCtrl.create({
@@ -350,10 +349,10 @@ export class MyApp {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario
 
-    if(page==this.pages[this.findIndexOfPage(RestoActivityPage)]){
+    if (page == this.pages[this.findIndexOfPage(RestoActivityPage)]) {
       this.notificationBadgesProvider.resetActivity()
       page.count = 0;
-    }else  if(page==this.pages[this.findIndexOfPage(BookingPage)]){
+    } else if (page == this.pages[this.findIndexOfPage(BookingPage)]) {
       this.notificationBadgesProvider.resetBookings();
       page.count = 0;
     }
