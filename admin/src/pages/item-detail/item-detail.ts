@@ -226,4 +226,11 @@ export class ItemDetailPage {
     });
     return resultAux;
   }
+  discountInput(input) {
+    let porcentajes: RegExpExecArray = new RegExp(/[0-9]+/).exec(input);
+    if (!porcentajes)
+      return "";
+    let porcentaje: string = porcentajes.length > 0 ? porcentajes[0] + "%" : "";
+    return porcentaje;
+  }
 }
