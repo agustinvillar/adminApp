@@ -1,5 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { AngularFirestore } from 'angularfire2/firestore';
+import { adminstatus } from '../../models/adminstatus';
 import { api } from '../../app/app.module';
 import { Events } from 'ionic-angular';
 
@@ -21,8 +23,7 @@ export enum BillingAutorization {
 @Injectable()
 export class SettingProvider {
 
-  constructor(public http: HttpClient, public events: Events) {
-    console.log('Hello SettingProvider Provider');
+  constructor(public http: HttpClient, public afs: AngularFirestore, public events: Events) {
   }
   checkBillingPermission(restaurant) {
     this.restoGavePermissions(restaurant).then(status => {
@@ -45,4 +46,14 @@ export class SettingProvider {
     });
   }
 
+  adminStatus(){
+    this.adminStatus2().subscribe(doc =>{
+      let adminstatus = doc.statusAdminResto;
+      this.events.publish('restostatus', adminstatus);
+    })
+  }
+  
+  adminStatus2(){
+    return this.afs.collection('settings').doc<adminstatus>('PlatformStatus').valueChanges();
+  }
 }
