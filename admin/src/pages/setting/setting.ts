@@ -43,9 +43,24 @@ export class SettingPage {
 
   constructor(public nav: NavController, public toastCtrl: ToastController, private geolocation: Geolocation,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
-    public formBuilder: FormBuilder, public alertCtrl: AlertController, public modalController: ModalController,
-    public http: HttpClient, public settingProvider: SettingProvider) {
-
+    public formBuilder: FormBuilder, public alertCtrl: AlertController,public modalController: ModalController,public http : HttpClient, public settingProvider : SettingProvider) {
+      events.subscribe('restostatus', (restostatus) =>{
+        if(restostatus == false){
+          this.userProvider.logout();
+          Swal.fire({
+            type: 'info',
+            title: 'Problema con Base de Datos' ,
+            html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+            showCancelButton: false,
+            showConfirmButton: false,
+          });
+          let btn3 = document.getElementById("btnGiveOptionsAccept");
+          btn3.addEventListener("click", (e:Event) => {
+            Swal.close();
+          });
+        }
+      });
     this.restaurant = storeProvider.getCurrent();
     this.isSuper = false;
     this.currentClosedDays = this.restaurant.closedDay;
