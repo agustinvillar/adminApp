@@ -93,10 +93,6 @@ export class AvailabilityPage {
 
   }
 
-  
-
-
-  
   saveCalendar(){
     if(this.dateMulti){
         this.resto.closedDays = this.transformArray();

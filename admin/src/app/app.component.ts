@@ -38,6 +38,7 @@ import { RegisterPage } from '../pages/register/register';
 import { PruebaPage } from '../pages/prueba/prueba';
 import { mercadoPago } from './app.module';
 import Swal from 'sweetalert2'
+import { WaitersPage } from '../pages/waiters/waiters';
 // end import pages
 
 @Component({
@@ -57,9 +58,7 @@ export class MyApp {
   public resto: any;
   public restaurant: Store;
   public timerCount = SECONDS_TO_CLOSE_NOTIFICATION;
-
-  //public store: Store;
-  public pages = [
+  public pagesAdmin = [
     {
       title: 'Actividad del Lugar',
       icon: 'ios-home-outline',
@@ -109,6 +108,12 @@ export class MyApp {
       component: OrderPage
     },
     {
+      title: 'Admin Mozos',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: WaitersPage
+    },
+    {
       title: 'Ajustes',
       icon: 'ios-home-outline',
       count: 0,
@@ -116,6 +121,24 @@ export class MyApp {
     },
     // import menu
   ];
+  public pagesWaiter= [
+    {
+      title: 'Actividad del Lugar',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: RestoActivityPage
+    },
+    {
+      title: 'Ordenes',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: OrderPage
+    },
+    // import menu
+  ];
+
+  //public store: Store;
+  public pages = [];
 
   constructor(platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,public events: Events,
               public afAuth: AngularFireAuth, public userProvider: UserProvider,
@@ -184,33 +207,31 @@ export class MyApp {
             }
           });
           if (user.isSuperUser){
+            this.pages = this.pagesAdmin;
             this.nav.setRoot(SuperLoginPage);
-          }
-            if(user.firstLogin){
-              this.settingsProvider.adminStatus();
-              events.subscribe('restostatus', (restostatus) =>{
-                if(restostatus == false){
-                  let alert = this.alertCtrl.create({
-                    title: 'Completar Registro',
-                    subTitle: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!',
-                    buttons: [
-                      {
-                        text: 'OK',
-                        handler: data => {
-                          this.subNoti();
-                          this.nav.setRoot(SettingPage);
-                          this.userProvider.setNotFirstLogin(user);
-                        }
+          }else{
+            if(this.user.type == "Mozo"){
+              this.pages = this.pagesWaiter;
+            }else{
+              this.pages = this.pagesAdmin;
+              if(user.firstLogin){
+                let alert = this.alertCtrl.create({
+                  title: 'Completar Registro',
+                  subTitle: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!',
+                  buttons: [
+                    {
+                      text: 'OK',
+                      handler: data => {
+                        this.subNoti();
+                        this.nav.setRoot(SettingPage);
+                        this.userProvider.setNotFirstLogin(user);
                       }
-                    ]
-                  });
-                  alert.present();
-                }
-              });
-      
-                this.userLoginSubscribeNotificationsAndBadges();
-                this.nav.setRoot(RestoActivityPage);
-              }
+                    }
+                  ]
+                });
+                alert.present();
+              } 
+            }
               //subscribes normal user to notifications and initializes badges
 
           this.events.subscribe('mercadopago', (res) => {
@@ -225,8 +246,8 @@ export class MyApp {
               });
             }
           });
-
-        } else if (user === false) {
+        }
+        }else if (user === false) {
           this.unSubNoti();
           this.nav.setRoot(LoginPage);
         }

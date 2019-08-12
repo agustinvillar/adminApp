@@ -323,10 +323,9 @@ export class SettingPage {
     let nextMonth = currentMonth + 1;
     let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
     let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-
     this.createDaysAndAddToDateMulti(daysLength, currentYear, currentMonth);
     this.createDaysAndAddToDateMulti(daysLengthNextMonth, currentYear, nextMonth);
-
+    this.formerClosedDaysArray = this.closedDaysArray;
   }
 
   createDaysAndAddToDateMulti(daysLength, currentYear,currentMonth){
@@ -335,7 +334,6 @@ export class SettingPage {
 
     let toDelete = this.formerClosedDaysArray.filter(o => this.closedDaysArray.indexOf(o) < 0);
     let toAdd = this.closedDaysArray.filter(o => this.formerClosedDaysArray.indexOf(o) < 0);
-
     for (var i = 0; i <= daysLength; i++) {
       currentDay = moment(currentYear + "-" + currentMonth + "-" + i);
       for (let addDay of toAdd) {
