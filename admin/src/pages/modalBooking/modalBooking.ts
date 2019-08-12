@@ -24,10 +24,10 @@ export class ModalBookingPage {
   booking: Bookings;
   bookingTable: any;
   manualBooking: boolean;
-  store:Store;
+  store: Store;
 
   constructor(public afs: AngularFirestore, public viewCtrl: ViewController, public navParams: NavParams,
-    public alertCtrl: AlertController, public bookingProvider: BookingProvider, public storeProvider:StoreProvider) {
+    public alertCtrl: AlertController, public bookingProvider: BookingProvider, public storeProvider: StoreProvider) {
     this.booking = navParams.get('booking');
     this.manualBooking = this.booking.manualBooking;
     this.store = this.storeProvider.getCurrent();
@@ -65,52 +65,58 @@ export class ModalBookingPage {
 
   }
   cancelBookingTransaction(cal, booking) {
-    if(!this.store.isEditing){
+    if (!this.store.isEditing) {
       const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + cal.id);
 
       // running the transaction
-         firebase.firestore().runTransaction(t => {
+      firebase.firestore().runTransaction(t => {
 
-                        // returning the transaction function
-          return t.get(documentReference.ref)
-            .then(doc => {
-              let flag = true;
-               const calendar = doc.data();
-               for(let interval of calendar.intervals){
-                 if(interval.time == booking.bookingHour){
-                     flag = false;
-                     interval.qty++;
-                       t.update(documentReference.ref, {
-                          intervals: calendar.intervals
-                      });
-                      this.bookingProvider.cancelBooking(this.booking.id);
-                      }
-                 
-                }
-                if(flag){
-                  throw "reserva no encontrada";
-                }   
-                });                                              
-      }).then(res => {console.log('Transaction completed!');
-     
-      }, 
-      err => {
-      console.error(err)}
-      );              
-    }else{
+        // returning the transaction function
+        return t.get(documentReference.ref)
+          .then(doc => {
+            let flag = true;
+            const calendar = doc.data();
+            for (let interval of calendar.intervals) {
+              if (interval.time == booking.bookingHour) {
+                flag = false;
+                interval.qty++;
+                t.update(documentReference.ref, {
+                  intervals: calendar.intervals
+                });
+                this.bookingProvider.cancelBooking(this.booking.id);
+              }
+
+            }
+            if (flag) {
+              throw "reserva no encontrada";
+            }
+          });
+      }).then(res => {
+        console.log('Transaction completed!');
+
+      },
+        err => {
+          console.error(err)
+        }
+      );
+    } else {
       let alert = this.alertCtrl.create({
         title: 'Restuarante en edicion',
-          message: 'Espere un minuto e intente cancelar de nuevo',
-          buttons: ['OK']
-        });
-        return alert.present();
+        message: 'Espere un minuto e intente cancelar de nuevo',
+        buttons: ['OK']
+      });
+      return alert.present();
     }
- }
+  }
 
   // change status to preparando
   eraseBooking() {
     this.bookingProvider.deleteBooking(this.booking.id);
     this.dismiss();
+  }
+
+  tablesForBooking() {
+    return this.store.tables;
   }
 
   // cancel order
