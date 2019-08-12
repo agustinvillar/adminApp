@@ -79,7 +79,8 @@ export class ModalRestoActivityPage {
             let date = moment();
             let day = date.date();
             let month = date.month()+1;
-            this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month,this.tables[this.selectedTable].capacity).take(1).subscribe(cal => {
+            let tables = this.storeProvider.getTables()
+            this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month,tables[this.selectedTable-1].capacity).take(1).subscribe(cal => {
               let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0]);
               if (fits) {
                   let updateIntervals = this.tables[this.selectedTable].capacity != this.tables[this.tableOpeningFamily.tableNumberId].capacity
@@ -100,6 +101,7 @@ export class ModalRestoActivityPage {
                   message: "Hay una reserva para esta mesa, no puede ocuparla",
                   buttons: ['OK']
                 });
+                alert.present();
               }
             });
           }
