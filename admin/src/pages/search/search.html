@@ -37,8 +37,8 @@
         </ion-item>
 
         <ion-item>
-          <button ion-button color='primary' (click)="search()">Buscar</button>
-          <button ion-button color='secondary' (click)="clean()">Limpiar</button>
+          <button ion-button color='primary' (click)="search()" default>Buscar</button>
+          <button ion-button color='secondary' (click)="clean()" default>Limpiar</button>
         </ion-item>
 
         <ion-item *ngIf='!this.hasResults'>
