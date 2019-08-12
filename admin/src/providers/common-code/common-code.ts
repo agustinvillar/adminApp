@@ -88,7 +88,7 @@ export class CommonCodeProvider {
         .then(doc => {
           let store = doc.data();
           pstore = store;
-          store.tables[tableNum.numberId - 1].isBusy = busy;
+          store.tables[tableNum - 1].isBusy = busy;
           t.update(documentReference.ref, {
             tables: store.tables,
           });
