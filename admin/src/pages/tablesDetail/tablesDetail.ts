@@ -1,11 +1,13 @@
+import { TableMovementsProvider } from './../../providers/tableMovements/tableMovements';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController, ActionSheetController } from 'ionic-angular';
+import { NavController, NavParams, AlertController, ActionSheetController, Events } from 'ionic-angular';
 import { Table } from "../../models/table";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from '../../providers/table/table';
 import { ItemProvider } from '../../providers/item/item';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 /*
  Generated class for the LoginPage page.
 
@@ -28,12 +30,14 @@ export class TablesDetailPage {
   checkAvailability = false;
   tablesDetailForm : FormGroup;
   tables : Array<Table>;
-
+  isBusyForValidation : boolean;
+  tablesCollectionFamily : Array<TableOpeningFamily>;
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
-              public itemProvider: ItemProvider, public tableProvider: TableProvider,
-              public alertCtrl: AlertController, public storeProvider: StoreProvider,
-              public formBuilder : FormBuilder) {
+    public itemProvider: ItemProvider, public tableProvider: TableProvider,
+    public alertCtrl: AlertController, public storeProvider: StoreProvider,
+    public formBuilder: FormBuilder, public tableMovementsProvider: TableMovementsProvider,
+    public events: Events) {
 
 
     // set current editing table
@@ -52,6 +56,12 @@ export class TablesDetailPage {
       tableNumber: new FormControl(this.table.numberId, Validators.compose([Validators.pattern(numericPattern), Validators.required, this.checkTablesExists()])),
       tableCapacity: new FormControl(this.table.capacity, Validators.compose([Validators.pattern(numericPattern), Validators.required])),
     });
+    this.isBusyForValidation = this.table.isBusy;
+    this.tablesCollectionFamily =  tableMovementsProvider.getFamilyInitiated();
+    events.subscribe('LoadedAllTableMovements', (movements) => {
+      this.tablesCollectionFamily = movements;
+      events.unsubscribe('LoadedAllTableMovements');
+    });
   }
   validateForm() {
     if (this.tablesDetailForm.valid) {
@@ -68,6 +78,11 @@ export class TablesDetailPage {
       throw 'Capacidad debe ser un número';
     else if (this.tablesDetailForm.controls.tableCapacity.hasError('required'))
       throw 'Capacidad es requerida';
+  }
+  tableHasActivity(tableNumber) {
+    if (this.tablesCollectionFamily)
+      return this.tablesCollectionFamily.filter(t => t.tableNumberId == tableNumber && t.storeId == this.table.storeId && !t.closed).length == 1;
+    return false;
   }
 
   checkTablesExists(): ValidatorFn {
