@@ -62,8 +62,8 @@
 
           <mat-form-field>
             <mat-label>Hora desde</mat-label>
-            <mat-select (selectionChange)='hourChange($event)' [(ngModel)]="fromHour">
-              <mat-option *ngFor="let h of hours" [value]="h.value">
+            <mat-select [(ngModel)]="fromHour" (selectionChange)='hourFromChange($event.value)'>
+              <mat-option *ngFor="let h of fromHours" [value]="h.value">
                 {{h.text}}
               </mat-option>
             </mat-select>
@@ -71,8 +71,8 @@
 
           <mat-form-field>
             <mat-label>Hora hasta</mat-label>
-            <mat-select [(ngModel)]="toHour">
-              <mat-option *ngFor="let h of hours" [value]="h.value">
+            <mat-select [(ngModel)]="toHour" (selectionChange)='hourToChange($event.value)'>
+              <mat-option *ngFor="let h of toHours" [value]="h.value">
                 {{h.text}}
               </mat-option>
             </mat-select>

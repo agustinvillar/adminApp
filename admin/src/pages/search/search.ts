@@ -12,7 +12,6 @@ import { MatSnackBar } from '@angular/material';
 })
 export class SearchPage {
 
-  hours: any[];
   fromHour: number;
   toHour: number;
   hour: boolean;
@@ -26,23 +25,26 @@ export class SearchPage {
   maxDateFrom: Date;
   minDateTo: Date;
   maxDateTo: Date;
+  fromHours: any;
+  toHours: any;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public tableMovementsProvider: TableMovementsProvider,
     public events: Events, public nav: NavController, public modalCtrl: ModalController, public alertController: AlertController) {
-
     this.init();
   }
 
   init() {
-    this.fillHours();
+    this.fromHours = this.fillHours(0, 23);
+    this.toHours = this.fillHours(0, 23);
     this.tablesCollectionFamily = [];
     this.hasResults = true;
     this.initDates();
   }
-  fillHours() {
-    this.hours = [];
-    for (let i = 0; i < 24; i++)
-      this.hours.push({ text: i + ':00', value: i });
+  fillHours(from, to) {
+    let hours = [];
+    for (let i = from; i <= to; i++)
+      hours.push({ text: i + ':00', value: i });
+    return hours;
   }
   hourChange(event) {
     this.fromHour = event.value;
@@ -159,5 +161,11 @@ export class SearchPage {
 
     if (this.dateFrom > this.dateTo)
       this.dateFrom = new Date(this.dateTo);
+  }
+  hourFromChange(value) {
+    this.toHours = this.fillHours(value + 1, 23);
+  }
+  hourToChange(value) {
+    this.fromHours = this.fillHours(0, value - 1);
   }
 }
