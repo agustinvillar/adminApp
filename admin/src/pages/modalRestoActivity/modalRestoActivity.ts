@@ -76,26 +76,42 @@ export class ModalRestoActivityPage {
           text: 'Si',
           handler: data => {
 
-            let date = moment();
+            let date = moment(this.tableOpeningFamily.openedAt,"DD-MM-YYYY HH:mm:ss");
             let day = date.date();
             let month = date.month()+1;
-            let tables = this.storeProvider.getTables()
+            let tables = this.storeProvider.getTables();
             this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month,tables[this.selectedTable-1].capacity).take(1).subscribe(cal => {
               let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0]);
               if (fits) {
                   let updateIntervals = tables[this.selectedTable-1].capacity != tables[this.tableOpeningFamily.tableNumberId -1].capacity
-                  this.commonCodeProvider.occuppyTransaction(cal[0],date,this.store,this.selectedTable,true,updateIntervals);
-                  this.commonCodeProvider.occuppyTransaction(cal[0],date,this.store,this.tableOpeningFamily.tableNumberId,false,updateIntervals);
-                  this.tableOpeningFamily.tableNumberId = this.selectedTable;
-                  this.tableMovementsProvider.changeTable(this.tableOpeningFamily);
-                  this.tableMovementsProvider.changeTableNumberInFamily(this.tableOpeningFamily);
-                  this.tables = this.storeProvider.getFreeTables();
-                  let toast = this.toastCtrl.create({
-                    message: 'Cambios Guardados!',
-                    duration: 3000,
-                    position: 'middle'
-                  });
-                  toast.present();
+                  this.commonCodeProvider.occuppyTransaction(cal[0],date,this.store,this.selectedTable,this.tableOpeningFamily.tableNumberId,true,updateIntervals);
+                  if(updateIntervals){
+                    let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"),cal[0], true);
+                    this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month,tables[this.tableOpeningFamily.tableNumberId-1].capacity).take(1).subscribe(cal2 => {
+                      let intervals2 = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"),cal2[0], false);
+                      if(intervals && intervals2){
+                        this.bookingProvider.updateCalendarIntervals(cal[0], intervals);
+                        this.bookingProvider.updateCalendarIntervals(cal2[0], intervals2).then(res =>{
+                          this.tableOpeningFamily.tableNumberId = this.selectedTable;
+                          this.tableMovementsProvider.changeTable(this.tableOpeningFamily);
+                          this.tableMovementsProvider.changeTableNumberInFamily(this.tableOpeningFamily);
+                          this.tables = this.storeProvider.getFreeTables();
+                          let toast = this.toastCtrl.create({
+                            message: 'Cambios Guardados!',
+                            duration: 3000,
+                            position: 'middle'
+                          });
+                          toast.present();
+                        });
+                      }else{
+                        let alert = this.alertCtrl.create({
+                          message: "Hay una reserva para esta mesa, no puede ocuparla",
+                          buttons: ['OK']
+                        });
+                        alert.present();
+                      }
+                    });
+                  }
               }else{
                 let alert = this.alertCtrl.create({
                   message: "Hay una reserva para esta mesa, no puede ocuparla",

@@ -166,19 +166,19 @@ deleteBooking(bookingId) {
       store.stay = 30;
     }
     let amountOfIntervals = (store.stay/15);
-    let posStart= this.evaluateIntervalCaseReturnPos(store,time);
-    let posEnd = posStart + amountOfIntervals;
+    let posStart= Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
+    let posEnd = Math.ceil(posStart + amountOfIntervals);
     let flag = true;
     if(!this.firstArrayLenght || posEnd<this.firstArrayLenght || (posStart > this.firstArrayLenght && posEnd < this.intervals.length)){
       for(let i = posStart; i<posEnd; i++){
-        if(cal.intervals[i].qty>0){
-          if(updateOrCancel){
-            cal.intervals[i].qty--;
+        if(updateOrCancel){
+          if(cal.intervals[i].qty<0){
+            return false;
           }else{
-            cal.intervals[i].qty++;
+            cal.intervals[i].qty--;
           }
-        }else if(updateOrCancel){
-          return false;
+        }else{
+          cal.intervals[i].qty++;
         }
       }
       return cal.intervals;

@@ -80,7 +80,7 @@ export class CommonCodeProvider {
     return (resultOpen > 0 && resultEnd > 0) || (resultOpen2 > 0 && resultEnd2 > 0);
   }
 
-  occuppyTransaction(calendar: BookingsCalendar, date, pstore, tableNum, busy, updateIntervals) {
+  occuppyTransaction(calendar: BookingsCalendar, date, pstore, tableNum,tableNum2, busy, updateIntervals) {
     const documentReference = this.afs.doc<Store>('stores/' + pstore.id);
     // running the transaction
     firebase.firestore().runTransaction(t => {
@@ -89,15 +89,15 @@ export class CommonCodeProvider {
           let store = doc.data();
           pstore = store;
           store.tables[tableNum - 1].isBusy = busy;
+          if(tableNum2){
+            store.tables[tableNum2 - 1].isBusy = !busy;
+          }
           t.update(documentReference.ref, {
             tables: store.tables,
           });
         });
     }).then(res => {
-      if(updateIntervals){
-        let intervals = this.bookingProvider.getIntervalsToUpdate(pstore, date.format("HH:mm"), calendar, true);
-        this.bookingProvider.updateCalendarIntervals(calendar, intervals);
-      }
+    
     },
       err => {
 

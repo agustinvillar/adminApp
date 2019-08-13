@@ -103,7 +103,7 @@ export class TablesDetailPage {
           this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month,this.table.capacity).take(1).subscribe(cal => {
             let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0]);
             if (fits) {
-                this.commonCodeProvider.occuppyTransaction(cal[0],date,this.store,this.table.numberId,true,true);
+                this.commonCodeProvider.occuppyTransaction(cal[0],date,this.store,this.table.numberId,null,true,true);
             }else{
               let alert = this.alertCtrl.create({
                 message: "Hay una reserva para esta mesa, no puede ocuparla",
