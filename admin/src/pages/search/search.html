@@ -10,11 +10,10 @@
       <ion-card>
 
         <ion-card-header>
-          <ion-label>Fechas</ion-label>
+          <ion-label>Búsqueda Actividad de Mesa</ion-label>
         </ion-card-header>
 
         <ion-card-content>
-
           <mat-form-field class="example-full-width">
             <input matInput [matDatepicker]="picker" placeholder="Fecha" [(ngModel)]="dateFrom" [min]='minDateFrom'
               [max]='maxDateFrom' (dateChange)='dateFromChange($event.value);'>
@@ -29,10 +28,30 @@
             <mat-datepicker touchUi #picker2></mat-datepicker>
           </mat-form-field>
 
+          <ion-icon name="ios-clock-outline" *ngIf="hour" style="margin-left: 50px"></ion-icon>
+          <mat-form-field *ngIf="hour">
+            <mat-label>Hora desde</mat-label>
+            <mat-select [(ngModel)]="fromHour" (selectionChange)='hourFromChange($event.value)'>
+              <mat-option *ngFor="let h of fromHours" [value]="h.value">
+                {{h.text}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field *ngIf="hour">
+            <mat-label>Hora hasta</mat-label>
+            <mat-select [(ngModel)]="toHour" (selectionChange)='hourToChange($event.value)'>
+              <mat-option *ngFor="let h of toHours" [value]="h.value">
+                {{h.text}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
         </ion-card-content>
 
         <ion-item>
-          <mat-slide-toggle [(ngModel)]="until" color='primary' (change)='changeUntil()'>Filtrar por período
+          <mat-slide-toggle [(ngModel)]="until" color='primary' (change)='changeUntil()'>
+            Filtrar por período
           </mat-slide-toggle>
         </ion-item>
 
@@ -50,34 +69,6 @@
         </ion-item>
 
         <mat-progress-bar mode="indeterminate" *ngIf="this.waiting" color='warn'></mat-progress-bar>
-      </ion-card>
-    </ion-col>
-
-    <ion-col *ngIf="hour">
-      <ion-card>
-        <ion-card-header>
-          <ion-label>Hora</ion-label>
-        </ion-card-header>
-        <ion-card-content>
-
-          <mat-form-field>
-            <mat-label>Hora desde</mat-label>
-            <mat-select [(ngModel)]="fromHour" (selectionChange)='hourFromChange($event.value)'>
-              <mat-option *ngFor="let h of fromHours" [value]="h.value">
-                {{h.text}}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-
-          <mat-form-field>
-            <mat-label>Hora hasta</mat-label>
-            <mat-select [(ngModel)]="toHour" (selectionChange)='hourToChange($event.value)'>
-              <mat-option *ngFor="let h of toHours" [value]="h.value">
-                {{h.text}}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-        </ion-card-content>
       </ion-card>
     </ion-col>
   </ion-row>
