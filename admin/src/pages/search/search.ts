@@ -22,8 +22,10 @@ export class SearchPage {
   until: boolean;
   waiting: boolean;
   hasResults: boolean;
-  minDate: Date;
-  maxDate: Date;
+  minDateFrom: Date;
+  maxDateFrom: Date;
+  minDateTo: Date;
+  maxDateTo: Date;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public tableMovementsProvider: TableMovementsProvider,
     public events: Events, public nav: NavController, public modalCtrl: ModalController, public alertController: AlertController) {
@@ -35,8 +37,7 @@ export class SearchPage {
     this.fillHours();
     this.tablesCollectionFamily = [];
     this.hasResults = true;
-    this.minDate = new Date(2018, 1, 1);
-    this.maxDate = new Date();
+    this.initDates();
   }
   fillHours() {
     this.hours = [];
@@ -84,15 +85,8 @@ export class SearchPage {
           if (this.fromHour == this.toHour)
             throw "Las horas no pueden coincidir";
 
-          if (this.fromHour > this.toHour) {
-            this.dateFrom.setHours(this.toHour, 0, 0, 0);
-            this.dateTo.setHours(this.fromHour, 0, 0, 0);
-          }
-          else {
-            this.dateFrom.setHours(this.fromHour, 0, 0, 0);
-            this.dateTo.setHours(this.toHour, 0, 0, 0);
-          }
-
+          this.dateFrom.setHours(this.fromHour, 0, 0, 0);
+          this.dateTo.setHours(this.toHour, 0, 0, 0);
 
         } else {
 
@@ -141,5 +135,29 @@ export class SearchPage {
       buttons: ['OK']
     });
     alert.present();
+  }
+  initDates() {
+    this.minDateFrom = new Date(2018, 1, 1);
+    this.maxDateFrom = new Date();
+    this.minDateTo = new Date(2018, 1, 1);
+    this.maxDateTo = new Date();
+  }
+  changeUntil() {
+    if (!this.until)
+      this.initDates();
+    else
+      this.dateTo = new Date(this.dateFrom);
+  }
+  dateFromChange(value) {
+    this.minDateTo = value;
+
+    if (this.dateFrom > this.dateTo)
+      this.dateTo = new Date(this.dateFrom);
+  }
+  dateToChange(value) {
+    this.maxDateFrom = value;
+
+    if (this.dateFrom > this.dateTo)
+      this.dateFrom = new Date(this.dateTo);
   }
 }

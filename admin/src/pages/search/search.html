@@ -16,20 +16,24 @@
         <ion-card-content>
 
           <mat-form-field class="example-full-width">
-            <input matInput [matDatepicker]="picker" placeholder="Fecha" [(ngModel)]="dateFrom" [min]='minDate' [max]='maxDate'>
+            <input matInput [matDatepicker]="picker" placeholder="Fecha" [(ngModel)]="dateFrom" [min]='minDateFrom'
+              [max]='maxDateFrom' (dateChange)='dateFromChange($event.value);'>
             <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
             <mat-datepicker touchUi #picker></mat-datepicker>
           </mat-form-field>
 
           <mat-form-field class="example-full-width" *ngIf='until'>
-            <input matInput [matDatepicker]="picker2" placeholder="Fecha hasta" [(ngModel)]="dateTo" [min]='minDate' [max]='maxDate'>
+            <input matInput [matDatepicker]="picker2" placeholder="Fecha hasta" [(ngModel)]="dateTo" [min]='minDateTo'
+              [max]='maxDateTo' (dateChange)='dateToChange($event.value)'>
             <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
             <mat-datepicker touchUi #picker2></mat-datepicker>
           </mat-form-field>
+
         </ion-card-content>
 
         <ion-item>
-          <mat-slide-toggle [(ngModel)]="until" color='primary'>Filtrar por período</mat-slide-toggle>
+          <mat-slide-toggle [(ngModel)]="until" color='primary' (change)='changeUntil()'>Filtrar por período
+          </mat-slide-toggle>
         </ion-item>
 
         <ion-item>
