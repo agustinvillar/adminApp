@@ -161,44 +161,30 @@ deleteBooking(bookingId) {
     return this.intervals;
   }
 
-  getIntervalsToUpdate(store,time,cal){
+  getIntervalsToUpdate(store,time,cal,updateOrCancel){
     this.calculateIntervals(store);
     if(!store.stay || store.stay<=0){
       store.stay = 30;
     }
     let amountOfIntervals = (store.stay/15);
-    let posStart= this.evaluateIntervalCaseReturnPos(store,time);
-    let posEnd = posStart + amountOfIntervals;
+    let posStart= Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
+    let posEnd = Math.ceil(posStart + amountOfIntervals);
     let flag = true;
     if(!this.firstArrayLenght || posEnd<this.firstArrayLenght || (posStart > this.firstArrayLenght && posEnd < this.intervals.length)){
       for(let i = posStart; i<posEnd; i++){
-        if(cal.intervals[i].qty>0){
+        if(updateOrCancel){
+          if(cal.intervals[i].qty<0){
+            return false;
+          }else{
             cal.intervals[i].qty--;
+          }
         }else{
-          return false;
+          cal.intervals[i].qty++;
         }
       }
       return cal.intervals;
     }
   }
-
-  getIntervalsToCancel(store,time,cal){
-    this.calculateIntervals(store);
-    if(!store.stay || store.stay<=0){
-      store.stay = 30;
-    }
-    let amountOfIntervals = (store.stay/15)+1;
-    let posStart= this.evaluateIntervalCaseReturnPos(store,time);
-    let posEnd = posStart + amountOfIntervals;
-    let flag = true;
-    if(!this.firstArrayLenght || posEnd<this.firstArrayLenght || (posStart > this.firstArrayLenght && posEnd < this.intervals.length)){
-      for(let i = posStart; i<=posEnd; i++){
-        cal.intervals[i].qty++;
-      }
-      return cal.intervals;
-    }
-  }
-  
 
   returnArrayPos(hourStart, minuteStart, hourEnd,minuteEnd){
     if(hourStart>hourEnd){
@@ -269,6 +255,32 @@ deleteBooking(bookingId) {
         return this.returnArrayPos(startHour,startMinute,timehour,timeMinutes);
       }
       return -1;
+  }
+
+  getIfTimeFits(store,time,cal){
+    this.calculateIntervals(store);
+    if(!store.stay || store.stay<=0){
+      store.stay = 30;
+    }
+    let amountOfIntervals = (store.stay/15);
+    let posStart= Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
+    let posEnd =  Math.ceil(posStart + amountOfIntervals);
+    let flag = true;
+    if(!this.firstArrayLenght || posEnd<this.firstArrayLenght || (posStart > this.firstArrayLenght && posEnd < this.intervals.length)){
+      for(let i = posStart; i<posEnd; i++){
+        if(cal.intervals[i].qty<=0){
+          return false;
+        }
+      }
+      return true;
+    }
+    return true;
+  }
+
+  updateCalendarIntervals(calendar, intervals){
+    return  this.afs.doc<BookingsCalendar>('bookingsCalendar/' + calendar.id).update({
+      intervals:intervals,
+    });
   }
 
 }
