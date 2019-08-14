@@ -98,6 +98,21 @@ export class ExtraPage {
     if (extras.length > 0)
       throw extras.pop().name.toUpperCase() + ' no tiene un precio válido. Porfavor ingrese un valor correcto.';
   }
+  minus(pos) {
+    this.extrasMostrar[pos].price--;
+
+    if (isNaN(this.extrasMostrar[pos].price))
+      this.extrasMostrar[pos].price = 0;
+
+    if (!isNaN(this.extrasMostrar[pos].price) && this.extrasMostrar[pos].price < 0)
+      this.extrasMostrar[pos].price = 0;
+  }
+  plus(pos) {
+    this.extrasMostrar[pos].price++;
+
+    if (isNaN(this.extrasMostrar[pos].price))
+      this.extrasMostrar[pos].price = 0;
+  }
 
 
 

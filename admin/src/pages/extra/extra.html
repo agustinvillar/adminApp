@@ -26,17 +26,27 @@
             </ion-col>
             <ion-col item-left class="extraName">{{extra.name}}</ion-col>
             <ion-col item-left>
+
+              <ion-icon *ngIf="extra.checked" (click)="minus(i)"
+                class="text-2x icon icon-md icon-md-primary ion-ios-remove-circle-outline item-icon" color="primary"
+                name="ios-remove-circle-outline" role="img" aria-label="remove circle-outline"
+                ng-reflect-color="primary" ng-reflect-name="ios-remove-circle-outline"></ion-icon>
+
               <mat-form-field>
                 <input matInput placeholder="Precio" type="text" class="example-right-align" [(ngModel)]="extra.price"
                   disabled="{{!extra.checked}}" (keypress)='numberOnly($event)'>
                 <span matPrefix style='margin-right: 10px;'>$</span>
               </mat-form-field>
-            </ion-col>
 
+              <ion-icon *ngIf="extra.checked" (click)='plus(i)'
+                class="text-2x icon icon-md icon-md-primary ion-ios-add-circle-outline item-icon" color="primary"
+                name="ios-add-circle-outline" role="img" aria-label="add circle-outline" ng-reflect-color="primary"
+                ng-reflect-name="ios-add-circle-outline"> </ion-icon>
+
+            </ion-col>
           </ion-row>
         </ion-grid>
       </ion-list>
     </mat-card>
   </div>
-
 </ion-content>
