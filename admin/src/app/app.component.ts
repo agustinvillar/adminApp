@@ -147,7 +147,7 @@ export class MyApp {
       component: OrderPage
     },
     {
-      title: 'Admin Mozos',
+      title: 'Gestor de Usuarios',
       icon: 'ios-home-outline',
       count: 0,
       component: WaitersPage
