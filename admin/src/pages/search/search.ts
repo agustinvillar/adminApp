@@ -151,16 +151,20 @@ export class SearchPage {
       this.dateTo = new Date(this.dateFrom);
   }
   dateFromChange(value) {
-    this.minDateTo = value;
+    if (value && value.trim() != '') {
+      this.minDateTo = value;
 
-    if (this.dateFrom > this.dateTo)
-      this.dateTo = new Date(this.dateFrom);
+      if (this.dateFrom > this.dateTo)
+        this.dateTo = new Date(this.dateFrom);
+    }
   }
   dateToChange(value) {
-    this.maxDateFrom = value;
+    if (value && value.trim() != '') {
+      this.maxDateFrom = value;
 
-    if (this.dateFrom > this.dateTo)
-      this.dateFrom = new Date(this.dateTo);
+      if (this.dateFrom > this.dateTo)
+        this.dateFrom = new Date(this.dateTo);
+    }
   }
   hourFromChange(value) {
     this.toHours = this.fillHours(value + 1, 23);
