@@ -4,6 +4,7 @@ import { AngularFirestoreCollection, AngularFirestore } from "angularfire2/fires
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import { Events } from 'ionic-angular';
+import { Subscription } from 'rxjs';
 
 /*
  Generated class for the OrderProvider provider.
@@ -16,6 +17,7 @@ export class OrderProvider {
   private orderCollection: AngularFirestoreCollection<Order>;
   private storeId: string;
   private orders: Array<Order>;
+  private subscription:Subscription;
 
 
   constructor(public afs: AngularFirestore, public events: Events) {
@@ -25,9 +27,8 @@ export class OrderProvider {
   init(storeId) {
     this.storeId = storeId;
     // default order by latest
-      this.getOrdersForDate().take(1).subscribe(orders => {
+     this.subscription= this.getOrdersForDate().subscribe(orders => {
         this.orders = orders;
-
           this.subscribeToLastUpdated().subscribe( res => {
             let myOrder = res[0];
             let today = moment();
@@ -38,15 +39,15 @@ export class OrderProvider {
               let dateTomorrow = tomorrow.format("YYYY-MM-DD");
               if(myOrder.orderNumber && moment(myOrder.orderDate).format("YYYY-MM-DD")>=date && moment(myOrder.orderDate).format("YYYY-MM-DD")<dateTomorrow){
                 this.orders = this.orders.filter((order) => {
-                  return order.orderNumber != myOrder.orderNumber;
+                  return order.createdAt != myOrder.createdAt;
               });
                 this.orders.push (myOrder);
                 this.events.publish("OrderWasUpdated", this.orders);
               }
             }
         });
+        this.subscription.unsubscribe();
       });
-
   }
 
 
