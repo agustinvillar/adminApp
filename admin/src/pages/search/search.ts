@@ -5,6 +5,7 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { OrderPage } from '../order/order';
 import { MatSnackBar } from '@angular/material';
+import { ModalOrderPage } from '../modal-order/modal-order';
 
 @Component({
   selector: 'page-search',
@@ -116,16 +117,18 @@ export class SearchPage {
       this.waiting = false;
     }
   }
+  viewOrder(order) {
+    let modal = this.modalCtrl.create(ModalOrderPage, { order: order });
+    modal.present();
+  }
   async viewMovement(movement: TableOpeningFamily) {
     this.tableMovementsProvider.getTableMovementsFromFamily(movement);
     this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
       let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: family });
       modal.onDidDismiss(data => {
-        if (data != null) {
-          if (data.goToOrders == true) {
-            this.nav.setRoot(OrderPage, { 'order': data.order });
-          }
-        }
+        if (data != null)
+          if (data.goToOrders == true)
+            this.viewOrder(data.order);
       });
       modal.present();
       this.events.unsubscribe('GotAllTableMovementsFromFamily');
