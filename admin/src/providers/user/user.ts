@@ -116,7 +116,7 @@ export class UserProvider {
     });
   }
 
-  registerWaiter(name, email, password, store, photo){
+  registerUser(name, email, password, store, photo, type){
     if(!photo){
       photo = DEFAULT_AVATAR;
     }
@@ -130,7 +130,8 @@ export class UserProvider {
             photoUrl: photo,
             storeId: store.id,
             firstLogin: false,
-            type:"Mozo"
+            isSuperUser: false,
+            type:type
           });
           observer.next();
 
@@ -216,6 +217,26 @@ export class UserProvider {
   getWaiters(storeId){
     return  this.afs.collection<User>('admins',
     ref => ref.where('storeId', '==', storeId).where('type', '==', 'Mozo')).snapshotChanges().map(actions => {
+      return actions.map(a =>  {
+        const data = a.payload.doc.data() as User;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
+  getAdmin(storeId){
+    return  this.afs.collection<User>('admins',
+    ref => ref.where('storeId', '==', storeId).where('type', '==', 'Admin')).snapshotChanges().map(actions => {
+      return actions.map(a =>  {
+        const data = a.payload.doc.data() as User;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
+  getCajero(storeId){
+    return  this.afs.collection<User>('admins',
+    ref => ref.where('storeId', '==', storeId).where('type', '==', 'Cajero')).snapshotChanges().map(actions => {
       return actions.map(a =>  {
         const data = a.payload.doc.data() as User;
         const id = a.payload.doc.id;

@@ -25,14 +25,14 @@ export class RegisterPage {
   email: string;
   password: string;
   confirmPassword: string;
-  mozo:boolean;
+  userType:string;
   photo:string;
   store:Store;
 
   constructor(public nav: NavController, public alertCtrl: AlertController, public userProvider: UserProvider,
               public loadingProvider: LoadingProvider, public navParams: NavParams, public storeProvider:StoreProvider) {
-                this.mozo = this.navParams.get('mozo');
-                if(this.mozo){
+                this.userType = this.navParams.get('userType');
+                if(this.userType){
                   this.store = this.storeProvider.getCurrent();
                 }
                 this.photo = "../../assets/img/default-thumbnail.jpg";
@@ -79,10 +79,10 @@ export class RegisterPage {
     }
   }
 
-  registerWaiter(){
+  registerUser(){
     if(this.register()){
       this.loadingProvider.present('Cargando...');
-      this.userProvider.registerWaiter(this.storeName,this.email, this.password,this.store,this.photo).subscribe(authData => {
+      this.userProvider.registerUser(this.storeName,this.email, this.password,this.store,this.photo,this.userType).subscribe(authData => {
         this.loadingProvider.dismiss();
         this.nav.setRoot(WaitersPage);
       }, error => {

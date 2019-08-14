@@ -58,6 +58,45 @@ export class MyApp {
   public resto: any;
   public restaurant: Store;
   public timerCount = SECONDS_TO_CLOSE_NOTIFICATION;
+  public pagesCasheer = [
+    {
+      title: 'Actividad del Lugar',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: RestoActivityPage
+    },
+    {
+      title: 'Calendario de Restaurante',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: AvailabilityPage
+    },
+    {
+      title: 'Admin. Reservas',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: BookingPage
+    },
+    {
+      title: 'Admin. Mesas',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: TablesPage
+    },
+    {
+      title: 'Admin. Extras',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: ExtraPage
+    },
+    {
+      title: 'Ordenes',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: OrderPage
+    },
+    // import menu
+  ];
   public pagesAdmin = [
     {
       title: 'Actividad del Lugar',
@@ -212,6 +251,8 @@ export class MyApp {
           } else {
             if (this.user.type == "Mozo") {
               this.pages = this.pagesWaiter;
+            } else if(this.user.type == "Cajero"){
+              this.pages = this.pagesCasheer;
             } else {
               this.pages = this.pagesAdmin;
               if (user.firstLogin) {
@@ -231,6 +272,7 @@ export class MyApp {
                 });
                 alert.present();
               }
+              this.nav.setRoot(RestoActivityPage);
             }
             //subscribes normal user to notifications and initializes badges
             this.events.subscribe('mercadopago', (res) => {
