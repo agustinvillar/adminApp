@@ -18,18 +18,14 @@ export class WaitersPage {
   casheers: Array<User>;
   admins: Array<User>;
   searchTerm: String;
-  userTypes:string[];
   selectedUserType:string;
   userTypeList:string;
 
   constructor(public nav: NavController, public storeProvider: StoreProvider, public alertCtrl: AlertController,
     public loading: LoadingController, public userProvider: UserProvider, public settingsProvider:SettingProvider) {
     this.searchTerm = "";
-    this.settingsProvider.getUserTypes().take(1).subscribe(res => {
-      this.userTypes = res.types;
-    });
+
     this.userTypeList = "Mozo";
-    this.selectedUserType = "Mozo";
     this.resto = this.storeProvider.getCurrent();
     this.userProvider.getWaiters(this.resto.id).subscribe(res => {
       this.waiters = res;
@@ -43,9 +39,8 @@ export class WaitersPage {
 
   }
 
-  newUser(type) {
-    debugger;
-    this.nav.push(RegisterPage, { userType: type });
+  newUser() {
+    this.nav.push(RegisterPage, { userType: true });
   }
 
   delete(waiter:User){

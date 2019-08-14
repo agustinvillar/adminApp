@@ -19,15 +19,7 @@
   <ion-content padding>
     <h5 color="dark">Agregar nuevo usuario</h5>
     
-    <h5 class="pull-left text-1xPrimary">Elegir tipo de Usuario:</h5>
-    <ion-select class="pull-left text-1xPrimary" [(ngModel)]="selectedUserType"  multiple="false" okText="Ok" cancelText="Cancelar" style="font-size: 1.3em;margin-left:3%" title="Elgir tipo de usuario">
-      <ion-option *ngFor="let user of userTypes" [value] = "user" selected-text="user">
-       <p > {{user}}</p>
-      </ion-option>
-    </ion-select>
-    <button *ngIf="selectedUserType=='Mozo'" ion-button style="width: 13em; margin-left:3%" color="statusOn" (click)="newUser('Mozo')">AGREGAR MOZO</button>
-    <button  *ngIf="selectedUserType=='Cajero'" ion-button style="width: 13em;; margin-left:3%" color="statusOn" (click)="newUser('Cajero')">AGREGAR CAJERO</button>
-    <button  *ngIf="selectedUserType=='Admin'" ion-button style="width: 13em;; margin-left:3%" color="statusOn" (click)="newUser('Admin')">AGREGAR ADMIN</button>
+    <button ion-button style="width: 13em; margin-left:3%" color="statusOn" (click)="newUser()">AGREGAR USUARIO</button>
     <br>
     <br>
     <h5 color="dark">Listado</h5>

@@ -8,6 +8,7 @@ import * as firebase from 'firebase';
 import { StoreProvider } from '../../providers/store/store';
 import { WaitersPage } from '../waiters/waiters';
 import { Store } from '../../models/store';
+import { SettingProvider } from '../../providers/setting/setting';
 
 
 /*
@@ -28,12 +29,20 @@ export class RegisterPage {
   userType:string;
   photo:string;
   store:Store;
+  userTypes:String[];
+  selectedUserType:string;
+  
 
   constructor(public nav: NavController, public alertCtrl: AlertController, public userProvider: UserProvider,
-              public loadingProvider: LoadingProvider, public navParams: NavParams, public storeProvider:StoreProvider) {
+              public loadingProvider: LoadingProvider, public navParams: NavParams, public storeProvider:StoreProvider,
+              public settingsProvider:SettingProvider) {
                 this.userType = this.navParams.get('userType');
                 if(this.userType){
                   this.store = this.storeProvider.getCurrent();
+                  this.settingsProvider.getUserTypes().take(1).subscribe(res => {
+                    this.userTypes = res.types;
+                    this.selectedUserType = "Mozo";
+                  });
                 }
                 this.photo = "../../assets/img/default-thumbnail.jpg";
   }
@@ -82,7 +91,7 @@ export class RegisterPage {
   registerUser(){
     if(this.register()){
       this.loadingProvider.present('Cargando...');
-      this.userProvider.registerUser(this.storeName,this.email, this.password,this.store,this.photo,this.userType).subscribe(authData => {
+      this.userProvider.registerUser(this.storeName,this.email, this.password,this.store,this.photo,this.selectedUserType).subscribe(authData => {
         this.loadingProvider.dismiss();
         this.nav.setRoot(WaitersPage);
       }, error => {
