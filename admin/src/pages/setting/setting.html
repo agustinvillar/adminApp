@@ -72,15 +72,15 @@
           </ion-card-header>
           <ion-card-content>
             <ion-item>
-              <ion-label floating>Nombre de Restaurant</ion-label>
+              <ion-label stacked>Nombre de Restaurant</ion-label>
               <ion-input type="text" formControlName="name"></ion-input>
             </ion-item>
             <ion-item>
-              <ion-label floating>Dirección</ion-label>
+              <ion-label stacked>Dirección</ion-label>
               <ion-input type="text" formControlName="address"></ion-input>
             </ion-item>
             <ion-item>
-              <ion-label floating>Barrio</ion-label>
+              <ion-label stacked>Barrio</ion-label>
               <ion-select formControlName="neighborhood" multiple="false" okText="Ok" cancelText="Cancelar">
                 <ion-option>Buceo</ion-option>
                 <ion-option>Ciudad Vieja</ion-option>
@@ -99,11 +99,11 @@
               </ion-select>
             </ion-item>
             <ion-item>
-              <ion-label floating>Ciudad</ion-label>
+              <ion-label stacked>Ciudad</ion-label>
               <ion-input type="text" formControlName="city"></ion-input>
             </ion-item>
             <ion-item>
-              <ion-label floating>Teléfono</ion-label>
+              <ion-label stacked>Teléfono</ion-label>
               <ion-input type="text" formControlName="phone"></ion-input>
             </ion-item>
           </ion-card-content>
@@ -224,11 +224,11 @@
           </ion-card-header>
           <ion-card-content>
             <ion-item>
-              <ion-label floating>Especialidad de Restaurant</ion-label>
+              <ion-label stacked>Especialidad de Restaurant</ion-label>
               <ion-input type="text" formControlName="speciality"></ion-input>
             </ion-item>
             <ion-item>
-              <ion-label floating>Descripción de Restaurat</ion-label>
+              <ion-label stacked>Descripción de Restaurat</ion-label>
               <ion-textarea type="text" formControlName="description"></ion-textarea>
             </ion-item>
           </ion-card-content>
@@ -248,30 +248,30 @@
               <ion-toggle formControlName="open24Hours" (ionChange)="toogleTime();"></ion-toggle>
             </ion-item>
             <ion-item *ngIf="!settingsForm.controls.open24Hours.value">
-              <ion-label floating>Hora apertura</ion-label>
+              <ion-label stacked>Hora apertura</ion-label>
               <ion-input formControlName="open" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
               </ion-input>
             </ion-item>
             <ion-item *ngIf="!settingsForm.controls.open24Hours.value">
-              <ion-label floating>Hora de Cierre </ion-label>
+              <ion-label stacked>Hora de Cierre </ion-label>
               <ion-input formControlName="closes" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
               </ion-input>
             </ion-item>
             <ion-item>
-              <ion-label floating>Dias de Cierre</ion-label>
-              <ion-select formControlName="closedDay" (ionChange)="checkDays()" multiple="true"
-                okText="Ok" cancelText="Cancelar">
-                <ion-option>Lunes</ion-option>
-                <ion-option>Martes</ion-option>
-                <ion-option>Miercoles</ion-option>
-                <ion-option>Jueves</ion-option>
-                <ion-option>Viernes</ion-option>
-                <ion-option>Sabado</ion-option>
-                <ion-option>Domingo</ion-option>
+              <ion-label stacked>Dias de Cierre</ion-label>
+              <ion-select formControlName="closedDay" (ionChange)="checkDays()" multiple="true" okText="Ok"
+                cancelText="Cancelar">
+                <ion-option value='Lunes'>Lunes</ion-option>
+                <ion-option value='Martes'>Martes</ion-option>
+                <ion-option value='Miercoles'>Miercoles</ion-option>
+                <ion-option value='Jueves'>Jueves</ion-option>
+                <ion-option value='Viernes'>Viernes</ion-option>
+                <ion-option value='Sabado'>Sabado</ion-option>
+                <ion-option value='Domingo'>Domingo</ion-option>
               </ion-select>
             </ion-item>
             <ion-item>
-              <ion-label floating>Margen de Apertura de Mesa</ion-label>
+              <ion-label stacked>Margen de Apertura de Mesa</ion-label>
               <ion-input formControlName="openTableMargin" type="number" oninput="this.value = Math.abs(this.value)"
                 placeholder="Cantidad de Minutos" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
             </ion-item>
@@ -329,7 +329,7 @@
               <ion-toggle formControlName="cutlery" (ionChange)="toogleCutlery()"></ion-toggle>
             </ion-item>
             <ion-item>
-              <ion-label floating>Costo por Persona</ion-label>
+              <ion-label stacked>Costo por Persona</ion-label>
               <ion-input type="number" formControlName="costPerPerson" oninput="this.value = Math.abs(this.value)">
               </ion-input>
             </ion-item>
