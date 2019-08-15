@@ -79,6 +79,7 @@ export class UserProvider {
           isEditing:false,
           inProduction:false,
           isTakeAway: false,
+          disableBookings: false,
           lat: -34.894064,
           long: -56.1684877,
           rating: 0,
