@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { ViewController, NavParams, AlertController, NavController, ToastController } from 'ionic-angular';
+import { Component, ViewChild } from '@angular/core';
+import { ViewController, NavParams, AlertController, NavController, ToastController, Select } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import * as moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
@@ -8,6 +8,8 @@ import { StoreProvider } from '../../providers/store/store';
 import { BookingProvider } from '../../providers/booking/booking';
 import { Store } from '../../models/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { User } from '../../models/user';
+import { UserProvider } from '../../providers/user/user';
 
 
 /*
@@ -28,15 +30,27 @@ export class ModalRestoActivityPage {
   selectedTable:number;
   tables: Array<Table>;
   store:Store;
+  user:User;
+  waiters: Array<User>;
+  selectedWaiter:any;
+  @ViewChild('mySelect') selectRef: Select;
 
   constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
               public alertCtrl: AlertController,public toastCtrl: ToastController, 
               public tableMovementsProvider: TableMovementsProvider,public storeProvider: StoreProvider,
-              public bookingProvider:BookingProvider,public commonCodeProvider:CommonCodeProvider) {
+              public bookingProvider:BookingProvider,public commonCodeProvider:CommonCodeProvider,
+              public userProvider:UserProvider) {
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
     this.tables = this.storeProvider.getFreeTables();
     this.selectedTable = this.tableOpeningFamily.tableNumberId;
+    this.store = this.storeProvider.getCurrent();
+    this.userProvider.getCurrent().take(1).subscribe( usu =>{
+      this.user = usu;
+    });
+    this.userProvider.getWaiters(this.store.id).subscribe(res => {
+      this.waiters = res;
+    });
 
 // Sets the Time in Table with how many hours passed since it opened
     var rightNow = moment();
@@ -50,7 +64,7 @@ export class ModalRestoActivityPage {
     if(Number(differenceInMinutes)<10){
       differenceInMinutes="0"+differenceInMinutes;
     }
-    this.store = this.storeProvider.getCurrent();
+
     this.timeInTable =  differenceInHours+":"+differenceInMinutes;
 
   }
@@ -158,6 +172,20 @@ export class ModalRestoActivityPage {
     else{
       x.style.display = "none";
     }
+  }
+
+  takeTable(){
+    this.tableOpeningFamily.waiter = this.user;
+    this.tableMovementsProvider.addWaiter(this.tableOpeningFamily);
+  }
+  changeWaiter(){
+    if(this.selectedWaiter && (this.tableOpeningFamily.waiter && this.tableOpeningFamily.waiter != this.selectedWaiter)){
+      this.tableOpeningFamily.waiter = this.selectedWaiter.waiter;
+      this.tableMovementsProvider.addWaiter(this.tableOpeningFamily);
+    }
+  }
+  assignTable(){
+    this.selectRef.open();
   }
 
 }
