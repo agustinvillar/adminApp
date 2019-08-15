@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController, RadioGroup } from 'ionic-angular';
+import { NavController, NavParams, AlertController } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import { ItemProvider } from "../../providers/item/item";
 import { StoreProvider } from "../../providers/store/store";
@@ -7,6 +7,7 @@ import { Item } from "../../models/item";
 import { NewCategory } from "../../models/newCategory";
 import { CategoryStore } from "../../models/categoryStore";
 import * as firebase from 'firebase'
+import { Promotion } from '../../models/promotion';
 
 /*
  Generated class for the LoginPage page.
@@ -35,8 +36,8 @@ export class ItemDetailPage {
   totalCategories: Array<NewCategory>;
 
   constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
-              public itemProvider: ItemProvider,
-    public storeProvider: StoreProvider, public alertCtrl : AlertController) {
+    public itemProvider: ItemProvider,
+    public storeProvider: StoreProvider, public alertCtrl: AlertController) {
     // define form validator
     this.itemForm = formBuilder.group({
       name: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
@@ -54,7 +55,7 @@ export class ItemDetailPage {
       if (!this.item.sizes) {
         this.item.sizes = [];
       }
-      if(!this.item.promotions) {
+      if (!this.item.promotions) {
         this.item.promotions = [];
       }
       if (!this.item.variations) {
@@ -62,8 +63,8 @@ export class ItemDetailPage {
       }
     } else {
       this.item = itemProvider.createNewDefaultItem();
-      if (navParams.get('category')){
-        this.categoryStore =navParams.get('category');
+      if (navParams.get('category')) {
+        this.categoryStore = navParams.get('category');
         this.isFromCategoryCreated = true;
         this.item.category = this.categoryStore.name;
       }
@@ -71,7 +72,7 @@ export class ItemDetailPage {
       this.totalCategories = navParams.get('categorys');
     }
 
-    if(this.isEditing|| this.isFromCategoryCreated) {
+    if (this.isEditing || this.isFromCategoryCreated) {
       this.itemForm.removeControl('category');
     }
   }
@@ -128,6 +129,9 @@ export class ItemDetailPage {
       if (!this.validatePrice(variation.price))
         throw `Precio del extra ${variation.name} no es correcto`;
     }.bind(this));
+    this.item.promotions.forEach(function (promo, i, array) {
+      this.validatePromo(promo);
+    }.bind(this));
   }
   validateName(name: string) {
     let pattern: RegExp = /^[a-zA-Z0-9]+$/;
@@ -135,6 +139,15 @@ export class ItemDetailPage {
   }
   validatePrice(price: number) {
     return price > 0
+  }
+  validatePromo(promo: Promotion) {
+    let regexNumber: RegExp = new RegExp(/^[0-9]{1,3}%$/);
+    if (promo.name.trim().length == 0)
+      throw `Nombre de promoción no es correcta ${promo.name}`;
+    if (!regexNumber.test(promo.discount + ''))
+      throw `Promoción tiene descuento incorrecto`;
+    //Pass all validations
+    promo.name = promo.name.trim();
   }
 
   // submit form
@@ -188,19 +201,15 @@ export class ItemDetailPage {
     this.item.sizes.splice(index, 1);
   }
 
-  addPromotion(){
+  addPromotion() {
     this.item.promotions.push({
       name: '',
-      discount:0,
+      discount: 0,
       activated: false
     })
-    this.promotionForm.push(this.formBuilder.group({
-      name: ['', Validators.compose([Validators.required])],
-      discount: ['', Validators.compose([Validators.required])],
-    }));
   }
 
-  removePromotion(index){
+  removePromotion(index) {
     this.item.promotions.splice(index, 1);
   }
 
@@ -217,10 +226,10 @@ export class ItemDetailPage {
     this.item.variations.splice(index, 1);
   }
 
-  getCategoryPhotoByName(catName){
+  getCategoryPhotoByName(catName) {
     let resultAux = this.totalCategories[0];
     this.totalCategories.forEach(function (value) {
-      if(value.name == catName){
+      if (value.name == catName) {
         resultAux = value;
       }
     });
@@ -230,7 +239,7 @@ export class ItemDetailPage {
     let porcentajes: RegExpExecArray = new RegExp(/[0-9]+/).exec(input);
     if (!porcentajes)
       return "";
-    let porcentaje: string = porcentajes.length > 0 ? porcentajes[0] + "%" : "";
+    let porcentaje: string = porcentajes.length > 0 && Number(porcentajes[0]) <= 100 && Number(porcentajes[0]) > 0 ? porcentajes[0] + "%" : "";
     return porcentaje;
   }
 }

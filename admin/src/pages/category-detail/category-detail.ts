@@ -1,3 +1,4 @@
+import { CategoriesPage } from './../categories/categories';
 import { Component } from '@angular/core';
 import { NavController, NavParams, ActionSheetController, AlertController } from 'ionic-angular';
 import { ItemDetailPage } from "../item-detail/item-detail";
@@ -7,9 +8,10 @@ import { Category } from "../../models/category";
 import { CategoryStore } from "../../models/categoryStore";
 import { StoreProvider } from "../../providers/store/store";
 import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
-import { FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 import { Promotion } from '../../models/promotion';
 import { Store } from '../../models/store';
+import { stringCompare } from '@firebase/database/dist/esm/src/core/util/util';
 
 /*
  Generated class for the LoginPage page.
@@ -23,7 +25,7 @@ import { Store } from '../../models/store';
 })
 export class CategoryDetailPage {
   items: any;
-  store:Store;
+  store: Store;
   category: Category;
   categoryForm: any;
   isEditing = false;
@@ -35,30 +37,22 @@ export class CategoryDetailPage {
     itemCount: 0,
     promotions: new Array<Promotion>()
   };
-  categoryStore : CategoryStore;
+  categoryStore: CategoryStore;
 
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
-              public itemProvider: ItemProvider,
-              public alertCtrl: AlertController, public storeProvider: StoreProvider, public formBuilder: FormBuilder) {
+    public itemProvider: ItemProvider,
+    public alertCtrl: AlertController, public storeProvider: StoreProvider, public formBuilder: FormBuilder) {
 
-
-      this.categoryForm = formBuilder.group({
-        name: ['', Validators.compose([Validators.required])],
-        description: ['', Validators.compose([Validators.required])],
-        price: ['', Validators.compose([Validators.required])],
-        category: ['', Validators.compose([Validators.required])],
-      })
-      this.store =  this.storeProvider.getCurrent();
+    this.store = this.storeProvider.getCurrent();
     // set current editing category
     if (navParams.get('category')) {
       this.isEditing = true;
-      // this.category = navParams.get('category');
       this.categoryStore = navParams.get('category');
-      itemProvider.findByCategory(this.categoryStore.categoryId,  this.store.id).subscribe(items => {
+      itemProvider.findByCategory(this.categoryStore.categoryId, this.store.id).subscribe(items => {
         this.items = items;
       });
-      if(this.categoryStore && !this.categoryStore.promotions){
+      if (this.categoryStore && !this.categoryStore.promotions) {
         this.categoryStore.promotions = [];
       }
     } else {
@@ -66,7 +60,7 @@ export class CategoryDetailPage {
       this.category.storeId = this.store.id;
     }
 
-      itemProvider.findByCategory(this.categoryStore.categoryId, this.categoryStore.storeId).subscribe(items => {
+    itemProvider.findByCategory(this.categoryStore.categoryId, this.categoryStore.storeId).subscribe(items => {
       this.categoryStore.itemCount = items.length;
     });
 
@@ -74,21 +68,25 @@ export class CategoryDetailPage {
 
   // handle form submit
   submit() {
-    if (!this.categoryStore.name) {
+    try {
+      this.validate();
+    } catch (error) {
       let alert = this.alertCtrl.create({
-        message: 'Please enter category name',
+        message: error,
         buttons: ['OK']
       });
       return alert.present();
     }
-      this.store.categoryStore = this.store.categoryStore.filter( cat => { 
-        return this.categoryStore.categoryId != cat.categoryId;
-      })
-      this.store.categoryStore.push(this.categoryStore);
-      this.storeProvider.setCurrent(this.store);
-      this.storeProvider.update(this.store);
 
-    this.nav.pop();
+    this.store.categoryStore = this.store.categoryStore.filter(cat => {
+      return this.categoryStore.categoryId != cat.categoryId;
+    })
+
+    this.store.categoryStore.push(this.categoryStore);
+    this.storeProvider.setCurrent(this.store);
+    this.storeProvider.update(this.store).then(() => {
+      this.nav.push(CategoriesPage);
+    });
   }
 
   // choose file for upload
@@ -113,12 +111,12 @@ export class CategoryDetailPage {
 
   // add new item to this category
   addItem() {
-    this.nav.push(ItemDetailPage, {category: this.categoryStore});
+    this.nav.push(ItemDetailPage, { category: this.categoryStore });
   }
 
   // view item detail
   viewItem(item) {
-    this.nav.push(ItemDetailPage, {item: item});
+    this.nav.push(ItemDetailPage, { item: item });
   }
 
   // show options
@@ -133,8 +131,8 @@ export class CategoryDetailPage {
             // remove item
             this.itemProvider.remove(item.id);
             this.categoryStore.itemCount--;
-            if(this.categoryStore.itemCount==0){
-                this.nav.pop();
+            if (this.categoryStore.itemCount == 0) {
+              this.nav.pop();
             }
           }
         }, {
@@ -148,28 +146,40 @@ export class CategoryDetailPage {
     });
     actionSheet.present();
   }
-  
-  addPromotion(){
+
+  addPromotion() {
     this.categoryStore.promotions.push({
       name: '',
-      discount:0,
+      discount: 0,
       activated: false
     })
-    this.promotionForm.push(this.formBuilder.group({
-      name: ['', Validators.compose([Validators.required])],
-      discount: ['', Validators.compose([Validators.required])],
-    }));
   }
-  removePromotion(index){
+  removePromotion(index) {
     this.categoryStore.promotions.splice(index, 1);
   }
-  
+
   discountInput(input) {
     let porcentajes: RegExpExecArray = new RegExp(/[0-9]+/).exec(input);
     if (!porcentajes)
       return "";
-    let porcentaje: string = porcentajes.length > 0 ? porcentajes[0] + "%" : "";
+    let porcentaje: string = porcentajes.length > 0 && Number(porcentajes[0]) <= 100 && Number(porcentajes[0]) > 0 ? porcentajes[0] + "%" : "";
     return porcentaje;
   }
+  validate() {
+    if (!this.categoryStore.name)
+      throw "Porfavor, ingrese un nombre de categoria";
 
+    let regexNumber: RegExp = new RegExp(/^[0-9]{1,3}%$/);
+
+    for (let i = 0; i < this.categoryStore.promotions.length; i++) {
+      const promo = this.categoryStore.promotions[i];
+      if (promo.name.trim().length == 0)
+        throw `Nombre de promoción no es correcta ${promo.name}`;
+      if (!regexNumber.test(promo.discount + ''))
+        throw `Promoción tiene descuento incorrecto`;
+
+      //Pass all validations
+      promo.name = promo.name.trim();
+    }
+  }
 }

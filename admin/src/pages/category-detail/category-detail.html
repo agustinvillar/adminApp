@@ -48,11 +48,6 @@
           <div class="align-bottom">
             <h6 ion-text  color="white">{{ item.name }}</h6>
             <span ion-text color="white" class="pull-right" >${{ item.price }}</span>
-            <!-- <div class="light-bg padding-xs">
-              <span class="pull-left" color="white">Precio</span>
-              <strong  color="white">${{ item.price}}</strong>
-              <div class="clear"></div>
-            </div> -->
           </div>
         </div>
       </ion-col>
@@ -67,12 +62,12 @@
             <ion-row>
               <ion-col col-5>
                 <ion-item>
-                  <ion-input type="text" [(ngModel)]="promotion.name" placeholder="Nombre" required></ion-input>
+                  <ion-input type="text" [(ngModel)]="promotion.name" placeholder="Nombre"></ion-input>
                 </ion-item>
               </ion-col>
               <ion-col col-5>
                 <ion-item>
-                  <ion-input type="text" name="percent" placeholder="% Percent" [(ngModel)]="promotion.discount" (ionBlur)='promotion.discount = this.discountInput($event.value)' required></ion-input><ion-toggle [(ngModel)]="promotion.activated"></ion-toggle>
+                  <ion-input type="text" name="percent" placeholder="% Descuento" [(ngModel)]="promotion.discount" (ionBlur)='promotion.discount = this.discountInput($event.value)'></ion-input><ion-toggle [(ngModel)]="promotion.activated"></ion-toggle>
                 </ion-item>
               </ion-col>
               <ion-col col-2>
