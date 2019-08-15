@@ -148,10 +148,16 @@ export class SearchPage {
     this.maxDateTo = new Date();
   }
   changeUntil() {
-    if (!this.until)
+    if (!this.until) {
       this.initDates();
-    else
+      this.toHours = this.fillHours(0, 23);
+      this.fromHours = this.fillHours(0, 23);
+      this.fromHour = 0;
+      this.toHour = 23;
+    }
+    else {
       this.dateTo = new Date(this.dateFrom);
+    }
   }
   dateFromChange(value) {
     if (value) {
