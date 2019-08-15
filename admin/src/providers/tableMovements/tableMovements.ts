@@ -15,8 +15,9 @@ export class TableMovementsProvider {
   private tableOpeningFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
   private tableOpeningFamilyArray: Array<TableOpeningFamily>;
   private tableMomvementFamilySubscription: Subscription;
-  tablesOpening: Observable<TableOpening>;
-  selectedTableOpening : TableOpening;
+  private tablesOpening: Observable<TableOpening>;
+  private selectedTableOpening : TableOpening;
+  private initialSubscription:Subscription;
 
 
   constructor(public afs: AngularFirestore, public orderProvider: OrderProvider,public events: Events) {
@@ -28,9 +29,18 @@ export class TableMovementsProvider {
     this.storeId = storeId;
      this.tableOpeningFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
     ref => ref.where('storeId', '==', storeId).orderBy('createdAt', 'desc'));
-    this.all().subscribe(movements => {
+    this.initialSubscription = this.all().subscribe(movements => {
       this.tableOpeningFamilyArray = movements;
       this.events.publish('LoadedAllTableMovements',this.tableOpeningFamilyArray);
+      this.initialSubscription.unsubscribe();
+    });
+    this.getLastUpdated(storeId).subscribe(newMovement => {
+       let movement = newMovement[0];
+        this.tableOpeningFamilyArray = this.tableOpeningFamilyArray.filter((mov) => {
+        return mov.createdAt != movement.createdAt;
+        });
+        this.tableOpeningFamilyArray.push(movement);
+        this.events.publish('foundNewMovement',this.tableOpeningFamilyArray);
     });
   }
 
@@ -38,6 +48,17 @@ export class TableMovementsProvider {
     return this.tableOpeningFamilyArray;
   }
 
+
+  getLastUpdated(storeId){
+    return this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
+    ref => ref.where('storeId', '==', storeId).orderBy("updatedAt", "desc").limit(1)).snapshotChanges().map(actions => {
+      return actions.map(a =>  {
+        const data = a.payload.doc.data() as TableOpeningFamily;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
 
 
   //create new booking
