@@ -154,15 +154,15 @@ export class SearchPage {
       this.dateTo = new Date(this.dateFrom);
   }
   dateFromChange(value) {
-    if (value && value.trim() != '') {
+    if (value) {
       this.minDateTo = value;
 
       if (this.dateFrom > this.dateTo)
         this.dateTo = new Date(this.dateFrom);
     }
   }
-  dateToChange(value) {
-    if (value && value.trim() != '') {
+  dateToChange(value: Date) {
+    if (value) {
       this.maxDateFrom = value;
 
       if (this.dateFrom > this.dateTo)
@@ -170,9 +170,25 @@ export class SearchPage {
     }
   }
   hourFromChange(value) {
-    this.toHours = this.fillHours(value + 1, 23);
+    if (this.until && this.dateFrom.getTime() != this.dateTo.getTime()) {
+      this.toHours = this.fillHours(0, 23);
+      this.fromHours = this.fillHours(0, 23);
+    }
+    else {
+      this.toHours = this.fillHours(value + 1, 23);
+    }
   }
   hourToChange(value) {
-    this.fromHours = this.fillHours(0, value - 1);
+    if (this.until && this.dateFrom.getTime() != this.dateTo.getTime()) {
+      this.fromHours = this.fillHours(0, 23);
+      this.toHours = this.fillHours(0, 23);
+    }
+    else {
+      this.fromHours = this.fillHours(0, value - 1);
+    }
+  }
+  refreshHours() {
+    this.hourFromChange(this.fromHour);
+    this.hourToChange(this.toHour);
   }
 }
