@@ -212,6 +212,7 @@ export class MyApp {
           } else {
             if (this.user.type == "Mozo") {
               this.pages = this.pagesWaiter;
+              this.nav.setRoot(RestoActivityPage);
             } else {
               this.pages = this.pagesAdmin;
               if (user.firstLogin) {
@@ -230,8 +231,11 @@ export class MyApp {
                   ]
                 });
                 alert.present();
+              }else{
+                this.nav.setRoot(RestoActivityPage);
               }
             }
+
             //subscribes normal user to notifications and initializes badges
             this.events.subscribe('mercadopago', (res) => {
               const status: BillingAutorization = res;

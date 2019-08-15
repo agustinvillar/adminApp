@@ -24,12 +24,17 @@
             <p >Apertura de Mesa</p>
 <!--             <p >Cantidad de Personas</p> -->
             <p >Tiempo en Mesa</p>
+
+            <p >Mozo</p>
           </div>
 
           <div class="pull-right" text-right>
             <p class="text-1xPrimary">{{ tableOpeningFamily.openedAt }}</p>
 <!--             <p class="text-1xPrimary">{{ tableOpeningFamily.guestQuantity }}</p> -->
             <p class="text-1xPrimary">{{ timeInTable }} hrs</p>
+
+            <p *ngIf="tableOpeningFamily.waiter" class="text-1xPrimary">{{ tableOpeningFamily.waiter.name }}</p>
+            <p *ngIf="!tableOpeningFamily.waiter" class="text-1xPrimary">No asignado</p>
           </div>
 
   <div class="clear"></div>
@@ -101,10 +106,20 @@
 
   <!--buttons-->
   <button *ngIf="!tableOpeningFamily.closed" ion-button block outline color="primary" (click)="sendWaiter()">Enviar Mozo</button>
+  <button *ngIf="!tableOpeningFamily.closed && user && user.type == 'Mozo'" ion-button block outline color="primary" (click)="takeTable()">Tomar mesa</button>   
+  <button *ngIf="!tableOpeningFamily.closed && user && user.type != 'Mozo'" ion-button block outline color="primary" (click)="assignTable()">Asignar mesa a</button>         
   <button *ngIf="!tableOpeningFamily.closed" ion-button block outline color="primary">Generar Factura</button>
   <button *ngIf="tableOpeningFamily.closed" ion-button block outline color="primary">Reimprimir Factura</button>
   <button *ngIf="!tableOpeningFamily.closed" ion-button block outline color="primary">Cerrar Mesa</button> 
-  <button *ngIf="!tableOpeningFamily.closed" ion-button block outline color="primary" (click)="hide()">Cambiar Usuario de Mesa</button>           
+  <button *ngIf="!tableOpeningFamily.closed" ion-button block outline color="primary" (click)="hide()">Cambiar Usuario de Mesa</button>    
+  <div [hidden]="true">
+      <ion-select class="pull-right text-1xPrimary" [(ngModel)]="selectedWaiter"  multiple="false" okText="Ok"
+       cancelText="Cancelar" (ionChange)='changeWaiter()' #mySelect>
+          <ion-option *ngFor="let waiter of waiters" [value] = "{waiter:waiter}" selected-text="waiter.name">
+           <p>{{waiter.name}}</p>
+          </ion-option>
+        </ion-select>    
+  </div>   
   <div id="hidethis" style="display: none">
   <ion-item *ngIf="!tableOpeningFamily.closed">
     <ion-label style="color:black">Mesa Nro:{{selectedTable}}</ion-label>
