@@ -18,7 +18,7 @@
 
 <ion-content padding>
   <div class="square-container">
-    <div [attr.id]="i" class="square" (click)="selectTable(table,i)" *ngFor="let table of tables, let i = index">
+    <div [attr.id]="i" class="square" (click)="selectTable(table,i)" *ngFor="let table of store.tables, let i = index">
       <div class="content" class="contentBusy" *ngIf="table.isBusy">{{table.numberId}}
       </div>
       <div class="content" *ngIf="!table.isBusy">{{table.numberId}}

@@ -93,6 +93,7 @@ export class CommonCodeProvider {
             store.tables[tableNum2 - 1].isBusy = !busy;
           }
           t.update(documentReference.ref, {
+            updatedAt:Date.now(),
             tables: store.tables,
           });
         });

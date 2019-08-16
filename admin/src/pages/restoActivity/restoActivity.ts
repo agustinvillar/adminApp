@@ -46,6 +46,7 @@ export class RestoActivityPage {
   selectedWaiter:any;
   changeTableNum:number;
   freeTables:Array<Table>;
+  changedTable:boolean = false;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -72,6 +73,17 @@ export class RestoActivityPage {
     });
     events.subscribe('foundNewMovement', (movements) => {
       this.tablesCollectionFamily = movements;
+    });
+    events.subscribe('StoreUpdated', (store) => {
+      this.store = store;
+      debugger;
+      if(this.changedTable){
+        document.getElementById(this.selectedIndex+'').classList.remove("selectedSquare");
+        this.selectedIndex = this.changeTableNum-1;
+        this.selectedTable = this.tables[this.selectedIndex];
+        document.getElementById(this.selectedIndex+'').classList.add("selectedSquare");
+        this.changedTable= false;
+      }
     });
     // TODO report by most sale item
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
@@ -162,20 +174,22 @@ export class RestoActivityPage {
         {
           text: 'Si',
           handler: data => {
-
             let date = moment(this.selectedMovement.openedAt,"DD-MM-YYYY HH:mm:ss");
             let day = date.date();
             let month = date.month()+1;
             let tables = this.storeProvider.getTables();
             this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month,tables[this.changeTableNum-1].capacity).take(1).subscribe(cal => {
               let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0]);
+              debugger;
               if (fits) {
                   let updateIntervals = tables[this.changeTableNum-1].capacity != tables[this.selectedMovement.tableNumberId -1].capacity
                   this.commonCodeProvider.occuppyTransaction(cal[0],date,this.store,this.changeTableNum,this.selectedMovement.tableNumberId,true,updateIntervals);
                   if(updateIntervals){
                     let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"),cal[0], true);
                     this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month,tables[this.selectedMovement.tableNumberId-1].capacity).take(1).subscribe(cal2 => {
+                      debugger;
                       let intervals2 = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"),cal2[0], false);
+                      debugger;
                       if(intervals && intervals2){
                         this.bookingProvider.updateCalendarIntervals(cal[0], intervals);
                         this.bookingProvider.updateCalendarIntervals(cal2[0], intervals2).then(res =>{
@@ -189,6 +203,7 @@ export class RestoActivityPage {
                             position: 'middle'
                           });
                           toast.present();
+                          this.changedTable= true;
                         });
                       }else{
                         let alert = this.alertCtrl.create({
@@ -198,6 +213,18 @@ export class RestoActivityPage {
                         alert.present();
                       }
                     });
+                  }else{
+                    this.selectedMovement.tableNumberId = this.changeTableNum;
+                    this.tableMovementsProvider.changeTable(this.selectedMovement);
+                    this.tableMovementsProvider.changeTableNumberInFamily(this.selectedMovement);
+                    this.freeTables = this.storeProvider.getFreeTables();
+                    let toast = this.toastCtrl.create({
+                      message: 'Cambios Guardados!',
+                      duration: 3000,
+                      position: 'middle'
+                    });
+                    toast.present();
+                    this.changedTable= true;
                   }
               }else{
                 let alert = this.alertCtrl.create({

@@ -278,9 +278,12 @@ deleteBooking(bookingId) {
   }
 
   updateCalendarIntervals(calendar, intervals){
-    return  this.afs.doc<BookingsCalendar>('bookingsCalendar/' + calendar.id).update({
-      intervals:intervals,
-    });
+    debugger;
+    if(intervals){
+      return  this.afs.doc<BookingsCalendar>('bookingsCalendar/' + calendar.id).update({
+        intervals:intervals,
+      });
+    }
   }
 
 }

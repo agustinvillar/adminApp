@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import { AlertController } from 'ionic-angular';
+import { AlertController, Events } from 'ionic-angular';
 import { Store } from "../../models/store";
 import { ItemProvider } from "../../providers/item/item";
 import { Item } from "../../models/item";
@@ -21,7 +21,8 @@ export class StoreProvider {
   private currentStore: Store;
   stores: Observable<Store[]>;
 
-  constructor(public afs: AngularFirestore,public itemProvider: ItemProvider , public alertCtrl: AlertController) {
+  constructor(public afs: AngularFirestore,public itemProvider: ItemProvider , public alertCtrl: AlertController,
+    public events:Events) {
     this.storesCollection = afs.collection<Store>('stores');
     this.stores = this.storesCollection.valueChanges();
   }
@@ -41,6 +42,7 @@ export class StoreProvider {
     this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
       store.id  = storeId;
       this.setCurrent(store);
+      this.events.publish('StoreUpdated',store);
     //   if (isSuperUser){
     //     let alert = this.alertCtrl.create({
     //       title: 'Hola Super Admin',
