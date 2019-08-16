@@ -30,8 +30,7 @@ export class ItemDetailPage {
   totalCategories: Array<NewCategory>;
 
   constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
-    public itemProvider: ItemProvider, public categoryStoreProvider: CategoryStoreProvider,
-    public storeProvider: StoreProvider, public alertCtrl: AlertController) {
+    public itemProvider: ItemProvider, public storeProvider: StoreProvider, public alertCtrl: AlertController) {
     // define form validator
     this.itemForm = formBuilder.group({
       name: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
@@ -62,10 +61,6 @@ export class ItemDetailPage {
         this.isFromCategoryCreated = true;
         this.item.category = this.categoryStore.name;
       }
-      else {
-        this.categoryStore = categoryStoreProvider.defaultCat;
-      }
-
       this.totalCategories = navParams.get('categorys');
     }
 
