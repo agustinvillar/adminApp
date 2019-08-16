@@ -64,7 +64,7 @@ export class SearchPage {
       if (this.until) {
         if (this.hour) {
 
-          if (!this.dateFrom || !this.dateTo || !this.fromHour || !this.toHour)
+          if (!this.dateFrom || !this.dateTo || this.fromHour == undefined || this.toHour == undefined)
             throw "Debe selecionar una fecha y hora";
 
           this.dateFrom.setHours(this.fromHour);
@@ -82,7 +82,7 @@ export class SearchPage {
         this.dateTo = new Date(this.dateFrom);
         if (this.hour) {
 
-          if (!this.dateFrom || !this.dateTo || !this.fromHour || !this.toHour)
+          if (!this.dateFrom || this.fromHour == undefined || this.toHour == undefined)
             throw "Debe selecionar una fecha y hora";
 
           if (this.fromHour == this.toHour)
@@ -93,7 +93,7 @@ export class SearchPage {
 
         } else {
 
-          if (!this.dateFrom || !this.dateTo)
+          if (!this.dateFrom)
             throw "Debe selecionar una fecha";
 
           this.dateFrom.setHours(0, 0, 0, 0);
@@ -152,8 +152,8 @@ export class SearchPage {
       this.initDates();
       this.toHours = this.fillHours(0, 23);
       this.fromHours = this.fillHours(0, 23);
-      this.fromHour = 0;
-      this.toHour = 23;
+      this.fromHour = undefined;
+      this.toHour = undefined;
     }
     else {
       this.dateTo = new Date(this.dateFrom);
