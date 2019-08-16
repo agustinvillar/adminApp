@@ -43,7 +43,11 @@
         <br>
         <div class="light-bg padding-xs">
           <h5 ion-text class="pull-left" color="primary">Está Ocupada?</h5>
-          <ion-toggle class="pull-right"[(ngModel)]="table.isBusy" (ionChange)="verifyRestoAvailability()"></ion-toggle>
+          <span *ngIf="this.isBusyForValidation && this.tableHasActivity(table.numberId)" style='margin-left: 10px;'>
+            La mesa debe cerrarse para poder modificar esta opción
+          </span>
+          <ion-toggle class="pull-right" [(ngModel)]="table.isBusy" (ionChange)="verifyRestoAvailability()"
+            [disabled]='this.isBusyForValidation && this.tableHasActivity(table.numberId)'></ion-toggle>
           <div class="clear"></div>
         </div>
         <ion-card *ngIf="table.qrCode">
