@@ -9,12 +9,6 @@ import { CategoryStore } from "../../models/categoryStore";
 import * as firebase from 'firebase'
 import { Promotion } from '../../models/promotion';
 
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-item-detail',
   templateUrl: 'item-detail.html',
@@ -36,7 +30,7 @@ export class ItemDetailPage {
   totalCategories: Array<NewCategory>;
 
   constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
-    public itemProvider: ItemProvider,
+    public itemProvider: ItemProvider, public categoryStoreProvider: CategoryStoreProvider,
     public storeProvider: StoreProvider, public alertCtrl: AlertController) {
     // define form validator
     this.itemForm = formBuilder.group({
@@ -67,6 +61,9 @@ export class ItemDetailPage {
         this.categoryStore = navParams.get('category');
         this.isFromCategoryCreated = true;
         this.item.category = this.categoryStore.name;
+      }
+      else {
+        this.categoryStore = categoryStoreProvider.defaultCat;
       }
 
       this.totalCategories = navParams.get('categorys');
@@ -118,27 +115,49 @@ export class ItemDetailPage {
         throw 'Ingrese una categoria';
     }
     this.item.sizes.forEach(function (size, i, array) {
-      if (!this.validateName(size.name))
-        throw `Nombre ${size.name} de tamaño es incorrecto`;
-      if (!this.validatePrice(size.price))
-        throw `Precio del tamaño ${size.name} no es correcto`;
+
+      //Removes the item if is empty
+      if (!size.name && !size.price) {
+        this.removeSize(i);
+      }
+      else {
+        if (!this.validateName(size.name))
+          throw `Nombre ${size.name} de tamaño es incorrecto`;
+        if (!this.validatePrice(size.price))
+          throw `Precio del tamaño ${size.name} no es correcto`;
+      }
+
     }.bind(this));
     this.item.variations.forEach(function (variation, i, array) {
-      if (!this.validateName(variation.name))
-        throw `Nombre ${variation.name} de extra es incorrecto`;
-      if (!this.validatePrice(variation.price))
-        throw `Precio del extra ${variation.name} no es correcto`;
+
+      //Removes the item if is empty
+      if (!variation.name && !variation.price) {
+        this.removeOption(i);
+      }
+      else {
+        if (!this.validateName(variation.name))
+          throw `Nombre ${variation.name} de extra es incorrecto`;
+        if (!this.validatePrice(variation.price))
+          throw `Precio del extra ${variation.name} no es correcto`;
+      }
+
     }.bind(this));
     this.item.promotions.forEach(function (promo, i, array) {
       this.validatePromo(promo);
     }.bind(this));
   }
   validateName(name: string) {
-    let pattern: RegExp = /^[a-zA-Z0-9]+$/;
+    name = name.trim();
+    let pattern: RegExp = /^[a-zA-Z0-9 ]+$/;
     return pattern.test(name)
   }
   validatePrice(price: number) {
-    return price > 0
+    try {
+      price = Number(price);
+    } catch (error) {
+      return false;
+    }
+    return price >= 0
   }
   validatePromo(promo: Promotion) {
     let regexNumber: RegExp = new RegExp(/^[1-9]{1}([0-9]{1,2})?%$/);
@@ -191,8 +210,8 @@ export class ItemDetailPage {
   // add sizes
   addSize() {
     this.item.sizes.push({
-      name: '',
-      price: 0
+      name: undefined,
+      price: undefined
     })
   }
 
@@ -216,8 +235,8 @@ export class ItemDetailPage {
   // add item variation
   addOption() {
     this.item.variations.push({
-      name: '',
-      price: 0
+      name: undefined,
+      price: undefined
     });
   }
 

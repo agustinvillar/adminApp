@@ -41,15 +41,15 @@ export class StoreProvider {
     this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
       store.id  = storeId;
       this.setCurrent(store);
-      if (isSuperUser){
-
-        let alert = this.alertCtrl.create({
-          title: 'Hola Super Admin',
-          subTitle: 'Ingresaste a la configuración de ' + store.name,
-          buttons: ['OK']
-        });
-        alert.present();
-    }});
+    //   if (isSuperUser){
+    //     let alert = this.alertCtrl.create({
+    //       title: 'Hola Super Admin',
+    //       subTitle: 'Ingresaste a la configuración de ' + store.name,
+    //       buttons: ['OK']
+    //     });
+    //     alert.present();
+    // }
+  });
   }
 
   add(store: Store) {
@@ -71,6 +71,16 @@ export class StoreProvider {
 
   getTables(){
     return this.currentStore.tables;
+  }
+  getFreeTables(){
+    let tables = [];
+    for (let i = 0; i < this.currentStore.tables.length; i++)
+    {
+      if (!this.currentStore.tables[i].isBusy){
+        tables.push(this.currentStore.tables[i].numberId);
+      }
+    }
+   return tables;
   }
 
   addTable(table: Table){
@@ -147,7 +157,7 @@ export class StoreProvider {
     }
     this.setStoreAvailability(hasAvailability);
   }
-
+  
   setCurrent(store: Store) {
     this.currentStore = store;
   }
