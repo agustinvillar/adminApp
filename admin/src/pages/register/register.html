@@ -21,7 +21,7 @@
 
     <!-- Logo -->
     <div padding text-center>
-      <div *ngIf="!userType ||!userToEdit" class="logo primary-bg">
+      <div *ngIf="!userType && !userToEdit" class="logo primary-bg">
         <ion-icon name="md-restaurant" color="light"></ion-icon>
       </div>
       <div *ngIf="userType || userToEdit">
@@ -34,7 +34,7 @@
     <ion-list class="list-form list-no-border">
 
       <ion-item>
-        <ion-label *ngIf="!userType" stacked>Nombre de Restaurante</ion-label>
+        <ion-label *ngIf="!userType && !userToEdit" stacked>Nombre de Restaurante</ion-label>
         <ion-label *ngIf="userType || userToEdit" stacked>Nombre</ion-label>
         <ion-input *ngIf="!userToEdit" type="text" [(ngModel)]="storeName"></ion-input>
         <ion-input *ngIf="userToEdit" type="text" [(ngModel)]="userToEdit.name"></ion-input>
