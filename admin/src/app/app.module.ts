@@ -70,6 +70,7 @@ import { CommonCodeProvider } from '../providers/common-code/common-code';
 import { ModalmanualbookingPage } from '../pages/modalmanualbooking/modalmanualbooking';
 import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewRestoModal';
 import { WaitersPage } from './../pages/waiters/waiters';
+import { RestopromotionsPage } from '../pages/restopromotions/restopromotions';
 // end import pages
 
 // AF2 Settings
@@ -117,6 +118,7 @@ import { WaitersPage } from './../pages/waiters/waiters';
     OrderPage,
     HomePage,
     CategoryDetailPage,
+    RestopromotionsPage,
     ModalOrderPage,
     ModalRestoActivityPage,
     LoginPage,
@@ -171,6 +173,7 @@ import { WaitersPage } from './../pages/waiters/waiters';
     AvailabilityPage,
     ModalmanualbookingPage,
     PreviewRestoModalPage,
+    RestopromotionsPage,
     WaitersPage 
     /* import pages */
   ],
