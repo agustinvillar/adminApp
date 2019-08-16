@@ -7,34 +7,95 @@ page-restoActivity {
   }
   
   .square-container {
-    width:70%;
+    width:60%;
     vertical-align: middle;
     text-align: center;
   }
   
   .square {
-    width: calc(100% / 7);
+    width: calc(100% / 6);
     float: left;
     position: relative;
-    padding-bottom: calc(100% / 7);
+    border-radius: 25px;
+    padding-bottom: calc(100% / 6);
   }
   
   .square .content {
+    border-radius: 25px;
       width: calc(100% - 5px);
       height: calc(100% - 5px);
       position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translateX(-50%) translateY(-50%);
       color: white;
       font-size:2vw;
       background-color: #4abdac;
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.26);
+      display: flex;
+      justify-content: center; /* align horizontal */
+      align-items: center; /* align vertical */
+  }
+
+  .contentBusy{
+    border-radius: 25px;
+    width: calc(100% - 5px);
+    height: calc(100% - 5px);
+    position: absolute;
+    color: white;
+    font-size:2vw;
+    background-color:orange;
+    // background-color: yellowgreen;
+    display: flex;
+justify-content: center; /* align horizontal */
+align-items: center; /* align vertical */
+   
   }
 
 
+  .selectedSquare{
+    border-radius: 25px;
+  }
   .selectedSquare .content{
-    outline: 2px solid blue;
+    border-radius: 25px;
+    border: 3px solid orangered;
   }
+  .selectedSquare .contentBusy{
+    border-radius: 25px;
+    border: 3px solid orangered;
+  }
+  .menuRight{
+    border-left: 1px solid #dedede;
+    min-width:40%;
+    max-width:40%;
+    margin-left:60%;
+    min-height:100%;
+    z-index: 0;
+  }
+
+  .menuRightTop{
+    display: table;
+    top:0px;
+    height:60%;
+    width: 100%;
+  }
+  .menuRightTopContent{
+    top:0px;
+    text-align: center;
+    margin-left:5%;
+  }
+  .menuRightTopContent .pull-right{
+    top:0px;
+    margin-right:5%;
+  }
+
+  .detailsLeft{
+    width:50%;
+    position: relative;
+    float:left;
+  }
+  .detailsRight{
+    width:50%;
+    position: relative;
+    float: right;
+  }
+
 
 }

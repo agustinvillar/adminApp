@@ -17,10 +17,78 @@
 
 
 <ion-content padding>
-    <div class="square-container">
-          <div [attr.id]="i" class="square" (click)="selectTable(table,i)"  *ngFor="let table of tables, let i = index" >
-              <div class="content">{{table.numberId}}</div>
-            </div>
+  <div class="square-container">
+    <div [attr.id]="i" class="square" (click)="selectTable(table,i)" *ngFor="let table of tables, let i = index">
+      <div class="content" class="contentBusy" *ngIf="table.isBusy">{{table.numberId}}
+      </div>
+      <div class="content" *ngIf="!table.isBusy">{{table.numberId}}
+      </div>
+    </div>
+  </div>
+  <div class="menuRight">
+    <div class="menuRightTop" *ngIf="selectedTable && selectedMovement">
+        <div class="menuRightTopContent">
+         <div class="detailsLeft" text-left>
+            <p >Apertura de Mesa</p>
+<!--             <p >Cantidad de Personas</p> -->
+            <p >Tiempo en Mesa</p>
+
+            <p >Mozo</p>
           </div>
-      <div class="menuRight"></div>
+
+          <div class="detailsRight" text-right>
+            <p class="text-1xPrimary">{{ selectedMovement.openedAt }}</p>
+<!--             <p class="text-1xPrimary">{{ tableOpeningFamily.guestQuantity }}</p> -->
+            <p class="text-1xPrimary">{{ timeInTable }} hrs</p>
+
+            <p *ngIf="selectedMovement.waiter" class="text-1xPrimary">{{ selectedMovement.waiter.name }}</p>
+            <p *ngIf="!selectedMovement.waiter" class="text-1xPrimary">No asignado</p>
+          </div>
+          </div>
+    </div>
+    <hr *ngIf="selectedTable && selectedMovement">
+    <div class="menuRightTop" *ngIf="!selectedTable">
+      <div class="menuRightTopContent">
+        <h1>Seleccione una mesa</h1>
+        <span>seleccione una mesa para poder:
+        </span>
+        <p> -ver actividad</p>
+        <p> -ocuparla</p>
+        <p> -desocuparla</p>
+        <p> -asignar mozo</p>
+        <p> -adjuntarla a otra mesa</p>
+      </div>
+    </div>
+    <div class="menuRightMid">
+
+    </div>
+    <div class="menuRightBot" *ngIf="selectedTable && selectedMovement">
+        <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary" (click)="sendWaiter()">Enviar Mozo</button>
+        <button *ngIf="!selectedMovement.closed && user && user.type == 'Mozo' && selectedMovement.mozo == null" ion-button block outline color="primary" (click)="takeTable()">Tomar mesa</button>   
+        <button *ngIf="!selectedMovement.closed && user && user.type != 'Mozo'" ion-button block outline color="primary" (click)="assignTable()">Asignar mesa a</button>         
+        <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary">Generar Factura</button>
+        <button *ngIf="selectedMovement.closed" ion-button block outline color="primary">Reimprimir Factura</button>
+        <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary">Cerrar Mesa</button> 
+        <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary" (click)="hide()">Cambiar Usuario de Mesa</button>    
+        <div [hidden]="true">
+            <ion-select class="pull-right text-1xPrimary" [(ngModel)]="selectedWaiter"  multiple="false" okText="Ok"
+             cancelText="Cancelar" (ionChange)='changeWaiter()' #mySelect>
+                <ion-option *ngFor="let waiter of waiters" [value] = "{waiter:waiter}" selected-text="waiter.name">
+                 <p>{{waiter.name}}</p>
+                </ion-option>
+              </ion-select>    
+        </div>   
+        <div id="hidethis" style="display: none">
+        <ion-item *ngIf="!selectedMovement.closed">
+          <ion-label style="color:black">Mesa Nro:{{selectedTable.numberId}}</ion-label>
+         <ion-select [(ngModel)]="changeTableNum">
+            <ion-option *ngFor="let table of freeTables" [value] = "table" >Mesa Nro: {{ table }}</ion-option>
+          </ion-select>
+          </ion-item>
+          <ion-item>
+           <button ion-button block outline color="primary" (click)="changeTable()">Guardar Mesa</button>
+          </ion-item>
+        </div>
+    </div>
+  </div>
 </ion-content>

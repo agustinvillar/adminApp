@@ -175,11 +175,13 @@ export class ModalRestoActivityPage {
   }
 
   takeTable(){
-    this.tableOpeningFamily.waiter = this.user;
-    this.tableMovementsProvider.addWaiter(this.tableOpeningFamily);
+    if(!this.tableOpeningFamily.waiter){
+      this.tableOpeningFamily.waiter = this.user;
+      this.tableMovementsProvider.addWaiter(this.tableOpeningFamily);
+    }
   }
   changeWaiter(){
-    if(this.selectedWaiter && (this.tableOpeningFamily.waiter && this.tableOpeningFamily.waiter != this.selectedWaiter)){
+    if(this.selectedWaiter && (!this.tableOpeningFamily.waiter || (this.tableOpeningFamily.waiter && this.tableOpeningFamily.waiter != this.selectedWaiter))){
       this.tableOpeningFamily.waiter = this.selectedWaiter.waiter;
       this.tableMovementsProvider.addWaiter(this.tableOpeningFamily);
     }
