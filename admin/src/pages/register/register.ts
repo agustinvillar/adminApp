@@ -9,6 +9,7 @@ import { StoreProvider } from '../../providers/store/store';
 import { WaitersPage } from '../waiters/waiters';
 import { Store } from '../../models/store';
 import { SettingProvider } from '../../providers/setting/setting';
+import { User } from '../../models/user';
 
 
 /*
@@ -31,12 +32,14 @@ export class RegisterPage {
   store:Store;
   userTypes:String[];
   selectedUserType:string;
+  userToEdit:User;
   
 
   constructor(public nav: NavController, public alertCtrl: AlertController, public userProvider: UserProvider,
               public loadingProvider: LoadingProvider, public navParams: NavParams, public storeProvider:StoreProvider,
               public settingsProvider:SettingProvider) {
                 this.userType = this.navParams.get('userType');
+                this.userToEdit = this.navParams.get('edit');
                 if(this.userType){
                   this.store = this.storeProvider.getCurrent();
                   this.settingsProvider.getUserTypes().take(1).subscribe(res => {
@@ -49,7 +52,7 @@ export class RegisterPage {
 
   // register and go to home page
   register() {
-    if (!this.storeName || !this.email || !this.password) {
+    if (!this.storeName || !this.email || (!this.password && !this.userToEdit)) {
       let alert = this.alertCtrl.create({
         title: 'Atención',
         message: 'Por favor completa todos los datos',
@@ -59,7 +62,7 @@ export class RegisterPage {
       return false;
     }
 
-    if (this.password != this.confirmPassword) {
+    if (!this.userToEdit && this.password != this.confirmPassword) {
       let alert = this.alertCtrl.create({
         title: 'Atención',
         message: 'Las contraseñas no coinciden',
@@ -130,6 +133,12 @@ export class RegisterPage {
       iRef.put(selectedFile).then((snapshot) => {
         this.photo = snapshot.downloadURL;
       });
+    }
+  }
+
+  editUser(){
+    if(this.register()){
+      this.userProvider.update(this.userToEdit);
     }
   }
 

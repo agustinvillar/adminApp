@@ -21,10 +21,10 @@
 
     <!-- Logo -->
     <div padding text-center>
-      <div *ngIf="!userType || userType=='Admin'" class="logo primary-bg">
+      <div *ngIf="!userType ||!userToEdit" class="logo primary-bg">
         <ion-icon name="md-restaurant" color="light"></ion-icon>
       </div>
-      <div *ngIf="userType && userType!='Admin'">
+      <div *ngIf="userType || userToEdit">
         <img src="{{photo}}" (click)="chooseFile()" alt="Foto">
         <input id="file" name="file" type="file" (change)="upload()">
       </div>
@@ -35,32 +35,39 @@
 
       <ion-item>
         <ion-label *ngIf="!userType" stacked>Nombre de Restaurante</ion-label>
-        <ion-label *ngIf="userType" stacked>Nombre</ion-label>
-        <ion-input type="text" [(ngModel)]="storeName"></ion-input>
+        <ion-label *ngIf="userType || userToEdit" stacked>Nombre</ion-label>
+        <ion-input *ngIf="!userToEdit" type="text" [(ngModel)]="storeName"></ion-input>
+        <ion-input *ngIf="userToEdit" type="text" [(ngModel)]="userToEdit.name"></ion-input>
       </ion-item>
 
       <ion-item>
         <ion-label stacked>Email</ion-label>
-        <ion-input type="email" [(ngModel)]="email"></ion-input>
+        <ion-input  *ngIf="!userToEdit" type="email" [(ngModel)]="email"></ion-input>
+        <ion-input  *ngIf="userToEdit" type="email" [(ngModel)]="userToEdit.email"></ion-input>
       </ion-item>
 
-      <ion-item>
+      <ion-item *ngIf="!userToEdit">
         <ion-label stacked>Contraseña</ion-label>
         <ion-input type="password" [(ngModel)]="password"></ion-input>
       </ion-item>
 
-      <ion-item>
+      <ion-item *ngIf="!userToEdit">
         <ion-label stacked>Confirmar Contraseña</ion-label>
         <ion-input type="password" [(ngModel)]="confirmPassword"></ion-input>
       </ion-item>
 
       <ion-item *ngIf="userType">
         <ion-label stacked>Elegir tipo</ion-label>
-           <ion-select class="pull-left text-1xPrimary" [(ngModel)]="selectedUserType"  multiple="false" okText="Ok" cancelText="Cancelar" style="font-size: 1.3em;margin-left:3%" title="Elgir tipo de usuario">
+           <ion-select  *ngIf="!userToEdit" class="pull-left text-1xPrimary" [(ngModel)]="selectedUserType"  multiple="false" okText="Ok" cancelText="Cancelar" style="font-size: 1.3em;margin-left:3%" title="Elgir tipo de usuario">
             <ion-option *ngFor="let user of userTypes" [value] = "user" selected-text="user">
             <p > {{user}}</p>
       </ion-option>
     </ion-select>
+    <ion-select  *ngIf="userToEdit" class="pull-left text-1xPrimary" [(ngModel)]="userToEdit.type"  multiple="false" okText="Ok" cancelText="Cancelar" style="font-size: 1.3em;margin-left:3%" title="Elgir tipo de usuario">
+        <ion-option *ngFor="let user of userTypes" [value] = "user" selected-text="user">
+        <p > {{user}}</p>
+  </ion-option>
+</ion-select>
       </ion-item>
 
     </ion-list>
@@ -68,16 +75,19 @@
     <!--<p text-right ion-text color="light">Forgot Password?</p>-->
 
     <div margin-top>
-      <button  *ngIf="!userType" ion-button block color="primary" (click)="register()">
+      <button  *ngIf="!userType && !userToEdit" ion-button block color="primary" (click)="register()">
         INGRESAR
       </button>
-      <button  *ngIf="userType" ion-button block color="primary" (click)="registerUser()">
+      <button  *ngIf="userType && !userToEdit" ion-button block color="primary" (click)="registerUser()">
         INGRESAR
       </button>
+      <button  *ngIf="userToEdit" ion-button block color="primary" (click)="editUser()">
+          EDITAR
+        </button>
     </div>
 
     <!-- Other links -->
-    <div text-center margin-top  *ngIf="!mozo">
+    <div text-center margin-top  *ngIf="!userType && !userToEdit">
       <span ion-text (click)="login()">Ya tengo una cuenta</span>
     </div>
   </div>

@@ -43,6 +43,10 @@ export class WaitersPage {
     this.nav.push(RegisterPage, { userType: true });
   }
 
+  edit(user){
+    this.nav.push(RegisterPage, { edit: user });
+  }
+
   delete(waiter:User){
     let alert = this.alertCtrl.create({
         title: 'Eliminar Mozo',

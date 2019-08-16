@@ -49,6 +49,9 @@
           <ion-chip outline class="btn" color="primary" item-end (click)="delete(waiter)">
                 <ion-label>Eliminar</ion-label>
               </ion-chip>
+              <ion-chip outline class="btn" color="primary" item-end (click)="edit(waiter)">
+                  <ion-label>Editar</ion-label>
+                </ion-chip>
         </ion-item>
       </div>
     </ion-list>
@@ -64,6 +67,9 @@
           <ion-chip outline class="btn" color="primary" item-end (click)="delete(casheer)">
                 <ion-label>Eliminar</ion-label>
               </ion-chip>
+              <ion-chip outline class="btn" color="primary" item-end (click)="edit(casheer)">
+                  <ion-label>Editar</ion-label>
+                </ion-chip>
         </ion-item>
       </div>
     </ion-list>
@@ -78,7 +84,10 @@
           </ion-label>
           <ion-chip outline class="btn" color="primary" item-end (click)="delete(admin)">
                 <ion-label>Eliminar</ion-label>
-              </ion-chip>
+          </ion-chip>
+          <ion-chip outline class="btn" color="primary" item-end (click)="edit(admin)">
+              <ion-label>Editar</ion-label>
+            </ion-chip>
         </ion-item>
       </div>
     </ion-list>
