@@ -1,4 +1,3 @@
-import { SettingProvider } from './../../providers/setting/setting';
 import { Component } from '@angular/core';
 import { NavController, ActionSheetController } from 'ionic-angular';
 import { CategoryDetailPage } from "../category-detail/category-detail";
@@ -9,7 +8,6 @@ import { StoreProvider } from "../../providers/store/store";
 import { Category } from "../../models/category";
 import { CategoryStore } from "../../models/categoryStore";
 import { NewCategory } from "../../models/newCategory";
-import { mercadoPago } from '../../app/app.module';
 
 /*
   Generated class for the LoginPage page.
@@ -29,8 +27,7 @@ export class CategoriesPage {
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
               public newCategoryProvider: NewCategoryProvider,
               public itemProvider: ItemProvider,
-              public storeProvider: StoreProvider, 
-              public settingProvider : SettingProvider) {
+              public storeProvider: StoreProvider) {
     // categoryProvider.all().subscribe(cats => {
     //   this.categories = cats;
     // });
@@ -51,7 +48,6 @@ export class CategoriesPage {
       }
      });
     }
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
   viewCat(cat) {
     this.nav.push(CategoryDetailPage, {category: cat});

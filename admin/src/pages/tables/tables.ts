@@ -1,11 +1,9 @@
-import { SettingProvider } from './../../providers/setting/setting';
 import { Component } from '@angular/core';
 import { NavController, ActionSheetController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { Table } from "../../models/table";
 import { Store } from "../../models/store";
 import { TablesDetailPage } from "../tablesDetail/tablesDetail";
-import { mercadoPago } from '../../app/app.module';
 
 /*
   Generated class for the LoginPage page.
@@ -23,9 +21,9 @@ export class TablesPage {
   tablesCount:any;
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
-              public storeProvider: StoreProvider, public settingProvider : SettingProvider) {
+              public storeProvider: StoreProvider) {
     this.tables = storeProvider.getTables();
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
+
   }
 
   // view table detail

@@ -21,21 +21,15 @@
 
     <!-- Logo -->
     <div padding text-center>
-      <div *ngIf="!mozo" class="logo primary-bg">
+      <div class="logo primary-bg">
         <ion-icon name="md-restaurant" color="light"></ion-icon>
-      </div>
-      <div *ngIf="mozo">
-        <img src="{{photo}}" (click)="chooseFile()" alt="Foto">
-        <input id="file" name="file" type="file" (change)="upload()">
       </div>
     </div>
 
     <!-- Login form -->
     <ion-list class="list-form list-no-border">
-
       <ion-item>
-        <ion-label *ngIf="!mozo" stacked>Nombre de Restaurant</ion-label>
-        <ion-label *ngIf="mozo" stacked>Nombre</ion-label>
+        <ion-label stacked>Nombre de Restaurant</ion-label>
         <ion-input type="text" [(ngModel)]="storeName"></ion-input>
       </ion-item>
 
@@ -59,16 +53,13 @@
     <!--<p text-right ion-text color="light">Forgot Password?</p>-->
 
     <div margin-top>
-      <button  *ngIf="!mozo" ion-button block color="primary" (click)="register()">
-        INGRESAR
-      </button>
-      <button  *ngIf="mozo" ion-button block color="primary" (click)="registerWaiter()">
+      <button ion-button block color="primary" (click)="register()">
         INGRESAR
       </button>
     </div>
 
     <!-- Other links -->
-    <div text-center margin-top  *ngIf="!mozo">
+    <div text-center margin-top>
       <span ion-text (click)="login()">Ya tengo una cuenta</span>
     </div>
   </div>

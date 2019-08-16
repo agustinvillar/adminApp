@@ -2,9 +2,6 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Bookings } from "../../models/bookings";
 import { BookingsCalendar } from '../../models/bookingsCalendar';
-import { Store } from '../../models/store';
-import { BookingIntervals } from '../../models/bookingIntervals';
-import moment from 'moment';
 /*
  Generated class for the OrderProvider provider.
 
@@ -16,8 +13,6 @@ export class BookingProvider {
   public userId: string;
   private bookingCollection: AngularFirestoreCollection<Bookings>;
   private storeId: string;
-  private firstArrayLenght:number;
-  private intervals: Array<BookingIntervals>;
 
   constructor(public afs: AngularFirestore) {
 
@@ -50,43 +45,6 @@ export class BookingProvider {
     });
   }
 
-  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, userId: string, manualBooking: boolean, userPhone: string, userEmail: string) {
-    let now = moment();
-    let orders = [];
-    let bookingDateFormatted =  moment(bookingDate.dateObj, moment.ISO_8601).format("YYYY-MM-DD HH:mm");
-    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-        return this.afs.collection<Bookings>('bookings').add({
-          bookingDate: bookingDateFormatted,
-          bookingHour: bookingHour,
-          bookingNumber: this.randomise(10000, 99999),
-          guestQuantity: Number(guestQuantity),
-          bookingObservations: observations,
-          userId: userId,
-          bookingState: 'creada',
-          createdAt : createdAt,
-          store: {
-            id: store.id,
-            name: store.name,
-            city: store.city,
-            address: store.address,
-            closes: store.closes,
-            hasAvailability : store.hasAvailability,
-            lat: store.lat,
-            long: store.long,
-            open: store.open,
-            photo: store.photo,
-            rating: store.rating,
-            updatedAt: store.updatedAt,
-            stay: store.stay,
-            services: store.services,
-            disableBookings: store.disableBookings,
-          },
-          orders: orders,
-          manualBooking: manualBooking,
-          userPhone: userPhone,
-          userEmail: userEmail
-        });
-    }
   getBookingsForDay(date){
     return this.afs.collection<Bookings>('bookings',
     ref => ref.where('store.id', '==', this.storeId).where('bookingDate', '==', JSON.parse(JSON.stringify(date))))
@@ -121,165 +79,6 @@ deleteBooking(bookingId) {
         const id = a.payload.doc.id;
         return {id, ...data};
       });
-    });
-  }
-
-  calculateIntervals(store){
-    this.intervals = new Array<BookingIntervals>();
-    if(store.open24Hours){
-       return this.generateIntervalArray("00:00","23:59",15);
-    }else{
-       this.generateIntervalArray(store.open, store.closes, 15);
-       this.firstArrayLenght = this.intervals.length;
-        if(store.secondShift){
-            this.generateIntervalArray(store.secondOpen, store.secondCloses, 15);
-        }
-    }  
-    return this.intervals; 
-  }
-  generateIntervalArray(startTime:string, endTime:string, intervalLengthMinutes:number){
-    let startSt = startTime.split(":");
-    let start = Number(startSt[0]);
-    let endSt= endTime.split(":");
-    let end = Number(endSt[0]);
-
-    let dateStartTime = moment(startTime, "HH:mm");
-    let dateEndTime = moment(endTime, "HH:mm");
-    let currentTime = dateStartTime;
-
-    if(end<start){
-        dateEndTime.add(1, 'day');
-      }
-    
-    while(dateEndTime.diff(currentTime, 'minutes', true)>intervalLengthMinutes){
-        let nextTime = currentTime.add(intervalLengthMinutes, "minutes");
-        this.intervals.push({
-            time: currentTime.format("HH:mm"),
-        });
-        currentTime = nextTime;
-    }
-    return this.intervals;
-  }
-
-  getIntervalsToUpdate(store,time,cal,updateOrCancel){
-    this.calculateIntervals(store);
-    if(!store.stay || store.stay<=0){
-      store.stay = 30;
-    }
-    let amountOfIntervals = (store.stay/15);
-    let posStart= Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
-    let posEnd = Math.ceil(posStart + amountOfIntervals);
-    let flag = true;
-    if(!this.firstArrayLenght || posEnd<this.firstArrayLenght || (posStart > this.firstArrayLenght && posEnd < this.intervals.length)){
-      for(let i = posStart; i<posEnd; i++){
-        if(updateOrCancel){
-          if(cal.intervals[i].qty<0){
-            return false;
-          }else{
-            cal.intervals[i].qty--;
-          }
-        }else{
-          cal.intervals[i].qty++;
-        }
-      }
-      return cal.intervals;
-    }
-  }
-
-  returnArrayPos(hourStart, minuteStart, hourEnd,minuteEnd){
-    if(hourStart>hourEnd){
-      hourEnd= hourEnd+24; 
-    }
-    let arrayPos = (hourEnd-hourStart)*4;
-    if(hourStart!=0){
-      arrayPos -= minuteStart/15;
-    }
-    if(minuteEnd!=0){
-      arrayPos += minuteEnd/15;
-    }
-    return arrayPos;
-  }
-
-  evaluateIntervalCaseReturnPos(store, time){
-    let timeArray = time.split(":");
-    let timehour= Number(timeArray[0]);
-    let timeMinutes = Number(timeArray[1]);
-    if(timeMinutes==0){
-      timeMinutes = 45;
-      timehour--;
-    }else{
-      timeMinutes -= 15;
-    }
-    
-    if(store.open24Hours){
-      return this.returnArrayPos(0,0,timehour,timeMinutes);
-   }else{
-       
-      let ret = this.evaluateIfHourIsContainedInShift(store.open,store.closes,timehour,timeMinutes,false);
-      if(ret>=0){
-        return ret;
-      }
-    if(store.secondShift){
-        return this.evaluateIfHourIsContainedInShift(store.secondOpen,store.secondCloses,timehour,timeMinutes,true);
-      }
-   }  
-  }
-
-  evaluateIfHourIsContainedInShift(open, close, timehour, timeMinutes,secondShift){
-     let startTimeArray;
-      let endTimeArray;
-      let startHour;
-      let startMinute;
-      let endHour;
-      let endMinute;
-      startTimeArray = open.split(":");  
-      endTimeArray = close.split(":");
-      startHour = Number(startTimeArray[0]);
-      startMinute = Number(startTimeArray[1]);
-      endHour = Number(endTimeArray[0]);
-      endMinute = Number(endTimeArray[1]);
-      if(endHour<startHour){
-        endHour += 24;
-      }
-      let evaluate = timehour >= startHour && timehour<=endHour;
-      if(evaluate && timehour==startHour){
-        evaluate = timeMinutes > startMinute;
-      }
-      if(evaluate && timehour==endHour){
-        evaluate = timeMinutes < endMinute;
-      }
-      if(evaluate){
-        if(secondShift){
-          return this.firstArrayLenght-1 + this.returnArrayPos(startHour,startMinute,timehour,timeMinutes);
-        }
-        return this.returnArrayPos(startHour,startMinute,timehour,timeMinutes);
-      }
-      return -1;
-  }
-
-  getIfTimeFits(store,time,cal){
-    this.calculateIntervals(store);
-    if(!store.stay || store.stay<=0){
-      store.stay = 30;
-    }
-    let amountOfIntervals = (store.stay/15);
-    let posStart= Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
-    let posEnd =  Math.ceil(posStart + amountOfIntervals);
-    let flag = true;
-    if(!this.firstArrayLenght || posEnd<this.firstArrayLenght || (posStart > this.firstArrayLenght && posEnd < this.intervals.length)){
-      for(let i = posStart; i<posEnd; i++){
-        if(cal.intervals[i].qty<=0){
-          return false;
-        }
-      }
-      return true;
-    }
-    return true;
-  }
-
-  updateCalendarIntervals(calendar, intervals){
-    return  this.afs.doc<BookingsCalendar>('bookingsCalendar/' + calendar.id).update({
-      intervals:intervals,
     });
   }
 

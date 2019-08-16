@@ -1,6 +1,5 @@
 import { TableOpeningRef } from "./tableOpeningRef";
 import { TableOpening } from "./tableOpening";
-import { User } from "./user";
 
 export class TableOpeningFamily {
     id?:string;
@@ -14,5 +13,4 @@ export class TableOpeningFamily {
     waiterNeeded?:boolean;
     tableOpenings?:Array<TableOpeningRef>;
     tableOpeningsDetails?:Array<TableOpening>;
-    waiter:User;
 }

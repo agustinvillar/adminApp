@@ -1,14 +1,11 @@
 export class User {
-  id?:string;
   email: string;
   name: string;
   photoUrl: string;
   storeId: string;
-  storeName?: string;
+  storeName: string;
   firstLogin: boolean;
-  isSuperUser?: boolean;
-  type:string;
-
+  isSuperUser: boolean;
 
   constructor() {
   }

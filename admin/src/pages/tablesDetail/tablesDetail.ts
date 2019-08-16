@@ -1,17 +1,11 @@
-import { TableMovementsProvider } from './../../providers/tableMovements/tableMovements';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController, ActionSheetController, Events } from 'ionic-angular';
+import { NavController, NavParams, AlertController, ActionSheetController } from 'ionic-angular';
 import { Table } from "../../models/table";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from '../../providers/table/table';
 import { ItemProvider } from '../../providers/item/item';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { BookingProvider } from '../../providers/booking/booking';
-import moment from 'moment';
-import { Store } from '../../models/store';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
 /*
  Generated class for the LoginPage page.
 
@@ -34,16 +28,14 @@ export class TablesDetailPage {
   checkAvailability = false;
   tablesDetailForm : FormGroup;
   tables : Array<Table>;
-  isBusyForValidation : boolean;
-  tablesCollectionFamily : Array<TableOpeningFamily>;
-  store:Store;
+
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
-    public itemProvider: ItemProvider, public tableProvider: TableProvider,
-    public alertCtrl: AlertController, public storeProvider: StoreProvider,
-    public formBuilder: FormBuilder,public bookingProvider:BookingProvider,public commonCodeProvider:CommonCodeProvider, public tableMovementsProvider: TableMovementsProvider,
-    public events: Events) {
-    
+              public itemProvider: ItemProvider, public tableProvider: TableProvider,
+              public alertCtrl: AlertController, public storeProvider: StoreProvider,
+              public formBuilder : FormBuilder) {
+
+
     // set current editing table
     if (navParams.get('table')) {
       this.isEditing = true;
@@ -55,17 +47,10 @@ export class TablesDetailPage {
       this.table.numberId = this.tables.length + 1;
       this.table.storeId = this.storeProvider.getCurrent().id;
     }
-    this.store = this.storeProvider.getCurrent();
     let numericPattern = /^[1-9]+$/;
     this.tablesDetailForm = formBuilder.group({
       tableNumber: new FormControl(this.table.numberId, Validators.compose([Validators.pattern(numericPattern), Validators.required, this.checkTablesExists()])),
       tableCapacity: new FormControl(this.table.capacity, Validators.compose([Validators.pattern(numericPattern), Validators.required])),
-    });
-    this.isBusyForValidation = this.table.isBusy;
-    this.tablesCollectionFamily =  tableMovementsProvider.getFamilyInitiated();
-    events.subscribe('LoadedAllTableMovements', (movements) => {
-      this.tablesCollectionFamily = movements;
-      events.unsubscribe('LoadedAllTableMovements');
     });
   }
   validateForm() {
@@ -84,11 +69,6 @@ export class TablesDetailPage {
     else if (this.tablesDetailForm.controls.tableCapacity.hasError('required'))
       throw 'Capacidad es requerida';
   }
-  tableHasActivity(tableNumber) {
-    if (this.tablesCollectionFamily)
-      return this.tablesCollectionFamily.filter(t => t.tableNumberId == tableNumber && t.storeId == this.table.storeId && !t.closed).length == 1;
-    return false;
-  }
 
   checkTablesExists(): ValidatorFn {
     return (control: AbstractControl): { [key: string]: any } => {
@@ -99,6 +79,7 @@ export class TablesDetailPage {
 
   // handle form submit
   submit() {
+
     try {
       this.validateForm();
     } catch (error) {
@@ -110,22 +91,9 @@ export class TablesDetailPage {
     }
      
     if (this.isEditing) {
-        if(this.table.isBusy){
-          let date = moment();
-          let day = date.date();
-          let month = date.month()+1;
-          this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month,this.table.capacity).take(1).subscribe(cal => {
-            let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0]);
-            if (fits) {
-                this.commonCodeProvider.occuppyTransaction(cal[0],date,this.store,this.table.numberId,null,true,true);
-            }else{
-              let alert = this.alertCtrl.create({
-                message: "Hay una reserva para esta mesa, no puede ocuparla",
-                buttons: ['OK']
-              });
-            }
-          });
-        }
+      this.storeProvider.updateTable(this.table);
+      this.storeProvider.checkStoreAvailability();
+
       if (this.checkAvailability){
         //va a chequear la disponibilidad
 
