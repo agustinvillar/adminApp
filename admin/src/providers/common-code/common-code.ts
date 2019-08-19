@@ -5,6 +5,7 @@ import { Store } from '../../models/store';
 import { AngularFirestore } from 'angularfire2/firestore';
 import firebase from 'firebase';
 import { BookingProvider } from '../booking/booking';
+import { Events } from 'ionic-angular';
 /*
   Generated class for the ChatProvider provider.
 
@@ -15,7 +16,7 @@ import { BookingProvider } from '../booking/booking';
 export class CommonCodeProvider {
 
 
-  constructor(public afs: AngularFirestore, public bookingProvider: BookingProvider) {
+  constructor(public afs: AngularFirestore, public bookingProvider: BookingProvider, public events:Events) {
 
   }
 
@@ -83,7 +84,7 @@ export class CommonCodeProvider {
   occuppyTransaction(calendar: BookingsCalendar, date, pstore, tableNum,tableNum2, busy, updateIntervals) {
     const documentReference = this.afs.doc<Store>('stores/' + pstore.id);
     // running the transaction
-    firebase.firestore().runTransaction(t => {
+    return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
@@ -98,10 +99,10 @@ export class CommonCodeProvider {
           });
         });
     }).then(res => {
-    
+     this.events.publish("changeTableTransaction");
     },
       err => {
-
+        throw err;
       });
   }
 }

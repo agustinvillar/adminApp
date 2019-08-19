@@ -12,6 +12,7 @@ export class TableOpeningFamily {
     totalToPay?:number;
     tableNumberId?:number;
     waiterNeeded?:boolean;
+    updatedAt:number;
     tableOpenings?:Array<TableOpeningRef>;
     tableOpeningsDetails?:Array<TableOpening>;
     waiter:User;

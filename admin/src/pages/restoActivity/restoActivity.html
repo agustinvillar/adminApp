@@ -47,6 +47,14 @@
           </div>
     </div>
     <hr *ngIf="selectedTable && selectedMovement">
+    <div class="menuRightTop" *ngIf="selectedTable && !selectedMovement">
+        <div class="menuRightTopContent" *ngIf="selectedTable.isBusy">
+            <button ion-button block outline color="primary" (click)="openClose(true)">Marcar como libre</button>
+        </div>
+        <div class="menuRightTopContent" *ngIf="!selectedTable.isBusy">
+            <button ion-button block outline color="primary" (click)="openClose(false)">Marcar como ocupada</button>
+          </div>
+    </div>
     <div class="menuRightTop" *ngIf="!selectedTable">
       <div class="menuRightTopContent">
         <h1>Seleccione una mesa</h1>

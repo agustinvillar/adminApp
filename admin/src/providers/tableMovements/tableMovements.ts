@@ -126,6 +126,7 @@ export class TableMovementsProvider {
 
   changeTable(tableOpeningFamily){
     return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
+      updatedAt:Date.now(),
       tableNumberId:tableOpeningFamily.tableNumberId,
     });
   }

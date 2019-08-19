@@ -72,12 +72,14 @@ export class RestoActivityPage {
       events.unsubscribe('LoadedAllTableMovements');
     });
     events.subscribe('foundNewMovement', (movements) => {
+      debugger;
       this.tablesCollectionFamily = movements;
     });
     events.subscribe('StoreUpdated', (store) => {
       this.store = store;
       debugger;
       if(this.changedTable){
+        debugger;
         document.getElementById(this.selectedIndex+'').classList.remove("selectedSquare");
         this.selectedIndex = this.changeTableNum-1;
         this.selectedTable = this.tables[this.selectedIndex];
@@ -131,6 +133,7 @@ export class RestoActivityPage {
         document.getElementById(i).classList.add("selectedSquare");
       }
       if(table.isBusy){
+        debugger;
         let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == table.numberId && !m.closed);
         mov.sort(function (a, b) {
           if (a.createdAt < b.createdAt) {
@@ -180,31 +183,39 @@ export class RestoActivityPage {
             let tables = this.storeProvider.getTables();
             this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month,tables[this.changeTableNum-1].capacity).take(1).subscribe(cal => {
               let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0]);
-              debugger;
               if (fits) {
                   let updateIntervals = tables[this.changeTableNum-1].capacity != tables[this.selectedMovement.tableNumberId -1].capacity
-                  this.commonCodeProvider.occuppyTransaction(cal[0],date,this.store,this.changeTableNum,this.selectedMovement.tableNumberId,true,updateIntervals);
                   if(updateIntervals){
                     let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"),cal[0], true);
                     this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month,tables[this.selectedMovement.tableNumberId-1].capacity).take(1).subscribe(cal2 => {
-                      debugger;
                       let intervals2 = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"),cal2[0], false);
-                      debugger;
                       if(intervals && intervals2){
-                        this.bookingProvider.updateCalendarIntervals(cal[0], intervals);
-                        this.bookingProvider.updateCalendarIntervals(cal2[0], intervals2).then(res =>{
-                          this.selectedMovement.tableNumberId = this.changeTableNum;
-                          this.tableMovementsProvider.changeTable(this.selectedMovement);
-                          this.tableMovementsProvider.changeTableNumberInFamily(this.selectedMovement);
-                          this.freeTables = this.storeProvider.getFreeTables();
-                          let toast = this.toastCtrl.create({
-                            message: 'Cambios Guardados!',
-                            duration: 3000,
-                            position: 'middle'
+                        try{ 
+                          this.commonCodeProvider.occuppyTransaction(cal[0],date,this.store,this.changeTableNum,this.selectedMovement.tableNumberId,true,updateIntervals)
+                              this.events.subscribe("changeTableTransaction", r =>{
+                                this.bookingProvider.updateCalendarIntervals(cal[0], intervals);
+                                this.bookingProvider.updateCalendarIntervals(cal2[0], intervals2).then(res =>{
+                                  this.selectedMovement.tableNumberId = this.changeTableNum;
+                                  this.tableMovementsProvider.changeTable(this.selectedMovement);
+                                  this.tableMovementsProvider.changeTableNumberInFamily(this.selectedMovement);
+                                  this.freeTables = this.storeProvider.getFreeTables();
+                                  let toast = this.toastCtrl.create({
+                                    message: 'Cambios Guardados!',
+                                    duration: 3000,
+                                    position: 'middle'
+                                  });
+                                  toast.present();
+                                  this.changedTable= true;
+                                  this.events.unsubscribe("changeTableTransaction");
+                                });
+                              });
+                        }catch(err){
+                          let alert = this.alertCtrl.create({
+                            message: "La mesa ya no esta disponible",
+                            buttons: ['OK']
                           });
-                          toast.present();
-                          this.changedTable= true;
-                        });
+                          alert.present();
+                        }
                       }else{
                         let alert = this.alertCtrl.create({
                           message: "Hay una reserva para esta mesa, no puede ocuparla",
@@ -257,6 +268,33 @@ export class RestoActivityPage {
     });
     alert.present();
   }
+
+  openClose(open){
+      let date = moment();
+      let day = date.date();
+      let month = date.month()+1;
+      this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month,this.selectedTable.capacity).take(1).subscribe(cal => {
+        let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0]);
+        if (fits || !open) {
+            this.commonCodeProvider.occuppyTransaction(cal[0],date,this.store,this.selectedTable.numberId,null,!open,true).then(res =>{
+              let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"),cal[0], open);
+              this.bookingProvider.updateCalendarIntervals(cal[0], intervals);
+              let toast = this.toastCtrl.create({
+                message: 'Cambios Guardados!',
+                duration: 3000,
+                position: 'middle'
+              });
+              toast.present();
+            });
+        }else{
+          let alert = this.alertCtrl.create({
+            message: "Hay una reserva para esta mesa, no puede ocuparla",
+            buttons: ['OK']
+          });
+        }
+      });
+    }
+  
   takeTable(){
     this.selectedMovement.waiter = this.user;
     this.tableMovementsProvider.addWaiter(this.selectedMovement);
