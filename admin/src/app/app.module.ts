@@ -17,7 +17,8 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import {MatSnackBarModule} from '@angular/material/snack-bar'; 
-import { HttpClientModule } from '@angular/common/http'; 
+import { HttpModule } from '@angular/http';
+import { HttpClientModule, HttpClient } from '@angular/common/http';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -80,6 +81,8 @@ import { ModalmanualbookingPage } from '../pages/modalmanualbooking/modalmanualb
 import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewRestoModal';
 import { FormsModule } from '@angular/forms';
 import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
+import { WaitersPage } from './../pages/waiters/waiters';
+import { RestopromotionsPage } from '../pages/restopromotions/restopromotions';
 // end import pages
 
 // AF2 Settings
@@ -127,6 +130,7 @@ import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
     OrderPage,
     HomePage,
     CategoryDetailPage,
+    RestopromotionsPage,
     ModalOrderPage,
     ModalRestoActivityPage,
     LoginPage,
@@ -139,10 +143,13 @@ import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     SearchPage,
+    WaitersPage 
     /* import pages */
   ],
   imports: [
     BrowserModule,
+    HttpModule,
+    HttpClientModule,
     IonicModule.forRoot(MyApp),
     AngularFireModule.initializeApp(firebaseConfig),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
@@ -190,7 +197,9 @@ import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
     AvailabilityPage,
     ModalmanualbookingPage,
     PreviewRestoModalPage,
-    SearchPage
+    SearchPage,
+    RestopromotionsPage,
+    WaitersPage 
     /* import pages */
   ],
   providers: [
