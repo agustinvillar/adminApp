@@ -155,7 +155,7 @@ export class ItemDetailPage {
     return price >= 0
   }
   validatePromo(promo: Promotion) {
-    let regexNumber: RegExp = new RegExp(/^[1-9]{1}([0-9]{1,2})?%$/);
+    let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
     if (promo.name.trim().length == 0)
       throw `Nombre de promoción no es correcta ${promo.name}`;
     if (!regexNumber.test(promo.discount + ''))
@@ -250,7 +250,7 @@ export class ItemDetailPage {
     return resultAux;
   }
   discountInput(input) {
-    let porcentajes: RegExpExecArray = new RegExp(/^[1-9][0-9]*/).exec(input);
+    let porcentajes: RegExpExecArray = new RegExp(/[1-9][0-9]?(\.[0-9]{1,2})?/).exec(input);
     if (!porcentajes)
       return "";
     let porcentaje: string = porcentajes.length > 0 && Number(porcentajes[0]) <= 100 && Number(porcentajes[0]) > 0 ? porcentajes[0] + "%" : "";
