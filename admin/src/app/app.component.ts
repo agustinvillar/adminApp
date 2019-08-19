@@ -1,5 +1,5 @@
 import { SearchPage } from './../pages/search/search';
-import { SettingProvider, BillingAutorization } from './../providers/setting/setting';
+import { BillingAutorization } from './../providers/setting/setting';
 import { Component } from '@angular/core';
 import { Platform, AlertController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
