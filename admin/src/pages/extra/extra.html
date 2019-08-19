@@ -34,7 +34,7 @@
 
               <mat-form-field>
                 <input matInput placeholder="Precio" type="text" class="example-right-align" [(ngModel)]="extra.price"
-                  disabled="{{!extra.checked}}" (keypress)='numberOnly($event)'>
+                  disabled="{{!extra.checked}}" (keypress)='numberOnly($event)' (blur)='formatNumber($event, i)'>
                 <span matPrefix style='margin-right: 10px;'>$</span>
               </mat-form-field>
 

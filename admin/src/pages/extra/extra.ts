@@ -113,8 +113,9 @@ export class ExtraPage {
     if (isNaN(this.extrasMostrar[pos].price))
       this.extrasMostrar[pos].price = 0;
   }
-
-
-
-
+  formatNumber(event, pos) {
+    let regex = new RegExp(/[1-9][0-9]*/);
+    let res = regex.exec(event.target.value);
+    this.extrasMostrar[pos].price = Number(res && res[0] ? regex.exec(event.target.value)[0] : 0);
+  }
 }
