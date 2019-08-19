@@ -32,7 +32,13 @@
                 name="ios-remove-circle-outline" role="img" aria-label="remove circle-outline"
                 ng-reflect-color="primary" ng-reflect-name="ios-remove-circle-outline"></ion-icon>
 
-              <mat-form-field>
+              <mat-form-field *ngIf="extra.checked">
+                <input matInput placeholder="Precio" type="text" class="example-right-align" [(ngModel)]="extra.price"
+                  disabled="{{!extra.checked}}" (keypress)='numberOnly($event)' (blur)='formatNumber($event, i)'>
+                <span matPrefix style='margin-right: 10px;'>$</span>
+              </mat-form-field>
+
+              <mat-form-field *ngIf="!extra.checked" style="margin-left: 26px">
                 <input matInput placeholder="Precio" type="text" class="example-right-align" [(ngModel)]="extra.price"
                   disabled="{{!extra.checked}}" (keypress)='numberOnly($event)' (blur)='formatNumber($event, i)'>
                 <span matPrefix style='margin-right: 10px;'>$</span>
