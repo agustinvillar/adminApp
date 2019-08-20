@@ -39,7 +39,6 @@ import { PruebaPage } from '../pages/prueba/prueba';
 import { mercadoPago } from './app.module';
 import Swal from 'sweetalert2'
 import { WaitersPage } from '../pages/waiters/waiters';
-import { RestopromotionsPage } from '../pages/restopromotions/restopromotions';
 // end import pages
 
 @Component({
@@ -113,12 +112,6 @@ export class MyApp {
       icon: 'ios-home-outline',
       count: 0,
       component: WaitersPage
-    },
-    {
-      title: 'Admin Promociones',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: RestopromotionsPage
     },
     {
       title: 'Ajustes',
