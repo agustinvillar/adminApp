@@ -17,16 +17,33 @@
 
 
 <ion-content padding>
+
   <div class="square-container">
-    <div [attr.id]="i" class="square" (click)="selectTable(table,i)" *ngFor="let table of store.tables, let i = index">
-      <div class="content" class="contentBusy" *ngIf="table.isBusy">{{table.numberId}}
+     <div [attr.id]="i" class="square" (click)="selectTable(table)" *ngFor="let table of store.tables, let i = index">
+       <!-- Table is not selected -->
+      <div  class="content BusyNoMove" *ngIf="table.isBusy && !table.hasMovement && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">{{table.numberId}}
       </div>
-      <div class="content" *ngIf="!table.isBusy">{{table.numberId}}
+      <div class="content BusyWaiter" *ngIf="table.isBusy && table.hasMovement&& table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">{{table.numberId}}
+        </div>
+        <div class="content BusyNoWaiter" *ngIf="table.isBusy && table.hasMovement && !table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">{{table.numberId}}
+          </div>
+      <div class="content" *ngIf="!table.isBusy && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">{{table.numberId}}
       </div>
+      <!-- Table is selected -->
+      <div class="selectedSquare" *ngIf="!table.isBusy && !table.hasMovement && selectedTable && table.numberId == selectedTable.numberId">{{table.numberId}}
+        </div>
+        <div class="selectedSquareBusyNoMove" *ngIf="table.isBusy && !table.hasMovement  && selectedTable && table.numberId == selectedTable.numberId">{{table.numberId}}
+          </div>
+          <div class="selectedSquareBusyWaiter" *ngIf="table.isBusy && table.hasMovement && table.hasWaiter && selectedTable && table.numberId == selectedTable.numberId">{{table.numberId}}
+            </div>
+        <div class="selectedSquareBusyNoWaiter" *ngIf="table.isBusy && table.hasMovement && !table.hasWaiter && selectedTable && table.numberId == selectedTable.numberId">{{table.numberId}}
+        </div>
     </div>
   </div>
   <div class="menuRight">
+
     <div class="menuRightTop" *ngIf="selectedTable && selectedMovement">
+      
         <div class="menuRightTopContent">
          <div class="detailsLeft" text-left>
             <p >Apertura de Mesa</p>
@@ -56,6 +73,11 @@
           </div>
     </div>
     <div class="menuRightTop" *ngIf="!selectedTable">
+        <div style="height:1%;">
+            <ion-item>
+                <ion-range min="5" max="8" step="1"  ticks="false" [(ngModel)]="resValue" color="secondary" (ionChange)="changeResolution()"></ion-range>
+              </ion-item>
+        </div>
       <div class="menuRightTopContent">
         <h1>Seleccione una mesa</h1>
         <span>seleccione una mesa para poder:
@@ -65,7 +87,21 @@
         <p> -desocuparla</p>
         <p> -asignar mozo</p>
         <p> -adjuntarla a otra mesa</p>
+        <div class="outlineColorBox">
+            <div class="contentColorBox">
+                <div class="foo notBusy"></div> - Libre
+            </div>
+            <div class="contentColorBox">
+                <div class="foo busy"></div> - Ocupada y sin mozo
+            </div>
+            <div class="contentColorBox">
+                <div class="foo noWaiter"></div> - Ocupada con mozo
+            </div>
+        </div>
       </div>
+      <div class="menuRightBot">
+        
+        </div>
     </div>
     <div class="menuRightMid">
 

@@ -1,100 +1,207 @@
+:root {
+  --dividend:6;
+}
 page-restoActivity {
 
   // report grid style
- 
+
   * {
     box-sizing: border-box;
   }
-  
+
   .square-container {
-    width:60%;
+    width: 60%;
     vertical-align: middle;
     text-align: center;
   }
-  
+
   .square {
-    width: calc(100% / 6);
+    width: calc(100% / var(--dividend));
     float: left;
     position: relative;
     border-radius: 25px;
-    padding-bottom: calc(100% / 6);
-  }
-  
-  .square .content {
-    border-radius: 25px;
-      width: calc(100% - 5px);
-      height: calc(100% - 5px);
-      position: absolute;
-      color: white;
-      font-size:2vw;
-      background-color: #4abdac;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.26);
-      display: flex;
-      justify-content: center; /* align horizontal */
-      align-items: center; /* align vertical */
+    padding-bottom: calc(100% / var(--dividend));
   }
 
-  .contentBusy{
+  .square .content {
     border-radius: 25px;
     width: calc(100% - 5px);
     height: calc(100% - 5px);
     position: absolute;
     color: white;
-    font-size:2vw;
-    background-color:orange;
+    font-size: 2vw;
+    background-color: #4abdac;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.26);
+    display: flex;
+    justify-content: center;
+    /* align horizontal */
+    align-items: center;
+    /* align vertical */
+  }
+
+  .content .BusyNoMove {
+    background-color: orange;
+  }
+
+  .content .BusyWaiter {
+    background-color:#ae163e;
+    /* align vertical */
+  }
+
+  .content .BusyNoWaiter {
+    background-color:deeppink;
+    /* align vertical */
+  }
+
+
+  .selectedSquareBusyWaiter{
+    border-radius: 25px;
+    width: calc(100% - 5px);
+    height: calc(100% - 5px);
+    position: absolute;
+    color: white;
+    font-size: 2vw;
+    background-color:#ae163e;
     // background-color: yellowgreen;
     display: flex;
-justify-content: center; /* align horizontal */
-align-items: center; /* align vertical */
-   
-  }
-
-
-  .selectedSquare{
+    justify-content: center;
+    /* align horizontal */
+    align-items: center;
+    /* align vertical */
     border-radius: 25px;
+    border: 3px solid  deepskyblue;
+
   }
-  .selectedSquare .content{
+
+  .selectedSquareBusyNoWaiter{
+    border-radius: 25px;
+    width: calc(100% - 5px);
+    height: calc(100% - 5px);
+    position: absolute;
+    color: white;
+    font-size: 2vw;
+    background-color:deeppink;
+    // background-color: yellowgreen;
+    display: flex;
+    justify-content: center;
+    /* align horizontal */
+    align-items: center;
+    /* align vertical */
+    border-radius: 25px;
+    border: 3px solid  deepskyblue;
+
+  }
+
+  .selectedSquare {
+    border-radius: 25px;
+    width: calc(100% - 5px);
+    height: calc(100% - 5px);
+    position: absolute;
+    color: white;
+    font-size: 2vw;
+    background-color: #4abdac;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.26);
+    display: flex;
+    justify-content: center;
+    /* align horizontal */
+    align-items: center;
+    /* align vertical */
     border-radius: 25px;
     border: 3px solid orangered;
   }
-  .selectedSquare .contentBusy{
+
+  .selectedSquareBusyNoMove {
+    border-radius: 25px;
+    width: calc(100% - 5px);
+    height: calc(100% - 5px);
+    position: absolute;
+    color: white;
+    font-size: 2vw;
+    background-color: orange;
+    // background-color: yellowgreen;
+    display: flex;
+    justify-content: center;
+    /* align horizontal */
+    align-items: center;
+    /* align vertical */
     border-radius: 25px;
     border: 3px solid orangered;
   }
-  .menuRight{
+
+  .menuRight {
     border-left: 1px solid #dedede;
-    min-width:40%;
-    max-width:40%;
-    margin-left:60%;
-    min-height:100%;
+    min-width: 40%;
+    max-width: 40%;
+    margin-left: 60%;
+    min-height: 100%;
     z-index: 0;
   }
 
-  .menuRightTop{
+  .menuRightTop {
     display: table;
-    top:0px;
-    height:60%;
+    top: 0px;
+    height: 60%;
     width: 100%;
   }
-  .menuRightTopContent{
-    top:0px;
+
+  .menuRightTopContent {
+    top: 0px;
     text-align: center;
-    margin-left:5%;
-  }
-  .menuRightTopContent .pull-right{
-    top:0px;
-    margin-right:5%;
+    margin-left: 5%;
   }
 
-  .detailsLeft{
-    width:50%;
-    position: relative;
-    float:left;
+  .menuRightTopContent .pull-right {
+    top: 0px;
+    margin-right: 5%;
   }
-  .detailsRight{
-    width:50%;
+
+  .detailsLeft {
+    width: 50%;
+    position: relative;
+    float: left;
+  }
+
+  .detailsRight {
+    width: 50%;
     position: relative;
     float: right;
+  }
+  .outlineColorBox{
+    text-align: left;
+    margin-top:20%;
+    left:10%;
+    width: 90%;
+    display:flex;
+    flex: 1;
+    padding:5px;
+    border: 1px solid orangered;
+    display: inline-block;
+  }
+  .contentColorBox{
+    float:left;
+    width: 100%;
+    margin-right: 90%;
+    margin-top:2.5%;
+    margin-bottom:2.5%;
+  }
+  .foo {
+    float:left;
+    width: 20px;
+    height: 20px;
+    margin-right:5px;
+    border: 1px solid rgba(0, 0, 0, .2);
+  }
+  
+  .busy {
+    background:  orange;
+  }
+  
+  .notBusy {
+    background: #4abdac;
+  }
+  
+  .noWaiter {
+    background: #ae163e;
   }
 
 

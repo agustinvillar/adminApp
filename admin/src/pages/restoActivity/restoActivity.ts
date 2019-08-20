@@ -1,25 +1,25 @@
 import { SettingProvider } from './../../providers/setting/setting';
 import { Component, ViewChild } from '@angular/core';
-import { NavController , ModalController, AlertController, ToastController, Select} from 'ionic-angular';
+import { NavController, ModalController, AlertController, ToastController, Select } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
-import { Store } from "../../models/store";
+import { Store} from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { OrderPage } from '../order/order';
 import { Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
-import Swal  from 'sweetalert2';
+import Swal from 'sweetalert2';
 import { mercadoPago } from '../../app/app.module';
 import { TablesPage } from '../tables/tables';
 import { Table } from '../../models/table';
 import { ModalBookingPage } from '../modalBooking/modalBooking';
 import { Bookings } from '../../models/bookings';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { StoreProvider } from '../../providers/store/store';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import * as moment from 'moment';
 
 /*
@@ -34,31 +34,32 @@ import * as moment from 'moment';
 })
 export class RestoActivityPage {
   orders: Array<Order>;
-  tablesCollection : Array<TableOpening>;
-  tablesCollectionFamily : Array<TableOpeningFamily>;
+  tablesCollection: Array<TableOpening>;
+  tablesCollectionFamily: Array<TableOpeningFamily>;
   selectedMovement: TableOpeningFamily;
-  tables:Array<Table>;
-  selectedTable:Table;
-  selectedIndex:number;
-  store:Store;
-  user:User;
+  tables: Array<Table>;
+  selectedTable: Table;
+  store: Store;
+  user: User;
   waiters: Array<User>;
-  selectedWaiter:any;
-  changeTableNum:number;
-  freeTables:Array<Table>;
-  changedTable:boolean = false;
+  selectedWaiter: any;
+  changeTableNum: number;
+  freeTables: Array<Table>;
+  changedTable: boolean = false;
+  timeInTable:string;
+  resValue:number;
 
   @ViewChild('mySelect') selectRef: Select;
 
   constructor(public nav: NavController, public tableMovementsProvider: TableMovementsProvider,
-    public modalCtrl: ModalController,public events: Events, public userProvider: UserProvider,
-    public settingProvider: SettingProvider, public storeProvider:StoreProvider, 
-    public alertCtrl:AlertController, public bookingProvider:BookingProvider,
-    public toastCtrl:ToastController, public commonCodeProvider:CommonCodeProvider) {
+    public modalCtrl: ModalController, public events: Events, public userProvider: UserProvider,
+    public settingProvider: SettingProvider, public storeProvider: StoreProvider,
+    public alertCtrl: AlertController, public bookingProvider: BookingProvider,
+    public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider) {
     this.tables = this.storeProvider.getTables();
     this.selectedTable = null;
     this.store = this.storeProvider.getCurrent();
-    this.userProvider.getCurrent().take(1).subscribe( usu =>{
+    this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
     });
     this.userProvider.getWaiters(this.store.id).subscribe(res => {
@@ -66,104 +67,76 @@ export class RestoActivityPage {
     });
     this.freeTables = this.storeProvider.getFreeTables();
     // get data from firebase
-    this.tablesCollectionFamily =  tableMovementsProvider.getFamilyInitiated();
-    events.subscribe('LoadedAllTableMovements', (movements) => {
-      this.tablesCollectionFamily = movements;
-      events.unsubscribe('LoadedAllTableMovements');
-    });
+    this.tablesCollectionFamily = tableMovementsProvider.getFamilyInitiated();
+    this.resetHasWaiterMov();
     events.subscribe('foundNewMovement', (movements) => {
-      debugger;
+      if(this.selectedTable) this.checkIfMovement();
       this.tablesCollectionFamily = movements;
+
     });
     events.subscribe('StoreUpdated', (store) => {
       this.store = store;
-      debugger;
-      if(this.changedTable){
-        debugger;
-        document.getElementById(this.selectedIndex+'').classList.remove("selectedSquare");
-        this.selectedIndex = this.changeTableNum-1;
-        this.selectedTable = this.tables[this.selectedIndex];
-        document.getElementById(this.selectedIndex+'').classList.add("selectedSquare");
-        this.changedTable= false;
-      }
+      console.log("updatedTable",this.store.tables);
     });
     // TODO report by most sale item
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
- async viewMovement(movement: TableOpeningFamily){
+  checkIfWaiter(){
+    for(let mov of this.tablesCollectionFamily){
+      if(!mov.closed){
+        this.store.tables[mov.tableNumberId -1].hasMovement = true;
+        if(mov.waiter){
+          this.store.tables[mov.tableNumberId -1].hasWaiter = true;
+        }else{
+          this.store.tables[mov.tableNumberId -1].hasWaiter = false;
+        }
+      }
+    }
+  }
+
+  resetHasWaiterMov(){
+    for(let table of this.store.tables){
+      let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == table.numberId && !m.closed);
+      if(mov.length>0){
+        table.busy = true;
+        table.hasMovement = true;
+        table.hasWaiter = mov[0].waiter!=null;
+      }else{
+        table.busy = table.isBusy;
+        table.hasMovement = false;
+        table.hasWaiter = false;
+      }
+    }
+  }
+
+  async viewMovement(movement: TableOpeningFamily) {
     this.tableMovementsProvider.getTableMovementsFromFamily(movement);
     this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
-      let modal = this.modalCtrl.create(ModalRestoActivityPage, {tableOpeningFamily: family });
+      let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: family });
       modal.onDidDismiss(data => {
-          if (data != null){
-            if (data.goToOrders == true){
-              this.nav.setRoot(OrderPage,{'order':data.order});
-            }
+        if (data != null) {
+          if (data.goToOrders == true) {
+            this.nav.setRoot(OrderPage, { 'order': data.order });
           }
-          document.getElementById(this.selectedIndex+'').classList.remove("selectedSquare");
-          this.selectedTable = null;
-        });
+        }
+        this.selectedTable = null;
+      });
       modal.present();
       this.events.unsubscribe('GotAllTableMovementsFromFamily');
     });
   }
 
-  selectTable(table,i){
-    //Selected a table that was already selected
-    if(this.selectedTable && this.selectedTable.numberId == table.numberId){
-      this.selectedTable = null;
-      this.selectedIndex = -1;
-      document.getElementById(i).classList.remove("selectedSquare");
-      this.selectedMovement = null;
-    //Selected a table when there was no table selected or a different one
-    }else{
-      this.selectedMovement = null;
-      if(this.selectedTable && this.selectedTable.numberId != table.numberId){
-        document.getElementById(this.selectedIndex+'').classList.remove("selectedSquare");
-        this.selectedTable = table;
-        this.selectedIndex = i;
-        document.getElementById(i).classList.add("selectedSquare");
-      }else{
-        this.selectedTable = table;
-        if(this.selectedIndex>-1){
-          document.getElementById(this.selectedIndex+'').classList.remove("selectedSquare");
-        }
-        this.selectedIndex = i;
-        document.getElementById(i).classList.add("selectedSquare");
-      }
-      if(table.isBusy){
-        debugger;
-        let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == table.numberId && !m.closed);
-        mov.sort(function (a, b) {
-          if (a.createdAt < b.createdAt) {
-            return -1;
-          }
-          if (a.createdAt > b.createdAt) {
-            return 1;
-          }
-          return 0;
-        });
-        if(mov && mov[0]){
-          // this.viewMovement(mov[0]);
-          this.selectedMovement = mov[0];
-          this.changeTableNum = this.selectedMovement.tableNumberId;
-        }else{
-          this.selectedMovement = null;
-        } 
-      }
-    }
-  }
-  hide(){
+  hide() {
     let x = document.getElementById('hidethis');
-    if(x.style.display === "none"){
+    if (x.style.display === "none") {
       x.style.display = "block";
     }
-    else{
+    else {
       x.style.display = "none";
     }
   }
-  changeTable(){
+  changeTable() {
     let alert = this.alertCtrl.create({
       title: 'Mover mesa',
       subTitle: 'Estás seguro de cambiar el numero de mesa?',
@@ -177,67 +150,69 @@ export class RestoActivityPage {
         {
           text: 'Si',
           handler: data => {
-            let date = moment(this.selectedMovement.openedAt,"DD-MM-YYYY HH:mm:ss");
+            let date = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm:ss");
             let day = date.date();
-            let month = date.month()+1;
+            let month = date.month() + 1;
             let tables = this.storeProvider.getTables();
-            this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month,tables[this.changeTableNum-1].capacity).take(1).subscribe(cal => {
+            this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, tables[this.changeTableNum - 1].capacity).take(1).subscribe(cal => {
               let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0]);
               if (fits) {
-                  let updateIntervals = tables[this.changeTableNum-1].capacity != tables[this.selectedMovement.tableNumberId -1].capacity
-                  if(updateIntervals){
-                    let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"),cal[0], true);
-                    this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month,tables[this.selectedMovement.tableNumberId-1].capacity).take(1).subscribe(cal2 => {
-                      let intervals2 = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"),cal2[0], false);
-                      if(intervals && intervals2){
-                        try{ 
-                          this.commonCodeProvider.occuppyTransaction(cal[0],date,this.store,this.changeTableNum,this.selectedMovement.tableNumberId,true,updateIntervals)
-                              this.events.subscribe("changeTableTransaction", r =>{
-                                this.bookingProvider.updateCalendarIntervals(cal[0], intervals);
-                                this.bookingProvider.updateCalendarIntervals(cal2[0], intervals2).then(res =>{
-                                  this.selectedMovement.tableNumberId = this.changeTableNum;
-                                  this.tableMovementsProvider.changeTable(this.selectedMovement);
-                                  this.tableMovementsProvider.changeTableNumberInFamily(this.selectedMovement);
-                                  this.freeTables = this.storeProvider.getFreeTables();
-                                  let toast = this.toastCtrl.create({
-                                    message: 'Cambios Guardados!',
-                                    duration: 3000,
-                                    position: 'middle'
-                                  });
-                                  toast.present();
-                                  this.changedTable= true;
-                                  this.events.unsubscribe("changeTableTransaction");
-                                });
-                              });
-                        }catch(err){
-                          let alert = this.alertCtrl.create({
-                            message: "La mesa ya no esta disponible",
-                            buttons: ['OK']
+                let updateIntervals = tables[this.changeTableNum - 1].capacity != tables[this.selectedMovement.tableNumberId - 1].capacity
+                if (updateIntervals) {
+                  let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), cal[0], true);
+                  this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, tables[this.selectedMovement.tableNumberId - 1].capacity).take(1).subscribe(cal2 => {
+                    let intervals2 = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), cal2[0], false);
+                    if (intervals && intervals2) {
+                      try {
+                        this.commonCodeProvider.occuppyTransaction(cal[0], date, this.store, this.changeTableNum, this.selectedMovement.tableNumberId, true, updateIntervals)
+                        this.events.subscribe("changeTableTransaction", r => {
+                          this.bookingProvider.updateCalendarIntervals(cal[0], intervals);
+                          this.bookingProvider.updateCalendarIntervals(cal2[0], intervals2).then(res => {
+                            this.selectedMovement.tableNumberId = this.changeTableNum;
+                            this.tableMovementsProvider.changeTable(this.selectedMovement);
+                            this.tableMovementsProvider.changeTableNumberInFamily(this.selectedMovement);
+                            this.freeTables = this.storeProvider.getFreeTables();
+                            this.selectedTable = tables[this.changeTableNum - 1];
+                            let toast = this.toastCtrl.create({
+                              message: 'Cambios Guardados!',
+                              duration: 3000,
+                              position: 'middle'
+                            });
+                            toast.present();
+                            this.events.unsubscribe("changeTableTransaction");
                           });
-                          alert.present();
-                        }
-                      }else{
+                        });
+                      } catch (err) {
                         let alert = this.alertCtrl.create({
-                          message: "Hay una reserva para esta mesa, no puede ocuparla",
+                          message: "La mesa ya no esta disponible",
                           buttons: ['OK']
                         });
                         alert.present();
                       }
-                    });
-                  }else{
-                    this.selectedMovement.tableNumberId = this.changeTableNum;
-                    this.tableMovementsProvider.changeTable(this.selectedMovement);
-                    this.tableMovementsProvider.changeTableNumberInFamily(this.selectedMovement);
-                    this.freeTables = this.storeProvider.getFreeTables();
-                    let toast = this.toastCtrl.create({
-                      message: 'Cambios Guardados!',
-                      duration: 3000,
-                      position: 'middle'
-                    });
-                    toast.present();
-                    this.changedTable= true;
-                  }
-              }else{
+                    } else {
+                      let alert = this.alertCtrl.create({
+                        message: "Hay una reserva para esta mesa, no puede ocuparla",
+                        buttons: ['OK']
+                      });
+                      alert.present();
+                    }
+                  });
+                } else {
+                  this.commonCodeProvider.occuppyTransaction(cal[0], date, this.store, this.changeTableNum, this.selectedMovement.tableNumberId, true, false);
+                  this.selectedMovement.tableNumberId = this.changeTableNum;
+                  this.tableMovementsProvider.changeTable(this.selectedMovement);
+                  this.tableMovementsProvider.changeTableNumberInFamily(this.selectedMovement);
+                  this.freeTables = this.storeProvider.getFreeTables();
+                  this.selectedTable = tables[this.changeTableNum - 1];
+                  let toast = this.toastCtrl.create({
+                    message: 'Cambios Guardados!',
+                    duration: 3000,
+                    position: 'middle'
+                  });
+                  toast.present();
+                  this.changedTable = true;
+                }
+              } else {
                 let alert = this.alertCtrl.create({
                   message: "Hay una reserva para esta mesa, no puede ocuparla",
                   buttons: ['OK']
@@ -252,7 +227,7 @@ export class RestoActivityPage {
     alert.present();
   }
 
-  sendWaiter(){
+  sendWaiter() {
     this.selectedMovement.waiterNeeded = false;
     this.tableMovementsProvider.sendWaiter(this.selectedMovement);
     let alert = this.alertCtrl.create({
@@ -269,48 +244,96 @@ export class RestoActivityPage {
     alert.present();
   }
 
-  openClose(open){
-      let date = moment();
-      let day = date.date();
-      let month = date.month()+1;
-      this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month,this.selectedTable.capacity).take(1).subscribe(cal => {
-        let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0]);
-        if (fits || !open) {
-            this.commonCodeProvider.occuppyTransaction(cal[0],date,this.store,this.selectedTable.numberId,null,!open,true).then(res =>{
-              let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"),cal[0], open);
-              this.bookingProvider.updateCalendarIntervals(cal[0], intervals);
-              let toast = this.toastCtrl.create({
-                message: 'Cambios Guardados!',
-                duration: 3000,
-                position: 'middle'
-              });
-              toast.present();
-            });
-        }else{
-          let alert = this.alertCtrl.create({
-            message: "Hay una reserva para esta mesa, no puede ocuparla",
-            buttons: ['OK']
+  openClose(open) {
+    let date = moment();
+    let day = date.date();
+    let month = date.month() + 1;
+    this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, this.selectedTable.capacity).take(1).subscribe(cal => {
+      let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0]);
+      if (fits || !open) {
+        this.commonCodeProvider.occuppyTransaction(cal[0], date, this.store, this.selectedTable.numberId, null, !open, true).then(res => {
+          let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), cal[0], open);
+          this.bookingProvider.updateCalendarIntervals(cal[0], intervals);
+          let toast = this.toastCtrl.create({
+            message: 'Cambios Guardados!',
+            duration: 3000,
+            position: 'middle'
           });
-        }
-      });
-    }
-  
-  takeTable(){
+          toast.present();
+          this.selectedTable.isBusy = !open;
+        });
+      } else {
+        let alert = this.alertCtrl.create({
+          message: "Hay una reserva para esta mesa, no puede ocuparla",
+          buttons: ['OK']
+        });
+      }
+    });
+  }
+  takeTable() {
     this.selectedMovement.waiter = this.user;
     this.tableMovementsProvider.addWaiter(this.selectedMovement);
+    this.commonCodeProvider.assignWaiter(this.store,this.selectedTable.numberId);
   }
-  changeWaiter(){
-    debugger;
-    if(this.selectedWaiter &&(!this.selectedMovement.waiter || (this.selectedMovement.waiter && this.selectedMovement.waiter != this.selectedWaiter))){
+  changeWaiter() {
+    if (this.selectedWaiter && (!this.selectedMovement.waiter || (this.selectedMovement.waiter && this.selectedMovement.waiter != this.selectedWaiter))) {
       this.selectedMovement.waiter = this.selectedWaiter.waiter;
       this.tableMovementsProvider.addWaiter(this.selectedMovement);
+      this.commonCodeProvider.assignWaiter(this.store,this.selectedTable.numberId);
     }
   }
-  assignTable(){
+  assignTable() {
     this.selectRef.open();
   }
 
-  ionViewWillLeave(){
+  ionViewWillLeave() {
     this.events.unsubscribe('foundNewMovement');
+  }
+
+  selectTable(table) {
+    if (this.selectedTable && this.selectedTable.numberId == table.numberId) {
+      this.selectedTable = null;
+    } else {
+      this.selectedTable = table;
+      this.checkIfMovement();
+    }
+  }
+  checkIfMovement(){
+    let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
+    mov.sort(function(a, b) {
+      if (a.createdAt < b.createdAt) {
+        return -1;
+      }
+      if (a.createdAt > b.createdAt) {
+        return 1;
+      }
+      return 0;
+    });
+    if (mov && mov[0]) {
+      this.selectedMovement = mov[0];
+      this.changeTableNum = this.selectedMovement.tableNumberId;
+      var rightNow = moment();
+      var endTime = rightNow;
+      if(this.selectedMovement.closed){
+      endTime = moment(this.selectedMovement.closedAt, "DD-MM-YYYY HH:mm:ss");
+      }
+      var startedAt =  moment(this.selectedMovement.openedAt,"DD-MM-YYYY HH:mm:ss");
+      var differenceInHours = (endTime.diff(startedAt, 'hours', true)).toFixed();
+      var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true)%60).toFixed();
+      if(Number(differenceInMinutes)<10){
+        differenceInMinutes="0"+differenceInMinutes;
+      }
+  
+      this.timeInTable =  differenceInHours+":"+differenceInMinutes;
+  
+    } else {
+      this.selectedMovement = null;
+    }
+  }
+
+
+  changeResolution(){
+    document.documentElement.style
+    .setProperty('--dividend',this.resValue+'');
   }
 }

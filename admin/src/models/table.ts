@@ -6,6 +6,9 @@ export class Table {
   isBusy?: boolean;
   qrCode?: string;
   takeAwayMargin?: number;
+  hasWaiter?:boolean;
+  hasMovement?:boolean;
+  busy?:boolean;
 
   constructor() {
   }

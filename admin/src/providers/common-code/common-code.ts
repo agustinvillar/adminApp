@@ -88,10 +88,13 @@ export class CommonCodeProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          pstore = store;
           store.tables[tableNum - 1].isBusy = busy;
+          store.tables[tableNum - 1].hasMovement = busy;
           if(tableNum2){
+            store.tables[tableNum - 1].hasWaiter = store.tables[tableNum2 - 1].hasWaiter;
             store.tables[tableNum2 - 1].isBusy = !busy;
+            store.tables[tableNum2 - 1].hasMovement = !busy;
+            store.tables[tableNum2 - 1].hasWaiter = false;
           }
           t.update(documentReference.ref, {
             updatedAt:Date.now(),
@@ -99,7 +102,30 @@ export class CommonCodeProvider {
           });
         });
     }).then(res => {
-     this.events.publish("changeTableTransaction");
+      if(updateIntervals){
+        this.events.publish("changeTableTransaction");
+      }
+    },
+      err => {
+        throw err;
+      });
+  }
+
+  assignWaiter(pstore:Store,tableNum){
+    const documentReference = this.afs.doc<Store>('stores/' + pstore.id);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let store = doc.data();
+          store.tables[tableNum - 1].hasWaiter = true;
+          t.update(documentReference.ref, {
+            updatedAt:Date.now(),
+            tables: store.tables,
+          });
+        });
+    }).then(res => {
+
     },
       err => {
         throw err;
