@@ -29,7 +29,7 @@
         <ion-list class="list-no-border list-form" [formGroup]="tablesDetailForm">
           <ion-item>
             <ion-label stacked>Número de Mesa</ion-label>
-            <ion-input type="text" formControlName="tableNumber" placeholder="Numero"></ion-input>
+            <ion-input type="text" formControlName="tableNumber" placeholder="Numero" [disabled]='true'></ion-input>
           </ion-item>
           <ion-item>
             <ion-label stacked>Capacidad de Mesa</ion-label>
