@@ -82,7 +82,6 @@ import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewResto
 import { FormsModule } from '@angular/forms';
 import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
 import { WaitersPage } from './../pages/waiters/waiters';
-import { RestopromotionsPage } from '../pages/restopromotions/restopromotions';
 // end import pages
 
 // AF2 Settings
@@ -130,7 +129,6 @@ import { RestopromotionsPage } from '../pages/restopromotions/restopromotions';
     OrderPage,
     HomePage,
     CategoryDetailPage,
-    RestopromotionsPage,
     ModalOrderPage,
     ModalRestoActivityPage,
     LoginPage,
@@ -198,7 +196,6 @@ import { RestopromotionsPage } from '../pages/restopromotions/restopromotions';
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     SearchPage,
-    RestopromotionsPage,
     WaitersPage 
     /* import pages */
   ],
