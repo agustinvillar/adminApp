@@ -1,0 +1,51 @@
+<ion-header>
+
+    <ion-navbar color="primary">
+      <button ion-button menuToggle>
+        <ion-icon name="menu"></ion-icon>
+      </button>
+      <ion-buttons end>
+        <button ion-button (click)="submit()">
+          <ion-icon name="md-checkmark"></ion-icon>
+        </button>
+      </ion-buttons>
+      <ion-title>{{ isEditing ? 'Detalle de la Promocion' : 'Agregar Promocion'}}</ion-title>
+    </ion-navbar>
+  
+  </ion-header>
+
+  <ion-content>
+      <ion-grid>
+          <ion-row>
+            <ion-col>
+
+                <ion-col col-12 col-lg-6 class="col-thumb" (click)="chooseFile()">
+                    <img class="promotion-thumb" src="{{ promotions.thumbnail }}" alt="Thumbnail">
+                    <div class="middle">
+                      <div class="text">Click para cambiar imagen</div>
+                    </div>
+                    <form ngNoForm>
+                      <input id="promotion-thumb" name="file" type="file" (change)="upload()">
+                    </form>
+                  </ion-col>
+            </ion-col>
+            <ion-col col-12 col-lg-6>
+                  <ion-list class="list-no-border list-form">
+                    <ion-item>
+                      <ion-input type="text" [(ngModel)]="promotions.title" placeholder="Nombre para Mostrar"></ion-input>
+                    </ion-item>
+                    <ion-item>
+                      <ion-textarea type="text" [(ngModel)]="promotions.description" placeholder="Descripción"></ion-textarea>
+                    </ion-item>
+                    <ion-item>
+                        <ion-label>Plataformas</ion-label>
+                        <ion-select multiple="true" cancelText="Cancelar" okText="Aceptar">
+                          <ion-option value="android">Android</ion-option>
+                          <ion-option value="ios">iOS</ion-option>
+                        </ion-select>
+                    </ion-item>
+                  </ion-list>
+            </ion-col>
+        </ion-row>
+        </ion-grid>
+  </ion-content>
