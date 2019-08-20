@@ -99,7 +99,13 @@ export class TableMovementsProvider {
     });
   }
 
-  changeTable(tableOpeningFamily) {
+  addWaiter(tableOpeningFamily){
+    return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
+      waiter:tableOpeningFamily.waiter,
+    });
+  }
+
+  changeTable(tableOpeningFamily){
     return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
       tableNumberId: tableOpeningFamily.tableNumberId,
     });

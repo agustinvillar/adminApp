@@ -6,6 +6,7 @@ import { UserProvider } from "../../providers/user/user";
 import { StoreProvider } from "../../providers/store/store";
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
+import Swal from 'sweetalert2';
 
 
 /*
@@ -28,6 +29,23 @@ export class SuperLoginPage {
               public userProvider: UserProvider, public storeProvider: StoreProvider) {
                 storeProvider.all().subscribe(snapshot => {
                   this.storeList = snapshot;
+                });
+                events.subscribe('restostatus', (restostatus) =>{
+                  if(restostatus == false){
+                    this.userProvider.logout();
+                    Swal.fire({
+                      type: 'info',
+                      title: 'Problema con Base de Datos' ,
+                      html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
+                      '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                      showCancelButton: false,
+                      showConfirmButton: false,
+                    });
+                    let btn3 = document.getElementById("btnGiveOptionsAccept");
+                    btn3.addEventListener("click", (e:Event) => {
+                      Swal.close();
+                    });
+                  }
                 });
   }
 

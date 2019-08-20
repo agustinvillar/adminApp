@@ -17,8 +17,9 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import {MatSnackBarModule} from '@angular/material/snack-bar'; 
-import { HttpClientModule } from '@angular/common/http'; 
 import {MatCardModule} from '@angular/material/card';
+import { HttpModule } from '@angular/http';
+import { HttpClientModule } from '@angular/common/http';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -81,6 +82,7 @@ import { ModalmanualbookingPage } from '../pages/modalmanualbooking/modalmanualb
 import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewRestoModal';
 import { FormsModule } from '@angular/forms';
 import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
+import { WaitersPage } from './../pages/waiters/waiters';
 // end import pages
 
 // AF2 Settings
@@ -140,10 +142,13 @@ import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     SearchPage,
+    WaitersPage 
     /* import pages */
   ],
   imports: [
     BrowserModule,
+    HttpModule,
+    HttpClientModule,
     IonicModule.forRoot(MyApp),
     AngularFireModule.initializeApp(firebaseConfig),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
@@ -192,7 +197,8 @@ import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
     AvailabilityPage,
     ModalmanualbookingPage,
     PreviewRestoModalPage,
-    SearchPage
+    SearchPage,
+    WaitersPage 
     /* import pages */
   ],
   providers: [

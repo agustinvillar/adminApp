@@ -1,5 +1,5 @@
 import { SearchPage } from './../pages/search/search';
-import { SettingProvider, BillingAutorization } from './../providers/setting/setting';
+import { BillingAutorization } from './../providers/setting/setting';
 import { Component } from '@angular/core';
 import { Platform, AlertController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
@@ -27,13 +27,18 @@ import { LoginPage } from "../pages/login/login";
 import { SuperLoginPage } from "../pages/superLogin/superLogin";
 import { SettingPage } from '../pages/setting/setting';
 import { User } from "../models/user";
+import { BehaviorSubject } from "rxjs/BehaviorSubject";
 import { Events } from 'ionic-angular';
 import { Store } from '../models/store';
 import { AvailabilityPage } from '../pages/availability/availability';
 import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
 import { SplashScreen } from '@ionic-native/splash-screen';
+import { SettingProvider } from '../providers/setting/setting';
+import { RegisterPage } from '../pages/register/register';
+import { PruebaPage } from '../pages/prueba/prueba';
 import { mercadoPago } from './app.module';
 import Swal from 'sweetalert2'
+import { WaitersPage } from '../pages/waiters/waiters';
 // end import pages
 
 @Component({
@@ -47,14 +52,13 @@ export class MyApp {
   public firstLoad: boolean;
   public rootPage: any;
   public nav: any;
+  authenticated = new BehaviorSubject(null);
   public notiSubcriber: any;
   public user: User;
   public resto: any;
   public restaurant: Store;
   public timerCount = SECONDS_TO_CLOSE_NOTIFICATION;
-
-  //public store: Store;
-  public pages = [
+  public pagesAdmin = [
     {
       title: 'Actividad del Lugar',
       icon: 'ios-home-outline',
@@ -110,6 +114,12 @@ export class MyApp {
       component: OrderPage
     },
     {
+      title: 'Admin Mozos',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: WaitersPage
+    },
+    {
       title: 'Ajustes',
       icon: 'ios-home-outline',
       count: 0,
@@ -117,16 +127,33 @@ export class MyApp {
     },
     // import menu
   ];
+  public pagesWaiter = [
+    {
+      title: 'Actividad del Lugar',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: RestoActivityPage
+    },
+    {
+      title: 'Ordenes',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: OrderPage
+    },
+    // import menu
+  ];
 
-  constructor(platform: Platform, statusBar: StatusBar,private splashScreen: SplashScreen, public alertCtrl: AlertController,public events: Events,
-              public afAuth: AngularFireAuth, public userProvider: UserProvider,
-              public notificationProvider: NotificationProvider,public storeProvider: StoreProvider,
-              public orderProvider: OrderProvider,public notificationBadgesProvider: NotificationBadgesProvider,
-              public tableMovementsProvider: TableMovementsProvider,public bookingProvider: BookingProvider,
-              public settingProvider : SettingProvider) {
+  //public store: Store;
+  public pages = [];
+
+  constructor(platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public alertCtrl: AlertController, public events: Events,
+    public afAuth: AngularFireAuth, public userProvider: UserProvider,
+    public notificationProvider: NotificationProvider, public storeProvider: StoreProvider,
+    public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider,
+    public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
+    public settingsProvider: SettingProvider) {
 
     platform.ready().then(() => {
-
       // Okay, so the platform is ready and our plugins are available.
       // Here you can do any higher level native things you might need.
       this.firstLoad = true;
@@ -163,47 +190,72 @@ export class MyApp {
         } else if (user) {
           this.user = user;
           console.log("es admin posta ", this.user.isSuperUser);
-          if (user.isSuperUser) {
-            this.nav.setRoot(SuperLoginPage);
-          }
-          else {
-            if (user.firstLogin) {
-              let alert = this.alertCtrl.create({
-                title: 'Completar Registro',
-                subTitle: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!',
-                buttons: [
-                  {
-                    text: 'OK',
-                    handler: data => {
-                      this.subNoti();
-                      this.nav.setRoot(SettingPage);
-                      this.userProvider.setNotFirstLogin(user);
-                    }
-                  }
-                ]
-              });
-              alert.present();
-
-            }
-            //subscribes normal user to notifications and initializes badges
-            this.userLoginSubscribeNotificationsAndBadges();
-            mercadoPago.store_id = this.user.storeName;
-            this.nav.setRoot(RestoActivityPage);
-          }
-
-          this.events.subscribe('mercadopago', (res) => {
-            const status: BillingAutorization = res;
-            if (status == BillingAutorization.AUTORIZATION_DENIED) {
+          this.settingsProvider.adminStatus();
+          events.subscribe('restostatus', (restostatus) => {
+            if (restostatus == false) {
+              this.userProvider.logout();
+              this.user = null;
+              this.restaurant = null;
+              this.resto = null;
+              this.nav.push(LoginPage);
               Swal.fire({
-                allowOutsideClick : false,
-                html : "<img src='../assets/img/logomp.svg'><p style='font-size:20px'>Por favor, recuerda otorgarnos permisos de pago en Mercado Pago</p>",
-                backdrop : "rgb(0, 158, 227)"
-              }).then(()=> {
-                this.nav.setRoot(SettingPage);
+                type: 'info',
+                title: 'Problema con Base de Datos',
+                html: 'Error al conectarse con la base de datos. Intente mas tarde.' +
+                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                showCancelButton: false,
+                showConfirmButton: false,
+              });
+              let btn3 = document.getElementById("btnGiveOptionsAccept");
+              btn3.addEventListener("click", (e: Event) => {
+                Swal.close();
               });
             }
           });
+          if (user.isSuperUser) {
+            this.pages = this.pagesAdmin;
+            this.nav.setRoot(SuperLoginPage);
+          } else {
+            if (this.user.type == "Mozo") {
+              this.pages = this.pagesWaiter;
+              this.nav.setRoot(RestoActivityPage);
+            } else {
+              this.pages = this.pagesAdmin;
+              if (user.firstLogin) {
+                let alert = this.alertCtrl.create({
+                  title: 'Completar Registro',
+                  subTitle: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!',
+                  buttons: [
+                    {
+                      text: 'OK',
+                      handler: data => {
+                        this.subNoti();
+                        this.nav.setRoot(SettingPage);
+                        this.userProvider.setNotFirstLogin(user);
+                      }
+                    }
+                  ]
+                });
+                alert.present();
+              }else{
+                this.nav.setRoot(RestoActivityPage);
+              }
+            }
 
+            //subscribes normal user to notifications and initializes badges
+            this.events.subscribe('mercadopago', (res) => {
+              const status: BillingAutorization = res;
+              if (status == BillingAutorization.AUTORIZATION_DENIED) {
+                Swal.fire({
+                  allowOutsideClick: false,
+                  html: "<img src='../assets/img/logomp.svg'><p style='font-size:20px'>Por favor, recuerda otorgarnos permisos de pago en Mercado Pago</p>",
+                  backdrop: "rgb(0, 158, 227)"
+                }).then(() => {
+                  this.nav.setRoot(SettingPage);
+                });
+              }
+            });
+          }
         } else if (user === false) {
           this.unSubNoti();
           this.nav.setRoot(LoginPage);

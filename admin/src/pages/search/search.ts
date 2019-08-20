@@ -5,6 +5,7 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { OrderPage } from '../order/order';
 import { MatSnackBar } from '@angular/material';
+import { ModalOrderPage } from '../modal-order/modal-order';
 
 @Component({
   selector: 'page-search',
@@ -63,7 +64,7 @@ export class SearchPage {
       if (this.until) {
         if (this.hour) {
 
-          if (!this.dateFrom || !this.dateTo || !this.fromHour || !this.toHour)
+          if (!this.dateFrom || !this.dateTo || this.fromHour == undefined || this.toHour == undefined)
             throw "Debe selecionar una fecha y hora";
 
           this.dateFrom.setHours(this.fromHour);
@@ -81,7 +82,7 @@ export class SearchPage {
         this.dateTo = new Date(this.dateFrom);
         if (this.hour) {
 
-          if (!this.dateFrom || !this.dateTo || !this.fromHour || !this.toHour)
+          if (!this.dateFrom || this.fromHour == undefined || this.toHour == undefined)
             throw "Debe selecionar una fecha y hora";
 
           if (this.fromHour == this.toHour)
@@ -92,7 +93,7 @@ export class SearchPage {
 
         } else {
 
-          if (!this.dateFrom || !this.dateTo)
+          if (!this.dateFrom)
             throw "Debe selecionar una fecha";
 
           this.dateFrom.setHours(0, 0, 0, 0);
@@ -116,16 +117,18 @@ export class SearchPage {
       this.waiting = false;
     }
   }
+  viewOrder(order) {
+    let modal = this.modalCtrl.create(ModalOrderPage, { order: order });
+    modal.present();
+  }
   async viewMovement(movement: TableOpeningFamily) {
     this.tableMovementsProvider.getTableMovementsFromFamily(movement);
     this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
       let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: family });
       modal.onDidDismiss(data => {
-        if (data != null) {
-          if (data.goToOrders == true) {
-            this.nav.setRoot(OrderPage, { 'order': data.order });
-          }
-        }
+        if (data != null)
+          if (data.goToOrders == true)
+            this.viewOrder(data.order);
       });
       modal.present();
       this.events.unsubscribe('GotAllTableMovementsFromFamily');
@@ -145,21 +148,27 @@ export class SearchPage {
     this.maxDateTo = new Date();
   }
   changeUntil() {
-    if (!this.until)
+    if (!this.until) {
       this.initDates();
-    else
+      this.toHours = this.fillHours(0, 23);
+      this.fromHours = this.fillHours(0, 23);
+      this.fromHour = undefined;
+      this.toHour = undefined;
+    }
+    else {
       this.dateTo = new Date(this.dateFrom);
+    }
   }
   dateFromChange(value) {
-    if (value && value.trim() != '') {
+    if (value) {
       this.minDateTo = value;
 
       if (this.dateFrom > this.dateTo)
         this.dateTo = new Date(this.dateFrom);
     }
   }
-  dateToChange(value) {
-    if (value && value.trim() != '') {
+  dateToChange(value: Date) {
+    if (value) {
       this.maxDateFrom = value;
 
       if (this.dateFrom > this.dateTo)
@@ -167,9 +176,25 @@ export class SearchPage {
     }
   }
   hourFromChange(value) {
-    this.toHours = this.fillHours(value + 1, 23);
+    if (this.until && this.dateFrom.getTime() != this.dateTo.getTime()) {
+      this.toHours = this.fillHours(0, 23);
+      this.fromHours = this.fillHours(0, 23);
+    }
+    else {
+      this.toHours = this.fillHours(value + 1, 23);
+    }
   }
   hourToChange(value) {
-    this.fromHours = this.fillHours(0, value - 1);
+    if (this.until && this.dateFrom.getTime() != this.dateTo.getTime()) {
+      this.fromHours = this.fillHours(0, 23);
+      this.toHours = this.fillHours(0, 23);
+    }
+    else {
+      this.fromHours = this.fillHours(0, value - 1);
+    }
+  }
+  refreshHours() {
+    this.hourFromChange(this.fromHour);
+    this.hourToChange(this.toHour);
   }
 }
