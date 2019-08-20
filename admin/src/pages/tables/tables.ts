@@ -1,6 +1,6 @@
 import { SettingProvider } from './../../providers/setting/setting';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, ActionSheetController } from 'ionic-angular';
+import { NavController, ActionSheetController, AlertController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { Table } from "../../models/table";
 import { Store } from "../../models/store";
@@ -33,7 +33,7 @@ export class TablesPage {
 
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
-    public storeProvider: StoreProvider, public settingProvider: SettingProvider) {
+    public storeProvider: StoreProvider, public settingProvider: SettingProvider, private alertController: AlertController) {
     this.tables = storeProvider.getTables();
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
@@ -54,27 +54,26 @@ export class TablesPage {
     this.tables = this.storeProvider.getTables();
   }
 
-  // show options
-  showOptions(table) {
-    let actionSheet = this.actionSheetCtrl.create({
-      title: 'Accion',
+  delete(tableNro) {
+    const alert = this.alertController.create({
+      message: '¿Desea eliminar la mesa N° ' + tableNro + '?',
       buttons: [
         {
-          text: 'Eliminar',
-          role: 'destructive',
-          handler: () => {
-            this.storeProvider.removeTable(table);
-            this.tables = this.storeProvider.getTables();
-          }
-        }, {
           text: 'Cancelar',
           role: 'cancel',
+          cssClass: 'secondary',
+        }, {
+          text: 'Borrar',
           handler: () => {
-            console.log('Cancel clicked');
+            let table = this.tables.filter(t => t.numberId == tableNro)[0];
+            console.log(table);
+            this.storeProvider.removeTable(table).then(() => {
+              this.tables = this.storeProvider.getTables();
+            });
           }
         }
       ]
     });
-    actionSheet.present();
+    alert.present();
   }
 }
