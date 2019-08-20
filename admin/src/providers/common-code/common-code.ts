@@ -33,18 +33,24 @@ export class CommonCodeProvider {
   }
 
   storeIsOpen(open, closes, store) {
-    if (!store.availability || !this.checkIfTodayIsClosedDayCalendar(store)) {
+    if(!store.availability || !this.checkIfTodayIsClosedDayCalendar(store)){
       return false;
     }
-    if (open && closes) {
-      let now = moment();
-      let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-      let beginningTime = moment(open, "HH:mm");
-      let endTime = moment(closes, "HH:mm");
-      let currentTime = moment(currentTimeString, "HH:mm");
-      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
+    if(store.open24Hours){
+      return true;
     }
-    return false;
+    if(open && closes){
+        let now = moment();
+        let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+        let beginningTime = moment(open,"HH:mm");
+        let endTime = moment(closes,"HH:mm");
+        if(endTime.isBefore(beginningTime)){
+          endTime.add(1,"day");
+        }
+        let currentTime = moment(currentTimeString,"HH:mm");
+        return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
+    }
+  return false;
   }
 
   checkifCurrentTimeIsBeforeRestaurantMarginTime(store) {
