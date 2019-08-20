@@ -15,13 +15,13 @@
 
 </ion-header>
 
-
 <ion-content padding>
   <ion-grid>
     <ion-row>
       <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let cat of tables"
-               [ngStyle]="{'background-image': 'url(' + 'assets/img/Copa-de-vino-Mesa-Restaurante.jpg' + ')'}" (click)="viewCat(cat)"
-               (press)="showOptions(cat)">
+        [ngStyle]="{'background-image': 'url(' + 'assets/img/Copa-de-vino-Mesa-Restaurante.jpg' + ')'}"
+        (click)="viewCat(cat)" (press)="showOptions(cat)" [contextMenu]="basicMenu" [contextMenuSubject]="cat">
+        {{cat.numberId}}>
         <div class="bg">
           <div class="align-bottom">
             <h6 ion-text color="white">Mesa {{ cat.numberId }}</h6>
@@ -38,4 +38,15 @@
       <ion-icon name="add"></ion-icon>
     </button>
   </ion-fab>
+
+  <context-menu>
+    <ng-template contextMenuItem let-cat>
+      Mesa N° {{cat?.numberId}}
+    </ng-template>
+    <ng-template contextMenuItem>
+      <ion-icon name="trash" color="primary"></ion-icon>
+      Eliminar
+    </ng-template>
+  </context-menu>
+
 </ion-content>

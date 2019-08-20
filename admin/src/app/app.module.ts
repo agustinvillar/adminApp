@@ -1,3 +1,4 @@
+import { ContextMenuModule, ContextMenuComponent, ContextMenuService } from 'ngx-contextmenu';
 import { SearchPage } from './../pages/search/search';
 import { NgModule } from '@angular/core';
 import { IonicApp, IonicModule } from 'ionic-angular';
@@ -16,7 +17,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import {MatSnackBarModule} from '@angular/material/snack-bar'; 
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { HttpModule } from '@angular/http';
 import { HttpClientModule, HttpClient } from '@angular/common/http';
 
@@ -94,26 +95,26 @@ import { WaitersPage } from './../pages/waiters/waiters';
 //   messagingSenderId: "713407117701"
 // };
 
-  export const firebaseConfig = {
-    apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-    authDomain: "comemosya.firebaseapp.com",
-    databaseURL: "https://comemosya.firebaseio.com",
-    projectId: "comemosya",
-    storageBucket: "comemosya.appspot.com",
-    messagingSenderId: "713407117701"
-  };
-  export const mercadoPago = {
-    // * testing user TETE8707109
-    app_id : '3027350337600380',
-    redirect_url : 'https://localhost:44367/api/MercadoPago/TokenMP',
-    client_secret : 'r1XHi093C2HmKN8eJtPrr83S01nB12XT',
-    public_key : 'TEST-f0c46c3a-31af-45ed-9dc8-50fc61fcbf05',
-    access_token : 'TEST-3764494757946334-062016-9396d8e9610db09c279bbf81711100e7-445704512',
-    store_id : ""
-  };
-  export const api = {
-    url: "https://localhost:44367/api/"
-  }
+export const firebaseConfig = {
+  apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
+  authDomain: "comemosya.firebaseapp.com",
+  databaseURL: "https://comemosya.firebaseio.com",
+  projectId: "comemosya",
+  storageBucket: "comemosya.appspot.com",
+  messagingSenderId: "713407117701"
+};
+export const mercadoPago = {
+  // * testing user TETE8707109
+  app_id: '3027350337600380',
+  redirect_url: 'https://localhost:44367/api/MercadoPago/TokenMP',
+  client_secret: 'r1XHi093C2HmKN8eJtPrr83S01nB12XT',
+  public_key: 'TEST-f0c46c3a-31af-45ed-9dc8-50fc61fcbf05',
+  access_token: 'TEST-3764494757946334-062016-9396d8e9610db09c279bbf81711100e7-445704512',
+  store_id: ""
+};
+export const api = {
+  url: "https://localhost:44367/api/"
+}
 
 @NgModule({
   declarations: [
@@ -141,7 +142,7 @@ import { WaitersPage } from './../pages/waiters/waiters';
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     SearchPage,
-    WaitersPage 
+    WaitersPage,
     /* import pages */
   ],
   imports: [
@@ -169,7 +170,8 @@ import { WaitersPage } from './../pages/waiters/waiters';
     MatRadioModule,
     MatProgressBarModule,
     MatSnackBarModule,
-    HttpClientModule
+    HttpClientModule,
+    ContextMenuModule.forRoot()
   ],
   bootstrap: [IonicApp],
   entryComponents: [
@@ -196,7 +198,7 @@ import { WaitersPage } from './../pages/waiters/waiters';
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     SearchPage,
-    WaitersPage 
+    WaitersPage
     /* import pages */
   ],
   providers: [
@@ -224,6 +226,7 @@ import { WaitersPage } from './../pages/waiters/waiters';
     DragulaService,
     CommonCodeProvider,
     NotificationBadgesProvider,
+    ContextMenuService,
     { provide: MAT_DATE_LOCALE, useValue: 'es-uy' },
     /* import services */
   ]
