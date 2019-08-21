@@ -90,6 +90,7 @@ export class UserProvider {
           takeAwayMargin:30,
           feedbackCount:0,
           tables: [],
+          promotions: [],
           services:[],
           storeFeedbacks: [],
           categoryStore: [],

@@ -73,6 +73,7 @@ import { WaitersPage } from './../pages/waiters/waiters';
 import { PromotionsProvider } from '../providers/promotions/promotions';
 import { PromotionsPage } from '../pages/promotions/promotions';
 import { PromotionsdetailPage } from '../pages/promotionsdetail/promotionsdetail';
+import { Calendar } from '@ionic-native/calendar/ngx';
 // end import pages
 
 // AF2 Settings
@@ -185,6 +186,7 @@ import { PromotionsdetailPage } from '../pages/promotionsdetail/promotionsdetail
     StatusBar,
     SplashScreen,
     UserProvider,
+    Calendar,
     ItemProvider,
     CategoryProvider,
     CategoryStoreProvider,

@@ -21,7 +21,7 @@
         <ion-row>
           <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let prom of promotions"
                    [ngStyle]="{'background-image': 'url(' + prom.thumbnail + ')'}" (click)="viewProm(prom)"
-                   (press)="showOptions(item)">
+                   (press)="showOptions(prom)">
             <div class="bg">
               <div class="align-bottom">
                 <h6 ion-text  color="white">{{ prom.title }}</h6>
