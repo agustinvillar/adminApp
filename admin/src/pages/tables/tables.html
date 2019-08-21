@@ -17,20 +17,72 @@
 
 <ion-content padding>
   <ion-grid>
-    <ion-row>
-      <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let cat of tables"
-        [ngStyle]="{'background-image': 'url(' + 'assets/img/Copa-de-vino-Mesa-Restaurante.jpg' + ')'}"
-        (click)="viewCat(cat)" [contextMenu]="basicMenu" [contextMenuSubject]="cat">
-        {{cat.numberId}}>
-        <div class="bg">
-          <div class="align-bottom">
-            <h6 ion-text color="white">Mesa {{ cat.numberId }}</h6>
-            <span ion-text color="white">Para {{ cat.capacity }}</span>
-          </div>
-        </div>
 
-      </ion-col>
-    </ion-row>
+    <ion-card>
+
+      <!-- <ion-card-header>
+        <ion-card-title></ion-card-title>
+      </ion-card-header> -->
+
+      <ion-card-content>
+
+        <ion-row>
+          <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let cat of tables"
+            [ngStyle]="{'background-image': 'url(' + 'assets/img/Copa-de-vino-Mesa-Restaurante.jpg' + ')'}"
+            (click)="viewCat(cat)" [contextMenu]="basicMenu" [contextMenuSubject]="cat">
+            {{cat.numberId}}>
+            <div class="bg">
+              <div class="align-bottom">
+                <h6 ion-text color="white">Mesa {{ cat.numberId }}</h6>
+                <span ion-text color="white">Para {{ cat.capacity }}</span>
+              </div>
+            </div>
+          </ion-col>
+        </ion-row>
+      </ion-card-content>
+
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          Agregar mesas
+        </ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+
+        <button ion-button color="primary" (click)="addTable()">
+          <ion-icon name="add" color="white"></ion-icon>
+        </button>
+
+        <ion-row>
+          <ion-col>
+            <div *ngFor="let item of tablesAdd,let i = index">
+              <mat-form-field class="example-full-width">
+                <input matInput placeholder="Cantidad de Mesas" [value]="item.quantity" [(ngModel)]="item.quantity">
+              </mat-form-field>
+              <mat-form-field class="example-full-width">
+                <input matInput placeholder="Capacidad" [value]="item.capacity" [(ngModel)]="item.capacity">
+              </mat-form-field>
+              <button ion-button no-margin color="danger" (click)="removeTable(i)">
+                <ion-icon name="close" color="white"></ion-icon>
+              </button>
+            </div>
+          </ion-col>
+        </ion-row>
+        <ion-row *ngIf="this.tablesAdd.length > 0">
+          <ion-col>
+            <button ion-button no-margin color="primary" (click)=addTables()>
+              AGREGAR
+            </button>
+          </ion-col>
+        </ion-row>
+      </ion-card-content>
+
+    </ion-card>
+
+
   </ion-grid>
 
   <ion-fab right bottom>

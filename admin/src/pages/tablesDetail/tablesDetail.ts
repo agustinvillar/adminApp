@@ -58,7 +58,7 @@ export class TablesDetailPage {
       this.table.storeId = this.storeProvider.getCurrent().id;
     }
     this.store = this.storeProvider.getCurrent();
-    let numericPattern = /^[1-9]+$/;
+    let numericPattern = /^[1-9]\d*$/;
     this.tablesDetailForm = formBuilder.group({
       tableNumber: new FormControl(this.table.numberId, Validators.compose([Validators.pattern(numericPattern), Validators.required, this.checkTablesExists()])),
       tableCapacity: new FormControl(this.table.capacity, Validators.compose([Validators.pattern(numericPattern), Validators.required])),
@@ -110,7 +110,6 @@ export class TablesDetailPage {
       });
       return alert.present();
     }
-
     if (this.isEditing) {
       if (this.table.isBusy) {
         let date = moment();
@@ -133,10 +132,10 @@ export class TablesDetailPage {
 
       }
     } else {
-      this.storeProvider.addTable(this.table);
-
+      this.storeProvider.addTable(this.table).then(() => {
+        this.nav.pop();
+      });
     }
-    this.nav.pop();
   }
 
   public verifyRestoAvailability() {

@@ -20,6 +20,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { HttpModule } from '@angular/http';
 import { HttpClientModule, HttpClient } from '@angular/common/http';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -171,7 +172,8 @@ export const api = {
     MatProgressBarModule,
     MatSnackBarModule,
     HttpClientModule,
-    ContextMenuModule.forRoot()
+    ContextMenuModule.forRoot(),
+    MatDialogModule
   ],
   bootstrap: [IonicApp],
   entryComponents: [
