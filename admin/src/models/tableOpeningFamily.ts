@@ -1,5 +1,7 @@
 import { TableOpeningRef } from "./tableOpeningRef";
 import { TableOpening } from "./tableOpening";
+import { ActivityLog } from "./activityLog";
+
 import { User } from "./user";
 
 export class TableOpeningFamily {
@@ -16,4 +18,5 @@ export class TableOpeningFamily {
     tableOpenings?:Array<TableOpeningRef>;
     tableOpeningsDetails?:Array<TableOpening>;
     waiter:User;
+    activityLog?:Array<ActivityLog>;
 }

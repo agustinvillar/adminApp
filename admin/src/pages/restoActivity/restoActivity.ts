@@ -21,6 +21,7 @@ import { StoreProvider } from '../../providers/store/store';
 import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
 import * as moment from 'moment';
+import { ModalLogPage } from '../modalLog/modalLog';
 
 /*
  Generated class for the LoginPage page.
@@ -68,63 +69,15 @@ export class RestoActivityPage {
     this.freeTables = this.storeProvider.getFreeTables();
     // get data from firebase
     this.tablesCollectionFamily = tableMovementsProvider.getFamilyInitiated();
-    this.resetHasWaiterMov();
     events.subscribe('foundNewMovement', (movements) => {
-      if(this.selectedTable) this.checkIfMovement();
       this.tablesCollectionFamily = movements;
-
+      if(this.selectedTable) this.checkIfMovement();
     });
     events.subscribe('StoreUpdated', (store) => {
       this.store = store;
-      console.log("updatedTable",this.store.tables);
     });
     // TODO report by most sale item
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
-  }
-
-  checkIfWaiter(){
-    for(let mov of this.tablesCollectionFamily){
-      if(!mov.closed){
-        this.store.tables[mov.tableNumberId -1].hasMovement = true;
-        if(mov.waiter){
-          this.store.tables[mov.tableNumberId -1].hasWaiter = true;
-        }else{
-          this.store.tables[mov.tableNumberId -1].hasWaiter = false;
-        }
-      }
-    }
-  }
-
-  resetHasWaiterMov(){
-    for(let table of this.store.tables){
-      let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == table.numberId && !m.closed);
-      if(mov.length>0){
-        table.busy = true;
-        table.hasMovement = true;
-        table.hasWaiter = mov[0].waiter!=null;
-      }else{
-        table.busy = table.isBusy;
-        table.hasMovement = false;
-        table.hasWaiter = false;
-      }
-    }
-  }
-
-  async viewMovement(movement: TableOpeningFamily) {
-    this.tableMovementsProvider.getTableMovementsFromFamily(movement);
-    this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
-      let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: family });
-      modal.onDidDismiss(data => {
-        if (data != null) {
-          if (data.goToOrders == true) {
-            this.nav.setRoot(OrderPage, { 'order': data.order });
-          }
-        }
-        this.selectedTable = null;
-      });
-      modal.present();
-      this.events.unsubscribe('GotAllTableMovementsFromFamily');
-    });
   }
 
   hide() {
@@ -311,6 +264,13 @@ export class RestoActivityPage {
     });
     if (mov && mov[0]) {
       this.selectedMovement = mov[0];
+      this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement);
+      this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
+        this.selectedMovement = family;
+        // this.nav.setRoot(OrderPage, { 'order': data.order });
+        this.selectedMovement.activityLog = this.selectedMovement.activityLog.reverse();
+        this.events.unsubscribe('GotAllTableMovementsFromFamily');
+      });
       this.changeTableNum = this.selectedMovement.tableNumberId;
       var rightNow = moment();
       var endTime = rightNow;
@@ -329,6 +289,27 @@ export class RestoActivityPage {
     } else {
       this.selectedMovement = null;
     }
+  }
+
+
+  async viewMovement() {
+
+      let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: this.selectedMovement});
+      modal.onDidDismiss(data => {
+        if (data != null) {
+          if (data.goToOrders == true) {
+            this.nav.setRoot(OrderPage, { 'order': data.order });
+          }
+        }
+      });
+      modal.present();
+  }
+
+  viewLog(){
+    let modal = this.modalCtrl.create(ModalLogPage, { 'activity': this.selectedMovement.activityLog });
+    modal.onDidDismiss(data => {
+    });
+    modal.present();
   }
 
 
