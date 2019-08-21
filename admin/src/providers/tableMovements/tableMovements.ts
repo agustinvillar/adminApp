@@ -18,6 +18,8 @@ export class TableMovementsProvider {
   private tablesOpening: Observable<TableOpening>;
   private selectedTableOpening : TableOpening;
   private initialSubscription:Subscription;
+  private callOnce:boolean;
+  private index:number;
 
 
   constructor(public afs: AngularFirestore, public orderProvider: OrderProvider,public events: Events) {
@@ -86,15 +88,29 @@ export class TableMovementsProvider {
 
     getTableMovementsFromFamily(tableOpeningFamily:TableOpeningFamily){
       tableOpeningFamily.tableOpeningsDetails = [];
+      let tempArray =  [];
+      this.index = 0;
      for(var i= 0; i<tableOpeningFamily.tableOpenings.length;i++){
+
       this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).take(1).subscribe( res => {
-        this.tableMomvementFamilySubscription = this.orderProvider.getOrdersForTable(res).subscribe(orders => {
-          res.orders = orders;
-          tableOpeningFamily.tableOpeningsDetails.push(res);
-          if(i+1==tableOpeningFamily.tableOpenings.length){
-            this.events.publish("GotAllTableMovementsFromFamily", tableOpeningFamily);
-            this.tableMomvementFamilySubscription.unsubscribe();
+        let tableOp = res.id;
+        this.callOnce = false;
+        let sub = this.orderProvider.getOrdersForTable(tableOp).subscribe(orders => {
+          let to = res;
+          to.orders = orders;
+          console.log("I am hereee", orders);
+          // tableOpeningFamily.tableOpeningsDetails = tableOpeningFamily.tableOpeningsDetails.filter( t=> t.id !=to.id);
+          if(this.callOnce){
+            this.index++;
+            tableOpeningFamily.tableOpeningsDetails.push(to);
+            sub.unsubscribe();
+          }else{
+            this.callOnce = true;
           }
+          if(this.index==tableOpeningFamily.tableOpenings.length){
+            this.events.publish("GotAllTableMovementsFromFamily", tableOpeningFamily);
+          }
+
         });
       });
      }

@@ -18,7 +18,7 @@
 
 <ion-content padding>
 
-  <div class="square-container">
+  <div class="square-container" *ngIf="store">
     <div [attr.id]="i" class="square" (click)="selectTable(table)" *ngFor="let table of store.tables, let i = index">
       <!-- Table is not selected -->
       <div class="content BusyNoMove"
@@ -124,7 +124,7 @@
       </div>
     </div>
     <div class="menuRightMid" *ngIf="selectedTable && selectedMovement">
-      <div class="menuRightDetails" *ngIf="selectedMovement.tableOpeningsDetails" (click)="viewMovement()">
+      <div class="menuRightDetails" *ngIf="selectedMovement.tableOpeningsDetails && selectedMovement.tableOpeningsDetails.length>0" (click)="viewMovement()">
 
               <ion-item >
                <div *ngFor="let tableOpening of selectedMovement.tableOpeningsDetails; let i = index">
@@ -139,14 +139,9 @@
                   <div class="clear"></div>
                 </div>
               </div>
-              <div *ngIf="tableOpening.orders.length>4 && i==0 &&  selectedMovement.tableOpeningsDetails.length ==1">
-                  <span ion-text color="primary"> ... ver {{tableOpening.orders.length-4}} mas  </span>
-              </div>
-              <div *ngIf="tableOpening.orders.length>4 && i==0 &&  selectedMovement.tableOpeningsDetails.length >1">
-                  <span ion-text color="primary" *ngIf="tableOpening.orders.length-4>1 && selectedMovement.tableOpeningsDetails.length-1 > 1">   ... ver {{tableOpening.orders.length-4}} ordenes mas y {{selectedMovement.tableOpeningsDetails.length-1}} personas mas </span>
-                  <span ion-text color="primary" *ngIf="tableOpening.orders.length-4==1 && selectedMovement.tableOpeningsDetails.length-1 > 1">   ... ver {{tableOpening.orders.length-4}} orden mas y {{selectedMovement.tableOpeningsDetails.length-1}} personas mas </span>
-                  <span ion-text color="primary" *ngIf="tableOpening.orders.length-4>1 && selectedMovement.tableOpeningsDetails.length-1 == 1">   ... ver {{tableOpening.orders.length-4}} ordenes mas y {{selectedMovement.tableOpeningsDetails.length-1}} persona mas </span>
-                  <span ion-text color="primary" *ngIf="tableOpening.orders.length-4==1 && selectedMovement.tableOpeningsDetails.length-1 == 1">   ... ver {{tableOpening.orders.length-4}} orden mas y {{selectedMovement.tableOpeningsDetails.length-1}} persona mas </span>
+              <div *ngIf="totalOrders>4 && i==0 ">
+                  <span ion-text color="primary" *ngIf="totalOrders > 1">   ... ver {{totalOrders}} ordenes mas </span>
+                  <span ion-text color="primary" *ngIf="totalOrders==1">   ... ver {{totalOrders}} orden mas</span>
                 </div>
               <!-- <ion-item>
                 <span class="pull-left">Fecha Creación</span>
@@ -160,8 +155,15 @@
             </ion-item>
 
       </div>
-      <div class="menuRightDetails" *ngIf="!selectedMovement.tableOpeningsDetails" (click)="viewMovement()">
-          Ver detalle
+      <div *ngIf="!selectedMovement.tableOpeningsDetails || selectedMovement.tableOpeningsDetails.length == 0 && !loadingOrders ">
+          <ion-item>
+              <span ion-text color="primary">No hay ordenes aun</span> 
+          </ion-item>
+      </div>
+      <div *ngIf="!selectedMovement.tableOpeningsDetails || selectedMovement.tableOpeningsDetails.length == 0 && loadingOrders ">
+          <ion-item>
+              <span ion-text color="primary">Buscando ordenes...</span> 
+          </ion-item>
       </div>
       <div class="menuRightLog" *ngIf="selectedMovement.activityLog && selectedMovement.activityLog.length>0">
         <div>
@@ -184,38 +186,45 @@
               </ion-item>
         </div>
       </div>
+
+      <div class="menuRightLog" *ngIf="!selectedMovement.activityLog || selectedMovement.activityLog.length==0 ">
+          <ion-item>
+              <span ion-text color="primary">No hay actividad aun</span> 
+          </ion-item>
+        </div>
+        <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary" (click)="sendWaiter()">Enviar
+            Mozo</button>
+          <button *ngIf="!selectedMovement.closed && user && user.type == 'Mozo' && selectedMovement.mozo == null"
+            ion-button block outline color="primary" (click)="takeTable()">Tomar mesa</button>
+          <button *ngIf="!selectedMovement.closed && user && user.type != 'Mozo'" ion-button block outline color="primary"
+            (click)="assignTable()">Asignar mesa a</button>
+          <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary">Generar Factura</button>
+          <button *ngIf="selectedMovement.closed" ion-button block outline color="primary">Reimprimir Factura</button>
+          <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary">Cerrar Mesa</button>
+          <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary" (click)="hide()">Cambiar Usuario
+            de Mesa</button>
+          <div [hidden]="true">
+            <ion-select class="pull-right text-1xPrimary" [(ngModel)]="selectedWaiter" multiple="false" okText="Ok"
+              cancelText="Cancelar" (ionChange)='changeWaiter()' #mySelect>
+              <ion-option *ngFor="let waiter of waiters" [value]="{waiter:waiter}" selected-text="waiter.name">
+                <p>{{waiter.name}}</p>
+              </ion-option>
+            </ion-select>
+          </div>
+          <div id="hidethis" style="display: none">
+            <ion-item *ngIf="!selectedMovement.closed && freeTables">
+              <ion-label style="color:black">Mesa Nro:{{selectedTable.numberId}}</ion-label>
+              <ion-select [(ngModel)]="changeTableNum">
+                <ion-option *ngFor="let table of freeTables" [value]="table">Mesa Nro: {{ table }}</ion-option>
+              </ion-select>
+            </ion-item>
+            <ion-item>
+              <button ion-button block outline color="primary" (click)="changeTable()">Guardar Mesa</button>
+            </ion-item>
+          </div>
     </div>
     <div class="menuRightBot" *ngIf="selectedTable && selectedMovement">
-      <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary" (click)="sendWaiter()">Enviar
-        Mozo</button>
-      <button *ngIf="!selectedMovement.closed && user && user.type == 'Mozo' && selectedMovement.mozo == null"
-        ion-button block outline color="primary" (click)="takeTable()">Tomar mesa</button>
-      <button *ngIf="!selectedMovement.closed && user && user.type != 'Mozo'" ion-button block outline color="primary"
-        (click)="assignTable()">Asignar mesa a</button>
-      <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary">Generar Factura</button>
-      <button *ngIf="selectedMovement.closed" ion-button block outline color="primary">Reimprimir Factura</button>
-      <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary">Cerrar Mesa</button>
-      <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary" (click)="hide()">Cambiar Usuario
-        de Mesa</button>
-      <div [hidden]="true">
-        <ion-select class="pull-right text-1xPrimary" [(ngModel)]="selectedWaiter" multiple="false" okText="Ok"
-          cancelText="Cancelar" (ionChange)='changeWaiter()' #mySelect>
-          <ion-option *ngFor="let waiter of waiters" [value]="{waiter:waiter}" selected-text="waiter.name">
-            <p>{{waiter.name}}</p>
-          </ion-option>
-        </ion-select>
-      </div>
-      <div id="hidethis" style="display: none">
-        <ion-item *ngIf="!selectedMovement.closed">
-          <ion-label style="color:black">Mesa Nro:{{selectedTable.numberId}}</ion-label>
-          <ion-select [(ngModel)]="changeTableNum">
-            <ion-option *ngFor="let table of freeTables" [value]="table">Mesa Nro: {{ table }}</ion-option>
-          </ion-select>
-        </ion-item>
-        <ion-item>
-          <button ion-button block outline color="primary" (click)="changeTable()">Guardar Mesa</button>
-        </ion-item>
-      </div>
+
     </div>
   </div>
 </ion-content>

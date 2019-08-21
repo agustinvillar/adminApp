@@ -88,8 +88,8 @@ export class OrderProvider {
       });
     });
   }
-  getOrdersForTable(tableOpening: TableOpening){
-    return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpening.id))
+  getOrdersForTable(tableOpeningId:  string){
+    return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpeningId))
       .snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as Order;

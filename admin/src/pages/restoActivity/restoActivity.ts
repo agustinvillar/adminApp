@@ -38,17 +38,19 @@ export class RestoActivityPage {
   tablesCollection: Array<TableOpening>;
   tablesCollectionFamily: Array<TableOpeningFamily>;
   selectedMovement: TableOpeningFamily;
-  tables: Array<Table>;
   selectedTable: Table;
   store: Store;
   user: User;
   waiters: Array<User>;
   selectedWaiter: any;
   changeTableNum: number;
-  freeTables: Array<Table>;
+  freeTables: Array<Table> = null;
   changedTable: boolean = false;
   timeInTable:string;
   resValue:number;
+  totalOrders:number;
+  firstInit:boolean = false;
+  loadingOrders:boolean = true;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -57,16 +59,13 @@ export class RestoActivityPage {
     public settingProvider: SettingProvider, public storeProvider: StoreProvider,
     public alertCtrl: AlertController, public bookingProvider: BookingProvider,
     public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider) {
-    this.tables = this.storeProvider.getTables();
+    
     this.selectedTable = null;
     this.store = this.storeProvider.getCurrent();
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
     });
-    this.userProvider.getWaiters(this.store.id).subscribe(res => {
-      this.waiters = res;
-    });
-    this.freeTables = this.storeProvider.getFreeTables();
+    
     // get data from firebase
     this.tablesCollectionFamily = tableMovementsProvider.getFamilyInitiated();
     events.subscribe('foundNewMovement', (movements) => {
@@ -74,7 +73,15 @@ export class RestoActivityPage {
       if(this.selectedTable) this.checkIfMovement();
     });
     events.subscribe('StoreUpdated', (store) => {
+
       this.store = store;
+      if(!this.firstInit){
+        this.firstInit = true;
+        this.freeTables = this.storeProvider.getFreeTables();
+        this.userProvider.getWaiters(this.store.id).subscribe(res => {
+          this.waiters = res;
+        });
+      }
     });
     // TODO report by most sale item
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
@@ -244,6 +251,7 @@ export class RestoActivityPage {
   }
 
   selectTable(table) {
+    this.loadingOrders = true;
     if (this.selectedTable && this.selectedTable.numberId == table.numberId) {
       this.selectedTable = null;
     } else {
@@ -263,14 +271,19 @@ export class RestoActivityPage {
       return 0;
     });
     if (mov && mov[0]) {
+      this.totalOrders = 0;
       this.selectedMovement = mov[0];
       this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement);
       this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
         this.selectedMovement = family;
+        this.calculateTotalOrders();
+        this.loadingOrders = false;
         // this.nav.setRoot(OrderPage, { 'order': data.order });
-        this.selectedMovement.activityLog = this.selectedMovement.activityLog.reverse();
         this.events.unsubscribe('GotAllTableMovementsFromFamily');
       });
+      setTimeout(() => {
+        this.loadingOrders = false;
+      }, 1000);
       this.changeTableNum = this.selectedMovement.tableNumberId;
       var rightNow = moment();
       var endTime = rightNow;
@@ -291,6 +304,11 @@ export class RestoActivityPage {
     }
   }
 
+  calculateTotalOrders(){
+    for(let op of this.selectedMovement.tableOpeningsDetails){
+      this.totalOrders += op.orders.length;
+    }
+  }
 
   async viewMovement() {
 
