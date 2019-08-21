@@ -22,6 +22,7 @@ import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 })
 export class PromotionsdetailPage {
   promotion: Promotions;
+  _daysConfig : DayConfig[];
   isEditing = false;
   displayedDate : any;
   selectedDate : any;
@@ -128,37 +129,109 @@ export class PromotionsdetailPage {
     this.nav.pop()
     this.storeProvider.getPromotions();
   }
-  openCalendar() {
-
-      const options: CalendarModalOptions = {
-        monthFormat: 'MMM YYYY',
-        weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
-        weekStart: 1,
-        to: new Date(this.nextMonth),
-        defaultDate: null,
-        title: "Elige el día",
-        closeIcon:true,
-        doneLabel:"Aceptar",
-      };
-      
-      let myCalendar =  this.modalCtrl.create(CalendarModal, {
-        options: options
-      });
-      myCalendar.present();
-
-      myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
-        if(date){
-          this.selectedDate = date;
-          let removeMonth = moment(this.selectedDate).subtract(1, 'months');
-          this.displayedDate = moment(removeMonth).format("DD [de] MMM");
-          this.promotion.date = this.displayedDate;
-
-        }else{
-          this.selectedDate = null;
-          this.displayedDate = "";
-        }
-      });
+  calculateOpenDays(store:Store){
+    let today = moment();
+    let daysLength =moment().daysInMonth();
+    let currentYear = today.year();
+    let currentMonth = today.month()+1;
+    let nextMonth = currentMonth+1;
+    this._daysConfig = [];
+    let firstDayNextmonth = moment(currentYear+"-"+nextMonth+"-"+1);
+    let daysLengthNextMonth= firstDayNextmonth.daysInMonth();
+    this.generateDaysArrayForMonth(currentYear,currentMonth,daysLength,store.closedDays);
+    this.generateDaysArrayForMonth(currentYear,nextMonth,daysLengthNextMonth,store.closedDays);
   }
+  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays = this.store.closedDays){
+    let currentDay;
+    let flag = true;
+
+    for(var i = 1; i<=monthLength;i++){
+      let date = moment(currentYear+"-"+currentMonth+"-"+i+'08:00', 'YYYY-MM-DD HH:mm').toDate();
+        if(closedDays && closedDays.length>0){
+          for(let day of closedDays){
+              if(moment(date).format("YYYY-MM-DD")==moment(day.day).format("YYYY-MM-DD")){
+                  flag = false;
+                  this._daysConfig.push({
+                    date: date,
+                    disable: true
+                  })
+              }
+          }
+          if(flag){
+            this._daysConfig.push({
+              date: date,
+              disable: false
+            })
+          }
+          flag = true;
+        }else{
+          this._daysConfig.push({
+            date:  date,
+            disable: false
+          })
+        }
+    }
+    if(!this.store.availability){
+      this._daysConfig.push({
+        date: new Date(moment().format()),
+        disable: true
+      })
+    }  
+  }
+  openCalendar() {
+    this.calculateOpenDays(this.store);
+    const options: CalendarModalOptions = {
+      monthFormat: 'MMM YYYY',
+      weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
+      weekStart: 1,
+      to: new Date(this.nextMonth),
+      defaultDate: null,
+      daysConfig: this._daysConfig,
+      title: "Elige el día",
+      closeIcon:true,
+      doneLabel:"Aceptar",
+    };
+    
+    let myCalendar =  this.modalCtrl.create(CalendarModal, {
+      options: options
+    });
+    myCalendar.present();
+
+    myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
+      if(date){
+        this.selectedDate = date;
+        let removeMonth = moment(this.selectedDate).subtract(1, 'months');
+        this.displayedDate = moment(removeMonth).format("DD [de] MMM");
+        this.getHoursFromDataBase();
+        this.promotion.date = this.displayedDate;
+
+      }else{
+        this.selectedDate = null;
+        this.displayedDate = "";
+      }
+    
+    });
+}
+getHoursFromDataBase(){
+  let date = moment(this.selectedDate);
+  let day = date.date();
+  let month = date.month();
+  let today = moment();
+  let now =  moment(today, "HH:mm");
+  let closeHour;
+  if(this.store.open24Hours){
+    closeHour = false;
+  }else{
+    if(this.store.secondShift){
+      closeHour = moment(this.store.secondCloses);
+    }else{
+      closeHour = moment(this.store.closes);
+    }
+  }
+  let todayDay = today.date();
+  let todayMonth = today.month()+1;
+  let flag = todayDay==day && todayMonth == month;
+} 
   eraseDate(){
     this.promotion.date = "";
   }
