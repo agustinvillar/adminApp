@@ -273,6 +273,7 @@ export class RestoActivityPage {
     });
     if (mov && mov[0]) {
       this.selectedMovement = mov[0];
+      this.freeTables = this.storeProvider.getFreeTables();
       this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement);
       this.storeProvider.updateTableNotification(this.store, this.selectedMovement.tableNumberId);
 
