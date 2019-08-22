@@ -128,6 +128,21 @@ page-restoActivity {
     border: 3px solid orangered;
   }
 
+  @keyframes blinking {
+    100%{
+      background-color: #d39898;
+      border: 5px solid #c79a9a;
+    }
+    50%{
+      background-color: #e9c5c5;
+      border: 5px solid #e0c3c3;
+    }
+  }
+  .blink{
+    /* NAME | TIME | ITERATION */
+    animation: blinking 1s infinite;
+  }
+
   .menuRight {
     border-left: 1px solid #dedede;
     min-width: 40%;

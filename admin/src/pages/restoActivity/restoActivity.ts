@@ -48,9 +48,9 @@ export class RestoActivityPage {
   changedTable: boolean = false;
   timeInTable:string;
   resValue:number;
-  totalOrders:number;
   firstInit:boolean = false;
-  loadingOrders:boolean = true;
+  loadingOrders:boolean;
+  selectedOrderArray:Array<Order>;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -59,7 +59,8 @@ export class RestoActivityPage {
     public settingProvider: SettingProvider, public storeProvider: StoreProvider,
     public alertCtrl: AlertController, public bookingProvider: BookingProvider,
     public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider) {
-    
+
+    this.loadingOrders = true;
     this.selectedTable = null;
     this.store = this.storeProvider.getCurrent();
     this.userProvider.getCurrent().take(1).subscribe(usu => {
@@ -274,9 +275,12 @@ export class RestoActivityPage {
       this.totalOrders = 0;
       this.selectedMovement = mov[0];
       this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement);
+      this.storeProvider.updateTableNotification(this.store, this.selectedMovement.tableNumberId);
+
       this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
         this.selectedMovement = family;
         this.calculateTotalOrders();
+        console.log("got more than 4",this.selectedOrderArray.length>4);
         this.loadingOrders = false;
         // this.nav.setRoot(OrderPage, { 'order': data.order });
         this.events.unsubscribe('GotAllTableMovementsFromFamily');
@@ -305,8 +309,13 @@ export class RestoActivityPage {
   }
 
   calculateTotalOrders(){
+    this.selectedOrderArray = [];
     for(let op of this.selectedMovement.tableOpeningsDetails){
-      this.totalOrders += op.orders.length;
+      if(op.orders && op.orders.length>0){
+        for(let or of op.orders){
+          this.selectedOrderArray.push(or);
+        }
+      }
     }
   }
 

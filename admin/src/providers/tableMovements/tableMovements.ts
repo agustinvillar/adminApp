@@ -6,6 +6,7 @@ import { Observable } from "rxjs/Observable";
 import { Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Subscription } from 'rxjs/Subscription';
+import { notDeepStrictEqual } from 'assert';
 
 @Injectable()
 export class TableMovementsProvider {
@@ -94,24 +95,15 @@ export class TableMovementsProvider {
 
       this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).take(1).subscribe( res => {
         let tableOp = res.id;
-        this.callOnce = false;
-        let sub = this.orderProvider.getOrdersForTable(tableOp).subscribe(orders => {
-          let to = res;
-          to.orders = orders;
-          console.log("I am hereee", orders);
-          // tableOpeningFamily.tableOpeningsDetails = tableOpeningFamily.tableOpeningsDetails.filter( t=> t.id !=to.id);
-          if(this.callOnce){
-            this.index++;
-            tableOpeningFamily.tableOpeningsDetails.push(to);
-            sub.unsubscribe();
-          }else{
-            this.callOnce = true;
-          }
+        let to = res;
+        this.index = 0;
+        this.orderProvider.getOrdersForTable(tableOp, to).then(nTo =>{
+          tableOpeningFamily.tableOpeningsDetails.push(nTo);
+          this.index++;
           if(this.index==tableOpeningFamily.tableOpenings.length){
             this.events.publish("GotAllTableMovementsFromFamily", tableOpeningFamily);
           }
-
-        });
+        })
       });
      }
     }

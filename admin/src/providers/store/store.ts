@@ -7,6 +7,7 @@ import { Item } from "../../models/item";
 import { Table } from "../../models/table";
 import { CategoryStore } from "../../models/categoryStore";
 import { Observable } from 'rxjs/Observable';
+import firebase from 'firebase';
 
 /*
   Generated class for the StoreProvider provider.
@@ -136,6 +137,26 @@ export class StoreProvider {
       store.closedDays = JSON.parse(JSON.stringify(store.closedDays));
     }
     return this.afs.doc('stores/' + store.id).update(store);
+  }
+  updateTableNotification(store:Store, tableNum:number){
+    const documentReference = this.afs.doc<Store>('stores/' + store.id);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let store = doc.data();
+          store.tables[tableNum - 1].notification = false;
+          t.update(documentReference.ref, {
+            updatedAt:Date.now(),
+            tables: store.tables,
+          });
+        });
+    }).then(res => {
+    
+    },
+      err => {
+        throw err;
+      });
   }
 
   setStoreAvailability(available: boolean) {

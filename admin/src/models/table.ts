@@ -8,6 +8,7 @@ export class Table {
   takeAwayMargin?: number;
   hasWaiter?:boolean;
   hasMovement?:boolean;
+  notification?:boolean;
 
   constructor() {
   }
