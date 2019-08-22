@@ -280,7 +280,6 @@ export class RestoActivityPage {
       this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
         this.selectedMovement = family;
         this.calculateTotalOrders();
-        console.log("got more than 4",this.selectedOrderArray.length>4);
         this.loadingOrders = false;
         // this.nav.setRoot(OrderPage, { 'order': data.order });
         this.events.unsubscribe('GotAllTableMovementsFromFamily');
