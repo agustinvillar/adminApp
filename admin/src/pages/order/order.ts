@@ -8,6 +8,7 @@ import { DragulaService, Group } from 'ng2-dragula';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import { mercadoPago } from '../../app/app.module';
+import * as Enums from '../../app/enums';
 
 
 /*
@@ -49,7 +50,7 @@ export class OrderPage {
     this.filteredOrderListServ = new Array<Order>();
     this.filteredOrderListCanc = new Array<Order>();
     this.order = this.navParams.get('order');
-    this.orderType = "Mesas";
+    this.orderType = Enums.orderType.Mesa;
     this.closed = false;
     if (this.order) {
       this.viewOrder(this.order);
@@ -135,19 +136,19 @@ export class OrderPage {
   }
 
   segmentChanged() {
-    if (this.orderType == "Mesas") {
+    if (this.orderType == Enums.orderType.Mesa) {
       this.generateSortedOrderListsResto();
       this.notificationBadgesProvider.resetOrderTo();
       this.badgeTo = 0;
     }
 
-    if (this.orderType == "Take Away") {
+    if (this.orderType == Enums.orderType.TakeAway) {
       this.generateSortedOrderListsTakeAway();
       this.notificationBadgesProvider.resetOrderTa();
       this.badgeTa = 0;
     }
 
-    if (this.orderType == "Reservas") {
+    if (this.orderType == Enums.orderType.Reserva) {
       this.generateSortedOrderListsBookings();
       this.notificationBadgesProvider.resetOrderBookings();
       this.badgeBook = 0;
