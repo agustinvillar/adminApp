@@ -272,7 +272,6 @@ export class RestoActivityPage {
       return 0;
     });
     if (mov && mov[0]) {
-      this.totalOrders = 0;
       this.selectedMovement = mov[0];
       this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement);
       this.storeProvider.updateTableNotification(this.store, this.selectedMovement.tableNumberId);
