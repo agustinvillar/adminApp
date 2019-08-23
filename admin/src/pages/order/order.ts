@@ -138,19 +138,19 @@ export class OrderPage {
   }
 
   segmentChanged() {
-    if (this.orderType == Enums.orderType.Mesa) {
+    if (this.orderType == "Mesas") {
       this.generateSortedOrderListsResto();
       this.notificationBadgesProvider.resetOrderTo();
       this.badgeTo = 0;
     }
 
-    if (this.orderType == Enums.orderType.TakeAway) {
+    if (this.orderType == "Take Away") {
       this.generateSortedOrderListsTakeAway();
       this.notificationBadgesProvider.resetOrderTa();
       this.badgeTa = 0;
     }
 
-    if (this.orderType == Enums.orderType.Reserva) {
+    if (this.orderType == "Reservas") {
       this.generateSortedOrderListsBookings();
       this.notificationBadgesProvider.resetOrderBookings();
       this.badgeBook = 0;
@@ -177,7 +177,7 @@ export class OrderPage {
   }
   generateSortedOrderListsResto() {
     this.filteredOrderListPend = this.orders.filter((order) => {
-      return (order.status == "pendiente" && order.orderType == Enums.orderType.TakeAway);
+      return (order.status == "pendiente" && order.orderType == Enums.orderType.Mesa);
     });
 
     this.filteredOrderListPrep = this.orders.filter((order) => {
