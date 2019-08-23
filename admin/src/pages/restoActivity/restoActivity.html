@@ -50,7 +50,7 @@
     </div>
       <!-- table is not busy -->
       <div class="content"
-        *ngIf="!table.isBusy && !table.notification && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
+        *ngIf="!table.isBusy && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
         {{table.numberId}}
       </div>
 
