@@ -62,23 +62,24 @@ export class RestoActivityPage {
     public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider) {
     
 
-      events.subscribe('GotStore', (store) => {
+      this.loadingOrders = true;
+      this.selectedTable = null;
 
-        this.loadingOrders = true;
-        this.selectedTable = null;
-        this.closedDay = store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(store);
-        this.userProvider.getCurrent().take(1).subscribe(usu => {
-          this.user = usu;
-        });
-        
-        // get data from firebase
-        this.tablesCollectionFamily = tableMovementsProvider.getFamilyInitiated();
-        events.subscribe('foundNewMovement', (movements) => {
-          this.tablesCollectionFamily = movements;
-          if(this.selectedTable) this.checkIfMovement();
-        });
-        this.events.unsubscribe('GotStore');
-    });
+      this.userProvider.getCurrent().take(1).subscribe(usu => {
+        this.user = usu;
+      });
+      this.store = this.storeProvider.getCurrent();
+      // get data from firebase
+      this.tablesCollectionFamily = tableMovementsProvider.getFamilyInitiated();
+      events.subscribe('foundNewMovement', (movements) => {
+        this.tablesCollectionFamily = movements;
+        if(this.selectedTable) this.checkIfMovement();
+      });
+      this.settingProvider.checkBillingPermission(mercadoPago.store_id);
+      this.events.unsubscribe('GotStore');
+      if(this.store){
+        this.closedDay = this.store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
+      }
 
     events.subscribe('StoreUpdated', (store) => {
       this.store = store;
@@ -92,7 +93,6 @@ export class RestoActivityPage {
       }
     });
     // TODO report by most sale item
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
   hide() {
