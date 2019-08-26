@@ -100,6 +100,7 @@ export class StoreProvider {
     promotion.active = false;
     this.currentStore.updatedAt = Date.now();
     this.currentStore.promotions.push(promotion);
+    this.currentStore.hasActivePromotions = true;
     return this.update(this.currentStore);
   }
 
@@ -127,11 +128,21 @@ export class StoreProvider {
   }
 
   removePromotion(promotion: Promotions){
+    if(this.currentStore.promotions.length < 2){
+      this.currentStore.updatedAt = Date.now();
+      let removeIndex = this.currentStore.promotions.map(function(promotion) { return promotion.id; })
+      .indexOf(promotion.id);
+      this.currentStore.promotions.splice(removeIndex, 1);
+      this.currentStore.hasActivePromotions = false;
+      return this.update(this.currentStore);
+    }
+    else{
     this.currentStore.updatedAt = Date.now();
     let removeIndex = this.currentStore.promotions.map(function(promotion) { return promotion.id; })
     .indexOf(promotion.id);
     this.currentStore.promotions.splice(removeIndex, 1);
     return this.update(this.currentStore);
+  }
   }
 
   updateTable(table: Table){

@@ -73,6 +73,7 @@ export class UserProvider {
           costPerPersonSign: '$',
           costPerPerson: 0,
           hasAvailability: true,
+          hasActivePromotions: false,
           availability:true,
           isActive : false,
           isResto: false,

@@ -33,6 +33,7 @@ export class Store {
   stay: number;
   phone?: string;
   hasAvailability: boolean;
+  hasActivePromotions?: boolean;
   lat: number;
   long: number;
   price?: number;
