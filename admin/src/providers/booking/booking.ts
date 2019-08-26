@@ -5,6 +5,7 @@ import { BookingsCalendar } from '../../models/bookingsCalendar';
 import { Store } from '../../models/store';
 import { BookingIntervals } from '../../models/bookingIntervals';
 import moment from 'moment';
+import { Events } from 'ionic-angular';
 /*
  Generated class for the OrderProvider provider.
 
@@ -19,7 +20,7 @@ export class BookingProvider {
   private firstArrayLenght:number;
   private intervals: Array<BookingIntervals>;
 
-  constructor(public afs: AngularFirestore) {
+  constructor(public afs: AngularFirestore, public events:Events) {
 
   }
 
@@ -161,16 +162,21 @@ deleteBooking(bookingId) {
     return this.intervals;
   }
 
-  getIntervalsToUpdate(store,time,cal,updateOrCancel){
+  getIntervalsToUpdate(store,time,cal,updateOrCancel,full){
     this.calculateIntervals(store);
     if(!store.stay || store.stay<=0){
       store.stay = 30;
     }
-    let amountOfIntervals = (store.stay/15);
+    let amountOfIntervals;
+    if(!full){
+      amountOfIntervals = (store.stay/15);
+    }else{
+      amountOfIntervals = full;
+    }
     let posStart= Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
     let posEnd = Math.ceil(posStart + amountOfIntervals);
     let flag = true;
-    if(!this.firstArrayLenght || posEnd<this.firstArrayLenght || (posStart > this.firstArrayLenght && posEnd < this.intervals.length)){
+    if((this.firstArrayLenght && (posEnd<this.firstArrayLenght || posStart > this.firstArrayLenght)) || !this.firstArrayLenght){
       for(let i = posStart; i<posEnd; i++){
         if(updateOrCancel){
           if(cal.intervals[i].qty<0){
@@ -182,7 +188,16 @@ deleteBooking(bookingId) {
           cal.intervals[i].qty++;
         }
       }
-      return cal.intervals;
+      if(posEnd>this.intervals.length){
+        let missing = posEnd - this.intervals.length;
+        this.getNextDayCalendar(cal);
+        this.events.subscribe("FoundNextCale", (nextCale) => {
+          this.getIntervalsToUpdate(store,"00:00",nextCale,updateOrCancel, missing);
+          this.events.unsubscribe("FoundNextCale");
+        });
+      }else{
+        return cal.intervals;
+      }
     }
   }
 
@@ -257,24 +272,66 @@ deleteBooking(bookingId) {
       return -1;
   }
 
-  getIfTimeFits(store,time,cal){
+  getIfTimeFits(store,time,cal,full){
     this.calculateIntervals(store);
     if(!store.stay || store.stay<=0){
       store.stay = 30;
     }
-    let amountOfIntervals = (store.stay/15);
+    let amountOfIntervals;
+    if(!full){
+      amountOfIntervals = (store.stay/15);
+    }else{
+      amountOfIntervals = full;
+    }
     let posStart= Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
-    let posEnd =  Math.ceil(posStart + amountOfIntervals);
-    let flag = true;
-    if((this.firstArrayLenght && (posEnd<this.firstArrayLenght || posStart > this.firstArrayLenght && posEnd < this.intervals.length)) || (!this.firstArrayLenght && posEnd < this.intervals.length) ){
-      for(let i = posStart; i<posEnd; i++){
-        if(cal.intervals[i].qty<=0){
-          return false;
+
+    if(posStart){
+      let posEnd =  Math.ceil(posStart + amountOfIntervals);
+      let flag = true;
+      
+      if((this.firstArrayLenght && (posEnd<this.firstArrayLenght || posStart > this.firstArrayLenght)) || !this.firstArrayLenght){
+        for(let i = posStart; i<posEnd; i++){
+          if(!cal.intervals[i] || cal.intervals[i].qty<=0){
+            return false;
+          }
+        }
+        if(posEnd>this.intervals.length){
+          let missing = posEnd - this.intervals.length;
+          this.getNextDayCalendar(cal);
+          this.events.subscribe("FoundNextCale", (nextCale) => {
+            this.getIfTimeFits(store,"00:00",nextCale,missing);
+            this.events.unsubscribe("FoundNextCale");
+          });
+        }else{
+          return true;
         }
       }
-      return true;
     }
-    return true;
+    return false;
+  }
+
+  getNextDayCalendar(cal:BookingsCalendar){
+    let month = cal.month;
+    let day = cal.day;
+    let today = moment();
+    let currentYear = today.year();
+    let currentMonth = today.month();
+    if(month<currentMonth) currentYear++;
+    let firstDayOfMonth = moment(currentYear+"-"+month+"-"+1);
+    let daysLength = firstDayOfMonth.daysInMonth();
+    if(day==daysLength){
+      if(month==12){
+        currentYear++;
+        month = 1;
+      }else{
+        month++;
+      }
+    }else{
+      day++;
+    }
+    this.getBookingCalendarForDay(cal.storeId,day,month,cal.guestQty).take(1).subscribe(nextCale => {
+      this.events.publish("FoundNextCale",nextCale);
+    });
   }
 
   updateCalendarIntervals(calendar, intervals){

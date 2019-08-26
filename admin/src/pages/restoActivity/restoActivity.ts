@@ -115,13 +115,13 @@ export class RestoActivityPage {
             let month = date.month() + 1;
             let tables = this.storeProvider.getTables();
             this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, tables[this.changeTableNum - 1].capacity).take(1).subscribe(cal => {
-              let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0]);
+              let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0],false);
               if (fits) {
                 let updateIntervals = tables[this.changeTableNum - 1].capacity != tables[this.selectedMovement.tableNumberId - 1].capacity
                 if (updateIntervals) {
-                  let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), cal[0], true);
+                  let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), cal[0], true,false);
                   this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, tables[this.selectedMovement.tableNumberId - 1].capacity).take(1).subscribe(cal2 => {
-                    let intervals2 = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), cal2[0], false);
+                    let intervals2 = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), cal2[0], false,false);
                     if (intervals && intervals2) {
                       try {
                         this.commonCodeProvider.occuppyTransaction(cal[0], date, this.store, this.changeTableNum, this.selectedMovement.tableNumberId, true, updateIntervals)
@@ -209,10 +209,10 @@ export class RestoActivityPage {
     let day = date.date();
     let month = date.month() + 1;
     this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, this.selectedTable.capacity).take(1).subscribe(cal => {
-      let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0]);
+      let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0],false);
       if (fits || !open) {
         this.commonCodeProvider.occuppyTransaction(cal[0], date, this.store, this.selectedTable.numberId, null, !open, true).then(res => {
-          let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), cal[0], open);
+          let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), cal[0], open,false);
           this.bookingProvider.updateCalendarIntervals(cal[0], intervals);
           let toast = this.toastCtrl.create({
             message: 'Cambios Guardados!',
