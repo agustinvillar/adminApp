@@ -40,6 +40,10 @@ export class StoreProvider {
 
   init(storeId, isSuperUser) {
     this.storeId = storeId;
+    let sub = this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
+      this.events.publish('GotStore',store);
+      sub.unsubscribe();
+    });
     this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
       store.id  = storeId;
       this.setCurrent(store);

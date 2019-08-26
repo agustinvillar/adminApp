@@ -38,7 +38,9 @@ page-restoActivity {
     align-items: center;
     /* align vertical */
   }
-
+  .content .greyed{
+    background-color: rgb(134, 134, 133);
+  }
   .content .BusyNoMove {
     background-color: orange;
   }

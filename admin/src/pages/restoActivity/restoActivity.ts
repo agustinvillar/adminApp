@@ -51,6 +51,7 @@ export class RestoActivityPage {
   firstInit:boolean = false;
   loadingOrders:boolean;
   selectedOrderArray:Array<Order>;
+  closedDay:boolean;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -59,22 +60,29 @@ export class RestoActivityPage {
     public settingProvider: SettingProvider, public storeProvider: StoreProvider,
     public alertCtrl: AlertController, public bookingProvider: BookingProvider,
     public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider) {
-
-    this.loadingOrders = true;
-    this.selectedTable = null;
-    this.store = this.storeProvider.getCurrent();
-    this.userProvider.getCurrent().take(1).subscribe(usu => {
-      this.user = usu;
-    });
     
-    // get data from firebase
-    this.tablesCollectionFamily = tableMovementsProvider.getFamilyInitiated();
-    events.subscribe('foundNewMovement', (movements) => {
-      this.tablesCollectionFamily = movements;
-      if(this.selectedTable) this.checkIfMovement();
+
+      events.subscribe('GotStore', (store) => {
+
+        this.loadingOrders = true;
+        this.selectedTable = null;
+        this.closedDay = store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(store);
+        this.userProvider.getCurrent().take(1).subscribe(usu => {
+          this.user = usu;
+        });
+        
+        // get data from firebase
+        this.tablesCollectionFamily = tableMovementsProvider.getFamilyInitiated();
+        events.subscribe('foundNewMovement', (movements) => {
+          this.tablesCollectionFamily = movements;
+          if(this.selectedTable) this.checkIfMovement();
+        });
+        this.events.unsubscribe('GotStore');
     });
+
     events.subscribe('StoreUpdated', (store) => {
       this.store = store;
+      this.closedDay = store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
       if(!this.firstInit){
         this.firstInit = true;
         this.freeTables = this.storeProvider.getFreeTables();

@@ -19,67 +19,79 @@
 <ion-content padding>
 
   <div class="square-container" *ngIf="store">
-    <div [attr.id]="i" class="square" (click)="selectTable(table)" *ngFor="let table of store.tables, let i = index">
-      <!-- Table is not selected -->
-      <!-- busy but no movement -->
-      <div class="content BusyNoMove"
-        *ngIf="table.isBusy && !table.notification && !table.hasMovement && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
-        {{table.numberId}}
-      </div>
-      <div class="content BusyNoMove blink"
-      *ngIf="table.isBusy && table.notification && !table.hasMovement && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
-      {{table.numberId}}
-       </div>
-      <!-- has movement and waiter -->
-      <div class="content BusyWaiter"
-        *ngIf="table.isBusy && !table.notification && table.hasMovement&& table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
-        {{table.numberId}}
-      </div>
-      <div class="content BusyWaiter blink"
-      *ngIf="table.isBusy && table.notification && table.hasMovement&& table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
-      {{table.numberId}}
+    <div *ngIf="closedDay">
+        <div [attr.id]="i" class="square" (click)="selectTable(table)" *ngFor="let table of store.tables, let i = index">
+            <!-- Table is not selected -->
+            <!-- busy but no movement -->
+            <div class="content BusyNoMove"
+              *ngIf="table.isBusy && !table.notification && !table.hasMovement && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
+              {{table.numberId}}
+            </div>
+            <div class="content BusyNoMove blink"
+            *ngIf="table.isBusy && table.notification && !table.hasMovement && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
+            {{table.numberId}}
+             </div>
+            <!-- has movement and waiter -->
+            <div class="content BusyWaiter"
+              *ngIf="table.isBusy && !table.notification && table.hasMovement&& table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
+              {{table.numberId}}
+            </div>
+            <div class="content BusyWaiter blink"
+            *ngIf="table.isBusy && table.notification && table.hasMovement&& table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
+            {{table.numberId}}
+          </div>
+            <!-- has movement no waiter -->
+            <div class="content BusyNoWaiter"
+              *ngIf="table.isBusy && !table.notification && table.hasMovement && !table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
+              {{table.numberId}}
+            </div>
+            <div class="content BusyNoWaiter blink"
+            *ngIf="table.isBusy && table.notification && table.hasMovement && !table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
+            {{table.numberId}}
+          </div>
+            <!-- table is not busy -->
+            <div class="content"
+              *ngIf="!table.isBusy && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
+              {{table.numberId}}
+            </div>
+      
+            <!-- Table is selected -->
+      
+            <!-- table is not busy -->
+            <div class="selectedSquare"
+              *ngIf="!table.isBusy && !table.hasMovement && selectedTable && table.numberId == selectedTable.numberId">
+              {{table.numberId}}
+            </div>
+            <!-- busy no movement -->
+            <div class="selectedSquareBusyNoMove"
+              *ngIf="table.isBusy && !table.hasMovement  && selectedTable && table.numberId == selectedTable.numberId">
+              {{table.numberId}}
+            </div>
+            <!-- movement an waiter -->
+            <div class="selectedSquareBusyWaiter"
+              *ngIf="table.isBusy && table.hasMovement && table.hasWaiter && selectedTable && table.numberId == selectedTable.numberId">
+              {{table.numberId}}
+            </div>
+            <!-- movement no waiter -->
+            <div class="selectedSquareBusyNoWaiter"
+              *ngIf="table.isBusy && table.hasMovement && !table.hasWaiter && selectedTable && table.numberId == selectedTable.numberId">
+              {{table.numberId}}
+            </div>
+          </div>
     </div>
-      <!-- has movement no waiter -->
-      <div class="content BusyNoWaiter"
-        *ngIf="table.isBusy && !table.notification && table.hasMovement && !table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
-        {{table.numberId}}
-      </div>
-      <div class="content BusyNoWaiter blink"
-      *ngIf="table.isBusy && table.notification && table.hasMovement && !table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
-      {{table.numberId}}
+    <div *ngIf="!closedDay">
+        <div [attr.id]="i" class="square" *ngFor="let table of store.tables, let i = index">
+            <!-- Table is not selected -->
+            <!-- busy but no movement -->
+            <div class="content greyed" >
+              {{table.numberId}}
+            </div>
+        </div>
     </div>
-      <!-- table is not busy -->
-      <div class="content"
-        *ngIf="!table.isBusy && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
-        {{table.numberId}}
-      </div>
 
-      <!-- Table is selected -->
-
-      <!-- table is not busy -->
-      <div class="selectedSquare"
-        *ngIf="!table.isBusy && !table.hasMovement && selectedTable && table.numberId == selectedTable.numberId">
-        {{table.numberId}}
-      </div>
-      <!-- busy no movement -->
-      <div class="selectedSquareBusyNoMove"
-        *ngIf="table.isBusy && !table.hasMovement  && selectedTable && table.numberId == selectedTable.numberId">
-        {{table.numberId}}
-      </div>
-      <!-- movement an waiter -->
-      <div class="selectedSquareBusyWaiter"
-        *ngIf="table.isBusy && table.hasMovement && table.hasWaiter && selectedTable && table.numberId == selectedTable.numberId">
-        {{table.numberId}}
-      </div>
-      <!-- movement no waiter -->
-      <div class="selectedSquareBusyNoWaiter"
-        *ngIf="table.isBusy && table.hasMovement && !table.hasWaiter && selectedTable && table.numberId == selectedTable.numberId">
-        {{table.numberId}}
-      </div>
-    </div>
   </div>
   <div class="menuRight">
-
+<div *ngIf="closedDay">
     <div class="menuRightTop" *ngIf="selectedTable && selectedMovement">
 
       <div class="menuRightTopContent">
@@ -246,6 +258,10 @@
     </div>
     <div class="menuRightBot" *ngIf="selectedTable && selectedMovement">
 
+    </div>
+    </div>
+    <div  *ngIf="!closedDay">
+        <h2>El resto esta cerrado!</h2>
     </div>
   </div>
 </ion-content>
