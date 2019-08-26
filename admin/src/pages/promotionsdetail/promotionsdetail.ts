@@ -9,6 +9,7 @@ import moment from 'moment';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
+import { IfObservable } from 'rxjs/observable/IfObservable';
 /**
  * Generated class for the PromotionsdetailPage page.
  *
@@ -67,7 +68,7 @@ export class PromotionsdetailPage {
         title: new FormControl('', Validators.compose([Validators.required])),
         description: new FormControl('', Validators.compose([Validators.required])),
         platforms: new FormControl('', Validators.compose([Validators.required])),
-        active: new FormControl('')
+        active: new FormControl(''),
       });
   }
 
@@ -110,7 +111,6 @@ export class PromotionsdetailPage {
     else if(!this.promotionForm.controls.platforms.valid)
       throw 'Ingrese plataformas para la Promocion';  
   }
-
   submit(){
     try {
       this.validateForm();
@@ -122,13 +122,34 @@ export class PromotionsdetailPage {
       return alert.present();
     }
     if(this.isEditing){
-      this.storeProvider.updatePromotion(this.promotion);
+      if(this.promotion.thumbnail == 'assets/img/default-thumbnail.jpg'){
+        let alert = this.alertCtrl.create({
+          message: 'Seleccione una imagen',
+          buttons: ['OK']
+        });
+        return alert.present();
+      }
+      else{
+        this.storeProvider.updatePromotion(this.promotion);
+        this.nav.pop()
+        this.storeProvider.getPromotions();
+      }
+
+    }
+    else{
+      if(this.promotion.thumbnail == 'assets/img/default-thumbnail.jpg'){
+        let alert = this.alertCtrl.create({
+          message: 'Seleccione una imagen',
+          buttons: ['OK']
+        });
+        return alert.present();
     }
     else{
       this.storeProvider.addPromotion(this.promotion); 
+      this.nav.pop()
+      this.storeProvider.getPromotions();
     }
-    this.nav.pop()
-    this.storeProvider.getPromotions();
+    }
   }
   calculateOpenDays(store:Store){
     let today = moment();
