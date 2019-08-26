@@ -26,6 +26,7 @@ export class PromotionsdetailPage {
   isEditing = false;
   displayedDate : any;
   selectedDate : any;
+  today: string = moment(moment.now()).format("DD [de] MMM");;
   nextMonth:string;
   defaultPromotion: Promotions ={
     storeId: '',
@@ -33,7 +34,7 @@ export class PromotionsdetailPage {
     description: '',
     platforms: '',
     images: [],
-    date: '',
+    date: this.today,
     thumbnail: DEFAULT_ITEM_THUMB
   }
   promotionForm: FormGroup;
@@ -60,7 +61,7 @@ export class PromotionsdetailPage {
         this.promotion.storeId = this.storeProvider.getCurrent().id;
       }
       this.store = this.storeProvider.getCurrent();
-      this.displayedDate = "";
+      this.displayedDate = this.today;
       this.selectedDate = null;
       this.promotionForm = formBuilder.group({
         title: new FormControl('', Validators.compose([Validators.required])),
@@ -206,8 +207,10 @@ export class PromotionsdetailPage {
         this.promotion.date = this.displayedDate;
 
       }else{
-        this.selectedDate = null;
-        this.displayedDate = "";
+        this.today = moment(moment.now()).format("DD [de] MMM");
+        this.selectedDate = this.today;
+        this.promotion.date = this.today;
+        this.displayedDate = this.today;
       }
     
     });
@@ -233,6 +236,6 @@ getHoursFromDataBase(){
   let flag = todayDay==day && todayMonth == month;
 } 
   eraseDate(){
-    this.promotion.date = "";
+    this.promotion.date = this.today;
   }
 }
