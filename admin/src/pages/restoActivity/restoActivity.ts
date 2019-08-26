@@ -74,7 +74,6 @@ export class RestoActivityPage {
       if(this.selectedTable) this.checkIfMovement();
     });
     events.subscribe('StoreUpdated', (store) => {
-
       this.store = store;
       if(!this.firstInit){
         this.firstInit = true;
@@ -271,7 +270,7 @@ export class RestoActivityPage {
       }
       return 0;
     });
-    if (mov && mov[0]) {
+    if (mov && mov[0] && !mov[0].closed) {
       this.selectedMovement = mov[0];
       this.freeTables = this.storeProvider.getFreeTables();
       this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement);

@@ -31,7 +31,7 @@ export class TableMovementsProvider {
   init(storeId) {
     this.storeId = storeId;
      this.tableOpeningFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
-    ref => ref.where('storeId', '==', storeId).orderBy('createdAt', 'desc'));
+    ref => ref.where('storeId', '==', storeId).where('closed', '==', false).orderBy('createdAt', 'desc'));
     this.initialSubscription = this.all().subscribe(movements => {
       this.tableOpeningFamilyArray = movements;
       this.events.publish('LoadedAllTableMovements',this.tableOpeningFamilyArray);
