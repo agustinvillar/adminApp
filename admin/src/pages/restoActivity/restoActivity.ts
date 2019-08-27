@@ -223,9 +223,9 @@ export class RestoActivityPage {
     let month = date.month() + 1;
     this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, this.selectedTable.capacity).take(1).subscribe(cal => {
       let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0],false);
-      if (fits || !open) {
+      if (fits || open) {
         this.commonCodeProvider.occuppyTransaction(cal[0], date, this.store, this.selectedTable.numberId, null, !open, true).then(res => {
-          let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), cal[0], open,false);
+          let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), cal[0], !open,false);
           this.bookingProvider.updateCalendarIntervals(cal[0], intervals);
           let toast = this.toastCtrl.create({
             message: 'Cambios Guardados!',
