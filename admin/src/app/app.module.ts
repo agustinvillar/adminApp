@@ -17,8 +17,9 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import {MatSnackBarModule} from '@angular/material/snack-bar'; 
+import {MatCardModule} from '@angular/material/card';
 import { HttpModule } from '@angular/http';
-import { HttpClientModule, HttpClient } from '@angular/common/http';
+import { HttpClientModule } from '@angular/common/http';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -169,7 +170,8 @@ import { WaitersPage } from './../pages/waiters/waiters';
     MatRadioModule,
     MatProgressBarModule,
     MatSnackBarModule,
-    HttpClientModule
+    HttpClientModule,
+    MatCardModule
   ],
   bootstrap: [IonicApp],
   entryComponents: [
