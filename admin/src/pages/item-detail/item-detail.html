@@ -40,34 +40,27 @@
           <ion-list class="list-no-border list-form">
             <ion-item *ngIf="!isEditing && !isFromCategoryCreated">
               <ion-label>Categoría de Plato</ion-label>
-              <ion-select formControlName="category" [(ngModel)]="item.category" multiple="false"
-                okText="Ok" cancelText="Cancelar">
-                <ion-option *ngFor="let cat of totalCategories" [value] = "cat.name">
+              <ion-select formControlName="category" [(ngModel)]="item.category" multiple="false" okText="Ok"
+                cancelText="Cancelar">
+                <ion-option *ngFor="let cat of totalCategories" [value]="cat.name">
                   {{ cat.name }}
                 </ion-option>
               </ion-select>
             </ion-item>
             <ion-item *ngIf="isEditing || isFromCategoryCreated">
-              <h2 >{{item.category}}</h2>
+              <h2>{{item.category}}</h2>
             </ion-item>
             <ion-item>
-              <ion-input type="text" formControlName="name" [(ngModel)]="item.name" placeholder="Nombre para Mostrar"></ion-input>
+              <ion-input type="text" formControlName="name" [(ngModel)]="item.name" placeholder="Nombre para Mostrar">
+              </ion-input>
             </ion-item>
-            <!-- <ion-item *ngIf="!itemForm.controls.name.valid  && (itemForm.controls.name.dirty || submitAttempt)">
-              <p>Ingresa un Nombre</p>
-            </ion-item> -->
             <ion-item>
-              <ion-textarea type="text" formControlName="description" [(ngModel)]="item.description" placeholder="Descripción"></ion-textarea>
+              <ion-textarea type="text" formControlName="description" [(ngModel)]="item.description"
+                placeholder="Descripción"></ion-textarea>
             </ion-item>
-            <!-- <ion-item *ngIf="!itemForm.controls.description.valid  && (itemForm.controls.description.dirty || submitAttempt)">
-              <p>Ingresa una Descripción	</p>
-            </ion-item> -->
             <ion-item>
               <ion-input type="text" formControlName="price" [(ngModel)]="item.price" placeholder="Precio"></ion-input>
             </ion-item>
-            <!-- <ion-item *ngIf="!itemForm.controls.price.valid  && (itemForm.controls.price.dirty || submitAttempt)">
-              <p>Ingresa un Precio</p>
-            </ion-item> -->
           </ion-list>
         </form>
       </ion-col>
@@ -108,7 +101,7 @@
       </ion-col>
 
       <ion-col col-lg-6 col-12>
-        <ion-list class="list-no-border list-form" >
+        <ion-list class="list-no-border list-form">
           <ion-list-header>
             Extras
           </ion-list-header>
@@ -138,7 +131,42 @@
         <button ion-button no-margin color="primary" (click)="addOption()">
           <ion-icon name="add" color="white"></ion-icon>
         </button>
+      </ion-col>
+    </ion-row>
+    <ion-row>
+      <ion-col col-lg-6 col-12>
+        <ion-list class="list-no-border list-form">
+          <ion-list-header>
+            Promociones
+          </ion-list-header>
 
+          <ion-item *ngFor="let promotion of item.promotions, let i = index">
+            <ion-grid no-padding>
+              <ion-row>
+                <ion-col col-5>
+                  <ion-item>
+                    <ion-input type="text" [(ngModel)]="promotion.name" placeholder="Nombre"></ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col col-5>
+                  <ion-item>
+                    <ion-input type="text" name="percent" placeholder="% Descuento" [(ngModel)]="promotion.discount"
+                      (ionBlur)='promotion.discount = this.discountInput($event.value)'></ion-input>
+                    <ion-toggle [(ngModel)]="promotion.activated"></ion-toggle>
+                  </ion-item>
+                </ion-col>
+                <ion-col col-2>
+                  <button ion-button no-margin color="danger" (click)=removePromotion(i)>
+                    <ion-icon name="close" color="white"></ion-icon>
+                  </button>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-item>
+        </ion-list>
+        <button ion-button color="primary" (click)=addPromotion()>
+          <ion-icon name="add" color="white"></ion-icon>
+        </button>
       </ion-col>
     </ion-row>
   </ion-grid>
