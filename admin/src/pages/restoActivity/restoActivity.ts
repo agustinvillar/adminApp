@@ -22,6 +22,7 @@ import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
 import * as moment from 'moment';
 import { ModalLogPage } from '../modalLog/modalLog';
+import { timeout } from 'rxjs/operators';
 
 /*
  Generated class for the LoginPage page.
@@ -72,8 +73,12 @@ export class RestoActivityPage {
       // get data from firebase
       this.tablesCollectionFamily = tableMovementsProvider.getFamilyInitiated();
       events.subscribe('foundNewMovement', (movements) => {
+        console.log(movements);
+        console.log(this.selectedTable);
         this.tablesCollectionFamily = movements;
-        if(this.selectedTable) this.checkIfMovement();
+        if(this.selectedTable){
+          this.checkIfMovement();
+        }
       });
       this.settingProvider.checkBillingPermission(mercadoPago.store_id);
       this.events.unsubscribe('GotStore');
@@ -289,14 +294,19 @@ export class RestoActivityPage {
         this.calculateTotalOrders();
         this.loadingOrders = false;
         // this.nav.setRoot(OrderPage, { 'order': data.order });
+        if(this.selectedMovement.tableNumberId != this.selectedTable.numberId){
+          this.checkIfMovement();
+        }
         this.events.unsubscribe('GotAllTableMovementsFromFamily');
       });
-      setTimeout(() => {
-        this.loadingOrders = false;
-      }, 1000);
       this.changeTableNum = this.selectedMovement.tableNumberId;
       var rightNow = moment();
       var endTime = rightNow;
+      setTimeout(() => {
+        if(timeout){
+          this.loadingOrders = false;
+        }
+      }, 1000);
       if(this.selectedMovement.closed){
       endTime = moment(this.selectedMovement.closedAt, "DD-MM-YYYY HH:mm:ss");
       }
@@ -306,13 +316,13 @@ export class RestoActivityPage {
       if(Number(differenceInMinutes)<10){
         differenceInMinutes="0"+differenceInMinutes;
       }
-  
       this.timeInTable =  differenceInHours+":"+differenceInMinutes;
   
     } else {
       this.selectedMovement = null;
     }
   }
+  
 
   calculateTotalOrders(){
     this.selectedOrderArray = [];

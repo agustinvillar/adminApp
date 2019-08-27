@@ -157,7 +157,7 @@
 
       </div>
     </div>
-    <div class="menuRightMid" *ngIf="selectedTable && selectedMovement">
+    <div class="menuRightMid" *ngIf="selectedMovement && selectedTable">
       <div class="menuRightDetails" *ngIf="selectedMovement.tableOpeningsDetails && selectedMovement.tableOpeningsDetails.length>0 && selectedOrderArray && selectedOrderArray.length>0" (click)="viewMovement()">
 
               <ion-item >

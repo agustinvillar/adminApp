@@ -92,7 +92,6 @@ export class TableMovementsProvider {
       let tempArray =  [];
       this.index = 0;
      for(var i= 0; i<tableOpeningFamily.tableOpenings.length;i++){
-
       this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).take(1).subscribe( res => {
         let tableOp = res.id;
         let to = res;
