@@ -92,7 +92,7 @@
   </div>
   <div class="menuRight">
 <div *ngIf="closedDay">
-    <div class="menuRightTop" *ngIf="selectedTable && selectedMovement">
+    <div class="menuRightTop" *ngIf="selectedTable && selectedMovement && selectedTable.hasMovement">
 
       <div class="menuRightTopContent">
         <div class="detailsLeft" text-left>
@@ -116,8 +116,8 @@
         </div>
       </div>
     </div>
-    <hr *ngIf="selectedTable && selectedMovement && !selectedTable.hasMovement">
-    <div class="menuRightTop" *ngIf="selectedTable && !selectedMovement">
+    <hr *ngIf="selectedTable && selectedMovement && selectedTable.hasMovement">
+    <div class="menuRightTop" *ngIf="selectedTable && (!selectedMovement || !selectedTable.hasMovement)">
       <div class="menuRightTopContent" *ngIf="selectedTable.isBusy">
         <button ion-button block outline color="primary" (click)="openClose(true)">Marcar como libre</button>
       </div>
