@@ -222,6 +222,7 @@ export class MyApp {
           this.userProvider.logout();
         } else if (user) {
           this.user = user;
+          this.userProvider.setCurrent(user);
           console.log("es admin posta ", this.user.isSuperUser);
           this.settingsProvider.adminStatus();
           events.subscribe('restostatus', (restostatus) => {

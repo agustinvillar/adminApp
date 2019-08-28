@@ -43,12 +43,17 @@ export class RegisterPage {
                 if(this.userToEdit){
                   this.email = this.userToEdit.email;
                   this.storeName = this.userToEdit.name;
+                  this.userType = this.userToEdit.type;
                 }
                 if(this.userType){
                   this.store = this.storeProvider.getCurrent();
                   this.settingsProvider.getUserTypes().take(1).subscribe(res => {
                     this.userTypes = res.types;
-                    this.selectedUserType = "Mozo";
+                    if(this.userToEdit){
+                      this.selectedUserType = this.userToEdit.type;
+                    }else{
+                      this.selectedUserType = "Mozo";
+                    }
                   });
                 }
                 this.photo = "../../assets/img/default-thumbnail.jpg";
@@ -81,7 +86,7 @@ export class RegisterPage {
   registerAdmin(){
     if(this.register()){
       this.loadingProvider.present('Cargando...');
-      this.userProvider.register(this.email, this.password, this.storeName).subscribe(authData => {
+      this.userProvider.register(this.email, this.password, this.storeName).then(a => {
         this.loadingProvider.dismiss();
         this.nav.setRoot(HomePage);
       }, error => {
@@ -98,7 +103,7 @@ export class RegisterPage {
   registerUser(){
     if(this.register()){
       this.loadingProvider.present('Cargando...');
-      this.userProvider.registerUser(this.storeName,this.email, this.password,this.store,this.photo,this.selectedUserType).subscribe(authData => {
+      this.userProvider.registerUser(this.storeName,this.email, this.password,this.store,this.photo,this.selectedUserType).then( a => {
         this.loadingProvider.dismiss();
         this.nav.setRoot(WaitersPage);
       }, error => {
@@ -142,6 +147,9 @@ export class RegisterPage {
 
   editUser(){
     if(this.register()){
+      this.userToEdit.type = this.selectedUserType;
+      this.userToEdit.name = this.storeName;
+      this.userToEdit.email = this.email;
       this.userProvider.update(this.userToEdit);
       let alert = this.alertCtrl.create({
         title: 'Exito',
