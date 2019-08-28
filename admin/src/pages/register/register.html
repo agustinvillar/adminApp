@@ -24,10 +24,14 @@
       <div *ngIf="!userType && !userToEdit" class="logo primary-bg">
         <ion-icon name="md-restaurant" color="light"></ion-icon>
       </div>
-      <div *ngIf="userType || userToEdit">
+      <div *ngIf="userType">
         <img src="{{photo}}" (click)="chooseFile()" alt="Foto">
         <input id="file" name="file" type="file" (change)="upload()">
       </div>
+      <div *ngIf="userToEdit">
+          <img src="{{userToEdit.photoUrl}}" (click)="chooseFile()" alt="Foto">
+          <input id="file" name="file" type="file" (change)="upload()">
+        </div>
     </div>
 
     <!-- Login form -->

@@ -40,6 +40,10 @@ export class RegisterPage {
               public settingsProvider:SettingProvider) {
                 this.userType = this.navParams.get('userType');
                 this.userToEdit = this.navParams.get('edit');
+                if(this.userToEdit){
+                  this.email = this.userToEdit.email;
+                  this.storeName = this.userToEdit.name;
+                }
                 if(this.userType){
                   this.store = this.storeProvider.getCurrent();
                   this.settingsProvider.getUserTypes().take(1).subscribe(res => {
@@ -139,6 +143,12 @@ export class RegisterPage {
   editUser(){
     if(this.register()){
       this.userProvider.update(this.userToEdit);
+      let alert = this.alertCtrl.create({
+        title: 'Exito',
+        message: 'El usuario fue actualizado',
+        buttons: ['OK']
+      });
+      alert.present();
     }
   }
 
