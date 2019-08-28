@@ -294,7 +294,7 @@ export class RestoActivityPage {
         this.calculateTotalOrders();
         this.loadingOrders = false;
         // this.nav.setRoot(OrderPage, { 'order': data.order });
-        if(this.selectedMovement.tableNumberId != this.selectedTable.numberId){
+        if(this.selectedMovement && this.selectedTable && this.selectedMovement.tableNumberId != this.selectedTable.numberId){
           this.checkIfMovement();
         }
         this.events.unsubscribe('GotAllTableMovementsFromFamily');
