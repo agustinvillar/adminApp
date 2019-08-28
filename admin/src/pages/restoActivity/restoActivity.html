@@ -101,8 +101,6 @@
           <p>Tiempo en Mesa</p>
 
           <p>Mozo</p>
-
-          <p>estado</p>
         </div>
 
         <div class="detailsRight" text-right>
@@ -112,7 +110,6 @@
 
           <p *ngIf="selectedMovement.waiter" class="text-1xPrimary">{{ selectedMovement.waiter.name }}</p>
           <p *ngIf="!selectedMovement.waiter" class="text-1xPrimary">No asignado</p>
-          <p *ngIf="!selectedMovement.waiter" class="text-1xPrimary">{{ selectedMovement.closed}}</p>
         </div>
       </div>
     </div>
