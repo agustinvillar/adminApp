@@ -147,7 +147,7 @@ export class UserProvider {
   }
 
   update(user: User) {
-    return this.afs.doc<User>('admins/' + this.authUser.uid).update(user);
+    return this.afs.doc<User>('admins/' + user.id).update(user);
   }
 
   delete(user: User) {
