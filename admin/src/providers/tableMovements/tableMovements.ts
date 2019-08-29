@@ -40,9 +40,13 @@ export class TableMovementsProvider {
     this.getLastUpdated(storeId).subscribe(newMovement => {
       if(newMovement && newMovement.length>0){
         let movement = newMovement[0];
-        this.tableOpeningFamilyArray = this.tableOpeningFamilyArray.filter((mov) => {
-        return mov.createdAt != movement.createdAt;
-        });
+        if(this.tableOpeningFamilyArray){
+          this.tableOpeningFamilyArray = this.tableOpeningFamilyArray.filter((mov) => {
+            return mov.createdAt != movement.createdAt;
+            });
+        }else{
+          this.tableOpeningFamilyArray = [];
+        }
         this.tableOpeningFamilyArray.push(movement);
         this.events.publish('foundNewMovement',this.tableOpeningFamilyArray);
       }
