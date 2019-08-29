@@ -73,8 +73,6 @@ export class RestoActivityPage {
       // get data from firebase
       this.tablesCollectionFamily = tableMovementsProvider.getFamilyInitiated();
       events.subscribe('foundNewMovement', (movements) => {
-        console.log(movements);
-        console.log(this.selectedTable);
         this.tablesCollectionFamily = movements;
         if(this.selectedTable){
           this.checkIfMovement();
