@@ -17,6 +17,18 @@
   <ion-content>
       <ion-grid>
           <ion-row>
+            <ion-col>
+
+                <ion-col col-12 col-lg-6 class="col-thumb" (click)="chooseFile()">
+                    <img class="promotion-thumb" src="{{ promotion.thumbnail }}" alt="Thumbnail">
+                    <div class="middle">
+                      <div class="text">Click para cambiar imagen</div>
+                    </div>
+                    <form ngNoForm>
+                      <input id="promotion-thumb" name="file" type="file" (change)="upload()">
+                    </form>
+                  </ion-col>
+            </ion-col>
             <ion-col col-12 col-lg-6>
               <form [formGroup]="promotionForm">
                   <ion-list class="list-no-border list-form">

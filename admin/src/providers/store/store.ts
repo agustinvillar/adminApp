@@ -97,6 +97,7 @@ export class StoreProvider {
   
   addPromotion(promotion: Promotions){
     promotion.id = Date.now();
+    promotion.active = false;
     this.currentStore.updatedAt = Date.now();
     this.currentStore.promotions.push(promotion);
     this.currentStore.hasActivePromotions = true;
