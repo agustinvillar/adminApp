@@ -42,7 +42,7 @@ export class TableMovementsProvider {
         let movement = newMovement[0];
         if(this.tableOpeningFamilyArray){
           this.tableOpeningFamilyArray = this.tableOpeningFamilyArray.filter((mov) => {
-            return mov.createdAt != movement.createdAt;
+            return mov.id != movement.id;
             });
         }else{
           this.tableOpeningFamilyArray = [];
