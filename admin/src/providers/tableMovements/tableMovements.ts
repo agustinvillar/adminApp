@@ -100,6 +100,7 @@ export class TableMovementsProvider {
         let tableOp = res.id;
         let to = res;
         this.index = 0;
+        to.orders = [];
         this.orderProvider.getOrdersForTable(tableOp, to).then(nTo =>{
           tableOpeningFamily.tableOpeningsDetails.push(nTo);
           this.index++;

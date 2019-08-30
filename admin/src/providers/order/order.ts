@@ -93,7 +93,6 @@ export class OrderProvider {
   getOrdersForTable(tableOpeningId:  string, to: TableOpening){
     
       const db = firebase.firestore();
-    
       const collection = db.collection('orders');
       let query = collection.where('tableOpeningId', '==', tableOpeningId);
       return new Promise((resolve, reject) => {
