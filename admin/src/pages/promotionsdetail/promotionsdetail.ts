@@ -69,6 +69,7 @@ export class PromotionsdetailPage {
         description: new FormControl('', Validators.compose([Validators.required])),
         platforms: new FormControl('', Validators.compose([Validators.required])),
         active: new FormControl(''),
+        discount: new FormControl('', Validators.compose([Validators.required]))
       });
   }
 
@@ -212,6 +213,7 @@ export class PromotionsdetailPage {
       title: "Elige el día",
       closeIcon:true,
       doneLabel:"Aceptar",
+      pickMode: 'range',
     };
     
     let myCalendar =  this.modalCtrl.create(CalendarModal, {
@@ -219,9 +221,10 @@ export class PromotionsdetailPage {
     });
     myCalendar.present();
 
-    myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
+    myCalendar.onDidDismiss((date:any, type: string) => {
       if(date){
-        this.selectedDate = date;
+        console.log('Fecha', date)
+        this.selectedDate = date.from.string;
         let removeMonth = moment(this.selectedDate).subtract(1, 'months');
         this.displayedDate = moment(removeMonth).format("DD [de] MMM");
         this.getHoursFromDataBase();

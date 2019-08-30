@@ -39,6 +39,9 @@
                       <ion-textarea type="text" formControlName="description" [(ngModel)]="promotion.description" placeholder="Descripción"></ion-textarea>
                     </ion-item>
                     <ion-item>
+                        <ion-input type="text" formControlName="discount" [(ngModel)]="promotion.discount" placeholder="Descuento"></ion-input>
+                      </ion-item>
+                    <ion-item>
                         <ion-label>Plataformas</ion-label>
                         <ion-select multiple="true" cancelText="Cancelar" okText="Aceptar" formControlName="platforms" [(ngModel)]="promotion.platforms">
                           <ion-option value="android">Android</ion-option>
