@@ -39,6 +39,7 @@ import { PruebaPage } from '../pages/prueba/prueba';
 import { mercadoPago } from './app.module';
 import Swal from 'sweetalert2'
 import { WaitersPage } from '../pages/waiters/waiters';
+import { PendingTablesPage } from '../pages/pendingTables/pendingTables';
 // end import pages
 
 @Component({
@@ -118,6 +119,12 @@ export class MyApp {
       icon: 'ios-home-outline',
       count: 0,
       component: WaitersPage
+    },
+    {
+      title: 'Mesas Morosas',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: PendingTablesPage
     },
     {
       title: 'Ajustes',

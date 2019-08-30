@@ -1,0 +1,67 @@
+<ion-header>
+
+        <ion-navbar color="primary">
+          <button ion-button menuToggle>
+            <ion-icon name="menu"></ion-icon>
+          </button>
+          <ion-title>Mesas pendientes de review</ion-title>
+        </ion-navbar>
+      
+      </ion-header>
+      
+      <ion-content padding>
+            <div class="card white-bg"  margin-top *ngIf="store.pendingFamilies">
+            <ion-list *ngFor="let movement of store.pendingFamilies" >
+            <ion-item  *ngIf="movement.closed" style="background-color:#d02c39;" (click)="viewMovement(movement)">
+              <div >
+                <div class="pull-left">
+                  <h3 style ="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement.tableNumberId }} &bull; </h3>
+                  <span  color="tunned-gray" style ="padding-left: 5px; font-style: italic; left:0;font-size: 0.9em;">
+                    Se abrió {{ movement.openedAt }}
+                  </span>
+                </div>
+          
+                <div class="pull-right" text-right>
+                  <span class="pull-right price" ion-text color="white" style ="font-size: 1.1em;">
+                    Total $ {{ movement.totalToPay }}
+                  </span>
+                </div>
+              </div>
+          
+              <!-- <div *ngIf="!movement.closed" style="background-color: #75c87f;">
+                <div class="pull-left">
+                  <h3 style ="font-size: 1.1em;">Mesa Nro {{ movement.tableNumber }}</h3>
+                  <span  color="tunned-gray" style ="padding-left: 5px; font-style: italic; left:0;font-size: 0.9em;">
+                    Abierta {{ movement.openedAt }}
+                  </span>
+                </div>
+          
+                <div class="pull-right" text-right>
+                  <span class="pull-right price" ion-text color="primary" style ="font-size: 1.1em;">
+                    Total ${{ movement.totalToPay }}
+                  </span>
+                </div>
+              </div> -->
+          
+            </ion-item>
+            <ion-item  *ngIf="!movement.closed" style="background-color:#6F9373;" (click)="viewMovement(movement)">
+              <div >
+                <div class="pull-left">
+                  <h3 style ="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement.tableNumberId }} &bull; </h3>
+                  <span  color="tunned-gray" style ="padding-left: 5px; font-style: italic; left:0;font-size: 0.9em;">
+                    Abierta {{ movement.openedAt }}  &bull; 
+                    <div class="pull-right" text-right *ngIf="movement.waiterNeeded"  class="ratingNew round">   A la espera de Mozo</div>
+                  </span>
+                </div>
+          
+                <div class="pull-right" text-right>
+                  <span class="pull-right price" ion-text color="white" style ="font-size: 1.1em;">
+                    Total $ {{ movement.totalToPay }}
+                  </span>
+                </div>
+              </div>
+            </ion-item>
+          </ion-list>
+          </div>
+          </ion-content>
+      

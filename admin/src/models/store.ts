@@ -4,6 +4,7 @@ import { Extra } from "./extra";
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./StoreFeedback";
 import { ClosedDay } from "./closedDay";
+import { TableOpeningFamily } from "./tableOpeningFamily";
 
 export class Store {
   id?: string;
@@ -66,6 +67,7 @@ export class Store {
   isEditing?:boolean;
   takeAwayMargin?: number;
   inProduction?:boolean;
+  pendingFamilies?:Array<TableOpeningFamily>;
 
   constructor() {
   }

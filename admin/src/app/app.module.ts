@@ -82,6 +82,8 @@ import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewResto
 import { FormsModule } from '@angular/forms';
 import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
 import { WaitersPage } from './../pages/waiters/waiters';
+import { PendingTablesPage } from './../pages/pendingTables/pendingTables';
+
 // end import pages
 
 // AF2 Settings
@@ -141,7 +143,8 @@ import { WaitersPage } from './../pages/waiters/waiters';
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     SearchPage,
-    WaitersPage 
+    WaitersPage,
+    PendingTablesPage,
     /* import pages */
   ],
   imports: [
@@ -197,7 +200,8 @@ import { WaitersPage } from './../pages/waiters/waiters';
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     SearchPage,
-    WaitersPage 
+    WaitersPage,
+    PendingTablesPage,  
     /* import pages */
   ],
   providers: [
