@@ -4,6 +4,7 @@ import { Extra } from "./extra";
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./StoreFeedback";
 import { ClosedDay } from "./closedDay";
+import { CardPromotions } from "./CardPromotions";
 
 export class Store {
   id?: string;
@@ -20,6 +21,7 @@ export class Store {
   open24Hours?: boolean;
   secondShift?:boolean;
   secondOpen?:string;
+  cardPromotions: Array<CardPromotions>;
   secondCloses?:string;
   openDay?: number;
   closesDay?: number;

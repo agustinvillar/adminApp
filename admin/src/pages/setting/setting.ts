@@ -4,6 +4,7 @@ import { mercadoPago } from './../../app/app.module';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component } from '@angular/core';
+import { CalendarComponentOptions } from 'ion2-calendar'
 import { NavController, ToastController, AlertController, ModalController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
@@ -30,6 +31,11 @@ declare var google: any;
 })
 export class SettingPage {
   jsonData: any;
+  dateRange: { from: string; to: string; };
+  type: 'string'; // 'string' | 'js-date' | 'moment' | 'time' | 'object'
+  optionsRange: CalendarComponentOptions = {
+    pickMode: 'range'
+  };
   stay: number = 15;
   restaurant: Store;
   isSuper: boolean;
@@ -108,6 +114,11 @@ export class SettingPage {
       publicInPlace: new FormControl(this.restaurant.publicInPlace),
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       disableBookings: new FormControl(this.restaurant.disableBookings),
+      dateRange: new FormControl('', Validators.compose([Validators.required])),
+      cardPromotionTitle: new FormControl('', Validators.compose([Validators.required])),
+      cardPromotionDescription: new FormControl('', Validators.compose([Validators.required])),
+      cardPromotionDiscount: new FormControl('', Validators.compose([Validators.required])),
+      cardPromotionActive: new FormControl('', Validators.compose([Validators.required])),
     });
     this.toggleCutlery();
     this.toggleSecondTime();
@@ -250,6 +261,13 @@ export class SettingPage {
       this.restaurant.secondShift = controls.secondShift.value;
       this.restaurant.secondOpen = controls.secondOpen.value;
       this.restaurant.secondCloses = controls.secondCloses.value;
+      for(let i = 0; i<this.restaurant.cardPromotions.length; i++){
+        this.restaurant.cardPromotions[i].dateRange = controls.dateRange.value;
+        this.restaurant.cardPromotions[i].title = controls.cardPromotionTitle.value;
+        this.restaurant.cardPromotions[i].description = controls.cardPromotionDescription.value;
+        this.restaurant.cardPromotions[i].active = controls.cardPromotionActive.value;
+        this.restaurant.cardPromotions[i].discount = controls.cardPromotionDiscount.value;
+      }
 
       if (!controls.closedDay.value)
         this.restaurant.closedDay = [];

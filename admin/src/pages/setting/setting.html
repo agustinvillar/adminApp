@@ -234,6 +234,42 @@
           </ion-card-content>
         </ion-card>
         <ion-card>
+            <ion-card-header>
+              <ion-card-title>
+                <ion-icon name="restaurant" color="primary" style="font-size: 30px;"></ion-icon>
+                Promociones
+              </ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+                <ion-item>
+                    <img class="cat-thumb" (click)="chooseFile()" alt="Foto">
+                    <form ngNoForm>
+                      <input id="file" name="file" type="file" (change)="upload()">
+                    </form>
+                </ion-item>
+              <ion-item>
+                <ion-label stacked>Titulo</ion-label>
+                <ion-input type="text" formControlName="cardPromotionTitle"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label stacked>Descripción</ion-label>
+                <ion-textarea type="text" formControlName="cardPromotionDescription"></ion-textarea>
+              </ion-item>
+              <ion-item>
+                <ion-label stacked>% de Descuento</ion-label>
+                <ion-textarea type="text" formControlName="cardPromotionDiscount"></ion-textarea>
+              </ion-item>
+              <ion-item>
+                <ion-label stacked>Rango de Fechas</ion-label>
+              </ion-item>
+              <ion-calendar formControlName="dateRange" [options]="optionsRange" [type]="type" [format]="'YYYY-MM-DD'"></ion-calendar>
+              <ion-item>
+                  <ion-label stacked>Activar o Desactivar Promocion</ion-label>
+                  <ion-toggle formControlName="cardPromotionActive"></ion-toggle>
+                </ion-item>
+            </ion-card-content>
+          </ion-card>
+        <ion-card>
           <ion-card-header>
             <ion-card-header>
               <ion-card-title>
