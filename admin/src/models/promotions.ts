@@ -4,10 +4,8 @@ export class Promotions{
     id?: number;
     storeId:string;
     title?: string;
-    active?: boolean;
+    status?: string;
     date?: string;
     description?: string;
     platforms?: string;
-    images?: Array<Image>;
-    thumbnail?: string;
 }

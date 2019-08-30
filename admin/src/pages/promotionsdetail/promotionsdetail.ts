@@ -8,8 +8,7 @@ import { FormGroup, FormBuilder, FormControl, Validators } from '@angular/forms'
 import moment from 'moment';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
-import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
-import { IfObservable } from 'rxjs/observable/IfObservable';
+import * as Enums from '../../app/enums';
 /**
  * Generated class for the PromotionsdetailPage page.
  *
@@ -34,9 +33,8 @@ export class PromotionsdetailPage {
     title: '',
     description: '',
     platforms: '',
-    images: [],
-    date: this.today,
-    thumbnail: DEFAULT_ITEM_THUMB
+    status: 'porAprobar',
+    date: this.today
   }
   promotionForm: FormGroup;
   promotions: Array<Promotions>
@@ -67,49 +65,22 @@ export class PromotionsdetailPage {
       this.promotionForm = formBuilder.group({
         title: new FormControl('', Validators.compose([Validators.required])),
         description: new FormControl('', Validators.compose([Validators.required])),
-        platforms: new FormControl('', Validators.compose([Validators.required])),
-        active: new FormControl(''),
+        platforms: new FormControl(''),
       });
   }
 
   chooseFile() {
     document.getElementById('promotion-thumb').click();
   }
-  upload() {
-    // Create a root reference
-    let storageRef = firebase.storage().ref();
-    //Validates extension
-    let file: File = (<HTMLInputElement>document.getElementById('promotion-thumb')).files[0];
-    let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
-    if (!supported.some(t => t == file.type.trim().toLowerCase())) {
-      let alert = this.alertCtrl.create({
-        message: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG',
-        buttons: ['OK']
-      });
-      return alert.present();
-    }
-
-    for (let selectedFile of [(<HTMLInputElement>document.getElementById('promotion-thumb')).files[0]]) {
-      let path = "/images/${selectedFile.name}";
-      let iRef = storageRef.child(path);
-      iRef.put(selectedFile).then((snapshot) => {
-        this.promotion.thumbnail = snapshot.downloadURL;
-      });
-    }
-  }
   validateForm() {
     if (this.promotionForm.valid) {
       this.promotion.title = this.promotionForm.controls.title.value;
       this.promotion.description = this.promotionForm.controls.description.value;
-      this.promotion.platforms = this.promotionForm.controls.platforms.value;
-      this.promotion.active = this.promotionForm.controls.active.value;
     } 
     else if (!this.promotionForm.controls.title.valid)
       throw 'Ingrese un titulo para la Promocion';
     else if(!this.promotionForm.controls.description.valid)
       throw 'Ingrese una descripcion para la Promocion';
-    else if(!this.promotionForm.controls.platforms.valid)
-      throw 'Ingrese plataformas para la Promocion';  
   }
   submit(){
     try {
@@ -122,33 +93,21 @@ export class PromotionsdetailPage {
       return alert.present();
     }
     if(this.isEditing){
-      if(this.promotion.thumbnail == 'assets/img/default-thumbnail.jpg'){
-        let alert = this.alertCtrl.create({
-          message: 'Seleccione una imagen',
-          buttons: ['OK']
-        });
-        return alert.present();
+      if(this.promotion.platforms == ""){
+        this.promotion.platforms = "Android, iOS";
       }
-      else{
         this.storeProvider.updatePromotion(this.promotion);
-        this.nav.pop()
+        this.nav.pop();
         this.storeProvider.getPromotions();
+    }
+    else{
+      if(this.promotion.platforms == ""){
+        this.promotion.platforms = "Android, iOS";
       }
-
-    }
-    else{
-      if(this.promotion.thumbnail == 'assets/img/default-thumbnail.jpg'){
-        let alert = this.alertCtrl.create({
-          message: 'Seleccione una imagen',
-          buttons: ['OK']
-        });
-        return alert.present();
-    }
-    else{
+      this.promotion.status = Enums.promotionStatus.porAprobar;
       this.storeProvider.addPromotion(this.promotion); 
-      this.nav.pop()
+      this.nav.pop();
       this.storeProvider.getPromotions();
-    }
     }
   }
   calculateOpenDays(store:Store){
