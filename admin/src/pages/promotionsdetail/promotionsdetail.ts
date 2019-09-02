@@ -237,8 +237,8 @@ export class PromotionsdetailPage {
     myCalendar.onDidDismiss((date:any, type: string) => {
       if(date){
         console.log('Fecha', date)
-        this.selectedDate = date.from.string;
-        this.selectedDate2 = date.to.string;
+        this.selectedDate = moment(date.from.string).format("DD [de] MMM");
+        this.selectedDate2 = moment(date.to.string).format("DD [de] MMM");
         let removeMonth = moment(this.selectedDate).subtract(1, 'months');
         this.displayedDate = moment(removeMonth).format("DD [de] MMM");
         this.getHoursFromDataBase();

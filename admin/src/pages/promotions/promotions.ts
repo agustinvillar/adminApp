@@ -5,6 +5,7 @@ import { StoreProvider } from '../../providers/store/store';
 import { PromotionsdetailPage } from '../promotionsdetail/promotionsdetail';
 import { Store } from '../../models/store';
 import { Promotions } from '../../models/promotions';
+import moment from 'moment';
 
 /**
  * Generated class for the PromotionsPage page.
@@ -24,6 +25,11 @@ export class PromotionsPage {
   constructor(public navCtrl: NavController, public navParams: NavParams, public promotionsProvider: PromotionsProvider,
     public storeProvider: StoreProvider, public nav: NavController, public actionSheetCtrl: ActionSheetController) {
       this.promotions = storeProvider.getPromotions();
+      for(let i = 0; i<this.promotions.length; i++){
+        if(moment(moment.now()).isAfter(this.promotions[i].dateTo)){
+          storeProvider.removePromotion(this.promotions[i]);
+        }
+      }
   }
 
   viewProm(promotion){
