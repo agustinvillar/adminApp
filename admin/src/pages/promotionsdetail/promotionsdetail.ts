@@ -223,7 +223,6 @@ export class PromotionsdetailPage {
       monthFormat: 'MMM YYYY',
       weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
       weekStart: 1,
-      to: new Date(this.nextMonth),
       defaultDate: null,
       daysConfig: this._daysConfig,
       title: "Elige el día",
@@ -239,7 +238,6 @@ export class PromotionsdetailPage {
 
     myCalendar.onDidDismiss((date:any, type: string) => {
       if(date){
-        console.log('Fecha', date)
         this.selectedDate = moment(date.from.string).format("DD [de] MMM");
         this.selectedDate2 = moment(date.to.string).format("DD [de] MMM");
         let removeMonth = moment(this.selectedDate).subtract(1, 'months');
@@ -247,7 +245,6 @@ export class PromotionsdetailPage {
         this.getHoursFromDataBase();
         this.promotion.dateFrom = this.selectedDate;
         this.promotion.dateTo = this.selectedDate2;
-
       }else{
         this.today = moment(moment.now()).format("DD [de] MMM");
         this.selectedDate = this.today;
