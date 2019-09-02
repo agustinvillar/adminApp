@@ -106,7 +106,7 @@ export class RegisterPage {
       this.userProvider.registerUser(this.storeName,this.email, this.password,this.store,this.photo,this.selectedUserType).then( a => {
         this.loadingProvider.dismiss();
         this.nav.setRoot(WaitersPage);
-      }, error => {
+      }).catch(error => {
         this.loadingProvider.dismiss();
         let alert = this.alertCtrl.create({
           message: error.message,
@@ -117,6 +117,7 @@ export class RegisterPage {
     }
   }
 
+  
   chooseFile() {
     document.getElementById('file').click();
   }

@@ -124,10 +124,8 @@ export class UserProvider {
     if (!photo) {
       photo = DEFAULT_AVATAR;
     }
-    return new Promise(resolve => {
+    return new Promise((resolve, reject) => {
       this.secondaryApp.auth().createUserWithEmailAndPassword(email, password).then(authData => {
-        // setup default data for store
-        // add user to users collection
         this.add(authData.uid, {
           email: authData.email,
           name: name,
@@ -139,6 +137,8 @@ export class UserProvider {
         });
         this.authUser = this.loggedIn;
         return resolve();
+      }).catch(error => {
+        return reject(error);
       });
     });
   }
