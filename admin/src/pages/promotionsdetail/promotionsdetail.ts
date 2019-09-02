@@ -27,15 +27,18 @@ export class PromotionsdetailPage {
   isEditing = false;
   displayedDate : any;
   selectedDate : any;
+  selectedDate2: any;
   today: string = moment(moment.now()).format("DD [de] MMM");;
   nextMonth:string;
   defaultPromotion: Promotions ={
     storeId: '',
+    active: false,
     title: '',
     description: '',
     platforms: '',
     images: [],
-    date: this.today,
+    dateFrom: this.today,
+    dateTo: this.today,
     thumbnail: DEFAULT_ITEM_THUMB
   }
   promotionForm: FormGroup;
@@ -67,9 +70,9 @@ export class PromotionsdetailPage {
       this.promotionForm = formBuilder.group({
         title: new FormControl('', Validators.compose([Validators.required])),
         description: new FormControl('', Validators.compose([Validators.required])),
-        platforms: new FormControl('', Validators.compose([Validators.required])),
+        platforms: new FormControl(''),
         active: new FormControl(''),
-        discount: new FormControl('', Validators.compose([Validators.required]))
+        discount: new FormControl('', Validators.compose([Validators.required])),
       });
   }
 
@@ -225,15 +228,17 @@ export class PromotionsdetailPage {
       if(date){
         console.log('Fecha', date)
         this.selectedDate = date.from.string;
+        this.selectedDate2 = date.to.string;
         let removeMonth = moment(this.selectedDate).subtract(1, 'months');
         this.displayedDate = moment(removeMonth).format("DD [de] MMM");
         this.getHoursFromDataBase();
-        this.promotion.date = this.displayedDate;
+        this.promotion.dateFrom = this.selectedDate;
+        this.promotion.dateTo = this.selectedDate2;
 
       }else{
         this.today = moment(moment.now()).format("DD [de] MMM");
         this.selectedDate = this.today;
-        this.promotion.date = this.today;
+        this.promotion.dateFrom = this.today;
         this.displayedDate = this.today;
       }
     
@@ -260,6 +265,7 @@ getHoursFromDataBase(){
   let flag = todayDay==day && todayMonth == month;
 } 
   eraseDate(){
-    this.promotion.date = this.today;
+    this.promotion.dateTo = this.today;
+    this.promotion.dateFrom = this.today;
   }
 }

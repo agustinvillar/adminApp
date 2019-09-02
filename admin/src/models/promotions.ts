@@ -6,7 +6,8 @@ export class Promotions{
     discount?: number;
     title?: string;
     active?: boolean;
-    date?: string;
+    dateFrom?: string;
+    dateTo?: string;
     description?: string;
     platforms?: string;
     images?: Array<Image>;
