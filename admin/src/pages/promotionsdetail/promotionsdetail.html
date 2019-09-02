@@ -39,7 +39,7 @@
                       <ion-textarea type="text" formControlName="description" [(ngModel)]="promotion.description" placeholder="Descripción"></ion-textarea>
                     </ion-item>
                     <ion-item>
-                        <ion-input type="text" formControlName="discount" [(ngModel)]="promotion.discount" placeholder="Descuento"></ion-input>
+                        <ion-input type="text" name="percent" formControlName="discount" [(ngModel)]="promotion.discount" placeholder="% Descuento" (ionBlur)='promotion.discount = this.discountInput($event.value)'></ion-input>
                       </ion-item>
                     <ion-item>
                         <ion-label>Plataformas</ion-label>

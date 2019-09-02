@@ -204,6 +204,16 @@ export class PromotionsdetailPage {
       })
     }  
   }
+  discountInput(input) {
+    let porcentajes: RegExpExecArray = new RegExp(/[1-9][0-9]?(\.[0-9]{1,2})?/).exec(input);
+    if (!porcentajes)
+      return "";
+    let porcentaje: string = porcentajes.length > 0 && Number(porcentajes[0]) <= 100 && Number(porcentajes[0]) > 0 ? porcentajes[0] + "%" : "";
+
+    if (porcentaje.includes(".00"))
+      porcentaje = porcentaje.replace(".00", "");
+    return porcentaje;
+  }
   openCalendar() {
     this.calculateOpenDays(this.store);
     const options: CalendarModalOptions = {
