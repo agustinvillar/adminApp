@@ -107,6 +107,7 @@ export class PromotionsdetailPage {
       this.promotion.description = this.promotionForm.controls.description.value;
       this.promotion.platforms = this.promotionForm.controls.platforms.value;
       this.promotion.active = this.promotionForm.controls.active.value;
+      this.promotion.discount = this.promotionForm.controls.discount.value;
     } 
     else if (!this.promotionForm.controls.title.valid)
       throw 'Ingrese un titulo para la Promocion';
@@ -114,6 +115,8 @@ export class PromotionsdetailPage {
       throw 'Ingrese una descripcion para la Promocion';
     else if(!this.promotionForm.controls.platforms.valid)
       throw 'Ingrese plataformas para la Promocion';  
+    else if(!this.promotionForm.controls.discount.valid)
+      throw 'Ingrese un descuento para la Promocion';
   }
   submit(){
     try {
