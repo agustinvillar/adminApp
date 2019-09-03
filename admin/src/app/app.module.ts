@@ -33,7 +33,7 @@ import { DragulaService } from 'ng2-dragula';
 import { ChartsModule } from 'ng2-charts';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { CalendarModule } from "ion2-calendar";
-import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
+
 
 // import providers
 import { UserProvider } from '../providers/user/user';
@@ -82,11 +82,8 @@ import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewResto
 import { FormsModule } from '@angular/forms';
 import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
 import { WaitersPage } from './../pages/waiters/waiters';
-import { PromotionsProvider } from '../providers/promotions/promotions';
-import { PromotionsPage } from '../pages/promotions/promotions';
-import { PromotionsdetailPage } from '../pages/promotionsdetail/promotionsdetail';
-import { Calendar } from '@ionic-native/calendar/ngx';
 import { ModalLogPage } from './../pages/modalLog/modalLog';
+
 // end import pages
 
 // AF2 Settings
@@ -146,8 +143,6 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     WaitersPage,
-    PromotionsPage,
-    PromotionsdetailPage,
     ModalLogPage,
     SearchPage,
     /* import pages */
@@ -158,7 +153,6 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     HttpClientModule,
     IonicModule.forRoot(MyApp),
     AngularFireModule.initializeApp(firebaseConfig),
-    SweetAlert2Module.forRoot(),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
     AngularFireDatabaseModule,
     AngularFireAuthModule,
@@ -206,8 +200,6 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     WaitersPage,
-    PromotionsPage,
-    PromotionsdetailPage,
     ModalLogPage,
     SearchPage,
     /* import pages */
@@ -216,7 +208,6 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     StatusBar,
     SplashScreen,
     UserProvider,
-    Calendar,
     ItemProvider,
     CategoryProvider,
     NewCategoryProvider,
@@ -237,8 +228,6 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     DragulaService,
     CommonCodeProvider,
     NotificationBadgesProvider,
-    PromotionsProvider,
-
     { provide: MAT_DATE_LOCALE, useValue: 'es-uy' },
     /* import services */
   ]

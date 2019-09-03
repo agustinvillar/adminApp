@@ -11,7 +11,6 @@ import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import { PreviewRestoModalPage } from "../previewRestoModal/previewRestoModal";
 import Swal from 'sweetalert2';
-declare let swal: any;
 import { FormGroup } from '@angular/forms';
 import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';
@@ -48,7 +47,7 @@ export class SettingPage {
       events.subscribe('restostatus', (restostatus) =>{
         if(restostatus == false){
           this.userProvider.logout();
-          Swal({
+          Swal.fire({
             type: 'info',
             title: 'Problema con Base de Datos' ,
             html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
@@ -465,7 +464,7 @@ export class SettingPage {
   checkDays() {
     if (this.restaurant.closedDay.length == 7) {
       console.log("helloooo");
-      Swal({
+      Swal.fire({
         title: '<strong>Error en dias de cierre</strong>',
         type: 'error',
         html: 'No se pueden seleccionar todos los dias de la semana!. Por favor modifique los parametros' +

@@ -7,7 +7,6 @@ import { StoreProvider } from "../../providers/store/store";
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import Swal from 'sweetalert2';
-declare let swal: any;
 
 
 /*
@@ -34,7 +33,7 @@ export class SuperLoginPage {
                 events.subscribe('restostatus', (restostatus) =>{
                   if(restostatus == false){
                     this.userProvider.logout();
-                    Swal({
+                    Swal.fire({
                       type: 'info',
                       title: 'Problema con Base de Datos' ,
                       html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
