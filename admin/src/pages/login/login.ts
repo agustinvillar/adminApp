@@ -47,9 +47,5 @@ export class LoginPage {
     });
   }
 
-  // go to register page
-  register() {
-    this.nav.setRoot(RegisterPage);
-  }
 
 }

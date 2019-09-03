@@ -11,7 +11,6 @@ import { BookingProvider } from "../booking/booking";
 import { NotificationProvider } from "../notification/notification";
 import { ReportProvider } from "../report/report";
 import { CategoryProvider } from "../category/category";
-import { CategoryStoreProvider } from "../categoryStore/categoryStore";
 import { NewCategoryProvider } from "../newCategory/newCategory";
 import { TableProvider } from "../table/table";
 import { TableMovementsProvider } from "../tableMovements/tableMovements";
@@ -39,7 +38,7 @@ export class UserProvider {
               public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
               public categoryProvider: CategoryProvider,public tableProvider: TableProvider,
               public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
-              public categoryStoreProvider: CategoryStoreProvider,public notificationBadgesProvider:NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider) {
+              public notificationBadgesProvider:NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
   }
@@ -182,7 +181,6 @@ export class UserProvider {
           this.storeProvider.init(user.storeId,user.isSuperUser);
           this.categoryProvider.init(user.storeId);
           this.newCategoryProvider.init(user.storeId);
-          this.categoryStoreProvider.init(user.storeId);
           this.tableProvider.init(user.storeId);
           this.tableProvider.init(user.storeId);
           this.tableMovementsProvider.init(user.storeId);
@@ -209,7 +207,6 @@ export class UserProvider {
           this.notificationBadgesProvider.init(storeId);
           this.categoryProvider.init(storeId);
           this.newCategoryProvider.init(storeId);
-          this.categoryStoreProvider.init(storeId);
           this.tableProvider.init(storeId);
           this.tableMovementsProvider.init(storeId);
           this.storeProvider.init(storeId, true);
