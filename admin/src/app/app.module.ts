@@ -34,7 +34,6 @@ import { ChartsModule } from 'ng2-charts';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { CalendarModule } from "ion2-calendar";
 
-
 // import providers
 import { UserProvider } from '../providers/user/user';
 import { ItemProvider } from '../providers/item/item';
