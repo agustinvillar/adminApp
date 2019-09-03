@@ -25,41 +25,46 @@
         <ion-icon name="md-restaurant" color="light"></ion-icon>
       </div>
       <div *ngIf="userType && !userToEdit">
-        <img src="{{photo}}" (click)="chooseFile()" alt="Foto">
+        <img id="img" src="{{photo}}" (click)="chooseFile()" alt="Foto">
         <input id="file" name="file" type="file" (change)="upload()">
       </div>
       <div *ngIf="userToEdit">
-        <img src="{{userToEdit.photoUrl}}" (click)="chooseFile()" alt="Foto">
+        <img id="img" src="{{userToEdit.photoUrl}}" (click)="chooseFile()" alt="Foto">
         <input id="file" name="file" type="file" (change)="upload()">
       </div>
     </div>
 
     <!-- Login form -->
-    <ion-list class="list-form list-no-border">
+    <ion-list class="list-form list-no-border" [formGroup]="registerForm">
 
       <ion-item>
         <ion-label *ngIf="!userType && !userToEdit" stacked>Nombre de Restaurante</ion-label>
         <ion-label *ngIf="userType || userToEdit" stacked>Nombre</ion-label>
-        <ion-input *ngIf="!userToEdit" type="text" [(ngModel)]="storeName"></ion-input>
-        <ion-input *ngIf="userToEdit" type="text" [(ngModel)]="userToEdit.name"></ion-input>
+        <ion-input type="text" formControlName="name"></ion-input>
       </ion-item>
+      <ion-label class="msgError" *ngIf="!isControlOk('name', 'required') && wasTouched('name')">Nombre es requerido</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('name', 'minlength') && wasTouched('name')">Minimo 5 letras</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('name', 'maxlength') && wasTouched('name')">Maximo 50 letras</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('name', 'pattern') && wasTouched('name')">Ingrese un nombre válido</ion-label>
 
       <ion-item>
         <ion-label stacked>Email</ion-label>
-        <ion-input *ngIf="!userToEdit" type="email" [(ngModel)]="email"></ion-input>
-        <ion-input *ngIf="userToEdit" type="email" [(ngModel)]="userToEdit.email"></ion-input>
+        <ion-input  type="email" formControlName="email"></ion-input>
       </ion-item>
+      <ion-label class="msgError" *ngIf="!isControlOk('email', 'required') && wasTouched('email')">Email es requerido</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">Ingrese un Email válido</ion-label>
 
       <ion-item *ngIf="!userToEdit">
         <ion-label stacked>Contraseña</ion-label>
-        <ion-input type="password" [(ngModel)]="password"></ion-input>
+        <ion-input type="password" formControlName="password"></ion-input>
       </ion-item>
-
+      
       <ion-item *ngIf="!userToEdit">
         <ion-label stacked>Confirmar Contraseña</ion-label>
-        <ion-input type="password" [(ngModel)]="confirmPassword"></ion-input>
+        <ion-input type="password" formControlName="confirmPassword"></ion-input>
       </ion-item>
 
+    </ion-list>
       <ion-item *ngIf="userType || userToEdit">
         <ion-label stacked>Elegir tipo</ion-label>
         <ion-select class="pull-left text-1xPrimary" [(ngModel)]="selectedUserType" multiple="false"
@@ -70,7 +75,6 @@
         </ion-select>
       </ion-item>
 
-    </ion-list>
 
     <!--<p text-right ion-text color="light">Forgot Password?</p>-->
 
@@ -82,7 +86,7 @@
         REGISTRAR
       </button>
       <button *ngIf="userToEdit" ion-button block color="primary" (click)="editUser()">
-        EDITAR
+        GUARDAR
       </button>
     </div>
 
