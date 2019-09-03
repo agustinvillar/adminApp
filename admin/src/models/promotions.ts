@@ -3,6 +3,7 @@ import { Image } from "./image";
 export class Promotions{
     id?: number;
     storeId:string;
+    status?: string;
     discount?: number;
     title?: string;
     active?: boolean;

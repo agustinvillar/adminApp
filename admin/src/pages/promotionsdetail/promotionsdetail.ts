@@ -10,6 +10,7 @@ import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import { IfObservable } from 'rxjs/observable/IfObservable';
+import * as Enums from '../../app/enums';
 /**
  * Generated class for the PromotionsdetailPage page.
  *
@@ -34,6 +35,7 @@ export class PromotionsdetailPage {
     storeId: '',
     active: false,
     title: '',
+    status: Enums.promotionStatus.porAprobar,
     description: '',
     platforms: '',
     images: [],
@@ -152,6 +154,10 @@ export class PromotionsdetailPage {
         return alert.present();
     }
     else{
+      this.promotion.status = Enums.promotionStatus.porAprobar;
+      if(this.promotion.platforms == ""){
+        this.promotion.platforms = "Android, iOS";
+      }
       this.storeProvider.addPromotion(this.promotion); 
       this.nav.pop()
       this.storeProvider.getPromotions();
