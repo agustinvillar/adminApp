@@ -33,7 +33,6 @@ import { DragulaService } from 'ng2-dragula';
 import { ChartsModule } from 'ng2-charts';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { CalendarModule } from "ion2-calendar";
-import { SweetAlert2Module } from '@toverux/ngx-sweetalert2';
 
 // import providers
 import { UserProvider } from '../providers/user/user';
@@ -158,7 +157,6 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     HttpClientModule,
     IonicModule.forRoot(MyApp),
     AngularFireModule.initializeApp(firebaseConfig),
-    SweetAlert2Module.forRoot(),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
     AngularFireDatabaseModule,
     AngularFireAuthModule,
