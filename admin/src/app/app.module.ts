@@ -143,7 +143,7 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     WaitersPage,
-    ModalLogPage 
+    ModalLogPage,
     SearchPage,
     /* import pages */
   ],
@@ -200,7 +200,7 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     WaitersPage,
-    ModalLogPage 
+    ModalLogPage,
     SearchPage,
     /* import pages */
   ],
