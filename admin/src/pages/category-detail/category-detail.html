@@ -48,19 +48,45 @@
           <div class="align-bottom">
             <h6 ion-text  color="white">{{ item.name }}</h6>
             <span ion-text color="white" class="pull-right" >${{ item.price }}</span>
-            <!-- <div class="light-bg padding-xs">
-              <span class="pull-left" color="white">Precio</span>
-              <strong  color="white">${{ item.price}}</strong>
-              <div class="clear"></div>
-            </div> -->
           </div>
         </div>
       </ion-col>
     </ion-row>
   </ion-grid>
+  <div class="padding-xs">Promociones</div>
+  <ion-row>
+    <ion-col col-lg-6 col-12>
+      <ion-list class="list-no-border list-form">
+        <ion-item *ngFor="let promotion of categoryStore.promotions, let i = index">
+          <ion-grid no-padding>
+            <ion-row>
+              <ion-col col-5>
+                <ion-item>
+                  <ion-input type="text" [(ngModel)]="promotion.name" placeholder="Nombre"></ion-input>
+                </ion-item>
+              </ion-col>
+              <ion-col col-5>
+                <ion-item>
+                  <ion-input type="text" name="percent" placeholder="% Descuento" [(ngModel)]="promotion.discount" (ionBlur)='promotion.discount = this.discountInput($event.value)'></ion-input><ion-toggle [(ngModel)]="promotion.activated"></ion-toggle>
+                </ion-item>
+              </ion-col>
+              <ion-col col-2>
+                <button ion-button no-margin color="danger" (click)="removePromotion(i)">
+                  <ion-icon name="close" color="white"></ion-icon>
+                </button>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-item>
+      </ion-list>
+      <button ion-button color="primary" (click)="addPromotion()">
+        <ion-icon name="add" color="white"></ion-icon>
+      </button>
+    </ion-col>
+  </ion-row>
 
   <ion-fab right bottom *ngIf="isEditing">
-    <button ion-fab color="primary" (click)="addItem()">
+    <button ion-fab color="primary">
       <ion-icon name="add"></ion-icon>
     </button>
   </ion-fab>

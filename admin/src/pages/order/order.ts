@@ -56,8 +56,6 @@ export class OrderPage {
       this.viewOrder(this.order);
     }
 
-
-
     let noti = this.notificationBadgesProvider.getNotificationBadges();
     this.badgeBook = noti.orderBook;
     this.badgeTa = noti.orderTa;

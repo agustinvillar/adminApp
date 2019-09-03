@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import { AlertController } from 'ionic-angular';
+import { AlertController, Events } from 'ionic-angular';
 import { Store } from "../../models/store";
 import { ItemProvider } from "../../providers/item/item";
 import { Item } from "../../models/item";
 import { Table } from "../../models/table";
 import { CategoryStore } from "../../models/categoryStore";
 import { Observable } from 'rxjs/Observable';
+import firebase from 'firebase';
 
 /*
   Generated class for the StoreProvider provider.
@@ -21,7 +22,8 @@ export class StoreProvider {
   private currentStore: Store;
   stores: Observable<Store[]>;
 
-  constructor(public afs: AngularFirestore,public itemProvider: ItemProvider , public alertCtrl: AlertController) {
+  constructor(public afs: AngularFirestore,public itemProvider: ItemProvider , public alertCtrl: AlertController,
+    public events:Events) {
     this.storesCollection = afs.collection<Store>('stores');
     this.stores = this.storesCollection.valueChanges();
   }
@@ -38,18 +40,23 @@ export class StoreProvider {
 
   init(storeId, isSuperUser) {
     this.storeId = storeId;
+    let sub = this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
+      this.events.publish('GotStore',store);
+      sub.unsubscribe();
+    });
     this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
       store.id  = storeId;
       this.setCurrent(store);
-      if (isSuperUser){
-
-        let alert = this.alertCtrl.create({
-          title: 'Hola Super Admin',
-          subTitle: 'Ingresaste a la configuración de ' + store.name,
-          buttons: ['OK']
-        });
-        alert.present();
-    }});
+      this.events.publish('StoreUpdated',store);
+    //   if (isSuperUser){
+    //     let alert = this.alertCtrl.create({
+    //       title: 'Hola Super Admin',
+    //       subTitle: 'Ingresaste a la configuración de ' + store.name,
+    //       buttons: ['OK']
+    //     });
+    //     alert.present();
+    // }
+  });
   }
 
   add(store: Store) {
@@ -135,6 +142,32 @@ export class StoreProvider {
     }
     return this.afs.doc('stores/' + store.id).update(store);
   }
+  updateTableNotification(store:Store, tableNum:number){
+    const documentReference = this.afs.doc<Store>('stores/' + store.id);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let store = doc.data();
+          store.tables[tableNum - 1].notification = false;
+          t.update(documentReference.ref, {
+            updatedAt:Date.now(),
+            tables: store.tables,
+          });
+        });
+    }).then(res => {
+    
+    },
+      err => {
+        throw err;
+      });
+  }
+
+  updateCategoryStore(store: Store){
+    return this.afs.doc('stores/' + store.id).update({
+      categoryStore: store.categoryStore
+    });
+  }
 
   setStoreAvailability(available: boolean) {
       this.currentStore.hasAvailability = available
@@ -150,11 +183,6 @@ export class StoreProvider {
       }
     }
     this.setStoreAvailability(hasAvailability);
-  }
-  setTableFreeOrBusy(tableNumber: number, busy) {
-    this.currentStore.tables[tableNumber - 1].isBusy = busy;
-    return this.afs.doc('stores/' + this.currentStore.id).update(this.currentStore).
-      then((x) => this.checkStoreAvailability());
   }
   
   setCurrent(store: Store) {
