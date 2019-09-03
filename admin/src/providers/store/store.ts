@@ -163,6 +163,12 @@ export class StoreProvider {
       });
   }
 
+  updateCategoryStore(store: Store){
+    return this.afs.doc('stores/' + store.id).update({
+      categoryStore: store.categoryStore
+    });
+  }
+
   setStoreAvailability(available: boolean) {
       this.currentStore.hasAvailability = available
       return this.afs.doc('stores/' + this.currentStore.id).update(this.currentStore);

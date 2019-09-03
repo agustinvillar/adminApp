@@ -23,13 +23,25 @@ export class TableMovementsProvider {
   private index:number;
 
 
-  constructor(public afs: AngularFirestore, public orderProvider: OrderProvider,public events: Events) {
+
+  constructor(public afs: AngularFirestore, public orderProvider: OrderProvider, public events: Events) {
     this.tableOpeningCollection = [];
   }
 
   // find orders by userId, sort by created time
   init(storeId) {
-    this.storeId = storeId;
+    this.storeId = storeId;  
+    let date = new Date();
+    let start = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
+    let end = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
+
+    this.tableOpeningFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
+      ref => ref.where('storeId', '==', storeId)
+        .where('createdAt', '>=', Number(start))
+        .where('createdAt', '<=', Number(end))
+        .where('closed', '==', false)                                                                        
+        .orderBy('createdAt', 'desc'));
+    
      this.tableOpeningFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
     ref => ref.where('storeId', '==', storeId).where('closed', '==', false).orderBy('createdAt', 'desc'));
     this.initialSubscription = this.all().subscribe(movements => {
@@ -53,10 +65,9 @@ export class TableMovementsProvider {
     });
   }
 
-  getFamilyInitiated(){
+  getFamilyInitiated() {
     return this.tableOpeningFamilyArray;
   }
-
 
   getLastUpdated(storeId){
     return this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
@@ -89,8 +100,19 @@ export class TableMovementsProvider {
     for(var i= 0; i<tableOpeningFamily.tableOpenings.length;i++){
       this.updateToTable(tableOpeningFamily.tableOpenings[i].tableOpeningId,tableOpeningFamily.tableNumberId);
     }
-    }
+  }
 
+  getTableMovementsByDates(from: number, to: number): Promise<TableOpeningFamily[]> {
+    return new Promise(resolve => {
+      this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
+        ref => ref.where('storeId', '==', this.storeId)
+          .where('createdAt', '>=', Number(from))
+          .where('createdAt', '<=', Number(to))
+          .orderBy('createdAt', 'desc')).valueChanges().subscribe(tables => {
+            resolve(tables);
+          });
+    });
+  }
     getTableMovementsFromFamily(tableOpeningFamily:TableOpeningFamily){
       tableOpeningFamily.tableOpeningsDetails = [];
       let tempArray =  [];
@@ -110,23 +132,23 @@ export class TableMovementsProvider {
         })
       });
      }
-    }
+  }
 
-    unsubscribeFromTableMovementFamily(){
-      this.tableMomvementFamilySubscription.unsubscribe();
-    }
+  unsubscribeFromTableMovementFamily() {
+    this.tableMomvementFamilySubscription.unsubscribe();
+  }
 
-    getTableMovements(){
-      return this.tableOpeningCollection;
-    }
+  getTableMovements() {
+    return this.tableOpeningCollection;
+  }
 
-  getIfTableOpeningFromOrder(tableOpeningId){
-      return this.afs.doc<TableOpening>('tableOpenings/' + tableOpeningId).valueChanges();
-    }
+  getIfTableOpeningFromOrder(tableOpeningId) {
+    return this.afs.doc<TableOpening>('tableOpenings/' + tableOpeningId).valueChanges();
+  }
 
-  sendWaiter(tableOpeningFamily){
+  sendWaiter(tableOpeningFamily) {
     return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
-      waiterNeeded:false,
+      waiterNeeded: false,
     });
   }
 
@@ -143,18 +165,18 @@ export class TableMovementsProvider {
     });
   }
 
-  updateToTable(tableOpeningId,number){
+  updateToTable(tableOpeningId, number) {
     return this.afs.doc<TableOpening>('tableOpenings/' + tableOpeningId).update({
-      tableNumber:number,
+      tableNumber: number,
     });
   }
 
   all() {
     return this.tableOpeningFamilyCollection.snapshotChanges().map(actions => {
-      return actions.map(a =>  {
+      return actions.map(a => {
         const data = a.payload.doc.data() as TableOpeningFamily;
         const id = a.payload.doc.id;
-        return {id, ...data};
+        return { id, ...data };
       });
     });
   }

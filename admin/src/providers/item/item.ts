@@ -24,7 +24,8 @@ export class ItemProvider {
     thumbnail: DEFAULT_ITEM_THUMB,
     images: [],
     variations: [],
-    sizes: []
+    sizes: [],
+    promotions: []
   };
   public currentItem: Item;
 
@@ -114,7 +115,8 @@ export class ItemProvider {
       thumbnail: DEFAULT_ITEM_THUMB,
       images: [],
       variations: [],
-      sizes: []
+      sizes: [],
+      promotions: []
     };
     return defaultItem;
   }
