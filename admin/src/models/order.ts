@@ -10,6 +10,7 @@ export class Order {
   orderNumber?: string;
   madeAt?: string;
   createdAt?: number;
+  orderType?: string;
   updatedAt?: number;
   tableOpeningId?: string;
   takeAwayHour?:string;
