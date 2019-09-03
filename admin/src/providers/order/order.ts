@@ -5,6 +5,7 @@ import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { Subscription } from 'rxjs';
+import firebase from 'firebase';
 
 /*
  Generated class for the OrderProvider provider.
@@ -88,15 +89,22 @@ export class OrderProvider {
       });
     });
   }
-  getOrdersForTable(tableOpening: TableOpening){
-    return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpening.id))
-      .snapshotChanges().map(actions => {
-        return actions.map(a => {
-          const data = a.payload.doc.data() as Order;
-          const id = a.payload.doc.id;
-          return {id, ...data};
+
+  getOrdersForTable(tableOpeningId:  string, to: TableOpening){
+      let order;
+      const db = firebase.firestore();
+      const collection = db.collection('orders');
+      let query = collection.where('tableOpeningId', '==', tableOpeningId);
+      return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          order = doc.data();
+          order.id = doc.id;
+          to.orders.push(order);
         });
+        resolve(to);
       });
+    });
   }
 
   subscribeToLastChild(){

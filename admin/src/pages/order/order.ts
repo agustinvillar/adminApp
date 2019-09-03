@@ -8,6 +8,7 @@ import { DragulaService, Group } from 'ng2-dragula';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import { mercadoPago } from '../../app/app.module';
+import * as Enums from '../../app/enums';
 
 
 /*
@@ -49,7 +50,7 @@ export class OrderPage {
     this.filteredOrderListServ = new Array<Order>();
     this.filteredOrderListCanc = new Array<Order>();
     this.order = this.navParams.get('order');
-    this.orderType = "Mesas";
+    this.orderType = Enums.orderType.Mesa;
     this.closed = false;
     if (this.order) {
       this.viewOrder(this.order);
@@ -121,7 +122,7 @@ export class OrderPage {
 
   }
   setClosedVariable() {
-    if (this.order.tableOpeningId && this.order.takeAwayHour == "Resto") {
+    if (this.order.tableOpeningId && this.order.orderType == Enums.orderType.Mesa) {
       this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).take(1).subscribe(tOpening => {
         this.closed = tOpening.closed;
       });
@@ -158,50 +159,50 @@ export class OrderPage {
   }
   generateSortedOrderListsTakeAway() {
     this.filteredOrderListPend = this.orders.filter((order) => {
-      return (order.status == "pendiente" && order.isBooking == false && order.address == "Take Away");
+      return (order.status == "pendiente" && order.orderType == Enums.orderType.TakeAway);
     });
     this.orderByTakeAwayHour(this.filteredOrderListPend);
     this.filteredOrderListPrep = this.orders.filter((order) => {
-      return (order.status == "preparando" && order.isBooking == false && order.address == "Take Away");
+      return (order.status == "preparando" && order.orderType== Enums.orderType.TakeAway);
     });
     this.orderByTakeAwayHour(this.filteredOrderListPrep);
     this.filteredOrderListServ = this.orders.filter((order) => {
-      return (order.status == "servido" && order.isBooking == false && order.address == "Take Away");
+      return (order.status == "servido" && order.orderType == Enums.orderType.TakeAway);
     });
     this.filteredOrderListCanc = this.orders.filter((order) => {
-      return (order.status == "cancelado" && order.isBooking == false && order.address == "Take Away");
+      return (order.status == "cancelado" && order.orderType == Enums.orderType.TakeAway);
     });
   }
   generateSortedOrderListsResto() {
     this.filteredOrderListPend = this.orders.filter((order) => {
-      return (order.status == "pendiente" && order.address != "Take Away");
+      return (order.status == "pendiente" && order.orderType == Enums.orderType.Mesa);
     });
 
     this.filteredOrderListPrep = this.orders.filter((order) => {
-      return (order.status == "preparando" && order.address != "Take Away");
+      return (order.status == "preparando" && order.orderType == Enums.orderType.Mesa);
     });
 
     this.filteredOrderListServ = this.orders.filter((order) => {
-      return (order.status == "servido" && order.address != "Take Away");
+      return (order.status == "servido" && order.orderType == Enums.orderType.Mesa);
     });
     this.filteredOrderListCanc = this.orders.filter((order) => {
-      return (order.status == "cancelado" && order.address != "Take Away");
+      return (order.status == "cancelado" && order.orderType == Enums.orderType.Mesa);
     });
   }
   generateSortedOrderListsBookings() {
     this.filteredOrderListPend = this.orders.filter((order) => {
-      return (order.status == "pendiente" && order.isBooking == true);
+      return (order.status == "pendiente" && order.orderType == Enums.orderType.Reserva);
     });
     this.orderByTakeAwayHour(this.filteredOrderListPend);
     this.filteredOrderListPrep = this.orders.filter((order) => {
-      return (order.status == "preparando" && order.isBooking == true);
+      return (order.status == "preparando" && order.orderType == Enums.orderType.Reserva);
     });
     this.orderByTakeAwayHour(this.filteredOrderListPrep);
     this.filteredOrderListServ = this.orders.filter((order) => {
-      return (order.status == "servido" && order.isBooking == true);
+      return (order.status == "servido" && order.orderType == Enums.orderType.Reserva);
     });
     this.filteredOrderListCanc = this.orders.filter((order) => {
-      return (order.status == "cancelado" && order.isBooking == true);
+      return (order.status == "cancelado" && order.orderType == Enums.orderType.Reserva);
     });
   }
 

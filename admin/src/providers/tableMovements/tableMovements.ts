@@ -6,6 +6,7 @@ import { Observable } from "rxjs/Observable";
 import { Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Subscription } from 'rxjs/Subscription';
+import { notDeepStrictEqual } from 'assert';
 
 @Injectable()
 export class TableMovementsProvider {
@@ -15,8 +16,12 @@ export class TableMovementsProvider {
   private tableOpeningFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
   private tableOpeningFamilyArray: Array<TableOpeningFamily>;
   private tableMomvementFamilySubscription: Subscription;
-  tablesOpening: Observable<TableOpening>;
-  selectedTableOpening: TableOpening;
+  private tablesOpening: Observable<TableOpening>;
+  private selectedTableOpening : TableOpening;
+  private initialSubscription:Subscription;
+  private callOnce:boolean;
+  private index:number;
+
 
 
   constructor(public afs: AngularFirestore, public orderProvider: OrderProvider, public events: Events) {
@@ -25,8 +30,7 @@ export class TableMovementsProvider {
 
   // find orders by userId, sort by created time
   init(storeId) {
-    this.storeId = storeId;
-
+    this.storeId = storeId;  
     let date = new Date();
     let start = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
     let end = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
@@ -35,11 +39,29 @@ export class TableMovementsProvider {
       ref => ref.where('storeId', '==', storeId)
         .where('createdAt', '>=', Number(start))
         .where('createdAt', '<=', Number(end))
+        .where('closed', '==', false)                                                                        
         .orderBy('createdAt', 'desc'));
-        
-    this.all().subscribe(movements => {
+    
+     this.tableOpeningFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
+    ref => ref.where('storeId', '==', storeId).where('closed', '==', false).orderBy('createdAt', 'desc'));
+    this.initialSubscription = this.all().subscribe(movements => {
       this.tableOpeningFamilyArray = movements;
-      this.events.publish('LoadedAllTableMovements', this.tableOpeningFamilyArray);
+      this.events.publish('LoadedAllTableMovements',this.tableOpeningFamilyArray);
+      this.initialSubscription.unsubscribe();
+    });
+    this.getLastUpdated(storeId).subscribe(newMovement => {
+      if(newMovement && newMovement.length>0){
+        let movement = newMovement[0];
+        if(this.tableOpeningFamilyArray){
+          this.tableOpeningFamilyArray = this.tableOpeningFamilyArray.filter((mov) => {
+            return mov.id != movement.id;
+            });
+        }else{
+          this.tableOpeningFamilyArray = [];
+        }
+        this.tableOpeningFamilyArray.push(movement);
+        this.events.publish('foundNewMovement',this.tableOpeningFamilyArray);
+      }
     });
   }
 
@@ -47,9 +69,36 @@ export class TableMovementsProvider {
     return this.tableOpeningFamilyArray;
   }
 
-  changeTableNumberInFamily(tableOpeningFamily: TableOpeningFamily) {
-    for (var i = 0; i < tableOpeningFamily.tableOpenings.length; i++) {
-      this.updateToTable(tableOpeningFamily.tableOpenings[i].tableOpeningId, tableOpeningFamily.tableNumberId);
+  getLastUpdated(storeId){
+    return this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
+    ref => ref.where('storeId', '==', storeId).orderBy("updatedAt", "desc").limit(1)).snapshotChanges().map(actions => {
+      return actions.map(a =>  {
+        const data = a.payload.doc.data() as TableOpeningFamily;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
+
+
+  //create new booking
+  // registerTableOpening(store: Store, bookingId: string, tableNumber : number, guestQuantity: number, observations: string) {
+  //   let now = moment();
+  //   let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+  //   this.afs.collection<TableOpening>('tableOpenings').add({
+  //     userId: this.userId,
+  //     storeId: store.id,
+  //     bookingId: bookingId,
+  //     tableNumber: tableNumber,
+  //     guestQuantity: guestQuantity,
+  //     bookingObservations: observations,
+  //     openedAt: createdAt
+  //   });
+  // }
+
+    changeTableNumberInFamily(tableOpeningFamily:TableOpeningFamily){
+    for(var i= 0; i<tableOpeningFamily.tableOpenings.length;i++){
+      this.updateToTable(tableOpeningFamily.tableOpenings[i].tableOpeningId,tableOpeningFamily.tableNumberId);
     }
   }
 
@@ -64,21 +113,25 @@ export class TableMovementsProvider {
           });
     });
   }
-
-  getTableMovementsFromFamily(tableOpeningFamily: TableOpeningFamily) {
-    tableOpeningFamily.tableOpeningsDetails = [];
-    for (var i = 0; i < tableOpeningFamily.tableOpenings.length; i++) {
-      this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).take(1).subscribe(res => {
-        let subs = this.tableMomvementFamilySubscription = this.orderProvider.getOrdersForTable(res).subscribe(orders => {
-          res.orders = orders;
-        });
-        tableOpeningFamily.tableOpeningsDetails.push(res);
-        subs.unsubscribe();
+    getTableMovementsFromFamily(tableOpeningFamily:TableOpeningFamily){
+      tableOpeningFamily.tableOpeningsDetails = [];
+      let tempArray =  [];
+      this.index = 0;
+     for(var i= 0; i<tableOpeningFamily.tableOpenings.length;i++){
+      this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).take(1).subscribe( res => {
+        let tableOp = res.id;
+        let to = res;
+        this.index = 0;
+        to.orders = [];
+        this.orderProvider.getOrdersForTable(tableOp, to).then(nTo =>{
+          tableOpeningFamily.tableOpeningsDetails.push(nTo);
+          this.index++;
+          if(this.index==tableOpeningFamily.tableOpenings.length){
+            this.events.publish("GotAllTableMovementsFromFamily", tableOpeningFamily);
+          }
+        })
       });
-      if (i + 1 == tableOpeningFamily.tableOpenings.length) {
-        this.events.publish("GotAllTableMovementsFromFamily", tableOpeningFamily);
-      }
-    }
+     }
   }
 
   unsubscribeFromTableMovementFamily() {
@@ -107,7 +160,8 @@ export class TableMovementsProvider {
 
   changeTable(tableOpeningFamily){
     return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
-      tableNumberId: tableOpeningFamily.tableNumberId,
+      updatedAt:Date.now(),
+      tableNumberId:tableOpeningFamily.tableNumberId,
     });
   }
 

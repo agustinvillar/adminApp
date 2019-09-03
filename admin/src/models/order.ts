@@ -2,18 +2,19 @@ import { CartItem } from "./cart-item";
 
 export class Order {
   id?: string;
-  storeId: string;
-  userId: string;
+  storeId?: string;
+  userId?: string;
   total?: number;
-  address: string;
+  address?: string;
   status?: string;
   orderNumber?: string;
   madeAt?: string;
   createdAt?: number;
+  orderType?: string;
   updatedAt?: number;
   tableOpeningId?: string;
   takeAwayHour?:string;
-  items: Array<CartItem>;
-  isBooking: boolean;
+  items?: Array<CartItem>;
+  isBooking?: boolean;
   orderDate?:string;
 }

@@ -240,7 +240,7 @@ export class MyApp {
                 this.nav.setRoot(RestoActivityPage);
               }
             }
-
+            
             //subscribes normal user to notifications and initializes badges
             this.events.subscribe('mercadopago', (res) => {
               const status: BillingAutorization = res;

@@ -115,7 +115,7 @@ export class TablesDetailPage {
           let day = date.date();
           let month = date.month()+1;
           this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month,this.table.capacity).take(1).subscribe(cal => {
-            let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0]);
+            let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0],false);
             if (fits) {
                 this.commonCodeProvider.occuppyTransaction(cal[0],date,this.store,this.table.numberId,null,true,true);
             }else{
