@@ -37,7 +37,9 @@ import { SettingProvider } from '../providers/setting/setting';
 import { RegisterPage } from '../pages/register/register';
 import { mercadoPago } from './app.module';
 import Swal from 'sweetalert2'
+declare let swal: any;
 import { WaitersPage } from '../pages/waiters/waiters';
+import { PromotionsPage } from '../pages/promotions/promotions';
 // end import pages
 
 @Component({
@@ -119,6 +121,12 @@ export class MyApp {
       component: WaitersPage
     },
     {
+      title: 'Admin Promociones',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: PromotionsPage
+    },
+    {
       title: 'Ajustes',
       icon: 'ios-home-outline',
       count: 0,
@@ -197,7 +205,7 @@ export class MyApp {
               this.restaurant = null;
               this.resto = null;
               this.nav.push(LoginPage);
-              Swal.fire({
+              Swal({
                 type: 'info',
                 title: 'Problema con Base de Datos',
                 html: 'Error al conectarse con la base de datos. Intente mas tarde.' +
@@ -245,7 +253,7 @@ export class MyApp {
             this.events.subscribe('mercadopago', (res) => {
               const status: BillingAutorization = res;
               if (status == BillingAutorization.AUTORIZATION_DENIED) {
-                Swal.fire({
+                Swal({
                   allowOutsideClick: false,
                   html: "<img src='../assets/img/logomp.svg'><p style='font-size:20px'>Por favor, recuerda otorgarnos permisos de pago en Mercado Pago</p>",
                   backdrop: "rgb(0, 158, 227)"

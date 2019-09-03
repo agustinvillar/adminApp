@@ -7,8 +7,8 @@ import { Item } from "../../models/item";
 import { Table } from "../../models/table";
 import { CategoryStore } from "../../models/categoryStore";
 import { Observable } from 'rxjs/Observable';
+import { Promotions } from '../../models/promotions';
 import firebase from 'firebase';
-
 /*
   Generated class for the StoreProvider provider.
 
@@ -79,6 +79,9 @@ export class StoreProvider {
   getTables(){
     return this.currentStore.tables;
   }
+  getPromotions(){
+    return this.currentStore.promotions;
+  }
   getFreeTables(){
     let tables = [];
     for (let i = 0; i < this.currentStore.tables.length; i++)
@@ -95,6 +98,14 @@ export class StoreProvider {
     table.qrCode = btoa(this.currentStore.id +"_"+ table.numberId+"_"+false);
     this.currentStore.tables.push(table);
     this.currentStore.tables.sort((n1,n2) => n1.numberId - n2.numberId);
+    return this.update(this.currentStore);
+  }
+  
+  addPromotion(promotion: Promotions){
+    promotion.id = Date.now();
+    this.currentStore.updatedAt = Date.now();
+    this.currentStore.promotions.push(promotion);
+    this.currentStore.hasActivePromotions = true;
     return this.update(this.currentStore);
   }
 
@@ -121,11 +132,36 @@ export class StoreProvider {
     return this.update(this.currentStore);
   }
 
+  removePromotion(promotion: Promotions){
+    if(this.currentStore.promotions.length < 2){
+      this.currentStore.updatedAt = Date.now();
+      let removeIndex = this.currentStore.promotions.map(function(promotion) { return promotion.id; })
+      .indexOf(promotion.id);
+      this.currentStore.promotions.splice(removeIndex, 1);
+      this.currentStore.hasActivePromotions = false;
+      return this.update(this.currentStore);
+    }
+    else{
+    this.currentStore.updatedAt = Date.now();
+    let removeIndex = this.currentStore.promotions.map(function(promotion) { return promotion.id; })
+    .indexOf(promotion.id);
+    this.currentStore.promotions.splice(removeIndex, 1);
+    return this.update(this.currentStore);
+  }
+  }
+
   updateTable(table: Table){
     this.currentStore.updatedAt = Date.now();
     this.currentStore.tables = this.currentStore.tables.filter(obj => obj.numberId !== table.numberId);
     this.currentStore.tables.push(table);
     this.currentStore.tables.sort((n1,n2) => n1.numberId - n2.numberId);
+    return this.update(this.currentStore);
+  }
+  
+  updatePromotion(promotion: Promotions){
+    this.currentStore.updatedAt = Date.now();
+    this.currentStore.promotions = this.currentStore.promotions.filter(obj => obj.id !== promotion.id);
+    this.currentStore.promotions.push(promotion);
     return this.update(this.currentStore);
   }
 
