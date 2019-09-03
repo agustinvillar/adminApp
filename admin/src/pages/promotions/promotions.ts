@@ -6,7 +6,7 @@ import { PromotionsdetailPage } from '../promotionsdetail/promotionsdetail';
 import { Store } from '../../models/store';
 import { Promotions } from '../../models/promotions';
 import moment from 'moment';
-import { IonicPage, NavController, NavParams } from 'ionic-angular';
+
 
 /**
  * Generated class for the PromotionsPage page.
