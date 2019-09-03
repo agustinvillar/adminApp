@@ -63,7 +63,7 @@
     "promise-polyfill": "6.0.2",
     "rxjs": "5.5.2",
     "sw-toolbox": "3.6.0",
-    "sweetalert2": "^7.28.4",
+    "sweetalert2": "^5.1.0",
     "zone.js": "0.8.18"
   },
   "devDependencies": {

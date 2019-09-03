@@ -81,11 +81,8 @@ import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewResto
 import { FormsModule } from '@angular/forms';
 import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
 import { WaitersPage } from './../pages/waiters/waiters';
-import { PromotionsProvider } from '../providers/promotions/promotions';
-import { PromotionsPage } from '../pages/promotions/promotions';
-import { PromotionsdetailPage } from '../pages/promotionsdetail/promotionsdetail';
-import { Calendar } from '@ionic-native/calendar/ngx';
 import { ModalLogPage } from './../pages/modalLog/modalLog';
+
 // end import pages
 
 // AF2 Settings
@@ -145,8 +142,6 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     WaitersPage,
-    PromotionsPage,
-    PromotionsdetailPage,
     ModalLogPage,
     SearchPage,
     /* import pages */
@@ -204,8 +199,6 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     WaitersPage,
-    PromotionsPage,
-    PromotionsdetailPage,
     ModalLogPage,
     SearchPage,
     /* import pages */
@@ -214,7 +207,6 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     StatusBar,
     SplashScreen,
     UserProvider,
-    Calendar,
     ItemProvider,
     CategoryProvider,
     NewCategoryProvider,
@@ -235,8 +227,6 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     DragulaService,
     CommonCodeProvider,
     NotificationBadgesProvider,
-    PromotionsProvider,
-
     { provide: MAT_DATE_LOCALE, useValue: 'es-uy' },
     /* import services */
   ]

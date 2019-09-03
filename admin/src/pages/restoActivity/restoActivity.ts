@@ -11,7 +11,6 @@ import { Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
 import Swal from 'sweetalert2';
-declare let swal: any;
 import { mercadoPago } from '../../app/app.module';
 import { TablesPage } from '../tables/tables';
 import { Table } from '../../models/table';
