@@ -256,7 +256,7 @@ export class ModalmanualbookingPage {
     }
     if(this.manualForm.valid){
 
-    Swal.fire({
+    Swal({
       title: 'Confirmar Reserva?',
     //  html: "",
       html: "<div style = 'display: block;padding-left: 5.5em;'> <p ><div  class='pull-left'><img src='assets/icon/icons8-restaurant-table-50.png'></div>"+
@@ -351,7 +351,7 @@ export class ModalmanualbookingPage {
                        this.manualBooking = true;
                        this.bookingProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
                        '', this.userId, this.manualBooking, this.userPhone, this.userEmail).then((x)=> {
-                       Swal.fire({
+                       Swal({
                          type: 'success',
                          title: 'Tu reserva fue creada exitosamente.',
                          showConfirmButton: false,
@@ -360,7 +360,7 @@ export class ModalmanualbookingPage {
                        console.log('Reserva Manual', this.manualBooking)
                      } , (x) => {
                       
-                       Swal.fire({
+                       Swal({
                          type: 'error',
                          title: 'Ocurrió un problema con tu reserva',
                          showConfirmButton: false,
@@ -378,7 +378,7 @@ export class ModalmanualbookingPage {
        }, 
        err => {
        if(err == "reservado"){
-           Swal.fire({
+           Swal{
                type: 'error',
                 title: 'Lo sentimos, el horario ya fue reservado',
                 showConfirmButton: false,

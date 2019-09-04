@@ -50,7 +50,7 @@ export class SettingPage {
       events.subscribe('restostatus', (restostatus) =>{
         if(restostatus == false){
           this.userProvider.logout();
-          Swal.fire({
+          Swal({
             type: 'info',
             title: 'Problema con Base de Datos' ,
             html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
@@ -464,7 +464,7 @@ save() {
 checkDays(){
   if(this.settingsForm.controls.closedDay.value.length == 7){
     console.log("helloooo");
-    Swal.fire({
+    Swal({
       title: '<strong>Error en dias de cierre</strong>',
       type: 'error',
       html:'No se pueden seleccionar todos los dias de la semana!. Por favor modifique los parametros'+

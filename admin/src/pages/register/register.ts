@@ -71,6 +71,8 @@ export class RegisterPage {
                   'password' :  new FormControl('', Validators.required),
                   'confirmPassword' : new FormControl('', Validators.required),
                   'name' : new FormControl(this.storeName, Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
+                }, {
+                  updateOn: 'submit'
                 });
                 this.photo = "../../assets/img/default-thumbnail.jpg";
   }

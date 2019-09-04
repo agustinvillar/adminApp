@@ -232,7 +232,7 @@ export class MyApp {
               this.restaurant = null;
               this.resto = null;
               this.nav.push(LoginPage);
-              Swal.fire({
+              Swal({
                 type: 'info',
                 title: 'Problema con Base de Datos',
                 html: 'Error al conectarse con la base de datos. Intente mas tarde.' +
@@ -279,7 +279,7 @@ export class MyApp {
             this.events.subscribe('mercadopago', (res) => {
               const status: BillingAutorization = res;
               if (status == BillingAutorization.AUTORIZATION_DENIED) {
-                Swal.fire({
+                Swal({
                   allowOutsideClick: false,
                   html: "<img src='../assets/img/logomp.svg'><p style='font-size:20px'>Por favor, recuerda otorgarnos permisos de pago en Mercado Pago</p>",
                   backdrop: "rgb(0, 158, 227)"
