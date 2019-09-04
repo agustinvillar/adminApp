@@ -476,7 +476,9 @@ checkDays(){
       Swal.close();
     });
   }
-  validateDates() {
+}
+
+  validateDates(){
     if (!this.restaurant.open24Hours) {
       if (this.restaurant.secondShift) {
         let firstOpen = this.restaurant.open;
