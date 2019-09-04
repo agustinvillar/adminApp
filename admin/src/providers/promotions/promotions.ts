@@ -11,6 +11,8 @@ import { Store } from '../../models/store';
 */
 @Injectable()
 export class PromotionsProvider {
+  private store: Store;
+  private storeId: string;
   private promotionsCollection: AngularFirestoreCollection<Promotions>;
   constructor(public afs: AngularFirestore, public storeProvider: StoreProvider) {
     this.store = storeProvider.getCurrent();
