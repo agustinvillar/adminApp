@@ -10,6 +10,8 @@ import { Store } from '../../models/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
+import Swal from 'sweetalert2'
+declare let swal: any;
 
 
 /*
@@ -31,8 +33,9 @@ export class ModalRestoActivityPage {
   tables: Array<Table>;
   store:Store;
   user:User;
-  waiters: Array<User>;
   selectedWaiter:any;
+  fromPending:boolean;
+
   @ViewChild('mySelect') selectRef: Select;
 
   constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
@@ -42,14 +45,11 @@ export class ModalRestoActivityPage {
               public userProvider:UserProvider) {
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
-    this.tables = this.storeProvider.getFreeTables();
+    this.fromPending = navParams.get('fromPending');
     this.selectedTable = this.tableOpeningFamily.tableNumberId;
     this.store = this.storeProvider.getCurrent();
     this.userProvider.getCurrent().take(1).subscribe( usu =>{
       this.user = usu;
-    });
-    this.userProvider.getWaiters(this.store.id).subscribe(res => {
-      this.waiters = res;
     });
 
 // Sets the Time in Table with how many hours passed since it opened
@@ -72,6 +72,35 @@ export class ModalRestoActivityPage {
   // dismiss modal
   dismiss() {
     this.viewCtrl.dismiss();
+  }
+
+  confirmDebt(){
+    let evaluate: boolean = false;
+    if(this.tableOpeningFamily.tableOpeningsDetails.length>1){
+      for(let mov of this.tableOpeningFamily.tableOpeningsDetails){
+        evaluate = evaluate || mov.morose;
+      }
+    }else{
+      this.tableOpeningFamily.tableOpeningsDetails[0].morose = true;
+      evaluate = true;
+    }
+    if(evaluate){
+      this.tableOpeningFamily.morose = true;
+      this.tableOpeningFamily.pending = false;
+      this.storeProvider.resolvePending(this.tableOpeningFamily);
+    }else{
+      let alert = this.alertCtrl.create({
+        title: 'Error',
+        message: 'Debe marcar al menos un usuario de la mesa como moroso',
+        buttons: ['OK']
+      });
+      return alert.present();
+    }
+  }
+  confirmOk(){
+    this.tableOpeningFamily.morose = false;
+    this.tableOpeningFamily.pending = false;
+    this.storeProvider.resolvePending(this.tableOpeningFamily);
   }
 
 

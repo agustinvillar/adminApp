@@ -19,4 +19,6 @@ export class TableOpeningFamily {
     tableOpeningsDetails?:Array<TableOpening>;
     waiter:User;
     activityLog?:Array<ActivityLog>;
+    pending?:boolean;
+    morose?:boolean;
 }

@@ -10,8 +10,8 @@
       </ion-header>
       
       <ion-content padding>
-            <div class="card white-bg"  margin-top *ngIf="store.pendingFamilies">
-            <ion-list *ngFor="let movement of store.pendingFamilies" >
+            <div class="card white-bg"  margin-top *ngIf="pendingTables">
+            <ion-list *ngFor="let movement of pendingTables" >
             <ion-item  *ngIf="movement.closed" style="background-color:#d02c39;" (click)="viewMovement(movement)">
               <div >
                 <div class="pull-left">

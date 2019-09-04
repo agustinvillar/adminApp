@@ -205,6 +205,30 @@ export class StoreProvider {
     });
   }
 
+  resolvePending(pendingMov){
+    const documentReference = this.afs.doc<Store>('store?' + this.currentStore.id);
+    // running the transaction
+       firebase.firestore().runTransaction(t => {
+                      // returning the transaction function
+        return t.get(documentReference.ref)
+          .then(doc => {
+             const store = doc.data();
+             let pendingFam = store.pendingFamilies.filter((fam) => {
+               return fam.id != pendingMov.id;
+             });
+             pendingFam.
+             pendingFam.push(pendingMov);
+             t.update(documentReference.ref, {
+                pendingFamilies:pendingFam
+              });
+           });
+    }).then(res => {
+    },
+    err => {
+    console.error(err)}
+    );
+}
+
   setStoreAvailability(available: boolean) {
       this.currentStore.hasAvailability = available
       return this.afs.doc('stores/' + this.currentStore.id).update(this.currentStore);
