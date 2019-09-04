@@ -329,6 +329,11 @@
               <ion-toggle formControlName="cutlery" (ionChange)="toogleCutlery()"></ion-toggle>
             </ion-item>
             <ion-item>
+              <ion-label stacked>Costo de Cancelación de Reserva</ion-label>
+              <ion-input formControlName="penaltyFee" type="number" oninput="this.value = Math.abs(this.value)"
+                placeholder="Costo de Cancelación" (keyup)="setMaxPF(restaurant.penaltyFee)"></ion-input>
+            </ion-item>
+            <ion-item>
               <ion-label stacked>Costo por Persona</ion-label>
               <ion-input type="number" formControlName="costPerPerson" oninput="this.value = Math.abs(this.value)">
               </ion-input>
