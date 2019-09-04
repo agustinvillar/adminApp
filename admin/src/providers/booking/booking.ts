@@ -175,7 +175,6 @@ deleteBooking(bookingId) {
     }
     let posStart= Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
     let posEnd = Math.ceil(posStart + amountOfIntervals);
-    let flag = true;
     if((this.firstArrayLenght && (posEnd<this.firstArrayLenght || posStart > this.firstArrayLenght)) || !this.firstArrayLenght){
       for(let i = posStart; i<posEnd; i++){
         if(updateOrCancel){
@@ -287,8 +286,6 @@ deleteBooking(bookingId) {
 
     if(posStart){
       let posEnd =  Math.ceil(posStart + amountOfIntervals);
-      let flag = true;
-      
       if((this.firstArrayLenght && (posEnd<this.firstArrayLenght || posStart > this.firstArrayLenght)) || !this.firstArrayLenght){
         for(let i = posStart; i<posEnd; i++){
           if(!cal.intervals[i] || cal.intervals[i].qty<=0){

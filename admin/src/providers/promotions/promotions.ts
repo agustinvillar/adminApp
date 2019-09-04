@@ -1,8 +1,6 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Promotions } from '../../models/promotions';
 import { AngularFirestoreCollection, AngularFirestore } from 'angularfire2/firestore';
-import { DEFAULT_ITEM_THUMB } from "../constants";
 import { StoreProvider } from '../store/store';
 import { Store } from '../../models/store';
 /*
@@ -13,8 +11,6 @@ import { Store } from '../../models/store';
 */
 @Injectable()
 export class PromotionsProvider {
-  private store: Store;
-  private storeId: string;
   private promotionsCollection: AngularFirestoreCollection<Promotions>;
   constructor(public afs: AngularFirestore, public storeProvider: StoreProvider) {
     this.store = storeProvider.getCurrent();

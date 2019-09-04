@@ -123,6 +123,7 @@ export class TablesDetailPage {
                 message: "Hay una reserva para esta mesa, no puede ocuparla",
                 buttons: ['OK']
               });
+              alert.present();
             }
           });
         }

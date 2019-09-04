@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component} from '@angular/core';
 import { ViewController, NavParams, NavController} from 'ionic-angular';
 import { ActivityLog } from "../../models/activityLog";
 

@@ -5,7 +5,6 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import moment from 'moment';
 import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
 import Swal from 'sweetalert2';
-declare let swal: any;
 import { BookingsCalendar } from '../../models/bookingsCalendar';
 import * as firebase from 'firebase';
 import { Store } from '../../models/store';
@@ -76,8 +75,7 @@ export class ModalmanualbookingPage {
       this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */ 
       this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
       
-      let _daysConfig: DayConfig[] = [];
-      let today = moment();;
+      let today = moment();
       let currentYear = today.year();
       let currentMonth = today.month()+1;
       let nextMonth = currentMonth+1;

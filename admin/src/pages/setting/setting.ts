@@ -11,7 +11,6 @@ import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import { PreviewRestoModalPage } from "../previewRestoModal/previewRestoModal";
 import Swal from 'sweetalert2';
-declare let swal: any;
 import { FormGroup } from '@angular/forms';
 import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';
@@ -42,7 +41,7 @@ export class SettingPage {
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
 
-  constructor(public nav: NavController, public toastCtrl: ToastController, private geolocation: Geolocation,
+  constructor(public nav: NavController, public toastCtrl: ToastController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
     public formBuilder: FormBuilder, public alertCtrl: AlertController,public modalController: ModalController,public http : HttpClient, public settingProvider : SettingProvider) {
       events.subscribe('restostatus', (restostatus) =>{

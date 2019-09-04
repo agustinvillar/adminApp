@@ -177,7 +177,6 @@ export class PromotionsdetailPage {
     this.generateDaysArrayForMonth(currentYear,nextMonth,daysLengthNextMonth,store.closedDays);
   }
   generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays = this.store.closedDays){
-    let currentDay;
     let flag = true;
 
     for(var i = 1; i<=monthLength;i++){

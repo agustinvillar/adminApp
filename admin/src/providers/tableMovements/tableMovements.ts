@@ -2,11 +2,9 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
 import { OrderProvider } from "../../providers/order/order";
-import { Observable } from "rxjs/Observable";
 import { Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Subscription } from 'rxjs/Subscription';
-import { notDeepStrictEqual } from 'assert';
 
 @Injectable()
 export class TableMovementsProvider {
@@ -16,10 +14,7 @@ export class TableMovementsProvider {
   private tableOpeningFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
   private tableOpeningFamilyArray: Array<TableOpeningFamily>;
   private tableMomvementFamilySubscription: Subscription;
-  private tablesOpening: Observable<TableOpening>;
-  private selectedTableOpening : TableOpening;
   private initialSubscription:Subscription;
-  private callOnce:boolean;
   private index:number;
 
 
