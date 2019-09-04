@@ -11,6 +11,7 @@ import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import { PreviewRestoModalPage } from "../previewRestoModal/previewRestoModal";
 import Swal from 'sweetalert2';
+declare let swal: any;
 import { FormGroup } from '@angular/forms';
 import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';

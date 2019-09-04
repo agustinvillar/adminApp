@@ -5,6 +5,7 @@ import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./StoreFeedback";
 import { ClosedDay } from "./closedDay";
 import { TableOpeningFamily } from "./tableOpeningFamily";
+import { Promotions } from "./promotions";
 
 export class Store {
   id?: string;
@@ -33,9 +34,11 @@ export class Store {
   stay: number;
   phone?: string;
   hasAvailability: boolean;
+  hasActivePromotions?: boolean;
   lat: number;
   long: number;
   price?: number;
+  promotions?: Array<Promotions>;
   commentNumber?: number;
   feedbackCount?: number;
   rating?: number;

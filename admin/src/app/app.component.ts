@@ -35,11 +35,12 @@ import { NotificationBadgesProvider } from '../providers/notificationBadges/noti
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { SettingProvider } from '../providers/setting/setting';
 import { RegisterPage } from '../pages/register/register';
-import { PruebaPage } from '../pages/prueba/prueba';
 import { mercadoPago } from './app.module';
 import Swal from 'sweetalert2'
+declare let swal: any;
 import { WaitersPage } from '../pages/waiters/waiters';
 import { PendingTablesPage } from '../pages/pendingTables/pendingTables';
+import { PromotionsPage } from '../pages/promotions/promotions';
 // end import pages
 
 @Component({
@@ -125,6 +126,12 @@ export class MyApp {
       icon: 'ios-home-outline',
       count: 0,
       component: PendingTablesPage
+    },
+    {
+      title: 'Admin Promociones',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: PromotionsPage
     },
     {
       title: 'Ajustes',
@@ -248,7 +255,7 @@ export class MyApp {
                 this.nav.setRoot(RestoActivityPage);
               }
             }
-
+            
             //subscribes normal user to notifications and initializes badges
             this.events.subscribe('mercadopago', (res) => {
               const status: BillingAutorization = res;

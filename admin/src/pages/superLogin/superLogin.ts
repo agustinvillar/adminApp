@@ -7,6 +7,7 @@ import { StoreProvider } from "../../providers/store/store";
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import Swal from 'sweetalert2';
+declare let swal: any;
 
 
 /*

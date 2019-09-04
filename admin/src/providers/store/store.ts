@@ -1,13 +1,14 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import { AlertController } from 'ionic-angular';
+import { AlertController, Events } from 'ionic-angular';
 import { Store } from "../../models/store";
 import { ItemProvider } from "../../providers/item/item";
 import { Item } from "../../models/item";
 import { Table } from "../../models/table";
 import { CategoryStore } from "../../models/categoryStore";
 import { Observable } from 'rxjs/Observable';
-
+import { Promotions } from '../../models/promotions';
+import firebase from 'firebase';
 /*
   Generated class for the StoreProvider provider.
 
@@ -21,7 +22,8 @@ export class StoreProvider {
   private currentStore: Store;
   stores: Observable<Store[]>;
 
-  constructor(public afs: AngularFirestore,public itemProvider: ItemProvider , public alertCtrl: AlertController) {
+  constructor(public afs: AngularFirestore,public itemProvider: ItemProvider , public alertCtrl: AlertController,
+    public events:Events) {
     this.storesCollection = afs.collection<Store>('stores');
     this.stores = this.storesCollection.valueChanges();
   }
@@ -38,9 +40,14 @@ export class StoreProvider {
 
   init(storeId, isSuperUser) {
     this.storeId = storeId;
+    let sub = this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
+      this.events.publish('GotStore',store);
+      sub.unsubscribe();
+    });
     this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
       store.id  = storeId;
       this.setCurrent(store);
+      this.events.publish('StoreUpdated',store);
     //   if (isSuperUser){
     //     let alert = this.alertCtrl.create({
     //       title: 'Hola Super Admin',
@@ -72,6 +79,9 @@ export class StoreProvider {
   getTables(){
     return this.currentStore.tables;
   }
+  getPromotions(){
+    return this.currentStore.promotions;
+  }
   getFreeTables(){
     let tables = [];
     for (let i = 0; i < this.currentStore.tables.length; i++)
@@ -88,6 +98,14 @@ export class StoreProvider {
     table.qrCode = btoa(this.currentStore.id +"_"+ table.numberId+"_"+false);
     this.currentStore.tables.push(table);
     this.currentStore.tables.sort((n1,n2) => n1.numberId - n2.numberId);
+    return this.update(this.currentStore);
+  }
+  
+  addPromotion(promotion: Promotions){
+    promotion.id = Date.now();
+    this.currentStore.updatedAt = Date.now();
+    this.currentStore.promotions.push(promotion);
+    this.currentStore.hasActivePromotions = true;
     return this.update(this.currentStore);
   }
 
@@ -114,11 +132,36 @@ export class StoreProvider {
     return this.update(this.currentStore);
   }
 
+  removePromotion(promotion: Promotions){
+    if(this.currentStore.promotions.length < 2){
+      this.currentStore.updatedAt = Date.now();
+      let removeIndex = this.currentStore.promotions.map(function(promotion) { return promotion.id; })
+      .indexOf(promotion.id);
+      this.currentStore.promotions.splice(removeIndex, 1);
+      this.currentStore.hasActivePromotions = false;
+      return this.update(this.currentStore);
+    }
+    else{
+    this.currentStore.updatedAt = Date.now();
+    let removeIndex = this.currentStore.promotions.map(function(promotion) { return promotion.id; })
+    .indexOf(promotion.id);
+    this.currentStore.promotions.splice(removeIndex, 1);
+    return this.update(this.currentStore);
+  }
+  }
+
   updateTable(table: Table){
     this.currentStore.updatedAt = Date.now();
     this.currentStore.tables = this.currentStore.tables.filter(obj => obj.numberId !== table.numberId);
     this.currentStore.tables.push(table);
     this.currentStore.tables.sort((n1,n2) => n1.numberId - n2.numberId);
+    return this.update(this.currentStore);
+  }
+  
+  updatePromotion(promotion: Promotions){
+    this.currentStore.updatedAt = Date.now();
+    this.currentStore.promotions = this.currentStore.promotions.filter(obj => obj.id !== promotion.id);
+    this.currentStore.promotions.push(promotion);
     return this.update(this.currentStore);
   }
 
@@ -134,6 +177,26 @@ export class StoreProvider {
       store.closedDays = JSON.parse(JSON.stringify(store.closedDays));
     }
     return this.afs.doc('stores/' + store.id).update(store);
+  }
+  updateTableNotification(store:Store, tableNum:number){
+    const documentReference = this.afs.doc<Store>('stores/' + store.id);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let store = doc.data();
+          store.tables[tableNum - 1].notification = false;
+          t.update(documentReference.ref, {
+            updatedAt:Date.now(),
+            tables: store.tables,
+          });
+        });
+    }).then(res => {
+    
+    },
+      err => {
+        throw err;
+      });
   }
 
   updateCategoryStore(store: Store){
