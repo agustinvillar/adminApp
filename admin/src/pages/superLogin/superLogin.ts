@@ -33,7 +33,7 @@ export class SuperLoginPage {
                 events.subscribe('restostatus', (restostatus) =>{
                   if(restostatus == false){
                     this.userProvider.logout();
-                    Swal.fire({
+                    Swal({
                       type: 'info',
                       title: 'Problema con Base de Datos' ,
                       html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
