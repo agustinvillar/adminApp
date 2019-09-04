@@ -1,10 +1,10 @@
+import { SearchPage } from './../pages/search/search';
 import { BillingAutorization } from './../providers/setting/setting';
 import { Component } from '@angular/core';
 import { Platform, AlertController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION } from "../providers/constants";
-
 
 // import providers
 import { AngularFireAuth } from "angularfire2/auth/auth";
@@ -37,7 +37,9 @@ import { SettingProvider } from '../providers/setting/setting';
 import { RegisterPage } from '../pages/register/register';
 import { mercadoPago } from './app.module';
 import Swal from 'sweetalert2'
+declare let swal: any;
 import { WaitersPage } from '../pages/waiters/waiters';
+import { PromotionsPage } from '../pages/promotions/promotions';
 // end import pages
 
 @Component({
@@ -110,6 +112,12 @@ export class MyApp {
       component: HomePage
     },
     {
+      title: 'Buscador',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: SearchPage
+    },
+    {
       title: 'Calendario de Restaurante',
       icon: 'ios-home-outline',
       count: 0,
@@ -150,6 +158,12 @@ export class MyApp {
       icon: 'ios-home-outline',
       count: 0,
       component: WaitersPage
+    },
+    {
+      title: 'Admin Promociones',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: PromotionsPage
     },
     {
       title: 'Ajustes',
@@ -251,6 +265,7 @@ export class MyApp {
           } else {
             if (this.user.type == "Mozo") {
               this.pages = this.pagesWaiter;
+
             } else if(this.user.type == "Cajero"){
               this.pages = this.pagesCasheer;
             } else {
@@ -271,9 +286,12 @@ export class MyApp {
                   ]
                 });
                 alert.present();
+              }else{
+                this.nav.setRoot(RestoActivityPage);
               }
               this.nav.setRoot(RestoActivityPage);
             }
+            
             //subscribes normal user to notifications and initializes badges
             this.events.subscribe('mercadopago', (res) => {
               const status: BillingAutorization = res;
@@ -315,7 +333,7 @@ export class MyApp {
 
   // returns the index of the menu page
   findIndexOfPage(pageName) {
-    return this.pages.map(function(page) { return page.component; }).indexOf(pageName);
+    return this.pages.map(function (page) { return page.component; }).indexOf(pageName);
   }
 
   //listens for changes in the providers of order,tablemovment, and booking to update notification badge
@@ -340,7 +358,7 @@ export class MyApp {
         isShowing = true;
         // show the notifications
         let timerCountDown = this.timerCount;
-        let countdown = setInterval(function() {
+        let countdown = setInterval(function () {
           if (timerCountDown > 0) {
             timerCountDown--;
           } else {

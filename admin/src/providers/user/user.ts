@@ -11,7 +11,6 @@ import { BookingProvider } from "../booking/booking";
 import { NotificationProvider } from "../notification/notification";
 import { ReportProvider } from "../report/report";
 import { CategoryProvider } from "../category/category";
-import { CategoryStoreProvider } from "../categoryStore/categoryStore";
 import { NewCategoryProvider } from "../newCategory/newCategory";
 import { TableProvider } from "../table/table";
 import { TableMovementsProvider } from "../tableMovements/tableMovements";
@@ -39,11 +38,13 @@ export class UserProvider {
   secondaryApp: firebase.app.App;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public storeProvider: StoreProvider,
+
     public itemProvider: ItemProvider, public orderProvider: OrderProvider,
     public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
     public categoryProvider: CategoryProvider, public tableProvider: TableProvider,
     public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
     public categoryStoreProvider: CategoryStoreProvider, public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider) {
+
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
@@ -80,8 +81,9 @@ export class UserProvider {
           costPerPersonSign: '$',
           costPerPerson: 0,
           hasAvailability: true,
-          availability: true,
-          isActive: false,
+          hasActivePromotions: false,
+          availability:true,
+          isActive : false,
           isResto: false,
           isEditing: false,
           inProduction: false,
@@ -97,7 +99,8 @@ export class UserProvider {
           takeAwayMargin: 30,
           feedbackCount: 0,
           tables: [],
-          services: [],
+          promotions: [],
+          services:[],
           storeFeedbacks: [],
           categoryStore: [],
           updatedAt: Date.now()
@@ -189,7 +192,6 @@ export class UserProvider {
           this.storeProvider.init(user.storeId, user.isSuperUser);
           this.categoryProvider.init(user.storeId);
           this.newCategoryProvider.init(user.storeId);
-          this.categoryStoreProvider.init(user.storeId);
           this.tableProvider.init(user.storeId);
           this.tableProvider.init(user.storeId);
           this.tableMovementsProvider.init(user.storeId);

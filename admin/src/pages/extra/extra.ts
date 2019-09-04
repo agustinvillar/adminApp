@@ -38,13 +38,18 @@ export class ExtraPage {
       this.includeChecked();
     });
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
-    
+
   }
   submit() {
-    this.saveChecked();
-    this.restaurant.extras = this.extrasRestaurante;
-    this.storeProvider.update(this.restaurant);
-    this.nav.pop();
+    try {
+      this.validate();
+      this.saveChecked();
+      this.restaurant.extras = this.extrasRestaurante;
+      this.storeProvider.update(this.restaurant);
+      this.nav.pop();
+    } catch (error) {
+      this.alert(error);
+    }
   }
   includeChecked() {
     if (this.extrasMostrar.length > this.extrasRestaurante.length) {
@@ -74,14 +79,43 @@ export class ExtraPage {
   }
 
   createAlertSucess() {
+    this.alert("Su configuracion ha sido guardada!");
+  }
+  alert(msg) {
     let alert = this.alertCtrl.create({
-      message: "Su configuracion ha sido guardada!",
+      message: msg,
       buttons: ['OK']
     });
     alert.present();
   }
 
+  numberOnly(event) {
+    return new RegExp(/[0-9]/).test(event.key);
+  }
+  validate() {
+    let extras = this.extrasMostrar.filter(e => e.checked && (e.price == 0 || !e.price));
 
+    if (extras.length > 0)
+      throw extras.pop().name.toUpperCase() + ' no tiene un precio válido. Porfavor ingrese un valor correcto.';
+  }
+  minus(pos) {
+    this.extrasMostrar[pos].price--;
 
+    if (isNaN(this.extrasMostrar[pos].price))
+      this.extrasMostrar[pos].price = 0;
 
+    if (!isNaN(this.extrasMostrar[pos].price) && this.extrasMostrar[pos].price < 0)
+      this.extrasMostrar[pos].price = 0;
+  }
+  plus(pos) {
+    this.extrasMostrar[pos].price++;
+
+    if (isNaN(this.extrasMostrar[pos].price))
+      this.extrasMostrar[pos].price = 0;
+  }
+  formatNumber(event, pos) {
+    let regex = new RegExp(/[1-9][0-9]*/);
+    let res = regex.exec(event.target.value);
+    this.extrasMostrar[pos].price = Number(res && res[0] ? regex.exec(event.target.value)[0] : 0);
+  }
 }

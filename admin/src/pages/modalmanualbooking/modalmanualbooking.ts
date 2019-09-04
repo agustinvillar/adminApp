@@ -111,15 +111,14 @@ export class ModalmanualbookingPage {
     if(this.store.open24Hours){
       this.isOpen = true;
       this.openText = "24 horas";
-      return true;
-    }
-
-    if(this.store.secondShift){
-      this.openText = this.store.open +"h a "+ this.store.closes+"h y de "+this.store.secondOpen +"h a "+ this.store.secondCloses+"h";
     }else{
-      this.openText = this.store.open +"h a "+ this.store.closes+"h";
+      if(this.store.secondShift){
+        this.openText = this.store.open +"h a "+ this.store.closes+"h y de "+this.store.secondOpen +"h a "+ this.store.secondCloses+"h";
+      }else{
+        this.openText = this.store.open +"h a "+ this.store.closes+"h";
+      }
     }
-    return this.commonCodeProvider.storeIsOpen(open, close, this.store);
+    return this.commonCodeProvider.storeIsOpen(open, close,this.store);
   }
 
   openCalendar() {
@@ -378,7 +377,8 @@ export class ModalmanualbookingPage {
        }, 
        err => {
        if(err == "reservado"){
-           Swal{
+           Swal({
+
                type: 'error',
                 title: 'Lo sentimos, el horario ya fue reservado',
                 showConfirmButton: false,

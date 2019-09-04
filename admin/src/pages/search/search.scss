@@ -1,0 +1,15 @@
+page-search {
+
+  .mat-slide-toggle.mat-primary.mat-checked:not(.mat-disabled) .mat-slide-toggle-thumb {
+    background-color: #f14c13;
+  }
+
+  .mat-slide-toggle.mat-primary.mat-checked:not(.mat-disabled) .mat-slide-toggle-bar {
+    background-color: #f8a78b
+  }
+
+  .mat-calendar-body-selected {
+    background-color: #f14c13 !important;
+    color: #fff;
+  }
+}

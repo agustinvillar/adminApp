@@ -1,3 +1,4 @@
+import { SearchPage } from './../pages/search/search';
 import { NgModule } from '@angular/core';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
@@ -7,8 +8,18 @@ import { SplashScreen } from '@ionic-native/splash-screen';
 import { Geolocation } from '@ionic-native/geolocation';
 import { NativeGeocoder } from '@ionic-native/native-geocoder';
 import { BrMaskerModule } from 'brmasker-ionic-3';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatRadioModule } from '@angular/material/radio';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import {MatSnackBarModule} from '@angular/material/snack-bar'; 
+import {MatCardModule} from '@angular/material/card';
 import { HttpModule } from '@angular/http';
-import { HttpClientModule, HttpClient } from '@angular/common/http';
+import { HttpClientModule } from '@angular/common/http';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -23,12 +34,10 @@ import { ChartsModule } from 'ng2-charts';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { CalendarModule } from "ion2-calendar";
 
-
 // import providers
 import { UserProvider } from '../providers/user/user';
 import { ItemProvider } from '../providers/item/item';
 import { CategoryProvider } from '../providers/category/category';
-import { CategoryStoreProvider } from '../providers/categoryStore/categoryStore';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { TableProvider } from '../providers/table/table';
 import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
@@ -69,14 +78,21 @@ import { AvailabilityPage } from '../pages/availability/availability';
 import { CommonCodeProvider } from '../providers/common-code/common-code';
 import { ModalmanualbookingPage } from '../pages/modalmanualbooking/modalmanualbooking';
 import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewRestoModal';
+import { FormsModule } from '@angular/forms';
+import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
 import { WaitersPage } from './../pages/waiters/waiters';
+import { PromotionsProvider } from '../providers/promotions/promotions';
+import { PromotionsPage } from '../pages/promotions/promotions';
+import { PromotionsdetailPage } from '../pages/promotionsdetail/promotionsdetail';
+import { Calendar } from '@ionic-native/calendar/ngx';
+import { ModalLogPage } from './../pages/modalLog/modalLog';
 // end import pages
 
 // AF2 Settings
 // export const firebaseConfig = {
-  // apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-  //   authDomain: "comemosya.firebaseapp.com",
-  //   databaseURL: "https://comemosya.firebaseio.com",
+// apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
+//   authDomain: "comemosya.firebaseapp.com",
+//   databaseURL: "https://comemosya.firebaseio.com",
 //   projectId: "comemosya",
 //   storageBucket: "comemosya.appspot.com",
 //   messagingSenderId: "713407117701"
@@ -128,7 +144,11 @@ import { WaitersPage } from './../pages/waiters/waiters';
     AvailabilityPage,
     ModalmanualbookingPage,
     PreviewRestoModalPage,
-    WaitersPage 
+    WaitersPage,
+    PromotionsPage,
+    PromotionsdetailPage,
+    ModalLogPage,
+    SearchPage,
     /* import pages */
   ],
   imports: [
@@ -145,7 +165,19 @@ import { WaitersPage } from './../pages/waiters/waiters';
     NgxQRCodeModule,
     CalendarModule,
     BrMaskerModule,
-    HttpClientModule
+    FormsModule,
+    MatDatepickerModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatNativeDateModule,
+    BrowserAnimationsModule,
+    MatSelectModule,
+    MatSlideToggleModule,
+    MatRadioModule,
+    MatProgressBarModule,
+    MatSnackBarModule,
+    HttpClientModule,
+    MatCardModule
   ],
   bootstrap: [IonicApp],
   entryComponents: [
@@ -171,16 +203,20 @@ import { WaitersPage } from './../pages/waiters/waiters';
     AvailabilityPage,
     ModalmanualbookingPage,
     PreviewRestoModalPage,
-    WaitersPage 
+    WaitersPage,
+    PromotionsPage,
+    PromotionsdetailPage,
+    ModalLogPage,
+    SearchPage,
     /* import pages */
   ],
   providers: [
     StatusBar,
     SplashScreen,
     UserProvider,
+    Calendar,
     ItemProvider,
     CategoryProvider,
-    CategoryStoreProvider,
     NewCategoryProvider,
     TableProvider,
     TableMovementsProvider,
@@ -199,7 +235,9 @@ import { WaitersPage } from './../pages/waiters/waiters';
     DragulaService,
     CommonCodeProvider,
     NotificationBadgesProvider,
+    PromotionsProvider,
 
+    { provide: MAT_DATE_LOCALE, useValue: 'es-uy' },
     /* import services */
   ]
 })
