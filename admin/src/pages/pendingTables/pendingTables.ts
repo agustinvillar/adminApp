@@ -75,6 +75,4 @@ export class PendingTablesPage {
     });
     modal.present();
   }
-
-
 }

@@ -75,33 +75,69 @@ export class ModalRestoActivityPage {
   }
 
   confirmDebt(){
-    let evaluate: boolean = false;
-    if(this.tableOpeningFamily.tableOpeningsDetails.length>1){
-      for(let mov of this.tableOpeningFamily.tableOpeningsDetails){
-        evaluate = evaluate || mov.morose;
+    Swal({
+      type: 'info',
+      title: 'Desea confirmar la mesa como morosa?' ,
+      html: 'Si Prosigue se le generara una deuda al usuario.'+
+      '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+      '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Confirmar' + '</button><br></div>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnGiveOptionsOk");
+    btn.addEventListener("click", (e:Event) => {
+      Swal.close();
+      let evaluate: boolean = false;
+      if(this.tableOpeningFamily.tableOpeningsDetails.length>1){
+        for(let mov of this.tableOpeningFamily.tableOpeningsDetails){
+          evaluate = evaluate || mov.morose;
+        }
+      }else{
+        this.tableOpeningFamily.tableOpeningsDetails[0].morose = true;
+        evaluate = true;
       }
-    }else{
-      this.tableOpeningFamily.tableOpeningsDetails[0].morose = true;
-      evaluate = true;
-    }
-    if(evaluate){
-      this.tableOpeningFamily.morose = true;
-      this.tableOpeningFamily.pending = false;
-      this.storeProvider.resolvePending(this.tableOpeningFamily);
-    }else{
-      let alert = this.alertCtrl.create({
-        title: 'Error',
-        message: 'Debe marcar al menos un usuario de la mesa como moroso',
-        buttons: ['OK']
-      });
-      return alert.present();
-    }
-  }
-  confirmOk(){
-    this.tableOpeningFamily.morose = false;
-    this.tableOpeningFamily.pending = false;
-    this.storeProvider.resolvePending(this.tableOpeningFamily);
+      if(evaluate){
+        this.tableOpeningFamily.morose = true;
+        this.tableOpeningFamily.pending = false;
+        this.storeProvider.resolvePending(this.tableOpeningFamily);
+        this.dismiss();
+      }else{
+        let alert = this.alertCtrl.create({
+          title: 'Error',
+          message: 'Debe marcar al menos un usuario de la mesa como moroso',
+          buttons: ['OK']
+        });
+        return alert.present();
+      }
+    });
+    let btn2 = document.getElementById("btnGiveOptionsCancel");
+    btn2.addEventListener("click", (e:Event) => {
+      Swal.close();
+    });
   }
 
+  confirmOk(){
+    Swal({
+      type: 'info',
+      title: 'Desea confirmar regularidad?' ,
+      html: 'Si Prosigue no se generara deuda y la mesa sera marcada como regular.'+
+      '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+      '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Confirmar' + '</button><br></div>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnGiveOptionsOk");
+    btn.addEventListener("click", (e:Event) => {
+      Swal.close();
+      this.tableOpeningFamily.morose = false;
+      this.tableOpeningFamily.pending = false;
+      this.storeProvider.resolvePending(this.tableOpeningFamily);
+      this.dismiss();
+    });
+    let btn2 = document.getElementById("btnGiveOptionsCancel");
+    btn2.addEventListener("click", (e:Event) => {
+      Swal.close();
+    });
+  }
 
 }
