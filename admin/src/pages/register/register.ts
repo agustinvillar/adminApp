@@ -66,14 +66,24 @@ export class RegisterPage {
                     }
                   });
                 }
-                this.registerForm = formBuilder.group({
-                  'email' : new FormControl(this.email, Validators.compose([Validators.pattern(emailPattern), Validators.required])),
-                  'password' :  new FormControl('', Validators.required),
-                  'confirmPassword' : new FormControl('', Validators.required),
-                  'name' : new FormControl(this.storeName, Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
-                }, {
-                  updateOn: 'submit'
-                });
+                if(this.userToEdit){
+                  this.registerForm = formBuilder.group({
+                    'email' : new FormControl(this.email, Validators.compose([Validators.pattern(emailPattern), Validators.required])),
+                    'name' : new FormControl(this.storeName, Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
+                  }, {
+                    updateOn: 'submit'
+                  });
+                }else{
+                  this.registerForm = formBuilder.group({
+                    'email' : new FormControl(this.email, Validators.compose([Validators.pattern(emailPattern), Validators.required])),
+                    'password' :  new FormControl('', Validators.required),
+                    'confirmPassword' : new FormControl('', Validators.required),
+                    'name' : new FormControl(this.storeName, Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
+                  }, {
+                    updateOn: 'submit'
+                  });
+                }
+
                 this.photo = "../../assets/img/default-thumbnail.jpg";
   }
 
@@ -87,7 +97,6 @@ export class RegisterPage {
   }
   validateForm(){
     let controls : any  = this.registerForm.controls;
-
     if(this.registerForm.valid){
       if(this.userToEdit){
         this.userToEdit.name= controls.name.value;
@@ -238,7 +247,6 @@ export class RegisterPage {
       return alert.present();
     }
     this.loadingProvider.present('Guardando...');
-
       this.selectedUserType = this.userToEdit.type;
       this.storeName = this.userToEdit.name;
       this.email = this.userToEdit.email;
@@ -255,7 +263,6 @@ export class RegisterPage {
     }
     this.loadingProvider.dismiss();
   }
-
   // go to login page
   login() {
     this.nav.setRoot(LoginPage);
