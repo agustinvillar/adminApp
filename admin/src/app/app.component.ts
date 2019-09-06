@@ -265,7 +265,6 @@ export class MyApp {
           } else {
             if (this.user.type == "Mozo") {
               this.pages = this.pagesWaiter;
-
             } else if(this.user.type == "Cajero"){
               this.pages = this.pagesCasheer;
             } else {
@@ -279,6 +278,7 @@ export class MyApp {
                       text: 'OK',
                       handler: data => {
                         this.subNoti();
+                        console.log("Im going settings");
                         this.nav.setRoot(SettingPage);
                         this.userProvider.setNotFirstLogin(user);
                       }
@@ -291,7 +291,7 @@ export class MyApp {
               }
               this.nav.setRoot(RestoActivityPage);
             }
-            
+            this.nav.setRoot(RestoActivityPage);
             //subscribes normal user to notifications and initializes badges
             this.events.subscribe('mercadopago', (res) => {
               const status: BillingAutorization = res;

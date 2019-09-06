@@ -101,8 +101,8 @@ export class RegisterPage {
       if(!this.userToEdit){
         this.password = controls.password.value;
         this.confirmPassword = controls.confirmPassword.value;
+        this.email = controls.email.value;
       }
-      this.email = controls.email.value;
 
       if (!this.userToEdit && this.password != this.confirmPassword) {
         throw "Las contraseñas no coinciden";
