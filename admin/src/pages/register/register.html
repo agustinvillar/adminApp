@@ -51,7 +51,10 @@
         <ion-label stacked>Email</ion-label>
         <ion-input  type="email" formControlName="email"></ion-input>
       </ion-item>
-      
+      <ion-item *ngIf="userToEdit">
+        <ion-label stacked>Email</ion-label>
+        <ion-input  type="email" [disabled]="true" formControlName="email"></ion-input>
+      </ion-item>
       <div *ngIf="!userToEdit"> 
         <ion-label class="msgError" *ngIf="!isControlOk('email', 'required') && wasTouched('email')">Email es requerido</ion-label>
         <ion-label class="msgError" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">Ingrese un Email válido</ion-label>

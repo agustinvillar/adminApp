@@ -69,6 +69,7 @@ export class RegisterPage {
     if (this.userToEdit) {
       this.registerForm = formBuilder.group({
         'name': new FormControl(this.storeName, Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
+        'email': new FormControl(this.userToEdit.email, Validators.compose([Validators.pattern(emailPattern), Validators.required])),
       }, {
           updateOn: 'submit'
         });
@@ -103,7 +104,6 @@ export class RegisterPage {
         this.confirmPassword = controls.confirmPassword.value;
         this.email = controls.email.value;
       }
-
       if (!this.userToEdit && this.password != this.confirmPassword) {
         throw "Las contraseñas no coinciden";
       }
