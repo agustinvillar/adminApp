@@ -47,7 +47,7 @@
       <ion-label class="msgError" *ngIf="!isControlOk('name', 'maxlength') && wasTouched('name')">Maximo 50 letras</ion-label>
       <ion-label class="msgError" *ngIf="!isControlOk('name', 'pattern') && wasTouched('name')">Ingrese un nombre válido</ion-label>
 
-      <ion-item>
+      <ion-item *ngIf="!userToEdit">
         <ion-label stacked>Email</ion-label>
         <ion-input  type="email" formControlName="email"></ion-input>
       </ion-item>

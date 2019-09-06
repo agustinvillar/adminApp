@@ -68,7 +68,6 @@ export class RegisterPage {
     }
     if (this.userToEdit) {
       this.registerForm = formBuilder.group({
-        'email': new FormControl(this.email, Validators.compose([Validators.pattern(emailPattern), Validators.required])),
         'name': new FormControl(this.storeName, Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
       }, {
           updateOn: 'submit'
@@ -247,7 +246,6 @@ export class RegisterPage {
     this.loadingProvider.present('Guardando...');
     this.userToEdit.type = this.selectedUserType;
     this.userToEdit.name = this.storeName;
-    this.userToEdit.email = this.email;
     if (this.register()) {
       this.userProvider.update(this.userToEdit);
       let alert = this.alertCtrl.create({
