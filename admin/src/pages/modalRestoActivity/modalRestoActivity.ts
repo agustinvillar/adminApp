@@ -73,6 +73,11 @@ export class ModalRestoActivityPage {
   dismiss() {
     this.viewCtrl.dismiss();
   }
+  goToOrders(order){
+    let data = {  'goToOrders': true, 'order': order};
+    
+    this.viewCtrl.dismiss(data);
+  }
 
 
 }

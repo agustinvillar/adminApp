@@ -370,4 +370,8 @@ export class RestoActivityPage {
     document.documentElement.style
       .setProperty('--dividend', this.resValue + '');
   }
+
+  goToOrders(order){
+    this.nav.push(OrderPage, {order:order});
+  }
 }
