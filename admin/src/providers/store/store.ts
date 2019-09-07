@@ -22,8 +22,8 @@ export class StoreProvider {
   private currentStore: Store;
   stores: Observable<Store[]>;
 
-  constructor(public afs: AngularFirestore,public itemProvider: ItemProvider , public alertCtrl: AlertController,
-    public events:Events) {
+  constructor(public afs: AngularFirestore, public itemProvider: ItemProvider, public alertCtrl: AlertController,
+    public events: Events) {
     this.storesCollection = afs.collection<Store>('stores');
     this.stores = this.storesCollection.valueChanges();
   }
@@ -33,7 +33,7 @@ export class StoreProvider {
       return actions.map(a => {
         const data = a.payload.doc.data() as Store;
         const id = a.payload.doc.id;
-        return {id, ...data};
+        return { id, ...data };
       });
     });
   }
@@ -41,22 +41,22 @@ export class StoreProvider {
   init(storeId, isSuperUser) {
     this.storeId = storeId;
     let sub = this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
-      this.events.publish('GotStore',store);
+      this.events.publish('GotStore', store);
       sub.unsubscribe();
     });
     this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
-      store.id  = storeId;
+      store.id = storeId;
       this.setCurrent(store);
-      this.events.publish('StoreUpdated',store);
-    //   if (isSuperUser){
-    //     let alert = this.alertCtrl.create({
-    //       title: 'Hola Super Admin',
-    //       subTitle: 'Ingresaste a la configuración de ' + store.name,
-    //       buttons: ['OK']
-    //     });
-    //     alert.present();
-    // }
-  });
+      this.events.publish('StoreUpdated', store);
+      //   if (isSuperUser){
+      //     let alert = this.alertCtrl.create({
+      //       title: 'Hola Super Admin',
+      //       subTitle: 'Ingresaste a la configuración de ' + store.name,
+      //       buttons: ['OK']
+      //     });
+      //     alert.present();
+      // }
+    });
   }
 
   add(store: Store) {
@@ -64,7 +64,7 @@ export class StoreProvider {
     return this.storesCollection.add(store);
   }
 
-  addCategoryStore(categoryStore: CategoryStore){
+  addCategoryStore(categoryStore: CategoryStore) {
 
     categoryStore.storeId = this.storeId;
     let store = this.currentStore;
@@ -72,36 +72,35 @@ export class StoreProvider {
     return this.afs.doc('stores/' + store.id).update(store);
   }
 
-  getCategories(){
+  getCategories() {
     return this.currentStore.categoryStore;
   }
 
-  getTables(){
+  getTables() {
     return this.currentStore.tables;
   }
-  getPromotions(){
+  getPromotions() {
     return this.currentStore.promotions;
   }
-  getFreeTables(){
+  getFreeTables() {
     let tables = [];
-    for (let i = 0; i < this.currentStore.tables.length; i++)
-    {
-      if (!this.currentStore.tables[i].isBusy){
+    for (let i = 0; i < this.currentStore.tables.length; i++) {
+      if (!this.currentStore.tables[i].isBusy) {
         tables.push(this.currentStore.tables[i].numberId);
       }
     }
-   return tables;
+    return tables;
   }
 
-  addTable(table: Table){
+  addTable(table: Table) {
     this.currentStore.updatedAt = Date.now();
-    table.qrCode = btoa(this.currentStore.id +"_"+ table.numberId+"_"+false);
+    table.qrCode = btoa(this.currentStore.id + "_" + table.numberId + "_" + false);
     this.currentStore.tables.push(table);
-    this.currentStore.tables.sort((n1,n2) => n1.numberId - n2.numberId);
+    this.currentStore.tables.sort((n1, n2) => n1.numberId - n2.numberId);
     return this.update(this.currentStore);
   }
-  
-  addPromotion(promotion: Promotions){
+
+  addPromotion(promotion: Promotions) {
     promotion.id = Date.now();
     this.currentStore.updatedAt = Date.now();
     this.currentStore.promotions.push(promotion);
@@ -109,12 +108,12 @@ export class StoreProvider {
     return this.update(this.currentStore);
   }
 
-  categoryExists(category: CategoryStore){
+  categoryExists(category: CategoryStore) {
     return this.currentStore.categoryStore.find(e => e.name === category.name)
   }
 
-  addItem(category: CategoryStore, item: Item){
-    if (!this.categoryExists(category)){
+  addItem(category: CategoryStore, item: Item) {
+    if (!this.categoryExists(category)) {
 
       this.addCategoryStore(category);
     }
@@ -123,49 +122,49 @@ export class StoreProvider {
     this.itemProvider.add(item);
   }
 
-  removeTable(table: Table){
+  removeTable(table: Table) {
     this.currentStore.updatedAt = Date.now();
     let removeIndex = this.currentStore.tables.map(function(table) { return table.numberId; })
-    .indexOf(table.numberId);
+      .indexOf(table.numberId);
     this.currentStore.tables.splice(removeIndex, 1);
-    this.currentStore.tables.sort((n1,n2) => n1.numberId - n2.numberId);
+    this.currentStore.tables.sort((n1, n2) => n1.numberId - n2.numberId);
     return this.update(this.currentStore);
   }
 
-  removePromotion(promotion: Promotions){
-    if(this.currentStore.promotions.length < 2){
+  removePromotion(promotion: Promotions) {
+    if (this.currentStore.promotions.length < 2) {
       this.currentStore.updatedAt = Date.now();
       let removeIndex = this.currentStore.promotions.map(function(promotion) { return promotion.id; })
-      .indexOf(promotion.id);
+        .indexOf(promotion.id);
       this.currentStore.promotions.splice(removeIndex, 1);
       this.currentStore.hasActivePromotions = false;
       return this.update(this.currentStore);
     }
-    else{
-    this.currentStore.updatedAt = Date.now();
-    let removeIndex = this.currentStore.promotions.map(function(promotion) { return promotion.id; })
-    .indexOf(promotion.id);
-    this.currentStore.promotions.splice(removeIndex, 1);
-    return this.update(this.currentStore);
-  }
+    else {
+      this.currentStore.updatedAt = Date.now();
+      let removeIndex = this.currentStore.promotions.map(function(promotion) { return promotion.id; })
+        .indexOf(promotion.id);
+      this.currentStore.promotions.splice(removeIndex, 1);
+      return this.update(this.currentStore);
+    }
   }
 
-  updateTable(table: Table){
+  updateTable(table: Table) {
     this.currentStore.updatedAt = Date.now();
     this.currentStore.tables = this.currentStore.tables.filter(obj => obj.numberId !== table.numberId);
     this.currentStore.tables.push(table);
-    this.currentStore.tables.sort((n1,n2) => n1.numberId - n2.numberId);
+    this.currentStore.tables.sort((n1, n2) => n1.numberId - n2.numberId);
     return this.update(this.currentStore);
   }
-  
-  updatePromotion(promotion: Promotions){
+
+  updatePromotion(promotion: Promotions) {
     this.currentStore.updatedAt = Date.now();
     this.currentStore.promotions = this.currentStore.promotions.filter(obj => obj.id !== promotion.id);
     this.currentStore.promotions.push(promotion);
     return this.update(this.currentStore);
   }
 
-  removeCategory(category: CategoryStore){
+  removeCategory(category: CategoryStore) {
     this.currentStore.categoryStore = this.currentStore.categoryStore.filter(obj => obj.categoryId !== category.categoryId);
     return this.update(this.currentStore);
   }
@@ -173,12 +172,12 @@ export class StoreProvider {
   update(store: Store) {
     store.updatedAt = Date.now();
     store.isEditing = true;
-    if(store.closedDays){
+    if (store.closedDays) {
       store.closedDays = JSON.parse(JSON.stringify(store.closedDays));
     }
     return this.afs.doc('stores/' + store.id).update(store);
   }
-  updateTableNotification(store:Store, tableNum:number){
+  updateTableNotification(store: Store, tableNum: number) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -187,64 +186,63 @@ export class StoreProvider {
           let store = doc.data();
           store.tables[tableNum - 1].notification = false;
           t.update(documentReference.ref, {
-            updatedAt:Date.now(),
+            updatedAt: Date.now(),
             tables: store.tables,
           });
         });
     }).then(res => {
-    
+
     },
       err => {
         throw err;
       });
   }
 
-  updateCategoryStore(store: Store){
+  updateCategoryStore(store: Store) {
     return this.afs.doc('stores/' + store.id).update({
       categoryStore: store.categoryStore
     });
   }
 
-  resolvePending(pendingMov){
-    const documentReference = this.afs.doc<Store>('store?' + this.currentStore.id);
+  resolvePending(pendingMov) {
+    const documentReference = this.afs.doc<Store>('stores/' + pendingMov.storeId);
     // running the transaction
-       firebase.firestore().runTransaction(t => {
-                      // returning the transaction function
-        return t.get(documentReference.ref)
-          .then(doc => {
-             const store = doc.data();
-             let pendingFam = store.pendingFamilies.filter((fam) => {
-               return fam.id != pendingMov.id;
-             });
-             pendingFam.
-             pendingFam.push(pendingMov);
-             t.update(documentReference.ref, {
-                pendingFamilies:pendingFam
-              });
-           });
+    firebase.firestore().runTransaction(t => {
+      // returning the transaction function
+      return t.get(documentReference.ref)
+        .then(doc => {
+          const store = doc.data();
+          let pendingFam = store.pendingFamilies.filter((fam) => {
+            return fam.id != pendingMov.id;
+          });
+          pendingFam.push(pendingMov);
+          t.update(documentReference.ref, {
+            pendingFamilies: pendingFam
+          });
+        });
     }).then(res => {
     },
-    err => {
-    console.error(err)}
+      err => {
+        console.error(err)
+      }
     );
-}
-
-  setStoreAvailability(available: boolean) {
-      this.currentStore.hasAvailability = available
-      return this.afs.doc('stores/' + this.currentStore.id).update(this.currentStore);
   }
 
-  checkStoreAvailability(){
+  setStoreAvailability(available: boolean) {
+    this.currentStore.hasAvailability = available
+    return this.afs.doc('stores/' + this.currentStore.id).update(this.currentStore);
+  }
+
+  checkStoreAvailability() {
     let hasAvailability = false;
-    for (let i = 0; i < this.currentStore.tables.length; i++)
-    {
-      if (!this.currentStore.tables[i].isBusy){
+    for (let i = 0; i < this.currentStore.tables.length; i++) {
+      if (!this.currentStore.tables[i].isBusy) {
         hasAvailability = true;
       }
     }
     this.setStoreAvailability(hasAvailability);
   }
-  
+
   setCurrent(store: Store) {
     this.currentStore = store;
   }

@@ -41,12 +41,9 @@
   <h5 style="font-size: 1.1em; color: primary;">Pedidos</h5>
   <ion-list>
     <div *ngFor="let tableOpening of tableOpeningFamily.tableOpeningsDetails; let i = index">
-
-      <ion-item *ngIf="tableOpeningFamily.tableOpeningsDetails[i].orders.length>0">
-        <div class="userName">
-          <h5 style="font-size: 1.1em; color: primary;">{{tableOpening.userName}}:</h5> 
+      <ion-item *ngIf="tableOpeningFamily.tableOpeningsDetails[i].orders.length>0">      
           <ion-checkbox *ngIf="fromPending" [(ngModel)]="tableOpeningFamily.tableOpeningsDetails[i].morose"></ion-checkbox>
-        </div>
+          <ion-label  style="color: primary;">{{tableOpening.userName}}:</ion-label>
       </ion-item>
       <div *ngFor="let order of tableOpening.orders">
         <ion-item (click)="goToOrders(order)">

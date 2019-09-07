@@ -55,7 +55,6 @@ export class PendingTablesPage {
             }
             this.events.unsubscribe('GotAllTableMovementsFromFamily');
             if (flag) {
-              family.tableOpeningsDetails = tableOpenings;
               this.pendingTables.push(family);
             }
           }

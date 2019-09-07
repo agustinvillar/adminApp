@@ -12,7 +12,7 @@
       <ion-content padding>
             <div class="card white-bg"  margin-top *ngIf="pendingTables">
             <ion-list *ngFor="let movement of pendingTables" >
-            <ion-item  *ngIf="movement.closed" style="background-color:#d02c39;" (click)="viewMovement(movement)">
+            <ion-item  *ngIf="movement.closed && movement.pending" style="background-color:#d02c39;" (click)="viewMovement(movement)">
               <div >
                 <div class="pull-left">
                   <h3 style ="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement.tableNumberId }} &bull; </h3>
@@ -44,7 +44,7 @@
               </div> -->
           
             </ion-item>
-            <ion-item  *ngIf="!movement.closed" style="background-color:#6F9373;" (click)="viewMovement(movement)">
+            <ion-item  *ngIf="!movement.closed && movement.pending" style="background-color:#6F9373;" (click)="viewMovement(movement)">
               <div >
                 <div class="pull-left">
                   <h3 style ="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement.tableNumberId }} &bull; </h3>
