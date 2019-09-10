@@ -79,7 +79,9 @@ export class PromotionsdetailPage {
   }
 
   chooseFile() {
-    document.getElementById('promotion-thumb').click();
+    if(this.promotion.status == 'Rechazada' || this.promotion.status == 'porAprobar'){
+      document.getElementById('promotion-thumb').click();
+    }
   }
   upload() {
     // Create a root reference
