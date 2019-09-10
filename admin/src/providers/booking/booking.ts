@@ -153,11 +153,10 @@ deleteBooking(bookingId) {
       }
     
     while(dateEndTime.diff(currentTime, 'minutes', true)>intervalLengthMinutes){
-        let nextTime = currentTime.add(intervalLengthMinutes, "minutes");
-        this.intervals.push({
-            time: currentTime.format("HH:mm"),
-        });
-        currentTime = nextTime;
+      this.intervals.push({
+        time: currentTime.format("HH:mm"),
+      });
+      currentTime =  currentTime.add(intervalLengthMinutes, "minutes");
     }
     return this.intervals;
   }
@@ -175,7 +174,16 @@ deleteBooking(bookingId) {
     }
     let posStart= Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
     let posEnd = Math.ceil(posStart + amountOfIntervals);
-    let flag = true;
+    //If the intervals are split by a day, notify that the next day has to be updated too
+    if(posEnd>this.intervals.length){
+      let missing = posEnd - this.intervals.length;
+      this.getNextDayCalendar(cal);
+      this.events.subscribe("FoundNextCale", (nextCale) => {
+        let intervals2 = this.getIntervalsToUpdate(store,"00:00",nextCale,updateOrCancel, missing);
+        this.events.publish("SecondIntervalToUpdate",{intervals:intervals2,calendar:nextCale});
+        this.events.unsubscribe("FoundNextCale");
+      });
+    }
     if((this.firstArrayLenght && (posEnd<this.firstArrayLenght || posStart > this.firstArrayLenght)) || !this.firstArrayLenght){
       for(let i = posStart; i<posEnd; i++){
         if(updateOrCancel){
@@ -188,16 +196,9 @@ deleteBooking(bookingId) {
           cal.intervals[i].qty++;
         }
       }
-      if(posEnd>this.intervals.length){
-        let missing = posEnd - this.intervals.length;
-        this.getNextDayCalendar(cal);
-        this.events.subscribe("FoundNextCale", (nextCale) => {
-          this.getIntervalsToUpdate(store,"00:00",nextCale,updateOrCancel, missing);
-          this.events.unsubscribe("FoundNextCale");
-        });
-      }else{
-        return cal.intervals;
-      }
+      return cal.intervals;
+    }else{
+      return false;
     }
   }
 
@@ -219,7 +220,7 @@ deleteBooking(bookingId) {
     let timeArray = time.split(":");
     let timehour= Number(timeArray[0]);
     let timeMinutes = Number(timeArray[1]);
-    if(timeMinutes==0){
+    if(timeMinutes==0 && timehour!=0){
       timeMinutes = 45;
       timehour--;
     }else{
@@ -272,39 +273,33 @@ deleteBooking(bookingId) {
       return -1;
   }
 
-  getIfTimeFits(store,time,cal,full){
+  getIfTimeFits(store,time,cal,cal2,full){
     this.calculateIntervals(store);
     if(!store.stay || store.stay<=0){
       store.stay = 30;
     }
     let amountOfIntervals;
+    let posStart;
     if(!full){
+      posStart = Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
       amountOfIntervals = (store.stay/15);
     }else{
+      posStart = 0;
       amountOfIntervals = full;
     }
-    let posStart= Math.ceil(this.evaluateIntervalCaseReturnPos(store,time));
-
     if(posStart){
       let posEnd =  Math.ceil(posStart + amountOfIntervals);
       let flag = true;
-      
       if((this.firstArrayLenght && (posEnd<this.firstArrayLenght || posStart > this.firstArrayLenght)) || !this.firstArrayLenght){
         for(let i = posStart; i<posEnd; i++){
-          if(!cal.intervals[i] || cal.intervals[i].qty<=0){
+          if(i==(this.intervals.length-1) && i<(this.intervals.length)){
+            let missing = posEnd - this.intervals.length-1;
+            return this.getIfTimeFits(store,"00:00",cal2,null,missing);
+          }else if((cal.intervals[i]==undefined || cal.intervals[i].qty<=0)){
             return false;
           }
         }
-        if(posEnd>this.intervals.length){
-          let missing = posEnd - this.intervals.length;
-          this.getNextDayCalendar(cal);
-          this.events.subscribe("FoundNextCale", (nextCale) => {
-            this.getIfTimeFits(store,"00:00",nextCale,missing);
-            this.events.unsubscribe("FoundNextCale");
-          });
-        }else{
-          return true;
-        }
+        return true;
       }
     }
     return false;

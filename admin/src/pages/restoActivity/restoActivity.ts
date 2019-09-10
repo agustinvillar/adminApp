@@ -128,17 +128,33 @@ export class RestoActivityPage {
               let month = date.month() + 1;
               let tables = this.storeProvider.getTables();
               this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, tables[this.changeTableNum - 1].capacity).take(1).subscribe(cal => {
-                let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0], false);
+                this.bookingProvider.getNextDayCalendar(cal[0]);
+                this.events.subscribe("FoundNextCale", (nextCale) => {
+                  let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0],nextCale,false);
                 if (fits) {
                   let updateIntervals = tables[this.changeTableNum - 1].capacity != tables[this.selectedMovement.tableNumberId - 1].capacity
                   if (updateIntervals) {
                     let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), cal[0], true, false);
+                    let intervals3;
+                    this.events.subscribe("SecondIntervalToUpdate",(int3) => {
+                    intervals3 = int3;
+                    this.events.unsubscribe("SecondIntervalToUpdate");
                     this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, tables[this.selectedMovement.tableNumberId - 1].capacity).take(1).subscribe(cal2 => {
                       let intervals2 = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), cal2[0], false, false);
+                      let intervals4;
+                      this.events.subscribe("SecondIntervalToUpdate",(int4) => {
+                        intervals4 = int4;
+                        this.events.unsubscribe("SecondIntervalToUpdate");
                       if (intervals && intervals2) {
                         try {
                           this.commonCodeProvider.occuppyTransaction(cal[0], date, this.store, this.changeTableNum, this.selectedMovement.tableNumberId, true, updateIntervals)
                           this.events.subscribe("changeTableTransaction", r => {
+                            if(intervals3 && intervals3.intervals && intervals3.intervals.length >0){
+                              this.bookingProvider.updateCalendarIntervals(intervals3.calendar, intervals3.intervals);
+                            }
+                            if(intervals4 && intervals4.intervals && intervals4.intervals.length >0){
+                              this.bookingProvider.updateCalendarIntervals(intervals4.calendar, intervals4.intervals);
+                            }
                             this.bookingProvider.updateCalendarIntervals(cal[0], intervals);
                             this.bookingProvider.updateCalendarIntervals(cal2[0], intervals2).then(res => {
                               this.selectedMovement.tableNumberId = this.changeTableNum;
@@ -170,6 +186,8 @@ export class RestoActivityPage {
                         alert.present();
                       }
                     });
+                    });
+                  });
                   } else {
                     this.commonCodeProvider.occuppyTransaction(cal[0], date, this.store, this.changeTableNum, this.selectedMovement.tableNumberId, true, false);
                     this.selectedMovement.tableNumberId = this.changeTableNum;
@@ -192,6 +210,8 @@ export class RestoActivityPage {
                   });
                   alert.present();
                 }
+                this.events.unsubscribe("FoundNextCale");
+               });
               });
             }
           }
@@ -230,10 +250,20 @@ export class RestoActivityPage {
     let month = date.month() + 1;
     let table = this.selectedTable;
     this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, table.capacity).take(1).subscribe(cal => {
-      let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0], false);
+      this.bookingProvider.getNextDayCalendar(cal[0]);
+      this.events.subscribe("FoundNextCale", (nextCale) => {
+
+      let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0],nextCale, false);
       if (fits || open) {
         this.commonCodeProvider.occuppyTransaction(cal[0], date, this.store, table.numberId, null, !open, true).then(res => {
+          this.events.subscribe("SecondIntervalToUpdate",(int) => {
+            let secondInt = int;
+            this.events.unsubscribe("SecondIntervalToUpdate");
+
           let intervals = this.bookingProvider.getIntervalsToUpdate(this.store, date.format("HH:mm"), cal[0], !open, false);
+          if(secondInt && secondInt.intervals && secondInt.intervals.length>0){
+            this.bookingProvider.updateCalendarIntervals(secondInt.calendar, secondInt.intervals);
+          }
           this.bookingProvider.updateCalendarIntervals(cal[0], intervals);
           let toast = this.toastCtrl.create({
             message: 'Cambios Guardados!',
@@ -242,6 +272,7 @@ export class RestoActivityPage {
           });
           toast.present();
           table.isBusy = !open;
+          });
         });
       } else {
         let alert = this.alertCtrl.create({
@@ -249,6 +280,7 @@ export class RestoActivityPage {
           buttons: ['OK']
         });
       }
+    });
     });
   }
   takeTable() {
