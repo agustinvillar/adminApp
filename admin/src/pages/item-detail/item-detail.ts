@@ -61,6 +61,9 @@ export class ItemDetailPage {
         this.isFromCategoryCreated = true;
         this.item.category = this.categoryStore.name;
       }
+      else{
+         this.categoryStore = this.storeProvider.defaultcategoryStore;
+      }
       this.totalCategories = navParams.get('categorys');
     }
 
