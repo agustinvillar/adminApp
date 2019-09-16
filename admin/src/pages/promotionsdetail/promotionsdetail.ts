@@ -29,6 +29,7 @@ export class PromotionsdetailPage {
   displayedDate : any;
   selectedDate : any;
   selectedDate2: any;
+  moment: any = moment();
   today: string = moment(moment.now()).format('DD [de] MMM [de] YYYY');
   nextMonth:string;
   defaultPromotion: Promotions ={
@@ -54,7 +55,7 @@ export class PromotionsdetailPage {
         this.isEditing = true;
         this.promotion = navParams.get('promotion');
         this.promotions = null;
-        let today = moment();;
+        let today = moment();
         let currentYear = today.year();
         let currentMonth = today.month()+1;
         let nextMonth = currentMonth+1;
@@ -169,20 +170,21 @@ export class PromotionsdetailPage {
   calculateOpenDays(store:Store){
     let today = moment();
     let daysLength =moment().daysInMonth();
+    let todayNum = today.date();
     let currentYear = today.year();
     let currentMonth = today.month()+1;
     let nextMonth = currentMonth+1;
     this._daysConfig = [];
     let firstDayNextmonth = moment(currentYear+"-"+nextMonth+"-"+1);
     let daysLengthNextMonth= firstDayNextmonth.daysInMonth();
-    this.generateDaysArrayForMonth(currentYear,currentMonth,daysLength,store.closedDays);
-    this.generateDaysArrayForMonth(currentYear,nextMonth,daysLengthNextMonth,store.closedDays);
+    this.generateDaysArrayForMonth(currentYear,currentMonth,daysLength,store.closedDays,todayNum);
+    this.generateDaysArrayForMonth(currentYear,nextMonth,daysLengthNextMonth,store.closedDays, 1);
   }
-  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays = this.store.closedDays){
+  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays = this.store.closedDays, startDay){
     let currentDay;
     let flag = true;
 
-    for(var i = 1; i<=monthLength;i++){
+    for(var i = startDay; i<=monthLength;i++){
       let date = moment(currentYear+"-"+currentMonth+"-"+i+'08:00', 'YYYY-MM-DD HH:mm').toDate();
         if(closedDays && closedDays.length>0){
           for(let day of closedDays){
@@ -227,10 +229,12 @@ export class PromotionsdetailPage {
   }
   openCalendar() {
     this.calculateOpenDays(this.store);
+    let today = new Date();
+    today.setDate(today.getDate() + 3);
     const options: CalendarModalOptions = {
       monthFormat: 'MMM YYYY',
       weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
-      weekStart: 1,
+      weekStart: 0,
       defaultDate: null,
       daysConfig: this._daysConfig,
       title: "Elige el día",
