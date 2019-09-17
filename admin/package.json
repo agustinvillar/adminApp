@@ -55,6 +55,7 @@
     "ion2-calendar": "^2.2.0",
     "ionic-angular": "3.9.2",
     "ionic-plugin-keyboard": "^2.2.1",
+    "ionic-selectable": "^3.4.0",
     "ionicons": "3.0.0",
     "moment": "^2.24.0",
     "ng2-charts": "^1.5.0",

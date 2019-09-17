@@ -2,6 +2,7 @@ import { SearchPage } from './../pages/search/search';
 import { NgModule } from '@angular/core';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
+import { IonicSelectableModule } from 'ionic-selectable';
 import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -153,6 +154,7 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
   ],
   imports: [
     BrowserModule,
+    IonicSelectableModule,
     HttpModule,
     HttpClientModule,
     IonicModule.forRoot(MyApp),
