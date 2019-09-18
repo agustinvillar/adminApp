@@ -110,26 +110,7 @@ export class TablesDetailPage {
     }
      
     if (this.isEditing) {
-        if(this.table.isBusy){
-          let date = moment();
-          let day = date.date();
-          let month = date.month()+1;
-          this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month,this.table.capacity).take(1).subscribe(cal => {
-            this.bookingProvider.getNextDayCalendar(cal[0]);
-            this.events.subscribe("FoundNextCale", (nextCale) => {
-              let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0],nextCale,false);
-              if (fits) {
-                  this.commonCodeProvider.occuppyTransaction(cal[0],date,this.store,this.table.numberId,null,true,true);
-              }else{
-                let alert = this.alertCtrl.create({
-                  message: "Hay una reserva para esta mesa, no puede ocuparla",
-                  buttons: ['OK']
-                });
-              }
-              this.events.unsubscribe("FoundNextCale");
-            });
-          });
-        }
+       
       if (this.checkAvailability){
         //va a chequear la disponibilidad
 
