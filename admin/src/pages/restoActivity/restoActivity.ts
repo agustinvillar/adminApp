@@ -307,7 +307,7 @@ export class RestoActivityPage {
             } else {
               //TIME IS NOT SPLIT
               this.bookingProvider.bookingTransactionSingle(this.store, time, cal[0].id, cal[0], cal2[0], false, !open).then(res => {
-                this.commonCodeProvider.occuppyTransaction(this.store, this.changeTableNum, this.selectedMovement.tableNumberId, !open).then(res => {
+                this.commonCodeProvider.occuppyTransaction(this.store, table.numberId, null, !open).then(res => {
                   let toast = this.toastCtrl.create({
                     message: 'Cambios Guardados!',
                     duration: 3000,
@@ -332,7 +332,7 @@ export class RestoActivityPage {
         });
       });
     } else {
-      this.commonCodeProvider.occuppyTransaction(this.store, this.changeTableNum, this.selectedMovement.tableNumberId, !open).then(res => {
+      this.commonCodeProvider.occuppyTransaction(this.store, table.numberId, null, !open).then(res => {
         let toast = this.toastCtrl.create({
           message: 'Cambios Guardados!',
           duration: 3000,
