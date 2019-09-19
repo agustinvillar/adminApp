@@ -70,7 +70,7 @@ export class Store {
   isEditing?:boolean;
   takeAwayMargin?: number;
   inProduction?:boolean;
-  delySoft?:boolean;
+  softIntegration?:boolean;
 
   constructor() {
   }

@@ -96,7 +96,7 @@ export class SettingPage {
       takeAwayMargin: new FormControl(this.restaurant.takeAwayMargin, Validators.compose([Validators.required])),
       cutlery: new FormControl(this.restaurant.cutlery),
       secondShift: new FormControl(this.restaurant.secondShift),
-      delySoft: new FormControl(this.restaurant.delySoft),
+      softIntegration: new FormControl(this.restaurant.softIntegration),
       isResto: new FormControl(this.restaurant.isResto),
       isCeliac: new FormControl(this.restaurant.isCeliac),
       closedDay: new FormControl(this.restaurant.closedDay),
@@ -229,7 +229,7 @@ export class SettingPage {
       this.restaurant.phone = controls.phone.value;
       this.restaurant.closes = controls.closes.value;
       this.restaurant.cutlery = controls.cutlery.value;
-      this.restaurant.delySoft = controls.delySoft.value;
+      this.restaurant.softIntegration = controls.softIntegration.value;
       this.restaurant.isResto = controls.isResto.value;
       this.restaurant.address = controls.address.value;
       this.restaurant.isCeliac = controls.isCeliac.value;
