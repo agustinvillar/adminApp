@@ -19,6 +19,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import * as moment from 'moment';
 import { ModalLogPage } from '../modalLog/modalLog';
 import { timeout } from 'rxjs/operators';
+import Swal from 'sweetalert2'
 
 /*
  Generated class for the LoginPage page.
