@@ -86,7 +86,7 @@ export class CommonCodeProvider {
     return (resultOpen > 0 && resultEnd > 0) || (resultOpen2 > 0 && resultEnd2 > 0);
   }
 
-  occuppyTransaction(calendar: BookingsCalendar, date, pstore, tableNum,tableNum2, busy, updateIntervals) {
+  occuppyTransaction(pstore, tableNum,tableNum2, busy) {
     const documentReference = this.afs.doc<Store>('stores/' + pstore.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -111,9 +111,7 @@ export class CommonCodeProvider {
           });
         });
     }).then(res => {
-      if(updateIntervals){
-        this.events.publish("changeTableTransaction");
-      }
+     
     },
       err => {
         throw err;

@@ -108,6 +108,7 @@ export class SettingPage {
       publicInPlace: new FormControl(this.restaurant.publicInPlace),
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       disableBookings: new FormControl(this.restaurant.disableBookings),
+      penaltyFee: new FormControl(this.restaurant.penaltyFee, Validators.compose([this.numberValidator()])),
     });
     this.toggleCutlery();
     this.toggleSecondTime();
@@ -250,6 +251,7 @@ export class SettingPage {
       this.restaurant.secondShift = controls.secondShift.value;
       this.restaurant.secondOpen = controls.secondOpen.value;
       this.restaurant.secondCloses = controls.secondCloses.value;
+      this.restaurant.penaltyFee = controls.penaltyFee.value;
 
       if (!controls.closedDay.value)
         this.restaurant.closedDay = [];
@@ -579,6 +581,14 @@ checkDays(){
       this.restaurant.takeAwayMargin = parseInt(number);
       if (this.restaurant.takeAwayMargin > 60) {
         this.restaurant.takeAwayMargin = 60;
+      }
+    }
+  }
+  setMaxPF(penaltyFee){
+    if (penaltyFee){
+      this.restaurant.penaltyFee = parseInt(penaltyFee);
+      if(this.restaurant.penaltyFee > 300){
+        this.restaurant.penaltyFee = 300;
       }
     }
   }
