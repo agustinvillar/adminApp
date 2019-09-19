@@ -4,6 +4,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { adminstatus } from '../../models/adminstatus';
 import { api } from '../../app/app.module';
 import { Events } from 'ionic-angular';
+import { TypeOfUser } from '../../models/typeOfUser';
 
 /*
   Generated class for the SettingProvider provider.
@@ -17,6 +18,7 @@ export enum BillingAutorization {
   NOT_CONNECTION = 1,
   AUTORIZATION_OK = 2,
   AUTORIZATION_DENIED = 3
+
 }
 
 
@@ -55,5 +57,9 @@ export class SettingProvider {
   
   adminStatus2(){
     return this.afs.collection('settings').doc<adminstatus>('PlatformStatus').valueChanges();
+  }
+
+  getUserTypes(){
+    return this.afs.collection('settings').doc<TypeOfUser>('typesOfRestoUsers').valueChanges();
   }
 }

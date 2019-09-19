@@ -22,7 +22,6 @@ export class CommonCodeProvider {
 
   checkIfTodayIsClosedDayCalendar(store) {
     let now = moment();
-    let dif;
     if (store.closedDays && store.closedDays.length != 0) {
       for (let mom of store.closedDays) {
         if (now.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")) {

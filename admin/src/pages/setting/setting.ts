@@ -11,7 +11,6 @@ import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import { PreviewRestoModalPage } from "../previewRestoModal/previewRestoModal";
 import Swal from 'sweetalert2';
-declare let swal: any;
 import { FormGroup } from '@angular/forms';
 import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';
@@ -42,7 +41,7 @@ export class SettingPage {
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
 
-  constructor(public nav: NavController, public toastCtrl: ToastController, private geolocation: Geolocation,
+  constructor(public nav: NavController, public toastCtrl: ToastController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
     public formBuilder: FormBuilder, public alertCtrl: AlertController,public modalController: ModalController,public http : HttpClient, public settingProvider : SettingProvider) {
       events.subscribe('restostatus', (restostatus) =>{
@@ -465,25 +464,24 @@ export class SettingPage {
     }
 
   }
-
-  checkDays() {
-    if (this.restaurant.closedDay.length == 7) {
-      console.log("helloooo");
-      Swal({
-        title: '<strong>Error en dias de cierre</strong>',
-        type: 'error',
-        html: 'No se pueden seleccionar todos los dias de la semana!. Por favor modifique los parametros' +
-          '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
-      let btn = document.getElementById("btnAccept");
-      btn.addEventListener("click", (e: Event) => {
-        Swal.close();
-      });
-    }
+checkDays(){
+  if(this.settingsForm.controls.closedDay.value.length == 7){
+    Swal({
+      title: '<strong>Error en dias de cierre</strong>',
+      type: 'error',
+      html:'No se pueden seleccionar todos los dias de la semana!. Por favor modifique los parametros'+
+      '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnAccept");
+    btn.addEventListener("click", (e:Event) => {
+      Swal.close();
+    });
   }
-  validateDates() {
+}
+
+  validateDates(){
     if (!this.restaurant.open24Hours) {
       if (this.restaurant.secondShift) {
         let firstOpen = this.restaurant.open;

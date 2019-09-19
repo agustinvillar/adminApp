@@ -10,13 +10,8 @@ import { OrderPage } from '../order/order';
 import { Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
-import Swal from 'sweetalert2';
-declare let swal: any;
 import { mercadoPago } from '../../app/app.module';
-import { TablesPage } from '../tables/tables';
 import { Table } from '../../models/table';
-import { ModalBookingPage } from '../modalBooking/modalBooking';
-import { Bookings } from '../../models/bookings';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { StoreProvider } from '../../providers/store/store';
 import { User } from '../../models/user';
@@ -24,6 +19,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import * as moment from 'moment';
 import { ModalLogPage } from '../modalLog/modalLog';
 import { timeout } from 'rxjs/operators';
+import Swal from 'sweetalert2'
 
 /*
  Generated class for the LoginPage page.

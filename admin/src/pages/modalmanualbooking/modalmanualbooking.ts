@@ -5,7 +5,6 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import moment from 'moment';
 import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
 import Swal from 'sweetalert2';
-declare let swal: any;
 import { BookingsCalendar } from '../../models/bookingsCalendar';
 import * as firebase from 'firebase';
 import { Store } from '../../models/store';
