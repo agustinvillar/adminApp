@@ -24,10 +24,10 @@ export class ModalBookingPage {
   booking: Bookings;
   bookingTable: any;
   manualBooking: boolean;
-  store:Store;
+  store: Store;
 
   constructor(public afs: AngularFirestore, public viewCtrl: ViewController, public navParams: NavParams,
-    public alertCtrl: AlertController, public bookingProvider: BookingProvider, public storeProvider:StoreProvider) {
+    public alertCtrl: AlertController, public bookingProvider: BookingProvider, public storeProvider: StoreProvider) {
     this.booking = navParams.get('booking');
     this.manualBooking = this.booking.manualBooking;
     this.store = this.storeProvider.getCurrent();
@@ -65,37 +65,37 @@ export class ModalBookingPage {
 
   }
 
- cancelBookingTransaction(booking){
-  let date = moment(booking.bookingDate, "YYYY-MM-DD HH:mm");
-  let day = date.date();
-  let month = date.month()+1;
-  if(!this.store.isEditing){
-  this.storeProvider.get(booking.store.id).take(1).subscribe(store => {
-    this.bookingProvider.getBookingCalendarForDay(store.id, day, month, booking.guestQuantity).take(1).subscribe(cal => {
-      this.bookingProvider.getNextDayCalendar(cal[0]).take(1).subscribe(cal2 => {
-        if (this.bookingProvider.getIfTimeFits(store,booking.bookingHour, cal[0], cal2[0],false,false)) {
-          if (this.bookingProvider.getTimeFitsSplit()){
-            let miss = this.bookingProvider.getMissing();
-            this.bookingProvider.bookingTransactionSingle(store,booking.bookingHour,cal[0].id, cal[0], cal2[0],false,false);
-            this.bookingProvider.bookingTransactionSingle(store, booking.bookingHour,cal2[0].id, cal[0], cal2[0],miss,false);
-          }else{
-            this.bookingProvider.bookingTransactionSingle(store, booking.bookingHour,cal[0].id, cal[0], false,false,false);
-          }
-          booking.bookingState = 'cancelada';
-          this.bookingProvider.cancelBooking(this.booking.id);
-        }
+  cancelBookingTransaction(booking) {
+    let date = moment(booking.bookingDate, "YYYY-MM-DD HH:mm");
+    let day = date.date();
+    let month = date.month() + 1;
+    if (!this.store.isEditing) {
+      this.storeProvider.get(booking.store.id).take(1).subscribe(store => {
+        this.bookingProvider.getBookingCalendarForDay(store.id, day, month, booking.guestQuantity).take(1).subscribe(cal => {
+          this.bookingProvider.getNextDayCalendar(cal[0]).take(1).subscribe(cal2 => {
+            if (this.bookingProvider.getIfTimeFits(store, booking.bookingHour, cal[0], cal2[0], false, false)) {
+              if (this.bookingProvider.getTimeFitsSplit()) {
+                let miss = this.bookingProvider.getMissing();
+                this.bookingProvider.bookingTransactionSingle(store, booking.bookingHour, cal[0].id, cal[0], cal2[0], false, false);
+                this.bookingProvider.bookingTransactionSingle(store, booking.bookingHour, cal2[0].id, cal[0], cal2[0], miss, false);
+              } else {
+                this.bookingProvider.bookingTransactionSingle(store, booking.bookingHour, cal[0].id, cal[0], false, false, false);
+              }
+              booking.bookingState = 'cancelada';
+              this.bookingProvider.cancelBooking(this.booking.id);
+            }
+          });
+        });
+      })
+    } else {
+      let alert = this.alertCtrl.create({
+        title: 'Restuarante en edicion',
+        message: 'Espere un minuto e intente cancelar de nuevo',
+        buttons: ['OK']
       });
-    });
-  })
-}else{
-  let alert = this.alertCtrl.create({
-    title: 'Restuarante en edicion',
-      message: 'Espere un minuto e intente cancelar de nuevo',
-      buttons: ['OK']
-    });
-    return alert.present();
-}
-}
+      return alert.present();
+    }
+  }
 
   // change status to preparando
   eraseBooking() {
