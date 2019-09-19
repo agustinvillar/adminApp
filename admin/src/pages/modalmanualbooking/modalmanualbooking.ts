@@ -12,6 +12,7 @@ import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
+import { ClosedDay } from '../../models/closedDay';
 /**
  * Generated class for the ModalmanualbookingPage page.
  *
@@ -54,6 +55,7 @@ export class ModalmanualbookingPage {
   type: 'string'; // 'string' | 'js-date' | 'moment' | 'time' | 'object'
   date: string;
   openText: string;
+  _daysConfig: DayConfig[];
 
   constructor(public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
     public bookingProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
@@ -121,35 +123,78 @@ export class ModalmanualbookingPage {
     return this.commonCodeProvider.storeIsOpen(open, close, this.store);
   }
 
-  openCalendar() {
+  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays: Array<ClosedDay>, startDay) {
+    let flag = true;
 
-    let _daysConfig: DayConfig[] = [];
-    if (this.store.closedDays) {
-      for (let day of this.store.closedDays) {
-        _daysConfig.push({
-          date: new Date(day.day),
-          disable: true
-        })
-      }
-      if (!this.store.availability) {
-        _daysConfig.push({
-          date: new Date(moment().format()),
-          disable: true
+    for (var i = startDay; i <= monthLength; i++) {
+      let date = moment(currentYear + "-" + currentMonth + "-" + i + '08:00', 'YYYY-MM-DD HH:mm').toDate();
+      if (closedDays && closedDays.length > 0) {
+        for (let day of closedDays) {
+          if (moment(date).format("YYYY-MM-DD") == moment(day.day).format("YYYY-MM-DD")) {
+            flag = false;
+            this._daysConfig.push({
+              date: date,
+              disable: true
+            })
+          }
+        }
+        if (flag) {
+          this._daysConfig.push({
+            date: date,
+            disable: false
+          })
+        }
+        flag = true;
+      } else {
+        this._daysConfig.push({
+          date: date,
+          disable: false
         })
       }
     }
+    if (!this.store.availability) {
+      this._daysConfig.push({
+        date: new Date(moment().format()),
+        disable: true
+      })
+    }
+  }
+  calculateOpenDays(store: Store) {
+    let today = moment();
+    let todayNum = today.date();
+    let daysLength =moment().daysInMonth();
+    if(!store.softIntegration){
+      todayNum++;
+    }
+    let currentYear = today.year();
+    let currentMonth = today.month() + 1;
+    let nextMonth = currentMonth + 1;
+    this._daysConfig = [];
+
+    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
+    let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
+    if(todayNum<=daysLength){
+      this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, store.closedDays,todayNum);
+    }
+    if(currentMonth==12){
+      nextMonth = 1;
+      currentYear++;
+    }
+    this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, store.closedDays,1);
+  }
+  openCalendar() {
+    this.calculateOpenDays(this.store);
     const options: CalendarModalOptions = {
       monthFormat: 'MMM YYYY',
       weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
       weekStart: 1,
       to: new Date(this.nextMonth),
       defaultDate: null,
-      daysConfig: _daysConfig,
+      daysConfig: this._daysConfig,
       title: "Elige el día",
       closeIcon: true,
       doneLabel: "Reservar"
     };
-
     let myCalendar = this.modalCtrl.create(CalendarModal, {
       options: options
     });
@@ -169,10 +214,9 @@ export class ModalmanualbookingPage {
         this.hourText = "Seleccione un día para ver horarios";
       }
 
-    })
-
-
+    });
   }
+
   getHoursFromDataBase() {
     let date = moment(this.selectedDate);
     let day = date.date();

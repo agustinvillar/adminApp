@@ -70,6 +70,7 @@ export class Store {
   isEditing?:boolean;
   takeAwayMargin?: number;
   inProduction?:boolean;
+  softIntegration?:boolean;
 
   constructor() {
   }
