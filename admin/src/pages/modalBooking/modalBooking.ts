@@ -64,48 +64,38 @@ export class ModalBookingPage {
     }
 
   }
-  cancelBookingTransaction(cal, booking) {
-    if(!this.store.isEditing){
-      const documentReference = this.afs.doc<BookingsCalendar>('bookingsCalendar/' + cal.id);
 
-      // running the transaction
-         firebase.firestore().runTransaction(t => {
-
-                        // returning the transaction function
-          return t.get(documentReference.ref)
-            .then(doc => {
-              let flag = true;
-               const calendar = doc.data();
-               for(let interval of calendar.intervals){
-                 if(interval.time == booking.bookingHour){
-                     flag = false;
-                     interval.qty++;
-                       t.update(documentReference.ref, {
-                          intervals: calendar.intervals
-                      });
-                      this.bookingProvider.cancelBooking(this.booking.id);
-                      }
-                 
-                }
-                if(flag){
-                  throw "reserva no encontrada";
-                }   
-                });                                              
-      }).then(res => {console.log('Transaction completed!');
-     
-      }, 
-      err => {
-      console.error(err)}
-      );              
-    }else{
-      let alert = this.alertCtrl.create({
-        title: 'Restuarante en edicion',
-          message: 'Espere un minuto e intente cancelar de nuevo',
-          buttons: ['OK']
-        });
-        return alert.present();
-    }
- }
+ cancelBookingTransaction(booking){
+  let date = moment(booking.bookingDate, "YYYY-MM-DD HH:mm");
+  let day = date.date();
+  let month = date.month()+1;
+  if(!this.store.isEditing){
+  this.storeProvider.get(booking.store.id).take(1).subscribe(store => {
+    this.bookingProvider.getBookingCalendarForDay(store.id, day, month, booking.guestQuantity).take(1).subscribe(cal => {
+      this.bookingProvider.getNextDayCalendar(cal[0]).take(1).subscribe(cal2 => {
+        if (this.bookingProvider.getIfTimeFits(store,booking.bookingHour, cal[0], cal2[0],false,false)) {
+          if (this.bookingProvider.getTimeFitsSplit()){
+            let miss = this.bookingProvider.getMissing();
+            this.bookingProvider.bookingTransactionSingle(store,booking.bookingHour,cal[0].id, cal[0], cal2[0],false,false);
+            this.bookingProvider.bookingTransactionSingle(store, booking.bookingHour,cal2[0].id, cal[0], cal2[0],miss,false);
+          }else{
+            this.bookingProvider.bookingTransactionSingle(store, booking.bookingHour,cal[0].id, cal[0], false,false,false);
+          }
+          booking.bookingState = 'cancelada';
+          this.bookingProvider.cancelBooking(this.booking.id);
+        }
+      });
+    });
+  })
+}else{
+  let alert = this.alertCtrl.create({
+    title: 'Restuarante en edicion',
+      message: 'Espere un minuto e intente cancelar de nuevo',
+      buttons: ['OK']
+    });
+    return alert.present();
+}
+}
 
   // change status to preparando
   eraseBooking() {
@@ -134,7 +124,7 @@ export class ModalBookingPage {
           handler: () => {
             this.bookingProvider.getBookingCalendarForDay(this.booking.store.id, day, month, this.booking.guestQuantity).take(1).subscribe(res => {
               if (res && res[0]) {
-                this.cancelBookingTransaction(res[0], this.booking);
+                this.cancelBookingTransaction(this.booking);
               }
             });
             this.dismiss();
