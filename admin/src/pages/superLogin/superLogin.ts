@@ -75,9 +75,7 @@ export class SuperLoginPage {
   restoChange(event: {
     component: IonicSelectableComponent,
     value: any
-  }){
-    console.log('restaurant:', event.value);
-  }
+  }){}
 
 
 }
