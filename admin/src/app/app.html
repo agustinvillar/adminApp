@@ -1,19 +1,19 @@
 <ion-split-pane>
   <ion-menu name = "menu" persistent="true" [content]="content" *ngIf="user">
+    <ion-navbar color="primary" style="position: fixed;">
+      <ion-title>Menoo</ion-title>
+    </ion-navbar>
+          <!-- User profile -->
+          <div text-left padding class="menu-left" style="position: fixed; margin-top: 15%;">
+            <a menuClose>
+              <!-- <img class="profile-picture" src="{{ user.photoUrl }}"> -->
+              <h1 color="primary" >{{ user.storeName }}</h1>
+              <h5 color="dark">{{ user.name }}</h5>
+            </a>
+          </div>
+    <ion-content class="menu-left" overflow-scroll="true" style="margin-top:42%; height: 70%;">
 
-    <ion-content class="menu-left">
-      <ion-navbar color="primary">
-        <ion-title>Menoo</ion-title>
-      </ion-navbar>
 
-      <!-- User profile -->
-      <div text-left padding class="menu-left">
-        <a menuClose>
-          <!-- <img class="profile-picture" src="{{ user.photoUrl }}"> -->
-          <h1 color="primary" >{{ user.storeName }}</h1>
-          <h5 color="dark">{{ user.name }}</h5>
-        </a>
-      </div>
 
       <ion-list class="list-full-border">
         <button ion-item menuClose *ngFor="let page of pages" (click)="openPage(page)">
