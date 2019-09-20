@@ -21,6 +21,14 @@ export class StoreProvider {
   private storesCollection: AngularFirestoreCollection<Store>;
   private currentStore: Store;
   stores: Observable<Store[]>;
+  defaultcategoryStore: CategoryStore = {
+    categoryId: '',
+    itemCount: 0,
+    name: '',
+    promotions: [],
+    storeId: '',
+    thumbnail: ''
+  }
 
   constructor(public afs: AngularFirestore,public itemProvider: ItemProvider , public alertCtrl: AlertController,
     public events:Events) {
