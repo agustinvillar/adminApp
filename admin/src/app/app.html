@@ -7,7 +7,8 @@
           <div text-left padding class="menu-left" style="position: fixed; margin-top: 15%;">
             <a menuClose>
               <!-- <img class="profile-picture" src="{{ user.photoUrl }}"> -->
-              <h1 color="primary" >{{ user.storeName }}</h1>
+              <h1 *ngIf="user.isSuperUser == false" color="primary" >{{ user.storeName }}</h1>
+              <h1 *ngIf="user.isSuperUser" color="primary">{{superUs}}</h1>
               <h5 color="dark">{{ user.name }}</h5>
             </a>
           </div>

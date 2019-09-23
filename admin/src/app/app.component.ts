@@ -60,6 +60,7 @@ export class MyApp {
   authenticated = new BehaviorSubject(null);
   public notiSubcriber: any;
   public user: User;
+  superUs: string = "Seleccione Resto";
   public resto: any;
   public restaurant: Store;
   public timerCount = SECONDS_TO_CLOSE_NOTIFICATION;
@@ -187,6 +188,10 @@ export class MyApp {
         } else {
           this.nav.setRoot(LoginPage);
         }
+      });
+      events.subscribe('superName', (storeName) =>{
+        this.superUs = storeName;
+        console.log('storeName', this.superUs);
       });
       events.subscribe('superUserLogin', () => {
         //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
