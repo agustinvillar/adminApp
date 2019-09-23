@@ -55,6 +55,7 @@ export class MyApp {
   public nav: any;
   name: string = 'Administracion';
   shownGroup = null;
+  mozoStore: any;
   mainmenus: Array<{title: string, icon:any, count: number, component: any}>;
   submenus: Array<{title: string, icon: any, count: number, component: any}>;
   authenticated = new BehaviorSubject(null);
@@ -244,7 +245,15 @@ export class MyApp {
           } else {
             if (this.user.type == "Mozo") {
               this.pages = this.pagesWaiter;
-              this.nav.setRoot(RestoActivityPage);
+              storeProvider.get(this.user.storeId).take(1).subscribe(res =>{
+                let storeId = res.id
+                let store = res;
+                storeProvider.getStoreById(storeId, store).then(store =>{
+                  this.mozoStore = store;
+                  this.nav.setRoot(RestoActivityPage);
+                });
+              });
+ 
             } else {
               this.pages = this.pagesAdmin;
               if (user.firstLogin) {

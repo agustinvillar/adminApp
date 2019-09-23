@@ -228,6 +228,21 @@ export class StoreProvider {
   getCurrent() {
     return this.currentStore;
   }
+  getStoreById(storeId: string, st: Store){
+    let store;
+    const db = firebase.firestore();
+    const collection = db.collection('stores');
+    let query = collection.where('storeId', '==', storeId);
+    return new Promise((resolve, reject) =>{
+      query.get().then(snapshot =>{
+        snapshot.forEach(doc =>{
+          store = doc.data();
+          store.id = doc.id;
+        });
+        resolve(st);
+      });
+    });
+  }
 
   get(id: string) {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
