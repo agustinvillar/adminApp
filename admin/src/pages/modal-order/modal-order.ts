@@ -5,6 +5,7 @@ import { Order } from "../../models/order";
 import { AngularFirestore } from 'angularfire2/firestore';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { TableOpening } from '../../models/tableOpening';
+import firebase from 'firebase';
 
 
 /*
@@ -19,17 +20,17 @@ import { TableOpening } from '../../models/tableOpening';
  })
  export class ModalOrderPage {
    order: Order;
-   takeAwayOpening: Array<TakeAwayOpening>;
-   tableOpening: Array<TableOpening>;
+   takeAwayOpening: any;
+   tableOpening: any;
    closed: boolean;
 
    constructor(public viewCtrl: ViewController, public navParams: NavParams, public tableOpeningProvider: TableMovementsProvider,
     public afs: AngularFirestore) {
        this.order = navParams.get('order');
-       this.getCurrentTA(this.order.tableOpeningId).subscribe(res =>{
+       this.getCurrentTA(this.order.tableOpeningId, this.takeAwayOpening).then(res =>{
         this.takeAwayOpening = res;
       });
-      this.getCurrentTableOpening(this.order.tableOpeningId).subscribe(res =>{
+      this.getCurrentTableOpening(this.order.tableOpeningId, this.tableOpening).then(res =>{
         this.tableOpening = res;
       })
        this.closed=false;
@@ -44,24 +45,36 @@ import { TableOpening } from '../../models/tableOpening';
        }
      }
 
-     getCurrentTA(tableOpeningId){
-       return this.afs.collection<TakeAwayOpening>('takeAwayOpenings', ref=> ref.where('id', '==', tableOpeningId)).snapshotChanges().map(actions =>{
-         return actions.map(a => {
-          const data = a.payload.doc.data() as TakeAwayOpening;
-          const id = a.payload.doc.id;
-          return {id, ...data};
+     getCurrentTA(tableOpeningId: string, ta: Array<TakeAwayOpening>){
+       let tableop;
+       const db = firebase.firestore();
+       const collection = db.collection('tableOpenings');
+       let query = collection.where('tableOpeningId', '==', tableOpeningId);
+       return new Promise((resolve,reject) =>{
+         query.get().then(snapshot =>{
+           snapshot.forEach(doc =>{
+            tableop = doc.data();
+            tableop.id = doc.id;
+           });
+           resolve(ta);
          });
        });
      }
 
-     getCurrentTableOpening(tableOpeningId){
-       return this.afs.collection<TableOpening>('tableOpenings', ref=> ref.where('id', '==', tableOpeningId)).snapshotChanges().map(actions =>{
-        return actions.map(a => {
-          const data = a.payload.doc.data() as TableOpening;
-          const id = a.payload.doc.id;
-          return {id, ...data};
-         });
-       });
+     getCurrentTableOpening(tableOpeningId: string, to: Array<TableOpening>){
+      let tableop;
+      const db = firebase.firestore();
+      const collection = db.collection('tableOpenings');
+      let query = collection.where('tableOpeningId', '==', tableOpeningId);
+      return new Promise((resolve,reject) =>{
+        query.get().then(snapshot =>{
+          snapshot.forEach(doc =>{
+           tableop = doc.data();
+           tableop.id = doc.id;
+          });
+          resolve(to);
+        });
+      });
      }
      // dismiss modal
      dismiss() {
