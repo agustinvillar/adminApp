@@ -238,9 +238,9 @@
                   </ion-option>
                 </ion-select>
               </div>
-          <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary">Generar Factura</button>
-          <button *ngIf="selectedMovement.closed" ion-button block outline color="primary">Reimprimir Factura</button>
-          <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary">Cerrar Mesa</button>
+          <!-- <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary">Generar Factura</button>
+          <button *ngIf="selectedMovement.closed" ion-button block outline color="primary">Reimprimir Factura</button> -->
+          <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary"  (click)="closeTable()">Cerrar Mesa</button>
 
           <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary" (click)="hide()">Cambiar Usuario
             de Mesa</button>

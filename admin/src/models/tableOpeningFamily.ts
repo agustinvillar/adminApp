@@ -18,5 +18,8 @@ export class TableOpeningFamily {
     tableOpenings?:Array<TableOpeningRef>;
     tableOpeningsDetails?:Array<TableOpening>;
     waiter:User;
+    newUser?:boolean;
+    hostUserId?:string;
+    activeGuestQuantity?:number;
     activityLog?:Array<ActivityLog>;
 }
