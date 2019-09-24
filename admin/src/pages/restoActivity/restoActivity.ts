@@ -20,6 +20,8 @@ import * as moment from 'moment';
 import { ModalLogPage } from '../modalLog/modalLog';
 import { timeout } from 'rxjs/operators';
 import Swal from 'sweetalert2'
+import { TableProvider } from '../../providers/table/table';
+import { OrderProvider } from '../../providers/order/order';
 
 /*
  Generated class for the LoginPage page.
@@ -57,7 +59,8 @@ export class RestoActivityPage {
     public modalCtrl: ModalController, public events: Events, public userProvider: UserProvider,
     public settingProvider: SettingProvider, public storeProvider: StoreProvider,
     public alertCtrl: AlertController, public bookingProvider: BookingProvider,
-    public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider) {
+    public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider,
+    public tableProvider:TableProvider, public orderProvider:OrderProvider) {
 
 
     this.loadingOrders = true;
@@ -279,6 +282,13 @@ export class RestoActivityPage {
                 this.bookingProvider.bookingTransactionSingle(this.store, time, cal2[0].id, cal[0], cal2[0], miss, !open).then(res => {
                   this.commonCodeProvider.occuppyTransaction(this.store, table.numberId, null, !open).then(res => {
                     //TODO HAPPY
+                    // SI ESTOY FORZANDO A CERRAR LA MESA LA CIERRO AQUI
+                    if(!open && this.selectedMovement){
+                      for(let to of this.selectedMovement.tableOpeningsDetails){
+                        this.cancelPendingOrders(to);
+                        this.tableMovementsProvider.closeTableOpening(to,this.store,this.selectedMovement);
+                      }
+                    }
                     let toast = this.toastCtrl.create({
                       message: 'Cambios Guardados!',
                       duration: 3000,
@@ -313,6 +323,12 @@ export class RestoActivityPage {
                     duration: 3000,
                     position: 'middle'
                   });
+                  if(!open && this.selectedMovement){
+                    for(let to of this.selectedMovement.tableOpeningsDetails){
+                      this.cancelPendingOrders(to);
+                      this.tableMovementsProvider.closeTableOpening(to,this.store,this.selectedMovement);
+                    }
+                  }
                   toast.present();
                   table.isBusy = !open;
                 });
@@ -338,17 +354,36 @@ export class RestoActivityPage {
           duration: 3000,
           position: 'middle'
         });
+        if(!open && this.selectedMovement){
+          for(let to of this.selectedMovement.tableOpeningsDetails){
+            this.cancelPendingOrders(to);
+            this.tableMovementsProvider.closeTableOpening(to,this.store,this.selectedMovement);
+          }
+        }
         toast.present();
         table.isBusy = !open;
       });
     }
   }
 
+  cancelPendingOrders(to) {
+    to.orders = [];
+  //  this.orderProvider.getOrdersForTable(this.tableOpened).then(res => {
+  
+  //  });
+  for (let order of to.orders) {
+    if (order.status != "servido") {
+      to.totalToPay -= order.total;
+      this.orderProvider.updateStatus(order.id, "cancelado");
+    }
+  }
+ }
+
   closeTable(){
     Swal({
       type: 'warning',
       title: 'Desea Cerrar la mesa',
-      html: 'La mesa le aparecera cerrada al usuario y no podra abonar por la app si tiene pagos pendientes. Declare si se efectuara el pago en efectivo o si la mesa fue abandonada para luego poder evaluar una irregularidad'+
+      html: 'La mesa le aparecera cerrada al usuario y no podra abonar por la app si tiene pagos pendientes. Declare si se efectuara el pago en efectivo o si la mesa fue abandonada para luego poder evaluar una irregularidad en la pestania mesas pendientes'+
       '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Mesa Abandonada' + '</button>' +
       '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Paga en efectivo/No hubo consumo' + '</button><br></div>',
       
@@ -357,13 +392,16 @@ export class RestoActivityPage {
     });
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", (e:Event) => {
+      //CLOSE TABLE AND CLOSE TABLE OPENING
+      this.openClose(false);
+      //LOG THAT THERE WAS A PAYMENT 
       Swal.close();
     
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e:Event) => {
       Swal.close();
-      
+      //SEND TABLE TO PENDING TABLES
     });
   }
 
