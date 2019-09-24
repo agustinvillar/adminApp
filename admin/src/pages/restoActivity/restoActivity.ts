@@ -344,6 +344,31 @@ export class RestoActivityPage {
     }
   }
 
+  closeTable(){
+    Swal({
+      type: 'warning',
+      title: 'Desea Cerrar la mesa',
+      html: 'La mesa le aparecera cerrada al usuario y no podra abonar por la app si tiene pagos pendientes. Declare si se efectuara el pago en efectivo o si la mesa fue abandonada para luego poder evaluar una irregularidad'+
+      '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Mesa Abandonada' + '</button>' +
+      '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Paga en efectivo/No hubo consumo' + '</button><br></div>',
+      
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnGiveOptionsOk");
+    btn.addEventListener("click", (e:Event) => {
+      Swal.close();
+    
+    });
+    let btn2 = document.getElementById("btnGiveOptionsCancel");
+    btn2.addEventListener("click", (e:Event) => {
+      Swal.close();
+      
+    });
+  }
+
+
+
   takeTable() {
     this.selectedMovement.waiter = this.user;
     this.tableMovementsProvider.addWaiter(this.selectedMovement);
