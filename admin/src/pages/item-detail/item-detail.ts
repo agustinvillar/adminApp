@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController } from 'ionic-angular';
+import { NavController, NavParams } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import { ItemProvider } from "../../providers/item/item";
 import { StoreProvider } from "../../providers/store/store";
@@ -8,6 +8,7 @@ import { NewCategory } from "../../models/newCategory";
 import { CategoryStore } from "../../models/categoryStore";
 import * as firebase from 'firebase'
 import { Promotion } from '../../models/promotion';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'page-item-detail',
@@ -30,7 +31,7 @@ export class ItemDetailPage {
   totalCategories: Array<NewCategory>;
 
   constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
-    public itemProvider: ItemProvider, public storeProvider: StoreProvider, public alertCtrl: AlertController) {
+    public itemProvider: ItemProvider, public storeProvider: StoreProvider) {
     // define form validator
     this.itemForm = formBuilder.group({
       name: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
@@ -85,11 +86,18 @@ export class ItemDetailPage {
     let file: File = (<HTMLInputElement>document.getElementById('item-thumb')).files[0];
     let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
     if (!supported.some(t => t == file.type.trim().toLowerCase())) {
-      let alert = this.alertCtrl.create({
-        message: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG',
-        buttons: ['OK']
+      Swal({
+        type: 'info',
+        title: 'Problema con Imagen',
+        html: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
       });
-      return alert.present();
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
     }
 
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('item-thumb')).files[0]]) {
@@ -172,11 +180,18 @@ export class ItemDetailPage {
     try {
       this.valiidateForm();
     } catch (error) {
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
+      Swal({
+        type: 'error',
+        title: 'Error',
+        html: error +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
       });
-      return alert.present();
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
     }
     this.submitAttempt = true;
 

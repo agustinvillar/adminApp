@@ -1,6 +1,6 @@
 import { SettingProvider } from './../../providers/setting/setting';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, AlertController, ToastController, Select } from 'ionic-angular';
+import { NavController, ModalController, ToastController, Select } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
 import { Store } from "../../models/store";
@@ -58,7 +58,7 @@ export class RestoActivityPage {
   constructor(public nav: NavController, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController, public events: Events, public userProvider: UserProvider,
     public settingProvider: SettingProvider, public storeProvider: StoreProvider,
-    public alertCtrl: AlertController, public bookingProvider: BookingProvider,
+    public bookingProvider: BookingProvider,
     public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider,
     public tableProvider:TableProvider, public orderProvider:OrderProvider) {
 
@@ -110,128 +110,128 @@ export class RestoActivityPage {
 
   changeTable() {
     if (this.changeTableNum != this.selectedTable.numberId) {
-      let alert = this.alertCtrl.create({
+      Swal({
+        type: 'info',
         title: 'Mover mesa',
-        subTitle: 'Estás seguro de cambiar el numero de mesa?',
-        buttons: [
-          {
-            text: 'No',
-            handler: data => {
-              console.log('Cancel clicked');
-            }
-          },
-          {
-            text: 'Si',
-            handler: data => {
-              let date = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm:ss");
-              let day = date.date();
-              let month = date.month() + 1;
-              let tables = this.storeProvider.getTables();
-              if (tables[this.changeTableNum - 1].capacity != tables[this.selectedTable.numberId - 1].capacity && this.store.softIntegration) {
-                this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, tables[this.changeTableNum - 1].capacity).take(1).subscribe(cal => {
-                  this.bookingProvider.getNextDayCalendar(cal[0]).take(1).subscribe(cal2 => {
-                    let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0], cal2[0], false, true);
-                    this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, tables[this.selectedTable.numberId - 1].capacity).take(1).subscribe(cal3 => {
-                      this.bookingProvider.getNextDayCalendar(cal3[0]).take(1).subscribe(cal4 => {
-                        if (cal3[0] && cal4[0] && cal3[0].intervals && cal4[0].intervals) {
-                          if (this.bookingProvider.getTimeFitsSplit()) {
-                            this.bookingProvider.bookingTransactionSingle(this.store, date.format("HH:mm"), cal[0].id, cal[0], cal2[0], false, true).then(res => {
-                              let miss = this.bookingProvider.getMissing();
-                              this.bookingProvider.bookingTransactionSingle(this.store, "00:00", cal2[0].id, cal[0], cal2[0], false, true).then(res => {
-                                this.commonCodeProvider.occuppyTransaction(this.store, this.changeTableNum, this.selectedMovement.tableNumberId, true).then(res => {
-                                  //TODO HAPPY CAMBIE LAS MESAS 
-                                  this.bookingProvider.bookingTransactionSingle(this.store, date.format("HH:mm"), cal3[0].id, cal3[0], cal4[0], false, false);
-                                  this.bookingProvider.bookingTransactionSingle(this.store, "00:00", cal4[0].id, cal3[0], cal4[0], miss, false);
-                                  this.changeTableHappyOutcome(tables);
-                                }, err => {
-                                  //HACER ROLLBACK COMPLETO
-                                  let miss = this.bookingProvider.getMissing();
-                                  this.bookingProvider.bookingTransactionSingle(this.store, date.format("HH:mm"), cal[0].id, cal[0], cal2[0], false, false);
-                                  this.bookingProvider.bookingTransactionSingle(this.store, "00:00", cal2[0].id, cal[0], cal2[0], miss, false);
-                                });
-                              },
-                                err => {
-                                  //HACER ROLLBACK
-                                  this.bookingProvider.bookingTransactionSingle(this.store, date.format("HH:mm"), cal[0].id, cal[0], cal2[0], false, false);
-                                  if (err == "reservado") {
-                                    Swal({
-                                      type: 'error',
-                                      title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
-                                      showConfirmButton: false,
-                                      timer: 1200
-                                    });
-                                  }
-                                  console.error(err)
-                                });
-                            },
-                              err => {
-                                if (err == "reservado") {
-                                  Swal({
-                                    type: 'error',
-                                    title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
-                                    showConfirmButton: false,
-                                    timer: 1200
-                                  });
-                                }
-                                console.error(err)
-                              });
-                          } else {
-                            //WHEN TIME IS NOT SPLIT
-                            this.bookingProvider.bookingTransactionSingle(this.store, date.format("HH:mm"), cal[0].id, cal[0], cal2[0], false, true).then(res => {
-                              let miss = this.bookingProvider.getMissing();
-                              this.bookingProvider.bookingTransactionSingle(this.store, "00:00", cal2[0].id, cal[0], cal2[0], false, true).then(res => {
-                                this.commonCodeProvider.occuppyTransaction(this.store, this.changeTableNum, this.selectedMovement.tableNumberId, true).then(res => {
-                                  //TODO HAPPY CAMBIE LAS MESAS 
-                                  this.bookingProvider.bookingTransactionSingle(this.store, date.format("HH:mm"), cal3[0].id, cal3[0], cal4[0], false, false);
-                                  this.changeTableHappyOutcome(tables);
-                                }, err => {
-                                  //HACER ROLLBACK COMPLETO
-                                  let miss = this.bookingProvider.getMissing();
-                                  this.bookingProvider.bookingTransactionSingle(this.store, date.format("HH:mm"), cal[0].id, cal[0], cal2[0], false, false);
-                                  this.bookingProvider.bookingTransactionSingle(this.store, "00:00", cal2[0].id, cal[0], cal2[0], miss, false);
-                                });
-                              },
-                                err => {
-                                  //HACER ROLLBACK
-                                  this.bookingProvider.bookingTransactionSingle(this.store, date.format("HH:mm"), cal[0].id, cal[0], cal2[0], false, false);
-                                  if (err == "reservado") {
-                                    Swal({
-                                      type: 'error',
-                                      title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
-                                      showConfirmButton: false,
-                                      timer: 1200
-                                    });
-                                  }
-                                  console.error(err)
-                                });
-                            },
-                              err => {
-                                if (err == "reservado") {
-                                  Swal({
-                                    type: 'error',
-                                    title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
-                                    showConfirmButton: false,
-                                    timer: 1200
-                                  });
-                                }
-                                console.error(err)
-                              });
+        html: '¿Estás seguro de cambiar el numero de mesa?' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Cancelar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnGiveOptionsAccept");
+    btn.addEventListener("click", (e: Event) => {
+      let date = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm:ss");
+      let day = date.date();
+      let month = date.month() + 1;
+      let tables = this.storeProvider.getTables();
+      if (tables[this.changeTableNum - 1].capacity != tables[this.selectedTable.numberId - 1].capacity && this.store.softIntegration) {
+        this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, tables[this.changeTableNum - 1].capacity).take(1).subscribe(cal => {
+          this.bookingProvider.getNextDayCalendar(cal[0]).take(1).subscribe(cal2 => {
+            let fits = this.bookingProvider.getIfTimeFits(this.store, date.format("HH:mm"), cal[0], cal2[0], false, true);
+            this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, tables[this.selectedTable.numberId - 1].capacity).take(1).subscribe(cal3 => {
+              this.bookingProvider.getNextDayCalendar(cal3[0]).take(1).subscribe(cal4 => {
+                if (cal3[0] && cal4[0] && cal3[0].intervals && cal4[0].intervals) {
+                  if (this.bookingProvider.getTimeFitsSplit()) {
+                    this.bookingProvider.bookingTransactionSingle(this.store, date.format("HH:mm"), cal[0].id, cal[0], cal2[0], false, true).then(res => {
+                      let miss = this.bookingProvider.getMissing();
+                      this.bookingProvider.bookingTransactionSingle(this.store, "00:00", cal2[0].id, cal[0], cal2[0], false, true).then(res => {
+                        this.commonCodeProvider.occuppyTransaction(this.store, this.changeTableNum, this.selectedMovement.tableNumberId, true).then(res => {
+                          //TODO HAPPY CAMBIE LAS MESAS 
+                          this.bookingProvider.bookingTransactionSingle(this.store, date.format("HH:mm"), cal3[0].id, cal3[0], cal4[0], false, false);
+                          this.bookingProvider.bookingTransactionSingle(this.store, "00:00", cal4[0].id, cal3[0], cal4[0], miss, false);
+                          this.changeTableHappyOutcome(tables);
+                        }, err => {
+                          //HACER ROLLBACK COMPLETO
+                          let miss = this.bookingProvider.getMissing();
+                          this.bookingProvider.bookingTransactionSingle(this.store, date.format("HH:mm"), cal[0].id, cal[0], cal2[0], false, false);
+                          this.bookingProvider.bookingTransactionSingle(this.store, "00:00", cal2[0].id, cal[0], cal2[0], miss, false);
+                        });
+                      },
+                        err => {
+                          //HACER ROLLBACK
+                          this.bookingProvider.bookingTransactionSingle(this.store, date.format("HH:mm"), cal[0].id, cal[0], cal2[0], false, false);
+                          if (err == "reservado") {
+                            Swal({
+                              type: 'error',
+                              title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
+                              showConfirmButton: false,
+                              timer: 1200
+                            });
                           }
+                          console.error(err)
+                        });
+                    },
+                      err => {
+                        if (err == "reservado") {
+                          Swal({
+                            type: 'error',
+                            title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
+                            showConfirmButton: false,
+                            timer: 1200
+                          });
                         }
+                        console.error(err)
                       });
-                    });
-                  });
-                });
-              } else {
-                //WHEN THERES NO NEED TO CHANGE TABLE CAPACITY 
-                this.commonCodeProvider.occuppyTransaction(this.store, this.changeTableNum, this.selectedMovement.tableNumberId, true).then(res => {
-                  this.changeTableHappyOutcome(tables);
-                });
-              }
-            }
-          }]
-      });
-      alert.present();
+                  } else {
+                    //WHEN TIME IS NOT SPLIT
+                    this.bookingProvider.bookingTransactionSingle(this.store, date.format("HH:mm"), cal[0].id, cal[0], cal2[0], false, true).then(res => {
+                      let miss = this.bookingProvider.getMissing();
+                      this.bookingProvider.bookingTransactionSingle(this.store, "00:00", cal2[0].id, cal[0], cal2[0], false, true).then(res => {
+                        this.commonCodeProvider.occuppyTransaction(this.store, this.changeTableNum, this.selectedMovement.tableNumberId, true).then(res => {
+                          //TODO HAPPY CAMBIE LAS MESAS 
+                          this.bookingProvider.bookingTransactionSingle(this.store, date.format("HH:mm"), cal3[0].id, cal3[0], cal4[0], false, false);
+                          this.changeTableHappyOutcome(tables);
+                        }, err => {
+                          //HACER ROLLBACK COMPLETO
+                          let miss = this.bookingProvider.getMissing();
+                          this.bookingProvider.bookingTransactionSingle(this.store, date.format("HH:mm"), cal[0].id, cal[0], cal2[0], false, false);
+                          this.bookingProvider.bookingTransactionSingle(this.store, "00:00", cal2[0].id, cal[0], cal2[0], miss, false);
+                        });
+                      },
+                        err => {
+                          //HACER ROLLBACK
+                          this.bookingProvider.bookingTransactionSingle(this.store, date.format("HH:mm"), cal[0].id, cal[0], cal2[0], false, false);
+                          if (err == "reservado") {
+                            Swal({
+                              type: 'error',
+                              title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
+                              showConfirmButton: false,
+                              timer: 1200
+                            });
+                          }
+                          console.error(err)
+                        });
+                    },
+                      err => {
+                        if (err == "reservado") {
+                          Swal({
+                            type: 'error',
+                            title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
+                            showConfirmButton: false,
+                            timer: 1200
+                          });
+                        }
+                        console.error(err)
+                      });
+                  }
+                }
+              });
+            });
+          });
+        });
+      } else {
+        //WHEN THERES NO NEED TO CHANGE TABLE CAPACITY 
+        this.commonCodeProvider.occuppyTransaction(this.store, this.changeTableNum, this.selectedMovement.tableNumberId, true).then(res => {
+          this.changeTableHappyOutcome(tables);
+        });
+      }
+      Swal.close();
+    });
+    let btn2 = document.getElementById('btnGiveOptionsCancel');
+    btn2.addEventListener("click", (e:Event) =>{
+      Swal.close();
+    })
     }
   }
 
@@ -253,18 +253,18 @@ export class RestoActivityPage {
   sendWaiter() {
     this.selectedMovement.waiterNeeded = false;
     this.tableMovementsProvider.sendWaiter(this.selectedMovement);
-    let alert = this.alertCtrl.create({
+    Swal({
+      type: 'info',
       title: 'Mesa Atendida',
-      subTitle: 'Mozo enviado a mesa',
-      buttons: [
-        {
-          text: 'OK',
-          handler: data => {
-          }
-        }
-      ]
+      html: 'Mozo enviado a mesa' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
     });
-    alert.present();
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
   }
   openClose(open) {
     let date = moment();
@@ -307,9 +307,17 @@ export class RestoActivityPage {
                   //HACER PARTIAL ROLLBACK
                   this.bookingProvider.bookingTransactionSingle(this.store, time, cal[0].id, cal[0], cal2[0], false, open);
                   if (err == "reservado") {
-                    let alert = this.alertCtrl.create({
-                      message: "Hay una reserva para esta mesa, no puede ocuparla",
-                      buttons: ['OK']
+                    Swal({
+                      type: 'error',
+                      title: 'Mesa Ocupada',
+                      html: 'Hay una reserva para esta mesa, no puede ocuparla' +
+                        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                      showCancelButton: false,
+                      showConfirmButton: false,
+                    });
+                    let btn3 = document.getElementById("btnGiveOptionsAccept");
+                    btn3.addEventListener("click", (e: Event) => {
+                      Swal.close();
                     });
                   }
                   console.error(err)
@@ -333,16 +341,32 @@ export class RestoActivityPage {
                   table.isBusy = !open;
                 });
               }, err => {
-                let alert = this.alertCtrl.create({
-                  message: "Hay una reserva para esta mesa, no puede ocuparla",
-                  buttons: ['OK']
+                Swal({
+                  type: 'error',
+                  title: 'Mesa Ocupada',
+                  html: 'Hay una reserva para esta mesa, no puede ocuparla' +
+                    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                  showCancelButton: false,
+                  showConfirmButton: false,
+                });
+                let btn3 = document.getElementById("btnGiveOptionsAccept");
+                btn3.addEventListener("click", (e: Event) => {
+                  Swal.close();
                 });
               });
             }
           } else {
-            let alert = this.alertCtrl.create({
-              message: "Hay una reserva para esta mesa, no puede ocuparla",
-              buttons: ['OK']
+            Swal({
+              type: 'error',
+              title: 'Mesa Ocupada',
+              html: 'Hay una reserva para esta mesa, no puede ocuparla' +
+                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+              showCancelButton: false,
+              showConfirmButton: false,
+            });
+            let btn3 = document.getElementById("btnGiveOptionsAccept");
+            btn3.addEventListener("click", (e: Event) => {
+              Swal.close();
             });
           }
         });

@@ -2,7 +2,7 @@ import { TableMovementsProvider } from './../../providers/tableMovements/tableMo
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController, ActionSheetController, Events } from 'ionic-angular';
+import { NavController, NavParams, ActionSheetController, Events } from 'ionic-angular';
 import { Table } from "../../models/table";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from '../../providers/table/table';
@@ -12,6 +12,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
 import { Store } from '../../models/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import Swal from 'sweetalert2';
 /*
  Generated class for the LoginPage page.
 
@@ -40,7 +41,7 @@ export class TablesDetailPage {
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
     public itemProvider: ItemProvider, public tableProvider: TableProvider,
-    public alertCtrl: AlertController, public storeProvider: StoreProvider,
+    public storeProvider: StoreProvider,
     public formBuilder: FormBuilder,public bookingProvider:BookingProvider,public commonCodeProvider:CommonCodeProvider, public tableMovementsProvider: TableMovementsProvider,
     public events: Events) {
     
@@ -102,11 +103,18 @@ export class TablesDetailPage {
     try {
       this.validateForm();
     } catch (error) {
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
+      Swal({
+        type: 'error',
+        title: 'Error',
+        html: error +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
       });
-      return alert.present();
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
     }
      
     if (this.isEditing) {

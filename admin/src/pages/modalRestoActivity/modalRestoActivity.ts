@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { ViewController, NavParams, AlertController, NavController, ToastController, Select } from 'ionic-angular';
+import { ViewController, NavParams, NavController, ToastController, Select } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import * as moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
@@ -36,7 +36,7 @@ export class ModalRestoActivityPage {
   @ViewChild('mySelect') selectRef: Select;
 
   constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
-              public alertCtrl: AlertController,public toastCtrl: ToastController, 
+              public toastCtrl: ToastController, 
               public tableMovementsProvider: TableMovementsProvider,public storeProvider: StoreProvider,
               public bookingProvider:BookingProvider,public commonCodeProvider:CommonCodeProvider,
               public userProvider:UserProvider) {

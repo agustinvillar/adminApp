@@ -1,6 +1,6 @@
 import { CategoriesPage } from './../categories/categories';
 import { Component } from '@angular/core';
-import { NavController, NavParams, ActionSheetController, AlertController } from 'ionic-angular';
+import { NavController, NavParams, ActionSheetController } from 'ionic-angular';
 import { ItemDetailPage } from "../item-detail/item-detail";
 import * as firebase from 'firebase';
 import { ItemProvider } from "../../providers/item/item";
@@ -11,6 +11,7 @@ import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
 import { FormBuilder } from '@angular/forms';
 import { Promotion } from '../../models/promotion';
 import { Store } from '../../models/store';
+import Swal from 'sweetalert2';
 
 /*
  Generated class for the LoginPage page.
@@ -41,7 +42,7 @@ export class CategoryDetailPage {
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
     public itemProvider: ItemProvider,
-    public alertCtrl: AlertController, public storeProvider: StoreProvider, public formBuilder: FormBuilder) {
+    public storeProvider: StoreProvider, public formBuilder: FormBuilder) {
 
     this.store = this.storeProvider.getCurrent();
     // set current editing category
@@ -70,11 +71,18 @@ export class CategoryDetailPage {
     try {
       this.validate();
     } catch (error) {
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
-      });
-      return alert.present();
+      Swal({
+        type: 'info',
+        title: 'Error',
+        html: error +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
     }
 
     this.store.categoryStore = this.store.categoryStore.filter(cat => {

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, AlertController, LoadingController, ModalController, ViewController } from 'ionic-angular';
+import { NavController, NavParams, LoadingController, ModalController, ViewController } from 'ionic-angular';
 import { BookingProvider } from '../../providers/booking/booking';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import moment from 'moment';
@@ -56,7 +56,7 @@ export class ModalmanualbookingPage {
   openText: string;
   _daysConfig: DayConfig[];
 
-  constructor(public nav: NavController, public navParams: NavParams, public alertCtrl: AlertController,
+  constructor(public nav: NavController, public navParams: NavParams,
     public bookingProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public afs: AngularFirestore,
     public viewCtrl: ViewController, public formBuilder: FormBuilder) {
@@ -297,20 +297,32 @@ export class ModalmanualbookingPage {
   }
   checkBeforeSaveBooking() {
     if (this.selectedDate == null) {
-      let alert = this.alertCtrl.create({
+      Swal({
+        type: 'info',
         title: 'Día',
-        message: 'Elija un día por favor.',
-        buttons: ['OK']
-      });
-      return alert.present();
+        html: 'Elija un día por favor.' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
     }
     if (this.selectedHour == '') {
-      let alert = this.alertCtrl.create({
+      Swal({
+        type: 'info',
         title: 'Horario',
-        message: 'Seleccione un horario por favor.',
-        buttons: ['OK']
-      });
-      return alert.present();
+        html: 'Seleccione un horario por favor.' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
     }
     if (this.manualForm.valid) {
 
@@ -344,28 +356,46 @@ export class ModalmanualbookingPage {
     else {
       let controls = this.manualForm.controls;
       if (!controls.userId.valid) {
-        let alert = this.alertCtrl.create({
+        Swal({
+          type: 'info',
           title: 'Nombre del Usuario no valido',
-          message: 'Por favor, ingrese un nombre de usuario valido',
-          buttons: ['OK']
-        });
-        return alert.present();
+          html: 'Por favor, ingrese un nombre de usuario válido' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
       }
       else if (!controls.userPhone.valid) {
-        let alert = this.alertCtrl.create({
-          title: 'Telefono no valido',
-          message: 'Por favor, ingrese un telefono valido',
-          buttons: ['OK']
-        });
-        return alert.present();
+        Swal({
+          type: 'info',
+          title: 'Teléfono no válido',
+          html: 'Por favor, ingrese un teléfono válido' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
       }
       else if (!controls.userEmail.valid) {
-        let alert = this.alertCtrl.create({
-          title: 'Email no valido',
-          message: 'Por favor, ingrese un email valido',
-          buttons: ['OK']
-        });
-        return alert.present();
+        Swal({
+          type: 'info',
+          title: 'Email no válido',
+          html: 'Por favor, ingrese un email válido' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
       }
     }
   }

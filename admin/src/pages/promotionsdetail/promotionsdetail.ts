@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, AlertController, ModalController } from 'ionic-angular';
+import { IonicPage, NavController, NavParams, ModalController } from 'ionic-angular';
 import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
 import { Promotions } from '../../models/promotions';
 import { PromotionsProvider } from '../../providers/promotions/promotions';
@@ -11,6 +11,7 @@ import { Store } from '../../models/store';
 import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import { IfObservable } from 'rxjs/observable/IfObservable';
 import * as Enums from '../../app/enums';
+import Swal from 'sweetalert2';
 /**
  * Generated class for the PromotionsdetailPage page.
  *
@@ -48,7 +49,7 @@ export class PromotionsdetailPage {
   store: Store;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public promotionsProvider: PromotionsProvider,
-    public alertCtrl: AlertController, public nav: NavController, public formBuilder: FormBuilder, public storeProvider: StoreProvider,
+    public nav: NavController, public formBuilder: FormBuilder, public storeProvider: StoreProvider,
     public modalCtrl: ModalController) {
       if(navParams.get('promotion')){
         this.isEditing = true;
@@ -88,11 +89,18 @@ export class PromotionsdetailPage {
     let file: File = (<HTMLInputElement>document.getElementById('promotion-thumb')).files[0];
     let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
     if (!supported.some(t => t == file.type.trim().toLowerCase())) {
-      let alert = this.alertCtrl.create({
-        message: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG',
-        buttons: ['OK']
-      });
-      return alert.present();
+      Swal({
+        type: 'info',
+        title: 'Error',
+        html: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
     }
 
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('promotion-thumb')).files[0]]) {
@@ -124,19 +132,33 @@ export class PromotionsdetailPage {
     try {
       this.validateForm();
     } catch (error) {
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
-      });
-      return alert.present();
+      Swal({
+        type: 'info',
+        title: 'Error',
+        html: error +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
     }
     if(this.isEditing){
       if(this.promotion.thumbnail == 'assets/img/default-thumbnail.jpg'){
-        let alert = this.alertCtrl.create({
-          message: 'Seleccione una imagen',
-          buttons: ['OK']
-        });
-        return alert.present();
+        Swal({
+          type: 'info',
+          title: 'Imágen',
+          html: 'Seleccione una imagen' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
       }
       else{
         this.storeProvider.updatePromotion(this.promotion);
@@ -147,11 +169,18 @@ export class PromotionsdetailPage {
     }
     else{
       if(this.promotion.thumbnail == 'assets/img/default-thumbnail.jpg'){
-        let alert = this.alertCtrl.create({
-          message: 'Seleccione una imagen',
-          buttons: ['OK']
-        });
-        return alert.present();
+        Swal({
+          type: 'info',
+          title: 'Imagen',
+          html: 'Seleccione una imagen' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
     }
     else{
       this.promotion.status = Enums.promotionStatus.porAprobar;
