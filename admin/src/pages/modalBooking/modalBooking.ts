@@ -120,7 +120,7 @@ export class ModalBookingPage {
       title: 'Alerta',
       html: '¿Seguro que quiere cancelar la reserva?' +
       '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
-      '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>',
+      '<br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Cancelar' + '</button>',
     showCancelButton: false,
     showConfirmButton: false,
   });
@@ -132,10 +132,10 @@ export class ModalBookingPage {
     }
     Swal.close();
   });
+});
   let btn2 = document.getElementById("btnGiveOptionsCancel");
-  btn2.addEventListener("click", (e: Event) =>{
+  btn2.addEventListener("click", (e: Event) => {
     Swal.close();
   });
-});
   }
 }

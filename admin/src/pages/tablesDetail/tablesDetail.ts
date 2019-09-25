@@ -116,7 +116,7 @@ export class TablesDetailPage {
         Swal.close();
       });
     }
-     
+  if(this.tablesDetailForm.valid){
     if (this.isEditing) {
       if (this.checkAvailability){
         //va a chequear la disponibilidad
@@ -127,6 +127,7 @@ export class TablesDetailPage {
       
     }
     this.nav.pop();
+  }
   }
 
   public verifyRestoAvailability() {
