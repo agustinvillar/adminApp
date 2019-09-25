@@ -26,10 +26,14 @@ import { TableOpening } from '../../models/tableOpening';
    constructor(public viewCtrl: ViewController, public navParams: NavParams, public tableOpeningProvider: TableMovementsProvider,
     public afs: AngularFirestore) {
        this.order = navParams.get('order');
-       this.getCurrentTA(this.order.tableOpeningId).subscribe(res =>{
+       console.log(this.order);
+       let subs = this.getCurrentTA(this.order.tableOpeningId).subscribe(res =>{
+        subs.unsubscribe();
         this.takeAwayOpening = res;
+        console.log('ta', this.takeAwayOpening);
       });
-      this.getCurrentTableOpening(this.order.tableOpeningId).subscribe(res =>{
+      let subs2 = this.getCurrentTableOpening(this.order.tableOpeningId).subscribe(res =>{
+        subs2.unsubscribe();
         this.tableOpening = res;
       })
        this.closed=false;
@@ -45,23 +49,11 @@ import { TableOpening } from '../../models/tableOpening';
      }
 
      getCurrentTA(tableOpeningId){
-       return this.afs.collection<TakeAwayOpening>('takeAwayOpenings', ref=> ref.where('id', '==', tableOpeningId)).snapshotChanges().map(actions =>{
-         return actions.map(a => {
-          const data = a.payload.doc.data() as TakeAwayOpening;
-          const id = a.payload.doc.id;
-          return {id, ...data};
-         });
-       });
+       return this.afs.collection<TakeAwayOpening>('takeAwayOpenings', ref=> ref.where('id', '==', tableOpeningId)).valueChanges();
      }
 
      getCurrentTableOpening(tableOpeningId){
-       return this.afs.collection<TableOpening>('tableOpenings', ref=> ref.where('id', '==', tableOpeningId)).snapshotChanges().map(actions =>{
-        return actions.map(a => {
-          const data = a.payload.doc.data() as TableOpening;
-          const id = a.payload.doc.id;
-          return {id, ...data};
-         });
-       });
+       return this.afs.collection<TableOpening>('tableOpenings', ref=> ref.where('id', '==', tableOpeningId)).valueChanges();
      }
      // dismiss modal
      dismiss() {
