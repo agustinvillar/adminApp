@@ -28,12 +28,21 @@ export class OrderPage {
   filteredOrderListPrep: Array<Order>;
   filteredOrderListServ: Array<Order>;
   filteredOrderListCanc: Array<Order>;
+  filteredOrderListCancTA: Array<Order>;
+  filteredOrderListAcept: Array<Order>;
+  filteredOrderListServTA: Array<Order>;
+  filteredOrderListPron: Array<Order>;
   emptyPrep: boolean;
   emptyServe: boolean;
   emptyCanc: boolean;
+  emptyCancTA: boolean;
+  emptyAcept: boolean;
+  emptyPron: boolean;
+  taChange: boolean;
+  emptyServTA: boolean;
   order: Order;
   orderType: string;
-  orderStatus: ["pendiente", "preparando", "servido", "cancelado"];
+  orderStatus: ["pendiente", "preparando", "servido", "cancelado", "aceptado", "pronto"];
   closed: boolean;
   dragulaGroup: Group;
   badgeTa: number = 0;
@@ -45,10 +54,15 @@ export class OrderPage {
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public events: Events, public settingProvider: SettingProvider) {
 
+    this.taChange = false;
     this.filteredOrderListPend = new Array<Order>();
+    this.filteredOrderListPron = new Array<Order>();
     this.filteredOrderListPrep = new Array<Order>();
     this.filteredOrderListServ = new Array<Order>();
     this.filteredOrderListCanc = new Array<Order>();
+    this.filteredOrderListAcept = new Array<Order>();
+    this.filteredOrderListServTA = new Array<Order>();
+    this.filteredOrderListCancTA = new Array<Order>();
     this.order = this.navParams.get('order');
     this.orderType = Enums.orderType.Mesa;
     this.closed = false;
@@ -67,6 +81,10 @@ export class OrderPage {
     this.emptyPrep = this.filteredOrderListPrep.length == 0;
     this.emptyServe = this.filteredOrderListServ.length == 0;
     this.emptyCanc = this.filteredOrderListCanc.length == 0;
+    this.emptyPron = this.filteredOrderListPron.length == 0;
+    this.emptyAcept = this.filteredOrderListAcept.length == 0;
+    this.emptyServTA = this.filteredOrderListServTA.length == 0;
+    this.emptyCancTA = this.filteredOrderListCancTA.length == 0;
 
     dragulaService.dropModel().subscribe((value) => {
       let id = value.item.id;
@@ -77,7 +95,6 @@ export class OrderPage {
         this.emptyPrep = false;
       }
       if (value.target.id == "Serv") {
-
         this.orderProvider.updateStatus(id, 'servido');
         this.emptyServe = false;
         this.emptyPrep = value.source.children.length == 0;
@@ -88,6 +105,26 @@ export class OrderPage {
         this.emptyCanc = false;
         this.emptyPrep = value.source.children.length == 0;
       }
+      if (value.target.id == "Pron") {
+        this.orderProvider.updateStatus(id, 'pronto');
+        this.emptyPron = false;
+        this.emptyPrep = value.source.children.length == 0;
+      }
+      if (value.target.id == "Acept") {
+        this.orderProvider.updateStatus(id, 'aceptado');
+        this.emptyAcept = false;
+        this.emptyPrep = value.source.children.length == 0;
+      }
+      if (value.target.id == "ServTA") {
+        this.orderProvider.updateStatus(id, 'servido');
+        this.emptyServTA = false;
+        this.emptyPrep = value.source.children.length == 0;
+      }
+      if (value.target.id == "CancTA") {
+        this.orderProvider.updateStatus(id, 'cancelado');
+        this.emptyCancTA = false;
+        this.emptyPrep = value.source.children.length == 0;
+      }
     });
     this.dragulaService.destroy("dragAndDropLists");
     this.dragulaGroup = dragulaService.createGroup('dragAndDropLists', {
@@ -96,7 +133,7 @@ export class OrderPage {
 
       accepts: (el, target, source, sibling) => {
         // To avoid dragging from right to left container
-        return (source.id != "Canc" && source.id != "Serv" && target.id != "Pend" && !(source.id == "Prep" && this.emptyPrep));
+        return (source.id != "Canc" && source.id != "CancTA" && source.id !="Pron" && source.id != "Serv" && source.id != "ServTA"  && target.id != "Pend" && !(source.id == "Prep" && this.emptyPrep));
       }
 
     });
@@ -137,18 +174,21 @@ export class OrderPage {
 
   segmentChanged() {
     if (this.orderType == "Mesas") {
+      this.taChange = false;
       this.generateSortedOrderListsResto();
       this.notificationBadgesProvider.resetOrderTo();
       this.badgeTo = 0;
     }
 
     if (this.orderType == "Take Away") {
+      this.taChange = true;
       this.generateSortedOrderListsTakeAway();
       this.notificationBadgesProvider.resetOrderTa();
       this.badgeTa = 0;
     }
 
     if (this.orderType == "Reservas") {
+      this.taChange = false;
       this.generateSortedOrderListsBookings();
       this.notificationBadgesProvider.resetOrderBookings();
       this.badgeBook = 0;
@@ -156,6 +196,10 @@ export class OrderPage {
     this.emptyPrep = this.filteredOrderListPrep.length == 0;
     this.emptyServe = this.filteredOrderListServ.length == 0;
     this.emptyCanc = this.filteredOrderListCanc.length == 0;
+    this.emptyPron = this.filteredOrderListPron.length == 0;
+    this.emptyAcept = this.filteredOrderListAcept.length == 0;
+    this.emptyCancTA = this.filteredOrderListCancTA.length == 0;
+    this.emptyServTA = this.filteredOrderListServTA.length == 0;
   }
   generateSortedOrderListsTakeAway() {
     this.filteredOrderListPend = this.orders.filter((order) => {
@@ -163,13 +207,19 @@ export class OrderPage {
     });
     this.orderByTakeAwayHour(this.filteredOrderListPend);
     this.filteredOrderListPrep = this.orders.filter((order) => {
-      return (order.status == "preparando" && order.orderType== Enums.orderType.TakeAway);
+      return (order.status == "aceptado" && order.orderType== Enums.orderType.TakeAway);
     });
     this.orderByTakeAwayHour(this.filteredOrderListPrep);
-    this.filteredOrderListServ = this.orders.filter((order) => {
+    this.filteredOrderListPron = this.orders.filter((order) => {
+      return (order.status == "pronto" && order.orderType == Enums.orderType.TakeAway);
+    });
+    this.filteredOrderListAcept = this.orders.filter((order) =>{
+      return (order.status == "aceptado" && order.orderType == Enums.orderType.TakeAway);
+    })
+    this.filteredOrderListServTA = this.orders.filter((order) => {
       return (order.status == "servido" && order.orderType == Enums.orderType.TakeAway);
     });
-    this.filteredOrderListCanc = this.orders.filter((order) => {
+    this.filteredOrderListCancTA = this.orders.filter((order) => {
       return (order.status == "cancelado" && order.orderType == Enums.orderType.TakeAway);
     });
   }
