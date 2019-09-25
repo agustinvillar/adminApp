@@ -106,10 +106,10 @@ export class SettingPage {
       isDiabetic: new FormControl(this.restaurant.isDiabetic),
       open24Hours: new FormControl(this.restaurant.open24Hours),
       isHyperTense: new FormControl(this.restaurant.isHyperTense),
-      publicInPlace: new FormControl(this.restaurant.publicInPlace),
+      publicInPlace: new FormControl(this.restaurant.publicInPlace, Validators.compose([Validators.required])),
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       disableBookings: new FormControl(this.restaurant.disableBookings),
-      penaltyFee: new FormControl(this.restaurant.penaltyFee, Validators.compose([this.numberValidator()])),
+      penaltyFee: new FormControl(this.restaurant.penaltyFee, Validators.compose([this.numberValidator(), Validators.required])),
     });
     this.toggleCutlery();
     this.toggleSecondTime();
@@ -302,6 +302,8 @@ export class SettingPage {
       throw 'Ingrese un horario de segundo cierre válido';
     else if (!controls.takeAwayMargin.valid)
       throw 'Ingrese un margen de tiempo para el Take Away.';
+    else if (!controls.penaltyFee.valid)
+      throw 'Ingrese un costo de cancelacion valido';
     else
       throw 'Algun dato no es valido';
   }
