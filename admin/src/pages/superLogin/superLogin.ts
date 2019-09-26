@@ -63,7 +63,7 @@ export class SuperLoginPage {
   // login and go to home page
   login() {
     console.log("store ", this.storeSelected);
-    this.userProvider.initProvidersSuperUser(this.storeSelected.id);
+    this.userProvider.initProvidersSuperUser(this.storeSelected);
     for(let i=0; i<this.storeList.length; i++){
       if(this.storeList[i].id == this.storeSelected){
         this.storeName = this.storeList[i].name;

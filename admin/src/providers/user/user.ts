@@ -212,17 +212,17 @@ export class UserProvider {
     // set current user
     // let storeName = this.storeProvider.init(storeId);
 
-    this.itemProvider.init(storeId);
-    this.bookingProvider.init(storeId);
-    this.orderProvider.init(storeId);
-    this.notiProvider.init(storeId);
-    this.reportProvider.init(storeId);
-    this.notificationBadgesProvider.init(storeId);
-    this.categoryProvider.init(storeId);
-    this.newCategoryProvider.init(storeId);
-    this.tableProvider.init(storeId);
-    this.tableMovementsProvider.init(storeId);
-    this.storeProvider.init(storeId, true);
+    this.itemProvider.init(storeId.id);
+    this.bookingProvider.init(storeId.id);
+    this.orderProvider.init(storeId.id);
+    this.notiProvider.init(storeId.id);
+    this.reportProvider.init(storeId.id);
+    this.notificationBadgesProvider.init(storeId.id);
+    this.categoryProvider.init(storeId.id);
+    this.newCategoryProvider.init(storeId.id);
+    this.tableProvider.init(storeId.id);
+    this.tableMovementsProvider.init(storeId.id);
+    this.storeProvider.init(storeId.id, true);
   }
 
   getWaiters(storeId) {
