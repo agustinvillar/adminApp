@@ -29,7 +29,7 @@ export class PromotionsdetailPage {
   displayedDate : any;
   selectedDate : any;
   selectedDate2: any;
-  today: string = moment(moment.now()).format("DD [de] MMM");;
+  today: string = moment(moment.now()).format('DD [de] MMM [de] YYYY');
   nextMonth:string;
   defaultPromotion: Promotions ={
     storeId: '',
@@ -177,7 +177,6 @@ export class PromotionsdetailPage {
     this.generateDaysArrayForMonth(currentYear,nextMonth,daysLengthNextMonth,store.closedDays);
   }
   generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays = this.store.closedDays){
-    let currentDay;
     let flag = true;
 
     for(var i = 1; i<=monthLength;i++){
@@ -244,20 +243,19 @@ export class PromotionsdetailPage {
 
     myCalendar.onDidDismiss((date:any, type: string) => {
       if(date){
-        this.selectedDate = moment(date.from.string).format("DD [de] MMM");
-        this.selectedDate2 = moment(date.to.string).format("DD [de] MMM");
+        this.selectedDate = moment(date.from.string).format('DD [de] MMM [de] YYYY');
+        this.selectedDate2 = moment(date.to.string).format('DD [de] MMM [de] YYYY');
         let removeMonth = moment(this.selectedDate).subtract(1, 'months');
-        this.displayedDate = moment(removeMonth).format("DD [de] MMM");
+        this.displayedDate = moment(removeMonth).format('DD [de] MMM [de] YYYY');
         this.getHoursFromDataBase();
         this.promotion.dateFrom = this.selectedDate;
         this.promotion.dateTo = this.selectedDate2;
       }else{
-        this.today = moment(moment.now()).format("DD [de] MMM");
+        this.today = moment(moment.now()).format('DD [de] MMM [de] YYYY');
         this.selectedDate = this.today;
         this.promotion.dateFrom = this.today;
         this.displayedDate = this.today;
       }
-    
     });
 }
 getHoursFromDataBase(){

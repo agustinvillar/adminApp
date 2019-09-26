@@ -158,12 +158,12 @@
       </div>
     </div>
     <div class="menuRightMid" *ngIf="selectedMovement && selectedTable && selectedTable.hasMovement">
-      <div class="menuRightDetails" *ngIf="selectedMovement.tableOpeningsDetails && selectedMovement.tableOpeningsDetails.length>0 && selectedOrderArray && selectedOrderArray.length>0" (click)="viewMovement()">
+      <div class="menuRightDetails" *ngIf="selectedMovement.tableOpeningsDetails && selectedMovement.tableOpeningsDetails.length>0 && selectedOrderArray && selectedOrderArray.length>0">
 
               <ion-item >
               <div *ngFor="let order of selectedOrderArray; let j = index">
                 <div *ngIf="j<4">
-                  <span class="pull-left" *ngIf="order.items.length > 0"><span ion-text color="primary">{{ order.items[0].name }} </span>x {{ order.items[0].quantity }} unidades &nbsp;</span>
+                  <span class="pull-left" *ngIf="order.items.length > 0"><span ion-text color="primary" (click)="goToOrders(order)">{{ order.items[0].name }} </span>x {{ order.items[0].quantity }} unidades &nbsp;</span>
                   <ion-badge *ngIf="order.status == 'pendiente'" color="pendiente" > {{ order.status.toUpperCase() }}</ion-badge>
                   <ion-badge *ngIf="order.status == 'preparando'" color="preparando" > {{ order.status.toUpperCase() }}</ion-badge>
                   <ion-badge *ngIf="order.status == 'servido'" color="servido" > {{ order.status.toUpperCase() }}</ion-badge>
@@ -172,7 +172,7 @@
                   <div class="clear"></div>
                 </div>
               </div>
-              <div *ngIf="(selectedOrderArray && selectedOrderArray.length>4)">
+              <div *ngIf="(selectedOrderArray && selectedOrderArray.length>4)" (click)="viewMovement()">
                   <span ion-text color="primary" *ngIf="(selectedOrderArray.length -4) > 1">   ... ver {{selectedOrderArray.length  -4}} ordenes mas </span>
                   <span ion-text color="primary" *ngIf="selectedOrderArray.length-4==1">   ... ver {{selectedOrderArray.length  -4}} orden mas</span>
                 </div>
@@ -238,9 +238,9 @@
                   </ion-option>
                 </ion-select>
               </div>
-          <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary">Generar Factura</button>
-          <button *ngIf="selectedMovement.closed" ion-button block outline color="primary">Reimprimir Factura</button>
-          <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary">Cerrar Mesa</button>
+          <!-- <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary">Generar Factura</button>
+          <button *ngIf="selectedMovement.closed" ion-button block outline color="primary">Reimprimir Factura</button> -->
+          <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary"  (click)="closeTable()">Cerrar Mesa</button>
 
           <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary" (click)="hide()">Cambiar Usuario
             de Mesa</button>

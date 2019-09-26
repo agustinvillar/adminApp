@@ -61,6 +61,9 @@ export class ItemDetailPage {
         this.isFromCategoryCreated = true;
         this.item.category = this.categoryStore.name;
       }
+      else{
+         this.categoryStore = this.storeProvider.defaultcategoryStore;
+      }
       this.totalCategories = navParams.get('categorys');
     }
 
@@ -188,7 +191,7 @@ export class ItemDetailPage {
         this.categoryStore.categoryId = catAux.id;
         this.categoryStore.thumbnail = catAux.photo;
 
-        let promise = new Promise((resolve, reject) => {
+        new Promise((resolve, reject) => {
           //this.storeProvider.addCategoryStore(this.categoryStore);
           this.storeProvider.addItem(this.categoryStore, this.item);
         });

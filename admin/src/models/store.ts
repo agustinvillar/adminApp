@@ -34,6 +34,7 @@ export class Store {
   stay: number;
   phone?: string;
   hasAvailability: boolean;
+  penaltyFee?: number;
   hasActivePromotions?: boolean;
   lat: number;
   long: number;
@@ -71,6 +72,7 @@ export class Store {
   takeAwayMargin?: number;
   inProduction?:boolean;
   pendingFamilies?:Array<TableOpeningFamily>;
+  softIntegration?:boolean;
 
   constructor() {
   }

@@ -116,6 +116,10 @@
             </ion-card-title>
           </ion-card-header>
           <ion-card-content>
+              <ion-item *ngIf="isSuper">
+                  <ion-label stacked>softIntegration</ion-label>
+                  <ion-toggle formControlName="softIntegration"></ion-toggle>
+                </ion-item>
             <ion-item>
               <ion-label stacked>Es Restaurante</ion-label>
               <ion-toggle formControlName="isResto"></ion-toggle>
@@ -257,6 +261,21 @@
               <ion-input formControlName="closes" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
               </ion-input>
             </ion-item>
+            <ion-item *ngIf="!settingsForm.controls.open24Hours.value && !settingsForm.controls.secondShift.value">
+              <button ion-button rounded (click)="this.settingsForm.controls.secondShift.value = true;this.toogleSecondTime();">Agregar segundo horario</button>
+            </ion-item>
+            <ion-item *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value">
+              <button ion-button (click)="settingsForm.controls.secondShift.value = false;this.toogleSecondTime();">Quitar segundo horario</button>
+            </ion-item>
+                <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;" *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value" floating>Segunda hora a la que Abre</p>
+            <ion-item *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value">
+              <ion-input formControlName="secondOpen" [brmasker]="{mask:'00:00'}" maxlength="5" type="text"></ion-input>
+            </ion-item>
+            <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;" *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value" floating>Segunda hora de Cierre</p>
+            <ion-item *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value">
+              <ion-input formControlName="secondCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+              </ion-input>
+            </ion-item>
             <ion-item>
               <ion-label stacked>Dias de Cierre</ion-label>
               <ion-select formControlName="closedDay" (ionChange)="checkDays()" multiple="true" okText="Ok"
@@ -293,25 +312,6 @@
               <ion-icon class="pull-right text-2x" name="ios-remove-circle-outline" color="primary"
                 (click)="decrement()"></ion-icon>
             </ion-item>
-            <ion-item *ngIf="!settingsForm.controls.open24Hours.value && !settingsForm.controls.secondShift.value">
-              <ion-label (click)="this.settingsForm.controls.secondShift.value = true;this.toogleSecondTime();">
-                <p style="color: orangered; margin: 0px 0px;">Agregar segundo horario</p>
-              </ion-label>
-            </ion-item>
-            <ion-item *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value">
-              <ion-label (click)="settingsForm.controls.secondShift.value = false;this.toogleSecondTime();">
-                <p style="color: orangered; margin: 0px 0px;">Quitar segundo horario</p>
-              </ion-label>
-            </ion-item>
-            <ion-item *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value">
-              <ion-label floating>Segunda hora a la que Abre</ion-label>
-              <ion-input formControlName="secondOpen" [brmasker]="{mask:'00:00'}" maxlength="5" type="text"></ion-input>
-            </ion-item>
-            <ion-item *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value">
-              <ion-label floating>Segunda hora de Cierre </ion-label>
-              <ion-input formControlName="secondCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
-              </ion-input>
-            </ion-item>
           </ion-card-content>
         </ion-card>
         <ion-card>
@@ -334,6 +334,14 @@
               </ion-input>
             </ion-item>
             <ion-item>
+              <ion-label stacked>Costo de Cancelación de Reserva</ion-label>
+              <ion-input formControlName="penaltyFee" type="number" oninput="this.value = Math.abs(this.value)"
+                placeholder="Costo de Cancelación" (keyup)="setMaxPF(restaurant.penaltyFee)"></ion-input>
+            </ion-item>
+            <p style="font-size: 0.7em; color: grey; margin-top: 0.8em; margin-left: 0.7em;">* Menoo descontará el 6,49% por costos operativos.</p>
+            <br>
+            <br>
+            <ion-item>
               <ion-label floating>Métodos de Pago</ion-label>
               <ion-select formControlName="payMethods" multiple="true" okText="Ok" cancelText="Cancelar"
                 (ionChange)="initAcceptedCards()">
@@ -347,10 +355,12 @@
               <ion-label floating>Tarjetas Aceptadas</ion-label>
               <ion-select formControlName="acceptedCards" multiple="true" okText="Ok" cancelText="Cancelar">
                 <ion-option>Visa</ion-option>
+                <ion-option>Visa Débito</ion-option>
                 <ion-option>Master Card</ion-option>
                 <ion-option>Oca</ion-option>
-                <ion-option>Maestro</ion-option>
-                <ion-option>Amex</ion-option>
+                <ion-option>Diners Club</ion-option>
+                <ion-option>Lider</ion-option>
+                <ion-option>Prex</ion-option>
               </ion-select>
             </ion-item>
             <ion-item>

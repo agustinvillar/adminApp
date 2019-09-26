@@ -2,11 +2,15 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
 import { OrderProvider } from "../../providers/order/order";
-import { Observable } from "rxjs/Observable";
 import { Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Subscription } from 'rxjs/Subscription';
-import { notDeepStrictEqual } from 'assert';
+import { ActivityLog } from '../../models/activityLog';
+import moment from 'moment';
+import { Store } from '../../models/store';
+import { User } from '../../models/user';
+import { CommonCodeProvider } from '../common-code/common-code';
+import { StoreProvider } from '../store/store';
 
 @Injectable()
 export class TableMovementsProvider {
@@ -16,15 +20,13 @@ export class TableMovementsProvider {
   private tableOpeningFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
   private tableOpeningFamilyArray: Array<TableOpeningFamily>;
   private tableMomvementFamilySubscription: Subscription;
-  private tablesOpening: Observable<TableOpening>;
-  private selectedTableOpening : TableOpening;
   private initialSubscription:Subscription;
-  private callOnce:boolean;
   private index:number;
 
 
 
-  constructor(public afs: AngularFirestore, public orderProvider: OrderProvider, public events: Events) {
+  constructor(public afs: AngularFirestore, public orderProvider: OrderProvider, public events: Events,
+    public commonCodeProvider: CommonCodeProvider, public storeProvider:StoreProvider) {
     this.tableOpeningCollection = [];
   }
 
@@ -180,6 +182,22 @@ export class TableMovementsProvider {
         return { id, ...data };
       });
     });
+  }
+
+  async closeTableOpening(tableOpening: TableOpening, store: Store, tableOpeningFamily:TableOpeningFamily) {
+    let now = moment();
+    let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    tableOpening.closed = true;
+    tableOpening.closedAt = closedAt;
+    let data = JSON.parse(JSON.stringify(tableOpening));
+    return this.afs.doc('tableOpenings/' + tableOpening.id).update(data).then((res)=>{
+      let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+      tableOpeningFamily.closedAt = closedAt;
+      tableOpeningFamily.closed = true;
+      tableOpeningFamily.updatedAt = Date.now();
+      let data = JSON.parse(JSON.stringify(tableOpeningFamily));
+      return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
+    })
   }
 
 }
