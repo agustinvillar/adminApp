@@ -39,6 +39,7 @@ import { mercadoPago } from './app.module';
 import Swal from 'sweetalert2'
 declare let swal: any;
 import { WaitersPage } from '../pages/waiters/waiters';
+import { PendingTablesPage } from '../pages/pendingTables/pendingTables';
 import { PromotionsPage } from '../pages/promotions/promotions';
 // end import pages
 
@@ -158,6 +159,12 @@ export class MyApp {
       icon: 'ios-home-outline',
       count: 0,
       component: WaitersPage
+    },
+    {
+      title: 'Mesas Morosas',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: PendingTablesPage
     },
     {
       title: 'Admin Promociones',

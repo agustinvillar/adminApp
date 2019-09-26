@@ -81,6 +81,7 @@ import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewResto
 import { FormsModule } from '@angular/forms';
 import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
 import { WaitersPage } from './../pages/waiters/waiters';
+import { PendingTablesPage } from './../pages/pendingTables/pendingTables';
 import { PromotionsProvider } from '../providers/promotions/promotions';
 import { PromotionsPage } from '../pages/promotions/promotions';
 import { PromotionsdetailPage } from '../pages/promotionsdetail/promotionsdetail';
@@ -149,6 +150,8 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     PromotionsdetailPage,
     ModalLogPage,
     SearchPage,
+    WaitersPage,
+    PendingTablesPage,
     /* import pages */
   ],
   imports: [
@@ -208,6 +211,8 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     PromotionsdetailPage,
     ModalLogPage,
     SearchPage,
+    WaitersPage,
+    PendingTablesPage,  
     /* import pages */
   ],
   providers: [
