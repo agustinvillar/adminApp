@@ -1,7 +1,7 @@
 import { SearchPage } from './../pages/search/search';
 import { BillingAutorization } from './../providers/setting/setting';
 import { Component } from '@angular/core';
-import { Platform, AlertController } from 'ionic-angular';
+import { Platform } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION } from "../providers/constants";
@@ -199,7 +199,7 @@ export class MyApp {
   //public store: Store;
   public pages = [];
 
-  constructor(platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public alertCtrl: AlertController, public events: Events,
+  constructor(platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public events: Events,
     public afAuth: AngularFireAuth, public userProvider: UserProvider,
     public notificationProvider: NotificationProvider, public storeProvider: StoreProvider,
     public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider,
@@ -231,13 +231,18 @@ export class MyApp {
       // listen for auth change
       userProvider.authenticated.subscribe(user => {
         if (user == AUTH_ERROR_NO_PERMISSION) {
-          // user has no admin permission
-          let alert = this.alertCtrl.create({
+          Swal({
+            type: 'error',
             title: 'Error',
-            subTitle: AUTH_ERROR_NO_PERMISSION,
-            buttons: ['OK']
+            html: 'No tiene permisos para ingresar. Contacte con un Administrador' +
+              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+            showCancelButton: false,
+            showConfirmButton: false,
           });
-          alert.present();
+          let btn3 = document.getElementById("btnGiveOptionsAccept");
+          btn3.addEventListener("click", (e: Event) => {
+            Swal.close();
+          });
           // logout
           this.userProvider.logout();
         } else if (user) {
@@ -277,22 +282,24 @@ export class MyApp {
             } else {
               this.pages = this.pagesAdmin;
               if (user.firstLogin) {
-                let alert = this.alertCtrl.create({
+                Swal({
+                  type: 'info',
                   title: 'Completar Registro',
-                  subTitle: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!',
-                  buttons: [
-                    {
-                      text: 'OK',
-                      handler: data => {
-                        this.subNoti();
-                        console.log("Im going settings");
-                        this.nav.setRoot(SettingPage);
-                        this.userProvider.setNotFirstLogin(user);
-                      }
-                    }
-                  ]
+                  html: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!' +
+                    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                  showCancelButton: false,
+                  showConfirmButton: false,
+                  allowOutsideClick: false,
+                  allowEnterKey: false,
+                  allowEscapeKey: false
                 });
-                alert.present();
+                let btn3 = document.getElementById("btnGiveOptionsAccept");
+                btn3.addEventListener("click", (e: Event) => {
+                 this.subNoti();
+                 this.nav.setRoot(SettingPage);
+                 this.userProvider.setNotFirstLogin(user);
+                  Swal.close();
+                });
               }else{
                 this.nav.setRoot(RestoActivityPage);
               }
@@ -374,32 +381,32 @@ export class MyApp {
             isShowing = false;
           }
         }, 1000);
-
-        alert = this.alertCtrl.create({
+        alert = Swal({
+          type: 'info',
           title: 'Nueva Orden!',
-          subTitle: 'Hay ordenes que han sido creadas.',
-          buttons: [
-            {
-              text: 'Ver Orden',
-              handler: data => {
-                this.nav.setRoot(OrderPage);
-                // remove this notifications
-                this.notificationProvider.removeAll(records);
-                clearInterval(countdown);
-                isShowing = false;
-              }
-            },
-            {
-              text: 'Cerrar',
-              handler: data => {
-                this.notificationProvider.removeAll(records);
-                clearInterval(countdown);
-                isShowing = false;
-              }
-            }
-          ]
+          html: 'Hay ordenes que han sido creadas' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Ver Orden' + '</button>' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen">' + 'Cerrar' + '</button>',
+          showCancelButton: false,
+          showConfirmButton: false,
+          allowOutsideClick: false,
+          allowEnterKey: false,
+          allowEscapeKey: false
         });
-        alert.present();
+        let btn = document.getElementById("btnGiveOptionsAccept");
+        btn.addEventListener("click", (e: Event) => {
+          this.nav.setRoot(OrderPage)
+          this.notificationProvider.removeAll(records);
+          clearInterval(countdown);
+          isShowing = false;
+          Swal.close();
+        });
+        let btn2 = document.getElementById("btnGiveOptionsCancel");
+        btn2.addEventListener("click", (e: Event) =>{
+          this.notificationProvider.removeAll(records);
+          clearInterval(countdown);
+          isShowing = false;
+        });
       }
 
       notiCount = records.length;

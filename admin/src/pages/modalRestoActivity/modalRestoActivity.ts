@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { ViewController, NavParams, AlertController, NavController, ToastController, Select } from 'ionic-angular';
+import { ViewController, NavParams, NavController, ToastController, Select } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import * as moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
@@ -45,6 +45,7 @@ export class ModalRestoActivityPage {
     public tableMovementsProvider: TableMovementsProvider, public storeProvider: StoreProvider,
     public bookingProvider: BookingProvider, public commonCodeProvider: CommonCodeProvider,
     public userProvider: UserProvider) {
+
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');

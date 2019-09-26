@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { AlertController, NavController, NavParams } from 'ionic-angular';
+import { NavController, NavParams } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { LoginPage } from "../login/login";
 import { UserProvider } from "../../providers/user/user";
@@ -11,6 +11,7 @@ import { Store } from '../../models/store';
 import { SettingProvider } from '../../providers/setting/setting';
 import { User } from '../../models/user';
 import { FormBuilder, Validators, FormControl, FormGroup, AbstractControl } from '@angular/forms';
+import Swal from 'sweetalert2';
 
 
 /*
@@ -37,7 +38,7 @@ export class RegisterPage {
   registerForm: FormGroup;
 
 
-  constructor(public nav: NavController, public alertCtrl: AlertController, public userProvider: UserProvider,
+  constructor(public nav: NavController, public userProvider: UserProvider,
     public loadingProvider: LoadingProvider, public navParams: NavParams, public storeProvider: StoreProvider,
     public settingsProvider: SettingProvider, public formBuilder: FormBuilder) {
 
@@ -121,29 +122,48 @@ export class RegisterPage {
     try {
       this.validateForm();
     } catch (error) {
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
-      });
-      return alert.present();
+      Swal({
+        type: 'info',
+        title: 'Error',
+        html: error +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
     }
     if (!this.storeName || !this.email || (!this.password && !this.userToEdit)) {
-      let alert = this.alertCtrl.create({
+      Swal({
+        type: 'info',
         title: 'Atención',
-        message: 'Por favor completa todos los datos',
-        buttons: ['OK']
-      });
-      alert.present();
+        html: 'Por favor completa todos los datos' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
       return false;
     }
 
     if (!this.userToEdit && this.password != this.confirmPassword) {
-      let alert = this.alertCtrl.create({
+      Swal({
+        type: 'info',
         title: 'Atención',
-        message: 'Las contraseñas no coinciden',
-        buttons: ['OK']
-      });
-      alert.present();
+        html: 'Las contraseñas no coinciden' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
       return false;
     }
     return true;
@@ -153,11 +173,18 @@ export class RegisterPage {
     try {
       this.validateForm();
     } catch (error) {
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
-      });
-      return alert.present();
+      Swal({
+        type: 'info',
+        title: 'Error',
+        html: error +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
     }
     if (this.register()) {
       this.loadingProvider.present('Cargando...');
@@ -165,12 +192,18 @@ export class RegisterPage {
         this.loadingProvider.dismiss();
         this.nav.setRoot(HomePage);
       }, error => {
-        this.loadingProvider.dismiss();
-        let alert = this.alertCtrl.create({
-          message: error.message,
-          buttons: ['OK']
-        });
-        alert.present();
+        Swal({
+          type: 'info',
+          title: 'Error',
+          html: error.message +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
       });
     }
   }
@@ -179,11 +212,18 @@ export class RegisterPage {
     try {
       this.validateForm();
     } catch (error) {
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
-      });
-      return alert.present();
+      Swal({
+        type: 'info',
+        title: 'Error',
+        html: error +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
     }
     if (this.register()) {
       this.loadingProvider.present('Cargando...');
@@ -192,11 +232,18 @@ export class RegisterPage {
         this.nav.setRoot(WaitersPage);
       }).catch(error => {
         this.loadingProvider.dismiss();
-        let alert = this.alertCtrl.create({
-          message: error.message,
-          buttons: ['OK']
-        });
-        alert.present();
+        Swal({
+          type: 'info',
+          title: 'Error',
+          html: error.message +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
       });
     }
   }
@@ -213,11 +260,18 @@ export class RegisterPage {
     let file: File = (<HTMLInputElement>document.getElementById('file')).files[0];
     let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
     if (!supported.some(t => t == file.type.trim().toLowerCase())) {
-      let alert = this.alertCtrl.create({
-        message: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG',
-        buttons: ['OK']
-      });
-      return alert.present();
+      Swal({
+        type: 'info',
+        title: 'Error',
+        html: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
     }
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
@@ -237,24 +291,37 @@ export class RegisterPage {
     try {
       this.validateForm();
     } catch (error) {
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
-      });
-      return alert.present();
+      Swal({
+        type: 'info',
+        title: 'Error',
+        html: error +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
     }
     this.loadingProvider.present('Guardando...');
     this.userToEdit.type = this.selectedUserType;
     this.userToEdit.name = this.storeName;
     if (this.register()) {
       this.userProvider.update(this.userToEdit);
-      let alert = this.alertCtrl.create({
-        title: 'Exito',
-        message: 'El usuario fue actualizado',
-        buttons: ['OK']
-      });
+      Swal({
+        type: 'info',
+        title: 'Error',
+        html: 'El usuario fue actualizado' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
       this.loadingProvider.dismiss();
-      alert.present();
       this.nav.setRoot(WaitersPage);
     }
     this.loadingProvider.dismiss();

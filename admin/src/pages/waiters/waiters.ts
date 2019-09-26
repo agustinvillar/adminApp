@@ -1,10 +1,11 @@
 import { RegisterPage } from './../register/register';
 import { Component } from '@angular/core';
-import { NavController, AlertController, LoadingController } from 'ionic-angular';
+import { NavController, LoadingController } from 'ionic-angular';
 import { Store } from "../../models/store";
 import { StoreProvider } from "../../providers/store/store";
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
+import Swal from 'sweetalert2';
 import { SettingProvider } from '../../providers/setting/setting';
 
 
@@ -21,7 +22,7 @@ export class WaitersPage {
   selectedUserType:string;
   userTypeList:string;
 
-  constructor(public nav: NavController, public storeProvider: StoreProvider, public alertCtrl: AlertController,
+  constructor(public nav: NavController, public storeProvider: StoreProvider,
     public loading: LoadingController, public userProvider: UserProvider, public settingsProvider:SettingProvider) {
     this.searchTerm = "";
 
@@ -48,24 +49,24 @@ export class WaitersPage {
   }
 
   delete(waiter:User){
-    let alert = this.alertCtrl.create({
-        title: 'Eliminar Mozo',
-        subTitle: 'Seguro de que quiere eliminar este usuario?',
-        buttons: [
-          {
-            text: 'Cancelar',
-            handler: data => {
-            }
-          },
-          {
-            text: 'Eliminar',
-            handler: data => {
-                this.userProvider.delete(waiter);
-            }
-          }
-        ]
-      });
-      alert.present();
+    Swal({
+      type: 'info',
+      title: 'Eliminar Mozo',
+      html: '¿Seguro de que quiere eliminar este usuario?' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Eliminar' + '</button>' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Cancelar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnGiveOptionsAccept");
+    btn.addEventListener("click", (e: Event) => {
+      this.userProvider.delete(waiter);
+      Swal.close();
+    });
+    let btn2 = document.getElementById("btnGiveOptionsCancel");
+    btn2.addEventListener("click", (e: Event) =>{
+      Swal.close();
+    })
   }
 
 }
