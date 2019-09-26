@@ -346,6 +346,7 @@ export class ModalmanualbookingPage {
       let btn = document.getElementById("btnCreateBookingOk");
       btn.addEventListener("click", (e: Event) => {
         Swal.close();
+        this.manualForm.reset();
         this.createBookingTransaction(this.store,this.selectedHour);
       });
       let btn2 = document.getElementById("btnCreateBookingCancel");
