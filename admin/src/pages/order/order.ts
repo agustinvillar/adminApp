@@ -133,7 +133,7 @@ export class OrderPage {
 
       accepts: (el, target, source, sibling) => {
         // To avoid dragging from right to left container
-        return (source.id != "Canc" && source.id != "CancTA" && source.id !="Pron" && source.id != "Serv" && source.id != "ServTA"  && target.id != "Pend" && !(source.id == "Prep" && this.emptyPrep));
+        return (source.id != "Canc" && source.id != "CancTA" && source.id != "Serv" && source.id != "ServTA" && !(source.id == "Pron" && target.id == "Acept")  && !(source.id == "Pron" && target.id == "CancTA") && !(source.id == "Prep" && this.emptyPrep) && !(source.id == "Pron" && this.emptyPron) && !(source.id == "Acept" && this.emptyAcept));
       }
 
     });
@@ -213,15 +213,19 @@ export class OrderPage {
     this.filteredOrderListPron = this.orders.filter((order) => {
       return (order.status == "pronto" && order.orderType == Enums.orderType.TakeAway);
     });
+    this.orderByTakeAwayHour(this.filteredOrderListPron);
     this.filteredOrderListAcept = this.orders.filter((order) =>{
       return (order.status == "aceptado" && order.orderType == Enums.orderType.TakeAway);
     })
+    this.orderByTakeAwayHour(this.filteredOrderListAcept);
     this.filteredOrderListServTA = this.orders.filter((order) => {
       return (order.status == "servido" && order.orderType == Enums.orderType.TakeAway);
     });
+    this.orderByTakeAwayHour(this.filteredOrderListServTA);
     this.filteredOrderListCancTA = this.orders.filter((order) => {
       return (order.status == "cancelado" && order.orderType == Enums.orderType.TakeAway);
     });
+    this.orderByTakeAwayHour(this.filteredOrderListCancTA);
   }
   generateSortedOrderListsResto() {
     this.filteredOrderListPend = this.orders.filter((order) => {
