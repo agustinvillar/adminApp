@@ -22,4 +22,6 @@ export class TableOpeningFamily {
     hostUserId?:string;
     activeGuestQuantity?:number;
     activityLog?:Array<ActivityLog>;
+    pending?:boolean;
+    morose?:boolean;
 }

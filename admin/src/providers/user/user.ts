@@ -19,6 +19,8 @@ import 'rxjs/add/operator/take';
 import * as firebase from 'firebase/app';
 import { BehaviorSubject } from "rxjs/BehaviorSubject";
 import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
+import { Customer } from '../../models/customer';
+import { MoroseDebt } from '../../models/moroseDebt';
 import { firebaseConfig } from '../../app/app.module';
 
 /*
@@ -252,5 +254,26 @@ export class UserProvider {
           return { id, ...data };
         });
       });
+  }
+
+  setAsMorosoeAndSetDebt(debt:MoroseDebt){
+    const documentReference = this.afs.doc<Customer>('customers/' + debt.tableOp.userId);
+    // running the transaction
+       firebase.firestore().runTransaction(t => {
+                      // returning the transaction function
+        return t.get(documentReference.ref)
+          .then(doc => {
+             const user= doc.data();
+            
+             t.update(documentReference.ref, {
+                morose:true,
+                debt:debt,
+              });
+           });
+    }).then(res => {
+    },
+    err => {
+    console.error(err)}
+    );
   }
 }

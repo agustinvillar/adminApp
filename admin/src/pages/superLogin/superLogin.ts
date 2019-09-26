@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { NavController } from 'ionic-angular';
 import { RegisterPage } from "../register/register";
+import { IonicSelectableComponent } from 'ionic-selectable';
 import { RestoActivityPage } from "../restoActivity/restoActivity";
 import { UserProvider } from "../../providers/user/user";
 import { StoreProvider } from "../../providers/store/store";
@@ -23,12 +24,21 @@ export class SuperLoginPage {
   email: any;
   password: any;
   storeList:  Array<Store>;
-  storeSelected: string;
+  storeSelected: any;
 
   constructor(public nav: NavController,public events: Events,
               public userProvider: UserProvider, public storeProvider: StoreProvider) {
                 storeProvider.all().subscribe(snapshot => {
                   this.storeList = snapshot;
+                  this.storeList.sort(function (a,b){
+                    if(a.name > b.name){
+                      return 1;
+                    }
+                    if(a.name < b.name){
+                      return -1;
+                    }
+                    return 0;
+                  });
                 });
                 events.subscribe('restostatus', (restostatus) =>{
                   if(restostatus == false){
@@ -52,7 +62,7 @@ export class SuperLoginPage {
   // login and go to home page
   login() {
     console.log("store ", this.storeSelected);
-    this.userProvider.initProvidersSuperUser(this.storeSelected);
+    this.userProvider.initProvidersSuperUser(this.storeSelected.id);
     this.events.publish('superUserLogin');
     this.nav.setRoot(RestoActivityPage);
   }
@@ -60,6 +70,11 @@ export class SuperLoginPage {
   register() {
     this.nav.setRoot(RegisterPage);
   }
+
+  restoChange(event: {
+    component: IonicSelectableComponent,
+    value: any
+  }){}
 
 
 }

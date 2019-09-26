@@ -123,6 +123,7 @@ export class TableMovementsProvider {
       this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).take(1).subscribe( res => {
         let tableOp = res.id;
         let to = res;
+
         this.index = 0;
         to.orders = [];
         this.orderProvider.getOrdersForTable(tableOp, to).then(nTo =>{
@@ -131,7 +132,7 @@ export class TableMovementsProvider {
           if(this.index==tableOpeningFamily.tableOpenings.length){
             this.events.publish("GotAllTableMovementsFromFamily", tableOpeningFamily);
           }
-        })
+        });
       });
      }
   }
