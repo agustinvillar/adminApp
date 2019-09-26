@@ -24,7 +24,8 @@ export class SuperLoginPage {
   email: any;
   password: any;
   storeList:  Array<Store>;
-  storeSelected: any;
+  storeSelected: string;
+  storeName: string;
 
   constructor(public nav: NavController,public events: Events,
               public userProvider: UserProvider, public storeProvider: StoreProvider) {
@@ -62,7 +63,13 @@ export class SuperLoginPage {
   // login and go to home page
   login() {
     console.log("store ", this.storeSelected);
-    this.userProvider.initProvidersSuperUser(this.storeSelected.id);
+    this.userProvider.initProvidersSuperUser(this.storeSelected);
+    for(let i=0; i<this.storeList.length; i++){
+      if(this.storeList[i].id == this.storeSelected){
+        this.storeName = this.storeList[i].name;
+      }
+    }
+    this.events.publish('superName', this.storeName);  
     this.events.publish('superUserLogin');
     this.nav.setRoot(RestoActivityPage);
   }

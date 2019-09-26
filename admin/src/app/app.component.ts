@@ -54,9 +54,15 @@ export class MyApp {
   public firstLoad: boolean;
   public rootPage: any;
   public nav: any;
+  name: string = 'Administracion';
+  shownGroup = null;
+  mozoStore: any;
+  mainmenus: Array<{title: string, icon:any, count: number, component: any}>;
+  submenus: Array<{title: string, icon: any, count: number, component: any}>;
   authenticated = new BehaviorSubject(null);
   public notiSubcriber: any;
   public user: User;
+  superUs: string = "Seleccione Resto";
   public resto: any;
   public restaurant: Store;
   public timerCount = SECONDS_TO_CLOSE_NOTIFICATION;
@@ -125,30 +131,6 @@ export class MyApp {
       component: AvailabilityPage
     },
     {
-      title: 'Admin. Platos',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: CategoriesPage
-    },
-    {
-      title: 'Admin. Reservas',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: BookingPage
-    },
-    {
-      title: 'Admin. Mesas',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: TablesPage
-    },
-    {
-      title: 'Admin. Extras',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: ExtraPage
-    },
-    {
       title: 'Ordenes',
       icon: 'ios-home-outline',
       count: 0,
@@ -206,6 +188,52 @@ export class MyApp {
     public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider) {
 
+      this.mainmenus = [
+        {
+          title: 'Administrador',
+          component: '',
+          icon: 'ios-home-outline',
+          count: 0
+        }
+      ];
+      this.submenus =[
+        {
+          title: 'Admin. Platos',
+          icon: 'ios-home-outline',
+          count: 0,
+          component: CategoriesPage
+        },
+        {
+          title: 'Admin. Reservas',
+          icon: 'ios-home-outline',
+          count: 0,
+          component: BookingPage
+        },
+        {
+          title: 'Admin. Mesas',
+          icon: 'ios-home-outline',
+          count: 0,
+          component: TablesPage
+        },
+        {
+          title: 'Admin. Extras',
+          icon: 'ios-home-outline',
+          count: 0,
+          component: ExtraPage
+        },
+        {
+          title: 'Admin Mozos',
+          icon: 'ios-home-outline',
+          count: 0,
+          component: WaitersPage
+        },
+        {
+          title: 'Admin Promociones',
+          icon: 'ios-home-outline',
+          count: 0,
+          component: PromotionsPage
+        }
+      ];
     platform.ready().then(() => {
       // Okay, so the platform is ready and our plugins are available.
       // Here you can do any higher level native things you might need.
@@ -219,6 +247,10 @@ export class MyApp {
         } else {
           this.nav.setRoot(LoginPage);
         }
+      });
+      events.subscribe('superName', (storeName) =>{
+        this.superUs = storeName;
+        console.log('storeName', this.superUs);
       });
       events.subscribe('superUserLogin', () => {
         //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
@@ -343,6 +375,16 @@ export class MyApp {
         this.unSubNoti();
       }
     });
+  }
+  toggleGroup(group) {
+    if (this.isGroupShown(group)) {
+        this.shownGroup = null;
+    } else {
+        this.shownGroup = group;
+    }
+  }
+  isGroupShown(group) {
+      return this.shownGroup === group;
   }
 
   // returns the index of the menu page

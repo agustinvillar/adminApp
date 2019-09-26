@@ -1,30 +1,49 @@
 <ion-split-pane>
-  <ion-menu name = "menu" [content]="content" *ngIf="user">
+  <ion-menu name = "menu" persistent="true" [content]="content" *ngIf="user">
+    <ion-navbar color="primary" style="position: fixed;">
+      <ion-title>Menoo</ion-title>
+    </ion-navbar>
+          <!-- User profile -->
+          <div text-left padding class="menu-left" style="position: fixed; margin-top: 15%;">
+            <a menuClose>
+              <!-- <img class="profile-picture" src="{{ user.photoUrl }}"> -->
+              <h1 *ngIf="user.isSuperUser == false" color="primary" >{{ user.storeName }}</h1>
+              <h1 *ngIf="user.isSuperUser" color="primary">{{superUs}}</h1>
+              <h1 *ngIf="user.type == 'Mozo' && mozoStore" color="primary">{{mozoStore.name}}</h1>
+              <h5 color="dark">{{ user.name }}</h5>
+            </a>
+          </div>
+    <ion-content class="menu-left" overflow-scroll="true" style="margin-top:42%; height: 70%;">
 
-    <ion-content class="menu-left">
-      <ion-navbar color="primary">
-        <ion-title>Menoo</ion-title>
-      </ion-navbar>
 
-      <!-- User profile -->
-      <div text-left padding class="menu-left">
-        <a menuClose>
-          <!-- <img class="profile-picture" src="{{ user.photoUrl }}"> -->
-          <h1 color="primary" >{{ user.storeName }}</h1>
-          <h5 color="dark">{{ user.name }}</h5>
-        </a>
-      </div>
 
       <ion-list class="list-full-border">
         <button ion-item menuClose *ngFor="let page of pages" (click)="openPage(page)">
           {{ page.title }}
           <ion-badge danger item-right *ngIf="page.count>0">{{ page.count }}</ion-badge>
         </button>
-        <button ion-item menuClose (click)="logout()">
-          <!--<ion-icon item-left name="ios-exit-outline"></ion-icon>-->
-          Salir
-        </button>
       </ion-list>
+      
+
+      <ion-list class="list-full-border" style="margin-top: -1em; margin-bottom: 0em;">
+        <ion-item text-wrap (click)="toggleGroup(i)" [ngClass]="{active: isGroupShown(i)}">
+            <ion-row> 
+                <ion-col col-11 style="font-size: 16px; margin-left: -0.3em;">Administración<ion-icon style="float: right;" [name]="isGroupShown(i) ?'arrow-dropup' : 'arrow-dropdown'"></ion-icon></ion-col>
+                <ion-col col-1 *ngIf="sublevel"></ion-col>
+              </ion-row>
+              <ion-row *ngIf="isGroupShown(i)">
+                <ion-list style="width: 100%;">
+                <button menuClose ion-item *ngFor="let p of submenus" (click)="openPage(p)">
+                  {{p.title}}
+                </button>
+              </ion-list>
+              </ion-row>
+          </ion-item>
+        </ion-list>
+        <button ion-item menuClose (click)="logout()">
+            <!--<ion-icon item-left name="ios-exit-outline"></ion-icon>-->
+            Salir
+        </button>
     </ion-content>
 
   </ion-menu>
