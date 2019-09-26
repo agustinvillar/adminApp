@@ -11,7 +11,6 @@ import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import { PreviewRestoModalPage } from "../previewRestoModal/previewRestoModal";
 import Swal from 'sweetalert2';
-declare let swal: any;
 import { FormGroup } from '@angular/forms';
 import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';
@@ -42,7 +41,7 @@ export class SettingPage {
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
 
-  constructor(public nav: NavController, public toastCtrl: ToastController, private geolocation: Geolocation,
+  constructor(public nav: NavController, public toastCtrl: ToastController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
     public formBuilder: FormBuilder, public alertCtrl: AlertController,public modalController: ModalController,public http : HttpClient, public settingProvider : SettingProvider) {
       events.subscribe('restostatus', (restostatus) =>{
@@ -96,6 +95,7 @@ export class SettingPage {
       takeAwayMargin: new FormControl(this.restaurant.takeAwayMargin, Validators.compose([Validators.required])),
       cutlery: new FormControl(this.restaurant.cutlery),
       secondShift: new FormControl(this.restaurant.secondShift),
+      softIntegration: new FormControl(this.restaurant.softIntegration),
       isResto: new FormControl(this.restaurant.isResto),
       isCeliac: new FormControl(this.restaurant.isCeliac),
       closedDay: new FormControl(this.restaurant.closedDay),
@@ -109,6 +109,7 @@ export class SettingPage {
       publicInPlace: new FormControl(this.restaurant.publicInPlace),
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       disableBookings: new FormControl(this.restaurant.disableBookings),
+      penaltyFee: new FormControl(this.restaurant.penaltyFee, Validators.compose([this.numberValidator()])),
     });
     this.toggleCutlery();
     this.toggleSecondTime();
@@ -227,6 +228,7 @@ export class SettingPage {
       this.restaurant.phone = controls.phone.value;
       this.restaurant.closes = controls.closes.value;
       this.restaurant.cutlery = controls.cutlery.value;
+      this.restaurant.softIntegration = controls.softIntegration.value;
       this.restaurant.isResto = controls.isResto.value;
       this.restaurant.address = controls.address.value;
       this.restaurant.isCeliac = controls.isCeliac.value;
@@ -251,6 +253,7 @@ export class SettingPage {
       this.restaurant.secondShift = controls.secondShift.value;
       this.restaurant.secondOpen = controls.secondOpen.value;
       this.restaurant.secondCloses = controls.secondCloses.value;
+      this.restaurant.penaltyFee = controls.penaltyFee.value;
 
       if (!controls.closedDay.value)
         this.restaurant.closedDay = [];
@@ -461,25 +464,24 @@ export class SettingPage {
     }
 
   }
-
-  checkDays() {
-    if (this.restaurant.closedDay.length == 7) {
-      console.log("helloooo");
-      Swal({
-        title: '<strong>Error en dias de cierre</strong>',
-        type: 'error',
-        html: 'No se pueden seleccionar todos los dias de la semana!. Por favor modifique los parametros' +
-          '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
-      let btn = document.getElementById("btnAccept");
-      btn.addEventListener("click", (e: Event) => {
-        Swal.close();
-      });
-    }
+checkDays(){
+  if(this.settingsForm.controls.closedDay.value.length == 7){
+    Swal({
+      title: '<strong>Error en dias de cierre</strong>',
+      type: 'error',
+      html:'No se pueden seleccionar todos los dias de la semana!. Por favor modifique los parametros'+
+      '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnAccept");
+    btn.addEventListener("click", (e:Event) => {
+      Swal.close();
+    });
   }
-  validateDates() {
+}
+
+  validateDates(){
     if (!this.restaurant.open24Hours) {
       if (this.restaurant.secondShift) {
         let firstOpen = this.restaurant.open;
@@ -581,6 +583,14 @@ export class SettingPage {
       this.restaurant.takeAwayMargin = parseInt(number);
       if (this.restaurant.takeAwayMargin > 60) {
         this.restaurant.takeAwayMargin = 60;
+      }
+    }
+  }
+  setMaxPF(penaltyFee){
+    if (penaltyFee){
+      this.restaurant.penaltyFee = parseInt(penaltyFee);
+      if(this.restaurant.penaltyFee > 300){
+        this.restaurant.penaltyFee = 300;
       }
     }
   }

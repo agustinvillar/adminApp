@@ -39,6 +39,7 @@ import { mercadoPago } from './app.module';
 import Swal from 'sweetalert2'
 declare let swal: any;
 import { WaitersPage } from '../pages/waiters/waiters';
+import { PendingTablesPage } from '../pages/pendingTables/pendingTables';
 import { PromotionsPage } from '../pages/promotions/promotions';
 // end import pages
 
@@ -65,6 +66,45 @@ export class MyApp {
   public resto: any;
   public restaurant: Store;
   public timerCount = SECONDS_TO_CLOSE_NOTIFICATION;
+  public pagesCasheer = [
+    {
+      title: 'Actividad del Lugar',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: RestoActivityPage
+    },
+    {
+      title: 'Calendario de Restaurante',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: AvailabilityPage
+    },
+    {
+      title: 'Admin. Reservas',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: BookingPage
+    },
+    {
+      title: 'Admin. Mesas',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: TablesPage
+    },
+    {
+      title: 'Admin. Extras',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: ExtraPage
+    },
+    {
+      title: 'Ordenes',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: OrderPage
+    },
+    // import menu
+  ];
   public pagesAdmin = [
     {
       title: 'Actividad del Lugar',
@@ -95,6 +135,24 @@ export class MyApp {
       icon: 'ios-home-outline',
       count: 0,
       component: OrderPage
+    },
+    {
+      title: 'Gestor de Usuarios',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: WaitersPage
+    },
+    {
+      title: 'Mesas Morosas',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: PendingTablesPage
+    },
+    {
+      title: 'Admin Promociones',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: PromotionsPage
     },
     {
       title: 'Ajustes',
@@ -216,6 +274,7 @@ export class MyApp {
           this.userProvider.logout();
         } else if (user) {
           this.user = user;
+          this.userProvider.setCurrent(user);
           console.log("es admin posta ", this.user.isSuperUser);
           this.settingsProvider.adminStatus();
           events.subscribe('restostatus', (restostatus) => {
@@ -245,15 +304,8 @@ export class MyApp {
           } else {
             if (this.user.type == "Mozo") {
               this.pages = this.pagesWaiter;
-              storeProvider.get(this.user.storeId).take(1).subscribe(res =>{
-                let storeId = res.id
-                let store = res;
-                storeProvider.getStoreById(storeId, store).then(store =>{
-                  this.mozoStore = store;
-                  this.nav.setRoot(RestoActivityPage);
-                });
-              });
- 
+            } else if(this.user.type == "Cajero"){
+              this.pages = this.pagesCasheer;
             } else {
               this.pages = this.pagesAdmin;
               if (user.firstLogin) {
@@ -265,6 +317,7 @@ export class MyApp {
                       text: 'OK',
                       handler: data => {
                         this.subNoti();
+                        console.log("Im going settings");
                         this.nav.setRoot(SettingPage);
                         this.userProvider.setNotFirstLogin(user);
                       }
@@ -275,8 +328,9 @@ export class MyApp {
               }else{
                 this.nav.setRoot(RestoActivityPage);
               }
+              this.nav.setRoot(RestoActivityPage);
             }
-            
+            this.nav.setRoot(RestoActivityPage);
             //subscribes normal user to notifications and initializes badges
             this.events.subscribe('mercadopago', (res) => {
               const status: BillingAutorization = res;

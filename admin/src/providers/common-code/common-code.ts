@@ -22,7 +22,6 @@ export class CommonCodeProvider {
 
   checkIfTodayIsClosedDayCalendar(store) {
     let now = moment();
-    let dif;
     if (store.closedDays && store.closedDays.length != 0) {
       for (let mom of store.closedDays) {
         if (now.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")) {
@@ -87,7 +86,7 @@ export class CommonCodeProvider {
     return (resultOpen > 0 && resultEnd > 0) || (resultOpen2 > 0 && resultEnd2 > 0);
   }
 
-  occuppyTransaction(calendar: BookingsCalendar, date, pstore, tableNum,tableNum2, busy, updateIntervals) {
+  occuppyTransaction(pstore, tableNum,tableNum2, busy) {
     const documentReference = this.afs.doc<Store>('stores/' + pstore.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -112,9 +111,7 @@ export class CommonCodeProvider {
           });
         });
     }).then(res => {
-      if(updateIntervals){
-        this.events.publish("changeTableTransaction");
-      }
+     
     },
       err => {
         throw err;

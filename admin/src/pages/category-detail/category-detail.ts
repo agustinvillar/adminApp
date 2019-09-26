@@ -11,7 +11,6 @@ import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
 import { FormBuilder } from '@angular/forms';
 import { Promotion } from '../../models/promotion';
 import { Store } from '../../models/store';
-import { stringCompare } from '@firebase/database/dist/esm/src/core/util/util';
 
 /*
  Generated class for the LoginPage page.

@@ -2,6 +2,7 @@ import { SearchPage } from './../pages/search/search';
 import { NgModule } from '@angular/core';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
+import { IonicSelectableModule } from 'ionic-selectable';
 import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -81,6 +82,7 @@ import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewResto
 import { FormsModule } from '@angular/forms';
 import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
 import { WaitersPage } from './../pages/waiters/waiters';
+import { PendingTablesPage } from './../pages/pendingTables/pendingTables';
 import { PromotionsProvider } from '../providers/promotions/promotions';
 import { PromotionsPage } from '../pages/promotions/promotions';
 import { PromotionsdetailPage } from '../pages/promotionsdetail/promotionsdetail';
@@ -149,10 +151,13 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     PromotionsdetailPage,
     ModalLogPage,
     SearchPage,
+    WaitersPage,
+    PendingTablesPage,
     /* import pages */
   ],
   imports: [
     BrowserModule,
+    IonicSelectableModule,
     HttpModule,
     HttpClientModule,
     IonicModule.forRoot(MyApp),
@@ -208,6 +213,8 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     PromotionsdetailPage,
     ModalLogPage,
     SearchPage,
+    WaitersPage,
+    PendingTablesPage,  
     /* import pages */
   ],
   providers: [

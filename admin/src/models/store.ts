@@ -4,6 +4,7 @@ import { Extra } from "./extra";
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./StoreFeedback";
 import { ClosedDay } from "./closedDay";
+import { TableOpeningFamily } from "./tableOpeningFamily";
 import { Promotions } from "./promotions";
 
 export class Store {
@@ -33,6 +34,7 @@ export class Store {
   stay: number;
   phone?: string;
   hasAvailability: boolean;
+  penaltyFee?: number;
   hasActivePromotions?: boolean;
   lat: number;
   long: number;
@@ -69,6 +71,8 @@ export class Store {
   isEditing?:boolean;
   takeAwayMargin?: number;
   inProduction?:boolean;
+  pendingFamilies?:Array<TableOpeningFamily>;
+  softIntegration?:boolean;
 
   constructor() {
   }

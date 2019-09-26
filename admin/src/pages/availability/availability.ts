@@ -30,7 +30,7 @@ export class AvailabilityPage {
   };
 
   constructor(public storeProvider: StoreProvider,
-    public toastCtrl: ToastController,private bookingProvider: BookingProvider, public settingProvider : SettingProvider) {
+    public toastCtrl: ToastController, public settingProvider : SettingProvider) {
     // get data from firebase
     
     this.resto = this.storeProvider.getCurrent();
