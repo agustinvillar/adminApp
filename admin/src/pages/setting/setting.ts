@@ -344,6 +344,9 @@ export class SettingPage {
     let currentDay;
     let toDelete = this.formerClosedDaysArray.filter(o => this.closedDaysArray.indexOf(o) < 0);
     let toAdd = this.closedDaysArray.filter(o => this.formerClosedDaysArray.indexOf(o) < 0);
+    if(!this.restaurant.closedDays){
+      this.restaurant.closedDays = [];
+    }
     for (var i = 0; i <= daysLength; i++) {
       currentDay = moment(currentYear + "-" + currentMonth + "-" + i);
       for (let addDay of toAdd) {
