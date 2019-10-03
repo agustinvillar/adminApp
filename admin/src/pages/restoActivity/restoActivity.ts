@@ -70,31 +70,39 @@ export class RestoActivityPage {
       this.user = usu;
     });
     this.store = this.storeProvider.getCurrent();
-    // get data from firebase
-    this.tablesCollectionFamily = tableMovementsProvider.getFamilyInitiated();
-    events.subscribe('foundNewMovement', (movements) => {
-      this.tablesCollectionFamily = movements;
-      if (this.selectedTable) {
-        this.checkIfMovement();
-      }
-    });
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
-    this.events.unsubscribe('GotStore');
-    if (this.store) {
-      this.closedDay = this.store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
-    }
-
-    events.subscribe('StoreUpdated', (store) => {
+    this.events.subscribe('GotStore', store => {
+      this.events.unsubscribe('GotStore');
       this.store = store;
-      this.closedDay = store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
-      if (!this.firstInit) {
-        this.firstInit = true;
-        this.freeTables = this.storeProvider.getFreeTables();
-        this.userProvider.getWaiters(this.store.id).subscribe(res => {
-          this.waiters = res;
-        });
+      if (this.store) {
+        this.closedDay = this.store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
       }
     });
+    // get data from firebase
+    this.events.subscribe('LoadedAllTableMovements',(tableOpeningFamilyArray)=> {
+      this.tablesCollectionFamily = tableOpeningFamilyArray;
+      events.subscribe('foundNewMovement', (movements) => {
+        this.tablesCollectionFamily = movements;
+        if (this.selectedTable) {
+          this.checkIfMovement();
+        }
+      });
+      this.settingProvider.checkBillingPermission(mercadoPago.store_id);
+
+
+      events.subscribe('StoreUpdated', (store) => {
+        this.store = store;
+      
+        this.closedDay = store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
+        if (!this.firstInit) {
+          this.firstInit = true;
+          this.freeTables = this.storeProvider.getFreeTables();
+          this.userProvider.getWaiters(this.store.id).subscribe(res => {
+            this.waiters = res;
+          });
+        }
+      });
+    });
+
     // TODO report by most sale item
   }
 
@@ -508,6 +516,7 @@ export class RestoActivityPage {
         this.timeInTable = differenceInHours + ":" + differenceInMinutes;
 
       } else {
+        this.storeProvider.updateTableNotification(this.store, this.selectedTable.numberId);
         this.selectedMovement = null;
       }
     }

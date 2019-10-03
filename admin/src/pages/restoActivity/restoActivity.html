@@ -18,7 +18,7 @@
 
 <ion-content padding>
 
-  <div class="square-container" *ngIf="store">
+  <div class="square-container" *ngIf="store && tablesCollectionFamily">
     <div *ngIf="closedDay">
         <div [attr.id]="i" class="square" (click)="selectTable(table)" *ngFor="let table of store.tables, let i = index">
             <!-- Table is not selected -->

@@ -1,6 +1,6 @@
 {
   "name": "ionic-hello-world",
-  "author": "Morfi",
+  "author": "Menoo",
   "homepage": "http://ionicframework.com/",
   "private": true,
   "scripts": {
@@ -80,7 +80,7 @@
     "ionic-plugin-keyboard"
   ],
   "cordovaPlatforms": [],
-  "description": "Morfi: Reserva, ordena y paga al instante",
+  "description": "Menoo: Reserva, ordena y paga al instante",
   "cordova": {
     "plugins": {
       "cordova-plugin-console": {},
