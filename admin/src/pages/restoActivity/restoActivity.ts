@@ -69,7 +69,6 @@ export class RestoActivityPage {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
     });
-    this.store = this.storeProvider.getCurrent();
     this.events.subscribe('GotStore', store => {
       this.events.unsubscribe('GotStore');
       this.store = store;
@@ -77,6 +76,12 @@ export class RestoActivityPage {
         this.closedDay = this.store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
       }
     });
+    this.store = this.storeProvider.getCurrent();
+
+    if(this.store){
+      this.tablesCollectionFamily = this.tableMovementsProvider.getFamilyInitiated();
+      this.closedDay = this.store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
+    }
     // get data from firebase
     this.events.subscribe('LoadedAllTableMovements',(tableOpeningFamilyArray)=> {
       this.tablesCollectionFamily = tableOpeningFamilyArray;
