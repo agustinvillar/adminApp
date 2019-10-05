@@ -11,6 +11,7 @@ import { Store } from '../../models/store';
 import { User } from '../../models/user';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { StoreProvider } from '../store/store';
+import firebase from 'firebase';
 
 @Injectable()
 export class TableMovementsProvider {
@@ -46,11 +47,12 @@ export class TableMovementsProvider {
     
      this.tableOpeningFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
     ref => ref.where('storeId', '==', storeId).where('closed', '==', false).orderBy('createdAt', 'desc'));
-    this.initialSubscription = this.all().subscribe(movements => {
-      this.tableOpeningFamilyArray = movements;
+    this.getAllOpenedTableMovementsOnce().then(movements => {
+      let aux: any = movements;
+      this.tableOpeningFamilyArray = aux;
       this.events.publish('LoadedAllTableMovements',this.tableOpeningFamilyArray);
-      this.initialSubscription.unsubscribe();
     });
+    
     this.getLastUpdated(storeId).subscribe(newMovement => {
       if(newMovement && newMovement.length>0){
         let movement = newMovement[0];
@@ -66,6 +68,32 @@ export class TableMovementsProvider {
       }
     });
   }
+
+  getAllOpenedTableMovementsOnce(){
+    let mov;
+    let movements = [];
+    let date = new Date();
+    let start = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
+    let end = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
+    const db = firebase.firestore();
+    const collection = db.collection('tableOpeningFamily');
+    let query = collection.where('storeId', '==', this.storeId)
+    .where('createdAt', '>=', Number(start))
+    .where('createdAt', '<=', Number(end))
+    .where('closed', '==', false)                                                                        
+    .orderBy('createdAt', 'desc');
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          mov = doc.data();
+          mov.id = doc.id;
+          movements.push(mov);
+        });
+        resolve(movements);
+      });
+    });
+  }
+  
 
   getFamilyInitiated() {
     return this.tableOpeningFamilyArray;
