@@ -60,7 +60,6 @@ export class HomePage {
   }
 
   init() {
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
     this.scalesGraph = 'days';
     this.typeGraph = 'money';
     this.scaleOfYear();

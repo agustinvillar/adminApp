@@ -57,8 +57,8 @@ export class MyApp {
   name: string = 'Administracion';
   shownGroup = null;
   mozoStore: any;
-  mainmenus: Array<{title: string, icon:any, count: number, component: any}>;
-  submenus: Array<{title: string, icon: any, count: number, component: any}>;
+  mainmenus: Array<{ title: string, icon: any, count: number, component: any }>;
+  submenus: Array<{ title: string, icon: any, count: number, component: any }>;
   authenticated = new BehaviorSubject(null);
   public notiSubcriber: any;
   public user: User;
@@ -188,52 +188,52 @@ export class MyApp {
     public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider) {
 
-      this.mainmenus = [
-        {
-          title: 'Administrador',
-          component: '',
-          icon: 'ios-home-outline',
-          count: 0
-        }
-      ];
-      this.submenus =[
-        {
-          title: 'Admin. Platos',
-          icon: 'ios-home-outline',
-          count: 0,
-          component: CategoriesPage
-        },
-        {
-          title: 'Admin. Reservas',
-          icon: 'ios-home-outline',
-          count: 0,
-          component: BookingPage
-        },
-        {
-          title: 'Admin. Mesas',
-          icon: 'ios-home-outline',
-          count: 0,
-          component: TablesPage
-        },
-        {
-          title: 'Admin. Extras',
-          icon: 'ios-home-outline',
-          count: 0,
-          component: ExtraPage
-        },
-        {
-          title: 'Admin Mozos',
-          icon: 'ios-home-outline',
-          count: 0,
-          component: WaitersPage
-        },
-        {
-          title: 'Admin Promociones',
-          icon: 'ios-home-outline',
-          count: 0,
-          component: PromotionsPage
-        }
-      ];
+    this.mainmenus = [
+      {
+        title: 'Administrador',
+        component: '',
+        icon: 'ios-home-outline',
+        count: 0
+      }
+    ];
+    this.submenus = [
+      {
+        title: 'Admin. Platos',
+        icon: 'ios-home-outline',
+        count: 0,
+        component: CategoriesPage
+      },
+      {
+        title: 'Admin. Reservas',
+        icon: 'ios-home-outline',
+        count: 0,
+        component: BookingPage
+      },
+      {
+        title: 'Admin. Mesas',
+        icon: 'ios-home-outline',
+        count: 0,
+        component: TablesPage
+      },
+      {
+        title: 'Admin. Extras',
+        icon: 'ios-home-outline',
+        count: 0,
+        component: ExtraPage
+      },
+      {
+        title: 'Admin Mozos',
+        icon: 'ios-home-outline',
+        count: 0,
+        component: WaitersPage
+      },
+      {
+        title: 'Admin Promociones',
+        icon: 'ios-home-outline',
+        count: 0,
+        component: PromotionsPage
+      }
+    ];
     platform.ready().then(() => {
       // Okay, so the platform is ready and our plugins are available.
       // Here you can do any higher level native things you might need.
@@ -248,7 +248,7 @@ export class MyApp {
           this.nav.setRoot(LoginPage);
         }
       });
-      events.subscribe('superName', (storeName) =>{
+      events.subscribe('superName', (storeName) => {
         this.superUs = storeName;
         console.log('storeName', this.superUs);
       });
@@ -309,7 +309,7 @@ export class MyApp {
           } else {
             if (this.user.type == "Mozo") {
               this.pages = this.pagesWaiter;
-            } else if(this.user.type == "Cajero"){
+            } else if (this.user.type == "Cajero") {
               this.pages = this.pagesCasheer;
             } else {
               this.pages = this.pagesAdmin;
@@ -327,12 +327,12 @@ export class MyApp {
                 });
                 let btn3 = document.getElementById("btnGiveOptionsAccept");
                 btn3.addEventListener("click", (e: Event) => {
-                 this.subNoti();
-                 this.nav.setRoot(SettingPage);
-                 this.userProvider.setNotFirstLogin(user);
+                  this.subNoti();
+                  this.nav.setRoot(SettingPage);
+                  this.userProvider.setNotFirstLogin(user);
                   Swal.close();
                 });
-              }else{
+              } else {
                 this.nav.setRoot(RestoActivityPage);
               }
               this.nav.setRoot(RestoActivityPage);
@@ -340,6 +340,7 @@ export class MyApp {
             this.nav.setRoot(RestoActivityPage);
             //subscribes normal user to notifications and initializes badges
             this.events.subscribe('mercadopago', (res) => {
+              console.log(res);
               const status: BillingAutorization = res;
               if (status == BillingAutorization.AUTORIZATION_DENIED) {
                 Swal({
@@ -378,13 +379,13 @@ export class MyApp {
   }
   toggleGroup(group) {
     if (this.isGroupShown(group)) {
-        this.shownGroup = null;
+      this.shownGroup = null;
     } else {
-        this.shownGroup = group;
+      this.shownGroup = group;
     }
   }
   isGroupShown(group) {
-      return this.shownGroup === group;
+    return this.shownGroup === group;
   }
 
   // returns the index of the menu page
@@ -444,7 +445,7 @@ export class MyApp {
           Swal.close();
         });
         let btn2 = document.getElementById("btnGiveOptionsCancel");
-        btn2.addEventListener("click", (e: Event) =>{
+        btn2.addEventListener("click", (e: Event) => {
           this.notificationProvider.removeAll(records);
           clearInterval(countdown);
           isShowing = false;

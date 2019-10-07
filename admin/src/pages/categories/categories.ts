@@ -51,7 +51,6 @@ export class CategoriesPage {
       }
      });
     }
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
   viewCat(cat) {
     this.nav.push(CategoryDetailPage, {category: cat});

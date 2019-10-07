@@ -43,24 +43,24 @@ export class SettingPage {
 
   constructor(public nav: NavController, public toastCtrl: ToastController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
-    public formBuilder: FormBuilder, public modalController: ModalController,public http : HttpClient, public settingProvider : SettingProvider) {
-      events.subscribe('restostatus', (restostatus) =>{
-        if(restostatus == false){
-          this.userProvider.logout();
-          Swal({
-            type: 'info',
-            title: 'Problema con Base de Datos' ,
-            html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
+    public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient, public settingProvider: SettingProvider) {
+    events.subscribe('restostatus', (restostatus) => {
+      if (restostatus == false) {
+        this.userProvider.logout();
+        Swal({
+          type: 'info',
+          title: 'Problema con Base de Datos',
+          html: 'Error al conectarse con la base de datos. Intente mas tarde.' +
             '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-            showCancelButton: false,
-            showConfirmButton: false,
-          });
-          let btn3 = document.getElementById("btnGiveOptionsAccept");
-          btn3.addEventListener("click", (e:Event) => {
-            Swal.close();
-          });
-        }
-      });
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn3 = document.getElementById("btnGiveOptionsAccept");
+        btn3.addEventListener("click", (e: Event) => {
+          Swal.close();
+        });
+      }
+    });
     this.restaurant = storeProvider.getCurrent();
     this.isSuper = false;
     this.currentClosedDays = this.restaurant.closedDay;
@@ -116,7 +116,7 @@ export class SettingPage {
     this.toggleTime();
     this.initAcceptedCards();
     this.billingAutorization = BillingAutorization.CHECKING;
-    this.settingProvider.restoGavePermissions(this.restaurant.name).then(res => {
+    this.settingProvider.restoGavePermissions().then(res => {
       this.billingAutorization = res;
     });
   }
@@ -344,7 +344,7 @@ export class SettingPage {
     let currentDay;
     let toDelete = this.formerClosedDaysArray.filter(o => this.closedDaysArray.indexOf(o) < 0);
     let toAdd = this.closedDaysArray.filter(o => this.formerClosedDaysArray.indexOf(o) < 0);
-    if(!this.restaurant.closedDays){
+    if (!this.restaurant.closedDays) {
       this.restaurant.closedDays = [];
     }
     for (var i = 0; i <= daysLength; i++) {
@@ -460,7 +460,7 @@ export class SettingPage {
         if (this.notificationChange != this.restaurant.allowNotifications) {
           this.events.publish('notiAllowChange');
         }
-        if(this.settingsForm.valid){
+        if (this.settingsForm.valid) {
           let toast = this.toastCtrl.create({
             message: 'Cambios Guardados!',
             duration: 3000,
@@ -498,24 +498,24 @@ export class SettingPage {
     }
 
   }
-checkDays(){
-  if(this.settingsForm.controls.closedDay.value.length == 7){
-    Swal({
-      title: '<strong>Error en dias de cierre</strong>',
-      type: 'error',
-      html:'No se pueden seleccionar todos los dias de la semana!. Por favor modifique los parametros'+
-      '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn = document.getElementById("btnAccept");
-    btn.addEventListener("click", (e:Event) => {
-      Swal.close();
-    });
+  checkDays() {
+    if (this.settingsForm.controls.closedDay.value.length == 7) {
+      Swal({
+        title: '<strong>Error en dias de cierre</strong>',
+        type: 'error',
+        html: 'No se pueden seleccionar todos los dias de la semana!. Por favor modifique los parametros' +
+          '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn = document.getElementById("btnAccept");
+      btn.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
+    }
   }
-}
 
-  validateDates(){
+  validateDates() {
     if (!this.restaurant.open24Hours) {
       if (this.restaurant.secondShift) {
         let firstOpen = this.restaurant.open;
@@ -634,10 +634,10 @@ checkDays(){
       }
     }
   }
-  setMaxPF(penaltyFee){
-    if (penaltyFee){
+  setMaxPF(penaltyFee) {
+    if (penaltyFee) {
       this.restaurant.penaltyFee = parseInt(penaltyFee);
-      if(this.restaurant.penaltyFee > 300){
+      if (this.restaurant.penaltyFee > 300) {
         this.restaurant.penaltyFee = 300;
       }
     }
@@ -670,11 +670,11 @@ checkDays(){
 
   autorize_mp() {
     const app_id = mercadoPago.app_id;
-    const redirect_url = mercadoPago.redirect_url + `?resto_id=${this.restaurant.name}`;
+    const redirect_url = mercadoPago.redirect_url + `?resto_id=${this.restaurant.id}`;
     const url = `https://auth.mercadopago.com.uy/authorization?client_id=${app_id}&response_type=code&platform_id=mp&redirect_uri=${redirect_url}`;
     window.open(url);
     window.onfocus = () => {
-      this.settingProvider.restoGavePermissions(this.restaurant.name).then(res => {
+      this.settingProvider.restoGavePermissions().then(res => {
         this.billingAutorization = res;
       });
     }

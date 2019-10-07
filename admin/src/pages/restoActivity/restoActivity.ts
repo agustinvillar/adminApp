@@ -91,7 +91,6 @@ export class RestoActivityPage {
           this.checkIfMovement();
         }
       });
-      this.settingProvider.checkBillingPermission(mercadoPago.store_id);
 
 
       events.subscribe('StoreUpdated', (store) => {

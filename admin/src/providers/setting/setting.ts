@@ -2,9 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { adminstatus } from '../../models/adminstatus';
-import { api } from '../../app/app.module';
 import { Events } from 'ionic-angular';
 import { TypeOfUser } from '../../models/typeOfUser';
+import { StoreProvider } from '../store/store';
 
 /*
   Generated class for the SettingProvider provider.
@@ -25,41 +25,39 @@ export enum BillingAutorization {
 @Injectable()
 export class SettingProvider {
 
-  constructor(public http: HttpClient, public afs: AngularFirestore, public events: Events) {
+  constructor(public http: HttpClient, public afs: AngularFirestore, public events: Events, private restoProvider: StoreProvider) {
   }
-  checkBillingPermission(restaurant) {
-    this.restoGavePermissions(restaurant).then(status => {
+  checkBillingPermission() {
+    this.restoGavePermissions().then(status => {
       this.events.publish('mercadopago', status);
     });
   }
 
-  restoGavePermissions(restaurant): Promise<BillingAutorization> {
+  restoGavePermissions(): Promise<BillingAutorization> {
+    const url = 'https://localhost:44391/api/Payments/CheckTokenStore';
     return new Promise<BillingAutorization>(resolve => {
-      this.http.get(api.url + 'MercadoPago/GetTokens', { params: { resto_id: restaurant } }).subscribe((res) => {
+      this.http.get(url, { params: { resto_id: this.restoProvider.getCurrent().id } }).subscribe(res => {
         return resolve(BillingAutorization.AUTORIZATION_OK);
-      }, async error => {
-        //500, token was not created
-        if (error.status != 400)
-          return resolve(BillingAutorization.NOT_CONNECTION);
-        // status != 400 is connection problems
-        else
+      }, error => {
+        if (error.status == 404)
           return resolve(BillingAutorization.AUTORIZATION_DENIED);
+        return resolve(BillingAutorization.NOT_CONNECTION);
       });
     });
   }
 
-  adminStatus(){
-    this.adminStatus2().subscribe(doc =>{
+  adminStatus() {
+    this.adminStatus2().subscribe(doc => {
       let adminstatus = doc.statusAdminResto;
       this.events.publish('restostatus', adminstatus);
     })
   }
-  
-  adminStatus2(){
+
+  adminStatus2() {
     return this.afs.collection('settings').doc<adminstatus>('PlatformStatus').valueChanges();
   }
 
-  getUserTypes(){
+  getUserTypes() {
     return this.afs.collection('settings').doc<TypeOfUser>('typesOfRestoUsers').valueChanges();
   }
 }

@@ -38,8 +38,6 @@ export class ExtraPage {
       this.extrasMostrar = this.extras.map(item => ({ ...item }));
       this.includeChecked();
     });
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
-
   }
   submit() {
     try {

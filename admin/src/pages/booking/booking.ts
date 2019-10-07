@@ -27,7 +27,6 @@ export class BookingPage {
       this.bookings = bookings;
       this.filterDeteledBookings();
     });
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
   filterDeteledBookings(){

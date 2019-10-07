@@ -52,7 +52,6 @@ export class AvailabilityPage {
     let firstDayNextmonth = moment(currentYear+"-"+nextMonth+"-"+1);
     let lastDayOfNextMonth = firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1);
     this.optionsMulti.to = new Date(lastDayOfNextMonth.format("YYYY-MM-DD"));
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
 

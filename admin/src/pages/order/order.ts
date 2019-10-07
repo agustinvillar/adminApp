@@ -147,7 +147,6 @@ export class OrderPage {
     this.events.subscribe("orderBookUpdate", res => {
       this.badgeBook = res;
     });
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
   subscribeToUpdated() {

@@ -20,23 +20,22 @@ import { mercadoPago } from '../../app/app.module';
 export class TablesPage {
   store: Store
   tables: Array<Table>;
-  tablesCount:any;
+  tablesCount: any;
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
-              public storeProvider: StoreProvider, public settingProvider : SettingProvider) {
+    public storeProvider: StoreProvider, public settingProvider: SettingProvider) {
     this.tables = storeProvider.getTables();
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
   // view table detail
   viewCat(cat) {
-    this.nav.push(TablesDetailPage, {table: cat});
+    this.nav.push(TablesDetailPage, { table: cat });
     this.tables = this.storeProvider.getTables();
   }
 
   // go to add table page
   addCat() {
-    this.nav.push(TablesDetailPage, {tables: this.tables});
+    this.nav.push(TablesDetailPage, { tables: this.tables });
     this.tables = this.storeProvider.getTables();
   }
 
