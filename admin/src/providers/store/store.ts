@@ -9,6 +9,8 @@ import { CategoryStore } from "../../models/categoryStore";
 import { Observable } from 'rxjs/Observable';
 import { Promotions } from '../../models/promotions';
 import firebase from 'firebase';
+import { RestoCloseReasons } from '../../models/restoCloseReasons';
+import moment from 'moment';
 /*
   Generated class for the StoreProvider provider.
 
@@ -20,6 +22,7 @@ export class StoreProvider {
   private storeId: string;
   private storesCollection: AngularFirestoreCollection<Store>;
   private currentStore: Store;
+  private reasonsCollection: AngularFirestoreCollection<RestoCloseReasons>;
   stores: Observable<Store[]>;
   defaultcategoryStore: CategoryStore = {
     categoryId: '',
@@ -71,6 +74,13 @@ export class StoreProvider {
   add(store: Store) {
     store.updatedAt = Date.now();
     return this.storesCollection.add(store);
+  }
+
+  addStoreClose(restoCloseReasons: RestoCloseReasons){
+    restoCloseReasons.id = moment.now().toString();
+    restoCloseReasons.storeId = this.storeId;
+    restoCloseReasons.storeName = this.currentStore.name;
+    return this.afs.doc('StoreManualClosing/' + restoCloseReasons.id).set(restoCloseReasons);
   }
 
   addCategoryStore(categoryStore: CategoryStore) {
@@ -130,6 +140,7 @@ export class StoreProvider {
     item.storeId = this.storeId;
     this.itemProvider.add(item);
   }
+
 
   removeTable(table: Table) {
     this.currentStore.updatedAt = Date.now();

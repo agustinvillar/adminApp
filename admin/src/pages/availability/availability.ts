@@ -1,6 +1,6 @@
 import { SettingProvider } from './../../providers/setting/setting';
 import { Component } from '@angular/core';
-import {ToastController } from 'ionic-angular';
+import {ToastController, ModalController, NavController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { CalendarComponentOptions } from 'ion2-calendar'
@@ -8,6 +8,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
 import { ClosedDay } from '../../models/closedDay';
 import { mercadoPago } from '../../app/app.module';
+import { ModalreasonsPage } from '../modalreasons/modalreasons';
 /*
   Generated class for the LoginPage page.
 
@@ -30,9 +31,8 @@ export class AvailabilityPage {
   };
 
   constructor(public storeProvider: StoreProvider,
-    public toastCtrl: ToastController, public settingProvider : SettingProvider) {
+    public toastCtrl: ToastController, public settingProvider : SettingProvider, public modalCtrl: ModalController, public navCtrl: NavController) {
     // get data from firebase
-    
     this.resto = this.storeProvider.getCurrent();
     this.storeProvider.get(this.resto.id).subscribe(res => {
       this.resto = res;
@@ -94,16 +94,24 @@ export class AvailabilityPage {
   }
 
   saveCalendar(){
-    if(this.dateMulti){
+    if(!this.resto.availability){
+      let modal = this.modalCtrl.create(ModalreasonsPage);
+      modal.present();
+    }
+    else{
+      if(this.dateMulti){
         this.resto.closedDays = this.transformArray();
         }
-        this.storeProvider.update(this.resto);
-        let toast = this.toastCtrl.create({
+        this.resto.availability = true;
+        this.storeProvider.update(this.resto).then(a =>{
+          let toast = this.toastCtrl.create({
             message: 'Cambios Guardados!',
             duration: 3000,
             position: 'middle'
           });
           toast.present();
+        });
+    }
   }
   
 }

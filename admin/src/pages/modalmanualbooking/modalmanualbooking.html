@@ -1,9 +1,3 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
 <ion-header>
 
   <ion-navbar color="primary">
@@ -124,29 +118,6 @@
 
 
 <ion-footer class="cart-footer" padding>
-
-  <!-- <p>
-    <div  class="pull-left">
-      <ion-icon class ="text-2x" name="ios-people-outline" color="primary" (click)="decrement()">
-    </div>
-    <div  class="pull-center">
-      <ion-icon class ="text-2x" name="ios-calendar-outline" color="primary" (click)="decrement()">
-    </div>
-    <div  class="pull-left">
-      <ion-icon class ="text-2x" name="ios-clock-outline" color="primary" (click)="decrement()">
-    </div>
-  </p>
-  <p>
-    <div  class="pull-left">
-      this.customerNumber
-    </div>
-    <div  class="pull-center">
-      this.displayedDate
-    </div>
-    <div  class="pull-left">
-      this.selectedHour
-    </div>
-  </p> -->
     <div  class="pull-left">
       <h4 class = "text-1xPrimary">Mesa Para {{ customerNumber }} personas</h4>
       <h4 class = "text-1xPrimary"*ngIf = "selectedHour" >{{ displayedDate }}, {{ selectedHour }} hrs</h4>
