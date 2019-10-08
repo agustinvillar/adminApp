@@ -352,6 +352,7 @@ export class BookingProvider {
               batch.update(doc.ref, {
                 isEditing: false
               });
+              this.events.publish("finishedBatch");
               batch.commit();
               });
             } else {
@@ -363,6 +364,7 @@ export class BookingProvider {
               batch.update(doc.ref, {
                 isEditing: false
               });
+              this.events.publish("finishedBatch");
               batch.commit();
             }
           });
@@ -465,7 +467,6 @@ export class BookingProvider {
             }
             firstRun = false;
           }
-          console.log("adding calendar");
           let ref = this.afs.collection('bookingsCalendar').ref.doc();
           entry++;
           batch.set(ref, {
@@ -516,8 +517,9 @@ export class BookingProvider {
       this.generateIntervalsForStore(resto);
     }else{
       this.setStoreEditing(resto.id, false);
+      this.events.publish("finishedBatch");
+      console.log("editing done fast");
     }
-  
   }
 
   arrayEquals(old, current) {

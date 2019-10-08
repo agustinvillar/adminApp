@@ -2,7 +2,7 @@ import { TableMovementsProvider } from './../../providers/tableMovements/tableMo
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, NavParams, ActionSheetController, Events } from 'ionic-angular';
+import { NavController, NavParams, ActionSheetController, Events, LoadingController } from 'ionic-angular';
 import { Table } from "../../models/table";
 import { StoreProvider } from "../../providers/store/store";
 import { TableProvider } from '../../providers/table/table';
@@ -44,7 +44,7 @@ export class TablesDetailPage {
     public itemProvider: ItemProvider, public tableProvider: TableProvider,
     public storeProvider: StoreProvider,
     public formBuilder: FormBuilder,public bookingProvider:BookingProvider,public commonCodeProvider:CommonCodeProvider, public tableMovementsProvider: TableMovementsProvider,
-    public events: Events) {
+    public events: Events, public loadingCtrl: LoadingController) {
     
     // set current editing table
     if (navParams.get('table')) {
@@ -125,9 +125,16 @@ export class TablesDetailPage {
 
       }
     } else {
+      let loading = this.loadingCtrl.create({
+        content: 'Actualizando restaurante por favor no cierre esta ventana ...'
+      });
+      this.events.subscribe("finishedBatch",()=>{
+        this.events.unsubscribe("finishedBatch");
+        loading.dismiss();
+      });
       this.storeProvider.addTable(this.table);
+      loading.present();
       this.bookingProvider.setIsEditing(this.prevResto, this.store,false);
-      
     }
     this.nav.pop();
   }

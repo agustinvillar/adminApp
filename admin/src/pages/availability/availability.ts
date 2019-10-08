@@ -1,6 +1,6 @@
 import { SettingProvider } from './../../providers/setting/setting';
 import { Component } from '@angular/core';
-import {ToastController } from 'ionic-angular';
+import {ToastController, LoadingController, Events } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { CalendarComponentOptions } from 'ion2-calendar'
@@ -31,7 +31,7 @@ export class AvailabilityPage {
 
   constructor(public storeProvider: StoreProvider,
     public toastCtrl: ToastController, public settingProvider : SettingProvider, 
-    public bookingProvider: BookingProvider) {
+    public bookingProvider: BookingProvider,public events: Events, public loadingCtrl: LoadingController) {
     // get data from firebase
     
     this.resto = this.storeProvider.getCurrent();
@@ -98,14 +98,24 @@ export class AvailabilityPage {
     if(this.dateMulti){
         this.resto.closedDays = this.transformArray();
         }
-        this.storeProvider.update(this.resto);
-        this.bookingProvider.setIsEditing(null,null,true);
-        let toast = this.toastCtrl.create({
+        let loading = this.loadingCtrl.create({
+          content: 'Actualizando restaurante por favor no cierre esta ventana ...'
+        });
+        this.events.subscribe("finishedBatch",()=>{
+          this.events.unsubscribe("finishedBatch");
+          loading.dismiss();
+          let toast = this.toastCtrl.create({
             message: 'Cambios Guardados!',
             duration: 3000,
             position: 'middle'
           });
           toast.present();
+        });
+        this.storeProvider.update(this.resto);
+        loading.present();
+        this.bookingProvider.setIsEditing(null,null,true);
+
+      
   }
   
 }
