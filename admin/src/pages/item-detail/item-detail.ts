@@ -23,6 +23,7 @@ export class ItemDetailPage {
   itemForm: FormGroup;
   sizeForm = [];
   promotionForm = [];
+  itemFb: Item;
   variationForm = [];
   submitAttempt = false;
   currentNewCat: any;
@@ -46,6 +47,7 @@ export class ItemDetailPage {
     if (navParams.get('item')) {
       this.isEditing = true;
       this.item = navParams.get('item');
+      this.itemFb = Object.assign({}, this.item);
 
       // need to set sizes and option as array
       if (!this.item.sizes) {
@@ -203,14 +205,46 @@ export class ItemDetailPage {
       let a = moment(this.item.editingTime,'YYYY-MM-DD HH:mm:ss a');
       let b = moment(timenow, 'YYYY-MM-DD HH:mm:ss a');
       let timedif = moment.utc(a).diff(b, 'hours');
-      if(this.item.editingTime){
-        if(timedif < -3){
+      if(this.itemFb.price != this.item.price){
+        if(this.item.editingTime){
+          if(timedif < -3){
+            Swal({
+              title: '¿Estas seguro de que el precio ingresado correctos?',
+              html:
+              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
+              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+  
+            showCancelButton: false,
+            showConfirmButton: false,
+          });
+          let btn = document.getElementById("btnGiveOptionsAccept");
+          btn.addEventListener("click", (e: Event) => {
+            this.editingTime = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
+            this.itemProvider.update(this.item.id, this.item, this.editingTime);
+            this.nav.pop();
+            Swal.close();
+          });
+          let btn2 = document.getElementById("btnGiveOptionsCancel");
+          btn2.addEventListener("click", (e: Event) =>{
+            Swal.close();
+          });
+          }
+          else{
+            Swal({
+              title: 'Eror al Editar Plato',
+              html: 'Debe esperar al menos 3 horas antes de volver a editar el precio del plato',
+              showCancelButton: false,
+              showConfirmButton: true
+            })
+          }
+        }
+        else{
           Swal({
             title: '¿Estas seguro de que los cambios que ingresaste son correctos?',
             html:
             '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
             '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
-
+  
           showCancelButton: false,
           showConfirmButton: false,
         });
@@ -226,37 +260,10 @@ export class ItemDetailPage {
           Swal.close();
         });
         }
-        else{
-          this.submitAttempt = false;
-          Swal({
-            title: 'Eror al Editar Plato',
-            html: 'Debe esperar al menos 3 horas antes de volver a editar el plato',
-            showCancelButton: false,
-            showConfirmButton: true
-          })
-        }
       }
       else{
-        Swal({
-          title: '¿Estas seguro de que los cambios que ingresaste son correctos?',
-          html:
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
-
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
-      let btn = document.getElementById("btnGiveOptionsAccept");
-      btn.addEventListener("click", (e: Event) => {
-        this.editingTime = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
-        this.itemProvider.update(this.item.id, this.item, this.editingTime);
+        this.itemProvider.updateWithoutTime(this.item.id, this.item);
         this.nav.pop();
-        Swal.close();
-      });
-      let btn2 = document.getElementById("btnGiveOptionsCancel");
-      btn2.addEventListener("click", (e: Event) =>{
-        Swal.close();
-      });
       }
     } else {
       if (!this.isFromCategoryCreated) {
