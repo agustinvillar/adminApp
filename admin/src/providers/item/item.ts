@@ -56,9 +56,10 @@ export class ItemProvider {
     return this.itemCollection.add(item);
   }
 
-  update(id, item: Item) {
+  update(id, item: Item, editingTime) {
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
+    item.editingTime = editingTime
     return this.afs.doc('items/' + id).update(item);
   }
 

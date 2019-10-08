@@ -9,6 +9,7 @@ import { CategoryStore } from "../../models/categoryStore";
 import * as firebase from 'firebase'
 import { Promotion } from '../../models/promotion';
 import Swal from 'sweetalert2';
+import moment from 'moment';
 
 @Component({
   selector: 'page-item-detail',
@@ -18,6 +19,7 @@ export class ItemDetailPage {
   isEditing = false;
   item: Item;
   categoryStore: CategoryStore;
+  editingTime: string;
   itemForm: FormGroup;
   sizeForm = [];
   promotionForm = [];
@@ -197,7 +199,65 @@ export class ItemDetailPage {
 
     // update current item
     if (this.isEditing) {
-      this.itemProvider.update(this.item.id, this.item);
+      let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
+      let a = moment(this.item.editingTime,'YYYY-MM-DD HH:mm:ss a');
+      let b = moment(timenow, 'YYYY-MM-DD HH:mm:ss a');
+      let timedif = moment.utc(a).diff(b, 'hours');
+      if(this.item.editingTime){
+        if(timedif < -3){
+          Swal({
+            title: '¿Estas seguro de que los cambios que ingresaste son correctos?',
+            html:
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn = document.getElementById("btnGiveOptionsAccept");
+        btn.addEventListener("click", (e: Event) => {
+          this.editingTime = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
+          this.itemProvider.update(this.item.id, this.item, this.editingTime);
+          this.nav.pop();
+          Swal.close();
+        });
+        let btn2 = document.getElementById("btnGiveOptionsCancel");
+        btn2.addEventListener("click", (e: Event) =>{
+          Swal.close();
+        });
+        }
+        else{
+          this.submitAttempt = false;
+          Swal({
+            title: 'Eror al Editar Plato',
+            html: 'Debe esperar al menos 3 horas antes de volver a editar el plato',
+            showCancelButton: false,
+            showConfirmButton: true
+          })
+        }
+      }
+      else{
+        Swal({
+          title: '¿Estas seguro de que los cambios que ingresaste son correctos?',
+          html:
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn = document.getElementById("btnGiveOptionsAccept");
+      btn.addEventListener("click", (e: Event) => {
+        this.editingTime = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
+        this.itemProvider.update(this.item.id, this.item, this.editingTime);
+        this.nav.pop();
+        Swal.close();
+      });
+      let btn2 = document.getElementById("btnGiveOptionsCancel");
+      btn2.addEventListener("click", (e: Event) =>{
+        Swal.close();
+      });
+      }
     } else {
       if (!this.isFromCategoryCreated) {
         let catAux = this.getCategoryPhotoByName(this.item.category);
@@ -210,14 +270,14 @@ export class ItemDetailPage {
           //this.storeProvider.addCategoryStore(this.categoryStore);
           this.storeProvider.addItem(this.categoryStore, this.item);
         });
+        this.nav.pop();
       }
       else {
         this.item.categoryId = this.categoryStore.categoryId;
         this.itemProvider.add(this.item);
-
+        this.nav.pop();
       }
     }
-    this.nav.pop();
   }
 
   // add sizes
