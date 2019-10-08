@@ -30,7 +30,8 @@ export class AvailabilityPage {
   };
 
   constructor(public storeProvider: StoreProvider,
-    public toastCtrl: ToastController, public settingProvider : SettingProvider) {
+    public toastCtrl: ToastController, public settingProvider : SettingProvider, 
+    public bookingProvider: BookingProvider) {
     // get data from firebase
     
     this.resto = this.storeProvider.getCurrent();
@@ -98,6 +99,7 @@ export class AvailabilityPage {
         this.resto.closedDays = this.transformArray();
         }
         this.storeProvider.update(this.resto);
+        this.bookingProvider.setIsEditing(null,null,true);
         let toast = this.toastCtrl.create({
             message: 'Cambios Guardados!',
             duration: 3000,

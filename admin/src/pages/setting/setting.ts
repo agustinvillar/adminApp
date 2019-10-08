@@ -7,6 +7,8 @@ import { Component } from '@angular/core';
 import { NavController, ToastController, ModalController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
+import { BookingProvider } from '../../providers/booking/booking';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import { PreviewRestoModalPage } from "../previewRestoModal/previewRestoModal";
@@ -32,6 +34,7 @@ export class SettingPage {
   jsonData: any;
   stay: number = 15;
   restaurant: Store;
+  prevResto:Store;
   isSuper: boolean;
   billingAutorization: BillingAutorization;
 
@@ -43,7 +46,9 @@ export class SettingPage {
 
   constructor(public nav: NavController, public toastCtrl: ToastController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
-    public formBuilder: FormBuilder, public modalController: ModalController,public http : HttpClient, public settingProvider : SettingProvider) {
+    public formBuilder: FormBuilder, public modalController: ModalController,public http : HttpClient, 
+    public settingProvider : SettingProvider, public bookingProvider: BookingProvider,
+    public commonCodeProvider:CommonCodeProvider) {
       events.subscribe('restostatus', (restostatus) =>{
         if(restostatus == false){
           this.userProvider.logout();
@@ -62,6 +67,7 @@ export class SettingPage {
         }
       });
     this.restaurant = storeProvider.getCurrent();
+    this.prevResto = Object.assign({}, this.restaurant);
     this.isSuper = false;
     this.currentClosedDays = this.restaurant.closedDay;
     if (this.restaurant.stay == null) {
@@ -457,6 +463,7 @@ export class SettingPage {
           this.currentClosedDays = this.restaurant.closedDay;
         }
         this.storeProvider.update(this.restaurant);
+        this.bookingProvider.setIsEditing(this.prevResto, this.restaurant,false);
         if (this.notificationChange != this.restaurant.allowNotifications) {
           this.events.publish('notiAllowChange');
         }

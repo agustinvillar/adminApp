@@ -38,6 +38,7 @@ export class TablesDetailPage {
   isBusyForValidation : boolean;
   tablesCollectionFamily : Array<TableOpeningFamily>;
   store:Store;
+  prevResto:Store;
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
     public itemProvider: ItemProvider, public tableProvider: TableProvider,
@@ -57,6 +58,7 @@ export class TablesDetailPage {
       this.table.storeId = this.storeProvider.getCurrent().id;
     }
     this.store = this.storeProvider.getCurrent();
+    this.prevResto = Object.assign({}, this.store);
     let numericPattern = /^[1-9]+$/;
     this.tablesDetailForm = formBuilder.group({
       tableNumber: new FormControl(this.table.numberId, Validators.compose([Validators.pattern(numericPattern), Validators.required, this.checkTablesExists()])),
@@ -124,6 +126,7 @@ export class TablesDetailPage {
       }
     } else {
       this.storeProvider.addTable(this.table);
+      this.bookingProvider.setIsEditing(this.prevResto, this.store,false);
       
     }
     this.nav.pop();
