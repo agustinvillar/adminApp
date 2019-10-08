@@ -19,7 +19,7 @@ export class ItemDetailPage {
   isEditing = false;
   item: Item;
   categoryStore: CategoryStore;
-  editingTime: string;
+  priceModifiedHour: string;
   itemForm: FormGroup;
   sizeForm = [];
   promotionForm = [];
@@ -202,11 +202,11 @@ export class ItemDetailPage {
     // update current item
     if (this.isEditing) {
       let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
-      let a = moment(this.item.editingTime,'YYYY-MM-DD HH:mm:ss a');
+      let a = moment(this.item.priceModifiedHour,'YYYY-MM-DD HH:mm:ss a');
       let b = moment(timenow, 'YYYY-MM-DD HH:mm:ss a');
       let timedif = moment.utc(a).diff(b, 'hours');
       if(this.itemFb.price != this.item.price){
-        if(this.item.editingTime){
+        if(this.item.priceModifiedHour){
           if(timedif < -3){
             Swal({
               title: '¿Estas seguro de que el precio ingresado correctos?',
@@ -219,8 +219,8 @@ export class ItemDetailPage {
           });
           let btn = document.getElementById("btnGiveOptionsAccept");
           btn.addEventListener("click", (e: Event) => {
-            this.editingTime = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
-            this.itemProvider.update(this.item.id, this.item, this.editingTime);
+            this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
+            this.itemProvider.update(this.item.id, this.item, this.priceModifiedHour);
             this.nav.pop();
             Swal.close();
           });
@@ -250,8 +250,8 @@ export class ItemDetailPage {
         });
         let btn = document.getElementById("btnGiveOptionsAccept");
         btn.addEventListener("click", (e: Event) => {
-          this.editingTime = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
-          this.itemProvider.update(this.item.id, this.item, this.editingTime);
+          this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
+          this.itemProvider.update(this.item.id, this.item, this.priceModifiedHour);
           this.nav.pop();
           Swal.close();
         });
