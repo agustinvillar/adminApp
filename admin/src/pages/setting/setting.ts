@@ -484,11 +484,6 @@ export class SettingPage {
           this.storeProvider.update(this.restaurant);
           loading.present();
           this.bookingProvider.setIsEditing(this.prevResto, this.restaurant,false);
-        
-          
-       
-        
-
         }
       } else {
         Swal({

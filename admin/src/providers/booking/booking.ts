@@ -305,11 +305,11 @@ export class BookingProvider {
     this.getAllFutureBookingsForStore(store.id).take(1).subscribe(res => {
       let i = 0;
       for (let book of res) {
+          batch = firebase.firestore().batch();
         if (book.bookingState != "eliminada" && book.bookingState != "cancelada") {
           date = moment(book.bookingDate);
           day = date.date();
           month = date.month() + 1;
-          batch = firebase.firestore().batch();
           this.getBookingCalendarForDay(store.id, day, month, book.guestQuantity).take(1).subscribe(myBook => {
             let cal = myBook[0];
             if (myBook != undefined && myBook.length > 0) {
@@ -368,7 +368,17 @@ export class BookingProvider {
               batch.commit();
             }
           });
+        }else{
+          if(i==res.length-1){
+            doc = this.afs.collection('stores').doc(store.id);
+            batch.update(doc.ref, {
+              isEditing: false
+            });
+            this.events.publish("finishedBatch");
+            batch.commit();
+          }
         }
+        i++;
       }
     });
   }
@@ -396,6 +406,7 @@ export class BookingProvider {
       for (let r of fix) {
         batch.delete(this.afs.doc('bookingsCalendar/' + r.id).ref);
       }
+      console.log("delete all");
       batch.commit()
         .then(res => {
           this.calculateIntervals(store);
@@ -403,8 +414,10 @@ export class BookingProvider {
           batch.commit()
             .then(res => {
               batch = this.executeBatch(store, 1, false, 1);
+              console.log("write again");
               batch.commit()
                 .then(res => {
+                  console.log("update booking calendar");
                   this.updateBookingCalendarWithCurrentBookings(store);
                 }, err => console.error(err));
             }, err => console.error(err));
@@ -514,6 +527,7 @@ export class BookingProvider {
       flag = closedDay || timeDifference || table
     }
     if (flag) {
+      console.log("is editing slow");
       this.generateIntervalsForStore(resto);
     }else{
       this.setStoreEditing(resto.id, false);
