@@ -304,8 +304,10 @@ export class BookingProvider {
     let doc;
     this.getAllFutureBookingsForStore(store.id).take(1).subscribe(res => {
       let i = 0;
+      batch = firebase.firestore().batch();
+      if(res && res.length>0){
       for (let book of res) {
-          batch = firebase.firestore().batch();
+        batch = firebase.firestore().batch();
         if (book.bookingState != "eliminada" && book.bookingState != "cancelada") {
           date = moment(book.bookingDate);
           day = date.date();
@@ -380,6 +382,14 @@ export class BookingProvider {
         }
         i++;
       }
+    }else{
+      doc = this.afs.collection('stores').doc(store.id);
+      batch.update(doc.ref, {
+        isEditing: false
+      });
+      this.events.publish("finishedBatch");
+      batch.commit();
+    }
     });
   }
   getAll(storeId,ret) {
@@ -406,7 +416,6 @@ export class BookingProvider {
       for (let r of fix) {
         batch.delete(this.afs.doc('bookingsCalendar/' + r.id).ref);
       }
-      console.log("delete all");
       batch.commit()
         .then(res => {
           this.calculateIntervals(store);
@@ -414,7 +423,6 @@ export class BookingProvider {
           batch.commit()
             .then(res => {
               batch = this.executeBatch(store, 1, false, 1);
-              console.log("write again");
               batch.commit()
                 .then(res => {
                   console.log("update booking calendar");
@@ -527,12 +535,10 @@ export class BookingProvider {
       flag = closedDay || timeDifference || table
     }
     if (flag) {
-      console.log("is editing slow");
       this.generateIntervalsForStore(resto);
     }else{
       this.setStoreEditing(resto.id, false);
       this.events.publish("finishedBatch");
-      console.log("editing done fast");
     }
   }
 
