@@ -425,7 +425,6 @@ export class BookingProvider {
               batch = this.executeBatch(store, 1, false, 1);
               batch.commit()
                 .then(res => {
-                  console.log("update booking calendar");
                   this.updateBookingCalendarWithCurrentBookings(store);
                 }, err => console.error(err));
             }, err => console.error(err));
@@ -535,6 +534,7 @@ export class BookingProvider {
       flag = closedDay || timeDifference || table
     }
     if (flag) {
+      this.calculateStoreTableCapacities(resto.tables);
       this.generateIntervalsForStore(resto);
     }else{
       this.setStoreEditing(resto.id, false);

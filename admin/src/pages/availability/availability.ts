@@ -113,7 +113,8 @@ export class AvailabilityPage {
         });
         this.storeProvider.update(this.resto);
         loading.present();
-        this.bookingProvider.setIsEditing(null,null,true);
+        console.log(this.resto);
+        this.bookingProvider.setIsEditing(null,this.resto,true);
 
       
   }
