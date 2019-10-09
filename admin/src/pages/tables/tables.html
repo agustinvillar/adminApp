@@ -23,6 +23,9 @@
                [ngStyle]="{'background-image': 'url(' + 'assets/img/Copa-de-vino-Mesa-Restaurante.jpg' + ')'}" (click)="viewCat(cat)"
                (press)="showOptions(cat)">
         <div class="bg">
+          <button style="float: right;" ion-button icon-only tappable (click)="presentPopover($event, cat);$event.stopPropagation()">
+            <ion-icon name="more"></ion-icon>
+          </button>
           <div class="align-bottom">
             <h6 ion-text color="white">Mesa {{ cat.numberId }}</h6>
             <span ion-text color="white">Para {{ cat.capacity }}</span>
