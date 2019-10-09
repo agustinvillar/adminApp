@@ -236,6 +236,7 @@ export class ItemDetailPage {
               showCancelButton: false,
               showConfirmButton: true
             })
+            this.item.price = this.itemFb.price;
           }
         }
         else{
