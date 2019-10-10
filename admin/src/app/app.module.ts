@@ -88,6 +88,7 @@ import { PromotionsPage } from '../pages/promotions/promotions';
 import { PromotionsdetailPage } from '../pages/promotionsdetail/promotionsdetail';
 import { Calendar } from '@ionic-native/calendar/ngx';
 import { ModalLogPage } from './../pages/modalLog/modalLog';
+import { ModalreasonsPage } from '../pages/modalreasons/modalreasons';
 // end import pages
 
 // AF2 Settings
@@ -128,6 +129,7 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     ItemsPage,
     ItemDetailPage,
     CategoriesPage,
+    ModalreasonsPage,
     ModalBookingPage,
     BookingPage,
     TablesDetailPage,
@@ -195,6 +197,7 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     ModalBookingPage,
     BookingPage,
     OrderPage,
+    ModalreasonsPage,
     HomePage,
     CategoryDetailPage,
     ModalOrderPage,

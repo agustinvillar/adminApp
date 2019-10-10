@@ -1,6 +1,6 @@
 import { SettingProvider } from './../../providers/setting/setting';
 import { Component } from '@angular/core';
-import {ToastController, LoadingController, Events } from 'ionic-angular';
+import {ToastController, LoadingController, ModalController, NavController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { CalendarComponentOptions } from 'ion2-calendar'
@@ -8,6 +8,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
 import { ClosedDay } from '../../models/closedDay';
 import { mercadoPago } from '../../app/app.module';
+import { ModalreasonsPage } from '../modalreasons/modalreasons';
 /*
   Generated class for the LoginPage page.
 
@@ -30,10 +31,9 @@ export class AvailabilityPage {
   };
 
   constructor(public storeProvider: StoreProvider,
-    public toastCtrl: ToastController, public settingProvider : SettingProvider, 
-    public bookingProvider: BookingProvider,public events: Events, public loadingCtrl: LoadingController) {
+    public toastCtrl: ToastController, public settingProvider : SettingProvider, public modalCtrl: ModalController, 
+      public navCtrl: NavController, public bookingProvider: BookingProvider,public events: Events, public loadingCtrl: LoadingController) {
     // get data from firebase
-    
     this.resto = this.storeProvider.getCurrent();
     this.storeProvider.get(this.resto.id).subscribe(res => {
       this.resto = res;
@@ -95,7 +95,12 @@ export class AvailabilityPage {
   }
 
   saveCalendar(){
-    if(this.dateMulti){
+    if(!this.resto.availability){
+      let modal = this.modalCtrl.create(ModalreasonsPage);
+      modal.present();
+    }
+    else{
+      if(this.dateMulti){
         this.resto.closedDays = this.transformArray();
         let loading = this.loadingCtrl.create({
           content: 'Actualizando restaurante por favor no cierre esta ventana ...'

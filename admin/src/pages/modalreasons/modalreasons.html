@@ -1,0 +1,40 @@
+<ion-header>
+
+  <ion-navbar color="primary">
+    <button ion-button menuToggle>
+      <ion-icon name="menu"></ion-icon>
+    </button>
+    <button ion-button class="pull-right" text-right (click)="dismissModal()">
+      <ion-icon name="close"></ion-icon>
+    </button>
+    <ion-title>Razones para Cerrar</ion-title>
+  </ion-navbar>
+
+</ion-header>
+
+<ion-content padding>
+  <form [formGroup]="reasonsForm">
+    <ion-item>
+      <ion-label>Ingrese motivo de Cierre</ion-label>
+      <ion-select formControlName="closeReasons">
+        <ion-option>Duelo</ion-option>
+        <ion-option>Falta de Luz</ion-option>
+        <ion-option>Problemas en el Establecimiento</ion-option>
+        <ion-option>Problemas Personales</ion-option>
+        <ion-option>Falta de Personal</ion-option>
+        <ion-option>Establecimiento Saturado</ion-option>
+      </ion-select>
+    </ion-item>
+    <ion-item>
+      <ion-label>Descripcion del motivo</ion-label>
+      <ion-input formControlName="reasonDescription" type="text"></ion-input>
+    </ion-item>
+      <p>*Atencion:
+          Menoo controlara cada cierre manual de restaurante, tanto para sacar estadisticas como por control de mal uso del sistema.
+          Personal de Menoo podrá ponerse en contacto con el establecimiento.</p>
+  </form>
+</ion-content>
+
+<ion-footer>
+  <button style="float: right; margin-right: 20px !important;" (click)="saveReasons()" ion-button>CERRAR RESTAURANTE</button>
+</ion-footer>
