@@ -462,8 +462,6 @@ export class SettingPage {
           this.generateNewClosedDays();
           this.currentClosedDays = this.restaurant.closedDay;
         }
-     
-        
         if (this.notificationChange != this.restaurant.allowNotifications) {
           this.events.publish('notiAllowChange');
         }

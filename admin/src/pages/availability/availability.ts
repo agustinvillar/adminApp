@@ -1,6 +1,6 @@
 import { SettingProvider } from './../../providers/setting/setting';
 import { Component } from '@angular/core';
-import {ToastController, LoadingController, ModalController, NavController } from 'ionic-angular';
+import {ToastController, LoadingController, ModalController, NavController, Events } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { CalendarComponentOptions } from 'ion2-calendar'
@@ -120,5 +120,6 @@ export class AvailabilityPage {
         this.bookingProvider.setIsEditing(null, this.resto,true);
       }
   }
+}
   
 }
