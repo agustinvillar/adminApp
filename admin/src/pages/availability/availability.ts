@@ -1,6 +1,6 @@
 import { SettingProvider } from './../../providers/setting/setting';
 import { Component } from '@angular/core';
-import {ToastController, ModalController, NavController } from 'ionic-angular';
+import {ToastController, LoadingController, ModalController, NavController, Events } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { CalendarComponentOptions } from 'ion2-calendar'
@@ -31,7 +31,8 @@ export class AvailabilityPage {
   };
 
   constructor(public storeProvider: StoreProvider,
-    public toastCtrl: ToastController, public settingProvider : SettingProvider, public modalCtrl: ModalController, public navCtrl: NavController) {
+    public toastCtrl: ToastController, public settingProvider : SettingProvider, public modalCtrl: ModalController, 
+      public navCtrl: NavController, public bookingProvider: BookingProvider,public events: Events, public loadingCtrl: LoadingController) {
     // get data from firebase
     this.resto = this.storeProvider.getCurrent();
     this.storeProvider.get(this.resto.id).subscribe(res => {
@@ -101,17 +102,24 @@ export class AvailabilityPage {
     else{
       if(this.dateMulti){
         this.resto.closedDays = this.transformArray();
-        }
-        this.resto.availability = true;
-        this.storeProvider.update(this.resto).then(a =>{
+        let loading = this.loadingCtrl.create({
+          content: 'Actualizando restaurante por favor no cierre esta ventana ...'
+        });
+        this.events.subscribe("finishedBatch",()=>{
+          // this.events.unsubscribe("finishedBatch");
+          loading.dismiss();
           let toast = this.toastCtrl.create({
             message: 'Cambios Guardados!',
             duration: 3000,
             position: 'middle'
           });
           toast.present();
-        });
-    }
+      });
+        this.storeProvider.update(this.resto);
+        loading.present();
+        this.bookingProvider.setIsEditing(null, this.resto,true);
+      }
   }
+}
   
 }

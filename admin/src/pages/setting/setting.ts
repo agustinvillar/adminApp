@@ -4,9 +4,11 @@ import { mercadoPago } from './../../app/app.module';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, ToastController, ModalController } from 'ionic-angular';
+import { NavController, ToastController, ModalController, LoadingController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
+import { BookingProvider } from '../../providers/booking/booking';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import { PreviewRestoModalPage } from "../previewRestoModal/previewRestoModal";
@@ -32,6 +34,7 @@ export class SettingPage {
   jsonData: any;
   stay: number = 15;
   restaurant: Store;
+  prevResto:Store;
   isSuper: boolean;
   billingAutorization: BillingAutorization;
 
@@ -43,7 +46,9 @@ export class SettingPage {
 
   constructor(public nav: NavController, public toastCtrl: ToastController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
-    public formBuilder: FormBuilder, public modalController: ModalController,public http : HttpClient, public settingProvider : SettingProvider) {
+    public formBuilder: FormBuilder, public modalController: ModalController,public http : HttpClient, 
+    public settingProvider : SettingProvider, public bookingProvider: BookingProvider,
+    public commonCodeProvider:CommonCodeProvider, public loadingCtrl: LoadingController) {
       events.subscribe('restostatus', (restostatus) =>{
         if(restostatus == false){
           this.userProvider.logout();
@@ -62,6 +67,7 @@ export class SettingPage {
         }
       });
     this.restaurant = storeProvider.getCurrent();
+    this.prevResto = Object.assign({}, this.restaurant);
     this.isSuper = false;
     this.currentClosedDays = this.restaurant.closedDay;
     if (this.restaurant.stay == null) {
@@ -456,17 +462,26 @@ export class SettingPage {
           this.generateNewClosedDays();
           this.currentClosedDays = this.restaurant.closedDay;
         }
-        this.storeProvider.update(this.restaurant);
         if (this.notificationChange != this.restaurant.allowNotifications) {
           this.events.publish('notiAllowChange');
         }
         if(this.settingsForm.valid){
-          let toast = this.toastCtrl.create({
-            message: 'Cambios Guardados!',
-            duration: 3000,
-            position: 'middle'
+          let loading = this.loadingCtrl.create({
+            content: 'Actualizando restaurante por favor no cierre esta ventana ...'
           });
-          toast.present();
+          this.events.subscribe("finishedBatch",()=>{
+            // this.events.unsubscribe("finishedBatch");
+            loading.dismiss();
+            let toast = this.toastCtrl.create({
+              message: 'Cambios Guardados!',
+              duration: 3000,
+              position: 'middle'
+            });
+            toast.present();
+        });
+          this.storeProvider.update(this.restaurant);
+          loading.present();
+          this.bookingProvider.setIsEditing(this.prevResto, this.restaurant,false);
         }
       } else {
         Swal({

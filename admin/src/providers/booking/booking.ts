@@ -7,6 +7,7 @@ import { BookingIntervals } from '../../models/bookingIntervals';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
 import firebase from 'firebase';
+import { ClosedDay } from '../../models/closedDay';
 /*
  Generated class for the OrderProvider provider.
 
@@ -22,6 +23,8 @@ export class BookingProvider {
   private intervals: Array<BookingIntervals>;
   private timeFitsSplit: boolean;
   private missing: number;
+  private tableArrays: number[];
+  private openDays: Array<any>;
 
   constructor(public afs: AngularFirestore, public events: Events) {
 
@@ -280,6 +283,290 @@ export class BookingProvider {
     }
     return -1;
   }
+  getAllFutureBookingsForStore(storeId){
+    let now = moment();
+    return this.afs.collection<Bookings>('bookings',
+    ref => ref.where('store.id', '==', storeId).where('bookingState', '==', ('creada' || 'aceptada')).where('bookingDate', '>', now.format("YYYY-MM-DD")).orderBy('bookingDate', 'desc')).snapshotChanges().map(actions => {
+      return actions.map(a =>  {
+        const data = a.payload.doc.data() as Bookings;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
+
+  updateBookingCalendarWithCurrentBookings(store: Store) {
+    let day;
+    let month;
+    let date;
+    let flag = false;
+    let batch;;
+    let doc;
+    this.getAllFutureBookingsForStore(store.id).take(1).subscribe(res => {
+      let i = 0;
+      batch = firebase.firestore().batch();
+      if(res && res.length>0){
+      for (let book of res) {
+        if (book.bookingState != "eliminada" && book.bookingState != "cancelada") {
+          date = moment(book.bookingDate);
+          day = date.date();
+          month = date.month() + 1;
+          this.getBookingCalendarForDay(store.id, day, month, book.guestQuantity).take(1).subscribe(myBook => {
+            let cal = myBook[0];
+            if (myBook != undefined && myBook.length > 0) {
+              this.getNextDayCalendar(cal).take(1).subscribe(cal2 => {
+                batch = firebase.firestore().batch();
+                let cal2res;
+                if(cal2[0]){
+                  cal2res= cal2[0];
+                }else{
+                  cal2res = false;
+                }
+                if (this.getIfTimeFits(store,  book.bookingHour, cal, cal2res, false,true)) {
+                  if (this.getTimeFitsSplit()){
+                      let miss = this.getMissing();
+                      let ints1 = this.getIntervalsToUpdate(store,  book.bookingHour, cal, true, false);
+                      let ints2 = this.getIntervalsToUpdate(store,  book.bookingHour, cal2res, true, miss);
+                      let doc = this.afs.collection('bookingsCalendar').doc(cal.id);
+                      batch.update(doc.ref, {
+                        intervals:  ints1
+                      });
+                      let doc2 = this.afs.collection('bookingsCalendar').doc(cal2res.id);
+                      batch.update(doc2.ref, {
+                        intervals:  ints2
+                      });
+                  }else{
+                   
+                    let ints1 = this.getIntervalsToUpdate(store,  book.bookingHour, cal, true, false);
+                    let doc = this.afs.collection('bookingsCalendar').doc(cal.id);
+                    batch.update(doc.ref, {
+                      intervals:  ints1
+                    });
+                  }
+                }else{
+                  let doc = this.afs.collection('bookings').doc(book.id);
+                  batch.update(doc.ref, {
+                    bookingState: 'cancelada'
+                  });
+                }
+                i++;
+                if(i==res.length-1){
+                  doc = this.afs.collection('stores').doc(store.id);
+                  batch.update(doc.ref, {
+                    isEditing: false
+                  });
+                  this.events.publish("finishedBatch");
+                  batch.commit();
+                }else{
+                  batch.commit();
+                }
+              });
+            } else {
+              i++;
+              batch = firebase.firestore().batch();
+              doc = this.afs.collection('bookings').doc(book.id);
+              batch.update(doc.ref, {
+                bookingState: 'cancelada'
+              });
+              if(i==res.length-1){
+                doc = this.afs.collection('stores').doc(store.id);
+                batch.update(doc.ref, {
+                  isEditing: false
+                });
+                this.events.publish("finishedBatch");
+                batch.commit();
+              }else{
+                batch.commit();
+              }
+            }
+          });
+        }else{
+          i++;
+          batch = firebase.firestore().batch();
+          if(i==res.length-1){
+            doc = this.afs.collection('stores').doc(store.id);
+            batch.update(doc.ref, {
+              isEditing: false
+            });
+            this.events.publish("finishedBatch");
+            batch.commit();
+          }else{
+            batch.commit();
+          }
+        }
+      }
+    }else{ 
+      batch = firebase.firestore().batch();
+      doc = this.afs.collection('stores').doc(store.id);
+      batch.update(doc.ref, {
+        isEditing: false
+      });
+      this.events.publish("finishedBatch");
+      batch.commit();
+    }
+    });
+  }
+  getAll(storeId,ret) {
+    let book;
+    const db = firebase.firestore();
+    const collection = db.collection('bookingsCalendar');
+    let query = collection.where('storeId', '==', storeId);
+    return new Promise((resolve, reject) => {
+    query.get().then(snapshot => {
+      snapshot.forEach(doc => {
+        book = doc.data();
+       book.id = doc.id;
+        ret.push(book);
+      });
+      resolve(ret);
+    });
+  });
+  }
+  generateIntervalsForStore(store: Store) {
+    let bookings = new Array<BookingsCalendar>();
+    this.getAll(store.id, bookings).then(res => {
+      let fix:any = res;
+      let batch = firebase.firestore().batch();
+      for (let r of fix) {
+        batch.delete(this.afs.doc('bookingsCalendar/' + r.id).ref);
+      }
+      batch.commit()
+        .then(res => {
+          this.calculateIntervals(store);
+          batch = this.executeBatch(store, 0, true, 1);
+          batch.commit()
+            .then(res => {
+              batch = this.executeBatch(store, 1, false, 1);
+              batch.commit()
+                .then(res => {
+                  console.log("UPDATING BOOKS WITH CALENDAR");
+                  this.updateBookingCalendarWithCurrentBookings(store);
+                }, err => console.error(err));
+            }, err => console.error(err));
+        }, err => console.error(err));
+    });
+  }
+
+  calculateOpenDays(store: Store, int) {
+    let today = moment();
+    let year = today.year();
+    let month = today.month() + 1 + int;
+    if (month == 13) {
+      year++;
+      month = 1;
+    }
+    let firstDayofmonth = moment(year + "-" + month + "-" + 1);
+    let daysLength = firstDayofmonth.daysInMonth();
+    this.openDays = []; 
+    this.generateDaysArrayForMonth(year, month, daysLength, store.closedDays);
+  }
+
+  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays: Array<ClosedDay>) {
+    let currentDay;
+    let flag = true;
+    console.log("my closedDays", closedDays);
+    for (var i = 1; i <= monthLength; i++) {
+      if (closedDays && closedDays.length > 0) {
+        currentDay = moment(currentYear + "-" + currentMonth + "-" + i);
+        for (let day of closedDays) {
+          if (currentDay.format("YYYY-MM-DD") == moment(day.day).format("YYYY-MM-DD")) {
+            flag = false;
+          }
+        }
+        if (flag) {
+          this.openDays.push({
+            day: i,
+            month: currentMonth
+          });
+        }
+        flag = true;
+      } else {
+        this.openDays.push({
+          day: i,
+          month: currentMonth
+        });
+      }
+    }
+  }
+
+  executeBatch(store: Store, int, firstRun, entry) {
+    let batch = firebase.firestore().batch();
+    this.calculateOpenDays(store, int);
+    for (var i = 1; i < this.tableArrays.length; i++) {
+      firstRun = true;
+      if (this.tableArrays[i] && this.tableArrays[i] != 0) {
+        //  this.currentCalendar.guestQty = i; 
+        for (let day of this.openDays) {
+          if (firstRun) {
+            for (let int of this.intervals) {
+              int.qty = this.tableArrays[i];
+            }
+            firstRun = false;
+          }
+          let ref = this.afs.collection('bookingsCalendar').ref.doc();
+          entry++;
+          batch.set(ref, {
+            storeId: store.id,
+            guestQty: i,
+            month: day.month,
+            day: day.day,
+            intervals: this.intervals
+          });
+        }
+      }
+    }
+    return batch;
+  }
+
+  calculateStoreTableCapacities(tables) {
+    let temporalArray = [tables.length].fill(0);
+    for (let table of tables) {
+      if (temporalArray[table.capacity]) {
+        temporalArray[table.capacity]++;
+      } else {
+        temporalArray[table.capacity] = 1;
+      }
+    }
+    this.tableArrays = temporalArray;
+    return temporalArray;
+  }
+  setStoreEditing(storeId: string, editing: boolean) {
+    return this.afs.doc('stores/' + storeId).update({
+      isEditing: editing,
+      updatedAt: Date.now(),
+    });
+  }
+  setIsEditing(old, resto, cal) {
+   let flag = false;
+    if(cal){
+      flag = true;
+    }else{
+      let closedDay = !this.arrayEquals(old.closedDay, resto.closedDay);
+      let timeDifference = (resto.open24Hours != old.open24Hours) || (resto.secondShift != old.secondShift) || (resto.secondShift && resto.secondOpen != old.secondOpen)
+        || (resto.secondShift && resto.secondCloses != old.secondCloses) || (resto.stay != old.stay) || (resto.open != old.open) || (resto.closes != old.closes);
+      let table2 = this.calculateStoreTableCapacities(old.tables);
+      let table1 = this.calculateStoreTableCapacities(resto.tables)
+      let table = !this.arrayEquals(table1, table2);
+      flag = closedDay || timeDifference || table
+    }
+    if (flag) {
+      this.calculateStoreTableCapacities(resto.tables);
+      this.generateIntervalsForStore(resto);
+    }else{
+      this.setStoreEditing(resto.id, false);
+      this.events.publish("finishedBatch");
+    }
+  }
+
+  arrayEquals(old, current) {
+    if (old.length != current.length) return false;
+    for (let i = 0; i < old.length; i++) {
+      if (old[i] != current[i]) {
+        return false;
+      }
+    }
+    return true;
+  }
 
   getIfTimeFits(store, time, cal, cal2, full, updateOrCancel) {
     this.calculateIntervals(store);
@@ -304,6 +591,7 @@ export class BookingProvider {
         for (let i = posStart; i < posEnd; i++) {
           if (posStart > (cal.intervals.length - 1) || (cal2 && i == (cal.intervals.length - 1) && i < (cal.intervals.length))) {
             this.missing = posEnd - cal.intervals.length;
+            if(cal2==false) return false;
             return this.getIfTimeFits(store, "00:00", cal2, null, this.missing, updateOrCancel);
           } else if (updateOrCancel && (cal.intervals[i] == undefined || cal.intervals[i].qty <= 0)) {
             return false;
