@@ -97,12 +97,11 @@ export class AvailabilityPage {
   saveCalendar(){
     if(this.dateMulti){
         this.resto.closedDays = this.transformArray();
-        }
         let loading = this.loadingCtrl.create({
           content: 'Actualizando restaurante por favor no cierre esta ventana ...'
         });
         this.events.subscribe("finishedBatch",()=>{
-          this.events.unsubscribe("finishedBatch");
+          // this.events.unsubscribe("finishedBatch");
           loading.dismiss();
           let toast = this.toastCtrl.create({
             message: 'Cambios Guardados!',
@@ -110,13 +109,11 @@ export class AvailabilityPage {
             position: 'middle'
           });
           toast.present();
-        });
+      });
         this.storeProvider.update(this.resto);
         loading.present();
-        console.log(this.resto);
-        this.bookingProvider.setIsEditing(null,this.resto,true);
-
-      
+        this.bookingProvider.setIsEditing(null, this.resto,true);
+      }
   }
   
 }
