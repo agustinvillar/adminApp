@@ -541,13 +541,7 @@ export class BookingProvider {
     if(cal){
       flag = true;
     }else{
-      let closedDay = !this.arrayEquals(old.closedDay, resto.closedDay);
-      let timeDifference = (resto.open24Hours != old.open24Hours) || (resto.secondShift != old.secondShift) || (resto.secondShift && resto.secondOpen != old.secondOpen)
-        || (resto.secondShift && resto.secondCloses != old.secondCloses) || (resto.stay != old.stay) || (resto.open != old.open) || (resto.closes != old.closes);
-      let table2 = this.calculateStoreTableCapacities(old.tables);
-      let table1 = this.calculateStoreTableCapacities(resto.tables)
-      let table = !this.arrayEquals(table1, table2);
-      flag = closedDay || timeDifference || table
+      flag = this.checkChangedBookingCalendar(old, resto);
     }
     if (flag) {
       this.calculateStoreTableCapacities(resto.tables);
@@ -556,6 +550,16 @@ export class BookingProvider {
       this.setStoreEditing(resto.id, false);
       this.events.publish("finishedBatch");
     }
+  }
+
+  checkChangedBookingCalendar(old, resto){
+    let closedDay = !this.arrayEquals(old.closedDay, resto.closedDay);
+    let timeDifference = (resto.open24Hours != old.open24Hours) || (resto.secondShift != old.secondShift) || (resto.secondShift && resto.secondOpen != old.secondOpen)
+      || (resto.secondShift && resto.secondCloses != old.secondCloses) || (resto.stay != old.stay) || (resto.open != old.open) || (resto.closes != old.closes);
+    let table2 = this.calculateStoreTableCapacities(old.tables);
+    let table1 = this.calculateStoreTableCapacities(resto.tables)
+    let table = !this.arrayEquals(table1, table2);
+    return closedDay || timeDifference || table
   }
 
   arrayEquals(old, current) {
