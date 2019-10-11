@@ -9,6 +9,7 @@ import { CategoryStore } from "../../models/categoryStore";
 import * as firebase from 'firebase'
 import { Promotion } from '../../models/promotion';
 import Swal from 'sweetalert2';
+import moment from 'moment';
 
 @Component({
   selector: 'page-item-detail',
@@ -18,9 +19,11 @@ export class ItemDetailPage {
   isEditing = false;
   item: Item;
   categoryStore: CategoryStore;
+  priceModifiedHour: string;
   itemForm: FormGroup;
   sizeForm = [];
   promotionForm = [];
+  itemFb: Item;
   variationForm = [];
   submitAttempt = false;
   currentNewCat: any;
@@ -44,6 +47,7 @@ export class ItemDetailPage {
     if (navParams.get('item')) {
       this.isEditing = true;
       this.item = navParams.get('item');
+      this.itemFb = Object.assign({}, this.item);
 
       // need to set sizes and option as array
       if (!this.item.sizes) {
@@ -197,7 +201,71 @@ export class ItemDetailPage {
 
     // update current item
     if (this.isEditing) {
-      this.itemProvider.update(this.item.id, this.item);
+      let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
+      let a = moment(this.item.priceModifiedHour,'YYYY-MM-DD HH:mm:ss a');
+      let b = moment(timenow, 'YYYY-MM-DD HH:mm:ss a');
+      let timedif = moment.utc(a).diff(b, 'hours');
+      if(this.itemFb.price != this.item.price){
+        if(this.item.priceModifiedHour){
+          if(timedif < -3){
+            Swal({
+              title: '¿Estas seguro de que el precio ingresado correctos?',
+              html:
+              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
+              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+  
+            showCancelButton: false,
+            showConfirmButton: false,
+          });
+          let btn = document.getElementById("btnGiveOptionsAccept");
+          btn.addEventListener("click", (e: Event) => {
+            this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
+            this.itemProvider.update(this.item.id, this.item, this.priceModifiedHour);
+            this.nav.pop();
+            Swal.close();
+          });
+          let btn2 = document.getElementById("btnGiveOptionsCancel");
+          btn2.addEventListener("click", (e: Event) =>{
+            Swal.close();
+          });
+          }
+          else{
+            Swal({
+              title: 'Eror al Editar Plato',
+              html: 'Debe esperar al menos 3 horas antes de volver a editar el precio del plato',
+              showCancelButton: false,
+              showConfirmButton: true
+            })
+            this.item.price = this.itemFb.price;
+          }
+        }
+        else{
+          Swal({
+            title: '¿Estas seguro de que los cambios que ingresaste son correctos?',
+            html:
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+  
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn = document.getElementById("btnGiveOptionsAccept");
+        btn.addEventListener("click", (e: Event) => {
+          this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
+          this.itemProvider.update(this.item.id, this.item, this.priceModifiedHour);
+          this.nav.pop();
+          Swal.close();
+        });
+        let btn2 = document.getElementById("btnGiveOptionsCancel");
+        btn2.addEventListener("click", (e: Event) =>{
+          Swal.close();
+        });
+        }
+      }
+      else{
+        this.itemProvider.updateWithoutTime(this.item.id, this.item);
+        this.nav.pop();
+      }
     } else {
       if (!this.isFromCategoryCreated) {
         let catAux = this.getCategoryPhotoByName(this.item.category);
@@ -210,14 +278,14 @@ export class ItemDetailPage {
           //this.storeProvider.addCategoryStore(this.categoryStore);
           this.storeProvider.addItem(this.categoryStore, this.item);
         });
+        this.nav.pop();
       }
       else {
         this.item.categoryId = this.categoryStore.categoryId;
         this.itemProvider.add(this.item);
-
+        this.nav.pop();
       }
     }
-    this.nav.pop();
   }
 
   // add sizes

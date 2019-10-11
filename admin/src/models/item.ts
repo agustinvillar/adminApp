@@ -7,6 +7,7 @@ export class Item {
   id?: string;
   storeId: string;
   categoryId: string;
+  priceModifiedHour?: string;
   category: string;
   description: string;
   name: string;
