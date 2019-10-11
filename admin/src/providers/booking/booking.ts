@@ -350,7 +350,7 @@ export class BookingProvider {
                   });
                 }
                 i++;
-                if(i==res.length-1){
+                if(i==res.length){
                   doc = this.afs.collection('stores').doc(store.id);
                   batch.update(doc.ref, {
                     isEditing: false
@@ -368,7 +368,7 @@ export class BookingProvider {
               batch.update(doc.ref, {
                 bookingState: 'cancelada'
               });
-              if(i==res.length-1){
+              if(i==res.length){
                 doc = this.afs.collection('stores').doc(store.id);
                 batch.update(doc.ref, {
                   isEditing: false
@@ -383,7 +383,7 @@ export class BookingProvider {
         }else{
           i++;
           batch = firebase.firestore().batch();
-          if(i==res.length-1){
+          if(i==res.length){
             doc = this.afs.collection('stores').doc(store.id);
             batch.update(doc.ref, {
               isEditing: false
