@@ -457,31 +457,50 @@ export class SettingPage {
 
     if (this.restaurant.closedDay.length != 7) {
       if (this.validateDates()) {
-        if (this.currentClosedDays != this.restaurant.closedDay) {
-          this.checkClosedDaysAndGeneratArray();
-          this.generateNewClosedDays();
-          this.currentClosedDays = this.restaurant.closedDay;
-        }
-        if (this.notificationChange != this.restaurant.allowNotifications) {
-          this.events.publish('notiAllowChange');
-        }
-        if(this.settingsForm.valid){
-          let loading = this.loadingCtrl.create({
-            content: 'Actualizando restaurante por favor no cierre esta ventana ...'
+        if(this.bookingProvider.checkChangedBookingCalendar(this.prevResto, this.restaurant)){
+          Swal({
+            type: 'info',
+            title: 'Atencion!',
+            html: 'Ha cambiado campos que impactan las reservas, de proseguir puede que se cancelen reservas si las mismas ya no quedan comprendidas en los nuevos cambios '+
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
+            '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Seguir con los cambios' + '</button><br></div>',
+            showCancelButton: false,
+            showConfirmButton: false,
           });
-          this.events.subscribe("finishedBatch",()=>{
-            // this.events.unsubscribe("finishedBatch");
-            loading.dismiss();
-            let toast = this.toastCtrl.create({
-              message: 'Cambios Guardados!',
-              duration: 3000,
-              position: 'middle'
+          let btn = document.getElementById("btnGiveOptionsOk");
+          btn.addEventListener("click", (e:Event) => {
+            Swal.close();
+            if (this.currentClosedDays != this.restaurant.closedDay) {
+              this.checkClosedDaysAndGeneratArray();
+              this.generateNewClosedDays();
+              this.currentClosedDays = this.restaurant.closedDay;
+            }
+            if (this.notificationChange != this.restaurant.allowNotifications) {
+              this.events.publish('notiAllowChange');
+            }
+            if(this.settingsForm.valid){
+              let loading = this.loadingCtrl.create({
+                content: 'Actualizando restaurante por favor no cierre esta ventana ...'
+              });
+              this.events.subscribe("finishedBatch",()=>{
+                // this.events.unsubscribe("finishedBatch");
+                loading.dismiss();
+                let toast = this.toastCtrl.create({
+                  message: 'Cambios Guardados!',
+                  duration: 3000,
+                  position: 'middle'
+                });
+                toast.present();
             });
-            toast.present();
-        });
-          this.storeProvider.update(this.restaurant);
-          loading.present();
-          this.bookingProvider.setIsEditing(this.prevResto, this.restaurant,false);
+              this.storeProvider.update(this.restaurant);
+              loading.present();
+              this.bookingProvider.setIsEditing(this.prevResto, this.restaurant,false);
+            }
+          });
+          let btn2 = document.getElementById("btnGiveOptionsCancel");
+          btn2.addEventListener("click", (e:Event) => {
+            Swal.close();
+          });
         }
       } else {
         Swal({
