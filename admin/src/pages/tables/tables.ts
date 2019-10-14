@@ -1,11 +1,13 @@
 import { SettingProvider } from './../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { NavController, ActionSheetController } from 'ionic-angular';
+import { NavController, ActionSheetController, NavParams, ModalController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { Table } from "../../models/table";
 import { Store } from "../../models/store";
 import { TablesDetailPage } from "../tablesDetail/tablesDetail";
 import { mercadoPago } from '../../app/app.module';
+import { PopoverController } from 'ionic-angular';
+import { TablepopoverPage } from '../tablepopover/tablepopover';
 
 /*
   Generated class for the LoginPage page.
@@ -20,10 +22,12 @@ import { mercadoPago } from '../../app/app.module';
 export class TablesPage {
   store: Store
   tables: Array<Table>;
+  table: Table
   tablesCount:any;
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
-              public storeProvider: StoreProvider, public settingProvider : SettingProvider) {
+              public storeProvider: StoreProvider, public settingProvider : SettingProvider, public popoverCtrl: PopoverController,
+              public navParams: NavParams, public modalCtrl: ModalController) {
     this.tables = storeProvider.getTables();
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
@@ -42,6 +46,7 @@ export class TablesPage {
 
   // show options
   showOptions(table) {
+    this.table = Object.assign({}, table);
     let actionSheet = this.actionSheetCtrl.create({
       title: 'Accion',
       buttons: [
@@ -62,5 +67,12 @@ export class TablesPage {
       ]
     });
     actionSheet.present();
+  }
+
+  presentPopover(myEvent, table){
+    let popover = this.popoverCtrl.create(TablepopoverPage, {tables: table});
+    popover.present({
+      ev: myEvent,
+    })
   }
 }

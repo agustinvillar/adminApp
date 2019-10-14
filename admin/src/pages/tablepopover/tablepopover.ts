@@ -1,0 +1,30 @@
+import { Component } from '@angular/core';
+import { IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
+import { StoreProvider } from '../../providers/store/store';
+import { Table } from '../../models/table';
+
+/**
+ * Generated class for the TablepopoverPage page.
+ *
+ * See https://ionicframework.com/docs/components/#navigation for more info on
+ * Ionic pages and navigation.
+ */
+
+@Component({
+  selector: 'page-tablepopover',
+  templateUrl: 'tablepopover.html',
+})
+export class TablepopoverPage {
+  tables: Array<Table>;
+  table: Table
+
+  constructor(public navCtrl: NavController, public navParams: NavParams, public viewCtrl: ViewController, public storeProvider: StoreProvider) {
+    this.table = this.navParams.get('tables')
+  }
+
+  deleteTable(){
+    this.storeProvider.removeTable(this.table);
+    this.tables = this.storeProvider.getTables();
+    this.viewCtrl.dismiss();
+  }
+}
