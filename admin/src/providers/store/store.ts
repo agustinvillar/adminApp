@@ -3,6 +3,7 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { AlertController, Events } from 'ionic-angular';
 import { Store } from "../../models/store";
 import { ItemProvider } from "../../providers/item/item";
+import { BookingProvider } from '../../providers/booking/booking';
 import { Item } from "../../models/item";
 import { Table } from "../../models/table";
 import { CategoryStore } from "../../models/categoryStore";
@@ -35,7 +36,7 @@ export class StoreProvider {
   }
 
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider, public alertCtrl: AlertController,
-    public events: Events) {
+    public events: Events, public bookingProvider:BookingProvider) {
     this.storesCollection = afs.collection<Store>('stores');
     this.stores = this.storesCollection.valueChanges();
   }
@@ -216,12 +217,14 @@ export class StoreProvider {
 
   update(store: Store) {
     store.updatedAt = Date.now();
+    console.log("is editing true");
     store.isEditing = true;
     if (store.closedDays) {
       store.closedDays = JSON.parse(JSON.stringify(store.closedDays));
     }
-    return this.afs.doc('stores/' + store.id).update(store);
+   return  this.afs.doc('stores/' + store.id).update(store);
   }
+  
   updateTableNotification(store: Store, tableNum: number) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction

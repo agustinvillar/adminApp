@@ -16,7 +16,7 @@ import { Events } from 'ionic-angular';
 export class CommonCodeProvider {
 
 
-  constructor(public afs: AngularFirestore, public bookingProvider: BookingProvider, public events:Events) {
+  constructor(public afs: AngularFirestore, public bookingProvider: BookingProvider, public events: Events) {
 
   }
 
@@ -33,24 +33,24 @@ export class CommonCodeProvider {
   }
 
   storeIsOpen(open, closes, store) {
-    if(!store.availability || !this.checkIfTodayIsClosedDayCalendar(store)){
+    if (!store.availability || !this.checkIfTodayIsClosedDayCalendar(store)) {
       return false;
     }
-    if(store.open24Hours){
+    if (store.open24Hours) {
       return true;
     }
-    if(open && closes){
-        let now = moment();
-        let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
-        let beginningTime = moment(open,"HH:mm");
-        let endTime = moment(closes,"HH:mm");
-        if(endTime.isBefore(beginningTime)){
-          endTime.add(1,"day");
-        }
-        let currentTime = moment(currentTimeString,"HH:mm");
-        return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
+    if (open && closes) {
+      let now = moment();
+      let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
+      let beginningTime = moment(open, "HH:mm");
+      let endTime = moment(closes, "HH:mm");
+      if (endTime.isBefore(beginningTime)) {
+        endTime.add(1, "day");
+      }
+      let currentTime = moment(currentTimeString, "HH:mm");
+      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
     }
-  return false;
+    return false;
   }
 
   checkifCurrentTimeIsBeforeRestaurantMarginTime(store) {
@@ -86,39 +86,42 @@ export class CommonCodeProvider {
     return (resultOpen > 0 && resultEnd > 0) || (resultOpen2 > 0 && resultEnd2 > 0);
   }
 
-  occuppyTransaction(pstore, tableNum,tableNum2, busy) {
+  occuppyTransaction(pstore, tableNum, tableNum2, busy) {
     const documentReference = this.afs.doc<Store>('stores/' + pstore.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          
-          if(tableNum2){
+
+          if (tableNum2) {
             store.tables[tableNum - 1].isBusy = busy;
             store.tables[tableNum - 1].hasMovement = busy;
             store.tables[tableNum - 1].hasWaiter = store.tables[tableNum2 - 1].hasWaiter;
             store.tables[tableNum2 - 1].isBusy = !busy;
             store.tables[tableNum2 - 1].hasMovement = !busy;
             store.tables[tableNum2 - 1].hasWaiter = false;
-          }else{
+          } else {
             store.tables[tableNum - 1].isBusy = busy;
             store.tables[tableNum - 1].hasMovement = false;
           }
           t.update(documentReference.ref, {
-            updatedAt:Date.now(),
+            updatedAt: Date.now(),
             tables: store.tables,
           });
         });
     }).then(res => {
-     
+
     },
       err => {
         throw err;
       });
   }
 
-  assignWaiter(pstore:Store,tableNum){
+
+
+
+  assignWaiter(pstore: Store, tableNum) {
     const documentReference = this.afs.doc<Store>('stores/' + pstore.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -127,7 +130,7 @@ export class CommonCodeProvider {
           let store = doc.data();
           store.tables[tableNum - 1].hasWaiter = true;
           t.update(documentReference.ref, {
-            updatedAt:Date.now(),
+            updatedAt: Date.now(),
             tables: store.tables,
           });
         });
