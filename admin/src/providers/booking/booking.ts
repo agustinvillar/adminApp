@@ -8,6 +8,8 @@ import moment from 'moment';
 import { Events } from 'ionic-angular';
 import firebase from 'firebase';
 import { ClosedDay } from '../../models/closedDay';
+import { TakeAwayOpening } from '../../models/takeAwayOpening';
+import { querystring } from '@firebase/util';
 /*
  Generated class for the OrderProvider provider.
 
@@ -104,6 +106,18 @@ export class BookingProvider {
           return { id, ...data };
         });
       });
+  }
+
+  getTakeAwaysForDay(date){
+    return this.afs.collection<TakeAwayOpening>('takeAwayOpenings',
+    ref => ref.where('store.id', '==', this.storeId).where('createdAt', '==', JSON.parse(JSON.stringify(date))))
+    .snapshotChanges().map(actions =>{
+      return actions.map(a =>{
+        const data = a.payload.doc.data() as TakeAwayOpening;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
   }
 
   confirmBooking(bookingId) {
@@ -421,6 +435,59 @@ export class BookingProvider {
       resolve(ret);
     });
   });
+  }
+
+  getAllFutureTakeAways(storeId: string, tak){
+    let takeaw;
+    const db = firebase.firestore();
+    const collection = db.collection('takeAwayOpenings');
+    let query = collection.where('storeId', '==', storeId);
+    return new Promise((resolve, reject) =>{
+      query.get().then(snapshot =>{
+        snapshot.forEach(doc =>{
+          takeaw = doc.data();
+          takeaw.id = doc.id;
+          tak.push(takeaw);
+        });
+        resolve(tak);
+      });
+    });
+  }
+
+  getAllFutureBookings(storeId, bok){
+    let booking;
+    const db = firebase.firestore();
+    const collection = db.collection('bookings');
+    let query = collection.where('store.id', '==', storeId ).where('bookingState', '==', 'aceptada');
+    return new Promise((resolve,reject) =>{
+      query.get().then(snapshot =>{
+        snapshot.forEach(doc =>{
+          booking = doc.data();
+          booking.id = doc.id;
+          bok.push(booking);
+        });
+        resolve(bok);
+        console.log('bookings', bok);
+      })
+    })
+  }
+
+  getNotAcceptedBookings(storeId, book){
+    let bookingN;
+    const db = firebase.firestore();
+    const collection = db.collection('bookings');
+    let query = collection.where('store.id', '==', storeId).where('bookingState', '==', 'creada');
+    return new Promise((resolve, reject) =>{
+      query.get().then(snapshot =>{
+        snapshot.forEach(doc =>{
+          bookingN = doc.data();
+          bookingN.id = doc.id;
+          book.push(bookingN);
+        });
+        resolve(book);
+        console.log(book);
+      });
+    });
   }
   generateIntervalsForStore(store: Store) {
     let bookings = new Array<BookingsCalendar>();

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ViewController, NavParams } from 'ionic-angular';
+import { ViewController, NavParams, ToastController} from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
 import { BookingsCalendar } from '../../models/bookingsCalendar';
@@ -9,7 +9,6 @@ import moment from 'moment';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import Swal from 'sweetalert2';
-
 
 /*
  Generated class for the LoginPage page.
@@ -28,7 +27,7 @@ export class ModalBookingPage {
   store: Store;
 
   constructor(public afs: AngularFirestore, public viewCtrl: ViewController, public navParams: NavParams,
-    public bookingProvider: BookingProvider, public storeProvider: StoreProvider) {
+    public bookingProvider: BookingProvider, public storeProvider: StoreProvider, public toast: ToastController) {
     this.booking = navParams.get('booking');
     this.manualBooking = this.booking.manualBooking;
     this.store = this.storeProvider.getCurrent();
@@ -111,31 +110,52 @@ export class ModalBookingPage {
 
   // cancel order
   cancel() {
-    let date = moment(this.booking.bookingDate);
-    let day = date.date();
-
-    let month = date.month() + 1;
-    Swal({
-      type: 'info',
-      title: 'Alerta',
-      html: '¿Seguro que quiere cancelar la reserva?' +
-      '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
-      '<br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Cancelar' + '</button>',
-    showCancelButton: false,
-    showConfirmButton: false,
+    if(this.booking.bookingState == "creada"){
+      let date = moment(this.booking.bookingDate);
+      let day = date.date();
+      let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss a');
+      let a = moment(this.booking.bookingDate,'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(this.booking.bookingHour, 'HH:mm:s a').format('HH:mm:s a');
+      let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss a')
+      let dif = ahour.diff(timenow, 'hours');
+      let month = date.month() + 1;
+      Swal({
+        type: 'info',
+        title: 'Alerta',
+        html: '¿Seguro que quiere cancelar la reserva?' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
+        '<br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Cancelar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnGiveOptionsAccept");
+    btn.addEventListener("click", (e: Event) => {
+      if(dif > 24){
+        this.bookingProvider.getBookingCalendarForDay(this.booking.store.id, day, month, this.booking.guestQuantity).take(1).subscribe(res => {
+          if (res && res[0]) {
+          this.cancelBookingTransaction(this.booking);
+          }
+          Swal.close();  
+        });
+      }
+      else{
+        Swal({
+          title: 'No puede cancelar una reserva que se encuentre a menos de 24 horas de la hora de la misma',
+          type: 'error',
+          showCloseButton: true,
+        });
+      }
   });
-  let btn = document.getElementById("btnGiveOptionsAccept");
-  btn.addEventListener("click", (e: Event) => {
-    this.bookingProvider.getBookingCalendarForDay(this.booking.store.id, day, month, this.booking.guestQuantity).take(1).subscribe(res => {
-    if (res && res[0]) {
-    this.cancelBookingTransaction(this.booking);
+    let btn2 = document.getElementById("btnGiveOptionsCancel");
+    btn2.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
     }
-    Swal.close();
-  });
-});
-  let btn2 = document.getElementById("btnGiveOptionsCancel");
-  btn2.addEventListener("click", (e: Event) => {
-    Swal.close();
-  });
+    else{
+      Swal({
+        title: 'No puede cancelar una reserva aceptada',
+        type: 'error',
+        showCloseButton: true,
+      })
+    }
   }
 }
