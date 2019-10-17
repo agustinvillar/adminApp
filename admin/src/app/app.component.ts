@@ -419,7 +419,7 @@ export class MyApp {
         let a = moment(this.takeAway[i].createdAt,'DD-MM-YYYY HH:mm:ss').format('YYYY-MM-DD HH:mm:ss');
         let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss');
         let dif = ahour.diff(timenow, 'hours');
-        if(dif <= 1000 && dif >= 0){
+        if(dif <= 1 && dif >= 0){
           tanumber = tanumber + 1;
           this.data = 'Tiene' + ' ' +  tanumber + ' ' + 'TakeAway/s cercano/s ';
         }
@@ -439,7 +439,7 @@ export class MyApp {
         let a = moment(this.booking[i].bookingDate,'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm:ss');
         let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss');
         let dif = ahour.diff(timenow, 'hours');
-        if(dif <= 1000 && dif >= 0){
+        if(dif <= 1 && dif >= 0){
           bonumber = bonumber + 1
             this.databo = 'Tiene ' + bonumber + ' ' + 'Reserva/s cercana/s  ';
         }
