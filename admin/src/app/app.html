@@ -1,7 +1,9 @@
 <ion-split-pane>
   <ion-menu name = "menu" persistent="true" [content]="content" *ngIf="user">
     <ion-navbar color="primary" style="position: fixed;">
-      <ion-title>Menoo</ion-title>
+      <ion-title *ngIf="user && !user.activeSound">Menoo <ion-icon style="float:right;"color="white" name="volume-off" (click)="turnSound(true)"></ion-icon></ion-title>
+      <ion-title *ngIf="user && user.activeSound">Menoo <ion-icon style="float:right;"color="white" name="volume-up" (click)="turnSound(false)"></ion-icon></ion-title>
+     
     </ion-navbar>
           <!-- User profile -->
           <div text-left padding class="menu-left" style="position: fixed; margin-top: 15%;">

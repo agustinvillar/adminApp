@@ -1,6 +1,6 @@
 import { SettingProvider } from './../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { ModalController,ActionSheetController } from 'ionic-angular';
+import { ModalController,ActionSheetController, Events } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
@@ -21,9 +21,11 @@ export class BookingPage {
   bookings: Array<Bookings>;
 
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
-    public actionSheetCtrl: ActionSheetController, public settingProvider : SettingProvider) {
+    public actionSheetCtrl: ActionSheetController, public settingProvider : SettingProvider,
+    public events:Events) {
     // get data from firebase
-    bookingProvider.all().subscribe(bookings => {
+    this.events.subscribe('foundNewBook', bookings => {
+      console.log(bookings);
       this.bookings = bookings;
       this.filterDeteledBookings();
     });

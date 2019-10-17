@@ -22,6 +22,7 @@ import { NotificationBadgesProvider } from '../notificationBadges/notificationBa
 import { Customer } from '../../models/customer';
 import { MoroseDebt } from '../../models/moroseDebt';
 import { firebaseConfig } from '../../app/app.module';
+import { SoundsProvider } from '../sounds/sounds';
 
 /*
  Generated class for the UserProvider provider.
@@ -45,7 +46,8 @@ export class UserProvider {
     public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
     public categoryProvider: CategoryProvider, public tableProvider: TableProvider,
     public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider) {
+    public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
+    public soundsProvider:SoundsProvider) {
 
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
@@ -198,6 +200,7 @@ export class UserProvider {
           this.tableProvider.init(user.storeId);
           this.tableMovementsProvider.init(user.storeId);
           this.authenticated.next(user);
+          this.soundsProvider.init(user);
         }
         else {
           this.authenticated.next(user);
@@ -254,6 +257,18 @@ export class UserProvider {
           return { id, ...data };
         });
       });
+  }
+  setOnOffSound(value){
+    this.soundsProvider.turnOnOff(value);
+    return this.afs.doc<User>('admins/' + this.authUser.uid).update({
+      activeSound: value,
+    });
+  }
+  changeSound(value){
+    this.changeSound(value);
+    return this.afs.doc<User>('admins/' + this.authUser.uid).update({
+      chosenSound: value,
+    });
   }
 
   setAsMorosoeAndSetDebt(debt:MoroseDebt){

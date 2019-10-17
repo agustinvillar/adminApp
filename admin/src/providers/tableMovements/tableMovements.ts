@@ -5,13 +5,15 @@ import { OrderProvider } from "../../providers/order/order";
 import { Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Subscription } from 'rxjs/Subscription';
-import { ActivityLog } from '../../models/activityLog';
 import moment from 'moment';
 import { Store } from '../../models/store';
 import { User } from '../../models/user';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { StoreProvider } from '../store/store';
 import firebase from 'firebase';
+import { interval } from 'rxjs/observable/interval'
+import { SoundsProvider } from '../sounds/sounds';
+
 
 @Injectable()
 export class TableMovementsProvider {
@@ -25,12 +27,12 @@ export class TableMovementsProvider {
   private index:number;
 
 
-
   constructor(public afs: AngularFirestore, public orderProvider: OrderProvider, public events: Events,
-    public commonCodeProvider: CommonCodeProvider, public storeProvider:StoreProvider) {
+    public commonCodeProvider: CommonCodeProvider, public storeProvider:StoreProvider,
+    public soundsProvider:SoundsProvider) {
     this.tableOpeningCollection = [];
-  }
 
+  }
   // find orders by userId, sort by created time
   init(storeId) {
     this.storeId = storeId;  
@@ -64,6 +66,10 @@ export class TableMovementsProvider {
           this.tableOpeningFamilyArray = [];
         }
         this.tableOpeningFamilyArray.push(movement);
+        
+        if(this.soundsProvider.getOnOff()){
+          this.soundsProvider.playTableSound();
+        }
         this.events.publish('foundNewMovement',this.tableOpeningFamilyArray);
       }
     });

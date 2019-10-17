@@ -8,6 +8,7 @@ import moment from 'moment';
 import { Events } from 'ionic-angular';
 import firebase from 'firebase';
 import { ClosedDay } from '../../models/closedDay';
+import { SoundsProvider } from '../sounds/sounds';
 /*
  Generated class for the OrderProvider provider.
 
@@ -17,6 +18,7 @@ import { ClosedDay } from '../../models/closedDay';
 @Injectable()
 export class BookingProvider {
   public userId: string;
+  private bookings:Array<Bookings>;
   private bookingCollection: AngularFirestoreCollection<Bookings>;
   private storeId: string;
   private firstArrayLenght: number;
@@ -26,7 +28,7 @@ export class BookingProvider {
   private tableArrays: number[];
   private openDays: Array<any>;
 
-  constructor(public afs: AngularFirestore, public events: Events) {
+  constructor(public afs: AngularFirestore, public events: Events, public soundsProvider:SoundsProvider) {
 
   }
 
@@ -35,7 +37,57 @@ export class BookingProvider {
     this.storeId = storeId;
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
       ref => ref.where('store.id', '==', this.storeId).orderBy('bookingDate', 'desc'));
-    console.log(this.bookingCollection);
+    this.getAllBookingsOnce().then(books => {
+      let boo: any = books;
+      this.bookings = boo;
+    });
+    this.getLastUpdated().subscribe(newBook => {
+      if(newBook  && newBook .length>0){
+        let book =newBook [0];
+        if(this.bookings){
+          this.bookings = this.bookings.filter((boo) => {
+            return boo.id != book.id;
+            });
+        }else{
+          this.bookings = [];
+        }
+        this.bookings.push(book);
+        
+        if(this.soundsProvider.getOnOff()){
+          this.soundsProvider.playBookSound();
+        }
+        this.events.publish('foundNewBook',this.bookings);
+      }
+    });
+  }
+
+  getLastUpdated(){
+    return this.afs.collection<Bookings>('bookings',
+    ref => ref.where('store.id', '==', this.storeId).orderBy("updatedAt", "desc").limit(1)).snapshotChanges().map(actions => {
+      return actions.map(a =>  {
+        const data = a.payload.doc.data() as Bookings;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
+
+  getAllBookingsOnce(){
+    let book;
+    let books = [];
+    const db = firebase.firestore();
+    const collection = db.collection('bookings');
+    let query = collection.where('store.id', '==', this.storeId).orderBy('bookingDate', 'desc')
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          book = doc.data();
+          book.id = doc.id;
+          books.push(book);
+        });
+        resolve(books);
+      });
+    });
   }
 
   randomise(min, max) {

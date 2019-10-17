@@ -6,6 +6,8 @@ import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import firebase from 'firebase';
+import { SoundsProvider } from '../sounds/sounds';
+import * as Enums from '../../app/enums';
 
 /*
  Generated class for the OrderProvider provider.
@@ -21,7 +23,7 @@ export class OrderProvider {
   private subscription:Subscription;
 
 
-  constructor(public afs: AngularFirestore, public events: Events) {
+  constructor(public afs: AngularFirestore, public events: Events, private soundsProvider:SoundsProvider) {
 
   }
 
@@ -43,6 +45,9 @@ export class OrderProvider {
                   return order.createdAt != myOrder.createdAt;
               });
                 this.orders.push (myOrder);
+                if(myOrder.orderType ==Enums.orderType.TakeAway){
+                  this.soundsProvider.playTaSound()
+                }
                 this.events.publish("OrderWasUpdated", this.orders);
               }
             }
