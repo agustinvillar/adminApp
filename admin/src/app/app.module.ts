@@ -90,6 +90,8 @@ import { Calendar } from '@ionic-native/calendar/ngx';
 import { ModalLogPage } from './../pages/modalLog/modalLog';
 import { ModalreasonsPage } from '../pages/modalreasons/modalreasons';
 import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
+import { NativeAudio } from '@ionic-native/native-audio';
+import { SoundsProvider } from '../providers/sounds/sounds';
 // end import pages
 
 // AF2 Settings
@@ -226,6 +228,7 @@ import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
   providers: [
     StatusBar,
     SplashScreen,
+    NativeAudio,
     UserProvider,
     Calendar,
     ItemProvider,
@@ -249,6 +252,7 @@ import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
     CommonCodeProvider,
     NotificationBadgesProvider,
     PromotionsProvider,
+    SoundsProvider,
 
     { provide: MAT_DATE_LOCALE, useValue: 'es-uy' },
     /* import services */

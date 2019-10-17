@@ -482,4 +482,8 @@ export class MyApp {
     this.nav.setRoot(LoginPage);
     window.location.reload();
   }
+  turnSound(value){
+    this.user.activeSound = value;
+    this.userProvider.setOnOffSound(value);
+  }
 }
