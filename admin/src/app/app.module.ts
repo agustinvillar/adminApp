@@ -32,8 +32,11 @@ import { DragulaService } from 'ng2-dragula';
 
 // Import chart module
 import { ChartsModule } from 'ng2-charts';
+
 import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { CalendarModule } from "ion2-calendar";
+
+import {File} from '@ionic-native/file';
 
 // import providers
 import { UserProvider } from '../providers/user/user';
@@ -226,6 +229,7 @@ import { SoundsProvider } from '../providers/sounds/sounds';
     /* import pages */
   ],
   providers: [
+    File,
     StatusBar,
     SplashScreen,
     NativeAudio,

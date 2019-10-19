@@ -24,6 +24,7 @@
     "@angular/tsc-wrapped": "^4.4.6",
     "@ionic-native/calendar": "^5.9.0",
     "@ionic-native/core": "4.3.3",
+    "@ionic-native/file": "^4.20.0",
     "@ionic-native/geolocation": "^4.15.0",
     "@ionic-native/native-audio": "^4.20.0",
     "@ionic-native/native-geocoder": "^4.15.0",
@@ -45,6 +46,7 @@
     "cordova-plugin-compat": "^1.2.0",
     "cordova-plugin-console": "^1.0.5",
     "cordova-plugin-device": "^1.1.4",
+    "cordova-plugin-file": "^6.0.2",
     "cordova-plugin-geolocation": "^2.4.3",
     "cordova-plugin-nativeaudio": "^3.0.9",
     "cordova-plugin-nativegeocoder": "^3.1.2",
@@ -63,6 +65,7 @@
     "ng2-charts": "^1.5.0",
     "ng2-dragula": "^2.1.1",
     "ngx-qrcode3": "^0.3.0",
+    "pdfmake": "^0.1.60",
     "promise-polyfill": "6.0.2",
     "rxjs": "5.5.2",
     "sw-toolbox": "3.6.0",
@@ -95,7 +98,8 @@
       "cordova-plugin-nativegeocoder": {},
       "cordova-plugin-calendar": {},
       "cordova-wheel-selector-plugin": {},
-      "cordova-plugin-nativeaudio": {}
+      "cordova-plugin-nativeaudio": {},
+      "cordova-plugin-file": {}
     },
     "platforms": [
       "browser"

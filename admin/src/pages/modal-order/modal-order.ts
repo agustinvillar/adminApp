@@ -5,6 +5,9 @@ import { Order } from "../../models/order";
 import { AngularFirestore } from 'angularfire2/firestore';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { TableOpening } from '../../models/tableOpening';
+import * as pdfmake from 'pdfmake/build/pdfmake';
+import * as pdfFonts from 'pdfmake/build/vfs_fonts';
+import { File } from '@ionic-native/file'
 
 
 /*
@@ -22,9 +25,10 @@ import { TableOpening } from '../../models/tableOpening';
    takeAwayOpening: Array<TakeAwayOpening>;
    tableOpening: Array<TableOpening>;
    closed: boolean;
+   pdfFile: any;
 
    constructor(public viewCtrl: ViewController, public navParams: NavParams, public tableOpeningProvider: TableMovementsProvider,
-    public afs: AngularFirestore) {
+    public afs: AngularFirestore,public file: File,) {
        this.order = navParams.get('order');
        console.log(this.order);
        let subs = this.getCurrentTA(this.order.tableOpeningId).subscribe(res =>{
@@ -59,4 +63,55 @@ import { TableOpening } from '../../models/tableOpening';
      dismiss() {
        this.viewCtrl.dismiss();
      }
+
+     makePdf() {
+      pdfmake.vfs = pdfFonts.pdfMake.vfs;
+      var docDefinition = {
+      content: [
+      {
+      columns: [
+      [
+      { text: 'BITCOIN', style: 'header' },
+      { text: 'Cryptocurrency Payment System', style: 'sub_header' },
+      { text: 'WEBSITE: https://bitcoin.org/', style: 'url' },
+      ]
+      ]
+      }
+      ],
+      styles: {
+      header: {
+      bold: true,
+      fontSize: 20,
+      alignment: 'right'
+      },
+      sub_header: {
+      fontSize: 18,
+      alignment: 'right'
+      },
+      url: {
+      fontSize: 16,
+      alignment: 'right'
+      }
+      },
+      pageSize: 'A4',
+      pageOrientation: 'portrait'
+      };
+      this.pdfFile = pdfmake.createPdf(docDefinition);
+      this.downloadPdf();
+      //pdfmake.createPdf(docDefinition).print();
+      }
+
+      downloadPdf() {
+          /* this.pdfFile.getBuffer((buffer) => {
+            var blob = new Blob([buffer], { type: 'application/pdf' });
+     
+            // Save the PDF to the data Directory of our App
+            this.file.writeFile(this.file.dataDirectory, 'myletter.pdf', blob, { replace: true }).then(fileEntry => {
+            })
+          }); */
+          // On a browser simply use download!
+          this.pdfFile.download(this.order.orderNumber+ this.order.madeAt+'pdf');
+          //https://github.com/imTigger/webapp-hardware-bridge
+        
+      }
    }
