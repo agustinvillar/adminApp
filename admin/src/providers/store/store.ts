@@ -115,7 +115,7 @@ export class StoreProvider {
 
   addTable(table: Table) {
     this.currentStore.updatedAt = Date.now();
-    table.qrCode = btoa(this.currentStore.id + "_" + table.numberId + "_" + false);
+    table.qrCode = "https://www.menoo.com.uy/download.html?" + btoa(this.currentStore.id + "_" + table.numberId + "_" + false);
     this.currentStore.tables.push(table);
     this.currentStore.tables.sort((n1, n2) => n1.numberId - n2.numberId);
     return this.update(this.currentStore);
