@@ -82,6 +82,7 @@ export class ModalBookingPage {
                 this.bookingProvider.bookingTransactionSingle(store, booking.bookingHour, cal[0].id, cal[0], false, false, false);
               }
               booking.bookingState = 'cancelada';
+              this.bookingProvider.freeTableTransaction(date,booking.tableNumber,store);
               this.bookingProvider.cancelBooking(this.booking.id);
             }
           });

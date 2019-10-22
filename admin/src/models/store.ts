@@ -31,7 +31,7 @@ export class Store {
   itemCount?: number;
   disableBookings?: boolean;
   photo?: string;
-  stay: number;
+  stay?: number;
   phone?: string;
   hasAvailability: boolean;
   penaltyFee?: number;
@@ -65,7 +65,7 @@ export class Store {
   cutlery?: boolean;
   culteryPrice?:number;
   description?:string;
-  services: Array<string>;
+  services?: Array<string>;
   allowNotifications?:boolean;
   updatedAt?: number;
   isEditing?:boolean;

@@ -9,6 +9,7 @@ import { Events } from 'ionic-angular';
 import firebase from 'firebase';
 import { ClosedDay } from '../../models/closedDay';
 import { SoundsProvider } from '../sounds/sounds';
+import { Table } from '../../models/table';
 /*
  Generated class for the OrderProvider provider.
 
@@ -27,6 +28,7 @@ export class BookingProvider {
   private missing: number;
   private tableArrays: number[];
   private openDays: Array<any>;
+  private tableBook:Table;
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider:SoundsProvider) {
 
@@ -113,20 +115,120 @@ export class BookingProvider {
       });
   }
 
-  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, userId: string, manualBooking: boolean, userPhone: string, userEmail: string) {
+  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string) {
     let now = moment();
     let orders = [];
-    let bookingDateFormatted = moment(bookingDate.dateObj, moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+    let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
+    let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
+    let status =  'creada';
+    this.tableBook = null;
+    return new Promise<any>((resolve, reject) => {
+      if(store.softIntegration){
+        status =  'aceptada';
+        try{
+          this.occuppyTableTransaction(bookingDateHour,guestQuantity,store).then(res => {
+            if(this.tableBook){
+              resolve(this.addBook(store,bookingDate,bookingHour,guestQuantity,observations, status));
+            }
+          });
+        }catch(err){
+         reject(err);
+        }
+      }else{
+        resolve(this.addBook(store,bookingDate,bookingHour,guestQuantity,observations,status));
+      }
+    });
+  }
+
+  freeTableTransaction(date, tableNum, store:Store) {
+    const documentReference = this.afs.doc<Store>('stores/' + store.id);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let store = doc.data();
+            store.tables[tableNum-1].bookingDates = store.tables[tableNum-1].bookingDates.filter(d => d!=date);
+            t.update(documentReference.ref, {
+              updatedAt: Date.now(),
+              tables: store.tables,
+            });
+        });
+    });
+  }
+
+  occuppyTableTransaction(date, guestQuantity, store:Store) {
+    const documentReference = this.afs.doc<Store>('stores/' + store.id);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let store = doc.data();
+          let table:any = this.bookTableForDate(date,guestQuantity,guestQuantity,store);
+          if(table){
+            this.tableBook = table;
+            store.tables[table.numberId-1] = table;
+            t.update(documentReference.ref, {
+              updatedAt: Date.now(),
+              tables: store.tables,
+            });
+          }else{
+            console.log("tables already booked for: "+date);
+            throw "tables already booked for: "+date;
+          }
+        });
+    });
+  }
+  bookTableForDate(date, guestQuantity, quantity, store){
+    let flag;
+    let diff;
+    let dateBook;
+    let dateTable;
+    for(let table of store.tables){
+      flag = true;
+      if(table.capacity == quantity){
+        if(table.bookingDates && table.bookingDates.length>0){
+          dateBook = moment(date);
+          for(let time of table.bookingDates){
+            dateTable = moment(time);
+            diff = Math.abs(dateTable.diff(dateBook, 'minutes', true));
+            if(diff < store.stay){
+              flag = false;
+            }
+          }
+        }else{
+          table.bookingDates =[];
+        }
+          if(flag){
+            table.bookingDates.push(date);
+            return table;
+          }
+      }
+    }
+    if(quantity == guestQuantity){
+      return this.bookTableForDate(date, guestQuantity, quantity++, store);
+    }else{
+      return false;
+    }
+  }
+
+  addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status:string){
+    let now = moment();
+    let orders = [];
+    let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
+    let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     return this.afs.collection<Bookings>('bookings').add({
-      bookingDate: bookingDateFormatted,
+      userId: this.userId,
+      bookingDate: bookingDateHour,
       bookingHour: bookingHour,
       bookingNumber: this.randomise(10000, 99999),
       guestQuantity: Number(guestQuantity),
       bookingObservations: observations,
-      userId: userId,
-      bookingState: 'creada',
+      bookingState:status,
+      updatedAt: Date.now(),
       createdAt: createdAt,
+      tableNumber: this.tableBook.numberId,
+      tableCapacity:this.tableBook.capacity,
       store: {
         id: store.id,
         name: store.name,
@@ -138,18 +240,12 @@ export class BookingProvider {
         long: store.long,
         open: store.open,
         photo: store.photo,
-        rating: store.rating,
-        updatedAt: store.updatedAt,
-        stay: store.stay,
-        services: store.services,
-        disableBookings: store.disableBookings,
+        rating: store.rating
       },
-      orders: orders,
-      manualBooking: manualBooking,
-      userPhone: userPhone,
-      userEmail: userEmail
+      orders: orders
     });
   }
+
   getBookingsForDay(date) {
     return this.afs.collection<Bookings>('bookings',
       ref => ref.where('store.id', '==', this.storeId).where('bookingDate', '==', JSON.parse(JSON.stringify(date))))

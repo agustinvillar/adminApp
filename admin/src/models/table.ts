@@ -9,6 +9,7 @@ export class Table {
   hasWaiter?:boolean;
   hasMovement?:boolean;
   notification?:boolean;
+  bookingDates?:Array<string>;
 
   constructor() {
   }
