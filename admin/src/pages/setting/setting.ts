@@ -317,7 +317,7 @@ export class SettingPage {
     let resto = this.restaurant;
     let controls = this.settingsForm.controls;
     resto.isTakeAway = controls.isTakeAway.value;
-    resto.disableBookings = controls.allowBookings.value;
+    resto.disableBookings = controls.disableBookings.value;
     resto.open24Hours = controls.open24Hours.value;
     resto.speciality = controls.speciality.value;
     resto.name = controls.name.value;

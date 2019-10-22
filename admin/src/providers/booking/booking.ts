@@ -61,6 +61,10 @@ export class BookingProvider {
     });
   }
 
+  getAllBooks(){
+    return this.bookings;
+  }
+
   getLastUpdated(){
     return this.afs.collection<Bookings>('bookings',
     ref => ref.where('store.id', '==', this.storeId).orderBy("updatedAt", "desc").limit(1)).snapshotChanges().map(actions => {
@@ -170,7 +174,9 @@ export class BookingProvider {
   }
 
   setBookingTable(bookingId, tableId) {
-    return this.afs.doc('bookings/' + bookingId).update({ 'table': tableId });
+    return this.afs.doc('bookings/' + bookingId).update({ 
+      tableNumber: tableId
+    });
   }
 
   all() {
