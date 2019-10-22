@@ -295,15 +295,16 @@ export class MyApp {
             this.checkTakeAwayHours();
             this.checkBookingHours();
             this.checkBookingNonAccepted();
-          }, 5000 * 60);
+          }, 5000);
           console.log(this.databo);
           this.settingsProvider.adminStatus();
           if(user){
             this.tableMovementsProvider.getLastUpdated(this.user.storeId).subscribe(a =>{
               if(a && a.length > 0){
                 for(let table of a){
-                  if(table.waiterNeeded == true)
-                  this.presentMozoToast();
+                  if(table.waiterNeeded == true){
+                    this.presentMozoToast();
+                  }
                 }
               }
             });
