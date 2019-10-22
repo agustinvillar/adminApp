@@ -124,19 +124,15 @@ export class BookingProvider {
     let status =  'creada';
     this.tableBook = null;
     return new Promise<any>((resolve, reject) => {
-      if(store.softIntegration){
-        status =  'aceptada';
-        try{
-          this.occuppyTableTransaction(bookingDateHour,guestQuantity,store).then(res => {
-            if(this.tableBook){
-              resolve(this.addBook(store,bookingDate,bookingHour,guestQuantity,observations,status, manualBooking, userPhone, userEmail));
-            }
-          });
-        }catch(err){
-         reject(err);
-        }
-      }else{
-        resolve(this.addBook(store,bookingDate,bookingHour,guestQuantity,observations,status, manualBooking, userPhone, userEmail));
+      status =  'aceptada';
+      try{
+        this.occuppyTableTransaction(bookingDateHour,guestQuantity,store).then(res => {
+          if(this.tableBook){
+            resolve(this.addBook(store,bookingDate,bookingHour,guestQuantity,observations,status, manualBooking, userPhone, userEmail));
+          }
+        });
+      }catch(err){
+       reject(err);
       }
     });
   }
@@ -205,8 +201,8 @@ export class BookingProvider {
           }
       }
     }
-    if(quantity == guestQuantity){
-      return this.bookTableForDate(date, guestQuantity, quantity++, store);
+    if(quantity <= guestQuantity+2){
+      return this.bookTableForDate(date, guestQuantity, quantity+1, store);
     }else{
       return false;
     }
@@ -220,7 +216,7 @@ export class BookingProvider {
     let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     return this.afs.collection<Bookings>('bookings').add({
-      userId: this.userId,
+      userId: "",
       bookingDate: bookingDateHour,
       bookingHour: bookingHour,
       bookingNumber: this.randomise(10000, 99999),

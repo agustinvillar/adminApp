@@ -421,7 +421,7 @@ export class ModalmanualbookingPage {
               let miss = this.bookingProvider.getMissing();
               this.bookingProvider.bookingTransactionSingle(store,time,cal2[0].id, cal, cal2[0],miss,true).then(res => { 
                 this.bookingProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
-                  '', this.manualBooking, this.userPhone, this.userEmail).then((x)=> {
+                  '', true, this.userPhone, this.userEmail, ).then((x)=> {
                 Swal({
                   type: 'success',
                   title: 'Tu reserva fue creada exitosamente.',
@@ -459,7 +459,7 @@ export class ModalmanualbookingPage {
           }else{
                 this.bookingProvider.bookingTransactionSingle(store,time,this.selectedCalendarRef.id, cal, cal2[0],false,true).then(res => {
                   this.bookingProvider.add(this.store,this.selectedDate,this.selectedHour,this.customerNumber,
-                    '', this.manualBooking, this.userPhone, this.userEmail).then((x)=> {
+                    '', true, this.userPhone, this.userEmail).then((x)=> {
                       Swal({
                         type: 'success',
                         title: 'Tu reserva fue creada exitosamente.',
