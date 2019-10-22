@@ -115,7 +115,8 @@ export class BookingProvider {
       });
   }
 
-  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string) {
+  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string,
+   manualBooking: boolean, userPhone: string, userEmail: string) {
     let now = moment();
     let orders = [];
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
@@ -128,14 +129,14 @@ export class BookingProvider {
         try{
           this.occuppyTableTransaction(bookingDateHour,guestQuantity,store).then(res => {
             if(this.tableBook){
-              resolve(this.addBook(store,bookingDate,bookingHour,guestQuantity,observations, status));
+              resolve(this.addBook(store,bookingDate,bookingHour,guestQuantity,observations,status, manualBooking, userPhone, userEmail));
             }
           });
         }catch(err){
          reject(err);
         }
       }else{
-        resolve(this.addBook(store,bookingDate,bookingHour,guestQuantity,observations,status));
+        resolve(this.addBook(store,bookingDate,bookingHour,guestQuantity,observations,status, manualBooking, userPhone, userEmail));
       }
     });
   }
@@ -211,7 +212,8 @@ export class BookingProvider {
     }
   }
 
-  addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status:string){
+  addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status:string
+    , manualBooking: boolean, userPhone: string, userEmail: string){
     let now = moment();
     let orders = [];
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
@@ -242,7 +244,10 @@ export class BookingProvider {
         photo: store.photo,
         rating: store.rating
       },
-      orders: orders
+      orders: orders,
+      manualBooking: manualBooking,
+      userPhone: userPhone,
+      userEmail: userEmail
     });
   }
 
