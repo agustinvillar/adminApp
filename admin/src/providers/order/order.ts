@@ -6,6 +6,7 @@ import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import firebase from 'firebase';
+import Recta from 'recta';
 
 /*
  Generated class for the OrderProvider provider.
@@ -19,6 +20,8 @@ export class OrderProvider {
   private storeId: string;
   private orders: Array<Order>;
   private subscription:Subscription;
+  private subscriptionCreated: Subscription;
+  private order: any;
 
 
   constructor(public afs: AngularFirestore, public events: Events) {
@@ -34,6 +37,10 @@ export class OrderProvider {
             let myOrder = res[0];
             let today = moment();
             if(myOrder){
+              if(myOrder.printed == undefined || myOrder.printed == false){
+                this.printData(myOrder);
+                this.updatePrintedStatus(myOrder.id, true);
+              }
               today.set({hour:0,minute:0,second:0,millisecond:0})
               let date = today.format("YYYY-MM-DD");
               let tomorrow = today.add(1, "days");
@@ -68,6 +75,49 @@ export class OrderProvider {
       });
   }
 
+  printData(myOrder){
+    console.log('Orden que llega pa imprimir', myOrder);
+    console.log('estado', myOrder.status);
+    if(myOrder.status == "pendiente" || myOrder.status == undefined){
+          let printer = new Recta('8435371562', '1811')
+          printer.open().then(function () {
+            printer.align('center')
+              .underline(true)
+              .text('Orden Creada')
+              .text(myOrder.items[0].name)
+              .bold(true)
+              .text(myOrder.items[0].price)
+              .align('left')
+              .text('Hora de TakeAway: ')
+              .align('right')
+              .text(myOrder.takeAwayHour)
+              .align('left')
+              .text(myOrder.madeAt)
+              .bold(true)
+              .text(myOrder.status)
+              .bold(false)
+              .underline(true)
+              .text(myOrder.store.name)
+              .bold(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .cut()
+              .print()
+          });
+          }
+  }
   setOrdersMemory(orders){
     this.orders = orders;
   }
@@ -126,11 +176,35 @@ export class OrderProvider {
       });
     });
   }
+  subscribeToLastCreated(or: Order){
+    let order;
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('store.id', '==', this.storeId).orderBy("createdAt", "desc").limit(1);
+    return new Promise((resolve,reject) =>{
+      query.get().then(snapshot =>{
+        snapshot.forEach(doc =>{
+          order = doc.data();
+          order.id = doc.id;
+          or = order;
+          resolve(or);
+          console.log
+        });
+      });
+    });
+  }
   // update order status
   updateStatus(orderId: string, status: string) {
     return this.afs.doc<Order>('orders/' + orderId).update({
       status: status,
       updatedAt: Date.now(),
     });
+  }
+
+  updatePrintedStatus(orderId: string, printed: boolean){
+    return this.afs.doc<Order>('orders/' + orderId).update({
+      printed: printed,
+      updatedAt: Date.now(),
+    })
   }
 }

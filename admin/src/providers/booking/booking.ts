@@ -467,7 +467,6 @@ export class BookingProvider {
           bok.push(booking);
         });
         resolve(bok);
-        console.log('bookings', bok);
       })
     })
   }
@@ -485,7 +484,6 @@ export class BookingProvider {
           book.push(bookingN);
         });
         resolve(book);
-        console.log(book);
       });
     });
   }
