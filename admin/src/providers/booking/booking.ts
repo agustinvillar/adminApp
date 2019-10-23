@@ -10,6 +10,7 @@ import firebase from 'firebase';
 import { ClosedDay } from '../../models/closedDay';
 import { SoundsProvider } from '../sounds/sounds';
 import { Table } from '../../models/table';
+import { GeneralProvider } from '../API/general/general';
 /*
  Generated class for the OrderProvider provider.
 
@@ -30,7 +31,8 @@ export class BookingProvider {
   private openDays: Array<any>;
   private tableBook:Table;
 
-  constructor(public afs: AngularFirestore, public events: Events, public soundsProvider:SoundsProvider) {
+  constructor(public afs: AngularFirestore, public events: Events, public soundsProvider:SoundsProvider,
+    public generalProvider:GeneralProvider) {
 
   }
 
@@ -101,7 +103,13 @@ export class BookingProvider {
   }
 
   cancelBooking(bookingId) {
-    return this.afs.doc('bookings/' + bookingId).update({ 'bookingState': 'cancelada' });
+    return this.generalProvider.getServerTime().then(time => {
+      return this.afs.doc('bookings/' + bookingId).update({ 
+        bookingState: 'cancelada',
+        updatedAt: time,
+      });
+    })
+   
   }
 
   getBookingCalendarForDay(storeId, day, month, customerNumber) {
@@ -145,9 +153,11 @@ export class BookingProvider {
         .then(doc => {
           let store = doc.data();
             store.tables[tableNum-1].bookingDates = store.tables[tableNum-1].bookingDates.filter(d => d!=date);
-            t.update(documentReference.ref, {
-              updatedAt: Date.now(),
-              tables: store.tables,
+            return this.generalProvider.getServerTime().then(time => {
+              t.update(documentReference.ref, {
+                updatedAt: time,
+                tables: store.tables,
+              });
             });
         });
     });
@@ -164,9 +174,11 @@ export class BookingProvider {
           if(table){
             this.tableBook = table;
             store.tables[table.numberId-1] = table;
-            t.update(documentReference.ref, {
-              updatedAt: Date.now(),
-              tables: store.tables,
+            return this.generalProvider.getServerTime().then(time => {
+              t.update(documentReference.ref, {
+                updatedAt: time,
+                tables: store.tables,
+              });
             });
           }else{
             console.log("tables already booked for: "+date);
@@ -215,35 +227,37 @@ export class BookingProvider {
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
     let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
     let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-    return this.afs.collection<Bookings>('bookings').add({
-      userId: "",
-      bookingDate: bookingDateHour,
-      bookingHour: bookingHour,
-      bookingNumber: this.randomise(10000, 99999),
-      guestQuantity: Number(guestQuantity),
-      bookingObservations: observations,
-      bookingState:status,
-      updatedAt: Date.now(),
-      createdAt: createdAt,
-      tableNumber: this.tableBook.numberId,
-      tableCapacity:this.tableBook.capacity,
-      store: {
-        id: store.id,
-        name: store.name,
-        city: store.city,
-        address: store.address,
-        closes: store.closes,
-        hasAvailability: store.hasAvailability,
-        lat: store.lat,
-        long: store.long,
-        open: store.open,
-        photo: store.photo,
-        rating: store.rating
-      },
-      orders: orders,
-      manualBooking: manualBooking,
-      userPhone: userPhone,
-      userEmail: userEmail
+    return this.generalProvider.getServerTime().then(time => {
+      return this.afs.collection<Bookings>('bookings').add({
+        userId: "",
+        bookingDate: bookingDateHour,
+        bookingHour: bookingHour,
+        bookingNumber: this.randomise(10000, 99999),
+        guestQuantity: Number(guestQuantity),
+        bookingObservations: observations,
+        bookingState:status,
+        updatedAt: time,
+        createdAt: time,
+        tableNumber: this.tableBook.numberId,
+        tableCapacity:this.tableBook.capacity,
+        store: {
+          id: store.id,
+          name: store.name,
+          city: store.city,
+          address: store.address,
+          closes: store.closes,
+          hasAvailability: store.hasAvailability,
+          lat: store.lat,
+          long: store.long,
+          open: store.open,
+          photo: store.photo,
+          rating: store.rating
+        },
+        orders: orders,
+        manualBooking: manualBooking,
+        userPhone: userPhone,
+        userEmail: userEmail
+      });
     });
   }
 
@@ -259,20 +273,20 @@ export class BookingProvider {
       });
   }
 
-  confirmBooking(bookingId) {
-    return this.afs.doc('bookings/' + bookingId).update({ 'bookingState': 'aceptada' });
+  confirmBooking(bookingId,tableId) {
+    return this.generalProvider.getServerTime().then(time => {
+      return this.afs.doc('bookings/' + bookingId).update({ 
+        bookingState: 'aceptada',
+        tableNumber: Number(tableId),
+        updatedAt:time,
+      });
+    });
   }
 
   //TODO:: Esto no puede ser asi... tiene que ser un estado "eliminada", que filtre por eso... se ve luego
   deleteBooking(bookingId) {
     return this.afs.doc('bookings/' + bookingId).update({
       bookingState: "eliminada"
-    });
-  }
-
-  setBookingTable(bookingId, tableId) {
-    return this.afs.doc('bookings/' + bookingId).update({ 
-      tableNumber: tableId
     });
   }
 
@@ -686,9 +700,11 @@ export class BookingProvider {
     return temporalArray;
   }
   setStoreEditing(storeId: string, editing: boolean) {
-    return this.afs.doc('stores/' + storeId).update({
-      isEditing: editing,
-      updatedAt: Date.now(),
+    return this.generalProvider.getServerTime().then(time => {
+      return this.afs.doc('stores/' + storeId).update({
+        isEditing: editing,
+        updatedAt: time,
+      });
     });
   }
   setIsEditing(old, resto, cal) {

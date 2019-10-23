@@ -44,8 +44,7 @@ export class ModalBookingPage {
   // change status to preparando
   confirmBooking() {
     if (this.bookingTable != null) {
-      this.bookingProvider.setBookingTable(this.booking.id, this.bookingTable);
-      this.bookingProvider.confirmBooking(this.booking.id);
+      this.bookingProvider.confirmBooking(this.booking.id, this.bookingTable);
       this.dismiss();
     }
     else {

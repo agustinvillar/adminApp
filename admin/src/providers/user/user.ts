@@ -23,6 +23,7 @@ import { Customer } from '../../models/customer';
 import { MoroseDebt } from '../../models/moroseDebt';
 import { firebaseConfig } from '../../app/app.module';
 import { SoundsProvider } from '../sounds/sounds';
+import { GeneralProvider } from '../API/general/general';
 
 /*
  Generated class for the UserProvider provider.
@@ -40,8 +41,8 @@ export class UserProvider {
   authenticated = new BehaviorSubject(null);
   secondaryApp: firebase.app.App;
 
-  constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public storeProvider: StoreProvider,
-
+  constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, 
+    public storeProvider: StoreProvider, public generalProvider:GeneralProvider,
     public itemProvider: ItemProvider, public orderProvider: OrderProvider,
     public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
     public categoryProvider: CategoryProvider, public tableProvider: TableProvider,
@@ -79,49 +80,51 @@ export class UserProvider {
       this.secondaryApp.auth().createUserWithEmailAndPassword(email, password).then(authData => {
         console.log("voy a grabar el store y el usuario... ", authData);
         // setup default data for store
-        this.storeProvider.add({
-          name: storeName,
-          address: '',
-          costPerPersonSign: '$',
-          costPerPerson: 0,
-          hasAvailability: true,
-          hasActivePromotions: false,
-          availability:true,
-          isActive : false,
-          isResto: false,
-          isEditing: false,
-          inProduction: false,
-          isTakeAway: false,
-          disableBookings: false,
-          lat: -34.894064,
-          long: -56.1684877,
-          rating: 0,
-          price: 0,
-          commentNumber: 0,
-          openTableMargin: 60,
-          stay: 15,
-          takeAwayMargin: 30,
-          feedbackCount: 0,
-          tables: [],
-          promotions: [],
-          services:[],
-          storeFeedbacks: [],
-          categoryStore: [],
-          updatedAt: Date.now()
-        }).then(store => {
-          // add user to users collection
-          this.add(authData.uid, {
-            email: authData.email,
-            name: authData.email,
-            photoUrl: DEFAULT_AVATAR,
-            storeId: store.id,
-            storeName: storeName,
-            firstLogin: true,
-            isSuperUser: false,
-            type: "Admin"
+        return this.generalProvider.getServerTime().then(time => {
+          this.storeProvider.add({
+            name: storeName,
+            address: '',
+            costPerPersonSign: '$',
+            costPerPerson: 0,
+            hasAvailability: true,
+            hasActivePromotions: false,
+            availability:true,
+            isActive : false,
+            isResto: false,
+            isEditing: false,
+            inProduction: false,
+            isTakeAway: false,
+            disableBookings: false,
+            lat: -34.894064,
+            long: -56.1684877,
+            rating: 0,
+            price: 0,
+            commentNumber: 0,
+            openTableMargin: 60,
+            stay: 15,
+            takeAwayMargin: 30,
+            feedbackCount: 0,
+            tables: [],
+            promotions: [],
+            services:[],
+            storeFeedbacks: [],
+            categoryStore: [],
+            updatedAt: time
+          }).then(store => {
+            // add user to users collection
+            this.add(authData.uid, {
+              email: authData.email,
+              name: authData.email,
+              photoUrl: DEFAULT_AVATAR,
+              storeId: store.id,
+              storeName: storeName,
+              firstLogin: true,
+              isSuperUser: false,
+              type: "Admin"
+            });
+            this.authUser = this.loggedIn;
+            return resolve();
           });
-          this.authUser = this.loggedIn;
-          return resolve();
         });
       });
     });

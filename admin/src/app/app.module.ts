@@ -53,6 +53,9 @@ import { StoreProvider } from '../providers/store/store';
 import { LoadingProvider } from '../providers/loading/loading';
 import { ToastProvider } from '../providers/toast/toast';
 import { ExtraProvider } from '../providers/extra/extra';
+import { NativeAudio } from '@ionic-native/native-audio';
+import { SoundsProvider } from '../providers/sounds/sounds';
+import { GeneralProvider } from '../providers/API/general/general';
 
 
 // import pages ModalBookingPage
@@ -90,8 +93,6 @@ import { Calendar } from '@ionic-native/calendar/ngx';
 import { ModalLogPage } from './../pages/modalLog/modalLog';
 import { ModalreasonsPage } from '../pages/modalreasons/modalreasons';
 import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
-import { NativeAudio } from '@ionic-native/native-audio';
-import { SoundsProvider } from '../providers/sounds/sounds';
 // end import pages
 
 // AF2 Settings
@@ -253,6 +254,7 @@ import { SoundsProvider } from '../providers/sounds/sounds';
     NotificationBadgesProvider,
     PromotionsProvider,
     SoundsProvider,
+    GeneralProvider,
 
     { provide: MAT_DATE_LOCALE, useValue: 'es-uy' },
     /* import services */
