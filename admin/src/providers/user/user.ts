@@ -80,7 +80,7 @@ export class UserProvider {
       this.secondaryApp.auth().createUserWithEmailAndPassword(email, password).then(authData => {
         console.log("voy a grabar el store y el usuario... ", authData);
         // setup default data for store
-        return this.generalProvider.getServerTime().then(time => {
+        return this.generalProvider.getServerIncremental().then(time => {
           this.storeProvider.add({
             name: storeName,
             address: '',

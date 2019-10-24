@@ -10,6 +10,7 @@ import { ClosedDay } from '../../models/closedDay';
 import { mercadoPago } from '../../app/app.module';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
 import Swal from 'sweetalert2';
+import { GeneralProvider } from '../../providers/API/general/general';
 /*
   Generated class for the LoginPage page.
 
@@ -33,7 +34,8 @@ export class AvailabilityPage {
 
   constructor(public storeProvider: StoreProvider,
     public toastCtrl: ToastController, public settingProvider: SettingProvider, public modalCtrl: ModalController,
-    public navCtrl: NavController, public bookingProvider: BookingProvider, public events: Events, public loadingCtrl: LoadingController) {
+    public navCtrl: NavController, public bookingProvider: BookingProvider,
+    public events: Events, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider) {
     // get data from firebase
     this.resto = this.storeProvider.getCurrent();
     this.storeProvider.get(this.resto.id).subscribe(res => {
@@ -47,14 +49,16 @@ export class AvailabilityPage {
         this.resto.availability = true;
       }
     });
-    let today = moment();
-    let currentYear = today.year();
-    let currentMonth = today.month() + 1;
-    let nextMonth = currentMonth + 1;
-    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
-    let lastDayOfNextMonth = firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1);
-    this.optionsMulti.to = new Date(lastDayOfNextMonth.format("YYYY-MM-DD"));
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
+    this.generalProvider.getServerTime().then(time => {
+      let today = moment(time, 'YYYY-MM-DD HH:mm');
+      let currentYear = today.year();
+      let currentMonth = today.month() + 1;
+      let nextMonth = currentMonth + 1;
+      let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
+      let lastDayOfNextMonth = firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1);
+      this.optionsMulti.to = new Date(lastDayOfNextMonth.format("YYYY-MM-DD"));
+      this.settingProvider.checkBillingPermission(mercadoPago.store_id);
+    });
   }
 
 

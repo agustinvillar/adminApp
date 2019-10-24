@@ -9,6 +9,7 @@ import moment from 'moment';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import Swal from 'sweetalert2';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 
 /*
@@ -28,7 +29,8 @@ export class ModalBookingPage {
   store: Store;
 
   constructor(public afs: AngularFirestore, public viewCtrl: ViewController, public navParams: NavParams,
-    public bookingProvider: BookingProvider, public storeProvider: StoreProvider) {
+    public bookingProvider: BookingProvider, public storeProvider: StoreProvider,
+    public generalProvider:GeneralProvider) {
     this.booking = navParams.get('booking');
     this.manualBooking = this.booking.manualBooking;
     this.store = this.storeProvider.getCurrent();
@@ -71,19 +73,21 @@ export class ModalBookingPage {
     if (!this.store.isEditing) {
       this.storeProvider.get(booking.store.id).take(1).subscribe(store => {
         this.bookingProvider.getBookingCalendarForDay(store.id, day, month, booking.guestQuantity).take(1).subscribe(cal => {
-          this.bookingProvider.getNextDayCalendar(cal[0]).take(1).subscribe(cal2 => {
-            if (this.bookingProvider.getIfTimeFits(store, booking.bookingHour, cal[0], cal2[0], false, false)) {
-              if (this.bookingProvider.getTimeFitsSplit()) {
-                let miss = this.bookingProvider.getMissing();
-                this.bookingProvider.bookingTransactionSingle(store, booking.bookingHour, cal[0].id, cal[0], cal2[0], false, false);
-                this.bookingProvider.bookingTransactionSingle(store, booking.bookingHour, cal2[0].id, cal[0], cal2[0], miss, false);
-              } else {
-                this.bookingProvider.bookingTransactionSingle(store, booking.bookingHour, cal[0].id, cal[0], false, false, false);
+          this.generalProvider.getServerTime().then(time =>{
+            this.bookingProvider.getNextDayCalendar(cal[0],time).take(1).subscribe(cal2 => {
+              if (this.bookingProvider.getIfTimeFits(store, booking.bookingHour, cal[0], cal2[0], false, false)) {
+                if (this.bookingProvider.getTimeFitsSplit()) {
+                  let miss = this.bookingProvider.getMissing();
+                  this.bookingProvider.bookingTransactionSingle(store, booking.bookingHour, cal[0].id, cal[0], cal2[0], false, false);
+                  this.bookingProvider.bookingTransactionSingle(store, booking.bookingHour, cal2[0].id, cal[0], cal2[0], miss, false);
+                } else {
+                  this.bookingProvider.bookingTransactionSingle(store, booking.bookingHour, cal[0].id, cal[0], false, false, false);
+                }
+                booking.bookingState = 'cancelada';
+                this.bookingProvider.freeTableTransaction(date,booking.tableNumber,store);
+                this.bookingProvider.cancelBooking(this.booking.id);
               }
-              booking.bookingState = 'cancelada';
-              this.bookingProvider.freeTableTransaction(date,booking.tableNumber,store);
-              this.bookingProvider.cancelBooking(this.booking.id);
-            }
+            });
           });
         });
       })

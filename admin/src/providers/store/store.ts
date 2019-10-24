@@ -75,7 +75,7 @@ export class StoreProvider {
   }
 
   add(store: Store) {
-    return this.generalProvider.getServerTime().then(time => {
+    return this.generalProvider.getServerIncremental().then(time => {
       store.updatedAt = time;
       return this.storesCollection.add(store);
     });
@@ -117,7 +117,7 @@ export class StoreProvider {
   }
 
   addTable(table: Table) {
-    return this.generalProvider.getServerTime().then(time => {
+    return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;
       table.qrCode = "https://www.menoo.com.uy/download.html?" + btoa(this.currentStore.id + "_" + table.numberId + "_" + false);
       this.currentStore.tables.push(table);
@@ -127,7 +127,7 @@ export class StoreProvider {
   }
 
   addPromotion(promotion: Promotions) {
-    return this.generalProvider.getServerTime().then(time => {
+    return this.generalProvider.getServerIncremental().then(time => {
       promotion.id =time;
       this.currentStore.updatedAt =time;
       this.currentStore.promotions.push(promotion);
@@ -152,7 +152,7 @@ export class StoreProvider {
 
 
   removeTable(table: Table) {
-    return this.generalProvider.getServerTime().then(time => {
+    return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;
       let removeIndex = this.currentStore.tables.map(function(table) { return table.numberId; })
         .indexOf(table.numberId);
@@ -187,7 +187,7 @@ export class StoreProvider {
   }
 
   removePromotion(promotion: Promotions) {
-    return this.generalProvider.getServerTime().then(time => {
+    return this.generalProvider.getServerIncremental().then(time => {
       if (this.currentStore.promotions.length < 2) {
         this.currentStore.updatedAt = time;
         let removeIndex = this.currentStore.promotions.map(function(promotion) { return promotion.id; })
@@ -207,7 +207,7 @@ export class StoreProvider {
   }
 
   updateTable(table: Table) {
-    return this.generalProvider.getServerTime().then(time => {
+    return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;
       this.currentStore.tables = this.currentStore.tables.filter(obj => obj.numberId !== table.numberId);
       this.currentStore.tables.push(table);
@@ -217,7 +217,7 @@ export class StoreProvider {
   }
 
   updatePromotion(promotion: Promotions) {
-    return this.generalProvider.getServerTime().then(time => {
+    return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;
       this.currentStore.promotions = this.currentStore.promotions.filter(obj => obj.id !== promotion.id);
       this.currentStore.promotions.push(promotion);
@@ -231,7 +231,7 @@ export class StoreProvider {
   }
 
   update(store: Store) {
-    return this.generalProvider.getServerTime().then(time => {
+    return this.generalProvider.getServerIncremental().then(time => {
       store.updatedAt = time;
       console.log("is editing true");
       store.isEditing = true;
@@ -250,7 +250,7 @@ export class StoreProvider {
         .then(doc => {
           let store = doc.data();
           store.tables[tableNum - 1].notification = false;
-          return this.generalProvider.getServerTime().then(time => {
+          return this.generalProvider.getServerIncremental().then(time => {
             t.update(documentReference.ref, {
               updatedAt: time,
               tables: store.tables,

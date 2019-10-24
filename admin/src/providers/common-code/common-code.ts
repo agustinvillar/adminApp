@@ -22,8 +22,8 @@ export class CommonCodeProvider {
 
   }
 
-  checkIfTodayIsClosedDayCalendar(store) {
-    let now = moment();
+  checkIfTodayIsClosedDayCalendar(store, time) {
+    let now =  moment(time, 'YYYY-MM-DD HH:mm');
     if (store.closedDays && store.closedDays.length != 0) {
       for (let mom of store.closedDays) {
         if (now.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")) {
@@ -34,15 +34,15 @@ export class CommonCodeProvider {
     return true;
   }
 
-  storeIsOpen(open, closes, store) {
-    if (!store.availability || !this.checkIfTodayIsClosedDayCalendar(store)) {
+  storeIsOpen(open, closes, store, time) {
+    if (!store.availability || !this.checkIfTodayIsClosedDayCalendar(store, time)) {
       return false;
     }
     if (store.open24Hours) {
       return true;
     }
     if (open && closes) {
-      let now = moment();
+      let now =  moment(time, 'YYYY-MM-DD HH:mm');
       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
       let beginningTime = moment(open, "HH:mm");
       let endTime = moment(closes, "HH:mm");
@@ -107,7 +107,7 @@ export class CommonCodeProvider {
             store.tables[tableNum - 1].isBusy = busy;
             store.tables[tableNum - 1].hasMovement = false;
           }
-          return this.generalProvider.getServerTime().then(time => {
+          return this.generalProvider.getServerIncremental().then(time => {
             t.update(documentReference.ref, {
               updatedAt: time,
               tables: store.tables,
@@ -133,7 +133,7 @@ export class CommonCodeProvider {
         .then(doc => {
           let store = doc.data();
           store.tables[tableNum - 1].hasWaiter = true;
-          return this.generalProvider.getServerTime().then(time => {
+          return this.generalProvider.getServerIncremental().then(time => {
             t.update(documentReference.ref, {
               updatedAt: time,
               tables: store.tables,
