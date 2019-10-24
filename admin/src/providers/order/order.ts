@@ -77,28 +77,30 @@ export class OrderProvider {
 
   printData(myOrder){
     console.log('Orden que llega pa imprimir', myOrder);
-    console.log('estado', myOrder.status);
+    let text ="";
+    for(let item of myOrder.items){
+      text += item.name + ' $' + item.price +"\n"
+    }
     if(myOrder.status == "pendiente" || myOrder.status == undefined){
-          let printer = new Recta('8435371562', '1811')
+          let printer = new Recta('8435371562', '1811');
           printer.open().then(function () {
             printer.align('center')
-              .underline(true)
-              .text('Orden Creada')
-              .text(myOrder.items[0].name)
               .bold(true)
-              .text(myOrder.items[0].price)
+              .text('Orden Creada')
+              .align('right')
+              .text(text)
+              .align('right')
               .align('left')
               .text('Hora de TakeAway: ')
               .align('right')
               .text(myOrder.takeAwayHour)
-              .align('left')
+              .align('right')
               .text(myOrder.madeAt)
-              .bold(true)
-              .text(myOrder.status)
               .bold(false)
               .underline(true)
               .text(myOrder.store.name)
-              .bold(false)
+              .bold(true)
+              .text('Usuario: ' + myOrder.userName)
               .text('')
               .underline(false)
               .text('')
@@ -116,7 +118,7 @@ export class OrderProvider {
               .cut()
               .print()
           });
-          }
+        }
   }
   setOrdersMemory(orders){
     this.orders = orders;
