@@ -8,6 +8,7 @@ import { Subscription } from 'rxjs';
 import firebase from 'firebase';
 import { SoundsProvider } from '../sounds/sounds';
 import * as Enums from '../../app/enums';
+import { GeneralProvider } from '../API/general/general';
 
 /*
  Generated class for the OrderProvider provider.
@@ -23,7 +24,8 @@ export class OrderProvider {
   private subscription:Subscription;
 
 
-  constructor(public afs: AngularFirestore, public events: Events, private soundsProvider:SoundsProvider) {
+  constructor(public afs: AngularFirestore, public events: Events, private soundsProvider:SoundsProvider,
+    public generalProvider:GeneralProvider) {
 
   }
 
@@ -133,9 +135,11 @@ export class OrderProvider {
   }
   // update order status
   updateStatus(orderId: string, status: string) {
-    return this.afs.doc<Order>('orders/' + orderId).update({
-      status: status,
-      updatedAt: Date.now(),
+    return this.generalProvider.getServerTime().then(time => {
+      return this.afs.doc<Order>('orders/' + orderId).update({
+        status: status,
+        updatedAt: time,
+      });
     });
   }
 }

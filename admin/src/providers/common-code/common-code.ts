@@ -6,6 +6,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import firebase from 'firebase';
 import { BookingProvider } from '../booking/booking';
 import { Events } from 'ionic-angular';
+import { GeneralProvider } from '../API/general/general';
 /*
   Generated class for the ChatProvider provider.
 
@@ -16,7 +17,8 @@ import { Events } from 'ionic-angular';
 export class CommonCodeProvider {
 
 
-  constructor(public afs: AngularFirestore, public bookingProvider: BookingProvider, public events: Events) {
+  constructor(public afs: AngularFirestore, public bookingProvider: BookingProvider, 
+    public events: Events, public generalProvider:GeneralProvider) {
 
   }
 
@@ -105,9 +107,11 @@ export class CommonCodeProvider {
             store.tables[tableNum - 1].isBusy = busy;
             store.tables[tableNum - 1].hasMovement = false;
           }
-          t.update(documentReference.ref, {
-            updatedAt: Date.now(),
-            tables: store.tables,
+          return this.generalProvider.getServerTime().then(time => {
+            t.update(documentReference.ref, {
+              updatedAt: time,
+              tables: store.tables,
+            });
           });
         });
     }).then(res => {
@@ -129,9 +133,11 @@ export class CommonCodeProvider {
         .then(doc => {
           let store = doc.data();
           store.tables[tableNum - 1].hasWaiter = true;
-          t.update(documentReference.ref, {
-            updatedAt: Date.now(),
-            tables: store.tables,
+          return this.generalProvider.getServerTime().then(time => {
+            t.update(documentReference.ref, {
+              updatedAt: time,
+              tables: store.tables,
+            });
           });
         });
     }).then(res => {

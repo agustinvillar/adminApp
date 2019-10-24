@@ -24,8 +24,8 @@ export class BookingPage {
     public actionSheetCtrl: ActionSheetController, public settingProvider : SettingProvider,
     public events:Events) {
     // get data from firebase
+    this.bookings = this.bookingProvider.getAllBooks();
     this.events.subscribe('foundNewBook', bookings => {
-      console.log(bookings);
       this.bookings = bookings;
       this.filterDeteledBookings();
     });

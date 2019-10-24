@@ -13,6 +13,7 @@ import { StoreProvider } from '../store/store';
 import firebase from 'firebase';
 import { interval } from 'rxjs/observable/interval'
 import { SoundsProvider } from '../sounds/sounds';
+import { GeneralProvider } from '../API/general/general';
 
 
 @Injectable()
@@ -29,7 +30,7 @@ export class TableMovementsProvider {
 
   constructor(public afs: AngularFirestore, public orderProvider: OrderProvider, public events: Events,
     public commonCodeProvider: CommonCodeProvider, public storeProvider:StoreProvider,
-    public soundsProvider:SoundsProvider) {
+    public soundsProvider:SoundsProvider, public generalProvider:GeneralProvider) {
     this.tableOpeningCollection = [];
 
   }
@@ -196,9 +197,11 @@ export class TableMovementsProvider {
   }
 
   changeTable(tableOpeningFamily){
-    return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
-      updatedAt:Date.now(),
-      tableNumberId:tableOpeningFamily.tableNumberId,
+    return this.generalProvider.getServerTime().then(time => {
+      return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
+        updatedAt:time,
+        tableNumberId:tableOpeningFamily.tableNumberId,
+      });
     });
   }
 
@@ -228,9 +231,11 @@ export class TableMovementsProvider {
       let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
       tableOpeningFamily.closedAt = closedAt;
       tableOpeningFamily.closed = true;
-      tableOpeningFamily.updatedAt = Date.now();
-      let data = JSON.parse(JSON.stringify(tableOpeningFamily));
-      return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
+      return this.generalProvider.getServerTime().then(time => {
+        tableOpeningFamily.updatedAt = time;
+        let data = JSON.parse(JSON.stringify(tableOpeningFamily));
+        return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
+      });
     })
   }
 

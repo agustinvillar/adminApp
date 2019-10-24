@@ -44,8 +44,7 @@ export class ModalBookingPage {
   // change status to preparando
   confirmBooking() {
     if (this.bookingTable != null) {
-      this.bookingProvider.setBookingTable(this.booking.id, this.bookingTable);
-      this.bookingProvider.confirmBooking(this.booking.id);
+      this.bookingProvider.confirmBooking(this.booking.id, this.bookingTable);
       this.dismiss();
     }
     else {
@@ -82,6 +81,7 @@ export class ModalBookingPage {
                 this.bookingProvider.bookingTransactionSingle(store, booking.bookingHour, cal[0].id, cal[0], false, false, false);
               }
               booking.bookingState = 'cancelada';
+              this.bookingProvider.freeTableTransaction(date,booking.tableNumber,store);
               this.bookingProvider.cancelBooking(this.booking.id);
             }
           });
