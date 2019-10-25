@@ -506,6 +506,34 @@ export class SettingPage {
             Swal.close();
           });
         }
+        else{
+          if (this.currentClosedDays != this.restaurant.closedDay) {
+            this.checkClosedDaysAndGeneratArray();
+            this.generateNewClosedDays();
+            this.currentClosedDays = this.restaurant.closedDay;
+          }
+          if (this.notificationChange != this.restaurant.allowNotifications) {
+            this.events.publish('notiAllowChange');
+          }
+          if (this.settingsForm.valid) {
+            let loading = this.loadingCtrl.create({
+              content: 'Actualizando restaurante por favor no cierre esta ventana ...'
+            });
+            this.events.subscribe("finishedBatch", () => {
+              // this.events.unsubscribe("finishedBatch");
+              loading.dismiss();
+              let toast = this.toastCtrl.create({
+                message: 'Cambios Guardados!',
+                duration: 3000,
+                position: 'middle'
+              });
+              toast.present();
+            });
+            this.storeProvider.update(this.restaurant);
+            loading.present();
+            this.bookingProvider.setIsEditing(this.prevResto, this.restaurant, false);
+          }
+        }
       } else {
         Swal({
           type: 'error',
