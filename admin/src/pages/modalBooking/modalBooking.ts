@@ -110,13 +110,12 @@ export class ModalBookingPage {
 
   // cancel order
   cancel() {
-    if(this.booking.bookingState == "creada"){
       let date = moment(this.booking.bookingDate);
       let day = date.date();
-      let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss a');
-      let a = moment(this.booking.bookingDate,'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(this.booking.bookingHour, 'HH:mm:s a').format('HH:mm:s a');
-      let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss a')
-      let dif = ahour.diff(timenow, 'hours');
+      let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss');
+      let a = moment(this.booking.bookingDate,'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(this.booking.bookingHour, 'HH:mm:ss').format('HH:mm:ss');
+      let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
+      let dif = moment(ahour).diff(timenow, 'hours');
       let month = date.month() + 1;
       Swal({
         type: 'info',
@@ -129,6 +128,7 @@ export class ModalBookingPage {
     });
     let btn = document.getElementById("btnGiveOptionsAccept");
     btn.addEventListener("click", (e: Event) => {
+      if(this.booking.bookingState == "aceptada"){
       if(dif > 24){
         this.bookingProvider.getBookingCalendarForDay(this.booking.store.id, day, month, this.booking.guestQuantity).take(1).subscribe(res => {
           if (res && res[0]) {
@@ -144,18 +144,19 @@ export class ModalBookingPage {
           showCloseButton: true,
         });
       }
+    }
+    else{
+      this.bookingProvider.getBookingCalendarForDay(this.booking.store.id, day, month, this.booking.guestQuantity).take(1).subscribe(res => {
+        if (res && res[0]) {
+        this.cancelBookingTransaction(this.booking);
+        }
+        Swal.close();  
+      });
+    }
   });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
       Swal.close();
     });
-    }
-    else{
-      Swal({
-        title: 'No puede cancelar una reserva aceptada',
-        type: 'error',
-        showCloseButton: true,
-      })
-    }
   }
 }
