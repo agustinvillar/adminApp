@@ -1,4 +1,4 @@
-import { SettingProvider } from './../../providers/setting/setting';
+import { SettingProvider } from '../../providers/setting/setting';
 import { HttpClient } from '@angular/common/http';
 import { mercadoPago } from './../../app/app.module';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';

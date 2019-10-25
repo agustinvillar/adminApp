@@ -74,63 +74,8 @@ export class UserProvider {
   }
 
   // register user
-  register(email, password, storeName) {
 
-    return new Promise(resolve => {
-      this.secondaryApp.auth().createUserWithEmailAndPassword(email, password).then(authData => {
-        console.log("voy a grabar el store y el usuario... ", authData);
-        // setup default data for store
-        return this.generalProvider.getServerIncremental().then(time => {
-          this.storeProvider.add({
-            name: storeName,
-            address: '',
-            costPerPersonSign: '$',
-            costPerPerson: 0,
-            hasAvailability: true,
-            hasActivePromotions: false,
-            availability:true,
-            isActive : false,
-            isResto: false,
-            isEditing: false,
-            inProduction: false,
-            isTakeAway: false,
-            disableBookings: false,
-            lat: -34.894064,
-            long: -56.1684877,
-            rating: 0,
-            price: 0,
-            commentNumber: 0,
-            openTableMargin: 60,
-            stay: 15,
-            takeAwayMargin: 30,
-            feedbackCount: 0,
-            tables: [],
-            promotions: [],
-            services:[],
-            storeFeedbacks: [],
-            categoryStore: [],
-            updatedAt: time
-          }).then(store => {
-            // add user to users collection
-            this.add(authData.uid, {
-              email: authData.email,
-              name: authData.email,
-              photoUrl: DEFAULT_AVATAR,
-              storeId: store.id,
-              storeName: storeName,
-              firstLogin: true,
-              isSuperUser: false,
-              type: "Admin"
-            });
-            this.authUser = this.loggedIn;
-            return resolve();
-          });
-        });
-      });
-    });
-  }
-
-  registerUser(name, email, password, store, photo, type) {
+  registerUser(name, email, password, store, photo, type,testing) {
     if (!photo) {
       photo = DEFAULT_AVATAR;
     }
@@ -143,6 +88,7 @@ export class UserProvider {
           storeId: store.id,
           firstLogin: false,
           isSuperUser: false,
+          testingUser:testing,
           type: type
         });
         this.authUser = this.loggedIn;

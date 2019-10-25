@@ -73,6 +73,7 @@ export class Store {
   inProduction?:boolean;
   pendingFamilies?:Array<TableOpeningFamily>;
   softIntegration?:boolean;
+  testingResto?:boolean;
 
   constructor() {
   }

@@ -10,6 +10,7 @@ export class User {
   type:string;
   chosenSound?:string;
   activeSound?:boolean;
+  testingUser?:boolean;
   
   constructor() {
   }

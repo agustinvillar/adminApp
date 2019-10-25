@@ -1,4 +1,4 @@
-import { SettingProvider } from './../../providers/setting/setting';
+import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
 import { ModalController,ActionSheetController, Events } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";

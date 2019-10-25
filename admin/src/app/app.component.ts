@@ -1,5 +1,5 @@
 import { SearchPage } from './../pages/search/search';
-import { BillingAutorization } from './../providers/setting/setting';
+import { BillingAutorization } from '../providers/setting/setting';
 import { Component } from '@angular/core';
 import { Platform } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
@@ -274,6 +274,7 @@ export class MyApp {
         } else if (user) {
           this.user = user;
           this.userProvider.setCurrent(user);
+          this.settingsProvider.setTestingEnvironment(user.testingUser);
           console.log("es admin posta ", this.user.isSuperUser);
           this.settingsProvider.adminStatus();
           events.subscribe('restostatus', (restostatus) => {
