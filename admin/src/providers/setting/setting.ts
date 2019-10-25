@@ -39,8 +39,12 @@ export class SettingProvider {
       this.http.get(url, { params: { resto_id: this.restoProvider.getCurrent().id } }).subscribe(res => {
         return resolve(BillingAutorization.AUTORIZATION_OK);
       }, error => {
+        
+        if (error.status == 200)
+          return resolve(BillingAutorization.AUTORIZATION_OK);
         if (error.status == 404)
           return resolve(BillingAutorization.AUTORIZATION_DENIED);
+
         return resolve(BillingAutorization.NOT_CONNECTION);
       });
     });

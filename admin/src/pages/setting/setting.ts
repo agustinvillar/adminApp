@@ -670,7 +670,7 @@ export class SettingPage {
 
   autorize_mp() {
     const app_id = mercadoPago.app_id;
-    const redirect_url = mercadoPago.redirect_url + `?resto_id=${this.restaurant.id}`;
+    const redirect_url = mercadoPago.redirect_url + `?resto_id=${this.restaurant.id}&storeName=${this.restaurant.name}`;
     const url = `https://auth.mercadopago.com.uy/authorization?client_id=${app_id}&response_type=code&platform_id=mp&redirect_uri=${redirect_url}`;
     window.open(url);
     window.onfocus = () => {

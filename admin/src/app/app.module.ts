@@ -109,12 +109,11 @@ export const firebaseConfig = {
   messagingSenderId: "713407117701"
 };
 export const mercadoPago = {
-  // * testing user TETE8707109
-  app_id: '5026811037810769',
+  app_id: '2768479557070874',
   redirect_url: 'https://localhost:44391/BillingAccess/TokenMarketPlace',
-  client_secret: 'xRHgJagowkaWsSJaB50H4LGx93NRIIJs',
-  public_key: 'TEST-f0c46c3a-31af-45ed-9dc8-50fc61fcbf05',
-  access_token: 'TEST-3764494757946334-062016-9396d8e9610db09c279bbf81711100e7-445704512',
+  client_secret: 'eOwGBQg2embCwL5o4VIfmIupcR1Y4Xtx',
+  public_key: 'APP_USR-580b7ee9-51bf-4b0e-9d8a-c4bc9c75ca4e',
+  access_token: 'APP_USR-2768479557070874-101412-c5d6e0f87b45bfd06a927f8b0b6508ed-479479676',
   store_id: ""
 };
 
