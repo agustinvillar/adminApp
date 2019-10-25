@@ -149,12 +149,6 @@ export class MyApp {
       component: PendingTablesPage
     },
     {
-      title: 'Admin Promociones',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: PromotionsPage
-    },
-    {
       title: 'Ajustes',
       icon: 'ios-home-outline',
       count: 0,
