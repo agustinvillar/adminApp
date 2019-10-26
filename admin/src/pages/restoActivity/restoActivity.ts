@@ -1,4 +1,4 @@
-import { SettingProvider } from './../../providers/setting/setting';
+import { SettingProvider } from '../../providers/setting/setting';
 import { Component, ViewChild } from '@angular/core';
 import { NavController, ModalController, ToastController, Select, LoadingController } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";

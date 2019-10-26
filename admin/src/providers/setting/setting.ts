@@ -24,6 +24,7 @@ export enum BillingAutorization {
 
 @Injectable()
 export class SettingProvider {
+  private testingEnvironment: boolean;
 
   constructor(public http: HttpClient, public afs: AngularFirestore, public events: Events) {
   }
@@ -46,6 +47,13 @@ export class SettingProvider {
           return resolve(BillingAutorization.AUTORIZATION_DENIED);
       });
     });
+  }
+
+  setTestingEnvironment(val){
+    this.testingEnvironment = val;
+  }
+  getTestingEnvironment(){
+    return this.testingEnvironment;
   }
 
   adminStatus(){

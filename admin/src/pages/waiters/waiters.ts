@@ -19,7 +19,6 @@ export class WaitersPage {
   casheers: Array<User>;
   admins: Array<User>;
   searchTerm: String;
-  selectedUserType:string;
   userTypeList:string;
 
   constructor(public nav: NavController, public storeProvider: StoreProvider,

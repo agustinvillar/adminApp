@@ -1,4 +1,4 @@
-import { SettingProvider } from './../../providers/setting/setting';
+import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
 import { NavController, ActionSheetController, NavParams, ModalController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";

@@ -1,4 +1,4 @@
-import { SettingProvider } from './../../providers/setting/setting';
+import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
 import { NavController, ModalController, NavParams, Events } from 'ionic-angular';
 import { ModalOrderPage } from "../modal-order/modal-order";
