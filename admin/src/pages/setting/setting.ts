@@ -87,8 +87,8 @@ export class SettingPage {
     this.notificationChange = this.restaurant.allowNotifications;
     this.settingsForm = formBuilder.group({
       city: new FormControl(this.restaurant.city, Validators.compose([Validators.required, this.cityValidator()])),
-      open: new FormControl(this.restaurant.open, Validators.compose([Validators.required, this.timeValidator()])),
-      closes: new FormControl(this.restaurant.closes, Validators.compose([Validators.required, this.timeValidator()])),
+      open: new FormControl(this.restaurant.open, Validators.compose([this.timeValidator()])),
+      closes: new FormControl(this.restaurant.closes, Validators.compose([ this.timeValidator()])),
       name: new FormControl(this.restaurant.name, Validators.compose([Validators.required, this.emptyValidator()])),
       address: new FormControl(this.restaurant.address, Validators.compose([Validators.required, this.emptyValidator()])),
       payMethods: new FormControl(this.restaurant.payMethods, Validators.compose([Validators.required, this.emptyValidator()])),
@@ -117,7 +117,6 @@ export class SettingPage {
       publicInPlace: new FormControl(this.restaurant.publicInPlace, Validators.compose([Validators.required])),
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       disableBookings: new FormControl(this.restaurant.disableBookings),
-      penaltyFee: new FormControl(this.restaurant.penaltyFee, Validators.compose([this.numberValidator(), Validators.required])),
     });
     this.toggleCutlery();
     this.toggleSecondTime();
@@ -221,10 +220,12 @@ export class SettingPage {
   }
   timeValidator() {
     //Validates time format hh:mm
-    let pattern: RegExp = /^(0[0-9]|1[0-9]|2[0-3]|[0-9]):[0-5][0-9]$/;
-    return (control: AbstractControl): { [key: string]: any } => {
-      return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };
-    };
+    if(this.restaurant.open || this.restaurant.closes){
+      let pattern: RegExp = /^(0[0-9]|1[0-9]|2[0-3]|[0-9]):[0-5][0-9]$/;
+      return (control: AbstractControl): { [key: string]: any } => {
+        return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };
+      };
+    }
   }
 
   validateForm() {
@@ -261,7 +262,6 @@ export class SettingPage {
       this.restaurant.secondShift = controls.secondShift.value;
       this.restaurant.secondOpen = controls.secondOpen.value;
       this.restaurant.secondCloses = controls.secondCloses.value;
-      this.restaurant.penaltyFee = controls.penaltyFee.value;
 
       if (!controls.closedDay.value)
         this.restaurant.closedDay = [];
@@ -284,9 +284,9 @@ export class SettingPage {
       throw 'Precio por persona no es válido';
     else if (!controls.description.valid)
       throw 'Descripción no es válida';
-    else if (!controls.open.valid)
+    else if (!controls.open24Hours.value && !controls.open.valid)
       throw 'Hora de apertura no es válida';
-    else if (!controls.closes.valid)
+    else if (!controls.open24Hours.value && !controls.closes.valid)
       throw 'Hora de cierre no es válida';
     else if (!controls.cutleryPrice.valid)
       throw 'Precio de cubiertos no es válido';
@@ -310,8 +310,6 @@ export class SettingPage {
       throw 'Ingrese un horario de segundo cierre válido';
     else if (!controls.takeAwayMargin.valid)
       throw 'Ingrese un margen de tiempo para el Take Away.';
-    else if (!controls.penaltyFee.valid)
-      throw 'Ingrese un costo de cancelacion valido';
     else
       throw 'Algun dato no es valido';
   }
@@ -459,7 +457,7 @@ export class SettingPage {
       });
     }
 
-    if (this.restaurant.closedDay.length != 7) {
+    if (this.restaurant.closedDay && this.restaurant.closedDay.length != 7) {
       if (this.validateDates()) {
         if (this.bookingProvider.checkChangedBookingCalendar(this.prevResto, this.restaurant)) {
           Swal({
@@ -520,7 +518,7 @@ export class SettingPage {
           Swal.close();
         });
       }
-    } else {
+    } else if(this.restaurant.closedDay){
       Swal({
         type: 'error',
         title: 'Error',
@@ -669,14 +667,6 @@ export class SettingPage {
       this.restaurant.takeAwayMargin = parseInt(number);
       if (this.restaurant.takeAwayMargin > 60) {
         this.restaurant.takeAwayMargin = 60;
-      }
-    }
-  }
-  setMaxPF(penaltyFee) {
-    if (penaltyFee) {
-      this.restaurant.penaltyFee = parseInt(penaltyFee);
-      if (this.restaurant.penaltyFee > 300) {
-        this.restaurant.penaltyFee = 300;
       }
     }
   }
