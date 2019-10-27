@@ -729,7 +729,13 @@ export class BookingProvider {
   }
 
   checkChangedBookingCalendar(old, resto) {
-    let closedDay = !this.arrayEquals(old.closedDay, resto.closedDay);
+
+    let closedDay =true;
+    if(old.closedDay && resto.closedDay){
+      closedDay = !this.arrayEquals(old.closedDay, resto.closedDay);
+    }else if(!old.closedDay || !resto.closedDay){
+      closedDay =false;
+    }
     let timeDifference = (resto.open24Hours != old.open24Hours) || (resto.secondShift != old.secondShift) || (resto.secondShift && resto.secondOpen != old.secondOpen)
       || (resto.secondShift && resto.secondCloses != old.secondCloses) || (resto.stay != old.stay) || (resto.open != old.open) || (resto.closes != old.closes);
     let table2 = this.calculateStoreTableCapacities(old.tables);
