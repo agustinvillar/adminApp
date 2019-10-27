@@ -605,22 +605,23 @@ export class BookingProvider {
       batch.commit()
         .then(res => {
           this.calculateIntervals(store);
-          batch = this.executeBatch(store, 0, true, 1);
+          this.generalProvider.getServerTime().then(time => {
+          batch = this.executeBatch(store, 0, true, 1, time);
           batch.commit()
             .then(res => {
-              batch = this.executeBatch(store, 1, false, 1);
+              batch = this.executeBatch(store, 1, false, 1, time);
               batch.commit()
                 .then(res => {
                   console.log("UPDATING BOOKS WITH CALENDAR");
                   this.updateBookingCalendarWithCurrentBookings(store);
                 }, err => console.error(err));
             }, err => console.error(err));
+          });
         }, err => console.error(err));
     });
   }
 
-  calculateOpenDays(store: Store, int) {
-    this.generalProvider.getServerTime().then(time => {
+  calculateOpenDays(store: Store, int, time) {
       let today = moment(time, 'YYYY-MM-DD HH:mm');
       let year = today.year();
       let month = today.month() + 1 + int;
@@ -632,7 +633,6 @@ export class BookingProvider {
       let daysLength = firstDayofmonth.daysInMonth();
       this.openDays = [];
       this.generateDaysArrayForMonth(year, month, daysLength, store.closedDays);
-    });
   }
 
   generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays: Array<ClosedDay>) {
@@ -663,9 +663,9 @@ export class BookingProvider {
     }
   }
 
-  executeBatch(store: Store, int, firstRun, entry) {
+  executeBatch(store: Store, int, firstRun, entry, time) {
     let batch = firebase.firestore().batch();
-    this.calculateOpenDays(store, int);
+    this.calculateOpenDays(store, int, time);
     for (var i = 1; i < this.tableArrays.length; i++) {
       firstRun = true;
       if (this.tableArrays[i] && this.tableArrays[i] != 0) {
