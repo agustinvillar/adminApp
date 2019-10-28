@@ -6,6 +6,7 @@ import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
 import { mercadoPago } from '../../app/app.module';
 import { ModalmanualbookingPage } from '../modalmanualbooking/modalmanualbooking';
+import Recta from 'recta';
 
 /*
   Generated class for the LoginPage page.

@@ -11,6 +11,7 @@ import { ClosedDay } from '../../models/closedDay';
 import { SoundsProvider } from '../sounds/sounds';
 import { Table } from '../../models/table';
 import { GeneralProvider } from '../API/general/general';
+import Recta from 'recta';
 /*
  Generated class for the OrderProvider provider.
 
@@ -63,6 +64,7 @@ export class BookingProvider {
         this.events.publish('foundNewBook', this.bookings);
       }
     });
+    this.printBookings();
   }
 
   getAllBooks() {
@@ -662,7 +664,9 @@ export class BookingProvider {
       }
     }
   }
-
+  update(id, booking: Bookings) {
+    return this.afs.doc('bookings/' + id).update(booking);
+  }
   executeBatch(store: Store, int, firstRun, entry, time) {
     let batch = firebase.firestore().batch();
     this.calculateOpenDays(store, int, time);
@@ -853,6 +857,45 @@ export class BookingProvider {
           }
         });
     });
+  }
+  printBookings(){
+    this.getLastUpdated().subscribe(book =>{
+      if(book){
+        let booking = book[0];
+        let printer = new Recta('8435371562', '1811');
+        if(booking.bookingState == 'creada'){
+          if(booking.printed == false){
+            printer.open().then(function (){
+              printer.align('center')
+              .text('Reserva Creada')
+              .bold(true)
+              .text('Fecha de Reserva: ' + booking.bookingDate)
+              .underline(true)
+              .text('Numero de Mesa: ' + booking.tableNumber)
+              .bold(false)
+              .text('Numero de Reserva: ' + booking.bookingNumber)
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .cut()
+              .print()
+            });
+          }
+        }
+        booking.printed = true;
+        this.update(booking.id, booking);
+      }
+      });
   }
 
 }
