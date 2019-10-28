@@ -45,11 +45,28 @@ export class ModalBookingPage {
 
   // change status to preparando
   confirmBooking() {
+    this.dismiss();
     if (this.bookingTable != null) {
+    if(this.bookingTable <= 0){
+      Swal({
+        type: 'info',
+        title: 'Error',
+        html: 'Para poder aceptar la reserva se debe asignar una mesa correcta' + 
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
+    }
+    else{
       this.bookingProvider.confirmBooking(this.booking.id, this.bookingTable);
       this.dismiss();
     }
-    else {
+  }
+  else{
       Swal({
         type: 'info',
         title: 'Error',
@@ -63,8 +80,8 @@ export class ModalBookingPage {
       Swal.close();
     });
     }
-
   }
+
 
   cancelBookingTransaction(booking) {
     let date = moment(booking.bookingDate, "YYYY-MM-DD HH:mm");
