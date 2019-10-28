@@ -30,6 +30,7 @@ export class Store {
   closedDay?: string[];
   itemCount?: number;
   disableBookings?: boolean;
+  allowPrinting?: boolean;
   photo?: string;
   stay?: number;
   phone?: string;

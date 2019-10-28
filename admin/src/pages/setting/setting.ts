@@ -117,6 +117,7 @@ export class SettingPage {
       publicInPlace: new FormControl(this.restaurant.publicInPlace, Validators.compose([Validators.required])),
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       disableBookings: new FormControl(this.restaurant.disableBookings),
+      allowPrinting: new FormControl(this.restaurant.allowPrinting),
     });
     this.toggleCutlery();
     this.toggleSecondTime();
@@ -258,6 +259,7 @@ export class SettingPage {
       this.restaurant.takeAwayMargin = controls.takeAwayMargin.value;
       this.restaurant.allowNotifications = controls.allowNotifications.value;
       this.restaurant.disableBookings = controls.disableBookings.value;
+      this.restaurant.allowPrinting = controls.allowPrinting.value;
       this.restaurant.services = controls.services.value;
       this.restaurant.secondShift = controls.secondShift.value;
       this.restaurant.secondOpen = controls.secondOpen.value;
@@ -318,6 +320,7 @@ export class SettingPage {
     let controls = this.settingsForm.controls;
     resto.isTakeAway = controls.isTakeAway.value;
     resto.disableBookings = controls.disableBookings.value;
+    resto.allowPrinting = controls.allowPrinting.value;
     resto.open24Hours = controls.open24Hours.value;
     resto.speciality = controls.speciality.value;
     resto.name = controls.name.value;

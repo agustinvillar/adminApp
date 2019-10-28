@@ -32,11 +32,11 @@ export class BookingProvider {
   private missing: number;
   private tableArrays: number[];
   private openDays: Array<any>;
+  private store: Store;
   private tableBook: Table;
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
     public generalProvider: GeneralProvider) {
-
   }
 
   // find orders by userId, sort by created time
@@ -52,12 +52,16 @@ export class BookingProvider {
       if (newBook && newBook.length > 0) {
         let book = newBook[0];
         this.getCustomerByIdFromBooking(book.userId).subscribe(cus =>{
-          console.log('entro y cus es ', cus);
           this.customer = cus;
         });
+        this.get(book.store.id).subscribe(store =>{
+          this.store = store;
+        })
         if(book.printed == undefined || book.printed == false){
-          this.printBookings(book);
-          this.update(book.id, true);
+          if(this.store.allowPrinting){
+            this.printBookings(book);
+            this.update(book.id, true);
+          }
         }
         if (this.bookings) {
           this.bookings = this.bookings.filter((boo) => {
@@ -236,7 +240,9 @@ export class BookingProvider {
       return false;
     }
   }
-
+  get(id: string) {
+    return this.afs.doc<Store>('stores/' + id).valueChanges();
+  }
   addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string
     , manualBooking: boolean, userPhone: string, userEmail: string, now) {
     let orders = [];
