@@ -41,6 +41,7 @@ declare let swal: any;
 import { WaitersPage } from '../pages/waiters/waiters';
 import { PendingTablesPage } from '../pages/pendingTables/pendingTables';
 import { PromotionsPage } from '../pages/promotions/promotions';
+import Recta from 'recta'
 // end import pages
 
 @Component({
@@ -273,6 +274,16 @@ export class MyApp {
           this.userProvider.logout();
         } else if (user) {
           this.user = user;
+          this.bookingProvider.getLastUpdated().subscribe(book =>{
+            if(book){
+              var printer = new Recta('8435371562', '1811')
+              printer.open().then('center')
+              .text('Salio el bookinggggg')
+              .bold(true)
+              .cut()
+              .print()
+            }
+            });
           this.userProvider.setCurrent(user);
           this.settingsProvider.setTestingEnvironment(user.testingUser);
           console.log("es admin posta ", this.user.isSuperUser);
