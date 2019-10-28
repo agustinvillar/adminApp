@@ -49,6 +49,10 @@ export class BookingProvider {
     this.getLastUpdated().subscribe(newBook => {
       if (newBook && newBook.length > 0) {
         let book = newBook[0];
+        if(book.printed == undefined || book.printed == false){
+          this.printBookings(book);
+          
+        }
         if (this.bookings) {
           this.bookings = this.bookings.filter((boo) => {
             return boo.id != book.id;
@@ -64,7 +68,6 @@ export class BookingProvider {
         this.events.publish('foundNewBook', this.bookings);
       }
     });
-    this.printBookings();
   }
 
   getAllBooks() {
@@ -858,22 +861,18 @@ export class BookingProvider {
         });
     });
   }
-  printBookings(){
-    this.getLastUpdated().subscribe(book =>{
-      if(book){
-        let booking = book[0];
-        let printer = new Recta('8435371562', '1811');
-        if(booking.bookingState == 'creada'){
-          if(booking.printed == false){
+  printBookings(book){
+        if(book.bookingState == 'creada' || book.bookingState == undefined){
+          let printer = new Recta('8435371562', '1811');
             printer.open().then(function (){
               printer.align('center')
               .text('Reserva Creada')
               .bold(true)
-              .text('Fecha de Reserva: ' + booking.bookingDate)
+              .text('Fecha de Reserva: ' + book.bookingDate)
               .underline(true)
-              .text('Numero de Mesa: ' + booking.tableNumber)
+              .text('Numero de Mesa: ' + book.tableNumber)
               .bold(false)
-              .text('Numero de Reserva: ' + booking.bookingNumber)
+              .text('Numero de Reserva: ' + book.bookingNumber)
               .underline(false)
               .text('')
               .underline(false)
@@ -890,12 +889,7 @@ export class BookingProvider {
               .cut()
               .print()
             });
-          }
         }
-        booking.printed = true;
-        this.update(booking.id, booking);
-      }
-      });
   }
 
 }
