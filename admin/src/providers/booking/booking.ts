@@ -12,6 +12,7 @@ import { SoundsProvider } from '../sounds/sounds';
 import { Table } from '../../models/table';
 import { GeneralProvider } from '../API/general/general';
 import Recta from 'recta';
+import { Customer } from '../../models/customer';
 /*
  Generated class for the OrderProvider provider.
 
@@ -24,6 +25,7 @@ export class BookingProvider {
   private bookings: Array<Bookings>;
   private bookingCollection: AngularFirestoreCollection<Bookings>;
   private storeId: string;
+  private customer: any;
   private firstArrayLenght: number;
   private intervals: Array<BookingIntervals>;
   private timeFitsSplit: boolean;
@@ -49,9 +51,13 @@ export class BookingProvider {
     this.getLastUpdated().subscribe(newBook => {
       if (newBook && newBook.length > 0) {
         let book = newBook[0];
+        this.getCustomerByIdFromBooking(book.userId).subscribe(cus =>{
+          console.log('entro y cus es ', cus);
+          this.customer = cus;
+        });
         if(book.printed == undefined || book.printed == false){
           this.printBookings(book);
-          
+          this.update(book.id, true);
         }
         if (this.bookings) {
           this.bookings = this.bookings.filter((boo) => {
@@ -126,6 +132,10 @@ export class BookingProvider {
           return { id, ...data };
         });
       });
+  }
+
+  getCustomerByIdFromBooking(id){
+    return this.afs.doc<Customer>('customers/' + id).valueChanges();
   }
 
   add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string,
@@ -667,9 +677,12 @@ export class BookingProvider {
       }
     }
   }
-  update(id, booking: Bookings) {
-    return this.afs.doc('bookings/' + id).update(booking);
-  }
+  update(bookingId, printed: boolean) {
+    return this.afs.doc<Bookings>('bookings/' + bookingId).update({
+      printed: printed,
+      updatedAt: Date.now(),
+  });
+}
   executeBatch(store: Store, int, firstRun, entry, time) {
     let batch = firebase.firestore().batch();
     this.calculateOpenDays(store, int, time);
@@ -862,18 +875,35 @@ export class BookingProvider {
     });
   }
   printBookings(book){
+    let customer = this.customer;
+    let bookdate = moment(book.bookingDate).format('DD-MM-YYYY HH:mm:ss')
         if(book.bookingState == 'creada' || book.bookingState == undefined){
           let printer = new Recta('8435371562', '1811');
             printer.open().then(function (){
               printer.align('center')
-              .text('Reserva Creada')
               .bold(true)
-              .text('Fecha de Reserva: ' + book.bookingDate)
-              .underline(true)
-              .text('Numero de Mesa: ' + book.tableNumber)
+              .text('Reserva Creada')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .bold(true)
+              .text('Fecha de Reserva: ' + bookdate)
               .bold(false)
+              .underline(false)
+              .text('Fecha de Creacion: ' + book.createdAt)
+              .bold(false)
+              .underline(false)
               .text('Numero de Reserva: ' + book.bookingNumber)
               .underline(false)
+              .bold(true)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('Nombre de Usuario: ' + customer.name)
               .text('')
               .underline(false)
               .text('')
