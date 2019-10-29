@@ -490,12 +490,14 @@ export class SettingPage {
               this.events.subscribe("finishedBatch", () => {
                 // this.events.unsubscribe("finishedBatch");
                 loading.dismiss();
-                let toast = this.toastCtrl.create({
-                  message: 'Cambios Guardados!',
-                  duration: 3000,
-                  position: 'middle'
-                });
-                toast.present();
+                Swal({
+                  title:'Cambios Guardados!',
+                  type: 'success',
+                  timer: 2000,
+                  showCloseButton: false,
+                  showCancelButton: false,
+                  showConfirmButton: false,
+                })
               });
               this.storeProvider.update(this.restaurant);
               loading.present();
@@ -507,13 +509,15 @@ export class SettingPage {
             Swal.close();
           });
         }else{
-          let toast = this.toastCtrl.create({
-            message: 'Cambios Guardados!',
-            duration: 3000,
-            position: 'middle'
+          Swal({
+            title:'Cambios Guardados!',
+            type: 'success',
+            timer: 2000,
+            showCloseButton: false,
+            showCancelButton: false,
+            showConfirmButton: false,
           });
           this.storeProvider.update(this.restaurant);
-          toast.present();
           this.bookingProvider.setIsEditing(this.prevResto, this.restaurant, false);
         }
       } else {
