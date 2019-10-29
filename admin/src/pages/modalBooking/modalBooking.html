@@ -51,7 +51,7 @@
     </ion-item>
     <ion-item>
       <h6 class="pull-left">Fecha de Reserva</h6>
-      <span ion-text color="primary" class="pull-right">{{ booking.bookingDate }}, {{ booking.bookingHour }} Hrs</span>
+      <span ion-text color="primary" class="pull-right">{{ booking.bookingDate | date:'d-M-y'}}, {{ booking.bookingHour }} Hrs</span>
     </ion-item>
     <ion-item>
       <span class="pull-left">Observaciones</span>
