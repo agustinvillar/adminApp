@@ -1,3 +1,5 @@
+import { PaymentProvider } from './../providers/payment/payment';
+import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
 import { NgModule } from '@angular/core';
 import { IonicApp, IonicModule } from 'ionic-angular';
@@ -17,8 +19,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import {MatSnackBarModule} from '@angular/material/snack-bar'; 
-import {MatCardModule} from '@angular/material/card';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatCardModule } from '@angular/material/card';
 import { HttpModule } from '@angular/http';
 import { HttpClientModule } from '@angular/common/http';
 
@@ -56,7 +58,7 @@ import { ExtraProvider } from '../providers/extra/extra';
 import { NativeAudio } from '@ionic-native/native-audio';
 import { SoundsProvider } from '../providers/sounds/sounds';
 import { GeneralProvider } from '../providers/API/general/general';
-
+import {NgxPaginationModule} from 'ngx-pagination';
 
 // import pages ModalBookingPage
 import { ItemsPage } from '../pages/items/items';
@@ -105,26 +107,26 @@ import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
 //   messagingSenderId: "713407117701"
 // };
 
-  export const firebaseConfig = {
-    apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-    authDomain: "comemosya.firebaseapp.com",
-    databaseURL: "https://comemosya.firebaseio.com",
-    projectId: "comemosya",
-    storageBucket: "comemosya.appspot.com",
-    messagingSenderId: "713407117701"
-  };
-  export const mercadoPago = {
-    // * testing user TETE8707109
-    app_id : '3027350337600380',
-    redirect_url : 'https://localhost:44367/api/MercadoPago/TokenMP',
-    client_secret : 'r1XHi093C2HmKN8eJtPrr83S01nB12XT',
-    public_key : 'TEST-f0c46c3a-31af-45ed-9dc8-50fc61fcbf05',
-    access_token : 'TEST-3764494757946334-062016-9396d8e9610db09c279bbf81711100e7-445704512',
-    store_id : ""
-  };
-  export const api = {
-    url: "https://localhost:44367/api/"
-  }
+export const firebaseConfig = {
+  apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
+  authDomain: "comemosya.firebaseapp.com",
+  databaseURL: "https://comemosya.firebaseio.com",
+  projectId: "comemosya",
+  storageBucket: "comemosya.appspot.com",
+  messagingSenderId: "713407117701"
+};
+export const mercadoPago = {
+  // * testing user TETE8707109
+  app_id: '3027350337600380',
+  redirect_url: 'https://localhost:44367/api/MercadoPago/TokenMP',
+  client_secret: 'r1XHi093C2HmKN8eJtPrr83S01nB12XT',
+  public_key: 'TEST-f0c46c3a-31af-45ed-9dc8-50fc61fcbf05',
+  access_token: 'TEST-3764494757946334-062016-9396d8e9610db09c279bbf81711100e7-445704512',
+  store_id: ""
+};
+export const API = {
+  Url: "https://localhost:44391/"
+}
 
 @NgModule({
   declarations: [
@@ -160,6 +162,7 @@ import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
     SearchPage,
     WaitersPage,
     PendingTablesPage,
+    RefundsPage
     /* import pages */
   ],
   imports: [
@@ -189,7 +192,8 @@ import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
     MatProgressBarModule,
     MatSnackBarModule,
     HttpClientModule,
-    MatCardModule
+    MatCardModule,
+    NgxPaginationModule
   ],
   bootstrap: [IonicApp],
   entryComponents: [
@@ -223,7 +227,8 @@ import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
     ModalLogPage,
     SearchPage,
     WaitersPage,
-    PendingTablesPage,  
+    PendingTablesPage,
+    RefundsPage
     /* import pages */
   ],
   providers: [
@@ -255,7 +260,7 @@ import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
     PromotionsProvider,
     SoundsProvider,
     GeneralProvider,
-
+    PaymentProvider,
     { provide: MAT_DATE_LOCALE, useValue: 'es-uy' },
     /* import services */
   ]

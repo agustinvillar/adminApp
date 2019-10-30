@@ -1,3 +1,4 @@
+import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
 import { BillingAutorization } from '../providers/setting/setting';
 import { Component } from '@angular/core';
@@ -153,6 +154,12 @@ export class MyApp {
       icon: 'ios-home-outline',
       count: 0,
       component: SettingPage
+    },
+    {
+      title: 'Devoluciones',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: RefundsPage
     },
     // import menu
   ];

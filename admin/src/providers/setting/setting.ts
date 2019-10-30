@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { adminstatus } from '../../models/adminstatus';
-import { api } from '../../app/app.module';
+import { API } from '../../app/app.module';
 import { Events } from 'ionic-angular';
 import { TypeOfUser } from '../../models/typeOfUser';
 
@@ -36,7 +36,7 @@ export class SettingProvider {
 
   restoGavePermissions(restaurant): Promise<BillingAutorization> {
     return new Promise<BillingAutorization>(resolve => {
-      this.http.get(api.url + 'MercadoPago/GetTokens', { params: { resto_id: restaurant } }).subscribe((res) => {
+      this.http.get(API.Url + 'api/MercadoPago/GetTokens', { params: { resto_id: restaurant } }).subscribe((res) => {
         return resolve(BillingAutorization.AUTORIZATION_OK);
       }, async error => {
         //500, token was not created

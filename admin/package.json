@@ -62,6 +62,7 @@
     "moment": "^2.24.0",
     "ng2-charts": "^1.5.0",
     "ng2-dragula": "^2.1.1",
+    "ngx-pagination": "^4.1.0",
     "ngx-qrcode3": "^0.3.0",
     "promise-polyfill": "6.0.2",
     "rxjs": "5.5.2",
