@@ -123,7 +123,7 @@ import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
     store_id : ""
   };
   export const api = {
-    url: "https://localhost:44367/api/"
+    url: "https://francisgerman.club/"
   }
 
 @NgModule({

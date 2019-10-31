@@ -36,7 +36,7 @@ export class SettingProvider {
 
   restoGavePermissions(restaurant): Promise<BillingAutorization> {
     return new Promise<BillingAutorization>(resolve => {
-      this.http.get(api.url + 'MercadoPago/GetTokens', { params: { resto_id: restaurant } }).subscribe((res) => {
+      this.http.get(api.url + 'api/MercadoPago/GetTokens', { params: { resto_id: restaurant } }).subscribe((res) => {
         return resolve(BillingAutorization.AUTORIZATION_OK);
       }, async error => {
         //500, token was not created
