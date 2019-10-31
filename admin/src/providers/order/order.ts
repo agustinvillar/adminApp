@@ -7,6 +7,7 @@ import { Events } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import firebase from 'firebase';
 import Recta from 'recta';
+import { OrderFamily } from '../../models/orderFamily';
 
 /*
  Generated class for the OrderProvider provider.
@@ -37,10 +38,6 @@ export class OrderProvider {
             let myOrder = res[0];
             let today = moment();
             if(myOrder){
-              if(myOrder.printed == undefined || myOrder.printed == false){
-                this.printData(myOrder);
-                this.updatePrintedStatus(myOrder.id, true);
-              }
               today.set({hour:0,minute:0,second:0,millisecond:0})
               let date = today.format("YYYY-MM-DD");
               let tomorrow = today.add(1, "days");
@@ -55,6 +52,16 @@ export class OrderProvider {
             }
         });
         this.subscription.unsubscribe();
+        this.subscribeToLastOrderFamilyChild().subscribe( res => {
+          let myOrder = res[0];
+          let today = moment();
+          if(myOrder){
+            if(myOrder.printed == undefined || myOrder.printed == false){
+              this.printData(myOrder);
+              this.updatePrintedStatus(myOrder.id, true);
+            }
+          }
+        });
       });
   }
 
@@ -168,6 +175,15 @@ export class OrderProvider {
       });
     });
   }
+  subscribeToLastOrderFamilyChild(){
+    return this.afs.collection<OrderFamily>('orderFamily', ref => ref.where('storeId', '==', this.storeId).orderBy("createdAt", "desc").limit(1)).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as OrderFamily;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
 
   subscribeToLastUpdated(){
     return this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId).orderBy("updatedAt", "desc").limit(1)).snapshotChanges().map(actions => {
@@ -204,9 +220,8 @@ export class OrderProvider {
   }
 
   updatePrintedStatus(orderId: string, printed: boolean){
-    return this.afs.doc<Order>('orders/' + orderId).update({
+    return this.afs.doc<OrderFamily>('orderFamily/' + orderId).update({
       printed: printed,
-      updatedAt: Date.now(),
     })
   }
 }
