@@ -44,6 +44,7 @@ export class SettingPage {
   currentClosedDays: string[];
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
+  neighborhoods: string[];
 
   constructor(public nav: NavController, public toastCtrl: ToastController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
@@ -84,6 +85,15 @@ export class SettingPage {
     if (!this.restaurant.allowNotifications) {
       this.restaurant.allowNotifications = false;
     }
+    this.settingProvider.getNeighborhood("Montevideo").then(res => {
+      let ress: any = res;
+      if(ress && ress.length > 0){
+        let city:any = ress[0];
+        console.log("mis res",res);
+        this.neighborhoods = city.neighborhoods;
+        console.log("mis barrios",this.neighborhoods);
+      }
+    })
     this.notificationChange = this.restaurant.allowNotifications;
     this.settingsForm = formBuilder.group({
       city: new FormControl(this.restaurant.city, Validators.compose([Validators.required, this.cityValidator()])),

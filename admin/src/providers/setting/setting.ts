@@ -5,6 +5,8 @@ import { adminstatus } from '../../models/adminstatus';
 import { api } from '../../app/app.module';
 import { Events } from 'ionic-angular';
 import { TypeOfUser } from '../../models/typeOfUser';
+import { City } from '../../models/city';
+import firebase from 'firebase';
 
 /*
   Generated class for the SettingProvider provider.
@@ -66,7 +68,23 @@ export class SettingProvider {
   adminStatus2(){
     return this.afs.collection('settings').doc<adminstatus>('PlatformStatus').valueChanges();
   }
-
+  getNeighborhood(city){
+    let cities = [];
+    let cit;
+    const db = firebase.firestore();
+    const collection = db.collection('cities');
+    let query = collection.where('name', '==', city);
+    return new Promise((resolve, reject) =>{
+      query.get().then(snapshot =>{
+        snapshot.forEach(doc =>{
+          cit = doc.data();
+          cit.id = doc.id;
+          cities.push(cit);
+        });
+        resolve(cities);
+      });
+    });
+  }
   getUserTypes(){
     return this.afs.collection('settings').doc<TypeOfUser>('typesOfRestoUsers').valueChanges();
   }
