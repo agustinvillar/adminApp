@@ -82,49 +82,83 @@ export class OrderProvider {
       });
   }
 
-  printData(myOrder){
-    console.log('Orden que llega pa imprimir', myOrder);
+  printData(myOrder){  
     let text ="";
     for(let item of myOrder.items){
-      text += item.name + ' $' + item.price +"\n"
+      text += item.name + ' x' + item.quantity + ' $' + (item.price * item.quantity) +"\n" 
     }
     if(myOrder.status == "pendiente" || myOrder.status == undefined){
-          let printer = new Recta('8435371562', '1811');
-          printer.open().then(function () {
-            printer.align('center')
-              .bold(true)
-              .text('Orden Creada')
-              .align('right')
-              .text(text)
-              .align('right')
-              .align('left')
-              .text('Hora de TakeAway: ')
-              .align('right')
-              .text(myOrder.takeAwayHour)
-              .align('right')
-              .text(myOrder.madeAt)
-              .bold(false)
-              .underline(true)
-              .text(myOrder.store.name)
-              .bold(true)
-              .text('Usuario: ' + myOrder.userName)
-              .text('')
-              .underline(false)
-              .text('')
-              .underline(false)
-              .text('')
-              .underline(false)
-              .text('')
-              .underline(false)
-              .text('')
-              .underline(false)
-              .text('')
-              .underline(false)
-              .text('')
-              .underline(false)
-              .cut()
-              .print()
-          });
+      if(myOrder.orderType == "Mesas" || myOrder.orderType == "Reserva"){
+        let printer = new Recta('6062355226', '1811');
+        printer.open().then(function () {
+          printer.align('center')
+            .bold(true)
+            .mode('doubleHeight', 'doubleWidth', 'emphasized')
+            .text('Orden Creada')
+            .underline(false)
+            .text('')
+            .bold(true)
+            .text('Mesa Nro: ' + myOrder.address)
+            .mode('')
+            .underline(false)
+            .text('')
+            .text('Items')
+            .text(text)
+            .text('Fecha: ' + myOrder.madeAt)
+            .bold(true)
+            .text('Usuario: ' + myOrder.userName)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .cut()
+            .print()
+        });
+      }
+      if(myOrder.orderType == "TakeAway" ){
+        let printer = new Recta('6062355226', '1811');
+        printer.open().then(function () {
+          printer.align('center')
+            .bold(true)
+            .mode('doubleHeight', 'doubleWidth', 'emphasized')
+            .text('Orden Creada')
+            .text('Fecha: ' + myOrder.madeAt)
+            .text('Hora de TakeAway: ' + myOrder.takeAwayHour)
+            .mode('')
+            .underline(false)
+            .text('')
+            .text(text)
+            .bold(true)
+            .text('Usuario: ' + myOrder.userName)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .cut()
+            .print()
+        });
+      }
+
         }
   }
   setOrdersMemory(orders){
@@ -206,7 +240,6 @@ export class OrderProvider {
           order.id = doc.id;
           or = order;
           resolve(or);
-          console.log
         });
       });
     });
