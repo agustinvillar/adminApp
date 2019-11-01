@@ -33,6 +33,9 @@ export class OrderProvider {
 
   init(storeId) {
     this.storeId = storeId;
+    this.get(this.storeId).subscribe(store =>{
+      this.store = store;
+    });
     // default order by latest
      this.subscription= this.getOrdersForDate().subscribe(orders => {
         this.orders = orders;
@@ -40,9 +43,6 @@ export class OrderProvider {
             let myOrder = res[0];
             let today = moment();
             if(myOrder){
-              this.get(myOrder.storeId).subscribe(store =>{
-                this.store = store;
-              })
               today.set({hour:0,minute:0,second:0,millisecond:0})
               let date = today.format("YYYY-MM-DD");
               let tomorrow = today.add(1, "days");
@@ -60,11 +60,15 @@ export class OrderProvider {
         this.subscribeToLastOrderFamilyChild().subscribe( res => {
           let myOrder = res[0];
           let today = moment();
+          console.log(this.store);
           if(myOrder){
-            if(this.store.allowPrinting){
-              if(myOrder.printed == undefined || myOrder.printed == false){
-                this.printData(myOrder);
-                this.updatePrintedStatus(myOrder.id, true);
+            if(this.store){
+              console.log(this.store);
+              if(this.store.allowPrinting){
+                if(myOrder.printed == undefined || myOrder.printed == false){
+                  this.printData(myOrder);
+                  this.updatePrintedStatus(myOrder.id, true);
+                }
               }
             }
           }
