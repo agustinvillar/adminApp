@@ -98,7 +98,7 @@ export class OrderProvider {
     }
     if(myOrder.status == "pendiente" || myOrder.status == undefined){
       if(myOrder.orderType == "Mesas" || myOrder.orderType == "Reserva"){
-        let printer = new Recta('6062355226', '1811');
+        let printer = new Recta(this.store.printHostNumber, '1811');
         printer.open().then(function () {
           printer.align('center')
             .bold(true)
@@ -135,7 +135,7 @@ export class OrderProvider {
         });
       }
       if(myOrder.orderType == "TakeAway" ){
-        let printer = new Recta('6062355226', '1811');
+        let printer = new Recta(this.store.printHostNumber, '1811');
         printer.open().then(function () {
           printer.align('center')
             .bold(true)
