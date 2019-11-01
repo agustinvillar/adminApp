@@ -18,6 +18,7 @@ export class Store {
   costPerPersonSign?: string;
   availability?:boolean;
   closes?: string;
+  allowPrinting?: boolean;
   open?: string;
   open24Hours?: boolean;
   secondShift?:boolean;

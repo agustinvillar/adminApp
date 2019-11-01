@@ -8,6 +8,7 @@ import { Subscription } from 'rxjs';
 import firebase from 'firebase';
 import Recta from 'recta';
 import { OrderFamily } from '../../models/orderFamily';
+import { Store } from '../../models/store';
 
 /*
  Generated class for the OrderProvider provider.
@@ -23,6 +24,7 @@ export class OrderProvider {
   private subscription:Subscription;
   private subscriptionCreated: Subscription;
   private order: any;
+  private store: Store;
 
 
   constructor(public afs: AngularFirestore, public events: Events) {
@@ -38,6 +40,9 @@ export class OrderProvider {
             let myOrder = res[0];
             let today = moment();
             if(myOrder){
+              this.get(myOrder.storeId).subscribe(store =>{
+                this.store = store;
+              })
               today.set({hour:0,minute:0,second:0,millisecond:0})
               let date = today.format("YYYY-MM-DD");
               let tomorrow = today.add(1, "days");
@@ -56,16 +61,20 @@ export class OrderProvider {
           let myOrder = res[0];
           let today = moment();
           if(myOrder){
-            if(myOrder.printed == undefined || myOrder.printed == false){
-              this.printData(myOrder);
-              this.updatePrintedStatus(myOrder.id, true);
+            if(this.store.allowPrinting){
+              if(myOrder.printed == undefined || myOrder.printed == false){
+                this.printData(myOrder);
+                this.updatePrintedStatus(myOrder.id, true);
+              }
             }
           }
         });
       });
   }
 
-
+  get(id: string) {
+    return this.afs.doc<Store>('stores/' + id).valueChanges();
+  }
   getOrdersForDate(){
     let today = moment();
     today.set({hour:0,minute:0,second:0,millisecond:0})
