@@ -20,6 +20,7 @@ export class Store {
   closes?: string;
   open?: string;
   open24Hours?: boolean;
+  printHostNumber?: number;
   secondShift?:boolean;
   secondOpen?:string;
   secondCloses?:string;

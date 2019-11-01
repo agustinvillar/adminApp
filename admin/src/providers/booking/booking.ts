@@ -56,11 +56,13 @@ export class BookingProvider {
         });
         this.get(book.store.id).subscribe(store =>{
           this.store = store;
-        })
+        });
         if(book.printed == undefined || book.printed == false){
-          if(this.store.allowPrinting){
-            this.printBookings(book);
-            this.update(book.id, true);
+          if(this.store){
+            if(this.store.allowPrinting){
+              this.printBookings(book);
+              this.update(book.id, true);
+            }
           }
         }
         if (this.bookings) {
@@ -884,7 +886,7 @@ export class BookingProvider {
     let customer = this.customer;
     let bookdate = moment(book.bookingDate).format('DD-MM-YYYY HH:mm:ss')
         if(book.bookingState == 'creada' || book.bookingState == undefined){
-          let printer = new Recta('8435371562', '1811');
+          let printer = new Recta(this.store.printHostNumber, '1811');
             printer.open().then(function (){
               printer.align('center')
               .bold(true)

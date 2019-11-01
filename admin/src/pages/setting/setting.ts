@@ -69,6 +69,9 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
+    if(this.restaurant.allowPrinting == false){
+      this.restaurant.printHostNumber = 0;
+    }
     this.prevResto = Object.assign({}, this.restaurant);
     this.isSuper = false;
     this.currentClosedDays = this.restaurant.closedDay;
@@ -118,6 +121,7 @@ export class SettingPage {
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       disableBookings: new FormControl(this.restaurant.disableBookings),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
+      printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
     });
     this.toggleCutlery();
     this.toggleSecondTime();
@@ -264,6 +268,7 @@ export class SettingPage {
       this.restaurant.secondShift = controls.secondShift.value;
       this.restaurant.secondOpen = controls.secondOpen.value;
       this.restaurant.secondCloses = controls.secondCloses.value;
+      this.restaurant.printHostNumber = controls.printHostNumber.value;
 
       if (!controls.closedDay.value)
         this.restaurant.closedDay = [];
@@ -312,6 +317,8 @@ export class SettingPage {
       throw 'Ingrese un horario de segundo cierre válido';
     else if (!controls.takeAwayMargin.valid)
       throw 'Ingrese un margen de tiempo para el Take Away.';
+    else if (!controls.printHostNumber.valid)
+      throw 'Ingrese un numero de impresion correcto';
     else
       throw 'Algun dato no es valido';
   }
