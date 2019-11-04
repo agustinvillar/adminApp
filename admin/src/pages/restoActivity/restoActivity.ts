@@ -434,8 +434,10 @@ export class RestoActivityPage {
     //  });
     for (let order of to.orders) {
       if (order.status != "servido") {
+        this.generalProvider.getServerIncremental().then(inc => {
         to.totalToPay -= order.total;
-        this.orderProvider.updateStatus(order.id, "cancelado");
+        this.orderProvider.updateStatus(order.id, "cancelado",inc);
+        });
       }
     }
   }
