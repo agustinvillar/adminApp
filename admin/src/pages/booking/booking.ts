@@ -1,11 +1,13 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { ModalController,ActionSheetController, Events } from 'ionic-angular';
+import { ModalController,ActionSheetController, ToastController, Events, NavController } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
 import { mercadoPago } from '../../app/app.module';
 import { ModalmanualbookingPage } from '../modalmanualbooking/modalmanualbooking';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { RestoActivityPage } from '../restoActivity/restoActivity';
 import Recta from 'recta';
 import { UserProvider } from '../../providers/user/user';
 
@@ -21,9 +23,10 @@ import { UserProvider } from '../../providers/user/user';
 })
 export class BookingPage {
   bookings: Array<Bookings>;
+  tableCollectionFamily: Array<TableOpeningFamily>;
 
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
-    public actionSheetCtrl: ActionSheetController, public settingProvider : SettingProvider,
+    public actionSheetCtrl: ActionSheetController, public settingProvider : SettingProvider, public toast: ToastController,
     public events:Events, public userProvider:UserProvider) {
     // get data from firebase
     this.bookings = this.bookingProvider.getAllBooks();
@@ -41,7 +44,6 @@ export class BookingPage {
     });
     }
   }
-
 
   // show order modal
   viewBooking(booking) {

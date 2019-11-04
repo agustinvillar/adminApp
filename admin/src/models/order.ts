@@ -17,4 +17,5 @@ export class Order {
   items?: Array<CartItem>;
   isBooking?: boolean;
   orderDate?:string;
+  printed?: boolean = false;
 }

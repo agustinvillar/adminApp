@@ -1,7 +1,7 @@
 import { SearchPage } from './../pages/search/search';
 import { BillingAutorization } from '../providers/setting/setting';
 import { Component } from '@angular/core';
-import { Platform } from 'ionic-angular';
+import { Platform, ToastController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION } from "../providers/constants";
@@ -41,6 +41,10 @@ declare let swal: any;
 import { WaitersPage } from '../pages/waiters/waiters';
 import { PendingTablesPage } from '../pages/pendingTables/pendingTables';
 import { PromotionsPage } from '../pages/promotions/promotions';
+import { TableOpeningFamily } from '../models/tableOpeningFamily';
+import moment from 'moment';
+import { Bookings } from '../models/bookings';
+import { TakeAwayOpening } from '../models/takeAwayOpening';
 // end import pages
 
 @Component({
@@ -57,11 +61,18 @@ export class MyApp {
   name: string = 'Administracion';
   shownGroup = null;
   mozoStore: any;
+  databononac: string;
+  bookNonAc: Array<Bookings>;
+  booking: Array<Bookings>
+  takeAway: Array<TakeAwayOpening>;
+  data: string;
+  databo: string;
   mainmenus: Array<{title: string, icon:any, count: number, component: any}>;
   submenus: Array<{title: string, icon: any, count: number, component: any}>;
   authenticated = new BehaviorSubject(null);
   public notiSubcriber: any;
   public user: User;
+  tableCollection: Array<TableOpeningFamily>;
   superUs: string = "Seleccione Resto";
   public resto: any;
   public restaurant: Store;
@@ -180,7 +191,7 @@ export class MyApp {
     public notificationProvider: NotificationProvider, public storeProvider: StoreProvider,
     public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider,
     public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
-    public settingsProvider: SettingProvider) {
+    public settingsProvider: SettingProvider, public toastCtrl: ToastController) {
 
       this.mainmenus = [
         {
@@ -229,8 +240,7 @@ export class MyApp {
         }
       ];
     platform.ready().then(() => {
-      // Okay, so the platform is ready and our plugins are available.
-      // Here you can do any higher level native things you might need.
+
       this.firstLoad = true;
       statusBar.styleDefault();
       // check auth on init
@@ -276,7 +286,24 @@ export class MyApp {
           this.userProvider.setCurrent(user);
           this.settingsProvider.setTestingEnvironment(user.testingUser);
           console.log("es admin posta ", this.user.isSuperUser);
+          setInterval(() =>{
+            this.checkTakeAwayHours();
+            this.checkBookingHours();
+            this.checkBookingNonAccepted();
+          }, 5000 * 60);
+          console.log(this.databo);
           this.settingsProvider.adminStatus();
+          if(user){
+            this.tableMovementsProvider.getLastUpdated(this.user.storeId).subscribe(a =>{
+              if(a && a.length > 0){
+                for(let table of a){
+                  if(table.waiterNeeded == true){
+                    this.presentMozoToast();
+                  }
+                }
+              }
+            });
+          }
           events.subscribe('restostatus', (restostatus) => {
             if (restostatus == false) {
               this.userProvider.logout();
@@ -355,10 +382,85 @@ export class MyApp {
     });
   }
 
+  presentMozoToast(){
+    let toasta = this.toastCtrl.create({
+      message: 'Usuario ha solicitado mozo',
+      position: 'bottom',
+      showCloseButton: true,
+      closeButtonText: 'Ver Detalles',
+      cssClass: 'customToast',
+    });
+    toasta.onDidDismiss(() =>{
+      this.nav.push(RestoActivityPage);
+    });
+    toasta.present();
+  }
+
   userLoginSubscribeNotificationsAndBadges() {
     this.events.subscribe("updateMyBadges", res => {
       this.updateBadge(res);
     });
+  }
+
+
+  checkTakeAwayHours(){
+    this.takeAway = [];
+    this.bookingProvider.getAllFutureTakeAways(this.user.storeId, this.takeAway).then(res =>{
+      let ta: any = res;
+      this.takeAway = ta;
+      let tanumber = 0;
+      this.data = '';
+      for(let i=0; i<this.takeAway.length; i++){
+        let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss');
+        let a = moment(this.takeAway[i].createdAt,'DD-MM-YYYY HH:mm:ss').format('YYYY-MM-DD HH:mm:ss');
+        let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss');
+        let dif = ahour.diff(timenow, 'hours');
+        if(dif <= 1 && dif >= 0){
+          tanumber = tanumber + 1;
+          this.data = 'Tiene' + ' ' +  tanumber + ' ' + 'TakeAway/s cercano/s ';
+        }
+      }
+    })
+  }
+
+  checkBookingHours(){
+    this.booking = [];
+    this.bookingProvider.getAllFutureBookings(this.user.storeId, this.booking).then(res =>{
+      let book: any = res;
+      this.booking = book;
+      let bonumber = 0;
+      this.databo = '';
+      for(let i=0; i<this.booking.length; i++){
+        let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss');
+        let a = moment(this.booking[i].bookingDate,'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm:ss');
+        let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss');
+        let dif = ahour.diff(timenow, 'hours');
+        if(dif <= 1 && dif >= 0){
+          bonumber = bonumber + 1
+            this.databo = 'Tiene ' + bonumber + ' ' + 'Reserva/s cercana/s  ';
+        }
+      }
+    })
+  }
+
+  checkBookingNonAccepted(){
+    this.bookNonAc = [];
+    this.bookingProvider.getNotAcceptedBookings(this.user.storeId, this.bookNonAc).then(res =>{
+      let bookn: any = res;
+      this.bookNonAc = bookn;
+      let bnonnumber = 0;
+      this.databononac = '';
+      for(let i=0; i<this.bookNonAc.length; i++){
+          bnonnumber = bnonnumber + 1;
+            this.databononac = 'Tiene ' + bnonnumber + ' ' + 'Reserva/s para aceptar  ';
+      }
+    })
+    let toast =  this.toastCtrl.create({
+      message: this.databo +  this.data + this.databononac,
+      cssClass: 'customToast',
+      position: 'top'
+    });
+    toast.present();
   }
 
   checkIfUserAllowsNotifications() {
