@@ -111,7 +111,7 @@ export class OrderProvider {
       text += item.name + ' x' + item.quantity + ' $' + (item.price * item.quantity) +"\n" 
     }
     if(myOrder.status == "pendiente" || myOrder.status == undefined){
-      if(myOrder.orderType == "Mesas" || myOrder.orderType == "Reserva"){
+      if(myOrder.orderType == "Mesas"){
         let printer = new Recta(this.store.printHostNumber, '1811');
         printer.open().then(function () {
           printer.align('center')
@@ -122,6 +122,41 @@ export class OrderProvider {
             .text('')
             .bold(true)
             .text('Mesa Nro: ' + myOrder.address)
+            .mode('')
+            .underline(false)
+            .text('')
+            .text('Items')
+            .text(text)
+            .text('Fecha: ' + myOrder.madeAt)
+            .bold(true)
+            .text('Usuario: ' + myOrder.userName)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .cut()
+            .print()
+        });
+      }
+      if(myOrder.orderType == "Reserva"){
+        let printer = new Recta(this.store.printHostNumber, '1811');
+        printer.open().then(function () {
+          printer.align('center')
+            .bold(true)
+            .mode('doubleHeight', 'doubleWidth', 'emphasized')
+            .text('Orden Creada')
+            .underline(false)
+            .text('')
             .mode('')
             .underline(false)
             .text('')
