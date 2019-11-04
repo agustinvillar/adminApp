@@ -21,6 +21,9 @@ export class Customer {
   currentFamilyOpened?:string;
   morose?:boolean;
   debt?:MoroseDebt;
+  bookingAmount?:number;
+  bookingNotAssisted?:number;
+  bookingShowUpPercent?:number;
   constructor() {
   }
 }

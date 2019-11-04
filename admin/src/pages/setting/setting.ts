@@ -225,17 +225,18 @@ export class SettingPage {
   }
   timeValidator() {
     //Validates time format hh:mm
-    if(this.restaurant.open || this.restaurant.closes){
+    // if(this.restaurant.open || this.restaurant.closes){
       let pattern: RegExp = /^(0[0-9]|1[0-9]|2[0-3]|[0-9]):[0-5][0-9]$/;
       return (control: AbstractControl): { [key: string]: any } => {
         return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };
       };
-    }
+    // }
   }
 
   validateForm() {
     let controls = this.settingsForm.controls;
-    if (this.settingsForm.valid) {
+    let timeOptions = ( this.restaurant.open && this.restaurant.closes) || this.restaurant.open24Hours;
+    if (this.settingsForm.valid && timeOptions) {
       this.restaurant.name = controls.name.value;
       this.restaurant.city = controls.city.value;
       this.restaurant.open = controls.open.value;
@@ -291,9 +292,9 @@ export class SettingPage {
       throw 'Precio por persona no es válido';
     else if (!controls.description.valid)
       throw 'Descripción no es válida';
-    else if (!controls.open24Hours.value && !controls.open.valid)
+    else if (!controls.open.valid)
       throw 'Hora de apertura no es válida';
-    else if (!controls.open24Hours.value && !controls.closes.valid)
+    else if (!controls.closes.valid)
       throw 'Hora de cierre no es válida';
     else if (!controls.cutleryPrice.valid)
       throw 'Precio de cubiertos no es válido';
@@ -436,6 +437,7 @@ export class SettingPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
+      return;
     }
     if (this.currentClosedDays != this.restaurant.closedDay) {
       this.checkClosedDaysAndGeneratArray();
@@ -465,6 +467,7 @@ export class SettingPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
+      return;
     }
 
     if (this.restaurant.closedDay && this.restaurant.closedDay.length != 7) {
@@ -497,12 +500,14 @@ export class SettingPage {
               this.events.subscribe("finishedBatch", () => {
                 // this.events.unsubscribe("finishedBatch");
                 loading.dismiss();
-                let toast = this.toastCtrl.create({
-                  message: 'Cambios Guardados!',
-                  duration: 3000,
-                  position: 'middle'
-                });
-                toast.present();
+                Swal({
+                  title:'Cambios Guardados!',
+                  type: 'success',
+                  timer: 2000,
+                  showCloseButton: false,
+                  showCancelButton: false,
+                  showConfirmButton: false,
+                })
               });
               this.storeProvider.update(this.restaurant);
               loading.present();
@@ -513,6 +518,17 @@ export class SettingPage {
           btn2.addEventListener("click", (e: Event) => {
             Swal.close();
           });
+        }else{
+          Swal({
+            title:'Cambios Guardados!',
+            type: 'success',
+            timer: 2000,
+            showCloseButton: false,
+            showCancelButton: false,
+            showConfirmButton: false,
+          });
+          this.storeProvider.update(this.restaurant);
+          this.bookingProvider.setIsEditing(this.prevResto, this.restaurant, false);
         }
       } else {
         Swal({
