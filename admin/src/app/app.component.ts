@@ -123,23 +123,17 @@ export class MyApp {
       count: 0,
       component: RestoActivityPage
     },
-    {
+    /* {
       title: 'Finanzas',
       icon: 'ios-home-outline',
       count: 0,
       component: HomePage
-    },
+    }, */
     {
       title: 'Buscador',
       icon: 'ios-home-outline',
       count: 0,
       component: SearchPage
-    },
-    {
-      title: 'Calendario de Restaurante',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: AvailabilityPage
     },
     {
       title: 'Ordenes',
@@ -148,10 +142,10 @@ export class MyApp {
       component: OrderPage
     },
     {
-      title: 'Gestor de Usuarios',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: WaitersPage
+      title: 'Reservas',
+          icon: 'ios-home-outline',
+          count: 0,
+          component: BookingPage
     },
     {
       title: 'Mesas Morosas',
@@ -160,7 +154,7 @@ export class MyApp {
       component: PendingTablesPage
     },
     {
-      title: 'Ajustes',
+      title: 'Ajustes de Resto',
       icon: 'ios-home-outline',
       count: 0,
       component: SettingPage
@@ -203,40 +197,40 @@ export class MyApp {
       ];
       this.submenus =[
         {
-          title: 'Admin. Platos',
+          title: 'Platos',
           icon: 'ios-home-outline',
           count: 0,
           component: CategoriesPage
         },
         {
-          title: 'Admin. Reservas',
-          icon: 'ios-home-outline',
-          count: 0,
-          component: BookingPage
-        },
-        {
-          title: 'Admin. Mesas',
+          title: 'Mesas',
           icon: 'ios-home-outline',
           count: 0,
           component: TablesPage
         },
         {
-          title: 'Admin. Extras',
+          title: 'Extras',
           icon: 'ios-home-outline',
           count: 0,
           component: ExtraPage
         },
         {
-          title: 'Admin Mozos',
+          title: 'Mozos',
           icon: 'ios-home-outline',
           count: 0,
           component: WaitersPage
         },
         {
-          title: 'Admin Promociones',
+          title: 'Promociones',
           icon: 'ios-home-outline',
           count: 0,
           component: PromotionsPage
+        },
+        {
+          title: 'Calendario de Restaurante',
+          icon: 'ios-home-outline',
+          count: 0,
+          component: AvailabilityPage
         }
       ];
     platform.ready().then(() => {
