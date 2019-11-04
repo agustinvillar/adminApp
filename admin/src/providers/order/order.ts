@@ -69,11 +69,10 @@ export class OrderProvider {
         this.subscribeToLastOrderFamilyChild().subscribe( res => {
           let myOrder = res[0];
           let today = moment();
-          console.log(this.store);
           if(myOrder){
             if(this.store){
-              console.log(this.store);
               if(this.store.allowPrinting){
+                console.log('ordennnn', myOrder)
                 if(myOrder.printed == undefined || myOrder.printed == false){
                   this.printData(myOrder);
                   this.updatePrintedStatus(myOrder.id, true);
@@ -105,13 +104,14 @@ export class OrderProvider {
         });
       });
   }
-  printData(myOrder){  
+  printData(myOrder){
+    console.log('orden', myOrder);  
     let text ="";
     for(let item of myOrder.items){
       text += item.name + ' x' + item.quantity + ' $' + (item.price * item.quantity) +"\n" 
     }
     if(myOrder.status == "pendiente" || myOrder.status == undefined){
-      if(myOrder.orderType == "Mesas" || myOrder.orderType == "Reserva"){
+      if(myOrder.orderType == "Mesas"){
         let printer = new Recta(this.store.printHostNumber, '1811');
         printer.open().then(function () {
           printer.align('center')
@@ -122,6 +122,41 @@ export class OrderProvider {
             .text('')
             .bold(true)
             .text('Mesa Nro: ' + myOrder.address)
+            .mode('')
+            .underline(false)
+            .text('')
+            .text('Items')
+            .text(text)
+            .text('Fecha: ' + myOrder.madeAt)
+            .bold(true)
+            .text('Usuario: ' + myOrder.userName)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .text('')
+            .underline(false)
+            .cut()
+            .print()
+        });
+      }
+      if(myOrder.orderType == "Reserva"){
+        let printer = new Recta(this.store.printHostNumber, '1811');
+        printer.open().then(function () {
+          printer.align('center')
+            .bold(true)
+            .mode('doubleHeight', 'doubleWidth', 'emphasized')
+            .text('Orden Creada')
+            .underline(false)
+            .text('')
             .mode('')
             .underline(false)
             .text('')
