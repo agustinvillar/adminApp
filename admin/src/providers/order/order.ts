@@ -44,9 +44,9 @@ export class OrderProvider {
               let date = today.format("YYYY-MM-DD");
               let tomorrow = today.add(1, "days");
               let dateTomorrow = tomorrow.format("YYYY-MM-DD");
-              if (myOrder.orderNumber && moment(myOrder.orderDate).format("YYYY-MM-DD") >= date && moment(myOrder.orderDate).format("YYYY-MM-DD") < dateTomorrow) {
+              if (myOrder.items && myOrder.items.length>0 && moment(myOrder.orderDate).format("YYYY-MM-DD") >= date && moment(myOrder.orderDate).format("YYYY-MM-DD") < dateTomorrow) {
                 this.orders = this.orders.filter((order) => {
-                  return order.createdAt != myOrder.createdAt;
+                  return order.id != myOrder.id;
                 });
                 this.orders.push(myOrder);
                 if (myOrder.orderType == Enums.orderType.TakeAway) {
@@ -138,12 +138,10 @@ export class OrderProvider {
     });
   }
   // update order status
-  updateStatus(orderId: string, status: string) {
-    return this.generalProvider.getServerIncremental().then(time => {
+  updateStatus(orderId: string, status: string, incremental) {
       return this.afs.doc<Order>('orders/' + orderId).update({
         status: status,
-        updatedAt: time,
+        updatedAt: incremental,
       });
-    });
   }
 }
