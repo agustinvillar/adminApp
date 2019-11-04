@@ -11,6 +11,8 @@ import { ClosedDay } from '../../models/closedDay';
 import { SoundsProvider } from '../sounds/sounds';
 import { Table } from '../../models/table';
 import { GeneralProvider } from '../API/general/general';
+import Recta from 'recta';
+import { Customer } from '../../models/customer';
 /*
  Generated class for the OrderProvider provider.
 
@@ -23,17 +25,18 @@ export class BookingProvider {
   private bookings: Array<Bookings>;
   private bookingCollection: AngularFirestoreCollection<Bookings>;
   private storeId: string;
+  private customer: any;
   private firstArrayLenght: number;
   private intervals: Array<BookingIntervals>;
   private timeFitsSplit: boolean;
   private missing: number;
   private tableArrays: number[];
   private openDays: Array<any>;
+  private store: Store;
   private tableBook: Table;
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
     public generalProvider: GeneralProvider) {
-
   }
 
   // find orders by userId, sort by created time
@@ -48,6 +51,20 @@ export class BookingProvider {
     this.getLastUpdated().subscribe(newBook => {
       if (newBook && newBook.length > 0) {
         let book = newBook[0];
+        this.getCustomerByIdFromBooking(book.userId).subscribe(cus =>{
+          this.customer = cus;
+        });
+        this.get(book.store.id).subscribe(store =>{
+          this.store = store;
+        });
+        if(book.printed == undefined || book.printed == false){
+          if(this.store){
+            if(this.store.allowPrinting){
+              this.printBookings(book);
+              this.update(book.id, true);
+            }
+          }
+        }
         if (this.bookings) {
           this.bookings = this.bookings.filter((boo) => {
             return boo.id != book.id;
@@ -121,6 +138,10 @@ export class BookingProvider {
           return { id, ...data };
         });
       });
+  }
+
+  getCustomerByIdFromBooking(id){
+    return this.afs.doc<Customer>('customers/' + id).valueChanges();
   }
 
   add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string,
@@ -221,7 +242,9 @@ export class BookingProvider {
       return false;
     }
   }
-
+  get(id: string) {
+    return this.afs.doc<Store>('stores/' + id).valueChanges();
+  }
   addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string
     , manualBooking: boolean, userPhone: string, userEmail: string, now) {
     let orders = [];
@@ -662,7 +685,12 @@ export class BookingProvider {
       }
     }
   }
-
+  update(bookingId, printed: boolean) {
+    return this.afs.doc<Bookings>('bookings/' + bookingId).update({
+      printed: printed,
+      updatedAt: Date.now(),
+  });
+}
   executeBatch(store: Store, int, firstRun, entry, time) {
     let batch = firebase.firestore().batch();
     this.calculateOpenDays(store, int, time);
@@ -853,6 +881,53 @@ export class BookingProvider {
           }
         });
     });
+  }
+  printBookings(book){
+    let customer = this.customer;
+    let bookdate = moment(book.bookingDate).format('DD-MM-YYYY HH:mm:ss')
+        if(book.bookingState == 'creada' || book.bookingState == undefined){
+          let printer = new Recta(this.store.printHostNumber, '1811');
+            printer.open().then(function (){
+              printer.align('center')
+              .bold(true)
+              .text('Reserva Creada')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .bold(true)
+              .text('Fecha de Reserva: ' + bookdate)
+              .bold(false)
+              .underline(false)
+              .text('Fecha de Creacion: ' + book.createdAt)
+              .bold(false)
+              .underline(false)
+              .text('Numero de Reserva: ' + book.bookingNumber)
+              .underline(false)
+              .bold(true)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('Nombre de Usuario: ' + customer.name)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .cut()
+              .print()
+            });
+        }
   }
 
 }
