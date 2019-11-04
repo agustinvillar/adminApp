@@ -8,6 +8,7 @@ import { mercadoPago } from '../../app/app.module';
 import { ModalmanualbookingPage } from '../modalmanualbooking/modalmanualbooking';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { RestoActivityPage } from '../restoActivity/restoActivity';
+import Recta from 'recta';
 import { UserProvider } from '../../providers/user/user';
 
 /*

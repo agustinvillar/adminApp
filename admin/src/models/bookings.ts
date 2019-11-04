@@ -17,6 +17,7 @@ export class Bookings {
   updatedAt?: number;
   userPhone?: string;
   manualBooking?: boolean;
+  printed?: boolean;
   store: Store;
   orders: Array<Order>;
 }
