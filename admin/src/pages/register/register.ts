@@ -32,6 +32,7 @@ export class RegisterPage {
   userType: string;
   photo: string;
   store: Store;
+  currentUser:User;
   userTypes: String[];
   selectedUserType: string;
   userToEdit: User;
@@ -45,7 +46,9 @@ export class RegisterPage {
     let emailPattern: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
     let namePattern: RegExp = /^(([a-zA-Z]+)([ ]+)?)+$/;
 
-
+    this.userProvider.getCurrent().take(1).subscribe( res => {
+    this.currentUser = res;
+    })
     this.userType = this.navParams.get('userType');
     this.userToEdit = this.navParams.get('edit');
     if (this.userToEdit) {
@@ -188,7 +191,7 @@ export class RegisterPage {
     }
     if (this.register()) {
       this.loadingProvider.present('Cargando...');
-      this.userProvider.register(this.email, this.password, this.storeName).then(a => {
+      this.userProvider.registerUser(this.storeName, this.email, this.password, this.store, this.photo, this.selectedUserType, this.currentUser.testingUser).then(a => {
         this.loadingProvider.dismiss();
         this.nav.setRoot(HomePage);
       }, error => {
@@ -227,7 +230,7 @@ export class RegisterPage {
     }
     if (this.register()) {
       this.loadingProvider.present('Cargando...');
-      this.userProvider.registerUser(this.storeName, this.email, this.password, this.store, this.photo, this.selectedUserType).then(a => {
+      this.userProvider.registerUser(this.storeName, this.email, this.password, this.store, this.photo, this.selectedUserType, this.currentUser.testingUser).then(a => {
         this.loadingProvider.dismiss();
         this.nav.setRoot(WaitersPage);
       }).catch(error => {

@@ -1,10 +1,11 @@
-import { SettingProvider } from './../../providers/setting/setting';
+import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
 import { ReportProvider } from "../../providers/report/report";
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
 import { mercadoPago } from '../../app/app.module';
 import moment from 'moment';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 export enum GRAPH_TYPE {
   ORDERS, MONEY
@@ -40,7 +41,8 @@ export class HomePage {
   avg: number;
   total: number;
 
-  constructor(public reportProvider: ReportProvider, public orderProvider: OrderProvider, public settingProvider: SettingProvider) {
+  constructor(public reportProvider: ReportProvider, public orderProvider: OrderProvider,
+    public settingProvider: SettingProvider, private generalProvider: GeneralProvider) {
 
     this.reportProvider.getReport().subscribe(res => {
       let report: any = res;
@@ -67,39 +69,40 @@ export class HomePage {
     this.refreshChart();
   }
   refreshChart() {
+    this.generalProvider.getServerTime().then(time => {
+      var localLocale = moment(time, 'YYYY-MM-DD HH:mm');
+      moment.locale('es');
+      localLocale.locale(false);
 
-    var localLocale = moment();
-    moment.locale('es');
-    localLocale.locale(false);
-
-    if (this.scalesGraph == 'year' && this.typeGraph == 'money') {
-      let scale = this.scaleOfYear();
-      this.addLine(this.getDataForYear(GRAPH_TYPE.MONEY, scale.length), scale, '$');
-      this.chartTitle = 'Ingresos por Año - ' + new Date().getFullYear();
-    }
-    if (this.scalesGraph == 'month' && this.typeGraph == 'money') {
-      let scale = this.scaleOfMonth();
-      this.addLine(this.getDataForMonth(GRAPH_TYPE.MONEY, scale.length), scale, '$');
-      this.chartTitle = 'Ingresos por mes - ' + localLocale.format('MMMM');
-    }
-    if (this.scalesGraph == 'days' && this.typeGraph == 'money') {
-      this.addLine(this.getDataForDays(GRAPH_TYPE.MONEY), this.scaleDay(), '$');
-      this.chartTitle = 'Ingresos por día - ' + localLocale.format('dddd Do [de] MMMM');
-    }
-    if (this.scalesGraph == 'year' && this.typeGraph == 'quantity') {
-      let scale = this.scaleOfYear();
-      this.addLine(this.getDataForYear(GRAPH_TYPE.ORDERS, scale.length), scale, 'Cantidad');
-      this.chartTitle = 'Órdenes por año';
-    }
-    if (this.scalesGraph == 'month' && this.typeGraph == 'quantity') {
-      let scale = this.scaleOfMonth();
-      this.addLine(this.getDataForMonth(GRAPH_TYPE.ORDERS, scale.length), scale, 'Cantidad');
-      this.chartTitle = 'Órdenes por mes';
-    }
-    if (this.scalesGraph == 'days' && this.typeGraph == 'quantity') {
-      this.addLine(this.getDataForDays(GRAPH_TYPE.ORDERS), this.scaleDay(), 'Cantidad');
-      this.chartTitle = 'Órdenes por día';
-    }
+      if (this.scalesGraph == 'year' && this.typeGraph == 'money') {
+        let scale = this.scaleOfYear();
+        this.addLine(this.getDataForYear(GRAPH_TYPE.MONEY, scale.length), scale, '$');
+        this.chartTitle = 'Ingresos por Año - ' + new Date().getFullYear();
+      }
+      if (this.scalesGraph == 'month' && this.typeGraph == 'money') {
+        let scale = this.scaleOfMonth();
+        this.addLine(this.getDataForMonth(GRAPH_TYPE.MONEY, scale.length), scale, '$');
+        this.chartTitle = 'Ingresos por mes - ' + localLocale.format('MMMM');
+      }
+      if (this.scalesGraph == 'days' && this.typeGraph == 'money') {
+        this.addLine(this.getDataForDays(GRAPH_TYPE.MONEY), this.scaleDay(), '$');
+        this.chartTitle = 'Ingresos por día - ' + localLocale.format('dddd Do [de] MMMM');
+      }
+      if (this.scalesGraph == 'year' && this.typeGraph == 'quantity') {
+        let scale = this.scaleOfYear();
+        this.addLine(this.getDataForYear(GRAPH_TYPE.ORDERS, scale.length), scale, 'Cantidad');
+        this.chartTitle = 'Órdenes por año';
+      }
+      if (this.scalesGraph == 'month' && this.typeGraph == 'quantity') {
+        let scale = this.scaleOfMonth();
+        this.addLine(this.getDataForMonth(GRAPH_TYPE.ORDERS, scale.length), scale, 'Cantidad');
+        this.chartTitle = 'Órdenes por mes';
+      }
+      if (this.scalesGraph == 'days' && this.typeGraph == 'quantity') {
+        this.addLine(this.getDataForDays(GRAPH_TYPE.ORDERS), this.scaleDay(), 'Cantidad');
+        this.chartTitle = 'Órdenes por día';
+      }
+    });
   }
 
   getDataForDays(type: GRAPH_TYPE): number[] {

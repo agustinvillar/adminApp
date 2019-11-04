@@ -12,6 +12,7 @@ import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import Swal from 'sweetalert2'
 import { MoroseDebt } from '../../models/moroseDebt';
+import { GeneralProvider } from '../../providers/API/general/general';
 declare let swal: any;
 
 
@@ -44,7 +45,7 @@ export class ModalRestoActivityPage {
     public alertCtrl: AlertController, public toastCtrl: ToastController,
     public tableMovementsProvider: TableMovementsProvider, public storeProvider: StoreProvider,
     public bookingProvider: BookingProvider, public commonCodeProvider: CommonCodeProvider,
-    public userProvider: UserProvider) {
+    public userProvider: UserProvider, private generalProvider: GeneralProvider) {
 
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
@@ -57,29 +58,30 @@ export class ModalRestoActivityPage {
     });
 
     // Sets the Time in Table with how many hours passed since it opened
-    var rightNow = moment();
-    var endTime = rightNow;
-    if (this.tableOpeningFamily.closed) {
-      endTime = moment(this.tableOpeningFamily.closedAt, "DD-MM-YYYY HH:mm:ss");
-    }
-    var startedAt = moment(this.tableOpeningFamily.openedAt, "DD-MM-YYYY HH:mm:ss");
-    var differenceInHours = (endTime.diff(startedAt, 'hours', true)).toFixed();
-    var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
-    if (Number(differenceInMinutes) < 10) {
-      differenceInMinutes = "0" + differenceInMinutes;
-    }
+    this.generalProvider.getServerTime().then(time => {
+      var rightNow = moment(time, 'YYYY-MM-DD HH:mm');
+      var endTime = rightNow;
+      if (this.tableOpeningFamily.closed) {
+        endTime = moment(this.tableOpeningFamily.closedAt, "DD-MM-YYYY HH:mm:ss");
+      }
+      var startedAt = moment(this.tableOpeningFamily.openedAt, "DD-MM-YYYY HH:mm:ss");
+      var differenceInHours = (endTime.diff(startedAt, 'hours', true)).toFixed();
+      var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
+      if (Number(differenceInMinutes) < 10) {
+        differenceInMinutes = "0" + differenceInMinutes;
+      }
 
-    this.timeInTable = differenceInHours + ":" + differenceInMinutes;
-
+      this.timeInTable = differenceInHours + ":" + differenceInMinutes;
+    });
   }
 
   // dismiss modal
   dismiss() {
     this.viewCtrl.dismiss();
   }
-  goToOrders(order){
-    let data = {  'goToOrders': true, 'order': order};
-    
+  goToOrders(order) {
+    let data = { 'goToOrders': true, 'order': order };
+
     this.viewCtrl.dismiss(data);
   }
 

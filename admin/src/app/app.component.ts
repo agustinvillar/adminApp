@@ -1,5 +1,5 @@
 import { SearchPage } from './../pages/search/search';
-import { BillingAutorization } from './../providers/setting/setting';
+import { BillingAutorization } from '../providers/setting/setting';
 import { Component } from '@angular/core';
 import { Platform, ToastController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
@@ -160,12 +160,6 @@ export class MyApp {
       component: PendingTablesPage
     },
     {
-      title: 'Admin Promociones',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: PromotionsPage
-    },
-    {
       title: 'Ajustes',
       icon: 'ios-home-outline',
       count: 0,
@@ -290,6 +284,7 @@ export class MyApp {
         } else if (user) {
           this.user = user;
           this.userProvider.setCurrent(user);
+          this.settingsProvider.setTestingEnvironment(user.testingUser);
           console.log("es admin posta ", this.user.isSuperUser);
           setInterval(() =>{
             this.checkTakeAwayHours();
@@ -583,5 +578,9 @@ export class MyApp {
 
     this.nav.setRoot(LoginPage);
     window.location.reload();
+  }
+  turnSound(value){
+    this.user.activeSound = value;
+    this.userProvider.setOnOffSound(value);
   }
 }

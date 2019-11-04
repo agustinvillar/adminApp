@@ -21,6 +21,18 @@
 <ion-content padding>
   <!-- order items -->
   <ion-list>
+      <ion-item *ngIf="booking.bookingState == 'aceptada' || booking.bookingState == 'creada' ">
+          <div>
+            <span class="pull-left"><span ion-text >Probabilidad de asistencia</span></span>
+            <span *ngIf="!percent" ion-text class="pull-right" color="secondary" >Primer reserva</span>
+            <span *ngIf="percent && percent > 95" ion-text class="pull-right" color="asegurada" >Asegurada!</span>
+            <span *ngIf="percent && percent > 70 && percent <94" ion-text class="pull-right" color="muyProbable" > muy probable</span>
+            <span *ngIf="percent && percent > 50 && percent <69" ion-text class="pull-right" color="probable" > Probable</span>
+            <span *ngIf="percent && percent > 30 && percent <49" ion-text class="pull-right" color="pocoProbable" > poco Probable</span>
+            <span *ngIf="percent && percent > 30 && percent <49" ion-text class="pull-right" color="noAsistenia" > Casi nula</span>
+            <div class="clear"></div>
+          </div>
+        </ion-item>
     <ion-item>
       <div>
         <span class="pull-left"><span ion-text >Cantidad de Personas</span></span>
@@ -51,7 +63,7 @@
     </ion-item>
     <ion-item>
       <h6 class="pull-left">Fecha de Reserva</h6>
-      <span ion-text color="primary" class="pull-right">{{ booking.bookingDate }}, {{ booking.bookingHour }} Hrs</span>
+      <span ion-text color="primary" class="pull-right">{{ booking.bookingDate | date:'d-M-y'}}, {{ booking.bookingHour }} Hrs</span>
     </ion-item>
     <ion-item>
       <span class="pull-left">Observaciones</span>

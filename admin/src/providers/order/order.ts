@@ -9,6 +9,9 @@ import firebase from 'firebase';
 import Recta from 'recta';
 import { OrderFamily } from '../../models/orderFamily';
 import { Store } from '../../models/store';
+import { SoundsProvider } from '../sounds/sounds';
+import * as Enums from '../../app/enums';
+import { GeneralProvider } from '../API/general/general';
 
 /*
  Generated class for the OrderProvider provider.
@@ -26,8 +29,8 @@ export class OrderProvider {
   private order: any;
   private store: Store;
 
-
-  constructor(public afs: AngularFirestore, public events: Events) {
+  constructor(public afs: AngularFirestore, public events: Events, private soundsProvider: SoundsProvider,
+    public generalProvider: GeneralProvider) {
 
   }
 
@@ -37,24 +40,30 @@ export class OrderProvider {
       this.store = store;
     });
     // default order by latest
-     this.subscription= this.getOrdersForDate().subscribe(orders => {
+    this.generalProvider.getServerTime().then(time => {
+      this.subscription = this.getOrdersForDate(time).subscribe(orders => {
         this.orders = orders;
-          this.subscribeToLastUpdated().subscribe( res => {
-            let myOrder = res[0];
-            let today = moment();
-            if(myOrder){
-              today.set({hour:0,minute:0,second:0,millisecond:0})
+        this.subscribeToLastUpdated().subscribe(res => {
+          let myOrder = res[0];
+          this.generalProvider.getServerTime().then(time => {
+            let today = moment(time, 'YYYY-MM-DD HH:mm');
+            if (myOrder) {
+              today.set({ hour: 0, minute: 0, second: 0, millisecond: 0 })
               let date = today.format("YYYY-MM-DD");
               let tomorrow = today.add(1, "days");
               let dateTomorrow = tomorrow.format("YYYY-MM-DD");
-              if(myOrder.orderNumber && moment(myOrder.orderDate).format("YYYY-MM-DD")>=date && moment(myOrder.orderDate).format("YYYY-MM-DD")<dateTomorrow){
+              if (myOrder.items && myOrder.items.length>0 && moment(myOrder.orderDate).format("YYYY-MM-DD") >= date && moment(myOrder.orderDate).format("YYYY-MM-DD") < dateTomorrow) {
                 this.orders = this.orders.filter((order) => {
-                  return order.createdAt != myOrder.createdAt;
-              });
-                this.orders.push (myOrder);
+                  return order.id != myOrder.id;
+                });
+                this.orders.push(myOrder);
+                if (myOrder.orderType == Enums.orderType.TakeAway) {
+                  this.soundsProvider.playTaSound()
+                }
                 this.events.publish("OrderWasUpdated", this.orders);
               }
             }
+          });
         });
         this.subscription.unsubscribe();
         this.subscribeToLastOrderFamilyChild().subscribe( res => {
@@ -74,14 +83,16 @@ export class OrderProvider {
           }
         });
       });
+    });
   }
-
+  
   get(id: string) {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
   }
-  getOrdersForDate(){
-    let today = moment();
-    today.set({hour:0,minute:0,second:0,millisecond:0})
+
+  getOrdersForDate(time) {
+    let today = moment(time, 'YYYY-MM-DD HH:mm');
+    today.set({ hour: 0, minute: 0, second: 0, millisecond: 0 })
     let date = today.format("YYYY-MM-DD");
     let tomorrow = today.add(1, "days");
     let dateTomorrow = tomorrow.format("YYYY-MM-DD");
@@ -90,11 +101,10 @@ export class OrderProvider {
         return actions.map(a => {
           const data = a.payload.doc.data() as Order;
           const id = a.payload.doc.id;
-          return {id, ...data};
+          return { id, ...data };
         });
       });
   }
-
   printData(myOrder){  
     let text ="";
     for(let item of myOrder.items){
@@ -178,11 +188,11 @@ export class OrderProvider {
     this.orders = orders;
   }
 
-  addOrderMemory(order){
+  addOrderMemory(order) {
     this.orders.push(order);
   }
-  
-  getOrdersMemory(){
+
+  getOrdersMemory() {
     return this.orders;
   }
 
@@ -191,17 +201,17 @@ export class OrderProvider {
       return actions.map(a => {
         const data = a.payload.doc.data() as Order;
         const id = a.payload.doc.id;
-        return {id, ...data};
+        return { id, ...data };
       });
     });
   }
 
-  getOrdersForTable(tableOpeningId:  string, to: TableOpening){
-      let order;
-      const db = firebase.firestore();
-      const collection = db.collection('orders');
-      let query = collection.where('tableOpeningId', '==', tableOpeningId);
-      return new Promise((resolve, reject) => {
+  getOrdersForTable(tableOpeningId: string, to: TableOpening) {
+    let order;
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('tableOpeningId', '==', tableOpeningId);
+    return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
           order = doc.data();
@@ -213,12 +223,12 @@ export class OrderProvider {
     });
   }
 
-  subscribeToLastChild(){
+  subscribeToLastChild() {
     return this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId).orderBy("createdAt", "desc").limit(1)).snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as Order;
         const id = a.payload.doc.id;
-        return {id, ...data};
+        return { id, ...data };
       });
     });
   }
@@ -232,12 +242,12 @@ export class OrderProvider {
     });
   }
 
-  subscribeToLastUpdated(){
+  subscribeToLastUpdated() {
     return this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId).orderBy("updatedAt", "desc").limit(1)).snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as Order;
         const id = a.payload.doc.id;
-        return {id, ...data};
+        return { id, ...data };
       });
     });
   }
@@ -258,11 +268,11 @@ export class OrderProvider {
     });
   }
   // update order status
-  updateStatus(orderId: string, status: string) {
-    return this.afs.doc<Order>('orders/' + orderId).update({
-      status: status,
-      updatedAt: Date.now(),
-    });
+  updateStatus(orderId: string, status: string, incremental) {
+      return this.afs.doc<Order>('orders/' + orderId).update({
+        status: status,
+        updatedAt: incremental,
+      });
   }
 
   updatePrintedStatus(orderId: string, printed: boolean){

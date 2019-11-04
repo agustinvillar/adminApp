@@ -6,6 +6,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import firebase from 'firebase';
 import { BookingProvider } from '../booking/booking';
 import { Events } from 'ionic-angular';
+import { GeneralProvider } from '../API/general/general';
 /*
   Generated class for the ChatProvider provider.
 
@@ -16,12 +17,13 @@ import { Events } from 'ionic-angular';
 export class CommonCodeProvider {
 
 
-  constructor(public afs: AngularFirestore, public bookingProvider: BookingProvider, public events: Events) {
+  constructor(public afs: AngularFirestore, public bookingProvider: BookingProvider, 
+    public events: Events, public generalProvider:GeneralProvider) {
 
   }
 
-  checkIfTodayIsClosedDayCalendar(store) {
-    let now = moment();
+  checkIfTodayIsClosedDayCalendar(store, time) {
+    let now =  moment(time, 'YYYY-MM-DD HH:mm');
     if (store.closedDays && store.closedDays.length != 0) {
       for (let mom of store.closedDays) {
         if (now.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")) {
@@ -32,15 +34,15 @@ export class CommonCodeProvider {
     return true;
   }
 
-  storeIsOpen(open, closes, store) {
-    if (!store.availability || !this.checkIfTodayIsClosedDayCalendar(store)) {
+  storeIsOpen(open, closes, store, time) {
+    if (!store.availability || !this.checkIfTodayIsClosedDayCalendar(store, time)) {
       return false;
     }
     if (store.open24Hours) {
       return true;
     }
     if (open && closes) {
-      let now = moment();
+      let now =  moment(time, 'YYYY-MM-DD HH:mm');
       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
       let beginningTime = moment(open, "HH:mm");
       let endTime = moment(closes, "HH:mm");
@@ -105,9 +107,11 @@ export class CommonCodeProvider {
             store.tables[tableNum - 1].isBusy = busy;
             store.tables[tableNum - 1].hasMovement = false;
           }
-          t.update(documentReference.ref, {
-            updatedAt: Date.now(),
-            tables: store.tables,
+          return this.generalProvider.getServerIncremental().then(time => {
+            t.update(documentReference.ref, {
+              updatedAt: time,
+              tables: store.tables,
+            });
           });
         });
     }).then(res => {
@@ -129,9 +133,11 @@ export class CommonCodeProvider {
         .then(doc => {
           let store = doc.data();
           store.tables[tableNum - 1].hasWaiter = true;
-          t.update(documentReference.ref, {
-            updatedAt: Date.now(),
-            tables: store.tables,
+          return this.generalProvider.getServerIncremental().then(time => {
+            t.update(documentReference.ref, {
+              updatedAt: time,
+              tables: store.tables,
+            });
           });
         });
     }).then(res => {

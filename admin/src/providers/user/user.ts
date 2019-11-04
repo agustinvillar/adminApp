@@ -22,6 +22,8 @@ import { NotificationBadgesProvider } from '../notificationBadges/notificationBa
 import { Customer } from '../../models/customer';
 import { MoroseDebt } from '../../models/moroseDebt';
 import { firebaseConfig } from '../../app/app.module';
+import { SoundsProvider } from '../sounds/sounds';
+import { GeneralProvider } from '../API/general/general';
 
 /*
  Generated class for the UserProvider provider.
@@ -39,13 +41,14 @@ export class UserProvider {
   authenticated = new BehaviorSubject(null);
   secondaryApp: firebase.app.App;
 
-  constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public storeProvider: StoreProvider,
-
+  constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, 
+    public storeProvider: StoreProvider, public generalProvider:GeneralProvider,
     public itemProvider: ItemProvider, public orderProvider: OrderProvider,
     public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
     public categoryProvider: CategoryProvider, public tableProvider: TableProvider,
     public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider) {
+    public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
+    public soundsProvider:SoundsProvider) {
 
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
@@ -71,61 +74,8 @@ export class UserProvider {
   }
 
   // register user
-  register(email, password, storeName) {
 
-    return new Promise(resolve => {
-      this.secondaryApp.auth().createUserWithEmailAndPassword(email, password).then(authData => {
-        console.log("voy a grabar el store y el usuario... ", authData);
-        // setup default data for store
-        this.storeProvider.add({
-          name: storeName,
-          address: '',
-          costPerPersonSign: '$',
-          costPerPerson: 0,
-          hasAvailability: true,
-          hasActivePromotions: false,
-          availability:true,
-          isActive : false,
-          isResto: false,
-          isEditing: false,
-          inProduction: false,
-          isTakeAway: false,
-          disableBookings: false,
-          lat: -34.894064,
-          long: -56.1684877,
-          rating: 0,
-          price: 0,
-          commentNumber: 0,
-          openTableMargin: 60,
-          stay: 15,
-          takeAwayMargin: 30,
-          feedbackCount: 0,
-          tables: [],
-          promotions: [],
-          services:[],
-          storeFeedbacks: [],
-          categoryStore: [],
-          updatedAt: Date.now()
-        }).then(store => {
-          // add user to users collection
-          this.add(authData.uid, {
-            email: authData.email,
-            name: authData.email,
-            photoUrl: DEFAULT_AVATAR,
-            storeId: store.id,
-            storeName: storeName,
-            firstLogin: true,
-            isSuperUser: false,
-            type: "Admin"
-          });
-          this.authUser = this.loggedIn;
-          return resolve();
-        });
-      });
-    });
-  }
-
-  registerUser(name, email, password, store, photo, type) {
+  registerUser(name, email, password, store, photo, type,testing) {
     if (!photo) {
       photo = DEFAULT_AVATAR;
     }
@@ -138,6 +88,7 @@ export class UserProvider {
           storeId: store.id,
           firstLogin: false,
           isSuperUser: false,
+          testingUser:testing,
           type: type
         });
         this.authUser = this.loggedIn;
@@ -198,6 +149,7 @@ export class UserProvider {
           this.tableProvider.init(user.storeId);
           this.tableMovementsProvider.init(user.storeId);
           this.authenticated.next(user);
+          this.soundsProvider.init(user);
         }
         else {
           this.authenticated.next(user);
@@ -255,6 +207,23 @@ export class UserProvider {
         });
       });
   }
+
+  getCustomer(id){
+    return this.afs.doc<Customer>('customers/' + id).valueChanges();
+  }
+  setOnOffSound(value){
+    this.soundsProvider.turnOnOff(value);
+    return this.afs.doc<User>('admins/' + this.authUser.uid).update({
+      activeSound: value,
+    });
+  }
+  changeSound(value){
+    this.changeSound(value);
+    return this.afs.doc<User>('admins/' + this.authUser.uid).update({
+      chosenSound: value,
+    });
+  }
+  
 
   setAsMorosoeAndSetDebt(debt:MoroseDebt){
     const documentReference = this.afs.doc<Customer>('customers/' + debt.tableOp.userId);

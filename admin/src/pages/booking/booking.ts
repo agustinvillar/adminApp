@@ -1,4 +1,4 @@
-import { SettingProvider } from './../../providers/setting/setting';
+import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
 import { ModalController,ActionSheetController, ToastController, Events, NavController } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
@@ -8,6 +8,7 @@ import { mercadoPago } from '../../app/app.module';
 import { ModalmanualbookingPage } from '../modalmanualbooking/modalmanualbooking';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { RestoActivityPage } from '../restoActivity/restoActivity';
+import { UserProvider } from '../../providers/user/user';
 
 /*
   Generated class for the LoginPage page.
@@ -25,9 +26,10 @@ export class BookingPage {
 
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
     public actionSheetCtrl: ActionSheetController, public settingProvider : SettingProvider, public toast: ToastController,
-    public events: Events, public nav: NavController) {
-      // get data from firebase
-    bookingProvider.all().subscribe(bookings => {
+    public events:Events, public userProvider:UserProvider) {
+    // get data from firebase
+    this.bookings = this.bookingProvider.getAllBooks();
+    this.events.subscribe('foundNewBook', bookings => {
       this.bookings = bookings;
       this.filterDeteledBookings();
     });
@@ -44,8 +46,17 @@ export class BookingPage {
 
   // show order modal
   viewBooking(booking) {
-    let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking});
-    modal.present();
+    this.userProvider.getCustomer(booking.userId).take(1).subscribe( user => {
+      if(user.bookingAmount >1){
+        if(user.bookingNotAssisted){
+          user.bookingShowUpPercent =  100 -(user.bookingNotAssisted * 100 /user.bookingAmount);
+        }else{
+          user.bookingShowUpPercent = 100;
+        }
+      }
+      let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking, percent: user.bookingShowUpPercent});
+      modal.present();
+    });
   }
 
   viewManualBooking(booking){
