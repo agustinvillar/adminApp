@@ -112,12 +112,12 @@ export class MyApp {
       count: 0,
       component: RestoActivityPage
     },
-    {
+    /* {
       title: 'Finanzas',
       icon: 'ios-home-outline',
       count: 0,
       component: HomePage
-    },
+    }, */
     {
       title: 'Buscador',
       icon: 'ios-home-outline',
