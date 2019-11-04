@@ -183,7 +183,6 @@ export class ItemDetailPage {
 
   // submit form
   submit() {
-    debugger;
     try {
       this.valiidateForm();
     } catch (error) {
