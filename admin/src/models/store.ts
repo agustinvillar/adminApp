@@ -22,7 +22,6 @@ export class Store {
   allowPrinting?: boolean;
   open?: string;
   open24Hours?: boolean;
-  printHostNumber?: number;
   secondShift?:boolean;
   secondOpen?:string;
   secondCloses?:string;
@@ -33,7 +32,6 @@ export class Store {
   closedDay?: string[];
   itemCount?: number;
   disableBookings?: boolean;
-  allowPrinting?: boolean;
   photo?: string;
   stay?: number;
   phone?: string;
