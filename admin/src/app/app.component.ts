@@ -295,7 +295,7 @@ export class MyApp {
             this.checkTakeAwayHours();
             this.checkBookingHours();
             this.checkBookingNonAccepted();
-          }, 5000);
+          }, 5000 * 60);
           console.log(this.databo);
           this.settingsProvider.adminStatus();
           if(user){
