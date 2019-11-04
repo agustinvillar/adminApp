@@ -27,11 +27,13 @@ export class ModalBookingPage {
   bookingTable: any;
   manualBooking: boolean;
   store: Store;
+  percent: number;
 
   constructor(public afs: AngularFirestore, public viewCtrl: ViewController, public navParams: NavParams,
     public bookingProvider: BookingProvider, public storeProvider: StoreProvider,
     public generalProvider:GeneralProvider) {
     this.booking = navParams.get('booking');
+    this.percent = navParams.get('percent');
     this.manualBooking = this.booking.manualBooking;
     this.store = this.storeProvider.getCurrent();
   }

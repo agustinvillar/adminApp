@@ -207,6 +207,10 @@ export class UserProvider {
         });
       });
   }
+
+  getCustomer(id){
+    return this.afs.doc<Customer>('customers/' + id).valueChanges();
+  }
   setOnOffSound(value){
     this.soundsProvider.turnOnOff(value);
     return this.afs.doc<User>('admins/' + this.authUser.uid).update({
@@ -219,6 +223,7 @@ export class UserProvider {
       chosenSound: value,
     });
   }
+  
 
   setAsMorosoeAndSetDebt(debt:MoroseDebt){
     const documentReference = this.afs.doc<Customer>('customers/' + debt.tableOp.userId);
