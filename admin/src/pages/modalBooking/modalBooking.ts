@@ -63,8 +63,10 @@ export class ModalBookingPage {
       });
     }
     else{
-      this.bookingProvider.confirmBooking(this.booking.id, this.bookingTable);
-      this.dismiss();
+      this.generalProvider.getServerIncremental().then(time => {
+        this.bookingProvider.confirmBooking(this.booking.id, this.bookingTable, time);
+        this.dismiss();
+      });
     }
   }
   else{
