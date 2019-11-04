@@ -26,7 +26,8 @@ export class ItemProvider {
     images: [],
     variations: [],
     sizes: [],
-    promotions: []
+    promotions: [],
+    isActive: true
   };
   public currentItem: Item;
 
@@ -140,7 +141,8 @@ export class ItemProvider {
       images: [],
       variations: [],
       sizes: [],
-      promotions: []
+      promotions: [],
+      isActive: true
     };
     return defaultItem;
   }

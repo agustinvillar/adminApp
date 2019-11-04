@@ -41,6 +41,7 @@ export class ItemDetailPage {
       description: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
       price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
       category: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
+      isActive: new FormControl('', Validators.compose([Validators.required])),
     });
 
     // set current editing item
@@ -58,6 +59,9 @@ export class ItemDetailPage {
       }
       if (!this.item.variations) {
         this.item.variations = [];
+      }
+      if (this.item.isActive === undefined) {
+        this.item.isActive = true;
       }
     } else {
       this.item = itemProvider.createNewDefaultItem();
@@ -137,10 +141,10 @@ export class ItemDetailPage {
           if (!this.validatePrice(size.price))
             throw `Precio del tamaño ${size.name} no es correcto`;
         }
-  
+
       }.bind(this));
       this.item.variations.forEach(function (variation, i, array) {
-  
+
         //Removes the item if is empty
         if (!variation.name && !variation.price) {
           this.removeOption(i);
@@ -151,7 +155,7 @@ export class ItemDetailPage {
           if (!this.validatePrice(variation.price))
             throw `Precio del extra ${variation.name} no es correcto`;
         }
-  
+
       }.bind(this));
       this.item.promotions.forEach(function (promo, i, array) {
         this.validatePromo(promo);
@@ -216,7 +220,7 @@ export class ItemDetailPage {
                 html:
                 '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
                 '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
-    
+
               showCancelButton: false,
               showConfirmButton: false,
             });
@@ -248,7 +252,7 @@ export class ItemDetailPage {
               html:
               '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
               '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
-    
+
             showCancelButton: false,
             showConfirmButton: false,
           });
@@ -279,7 +283,7 @@ export class ItemDetailPage {
           this.categoryStore.itemCount = 1;
           this.categoryStore.categoryId = catAux.id;
           this.categoryStore.thumbnail = catAux.photo;
-  
+
           new Promise((resolve, reject) => {
             //this.storeProvider.addCategoryStore(this.categoryStore);
             this.storeProvider.addItem(this.categoryStore, this.item);
@@ -346,11 +350,11 @@ export class ItemDetailPage {
   }
   discountInput(input) {
     let porcentajes: RegExpExecArray = new RegExp(/[1-9][0-9]?(\.[0-9]{1,2})?/).exec(input);
-    
+
     if (!porcentajes)
       return "";
     let porcentaje: string = porcentajes.length > 0 && Number(porcentajes[0]) <= 100 && Number(porcentajes[0]) > 0 ? porcentajes[0] + "%" : "";
-   
+
     if (porcentaje.includes(".00"))
       porcentaje = porcentaje.replace(".00", "");
 
