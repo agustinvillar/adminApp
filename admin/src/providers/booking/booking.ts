@@ -148,8 +148,7 @@ export class BookingProvider {
 
   add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string,
     manualBooking: boolean, userPhone: string, userEmail: string) {
-    return this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
+      let now = moment(moment(), 'YYYY-MM-DD HH:mm');
       let orders = [];
       let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
       let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
@@ -160,14 +159,13 @@ export class BookingProvider {
         try {
           this.occuppyTableTransaction(bookingDateHour, guestQuantity, store).then(res => {
             if (this.tableBook) {
-              resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, manualBooking, userPhone, userEmail, time));
+              resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, manualBooking, userPhone, userEmail));
             }
           });
         } catch (err) {
           reject(err);
         }
       });
-    });
   }
 
   freeTableTransaction(date, tableNum, store: Store) {
@@ -248,11 +246,11 @@ export class BookingProvider {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
   }
   addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string
-    , manualBooking: boolean, userPhone: string, userEmail: string, now) {
+    , manualBooking: boolean, userPhone: string, userEmail: string) {
     let orders = [];
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
     let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
-    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    let createdAt = moment(moment().format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     return this.generalProvider.getServerIncremental().then(time => {
       return this.afs.collection<Bookings>('bookings').add({
         userId: "",
@@ -488,8 +486,8 @@ export class BookingProvider {
     }
     return -1;
   }
-  getAllFutureBookingsForStore(storeId, time) {
-    let now = moment(time, 'YYYY-MM-DD HH:mm');
+  getAllFutureBookingsForStore(storeId) {
+    let now = moment(moment(), 'YYYY-MM-DD HH:mm');
     return this.afs.collection<Bookings>('bookings',
       ref => ref.where('store.id', '==', storeId).where('bookingState', '==', ('creada' || 'aceptada')).where('bookingDate', '>', now.format("YYYY-MM-DD")).orderBy('bookingDate', 'desc')).snapshotChanges().map(actions => {
         return actions.map(a => {
@@ -507,8 +505,7 @@ export class BookingProvider {
     let flag = false;
     let batch;;
     let doc;
-    this.generalProvider.getServerTime().then(time => {
-      this.getAllFutureBookingsForStore(store.id, time).take(1).subscribe(res => {
+      this.getAllFutureBookingsForStore(store.id).take(1).subscribe(res => {
         let i = 0;
         batch = firebase.firestore().batch();
         if (res && res.length > 0) {
@@ -520,7 +517,7 @@ export class BookingProvider {
               this.getBookingCalendarForDay(store.id, day, month, book.guestQuantity).take(1).subscribe(myBook => {
                 let cal = myBook[0];
                 if (myBook != undefined && myBook.length > 0) {
-                  this.getNextDayCalendar(cal, time).take(1).subscribe(cal2 => {
+                  this.getNextDayCalendar(cal).take(1).subscribe(cal2 => {
                     batch = firebase.firestore().batch();
                     let cal2res;
                     if (cal2[0]) {
@@ -611,7 +608,6 @@ export class BookingProvider {
           batch.commit();
         }
       });
-    });
   }
   getAll(storeId, ret) {
     let book;
@@ -691,11 +687,10 @@ export class BookingProvider {
       batch.commit()
         .then(res => {
           this.calculateIntervals(store);
-          this.generalProvider.getServerTime().then(time => {
-          batch = this.executeBatch(store, 0, true, 1, time);
+          batch = this.executeBatch(store, 0, true, 1);
           batch.commit()
             .then(res => {
-              batch = this.executeBatch(store, 1, false, 1, time);
+              batch = this.executeBatch(store, 1, false, 1);
               batch.commit()
                 .then(res => {
                   console.log("UPDATING BOOKS WITH CALENDAR");
@@ -704,11 +699,10 @@ export class BookingProvider {
             }, err => console.error(err));
           });
         }, err => console.error(err));
-    });
   }
 
-  calculateOpenDays(store: Store, int, time) {
-      let today = moment(time, 'YYYY-MM-DD HH:mm');
+  calculateOpenDays(store: Store, int) {
+      let today = moment(moment(), 'YYYY-MM-DD HH:mm');
       let year = today.year();
       let month = today.month() + 1 + int;
       if (month == 13) {
@@ -754,9 +748,9 @@ export class BookingProvider {
       updatedAt: Date.now(),
   });
 }
-  executeBatch(store: Store, int, firstRun, entry, time) {
+  executeBatch(store: Store, int, firstRun, entry) {
     let batch = firebase.firestore().batch();
-    this.calculateOpenDays(store, int, time);
+    this.calculateOpenDays(store, int);
     for (var i = 1; i < this.tableArrays.length; i++) {
       firstRun = true;
       if (this.tableArrays[i] && this.tableArrays[i] != 0) {
@@ -891,10 +885,10 @@ export class BookingProvider {
   getBookingCalendarById(id) {
     return this.afs.doc('bookingsCalendar/' + id).valueChanges();
   }
-  getNextDayCalendar(cal: BookingsCalendar, time) {
+  getNextDayCalendar(cal: BookingsCalendar) {
     let month = cal.month;
     let day = cal.day;
-    let today = moment(time, 'YYYY-MM-DD HH:mm');
+    let today = moment(moment(), 'YYYY-MM-DD HH:mm');
     let currentYear = today.year();
     let currentMonth = today.month();
     if (month < currentMonth) currentYear++;

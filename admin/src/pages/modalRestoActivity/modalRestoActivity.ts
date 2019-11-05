@@ -58,21 +58,19 @@ export class ModalRestoActivityPage {
     });
 
     // Sets the Time in Table with how many hours passed since it opened
-    this.generalProvider.getServerTime().then(time => {
-      var rightNow = moment(time, 'YYYY-MM-DD HH:mm');
-      var endTime = rightNow;
-      if (this.tableOpeningFamily.closed) {
-        endTime = moment(this.tableOpeningFamily.closedAt, "DD-MM-YYYY HH:mm:ss");
-      }
-      var startedAt = moment(this.tableOpeningFamily.openedAt, "DD-MM-YYYY HH:mm:ss");
-      var differenceInHours = (endTime.diff(startedAt, 'hours', true)).toFixed();
-      var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
-      if (Number(differenceInMinutes) < 10) {
-        differenceInMinutes = "0" + differenceInMinutes;
-      }
+    var rightNow = moment(moment(), 'YYYY-MM-DD HH:mm');
+    var endTime = rightNow;
+    if (this.tableOpeningFamily.closed) {
+      endTime = moment(this.tableOpeningFamily.closedAt, "DD-MM-YYYY HH:mm:ss");
+    }
+    var startedAt = moment(this.tableOpeningFamily.openedAt, "DD-MM-YYYY HH:mm:ss");
+    var differenceInHours = (endTime.diff(startedAt, 'hours', true)).toFixed();
+    var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
+    if (Number(differenceInMinutes) < 10) {
+      differenceInMinutes = "0" + differenceInMinutes;
+    }
 
-      this.timeInTable = differenceInHours + ":" + differenceInMinutes;
-    });
+    this.timeInTable = differenceInHours + ":" + differenceInMinutes;
   }
 
   // dismiss modal

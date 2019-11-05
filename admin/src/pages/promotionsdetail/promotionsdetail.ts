@@ -56,14 +56,12 @@ export class PromotionsdetailPage {
       this.isEditing = true;
       this.promotion = navParams.get('promotion');
       this.promotions = null;
-      this.generalProvider.getServerTime().then(time => {
-        let today = moment(time, 'YYYY-MM-DD HH:mm');
-        let currentYear = today.year();
-        let currentMonth = today.month() + 1;
-        let nextMonth = currentMonth + 1;
-        let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
-        this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
-      });
+      let today = moment(moment(), 'YYYY-MM-DD HH:mm');
+      let currentYear = today.year();
+      let currentMonth = today.month() + 1;
+      let nextMonth = currentMonth + 1;
+      let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
+      this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
     }
     else {
       this.promotions = navParams.get('promotions');
@@ -197,18 +195,16 @@ export class PromotionsdetailPage {
     }
   }
   calculateOpenDays(store: Store) {
-    this.generalProvider.getServerTime().then(time => {
-      let today = moment(time, 'YYYY-MM-DD HH:mm');
-      let daysLength = today.daysInMonth();
-      let currentYear = today.year();
-      let currentMonth = today.month() + 1;
-      let nextMonth = currentMonth + 1;
-      this._daysConfig = [];
-      let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
-      let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-      this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, store.closedDays);
-      this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, store.closedDays);
-    });
+    let today = moment(moment(), 'YYYY-MM-DD HH:mm');
+    let daysLength = today.daysInMonth();
+    let currentYear = today.year();
+    let currentMonth = today.month() + 1;
+    let nextMonth = currentMonth + 1;
+    this._daysConfig = [];
+    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
+    let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
+    this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, store.closedDays);
+    this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, store.closedDays);
   }
   generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays = this.store.closedDays) {
     let flag = true;
@@ -240,12 +236,10 @@ export class PromotionsdetailPage {
       }
     }
     if (!this.store.availability) {
-      this.generalProvider.getServerTime().then(time => {
-        this._daysConfig.push({
-          date: new Date(moment(time, 'YYYY-MM-DD HH:mm').format()),
-          disable: true
-        })
-      });
+      this._daysConfig.push({
+        date: new Date(moment(moment(), 'YYYY-MM-DD HH:mm').format()),
+        disable: true
+      })
     }
   }
   discountInput(input) {
@@ -295,26 +289,24 @@ export class PromotionsdetailPage {
     });
   }
   getHoursFromDataBase() {
-    this.generalProvider.getServerTime().then(time => {
-      let date = moment(this.selectedDate);
-      let day = date.date();
-      let month = date.month();
-      let today = moment(time, 'YYYY-MM-DD HH:mm');
-      let now = moment(today, "HH:mm");
-      let closeHour;
-      if (this.store.open24Hours) {
-        closeHour = false;
+    let date = moment(this.selectedDate);
+    let day = date.date();
+    let month = date.month();
+    let today = moment(moment(), 'YYYY-MM-DD HH:mm');
+    let now = moment(today, "HH:mm");
+    let closeHour;
+    if (this.store.open24Hours) {
+      closeHour = false;
+    } else {
+      if (this.store.secondShift) {
+        closeHour = moment(this.store.secondCloses);
       } else {
-        if (this.store.secondShift) {
-          closeHour = moment(this.store.secondCloses);
-        } else {
-          closeHour = moment(this.store.closes);
-        }
+        closeHour = moment(this.store.closes);
       }
-      let todayDay = today.date();
-      let todayMonth = today.month() + 1;
-      let flag = todayDay == day && todayMonth == month;
-    });
+    }
+    let todayDay = today.date();
+    let todayMonth = today.month() + 1;
+    let flag = todayDay == day && todayMonth == month;
   }
   eraseDate() {
     this.promotion.dateTo = this.today;
