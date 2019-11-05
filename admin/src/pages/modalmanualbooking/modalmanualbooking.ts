@@ -13,12 +13,6 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
 import { ClosedDay } from '../../models/closedDay';
 import { GeneralProvider } from '../../providers/API/general/general';
-/**
- * Generated class for the ModalmanualbookingPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
 
 @Component({
   selector: 'page-modalmanualbooking',
@@ -52,7 +46,7 @@ export class ModalmanualbookingPage {
   selectedHour: string = '';
   selectedHourColor: string = '#ffffff';
   selectedHourText: string = '#ff8000';
-  type: 'string'; // 'string' | 'js-date' | 'moment' | 'time' | 'object'
+  type: 'string';
   date: string;
   openText: string;
   _daysConfig: DayConfig[];
@@ -86,13 +80,11 @@ export class ModalmanualbookingPage {
       let nextMonth = currentMonth + 1;
       let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
       this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
-
-
-      this.manualForm = formBuilder.group({
-        userId: new FormControl(this.userId, Validators.compose([Validators.required, Validators.minLength(4), Validators.maxLength(50), Validators.pattern('^[a-zA-Z]+$')])),
-        userPhone: new FormControl(this.userPhone, Validators.compose([Validators.required, Validators.minLength(7), Validators.maxLength(9), Validators.pattern('^[0-9]+$')])),
-        userEmail: new FormControl(this.userEmail, Validators.compose([Validators.pattern(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/)]))
-      })
+    });
+    this.manualForm = new FormGroup({
+      userId: new FormControl(this.userId, Validators.compose([Validators.required, Validators.minLength(4), Validators.maxLength(50), Validators.pattern('^[a-zA-Z]+$')])),
+      userPhone: new FormControl(this.userPhone, Validators.compose([Validators.required, Validators.minLength(7), Validators.maxLength(9), Validators.pattern('^[0-9]+$')])),
+      userEmail: new FormControl(this.userEmail, Validators.compose([Validators.pattern(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/)]))
     });
   }
 

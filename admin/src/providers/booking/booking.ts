@@ -160,7 +160,7 @@ export class BookingProvider {
         try {
           this.occuppyTableTransaction(bookingDateHour, guestQuantity, store).then(res => {
             if (this.tableBook) {
-              resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, manualBooking, userPhone, userEmail, time));
+              resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, manualBooking, userPhone, userEmail, now));
             }
           });
         } catch (err) {
