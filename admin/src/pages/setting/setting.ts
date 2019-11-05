@@ -235,7 +235,7 @@ export class SettingPage {
 
   validateForm() {
     let controls = this.settingsForm.controls;
-    let timeOptions = ( this.restaurant.open && this.restaurant.closes) || this.restaurant.open24Hours;
+    let timeOptions = ( controls.open && controls.closes) || controls.open24Hours;
     if (this.settingsForm.valid && timeOptions) {
       this.restaurant.name = controls.name.value;
       this.restaurant.city = controls.city.value;
@@ -326,7 +326,6 @@ export class SettingPage {
     let controls = this.settingsForm.controls;
     resto.isTakeAway = controls.isTakeAway.value;
     resto.disableBookings = controls.disableBookings.value;
-    resto.allowPrinting = controls.allowPrinting.value;
     resto.open24Hours = controls.open24Hours.value;
     resto.speciality = controls.speciality.value;
     resto.name = controls.name.value;
@@ -516,17 +515,6 @@ export class SettingPage {
           btn2.addEventListener("click", (e: Event) => {
             Swal.close();
           });
-        }else{
-          Swal({
-            title:'Cambios Guardados!',
-            type: 'success',
-            timer: 2000,
-            showCloseButton: false,
-            showCancelButton: false,
-            showConfirmButton: false,
-          });
-          this.storeProvider.update(this.restaurant);
-          this.bookingProvider.setIsEditing(this.prevResto, this.restaurant, false);
         }
       } else {
         Swal({
@@ -613,7 +601,6 @@ export class SettingPage {
     return this.settingsForm.get(prop).value;
   }
   uploadLogo() {
-    console.log('entro al upload logo');
 
     // Create a root reference
     let storageRef = firebase.storage().ref();
