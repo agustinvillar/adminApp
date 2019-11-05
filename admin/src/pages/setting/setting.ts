@@ -320,8 +320,6 @@ export class SettingPage {
       throw 'Ingrese un margen de tiempo para el Take Away.';
     else if (!controls.printHostNumber.valid)
       throw 'Ingrese un numero de impresion correcto';
-    else
-      throw 'Algun dato no es valido';
   }
   preview() {
     let resto = this.restaurant;
