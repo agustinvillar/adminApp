@@ -323,6 +323,7 @@ export class MyApp {
             this.pages = this.pagesAdmin;
             this.nav.setRoot(SuperLoginPage);
           } else {
+            this.userLoginSubscribeNotificationsAndBadges();
             if (this.user.type == "Mozo") {
               this.pages = this.pagesWaiter;
             } else if(this.user.type == "Cajero"){
