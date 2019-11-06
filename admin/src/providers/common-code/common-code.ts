@@ -88,14 +88,13 @@ export class CommonCodeProvider {
     return (resultOpen > 0 && resultEnd > 0) || (resultOpen2 > 0 && resultEnd2 > 0);
   }
 
-  occuppyTransaction(pstore, tableNum, tableNum2, busy) {
+  occuppyTransaction(pstore, tableNum, tableNum2, busy, incremental) {
     const documentReference = this.afs.doc<Store>('stores/' + pstore.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-
           if (tableNum2) {
             store.tables[tableNum - 1].isBusy = busy;
             store.tables[tableNum - 1].hasMovement = busy;
@@ -107,19 +106,12 @@ export class CommonCodeProvider {
             store.tables[tableNum - 1].isBusy = busy;
             store.tables[tableNum - 1].hasMovement = false;
           }
-          return this.generalProvider.getServerIncremental().then(time => {
             t.update(documentReference.ref, {
-              updatedAt: time,
+              updatedAt: incremental,
               tables: store.tables,
             });
-          });
         });
-    }).then(res => {
-
-    },
-      err => {
-        throw err;
-      });
+    });
   }
 
 
