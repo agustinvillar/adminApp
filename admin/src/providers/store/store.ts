@@ -30,6 +30,7 @@ export class StoreProvider {
   defaultcategoryStore: CategoryStore = {
     categoryId: '',
     itemCount: 0,
+    itemActiveCount: 0,
     name: '',
     promotions: [],
     storeId: '',

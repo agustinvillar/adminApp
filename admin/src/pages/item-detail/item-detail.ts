@@ -281,6 +281,7 @@ export class ItemDetailPage {
           let catAux = this.getCategoryPhotoByName(this.item.category);
           this.categoryStore.name = this.item.category;
           this.categoryStore.itemCount = 1;
+          this.categoryStore.itemActiveCount = this.item.isActive ? 1 : 0;
           this.categoryStore.categoryId = catAux.id;
           this.categoryStore.thumbnail = catAux.photo;
 
