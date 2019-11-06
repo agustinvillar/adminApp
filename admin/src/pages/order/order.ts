@@ -93,7 +93,6 @@ export class OrderPage {
       let id = value.item.id;
       this.emptyPrep = false;
       this.filteredOrderListPrep.length;
-
       if (value.target.id == "Prep") {
         this.orderProvider.updateStatus(id, 'preparando', inc);
         this.emptyPrep = false;
@@ -160,6 +159,7 @@ export class OrderPage {
   subscribeToUpdated() {
     this.events.subscribe("OrderWasUpdated", res => {
       this.orders = res;
+      console.log("recienved my orders", this.orders);
       this.segmentChanged();
       this.emptyPrep = this.filteredOrderListPrep.length == 0;
     });

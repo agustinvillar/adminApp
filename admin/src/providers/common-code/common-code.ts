@@ -22,8 +22,8 @@ export class CommonCodeProvider {
 
   }
 
-  checkIfTodayIsClosedDayCalendar(store, time) {
-    let now =  moment(time, 'YYYY-MM-DD HH:mm');
+  checkIfTodayIsClosedDayCalendar(store) {
+    let now =  moment(moment(), 'YYYY-MM-DD HH:mm');
     if (store.closedDays && store.closedDays.length != 0) {
       for (let mom of store.closedDays) {
         if (now.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")) {
@@ -34,15 +34,15 @@ export class CommonCodeProvider {
     return true;
   }
 
-  storeIsOpen(open, closes, store, time) {
-    if (!store.availability || !this.checkIfTodayIsClosedDayCalendar(store, time)) {
+  storeIsOpen(open, closes, store) {
+    if (!store.availability || !this.checkIfTodayIsClosedDayCalendar(store)) {
       return false;
     }
     if (store.open24Hours) {
       return true;
     }
     if (open && closes) {
-      let now =  moment(time, 'YYYY-MM-DD HH:mm');
+      let now =  moment(moment(), 'YYYY-MM-DD HH:mm');
       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
       let beginningTime = moment(open, "HH:mm");
       let endTime = moment(closes, "HH:mm");

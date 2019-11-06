@@ -93,8 +93,7 @@ export class ModalBookingPage {
     if (!this.store.isEditing) {
       this.storeProvider.get(booking.store.id).take(1).subscribe(store => {
         this.bookingProvider.getBookingCalendarForDay(store.id, day, month, booking.guestQuantity).take(1).subscribe(cal => {
-          this.generalProvider.getServerTime().then(time =>{
-            this.bookingProvider.getNextDayCalendar(cal[0],time).take(1).subscribe(cal2 => {
+            this.bookingProvider.getNextDayCalendar(cal[0]).take(1).subscribe(cal2 => {
               if (this.bookingProvider.getIfTimeFits(store, booking.bookingHour, cal[0], cal2[0], false, false)) {
                 if (this.bookingProvider.getTimeFitsSplit()) {
                   let miss = this.bookingProvider.getMissing();
@@ -108,7 +107,6 @@ export class ModalBookingPage {
                 this.bookingProvider.cancelBooking(this.booking.id);
               }
             });
-          });
         });
       })
     } else {

@@ -342,8 +342,7 @@ export class SettingPage {
   }
 
   generateNewClosedDays() {
-    this.generalProvider.getServerTime().then(time => {
-      let today = moment(time, 'YYYY-MM-DD HH:mm');
+      let today = moment(moment(), 'YYYY-MM-DD HH:mm');
       let daysLength = today.daysInMonth();
       let currentYear = today.year();
       let currentMonth = today.month() + 1;
@@ -353,7 +352,6 @@ export class SettingPage {
       this.createDaysAndAddToDateMulti(daysLength, currentYear, currentMonth);
       this.createDaysAndAddToDateMulti(daysLengthNextMonth, currentYear, nextMonth);
       this.formerClosedDaysArray = this.closedDaysArray;
-    });
   }
 
   createDaysAndAddToDateMulti(daysLength, currentYear, currentMonth) {

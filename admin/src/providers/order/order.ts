@@ -40,30 +40,30 @@ export class OrderProvider {
       this.store = store;
     });
     // default order by latest
-    this.generalProvider.getServerTime().then(time => {
-      this.subscription = this.getOrdersForDate(time).subscribe(orders => {
+      this.subscription = this.getOrdersForDate().subscribe(orders => {
         this.orders = orders;
         this.subscribeToLastUpdated().subscribe(res => {
           let myOrder = res[0];
-          this.generalProvider.getServerTime().then(time => {
-            let today = moment(time, 'YYYY-MM-DD HH:mm');
+            let today = moment(moment(), 'YYYY-MM-DD HH:mm');
             if (myOrder) {
               today.set({ hour: 0, minute: 0, second: 0, millisecond: 0 })
               let date = today.format("YYYY-MM-DD");
               let tomorrow = today.add(1, "days");
               let dateTomorrow = tomorrow.format("YYYY-MM-DD");
               if (myOrder.items && myOrder.items.length>0 && moment(myOrder.orderDate).format("YYYY-MM-DD") >= date && moment(myOrder.orderDate).format("YYYY-MM-DD") < dateTomorrow) {
+                console.log("i GOT AN ITEM", myOrder.items[0].name);
                 this.orders = this.orders.filter((order) => {
-                  return order.id != myOrder.id;
+                  return order.id != myOrder.id ;
                 });
+                
                 this.orders.push(myOrder);
+                console.log("i added item",  this.orders);
                 if (myOrder.orderType == Enums.orderType.TakeAway) {
                   this.soundsProvider.playTaSound()
                 }
                 this.events.publish("OrderWasUpdated", this.orders);
               }
             }
-          });
         });
         this.subscription.unsubscribe();
         this.subscribeToLastOrderFamilyChild().subscribe( res => {
@@ -83,15 +83,14 @@ export class OrderProvider {
           }
         });
       });
-    });
   }
   
   get(id: string) {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
   }
 
-  getOrdersForDate(time) {
-    let today = moment(time, 'YYYY-MM-DD HH:mm');
+  getOrdersForDate() {
+    let today = moment(moment(), 'YYYY-MM-DD HH:mm');
     today.set({ hour: 0, minute: 0, second: 0, millisecond: 0 })
     let date = today.format("YYYY-MM-DD");
     let tomorrow = today.add(1, "days");

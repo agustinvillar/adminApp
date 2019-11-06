@@ -49,8 +49,7 @@ export class AvailabilityPage {
         this.resto.availability = true;
       }
     });
-    this.generalProvider.getServerTime().then(time => {
-      let today = moment(time, 'YYYY-MM-DD HH:mm');
+      let today = moment(moment(), 'YYYY-MM-DD HH:mm');
       let currentYear = today.year();
       let currentMonth = today.month() + 1;
       let nextMonth = currentMonth + 1;
@@ -58,7 +57,6 @@ export class AvailabilityPage {
       let lastDayOfNextMonth = firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1);
       this.optionsMulti.to = new Date(lastDayOfNextMonth.format("YYYY-MM-DD"));
       this.settingProvider.checkBillingPermission(mercadoPago.store_id);
-    });
   }
 
 
