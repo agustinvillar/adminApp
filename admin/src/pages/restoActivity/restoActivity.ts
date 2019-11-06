@@ -503,11 +503,13 @@ export class RestoActivityPage {
         }
         return 0;
       });
+      return this.generalProvider.getServerIncremental().then(incremental => {
       if (mov && mov[0] && !mov[0].closed) {
         this.selectedMovement = mov[0];
         this.freeTables = this.storeProvider.getFreeTables();
         this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement);
-        this.storeProvider.updateTableNotification(this.store, this.selectedMovement.tableNumberId);
+      
+        this.storeProvider.updateTableNotification(this.store, this.selectedMovement.tableNumberId, incremental);
 
         this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
           this.selectedMovement = family;
@@ -538,9 +540,10 @@ export class RestoActivityPage {
         }
         this.timeInTable = differenceInHours + ":" + differenceInMinutes;
       } else {
-        this.storeProvider.updateTableNotification(this.store, this.selectedTable.numberId);
+        this.storeProvider.updateTableNotification(this.store, this.selectedTable.numberId, incremental);
         this.selectedMovement = null;
       }
+    });
     }
   }
 

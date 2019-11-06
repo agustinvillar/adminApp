@@ -242,7 +242,7 @@ export class StoreProvider {
     });
   }
   
-  updateTableNotification(store: Store, tableNum: number) {
+  updateTableNotification(store: Store, tableNum: number,incre) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -250,19 +250,12 @@ export class StoreProvider {
         .then(doc => {
           let store = doc.data();
           store.tables[tableNum - 1].notification = false;
-          return this.generalProvider.getServerIncremental().then(time => {
             t.update(documentReference.ref, {
-              updatedAt: time,
+              updatedAt: incre,
               tables: store.tables,
             });
-          });
         });
-    }).then(res => {
-
-    },
-      err => {
-        throw err;
-      });
+    });
   }
 
   updateCategoryStore(store: Store) {
