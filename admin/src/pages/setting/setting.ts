@@ -235,7 +235,7 @@ export class SettingPage {
 
   validateForm() {
     let controls = this.settingsForm.controls;
-    let timeOptions = ( controls.open && controls.closes) || controls.open24Hours;
+    let timeOptions = ( controls.open.value != "" && controls.closes.value != "") || controls.open24Hours.value;
     if (this.settingsForm.valid && timeOptions) {
       this.restaurant.name = controls.name.value;
       this.restaurant.city = controls.city.value;
@@ -464,7 +464,6 @@ export class SettingPage {
       });
       return;
     }
-
     if (this.restaurant.closedDay && this.restaurant.closedDay.length != 7) {
       if (this.validateDates()) {
         if (this.bookingProvider.checkChangedBookingCalendar(this.prevResto, this.restaurant)) {
@@ -513,6 +512,25 @@ export class SettingPage {
           btn2.addEventListener("click", (e: Event) => {
             Swal.close();
           });
+        }else{
+            let loading = this.loadingCtrl.create({
+              content: 'Actualizando restaurante por favor no cierre esta ventana ...'
+            });
+            this.events.subscribe("finishedBatch", () => {
+              // this.events.unsubscribe("finishedBatch");
+              loading.dismiss();
+              Swal({
+                title:'Cambios Guardados!',
+                type: 'success',
+                timer: 2000,
+                showCloseButton: false,
+                showCancelButton: false,
+                showConfirmButton: false,
+              })
+            });
+            this.storeProvider.update(this.restaurant);
+            loading.present();
+            this.bookingProvider.setIsEditing(this.prevResto, this.restaurant, false);
         }
       } else {
         Swal({
