@@ -38,6 +38,7 @@ export class RestoActivityPage {
   orders: Array<Order>;
   tablesCollection: Array<TableOpening>;
   tablesCollectionFamily: Array<TableOpeningFamily>;
+  storeTables: Array<Table>;
   selectedMovement: TableOpeningFamily;
   selectedTable: Table;
   store: Store;
@@ -74,12 +75,12 @@ export class RestoActivityPage {
     this.events.subscribe('GotStore', store => {
       this.events.unsubscribe('GotStore');
       this.store = store;
+
       if (this.store) {
         this.closedDay = this.store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
       }
     });
     this.store = this.storeProvider.getCurrent();
-
     if (this.store) {
       this.tablesCollectionFamily = this.tableMovementsProvider.getFamilyInitiated();
       this.closedDay = this.store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
@@ -97,13 +98,11 @@ export class RestoActivityPage {
       events.subscribe('StoreUpdated', (store) => {
         this.store = store;
         this.closedDay = store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
-        if (!this.firstInit) {
           this.firstInit = true;
           this.freeTables = this.storeProvider.getFreeTables();
           this.userProvider.getWaiters(this.store.id).subscribe(res => {
             this.waiters = res;
           });
-        }
       });
     });
 
@@ -483,6 +482,7 @@ export class RestoActivityPage {
   }
 
   selectTable(table) {
+    console.log(table);
     this.loadingOrders = true;
     if (this.selectedTable && this.selectedTable.numberId == table.numberId) {
       this.selectedTable = null;
@@ -504,46 +504,50 @@ export class RestoActivityPage {
         return 0;
       });
       return this.generalProvider.getServerIncremental().then(incremental => {
-      if (mov && mov[0] && !mov[0].closed) {
-        this.selectedMovement = mov[0];
-        this.freeTables = this.storeProvider.getFreeTables();
-        this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement);
-      
-        this.storeProvider.updateTableNotification(this.store, this.selectedMovement.tableNumberId, incremental);
-
-        this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
-          this.selectedMovement = family;
-          this.calculateTotalOrders();
-          this.loadingOrders = false;
-          // this.nav.setRoot(OrderPage, { 'order': data.order });
-          if (this.selectedMovement && this.selectedTable && this.selectedMovement.tableNumberId != this.selectedTable.numberId) {
-            this.checkIfMovement();
+        if (mov && mov[0] && !mov[0].closed) {
+          this.selectedMovement = mov[0];
+          this.freeTables = this.storeProvider.getFreeTables();
+          this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement);
+          console.log(this.selectedTable);
+          if (this.selectedTable.notification) {
+            this.storeProvider.updateTableNotification(this.store, this.selectedMovement.tableNumberId, incremental);
+            console.log("my store when update", this.store);
           }
-          this.events.unsubscribe('GotAllTableMovementsFromFamily');
-        });
-        this.changeTableNum = this.selectedMovement.tableNumberId;
-        var rightNow = moment(moment(), 'YYYY-MM-DD HH:mm');
-        var endTime = rightNow;
-        setTimeout(() => {
-          if (timeout) {
+          this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
+            this.selectedMovement = family;
+            this.calculateTotalOrders();
             this.loadingOrders = false;
+            // this.nav.setRoot(OrderPage, { 'order': data.order });
+            if (this.selectedMovement && this.selectedTable && this.selectedMovement.tableNumberId != this.selectedTable.numberId) {
+              this.checkIfMovement();
+            }
+            this.events.unsubscribe('GotAllTableMovementsFromFamily');
+          });
+          this.changeTableNum = this.selectedMovement.tableNumberId;
+          var rightNow = moment(moment(), 'YYYY-MM-DD HH:mm');
+          var endTime = rightNow;
+          setTimeout(() => {
+            if (timeout) {
+              this.loadingOrders = false;
+            }
+          }, 1000);
+          if (this.selectedMovement.closed) {
+            endTime = moment(this.selectedMovement.closedAt, "DD-MM-YYYY HH:mm:ss");
           }
-        }, 1000);
-        if (this.selectedMovement.closed) {
-          endTime = moment(this.selectedMovement.closedAt, "DD-MM-YYYY HH:mm:ss");
+          var startedAt = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm:ss");
+          var differenceInHours = (endTime.diff(startedAt, 'hours', true)).toFixed();
+          var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
+          if (Number(differenceInMinutes) < 10) {
+            differenceInMinutes = "0" + differenceInMinutes;
+          }
+          this.timeInTable = differenceInHours + ":" + differenceInMinutes;
+        } else {
+          if (this.selectedTable.notification) {
+            this.storeProvider.updateTableNotification(this.store, this.selectedMovement.tableNumberId, incremental);
+          }
+          this.selectedMovement = null;
         }
-        var startedAt = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm:ss");
-        var differenceInHours = (endTime.diff(startedAt, 'hours', true)).toFixed();
-        var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
-        if (Number(differenceInMinutes) < 10) {
-          differenceInMinutes = "0" + differenceInMinutes;
-        }
-        this.timeInTable = differenceInHours + ":" + differenceInMinutes;
-      } else {
-        this.storeProvider.updateTableNotification(this.store, this.selectedTable.numberId, incremental);
-        this.selectedMovement = null;
-      }
-    });
+      });
     }
   }
 
