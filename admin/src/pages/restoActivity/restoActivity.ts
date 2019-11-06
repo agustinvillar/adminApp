@@ -483,7 +483,10 @@ export class RestoActivityPage {
 
   selectTable(table) {
     console.log(table);
-    this.loadingOrders = true;
+    console.log(this.selectedMovement);
+    if(!(this.selectedMovement && this.selectedMovement.tableOpeningsDetails && this.selectedMovement.tableOpeningsDetails.length>0)){
+      this.loadingOrders = true;
+    }
     if (this.selectedTable && this.selectedTable.numberId == table.numberId) {
       this.selectedTable = null;
     } else {
