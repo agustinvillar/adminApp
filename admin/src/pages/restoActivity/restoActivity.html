@@ -20,7 +20,7 @@
 
   <div class="square-container" *ngIf="store && tablesCollectionFamily">
     <div *ngIf="closedDay">
-        <div [attr.id]="i" class="square" (click)="selectTable(table)" *ngFor="let table of store.tables, let i = index">
+        <div [attr.id]="i" class="square" (click)="selectTable(table)" *ngFor="let table of storeTables, let i = index">
             <!-- Table is not selected -->
             <!-- busy but no movement -->
             <div class="content BusyNoMove"
