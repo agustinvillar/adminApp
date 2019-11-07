@@ -206,6 +206,7 @@ export class ItemDetailPage {
     this.submitAttempt = true;
 
     // update current item
+    let updateCategoryCount = false;
     if (this.isEditing) {
       if(this.itemForm.valid){
         let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
@@ -228,7 +229,7 @@ export class ItemDetailPage {
             btn.addEventListener("click", (e: Event) => {
               this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
               this.itemProvider.update(this.item.id, this.item, this.priceModifiedHour);
-              this.nav.pop();
+              updateCategoryCount = true;
               Swal.close();
             });
             let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -260,7 +261,7 @@ export class ItemDetailPage {
           btn.addEventListener("click", (e: Event) => {
             this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
             this.itemProvider.update(this.item.id, this.item, this.priceModifiedHour);
-            this.nav.pop();
+            updateCategoryCount = true;
             Swal.close();
           });
           let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -271,7 +272,7 @@ export class ItemDetailPage {
         }
         else{
           this.itemProvider.updateWithoutTime(this.item.id, this.item);
-          this.nav.pop();
+          updateCategoryCount = true;
         }
       }
 
@@ -296,9 +297,13 @@ export class ItemDetailPage {
         if(this.itemForm.valid){
           this.item.categoryId = this.categoryStore.categoryId;
           this.itemProvider.add(this.item);
-          this.nav.pop();
+          updateCategoryCount = true;
         }
       }
+    }
+    if (updateCategoryCount) {      
+      this.updateCategoryStoreItemCount();
+      this.nav.pop();
     }
   }
 
@@ -360,5 +365,26 @@ export class ItemDetailPage {
       porcentaje = porcentaje.replace(".00", "");
 
     return porcentaje;
+  }
+
+  updateCategoryStoreItemCount() {
+    let store = this.storeProvider.getCurrent();
+    let category_id = this.item.categoryId;
+    let categories = store.categoryStore.filter(function(cat){
+      return cat.categoryId == category_id;
+    });
+    categories.forEach(category => {
+      this.itemProvider.findByCategory(category.categoryId, store.id).subscribe(items => {
+        let activeItems = items.filter(function(item){
+          return item.isActive;
+        });
+        category.itemCount = items.length;
+        category.itemActiveCount = activeItems.length;
+        console.log(items.length);
+        console.log(activeItems.length);
+        console.log(store)
+        this.storeProvider.updateCategoryStore(store);
+      });
+    })
   }
 }

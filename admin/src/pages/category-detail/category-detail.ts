@@ -59,15 +59,6 @@ export class CategoryDetailPage {
       this.category = this.defaultCategory;
       this.category.storeId = this.store.id;
     }
-
-    itemProvider.findByCategory(this.categoryStore.categoryId, this.categoryStore.storeId).subscribe(items => {
-      let activeItems = items.filter(function(item){
-        return item.isActive;
-      });
-      this.categoryStore.itemCount = items.length;
-      this.categoryStore.itemActiveCount = activeItems.length;
-      this.storeProvider.updateCategoryStore(this.store);
-    });
   }
 
   // handle form submit

@@ -337,4 +337,52 @@ export class StoreProvider {
   get(id: string) {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
   }
+  
+
+  /* 
+  SCRIPT
+  UPDATE 'isActive = true' a todos los items
+  UPDATE 'itemActiveCount = itemCount' a todas las categoryStore de todas las stores
+  */
+  isActiveBatchUpdate() {
+    console.log('--------- START BATCH UPDATE isActive ------------')
+    
+    console.log('--------- START items update ------------')
+    firebase.firestore().collection('items').get().then(resp => {
+      let batch = this.afs.firestore.batch();
+      
+      resp.docs.forEach(userDocRef => {
+        batch.update(userDocRef.ref, {'isActive': true});
+      })
+      batch.commit().catch(err => console.error(err));
+      
+    })
+    console.log('--------- END items update ------------')
+
+    console.log('--------- START categoryStores update ------------')
+    firebase.firestore().collection('stores').get().then(resp => {
+      let batch = this.afs.firestore.batch();
+      
+      resp.docs.forEach(userDocRef => {
+        if (userDocRef.data().categoryStore !== undefined) {
+          let store;
+          let storeId = userDocRef.data().id;
+          this.get(storeId).take(1).subscribe(st => {
+            store = st;
+            if (store !== null) {
+              store.categoryStore.forEach(category => {
+                if (Object.prototype.toString.call(category) === '[object Object]') {
+                  category.itemActiveCount = category.itemCount;
+                }
+              })
+              this.updateCategoryStore(store);
+            }
+          });
+        }
+      })
+    })
+    console.log('--------- END categoryStores update ------------')
+
+    console.log('--------- END BATCH UPDATE isActive ------------')
+  }
 }
