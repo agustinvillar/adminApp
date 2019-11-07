@@ -104,7 +104,7 @@ export class TableMovementsProvider {
   }
 
   printNewClosedTable(taOpeningFam){
-    let text = ""
+    let text = "";
     for(let i = 0; i<taOpeningFam.tableOpeningsDetails.length; i++){
       for(let p=0; p<taOpeningFam.tableOpeningsDetails[i].orders.length; p++){
         if(taOpeningFam.tableOpeningsDetails[i].orders[p].status == "servido"){
@@ -122,11 +122,11 @@ export class TableMovementsProvider {
               .bold(true)
               .mode('doubleHeight', 'doubleWidth', 'emphasized')
               .text('Mesa Cerrada')
-              .feed(4)
+              .feed(1)
               .text('Nro de Mesa: ' + taOpeningFam.tableNumberId)
-              .feed(4)
+              .feed(1)
               .underline(false)
-              .mode('')
+              .bold(false)
               .text('Items:')
               .text(text)
               .text('Total: ' +' $' + taOpeningFam.totalToPay)
