@@ -14,6 +14,7 @@ import firebase from 'firebase';
 import { interval } from 'rxjs/observable/interval'
 import { SoundsProvider } from '../sounds/sounds';
 import { GeneralProvider } from '../API/general/general';
+import Recta from 'recta';
 
 
 @Injectable()
@@ -26,6 +27,7 @@ export class TableMovementsProvider {
   private tableMomvementFamilySubscription: Subscription;
   private initialSubscription: Subscription;
   private index: number;
+  private store: Store;
 
 
   constructor(public afs: AngularFirestore, public orderProvider: OrderProvider, public events: Events,
@@ -36,11 +38,30 @@ export class TableMovementsProvider {
   }
   // find orders by userId, sort by created time
   init(storeId) {
+
     this.storeId = storeId;
     let date = new Date();
     let start = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
     let end = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
-
+    this.getLastUpdatedClosed(storeId).subscribe(newClosed =>{
+      if(newClosed && newClosed.length > 0){
+        let closed = newClosed[0];
+        console.log('closedtable', closed);
+        if(closed.printed == undefined || closed.printed == false){
+          if(this.store){
+            this.getTableMovementsFromFamily(closed);
+            this.events.subscribe("GotAllTableMovementsFromFamily", tableOpeningFamily =>{
+              this.events.unsubscribe("GotAllTableMovementsFromFamily");
+              if(this.store.allowPrinting){
+                console.log('taopening', tableOpeningFamily);  
+                this.printNewClosedTable(tableOpeningFamily);
+                this.update(tableOpeningFamily.id, true);
+              }
+            });
+          }
+        }
+      }
+    });
     this.tableOpeningFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
       ref => ref.where('storeId', '==', storeId)
         .where('createdAt', '>=', Number(start))
@@ -55,7 +76,9 @@ export class TableMovementsProvider {
       this.tableOpeningFamilyArray = aux;
       this.events.publish('LoadedAllTableMovements', this.tableOpeningFamilyArray);
     });
-
+    this.get(storeId).subscribe(store =>{
+      this.store = store;
+    })
     this.getLastUpdated(storeId).subscribe(newMovement => {
       if (newMovement && newMovement.length > 0) {
         let movement = newMovement[0];
@@ -74,8 +97,50 @@ export class TableMovementsProvider {
         this.events.publish('foundNewMovement', this.tableOpeningFamilyArray);
       }
     });
+
+  }
+  get(id: string) {
+    return this.afs.doc<Store>('stores/' + id).valueChanges();
   }
 
+  printNewClosedTable(taOpeningFam){
+    let text = ""
+    for(let i = 0; i<taOpeningFam.tableOpeningsDetails.length; i++){
+      for(let p=0; p<taOpeningFam.tableOpeningsDetails[i].orders.length; p++){
+        if(taOpeningFam.tableOpeningsDetails[i].orders[p].status == "servido"){
+          for(let x=0; x<taOpeningFam.tableOpeningsDetails[i].orders[p].items.length; x++){
+            text += taOpeningFam.tableOpeningsDetails[i].orders[p].items[x].name + ' x' + taOpeningFam.tableOpeningsDetails[i].orders[p].items[x].quantity + ' $' +
+            (taOpeningFam.tableOpeningsDetails[i].orders[p].items[x].price * taOpeningFam.tableOpeningsDetails[i].orders[p].items[x].quantity) + 
+            "\n"
+          }
+        }
+      }
+    }
+    let printer = new Recta(this.store.printHostNumber, '1811');
+            printer.open().then(function (){
+              printer.align('center')
+              .bold(true)
+              .mode('doubleHeight', 'doubleWidth', 'emphasized')
+              .text('Mesa Cerrada')
+              .feed(4)
+              .text('Nro de Mesa: ' + taOpeningFam.tableNumberId)
+              .feed(4)
+              .underline(false)
+              .mode('')
+              .text('Items:')
+              .text(text)
+              .text('Total: ' +' $' + taOpeningFam.totalToPay)
+              .feed(5)
+              .cut()
+              .print()
+            });
+  }
+  update(tableOpeningFamilyId, printed: boolean) {
+    return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamilyId).update({
+      printed: printed,
+      updatedAt: Date.now(),
+  });
+}
   getAllOpenedTableMovementsOnce() {
     let mov;
     let movements = [];
@@ -113,6 +178,17 @@ export class TableMovementsProvider {
           const data = a.payload.doc.data() as TableOpeningFamily;
           const id = a.payload.doc.id;
           return { id, ...data };
+        });
+      });
+  }
+
+  getLastUpdatedClosed(storeId){
+    return this.afs.collection<TableOpeningFamily>('tableOpeningFamily', 
+      ref => ref.where('storeId', '==', storeId).where('closed', '==', true).orderBy("updatedAt", "desc").limit(1)).snapshotChanges().map(actions =>{
+        return actions.map(a =>{
+          const data = a.payload.doc.data() as TableOpeningFamily;
+          const id = a.payload.doc.id;
+          return { id, ...data};
         });
       });
   }

@@ -24,4 +24,5 @@ export class TableOpeningFamily {
     activityLog?:Array<ActivityLog>;
     pending?:boolean;
     morose?:boolean;
+    printed?: boolean;
 }
