@@ -75,6 +75,7 @@ export class RestoActivityPage {
     this.events.subscribe('GotStore', store => {
       this.events.unsubscribe('GotStore');
       this.store = store;
+      this.convertToStoreTables(store);
 
       if (this.store) {
         this.closedDay = this.store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
@@ -83,6 +84,7 @@ export class RestoActivityPage {
     this.store = this.storeProvider.getCurrent();
     if (this.store) {
       this.tablesCollectionFamily = this.tableMovementsProvider.getFamilyInitiated();
+      this.convertToStoreTables(this.store);
       this.closedDay = this.store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
     }
     // get data from firebase
@@ -95,18 +97,29 @@ export class RestoActivityPage {
         }
       });
       this.settingProvider.checkBillingPermission(mercadoPago.store_id);
-      events.subscribe('StoreUpdated', (store) => {
-        this.store = store;
-        this.closedDay = store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
-          this.firstInit = true;
-          this.freeTables = this.storeProvider.getFreeTables();
-          this.userProvider.getWaiters(this.store.id).subscribe(res => {
-            this.waiters = res;
-          });
-      });
+    });
+    events.subscribe('StoreUpdated', (store) => {
+      this.store = store;
+      this.convertToStoreTables(store);
+      this.closedDay = store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
+        this.firstInit = true;
+        this.freeTables = this.storeProvider.getFreeTables();
+        this.userProvider.getWaiters(this.store.id).subscribe(res => {
+          this.waiters = res;
+        });
     });
 
     // TODO report by most sale item
+  }
+
+  convertToStoreTables(store){
+    let newArray = [];
+    if(store.tables){
+      for(let table of store.tables){
+        newArray.push(table);
+      }
+    }
+    this.storeTables = newArray;
   }
 
   hide() {
@@ -482,8 +495,6 @@ export class RestoActivityPage {
   }
 
   selectTable(table) {
-    console.log(table);
-    console.log(this.selectedMovement);
     if(!(this.selectedMovement && this.selectedMovement.tableOpeningsDetails && this.selectedMovement.tableOpeningsDetails.length>0)){
       this.loadingOrders = true;
     }
