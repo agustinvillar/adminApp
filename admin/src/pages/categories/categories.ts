@@ -43,11 +43,15 @@ export class CategoriesPage {
 
       itemProvider.findByCategory(cat.categoryId, cat.storeId).subscribe(items => {
       count = items.length;
+      let activeItems = items.filter(function(item){
+        return item.isActive;
+      });
       cat.itemCount = count;
+      cat.itemActiveCount = activeItems.length;          
       if(cat.itemCount==0){
-      storeProvider.removeCategory(cat);
-      this.categoryStore = storeProvider.getCategories();
-      console.log("mis categories", this.categoryStore);
+        storeProvider.removeCategory(cat);
+        this.categoryStore = storeProvider.getCategories();
+        console.log("mis categories", this.categoryStore);
       }
      });
     }
