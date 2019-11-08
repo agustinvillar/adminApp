@@ -47,17 +47,23 @@ export class BookingPage {
 
   // show order modal
   viewBooking(booking) {
-    this.userProvider.getCustomer(booking.userId).take(1).subscribe( user => {
-      if(user.bookingAmount >1){
-        if(user.bookingNotAssisted){
-          user.bookingShowUpPercent =  100 -(user.bookingNotAssisted * 100 /user.bookingAmount);
-        }else{
-          user.bookingShowUpPercent = 100;
-        }
-      }
-      let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking, percent: user.bookingShowUpPercent});
+    if(booking.manualBooking){
+      let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking});
       modal.present();
-    });
+    }
+    else{
+      this.userProvider.getCustomer(booking.userId).take(1).subscribe( user => {
+        if(user.bookingAmount >1){
+          if(user.bookingNotAssisted){
+            user.bookingShowUpPercent =  100 -(user.bookingNotAssisted * 100 /user.bookingAmount);
+          }else{
+            user.bookingShowUpPercent = 100;
+          }
+        }
+        let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking, percent: user.bookingShowUpPercent});
+        modal.present();
+      });
+    }
   }
 
   viewManualBooking(booking){

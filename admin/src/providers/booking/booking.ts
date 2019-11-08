@@ -147,7 +147,7 @@ export class BookingProvider {
   }
 
   add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string,
-    manualBooking: boolean, userPhone: string, userEmail: string) {
+    manualBooking: boolean, userPhone: string, userEmail: string, userName: string) {
       let now = moment(moment(), 'YYYY-MM-DD HH:mm');
       let orders = [];
       let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
@@ -159,7 +159,7 @@ export class BookingProvider {
         try {
           this.occuppyTableTransaction(bookingDateHour, guestQuantity, store).then(res => {
             if (this.tableBook) {
-              resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, manualBooking, userPhone, userEmail));
+              resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, manualBooking, userPhone, userEmail, userName));
             }
           });
         } catch (err) {
@@ -246,7 +246,7 @@ export class BookingProvider {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
   }
   addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string
-    , manualBooking: boolean, userPhone: string, userEmail: string) {
+    , manualBooking: boolean, userPhone: string, userEmail: string, userName: string) {
     let orders = [];
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
     let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
@@ -280,7 +280,8 @@ export class BookingProvider {
         orders: orders,
         manualBooking: manualBooking,
         userPhone: userPhone,
-        userEmail: userEmail
+        userEmail: userEmail,
+        userName: userName
       });
     });
   }

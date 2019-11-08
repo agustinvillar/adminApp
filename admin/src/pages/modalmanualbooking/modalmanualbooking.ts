@@ -38,7 +38,7 @@ export class ModalmanualbookingPage {
   store: Store;
   hourText: string = "Seleccione un día para ver horarios";
   isOpen: boolean = true;
-  userId: string = '';
+  userName: string = '';
   userPhone: string = '';
   userEmail: string = '';
   myForm: FormGroup;
@@ -88,7 +88,7 @@ export class ModalmanualbookingPage {
 
 
     this.manualForm = formBuilder.group({
-      userId: new FormControl(this.userId, Validators.compose([Validators.required, Validators.minLength(4), Validators.maxLength(50), Validators.pattern('^[a-zA-Z]+$')])),
+      userName: new FormControl(this.userName, Validators.compose([Validators.required, Validators.minLength(4), Validators.maxLength(50), Validators.pattern('^[a-zA-Z]+$')])),
       userPhone: new FormControl(this.userPhone, Validators.compose([Validators.required, Validators.minLength(7), Validators.maxLength(9), Validators.pattern('^[0-9]+$')])),
       userEmail: new FormControl(this.userEmail, Validators.compose([Validators.pattern(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/)]))
     })
@@ -97,7 +97,7 @@ export class ModalmanualbookingPage {
   validateForm() {
     let controls = this.manualForm.controls;
     if (this.manualForm.valid) {
-      this.userId = controls.userId.value;
+      this.userName = controls.userName.value;
       this.userPhone = controls.userPhone.value;
       this.userEmail = controls.userEmail.value;
     }
@@ -325,7 +325,6 @@ export class ModalmanualbookingPage {
         Swal.close();
       });
     }
-    if (this.manualForm.valid) {
 
       Swal({
         title: 'Confirmar Reserva?',
@@ -347,59 +346,12 @@ export class ModalmanualbookingPage {
       let btn = document.getElementById("btnCreateBookingOk");
       btn.addEventListener("click", (e: Event) => {
         Swal.close();
-        this.manualForm.reset();
         this.createBookingTransaction(this.store, this.selectedHour);
       });
       let btn2 = document.getElementById("btnCreateBookingCancel");
       btn2.addEventListener("click", (e: Event) => {
         Swal.close();
       });
-    }
-    else {
-      let controls = this.manualForm.controls;
-      if (!controls.userId.valid) {
-        Swal({
-          type: 'info',
-          title: 'Nombre del Usuario no valido',
-          html: 'Por favor, ingrese un nombre de usuario válido' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
-        let btn3 = document.getElementById("btnGiveOptionsAccept");
-        btn3.addEventListener("click", (e: Event) => {
-          Swal.close();
-        });
-      }
-      else if (!controls.userPhone.valid) {
-        Swal({
-          type: 'info',
-          title: 'Teléfono no válido',
-          html: 'Por favor, ingrese un teléfono válido' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
-        let btn3 = document.getElementById("btnGiveOptionsAccept");
-        btn3.addEventListener("click", (e: Event) => {
-          Swal.close();
-        });
-      }
-      else if (!controls.userEmail.valid) {
-        Swal({
-          type: 'info',
-          title: 'Email no válido',
-          html: 'Por favor, ingrese un email válido' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
-        let btn3 = document.getElementById("btnGiveOptionsAccept");
-        btn3.addEventListener("click", (e: Event) => {
-          Swal.close();
-        });
-      }
-    }
   }
 
   setOpenHours(open, close) {
@@ -414,6 +366,13 @@ export class ModalmanualbookingPage {
 
   createBookingTransaction(store: Store, time) {
     // running the transaction
+    try{
+      this.validateForm();
+    }
+    catch (error){
+      console.log('error:', error);
+    }
+    console.log('Nombre', this.userName, 'Tel', this.userPhone, 'Mail', this.userEmail);
     this.bookingProvider.getBookingCalendarById(this.selectedCalendarRef.id).take(1).subscribe(cal => {
       this.bookingProvider.getNextDayCalendar(cal).take(1).subscribe(cal2 => {
         if (this.bookingProvider.getIfTimeFits(store, time, cal, cal2[0], false, true)) {
@@ -422,7 +381,7 @@ export class ModalmanualbookingPage {
               let miss = this.bookingProvider.getMissing();
               this.bookingProvider.bookingTransactionSingle(store, time, cal2[0].id, cal, cal2[0], miss, true).then(res => {
                 this.bookingProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
-                  '', true, this.userPhone, this.userEmail).then((x) => {
+                  '', true, this.userPhone, this.userEmail, this.userName).then((x) => {
                     Swal({
                       type: 'success',
                       title: 'Tu reserva fue creada exitosamente.',
@@ -460,7 +419,7 @@ export class ModalmanualbookingPage {
           } else {
             this.bookingProvider.bookingTransactionSingle(store, time, this.selectedCalendarRef.id, cal, cal2[0], false, true).then(res => {
               this.bookingProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
-                '', true, this.userPhone, this.userEmail).then((x) => {
+                '', true, this.userPhone, this.userEmail, this.userName).then((x) => {
                   Swal({
                     type: 'success',
                     title: 'Tu reserva fue creada exitosamente.',
