@@ -15,6 +15,7 @@ import { GeneralProvider } from '../API/general/general';
 */
 @Injectable()
 export class CommonCodeProvider {
+  private endDate;
 
 
   constructor(public afs: AngularFirestore, public bookingProvider: BookingProvider, 
@@ -39,6 +40,7 @@ export class CommonCodeProvider {
       return false;
     }
     if (store.open24Hours) {
+      this.endDate =  moment(moment(), 'YYYY-MM-DD HH:mm').add(1, "day");
       return true;
     }
     if (open && closes) {
@@ -50,9 +52,21 @@ export class CommonCodeProvider {
         endTime.add(1, "day");
       }
       let currentTime = moment(currentTimeString, "HH:mm");
-      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
+      if (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime)){
+        debugger;
+        this.endDate = endTime;
+        return true;
+      }
     }
     return false;
+  }
+
+  resetEndDate(){
+    this.endDate = null;
+  }
+
+  getEndDate(){
+    return this.endDate;
   }
 
   checkifCurrentTimeIsBeforeRestaurantMarginTime(store) {
