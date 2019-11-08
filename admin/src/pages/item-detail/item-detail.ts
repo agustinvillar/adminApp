@@ -83,7 +83,7 @@ export class ItemDetailPage {
   ionViewDidEnter() {
     this.navBar.backButtonClick = () => {
       Swal({
-        type: 'info',
+        type: 'warning',
         title: '¡Atención!',
         html: '<div class="swalButtonContainer">'
           + '<h6>Si regresa los cambios no se guardarán.</h6>'
