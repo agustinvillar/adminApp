@@ -151,7 +151,6 @@ export class TableMovementsProvider {
     });
   }
   getTableMovementsFromFamily(tableOpeningFamily: TableOpeningFamily) {
-    tableOpeningFamily.tableOpeningsDetails = [];
     let tempArray = [];
     this.index = 0;
     for (var i = 0; i < tableOpeningFamily.tableOpenings.length; i++) {
@@ -162,9 +161,10 @@ export class TableMovementsProvider {
         this.index = 0;
         to.orders = [];
         this.orderProvider.getOrdersForTable(tableOp, to).then(nTo => {
-          tableOpeningFamily.tableOpeningsDetails.push(nTo);
+          tempArray.push(nTo);
           this.index++;
           if (this.index == tableOpeningFamily.tableOpenings.length) {
+            tableOpeningFamily.tableOpeningsDetails = tempArray;
             this.events.publish("GotAllTableMovementsFromFamily", tableOpeningFamily);
           }
         });
@@ -222,23 +222,21 @@ export class TableMovementsProvider {
   }
 
   async closeTableOpening(tableOpening: TableOpening, store: Store, tableOpeningFamily: TableOpeningFamily) {
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
+    let now = moment(moment(), 'YYYY-MM-DD HH:mm');
+    let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    tableOpening.closed = true;
+    tableOpening.closedAt = closedAt;
+    let data = JSON.parse(JSON.stringify(tableOpening));
+    return this.afs.doc('tableOpenings/' + tableOpening.id).update(data).then((res) => {
       let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-      tableOpening.closed = true;
-      tableOpening.closedAt = closedAt;
-      let data = JSON.parse(JSON.stringify(tableOpening));
-      return this.afs.doc('tableOpenings/' + tableOpening.id).update(data).then((res) => {
-        let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-        tableOpeningFamily.closedAt = closedAt;
-        tableOpeningFamily.closed = true;
-        return this.generalProvider.getServerIncremental().then(time => {
-          tableOpeningFamily.updatedAt = time;
-          let data = JSON.parse(JSON.stringify(tableOpeningFamily));
-          return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
-        });
-      })
-    });
+      tableOpeningFamily.closedAt = closedAt;
+      tableOpeningFamily.closed = true;
+      return this.generalProvider.getServerIncremental().then(time => {
+        tableOpeningFamily.updatedAt = time;
+        let data = JSON.parse(JSON.stringify(tableOpeningFamily));
+        return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
+      });
+    })
   }
 
 }

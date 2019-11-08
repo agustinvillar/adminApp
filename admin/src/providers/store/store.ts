@@ -61,7 +61,11 @@ export class StoreProvider {
     });
     this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
       store.id = storeId;
+      console.log(store);
       this.setCurrent(store);
+      // this.getStore2(storeId).then(res=>{
+      //   console.log("THIS IS THE RESULT OF EXPERIMENT 2", res);
+      // })
       this.events.publish('StoreUpdated', store);
       //   if (isSuperUser){
       //     let alert = this.alertCtrl.create({
@@ -71,6 +75,19 @@ export class StoreProvider {
       //     });
       //     alert.present();
       // }
+    });
+  }
+
+  getStore(id){
+    let store;
+    const db = firebase.firestore();
+    const doc = db.collection('stores').doc(id);
+    return new Promise((resolve, reject) => {
+      doc.get().then(doc => {
+        store = doc.data();
+        store.id = doc.id;
+        resolve(store);
+      });
     });
   }
 
@@ -242,7 +259,7 @@ export class StoreProvider {
     });
   }
   
-  updateTableNotification(store: Store, tableNum: number) {
+  updateTableNotification(store: Store, tableNum: number,incre) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -250,19 +267,12 @@ export class StoreProvider {
         .then(doc => {
           let store = doc.data();
           store.tables[tableNum - 1].notification = false;
-          return this.generalProvider.getServerIncremental().then(time => {
             t.update(documentReference.ref, {
-              updatedAt: time,
+              updatedAt: incre,
               tables: store.tables,
             });
-          });
         });
-    }).then(res => {
-
-    },
-      err => {
-        throw err;
-      });
+    });
   }
 
   updateCategoryStore(store: Store) {

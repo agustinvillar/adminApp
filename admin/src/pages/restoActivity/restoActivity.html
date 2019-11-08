@@ -20,7 +20,7 @@
 
   <div class="square-container" *ngIf="store && tablesCollectionFamily">
     <div *ngIf="closedDay">
-        <div [attr.id]="i" class="square" (click)="selectTable(table)" *ngFor="let table of store.tables, let i = index">
+        <div [attr.id]="i" class="square" (click)="selectTable(table)" *ngFor="let table of storeTables, let i = index">
             <!-- Table is not selected -->
             <!-- busy but no movement -->
             <div class="content BusyNoMove"
@@ -187,7 +187,8 @@
             </ion-item>
 
       </div>
-      <div *ngIf="(!selectedMovement.tableOpeningsDetails || selectedMovement.tableOpeningsDetails.length == 0 || !selectedOrderArray || selectedOrderArray.length==0) && !loadingOrders ">
+      <div *ngIf="!loadingOrders && (!selectedMovement.tableOpeningsDetails || selectedMovement.tableOpeningsDetails.length==0)
+       ">
           <ion-item>
               <span ion-text color="primary">No hay ordenes aun</span> 
           </ion-item>
