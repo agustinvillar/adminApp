@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { Component, ViewChild } from '@angular/core';
+import { NavController, NavParams, Navbar } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import { ItemProvider } from "../../providers/item/item";
 import { StoreProvider } from "../../providers/store/store";
@@ -8,6 +8,7 @@ import { NewCategory } from "../../models/newCategory";
 import { CategoryStore } from "../../models/categoryStore";
 import * as firebase from 'firebase'
 import { Promotion } from '../../models/promotion';
+import { CategoriesPage } from '../categories/categories';
 import Swal from 'sweetalert2';
 import moment from 'moment';
 
@@ -16,6 +17,7 @@ import moment from 'moment';
   templateUrl: 'item-detail.html',
 })
 export class ItemDetailPage {
+  @ViewChild(Navbar) navBar: Navbar;
   isEditing = false;
   item: Item;
   categoryStore: CategoryStore;
@@ -79,6 +81,40 @@ export class ItemDetailPage {
     if (this.isEditing || this.isFromCategoryCreated) {
       this.itemForm.removeControl('category');
     }
+  }
+
+  // nav back button action
+  ionViewDidEnter() {
+    this.navBar.backButtonClick = () => {
+      Swal({
+        type: 'warning',
+        title: '¡Atención!',
+        html: '<div class="swalButtonContainer">'
+          + '<h6>Si regresa los cambios no se guardarán.</h6>'
+          + '<button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' 
+          + 'Confirmar' + '</button>'
+          + '<button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' 
+          + 'Cancelar' + '</button>'
+          + '</div>'
+          ,
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+
+      let btn = document.getElementById("btnGiveOptionsAccept");
+      btn.addEventListener("click", (e: Event) => {    
+        if (this.isEditing) {
+          this.nav.setRoot( CategoriesPage )
+        } else {
+          this.nav.pop();
+        }   
+        Swal.close();
+      });
+      let btn2 = document.getElementById("btnGiveOptionsCancel");
+      btn2.addEventListener("click", (e: Event) =>{
+        Swal.close();
+      });
+    };
   }
 
   // choose file for upload
