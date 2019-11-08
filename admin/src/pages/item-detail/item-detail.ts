@@ -10,6 +10,7 @@ import * as firebase from 'firebase'
 import { Promotion } from '../../models/promotion';
 import Swal from 'sweetalert2';
 import moment from 'moment';
+import { IonicSelectableComponent } from 'ionic-selectable';
 
 @Component({
   selector: 'page-item-detail',
@@ -70,6 +71,16 @@ export class ItemDetailPage {
          this.categoryStore = this.storeProvider.defaultcategoryStore;
       }
       this.totalCategories = navParams.get('categorys');
+      this.totalCategories.sort(function (a,b){
+        if(a.name > b.name){
+          return 1;
+        }
+        if(a.name < b.name){
+          return -1;
+        }
+        return 0;
+      });
+      console.log('totalCategories', this.totalCategories);
     }
 
     if (this.isEditing || this.isFromCategoryCreated) {
@@ -274,8 +285,9 @@ export class ItemDetailPage {
     } else {
       if (!this.isFromCategoryCreated) {
         if(this.itemForm.valid){
-          let catAux = this.getCategoryPhotoByName(this.item.category);
-          this.categoryStore.name = this.item.category;
+          let catname: any = this.item.category;
+          let catAux = this.getCategoryPhotoByName(catname.name);
+          this.categoryStore.name = catname.name;
           this.categoryStore.itemCount = 1;
           this.categoryStore.categoryId = catAux.id;
           this.categoryStore.thumbnail = catAux.photo;
@@ -334,7 +346,10 @@ export class ItemDetailPage {
   removeOption(index) {
     this.item.variations.splice(index, 1);
   }
-
+  categoryChange(event: {
+    component: IonicSelectableComponent,
+    value: any
+  }){}
   getCategoryPhotoByName(catName) {
     let resultAux = this.totalCategories[0];
     this.totalCategories.forEach(function (value) {

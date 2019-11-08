@@ -31,6 +31,7 @@ export class CategoriesPage {
               public itemProvider: ItemProvider,
               public storeProvider: StoreProvider, 
               public settingProvider : SettingProvider) {
+                console.log('categorias', this.categoryStore);
     // categoryProvider.all().subscribe(cats => {
     //   this.categories = cats;
     // });
@@ -40,7 +41,7 @@ export class CategoriesPage {
     this.categoryStore = storeProvider.getCategories();
     for(let cat of this.categoryStore){
       var count = 0;
-
+      console.log('categorias', this.categoryStore);
       itemProvider.findByCategory(cat.categoryId, cat.storeId).subscribe(items => {
       count = items.length;
       cat.itemCount = count;
