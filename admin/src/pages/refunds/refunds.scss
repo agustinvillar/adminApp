@@ -7,4 +7,18 @@ page-refunds {
   .ngx-pagination {
     font-size: 15px;
   }
+
+  .approved {
+    background-color: green;
+    color: white;
+    padding: 10px;
+    border-radius: 5px;
+  }
+
+  .refunded {
+    background-color: cornflowerblue;
+    color: white;
+    padding: 10px;
+    border-radius: 5px;
+  }
 }

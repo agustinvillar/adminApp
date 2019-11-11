@@ -16,33 +16,33 @@ export class GeneralProvider {
   private dontShowServerDate = false;
 
 
-  constructor(private http: HttpClient, public events: Events, public settingsProvider:SettingProvider) {
-    this.testingEnvironment= this.settingsProvider.getTestingEnvironment();
+  constructor(private http: HttpClient, public events: Events, public settingsProvider: SettingProvider) {
+    this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
   }
 
   getServerIncremental() {
     return new Promise<any>((resolve, reject) => {
-      if(this.testingEnvironment && this.dontShowServerDate){
+      if (this.testingEnvironment && this.dontShowServerDate) {
         resolve(Date.now);
-      }else{
-      this.http.post('http://menooapi.us-east-1.elasticbeanstalk.com/api/Utils/Incremental', '').subscribe(time => {
-        resolve(time);
-      }, error => {
-        reject(error);
-      });
-    }
+      } else {
+        this.http.post('https://francisgerman.club/api/Utils/Incremental', '').subscribe(time => {
+          resolve(time);
+        }, error => {
+          reject(error);
+        });
+      }
     });
-}
+  }
 
   getServerTime() {
-    if(this.testingEnvironment && this.dontShowServerDate ){
+    if (this.testingEnvironment && this.dontShowServerDate) {
       return new Promise<any>((resolve, reject) => {
         resolve(moment())
       });
-    }else{
-      const url = 'http://menooapi.us-east-1.elasticbeanstalk.com/api/Utils/Date';
+    } else {
+      const url = 'https://francisgerman.club/api/Utils/Date';
       const options = {
-          headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
       };
       return this.http.get(url, options).toPromise();
     }
