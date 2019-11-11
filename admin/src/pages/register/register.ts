@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { Component, ViewChild } from '@angular/core';
+import { NavController, NavParams, Navbar } from 'ionic-angular';
 import { HomePage } from "../home/home";
 import { LoginPage } from "../login/login";
 import { UserProvider } from "../../providers/user/user";
@@ -25,6 +25,7 @@ import Swal from 'sweetalert2';
   templateUrl: 'register.html',
 })
 export class RegisterPage {
+  @ViewChild(Navbar) navBar: Navbar;
   storeName: string;
   email: string;
   password: string;
@@ -89,6 +90,36 @@ export class RegisterPage {
     }
 
     this.photo = "../../assets/img/default-thumbnail.jpg";
+  }
+
+  // nav back button action
+  ionViewDidEnter() {
+    this.navBar.backButtonClick = () => {
+      Swal({
+        type: 'warning',
+        title: '¡Atención!',
+        html: '<div class="swalButtonContainer">'
+          + '<h6>Si regresa los cambios no se guardarán.</h6>'
+          + '<button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' 
+          + 'Confirmar' + '</button>'
+          + '<button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' 
+          + 'Cancelar' + '</button>'
+          + '</div>'
+          ,
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+
+      let btn = document.getElementById("btnGiveOptionsAccept");
+      btn.addEventListener("click", (e: Event) => {    
+        this.nav.pop();
+        Swal.close();
+      });
+      let btn2 = document.getElementById("btnGiveOptionsCancel");
+      btn2.addEventListener("click", (e: Event) =>{
+        Swal.close();
+      });
+    };
   }
 
   isControlOk(name: string, typeError: string) {

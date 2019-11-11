@@ -8,9 +8,13 @@ import moment from 'moment';
 import { Events } from 'ionic-angular';
 import firebase from 'firebase';
 import { ClosedDay } from '../../models/closedDay';
+import { TakeAwayOpening } from '../../models/takeAwayOpening';
+import { querystring } from '@firebase/util';
 import { SoundsProvider } from '../sounds/sounds';
 import { Table } from '../../models/table';
 import { GeneralProvider } from '../API/general/general';
+import Recta from 'recta';
+import { Customer } from '../../models/customer';
 /*
  Generated class for the OrderProvider provider.
 
@@ -23,17 +27,18 @@ export class BookingProvider {
   private bookings: Array<Bookings>;
   private bookingCollection: AngularFirestoreCollection<Bookings>;
   private storeId: string;
+  private customer: any;
   private firstArrayLenght: number;
   private intervals: Array<BookingIntervals>;
   private timeFitsSplit: boolean;
   private missing: number;
   private tableArrays: number[];
   private openDays: Array<any>;
+  private store: Store;
   private tableBook: Table;
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
     public generalProvider: GeneralProvider) {
-
   }
 
   // find orders by userId, sort by created time
@@ -48,6 +53,20 @@ export class BookingProvider {
     this.getLastUpdated().subscribe(newBook => {
       if (newBook && newBook.length > 0) {
         let book = newBook[0];
+        this.getCustomerByIdFromBooking(book.userId).subscribe(cus =>{
+          this.customer = cus;
+        });
+        this.get(book.store.id).subscribe(store =>{
+          this.store = store;
+        });
+        if(book.printed == undefined || book.printed == false){
+          if(this.store){
+            if(this.store.allowPrinting){
+              this.printBookings(book);
+              this.update(book.id, true);
+            }
+          }
+        }
         if (this.bookings) {
           this.bookings = this.bookings.filter((boo) => {
             return boo.id != book.id;
@@ -123,10 +142,13 @@ export class BookingProvider {
       });
   }
 
+  getCustomerByIdFromBooking(id){
+    return this.afs.doc<Customer>('customers/' + id).valueChanges();
+  }
+
   add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string,
-    manualBooking: boolean, userPhone: string, userEmail: string) {
-    return this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
+    manualBooking: boolean, userPhone: string, userEmail: string, userName: string) {
+      let now = moment(moment(), 'YYYY-MM-DD HH:mm');
       let orders = [];
       let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
       let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
@@ -137,14 +159,13 @@ export class BookingProvider {
         try {
           this.occuppyTableTransaction(bookingDateHour, guestQuantity, store).then(res => {
             if (this.tableBook) {
-              resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, manualBooking, userPhone, userEmail, time));
+              resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, manualBooking, userPhone, userEmail, userName));
             }
           });
         } catch (err) {
           reject(err);
         }
       });
-    });
   }
 
   freeTableTransaction(date, tableNum, store: Store) {
@@ -221,13 +242,15 @@ export class BookingProvider {
       return false;
     }
   }
-
+  get(id: string) {
+    return this.afs.doc<Store>('stores/' + id).valueChanges();
+  }
   addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string
-    , manualBooking: boolean, userPhone: string, userEmail: string, now) {
+    , manualBooking: boolean, userPhone: string, userEmail: string, userName: string) {
     let orders = [];
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
     let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
-    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    let createdAt = moment(moment().format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     return this.generalProvider.getServerIncremental().then(time => {
       return this.afs.collection<Bookings>('bookings').add({
         userId: "",
@@ -257,7 +280,8 @@ export class BookingProvider {
         orders: orders,
         manualBooking: manualBooking,
         userPhone: userPhone,
-        userEmail: userEmail
+        userEmail: userEmail,
+        userName: userName
       });
     });
   }
@@ -274,14 +298,24 @@ export class BookingProvider {
       });
   }
 
-  confirmBooking(bookingId, tableId) {
-    return this.generalProvider.getServerIncremental().then(time => {
+  getTakeAwaysForDay(date){
+    return this.afs.collection<TakeAwayOpening>('takeAwayOpenings',
+    ref => ref.where('store.id', '==', this.storeId).where('createdAt', '==', JSON.parse(JSON.stringify(date))))
+    .snapshotChanges().map(actions =>{
+      return actions.map(a =>{
+        const data = a.payload.doc.data() as TakeAwayOpening;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
+  confirmBooking(bookingId, tableId, time) {
+  
       return this.afs.doc('bookings/' + bookingId).update({
         bookingState: 'aceptada',
         tableNumber: Number(tableId),
         updatedAt: time,
       });
-    });
   }
 
   //TODO:: Esto no puede ser asi... tiene que ser un estado "eliminada", que filtre por eso... se ve luego
@@ -453,8 +487,8 @@ export class BookingProvider {
     }
     return -1;
   }
-  getAllFutureBookingsForStore(storeId, time) {
-    let now = moment(time, 'YYYY-MM-DD HH:mm');
+  getAllFutureBookingsForStore(storeId) {
+    let now = moment(moment(), 'YYYY-MM-DD HH:mm');
     return this.afs.collection<Bookings>('bookings',
       ref => ref.where('store.id', '==', storeId).where('bookingState', '==', ('creada' || 'aceptada')).where('bookingDate', '>', now.format("YYYY-MM-DD")).orderBy('bookingDate', 'desc')).snapshotChanges().map(actions => {
         return actions.map(a => {
@@ -472,8 +506,7 @@ export class BookingProvider {
     let flag = false;
     let batch;;
     let doc;
-    this.generalProvider.getServerTime().then(time => {
-      this.getAllFutureBookingsForStore(store.id, time).take(1).subscribe(res => {
+      this.getAllFutureBookingsForStore(store.id).take(1).subscribe(res => {
         let i = 0;
         batch = firebase.firestore().batch();
         if (res && res.length > 0) {
@@ -485,7 +518,7 @@ export class BookingProvider {
               this.getBookingCalendarForDay(store.id, day, month, book.guestQuantity).take(1).subscribe(myBook => {
                 let cal = myBook[0];
                 if (myBook != undefined && myBook.length > 0) {
-                  this.getNextDayCalendar(cal, time).take(1).subscribe(cal2 => {
+                  this.getNextDayCalendar(cal).take(1).subscribe(cal2 => {
                     batch = firebase.firestore().batch();
                     let cal2res;
                     if (cal2[0]) {
@@ -576,7 +609,6 @@ export class BookingProvider {
           batch.commit();
         }
       });
-    });
   }
   getAll(storeId, ret) {
     let book;
@@ -594,6 +626,57 @@ export class BookingProvider {
       });
     });
   }
+
+  getAllFutureTakeAways(storeId: string, tak){
+    let takeaw;
+    const db = firebase.firestore();
+    const collection = db.collection('takeAwayOpenings');
+    let query = collection.where('storeId', '==', storeId);
+    return new Promise((resolve, reject) =>{
+      query.get().then(snapshot =>{
+        snapshot.forEach(doc =>{
+          takeaw = doc.data();
+          takeaw.id = doc.id;
+          tak.push(takeaw);
+        });
+        resolve(tak);
+      });
+    });
+  }
+
+  getAllFutureBookings(storeId, bok){
+    let booking;
+    const db = firebase.firestore();
+    const collection = db.collection('bookings');
+    let query = collection.where('store.id', '==', storeId ).where('bookingState', '==', 'aceptada');
+    return new Promise((resolve,reject) =>{
+      query.get().then(snapshot =>{
+        snapshot.forEach(doc =>{
+          booking = doc.data();
+          booking.id = doc.id;
+          bok.push(booking);
+        });
+        resolve(bok);
+      })
+    })
+  }
+
+  getNotAcceptedBookings(storeId, book){
+    let bookingN;
+    const db = firebase.firestore();
+    const collection = db.collection('bookings');
+    let query = collection.where('store.id', '==', storeId).where('bookingState', '==', 'creada');
+    return new Promise((resolve, reject) =>{
+      query.get().then(snapshot =>{
+        snapshot.forEach(doc =>{
+          bookingN = doc.data();
+          bookingN.id = doc.id;
+          book.push(bookingN);
+        });
+        resolve(book);
+      });
+    });
+  }
   generateIntervalsForStore(store: Store) {
     let bookings = new Array<BookingsCalendar>();
     this.getAll(store.id, bookings).then(res => {
@@ -605,11 +688,10 @@ export class BookingProvider {
       batch.commit()
         .then(res => {
           this.calculateIntervals(store);
-          this.generalProvider.getServerTime().then(time => {
-          batch = this.executeBatch(store, 0, true, 1, time);
+          batch = this.executeBatch(store, 0, true, 1);
           batch.commit()
             .then(res => {
-              batch = this.executeBatch(store, 1, false, 1, time);
+              batch = this.executeBatch(store, 1, false, 1);
               batch.commit()
                 .then(res => {
                   console.log("UPDATING BOOKS WITH CALENDAR");
@@ -618,11 +700,10 @@ export class BookingProvider {
             }, err => console.error(err));
           });
         }, err => console.error(err));
-    });
   }
 
-  calculateOpenDays(store: Store, int, time) {
-      let today = moment(time, 'YYYY-MM-DD HH:mm');
+  calculateOpenDays(store: Store, int) {
+      let today = moment(moment(), 'YYYY-MM-DD HH:mm');
       let year = today.year();
       let month = today.month() + 1 + int;
       if (month == 13) {
@@ -662,10 +743,15 @@ export class BookingProvider {
       }
     }
   }
-
-  executeBatch(store: Store, int, firstRun, entry, time) {
+  update(bookingId, printed: boolean) {
+    return this.afs.doc<Bookings>('bookings/' + bookingId).update({
+      printed: printed,
+      updatedAt: Date.now(),
+  });
+}
+  executeBatch(store: Store, int, firstRun, entry) {
     let batch = firebase.firestore().batch();
-    this.calculateOpenDays(store, int, time);
+    this.calculateOpenDays(store, int);
     for (var i = 1; i < this.tableArrays.length; i++) {
       firstRun = true;
       if (this.tableArrays[i] && this.tableArrays[i] != 0) {
@@ -800,10 +886,10 @@ export class BookingProvider {
   getBookingCalendarById(id) {
     return this.afs.doc('bookingsCalendar/' + id).valueChanges();
   }
-  getNextDayCalendar(cal: BookingsCalendar, time) {
+  getNextDayCalendar(cal: BookingsCalendar) {
     let month = cal.month;
     let day = cal.day;
-    let today = moment(time, 'YYYY-MM-DD HH:mm');
+    let today = moment(moment(), 'YYYY-MM-DD HH:mm');
     let currentYear = today.year();
     let currentMonth = today.month();
     if (month < currentMonth) currentYear++;
@@ -853,6 +939,53 @@ export class BookingProvider {
           }
         });
     });
+  }
+  printBookings(book){
+    let customer = this.customer;
+    let bookdate = moment(book.bookingDate).format('DD-MM-YYYY HH:mm:ss')
+        if(book.bookingState == 'creada' || book.bookingState == undefined){
+          let printer = new Recta(this.store.printHostNumber, '1811');
+            printer.open().then(function (){
+              printer.align('center')
+              .bold(true)
+              .text('Reserva Creada')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .bold(true)
+              .text('Fecha de Reserva: ' + bookdate)
+              .bold(false)
+              .underline(false)
+              .text('Fecha de Creacion: ' + book.createdAt)
+              .bold(false)
+              .underline(false)
+              .text('Numero de Reserva: ' + book.bookingNumber)
+              .underline(false)
+              .bold(true)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('Nombre de Usuario: ' + customer.name)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .text('')
+              .underline(false)
+              .cut()
+              .print()
+            });
+        }
   }
 
 }

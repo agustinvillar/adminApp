@@ -281,6 +281,12 @@ input[type="file"] {
 .button-border {
   border: 1px solid color($colors, border-color);
 }
+.customToast{
+  margin-left: 300px !important;
+  .toast-container{
+    background-color: #F14C14 !important
+  }
+}
 
 // hide burger button in split pane mode
 @media screen and (min-width: map-get($grid-breakpoints, md)){

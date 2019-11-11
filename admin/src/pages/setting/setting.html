@@ -120,6 +120,14 @@
                   <ion-label stacked>DelySoft</ion-label>
                   <ion-toggle formControlName="softIntegration"></ion-toggle>
                 </ion-item>
+                <ion-item>
+                  <ion-label stacked>Imprimir ordenes y reservas</ion-label>
+                  <ion-toggle formControlName="allowPrinting"></ion-toggle>
+                </ion-item>
+                <ion-item>
+                  <ion-label stacked>Numero de Impresión</ion-label>
+                  <ion-input disabled="{{ restaurant.allowPrinting == false }}" placeholder="Nro de Host" formControlName="printHostNumber"></ion-input>
+                </ion-item>
             <ion-item>
               <ion-label stacked>Es Restaurante</ion-label>
               <ion-toggle formControlName="isResto"></ion-toggle>
@@ -249,7 +257,7 @@
           <ion-card-content>
             <ion-item>
               <ion-label stacked>Abierto las 24 Horas</ion-label>
-              <ion-toggle formControlName="open24Hours" (ionChange)="toogleTime();"></ion-toggle>
+              <ion-toggle formControlName="open24Hours" (ionChange)="toggleTime();"></ion-toggle>
             </ion-item>
             <ion-item *ngIf="!settingsForm.controls.open24Hours.value">
               <ion-label stacked>Hora apertura</ion-label>

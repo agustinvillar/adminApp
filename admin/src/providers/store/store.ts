@@ -30,6 +30,7 @@ export class StoreProvider {
   defaultcategoryStore: CategoryStore = {
     categoryId: '',
     itemCount: 0,
+    itemActiveCount: 0,
     name: '',
     promotions: [],
     storeId: '',
@@ -61,7 +62,11 @@ export class StoreProvider {
     });
     this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
       store.id = storeId;
+      console.log(store);
       this.setCurrent(store);
+      // this.getStore2(storeId).then(res=>{
+      //   console.log("THIS IS THE RESULT OF EXPERIMENT 2", res);
+      // })
       this.events.publish('StoreUpdated', store);
       //   if (isSuperUser){
       //     let alert = this.alertCtrl.create({
@@ -71,6 +76,19 @@ export class StoreProvider {
       //     });
       //     alert.present();
       // }
+    });
+  }
+
+  getStore(id){
+    let store;
+    const db = firebase.firestore();
+    const doc = db.collection('stores').doc(id);
+    return new Promise((resolve, reject) => {
+      doc.get().then(doc => {
+        store = doc.data();
+        store.id = doc.id;
+        resolve(store);
+      });
     });
   }
 
@@ -242,7 +260,7 @@ export class StoreProvider {
     });
   }
   
-  updateTableNotification(store: Store, tableNum: number) {
+  updateTableNotification(store: Store, tableNum: number,incre) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -250,19 +268,12 @@ export class StoreProvider {
         .then(doc => {
           let store = doc.data();
           store.tables[tableNum - 1].notification = false;
-          return this.generalProvider.getServerIncremental().then(time => {
             t.update(documentReference.ref, {
-              updatedAt: time,
+              updatedAt: incre,
               tables: store.tables,
             });
-          });
         });
-    }).then(res => {
-
-    },
-      err => {
-        throw err;
-      });
+    });
   }
 
   updateCategoryStore(store: Store) {
@@ -335,5 +346,53 @@ export class StoreProvider {
 
   get(id: string) {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
+  }
+  
+
+  /* 
+  SCRIPT
+  UPDATE 'isActive = true' a todos los items
+  UPDATE 'itemActiveCount = itemCount' a todas las categoryStore de todas las stores
+  */
+  isActiveBatchUpdate() {
+    console.log('--------- START BATCH UPDATE isActive ------------')
+    
+    console.log('--------- START items update ------------')
+    firebase.firestore().collection('items').get().then(resp => {
+      let batch = this.afs.firestore.batch();
+      
+      resp.docs.forEach(userDocRef => {
+        batch.update(userDocRef.ref, {'isActive': true});
+      })
+      batch.commit().catch(err => console.error(err));
+      
+    })
+    console.log('--------- END items update ------------')
+
+    console.log('--------- START categoryStores update ------------')
+    firebase.firestore().collection('stores').get().then(resp => {
+      let batch = this.afs.firestore.batch();
+      
+      resp.docs.forEach(userDocRef => {
+        if (userDocRef.data().categoryStore !== undefined) {
+          let store;
+          let storeId = userDocRef.data().id;
+          this.get(storeId).take(1).subscribe(st => {
+            store = st;
+            if (store !== null) {
+              store.categoryStore.forEach(category => {
+                if (Object.prototype.toString.call(category) === '[object Object]') {
+                  category.itemActiveCount = category.itemCount;
+                }
+              })
+              this.updateCategoryStore(store);
+            }
+          });
+        }
+      })
+    })
+    console.log('--------- END categoryStores update ------------')
+
+    console.log('--------- END BATCH UPDATE isActive ------------')
   }
 }

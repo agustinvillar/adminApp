@@ -15,6 +15,7 @@ import { GeneralProvider } from '../API/general/general';
 */
 @Injectable()
 export class CommonCodeProvider {
+  private endDate;
 
 
   constructor(public afs: AngularFirestore, public bookingProvider: BookingProvider, 
@@ -22,8 +23,8 @@ export class CommonCodeProvider {
 
   }
 
-  checkIfTodayIsClosedDayCalendar(store, time) {
-    let now =  moment(time, 'YYYY-MM-DD HH:mm');
+  checkIfTodayIsClosedDayCalendar(store) {
+    let now =  moment(moment(), 'YYYY-MM-DD HH:mm');
     if (store.closedDays && store.closedDays.length != 0) {
       for (let mom of store.closedDays) {
         if (now.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")) {
@@ -34,15 +35,16 @@ export class CommonCodeProvider {
     return true;
   }
 
-  storeIsOpen(open, closes, store, time) {
-    if (!store.availability || !this.checkIfTodayIsClosedDayCalendar(store, time)) {
+  storeIsOpen(open, closes, store) {
+    if (!store.availability || !this.checkIfTodayIsClosedDayCalendar(store)) {
       return false;
     }
     if (store.open24Hours) {
+      this.endDate =  moment(moment(), 'YYYY-MM-DD HH:mm').add(1, "day");
       return true;
     }
     if (open && closes) {
-      let now =  moment(time, 'YYYY-MM-DD HH:mm');
+      let now =  moment(moment(), 'YYYY-MM-DD HH:mm');
       let currentTimeString = moment(now.format(), moment.ISO_8601).format("HH:mm");
       let beginningTime = moment(open, "HH:mm");
       let endTime = moment(closes, "HH:mm");
@@ -50,9 +52,21 @@ export class CommonCodeProvider {
         endTime.add(1, "day");
       }
       let currentTime = moment(currentTimeString, "HH:mm");
-      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
+      if (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime)){
+        debugger;
+        this.endDate = endTime;
+        return true;
+      }
     }
     return false;
+  }
+
+  resetEndDate(){
+    this.endDate = null;
+  }
+
+  getEndDate(){
+    return this.endDate;
   }
 
   checkifCurrentTimeIsBeforeRestaurantMarginTime(store) {
@@ -88,14 +102,13 @@ export class CommonCodeProvider {
     return (resultOpen > 0 && resultEnd > 0) || (resultOpen2 > 0 && resultEnd2 > 0);
   }
 
-  occuppyTransaction(pstore, tableNum, tableNum2, busy) {
+  occuppyTransaction(pstore, tableNum, tableNum2, busy, incremental) {
     const documentReference = this.afs.doc<Store>('stores/' + pstore.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-
           if (tableNum2) {
             store.tables[tableNum - 1].isBusy = busy;
             store.tables[tableNum - 1].hasMovement = busy;
@@ -107,19 +120,12 @@ export class CommonCodeProvider {
             store.tables[tableNum - 1].isBusy = busy;
             store.tables[tableNum - 1].hasMovement = false;
           }
-          return this.generalProvider.getServerIncremental().then(time => {
             t.update(documentReference.ref, {
-              updatedAt: time,
+              updatedAt: incremental,
               tables: store.tables,
             });
-          });
         });
-    }).then(res => {
-
-    },
-      err => {
-        throw err;
-      });
+    });
   }
 
 

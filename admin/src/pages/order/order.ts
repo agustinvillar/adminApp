@@ -9,6 +9,7 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import { mercadoPago } from '../../app/app.module';
 import * as Enums from '../../app/enums';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 
 /*
@@ -52,7 +53,8 @@ export class OrderPage {
 
   constructor(public nav: NavController, public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events, public settingProvider: SettingProvider) {
+    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,
+    public settingProvider: SettingProvider, public generalProvider: GeneralProvider) {
 
     this.taChange = false;
     this.filteredOrderListPend = new Array<Order>();
@@ -74,8 +76,17 @@ export class OrderPage {
     this.badgeBook = noti.orderBook;
     this.badgeTa = noti.orderTa;
     this.badgeTo = noti.orderTo;
-
+    this.events.subscribe("gotOrders", () => {
+      this.orders = this.orderProvider.getOrdersMemory();
+      this.init();
+    })
     this.orders = this.orderProvider.getOrdersMemory();
+    if (this.orders) {
+      this.init();
+    }
+  }
+
+  init() {
     this.generateSortedOrderListsResto();
     this.subscribeToUpdated();
     this.emptyPrep = this.filteredOrderListPrep.length == 0;
@@ -86,54 +97,56 @@ export class OrderPage {
     this.emptyServTA = this.filteredOrderListServTA.length == 0;
     this.emptyCancTA = this.filteredOrderListCancTA.length == 0;
 
-    dragulaService.dropModel().subscribe((value) => {
-      let id = value.item.id;
-      this.emptyPrep = false;
-      this.filteredOrderListPrep.length;
-      if (value.target.id == "Prep") {
-        this.orderProvider.updateStatus(id, 'preparando');
+    this.dragulaService.dropModel().subscribe((value) => {
+      this.generalProvider.getServerIncremental().then(inc => {
+        let id = value.item.id;
         this.emptyPrep = false;
-      }
-      if (value.target.id == "Serv") {
-        this.orderProvider.updateStatus(id, 'servido');
-        this.emptyServe = false;
-        this.emptyPrep = value.source.children.length == 0;
+        this.filteredOrderListPrep.length;
+        if (value.target.id == "Prep") {
+          this.orderProvider.updateStatus(id, 'preparando', inc);
+          this.emptyPrep = false;
+        }
+        if (value.target.id == "Serv") {
+          this.orderProvider.updateStatus(id, 'servido', inc);
+          this.emptyServe = false;
+          this.emptyPrep = value.source.children.length == 0;
 
-      }
-      if (value.target.id == "Canc") {
-        this.orderProvider.updateStatus(id, 'cancelado');
-        this.emptyCanc = false;
-        this.emptyPrep = value.source.children.length == 0;
-      }
-      if (value.target.id == "Pron") {
-        this.orderProvider.updateStatus(id, 'pronto');
-        this.emptyPron = false;
-        this.emptyPrep = value.source.children.length == 0;
-      }
-      if (value.target.id == "Acept") {
-        this.orderProvider.updateStatus(id, 'aceptado');
-        this.emptyAcept = false;
-        this.emptyPrep = value.source.children.length == 0;
-      }
-      if (value.target.id == "ServTA") {
-        this.orderProvider.updateStatus(id, 'servido');
-        this.emptyServTA = false;
-        this.emptyPrep = value.source.children.length == 0;
-      }
-      if (value.target.id == "CancTA") {
-        this.orderProvider.updateStatus(id, 'cancelado');
-        this.emptyCancTA = false;
-        this.emptyPrep = value.source.children.length == 0;
-      }
+        }
+        if (value.target.id == "Canc") {
+          this.orderProvider.updateStatus(id, 'cancelado', inc);
+          this.emptyCanc = false;
+          this.emptyPrep = value.source.children.length == 0;
+        }
+        if (value.target.id == "Pron") {
+          this.orderProvider.updateStatus(id, 'pronto', inc);
+          this.emptyPron = false;
+          this.emptyPrep = value.source.children.length == 0;
+        }
+        if (value.target.id == "Acept") {
+          this.orderProvider.updateStatus(id, 'aceptado', inc);
+          this.emptyAcept = false;
+          this.emptyPrep = value.source.children.length == 0;
+        }
+        if (value.target.id == "ServTA") {
+          this.orderProvider.updateStatus(id, 'servido', inc);
+          this.emptyServTA = false;
+          this.emptyPrep = value.source.children.length == 0;
+        }
+        if (value.target.id == "CancTA") {
+          this.orderProvider.updateStatus(id, 'cancelado', inc);
+          this.emptyCancTA = false;
+          this.emptyPrep = value.source.children.length == 0;
+        }
+      });
     });
     this.dragulaService.destroy("dragAndDropLists");
-    this.dragulaGroup = dragulaService.createGroup('dragAndDropLists', {
+    this.dragulaGroup = this.dragulaService.createGroup('dragAndDropLists', {
       revertOnSpill: true,
 
 
       accepts: (el, target, source, sibling) => {
         // To avoid dragging from right to left container
-        return (source.id != "Canc" && source.id != "CancTA" && source.id != "Serv" && source.id != "ServTA" && !(source.id == "Pron" && target.id == "Acept")  && !(source.id == "Pron" && target.id == "CancTA") && !(source.id == "Prep" && this.emptyPrep) && !(source.id == "Pron" && this.emptyPron) && !(source.id == "Acept" && this.emptyAcept));
+        return (source.id != "Canc" && source.id != "CancTA" && source.id != "Serv" && source.id != "ServTA" && !(source.id == "Pron" && target.id == "Acept") && !(source.id == "Pron" && target.id == "CancTA") && !(source.id == "Prep" && this.emptyPrep) && !(source.id == "Pron" && this.emptyPron) && !(source.id == "Acept" && this.emptyAcept));
       }
 
     });
@@ -150,9 +163,11 @@ export class OrderPage {
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
+
   subscribeToUpdated() {
     this.events.subscribe("OrderWasUpdated", res => {
       this.orders = res;
+      console.log("recienved my orders", this.orders);
       this.segmentChanged();
       this.emptyPrep = this.filteredOrderListPrep.length == 0;
     });
@@ -207,14 +222,14 @@ export class OrderPage {
     });
     this.orderByTakeAwayHour(this.filteredOrderListPend);
     this.filteredOrderListPrep = this.orders.filter((order) => {
-      return (order.status == "aceptado" && order.orderType== Enums.orderType.TakeAway);
+      return (order.status == "aceptado" && order.orderType == Enums.orderType.TakeAway);
     });
     this.orderByTakeAwayHour(this.filteredOrderListPrep);
     this.filteredOrderListPron = this.orders.filter((order) => {
       return (order.status == "pronto" && order.orderType == Enums.orderType.TakeAway);
     });
     this.orderByTakeAwayHour(this.filteredOrderListPron);
-    this.filteredOrderListAcept = this.orders.filter((order) =>{
+    this.filteredOrderListAcept = this.orders.filter((order) => {
       return (order.status == "aceptado" && order.orderType == Enums.orderType.TakeAway);
     })
     this.orderByTakeAwayHour(this.filteredOrderListAcept);
@@ -261,7 +276,7 @@ export class OrderPage {
   }
 
   orderByTakeAwayHour(list) {
-    list.sort(function (a, b) {
+    list.sort(function(a, b) {
       if (a.takeAwayHour < b.takeAwayHour) {
         return -1;
       }

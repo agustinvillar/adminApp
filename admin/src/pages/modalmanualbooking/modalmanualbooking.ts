@@ -38,7 +38,7 @@ export class ModalmanualbookingPage {
   store: Store;
   hourText: string = "Seleccione un día para ver horarios";
   isOpen: boolean = true;
-  userId: string = '';
+  userName: string = '';
   userPhone: string = '';
   userEmail: string = '';
   myForm: FormGroup;
@@ -62,44 +62,42 @@ export class ModalmanualbookingPage {
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public afs: AngularFirestore,
     public viewCtrl: ViewController, public formBuilder: FormBuilder, private generalProvider: GeneralProvider) {
     this.store = storeProvider.getCurrent();
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
-      this.myDate = currentTime;
-      let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store);
-      this.isOpen = this.storeIsOpen(this.store.open, this.store.closes,time) && canIopen;
-      if (this.store.secondShift) {
-        this.isOpen = (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses,time)) && canIopen;
-      }
-      // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
-      this.displayedDate = "";
-      this.selectedDate = null;
-      this.bookingListFlag = false;
-      /*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
-          this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
-      this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
+    let now = moment(moment(), 'YYYY-MM-DD HH:mm');
+    let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
+    this.myDate = currentTime;
+    let canIopen = this.commonCodeProvider.checkifCurrentTimeIsBeforeRestaurantMarginTime(this.store);
+    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes) && canIopen;
+    if (this.store.secondShift) {
+      this.isOpen = (this.isOpen || this.storeIsOpen(this.store.secondOpen, this.store.secondCloses)) && canIopen;
+    }
+    // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
+    this.displayedDate = "";
+    this.selectedDate = null;
+    this.bookingListFlag = false;
+    /*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
+        this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
+    this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
 
-      let _daysConfig: DayConfig[] = [];
-      let today = now;
-      let currentYear = today.year();
-      let currentMonth = today.month() + 1;
-      let nextMonth = currentMonth + 1;
-      let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
-      this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
+    let _daysConfig: DayConfig[] = [];
+    let today = now;
+    let currentYear = today.year();
+    let currentMonth = today.month() + 1;
+    let nextMonth = currentMonth + 1;
+    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
+    this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
 
 
-      this.manualForm = formBuilder.group({
-        userId: new FormControl(this.userId, Validators.compose([Validators.required, Validators.minLength(4), Validators.maxLength(50), Validators.pattern('^[a-zA-Z]+$')])),
-        userPhone: new FormControl(this.userPhone, Validators.compose([Validators.required, Validators.minLength(7), Validators.maxLength(9), Validators.pattern('^[0-9]+$')])),
-        userEmail: new FormControl(this.userEmail, Validators.compose([Validators.pattern(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/)]))
-      })
-    });
+    this.manualForm = formBuilder.group({
+      userName: new FormControl(this.userName, Validators.compose([Validators.required, Validators.minLength(4), Validators.maxLength(50), Validators.pattern('^[a-zA-Z]+$')])),
+      userPhone: new FormControl(this.userPhone, Validators.compose([Validators.required, Validators.minLength(7), Validators.maxLength(9), Validators.pattern('^[0-9]+$')])),
+      userEmail: new FormControl(this.userEmail, Validators.compose([Validators.pattern(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/)]))
+    })
   }
 
   validateForm() {
     let controls = this.manualForm.controls;
     if (this.manualForm.valid) {
-      this.userId = controls.userId.value;
+      this.userName = controls.userName.value;
       this.userPhone = controls.userPhone.value;
       this.userEmail = controls.userEmail.value;
     }
@@ -111,7 +109,7 @@ export class ModalmanualbookingPage {
       throw 'Email no valido';
   }
 
-  storeIsOpen(open, close, time) {
+  storeIsOpen(open, close) {
     if (this.store.open24Hours) {
       this.isOpen = true;
       this.openText = "24 horas";
@@ -122,7 +120,7 @@ export class ModalmanualbookingPage {
         this.openText = this.store.open + "h a " + this.store.closes + "h";
       }
     }
-    return this.commonCodeProvider.storeIsOpen(open, close, this.store, time);
+    return this.commonCodeProvider.storeIsOpen(open, close, this.store);
   }
 
   generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays: Array<ClosedDay>, startDay) {
@@ -155,38 +153,34 @@ export class ModalmanualbookingPage {
       }
     }
     if (!this.store.availability) {
-      this.generalProvider.getServerTime().then(time => {
-        this._daysConfig.push({
-          date: new Date(moment(time, 'YYYY-MM-DD HH:mm').format()),
-          disable: true
-        })
-      });
+      this._daysConfig.push({
+        date: new Date(moment(moment(), 'YYYY-MM-DD HH:mm').format()),
+        disable: true
+      })
     }
   }
   calculateOpenDays(store: Store) {
-    this.generalProvider.getServerTime().then(time => {
-      let today = moment(time, 'YYYY-MM-DD HH:mm');
-      let todayNum = today.date();
-      let daysLength = today.daysInMonth();
-      if (!store.softIntegration) {
-        todayNum++;
-      }
-      let currentYear = today.year();
-      let currentMonth = today.month() + 1;
-      let nextMonth = currentMonth + 1;
-      this._daysConfig = [];
+    let today = moment(moment(), 'YYYY-MM-DD HH:mm');
+    let todayNum = today.date();
+    let daysLength = today.daysInMonth();
+    if (!store.softIntegration) {
+      todayNum++;
+    }
+    let currentYear = today.year();
+    let currentMonth = today.month() + 1;
+    let nextMonth = currentMonth + 1;
+    this._daysConfig = [];
 
-      let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
-      let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-      if (todayNum <= daysLength) {
-        this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, store.closedDays, todayNum);
-      }
-      if (currentMonth == 12) {
-        nextMonth = 1;
-        currentYear++;
-      }
-      this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, store.closedDays, 1);
-    });
+    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
+    let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
+    if (todayNum <= daysLength) {
+      this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, store.closedDays, todayNum);
+    }
+    if (currentMonth == 12) {
+      nextMonth = 1;
+      currentYear++;
+    }
+    this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, store.closedDays, 1);
   }
   openCalendar() {
     this.calculateOpenDays(this.store);
@@ -224,72 +218,70 @@ export class ModalmanualbookingPage {
   }
 
   getHoursFromDataBase() {
-    this.generalProvider.getServerTime().then(time => {
-      let date = moment(this.selectedDate);
-      let day = date.date();
-      let month = date.month();
-      let today = moment(time, 'YYYY-MM-DD HH:mm');
-      let now = moment(today, "HH:mm");
-      let closeHour;
-      if (this.store.open24Hours) {
-        closeHour = false;
+    let date = moment(this.selectedDate);
+    let day = date.date();
+    let month = date.month();
+    let today = moment(moment(), 'YYYY-MM-DD HH:mm');
+    let now = moment(today, "HH:mm");
+    let closeHour;
+    if (this.store.open24Hours) {
+      closeHour = false;
+    } else {
+      if (this.store.secondShift) {
+        closeHour = moment(this.store.secondCloses);
       } else {
-        if (this.store.secondShift) {
-          closeHour = moment(this.store.secondCloses);
-        } else {
-          closeHour = moment(this.store.closes);
-        }
+        closeHour = moment(this.store.closes);
       }
-      let todayDay = today.date();
-      let todayMonth = today.month() + 1;
-      let flag = todayDay == day && todayMonth == month;
+    }
+    let todayDay = today.date();
+    let todayMonth = today.month() + 1;
+    let flag = todayDay == day && todayMonth == month;
 
-      this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, this.customerNumber).take(1).subscribe(res => {
-        this.selectedCalendarRef = res[0];
-        this.bookingHours = [];
+    this.bookingProvider.getBookingCalendarForDay(this.store.id, day, month, this.customerNumber).take(1).subscribe(res => {
+      this.selectedCalendarRef = res[0];
+      this.bookingHours = [];
 
-        if (res && res.length > 0) {
-          this.bookingListFlag = true;
+      if (res && res.length > 0) {
+        this.bookingListFlag = true;
 
-          for (let i = 0; i < this.selectedCalendarRef.intervals.length; i++) {
-            if (this.selectedCalendarRef.intervals[i].qty > 0) {
-              if (flag) {
-                let hour = moment(this.selectedCalendarRef.intervals[i].time, "HH:mm");
-                if (hour.diff(now, "minutes") > 60 && (!closeHour || (closeHour.diff(hour, "minutes") < this.store.stay && closeHour.diff(hour, "minutes") < this.store.openTableMargin))) {
-                  this.bookingHours.push({
-                    index: i,
-                    hour: this.selectedCalendarRef.intervals[i].time
-                  });
-                }
-              } else {
+        for (let i = 0; i < this.selectedCalendarRef.intervals.length; i++) {
+          if (this.selectedCalendarRef.intervals[i].qty > 0) {
+            if (flag) {
+              let hour = moment(this.selectedCalendarRef.intervals[i].time, "HH:mm");
+              if (hour.diff(now, "minutes") > 60 && (!closeHour || (closeHour.diff(hour, "minutes") < this.store.stay && closeHour.diff(hour, "minutes") < this.store.openTableMargin))) {
                 this.bookingHours.push({
                   index: i,
                   hour: this.selectedCalendarRef.intervals[i].time
                 });
               }
+            } else {
+              this.bookingHours.push({
+                index: i,
+                hour: this.selectedCalendarRef.intervals[i].time
+              });
             }
           }
-          this.bookingProvider.getBookingCalendarById(this.selectedCalendarRef.id).take(1).subscribe(cal => {
-            this.bookingProvider.getNextDayCalendar(cal,time).take(1).subscribe(cal2 => {
-              this.bookingHours = this.bookingHours.filter(e => {
-                return this.bookingProvider.getIfTimeFits(this.store, e.hour, res[0], cal2[0], false, true);
-              });
-              if (this.bookingHours.length == 0) {
-                this.bookingListFlag = false;
-                this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
-              }
-            });
-          });
-        } else {
-          if (this.selectedDate == null) {
-            this.bookingListFlag = false;
-            this.hourText = "Seleccione un día para ver horarios";
-          } else {
-            this.bookingListFlag = false;
-            this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.";
-          }
         }
-      });
+        this.bookingProvider.getBookingCalendarById(this.selectedCalendarRef.id).take(1).subscribe(cal => {
+          this.bookingProvider.getNextDayCalendar(cal).take(1).subscribe(cal2 => {
+            this.bookingHours = this.bookingHours.filter(e => {
+              return this.bookingProvider.getIfTimeFits(this.store, e.hour, res[0], cal2[0], false, true);
+            });
+            if (this.bookingHours.length == 0) {
+              this.bookingListFlag = false;
+              this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
+            }
+          });
+        });
+      } else {
+        if (this.selectedDate == null) {
+          this.bookingListFlag = false;
+          this.hourText = "Seleccione un día para ver horarios";
+        } else {
+          this.bookingListFlag = false;
+          this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado.";
+        }
+      }
     });
   }
 
@@ -333,7 +325,6 @@ export class ModalmanualbookingPage {
         Swal.close();
       });
     }
-    if (this.manualForm.valid) {
 
       Swal({
         title: 'Confirmar Reserva?',
@@ -355,59 +346,12 @@ export class ModalmanualbookingPage {
       let btn = document.getElementById("btnCreateBookingOk");
       btn.addEventListener("click", (e: Event) => {
         Swal.close();
-        this.manualForm.reset();
         this.createBookingTransaction(this.store, this.selectedHour);
       });
       let btn2 = document.getElementById("btnCreateBookingCancel");
       btn2.addEventListener("click", (e: Event) => {
         Swal.close();
       });
-    }
-    else {
-      let controls = this.manualForm.controls;
-      if (!controls.userId.valid) {
-        Swal({
-          type: 'info',
-          title: 'Nombre del Usuario no valido',
-          html: 'Por favor, ingrese un nombre de usuario válido' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
-        let btn3 = document.getElementById("btnGiveOptionsAccept");
-        btn3.addEventListener("click", (e: Event) => {
-          Swal.close();
-        });
-      }
-      else if (!controls.userPhone.valid) {
-        Swal({
-          type: 'info',
-          title: 'Teléfono no válido',
-          html: 'Por favor, ingrese un teléfono válido' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
-        let btn3 = document.getElementById("btnGiveOptionsAccept");
-        btn3.addEventListener("click", (e: Event) => {
-          Swal.close();
-        });
-      }
-      else if (!controls.userEmail.valid) {
-        Swal({
-          type: 'info',
-          title: 'Email no válido',
-          html: 'Por favor, ingrese un email válido' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
-        let btn3 = document.getElementById("btnGiveOptionsAccept");
-        btn3.addEventListener("click", (e: Event) => {
-          Swal.close();
-        });
-      }
-    }
   }
 
   setOpenHours(open, close) {
@@ -422,15 +366,22 @@ export class ModalmanualbookingPage {
 
   createBookingTransaction(store: Store, time) {
     // running the transaction
+    try{
+      this.validateForm();
+    }
+    catch (error){
+      console.log('error:', error);
+    }
+    console.log('Nombre', this.userName, 'Tel', this.userPhone, 'Mail', this.userEmail);
     this.bookingProvider.getBookingCalendarById(this.selectedCalendarRef.id).take(1).subscribe(cal => {
-      this.bookingProvider.getNextDayCalendar(cal,time).take(1).subscribe(cal2 => {
+      this.bookingProvider.getNextDayCalendar(cal).take(1).subscribe(cal2 => {
         if (this.bookingProvider.getIfTimeFits(store, time, cal, cal2[0], false, true)) {
           if (this.bookingProvider.getTimeFitsSplit()) {
             this.bookingProvider.bookingTransactionSingle(store, time, this.selectedCalendarRef.id, cal, cal2[0], false, true).then(res => {
               let miss = this.bookingProvider.getMissing();
               this.bookingProvider.bookingTransactionSingle(store, time, cal2[0].id, cal, cal2[0], miss, true).then(res => {
                 this.bookingProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
-                  '', true, this.userPhone, this.userEmail).then((x) => {
+                  '', true, this.userPhone, this.userEmail, this.userName).then((x) => {
                     Swal({
                       type: 'success',
                       title: 'Tu reserva fue creada exitosamente.',
@@ -468,7 +419,7 @@ export class ModalmanualbookingPage {
           } else {
             this.bookingProvider.bookingTransactionSingle(store, time, this.selectedCalendarRef.id, cal, cal2[0], false, true).then(res => {
               this.bookingProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
-                '', true, this.userPhone, this.userEmail).then((x) => {
+                '', true, this.userPhone, this.userEmail, this.userName).then((x) => {
                   Swal({
                     type: 'success',
                     title: 'Tu reserva fue creada exitosamente.',
