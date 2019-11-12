@@ -4,11 +4,10 @@ import { ModalController,ActionSheetController, ToastController, Events, NavCont
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
+import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import { mercadoPago } from '../../app/app.module';
 import { ModalmanualbookingPage } from '../modalmanualbooking/modalmanualbooking';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { RestoActivityPage } from '../restoActivity/restoActivity';
-import Recta from 'recta';
 import { UserProvider } from '../../providers/user/user';
 
 /*
@@ -23,18 +22,29 @@ import { UserProvider } from '../../providers/user/user';
 })
 export class BookingPage {
   bookings: Array<Bookings>;
+  filteredBookings: Array<Bookings>;
+  bookingStateTab: 'Por confirmar' | 'Confirmadas' | 'Canceladas';
+  badgeBook: number = 0;
   tableCollectionFamily: Array<TableOpeningFamily>;
 
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
     public actionSheetCtrl: ActionSheetController, public settingProvider : SettingProvider, public toast: ToastController,
-    public events:Events, public userProvider:UserProvider) {
+    public events:Events, public userProvider:UserProvider, public notificationBadgesProvider: NotificationBadgesProvider,) {
     // get data from firebase
     this.bookings = this.bookingProvider.getAllBooks();
     this.events.subscribe('foundNewBook', bookings => {
       this.bookings = bookings;
       this.filterDeteledBookings();
+      this.filterBookings();
     });
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
+    this.bookingStateTab = 'Por confirmar';
+    this.filterBookings();
+
+    this.events.subscribe("updateMyBadges", notifications => {
+      this.badgeBook = notifications.bookings;
+    });
+
   }
 
   filterDeteledBookings(){
@@ -94,4 +104,45 @@ export class BookingPage {
     });
     actionSheet.present();
   }
+
+  filterBookings() {
+    switch (this.bookingStateTab) {
+      case 'Por confirmar': {
+        this.filteredBookings = this.bookings.filter((booking) => {
+          return (booking.bookingState === 'creada');
+        });
+        this.filteredBookings.sort(function(a, b) {
+          if (a.createdAt < b.createdAt) { return -1 };
+          if (a.createdAt > b.createdAt) { return 1 };
+          return 0;
+        });
+        break;
+      }
+      case 'Confirmadas': {
+        this.filteredBookings = this.bookings.filter((booking) => {
+          return (booking.bookingState === 'aceptada');
+        });
+        this.filteredBookings.sort(function(a, b) {
+          if (a.bookingDate < b.bookingDate) { return -1 };
+          if (a.bookingDate > b.bookingDate) { return 1 };
+          return 0;
+        });
+        this.notificationBadgesProvider.resetBookings();
+        break;
+      }
+      case 'Canceladas': {
+        const canceledStates: Array<string> = ['cancelada', 'eliminada', 'caducada'];
+        this.filteredBookings = this.bookings.filter((booking) => {
+          return (canceledStates.find(x => x === booking.bookingState));
+        });
+        this.filteredBookings.sort(function(a, b) {
+          if (a.updatedAt < b.updatedAt) { return -1 };
+          if (a.updatedAt > b.updatedAt) { return 1 };
+          return 0;
+        });
+        break;
+      }
+    }
+  }
+  
 }
