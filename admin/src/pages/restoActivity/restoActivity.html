@@ -163,7 +163,7 @@
 
       </div>
     </div>
-    <div class="menuRightTop" *ngIf="hasActivity == true">
+    <div class="menuRightTop" *ngIf="hasActivity == true && !selectedTable">
         <div style="height:10%;">
           <ion-item>
             <ion-range min="5" max="8" step="1" ticks="false" [(ngModel)]="resValue" color="secondary"
@@ -177,28 +177,41 @@
           <p> {{numberBooking}}  Reservas Realizadas</p>
           <div class="outlineColorBox" style="margin-top: 10px;">
             <div class="contentColorBox">
+              <div  class="pull-left">
                 <ion-icon name="ios-restaurant-outline" color="primary" class = "ion-icon" > 
                   </ion-icon>  
-                  <p> $ {{totalFromTableOpening}}   - Total En Mesas</p>
+              </div>
+              <div  class="pull-right" text-left>
+                  $ {{totalFromTableOpening}}   - Total En Mesas  
+              </div>
             </div>
             <div class="contentColorBox">
+                <div  class="pull-left">
                 <ion-icon name="ios-walk-outline" color="primary" class = "ion-icon" > 
                   </ion-icon>  
-                  <p> $ {{totalFromTakeAway}}   - Total por Take Away</p>
-                  
+              </div>
+              <div  class="pull-right" text-left>
+                   $ {{totalFromTakeAway}}   - Total por Take Away
+              </div>
             </div>
             <div class="contentColorBox">
-                <ion-icon name="logo-usd" color="primary" class = "ion-icon" >
+                <div  class="pull-left">
+                    <ion-icon name="logo-usd" color="primary" class = "ion-icon" >
                   </ion-icon>  
-                  <p>$ {{totalToCloseDay}}   - Total del Día</p>
-                  
+              </div>
+              <div  class="pull-right" text-left>
+                  $ {{totalToCloseDay}}   - Total del Día
+              </div>
             </div>
-            <div class="contentColorBox" >
-                <ion-icon name="ios-bowtie-outline" color="primary" class = "ion-icon" > 
+            <div class="contentColorBox">
+                <div  class="pull-left">
+                    <ion-icon name="ios-bowtie-outline" color="primary" class = "ion-icon" > 
                   </ion-icon>  
-                  <p>$ {{totalFromWaiterService}}   - Propina por Servicio</p>
-                  
-            </div>
+              </div>
+              <div  class="pull-right" text-left>
+                  $ {{totalFromWaiterService}}   - Propina por Servicio
+              </div>
+            </div> 
           </div>
         </div>
         <div class="menuRightBot">
