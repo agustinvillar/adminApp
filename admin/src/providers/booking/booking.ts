@@ -9,12 +9,12 @@ import { Events } from 'ionic-angular';
 import firebase from 'firebase';
 import { ClosedDay } from '../../models/closedDay';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
-import { querystring } from '@firebase/util';
 import { SoundsProvider } from '../sounds/sounds';
 import { Table } from '../../models/table';
 import { GeneralProvider } from '../API/general/general';
 import Recta from 'recta';
 import { Customer } from '../../models/customer';
+import { Observable } from 'rxjs';
 /*
  Generated class for the OrderProvider provider.
 
@@ -325,7 +325,7 @@ export class BookingProvider {
     });
   }
 
-  all() {
+  all():Observable<Bookings[]> {
     return this.bookingCollection.snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as Bookings;
