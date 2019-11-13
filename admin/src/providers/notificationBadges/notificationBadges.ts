@@ -23,28 +23,35 @@ export class NotificationBadgesProvider {
     this.storeId = storeId;
     this.notiCollection = this.afs.doc<NotificationBadges>('notificationBadges/' + this.storeId);
     this.get().subscribe(res => {
-    if(res.orderTa == undefined){
-        this.notificationBadges = {
-            orders: res.orders,
-            bookings: res.bookings,
-            tableActivity: res.tableActivity,
-            orderTa: 0,
-            orderTo: 0,
-            orderBook: 0,
-        }
-        this.update();
-    }else{
-        if(this.notificationBadges){
-            if(res.orderTa != this.notificationBadges.orderTa){
+      if(res == undefined){
+          this.notificationBadges = {
+              tableActivity: 0,
+              orderTa: 0,
+              orderTo: 0,
+              orderBook: 0,
+              bookNew: 0,
+              bookConf: 0,
+              bookCanc: 0,
+          }
+          this.add();
+      } else {
+          if (this.notificationBadges) {
+              if(res.orderTa != this.notificationBadges.orderTa) {
                 this.events.publish("orderTaUpdate", res.orderTa);
-            }else if(res.orderBook != this.notificationBadges.orderBook){
+              } else if(res.orderBook != this.notificationBadges.orderBook) {
                 this.events.publish("orderBookUpdate", res.orderBook);
-            }else if(res.orderTo != this.notificationBadges.orderTo){
+              } else if(res.orderTo != this.notificationBadges.orderTo) {
                 this.events.publish("orderToUpdate", res.orderTo);
-            }
-        }
-    }
-      this.notificationBadges = res;
+              } else if(res.bookNew != this.notificationBadges.bookNew) {
+                this.events.publish("bookNewUpdate", res.bookNew);
+              } else if(res.bookConf != this.notificationBadges.bookConf) {
+                this.events.publish("bookConfUpdate", res.bookConf);
+              } else if(res.bookCanc != this.notificationBadges.bookCanc) {
+                this.events.publish("bookCancUpdate", res.bookCanc);
+              }
+          }
+          this.notificationBadges = res;
+      }
       this.events.publish("updateMyBadges", res);
     });
   }
@@ -54,30 +61,32 @@ export class NotificationBadgesProvider {
   }
 
   getNotificationBadges(){
-      return this.notificationBadges;
+    return this.notificationBadges;
   }
 
-  resetOrderTo() {
-    this.afs.doc('notificationBadges/' + this.storeId).update({'orderTo': 0});
+  resetBadge(badge: string) {
+    this.notificationBadges[badge]= 0;
+    this.update();
   }
-  resetOrderTa(){
-    this.afs.doc('notificationBadges/' + this.storeId).update({'orderTa': 0});
-  }
-  resetOrderBookings(){
-    this.afs.doc('notificationBadges/' + this.storeId).update({'orderBook': 0});
-  }
-  resetOrders() {
-    this.afs.doc('notificationBadges/' + this.storeId).update({'orders': 0});
-  }
-  resetActivity() {
-    this.afs.doc('notificationBadges/' + this.storeId).update({'tableActivity': 0});
-  }
-  resetBookings() {
-    this.afs.doc('notificationBadges/' + this.storeId).update({'bookings': 0});
+
+  add(){
+    return this.afs.collection<NotificationBadges>('notificationBadges')
+      .doc(this.storeId).set(this.notificationBadges);
   }
 
   update(){
    return this.afs.doc('notificationBadges/' + this.storeId).update(this.notificationBadges);
+  }
+
+  addNotificationBooking(status: string) {
+    switch (status) {
+      case 'aceptada':
+        this.notificationBadges.bookConf++;
+        break;
+      case 'creada':
+        break;
+    }      
+    this.update();
   }
 
 }

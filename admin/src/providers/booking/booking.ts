@@ -15,6 +15,8 @@ import { Table } from '../../models/table';
 import { GeneralProvider } from '../API/general/general';
 import Recta from 'recta';
 import { Customer } from '../../models/customer';
+import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
+
 /*
  Generated class for the OrderProvider provider.
 
@@ -38,7 +40,7 @@ export class BookingProvider {
   private tableBook: Table;
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
-    public generalProvider: GeneralProvider) {
+    public generalProvider: GeneralProvider, public notificationBadgesProvider: NotificationBadgesProvider) {
   }
 
   // find orders by userId, sort by created time
@@ -282,6 +284,8 @@ export class BookingProvider {
         userPhone: userPhone,
         userEmail: userEmail,
         userName: userName
+      }).then(() => {
+        this.notificationBadgesProvider.addNotificationBooking(status)
       });
     });
   }
