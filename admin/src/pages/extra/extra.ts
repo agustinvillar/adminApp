@@ -1,6 +1,6 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
+import { NavController, MenuController } from 'ionic-angular';
 import { ExtraProvider } from "../../providers/extra/extra";
 import { StoreProvider } from "../../providers/store/store";
 import { Extra } from "../../models/extra";
@@ -26,7 +26,8 @@ export class ExtraPage {
   isChecked: boolean = false;
 
   constructor(public nav: NavController, public extraProvider: ExtraProvider,
-    public storeProvider: StoreProvider, public settingProvider: SettingProvider) {
+    public storeProvider: StoreProvider, public settingProvider: SettingProvider,
+    public menu: MenuController) {
 
     this.restaurant = this.storeProvider.getCurrent();
     this.extras = [];
@@ -120,5 +121,9 @@ export class ExtraPage {
     let regex = new RegExp(/[1-9][0-9]*/);
     let res = regex.exec(event.target.value);
     this.extrasMostrar[pos].price = Number(res && res[0] ? regex.exec(event.target.value)[0] : 0);
+  }
+
+  openMenu(){
+    this.menu.open();
   }
 }

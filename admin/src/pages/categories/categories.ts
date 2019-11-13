@@ -1,6 +1,6 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { NavController, ActionSheetController } from 'ionic-angular';
+import { NavController, ActionSheetController , MenuController} from 'ionic-angular';
 import { CategoryDetailPage } from "../category-detail/category-detail";
 import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
 import { ItemDetailPage } from "../item-detail/item-detail";
@@ -30,7 +30,7 @@ export class CategoriesPage {
               public newCategoryProvider: NewCategoryProvider,
               public itemProvider: ItemProvider,
               public storeProvider: StoreProvider, 
-              public settingProvider : SettingProvider) {
+              public settingProvider : SettingProvider,public menu: MenuController) {
     // categoryProvider.all().subscribe(cats => {
     //   this.categories = cats;
     // });
@@ -93,5 +93,9 @@ export class CategoriesPage {
       ]
     });
     actionSheet.present();
+  }
+
+  openMenu(){
+    this.menu.open();
   }
 }
