@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ModalController, Events } from 'ionic-angular';
+import { NavController, NavParams, ModalController, Events , MenuController} from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
@@ -26,7 +26,7 @@ export class PendingTablesPage {
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public storeProvider: StoreProvider, public tableMovementsProvider: TableMovementsProvider,
-    public modalCtrl: ModalController, public events: Events, ) {
+    public modalCtrl: ModalController, public events: Events, public menu: MenuController) {
 
     this.store = this.storeProvider.getCurrent();
     this.filterTheCorrectPendings();
@@ -73,5 +73,9 @@ export class PendingTablesPage {
       }
     });
     modal.present();
+  }
+
+  openMenu(){
+    this.menu.open();
   }
 }

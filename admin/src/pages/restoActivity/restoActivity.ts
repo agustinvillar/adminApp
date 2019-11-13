@@ -1,6 +1,6 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, ToastController, Select, LoadingController } from 'ionic-angular';
+import { NavController, ModalController, ToastController, Select, LoadingController ,MenuController} from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
 import { Store } from "../../models/store";
@@ -63,7 +63,8 @@ export class RestoActivityPage {
     public bookingProvider: BookingProvider,
     public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider,
     public tableProvider: TableProvider, public orderProvider: OrderProvider,
-    public loadingCtrl: LoadingController, private generalProvider: GeneralProvider) {
+    public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
+    public menu: MenuController) {
 
 
     this.loadingOrders = true;
@@ -604,5 +605,9 @@ export class RestoActivityPage {
 
   goToOrders(order) {
     this.nav.push(OrderPage, { order: order });
+  }
+
+  openMenu(){
+    this.menu.open();
   }
 }
