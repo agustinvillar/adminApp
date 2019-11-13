@@ -1,5 +1,5 @@
 import { SettingProvider } from '../../providers/setting/setting';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ModalController,ActionSheetController, ToastController, Events, NavController } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
@@ -7,8 +7,6 @@ import { Bookings } from "../../models/bookings";
 import { mercadoPago } from '../../app/app.module';
 import { ModalmanualbookingPage } from '../modalmanualbooking/modalmanualbooking';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { RestoActivityPage } from '../restoActivity/restoActivity';
-import Recta from 'recta';
 import { UserProvider } from '../../providers/user/user';
 
 /*
@@ -27,13 +25,12 @@ export class BookingPage {
 
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
     public actionSheetCtrl: ActionSheetController, public settingProvider : SettingProvider, public toast: ToastController,
-    public events:Events, public userProvider:UserProvider) {
-    // get data from firebase
-    this.bookings = this.bookingProvider.getAllBooks();
-    this.events.subscribe('foundNewBook', bookings => {
-      this.bookings = bookings;
-      this.filterDeteledBookings();
-    });
+    public events:Events, public userProvider:UserProvider) { }
+
+  ngOnInit() {        
+    this.bookingProvider.all().subscribe(data => {
+      this.bookings = data;
+    });   
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
