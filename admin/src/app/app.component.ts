@@ -2,13 +2,14 @@ import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
 import { BillingAutorization } from '../providers/setting/setting';
 import { Component } from '@angular/core';
-import { Platform, ToastController } from 'ionic-angular';
+import { Platform, ToastController, MenuController} from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION } from "../providers/constants";
 
 // import providers
 import { AngularFireAuth } from "angularfire2/auth/auth";
+
 import { NotificationProvider } from "../providers/notification/notification";
 import { UserProvider } from "../providers/user/user";
 import { StoreProvider } from "../providers/store/store";
@@ -192,7 +193,9 @@ export class MyApp {
     public notificationProvider: NotificationProvider, public storeProvider: StoreProvider,
     public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider,
     public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
-    public settingsProvider: SettingProvider, public toastCtrl: ToastController) {
+    public settingsProvider: SettingProvider, public toastCtrl: ToastController,
+    public menu: MenuController
+) {
 
       this.mainmenus = [
         {
@@ -241,6 +244,7 @@ export class MyApp {
         }
       ];
     platform.ready().then(() => {
+      
 
       this.firstLoad = true;
       statusBar.styleDefault();

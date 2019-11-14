@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ActionSheetController } from 'ionic-angular';
+import { IonicPage, NavController, NavParams, ActionSheetController, MenuController } from 'ionic-angular';
 import { PromotionsProvider } from '../../providers/promotions/promotions';
 import { StoreProvider } from '../../providers/store/store';
 import { PromotionsdetailPage } from '../promotionsdetail/promotionsdetail';
@@ -24,13 +24,16 @@ export class PromotionsPage {
   promotions: Array<Promotions>
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public promotionsProvider: PromotionsProvider,
-    public storeProvider: StoreProvider, public nav: NavController, public actionSheetCtrl: ActionSheetController) {
+    public storeProvider: StoreProvider, public nav: NavController, public actionSheetCtrl: ActionSheetController,
+    public menu: MenuController) {
       this.promotions = storeProvider.getPromotions();
+      if (this.promotions != null && this.promotions != undefined){
       for(let i = 0; i<this.promotions.length; i++){
         if(moment(moment.now()).isAfter(this.promotions[i].dateTo)){
           storeProvider.removePromotion(this.promotions[i]);
         }
       }
+    }
   }
 
   viewProm(promotion){
@@ -67,5 +70,9 @@ export class PromotionsPage {
   chooseFile() {
     console.log("sube foto1");
       document.getElementById('item-thumb').click();
+    }
+
+    openMenu(){
+      this.menu.open();
     }
 }
