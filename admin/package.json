@@ -100,7 +100,8 @@
       "cordova-plugin-nativeaudio": {}
     },
     "platforms": [
-      "browser"
+      "browser",
+      "android"
     ]
   }
 }

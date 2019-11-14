@@ -72,10 +72,11 @@ export class OrderPage {
       this.viewOrder(this.order);
     }
 
-    let noti = this.notificationBadgesProvider.getNotificationBadges();
-    this.badgeBook = noti.orderBook;
-    this.badgeTa = noti.orderTa;
-    this.badgeTo = noti.orderTo;
+    // let noti = this.notificationBadgesProvider.getNotificationBadges();
+    // this.badgeBook = noti.orderBook;
+    // this.badgeTa = noti.orderTa;
+    // this.badgeTo = noti.orderTo;
+
     this.events.subscribe("gotOrders", () => {
       this.orders = this.orderProvider.getOrdersMemory();
       this.init();
@@ -276,7 +277,7 @@ export class OrderPage {
   }
 
   orderByTakeAwayHour(list) {
-    list.sort(function(a, b) {
+    list.sort(function (a, b) {
       if (a.takeAwayHour < b.takeAwayHour) {
         return -1;
       }
@@ -287,7 +288,7 @@ export class OrderPage {
     });
   }
 
-  openMenu(){
+  openMenu() {
     this.menu.open();
   }
 }

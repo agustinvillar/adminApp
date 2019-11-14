@@ -25,7 +25,7 @@ export class GeneralProvider {
       if (this.testingEnvironment && this.dontShowServerDate) {
         resolve(Date.now);
       } else {
-        this.http.post(API.Url + '/api/Utils/Incremental', '').subscribe(time => {
+        this.http.post('https://francisgerman.club/api/Utils/Incremental', '').subscribe(time => {
           resolve(time);
         }, error => {
           reject(error);

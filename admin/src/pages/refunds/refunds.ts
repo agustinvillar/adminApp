@@ -2,7 +2,7 @@ import { LoadingProvider } from './../../providers/loading/loading';
 import { Payment } from './../../models/payment';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { NavController, NavParams, MenuController } from 'ionic-angular';
 import Swal from 'sweetalert2'
 
 @Component({
@@ -15,12 +15,16 @@ export class RefundsPage {
   days: number = 3;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, private paymentProvider: PaymentProvider,
-    private loading: LoadingProvider) {
+    private loading: LoadingProvider, private menu: MenuController) {
     this.paymentProvider.getPaymentsByStore(this.days).then(payments => {
       this.payments = payments;
     }).catch(error => {
       console.log(error);
     });
+  }
+
+  openMenu() {
+    this.menu.open();
   }
 
   refund(paymentId, amount) {
