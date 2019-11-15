@@ -10,6 +10,7 @@ import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
+import * as Enums from '../../app/enums';
 
 /*
  Generated class for the LoginPage page.
@@ -102,7 +103,7 @@ export class ModalBookingPage {
                 } else {
                   this.bookingProvider.bookingTransactionSingle(store, booking.bookingHour, cal[0].id, cal[0], false, false, false);
                 }
-                booking.bookingState = 'cancelada';
+                booking.bookingState = Enums.bookingStatus.Cancelada;
                 this.bookingProvider.freeTableTransaction(date,booking.tableNumber,store);
                 this.bookingProvider.cancelBooking(this.booking.id);
               }

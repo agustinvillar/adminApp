@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreDocument } from "angularfire2/firestore";
 import { NotificationBadges } from '../../models/notificationBadges';
 import { Events } from 'ionic-angular';
+import * as Enums from '../../app/enums';
+import firebase from 'firebase';
 
 /*
  Generated class for the NotificationProvider provider.
@@ -14,25 +16,26 @@ export class NotificationBadgesProvider {
   private notiCollection: AngularFirestoreDocument<NotificationBadges>;
   private storeId: string;
   private notificationBadges: NotificationBadges;
+  defaultNotificationBadges: NotificationBadges = {
+    tableActivity: 0,
+    orderTa: 0,
+    orderTo: 0,
+    orderBook: 0,
+    bookNew: 0,
+    bookConf: 0,
+    bookCanc: 0
+  }
 
   constructor(public afs: AngularFirestore, public events: Events) {
   }
 
   // check for notifications by storeId
-  init(storeId) {
+  init(storeId) {  
     this.storeId = storeId;
     this.notiCollection = this.afs.doc<NotificationBadges>('notificationBadges/' + this.storeId);
     this.get().subscribe(res => {
       if(res == undefined){
-          this.notificationBadges = {
-              tableActivity: 0,
-              orderTa: 0,
-              orderTo: 0,
-              orderBook: 0,
-              bookNew: 0,
-              bookConf: 0,
-              bookCanc: 0,
-          }
+          this.notificationBadges = this.defaultNotificationBadges;
           this.add();
       } else {
           if (this.notificationBadges) {
@@ -80,13 +83,40 @@ export class NotificationBadgesProvider {
 
   addNotificationBooking(status: string) {
     switch (status) {
-      case 'aceptada':
+      case Enums.bookingStatus.Creada:
+        this.notificationBadges.bookNew++;
+        break;
+      case Enums.bookingStatus.Aceptada:
         this.notificationBadges.bookConf++;
         break;
-      case 'creada':
+      case Enums.bookingStatus.Cancelada: 
+      case Enums.bookingStatus.Eliminada: 
+      case Enums.bookingStatus.Caducada:
+        this.notificationBadges.bookCanc++;
         break;
     }      
     this.update();
+  }
+
+   /* 
+  SCRIPT - UPDATE / INSERT notificationBadges default
+  */
+  resetAllStores() {
+    console.log('--------- START BATCH UPDATE resetAllStores ------------')
+    firebase.firestore().collection('stores').get().then(resp => {
+      let batch = this.afs.firestore.batch();
+      
+      resp.docs.forEach(userDocRef => {
+        if (userDocRef.data().id !== undefined && userDocRef.data().name !== undefined) {
+          batch.set(
+            this.afs.collection('notificationBadges').doc(userDocRef.data().id).ref,
+            this.defaultNotificationBadges
+          );
+        }
+      })
+      batch.commit().catch(err => console.error(err));
+    })
+    console.log('--------- END BATCH UPDATE resetAllStores ------------')
   }
 
 }

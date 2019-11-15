@@ -561,10 +561,14 @@ export class MyApp {
       this.notificationBadgesProvider.resetBadge('tableActivity')
       page.count = 0;
     } 
-    // else if (page == this.pages[this.findIndexOfPage(BookingPage)]) {
-    //   this.notificationBadgesProvider.resetBookings();
-    //   page.count = 0;
-    // }
+    // este ELSE hay que borrarlo cuando en el admin de reservas se agrupe por tipo
+    else if (page == this.pages[this.findIndexOfPage(BookingPage)]) {
+      this.notificationBadgesProvider.resetBadge('bookNew')
+      this.notificationBadgesProvider.resetBadge('bookConf')
+      this.notificationBadgesProvider.resetBadge('bookCanc')
+      page.count = 0;
+    }
+    
     this.nav.setRoot(page.component);
   }
 
