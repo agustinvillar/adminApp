@@ -21,4 +21,5 @@ export class TableOpening {
   discountAmmount?: number;
   waiterNeeded?: boolean;
   culteryPricePerHead?:number;
+  morose?:boolean;
 }

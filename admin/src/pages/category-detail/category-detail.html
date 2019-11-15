@@ -46,6 +46,7 @@
                (press)="showOptions(item)">
         <div class="bg">
           <div class="align-bottom">
+            <ion-badge *ngIf="item.isActive === false" id="notifications-badge" color="light">Inactivo</ion-badge>
             <h6 ion-text  color="white">{{ item.name }}</h6>
             <span ion-text color="white" class="pull-right" >${{ item.price }}</span>
           </div>
@@ -85,8 +86,8 @@
     </ion-col>
   </ion-row>
 
-  <ion-fab right bottom *ngIf="isEditing">
-    <button ion-fab color="primary">
+  <ion-fab right bottom *ngIf="isEditing" style="margin-bottom: 80px; margin-right: 23px; position: absolute;">
+    <button ion-fab color="primary" (click)="addItem()">
       <ion-icon name="add"></ion-icon>
     </button>
   </ion-fab>

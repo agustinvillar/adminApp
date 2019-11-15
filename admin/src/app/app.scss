@@ -281,6 +281,12 @@ input[type="file"] {
 .button-border {
   border: 1px solid color($colors, border-color);
 }
+.customToast{
+  margin-left: 300px !important;
+  .toast-container{
+    background-color: #F14C14 !important
+  }
+}
 
 // hide burger button in split pane mode
 @media screen and (min-width: map-get($grid-breakpoints, md)){
@@ -309,6 +315,13 @@ input[type="file"] {
   opacity: 0.2;
   -ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=20)";
   filter: alpha(opacity=20);
+}
+
+.swal2-content{
+  font-family: 'Open sans', sans-serif;
+}
+.swal2-header{
+  font-family: 'Open sans', sans-serif;
 }
 .customSwalBtnGreen{
   background-color: rgb(74, 189, 172); 
@@ -345,12 +358,14 @@ input[type="file"] {
   justify-content: center;
   margin: 1.25em auto 0;
   padding-bottom: 10px;
+  font-family: 'Open sans', sans-serif;
 }
 .custom-modal{
   position: absolute;
   width: 100%;
   height: 100%;
   margin-left: 100px;
+
 }
 
 ion-modal ion-backdrop{
@@ -358,6 +373,17 @@ ion-modal ion-backdrop{
 }
 
 .swal2-container.swal-shown{
-  background-color: #FFF; opacity: 0;
+  background-color: transparent; opacity: 100%;
 
 }
+
+.km-fullscreen-image-modal{
+  display: flex!important;
+  position: unset!important;
+  padding: 100%!important;
+  padding-top: 100%;
+}
+.km-fullscreen-image-modal-close{
+  position: unset!important;
+}
+

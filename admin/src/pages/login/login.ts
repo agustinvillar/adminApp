@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
-import { NavController, AlertController } from 'ionic-angular';
-import { RegisterPage } from "../register/register";
+import { NavController } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
+import Swal from 'sweetalert2';
 
 
 /*
@@ -19,18 +19,25 @@ export class LoginPage {
   email: any;
   password: any;
 
-  constructor(public nav: NavController, public alertCtrl: AlertController,
+  constructor(public nav: NavController,
               public userProvider: UserProvider, public loadingProvider: LoadingProvider) {
   }
 
   // login and go to home page
   login() {
     if (!this.email || !this.password) {
-      let alert = this.alertCtrl.create({
-        message: 'Por favor ingresa usuario y contraseña',
-        buttons: ['OK']
-      });
-      return alert.present();
+      Swal({
+        type: 'info',
+        title: 'Error',
+        html: 'Por favor ingresa usuario y contraseña' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
     }
 
     this.loadingProvider.present('Ingresando...');
@@ -39,11 +46,18 @@ export class LoginPage {
       this.loadingProvider.dismiss();
     }, error => {
       this.loadingProvider.dismiss();
-      let alert = this.alertCtrl.create({
-        message: "El correo electrónico y la contraseña que ingresaste no coinciden con nuestros registros. Por favor, revisa e inténtalo de nuevo.",
-        buttons: ['OK']
-      });
-      alert.present();
+      Swal({
+        type: 'info',
+        title: 'Error',
+        html: "El correo electrónico y la contraseña que ingresaste no coiniciden con nuestros registros. Por favor,  revisa e inténtalo de nuevo." +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
     });
   }
 

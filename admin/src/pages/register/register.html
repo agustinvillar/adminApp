@@ -21,54 +21,83 @@
 
     <!-- Logo -->
     <div padding text-center>
-      <div *ngIf="!mozo" class="logo primary-bg">
+      <div *ngIf="!userType && !userToEdit" class="logo primary-bg">
         <ion-icon name="md-restaurant" color="light"></ion-icon>
       </div>
-      <div *ngIf="mozo">
-        <img src="{{photo}}" (click)="chooseFile()" alt="Foto">
+      <div *ngIf="userType && !userToEdit">
+        <img id="img" src="{{photo}}" (click)="chooseFile()" alt="Foto">
+        <input id="file" name="file" type="file" (change)="upload()">
+      </div>
+      <div *ngIf="userToEdit">
+        <img id="img" src="{{userToEdit.photoUrl}}" (click)="chooseFile()" alt="Foto">
         <input id="file" name="file" type="file" (change)="upload()">
       </div>
     </div>
 
     <!-- Login form -->
-    <ion-list class="list-form list-no-border">
+    <ion-list class="list-form list-no-border" [formGroup]="registerForm">
 
       <ion-item>
-        <ion-label *ngIf="!mozo" stacked>Nombre de Restaurant</ion-label>
-        <ion-label *ngIf="mozo" stacked>Nombre</ion-label>
-        <ion-input type="text" [(ngModel)]="storeName"></ion-input>
+        <ion-label *ngIf="!userType && !userToEdit" stacked>Nombre de Restaurante</ion-label>
+        <ion-label *ngIf="userType || userToEdit" stacked>Nombre</ion-label>
+        <ion-input type="text" formControlName="name"></ion-input>
       </ion-item>
+      <ion-label class="msgError" *ngIf="!isControlOk('name', 'required') && wasTouched('name')">Nombre es requerido</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('name', 'minlength') && wasTouched('name')">Minimo 5 letras</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('name', 'maxlength') && wasTouched('name')">Maximo 50 letras</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('name', 'pattern') && wasTouched('name')">Ingrese un nombre válido</ion-label>
 
-      <ion-item>
+      <ion-item *ngIf="!userToEdit">
         <ion-label stacked>Email</ion-label>
-        <ion-input type="email" [(ngModel)]="email"></ion-input>
+        <ion-input  type="email" formControlName="email"></ion-input>
       </ion-item>
+      <ion-item *ngIf="userToEdit">
+        <ion-label stacked>Email</ion-label>
+        <ion-input  type="email" [disabled]="true" formControlName="email"></ion-input>
+      </ion-item>
+      <div *ngIf="!userToEdit"> 
+        <ion-label class="msgError" *ngIf="!isControlOk('email', 'required') && wasTouched('email')">Email es requerido</ion-label>
+        <ion-label class="msgError" *ngIf="!isControlOk('email', 'pattern') && wasTouched('email')">Ingrese un Email válido</ion-label>
+      </div>
 
-      <ion-item>
+      <ion-item *ngIf="!userToEdit">
         <ion-label stacked>Contraseña</ion-label>
-        <ion-input type="password" [(ngModel)]="password"></ion-input>
+        <ion-input type="password" formControlName="password"></ion-input>
       </ion-item>
-
-      <ion-item>
+      
+      <ion-item *ngIf="!userToEdit">
         <ion-label stacked>Confirmar Contraseña</ion-label>
-        <ion-input type="password" [(ngModel)]="confirmPassword"></ion-input>
+        <ion-input type="password" formControlName="confirmPassword"></ion-input>
       </ion-item>
 
     </ion-list>
+      <ion-item *ngIf="userType || userToEdit">
+        <ion-label stacked>Elegir tipo</ion-label>
+        <ion-select class="pull-left text-1xPrimary" [(ngModel)]="selectedUserType" multiple="false"
+          okText="Ok" cancelText="Cancelar" style="font-size: 1.3em;margin-left:3%" title="Elgir tipo de usuario">
+          <ion-option *ngFor="let user of userTypes" [value]="user" selected-text="user">
+            <p> {{user}}</p>
+          </ion-option>
+        </ion-select>
+      </ion-item>
+
 
     <!--<p text-right ion-text color="light">Forgot Password?</p>-->
 
     <div margin-top>
-      <button  *ngIf="!mozo" ion-button block color="primary" (click)="register()">
+      <button *ngIf="!userType && !userToEdit" ion-button block color="primary" (click)="register()">
         INGRESAR
       </button>
-      <button  *ngIf="mozo" ion-button block color="primary" (click)="registerWaiter()">
-        INGRESAR
+      <button *ngIf="userType && !userToEdit" ion-button block color="primary" (click)="registerUser()">
+        REGISTRAR
+      </button>
+      <button *ngIf="userToEdit" ion-button block color="primary" (click)="editUser()">
+        GUARDAR
       </button>
     </div>
 
     <!-- Other links -->
-    <div text-center margin-top  *ngIf="!mozo">
+    <div text-center margin-top *ngIf="!userType && !userToEdit">
       <span ion-text (click)="login()">Ya tengo una cuenta</span>
     </div>
   </div>

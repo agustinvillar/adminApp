@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Item } from "../../models/item";
 import { DEFAULT_ITEM_THUMB } from "../constants";
+import firebase from 'firebase';
 
 /*
  Generated class for the ItemProvider provider.
@@ -25,7 +26,8 @@ export class ItemProvider {
     images: [],
     variations: [],
     sizes: [],
-    promotions: []
+    promotions: [],
+    isActive: true
   };
   public currentItem: Item;
 
@@ -48,6 +50,22 @@ export class ItemProvider {
     });
   }
 
+  getItemById(id, it: Item){
+    let item;
+      const db = firebase.firestore();
+      const collection = db.collection('orders');
+      let query = collection.where('id', '==', id);
+      return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          item = doc.data();
+          item.id = doc.id;
+        });
+        resolve(it);
+      });
+    });
+  }
+
   add(item: Item) {
     item.storeId = this.storeId;
     console.log("ItemProvider, el categoryId es: ", item.categoryId);
@@ -56,7 +74,14 @@ export class ItemProvider {
     return this.itemCollection.add(item);
   }
 
-  update(id, item: Item) {
+  update(id, item: Item, priceModifiedHour) {
+    item = this.convertPrice(item);
+    item = this.setThumbnail(item);
+    item.priceModifiedHour = priceModifiedHour
+    return this.afs.doc('items/' + id).update(item);
+  }
+
+  updateWithoutTime(id, item:Item){
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
     return this.afs.doc('items/' + id).update(item);
@@ -116,7 +141,8 @@ export class ItemProvider {
       images: [],
       variations: [],
       sizes: [],
-      promotions: []
+      promotions: [],
+      isActive: true
     };
     return defaultItem;
   }

@@ -2,6 +2,7 @@ import { SearchPage } from './../pages/search/search';
 import { NgModule } from '@angular/core';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
+import { IonicSelectableModule } from 'ionic-selectable';
 import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -52,6 +53,9 @@ import { StoreProvider } from '../providers/store/store';
 import { LoadingProvider } from '../providers/loading/loading';
 import { ToastProvider } from '../providers/toast/toast';
 import { ExtraProvider } from '../providers/extra/extra';
+import { NativeAudio } from '@ionic-native/native-audio';
+import { SoundsProvider } from '../providers/sounds/sounds';
+import { GeneralProvider } from '../providers/API/general/general';
 
 
 // import pages ModalBookingPage
@@ -81,11 +85,14 @@ import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewResto
 import { FormsModule } from '@angular/forms';
 import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
 import { WaitersPage } from './../pages/waiters/waiters';
+import { PendingTablesPage } from './../pages/pendingTables/pendingTables';
 import { PromotionsProvider } from '../providers/promotions/promotions';
 import { PromotionsPage } from '../pages/promotions/promotions';
 import { PromotionsdetailPage } from '../pages/promotionsdetail/promotionsdetail';
 import { Calendar } from '@ionic-native/calendar/ngx';
 import { ModalLogPage } from './../pages/modalLog/modalLog';
+import { ModalreasonsPage } from '../pages/modalreasons/modalreasons';
+import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
 // end import pages
 
 // AF2 Settings
@@ -116,7 +123,7 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     store_id : ""
   };
   export const api = {
-    url: "https://localhost:44367/api/"
+    url: "https://francisgerman.club/"
   }
 
 @NgModule({
@@ -126,6 +133,7 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     ItemsPage,
     ItemDetailPage,
     CategoriesPage,
+    ModalreasonsPage,
     ModalBookingPage,
     BookingPage,
     TablesDetailPage,
@@ -134,6 +142,7 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     HomePage,
     CategoryDetailPage,
     ModalOrderPage,
+    TablepopoverPage,
     ModalRestoActivityPage,
     LoginPage,
     SuperLoginPage,
@@ -149,10 +158,13 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     PromotionsdetailPage,
     ModalLogPage,
     SearchPage,
+    WaitersPage,
+    PendingTablesPage,
     /* import pages */
   ],
   imports: [
     BrowserModule,
+    IonicSelectableModule,
     HttpModule,
     HttpClientModule,
     IonicModule.forRoot(MyApp),
@@ -190,6 +202,8 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     ModalBookingPage,
     BookingPage,
     OrderPage,
+    ModalreasonsPage,
+    TablepopoverPage,
     HomePage,
     CategoryDetailPage,
     ModalOrderPage,
@@ -208,11 +222,14 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     PromotionsdetailPage,
     ModalLogPage,
     SearchPage,
+    WaitersPage,
+    PendingTablesPage,  
     /* import pages */
   ],
   providers: [
     StatusBar,
     SplashScreen,
+    NativeAudio,
     UserProvider,
     Calendar,
     ItemProvider,
@@ -236,6 +253,8 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
     CommonCodeProvider,
     NotificationBadgesProvider,
     PromotionsProvider,
+    SoundsProvider,
+    GeneralProvider,
 
     { provide: MAT_DATE_LOCALE, useValue: 'es-uy' },
     /* import services */

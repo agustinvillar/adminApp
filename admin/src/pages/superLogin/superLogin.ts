@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
 import { NavController } from 'ionic-angular';
 import { RegisterPage } from "../register/register";
+import { IonicSelectableComponent } from 'ionic-selectable';
 import { RestoActivityPage } from "../restoActivity/restoActivity";
 import { UserProvider } from "../../providers/user/user";
 import { StoreProvider } from "../../providers/store/store";
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import Swal from 'sweetalert2';
-declare let swal: any;
 
 
 /*
@@ -25,11 +25,21 @@ export class SuperLoginPage {
   password: any;
   storeList:  Array<Store>;
   storeSelected: string;
+  storeName: string;
 
   constructor(public nav: NavController,public events: Events,
               public userProvider: UserProvider, public storeProvider: StoreProvider) {
                 storeProvider.all().subscribe(snapshot => {
                   this.storeList = snapshot;
+                  this.storeList.sort(function (a,b){
+                    if(a.name > b.name){
+                      return 1;
+                    }
+                    if(a.name < b.name){
+                      return -1;
+                    }
+                    return 0;
+                  });
                 });
                 events.subscribe('restostatus', (restostatus) =>{
                   if(restostatus == false){
@@ -54,6 +64,12 @@ export class SuperLoginPage {
   login() {
     console.log("store ", this.storeSelected);
     this.userProvider.initProvidersSuperUser(this.storeSelected);
+    for(let i=0; i<this.storeList.length; i++){
+      if(this.storeList[i].id == this.storeSelected){
+        this.storeName = this.storeList[i].name;
+      }
+    }
+    this.events.publish('superName', this.storeName);  
     this.events.publish('superUserLogin');
     this.nav.setRoot(RestoActivityPage);
   }
@@ -61,6 +77,11 @@ export class SuperLoginPage {
   register() {
     this.nav.setRoot(RegisterPage);
   }
+
+  restoChange(event: {
+    component: IonicSelectableComponent,
+    value: any
+  }){}
 
 
 }

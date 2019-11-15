@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, AlertController, ModalController } from 'ionic-angular';
+import { IonicPage, NavController, NavParams, ModalController } from 'ionic-angular';
 import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
 import { Promotions } from '../../models/promotions';
 import { PromotionsProvider } from '../../providers/promotions/promotions';
@@ -11,6 +11,8 @@ import { Store } from '../../models/store';
 import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import { IfObservable } from 'rxjs/observable/IfObservable';
 import * as Enums from '../../app/enums';
+import Swal from 'sweetalert2';
+import { GeneralProvider } from '../../providers/API/general/general';
 /**
  * Generated class for the PromotionsdetailPage page.
  *
@@ -24,15 +26,15 @@ import * as Enums from '../../app/enums';
 })
 export class PromotionsdetailPage {
   promotion: Promotions;
-  _daysConfig : DayConfig[];
+  _daysConfig: DayConfig[];
   isEditing = false;
-  displayedDate : any;
-  selectedDate : any;
+  displayedDate: any;
+  selectedDate: any;
   selectedDate2: any;
   moment: any = moment();
   today: string = moment(moment.now()).format('DD [de] MMM [de] YYYY');
-  nextMonth:string;
-  defaultPromotion: Promotions ={
+  nextMonth: string;
+  defaultPromotion: Promotions = {
     storeId: '',
     active: false,
     title: '',
@@ -49,34 +51,34 @@ export class PromotionsdetailPage {
   store: Store;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public promotionsProvider: PromotionsProvider,
-    public alertCtrl: AlertController, public nav: NavController, public formBuilder: FormBuilder, public storeProvider: StoreProvider,
-    public modalCtrl: ModalController) {
-      if(navParams.get('promotion')){
-        this.isEditing = true;
-        this.promotion = navParams.get('promotion');
-        this.promotions = null;
-        let today = moment();
-        let currentYear = today.year();
-        let currentMonth = today.month()+1;
-        let nextMonth = currentMonth+1;
-        let firstDayNextmonth = moment(currentYear+"-"+nextMonth+"-"+1);
-        this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
-      }
-      else{
-        this.promotions = navParams.get('promotions');
-        this.promotion = this.defaultPromotion;
-        this.promotion.storeId = this.storeProvider.getCurrent().id;
-      }
-      this.store = this.storeProvider.getCurrent();
-      this.displayedDate = this.today;
-      this.selectedDate = null;
-      this.promotionForm = formBuilder.group({
-        title: new FormControl('', Validators.compose([Validators.required])),
-        description: new FormControl('', Validators.compose([Validators.required])),
-        platforms: new FormControl(''),
-        active: new FormControl(''),
-        discount: new FormControl('', Validators.compose([Validators.required])),
-      });
+    public nav: NavController, public formBuilder: FormBuilder, public storeProvider: StoreProvider,
+    public modalCtrl: ModalController, private generalProvider: GeneralProvider) {
+    if (navParams.get('promotion')) {
+      this.isEditing = true;
+      this.promotion = navParams.get('promotion');
+      this.promotions = null;
+      let today = moment(moment(), 'YYYY-MM-DD HH:mm');
+      let currentYear = today.year();
+      let currentMonth = today.month() + 1;
+      let nextMonth = currentMonth + 1;
+      let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
+      this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
+    }
+    else {
+      this.promotions = navParams.get('promotions');
+      this.promotion = this.defaultPromotion;
+      this.promotion.storeId = this.storeProvider.getCurrent().id;
+    }
+    this.store = this.storeProvider.getCurrent();
+    this.displayedDate = this.today;
+    this.selectedDate = null;
+    this.promotionForm = formBuilder.group({
+      title: new FormControl('', Validators.compose([Validators.required])),
+      description: new FormControl('', Validators.compose([Validators.required])),
+      platforms: new FormControl(''),
+      active: new FormControl(''),
+      discount: new FormControl('', Validators.compose([Validators.required])),
+    });
   }
 
   chooseFile() {
@@ -91,11 +93,18 @@ export class PromotionsdetailPage {
     let file: File = (<HTMLInputElement>document.getElementById('promotion-thumb')).files[0];
     let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
     if (!supported.some(t => t == file.type.trim().toLowerCase())) {
-      let alert = this.alertCtrl.create({
-        message: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG',
-        buttons: ['OK']
+      Swal({
+        type: 'info',
+        title: 'Error',
+        html: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
       });
-      return alert.present();
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
     }
 
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('promotion-thumb')).files[0]]) {
@@ -113,109 +122,128 @@ export class PromotionsdetailPage {
       this.promotion.platforms = this.promotionForm.controls.platforms.value;
       this.promotion.active = this.promotionForm.controls.active.value;
       this.promotion.discount = this.promotionForm.controls.discount.value;
-    } 
+    }
     else if (!this.promotionForm.controls.title.valid)
       throw 'Ingrese un titulo para la Promocion';
-    else if(!this.promotionForm.controls.description.valid)
+    else if (!this.promotionForm.controls.description.valid)
       throw 'Ingrese una descripcion para la Promocion';
-    else if(!this.promotionForm.controls.platforms.valid)
-      throw 'Ingrese plataformas para la Promocion';  
-    else if(!this.promotionForm.controls.discount.valid)
+    else if (!this.promotionForm.controls.platforms.valid)
+      throw 'Ingrese plataformas para la Promocion';
+    else if (!this.promotionForm.controls.discount.valid)
       throw 'Ingrese un descuento para la Promocion';
   }
-  submit(){
+  submit() {
     try {
       this.validateForm();
     } catch (error) {
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
+      Swal({
+        type: 'info',
+        title: 'Error',
+        html: error +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
       });
-      return alert.present();
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
     }
-    if(this.isEditing){
-      if(this.promotion.thumbnail == 'assets/img/default-thumbnail.jpg'){
-        let alert = this.alertCtrl.create({
-          message: 'Seleccione una imagen',
-          buttons: ['OK']
+    if (this.isEditing) {
+      if (this.promotion.thumbnail == 'assets/img/default-thumbnail.jpg') {
+        Swal({
+          type: 'info',
+          title: 'Imágen',
+          html: 'Seleccione una imagen' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+          showCancelButton: false,
+          showConfirmButton: false,
         });
-        return alert.present();
+        let btn3 = document.getElementById("btnGiveOptionsAccept");
+        btn3.addEventListener("click", (e: Event) => {
+          Swal.close();
+        });
       }
-      else{
+      else {
         this.storeProvider.updatePromotion(this.promotion);
         this.nav.pop()
         this.storeProvider.getPromotions();
       }
 
     }
-    else{
-      if(this.promotion.thumbnail == 'assets/img/default-thumbnail.jpg'){
-        let alert = this.alertCtrl.create({
-          message: 'Seleccione una imagen',
-          buttons: ['OK']
+    else {
+      if (this.promotion.thumbnail == 'assets/img/default-thumbnail.jpg') {
+        Swal({
+          type: 'info',
+          title: 'Imagen',
+          html: 'Seleccione una imagen' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+          showCancelButton: false,
+          showConfirmButton: false,
         });
-        return alert.present();
-    }
-    else{
-      this.promotion.status = Enums.promotionStatus.porAprobar;
-      if(this.promotion.platforms == ""){
-        this.promotion.platforms = "Android, iOS";
+        let btn3 = document.getElementById("btnGiveOptionsAccept");
+        btn3.addEventListener("click", (e: Event) => {
+          Swal.close();
+        });
       }
-      this.storeProvider.addPromotion(this.promotion); 
-      this.nav.pop()
-      this.storeProvider.getPromotions();
-    }
+      else {
+        this.promotion.status = Enums.promotionStatus.porAprobar;
+        if (this.promotion.platforms == "") {
+          this.promotion.platforms = "Android, iOS";
+        }
+        this.storeProvider.addPromotion(this.promotion);
+        this.nav.pop()
+        this.storeProvider.getPromotions();
+      }
     }
   }
-  calculateOpenDays(store:Store){
-    let today = moment();
-    let daysLength =moment().daysInMonth();
-    let todayNum = today.date();
+  calculateOpenDays(store: Store) {
+    let today = moment(moment(), 'YYYY-MM-DD HH:mm');
+    let daysLength = today.daysInMonth();
     let currentYear = today.year();
-    let currentMonth = today.month()+1;
-    let nextMonth = currentMonth+1;
+    let currentMonth = today.month() + 1;
+    let nextMonth = currentMonth + 1;
     this._daysConfig = [];
-    let firstDayNextmonth = moment(currentYear+"-"+nextMonth+"-"+1);
-    let daysLengthNextMonth= firstDayNextmonth.daysInMonth();
-    this.generateDaysArrayForMonth(currentYear,currentMonth,daysLength,store.closedDays,todayNum);
-    this.generateDaysArrayForMonth(currentYear,nextMonth,daysLengthNextMonth,store.closedDays, 1);
+    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
+    let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
+    this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, store.closedDays);
+    this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, store.closedDays);
   }
-  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays = this.store.closedDays, startDay){
-    let currentDay;
+  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays = this.store.closedDays) {
     let flag = true;
 
-    for(var i = startDay; i<=monthLength;i++){
-      let date = moment(currentYear+"-"+currentMonth+"-"+i+'08:00', 'YYYY-MM-DD HH:mm').toDate();
-        if(closedDays && closedDays.length>0){
-          for(let day of closedDays){
-              if(moment(date).format("YYYY-MM-DD")==moment(day.day).format("YYYY-MM-DD")){
-                  flag = false;
-                  this._daysConfig.push({
-                    date: date,
-                    disable: true
-                  })
-              }
-          }
-          if(flag){
+    for (var i = 1; i <= monthLength; i++) {
+      let date = moment(currentYear + "-" + currentMonth + "-" + i + '08:00', 'YYYY-MM-DD HH:mm').toDate();
+      if (closedDays && closedDays.length > 0) {
+        for (let day of closedDays) {
+          if (moment(date).format("YYYY-MM-DD") == moment(day.day).format("YYYY-MM-DD")) {
+            flag = false;
             this._daysConfig.push({
               date: date,
-              disable: false
+              disable: true
             })
           }
-          flag = true;
-        }else{
+        }
+        if (flag) {
           this._daysConfig.push({
-            date:  date,
+            date: date,
             disable: false
           })
         }
+        flag = true;
+      } else {
+        this._daysConfig.push({
+          date: date,
+          disable: false
+        })
+      }
     }
-    if(!this.store.availability){
+    if (!this.store.availability) {
       this._daysConfig.push({
-        date: new Date(moment().format()),
+        date: new Date(moment(moment(), 'YYYY-MM-DD HH:mm').format()),
         disable: true
       })
-    }  
+    }
   }
   discountInput(input) {
     let porcentajes: RegExpExecArray = new RegExp(/[1-9][0-9]?(\.[0-9]{1,2})?/).exec(input);
@@ -238,18 +266,18 @@ export class PromotionsdetailPage {
       defaultDate: null,
       daysConfig: this._daysConfig,
       title: "Elige el día",
-      closeIcon:true,
-      doneLabel:"Aceptar",
+      closeIcon: true,
+      doneLabel: "Aceptar",
       pickMode: 'range',
     };
-    
-    let myCalendar =  this.modalCtrl.create(CalendarModal, {
+
+    let myCalendar = this.modalCtrl.create(CalendarModal, {
       options: options
     });
     myCalendar.present();
 
-    myCalendar.onDidDismiss((date:any, type: string) => {
-      if(date){
+    myCalendar.onDidDismiss((date: any, type: string) => {
+      if (date) {
         this.selectedDate = moment(date.from.string).format('DD [de] MMM [de] YYYY');
         this.selectedDate2 = moment(date.to.string).format('DD [de] MMM [de] YYYY');
         let removeMonth = moment(this.selectedDate).subtract(1, 'months');
@@ -257,35 +285,35 @@ export class PromotionsdetailPage {
         this.getHoursFromDataBase();
         this.promotion.dateFrom = this.selectedDate;
         this.promotion.dateTo = this.selectedDate2;
-      }else{
+      } else {
         this.today = moment(moment.now()).format('DD [de] MMM [de] YYYY');
         this.selectedDate = this.today;
         this.promotion.dateFrom = this.today;
         this.displayedDate = this.today;
       }
     });
-}
-getHoursFromDataBase(){
-  let date = moment(this.selectedDate);
-  let day = date.date();
-  let month = date.month();
-  let today = moment();
-  let now =  moment(today, "HH:mm");
-  let closeHour;
-  if(this.store.open24Hours){
-    closeHour = false;
-  }else{
-    if(this.store.secondShift){
-      closeHour = moment(this.store.secondCloses);
-    }else{
-      closeHour = moment(this.store.closes);
-    }
   }
-  let todayDay = today.date();
-  let todayMonth = today.month()+1;
-  let flag = todayDay==day && todayMonth == month;
-} 
-  eraseDate(){
+  getHoursFromDataBase() {
+    let date = moment(this.selectedDate);
+    let day = date.date();
+    let month = date.month();
+    let today = moment(moment(), 'YYYY-MM-DD HH:mm');
+    let now = moment(today, "HH:mm");
+    let closeHour;
+    if (this.store.open24Hours) {
+      closeHour = false;
+    } else {
+      if (this.store.secondShift) {
+        closeHour = moment(this.store.secondCloses);
+      } else {
+        closeHour = moment(this.store.closes);
+      }
+    }
+    let todayDay = today.date();
+    let todayMonth = today.month() + 1;
+    let flag = todayDay == day && todayMonth == month;
+  }
+  eraseDate() {
     this.promotion.dateTo = this.today;
     this.promotion.dateFrom = this.today;
   }

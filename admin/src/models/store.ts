@@ -4,6 +4,7 @@ import { Extra } from "./extra";
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./StoreFeedback";
 import { ClosedDay } from "./closedDay";
+import { TableOpeningFamily } from "./tableOpeningFamily";
 import { Promotions } from "./promotions";
 
 export class Store {
@@ -14,9 +15,11 @@ export class Store {
   neighborhood?: string;
   speciality?: string;
   costPerPerson?: number;
+  printHostNumber?: number;
   costPerPersonSign?: string;
   availability?:boolean;
   closes?: string;
+  allowPrinting?: boolean;
   open?: string;
   open24Hours?: boolean;
   secondShift?:boolean;
@@ -30,9 +33,10 @@ export class Store {
   itemCount?: number;
   disableBookings?: boolean;
   photo?: string;
-  stay: number;
+  stay?: number;
   phone?: string;
   hasAvailability: boolean;
+  penaltyFee?: number;
   hasActivePromotions?: boolean;
   lat: number;
   long: number;
@@ -63,12 +67,15 @@ export class Store {
   cutlery?: boolean;
   culteryPrice?:number;
   description?:string;
-  services: Array<string>;
+  services?: Array<string>;
   allowNotifications?:boolean;
   updatedAt?: number;
   isEditing?:boolean;
   takeAwayMargin?: number;
   inProduction?:boolean;
+  pendingFamilies?:Array<TableOpeningFamily>;
+  softIntegration?:boolean;
+  testingResto?:boolean;
 
   constructor() {
   }

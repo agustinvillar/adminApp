@@ -29,7 +29,7 @@
         <ion-list class="list-no-border list-form" [formGroup]="tablesDetailForm">
           <ion-item>
             <ion-label stacked>Número de Mesa</ion-label>
-            <ion-input type="text" formControlName="tableNumber" placeholder="Numero"></ion-input>
+            <ion-input disabled="true" type="number" formControlName="tableNumber" placeholder="Numero"></ion-input>
           </ion-item>
           <ion-item>
             <ion-label stacked>Capacidad de Mesa</ion-label>
@@ -41,15 +41,6 @@
           </ion-item> -->
         </ion-list>
         <br>
-        <div class="light-bg padding-xs">
-          <h5 ion-text class="pull-left" color="primary">Está Ocupada?</h5>
-          <span *ngIf="this.isBusyForValidation && this.tableHasActivity(table.numberId)" style='margin-left: 10px;'>
-            La mesa debe cerrarse para poder modificar esta opción
-          </span>
-          <ion-toggle class="pull-right" [(ngModel)]="table.isBusy" (ionChange)="verifyRestoAvailability()"
-            [disabled]='this.isBusyForValidation && this.tableHasActivity(table.numberId)'></ion-toggle>
-          <div class="clear"></div>
-        </div>
         <ion-card *ngIf="table.qrCode">
           <ngx-qrcode [qrc-value]="table.qrCode" style="height:100%;">
          

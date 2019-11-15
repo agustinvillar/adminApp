@@ -1,11 +1,12 @@
-import { SettingProvider } from './../../providers/setting/setting';
+import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { AlertController, NavController } from 'ionic-angular';
+import { NavController, MenuController } from 'ionic-angular';
 import { ExtraProvider } from "../../providers/extra/extra";
 import { StoreProvider } from "../../providers/store/store";
 import { Extra } from "../../models/extra";
 import { Store } from "../../models/store";
 import { mercadoPago } from '../../app/app.module';
+import Swal from 'sweetalert2';
 
 /*
   Generated class for the LoginPage page.
@@ -24,8 +25,9 @@ export class ExtraPage {
   extrasMostrar: Array<Extra>;
   isChecked: boolean = false;
 
-  constructor(public nav: NavController, public extraProvider: ExtraProvider, public alertCtrl: AlertController,
-    public storeProvider: StoreProvider, public settingProvider: SettingProvider) {
+  constructor(public nav: NavController, public extraProvider: ExtraProvider,
+    public storeProvider: StoreProvider, public settingProvider: SettingProvider,
+    public menu: MenuController) {
 
     this.restaurant = this.storeProvider.getCurrent();
     this.extras = [];
@@ -82,11 +84,13 @@ export class ExtraPage {
     this.alert("Su configuracion ha sido guardada!");
   }
   alert(msg) {
-    let alert = this.alertCtrl.create({
-      message: msg,
-      buttons: ['OK']
+    Swal({
+      type: 'info',
+      title: 'Alerta',
+      html: msg,
+      showCancelButton: false,
+      showConfirmButton: true
     });
-    alert.present();
   }
 
   numberOnly(event) {
@@ -117,5 +121,9 @@ export class ExtraPage {
     let regex = new RegExp(/[1-9][0-9]*/);
     let res = regex.exec(event.target.value);
     this.extrasMostrar[pos].price = Number(res && res[0] ? regex.exec(event.target.value)[0] : 0);
+  }
+
+  openMenu(){
+    this.menu.open();
   }
 }

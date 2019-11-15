@@ -1,11 +1,12 @@
 import { TableMovementsProvider } from './../../providers/tableMovements/tableMovements';
 import { Component } from '@angular/core';
-import { NavController, NavParams, Events, ModalController, AlertController } from 'ionic-angular';
+import { NavController, NavParams, Events, ModalController, MenuController} from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { OrderPage } from '../order/order';
 import { MatSnackBar } from '@angular/material';
 import { ModalOrderPage } from '../modal-order/modal-order';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'page-search',
@@ -30,7 +31,7 @@ export class SearchPage {
   toHours: any;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public tableMovementsProvider: TableMovementsProvider,
-    public events: Events, public nav: NavController, public modalCtrl: ModalController, public alertController: AlertController) {
+    public events: Events, public nav: NavController, public modalCtrl: ModalController, public menu: MenuController) {
     this.init();
   }
 
@@ -135,11 +136,18 @@ export class SearchPage {
     });
   }
   alert(mensaje) {
-    const alert = this.alertController.create({
-      message: mensaje,
-      buttons: ['OK']
+    Swal({
+      type: 'info',
+      title: 'Mensaje',
+      html: mensaje +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
     });
-    alert.present();
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
   }
   initDates() {
     this.minDateFrom = new Date(2018, 1, 1);
@@ -196,5 +204,9 @@ export class SearchPage {
   refreshHours() {
     this.hourFromChange(this.fromHour);
     this.hourToChange(this.toHour);
+  }
+
+  openMenu(){
+    this.menu.open();
   }
 }

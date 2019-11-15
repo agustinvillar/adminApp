@@ -1,10 +1,11 @@
-import { SettingProvider } from './../../providers/setting/setting';
+import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
 import { ReportProvider } from "../../providers/report/report";
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
 import { mercadoPago } from '../../app/app.module';
 import moment from 'moment';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 export enum GRAPH_TYPE {
   ORDERS, MONEY
@@ -40,7 +41,8 @@ export class HomePage {
   avg: number;
   total: number;
 
-  constructor(public reportProvider: ReportProvider, public orderProvider: OrderProvider, public settingProvider: SettingProvider) {
+  constructor(public reportProvider: ReportProvider, public orderProvider: OrderProvider,
+    public settingProvider: SettingProvider, private generalProvider: GeneralProvider) {
 
     this.reportProvider.getReport().subscribe(res => {
       let report: any = res;
@@ -67,8 +69,7 @@ export class HomePage {
     this.refreshChart();
   }
   refreshChart() {
-
-    var localLocale = moment();
+    var localLocale = moment(moment(), 'YYYY-MM-DD HH:mm');
     moment.locale('es');
     localLocale.locale(false);
 

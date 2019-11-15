@@ -8,8 +8,10 @@ export class User {
   firstLogin: boolean;
   isSuperUser?: boolean;
   type:string;
-
-
+  chosenSound?:string;
+  activeSound?:boolean;
+  testingUser?:boolean;
+  
   constructor() {
   }
 }

@@ -1,6 +1,6 @@
-import { SettingProvider } from './../../providers/setting/setting';
+import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import {ToastController } from 'ionic-angular';
+import { ToastController, LoadingController, ModalController, NavController, Events, MenuController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { CalendarComponentOptions } from 'ion2-calendar'
@@ -8,6 +8,9 @@ import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
 import { ClosedDay } from '../../models/closedDay';
 import { mercadoPago } from '../../app/app.module';
+import { ModalreasonsPage } from '../modalreasons/modalreasons';
+import Swal from 'sweetalert2';
+import { GeneralProvider } from '../../providers/API/general/general';
 /*
   Generated class for the LoginPage page.
 
@@ -25,85 +28,122 @@ export class AvailabilityPage {
   optionsMulti: CalendarComponentOptions = {
     pickMode: 'multi',
     weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
-    showMonthPicker:false,
+    showMonthPicker: false,
     from: new Date()
   };
 
   constructor(public storeProvider: StoreProvider,
-    public toastCtrl: ToastController,private bookingProvider: BookingProvider, public settingProvider : SettingProvider) {
+    public toastCtrl: ToastController, public settingProvider: SettingProvider, public modalCtrl: ModalController,
+    public navCtrl: NavController, public bookingProvider: BookingProvider,
+    public events: Events, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider, public menu: MenuController) {
     // get data from firebase
-    
     this.resto = this.storeProvider.getCurrent();
     this.storeProvider.get(this.resto.id).subscribe(res => {
       this.resto = res;
-      if(this.resto.closedDays){
+      if (this.resto.closedDays) {
         this.dateMulti = this.simplifyArray();
-      }else{
+      } else {
         this.dateMulti = [];
       }
-      if(this.resto.availability==undefined){
-          this.resto.availability = true;
+      if (this.resto.availability == undefined) {
+        this.resto.availability = true;
       }
     });
-    let today = moment();
-    let currentYear = today.year();
-    let currentMonth = today.month()+1;
-    let nextMonth = currentMonth+1;
-    let firstDayNextmonth = moment(currentYear+"-"+nextMonth+"-"+1);
-    let lastDayOfNextMonth = firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1);
-    this.optionsMulti.to = new Date(lastDayOfNextMonth.format("YYYY-MM-DD"));
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
+      let today = moment(moment(), 'YYYY-MM-DD HH:mm');
+      let currentYear = today.year();
+      let currentMonth = today.month() + 1;
+      let nextMonth = currentMonth + 1;
+      let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
+      let lastDayOfNextMonth = firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1);
+      this.optionsMulti.to = new Date(lastDayOfNextMonth.format("YYYY-MM-DD"));
+      this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
 
-  simplifyArray(){
-    let newArray:string[] = [];
-    for(let day of this.resto.closedDays){
+  simplifyArray() {
+    let newArray: string[] = [];
+    for (let day of this.resto.closedDays) {
 
       newArray.push(day.day);
     }
     return newArray;
   }
 
-  transformArray(){
+  transformArray() {
     let newArray = new Array<ClosedDay>();
     let flag = false;
 
-    for(let day of this.dateMulti){
+    for (let day of this.dateMulti) {
       flag = false;
-      if(this.resto.closedDays){
-        for(let data of this.resto.closedDays){
-          if(moment(data.day).format("YYYY-MM-DD")==moment(day).format("YYYY-MM-DD")){
-  
+      if (this.resto.closedDays) {
+        for (let data of this.resto.closedDays) {
+          if (moment(data.day).format("YYYY-MM-DD") == moment(day).format("YYYY-MM-DD")) {
+
             newArray.push(data);
             flag = true;
           }
         }
       }
-      if(!flag){
+      if (!flag) {
 
         newArray.push({
-        day:day,
-        generated:false,
-      })
-        
+          day: day,
+          generated: false,
+        })
+
       }
     }
     return newArray;
 
   }
 
-  saveCalendar(){
-    if(this.dateMulti){
-        this.resto.closedDays = this.transformArray();
-        }
-        this.storeProvider.update(this.resto);
-        let toast = this.toastCtrl.create({
-            message: 'Cambios Guardados!',
-            duration: 3000,
-            position: 'middle'
+  saveCalendar() {
+    if (!this.resto.availability) {
+      let modal = this.modalCtrl.create(ModalreasonsPage);
+      modal.present();
+    }
+    else {
+      if (this.dateMulti) {
+        Swal({
+          type: 'info',
+          title: 'Atencion!',
+          html: 'Cambiar el calendario impacta en las reservas, de proseguir puede que se cancelen reservas si las mismas ya no quedan comprendidas en el nuevo calendario ' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
+            '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Guardar calendario' + '</button><br></div>',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn = document.getElementById("btnGiveOptionsOk");
+        btn.addEventListener("click", (e: Event) => {
+          Swal.close();
+          this.resto.closedDays = this.transformArray();
+          let loading = this.loadingCtrl.create({
+            content: 'Actualizando restaurante por favor no cierre esta ventana ...'
           });
-          toast.present();
+          this.events.subscribe("finishedBatch", () => {
+            // this.events.unsubscribe("finishedBatch");
+            loading.dismiss();
+            let toast = this.toastCtrl.create({
+              message: 'Cambios Guardados!',
+              duration: 3000,
+              position: 'middle'
+            });
+            toast.present();
+          });
+          this.storeProvider.update(this.resto);
+          loading.present();
+          this.bookingProvider.setIsEditing(null, this.resto, true);
+        });
+        let btn2 = document.getElementById("btnGiveOptionsCancel");
+        btn2.addEventListener("click", (e: Event) => {
+          Swal.close();
+        });
+
+      }
+    }
   }
-  
+
+  openMenu(){
+    this.menu.open();
+  }
 }

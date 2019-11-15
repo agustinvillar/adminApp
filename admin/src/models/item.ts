@@ -7,6 +7,7 @@ export class Item {
   id?: string;
   storeId: string;
   categoryId: string;
+  priceModifiedHour?: string;
   category: string;
   description: string;
   name: string;
@@ -19,7 +20,7 @@ export class Item {
   variations: Array<Variation>;
   sizes: Array<Size>;
   promotions: Array<Promotion>;
-
+  isActive: boolean;
   constructor() {
   }
 }

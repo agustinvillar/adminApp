@@ -4,6 +4,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { adminstatus } from '../../models/adminstatus';
 import { api } from '../../app/app.module';
 import { Events } from 'ionic-angular';
+import { TypeOfUser } from '../../models/typeOfUser';
 
 /*
   Generated class for the SettingProvider provider.
@@ -17,11 +18,13 @@ export enum BillingAutorization {
   NOT_CONNECTION = 1,
   AUTORIZATION_OK = 2,
   AUTORIZATION_DENIED = 3
+
 }
 
 
 @Injectable()
 export class SettingProvider {
+  private testingEnvironment: boolean;
 
   constructor(public http: HttpClient, public afs: AngularFirestore, public events: Events) {
   }
@@ -33,7 +36,7 @@ export class SettingProvider {
 
   restoGavePermissions(restaurant): Promise<BillingAutorization> {
     return new Promise<BillingAutorization>(resolve => {
-      this.http.get(api.url + 'MercadoPago/GetTokens', { params: { resto_id: restaurant } }).subscribe((res) => {
+      this.http.get(api.url + 'api/MercadoPago/GetTokens', { params: { resto_id: restaurant } }).subscribe((res) => {
         return resolve(BillingAutorization.AUTORIZATION_OK);
       }, async error => {
         //500, token was not created
@@ -46,6 +49,13 @@ export class SettingProvider {
     });
   }
 
+  setTestingEnvironment(val){
+    this.testingEnvironment = val;
+  }
+  getTestingEnvironment(){
+    return this.testingEnvironment;
+  }
+
   adminStatus(){
     this.adminStatus2().subscribe(doc =>{
       let adminstatus = doc.statusAdminResto;
@@ -55,5 +65,9 @@ export class SettingProvider {
   
   adminStatus2(){
     return this.afs.collection('settings').doc<adminstatus>('PlatformStatus').valueChanges();
+  }
+
+  getUserTypes(){
+    return this.afs.collection('settings').doc<TypeOfUser>('typesOfRestoUsers').valueChanges();
   }
 }

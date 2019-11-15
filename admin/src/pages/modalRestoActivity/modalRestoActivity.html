@@ -41,11 +41,9 @@
   <h5 style="font-size: 1.1em; color: primary;">Pedidos</h5>
   <ion-list>
     <div *ngFor="let tableOpening of tableOpeningFamily.tableOpeningsDetails; let i = index">
-
-      <ion-item *ngIf="tableOpeningFamily.tableOpeningsDetails[i].orders.length>0">
-        <div class="userName">
-          <h5 style="font-size: 1.1em; color: primary;">{{tableOpening.userName}}:</h5>
-        </div>
+      <ion-item *ngIf="tableOpeningFamily.tableOpeningsDetails[i].orders.length>0">      
+          <ion-checkbox *ngIf="fromPending" [(ngModel)]="tableOpeningFamily.tableOpeningsDetails[i].morose"></ion-checkbox>
+          <ion-label  style="color: primary;">{{tableOpening.userName}}:</ion-label>
       </ion-item>
       <div *ngFor="let order of tableOpening.orders">
         <ion-item (click)="goToOrders(order)">
@@ -115,4 +113,7 @@
       <span class="pull-right"><strong>${{ tableOpeningFamily.totalToPay}}</strong></span>
     </ion-item>
   </ion-list>
+  <button *ngIf="fromPending" ion-button block outline color="primary" (click)="confirmDebt()">Marcar Morosa</button>
+  <button *ngIf="fromPending" ion-button block outline color="primary" (click)="confirmOk()" >Confirmar regularidad</button>
+
 </ion-content>
