@@ -15,7 +15,6 @@ import { Table } from '../../models/table';
 import { GeneralProvider } from '../API/general/general';
 import Recta from 'recta';
 import { Customer } from '../../models/customer';
-import { dateDataSortValue } from 'ionic-angular/umd/util/datetime-util';
 import { CommonCodeProvider } from '../common-code/common-code';
 /*
  Generated class for the OrderProvider provider.
@@ -247,7 +246,7 @@ export class BookingProvider {
           let result = this.checkSpecificTable(store.tables[tableNumChange - 1], date, store);
           if (result) {
             let table = this.bookSpecificTableForDate(date, store, store.tables[tableNumChange - 1]);
-            let res = this.getCancelArray(store.tables[tableNumOriginal - 1].bookingDates, dateDataSortValue);
+            let res = this.getCancelArray(store.tables[tableNumOriginal - 1].bookingDates, date);
             store.tables[tableNumOriginal - 1].bookingDates = res;
             store.tables[tableNumChange - 1].isBusy = true;
             store.tables[tableNumChange - 1].hasMovement = true;
@@ -391,6 +390,50 @@ export class BookingProvider {
     }
     return true;
   }
+  checkIfDateIsWithinStoreTime(store, date) {
+    var endTime = moment(store.closes, "YYYY-MM-DD HH:mm");
+    var startTime = moment(store.open, "YYYY-MM-DD HH:mm");
+    if (!store.openTableMargin) {
+      store.openTableMargin = 60;
+    }
+    date.add(store.stay, 'minutes');
+    var resultOpen2 = -1;
+    var resultEnd2 = -1;
+    if (store.secondShift) {
+      var endTime2 = moment(store.secondCloses, "hh:mm");
+      var startTime2 = moment(store.secondOpen, "hh:mm");
+
+      var maxTime2 = endTime2.subtract(store.openTableMargin, 'minutes');
+      resultOpen2 = date.diff(startTime2, 'minutes', true);
+      resultEnd2 = maxTime2.diff(date, 'minutes', true);
+
+      if (store.secondCloses < store.secondOpen) {
+        endTime2.add(1, 'day');
+      }
+    }
+    if (store.closes < store.open) {
+      endTime.add(1, 'day');
+    }
+
+    var maxTime = endTime.subtract(store.openTableMargin, 'minutes');
+    var resultOpen = date.diff(startTime, 'minutes', true);
+    var resultEnd = maxTime.diff(date, 'minutes', true);
+
+    return (resultOpen > 0 && resultEnd > 0) || (resultOpen2 > 0 && resultEnd2 > 0);
+  }
+
+  checkIfDateIsValid(store, date) {
+    let closedDate;
+    if (store.closedDays && store.closedDays.length != 0) {
+      for (let day of store.closedDays) {
+        closedDate = moment(day.day).format('YYYY-MM-DD')
+        if (closedDate == date.format('YYYY-MM-DD')) {
+          return false;
+        }
+      }
+    }
+    return this.checkIfDateIsWithinStoreTime(store, date);
+  }
 
   checkIfBookingsAreStillValid(resto){
     this.getAllFutureBookings(resto.id).then(res =>{
@@ -398,7 +441,7 @@ export class BookingProvider {
       let bookDate;
       for(let book of bookings){
         bookDate = moment(book.bookingDate, 'YYYY-MM-DD HH:mm');
-       if(!this.commonCodeProvider.checkIfDateIsValid(resto,bookDate)) {
+       if(!this.checkIfDateIsValid(resto,bookDate)) {
         //delete the hour
         try{ 
           this.deleteTimeTransaction(resto,  bookDate, book.tableNumber).then(suc => {
