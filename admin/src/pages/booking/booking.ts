@@ -56,6 +56,11 @@ export class BookingPage {
     this.events.subscribe("bookCancUpdate", res => {
       this.badgeCanc = res;
     });
+    this.events.subscribe("bookManualCancel", res => {
+      this.filteredBookings = this.filteredBookings.filter(booking => {
+        return (booking.id !== res.id);
+      });
+    });
     
     this.events.subscribe('foundNewBook', bookings => {
       this.bookings = bookings;
@@ -129,7 +134,7 @@ export class BookingPage {
   filterBookings() {
     switch (this.bookingStateTab) {
       case 'Por confirmar': {
-        this.filteredBookings = this.bookings.filter((booking) => {
+        this.filteredBookings = this.bookings.filter(booking => {
           return (booking.bookingState === Enums.bookingStatus.Creada);
         }).sort(function(a, b) {
           if (a.createdAt < b.createdAt) { return -1 };
@@ -141,7 +146,7 @@ export class BookingPage {
         break;
       }
       case 'Confirmadas': {
-        this.filteredBookings = this.bookings.filter((booking) => {
+        this.filteredBookings = this.bookings.filter(booking => {
           return (booking.bookingState === Enums.bookingStatus.Aceptada);
         }).sort(function(a, b) {
           if (a.bookingDate < b.bookingDate) { return -1 };
@@ -158,7 +163,7 @@ export class BookingPage {
           Enums.bookingStatus.Eliminada, 
           Enums.bookingStatus.Caducada
         ];
-        this.filteredBookings = this.bookings.filter((booking) => {
+        this.filteredBookings = this.bookings.filter(booking => {
           return (canceledStates.find(x => x === booking.bookingState));
         }).sort(function(a, b) {
           if (a.updatedAt < b.updatedAt) { return -1 };
