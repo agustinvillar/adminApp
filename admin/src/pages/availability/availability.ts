@@ -1,6 +1,6 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { ToastController, LoadingController, ModalController, NavController, Events } from 'ionic-angular';
+import { ToastController, LoadingController, ModalController, NavController, Events, MenuController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { CalendarComponentOptions } from 'ion2-calendar'
@@ -35,7 +35,7 @@ export class AvailabilityPage {
   constructor(public storeProvider: StoreProvider,
     public toastCtrl: ToastController, public settingProvider: SettingProvider, public modalCtrl: ModalController,
     public navCtrl: NavController, public bookingProvider: BookingProvider,
-    public events: Events, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider) {
+    public events: Events, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider, public menu: MenuController) {
     // get data from firebase
     this.resto = this.storeProvider.getCurrent();
     this.storeProvider.get(this.resto.id).subscribe(res => {
@@ -143,4 +143,7 @@ export class AvailabilityPage {
     }
   }
 
+  openMenu(){
+    this.menu.open();
+  }
 }
