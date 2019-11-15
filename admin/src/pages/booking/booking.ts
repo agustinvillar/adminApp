@@ -32,20 +32,24 @@ export class BookingPage {
     public events:Events, public userProvider:UserProvider, 
     public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController) {
     // get data from firebase
-    this.bookings = this.bookingProvider.getAllBooks();
+    this.bookings = this.bookingProvider.getAllBooks();    
+    this.bookingStateTab = 'Por confirmar';
+    this.filterBookings();
+    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
+    
+    // this.events.subscribe("updateMyBadges", notifications => {
+      //   this.badgeBook = notifications.bookings;
+      // });
+    let noti = this.notificationBadgesProvider.getNotificationBadges();
+    this.badgeNew = noti.bookNew;
+    this.badgeConf = noti.bookConf;
+    this.badgeCanc = noti.bookCanc;
+    
     this.events.subscribe('foundNewBook', bookings => {
       this.bookings = bookings;
       this.filterDeteledBookings();
       this.filterBookings();
     });
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
-    this.bookingStateTab = 'Por confirmar';
-    this.filterBookings();
-
-    this.events.subscribe("updateMyBadges", notifications => {
-      this.badgeBook = notifications.bookings;
-    });
-
   }
 
   filterDeteledBookings(){
