@@ -4,19 +4,25 @@
   See http://ionicframework.com/docs/v2/components/#navigation for more info on
   Ionic pages and navigation.
 -->
-<ion-header>
-
-  <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title>Actividad de Mesas</ion-title>
-  </ion-navbar>
-
+<ion-header color="primary">
+        <ion-navbar color="primary">
+          <ion-row>
+           <ion-col col-5>
+            <ion-buttons left>
+              <button ion-button icon-only (click)="openMenu()">
+                <ion-icon name="menu"></ion-icon>
+              </button>
+            </ion-buttons>
+           </ion-col>
+           <ion-col col-5>
+            <ion-title text-left>Actividad de Restaurante</ion-title>
+           </ion-col>
+          </ion-row> 
+        </ion-navbar>
 </ion-header>
 
 
-<ion-content padding>
+<ion-content padding >
 
   <div class="square-container" *ngIf="store && tablesCollectionFamily">
     <div *ngIf="closedDay">
@@ -122,7 +128,7 @@
         <button ion-button block outline color="primary" (click)="openClose(false)">Marcar como ocupada</button>
       </div>
     </div>
-    <div class="menuRightTop" *ngIf="!selectedTable">
+    <div class="menuRightTop" *ngIf="!selectedTable && hasActivity == false">
       <div style="height:10%;">
         <ion-item>
           <ion-range min="5" max="8" step="1" ticks="false" [(ngModel)]="resValue" color="secondary"
@@ -157,6 +163,61 @@
 
       </div>
     </div>
+    <div class="menuRightTop" *ngIf="hasActivity == true && !selectedTable">
+        <div style="height:10%;">
+          <ion-item>
+            <ion-range min="5" max="8" step="1" ticks="false" [(ngModel)]="resValue" color="secondary"
+              (ionChange)="changeResolution()"></ion-range>
+          </ion-item>
+        </div>
+        <div class="menuRightTopContent" style="margin-top:5%;">
+          <h1>Actividad del Día</h1>
+          <p> {{numberTableOpening}}  Consumo en Mesas</p>
+          <p> {{numberTakeAway}}  Take Away Realizados</p>
+          <p> {{numberBooking}}  Reservas Realizadas</p>
+          <div class="outlineColorBox" style="margin-top: 10px;">
+            <div class="contentColorBox">
+              <div  class="pull-left">
+                <ion-icon name="ios-restaurant-outline" color="primary" class = "ion-icon" > 
+                  </ion-icon>  
+              </div>
+              <div  class="pull-right" text-left>
+                  $ {{totalFromTableOpening}}   - Total En Mesas  
+              </div>
+            </div>
+            <div class="contentColorBox">
+                <div  class="pull-left">
+                <ion-icon name="ios-walk-outline" color="primary" class = "ion-icon" > 
+                  </ion-icon>  
+              </div>
+              <div  class="pull-right" text-left>
+                   $ {{totalFromTakeAway}}   - Total por Take Away
+              </div>
+            </div>
+            <div class="contentColorBox">
+                <div  class="pull-left">
+                    <ion-icon name="logo-usd" color="primary" class = "ion-icon" >
+                  </ion-icon>  
+              </div>
+              <div  class="pull-right" text-left>
+                  $ {{totalToCloseDay}}   - Total del Día
+              </div>
+            </div>
+            <div class="contentColorBox">
+                <div  class="pull-left">
+                    <ion-icon name="ios-bowtie-outline" color="primary" class = "ion-icon" > 
+                  </ion-icon>  
+              </div>
+              <div  class="pull-right" text-left>
+                  $ {{totalFromWaiterService}}   - Propina por Servicio
+              </div>
+            </div> 
+          </div>
+        </div>
+        <div class="menuRightBot">
+  
+        </div>
+      </div>
     <div class="menuRightMid" *ngIf="selectedMovement && selectedTable && selectedTable.hasMovement">
       <div class="menuRightDetails" *ngIf="selectedMovement.tableOpeningsDetails && selectedMovement.tableOpeningsDetails.length>0 && selectedOrderArray && selectedOrderArray.length>0">
 

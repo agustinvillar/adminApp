@@ -1,6 +1,6 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { NavController, ActionSheetController, NavParams, ModalController } from 'ionic-angular';
+import { NavController, ActionSheetController, NavParams, ModalController, MenuController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { Table } from "../../models/table";
 import { Store } from "../../models/store";
@@ -27,7 +27,7 @@ export class TablesPage {
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
               public storeProvider: StoreProvider, public settingProvider : SettingProvider, public popoverCtrl: PopoverController,
-              public navParams: NavParams, public modalCtrl: ModalController) {
+              public navParams: NavParams, public modalCtrl: ModalController, public menu: MenuController) {
     this.tables = storeProvider.getTables();
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
@@ -74,5 +74,9 @@ export class TablesPage {
     popover.present({
       ev: myEvent,
     })
+  }
+
+  openMenu(){
+    this.menu.open();
   }
 }
