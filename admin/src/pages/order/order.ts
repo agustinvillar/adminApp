@@ -72,10 +72,10 @@ export class OrderPage {
       this.viewOrder(this.order);
     }
 
-    let noti = this.notificationBadgesProvider.getNotificationBadges();
-    this.badgeBook = noti.orderBook;
-    this.badgeTa = noti.orderTa;
-    this.badgeTo = noti.orderTo;
+    // let noti = this.notificationBadgesProvider.getNotificationBadges();
+    // this.badgeBook = noti.orderBook;
+    // this.badgeTa = noti.orderTa;
+    // this.badgeTo = noti.orderTo;
     this.events.subscribe("gotOrders", () => {
       this.orders = this.orderProvider.getOrdersMemory();
       this.init();

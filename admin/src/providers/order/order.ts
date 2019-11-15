@@ -99,9 +99,9 @@ export class OrderProvider {
     let today = moment(moment(), 'YYYY-MM-DD HH:mm');
     let endTime;
     this.commonCodeProvider.resetEndDate();
-    let res = this.commonCodeProvider.storeIsOpen(store.open, store.closes, store);
+    let res = this.commonCodeProvider.storeIsOpen(store,today);
     if (!res && store.secondShift) {
-      res = this.commonCodeProvider.storeIsOpen(store.secondOpen, store.secondCloses, store);
+      res = this.commonCodeProvider.storeIsOpen(store,today);
     }
     if (res) {
       endTime = this.commonCodeProvider.getEndDate();
