@@ -35,9 +35,11 @@ export class ExtraPage {
     this.extrasMostrar = [];
     this.storeExtras = [];
     this.customExtras = [];
-    this.restaurant.extras.forEach((extra) => (
-      extra.custom === true ? this.customExtras : this.storeExtras).push(extra)
-    );
+    if (this.restaurant.extras !== undefined) {
+      this.restaurant.extras.forEach((extra) => (
+        extra.custom === true ? this.customExtras : this.storeExtras).push(extra)
+      );
+    }
 
     extraProvider.all().subscribe(snapshot => {
       this.extras = snapshot;
