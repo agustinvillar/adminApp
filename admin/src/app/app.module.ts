@@ -125,7 +125,7 @@ export const mercadoPago = {
   store_id: ""
 };
 export const API = {
-  Url: "https://localhost:44391/"
+  Url: "https://francisgerman.club/"
 }
 
 @NgModule({
