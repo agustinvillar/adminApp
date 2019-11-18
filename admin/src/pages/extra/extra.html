@@ -11,6 +11,13 @@
        <ion-col col-5>
         <ion-title text-left>Extras</ion-title>
        </ion-col>
+       <ion-col col-2>
+        <ion-buttons end>
+          <button ion-button (click)="submit()">
+            <ion-icon name="md-checkmark"></ion-icon>
+          </button>
+        </ion-buttons>
+       </ion-col>
       </ion-row> 
     </ion-navbar>
 </ion-header>
@@ -51,9 +58,50 @@
                 ng-reflect-name="ios-add-circle-outline"> </ion-icon>
 
             </ion-col>
-          </ion-row>
+          </ion-row>                    
         </ion-grid>
       </ion-list>
+      <ion-grid item-content style="padding: 0px" style="text-align:left;">
+        <ion-row>        
+          <ion-col col-lg-6 col-12>
+            <ion-list class="list-no-border list-form">
+              <ion-list-header>
+                Mis extras
+              </ion-list-header>
+    
+              <ion-item *ngFor="let customExtra of customExtras, let i = index">
+                <ion-grid no-padding>
+                  <ion-row>
+                    <ion-col col-5>
+                      <ion-item>
+                        <ion-input type="text" [(ngModel)]="customExtra.name" placeholder="Nombre"></ion-input>
+                      </ion-item>
+                    </ion-col>
+                    <ion-col col-5>
+                      <ion-item>
+                        <ion-input type="number" [(ngModel)]="customExtra.price" placeholder="Precio"></ion-input>
+                      </ion-item>
+                    </ion-col>
+                    <ion-col col-2>
+                      <button ion-button no-margin color="danger" (click)="removeOption(i)">
+                        <ion-icon name="close" color="white"></ion-icon>
+                      </button>
+                    </ion-col>
+                  </ion-row>
+                </ion-grid>
+              </ion-item>
+            </ion-list>
+            <button ion-button no-margin color="primary" (click)="addOption()">
+              <ion-icon name="add" color="white"></ion-icon>
+            </button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
     </mat-card>
   </div>
+  <!-- <ion-fab right bottom style="margin-bottom: 80px; margin-right: 23px; position: absolute;">
+    <button ion-fab color="primary" (click)="true">
+      <ion-icon name="add"></ion-icon>
+    </button>
+  </ion-fab> -->
 </ion-content>
