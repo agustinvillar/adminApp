@@ -251,7 +251,6 @@ export class StoreProvider {
   update(store: Store) {
     return this.generalProvider.getServerIncremental().then(time => {
       store.updatedAt = time;
-      console.log("is editing true");
       if (store.closedDays) {
         store.closedDays = JSON.parse(JSON.stringify(store.closedDays));
       }
