@@ -52,32 +52,6 @@ export class CommonCodeProvider {
     return this.endDate;
   }
 
-  occuppyTransaction(pstore, tableNum, tableNum2, busy, incremental) {
-    const documentReference = this.afs.doc<Store>('stores/' + pstore.id);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          if (tableNum2) {
-            store.tables[tableNum - 1].isBusy = busy;
-            store.tables[tableNum - 1].hasMovement = busy;
-            store.tables[tableNum - 1].hasWaiter = store.tables[tableNum2 - 1].hasWaiter;
-            store.tables[tableNum2 - 1].isBusy = !busy;
-            store.tables[tableNum2 - 1].hasMovement = !busy;
-            store.tables[tableNum2 - 1].hasWaiter = false;
-          } else {
-            store.tables[tableNum - 1].isBusy = busy;
-            store.tables[tableNum - 1].hasMovement = false;
-          }
-          t.update(documentReference.ref, {
-            updatedAt: incremental,
-            tables: store.tables,
-          });
-        });
-    });
-  }
-
   assignWaiter(pstore: Store, tableNum) {
     const documentReference = this.afs.doc<Store>('stores/' + pstore.id);
     // running the transaction

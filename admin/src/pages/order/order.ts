@@ -167,15 +167,15 @@ export class OrderPage {
   subscribeToUpdated() {
     this.events.subscribe("OrderWasUpdated", res => {
       this.orders = res;
-      console.log("recienved my orders", this.orders);
       this.segmentChanged();
       this.emptyPrep = this.filteredOrderListPrep.length == 0;
     });
 
   }
-  setClosedVariable() {
+    setClosedVariable() {
     if (this.order.tableOpeningId && this.order.orderType == Enums.orderType.Mesa) {
-      this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).take(1).subscribe(tOpening => {
+      this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).then(res => {
+        let tOpening: any = res;
         this.closed = tOpening.closed;
       });
     }

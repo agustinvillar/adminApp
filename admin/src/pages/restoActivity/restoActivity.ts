@@ -54,6 +54,7 @@ export class RestoActivityPage {
   loadingOrders: boolean;
   selectedOrderArray: Array<Order>;
   closedDay: boolean;
+  searchingData: boolean;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -83,14 +84,41 @@ export class RestoActivityPage {
     });
     this.store = this.storeProvider.getCurrent();
     if (this.store) {
+      ;
       this.tablesCollectionFamily = this.tableMovementsProvider.getFamilyInitiated();
       this.convertToStoreTables(this.store);
       this.closedDay = this.store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
     }
+    events.subscribe('StoreUpdated', (store) => {
+      this.store = store;
+      this.convertToStoreTables(store);
+      this.closedDay = store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
+      this.firstInit = true;
+    
+      this.freeTables = this.storeProvider.getFreeTables();
+      if(this.selectedTable){
+        let filter = store.tables.filter(table => {
+          return table.numberId == this.selectedTable.numberId;
+        })
+        if(filter && filter[0]){
+          this.selectedTable = filter[0];
+          if(!this.selectedTable.hasMovement){
+            this.searchingData = false;
+            this.selectedMovement = null;
+          }
+        }
+      }
+      this.userProvider.getWaiters(this.store.id).subscribe(res => {
+        this.waiters = res;
+      });
+    });
+
     // get data from firebase
     this.events.subscribe('LoadedAllTableMovements', (tableOpeningFamilyArray) => {
+      ;
       this.tablesCollectionFamily = tableOpeningFamilyArray;
       events.subscribe('foundNewMovement', (movements) => {
+      
         this.tablesCollectionFamily = movements;
         if (this.selectedTable) {
           this.checkIfMovement();
@@ -98,17 +126,7 @@ export class RestoActivityPage {
       });
       this.settingProvider.checkBillingPermission(mercadoPago.store_id);
     });
-    events.subscribe('StoreUpdated', (store) => {
-      this.store = store;
-      this.convertToStoreTables(store);
-      this.closedDay = store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
-      this.firstInit = true;
-      this.freeTables = this.storeProvider.getFreeTables();
-      this.userProvider.getWaiters(this.store.id).subscribe(res => {
-        this.waiters = res;
-      });
-    });
-
+  
     // TODO report by most sale item
   }
 
@@ -227,15 +245,17 @@ export class RestoActivityPage {
     let table = this.selectedTable;
     let time = moment(date, "HH:mm").format('HH:mm');
     this.generalProvider.getServerIncremental().then(incremental => {
-      if (this.store.softIntegration) {
         if(!open){
-          this.bookingProvider.openTableTransaction(date, this.store, table.numberId,incremental).then(res => {
+          this.bookingProvider.occuppyTableTransaction(date,table.numberId, this.store, incremental, this.selectedMovement!=null).then(res => {
             loader.dismiss();
+            
             let toast = this.toastCtrl.create({
               message: 'Cambios Guardados!',
               duration: 3000,
               position: 'middle'
             });
+            toast.present();
+            table.isBusy = true;
           }, err => {
             loader.dismiss();
             Swal({
@@ -250,15 +270,28 @@ export class RestoActivityPage {
             btn3.addEventListener("click", (e: Event) => {
               Swal.close();
             });
-          })
+          });
         }else{
-          this.bookingProvider.freeTableTransaction(date,table.numberId,this.store,incremental).then(res => {
+          let day = null;
+          if(this.selectedMovement!=null){
+            day = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm").format('YYYY-MM-DD HH:mm')
+          }
+          this.bookingProvider.freeTableTransaction(day,table.numberId,this.store,incremental).then(res => {
             loader.dismiss();
             let toast = this.toastCtrl.create({
               message: 'Cambios Guardados!',
               duration: 3000,
               position: 'middle'
             });
+            if (this.selectedMovement) {
+              for (let to of this.selectedMovement.tableOpeningsDetails) {
+                this.cancelPendingOrders(to);
+                this.tableMovementsProvider.closeTableOpening(to, this.store, this.selectedMovement,incremental);
+              }
+            }
+            toast.present();
+            table.isBusy = false;
+            this.selectedMovement = null;
           }, err => {
             loader.dismiss();
             Swal({
@@ -275,24 +308,6 @@ export class RestoActivityPage {
             });
           })
         }
-      } else {
-        this.commonCodeProvider.occuppyTransaction(this.store, table.numberId, null, !open, incremental).then(res => {
-          loader.dismiss();
-          let toast = this.toastCtrl.create({
-            message: 'Cambios Guardados!',
-            duration: 3000,
-            position: 'middle'
-          });
-          if (open && this.selectedMovement) {
-            for (let to of this.selectedMovement.tableOpeningsDetails) {
-              this.cancelPendingOrders(to);
-              this.tableMovementsProvider.closeTableOpening(to, this.store, this.selectedMovement);
-            }
-          }
-          toast.present();
-          table.isBusy = !open;
-        });
-      }
     });
   }
 
@@ -368,7 +383,12 @@ export class RestoActivityPage {
     }
   }
   checkIfMovement() {
-    if (this.tablesCollectionFamily) {
+    if(this.selectedTable.hasMovement){
+      this.searchingData = true;
+    }else{
+      this.searchingData = false;
+    }
+    if (this.tablesCollectionFamily && this.tablesCollectionFamily.length>0) {
       let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
       mov.sort(function(a, b) {
         if (a.createdAt < b.createdAt) {
@@ -380,14 +400,17 @@ export class RestoActivityPage {
         return 0;
       });
       return this.generalProvider.getServerIncremental().then(incremental => {
+        ;
         if (mov && mov[0] && !mov[0].closed) {
           this.selectedMovement = mov[0];
+          this.searchingData = false;
           this.freeTables = this.storeProvider.getFreeTables();
           this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement);
           if (this.selectedTable.notification) {
             this.storeProvider.updateTableNotification(this.store, this.selectedMovement.tableNumberId, incremental);
           }
           this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
+            ;
             this.selectedMovement = family;
             this.calculateTotalOrders();
             this.loadingOrders = false;
@@ -417,7 +440,7 @@ export class RestoActivityPage {
           this.timeInTable = differenceInHours + ":" + differenceInMinutes;
         } else {
           if (this.selectedTable.notification) {
-            this.storeProvider.updateTableNotification(this.store, this.selectedMovement.tableNumberId, incremental);
+            this.storeProvider.updateTableNotification(this.store, this.selectedTable.numberId, incremental);
           }
           this.selectedMovement = null;
         }

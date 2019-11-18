@@ -15,7 +15,6 @@ import { Table } from '../../models/table';
 import { GeneralProvider } from '../API/general/general';
 import Recta from 'recta';
 import { Customer } from '../../models/customer';
-import { CommonCodeProvider } from '../common-code/common-code';
 /*
  Generated class for the OrderProvider provider.
 
@@ -40,7 +39,7 @@ export class BookingProvider {
   private tableBook: Table;
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
-    public generalProvider: GeneralProvider, public commonCodeProvider:CommonCodeProvider) {
+    public generalProvider: GeneralProvider) {
   }
 
   // find orders by userId, sort by created time
@@ -148,7 +147,7 @@ export class BookingProvider {
       status = 'aceptada';
       try {
         this.generalProvider.getServerIncremental().then(incremental => {
-          this.occuppyTableTransaction(bookingDateHour, guestQuantity, store, incremental).then(res => {
+          this.occuppyTableTransaction(bookingDateHour, guestQuantity, store, incremental,true).then(res => {
             if (this.tableBook) {
               resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, manualBooking, userPhone, userEmail, userName));
             }
@@ -167,8 +166,12 @@ export class BookingProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          store.tables[tableNum - 1].bookingDates = store.tables[tableNum - 1].bookingDates.filter(d => d != date);
-
+          if(date){
+            store.tables[tableNum - 1].bookingDates = store.tables[tableNum - 1].bookingDates.filter(d => d != date);
+          }
+          store.tables[tableNum - 1].isBusy = false;
+          store.tables[tableNum - 1].hasMovement = false;
+          store.tables[tableNum - 1].hasWaiter = false;
           t.update(documentReference.ref, {
             updatedAt: incremental,
             tables: store.tables,
@@ -176,8 +179,7 @@ export class BookingProvider {
         });
     });
   }
-
-  occuppyTableTransaction(date, guestQuantity, store: Store, incremental) {
+  occuppyAnyTableTransaction(date, guestQuantity, store: Store, incremental) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -188,6 +190,7 @@ export class BookingProvider {
           if (result) {
             let table = this.bookTableForDate(date, guestQuantity, guestQuantity, store);
             if (table) {
+              store.tables[table.numberId - 1].isBusy = true;
               t.update(documentReference.ref, {
                 updatedAt: incremental,
                 tables: store.tables,
@@ -205,35 +208,71 @@ export class BookingProvider {
     });
   }
 
-  openTableTransaction(date, store: Store, tableNum, incremental) {
+  occuppyTableTransaction(date, numberId, store: Store, incremental, mov) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          let result = this.checkSpecificTable(store.tables[tableNum - 1], date, store);
-          if (result) {
-            let table = this.bookSpecificTableForDate(date, store, store.tables[tableNum - 1]);
-            store.tables[tableNum - 1].isBusy = true;
-            store.tables[tableNum - 1].hasMovement = false;
-            store.tables[tableNum - 1].hasWaiter = false;
-            if (table) {
-              t.update(documentReference.ref, {
-                updatedAt: incremental,
-                tables: store.tables,
-              });
+          if(mov){
+            let result = this.checkSpecificTable(store.tables[numberId -1],moment(date),store);
+            if (result) {
+              let table = this.bookSpecificTableForDate(date,store,store.tables[numberId -1])
+              if (table) {
+                store.tables[numberId - 1].isBusy = true;
+                t.update(documentReference.ref, {
+                  updatedAt: incremental,
+                  tables: store.tables,
+                });
+              } else {
+                console.log("tables already booked for: " + date);
+                throw "tables already booked for: " + date;
+              }
+  
             } else {
               console.log("tables already booked for: " + date);
               throw "tables already booked for: " + date;
             }
-
-          } else {
-            console.log("tables already booked for: " + date);
-            throw "tables already booked for: " + date;
+          }else{
+            store.tables[numberId - 1].isBusy = true;
+            t.update(documentReference.ref, {
+              updatedAt: incremental,
+              tables: store.tables,
+            });
           }
         });
     });
+  }
+
+  openTableTrasaction(store, numberId, hasWaiter, time, date) {
+    const documentReference = this.afs.doc<Store>('stores/' + store.id);
+    // running the transaction
+      return firebase.firestore().runTransaction(t => {
+        return t.get(documentReference.ref)
+          .then(doc => {
+            let store = doc.data();
+              let result = this.checkSpecificTable(store.tables[numberId -1],moment(date),store);
+              if (result) {
+                let table = this.bookSpecificTableForDate(date,store,store.tables[numberId -1])
+                if (table && !store.tables[numberId - 1].isBusy) {
+                  store.tables[numberId - 1].isBusy = true;
+                  store.tables[numberId - 1].hasMovement = true;
+                  store.tables[numberId - 1].hasWaiter = hasWaiter;
+                  t.update(documentReference.ref, {
+                    updatedAt: Date.now(),
+                    tables: store.tables,
+                  });
+                } else {
+                  console.log("tables already booked for: " + date);
+                  throw "tables already booked for: " + date;
+                }
+              } else {
+                console.log("tables already booked for: " + date);
+                throw "tables already booked for: " + date;
+              }
+          });
+      });
   }
 
   changeTableTransaction(date, store: Store, tableNumChange, tableNumOriginal, incremental) {
@@ -347,11 +386,10 @@ export class BookingProvider {
     if (tableArray.length == 1 && time.format('YYYY-MM-DD HH:mm') == tableArray[0]) {
       return [];
     }
-    let item = this.findClosestTimeInArray(tableArray, time, 0, tableArray.length);
-    if (item && item.hour.format('YYYY-MM-DD HH:mm') == time.format('YYYY-MM-DD HH:mm')) {
-      return tableArray.splice(item.pos, 1);
-    }
-    return null;
+    tableArray = tableArray.filter(hour => {
+      return  hour != time.format('YYYY-MM-DD HH:mm')
+    });
+    return tableArray;
   }
 
   deleteTimeTransaction(store, time, tableId) {
@@ -508,12 +546,12 @@ export class BookingProvider {
           }
           if (flag) {
             table.bookingDates.splice(insertPos, 0, dateFormat);
-            return true;
+            return table;
           }
         } else {
           table.bookingDates = [];
           table.bookingDates.push(dateFormat);
-          return true;
+          return table;
         }
       }
     }

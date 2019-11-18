@@ -160,9 +160,6 @@ export class ModalmanualbookingPage {
     let today = moment(moment(), 'YYYY-MM-DD HH:mm');
     let todayNum = today.date();
     let daysLength = today.daysInMonth();
-    if (!store.softIntegration) {
-      todayNum++;
-    }
     let currentYear = today.year();
     let currentMonth = today.month() + 1;
     let nextMonth = currentMonth + 1;
@@ -332,7 +329,7 @@ export class ModalmanualbookingPage {
     });
     loading.present();
     this.generalProvider.getServerIncremental().then(incremental => {
-    this.bookingProvider.occuppyTableTransaction(date, guestQuantity, store, incremental).then(res => {
+    this.bookingProvider.occuppyAnyTableTransaction(date, guestQuantity, store, incremental).then(res => {
       this.generalProvider.getServerTime().then(t => {
         this.bookingProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
           '', true, this.userPhone, this.userEmail, this.userName).then((x) => {

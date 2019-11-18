@@ -52,11 +52,13 @@ export class TableMovementsProvider {
       ref => ref.where('storeId', '==', storeId).where('closed', '==', false).orderBy('createdAt', 'desc'));
     this.getAllOpenedTableMovementsOnce().then(movements => {
       let aux: any = movements;
+      ;
       this.tableOpeningFamilyArray = aux;
       this.events.publish('LoadedAllTableMovements', this.tableOpeningFamilyArray);
     });
 
     this.getLastUpdated(storeId).subscribe(newMovement => {
+      ;
       if (newMovement && newMovement.length > 0) {
         let movement = newMovement[0];
         if (this.tableOpeningFamilyArray) {
@@ -79,16 +81,17 @@ export class TableMovementsProvider {
   getAllOpenedTableMovementsOnce() {
     let mov;
     let movements = [];
-    let date = new Date();
-    let start = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
-    let end = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
+    let now = moment();
+    let year = now.year();
+    let month = now.month();
+    let day = now.date();
     const db = firebase.firestore();
     const collection = db.collection('tableOpeningFamily');
     let query = collection.where('storeId', '==', this.storeId)
-      .where('createdAt', '>=', Number(start))
-      .where('createdAt', '<=', Number(end))
+      .where('openedAtNumber', '>=',  Number(year+""+month+""+day))
+      .where('openedAtNumber', '<=',  Number(year+""+month+""+day)+1)
       .where('closed', '==', false)
-      .orderBy('createdAt', 'desc');
+      .orderBy('openedAtNumber', 'desc');
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
@@ -154,10 +157,10 @@ export class TableMovementsProvider {
     let tempArray = [];
     this.index = 0;
     for (var i = 0; i < tableOpeningFamily.tableOpenings.length; i++) {
-      this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).take(1).subscribe(res => {
-        let tableOp = res.id;
-        let to = res;
-
+      this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).then(res => {
+        let aux:any = res;
+        let tableOp = aux.id;
+        let to = aux;
         this.index = 0;
         to.orders = [];
         this.orderProvider.getOrdersForTable(tableOp, to).then(nTo => {
@@ -181,7 +184,17 @@ export class TableMovementsProvider {
   }
 
   getIfTableOpeningFromOrder(tableOpeningId) {
-    return this.afs.doc<TableOpening>('tableOpenings/' + tableOpeningId).valueChanges();
+    let mov;
+    const db = firebase.firestore();
+    const collection = db.collection('tableOpenings').doc(tableOpeningId);
+    return new Promise((resolve, reject) => {
+      collection.get().then(doc => {
+        mov = doc.data();
+        mov.id = doc.id;
+        resolve(mov);
+        reject();
+      });
+    });
   }
 
   sendWaiter(tableOpeningFamily) {
@@ -221,7 +234,7 @@ export class TableMovementsProvider {
     });
   }
 
-  async closeTableOpening(tableOpening: TableOpening, store: Store, tableOpeningFamily: TableOpeningFamily) {
+  async closeTableOpening(tableOpening: TableOpening, store: Store, tableOpeningFamily: TableOpeningFamily, incremental) {
     let now = moment(moment(), 'YYYY-MM-DD HH:mm');
     let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
     tableOpening.closed = true;
@@ -231,11 +244,10 @@ export class TableMovementsProvider {
       let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
       tableOpeningFamily.closedAt = closedAt;
       tableOpeningFamily.closed = true;
-      return this.generalProvider.getServerIncremental().then(time => {
-        tableOpeningFamily.updatedAt = time;
+        debugger;
+        tableOpeningFamily.updatedAt = incremental;
         let data = JSON.parse(JSON.stringify(tableOpeningFamily));
         return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
-      });
     })
   }
 
