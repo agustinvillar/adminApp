@@ -244,7 +244,6 @@ export class TableMovementsProvider {
       let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
       tableOpeningFamily.closedAt = closedAt;
       tableOpeningFamily.closed = true;
-        debugger;
         tableOpeningFamily.updatedAt = incremental;
         let data = JSON.parse(JSON.stringify(tableOpeningFamily));
         return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);

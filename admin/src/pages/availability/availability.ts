@@ -130,6 +130,7 @@ export class AvailabilityPage {
             });
             toast.present();
           });
+          this.resto.intervalsArray = this.bookingProvider.calculateIntervals(this.resto);
           this.storeProvider.update(this.resto);
           loading.present();
           this.bookingProvider.checkIfBookingsAreStillValid(this.resto);
