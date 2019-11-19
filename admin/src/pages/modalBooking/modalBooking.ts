@@ -87,46 +87,41 @@ export class ModalBookingPage {
     }
   }
 
-
   cancelBookingTransaction(booking) {
-    let date = moment(booking.bookingDate, "YYYY-MM-DD HH:mm");
-    let day = date.date();
-    let month = date.month() + 1;
-    if (!this.store.isEditing) {
-      this.storeProvider.get(booking.store.id).take(1).subscribe(store => {
-        this.bookingProvider.getBookingCalendarForDay(store.id, day, month, booking.guestQuantity).take(1).subscribe(cal => {
-            this.bookingProvider.getNextDayCalendar(cal[0]).take(1).subscribe(cal2 => {
-              if (this.bookingProvider.getIfTimeFits(store, booking.bookingHour, cal[0], cal2[0], false, false)) {
-                if (this.bookingProvider.getTimeFitsSplit()) {
-                  let miss = this.bookingProvider.getMissing();
-                  this.bookingProvider.bookingTransactionSingle(store, booking.bookingHour, cal[0].id, cal[0], cal2[0], false, false);
-                  this.bookingProvider.bookingTransactionSingle(store, booking.bookingHour, cal2[0].id, cal[0], cal2[0], miss, false);
-                } else {
-                  this.bookingProvider.bookingTransactionSingle(store, booking.bookingHour, cal[0].id, cal[0], false, false, false);
-                }
-                booking.bookingState = Enums.bookingStatus.Cancelada;
-                this.bookingProvider.freeTableTransaction(date,booking.tableNumber,store);
-                this.bookingProvider.cancelBooking(this.booking.id).then(() => {
-                  this.events.publish("bookManualCancel", booking);
-                });
-              }
-            });
-        });
-      })
-    } else {
+    this.generalProvider.getServerTime().then(time => {
+      let date = moment(booking.bookingDate);
+      let now = moment(time, 'YYYY-MM-DD HH:mm');
+      let diff = date.diff(now, 'minutes', true);
+      let potentialDebt = 150;
+      if (booking.guestQuantity > 2) {
+        potentialDebt += (150 * (booking.guestQuantity - 2));
+      }
+      let title = 'Cancelar Reserva';
+      let body = 'seguro que desea cancelar esta reserva?' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar reserva' + '</button>' +
+        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'No cancelar' + '</button><br></div>';
       Swal({
-        type: 'info',
-        title: 'Restaurante en edición',
-        html: 'Espere un minuto e intente cancelar de nuevo' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
+        type: 'warning',
+        title: title,
+        html: body,
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn = document.getElementById("btnGiveOptionsOk");
+      btn.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
+      let btn2 = document.getElementById("btnGiveOptionsCancel");
+      btn2.addEventListener("click", (e: Event) => {
+        this.bookingProvider.deleteTimeTransaction(this.store,date,booking.tableNumber).then( res=> {
+          booking.bookingState = status;
+          this.bookingProvider.cancelBooking(booking.id).then(() => {
+            this.events.publish("bookManualCancel", booking);
+          });
+        });
+        Swal.close();
+      });
     });
-    let btn3 = document.getElementById("btnGiveOptionsAccept");
-    btn3.addEventListener("click", (e: Event) => {
-      Swal.close();
-    });
-    }
   }
 
   // change status to preparando
@@ -157,12 +152,8 @@ export class ModalBookingPage {
     btn.addEventListener("click", (e: Event) => {
       if(this.booking.bookingState == "aceptada"){
       if(dif > 24){
-        this.bookingProvider.getBookingCalendarForDay(this.booking.store.id, day, month, this.booking.guestQuantity).take(1).subscribe(res => {
-          if (res && res[0]) {
-          this.cancelBookingTransaction(this.booking);
-          }
-          Swal.close();  
-        });
+        this.cancelBookingTransaction(this.booking);
+        Swal.close();  
       }
       else{
         Swal({
@@ -173,12 +164,8 @@ export class ModalBookingPage {
       }
     }
     else{
-      this.bookingProvider.getBookingCalendarForDay(this.booking.store.id, day, month, this.booking.guestQuantity).take(1).subscribe(res => {
-        if (res && res[0]) {
-        this.cancelBookingTransaction(this.booking);
-        }
-        Swal.close();  
-      });
+      this.cancelBookingTransaction(this.booking);
+      Swal.close();  
     }
   });
     let btn2 = document.getElementById("btnGiveOptionsCancel");

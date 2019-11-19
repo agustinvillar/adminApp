@@ -424,7 +424,7 @@ export class MyApp {
 
   checkBookingHours(){
     this.booking = [];
-    this.bookingProvider.getAllFutureBookings(this.user.storeId, this.booking).then(res =>{
+    this.bookingProvider.getAllFutureBookings(this.user.storeId).then(res =>{
       let book: any = res;
       this.booking = book;
       let bonumber = 0;
