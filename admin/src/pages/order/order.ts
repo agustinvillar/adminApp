@@ -75,8 +75,7 @@ export class OrderPage {
     let noti = this.notificationBadgesProvider.getNotificationBadges();
     this.badgeBook = noti.orderBook;
     this.badgeTa = noti.orderTa;
-    this.badgeTo = 0;
-    this.notificationBadgesProvider.resetBadge('orderTo');
+    this.badgeTo = noti.orderTo;
     
     this.events.subscribe("gotOrders", () => {
       this.orders = this.orderProvider.getOrdersMemory();
@@ -169,7 +168,6 @@ export class OrderPage {
   subscribeToUpdated() {
     this.events.subscribe("OrderWasUpdated", res => {
       this.orders = res;
-      this.segmentChanged();
       this.emptyPrep = this.filteredOrderListPrep.length == 0;
     });
 
