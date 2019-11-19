@@ -1,6 +1,6 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { NavController, ModalController, NavParams, Events } from 'ionic-angular';
+import { NavController, ModalController, NavParams, Events, MenuController } from 'ionic-angular';
 import { ModalOrderPage } from "../modal-order/modal-order";
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
@@ -54,7 +54,7 @@ export class OrderPage {
   constructor(public nav: NavController, public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,
-    public settingProvider: SettingProvider, public generalProvider: GeneralProvider) {
+    public settingProvider: SettingProvider, public generalProvider: GeneralProvider, public menu: MenuController) {
 
     this.taChange = false;
     this.filteredOrderListPend = new Array<Order>();
@@ -285,5 +285,9 @@ export class OrderPage {
       }
       return 0;
     });
+  }
+
+  openMenu(){
+    this.menu.open();
   }
 }

@@ -4,7 +4,7 @@ import { mercadoPago } from './../../app/app.module';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, ToastController, ModalController, LoadingController } from 'ionic-angular';
+import { NavController, ToastController, ModalController, LoadingController, MenuController} from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { BookingProvider } from '../../providers/booking/booking';
@@ -50,7 +50,7 @@ export class SettingPage {
     public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController
-    , private generalProvider: GeneralProvider) {
+    , private generalProvider: GeneralProvider, public menu: MenuController) {
     events.subscribe('restostatus', (restostatus) => {
       if (restostatus == false) {
         this.userProvider.logout();
@@ -734,5 +734,9 @@ export class SettingPage {
   }
   getBillingStatus() {
     return BillingAutorization;
+  }
+
+  openMenu(){
+    this.menu.open();
   }
 }

@@ -263,7 +263,6 @@ page-restoActivity {
     border-radius: 25px;
     border: 3px solid #9c0e84;
   }
-
   .searchingTable{
     text-align: center;
     margin-top:50%;
@@ -271,5 +270,8 @@ page-restoActivity {
   }
   ion-spinner{
     color:warning;
+  }
+  .ion-icon {
+    font-size: 25px; //Preferred size here
   }
 }

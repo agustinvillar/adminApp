@@ -1,6 +1,6 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, ToastController, Select, LoadingController } from 'ionic-angular';
+import { NavController, ModalController, ToastController, Select, LoadingController ,MenuController} from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
 import { Store } from "../../models/store";
@@ -55,6 +55,17 @@ export class RestoActivityPage {
   selectedOrderArray: Array<Order>;
   closedDay: boolean;
   searchingData: boolean;
+  hasActivity: boolean = true;
+
+  numberTableOpening: number = 9;
+  numberTakeAway: number = 2;
+  numberBooking : number = 5;
+
+  totalFromTableOpening: number = 5054;
+  totalFromTakeAway: number = 405;
+  totalFromWaiterService: number = 310;
+
+  totalToCloseDay : number = this.totalFromTableOpening + this.totalFromTakeAway;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -64,11 +75,13 @@ export class RestoActivityPage {
     public bookingProvider: BookingProvider,
     public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider,
     public tableProvider: TableProvider, public orderProvider: OrderProvider,
-    public loadingCtrl: LoadingController, private generalProvider: GeneralProvider) {
+    public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
+    public menu: MenuController) {
 
 
     this.loadingOrders = true;
     this.selectedTable = null;
+
 
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
@@ -487,5 +500,9 @@ export class RestoActivityPage {
 
   goToOrders(order) {
     this.nav.push(OrderPage, { order: order });
+  }
+
+  openMenu(){
+    this.menu.open();
   }
 }
