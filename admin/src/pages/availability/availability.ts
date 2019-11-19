@@ -130,9 +130,10 @@ export class AvailabilityPage {
             });
             toast.present();
           });
+          this.resto.intervalsArray = this.bookingProvider.calculateIntervals(this.resto);
           this.storeProvider.update(this.resto);
           loading.present();
-          this.bookingProvider.setIsEditing(null, this.resto, true);
+          this.bookingProvider.checkIfBookingsAreStillValid(this.resto);
         });
         let btn2 = document.getElementById("btnGiveOptionsCancel");
         btn2.addEventListener("click", (e: Event) => {

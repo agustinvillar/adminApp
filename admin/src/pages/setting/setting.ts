@@ -503,9 +503,10 @@ export class SettingPage {
                   showConfirmButton: false,
                 })
               });
+              this.restaurant.intervalsArray = this.bookingProvider.calculateIntervals(this.restaurant);
               this.storeProvider.update(this.restaurant);
               loading.present();
-              this.bookingProvider.setIsEditing(this.prevResto, this.restaurant, false);
+              this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant);
             }
           });
           let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -516,21 +517,18 @@ export class SettingPage {
             let loading = this.loadingCtrl.create({
               content: 'Actualizando restaurante por favor no cierre esta ventana ...'
             });
-            this.events.subscribe("finishedBatch", () => {
-              // this.events.unsubscribe("finishedBatch");
-              loading.dismiss();
-              Swal({
-                title:'Cambios Guardados!',
-                type: 'success',
-                timer: 2000,
-                showCloseButton: false,
-                showCancelButton: false,
-                showConfirmButton: false,
-              })
-            });
+            loading.dismiss();
+            Swal({
+              title:'Cambios Guardados!',
+              type: 'success',
+              timer: 2000,
+              showCloseButton: false,
+              showCancelButton: false,
+              showConfirmButton: false,
+            })
+            this.restaurant.intervalsArray = this.bookingProvider.calculateIntervals(this.restaurant);
             this.storeProvider.update(this.restaurant);
             loading.present();
-            this.bookingProvider.setIsEditing(this.prevResto, this.restaurant, false);
         }
       } else {
         Swal({

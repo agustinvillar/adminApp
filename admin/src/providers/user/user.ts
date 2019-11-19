@@ -128,6 +128,26 @@ export class UserProvider {
     return this.afs.doc<User>('admins/' + this.authUser.uid).update(user);
   }
 
+  addBooking(userId, incremental) {
+    const documentReference = this.afs.doc<User>('customers/' + userId);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let user = doc.data();
+          if( user.bookingAmount){
+            user.bookingAmount++;
+          }else{
+            user.bookingAmount = 1;
+          }
+          t.update(documentReference.ref, {
+            updatedAt: incremental,
+            bookingAmount: user.bookingAmount,
+          });
+        });
+    });
+  }
+
   // init other service providers with user
   initProviders(authData: firebase.User) {
     // set current user
