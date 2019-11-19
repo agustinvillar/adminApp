@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import {  MenuController } from 'ionic-angular';
 
 /*
   Generated class for the LoginPage page.
@@ -12,6 +13,10 @@ import { Component } from '@angular/core';
 })
 export class ItemsPage {
 
-  constructor() {
+  constructor(public menu: MenuController) {
+  }
+
+  openMenu(){
+    this.menu.open();
   }
 }

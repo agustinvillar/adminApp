@@ -1,13 +1,19 @@
-<ion-header>
-
-        <ion-navbar color="primary">
-          <button ion-button menuToggle>
+<ion-header color="primary">
+    <ion-navbar color="primary">
+      <ion-row>
+       <ion-col col-5>
+        <ion-buttons left>
+          <button ion-button icon-only (click)="openMenu()">
             <ion-icon name="menu"></ion-icon>
           </button>
-          <ion-title>Mesas pendientes de review</ion-title>
-        </ion-navbar>
-      
-      </ion-header>
+        </ion-buttons>
+       </ion-col>
+       <ion-col col-5>
+        <ion-title text-left>Revisar Mesas</ion-title>
+       </ion-col>
+      </ion-row> 
+    </ion-navbar>
+</ion-header>
       
       <ion-content padding>
             <div class="card white-bg"  margin-top *ngIf="pendingTables">

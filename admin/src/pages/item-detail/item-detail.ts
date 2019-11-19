@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { Component, ViewChild } from '@angular/core';
+import { NavController, NavParams, Navbar } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import { ItemProvider } from "../../providers/item/item";
 import { StoreProvider } from "../../providers/store/store";
@@ -8,6 +8,7 @@ import { NewCategory } from "../../models/newCategory";
 import { CategoryStore } from "../../models/categoryStore";
 import * as firebase from 'firebase'
 import { Promotion } from '../../models/promotion';
+import { CategoriesPage } from '../categories/categories';
 import Swal from 'sweetalert2';
 import moment from 'moment';
 import { IonicSelectableComponent } from 'ionic-selectable';
@@ -17,6 +18,7 @@ import { IonicSelectableComponent } from 'ionic-selectable';
   templateUrl: 'item-detail.html',
 })
 export class ItemDetailPage {
+  @ViewChild(Navbar) navBar: Navbar;
   isEditing = false;
   item: Item;
   categoryStore: CategoryStore;
@@ -42,6 +44,7 @@ export class ItemDetailPage {
       description: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
       price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
       category: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
+      isActive: new FormControl('', Validators.compose([Validators.required])),
     });
 
     // set current editing item
@@ -59,6 +62,9 @@ export class ItemDetailPage {
       }
       if (!this.item.variations) {
         this.item.variations = [];
+      }
+      if (this.item.isActive === undefined) {
+        this.item.isActive = true;
       }
     } else {
       this.item = itemProvider.createNewDefaultItem();
@@ -86,6 +92,40 @@ export class ItemDetailPage {
     if (this.isEditing || this.isFromCategoryCreated) {
       this.itemForm.removeControl('category');
     }
+  }
+
+  // nav back button action
+  ionViewDidEnter() {
+    this.navBar.backButtonClick = () => {
+      Swal({
+        type: 'warning',
+        title: '¡Atención!',
+        html: '<div class="swalButtonContainer">'
+          + '<h6>Si regresa los cambios no se guardarán.</h6>'
+          + '<button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' 
+          + 'Confirmar' + '</button>'
+          + '<button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' 
+          + 'Cancelar' + '</button>'
+          + '</div>'
+          ,
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+
+      let btn = document.getElementById("btnGiveOptionsAccept");
+      btn.addEventListener("click", (e: Event) => {    
+        if (this.isEditing) {
+          this.nav.setRoot( CategoriesPage )
+        } else {
+          this.nav.pop();
+        }   
+        Swal.close();
+      });
+      let btn2 = document.getElementById("btnGiveOptionsCancel");
+      btn2.addEventListener("click", (e: Event) =>{
+        Swal.close();
+      });
+    };
   }
 
   // choose file for upload
@@ -148,10 +188,10 @@ export class ItemDetailPage {
           if (!this.validatePrice(size.price))
             throw `Precio del tamaño ${size.name} no es correcto`;
         }
-  
+
       }.bind(this));
       this.item.variations.forEach(function (variation, i, array) {
-  
+
         //Removes the item if is empty
         if (!variation.name && !variation.price) {
           this.removeOption(i);
@@ -162,7 +202,7 @@ export class ItemDetailPage {
           if (!this.validatePrice(variation.price))
             throw `Precio del extra ${variation.name} no es correcto`;
         }
-  
+
       }.bind(this));
       this.item.promotions.forEach(function (promo, i, array) {
         this.validatePromo(promo);
@@ -213,6 +253,7 @@ export class ItemDetailPage {
     this.submitAttempt = true;
 
     // update current item
+    let updateCategoryCount = false;
     if (this.isEditing) {
       if(this.itemForm.valid){
         let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
@@ -227,7 +268,7 @@ export class ItemDetailPage {
                 html:
                 '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
                 '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
-    
+
               showCancelButton: false,
               showConfirmButton: false,
             });
@@ -235,7 +276,7 @@ export class ItemDetailPage {
             btn.addEventListener("click", (e: Event) => {
               this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
               this.itemProvider.update(this.item.id, this.item, this.priceModifiedHour);
-              this.nav.pop();
+              updateCategoryCount = true;
               Swal.close();
             });
             let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -259,7 +300,7 @@ export class ItemDetailPage {
               html:
               '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
               '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
-    
+
             showCancelButton: false,
             showConfirmButton: false,
           });
@@ -267,7 +308,7 @@ export class ItemDetailPage {
           btn.addEventListener("click", (e: Event) => {
             this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
             this.itemProvider.update(this.item.id, this.item, this.priceModifiedHour);
-            this.nav.pop();
+            updateCategoryCount = true;
             Swal.close();
           });
           let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -278,7 +319,7 @@ export class ItemDetailPage {
         }
         else{
           this.itemProvider.updateWithoutTime(this.item.id, this.item);
-          this.nav.pop();
+          updateCategoryCount = true;
         }
       }
 
@@ -289,9 +330,10 @@ export class ItemDetailPage {
           let catAux = this.getCategoryPhotoByName(catname.name);
           this.categoryStore.name = catname.name;
           this.categoryStore.itemCount = 1;
+          this.categoryStore.itemActiveCount = this.item.isActive ? 1 : 0;
           this.categoryStore.categoryId = catAux.id;
           this.categoryStore.thumbnail = catAux.photo;
-  
+
           new Promise((resolve, reject) => {
             //this.storeProvider.addCategoryStore(this.categoryStore);
             this.storeProvider.addItem(this.categoryStore, this.item);
@@ -303,9 +345,13 @@ export class ItemDetailPage {
         if(this.itemForm.valid){
           this.item.categoryId = this.categoryStore.categoryId;
           this.itemProvider.add(this.item);
-          this.nav.pop();
+          updateCategoryCount = true;
         }
       }
+    }
+    if (updateCategoryCount) {      
+      this.updateCategoryStoreItemCount();
+      this.nav.pop();
     }
   }
 
@@ -361,14 +407,35 @@ export class ItemDetailPage {
   }
   discountInput(input) {
     let porcentajes: RegExpExecArray = new RegExp(/[1-9][0-9]?(\.[0-9]{1,2})?/).exec(input);
-    
+
     if (!porcentajes)
       return "";
     let porcentaje: string = porcentajes.length > 0 && Number(porcentajes[0]) <= 100 && Number(porcentajes[0]) > 0 ? porcentajes[0] + "%" : "";
-   
+
     if (porcentaje.includes(".00"))
       porcentaje = porcentaje.replace(".00", "");
 
     return porcentaje;
+  }
+
+  updateCategoryStoreItemCount() {
+    let store = this.storeProvider.getCurrent();
+    let category_id = this.item.categoryId;
+    let categories = store.categoryStore.filter(function(cat){
+      return cat.categoryId == category_id;
+    });
+    categories.forEach(category => {
+      this.itemProvider.findByCategory(category.categoryId, store.id).subscribe(items => {
+        let activeItems = items.filter(function(item){
+          return item.isActive;
+        });
+        category.itemCount = items.length;
+        category.itemActiveCount = activeItems.length;
+        console.log(items.length);
+        console.log(activeItems.length);
+        console.log(store)
+        this.storeProvider.updateCategoryStore(store);
+      });
+    })
   }
 }

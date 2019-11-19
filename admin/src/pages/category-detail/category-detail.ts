@@ -59,11 +59,6 @@ export class CategoryDetailPage {
       this.category = this.defaultCategory;
       this.category.storeId = this.store.id;
     }
-
-    itemProvider.findByCategory(this.categoryStore.categoryId, this.categoryStore.storeId).subscribe(items => {
-      this.categoryStore.itemCount = items.length;
-    });
-
   }
 
   // handle form submit

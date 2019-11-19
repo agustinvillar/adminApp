@@ -1,6 +1,6 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { NavController, ModalController, NavParams, Events } from 'ionic-angular';
+import { NavController, ModalController, NavParams, Events, MenuController } from 'ionic-angular';
 import { ModalOrderPage } from "../modal-order/modal-order";
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
@@ -54,7 +54,7 @@ export class OrderPage {
   constructor(public nav: NavController, public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,
-    public settingProvider: SettingProvider, public generalProvider: GeneralProvider) {
+    public settingProvider: SettingProvider, public generalProvider: GeneralProvider, public menu: MenuController) {
 
     this.taChange = false;
     this.filteredOrderListPend = new Array<Order>();
@@ -72,10 +72,10 @@ export class OrderPage {
       this.viewOrder(this.order);
     }
 
-    let noti = this.notificationBadgesProvider.getNotificationBadges();
-    this.badgeBook = noti.orderBook;
-    this.badgeTa = noti.orderTa;
-    this.badgeTo = noti.orderTo;
+    // let noti = this.notificationBadgesProvider.getNotificationBadges();
+    // this.badgeBook = noti.orderBook;
+    // this.badgeTa = noti.orderTa;
+    // this.badgeTo = noti.orderTo;
     this.events.subscribe("gotOrders", () => {
       this.orders = this.orderProvider.getOrdersMemory();
       this.init();
@@ -167,15 +167,15 @@ export class OrderPage {
   subscribeToUpdated() {
     this.events.subscribe("OrderWasUpdated", res => {
       this.orders = res;
-      console.log("recienved my orders", this.orders);
       this.segmentChanged();
       this.emptyPrep = this.filteredOrderListPrep.length == 0;
     });
 
   }
-  setClosedVariable() {
+    setClosedVariable() {
     if (this.order.tableOpeningId && this.order.orderType == Enums.orderType.Mesa) {
-      this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).take(1).subscribe(tOpening => {
+      this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).then(res => {
+        let tOpening: any = res;
         this.closed = tOpening.closed;
       });
     }
@@ -285,5 +285,9 @@ export class OrderPage {
       }
       return 0;
     });
+  }
+
+  openMenu(){
+    this.menu.open();
   }
 }

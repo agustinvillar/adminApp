@@ -76,6 +76,7 @@ export class Store {
   pendingFamilies?:Array<TableOpeningFamily>;
   softIntegration?:boolean;
   testingResto?:boolean;
+  intervalsArray?: Array<string>;
 
   constructor() {
   }

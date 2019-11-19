@@ -1,6 +1,6 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { ModalController,ActionSheetController, ToastController, Events, NavController } from 'ionic-angular';
+import { ModalController,ActionSheetController, ToastController, Events, NavController, MenuController } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
@@ -27,7 +27,7 @@ export class BookingPage {
 
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
     public actionSheetCtrl: ActionSheetController, public settingProvider : SettingProvider, public toast: ToastController,
-    public events:Events, public userProvider:UserProvider) {
+    public events:Events, public userProvider:UserProvider, public menu: MenuController) {
     // get data from firebase
     this.bookings = this.bookingProvider.getAllBooks();
     this.events.subscribe('foundNewBook', bookings => {
@@ -47,17 +47,23 @@ export class BookingPage {
 
   // show order modal
   viewBooking(booking) {
-    this.userProvider.getCustomer(booking.userId).take(1).subscribe( user => {
-      if(user.bookingAmount >1){
-        if(user.bookingNotAssisted){
-          user.bookingShowUpPercent =  100 -(user.bookingNotAssisted * 100 /user.bookingAmount);
-        }else{
-          user.bookingShowUpPercent = 100;
-        }
-      }
-      let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking, percent: user.bookingShowUpPercent});
+    if(booking.manualBooking){
+      let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking});
       modal.present();
-    });
+    }
+    else{
+      this.userProvider.getCustomer(booking.userId).take(1).subscribe( user => {
+        if(user.bookingAmount >1){
+          if(user.bookingNotAssisted){
+            user.bookingShowUpPercent =  100 -(user.bookingNotAssisted * 100 /user.bookingAmount);
+          }else{
+            user.bookingShowUpPercent = 100;
+          }
+        }
+        let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking, percent: user.bookingShowUpPercent});
+        modal.present();
+      });
+    }
   }
 
   viewManualBooking(booking){
@@ -87,5 +93,9 @@ export class BookingPage {
       ]
     });
     actionSheet.present();
+  }
+
+  openMenu(){
+    this.menu.open();
   }
 }

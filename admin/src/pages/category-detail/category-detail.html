@@ -46,6 +46,7 @@
                (press)="showOptions(item)">
         <div class="bg">
           <div class="align-bottom">
+            <ion-badge *ngIf="item.isActive === false" id="notifications-badge" color="light">Inactivo</ion-badge>
             <h6 ion-text  color="white">{{ item.name }}</h6>
             <span ion-text color="white" class="pull-right" >${{ item.price }}</span>
           </div>
