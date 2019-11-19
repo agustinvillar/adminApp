@@ -65,7 +65,6 @@ export class BookingPage {
     this.events.subscribe('foundNewBook', bookings => {
       this.bookings = bookings;
       this.filterDeteledBookings();
-      this.filterBookings();
     });
   }
 
