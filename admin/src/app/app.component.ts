@@ -494,7 +494,7 @@ export class MyApp {
   updateBadge(x) {
     this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
     this.pages[this.findIndexOfPage(RestoActivityPage)].count = x.tableActivity;
-    this.pages[this.findIndexOfPage(BookingPage)].count = x.bookings;
+    this.pages[this.findIndexOfPage(BookingPage)].count = x.bookNew + x.bookConf + x.bookCanc;
   }
 
   // subscribe for notifications
@@ -562,12 +562,10 @@ export class MyApp {
     // we wouldn't want the back button to show in this scenario
 
     if (page == this.pages[this.findIndexOfPage(RestoActivityPage)]) {
-      this.notificationBadgesProvider.resetActivity()
+      this.notificationBadgesProvider.resetBadge('tableActivity')
       page.count = 0;
-    } else if (page == this.pages[this.findIndexOfPage(BookingPage)]) {
-      this.notificationBadgesProvider.resetBookings();
-      page.count = 0;
-    }
+    } 
+    
     this.nav.setRoot(page.component);
   }
 

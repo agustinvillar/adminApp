@@ -72,10 +72,11 @@ export class OrderPage {
       this.viewOrder(this.order);
     }
 
-    // let noti = this.notificationBadgesProvider.getNotificationBadges();
-    // this.badgeBook = noti.orderBook;
-    // this.badgeTa = noti.orderTa;
-    // this.badgeTo = noti.orderTo;
+    let noti = this.notificationBadgesProvider.getNotificationBadges();
+    this.badgeBook = noti.orderBook;
+    this.badgeTa = noti.orderTa;
+    this.badgeTo = noti.orderTo;
+    
     this.events.subscribe("gotOrders", () => {
       this.orders = this.orderProvider.getOrdersMemory();
       this.init();
@@ -167,7 +168,6 @@ export class OrderPage {
   subscribeToUpdated() {
     this.events.subscribe("OrderWasUpdated", res => {
       this.orders = res;
-      this.segmentChanged();
       this.emptyPrep = this.filteredOrderListPrep.length == 0;
     });
 
@@ -191,21 +191,21 @@ export class OrderPage {
     if (this.orderType == "Mesas") {
       this.taChange = false;
       this.generateSortedOrderListsResto();
-      this.notificationBadgesProvider.resetOrderTo();
+      this.notificationBadgesProvider.resetBadge('orderTo');
       this.badgeTo = 0;
     }
 
     if (this.orderType == "Take Away") {
       this.taChange = true;
       this.generateSortedOrderListsTakeAway();
-      this.notificationBadgesProvider.resetOrderTa();
+      this.notificationBadgesProvider.resetBadge('orderTa');
       this.badgeTa = 0;
     }
 
     if (this.orderType == "Reservas") {
       this.taChange = false;
       this.generateSortedOrderListsBookings();
-      this.notificationBadgesProvider.resetOrderBookings();
+      this.notificationBadgesProvider.resetBadge('orderBook');
       this.badgeBook = 0;
     }
     this.emptyPrep = this.filteredOrderListPrep.length == 0;
