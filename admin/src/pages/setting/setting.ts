@@ -510,7 +510,8 @@ export class SettingPage {
               this.restaurant.intervalsArray = this.bookingProvider.calculateIntervals(this.restaurant);
               this.storeProvider.update(this.restaurant);
               loading.present();
-              this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant);
+              // ADD CODE HERE
+              // this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant);
             }
           });
           let btn2 = document.getElementById("btnGiveOptionsCancel");

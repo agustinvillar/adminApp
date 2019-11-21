@@ -150,77 +150,29 @@ export class BookingProvider {
     });
   }
 
-  bookSpecificTableForDate(date, store, table) {
-    let flag;
-    let diff;
-    let dateBook;
-    let dateTable;
-    let insertPos;
-    let time;
-    dateBook = moment(date);
-    let dateFormat = dateBook.format("YYYY-MM-DD HH:mm");
-    flag = true
-    if (table.bookingDates && table.bookingDates.length > 0) {
-      insertPos = table.bookingDates.length;
-      for (let i = 0; i < table.bookingDates.length; i++) {
-        time = table.bookingDates[i];
-        dateTable = moment(time);
-        diff = dateTable.diff(dateBook, 'minutes', true);
-        if (diff > 0) {
-          insertPos = i;
-          i = table.bookingDates.length;
-        }
-        if (Math.abs(diff) < store.stay) {
-          flag = false;
-        }
-      }
-      if (flag) {
-        table.bookingDates.splice(insertPos, 0, dateFormat);
-        return true;
-      }
-    } else {
-      table.bookingDates = [];
-      table.bookingDates.push(dateFormat);
-      return true;
-    }
-  }
-
-  findClosestTimeInArray(tableArray, time, start, finish) {
-    let prevOne;
-    let middleMinusOne;
-    let nextOne;
-    let diffMiddle;
-    let diffNextOne;
-    if (tableArray) {
-      let roundedMiddle = Math.round(tableArray.length / 2);
-      if (tableArray.length == 2) {
-        middleMinusOne = moment(tableArray[0], 'YYYY-MM-DD HH:mm');
-        nextOne = moment(tableArray[1], 'YYYY-MM-DD HH:mm');
-        diffMiddle = middleMinusOne.diff(time, 'minutes', true);
-        diffNextOne = nextOne.diff(time, 'minutes', true);
-        if (diffMiddle > 0) {
-          return { hour: middleMinusOne, pos: start };
-        } else {
-          return { hour: nextOne, pos: start + 1 };
-        }
-      } else {
-        prevOne = moment(tableArray[roundedMiddle - 2], 'YYYY-MM-DD HH:mm');
-        middleMinusOne = moment(tableArray[roundedMiddle - 1], 'YYYY-MM-DD HH:mm');
-        nextOne = moment(tableArray[roundedMiddle], 'YYYY-MM-DD HH:mm');
-        diffMiddle = middleMinusOne.diff(time, 'minutes', true);
-        diffNextOne = nextOne.diff(time, 'minutes', true);
-        if (diffMiddle > 0 && diffNextOne > 0) {
-          return this.findClosestTimeInArray(tableArray.slice(0, roundedMiddle), time, start, Math.round(finish / 2));
-        } else if (diffMiddle < 0 && diffNextOne < 0) {
-          return this.findClosestTimeInArray(tableArray.slice(roundedMiddle, tableArray.length), time, Math.round(finish / 2), finish);
-        } else {
-          return { hour: middleMinusOne, pos: start + roundedMiddle - 1 };
-        }
-      }
-    }
-    return null;
-  }
-
+    // checkIfBookingsAreStillValid(resto){
+    //   this.getAllFutureBookings(resto.id).then(res =>{
+    //     let bookings:any = res;
+    //     let bookDate;
+    //     for(let book of bookings){
+    //       bookDate = moment(book.bookingDate, 'YYYY-MM-DD HH:mm');
+    //      if(!this.checkIfDateIsValid(resto,bookDate)) {
+    //       //delete the hour
+    //       try{
+    //         this.deleteTimeTransaction(resto,  bookDate, book.tableNumber).then(suc => {
+    //         this.cancelBooking(book.id);
+    //         }, err => {
+    //           console.log("enter in then err")
+    //         })
+    //       }catch(err){
+    //         console.log("enter in catch err")
+    //       }
+    //      }
+    //     }
+    //     this.setStoreEditing(resto.id, false);
+    //     this.events.publish("finishedBatch");
+    //   });
+    // }
 
   checkIfDateIsWithinStoreTime(store, date) {
     var endTime = moment(store.closes, "YYYY-MM-DD HH:mm");
