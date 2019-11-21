@@ -1,9 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Bookings } from "../../models/bookings";
-import { BookingsCalendar } from '../../models/bookingsCalendar';
 import { Store } from '../../models/store';
-import { BookingIntervals } from '../../models/bookingIntervals';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
 import firebase from 'firebase';
@@ -15,6 +13,7 @@ import { Table } from '../../models/table';
 import { GeneralProvider } from '../API/general/general';
 import Recta from 'recta';
 import { Customer } from '../../models/customer';
+import { Interval } from '../../models/interval';
 /*
  Generated class for the OrderProvider provider.
 
@@ -29,8 +28,7 @@ export class BookingProvider {
   private storeId: string;
   private customer: any;
   private firstArrayLenght: number;
-  private intervals: Array<BookingIntervals>;
-  private intervalArray: Array<string>;
+  private intervalArray: Array<Interval>;
   private timeFitsSplit: boolean;
   private missing: number;
   private tableArrays: number[];
@@ -118,10 +116,6 @@ export class BookingProvider {
     });
   }
 
-  randomise(min, max) {
-    return Math.floor(Math.random() * (max - min)) + min;
-  }
-
   cancelBooking(bookingId) {
     return this.generalProvider.getServerIncremental().then(time => {
       return this.afs.doc('bookings/' + bookingId).update({
@@ -135,146 +129,6 @@ export class BookingProvider {
     return this.afs.doc<Customer>('customers/' + id).valueChanges();
   }
 
-  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string,
-    manualBooking: boolean, userPhone: string, userEmail: string, userName: string) {
-    let now = moment(moment(), 'YYYY-MM-DD HH:mm');
-    let orders = [];
-    let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
-    let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
-    let status = 'creada';
-    this.tableBook = null;
-    return new Promise<any>((resolve, reject) => {
-      status = 'aceptada';
-      try {
-        this.generalProvider.getServerIncremental().then(incremental => {
-          this.occuppyTableTransaction(bookingDateHour, guestQuantity, store, incremental,true).then(res => {
-            if (this.tableBook) {
-              resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, manualBooking, userPhone, userEmail, userName));
-            }
-          });
-        });
-      } catch (err) {
-        reject(err);
-      }
-    });
-  }
-
-  freeTableTransaction(date, tableNum, store: Store, incremental) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          if(date){
-            store.tables[tableNum - 1].bookingDates = store.tables[tableNum - 1].bookingDates.filter(d => d != date);
-          }
-          store.tables[tableNum - 1].isBusy = false;
-          store.tables[tableNum - 1].hasMovement = false;
-          store.tables[tableNum - 1].hasWaiter = false;
-          t.update(documentReference.ref, {
-            updatedAt: incremental,
-            tables: store.tables,
-          });
-        });
-    });
-  }
-  occuppyAnyTableTransaction(date, guestQuantity, store: Store, incremental) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          let result = this.checkUntilAllTables(moment(date), store, guestQuantity);
-          if (result) {
-            let table = this.bookTableForDate(date, guestQuantity, guestQuantity, store);
-            if (table) {
-              store.tables[table.numberId - 1].isBusy = true;
-              t.update(documentReference.ref, {
-                updatedAt: incremental,
-                tables: store.tables,
-              });
-            } else {
-              console.log("tables already booked for: " + date);
-              throw "tables already booked for: " + date;
-            }
-
-          } else {
-            console.log("tables already booked for: " + date);
-            throw "tables already booked for: " + date;
-          }
-        });
-    });
-  }
-
-  occuppyTableTransaction(date, numberId, store: Store, incremental, mov) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          if(mov){
-            let result = this.checkSpecificTable(store.tables[numberId -1],moment(date),store);
-            if (result) {
-              let table = this.bookSpecificTableForDate(date,store,store.tables[numberId -1])
-              if (table) {
-                store.tables[numberId - 1].isBusy = true;
-                t.update(documentReference.ref, {
-                  updatedAt: incremental,
-                  tables: store.tables,
-                });
-              } else {
-                console.log("tables already booked for: " + date);
-                throw "tables already booked for: " + date;
-              }
-  
-            } else {
-              console.log("tables already booked for: " + date);
-              throw "tables already booked for: " + date;
-            }
-          }else{
-            store.tables[numberId - 1].isBusy = true;
-            t.update(documentReference.ref, {
-              updatedAt: incremental,
-              tables: store.tables,
-            });
-          }
-        });
-    });
-  }
-
-  openTableTrasaction(store, numberId, hasWaiter, time, date) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
-    // running the transaction
-      return firebase.firestore().runTransaction(t => {
-        return t.get(documentReference.ref)
-          .then(doc => {
-            let store = doc.data();
-              let result = this.checkSpecificTable(store.tables[numberId -1],moment(date),store);
-              if (result) {
-                let table = this.bookSpecificTableForDate(date,store,store.tables[numberId -1])
-                if (table && !store.tables[numberId - 1].isBusy) {
-                  store.tables[numberId - 1].isBusy = true;
-                  store.tables[numberId - 1].hasMovement = true;
-                  store.tables[numberId - 1].hasWaiter = hasWaiter;
-                  t.update(documentReference.ref, {
-                    updatedAt: Date.now(),
-                    tables: store.tables,
-                  });
-                } else {
-                  console.log("tables already booked for: " + date);
-                  throw "tables already booked for: " + date;
-                }
-              } else {
-                console.log("tables already booked for: " + date);
-                throw "tables already booked for: " + date;
-              }
-          });
-      });
-  }
-
   changeTableTransaction(date, store: Store, tableNumChange, tableNumOriginal, incremental) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
@@ -282,31 +136,16 @@ export class BookingProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          let result = this.checkSpecificTable(store.tables[tableNumChange - 1], date, store);
-          if (result) {
-            let table = this.bookSpecificTableForDate(date, store, store.tables[tableNumChange - 1]);
-            let res = this.getCancelArray(store.tables[tableNumOriginal - 1].bookingDates, date);
-            store.tables[tableNumOriginal - 1].bookingDates = res;
-            store.tables[tableNumChange - 1].isBusy = true;
-            store.tables[tableNumChange - 1].hasMovement = true;
-            store.tables[tableNumChange - 1].hasWaiter = store.tables[tableNumOriginal - 1].hasWaiter;
-            store.tables[tableNumOriginal - 1].isBusy = false;
-            store.tables[tableNumOriginal - 1].hasMovement = false;
-            store.tables[tableNumOriginal - 1].hasWaiter = false;
-            if (table) {
-              t.update(documentReference.ref, {
-                updatedAt: incremental,
-                tables: store.tables,
-              });
-            } else {
-              console.log("tables already booked for: " + date);
-              throw "tables already booked for: " + date;
-            }
-
-          } else {
-            console.log("tables already booked for: " + date);
-            throw "tables already booked for: " + date;
-          }
+          store.tables[tableNumChange - 1].isBusy = true;
+          store.tables[tableNumChange - 1].hasMovement = true;
+          store.tables[tableNumChange - 1].hasWaiter = store.tables[tableNumOriginal - 1].hasWaiter;
+          store.tables[tableNumOriginal - 1].isBusy = false;
+          store.tables[tableNumOriginal - 1].hasMovement = false;
+          store.tables[tableNumOriginal - 1].hasWaiter = false;
+          t.update(documentReference.ref, {
+            updatedAt: incremental,
+            tables: store.tables,
+          });
         });
     });
   }
@@ -382,52 +221,7 @@ export class BookingProvider {
     return null;
   }
 
-  getCancelArray(tableArray, time) {
-    if (tableArray.length == 1 && time.format('YYYY-MM-DD HH:mm') == tableArray[0]) {
-      return [];
-    }
-    tableArray = tableArray.filter(hour => {
-      return  hour != time.format('YYYY-MM-DD HH:mm')
-    });
-    return tableArray;
-  }
 
-  deleteTimeTransaction(store, time, tableId) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          let res = this.getCancelArray(store.tables[tableId - 1].bookingDates, time)
-          if (res) {
-            store.tables[tableId - 1].bookingDates = res;
-            t.update(documentReference.ref, {
-              updatedAt: Date.now(),
-              tables: store.tables,
-            });
-          } else {
-            throw "nothing to delete";
-          }
-        });
-    });
-  }
-
-  checkSpecificTable(table, time, store) {
-    if ((!table.bookingDates || table.bookingDates.length == 0 || this.searchAvailabilityInTimeArray(table.bookingDates, time, store.stay))) {
-      this.tableBook = table;
-      return true;
-    }
-    return false;
-  }
-
-  checkAffected(tableArray, pos, time, stay) {
-    if (pos >= 0 && pos < tableArray.length) {
-      let evaluateTime = moment(tableArray[pos], 'YYYY-MM-DD HH:mm');
-      return Math.abs(evaluateTime.diff(time, 'minutes', true)) >= stay;
-    }
-    return true;
-  }
   checkIfDateIsWithinStoreTime(store, date) {
     var endTime = moment(store.closes, "YYYY-MM-DD HH:mm");
     var startTime = moment(store.open, "YYYY-MM-DD HH:mm");
@@ -460,150 +254,8 @@ export class BookingProvider {
     return (resultOpen > 0 && resultEnd > 0) || (resultOpen2 > 0 && resultEnd2 > 0);
   }
 
-  checkIfDateIsValid(store, date) {
-    let closedDate;
-    if (store.closedDays && store.closedDays.length != 0) {
-      for (let day of store.closedDays) {
-        closedDate = moment(day.day).format('YYYY-MM-DD')
-        if (closedDate == date.format('YYYY-MM-DD')) {
-          return false;
-        }
-      }
-    }
-    return this.checkIfDateIsWithinStoreTime(store, date);
-  }
-
-  checkIfBookingsAreStillValid(resto){
-    this.getAllFutureBookings(resto.id).then(res =>{
-      let bookings:any = res;
-      let bookDate;
-      for(let book of bookings){
-        bookDate = moment(book.bookingDate, 'YYYY-MM-DD HH:mm');
-       if(!this.checkIfDateIsValid(resto,bookDate)) {
-        //delete the hour
-        try{ 
-          this.deleteTimeTransaction(resto,  bookDate, book.tableNumber).then(suc => {
-          this.cancelBooking(book.id);
-          }, err => {
-            console.log("enter in then err")
-          })
-        }catch(err){
-          console.log("enter in catch err")
-        }
-       }
-      }
-      this.setStoreEditing(resto.id, false);
-      this.events.publish("finishedBatch");
-    });
-  }
-
-  checkUntilAllTables(time, store, capacity) {
-    for (let table of store.tables) {
-      if (table.capacity == capacity && (!table.bookingDates || table.bookingDates.length == 0 || this.searchAvailabilityInTimeArray(table.bookingDates, time, store.stay))) {
-        this.tableBook = table;
-        return true;
-      }
-    }
-    this.tableBook = null;
-    return false;
-  }
-  searchAvailabilityInTimeArray(tableArray, time, stay) {
-    let evaluateTime;
-    let closest = this.findClosestTimeInArray(tableArray, time, 0, tableArray.length);
-    if (closest && closest.hour) {
-      let isAffected = Math.abs(closest.hour.diff(time, 'minutes', true)) >= stay;
-      isAffected = isAffected && this.checkAffected(tableArray, closest.pos - 1, time, stay);
-      return isAffected && this.checkAffected(tableArray, closest.pos + 1, time, stay);
-    }
-    return true;
-  }
-
-  bookTableForDate(date, guestQuantity, quantity, store) {
-    let flag;
-    let diff;
-    let dateBook;
-    let dateTable;
-    let insertPos;
-    let time;
-    dateBook = moment(date);
-    let dateFormat = dateBook.format("YYYY-MM-DD HH:mm");
-    for (let table of store.tables) {
-      flag = true;
-      if (table.capacity == quantity) {
-        if (table.bookingDates && table.bookingDates.length > 0) {
-          insertPos = table.bookingDates.length;
-          for (let i = 0; i < table.bookingDates.length; i++) {
-            time = table.bookingDates[i];
-            dateTable = moment(time);
-            diff = dateTable.diff(dateBook, 'minutes', true);
-            if (diff > 0) {
-              insertPos = i;
-              i = table.bookingDates.length;
-            }
-            if (Math.abs(diff) < store.stay) {
-              flag = false;
-            }
-          }
-          if (flag) {
-            table.bookingDates.splice(insertPos, 0, dateFormat);
-            return table;
-          }
-        } else {
-          table.bookingDates = [];
-          table.bookingDates.push(dateFormat);
-          return table;
-        }
-      }
-    }
-    if (quantity <= guestQuantity + 2) {
-      return this.bookTableForDate(date, guestQuantity, quantity + 1, store);
-    } else {
-      return false;
-    }
-  }
-
   get(id: string) {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
-  }
-  addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string
-    , manualBooking: boolean, userPhone: string, userEmail: string, userName: string) {
-    let orders = [];
-    let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
-    let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
-    let createdAt = moment(moment().format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-    return this.generalProvider.getServerIncremental().then(time => {
-      return this.afs.collection<Bookings>('bookings').add({
-        userId: "",
-        bookingDate: bookingDateHour,
-        bookingHour: bookingHour,
-        bookingNumber: this.randomise(10000, 99999),
-        guestQuantity: Number(guestQuantity),
-        bookingObservations: observations,
-        bookingState: status,
-        updatedAt: time,
-        createdAt: time,
-        tableNumber: this.tableBook.numberId,
-        tableCapacity: this.tableBook.capacity,
-        store: {
-          id: store.id,
-          name: store.name,
-          city: store.city,
-          address: store.address,
-          closes: store.closes,
-          hasAvailability: store.hasAvailability,
-          lat: store.lat,
-          long: store.long,
-          open: store.open,
-          photo: store.photo,
-          rating: store.rating
-        },
-        orders: orders,
-        manualBooking: manualBooking,
-        userPhone: userPhone,
-        userEmail: userEmail,
-        userName: userName
-      });
-    });
   }
 
   getBookingsForDay(date) {
@@ -663,7 +315,6 @@ export class BookingProvider {
       var endTime = moment(store.closes, "HH:mm");
       var maxTime = endTime.subtract(store.openTableMargin, 'minutes');
       this.generateIntervalsArray(store.open, maxTime.format("HH:mm"), 15);
-      this.firstArrayLenght = this.intervals.length;
       if (store.secondShift) {
         endTime = moment(store.secondCloses, "HH:mm");
         maxTime = endTime.subtract(store.openTableMargin, 'minutes');
@@ -686,10 +337,10 @@ export class BookingProvider {
     if (end < start) {
       dateEndTime.add(1, 'day');
     }
-    this.intervalArray.push(currentTime.format("HH:mm"));
+    this.intervalArray.push({ hour: currentTime.format("HH:mm"), dateBooks: [] });
     while (dateEndTime.diff(currentTime, 'minutes', true) > intervalLengthMinutes) {
       let nextTime = currentTime.add(intervalLengthMinutes, "minutes");
-      this.intervalArray.push(currentTime.format("HH:mm"));
+      this.intervalArray.push({ hour: currentTime.format("HH:mm"), dateBooks: [] });
       currentTime = nextTime;
     }
     return this.intervalArray;

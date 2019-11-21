@@ -103,6 +103,7 @@ export class SettingPage {
       moodInPlace: new FormControl(this.restaurant.moodInPlace, Validators.compose([Validators.required, this.emptyValidator()])),
       costPerPerson: new FormControl(this.restaurant.costPerPerson, Validators.compose([Validators.required, this.numberValidator()])),
       openTableMargin: new FormControl(this.restaurant.openTableMargin, Validators.compose([Validators.required, this.numberValidator()])),
+      bookingQty: new FormControl(this.restaurant.bookingQty, Validators.compose([this.numberValidator()])),
       takeAwayMargin: new FormControl(this.restaurant.takeAwayMargin, Validators.compose([Validators.required])),
       cutlery: new FormControl(this.restaurant.cutlery),
       secondShift: new FormControl(this.restaurant.secondShift),
@@ -270,6 +271,7 @@ export class SettingPage {
       this.restaurant.secondOpen = controls.secondOpen.value;
       this.restaurant.secondCloses = controls.secondCloses.value;
       this.restaurant.printHostNumber = controls.printHostNumber.value;
+      this.restaurant.bookingQty = controls.bookingQty.value;
 
       if (!controls.closedDay.value)
         this.restaurant.closedDay = [];
@@ -290,6 +292,8 @@ export class SettingPage {
       throw 'Especialidades no son válidas';
     else if (!controls.costPerPerson.valid)
       throw 'Precio por persona no es válido';
+      else if (!controls.bookingQty.valid)
+      throw 'Cupo de reservas no es válido';
     else if (!controls.description.valid)
       throw 'Descripción no es válida';
     else if (!controls.open.valid)
@@ -517,7 +521,6 @@ export class SettingPage {
             let loading = this.loadingCtrl.create({
               content: 'Actualizando restaurante por favor no cierre esta ventana ...'
             });
-            loading.dismiss();
             Swal({
               title:'Cambios Guardados!',
               type: 'success',
@@ -526,9 +529,10 @@ export class SettingPage {
               showCancelButton: false,
               showConfirmButton: false,
             })
+            loading.present();
             this.restaurant.intervalsArray = this.bookingProvider.calculateIntervals(this.restaurant);
             this.storeProvider.update(this.restaurant);
-            loading.present();
+            loading.dismiss();
         }
       } else {
         Swal({

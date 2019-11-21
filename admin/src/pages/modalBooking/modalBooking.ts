@@ -2,8 +2,6 @@ import { Component } from '@angular/core';
 import { ViewController, NavParams, ToastController} from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
-import { BookingsCalendar } from '../../models/bookingsCalendar';
-import * as firebase from 'firebase';
 import { AngularFirestore } from 'angularfire2/firestore';
 import moment from 'moment';
 import { Store } from '../../models/store';
@@ -85,7 +83,7 @@ export class ModalBookingPage {
     }
   }
 
-  cancelBookingTransaction(booking) {
+  cancelBooking(booking) {
     this.generalProvider.getServerTime().then(time => {
       let date = moment(booking.bookingDate);
       let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -111,7 +109,7 @@ export class ModalBookingPage {
       });
       let btn2 = document.getElementById("btnGiveOptionsCancel");
       btn2.addEventListener("click", (e: Event) => {
-        this.bookingProvider.deleteTimeTransaction(this.store,date,booking.tableNumber).then( res=> {
+        this.storeProvider.cancelBookingTransaction(date,booking.guestNumber,this.store).then( res=> {
           booking.bookingState = status;
           this.bookingProvider.cancelBooking(booking.id);
         });
@@ -148,7 +146,7 @@ export class ModalBookingPage {
     btn.addEventListener("click", (e: Event) => {
       if(this.booking.bookingState == "aceptada"){
       if(dif > 24){
-        this.cancelBookingTransaction(this.booking);
+        this.cancelBooking(this.booking);
         Swal.close();  
       }
       else{
@@ -160,7 +158,7 @@ export class ModalBookingPage {
       }
     }
     else{
-      this.cancelBookingTransaction(this.booking);
+      this.cancelBooking(this.booking);
       Swal.close();  
     }
   });
