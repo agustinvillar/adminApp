@@ -10,13 +10,13 @@ export class PaymentProvider {
     constructor(private http: HttpClient, private storeProvider: StoreProvider) {
     }
 
-    getPaymentsByStore(days) {
+    getPaymentsByStore(from, to) {
         const storeId = this.storeProvider.getCurrent().id;
         if (storeId) {
             const url = API.Url + '/api/Payments/GetPaymentByStore';
             const options = {
                 headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
-                params: { storeId: storeId, days: days }
+                params: { storeId: storeId, from: from, to: to }
             };
             return this.http.get<Payment[]>(url, options).toPromise();
         }
@@ -37,6 +37,16 @@ export class PaymentProvider {
                 reject()
             });
         });
+    }
+
+    getPaymentItems(paymentId, tipo: 'TAKE_AWAY' | 'TABLE_OPENING') {
+        const url = API.Url + 'api/Payments/Info';
+        const type = (tipo == 'TAKE_AWAY' ? "1" : tipo == 'TABLE_OPENING' ? "2" : "3");
+        const options = {
+            headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
+            params: { paymentId: paymentId, tipo: type }
+        };
+        return this.http.get<any>(url, options).toPromise();
     }
 
 }

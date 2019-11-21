@@ -2,17 +2,17 @@
 
   <ion-navbar color="primary">
     <ion-row>
-     <ion-col col-5>
-      <ion-buttons left>
-        <button ion-button icon-only (click)="openMenu()">
-          <ion-icon name="menu"></ion-icon>
-        </button>
-      </ion-buttons>
-     </ion-col>
-     <ion-col col-5>
-      <ion-title text-left>Devoluciones</ion-title>
-     </ion-col>
-    </ion-row> 
+      <ion-col col-5>
+        <ion-buttons left>
+          <button ion-button icon-only (click)="openMenu()">
+            <ion-icon name="menu"></ion-icon>
+          </button>
+        </ion-buttons>
+      </ion-col>
+      <ion-col col-5>
+        <ion-title text-left>Devoluciones</ion-title>
+      </ion-col>
+    </ion-row>
   </ion-navbar>
 
 </ion-header>
@@ -64,6 +64,9 @@
         </ion-col>
         <ion-col *ngIf="payment.Status == 'APPROVED'"><button ion-button color="primary"
             (click)="refund(payment.PaymentId, payment.TransactionAmount)">DEVOLUCIÓN</button>
+        </ion-col>
+        <ion-col>
+          <button ion-button color="primary" (click)="showItems(payment.PaymentId, payment.Type)">VER CONSUMO</button>
         </ion-col>
       </ion-row>
     </ion-card-content>

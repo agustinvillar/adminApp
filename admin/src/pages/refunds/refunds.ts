@@ -4,6 +4,7 @@ import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
 import { NavController, NavParams, MenuController } from 'ionic-angular';
 import Swal from 'sweetalert2'
+import moment from 'moment';
 
 @Component({
   selector: 'page-refunds',
@@ -12,14 +13,37 @@ import Swal from 'sweetalert2'
 export class RefundsPage {
 
   payments: Payment[];
-  days: number = 3;
+  from: string;
+  to: string;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, private paymentProvider: PaymentProvider,
     private loading: LoadingProvider, private menu: MenuController) {
-    this.paymentProvider.getPaymentsByStore(this.days).then(payments => {
+
+    this.from = moment().format("YYYYMMDD");
+    this.to = moment().format("YYYYMMDD");
+
+    this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
       this.payments = payments;
     }).catch(error => {
       console.log(error);
+    });
+  }
+
+  showItems(paymentId, type) {
+    this.loading.present('Cargando...');
+    this.paymentProvider.getPaymentItems(paymentId, type).then(items => {
+      let html = '<table style="width:100%;font-size:20px;"><tr><th>Nombre</th><th>Precio</th></tr>';
+      for (const item of items)
+        html += `<tr><td>${item.Name}</td><td>$${item.Price}</td></tr>`
+      html += '</table>';
+      Swal({
+        html: html,
+        type: 'info'
+      });
+      this.loading.dismiss();
+    }).catch(error => {
+      this.loading.dismiss();
+      console.error(error);
     });
   }
 
@@ -46,7 +70,7 @@ export class RefundsPage {
       Swal.close();
       this.paymentProvider.refund(paymentId).then(response => {
         this.loading.dismiss();
-        this.paymentProvider.getPaymentsByStore(this.days).then(payments => {
+        this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
           Swal({ title: 'La devolucion se ha generado correctamente.', type: 'success', showConfirmButton: true });
           this.payments = payments;
         }).catch(error => {
