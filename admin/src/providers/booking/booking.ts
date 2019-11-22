@@ -14,6 +14,8 @@ import { GeneralProvider } from '../API/general/general';
 import Recta from 'recta';
 import { Customer } from '../../models/customer';
 import { Interval } from '../../models/interval';
+import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
+import * as Enums from '../../app/enums';
 /*
  Generated class for the OrderProvider provider.
 
@@ -37,7 +39,7 @@ export class BookingProvider {
   private tableBook: Table;
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
-    public generalProvider: GeneralProvider) {
+    public generalProvider: GeneralProvider, public notificationBadgesProvider: NotificationBadgesProvider) {
   }
 
   // find orders by userId, sort by created time
@@ -119,7 +121,7 @@ export class BookingProvider {
   cancelBooking(bookingId) {
     return this.generalProvider.getServerIncremental().then(time => {
       return this.afs.doc('bookings/' + bookingId).update({
-        bookingState: 'cancelada',
+        bookingState: Enums.bookingStatus.Cancelada,
         updatedAt: time,
       });
     })
@@ -173,6 +175,10 @@ export class BookingProvider {
         endTime2.add(1, 'day');
       }
     }
+    if(store.open24Hours){
+      console.log('perra barata');
+      return true;
+    }
     if (store.closes < store.open) {
       endTime.add(1, 'day');
     }
@@ -214,7 +220,7 @@ export class BookingProvider {
   confirmBooking(bookingId, tableId, time) {
 
     return this.afs.doc('bookings/' + bookingId).update({
-      bookingState: 'aceptada',
+      bookingState: Enums.bookingStatus.Aceptada,
       tableNumber: Number(tableId),
       updatedAt: time,
     });
@@ -301,7 +307,7 @@ export class BookingProvider {
   getAllFutureBookingsForStore(storeId) {
     let now = moment(moment(), 'YYYY-MM-DD HH:mm');
     return this.afs.collection<Bookings>('bookings',
-      ref => ref.where('store.id', '==', storeId).where('bookingState', '==', ('creada' || 'aceptada')).where('bookingDate', '>', now.format("YYYY-MM-DD")).orderBy('bookingDate', 'desc')).snapshotChanges().map(actions => {
+      ref => ref.where('store.id', '==', storeId).where('bookingState', '==', (Enums.bookingStatus.Creada || Enums.bookingStatus.Aceptada)).where('bookingDate', '>', now.format("YYYY-MM-DD")).orderBy('bookingDate', 'desc')).snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as Bookings;
           const id = a.payload.doc.id;
@@ -348,7 +354,7 @@ export class BookingProvider {
     let bok = [];
     const db = firebase.firestore();
     const collection = db.collection('bookings');
-    let query = collection.where('store.id', '==', storeId).where('bookingState', '==', 'aceptada');
+    let query = collection.where('store.id', '==', storeId).where('bookingState', '==', Enums.bookingStatus.Aceptada);
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
@@ -365,7 +371,7 @@ export class BookingProvider {
     let bookingN;
     const db = firebase.firestore();
     const collection = db.collection('bookings');
-    let query = collection.where('store.id', '==', storeId).where('bookingState', '==', 'creada');
+    let query = collection.where('store.id', '==', storeId).where('bookingState', '==', Enums.bookingStatus.Creada);
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
@@ -426,7 +432,7 @@ export class BookingProvider {
   printBookings(book) {
     let customer = this.customer;
     let bookdate = moment(book.bookingDate).format('DD-MM-YYYY HH:mm:ss')
-    if (book.bookingState == 'creada' || book.bookingState == undefined) {
+    if (book.bookingState == Enums.bookingStatus.Creada || book.bookingState == undefined) {
       let printer = new Recta(this.store.printHostNumber, '1811');
       printer.open().then(function() {
         printer.align('center')

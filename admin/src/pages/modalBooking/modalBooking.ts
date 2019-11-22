@@ -8,6 +8,8 @@ import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
+import * as Enums from '../../app/enums';
+import { Events } from 'ionic-angular';
 
 /*
  Generated class for the LoginPage page.
@@ -28,7 +30,7 @@ export class ModalBookingPage {
 
   constructor(public afs: AngularFirestore, public viewCtrl: ViewController, public navParams: NavParams,
     public bookingProvider: BookingProvider, public storeProvider: StoreProvider, public toast: ToastController,
-    public generalProvider:GeneralProvider) {
+    public generalProvider:GeneralProvider, public events: Events) {
     this.booking = navParams.get('booking');
     this.percent = navParams.get('percent');
     this.manualBooking = this.booking.manualBooking;
@@ -111,7 +113,9 @@ export class ModalBookingPage {
       btn2.addEventListener("click", (e: Event) => {
         this.storeProvider.cancelBookingTransaction(date,booking.guestNumber,this.store).then( res=> {
           booking.bookingState = status;
-          this.bookingProvider.cancelBooking(booking.id);
+          this.bookingProvider.cancelBooking(booking.id).then(() => {
+            this.events.publish("bookManualCancel", booking);
+          });
         });
         Swal.close();
       });
