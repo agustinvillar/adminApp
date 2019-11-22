@@ -259,7 +259,7 @@ export class RestoActivityPage {
     let time = moment(date, "HH:mm").format('HH:mm');
     this.generalProvider.getServerIncremental().then(incremental => {
         if(!open){
-          this.bookingProvider.occuppyTableTransaction(date,table.numberId, this.store, incremental, this.selectedMovement!=null).then(res => {
+          this.storeProvider.tableBusyTransactionTrasaction(this.store,table.numberId,!open).then(res => {
             loader.dismiss();
             
             let toast = this.toastCtrl.create({
@@ -289,7 +289,7 @@ export class RestoActivityPage {
           if(this.selectedMovement!=null){
             day = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm").format('YYYY-MM-DD HH:mm')
           }
-          this.bookingProvider.freeTableTransaction(day,table.numberId,this.store,incremental).then(res => {
+          this.storeProvider.tableBusyTransactionTrasaction(this.store,table.numberId,open).then(res => {
             loader.dismiss();
             let toast = this.toastCtrl.create({
               message: 'Cambios Guardados!',

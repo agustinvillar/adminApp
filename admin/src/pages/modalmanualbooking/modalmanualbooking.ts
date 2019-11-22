@@ -5,8 +5,6 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import moment from 'moment';
 import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
 import Swal from 'sweetalert2';
-import { BookingsCalendar } from '../../models/bookingsCalendar';
-import * as firebase from 'firebase';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { AngularFirestore } from 'angularfire2/firestore';
@@ -45,7 +43,6 @@ export class ModalmanualbookingPage {
   selectedDate: any;
   displayedDate: any;
   selectedTime: any;
-  selectedCalendarRef: BookingsCalendar;
   selectedCustomers: any;
   bookingObservations: string = "";
   openedHours: number[];
@@ -65,9 +62,9 @@ export class ModalmanualbookingPage {
     let now = moment(moment(), 'YYYY-MM-DD HH:mm');
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
-    console.log('now', now);
     let canIopen = this.bookingProvider.checkIfDateIsWithinStoreTime(this.store,now);
     this.isOpen = this.storeIsOpen() && canIopen;
+
     // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
     this.displayedDate = "";
     this.selectedDate = null;
@@ -118,7 +115,7 @@ export class ModalmanualbookingPage {
         this.openText = this.store.open + "h a " + this.store.closes + "h";
       }
     }
-    return this.commonCodeProvider.storeIsOpen(this.store,moment());
+    return this.commonCodeProvider.storeIsOpen(this.store, moment());
   }
 
   generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays: Array<ClosedDay>, startDay) {
@@ -208,23 +205,22 @@ export class ModalmanualbookingPage {
         this.bookingListFlag = false;
         this.hourText = "Seleccione un día para ver horarios";
       }
-
     });
   }
 
   getHoursFromDataBase() {
     this.bookingHours = [];
+    let momentEnd;
     if (this.selectedDate == null) {
       this.bookingListFlag = false;
       this.hourText = "Seleccione un día para ver horarios";
     } else {
       let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
       let evaluateTime;
-      for (let hour of this.store.intervalsArray) {
-        evaluateTime = moment(day + " " + hour, 'YYYY-MM-DD HH:mm');
-
-        if (this.bookingProvider.checkUntilAllTables(evaluateTime, this.store, this.customerNumber)) {
-          this.bookingHours.push(hour);
+      for (let int of this.store.intervalsArray) {
+        momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm")
+        if (this.storeProvider.getAvailableIntervals(day, int.hour, momentEnd, this.store, this.customerNumber)) {
+          this.bookingHours.push(int.hour);
         }
       }
       this.bookingListFlag = true;
@@ -276,32 +272,32 @@ export class ModalmanualbookingPage {
       });
     }
 
-      Swal({
-        title: 'Confirmar Reserva?',
-        //  html: "",
-        html: "<div style = 'display: block;padding-left: 5.5em;'> <p ><div  class='pull-left'><img src='assets/icon/icons8-restaurant-table-50.png'></div>" +
-          "<div class='pull-rigth'>" +
-          "<img src='assets/icon/icons8-schedule-50.png'></div></p>" +
-          "<p><div  class='pull-left'>" + this.customerNumber + " Personas</div>" +
-          "<div  class='pull-rigth'>" + this.displayedDate + ", " + this.selectedHour + " hrs</div></p></div>" +
-          '<br><br><div class="swalButtonContainer"><button id="btnCreateBookingCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-          '<button id="btnCreateBookingOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Crear Reserva' + '</button><br></div>',
+    Swal({
+      title: 'Confirmar Reserva?',
+      //  html: "",
+      html: "<div style = 'display: block;padding-left: 5.5em;'> <p ><div  class='pull-left'><img src='assets/icon/icons8-restaurant-table-50.png'></div>" +
+        "<div class='pull-rigth'>" +
+        "<img src='assets/icon/icons8-schedule-50.png'></div></p>" +
+        "<p><div  class='pull-left'>" + this.customerNumber + " Personas</div>" +
+        "<div  class='pull-rigth'>" + this.displayedDate + ", " + this.selectedHour + " hrs</div></p></div>" +
+        '<br><br><div class="swalButtonContainer"><button id="btnCreateBookingCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+        '<button id="btnCreateBookingOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Crear Reserva' + '</button><br></div>',
 
-        //text: 'Mesa Para '+ this.customerNumber +' personas, '+ this.displayedDate +', '+ this.selectedHour + 'hrs.',
-        type: 'question',
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
+      //text: 'Mesa Para '+ this.customerNumber +' personas, '+ this.displayedDate +', '+ this.selectedHour + 'hrs.',
+      type: 'question',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
 
-      let btn = document.getElementById("btnCreateBookingOk");
-      btn.addEventListener("click", (e: Event) => {
-        Swal.close();
-        this.createBookingTransaction(this.store, this.selectedHour);
-      });
-      let btn2 = document.getElementById("btnCreateBookingCancel");
-      btn2.addEventListener("click", (e: Event) => {
-        Swal.close();
-      });
+    let btn = document.getElementById("btnCreateBookingOk");
+    btn.addEventListener("click", (e: Event) => {
+      Swal.close();
+      this.createBooking();
+    });
+    let btn2 = document.getElementById("btnCreateBookingCancel");
+    btn2.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
   }
 
   setOpenHours(open, close) {
@@ -315,50 +311,37 @@ export class ModalmanualbookingPage {
 
   createBookingTransaction(store: Store, time) {
     // running the transaction
-    try{
+    try {
       this.validateForm();
     }
     catch (error){
     }
 
   }
-  createBooking(date, guestQuantity, store) {
+  createBooking() {
     let loading = this.loadingCtrl.create({
       content: 'Creando reserva...'
     });
     loading.present();
-    this.generalProvider.getServerIncremental().then(incremental => {
-    this.bookingProvider.occuppyAnyTableTransaction(date, guestQuantity, store, incremental).then(res => {
-      this.generalProvider.getServerTime().then(t => {
-        this.bookingProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
-          '', true, this.userPhone, this.userEmail, this.userName).then((x) => {
-            loading.dismiss();
-            Swal({
-              type: 'success',
-              title: 'Tu reserva fue creada exitosamente.',
-              showConfirmButton: false,
-              timer: 1200
-            });
-            // this.userProvider.addBooking(incremental);
-          }, (x) => {
-            loading.dismiss();
-            Swal({
-              type: 'error',
-              title: 'Ocurrió un problema con tu reserva',
-              showConfirmButton: false,
-              timer: 1200
-            });
-          });
+    this.storeProvider.addBooking(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
+      '', true, this.userPhone, this.userEmail, this.userName).then((x) => {
+        loading.dismiss();
+        Swal({
+          type: 'success',
+          title: 'Tu reserva fue creada exitosamente.',
+          showConfirmButton: false,
+          timer: 1200
+        });
+        // this.userProvider.addBooking(incremental);
+      }, (x) => {
+        loading.dismiss();
+        Swal({
+          type: 'error',
+          title: 'Ocurrió un problema con tu reserva',
+          showConfirmButton: false,
+          timer: 1200
+        });
       });
-    }, err => {
-      Swal({
-        type: 'error',
-        title: err,
-        showConfirmButton: false,
-        timer: 1200
-      });
-    });
-  });
   }
 
   setDisplayedDate() {
