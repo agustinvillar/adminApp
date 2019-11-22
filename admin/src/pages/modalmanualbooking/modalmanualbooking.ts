@@ -65,8 +65,9 @@ export class ModalmanualbookingPage {
     let now = moment(moment(), 'YYYY-MM-DD HH:mm');
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
+    console.log('now', now);
     let canIopen = this.bookingProvider.checkIfDateIsWithinStoreTime(this.store,now);
-    this.isOpen = this.storeIsOpen(this.store.open, this.store.closes) && canIopen;
+    this.isOpen = this.storeIsOpen() && canIopen;
     // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
     this.displayedDate = "";
     this.selectedDate = null;
@@ -106,7 +107,7 @@ export class ModalmanualbookingPage {
       throw 'Email no valido';
   }
 
-  storeIsOpen(open, close) {
+  storeIsOpen() {
     if (this.store.open24Hours) {
       this.isOpen = true;
       this.openText = "24 horas";
@@ -309,7 +310,6 @@ export class ModalmanualbookingPage {
       auxArray.push(Number(i));
     }
     this.openedHours = auxArray;
-    console.log(this.openedHours);
   }
 
 
@@ -319,7 +319,6 @@ export class ModalmanualbookingPage {
       this.validateForm();
     }
     catch (error){
-      console.log('error:', error);
     }
 
   }
