@@ -40,12 +40,18 @@
           <ion-list class="list-no-border list-form">
             <ion-item *ngIf="!isEditing && !isFromCategoryCreated">
               <ion-label>Categoría de Plato</ion-label>
-              <ion-select formControlName="category" [(ngModel)]="item.category" multiple="false" okText="Ok"
+              <!-- <ion-select formControlName="category" [(ngModel)]="item.category" multiple="false" okText="Ok"
                 cancelText="Cancelar">
                 <ion-option *ngFor="let cat of totalCategories" [value]="cat.name">
                   {{ cat.name }}
                 </ion-option>
-              </ion-select>
+              </ion-select> -->
+            <ionic-selectable  item-content formControlName="category" [(ngModel)]="item.category" 
+            modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true" 
+            confirmButtonText="OK" [items]="totalCategories" [canSearch]="true" itemTextField="name"
+            itemValueField="name"
+            (onChange)="categoryChange($event)">
+            </ionic-selectable>
             </ion-item>
             <ion-item *ngIf="isEditing || isFromCategoryCreated">
               <h2>{{item.category}}</h2>

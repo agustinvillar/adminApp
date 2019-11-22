@@ -31,16 +31,13 @@ export class CategoriesPage {
               public itemProvider: ItemProvider,
               public storeProvider: StoreProvider, 
               public settingProvider : SettingProvider,public menu: MenuController) {
-    // categoryProvider.all().subscribe(cats => {
-    //   this.categories = cats;
-    // });
     newCategoryProvider.all().subscribe(cats => {
       this.categorys = cats;
     });
     this.categoryStore = storeProvider.getCategories();
     for(let cat of this.categoryStore){
       var count = 0;
-
+      console.log('categorias', this.categoryStore);
       itemProvider.findByCategory(cat.categoryId, cat.storeId).subscribe(items => {
       count = items.length;
       let activeItems = items.filter(function(item){
