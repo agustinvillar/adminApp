@@ -492,13 +492,11 @@ export class SettingPage {
                 content: 'Actualizando reservas por favor no cierre esta ventana o el proceso se interrumpira ...'
               });
               loading.present();
-              debugger;
               let res: any = this.bookingProvider.calculateIntervals(this.restaurant);
               if (typeof res != "string") {
                 this.restaurant.intervalsArray = res;
                 this.storeProvider.update(this.restaurant).then(res => {
                   this.prevResto = Object.assign({}, this.restaurant);
-                  debugger;
                   this.storeProvider.checkIfBookingsAreStillValid(this.restaurant).then(finished => {
                     loading.dismiss();
                     this.storeProvider.setStoreEditing(this.restaurant.id, false);
