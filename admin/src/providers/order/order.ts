@@ -13,6 +13,7 @@ import { SoundsProvider } from '../sounds/sounds';
 import * as Enums from '../../app/enums';
 import { GeneralProvider } from '../API/general/general';
 import { CommonCodeProvider } from '../common-code/common-code';
+import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
 
 /*
  Generated class for the OrderProvider provider.
@@ -32,7 +33,8 @@ export class OrderProvider {
   private subscriptionLastChild: Subscription;
 
   constructor(public afs: AngularFirestore, public events: Events, private soundsProvider: SoundsProvider,
-    public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider) {
+    public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider,
+    public customerNotificationProvider: CustomerNotificationProvider) {
 
   }
 
@@ -64,7 +66,7 @@ export class OrderProvider {
               console.log("i added item", this.orders);
               if (myOrder.orderType == Enums.orderType.TakeAway) {
                 this.soundsProvider.playTaSound()
-              }
+              }              
               this.events.publish("OrderWasUpdated", this.orders);
             }
           }
@@ -317,10 +319,12 @@ export class OrderProvider {
     });
   }
   // update order status
-  updateStatus(orderId: string, status: string, incremental) {
+  updateStatus(orderId: string, status: Enums.orderStatus, incremental, userId: string) {
     return this.afs.doc<Order>('orders/' + orderId).update({
       status: status,
       updatedAt: incremental,
+    }).then(() => {
+      this.customerNotificationProvider.notifyCustomerOrder(userId, status);      
     });
   }
 

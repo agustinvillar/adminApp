@@ -56,6 +56,7 @@ import { ExtraProvider } from '../providers/extra/extra';
 import { NativeAudio } from '@ionic-native/native-audio';
 import { SoundsProvider } from '../providers/sounds/sounds';
 import { GeneralProvider } from '../providers/API/general/general';
+import { CustomerNotificationProvider } from '../providers/customerNotification/customerNotification';
 
 
 // import pages ModalBookingPage
@@ -255,7 +256,7 @@ import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
     PromotionsProvider,
     SoundsProvider,
     GeneralProvider,
-
+    CustomerNotificationProvider,
     { provide: MAT_DATE_LOCALE, useValue: 'es-uy' },
     /* import services */
   ]
