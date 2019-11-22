@@ -32,13 +32,13 @@ export class RefundsPage {
   showItems(paymentId, type) {
     this.loading.present('Cargando...');
     this.paymentProvider.getPaymentItems(paymentId, type).then(items => {
-      let html = '<table style="width:100%;font-size:20px;"><tr><th>Nombre</th><th>Precio</th></tr>';
+      let html = '<table style="width:100%;font-size:15px;text-align:left;"><tr><th>Nombre</th><th>Precio</th></tr>';
       for (const item of items)
         html += `<tr><td>${item.Name}</td><td>$${item.Price}</td></tr>`
       html += '</table>';
       Swal({
         html: html,
-        type: 'info'
+        title: 'Detalle'
       });
       this.loading.dismiss();
     }).catch(error => {
