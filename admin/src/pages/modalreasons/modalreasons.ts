@@ -53,15 +53,7 @@ export class ModalreasonsPage {
     this.store = this.storeProvider.getCurrent();
     this.reasons = {'date': moment(moment.now()).format('YYYY-MM-DD'), 'description': this.reasonDescription, 'hour': moment(moment.now()).format('hh:mm:s a'), 'id' : '', 'reason': this.closeReasons, 'storeId': '', 'storeName': ''}
     this.storeProvider.addStoreClose(this.reasons);
-    this.store.availability = false;
-    this.storeProvider.update(this.store);
-    this.viewCtrl.dismiss();
-    let toast = this.toastCtrl.create({
-      message: 'Cambios Guardados!',
-      duration: 3000,
-      position: 'middle'
-    });
-    toast.present();
+    this.dismissModal();
   }
 
 }

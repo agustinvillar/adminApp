@@ -204,7 +204,6 @@ export class ModalmanualbookingPage {
         this.bookingListFlag = false;
         this.hourText = "Seleccione un día para ver horarios";
       }
-
     });
   }
 

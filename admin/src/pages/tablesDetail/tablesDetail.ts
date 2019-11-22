@@ -1,4 +1,4 @@
-import { TableMovementsProvider } from './../../providers/tableMovements/tableMovements';
+import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
 import { Component } from '@angular/core';
