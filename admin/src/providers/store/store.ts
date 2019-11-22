@@ -253,7 +253,6 @@ export class StoreProvider {
     return new Promise<any>((resolve, reject) => {
       this.generalProvider.getServerIncremental().then(time => {
         store.updatedAt = time;
-        console.log("is editing true");
         store.isEditing = true;
         if (store.closedDays) {
           store.closedDays = JSON.parse(JSON.stringify(store.closedDays));
@@ -262,8 +261,13 @@ export class StoreProvider {
       });
     });
   }
-
-  updateTableNotification(store: Store, tableNum: number, incre) {
+  updateExtras(store){
+    return  this.afs.doc('stores/' + store.id).update({
+      extras:store.extras,
+    });
+  }
+  
+  updateTableNotification(store: Store, tableNum: number,incre) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
