@@ -122,7 +122,6 @@ export class AvailabilityPage {
         Swal.close();
         let modal = this.modalCtrl.create(ModalreasonsPage);
         modal.onDidDismiss(res=> {
-          debugger;
           this.evaluateDates();
         });
         modal.present();
