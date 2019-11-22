@@ -257,6 +257,11 @@ export class StoreProvider {
      return  this.afs.doc('stores/' + store.id).update(store);
     });
   }
+  updateExtras(store){
+    return  this.afs.doc('stores/' + store.id).update({
+      extras:store.extras,
+    });
+  }
   
   updateTableNotification(store: Store, tableNum: number,incre) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);

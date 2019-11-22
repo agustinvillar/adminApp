@@ -54,7 +54,7 @@ export class ExtraPage {
       this.validate();
       this.saveChecked();
       this.restaurant.extras = this.storeExtras;
-      this.storeProvider.update(this.restaurant);
+      this.storeProvider.updateExtras(this.restaurant);
     } catch (error) {
       this.alert(error);
     }
