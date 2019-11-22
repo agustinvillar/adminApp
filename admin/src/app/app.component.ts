@@ -289,7 +289,6 @@ export class MyApp {
             this.checkBookingHours();
             this.checkBookingNonAccepted();
           }, 5000 * 60);
-          console.log(this.databo);
           this.settingsProvider.adminStatus();
           if(user){
             this.tableMovementsProvider.getLastUpdated(this.user.storeId).subscribe(a =>{

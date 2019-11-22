@@ -67,7 +67,6 @@ export class ModalmanualbookingPage {
     this.myDate = currentTime;
     console.log('now', now);
     let canIopen = this.bookingProvider.checkIfDateIsWithinStoreTime(this.store,now);
-    console.log('puta', canIopen);
     this.isOpen = this.storeIsOpen() && canIopen;
     // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
     this.displayedDate = "";
@@ -111,7 +110,6 @@ export class ModalmanualbookingPage {
   storeIsOpen() {
     if (this.store.open24Hours) {
       this.isOpen = true;
-      console.log("tu veja", this.isOpen )
       this.openText = "24 horas";
     } else {
       if (this.store.secondShift) {
@@ -312,7 +310,6 @@ export class ModalmanualbookingPage {
       auxArray.push(Number(i));
     }
     this.openedHours = auxArray;
-    console.log(this.openedHours);
   }
 
 
@@ -322,7 +319,6 @@ export class ModalmanualbookingPage {
       this.validateForm();
     }
     catch (error){
-      console.log('error:', error);
     }
 
   }
