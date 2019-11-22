@@ -6,6 +6,7 @@ import { StoreFeedback } from "./StoreFeedback";
 import { ClosedDay } from "./closedDay";
 import { TableOpeningFamily } from "./tableOpeningFamily";
 import { Promotions } from "./promotions";
+import { Interval } from "./interval";
 
 export class Store {
   id?: string;
@@ -76,6 +77,8 @@ export class Store {
   pendingFamilies?:Array<TableOpeningFamily>;
   softIntegration?:boolean;
   testingResto?:boolean;
+  intervalsArray?: Array<Interval>;
+  bookingQty?:number;
 
   constructor() {
   }
