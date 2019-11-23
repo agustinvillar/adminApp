@@ -169,8 +169,8 @@ export class OrderPage {
     this.events.subscribe("OrderWasUpdated", res => {
       this.orders = res;
       this.emptyPrep = this.filteredOrderListPrep.length == 0;
+      this.segmentChanged();
     });
-
   }
     setClosedVariable() {
     if (this.order.tableOpeningId && this.order.orderType == Enums.orderType.Mesa) {
