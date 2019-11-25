@@ -7,6 +7,7 @@ import { HttpClient, HttpHeaders } from "@angular/common/http";
 @Injectable()
 export class PaymentProvider {
 
+
     constructor(private http: HttpClient, private storeProvider: StoreProvider) {
     }
 
@@ -47,6 +48,23 @@ export class PaymentProvider {
             params: { paymentId: paymentId, tipo: type }
         };
         return this.http.get<any>(url, options).toPromise();
+    }
+
+    refundByOrder(orderId) {
+        const url = API.Url + '/api/Payments/RefundByOrder';
+        const options = {
+            headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+        };
+        const body = { Id: orderId };
+        return new Promise((resolve, reject) => {
+            this.http.post(url, body, options).subscribe(response => {
+                resolve()
+            }, error => {
+                if (error.status == 200)
+                    resolve()
+                reject()
+            });
+        });
     }
 
 }
