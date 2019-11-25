@@ -169,7 +169,9 @@ export class OrderPage {
     this.events.subscribe("OrderWasUpdated", res => {
       this.orders = res;
       this.emptyPrep = this.filteredOrderListPrep.length == 0;
-      this.segmentChanged();
+      if(this.orders){
+        this.segmentChanged();
+      }
     });
   }
     setClosedVariable() {
