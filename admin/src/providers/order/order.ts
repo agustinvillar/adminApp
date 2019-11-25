@@ -26,7 +26,6 @@ export class OrderProvider {
   private storeId: string;
   private orders: Array<Order>;
   private subscription: Subscription;
-  private order: any;
   private store: Store;
   private subscriptionLastUpdated: Subscription;
   private subscriptionLastChild: Subscription;
@@ -115,25 +114,16 @@ export class OrderProvider {
     let storeCloses;
     let openFormatted; 
     let closesFormatted;
+    let zeroHourFormatted;
+    debugger;
     if(store.open24Hours){
-      storeOpen = moment(nowFormat+" 00:00", 'YYYY-MM-DD HH:mm');
+      storeOpen = moment(nowFormat+" 00:00", 'YYYY-MM-DD HH:mm').add(-2,'hours');
       openFormatted = storeOpen.format('YYYY-MM-DD HH:mm'); 
       storeCloses = now.add(1, 'day');
       closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm'); 
       return {open: openFormatted, closes:closesFormatted}
-    }else if(!store.secondShift){
-      storeOpen = moment(nowFormat+" "+store.open, 'YYYY-MM-DD HH:mm');
-      storeCloses = moment(nowFormat+" "+store.closes, 'YYYY-MM-DD HH:mm');
-      if(store.closes < store.open){
-        storeCloses.add(1, 'day');
-      }
-      openFormatted = storeOpen.format('YYYY-MM-DD HH:mm'); 
-      closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm'); 
-      if(nowFormatWithHour>openFormatted &&nowFormatWithHour<closesFormatted){
-        return {open: openFormatted, closes:closesFormatted}
-      }
-    }else{
-      storeOpen = moment(nowFormat+" "+store.secondOpen, 'YYYY-MM-DD HH:mm');
+    }else if(store.secondShift){
+      storeOpen = moment(nowFormat+" "+store.secondOpen, 'YYYY-MM-DD HH:mm').add(-2,'hours');
       storeCloses = moment(nowFormat+" "+store.secondCloses, 'YYYY-MM-DD HH:mm');
       if(store.closes < store.open){
         storeCloses.add(1, 'day');
@@ -143,6 +133,19 @@ export class OrderProvider {
       if(nowFormatWithHour>openFormatted && nowFormatWithHour<closesFormatted){
         return {open: openFormatted, closes:closesFormatted}
       }
+    }
+    storeOpen = moment(nowFormat+" "+store.open, 'YYYY-MM-DD HH:mm').add(-2,'hours');
+    storeCloses = moment(nowFormat+" "+store.closes, 'YYYY-MM-DD HH:mm');
+    zeroHourFormatted = moment(nowFormat+" "+'00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm'); 
+    if(store.closes < store.open){
+      storeCloses.add(1, 'day');
+    }
+    openFormatted = storeOpen.format('YYYY-MM-DD HH:mm'); 
+    closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm'); 
+    if(nowFormatWithHour>openFormatted &&nowFormatWithHour<closesFormatted){
+      return {open: openFormatted, closes:closesFormatted}
+    }else if(nowFormatWithHour>zeroHourFormatted &&nowFormatWithHour<closesFormatted){
+      return{open: zeroHourFormatted, closes:closesFormatted}
     }
     return {open: now.format('YYYY-MM-DD HH:mm'), closes: now.add(1, 'day').format('YYYY-MM-DD HH:mm')}
   }
