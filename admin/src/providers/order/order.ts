@@ -115,7 +115,6 @@ export class OrderProvider {
     let openFormatted; 
     let closesFormatted;
     let zeroHourFormatted;
-    debugger;
     if(store.open24Hours){
       storeOpen = moment(nowFormat+" 00:00", 'YYYY-MM-DD HH:mm').add(-2,'hours');
       openFormatted = storeOpen.format('YYYY-MM-DD HH:mm'); 
