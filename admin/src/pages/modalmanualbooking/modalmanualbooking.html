@@ -36,7 +36,7 @@
         </div>
 
         <div margin-top>
-          <ion-badge *ngIf="isOpen == true" color="favorite" >ABIERTO AHORA</ion-badge>
+          <ion-badge *ngIf="isOpen" color="favorite" >ABIERTO AHORA</ion-badge>
           <ion-badge *ngIf="isOpen == false" color="red" >CERRADO AHORA</ion-badge>
           {{openText}}
         </div>
@@ -96,8 +96,8 @@
             <ion-item *ngIf="bookingListFlag">
               <ion-row class = "foodRow">
                 <ion-col col-4 *ngFor="let hour of bookingHours">
-                  <button ion-button outline color="primary" *ngIf="hour.hour!=selectedHour"(click)="selectHour(hour.hour)">{{ hour.hour }} hrs</button>
-                  <button ion-button solid color="primary" *ngIf="hour.hour==selectedHour" (click)="selectHour(hour.hour)">{{ hour.hour }} hrs</button>
+                  <button ion-button outline color="primary" *ngIf="hour!=selectedHour"(click)="selectHour(hour)">{{ hour }} hrs</button>
+                  <button ion-button solid color="primary" *ngIf="hour==selectedHour" (click)="selectHour(hour)">{{ hour }} hrs</button>
                   
                 <!-- <ion-item class="margin-top">
                   <button ion-button color="primary">{{ hour }} hrs</button>

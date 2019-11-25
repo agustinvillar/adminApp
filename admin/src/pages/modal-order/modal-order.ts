@@ -5,6 +5,9 @@ import { Order } from "../../models/order";
 import { AngularFirestore } from 'angularfire2/firestore';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { TableOpening } from '../../models/tableOpening';
+import * as Enums from '../../app/enums';
+
+
 
 
 /*
@@ -40,13 +43,14 @@ import { TableOpening } from '../../models/tableOpening';
        this.setClosedVariable();
      }
 
-     setClosedVariable(){
-       if(this.order.tableOpeningId && this.order.takeAwayHour=="Resto"){
-         this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).take(1).subscribe(tOpening => {
-             this.closed = tOpening.closed;
-         });
-       }
-     }
+     setClosedVariable() {
+      if (this.order.tableOpeningId && this.order.orderType == Enums.orderType.Mesa) {
+        this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).then(res => {
+          let tOpening: any = res;
+          this.closed = tOpening.closed;
+        });
+      }
+    }
 
      getCurrentTA(tableOpeningId){
        return this.afs.collection<TakeAwayOpening>('takeAwayOpenings', ref=> ref.where('id', '==', tableOpeningId)).valueChanges();

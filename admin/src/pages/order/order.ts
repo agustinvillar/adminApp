@@ -79,7 +79,7 @@ export class OrderPage {
     this.badgeBook = noti.orderBook;
     this.badgeTa = noti.orderTa;
     this.badgeTo = noti.orderTo;
-
+    
     this.events.subscribe("gotOrders", () => {
       this.orders = this.orderProvider.getOrdersMemory();
       this.init();
@@ -175,15 +175,16 @@ export class OrderPage {
   subscribeToUpdated() {
     this.events.subscribe("OrderWasUpdated", res => {
       this.orders = res;
-      console.log("recienved my orders", this.orders);
-      this.segmentChanged();
       this.emptyPrep = this.filteredOrderListPrep.length == 0;
+      if(this.orders){
+        this.segmentChanged();
+      }
     });
-
   }
-  setClosedVariable() {
+    setClosedVariable() {
     if (this.order.tableOpeningId && this.order.orderType == Enums.orderType.Mesa) {
-      this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).take(1).subscribe(tOpening => {
+      this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).then(res => {
+        let tOpening: any = res;
         this.closed = tOpening.closed;
       });
     }
@@ -196,25 +197,27 @@ export class OrderPage {
   }
 
   segmentChanged() {
-    if (this.orderType == "Mesas") {
-      this.taChange = false;
-      this.generateSortedOrderListsResto();
-      this.notificationBadgesProvider.resetOrderTo();
-      this.badgeTo = 0;
-    }
-
-    if (this.orderType == "Take Away") {
-      this.taChange = true;
-      this.generateSortedOrderListsTakeAway();
-      this.notificationBadgesProvider.resetOrderTa();
-      this.badgeTa = 0;
-    }
-
-    if (this.orderType == "Reservas") {
-      this.taChange = false;
-      this.generateSortedOrderListsBookings();
-      this.notificationBadgesProvider.resetOrderBookings();
-      this.badgeBook = 0;
+    if(this.orders){
+      if (this.orderType == "Mesas") {
+        this.taChange = false;
+        this.generateSortedOrderListsResto();
+        this.notificationBadgesProvider.resetBadge('orderTo');
+        this.badgeTo = 0;
+      }
+  
+      if (this.orderType == "Take Away") {
+        this.taChange = true;
+        this.generateSortedOrderListsTakeAway();
+        this.notificationBadgesProvider.resetBadge('orderTa');
+        this.badgeTa = 0;
+      }
+  
+      if (this.orderType == "Reservas") {
+        this.taChange = false;
+        this.generateSortedOrderListsBookings();
+        this.notificationBadgesProvider.resetBadge('orderBook');
+        this.badgeBook = 0;
+      }
     }
     this.emptyPrep = this.filteredOrderListPrep.length == 0;
     this.emptyServe = this.filteredOrderListServ.length == 0;

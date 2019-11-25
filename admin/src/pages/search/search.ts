@@ -1,4 +1,4 @@
-import { TableMovementsProvider } from './../../providers/tableMovements/tableMovements';
+import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Component } from '@angular/core';
 import { NavController, NavParams, Events, ModalController, MenuController} from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';

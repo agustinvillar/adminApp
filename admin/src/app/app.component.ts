@@ -296,7 +296,6 @@ export class MyApp {
             this.checkBookingHours();
             this.checkBookingNonAccepted();
           }, 5000 * 60);
-          console.log(this.databo);
           this.settingsProvider.adminStatus();
           if(user){
             this.tableMovementsProvider.getLastUpdated(this.user.storeId).subscribe(a =>{
@@ -431,7 +430,7 @@ export class MyApp {
 
   checkBookingHours(){
     this.booking = [];
-    this.bookingProvider.getAllFutureBookings(this.user.storeId, this.booking).then(res =>{
+    this.bookingProvider.getAllFutureBookings(this.user.storeId).then(res =>{
       let book: any = res;
       this.booking = book;
       let bonumber = 0;
@@ -501,7 +500,7 @@ export class MyApp {
   updateBadge(x) {
     this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
     this.pages[this.findIndexOfPage(RestoActivityPage)].count = x.tableActivity;
-    this.pages[this.findIndexOfPage(BookingPage)].count = x.bookings;
+    this.pages[this.findIndexOfPage(BookingPage)].count = x.bookNew + x.bookConf + x.bookCanc;
   }
 
   // subscribe for notifications
@@ -569,12 +568,10 @@ export class MyApp {
     // we wouldn't want the back button to show in this scenario
 
     if (page == this.pages[this.findIndexOfPage(RestoActivityPage)]) {
-      this.notificationBadgesProvider.resetActivity()
+      this.notificationBadgesProvider.resetBadge('tableActivity')
       page.count = 0;
-    } else if (page == this.pages[this.findIndexOfPage(BookingPage)]) {
-      this.notificationBadgesProvider.resetBookings();
-      page.count = 0;
-    }
+    } 
+    
     this.nav.setRoot(page.component);
   }
 

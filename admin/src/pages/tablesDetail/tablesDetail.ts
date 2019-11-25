@@ -1,4 +1,4 @@
-import { TableMovementsProvider } from './../../providers/tableMovements/tableMovements';
+import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
 import { Component } from '@angular/core';
@@ -134,7 +134,7 @@ export class TablesDetailPage {
       });
       this.storeProvider.addTable(this.table);
       loading.present();
-      this.bookingProvider.setIsEditing(this.prevResto, this.store,false);
+      
     }
     this.nav.pop();
   }
