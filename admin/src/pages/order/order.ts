@@ -1,3 +1,4 @@
+import { PaymentProvider } from './../../providers/payment/payment';
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
 import { NavController, ModalController, NavParams, Events, MenuController } from 'ionic-angular';
@@ -10,6 +11,7 @@ import { NotificationBadgesProvider } from '../../providers/notificationBadges/n
 import { mercadoPago } from '../../app/app.module';
 import * as Enums from '../../app/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
+import swal from 'sweetalert2';
 
 
 /*
@@ -54,7 +56,8 @@ export class OrderPage {
   constructor(public nav: NavController, public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,
-    public settingProvider: SettingProvider, public generalProvider: GeneralProvider, public menu: MenuController) {
+    public settingProvider: SettingProvider, public generalProvider: GeneralProvider, public menu: MenuController,
+    private paymentProvider: PaymentProvider) {
 
     this.taChange = false;
     this.filteredOrderListPend = new Array<Order>();
@@ -98,7 +101,7 @@ export class OrderPage {
     this.emptyServTA = this.filteredOrderListServTA.length == 0;
     this.emptyCancTA = this.filteredOrderListCancTA.length == 0;
 
-    this.dragulaService.dropModel().subscribe((value) => {
+    this.dragulaService.dropModel().take(1).subscribe((value) => {
       this.generalProvider.getServerIncremental().then(inc => {
         let id = value.item.id;
         this.emptyPrep = false;
@@ -134,9 +137,13 @@ export class OrderPage {
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "CancTA") {
-          this.orderProvider.updateStatus(id, 'cancelado', inc);
-          this.emptyCancTA = false;
-          this.emptyPrep = value.source.children.length == 0;
+          this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
+            this.orderProvider.updateStatus(id, 'cancelado', inc);
+            this.emptyCancTA = false;
+            this.emptyPrep = value.source.children.length == 0;
+          }).catch(error => {
+            swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
+          });
         }
       });
     });
@@ -280,7 +287,7 @@ export class OrderPage {
   }
 
   orderByTakeAwayHour(list) {
-    list.sort(function(a, b) {
+    list.sort(function (a, b) {
       if (a.takeAwayHour < b.takeAwayHour) {
         return -1;
       }
@@ -291,7 +298,7 @@ export class OrderPage {
     });
   }
 
-  openMenu(){
+  openMenu() {
     this.menu.open();
   }
 }
