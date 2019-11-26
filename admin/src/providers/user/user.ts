@@ -157,6 +157,7 @@ export class UserProvider {
     this.getCurrent().take(1).subscribe(user => {
       if (user) {
         this.pinUnPin = user.pinMenu;
+        this.soundsProvider.init(user);
         if (!user.isSuperUser) {
           this.itemProvider.init(user.storeId);
           this.bookingProvider.init(user.storeId);
@@ -170,8 +171,7 @@ export class UserProvider {
           this.tableProvider.init(user.storeId);
           this.tableProvider.init(user.storeId);
           this.tableMovementsProvider.init(user.storeId);
-          this.authenticated.next(user);
-          this.soundsProvider.init(user);
+          this.authenticated.next(user);          
         }
         else {
           this.authenticated.next(user);
@@ -196,8 +196,7 @@ export class UserProvider {
     this.newCategoryProvider.init(storeId.id);
     this.tableProvider.init(storeId.id);
     this.tableMovementsProvider.init(storeId.id);
-    this.storeProvider.init(storeId.id, true);
-    this.soundsProvider.init(user);
+    this.storeProvider.init(storeId.id, true);    
   }
 
   getWaiters(storeId) {
