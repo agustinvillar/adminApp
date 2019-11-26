@@ -64,6 +64,7 @@ export class RestoActivityPage {
   totalFromTableOpening: number = 5054;
   totalFromTakeAway: number = 405;
   totalFromWaiterService: number = 310;
+  pinMenu:boolean;
 
   totalToCloseDay : number = this.totalFromTableOpening + this.totalFromTakeAway;
 
@@ -81,7 +82,10 @@ export class RestoActivityPage {
 
     this.loadingOrders = true;
     this.selectedTable = null;
-
+    this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
 
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;

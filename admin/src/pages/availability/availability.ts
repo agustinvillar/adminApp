@@ -11,6 +11,7 @@ import { mercadoPago } from '../../app/app.module';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { UserProvider } from '../../providers/user/user';
 /*
   Generated class for the LoginPage page.
 
@@ -31,12 +32,18 @@ export class AvailabilityPage {
     showMonthPicker: false,
     from: new Date()
   };
+  pinMenu:boolean;
 
   constructor(public storeProvider: StoreProvider,
     public toastCtrl: ToastController, public settingProvider: SettingProvider, public modalCtrl: ModalController,
     public navCtrl: NavController, public bookingProvider: BookingProvider,
-    public events: Events, public loadingCtrl: LoadingController, private generalProvider: GeneralProvider, public menu: MenuController) {
+    public events: Events, public loadingCtrl: LoadingController, private userProvider:UserProvider, public menu: MenuController) {
     // get data from firebase
+
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.resto = this.storeProvider.getCurrent();
     this.storeProvider.get(this.resto.id).subscribe(res => {
       this.resto = res;
