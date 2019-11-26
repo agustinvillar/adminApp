@@ -1,7 +1,7 @@
 import { PaymentProvider } from './../../providers/payment/payment';
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { NavController, ModalController, NavParams, Events, MenuController } from 'ionic-angular';
+import { NavController, ModalController, NavParams, Events, MenuController, Loading, LoadingController  } from 'ionic-angular';
 import { ModalOrderPage } from "../modal-order/modal-order";
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
@@ -53,6 +53,7 @@ export class OrderPage {
   badgeTo: number = 0;
   badgeBook: number = 0;
   pinMenu: boolean;
+  loader: Loading;
 
 
   constructor(public nav: NavController, public modalCtrl: ModalController, public navParams: NavParams,
@@ -60,7 +61,7 @@ export class OrderPage {
     public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,
     public settingProvider: SettingProvider, public generalProvider: GeneralProvider,
     public menu: MenuController, public userProvider: UserProvider,
-    private paymentProvider: PaymentProvider) {
+    private paymentProvider: PaymentProvider,public loadingCtrl: LoadingController) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -107,7 +108,11 @@ export class OrderPage {
     this.emptyServTA = this.filteredOrderListServTA.length == 0;
     this.emptyCancTA = this.filteredOrderListCancTA.length == 0;
 
-    this.dragulaService.dropModel().take(1).subscribe((value) => {
+    this.dragulaService.dropModel().subscribe((value) => {
+      this.loader = this.loadingCtrl.create({
+        content: 'moviendo order...',
+      });
+      this.loader.present();
       this.generalProvider.getServerIncremental().then(inc => {
         let id = value.item.id;
         this.emptyPrep = false;
@@ -115,40 +120,48 @@ export class OrderPage {
         if (value.target.id == "Prep") {
           this.orderProvider.updateStatus(id, 'preparando', inc);
           this.emptyPrep = false;
+          this.loader.dismiss();
         }
         if (value.target.id == "Serv") {
+          debugger;
           this.orderProvider.updateStatus(id, 'servido', inc);
           this.emptyServe = false;
           this.emptyPrep = value.source.children.length == 0;
-
+          this.loader.dismiss();
         }
         if (value.target.id == "Canc") {
           this.orderProvider.updateStatus(id, 'cancelado', inc);
           this.emptyCanc = false;
           this.emptyPrep = value.source.children.length == 0;
+          this.loader.dismiss();
         }
         if (value.target.id == "Pron") {
           this.orderProvider.updateStatus(id, 'pronto', inc);
           this.emptyPron = false;
           this.emptyPrep = value.source.children.length == 0;
+          this.loader.dismiss();
         }
         if (value.target.id == "Acept") {
           this.orderProvider.updateStatus(id, 'aceptado', inc);
           this.emptyAcept = false;
           this.emptyPrep = value.source.children.length == 0;
+          this.loader.dismiss();
         }
         if (value.target.id == "ServTA") {
           this.orderProvider.updateStatus(id, 'servido', inc);
           this.emptyServTA = false;
           this.emptyPrep = value.source.children.length == 0;
+          this.loader.dismiss();
         }
         if (value.target.id == "CancTA") {
           this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
             this.orderProvider.updateStatus(id, 'cancelado', inc);
             this.emptyCancTA = false;
             this.emptyPrep = value.source.children.length == 0;
+            this.loader.dismiss();
           }).catch(error => {
             swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
+            this.loader.dismiss();
           });
         }
       });
