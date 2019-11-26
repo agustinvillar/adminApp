@@ -6,7 +6,6 @@ import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import firebase from 'firebase';
-import Recta from 'recta';
 import { OrderFamily } from '../../models/orderFamily';
 import { Store } from '../../models/store';
 import { SoundsProvider } from '../sounds/sounds';
@@ -151,118 +150,7 @@ export class OrderProvider {
 
 
   printData(myOrder) {
-    let text = "";
-    for (let item of myOrder.items) {
-      text += item.name + ' x' + item.quantity + ' $' + (item.price * item.quantity) + "\n"
-    }
-    if (myOrder.status == "pendiente" || myOrder.status == undefined) {
-      if (myOrder.orderType == "Mesas") {
-        let printer = new Recta(this.store.printHostNumber, '1811');
-        printer.open().then(function() {
-          printer.align('center')
-            .bold(true)
-            .mode('doubleHeight', 'doubleWidth', 'emphasized')
-            .text('Orden Creada')
-            .underline(false)
-            .text('')
-            .bold(true)
-            .text('Mesa Nro: ' + myOrder.address)
-            .mode('')
-            .underline(false)
-            .text('')
-            .text('Items')
-            .text(text)
-            .text('Fecha: ' + myOrder.madeAt)
-            .bold(true)
-            .text('Usuario: ' + myOrder.userName)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .cut()
-            .print()
-        });
-      }
-      if (myOrder.orderType == "Reserva") {
-        let printer = new Recta(this.store.printHostNumber, '1811');
-        printer.open().then(function() {
-          printer.align('center')
-            .bold(true)
-            .mode('doubleHeight', 'doubleWidth', 'emphasized')
-            .text('Orden Creada - Reserva')
-            .underline(false)
-            .text('')
-            .mode('')
-            .underline(false)
-            .text('')
-            .text('Items')
-            .text(text)
-            .text('Fecha: ' + myOrder.madeAt)
-            .bold(true)
-            .text('Usuario: ' + myOrder.userName)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .cut()
-            .print()
-        });
-      }
-      if (myOrder.orderType == "TakeAway") {
-        let printer = new Recta(this.store.printHostNumber, '1811');
-        printer.open().then(function() {
-          printer.align('center')
-            .bold(true)
-            .mode('doubleHeight', 'doubleWidth', 'emphasized')
-            .text('Orden Creada - TakeAway')
-            .text('Fecha: ' + myOrder.madeAt)
-            .text('Hora de TakeAway: ' + myOrder.takeAwayHour)
-            .mode('')
-            .underline(false)
-            .text('')
-            .text(text)
-            .bold(true)
-            .text('Usuario: ' + myOrder.userName)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .cut()
-            .print()
-        });
-      }
 
-    }
   }
   setOrdersMemory(orders) {
     this.orders = orders;
