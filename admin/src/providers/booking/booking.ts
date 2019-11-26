@@ -36,6 +36,7 @@ export class BookingProvider {
   private openDays: Array<any>;
   private store: Store;
   private tableBook: Table;
+  private firstLoad:boolean = true;;
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
     public generalProvider: GeneralProvider, public notificationBadgesProvider: NotificationBadgesProvider) {
@@ -76,9 +77,10 @@ export class BookingProvider {
         }
         this.bookings.push(book);
 
-        if (this.soundsProvider.getOnOff()) {
+        if (this.soundsProvider.getOnOff() && !this.firstLoad) {
           this.soundsProvider.playBookSound();
         }
+        this.firstLoad = false;
         this.events.publish('foundNewBook', this.bookings);
       }
     });

@@ -26,6 +26,7 @@ export class TableMovementsProvider {
   private tableMomvementFamilySubscription: Subscription;
   private initialSubscription: Subscription;
   private index: number;
+  private firsLoad:boolean = true;
 
 
   constructor(public afs: AngularFirestore, public orderProvider: OrderProvider, public events: Events,
@@ -59,7 +60,7 @@ export class TableMovementsProvider {
 
     this.getLastUpdated(storeId).subscribe(newMovement => {
       ;
-      if (newMovement && newMovement.length > 0) {
+      if (newMovement && newMovement.length > 0 && !this.firsLoad) {
         let movement = newMovement[0];
         if (this.tableOpeningFamilyArray) {
           this.tableOpeningFamilyArray = this.tableOpeningFamilyArray.filter((mov) => {
@@ -75,6 +76,7 @@ export class TableMovementsProvider {
         }
         this.events.publish('foundNewMovement', this.tableOpeningFamilyArray);
       }
+      this.firsLoad = false;
     });
   }
 

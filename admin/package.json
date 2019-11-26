@@ -46,7 +46,6 @@
     "cordova-plugin-console": "^1.0.5",
     "cordova-plugin-device": "^1.1.4",
     "cordova-plugin-geolocation": "^2.4.3",
-    "cordova-plugin-nativeaudio": "^3.0.9",
     "cordova-plugin-nativegeocoder": "^3.1.2",
     "cordova-plugin-splashscreen": "^4.0.3",
     "cordova-plugin-statusbar": "^2.2.1",
@@ -96,8 +95,7 @@
       "cordova-plugin-geolocation": {},
       "cordova-plugin-nativegeocoder": {},
       "cordova-plugin-calendar": {},
-      "cordova-wheel-selector-plugin": {},
-      "cordova-plugin-nativeaudio": {}
+      "cordova-wheel-selector-plugin": {}
     },
     "platforms": [
       "browser",
