@@ -1,7 +1,7 @@
 import { PaymentProvider } from './../../providers/payment/payment';
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { NavController, ModalController, NavParams, Events, MenuController } from 'ionic-angular';
+import { NavController, ModalController, NavParams, Events, MenuController, Loading, LoadingController  } from 'ionic-angular';
 import { ModalOrderPage } from "../modal-order/modal-order";
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
@@ -12,6 +12,7 @@ import { mercadoPago } from '../../app/app.module';
 import * as Enums from '../../app/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
 import swal from 'sweetalert2';
+import { UserProvider } from '../../providers/user/user';
 
 
 /*
@@ -51,14 +52,20 @@ export class OrderPage {
   badgeTa: number = 0;
   badgeTo: number = 0;
   badgeBook: number = 0;
+  pinMenu: boolean;
+  loader: Loading;
 
 
   constructor(public nav: NavController, public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,
-    public settingProvider: SettingProvider, public generalProvider: GeneralProvider, public menu: MenuController,
-    private paymentProvider: PaymentProvider) {
-
+    public settingProvider: SettingProvider, public generalProvider: GeneralProvider,
+    public menu: MenuController, public userProvider: UserProvider,
+    private paymentProvider: PaymentProvider,public loadingCtrl: LoadingController) {
+    this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
     this.taChange = false;
     this.filteredOrderListPend = new Array<Order>();
     this.filteredOrderListPron = new Array<Order>();
@@ -79,7 +86,7 @@ export class OrderPage {
     this.badgeBook = noti.orderBook;
     this.badgeTa = noti.orderTa;
     this.badgeTo = noti.orderTo;
-    
+
     this.events.subscribe("gotOrders", () => {
       this.orders = this.orderProvider.getOrdersMemory();
       this.init();
@@ -101,7 +108,11 @@ export class OrderPage {
     this.emptyServTA = this.filteredOrderListServTA.length == 0;
     this.emptyCancTA = this.filteredOrderListCancTA.length == 0;
 
-    this.dragulaService.dropModel().take(1).subscribe((value) => {
+    this.dragulaService.dropModel().subscribe((value) => {
+      this.loader = this.loadingCtrl.create({
+        content: 'moviendo order...',
+      });
+      this.loader.present();
       this.generalProvider.getServerIncremental().then(inc => {
         let id = value.item.id;
         this.emptyPrep = false;
@@ -109,40 +120,48 @@ export class OrderPage {
         if (value.target.id == "Prep") {
           this.orderProvider.updateStatus(id, 'preparando', inc);
           this.emptyPrep = false;
+          this.loader.dismiss();
         }
         if (value.target.id == "Serv") {
+          debugger;
           this.orderProvider.updateStatus(id, 'servido', inc);
           this.emptyServe = false;
           this.emptyPrep = value.source.children.length == 0;
-
+          this.loader.dismiss();
         }
         if (value.target.id == "Canc") {
           this.orderProvider.updateStatus(id, 'cancelado', inc);
           this.emptyCanc = false;
           this.emptyPrep = value.source.children.length == 0;
+          this.loader.dismiss();
         }
         if (value.target.id == "Pron") {
           this.orderProvider.updateStatus(id, 'pronto', inc);
           this.emptyPron = false;
           this.emptyPrep = value.source.children.length == 0;
+          this.loader.dismiss();
         }
         if (value.target.id == "Acept") {
           this.orderProvider.updateStatus(id, 'aceptado', inc);
           this.emptyAcept = false;
           this.emptyPrep = value.source.children.length == 0;
+          this.loader.dismiss();
         }
         if (value.target.id == "ServTA") {
           this.orderProvider.updateStatus(id, 'servido', inc);
           this.emptyServTA = false;
           this.emptyPrep = value.source.children.length == 0;
+          this.loader.dismiss();
         }
         if (value.target.id == "CancTA") {
           this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
             this.orderProvider.updateStatus(id, 'cancelado', inc);
             this.emptyCancTA = false;
             this.emptyPrep = value.source.children.length == 0;
+            this.loader.dismiss();
           }).catch(error => {
             swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
+            this.loader.dismiss();
           });
         }
       });
@@ -176,12 +195,12 @@ export class OrderPage {
     this.events.subscribe("OrderWasUpdated", res => {
       this.orders = res;
       this.emptyPrep = this.filteredOrderListPrep.length == 0;
-      if(this.orders){
+      if (this.orders) {
         this.segmentChanged();
       }
     });
   }
-    setClosedVariable() {
+  setClosedVariable() {
     if (this.order.tableOpeningId && this.order.orderType == Enums.orderType.Mesa) {
       this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).then(res => {
         let tOpening: any = res;
@@ -214,17 +233,17 @@ export class OrderPage {
   }
 
   segmentChanged() {
-    if(this.orders){
+    if (this.orders) {
       if (this.orderType == "Mesas") {
         this.taChange = false;
         this.generateSortedOrderListsResto();
       }
-  
+
       if (this.orderType == "Take Away") {
         this.taChange = true;
         this.generateSortedOrderListsTakeAway();
       }
-  
+
       if (this.orderType == "Reservas") {
         this.taChange = false;
         this.generateSortedOrderListsBookings();
@@ -298,7 +317,7 @@ export class OrderPage {
   }
 
   orderByTakeAwayHour(list) {
-    list.sort(function (a, b) {
+    list.sort(function(a, b) {
       if (a.takeAwayHour < b.takeAwayHour) {
         return -1;
       }

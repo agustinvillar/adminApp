@@ -1,12 +1,13 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { NavController, MenuController } from 'ionic-angular';
+import { NavController, MenuController, Events } from 'ionic-angular';
 import { ExtraProvider } from "../../providers/extra/extra";
 import { StoreProvider } from "../../providers/store/store";
 import { Extra } from "../../models/extra";
 import { Store } from "../../models/store";
 import { mercadoPago } from '../../app/app.module';
 import Swal from 'sweetalert2';
+import { UserProvider } from '../../providers/user/user';
 
 /*
   Generated class for the LoginPage page.
@@ -25,10 +26,15 @@ export class ExtraPage {
   restaurant: Store;
   extrasMostrar: Array<Extra>;
   isChecked: boolean = false;
+  pinMenu: boolean;
 
   constructor(public nav: NavController, public extraProvider: ExtraProvider,
     public storeProvider: StoreProvider, public settingProvider: SettingProvider,
-    public menu: MenuController) {
+    public menu: MenuController, public events: Events, public userProvider:UserProvider) {
+    this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
 
     this.restaurant = this.storeProvider.getCurrent();
     this.extras = [];
@@ -107,7 +113,7 @@ export class ExtraPage {
     if (invalidNames.length > 0)
       throw 'Por favor ingrese un nombre de extra correcto.';
 
-    let allExtras = [...this.extrasMostrar.filter(e => { return e.checked }), ...this.customExtras];    
+    let allExtras = [...this.extrasMostrar.filter(e => { return e.checked }), ...this.customExtras];
     let invalidPrices = allExtras.filter(e => !this.validatePrice(e.price));
     if (invalidPrices.length > 0)
       throw invalidPrices.pop().name.toUpperCase() + ' no tiene un precio válido. Por favor ingrese un valor correcto.';
@@ -157,8 +163,8 @@ export class ExtraPage {
     this.customExtras.splice(index, 1);
   }
 
-  openMenu(){
+  openMenu() {
     this.menu.open();
   }
-  
+
 }

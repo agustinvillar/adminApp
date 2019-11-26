@@ -1,9 +1,10 @@
-
-  <ion-menu side ="start" name = "menu"  [content]="content" *ngIf="user">
+<ion-split-pane [when]="user && user.pinMenu">
+  <ion-menu side ="start" name = "menu" [content]="content" *ngIf="user">
     <ion-navbar color="primary" style="position: fixed;">
-      <ion-title *ngIf="user && !user.activeSound">Menoo <ion-icon style="float:right;"color="white" name="volume-off" (click)="turnSound(true)"></ion-icon></ion-title>
-      <ion-title *ngIf="user && user.activeSound">Menoo <ion-icon style="float:right;"color="white" name="volume-up" (click)="turnSound(false)"></ion-icon></ion-title>
-     
+      <ion-title *ngIf="user && !user.activeSound && user.pinMenu">Menoo <ion-icon style="float:right; margin-right: 6px"color="white" name="arrow-up" (click)="pinMenu(false)"> </ion-icon><ion-icon style="float:right; margin-right: 6px;"color="white" name="volume-off" (click)="turnSound(true)"></ion-icon></ion-title>
+      <ion-title *ngIf="user && user.activeSound && user.pinMenu">Menoo <ion-icon style="float:right;margin-right: 6px"color="white" name="arrow-up" (click)="pinMenu(false)"></ion-icon><ion-icon style="float:right;margin-right: 6px;"color="white" name="volume-up" (click)="turnSound(false)"></ion-icon></ion-title>
+      <ion-title *ngIf="user && !user.activeSound && !user.pinMenu">Menoo <ion-icon style="float:right; margin-right: 6px"color="white" name="arrow-forward" (click)="pinMenu(true)"> </ion-icon><ion-icon style="float:right;margin-right: 6px;"color="white" name="volume-off" (click)="turnSound(true)"></ion-icon></ion-title>
+      <ion-title *ngIf="user && user.activeSound && !user.pinMenu">Menoo <ion-icon style="float:right;margin-right: 6px"color="white" name="arrow-forward" (click)="pinMenu(true)"></ion-icon><ion-icon style="float:right;margin-right: 6px;"color="white" name="volume-up" (click)="turnSound(false)"></ion-icon></ion-title>
     </ion-navbar>
           <!-- User profile -->
           <div text-left padding class="menu-left" style="position: fixed; margin-top: 15%;">
@@ -16,8 +17,6 @@
             </a>
           </div>
     <ion-content class="menu-left" overflow-scroll="true" style="margin-top:42%; height: 70%;">
-
-
 
       <ion-list class="list-full-border">
         <button ion-item menuClose *ngFor="let page of pages" (click)="openPage(page)">
@@ -51,5 +50,7 @@
   </ion-menu>
 
   <ion-nav [root]="rootPage" main #content></ion-nav>
+</ion-split-pane>
+
 
 

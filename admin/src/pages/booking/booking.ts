@@ -29,12 +29,17 @@ export class BookingPage {
   badgeConf: number = 0;
   badgeCanc: number = 0;
   tableCollectionFamily: Array<TableOpeningFamily>;
+  pinMenu:boolean;
 
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
     public actionSheetCtrl: ActionSheetController, public settingProvider : SettingProvider, public toast: ToastController,
     public events:Events, public userProvider:UserProvider, 
     public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController) {
     // get data from firebase
+    this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
     this.bookings = this.bookingProvider.getAllBooks();    
     this.bookingStateTab = 'Por confirmar';
     this.filterBookings();

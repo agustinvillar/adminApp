@@ -24,7 +24,7 @@ import { MoroseDebt } from '../../models/moroseDebt';
 import { firebaseConfig } from '../../app/app.module';
 import { SoundsProvider } from '../sounds/sounds';
 import { GeneralProvider } from '../API/general/general';
-
+import { Events } from 'ionic-angular';
 /*
  Generated class for the UserProvider provider.
 
@@ -40,6 +40,7 @@ export class UserProvider {
   users: Observable<User[]>;
   authenticated = new BehaviorSubject(null);
   secondaryApp: firebase.app.App;
+  pinUnPin:boolean;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, 
     public storeProvider: StoreProvider, public generalProvider:GeneralProvider,
@@ -48,7 +49,7 @@ export class UserProvider {
     public categoryProvider: CategoryProvider, public tableProvider: TableProvider,
     public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
-    public soundsProvider:SoundsProvider) {
+    public soundsProvider:SoundsProvider, public events:Events) {
 
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
@@ -155,6 +156,7 @@ export class UserProvider {
 
     this.getCurrent().take(1).subscribe(user => {
       if (user) {
+        this.pinUnPin = user.pinMenu;
         if (!user.isSuperUser) {
           this.itemProvider.init(user.storeId);
           this.bookingProvider.init(user.storeId);
@@ -243,8 +245,16 @@ export class UserProvider {
       chosenSound: value,
     });
   }
-  
-
+  pinUnPinMenu(value){
+    this.events.publish("pinUnPin", value);
+    this.pinUnPin = value;
+    return this.afs.doc<User>('admins/' + this.authUser.uid).update({
+      pinMenu: value,
+    });
+  }
+  getPinUnPin(){
+    return this.pinUnPin;
+  }
   setAsMorosoeAndSetDebt(debt:MoroseDebt){
     const documentReference = this.afs.doc<Customer>('customers/' + debt.tableOp.userId);
     // running the transaction

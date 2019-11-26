@@ -2,9 +2,10 @@ import { LoadingProvider } from './../../providers/loading/loading';
 import { Payment } from './../../models/payment';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
-import { NavController, NavParams, MenuController } from 'ionic-angular';
+import { NavController, NavParams, MenuController, Events } from 'ionic-angular';
 import Swal from 'sweetalert2'
 import moment from 'moment';
+import { UserProvider } from '../../providers/user/user';
 
 @Component({
   selector: 'page-refunds',
@@ -15,10 +16,14 @@ export class RefundsPage {
   payments: Payment[];
   from: string;
   to: string;
+  pinMenu: boolean;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, private paymentProvider: PaymentProvider,
-    private loading: LoadingProvider, private menu: MenuController) {
-
+    private loading: LoadingProvider, private menu: MenuController,public events:Events, public userProvider:UserProvider) {
+      this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
     this.from = moment().format("YYYYMMDD");
     this.to = moment().format("YYYYMMDD");
 
