@@ -197,6 +197,7 @@ export class UserProvider {
     this.tableProvider.init(storeId.id);
     this.tableMovementsProvider.init(storeId.id);
     this.storeProvider.init(storeId.id, true);
+    this.soundsProvider.init(user);
   }
 
   getWaiters(storeId) {
