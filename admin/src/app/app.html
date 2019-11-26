@@ -1,10 +1,42 @@
 <ion-split-pane [when]="user && user.pinMenu">
   <ion-menu side ="start" name = "menu" [content]="content" *ngIf="user">
     <ion-navbar color="primary" style="position: fixed;">
-      <ion-title *ngIf="user && !user.activeSound && user.pinMenu">Menoo <ion-icon style="float:right; margin-right: 6px"color="white" name="arrow-back" (click)="pinMenu(false)"> </ion-icon><ion-icon style="float:right; margin-right: 6px;"color="white" name="volume-off" (click)="turnSound(true)"></ion-icon></ion-title>
-      <ion-title *ngIf="user && user.activeSound && user.pinMenu">Menoo <ion-icon style="float:right;margin-right: 6px"color="white" name="arrow-back" (click)="pinMenu(false)"></ion-icon><ion-icon style="float:right;margin-right: 6px;"color="white" name="volume-up" (click)="turnSound(false)"></ion-icon></ion-title>
-      <ion-title *ngIf="user && !user.activeSound && !user.pinMenu">Menoo <ion-icon style="float:right; margin-right: 6px"color="white" name="arrow-forward" (click)="pinMenu(true)"> </ion-icon><ion-icon style="float:right;margin-right: 6px;"color="white" name="volume-off" (click)="turnSound(true)"></ion-icon></ion-title>
-      <ion-title *ngIf="user && user.activeSound && !user.pinMenu">Menoo <ion-icon style="float:right;margin-right: 6px"color="white" name="arrow-forward" (click)="pinMenu(true)"></ion-icon><ion-icon style="float:right;margin-right: 6px;"color="white" name="volume-up" (click)="turnSound(false)"></ion-icon></ion-title>
+
+      <ion-title *ngIf="user && !user.activeSound && user.pinMenu">Menoo      
+         <button ion-button class="borderlessButton menuIcons" tooltip="Ocultar menu" positionV="bottom" event="hover" arrow>
+            <ion-icon color="white" name="arrow-back" (click)="pinMenu(false)"></ion-icon>
+        </button>
+        <button ion-button class="borderlessButton menuIcons" tooltip="Activar sonido" positionV="bottom" event="hover" arrow>
+            <ion-icon color="white" name="volume-off" (click)="turnSound(true)"></ion-icon>
+        </button>
+      </ion-title>
+
+      <ion-title *ngIf="user && user.activeSound && user.pinMenu">Menoo  
+          <button ion-button class="borderlessButton menuIcons"class="borderlessButton menuIcons" tooltip="Ocultar menu" positionV="bottom" event="hover" arrow>
+              <ion-icon color="white" name="arrow-back" (click)="pinMenu(false)"></ion-icon>
+         </button>
+         <button ion-button class="borderlessButton menuIcons" tooltip="Desactivar sonido" positionV="bottom" event="hover" arrow>
+            <ion-icon color="white" name="volume-up" (click)="turnSound(false)"></ion-icon>
+         </button>
+       </ion-title>
+
+       <ion-title *ngIf="user && !user.activeSound && !user.pinMenu">Menoo  
+          <button ion-button class="borderlessButton menuIcons" tooltip="Anclar menu" positionV="bottom" event="hover" arrow>
+            <ion-icon color="white" name="arrow-forward" (click)="pinMenu(true)"> </ion-icon>
+         </button>
+         <button ion-button class="borderlessButton menuIcons" tooltip="Activar sonido" positionV="bottom" event="hover" arrow>
+            <ion-icon color="white" name="volume-off" (click)="turnSound(true)"></ion-icon>
+         </button>
+       </ion-title>
+
+       <ion-title *ngIf="user && user.activeSound && !user.pinMenu">Menoo  
+          <button ion-button class="borderlessButton menuIcons" tooltip="Anclar menu" positionV="bottom" event="hover" arrow>
+              <ion-icon color="white" name="arrow-forward" (click)="pinMenu(true)"></ion-icon>
+         </button>
+         <button ion-button class="borderlessButton menuIcons" tooltip="Desactivar sonido" positionV="bottom" event="hover" arrow>
+            <ion-icon color="white" name="volume-up" (click)="turnSound(false)"></ion-icon>
+         </button>
+       </ion-title>
     </ion-navbar>
           <!-- User profile -->
           <div text-left padding class="menu-left" style="position: fixed; margin-top: 15%;">

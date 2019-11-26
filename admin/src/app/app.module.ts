@@ -59,6 +59,7 @@ import { NativeAudio } from '@ionic-native/native-audio';
 import { SoundsProvider } from '../providers/sounds/sounds';
 import { GeneralProvider } from '../providers/API/general/general';
 import {NgxPaginationModule} from 'ngx-pagination';
+import { TooltipsModule } from 'ionic-tooltips';
 
 // import pages ModalBookingPage
 import { ItemsPage } from '../pages/items/items';
@@ -193,7 +194,8 @@ export const API = {
     MatSnackBarModule,
     HttpClientModule,
     MatCardModule,
-    NgxPaginationModule
+    NgxPaginationModule,
+    TooltipsModule.forRoot(),
   ],
   bootstrap: [IonicApp],
   entryComponents: [
