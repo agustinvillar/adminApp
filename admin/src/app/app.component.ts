@@ -550,6 +550,16 @@ export class MyApp {
       this.notificationBadgesProvider.resetBadge('tableActivity')
       page.count = 0;
     } 
+    if (page == this.pages[this.findIndexOfPage(OrderPage)]) {
+      let badges = this.notificationBadgesProvider.getNotificationBadges();
+      page.count -= badges.orderTo;
+      this.notificationBadgesProvider.resetBadge('orderTo')
+    } 
+    if (page == this.pages[this.findIndexOfPage(BookingPage)]) {
+      let badges = this.notificationBadgesProvider.getNotificationBadges();
+      page.count -= badges.bookConf;
+      this.notificationBadgesProvider.resetBadge('bookConf')
+    } 
     
     this.nav.setRoot(page.component);
   }

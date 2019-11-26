@@ -52,9 +52,11 @@ export class BookingProvider {
     this.getLastUpdated().subscribe(newBook => {
       if (newBook && newBook.length > 0) {
         let book = newBook[0];
-        this.getCustomerByIdFromBooking(book.userId).subscribe(cus => {
-          this.customer = cus;
-        });
+        if (book.userId) { //if not manual bookings from admin
+          this.getCustomerByIdFromBooking(book.userId).subscribe(cus => {
+            this.customer = cus;
+          });
+        }
         this.get(book.store.id).subscribe(store => {
           this.store = store;
         });
