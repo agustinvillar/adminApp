@@ -13,6 +13,7 @@ import { IfObservable } from 'rxjs/observable/IfObservable';
 import * as Enums from '../../app/enums';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { ClosedDay } from '../../models/closedDay';
 /**
  * Generated class for the PromotionsdetailPage page.
  *
@@ -198,21 +199,33 @@ export class PromotionsdetailPage {
     }
   }
   calculateOpenDays(store: Store) {
-    let today = moment(moment(), 'YYYY-MM-DD HH:mm');
-    let daysLength = today.daysInMonth();
-    let currentYear = today.year();
-    let currentMonth = today.month() + 1;
-    let nextMonth = currentMonth + 1;
-    this._daysConfig = [];
-    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
-    let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-    this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, store.closedDays);
-    this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, store.closedDays);
+      this.generalProvider.getServerTime().then(time => {
+        let today = moment(time, 'YYYY-MM-DD HH:mm');
+        let todayNum = today.date();
+        let daysLength = today.daysInMonth();
+        if (!store.softIntegration) {
+          todayNum++;
+        }
+        let currentYear = today.year();
+        let currentMonth = today.month() + 1;
+        let nextMonth = currentMonth + 1;
+        this._daysConfig = [];
+        let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
+        let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
+        if (todayNum <= daysLength) {
+          this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, store.closedDays, todayNum);
+        }
+        if (currentMonth == 12) {
+          nextMonth = 1;
+          currentYear++;
+        }
+        this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, store.closedDays, 1);
+      });
   }
-  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays = this.store.closedDays) {
+  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays: Array<ClosedDay>, startDay) {
     let flag = true;
 
-    for (var i = 1; i <= monthLength; i++) {
+    for (var i = startDay; i <= monthLength; i++) {
       let date = moment(currentYear + "-" + currentMonth + "-" + i + '08:00', 'YYYY-MM-DD HH:mm').toDate();
       if (closedDays && closedDays.length > 0) {
         for (let day of closedDays) {
@@ -239,10 +252,12 @@ export class PromotionsdetailPage {
       }
     }
     if (!this.store.availability) {
-      this._daysConfig.push({
-        date: new Date(moment(moment(), 'YYYY-MM-DD HH:mm').format()),
-        disable: true
-      })
+      this.generalProvider.getServerTime().then(time => {
+        this._daysConfig.push({
+          date: new Date(moment(time, 'YYYY-MM-DD HH:mm').format()),
+          disable: true
+        })
+      });
     }
   }
   discountInput(input) {
@@ -262,7 +277,7 @@ export class PromotionsdetailPage {
     const options: CalendarModalOptions = {
       monthFormat: 'MMM YYYY',
       weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
-      weekStart: 0,
+      weekStart: 1,
       defaultDate: null,
       daysConfig: this._daysConfig,
       title: "Elige el día",
