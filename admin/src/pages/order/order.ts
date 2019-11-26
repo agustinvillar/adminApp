@@ -123,7 +123,6 @@ export class OrderPage {
           this.loader.dismiss();
         }
         if (value.target.id == "Serv") {
-          debugger;
           this.orderProvider.updateStatus(id, 'servido', inc);
           this.emptyServe = false;
           this.emptyPrep = value.source.children.length == 0;
