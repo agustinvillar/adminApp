@@ -144,8 +144,8 @@ export class PromotionsdetailPage {
       this.logProvider.addError({
         error:error,
         userId:this.userProvider.getCurrentUser().id,
-        page:"app components",
-        function:"constructor 260",
+        page:"promotionsdetail",
+        function:"submit L148",
         object:null,
       });
       Swal({

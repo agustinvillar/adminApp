@@ -125,8 +125,8 @@ export class SearchPage {
       this.logProvider.addError({
         error:error,
         userId:this.userProvider.getCurrentUser().id,
-        page:"app components",
-        function:"constructor 260",
+        page:"search",
+        function:"search L124",
         object:null,
       });
       this.alert(error);

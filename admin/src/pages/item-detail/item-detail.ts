@@ -230,8 +230,8 @@ export class ItemDetailPage {
       this.logProvider.addError({
         error:error,
         userId:this.userProvider.getCurrentUser().id,
-        page:"app components",
-        function:"constructor 260",
+        page:"item-details",
+        function:"validatePrice L229",
         object:null,
       });
       return false;
@@ -256,8 +256,8 @@ export class ItemDetailPage {
       this.logProvider.addError({
         error:error,
         userId:this.userProvider.getCurrentUser().id,
-        page:"app components",
-        function:"constructor 260",
+        page:"item-details",
+        function:"submit L255",
         object:null,
       });
       Swal({

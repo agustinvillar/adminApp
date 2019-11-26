@@ -35,8 +35,8 @@ export class RefundsPage {
       this.logProvider.addError({
         error:error,
         userId:this.userProvider.getCurrentUser().id,
-        page:"app components",
-        function:"constructor 260",
+        page:"refunds",
+        function:"constructor L39",
         object:null,
       });
       console.log(error);
@@ -60,8 +60,8 @@ export class RefundsPage {
       this.logProvider.addError({
         error:error,
         userId:this.userProvider.getCurrentUser().id,
-        page:"app components",
-        function:"constructor 260",
+        page:"refunds",
+        function:"showItems L59",
         object:null,
       });
       this.loading.dismiss();
@@ -99,8 +99,8 @@ export class RefundsPage {
           this.logProvider.addError({
             error:error,
             userId:this.userProvider.getCurrentUser().id,
-            page:"app components",
-            function:"constructor 260",
+            page:"refunds",
+            function:"refund L98",
             object:null,
           });
           console.log(error);
@@ -109,8 +109,8 @@ export class RefundsPage {
         this.logProvider.addError({
           error:error,
           userId:this.userProvider.getCurrentUser().id,
-          page:"app components",
-          function:"constructor 260",
+          page:"refunds",
+          function:"refund L108",
           object:null,
         });
         this.loading.dismiss();

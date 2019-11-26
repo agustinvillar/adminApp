@@ -163,8 +163,8 @@ export class OrderPage {
             this.logProvider.addError({
               error:error,
               userId:this.userProvider.getCurrentUser().id,
-              page:"app components",
-              function:"constructor 260",
+              page:"order",
+              function:"init L162",
               object:null,
             });
             swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');

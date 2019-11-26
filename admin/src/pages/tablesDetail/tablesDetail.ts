@@ -114,8 +114,8 @@ export class TablesDetailPage {
       this.logProvider.addError({
         error:error,
         userId:this.userProvider.getCurrentUser().id,
-        page:"app components",
-        function:"constructor 260",
+        page:"tableDetail",
+        function:"submit L118",
         object:null,
       });
       Swal({

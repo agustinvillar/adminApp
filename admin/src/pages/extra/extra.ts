@@ -67,8 +67,8 @@ export class ExtraPage {
       this.logProvider.addError({
         error:error,
         userId:this.userProvider.getCurrentUser().id,
-        page:"app components",
-        function:"constructor 260",
+        page:"extra adminapp",
+        function:"submit L66",
         object:null,
       });
       this.alert(error);

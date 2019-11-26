@@ -321,8 +321,8 @@ export class ModalmanualbookingPage {
       this.logProvider.addError({
         error:error,
         userId:this.userProvider.getCurrentUser().id,
-        page:"app components",
-        function:"constructor 260",
+        page:"modalmanualbooking",
+        function:"createBookingTransaction L320",
         object:null,
       });
     }

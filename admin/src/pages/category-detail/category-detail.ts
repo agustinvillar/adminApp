@@ -76,8 +76,8 @@ export class CategoryDetailPage {
       this.logProvider.addError({
         error:error,
         userId:this.userProvider.getCurrentUser().id,
-        page:"app components",
-        function:"constructor 260",
+        page:"category details adminapp",
+        function:"submit L75",
         object:null,
       });
       Swal({

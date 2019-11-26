@@ -432,8 +432,8 @@ export class SettingPage {
       this.logProvider.addError({
         error:error,
         userId:this.userProvider.getCurrentUser().id,
-        page:"app components",
-        function:"constructor 260",
+        page:"setting",
+        function:"save L431",
         object:null,
       });
       Swal({
@@ -469,8 +469,8 @@ export class SettingPage {
       this.logProvider.addError({
         error:error,
         userId:this.userProvider.getCurrentUser().id,
-        page:"app components",
-        function:"constructor 260",
+        page:"setting",
+        function:"save L468",
         object:null,
       });
       Swal({

@@ -70,8 +70,8 @@ export class UserProvider {
         this.logProvider.addError({
           error:error,
           userId:this.getCurrentUser().id,
-          page:"app components",
-          function:"constructor 260",
+          page:"user",
+          function:"login L69",
           object:null,
         })
         observer.error(error);
@@ -107,8 +107,8 @@ export class UserProvider {
         this.logProvider.addError({
           error:error,
           userId:this.getCurrentUser().id,
-          page:"app components",
-          function:"constructor 260",
+          page:"user",
+          function:"registerUser L106",
           object:null,
         })
         return reject(error);

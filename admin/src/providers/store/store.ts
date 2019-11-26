@@ -498,8 +498,8 @@ export class StoreProvider {
         this.logProvider.addError({
           error:err,
           userId:this.userProvider.getCurrentUser().id,
-          page:"app components",
-          function:"constructor 260",
+          page:"store",
+          function:"addBooking L502",
           object:null,
         })
         reject(err);

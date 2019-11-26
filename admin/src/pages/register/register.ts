@@ -164,8 +164,8 @@ export class RegisterPage {
       this.logProvider.addError({
         error:error,
         userId:this.userProvider.getCurrentUser().id,
-        page:"app components",
-        function:"constructor 260",
+        page:"register",
+        function:"register L163",
         object:null,
       });
       Swal({
@@ -222,8 +222,8 @@ export class RegisterPage {
       this.logProvider.addError({
         error:error,
         userId:this.userProvider.getCurrentUser().id,
-        page:"app components",
-        function:"constructor 260",
+        page:"register",
+        function:"registerAdmin L221",
         object:null,
       });
       Swal({
@@ -268,8 +268,8 @@ export class RegisterPage {
       this.logProvider.addError({
         error:error,
         userId:this.userProvider.getCurrentUser().id,
-        page:"app components",
-        function:"constructor 260",
+        page:"register",
+        function:"registerUser L267",
         object:null,
       });
       Swal({
@@ -294,8 +294,8 @@ export class RegisterPage {
         this.logProvider.addError({
           error:error,
           userId:this.userProvider.getCurrentUser().id,
-          page:"app components",
-          function:"constructor 260",
+          page:"register",
+          function:"registerUser L293",
           object:null,
         });
         this.loadingProvider.dismiss();
@@ -361,8 +361,8 @@ export class RegisterPage {
       this.logProvider.addError({
         error:error,
         userId:this.userProvider.getCurrentUser().id,
-        page:"app components",
-        function:"constructor 260",
+        page:"register",
+        function:"editUser L360",
         object:null,
       });
       Swal({
