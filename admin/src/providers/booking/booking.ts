@@ -9,7 +9,6 @@ import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { SoundsProvider } from '../sounds/sounds';
 import { Table } from '../../models/table';
 import { GeneralProvider } from '../API/general/general';
-import Recta from 'recta';
 import { Customer } from '../../models/customer';
 import { Interval } from '../../models/interval';
 import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
@@ -35,6 +34,7 @@ export class BookingProvider {
   private openDays: Array<any>;
   private store: Store;
   private tableBook: Table;
+  private firstLoad:boolean = true;;
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
     public generalProvider: GeneralProvider, public notificationBadgesProvider: NotificationBadgesProvider) {
@@ -77,9 +77,10 @@ export class BookingProvider {
         }
         this.bookings.push(book);
 
-        if (this.soundsProvider.getOnOff()) {
+        if (this.soundsProvider.getOnOff() && !this.firstLoad) {
           this.soundsProvider.playBookSound();
         }
+        this.firstLoad = false;
         this.events.publish('foundNewBook', this.bookings);
       }
     });
@@ -413,51 +414,6 @@ export class BookingProvider {
   }
 
   printBookings(book) {
-    let customer = this.customer;
-    let bookdate = moment(book.bookingDate).format('DD-MM-YYYY HH:mm:ss')
-    if (book.bookingState == Enums.bookingStatus.Aceptada || book.bookingState == undefined) {
-      let printer = new Recta(this.store.printHostNumber, '1811');
-      printer.open().then(function() {
-        printer.align('center')
-          .bold(true)
-          .text('Reserva Creada')
-          .underline(false)
-          .text('')
-          .underline(false)
-          .text('')
-          .underline(false)
-          .text('')
-          .bold(true)
-          .text('Fecha de Reserva: ' + bookdate)
-          .bold(false)
-          .underline(false)
-          .text('Fecha de Creacion: ' + book.createdAt)
-          .bold(false)
-          .underline(false)
-          .text('Numero de Reserva: ' + book.bookingNumber)
-          .underline(false)
-          .bold(true)
-          .text('')
-          .underline(false)
-          .text('')
-          .underline(false)
-          .text('Nombre de Usuario: ' + customer.name)
-          .text('')
-          .underline(false)
-          .text('')
-          .underline(false)
-          .text('')
-          .underline(false)
-          .text('')
-          .underline(false)
-          .text('')
-          .underline(false)
-          .text('')
-          .underline(false)
-          .cut()
-          .print()
-      });
-    }
   }
 
 }

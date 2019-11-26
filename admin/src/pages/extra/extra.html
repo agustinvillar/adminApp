@@ -1,9 +1,9 @@
 <ion-header color="primary">
   <ion-navbar color="primary">
     <ion-row>
-     <ion-col col-5  *ngIf="!pinMenu">
+     <ion-col col-5>
       <ion-buttons left>
-        <button ion-button icon-only (click)="openMenu()">
+        <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
           <ion-icon name="menu"></ion-icon>
         </button>
       </ion-buttons>
@@ -11,7 +11,7 @@
      <ion-col col-5>
       <ion-title text-left>Extras</ion-title>
      </ion-col>
-     <ion-col col-2>
+     <ion-col col-2 style="float:right;">
       <ion-buttons end>
         <button ion-button (click)="submit()">
           <ion-icon name="md-checkmark"></ion-icon>
