@@ -25,7 +25,6 @@ export class OrderProvider {
   private orderCollection: AngularFirestoreCollection<Order>;
   private storeId: string;
   private orders: Array<Order>;
-  private subscription: Subscription;
   private store: Store;
   private subscriptionLastUpdated: Subscription;
   private subscriptionLastChild: Subscription;
@@ -35,13 +34,14 @@ export class OrderProvider {
 
   }
 
-  init(storeId) {
+  init(storeId) {    
     this.storeId = storeId;
-    this.get(this.storeId).subscribe(store => {
+    let store_sub = this.get(this.storeId).subscribe(store => {
+      store_sub.unsubscribe();
       this.store = store;
       // default order by latest
-      this.subscription = this.getOrdersForDate(this.store).subscribe(orders => {
-        this.subscription.unsubscribe();
+      let subscription = this.getOrdersForDate(this.store).subscribe(orders => {
+        subscription.unsubscribe();
         this.orders = orders;
         this.events.publish("gotOrders");
         this.subscriptionLastUpdated = null;

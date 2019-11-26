@@ -196,27 +196,38 @@ export class OrderPage {
     modal.present();
   }
 
+  resetBadge() {
+    switch (this.orderType) {
+      case "Mesas": {
+        this.notificationBadgesProvider.resetBadge('orderTo');
+        this.badgeTo = 0;
+      }
+      case "Take Away": {
+        this.notificationBadgesProvider.resetBadge('orderTa');
+        this.badgeTa = 0;
+      }
+      case "Reservas": {
+        this.notificationBadgesProvider.resetBadge('orderBook');
+        this.badgeBook = 0;
+      }
+    }
+  }
+
   segmentChanged() {
     if(this.orders){
       if (this.orderType == "Mesas") {
         this.taChange = false;
         this.generateSortedOrderListsResto();
-        this.notificationBadgesProvider.resetBadge('orderTo');
-        this.badgeTo = 0;
       }
   
       if (this.orderType == "Take Away") {
         this.taChange = true;
         this.generateSortedOrderListsTakeAway();
-        this.notificationBadgesProvider.resetBadge('orderTa');
-        this.badgeTa = 0;
       }
   
       if (this.orderType == "Reservas") {
         this.taChange = false;
         this.generateSortedOrderListsBookings();
-        this.notificationBadgesProvider.resetBadge('orderBook');
-        this.badgeBook = 0;
       }
     }
     this.emptyPrep = this.filteredOrderListPrep.length == 0;
