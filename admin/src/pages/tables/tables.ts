@@ -1,6 +1,6 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { NavController, ActionSheetController, NavParams, ModalController, MenuController } from 'ionic-angular';
+import { NavController, ActionSheetController, NavParams, ModalController, MenuController, Events } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { Table } from "../../models/table";
 import { Store } from "../../models/store";
@@ -23,24 +23,30 @@ export class TablesPage {
   store: Store
   tables: Array<Table>;
   table: Table
-  tablesCount:any;
+  tablesCount: any;
+  pinMenu: boolean;
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
-              public storeProvider: StoreProvider, public settingProvider : SettingProvider, public popoverCtrl: PopoverController,
-              public navParams: NavParams, public modalCtrl: ModalController, public menu: MenuController) {
+    public storeProvider: StoreProvider, public settingProvider: SettingProvider, public popoverCtrl: PopoverController,
+    public navParams: NavParams, public modalCtrl: ModalController, public menu: MenuController,
+    public events: Events) {
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
     this.tables = storeProvider.getTables();
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
+
   // view table detail
   viewCat(cat) {
-    this.nav.push(TablesDetailPage, {table: cat});
+    this.nav.push(TablesDetailPage, { table: cat });
     this.tables = this.storeProvider.getTables();
   }
 
   // go to add table page
   addCat() {
-    this.nav.push(TablesDetailPage, {tables: this.tables});
+    this.nav.push(TablesDetailPage, { tables: this.tables });
     this.tables = this.storeProvider.getTables();
   }
 
@@ -69,14 +75,14 @@ export class TablesPage {
     actionSheet.present();
   }
 
-  presentPopover(myEvent, table){
-    let popover = this.popoverCtrl.create(TablepopoverPage, {tables: table});
+  presentPopover(myEvent, table) {
+    let popover = this.popoverCtrl.create(TablepopoverPage, { tables: table });
     popover.present({
       ev: myEvent,
     })
   }
 
-  openMenu(){
+  openMenu() {
     this.menu.open();
   }
 }

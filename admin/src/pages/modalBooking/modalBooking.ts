@@ -27,6 +27,7 @@ export class ModalBookingPage {
   manualBooking: boolean;
   store: Store;
   percent: number;
+  
 
   constructor(public afs: AngularFirestore, public viewCtrl: ViewController, public navParams: NavParams,
     public bookingProvider: BookingProvider, public storeProvider: StoreProvider, public toast: ToastController,

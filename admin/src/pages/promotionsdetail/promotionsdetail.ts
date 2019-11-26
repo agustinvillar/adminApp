@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ModalController } from 'ionic-angular';
+import { IonicPage, NavController, NavParams, ModalController, Events } from 'ionic-angular';
 import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
 import { Promotions } from '../../models/promotions';
 import { PromotionsProvider } from '../../providers/promotions/promotions';
@@ -48,10 +48,14 @@ export class PromotionsdetailPage {
   promotionForm: FormGroup;
   promotions: Array<Promotions>
   store: Store;
+  pinMenu: boolean;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public promotionsProvider: PromotionsProvider,
     public nav: NavController, public formBuilder: FormBuilder, public storeProvider: StoreProvider,
-    public modalCtrl: ModalController, private generalProvider: GeneralProvider) {
+    public modalCtrl: ModalController, private generalProvider: GeneralProvider,public events:Events) {
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
     if (navParams.get('promotion')) {
       this.isEditing = true;
       this.promotion = navParams.get('promotion');

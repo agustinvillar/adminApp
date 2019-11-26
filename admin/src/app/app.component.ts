@@ -586,4 +586,8 @@ export class MyApp {
     this.user.activeSound = value;
     this.userProvider.setOnOffSound(value);
   }
+  pinMenu(value){
+    this.user.pinMenu = value;
+    this.userProvider.pinUnPinMenu(value);
+  }
 }

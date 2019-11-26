@@ -51,6 +51,7 @@ export class OrderPage {
   badgeTa: number = 0;
   badgeTo: number = 0;
   badgeBook: number = 0;
+  pinMenu: boolean;
 
 
   constructor(public nav: NavController, public modalCtrl: ModalController, public navParams: NavParams,
@@ -58,7 +59,9 @@ export class OrderPage {
     public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,
     public settingProvider: SettingProvider, public generalProvider: GeneralProvider, public menu: MenuController,
     private paymentProvider: PaymentProvider) {
-
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
     this.taChange = false;
     this.filteredOrderListPend = new Array<Order>();
     this.filteredOrderListPron = new Array<Order>();
@@ -79,7 +82,7 @@ export class OrderPage {
     this.badgeBook = noti.orderBook;
     this.badgeTa = noti.orderTa;
     this.badgeTo = noti.orderTo;
-    
+
     this.events.subscribe("gotOrders", () => {
       this.orders = this.orderProvider.getOrdersMemory();
       this.init();
@@ -176,12 +179,12 @@ export class OrderPage {
     this.events.subscribe("OrderWasUpdated", res => {
       this.orders = res;
       this.emptyPrep = this.filteredOrderListPrep.length == 0;
-      if(this.orders){
+      if (this.orders) {
         this.segmentChanged();
       }
     });
   }
-    setClosedVariable() {
+  setClosedVariable() {
     if (this.order.tableOpeningId && this.order.orderType == Enums.orderType.Mesa) {
       this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).then(res => {
         let tOpening: any = res;
@@ -214,17 +217,17 @@ export class OrderPage {
   }
 
   segmentChanged() {
-    if(this.orders){
+    if (this.orders) {
       if (this.orderType == "Mesas") {
         this.taChange = false;
         this.generateSortedOrderListsResto();
       }
-  
+
       if (this.orderType == "Take Away") {
         this.taChange = true;
         this.generateSortedOrderListsTakeAway();
       }
-  
+
       if (this.orderType == "Reservas") {
         this.taChange = false;
         this.generateSortedOrderListsBookings();
@@ -298,7 +301,7 @@ export class OrderPage {
   }
 
   orderByTakeAwayHour(list) {
-    list.sort(function (a, b) {
+    list.sort(function(a, b) {
       if (a.takeAwayHour < b.takeAwayHour) {
         return -1;
       }

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ActionSheetController, MenuController } from 'ionic-angular';
+import { IonicPage, NavController, NavParams, ActionSheetController, MenuController, Events } from 'ionic-angular';
 import { PromotionsProvider } from '../../providers/promotions/promotions';
 import { StoreProvider } from '../../providers/store/store';
 import { PromotionsdetailPage } from '../promotionsdetail/promotionsdetail';
@@ -21,27 +21,31 @@ import moment from 'moment';
 })
 export class PromotionsPage {
   store: Store;
-  promotions: Array<Promotions>
+  promotions: Array<Promotions>;
+  pinMenu: boolean;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public promotionsProvider: PromotionsProvider,
     public storeProvider: StoreProvider, public nav: NavController, public actionSheetCtrl: ActionSheetController,
-    public menu: MenuController) {
-      this.promotions = storeProvider.getPromotions();
-      if (this.promotions != null && this.promotions != undefined){
-      for(let i = 0; i<this.promotions.length; i++){
-        if(moment(moment.now()).isAfter(this.promotions[i].dateTo)){
+    public menu: MenuController,public events:Events) {
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
+    this.promotions = storeProvider.getPromotions();
+    if (this.promotions != null && this.promotions != undefined) {
+      for (let i = 0; i < this.promotions.length; i++) {
+        if (moment(moment.now()).isAfter(this.promotions[i].dateTo)) {
           storeProvider.removePromotion(this.promotions[i]);
         }
       }
     }
   }
 
-  viewProm(promotion){
-    this.nav.push(PromotionsdetailPage, {promotion: promotion});
+  viewProm(promotion) {
+    this.nav.push(PromotionsdetailPage, { promotion: promotion });
     this.promotions = this.storeProvider.getPromotions();
   }
-  addProm(){
-    this.nav.push(PromotionsdetailPage, {promotions: this.promotions});
+  addProm() {
+    this.nav.push(PromotionsdetailPage, { promotions: this.promotions });
     this.promotions = this.storeProvider.getPromotions();
 
   }
@@ -69,10 +73,10 @@ export class PromotionsPage {
   }
   chooseFile() {
     console.log("sube foto1");
-      document.getElementById('item-thumb').click();
-    }
+    document.getElementById('item-thumb').click();
+  }
 
-    openMenu(){
-      this.menu.open();
-    }
+  openMenu() {
+    this.menu.open();
+  }
 }

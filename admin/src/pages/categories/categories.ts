@@ -1,6 +1,6 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { NavController, ActionSheetController , MenuController} from 'ionic-angular';
+import { NavController, ActionSheetController, MenuController } from 'ionic-angular';
 import { CategoryDetailPage } from "../category-detail/category-detail";
 import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
 import { ItemDetailPage } from "../item-detail/item-detail";
@@ -25,42 +25,46 @@ export class CategoriesPage {
   categories: Array<Category>;
   categoryStore: Array<CategoryStore>;
   categorys: Array<NewCategory>;
+  pinMenu:boolean;
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
-              public newCategoryProvider: NewCategoryProvider,
-              public itemProvider: ItemProvider,
-              public storeProvider: StoreProvider, 
-              public settingProvider : SettingProvider,public menu: MenuController) {
+    public newCategoryProvider: NewCategoryProvider,
+    public itemProvider: ItemProvider,
+    public storeProvider: StoreProvider,
+    public settingProvider: SettingProvider, public menu: MenuController) {
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
     newCategoryProvider.all().subscribe(cats => {
       this.categorys = cats;
     });
     this.categoryStore = storeProvider.getCategories();
-    for(let cat of this.categoryStore){
+    for (let cat of this.categoryStore) {
       var count = 0;
       console.log('categorias', this.categoryStore);
       itemProvider.findByCategory(cat.categoryId, cat.storeId).subscribe(items => {
-      count = items.length;
-      let activeItems = items.filter(function(item){
-        return item.isActive;
+        count = items.length;
+        let activeItems = items.filter(function(item) {
+          return item.isActive;
+        });
+        cat.itemCount = count;
+        cat.itemActiveCount = activeItems.length;
+        if (cat.itemCount == 0) {
+          storeProvider.removeCategory(cat);
+          this.categoryStore = storeProvider.getCategories();
+          console.log("mis categories", this.categoryStore);
+        }
       });
-      cat.itemCount = count;
-      cat.itemActiveCount = activeItems.length;          
-      if(cat.itemCount==0){
-        storeProvider.removeCategory(cat);
-        this.categoryStore = storeProvider.getCategories();
-        console.log("mis categories", this.categoryStore);
-      }
-     });
     }
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
   viewCat(cat) {
-    this.nav.push(CategoryDetailPage, {category: cat});
+    this.nav.push(CategoryDetailPage, { category: cat });
     this.categoryStore = this.storeProvider.getCategories();
   }
 
   addCat() {
-    this.nav.push(ItemDetailPage, {categorys: this.categorys});
+    this.nav.push(ItemDetailPage, { categorys: this.categorys });
     this.categoryStore = this.storeProvider.getCategories();
   }
 
@@ -77,7 +81,7 @@ export class CategoriesPage {
             this.storeProvider.removeCategory(category).then(() => {
               this.itemProvider.removeByCategory(category.categoryId, category.storeId);
               this.categoryStore = this.storeProvider.getCategories();
-             });
+            });
 
           }
         }, {
@@ -92,7 +96,7 @@ export class CategoriesPage {
     actionSheet.present();
   }
 
-  openMenu(){
+  openMenu() {
     this.menu.open();
   }
 }

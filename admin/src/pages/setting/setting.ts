@@ -44,6 +44,7 @@ export class SettingPage {
   currentClosedDays: string[];
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
+  pinMenu: boolean;
 
   constructor(public nav: NavController, public toastCtrl: ToastController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
@@ -51,6 +52,9 @@ export class SettingPage {
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController
     , private generalProvider: GeneralProvider, public menu: MenuController) {
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
     events.subscribe('restostatus', (restostatus) => {
       if (restostatus == false) {
         this.userProvider.logout();

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ModalController, Events , MenuController} from 'ionic-angular';
+import { NavController, NavParams, ModalController, Events, MenuController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
@@ -23,11 +23,14 @@ export class PendingTablesPage {
 
   public store: Store;
   public pendingTables: Array<TableOpeningFamily>;
+  pinMenu: boolean;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public storeProvider: StoreProvider, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController, public events: Events, public menu: MenuController) {
-
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
     this.store = this.storeProvider.getCurrent();
     this.filterTheCorrectPendings();
 
@@ -64,7 +67,7 @@ export class PendingTablesPage {
   }
 
   async viewMovement(movement: TableOpeningFamily) {
-    let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement, fromPending:true });
+    let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement, fromPending: true });
     modal.onDidDismiss(data => {
       if (data != null) {
         if (data.goToOrders == true) {
@@ -75,7 +78,7 @@ export class PendingTablesPage {
     modal.present();
   }
 
-  openMenu(){
+  openMenu() {
     this.menu.open();
   }
 }

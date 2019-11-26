@@ -19,11 +19,16 @@ export class WaitersPage {
   casheers: Array<User>;
   admins: Array<User>;
   searchTerm: String;
-  userTypeList:string;
+  userTypeList: string;
+  pinMenu: boolean;
 
   constructor(public nav: NavController, public storeProvider: StoreProvider,
-    public loading: LoadingController, public userProvider: UserProvider, public settingsProvider:SettingProvider,
-    public menu: MenuController) {
+    public loading: LoadingController, public userProvider: UserProvider, public settingsProvider: SettingProvider,
+    public menu: MenuController,public events: Events) {
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
+
     this.searchTerm = "";
 
     this.userTypeList = "Mozo";
@@ -44,11 +49,11 @@ export class WaitersPage {
     this.nav.push(RegisterPage, { userType: true });
   }
 
-  edit(user){
+  edit(user) {
     this.nav.push(RegisterPage, { edit: user });
   }
 
-  delete(waiter:User){
+  delete(waiter: User) {
     Swal({
       type: 'info',
       title: 'Eliminar Mozo',
@@ -64,12 +69,12 @@ export class WaitersPage {
       Swal.close();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", (e: Event) =>{
+    btn2.addEventListener("click", (e: Event) => {
       Swal.close();
     })
   }
 
-  openMenu(){
+  openMenu() {
     this.menu.open();
   }
 }

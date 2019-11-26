@@ -1,6 +1,6 @@
 import { CategoriesPage } from './../categories/categories';
 import { Component } from '@angular/core';
-import { NavController, NavParams, ActionSheetController } from 'ionic-angular';
+import { NavController, NavParams, ActionSheetController, Events } from 'ionic-angular';
 import { ItemDetailPage } from "../item-detail/item-detail";
 import * as firebase from 'firebase';
 import { ItemProvider } from "../../providers/item/item";
@@ -38,12 +38,15 @@ export class CategoryDetailPage {
     promotions: new Array<Promotion>()
   };
   categoryStore: CategoryStore;
+  pinMenu: boolean;
 
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
     public itemProvider: ItemProvider,
-    public storeProvider: StoreProvider, public formBuilder: FormBuilder) {
-
+    public storeProvider: StoreProvider, public formBuilder: FormBuilder, public events:Events) {
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
     this.store = this.storeProvider.getCurrent();
     // set current editing category
     if (navParams.get('category')) {
@@ -70,14 +73,14 @@ export class CategoryDetailPage {
         type: 'info',
         title: 'Error',
         html: error +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn3 = document.getElementById("btnGiveOptionsAccept");
-    btn3.addEventListener("click", (e: Event) => {
-      Swal.close();
-    });
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
     }
 
     this.store.categoryStore = this.store.categoryStore.filter(cat => {

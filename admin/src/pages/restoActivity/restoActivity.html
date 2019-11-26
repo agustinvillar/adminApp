@@ -5,9 +5,9 @@
   Ionic pages and navigation.
 -->
 <ion-header color="primary">
-        <ion-navbar color="primary">
+        <ion-navbar  color="primary">
           <ion-row>
-           <ion-col col-5>
+           <ion-col col-5 *ngIf="!pinMenu" >
             <ion-buttons left>
               <button ion-button icon-only (click)="openMenu()">
                 <ion-icon name="menu"></ion-icon>

@@ -1,6 +1,6 @@
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Component } from '@angular/core';
-import { NavController, NavParams, Events, ModalController, MenuController} from 'ionic-angular';
+import { NavController, NavParams, Events, ModalController, MenuController } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { OrderPage } from '../order/order';
@@ -29,9 +29,13 @@ export class SearchPage {
   maxDateTo: Date;
   fromHours: any;
   toHours: any;
+  pinMenu: boolean;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public tableMovementsProvider: TableMovementsProvider,
     public events: Events, public nav: NavController, public modalCtrl: ModalController, public menu: MenuController) {
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
     this.init();
   }
 
@@ -206,7 +210,7 @@ export class SearchPage {
     this.hourToChange(this.toHour);
   }
 
-  openMenu(){
+  openMenu() {
     this.menu.open();
   }
 }
