@@ -1,6 +1,6 @@
 import { RegisterPage } from './../register/register';
 import { Component } from '@angular/core';
-import { NavController, LoadingController, MenuController } from 'ionic-angular';
+import { NavController, LoadingController, MenuController, Events } from 'ionic-angular';
 import { Store } from "../../models/store";
 import { StoreProvider } from "../../providers/store/store";
 import { User } from '../../models/user';
