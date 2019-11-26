@@ -19,6 +19,7 @@ import moment from 'moment';
 import { BillingAutorization } from '../../providers/setting/setting';
 import * as firebase from 'firebase';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { LogProvider } from '../../providers/log/log';
 declare var google: any;
 
 /*
@@ -51,7 +52,7 @@ export class SettingPage {
     public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController
-    , private generalProvider: GeneralProvider, public menu: MenuController) {
+    , private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -428,6 +429,13 @@ export class SettingPage {
     try {
       this.validateForm();
     } catch (error) {
+      this.logProvider.addError({
+        error:error,
+        userId:this.userProvider.getCurrentUser().id,
+        page:"app components",
+        function:"constructor 260",
+        object:null,
+      });
       Swal({
         type: 'error',
         title: 'Error',
@@ -458,6 +466,13 @@ export class SettingPage {
         });
       }
     } catch (error) {
+      this.logProvider.addError({
+        error:error,
+        userId:this.userProvider.getCurrentUser().id,
+        page:"app components",
+        function:"constructor 260",
+        object:null,
+      });
       Swal({
         type: 'error',
         title: 'Error',

@@ -15,6 +15,8 @@ import moment from 'moment';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../API/general/general';
 import { Bookings } from '../../models/bookings';
+import { LogProvider } from '../log/log';
+import { UserProvider } from '../user/user';
 /*
   Generated class for the StoreProvider provider.
 
@@ -39,7 +41,8 @@ export class StoreProvider {
   }
 
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider, public alertCtrl: AlertController,
-    public events: Events, public bookingProvider: BookingProvider, public generalProvider: GeneralProvider) {
+    public events: Events, public bookingProvider: BookingProvider, public generalProvider: GeneralProvider,
+    public logProvider: LogProvider, public userProvider: UserProvider) {
     this.storesCollection = afs.collection<Store>('stores');
     this.stores = this.storesCollection.valueChanges();
   }
@@ -492,6 +495,13 @@ export class StoreProvider {
           });
         });
       } catch (err) {
+        this.logProvider.addError({
+          error:err,
+          userId:this.userProvider.getCurrentUser().id,
+          page:"app components",
+          function:"constructor 260",
+          object:null,
+        })
         reject(err);
       }
     });

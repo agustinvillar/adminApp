@@ -12,6 +12,7 @@ import { SettingProvider } from '../../providers/setting/setting';
 import { User } from '../../models/user';
 import { FormBuilder, Validators, FormControl, FormGroup, AbstractControl } from '@angular/forms';
 import Swal from 'sweetalert2';
+import { LogProvider } from '../../providers/log/log';
 
 
 /*
@@ -43,7 +44,7 @@ export class RegisterPage {
 
   constructor(public nav: NavController, public userProvider: UserProvider,
     public loadingProvider: LoadingProvider, public navParams: NavParams, public storeProvider: StoreProvider,
-    public settingsProvider: SettingProvider, public formBuilder: FormBuilder, public events: Events) {
+    public settingsProvider: SettingProvider, public formBuilder: FormBuilder, public events: Events, public logProvider: LogProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -160,6 +161,13 @@ export class RegisterPage {
     try {
       this.validateForm();
     } catch (error) {
+      this.logProvider.addError({
+        error:error,
+        userId:this.userProvider.getCurrentUser().id,
+        page:"app components",
+        function:"constructor 260",
+        object:null,
+      });
       Swal({
         type: 'info',
         title: 'Error',
@@ -211,6 +219,13 @@ export class RegisterPage {
     try {
       this.validateForm();
     } catch (error) {
+      this.logProvider.addError({
+        error:error,
+        userId:this.userProvider.getCurrentUser().id,
+        page:"app components",
+        function:"constructor 260",
+        object:null,
+      });
       Swal({
         type: 'info',
         title: 'Error',
@@ -250,6 +265,13 @@ export class RegisterPage {
     try {
       this.validateForm();
     } catch (error) {
+      this.logProvider.addError({
+        error:error,
+        userId:this.userProvider.getCurrentUser().id,
+        page:"app components",
+        function:"constructor 260",
+        object:null,
+      });
       Swal({
         type: 'info',
         title: 'Error',
@@ -269,6 +291,13 @@ export class RegisterPage {
         this.loadingProvider.dismiss();
         this.nav.setRoot(WaitersPage);
       }).catch(error => {
+        this.logProvider.addError({
+          error:error,
+          userId:this.userProvider.getCurrentUser().id,
+          page:"app components",
+          function:"constructor 260",
+          object:null,
+        });
         this.loadingProvider.dismiss();
         Swal({
           type: 'info',
@@ -329,6 +358,13 @@ export class RegisterPage {
     try {
       this.validateForm();
     } catch (error) {
+      this.logProvider.addError({
+        error:error,
+        userId:this.userProvider.getCurrentUser().id,
+        page:"app components",
+        function:"constructor 260",
+        object:null,
+      });
       Swal({
         type: 'info',
         title: 'Error',

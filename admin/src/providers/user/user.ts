@@ -25,6 +25,7 @@ import { firebaseConfig } from '../../app/app.module';
 import { SoundsProvider } from '../sounds/sounds';
 import { GeneralProvider } from '../API/general/general';
 import { Events } from 'ionic-angular';
+import { LogProvider } from '../log/log';
 /*
  Generated class for the UserProvider provider.
 
@@ -37,6 +38,7 @@ export class UserProvider {
   private authUser: firebase.User;
   private loggedIn: firebase.User;
   private loggedInUser: User;
+  private currentUser: User;
   users: Observable<User[]>;
   authenticated = new BehaviorSubject(null);
   secondaryApp: firebase.app.App;
@@ -49,7 +51,7 @@ export class UserProvider {
     public categoryProvider: CategoryProvider, public tableProvider: TableProvider,
     public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
-    public soundsProvider:SoundsProvider, public events:Events) {
+    public soundsProvider:SoundsProvider, public events:Events, public logProvider: LogProvider) {
 
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
@@ -65,6 +67,13 @@ export class UserProvider {
         this.initProviders(authData);
         observer.next();
       }).catch(error => {
+        this.logProvider.addError({
+          error:error,
+          userId:this.getCurrentUser().id,
+          page:"app components",
+          function:"constructor 260",
+          object:null,
+        })
         observer.error(error);
       });
     });
@@ -95,11 +104,20 @@ export class UserProvider {
         this.authUser = this.loggedIn;
         return resolve();
       }).catch(error => {
+        this.logProvider.addError({
+          error:error,
+          userId:this.getCurrentUser().id,
+          page:"app components",
+          function:"constructor 260",
+          object:null,
+        })
         return reject(error);
       });
     });
   }
-
+  getCurrentUser(){
+    return this.currentUser;
+  }
   add(uid: string, user: User) {
     console.log('admins/' + uid);
     return this.afs.doc<User>('admins/' + uid).set(user);

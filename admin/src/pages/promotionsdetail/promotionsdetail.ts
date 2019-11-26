@@ -14,6 +14,7 @@ import * as Enums from '../../app/enums';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { UserProvider } from '../../providers/user/user';
+import { LogProvider } from '../../providers/log/log';
 /**
  * Generated class for the PromotionsdetailPage page.
  *
@@ -54,7 +55,7 @@ export class PromotionsdetailPage {
   constructor(public navCtrl: NavController, public navParams: NavParams, public promotionsProvider: PromotionsProvider,
     public nav: NavController, public formBuilder: FormBuilder, public storeProvider: StoreProvider,
     public modalCtrl: ModalController, private generalProvider: GeneralProvider,public events:Events, 
-    public userProvider:UserProvider) {
+    public userProvider:UserProvider, public logProvider: LogProvider) {
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -140,6 +141,13 @@ export class PromotionsdetailPage {
     try {
       this.validateForm();
     } catch (error) {
+      this.logProvider.addError({
+        error:error,
+        userId:this.userProvider.getCurrentUser().id,
+        page:"app components",
+        function:"constructor 260",
+        object:null,
+      });
       Swal({
         type: 'info',
         title: 'Error',

@@ -6,6 +6,7 @@ import { NavController, NavParams, MenuController, Events } from 'ionic-angular'
 import Swal from 'sweetalert2'
 import moment from 'moment';
 import { UserProvider } from '../../providers/user/user';
+import { LogProvider } from '../../providers/log/log';
 
 @Component({
   selector: 'page-refunds',
@@ -19,7 +20,8 @@ export class RefundsPage {
   pinMenu: boolean;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, private paymentProvider: PaymentProvider,
-    private loading: LoadingProvider, private menu: MenuController,public events:Events, public userProvider:UserProvider) {
+    private loading: LoadingProvider, private menu: MenuController,public events:Events, public userProvider:UserProvider,
+    public logProvider: LogProvider) {
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -30,6 +32,13 @@ export class RefundsPage {
     this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
       this.payments = payments;
     }).catch(error => {
+      this.logProvider.addError({
+        error:error,
+        userId:this.userProvider.getCurrentUser().id,
+        page:"app components",
+        function:"constructor 260",
+        object:null,
+      });
       console.log(error);
     });
   }
@@ -48,6 +57,13 @@ export class RefundsPage {
       });
       this.loading.dismiss();
     }).catch(error => {
+      this.logProvider.addError({
+        error:error,
+        userId:this.userProvider.getCurrentUser().id,
+        page:"app components",
+        function:"constructor 260",
+        object:null,
+      });
       this.loading.dismiss();
       console.error(error);
     });
@@ -80,9 +96,23 @@ export class RefundsPage {
           Swal({ title: 'La devolucion se ha generado correctamente.', type: 'success', showConfirmButton: true });
           this.payments = payments;
         }).catch(error => {
+          this.logProvider.addError({
+            error:error,
+            userId:this.userProvider.getCurrentUser().id,
+            page:"app components",
+            function:"constructor 260",
+            object:null,
+          });
           console.log(error);
         });
       }).catch(error => {
+        this.logProvider.addError({
+          error:error,
+          userId:this.userProvider.getCurrentUser().id,
+          page:"app components",
+          function:"constructor 260",
+          object:null,
+        });
         this.loading.dismiss();
         Swal({ title: 'No se ha generado la devolucion.', type: 'warning', showConfirmButton: true });
       });

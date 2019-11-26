@@ -13,6 +13,7 @@ import Swal from 'sweetalert2';
 import moment from 'moment';
 import { IonicSelectableComponent } from 'ionic-selectable';
 import { UserProvider } from '../../providers/user/user';
+import { LogProvider } from '../../providers/log/log';
 
 @Component({
   selector: 'page-item-detail',
@@ -40,7 +41,7 @@ export class ItemDetailPage {
 
   constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider,
-    public events:Events, public userProvider:UserProvider) {
+    public events:Events, public userProvider:UserProvider, public logProvider: LogProvider) {
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -226,6 +227,13 @@ export class ItemDetailPage {
     try {
       price = Number(price);
     } catch (error) {
+      this.logProvider.addError({
+        error:error,
+        userId:this.userProvider.getCurrentUser().id,
+        page:"app components",
+        function:"constructor 260",
+        object:null,
+      });
       return false;
     }
     return price >= 0
@@ -245,6 +253,13 @@ export class ItemDetailPage {
     try {
       this.valiidateForm();
     } catch (error) {
+      this.logProvider.addError({
+        error:error,
+        userId:this.userProvider.getCurrentUser().id,
+        page:"app components",
+        function:"constructor 260",
+        object:null,
+      });
       Swal({
         type: 'error',
         title: 'Error',

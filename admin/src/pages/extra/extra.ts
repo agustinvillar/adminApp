@@ -8,6 +8,7 @@ import { Store } from "../../models/store";
 import { mercadoPago } from '../../app/app.module';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
+import { LogProvider } from '../../providers/log/log';
 
 /*
   Generated class for the LoginPage page.
@@ -30,7 +31,8 @@ export class ExtraPage {
 
   constructor(public nav: NavController, public extraProvider: ExtraProvider,
     public storeProvider: StoreProvider, public settingProvider: SettingProvider,
-    public menu: MenuController, public events: Events, public userProvider:UserProvider) {
+    public menu: MenuController, public events: Events, public userProvider:UserProvider,
+    public logProvider: LogProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -62,6 +64,13 @@ export class ExtraPage {
       this.restaurant.extras = this.storeExtras;
       this.storeProvider.updateExtras(this.restaurant);
     } catch (error) {
+      this.logProvider.addError({
+        error:error,
+        userId:this.userProvider.getCurrentUser().id,
+        page:"app components",
+        function:"constructor 260",
+        object:null,
+      });
       this.alert(error);
     }
   }

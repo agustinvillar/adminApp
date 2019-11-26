@@ -8,6 +8,7 @@ import { MatSnackBar } from '@angular/material';
 import { ModalOrderPage } from '../modal-order/modal-order';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
+import { LogProvider } from '../../providers/log/log';
 
 @Component({
   selector: 'page-search',
@@ -34,7 +35,7 @@ export class SearchPage {
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public tableMovementsProvider: TableMovementsProvider,
     public events: Events, public nav: NavController, public modalCtrl: ModalController, public menu: MenuController,
-    public userProvider:UserProvider) {
+    public userProvider:UserProvider, public logProvider: LogProvider) {
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -121,6 +122,13 @@ export class SearchPage {
       });
 
     } catch (error) {
+      this.logProvider.addError({
+        error:error,
+        userId:this.userProvider.getCurrentUser().id,
+        page:"app components",
+        function:"constructor 260",
+        object:null,
+      });
       this.alert(error);
       this.waiting = false;
     }

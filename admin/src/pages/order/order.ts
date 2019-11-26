@@ -13,6 +13,7 @@ import * as Enums from '../../app/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
 import swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
+import { LogProvider } from '../../providers/log/log';
 
 
 /*
@@ -61,7 +62,7 @@ export class OrderPage {
     public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,
     public settingProvider: SettingProvider, public generalProvider: GeneralProvider,
     public menu: MenuController, public userProvider: UserProvider,
-    private paymentProvider: PaymentProvider,public loadingCtrl: LoadingController) {
+    private paymentProvider: PaymentProvider,public loadingCtrl: LoadingController, public logProvider: LogProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -159,6 +160,13 @@ export class OrderPage {
             this.emptyPrep = value.source.children.length == 0;
             this.loader.dismiss();
           }).catch(error => {
+            this.logProvider.addError({
+              error:error,
+              userId:this.userProvider.getCurrentUser().id,
+              page:"app components",
+              function:"constructor 260",
+              object:null,
+            });
             swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
             this.loader.dismiss();
           });
