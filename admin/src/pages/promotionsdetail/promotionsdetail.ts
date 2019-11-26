@@ -83,7 +83,7 @@ export class PromotionsdetailPage {
   }
 
   chooseFile() {
-    if(this.promotion.status == 'Rechazada' || this.promotion.status == 'porAprobar'){
+    if(this.promotion.status == 'porAprobar'){
       document.getElementById('promotion-thumb').click();
     }
   }
