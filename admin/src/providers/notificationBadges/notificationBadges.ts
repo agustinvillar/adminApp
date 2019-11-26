@@ -114,7 +114,7 @@ export class NotificationBadgesProvider {
           );
         }
       })
-      batch.commit().catch(err =>z console.error(err));
+      batch.commit().catch(err => console.error(err));
     })
     console.log('--------- END BATCH UPDATE resetAllStores ------------')
   }
