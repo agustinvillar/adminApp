@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { IonicPage, NavController, NavParams, ViewController, Events } from 'ionic-angular';
 import { StoreProvider } from '../../providers/store/store';
 import { Table } from '../../models/table';
+import { UserProvider } from '../../providers/user/user';
 
 /**
  * Generated class for the TablepopoverPage page.
@@ -20,7 +21,8 @@ export class TablepopoverPage {
   pinMenu: boolean;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public viewCtrl: ViewController,
-    public storeProvider: StoreProvider, public events: Events) {
+    public storeProvider: StoreProvider, public events: Events, public userProvider:UserProvider) {
+      this.pinMenu = this.userProvider.getPinUnPin();
     this.table = this.navParams.get('tables')
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

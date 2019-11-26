@@ -13,6 +13,7 @@ import moment from 'moment';
 import { Store } from '../../models/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import Swal from 'sweetalert2';
+import { UserProvider } from '../../providers/user/user';
 /*
  Generated class for the LoginPage page.
 
@@ -45,7 +46,8 @@ export class TablesDetailPage {
     public itemProvider: ItemProvider, public tableProvider: TableProvider,
     public storeProvider: StoreProvider,
     public formBuilder: FormBuilder, public bookingProvider: BookingProvider, public commonCodeProvider: CommonCodeProvider, public tableMovementsProvider: TableMovementsProvider,
-    public events: Events, public loadingCtrl: LoadingController) {
+    public events: Events, public loadingCtrl: LoadingController, public userProvider: UserProvider) {
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });

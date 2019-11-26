@@ -5,6 +5,7 @@ import { Component } from '@angular/core';
 import { NavController, NavParams, MenuController, Events } from 'ionic-angular';
 import Swal from 'sweetalert2'
 import moment from 'moment';
+import { UserProvider } from '../../providers/user/user';
 
 @Component({
   selector: 'page-refunds',
@@ -18,7 +19,8 @@ export class RefundsPage {
   pinMenu: boolean;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, private paymentProvider: PaymentProvider,
-    private loading: LoadingProvider, private menu: MenuController,public events:Events) {
+    private loading: LoadingProvider, private menu: MenuController,public events:Events, public userProvider:UserProvider) {
+      this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });

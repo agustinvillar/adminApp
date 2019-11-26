@@ -7,6 +7,7 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { OrderPage } from '../order/order';
 import { TableOpening } from '../../models/tableOpening';
+import { UserProvider } from '../../providers/user/user';
 
 /**
  * Generated class for the PreviewRestoModalPage page.
@@ -27,7 +28,9 @@ export class PendingTablesPage {
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public storeProvider: StoreProvider, public tableMovementsProvider: TableMovementsProvider,
-    public modalCtrl: ModalController, public events: Events, public menu: MenuController) {
+    public modalCtrl: ModalController, public events: Events, public menu: MenuController,
+    public userProvider:UserProvider) {
+      this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });

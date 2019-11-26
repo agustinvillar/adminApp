@@ -7,6 +7,7 @@ import { mercadoPago } from '../../app/app.module';
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { Events } from 'ionic-angular';
+import { UserProvider } from '../../providers/user/user';
 
 export enum GRAPH_TYPE {
   ORDERS, MONEY
@@ -44,7 +45,8 @@ export class HomePage {
   pinMenu: boolean;
 
   constructor(public reportProvider: ReportProvider, public orderProvider: OrderProvider,
-    public settingProvider: SettingProvider,public events:Events) {
+    public settingProvider: SettingProvider, public events: Events, public userProvider: UserProvider) {
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });

@@ -6,6 +6,7 @@ import { PromotionsdetailPage } from '../promotionsdetail/promotionsdetail';
 import { Store } from '../../models/store';
 import { Promotions } from '../../models/promotions';
 import moment from 'moment';
+import { UserProvider } from '../../providers/user/user';
 
 
 /**
@@ -26,7 +27,8 @@ export class PromotionsPage {
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public promotionsProvider: PromotionsProvider,
     public storeProvider: StoreProvider, public nav: NavController, public actionSheetCtrl: ActionSheetController,
-    public menu: MenuController,public events:Events) {
+    public menu: MenuController,public events:Events, public userProvider:UserProvider) {
+      this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });

@@ -44,6 +44,7 @@ export class RegisterPage {
   constructor(public nav: NavController, public userProvider: UserProvider,
     public loadingProvider: LoadingProvider, public navParams: NavParams, public storeProvider: StoreProvider,
     public settingsProvider: SettingProvider, public formBuilder: FormBuilder, public events: Events) {
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });

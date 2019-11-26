@@ -22,6 +22,7 @@ export class LoginPage {
 
   constructor(public nav: NavController,
     public userProvider: UserProvider, public loadingProvider: LoadingProvider,public events:Events) {
+      this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });

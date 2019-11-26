@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { MenuController, Events } from 'ionic-angular';
+import { UserProvider } from '../../providers/user/user';
 
 /*
   Generated class for the LoginPage page.
@@ -14,7 +15,8 @@ import { MenuController, Events } from 'ionic-angular';
 export class ItemsPage {
   pinMenu: boolean;
 
-  constructor(public menu: MenuController,public events:Events) {
+  constructor(public menu: MenuController,public events:Events, public userProvider:UserProvider) {
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });

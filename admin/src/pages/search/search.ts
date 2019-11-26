@@ -7,6 +7,7 @@ import { OrderPage } from '../order/order';
 import { MatSnackBar } from '@angular/material';
 import { ModalOrderPage } from '../modal-order/modal-order';
 import Swal from 'sweetalert2';
+import { UserProvider } from '../../providers/user/user';
 
 @Component({
   selector: 'page-search',
@@ -32,7 +33,9 @@ export class SearchPage {
   pinMenu: boolean;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public tableMovementsProvider: TableMovementsProvider,
-    public events: Events, public nav: NavController, public modalCtrl: ModalController, public menu: MenuController) {
+    public events: Events, public nav: NavController, public modalCtrl: ModalController, public menu: MenuController,
+    public userProvider:UserProvider) {
+      this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });

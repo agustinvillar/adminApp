@@ -36,6 +36,7 @@ export class BookingPage {
     public events:Events, public userProvider:UserProvider, 
     public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController) {
     // get data from firebase
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });

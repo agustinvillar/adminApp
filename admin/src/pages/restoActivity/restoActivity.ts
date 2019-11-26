@@ -82,6 +82,7 @@ export class RestoActivityPage {
 
     this.loadingOrders = true;
     this.selectedTable = null;
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });

@@ -10,6 +10,7 @@ import { Category } from "../../models/category";
 import { CategoryStore } from "../../models/categoryStore";
 import { NewCategory } from "../../models/newCategory";
 import { mercadoPago } from '../../app/app.module';
+import { UserProvider } from '../../providers/user/user';
 
 /*
   Generated class for the LoginPage page.
@@ -31,7 +32,9 @@ export class CategoriesPage {
     public newCategoryProvider: NewCategoryProvider,
     public itemProvider: ItemProvider,
     public storeProvider: StoreProvider,
-    public settingProvider: SettingProvider, public menu: MenuController, public events:Events) {
+    public settingProvider: SettingProvider, public menu: MenuController, public events:Events,
+    public userProvider:UserProvider) {
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });

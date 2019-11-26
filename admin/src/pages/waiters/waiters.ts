@@ -24,7 +24,8 @@ export class WaitersPage {
 
   constructor(public nav: NavController, public storeProvider: StoreProvider,
     public loading: LoadingController, public userProvider: UserProvider, public settingsProvider: SettingProvider,
-    public menu: MenuController,public events: Events) {
+    public menu: MenuController, public events: Events) {
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });

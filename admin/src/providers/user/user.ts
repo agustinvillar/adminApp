@@ -40,6 +40,7 @@ export class UserProvider {
   users: Observable<User[]>;
   authenticated = new BehaviorSubject(null);
   secondaryApp: firebase.app.App;
+  pinUnPin:boolean;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, 
     public storeProvider: StoreProvider, public generalProvider:GeneralProvider,
@@ -155,6 +156,7 @@ export class UserProvider {
 
     this.getCurrent().take(1).subscribe(user => {
       if (user) {
+        this.pinUnPin = user.pinMenu;
         if (!user.isSuperUser) {
           this.itemProvider.init(user.storeId);
           this.bookingProvider.init(user.storeId);
@@ -245,11 +247,14 @@ export class UserProvider {
   }
   pinUnPinMenu(value){
     this.events.publish("pinUnPin", value);
+    this.pinUnPin = value;
     return this.afs.doc<User>('admins/' + this.authUser.uid).update({
       pinMenu: value,
     });
   }
-
+  getPinUnPin(){
+    return this.pinUnPin;
+  }
   setAsMorosoeAndSetDebt(debt:MoroseDebt){
     const documentReference = this.afs.doc<Customer>('customers/' + debt.tableOp.userId);
     // running the transaction

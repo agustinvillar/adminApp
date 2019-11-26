@@ -12,6 +12,7 @@ import { mercadoPago } from '../../app/app.module';
 import * as Enums from '../../app/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
 import swal from 'sweetalert2';
+import { UserProvider } from '../../providers/user/user';
 
 
 /*
@@ -57,8 +58,10 @@ export class OrderPage {
   constructor(public nav: NavController, public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,
-    public settingProvider: SettingProvider, public generalProvider: GeneralProvider, public menu: MenuController,
+    public settingProvider: SettingProvider, public generalProvider: GeneralProvider,
+    public menu: MenuController, public userProvider: UserProvider,
     private paymentProvider: PaymentProvider) {
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
