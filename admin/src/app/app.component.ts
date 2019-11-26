@@ -294,7 +294,6 @@ export class MyApp {
           setInterval(() =>{
             this.checkTakeAwayHours();
             this.checkBookingHours();
-            this.checkBookingNonAccepted();
           }, 5000 * 60);
           this.settingsProvider.adminStatus();
           if(user){
@@ -448,26 +447,6 @@ export class MyApp {
     })
   }
 
-  checkBookingNonAccepted(){
-    this.bookNonAc = [];
-    this.bookingProvider.getNotAcceptedBookings(this.user.storeId, this.bookNonAc).then(res =>{
-      let bookn: any = res;
-      this.bookNonAc = bookn;
-      let bnonnumber = 0;
-      this.databononac = '';
-      for(let i=0; i<this.bookNonAc.length; i++){
-          bnonnumber = bnonnumber + 1;
-            this.databononac = 'Tiene ' + bnonnumber + ' ' + 'Reserva/s para aceptar  ';
-      }
-    })
-    let toast =  this.toastCtrl.create({
-      message: this.databo +  this.data + this.databononac,
-      cssClass: 'customToast',
-      position: 'top'
-    });
-    toast.present();
-  }
-
   checkIfUserAllowsNotifications() {
     this.storeProvider.get(this.user.storeId).take(1).subscribe(resto => {
       this.resto = resto;
@@ -500,7 +479,7 @@ export class MyApp {
   updateBadge(x) {
     this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
     this.pages[this.findIndexOfPage(RestoActivityPage)].count = x.tableActivity;
-    this.pages[this.findIndexOfPage(BookingPage)].count = x.bookNew + x.bookConf + x.bookCanc;
+    this.pages[this.findIndexOfPage(BookingPage)].count = x.bookConf + x.bookCanc;
   }
 
   // subscribe for notifications

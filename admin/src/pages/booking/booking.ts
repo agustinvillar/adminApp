@@ -1,6 +1,6 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { ModalController,ActionSheetController, ToastController, Events, NavController, MenuController } from 'ionic-angular';
+import { ModalController,ActionSheetController, ToastController, Events, MenuController } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
@@ -24,7 +24,7 @@ import * as Enums from '../../app/enums';
 export class BookingPage {
   bookings: Array<Bookings>;
   filteredBookings: Array<Bookings>;
-  bookingStateTab: 'Por confirmar' | 'Confirmadas' | 'Canceladas';
+  bookingStateTab: 'Confirmadas' | 'Canceladas';
   badgeNew: number = 0;
   badgeConf: number = 0;
   badgeCanc: number = 0;
@@ -36,20 +36,16 @@ export class BookingPage {
     public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController) {
     // get data from firebase
     this.bookings = this.bookingProvider.getAllBooks();    
-    this.bookingStateTab = 'Por confirmar';
+    this.bookingStateTab = 'Confirmadas';
     this.filterBookings();
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
     
     let noti = this.notificationBadgesProvider.getNotificationBadges();
-    this.badgeNew = noti.bookNew;
     this.badgeConf = noti.bookConf;
     this.badgeCanc = noti.bookCanc;
   }
   
   ngOnInit() {
-    this.events.subscribe("bookNewUpdate", res => {
-      this.badgeNew = res;
-    });
     this.events.subscribe("bookConfUpdate", res => {
       this.badgeConf = res;
     });
@@ -98,7 +94,6 @@ export class BookingPage {
   }
 
   viewManualBooking(booking){
-    let modalOpened = true;
     let modal2 = this.modalCtrl.create(ModalmanualbookingPage, {booking: booking}, {cssClass: 'custom-modal', enableBackdropDismiss: true});
     modal2.present();
   }
@@ -133,18 +128,6 @@ export class BookingPage {
 
   filterBookings() {
     switch (this.bookingStateTab) {
-      case 'Por confirmar': {
-        this.filteredBookings = this.bookings.filter(booking => {
-          return (booking.bookingState === Enums.bookingStatus.Creada);
-        }).sort(function(a, b) {
-          if (a.createdAt < b.createdAt) { return -1 };
-          if (a.createdAt > b.createdAt) { return 1 };
-          return 0;
-        });
-        this.notificationBadgesProvider.resetBadge('bookNew');
-        this.badgeNew = 0;
-        break;
-      }
       case 'Confirmadas': {
         this.filteredBookings = this.bookings.filter(booking => {
           return (booking.bookingState === Enums.bookingStatus.Aceptada);

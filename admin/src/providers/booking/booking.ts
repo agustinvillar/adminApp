@@ -5,9 +5,7 @@ import { Store } from '../../models/store';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
 import firebase from 'firebase';
-import { ClosedDay } from '../../models/closedDay';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
-import { querystring } from '@firebase/util';
 import { SoundsProvider } from '../sounds/sounds';
 import { Table } from '../../models/table';
 import { GeneralProvider } from '../API/general/general';
@@ -307,7 +305,7 @@ export class BookingProvider {
   getAllFutureBookingsForStore(storeId) {
     let now = moment(moment(), 'YYYY-MM-DD HH:mm');
     return this.afs.collection<Bookings>('bookings',
-      ref => ref.where('store.id', '==', storeId).where('bookingState', '==', (Enums.bookingStatus.Creada || Enums.bookingStatus.Aceptada)).where('bookingDate', '>', now.format("YYYY-MM-DD")).orderBy('bookingDate', 'desc')).snapshotChanges().map(actions => {
+      ref => ref.where('store.id', '==', storeId).where('bookingState', '==', Enums.bookingStatus.Aceptada).where('bookingDate', '>', now.format("YYYY-MM-DD")).orderBy('bookingDate', 'desc')).snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as Bookings;
           const id = a.payload.doc.id;
@@ -367,23 +365,6 @@ export class BookingProvider {
     })
   }
 
-  getNotAcceptedBookings(storeId, book) {
-    let bookingN;
-    const db = firebase.firestore();
-    const collection = db.collection('bookings');
-    let query = collection.where('store.id', '==', storeId).where('bookingState', '==', Enums.bookingStatus.Creada);
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
-        snapshot.forEach(doc => {
-          bookingN = doc.data();
-          bookingN.id = doc.id;
-          book.push(bookingN);
-        });
-        resolve(book);
-      });
-    });
-  }
-
   update(bookingId, printed: boolean) {
     return this.afs.doc<Bookings>('bookings/' + bookingId).update({
       printed: printed,
@@ -432,7 +413,7 @@ export class BookingProvider {
   printBookings(book) {
     let customer = this.customer;
     let bookdate = moment(book.bookingDate).format('DD-MM-YYYY HH:mm:ss')
-    if (book.bookingState == Enums.bookingStatus.Creada || book.bookingState == undefined) {
+    if (book.bookingState == Enums.bookingStatus.Aceptada || book.bookingState == undefined) {
       let printer = new Recta(this.store.printHostNumber, '1811');
       printer.open().then(function() {
         printer.align('center')

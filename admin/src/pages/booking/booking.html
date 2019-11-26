@@ -17,10 +17,7 @@
 
 <ion-content>
   <div class="bookingMenuSticky">
-    <ion-segment [(ngModel)]="bookingStateTab" (ionChange)="filterBookings($event)" value = "Mesas">
-      <ion-segment-button value="Por confirmar">
-        Por confirmar <ion-badge danger item-right *ngIf="badgeNew>0">{{ badgeNew }}</ion-badge>
-      </ion-segment-button>
+    <ion-segment [(ngModel)]="bookingStateTab" (ionChange)="filterBookings($event)">
       <ion-segment-button value="Confirmadas">
         Confirmadas <ion-badge danger item-right *ngIf="badgeConf>0">{{ badgeConf }}</ion-badge>
       </ion-segment-button>

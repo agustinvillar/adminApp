@@ -21,7 +21,6 @@ export class NotificationBadgesProvider {
     orderTa: 0,
     orderTo: 0,
     orderBook: 0,
-    bookNew: 0,
     bookConf: 0,
     bookCanc: 0
   }
@@ -45,8 +44,6 @@ export class NotificationBadgesProvider {
                 this.events.publish("orderBookUpdate", res.orderBook);
               } else if(res.orderTo != this.notificationBadges.orderTo) {
                 this.events.publish("orderToUpdate", res.orderTo);
-              } else if(res.bookNew != this.notificationBadges.bookNew) {
-                this.events.publish("bookNewUpdate", res.bookNew);
               } else if(res.bookConf != this.notificationBadges.bookConf) {
                 this.events.publish("bookConfUpdate", res.bookConf);
               } else if(res.bookCanc != this.notificationBadges.bookCanc) {
@@ -83,9 +80,6 @@ export class NotificationBadgesProvider {
 
   addNotificationBooking(status: string) {
     switch (status) {
-      case Enums.bookingStatus.Creada:
-        this.notificationBadges.bookNew++;
-        break;
       case Enums.bookingStatus.Aceptada:
         this.notificationBadges.bookConf++;
         break;
