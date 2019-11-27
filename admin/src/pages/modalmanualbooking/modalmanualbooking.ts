@@ -195,8 +195,7 @@ export class ModalmanualbookingPage {
     myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
       if (date) {
         this.selectedDate = date;
-        let removeMonth = moment(this.selectedDate).subtract(1, 'months');
-        this.displayedDate = moment(removeMonth).format("DD [de] MMM");
+        this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
         this.getHoursFromDataBase();
 
       } else {
