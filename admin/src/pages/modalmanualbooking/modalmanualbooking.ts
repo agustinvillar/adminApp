@@ -311,7 +311,7 @@ export class ModalmanualbookingPage {
           showConfirmButton: false,
           timer: 1200
         });
-        // this.userProvider.addBooking(incremental);
+        this.dismissModal();
       }, (x) => {
         loading.dismiss();
         Swal({
