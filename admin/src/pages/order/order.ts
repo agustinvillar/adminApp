@@ -13,6 +13,7 @@ import * as Enums from '../../app/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
 import swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
+import { Subscription } from 'rxjs';
 
 
 /*
@@ -53,7 +54,7 @@ export class OrderPage {
   badgeTo: number = 0;
   badgeBook: number = 0;
   pinMenu: boolean;
-
+  subscription:Subscription;
 
   constructor(public nav: NavController, public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
@@ -96,6 +97,11 @@ export class OrderPage {
     }
   }
 
+  ionViewWillLeave() {
+    this.subscription.unsubscribe();
+    this.subscription = null;
+  }
+
   init() {
     this.generateSortedOrderListsResto();
     this.subscribeToUpdated();
@@ -106,9 +112,9 @@ export class OrderPage {
     this.emptyAcept = this.filteredOrderListAcept.length == 0;
     this.emptyServTA = this.filteredOrderListServTA.length == 0;
     this.emptyCancTA = this.filteredOrderListCancTA.length == 0;
-    let loader;
-    this.dragulaService.dropModel().subscribe((value) => {
-      loader = null;
+    let loader = null;
+    this.subscription = null;
+    this.subscription = this.dragulaService.dropModel().subscribe((value) => {
       loader = this.loadingCtrl.create({
         content: 'moviendo order...',
       });
