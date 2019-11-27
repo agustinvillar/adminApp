@@ -96,12 +96,16 @@ export class ModalmanualbookingPage {
       this.userPhone = controls.userPhone.value;
       this.userEmail = controls.userEmail.value;
     }
-    else if (!controls.userId.valid)
-      throw 'Nombre de Cliente no Valido';
+    else if (!controls.userName.valid)
+      throw 'Nombre de cliente no válido';
     else if (!controls.userPhone.valid)
-      throw 'Telefono no Valido';
+      throw 'Teléfono no válido';
     else if (!controls.userEmail.valid)
-      throw 'Email no valido';
+      throw 'Email no válido';
+    else if (this.selectedDate == null)
+      throw 'Seleccione un día por favor.';
+    else if (this.selectedHour == '')
+      throw 'Seleccione un horario por favor.';
   }
 
   storeIsOpen() {
@@ -243,38 +247,26 @@ export class ModalmanualbookingPage {
     this.recalculateAvailableBookings();
   }
   checkBeforeSaveBooking() {
-    if (this.selectedDate == null) {
+    try {
+      this.validateForm();
+    }
+    catch (error){
       Swal({
         type: 'info',
-        title: 'Día',
-        html: 'Elija un día por favor.' +
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        title: 'Error',
+        html: error +
+          '<br><br><div class="swalButtonContainer"><button id="btnAcceptError" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
         showCancelButton: false,
         showConfirmButton: false,
       });
-      let btn3 = document.getElementById("btnGiveOptionsAccept");
-      btn3.addEventListener("click", (e: Event) => {
+      document.getElementById("btnAcceptError").addEventListener("click", (e: Event) => {
         Swal.close();
       });
-    }
-    if (this.selectedHour == '') {
-      Swal({
-        type: 'info',
-        title: 'Horario',
-        html: 'Seleccione un horario por favor.' +
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
-      let btn3 = document.getElementById("btnGiveOptionsAccept");
-      btn3.addEventListener("click", (e: Event) => {
-        Swal.close();
-      });
-    }
+      return;
+    }    
 
     Swal({
-      title: 'Confirmar Reserva?',
-      //  html: "",
+      title: '¿Confirmar Reserva?',
       html: "<div style = 'display: block;padding-left: 5.5em;'> <p ><div  class='pull-left'><img src='assets/icon/icons8-restaurant-table-50.png'></div>" +
         "<div class='pull-rigth'>" +
         "<img src='assets/icon/icons8-schedule-50.png'></div></p>" +
@@ -282,8 +274,6 @@ export class ModalmanualbookingPage {
         "<div  class='pull-rigth'>" + this.displayedDate + ", " + this.selectedHour + " hrs</div></p></div>" +
         '<br><br><div class="swalButtonContainer"><button id="btnCreateBookingCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
         '<button id="btnCreateBookingOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Crear Reserva' + '</button><br></div>',
-
-      //text: 'Mesa Para '+ this.customerNumber +' personas, '+ this.displayedDate +', '+ this.selectedHour + 'hrs.',
       type: 'question',
       showCancelButton: false,
       showConfirmButton: false,
@@ -308,16 +298,6 @@ export class ModalmanualbookingPage {
     this.openedHours = auxArray;
   }
 
-
-  createBookingTransaction(store: Store, time) {
-    // running the transaction
-    try {
-      this.validateForm();
-    }
-    catch (error){
-    }
-
-  }
   createBooking() {
     let loading = this.loadingCtrl.create({
       content: 'Creando reserva...'
