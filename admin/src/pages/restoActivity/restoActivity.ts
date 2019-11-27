@@ -94,7 +94,6 @@ export class RestoActivityPage {
       this.events.unsubscribe('GotStore');
       this.store = store;
       this.convertToStoreTables(store);
-
       if (this.store) {
         this.closedDay = this.store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
       }

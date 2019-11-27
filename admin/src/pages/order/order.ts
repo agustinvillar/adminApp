@@ -53,7 +53,6 @@ export class OrderPage {
   badgeTo: number = 0;
   badgeBook: number = 0;
   pinMenu: boolean;
-  loader: Loading;
 
 
   constructor(public nav: NavController, public modalCtrl: ModalController, public navParams: NavParams,
@@ -107,12 +106,13 @@ export class OrderPage {
     this.emptyAcept = this.filteredOrderListAcept.length == 0;
     this.emptyServTA = this.filteredOrderListServTA.length == 0;
     this.emptyCancTA = this.filteredOrderListCancTA.length == 0;
-
+    let loader;
     this.dragulaService.dropModel().subscribe((value) => {
-      this.loader = this.loadingCtrl.create({
+      loader = null;
+      loader = this.loadingCtrl.create({
         content: 'moviendo order...',
       });
-      this.loader.present();
+      loader.present();
       this.generalProvider.getServerIncremental().then(inc => {
         let id = value.item.id;
         this.emptyPrep = false;
@@ -120,47 +120,47 @@ export class OrderPage {
         if (value.target.id == "Prep") {
           this.orderProvider.updateStatus(id, 'preparando', inc);
           this.emptyPrep = false;
-          this.loader.dismiss();
+          loader.dismiss();
         }
         if (value.target.id == "Serv") {
           this.orderProvider.updateStatus(id, 'servido', inc);
           this.emptyServe = false;
           this.emptyPrep = value.source.children.length == 0;
-          this.loader.dismiss();
+          loader.dismiss();
         }
         if (value.target.id == "Canc") {
           this.orderProvider.updateStatus(id, 'cancelado', inc);
           this.emptyCanc = false;
           this.emptyPrep = value.source.children.length == 0;
-          this.loader.dismiss();
+          loader.dismiss();
         }
         if (value.target.id == "Pron") {
           this.orderProvider.updateStatus(id, 'pronto', inc);
           this.emptyPron = false;
           this.emptyPrep = value.source.children.length == 0;
-          this.loader.dismiss();
+          loader.dismiss();
         }
         if (value.target.id == "Acept") {
           this.orderProvider.updateStatus(id, 'aceptado', inc);
           this.emptyAcept = false;
           this.emptyPrep = value.source.children.length == 0;
-          this.loader.dismiss();
+          loader.dismiss();
         }
         if (value.target.id == "ServTA") {
           this.orderProvider.updateStatus(id, 'servido', inc);
           this.emptyServTA = false;
           this.emptyPrep = value.source.children.length == 0;
-          this.loader.dismiss();
+          loader.dismiss();
         }
         if (value.target.id == "CancTA") {
           this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
             this.orderProvider.updateStatus(id, 'cancelado', inc);
             this.emptyCancTA = false;
             this.emptyPrep = value.source.children.length == 0;
-            this.loader.dismiss();
+            loader.dismiss();
           }).catch(error => {
             swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
-            this.loader.dismiss();
+            loader.dismiss();
           });
         }
       });

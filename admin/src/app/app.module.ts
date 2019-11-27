@@ -55,7 +55,6 @@ import { StoreProvider } from '../providers/store/store';
 import { LoadingProvider } from '../providers/loading/loading';
 import { ToastProvider } from '../providers/toast/toast';
 import { ExtraProvider } from '../providers/extra/extra';
-import { NativeAudio } from '@ionic-native/native-audio';
 import { SoundsProvider } from '../providers/sounds/sounds';
 import { GeneralProvider } from '../providers/API/general/general';
 import {NgxPaginationModule} from 'ngx-pagination';
@@ -236,7 +235,6 @@ export const API = {
   providers: [
     StatusBar,
     SplashScreen,
-    NativeAudio,
     UserProvider,
     Calendar,
     ItemProvider,
