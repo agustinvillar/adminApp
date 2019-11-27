@@ -15,6 +15,8 @@ import moment from 'moment';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../API/general/general';
 import { Bookings } from '../../models/bookings';
+import * as Enums from '../../app/enums';
+
 /*
   Generated class for the StoreProvider provider.
 
@@ -482,9 +484,8 @@ export class StoreProvider {
     let orders = [];
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
     let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm");
-    let status = 'creada';
+    let status = Enums.bookingStatus.Aceptada;
     return new Promise<any>((resolve, reject) => {
-      status = 'aceptada';
       try {
         this.generalProvider.getServerIncremental().then(incremental => {
           this.createBookingTransaction(bookingDateHour, guestQuantity, store.id).then(res => {

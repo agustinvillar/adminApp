@@ -1,6 +1,6 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { ModalController,ActionSheetController, ToastController, Events, NavController, MenuController } from 'ionic-angular';
+import { ModalController,ActionSheetController, ToastController, Events, MenuController } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
@@ -24,8 +24,7 @@ import * as Enums from '../../app/enums';
 export class BookingPage {
   bookings: Array<Bookings>;
   filteredBookings: Array<Bookings>;
-  bookingStateTab: 'Por confirmar' | 'Confirmadas' | 'Canceladas';
-  badgeNew: number = 0;
+  bookingStateTab: 'Confirmadas' | 'Canceladas';
   badgeConf: number = 0;
   badgeCanc: number = 0;
   tableCollectionFamily: Array<TableOpeningFamily>;
@@ -41,20 +40,16 @@ export class BookingPage {
       this.pinMenu = value;
     });
     this.bookings = this.bookingProvider.getAllBooks();    
-    this.bookingStateTab = 'Por confirmar';
+    this.bookingStateTab = 'Confirmadas';
     this.filterBookings();
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
     
     let noti = this.notificationBadgesProvider.getNotificationBadges();
-    this.badgeNew = noti.bookNew;
     this.badgeConf = noti.bookConf;
     this.badgeCanc = noti.bookCanc;
   }
   
   ngOnInit() {
-    this.events.subscribe("bookNewUpdate", res => {
-      this.badgeNew = res;
-    });
     this.events.subscribe("bookConfUpdate", res => {
       this.badgeConf = res;
     });
@@ -62,14 +57,17 @@ export class BookingPage {
       this.badgeCanc = res;
     });
     this.events.subscribe("bookManualCancel", res => {
-      this.filteredBookings = this.filteredBookings.filter(booking => {
-        return (booking.id !== res.id);
-      });
+      if (this.bookingStateTab === 'Confirmadas') {
+        this.filteredBookings = this.filteredBookings.filter(booking => {
+          return (booking.id !== res.id);
+        });
+      }
     });
     
     this.events.subscribe('foundNewBook', bookings => {
       this.bookings = bookings;
       this.filterDeteledBookings();
+      this.filterBookings();
     });
   }
 
@@ -103,7 +101,6 @@ export class BookingPage {
   }
 
   viewManualBooking(booking){
-    let modalOpened = true;
     let modal2 = this.modalCtrl.create(ModalmanualbookingPage, {booking: booking}, {cssClass: 'custom-modal', enableBackdropDismiss: true});
     modal2.present();
   }
@@ -136,20 +133,21 @@ export class BookingPage {
     this.menu.open();
   }
 
+  resetBadge() {
+    switch (this.bookingStateTab) {
+      case "Confirmadas": {
+        this.notificationBadgesProvider.resetBadge('bookConf');
+        this.badgeConf = 0;
+      }
+      case "Canceladas": {
+        this.notificationBadgesProvider.resetBadge('bookCanc');
+        this.badgeCanc = 0;
+      }
+    }
+  }
+
   filterBookings() {
     switch (this.bookingStateTab) {
-      case 'Por confirmar': {
-        this.filteredBookings = this.bookings.filter(booking => {
-          return (booking.bookingState === Enums.bookingStatus.Creada);
-        }).sort(function(a, b) {
-          if (a.createdAt < b.createdAt) { return -1 };
-          if (a.createdAt > b.createdAt) { return 1 };
-          return 0;
-        });
-        this.notificationBadgesProvider.resetBadge('bookNew');
-        this.badgeNew = 0;
-        break;
-      }
       case 'Confirmadas': {
         this.filteredBookings = this.bookings.filter(booking => {
           return (booking.bookingState === Enums.bookingStatus.Aceptada);
@@ -158,8 +156,6 @@ export class BookingPage {
           if (a.bookingDate > b.bookingDate) { return 1 };
           return 0;
         });
-        this.notificationBadgesProvider.resetBadge('bookConf');
-        this.badgeConf = 0;
         break;
       }
       case 'Canceladas': {
@@ -175,8 +171,6 @@ export class BookingPage {
           if (a.updatedAt > b.updatedAt) { return 1 };
           return 0;
         });
-        this.notificationBadgesProvider.resetBadge('bookCanc');
-        this.badgeCanc = 0;
         break;
       }
     }
