@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ModalController, Events , MenuController} from 'ionic-angular';
+import { NavController, NavParams, ModalController, Events, MenuController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
@@ -7,6 +7,7 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { OrderPage } from '../order/order';
 import { TableOpening } from '../../models/tableOpening';
+import { UserProvider } from '../../providers/user/user';
 
 /**
  * Generated class for the PreviewRestoModalPage page.
@@ -23,11 +24,16 @@ export class PendingTablesPage {
 
   public store: Store;
   public pendingTables: Array<TableOpeningFamily>;
+  pinMenu: boolean;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public storeProvider: StoreProvider, public tableMovementsProvider: TableMovementsProvider,
-    public modalCtrl: ModalController, public events: Events, public menu: MenuController) {
-
+    public modalCtrl: ModalController, public events: Events, public menu: MenuController,
+    public userProvider:UserProvider) {
+      this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
     this.store = this.storeProvider.getCurrent();
     this.filterTheCorrectPendings();
 
@@ -64,7 +70,7 @@ export class PendingTablesPage {
   }
 
   async viewMovement(movement: TableOpeningFamily) {
-    let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement, fromPending:true });
+    let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement, fromPending: true });
     modal.onDidDismiss(data => {
       if (data != null) {
         if (data.goToOrders == true) {
@@ -75,7 +81,7 @@ export class PendingTablesPage {
     modal.present();
   }
 
-  openMenu(){
+  openMenu() {
     this.menu.open();
   }
 }

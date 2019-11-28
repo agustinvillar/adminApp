@@ -1,6 +1,7 @@
 export class Extra{
-  checked:boolean;
-  id: string;
+  custom?: boolean;
+  checked: boolean;
+  id?: string;
   name: string;
   price: number;
 

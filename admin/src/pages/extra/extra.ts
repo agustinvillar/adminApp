@@ -1,12 +1,13 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { NavController, MenuController } from 'ionic-angular';
+import { NavController, MenuController, Events } from 'ionic-angular';
 import { ExtraProvider } from "../../providers/extra/extra";
 import { StoreProvider } from "../../providers/store/store";
 import { Extra } from "../../models/extra";
 import { Store } from "../../models/store";
 import { mercadoPago } from '../../app/app.module';
 import Swal from 'sweetalert2';
+import { UserProvider } from '../../providers/user/user';
 
 /*
   Generated class for the LoginPage page.
@@ -20,20 +21,32 @@ import Swal from 'sweetalert2';
 })
 export class ExtraPage {
   extras: Array<Extra>;
-  extrasRestaurante: Array<Extra>;
+  storeExtras: Array<Extra>;
+  customExtras: Array<Extra>;
   restaurant: Store;
   extrasMostrar: Array<Extra>;
   isChecked: boolean = false;
+  pinMenu: boolean;
 
   constructor(public nav: NavController, public extraProvider: ExtraProvider,
     public storeProvider: StoreProvider, public settingProvider: SettingProvider,
-    public menu: MenuController) {
+    public menu: MenuController, public events: Events, public userProvider:UserProvider) {
+    this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
 
     this.restaurant = this.storeProvider.getCurrent();
     this.extras = [];
     this.extrasMostrar = [];
-    this.extrasRestaurante = [];
-    this.extrasRestaurante = this.restaurant.extras;
+    this.storeExtras = [];
+    this.customExtras = [];
+    if (this.restaurant.extras !== undefined) {
+      this.restaurant.extras.forEach((extra) => (
+        extra.custom === true ? this.customExtras : this.storeExtras).push(extra)
+      );
+    }
+
     extraProvider.all().subscribe(snapshot => {
       this.extras = snapshot;
       this.extrasMostrar = this.extras.map(item => ({ ...item }));
@@ -46,17 +59,16 @@ export class ExtraPage {
     try {
       this.validate();
       this.saveChecked();
-      this.restaurant.extras = this.extrasRestaurante;
-      this.storeProvider.update(this.restaurant);
-      this.nav.pop();
+      this.restaurant.extras = this.storeExtras;
+      this.storeProvider.updateExtras(this.restaurant);
     } catch (error) {
       this.alert(error);
     }
   }
   includeChecked() {
-    if (this.extrasMostrar.length > this.extrasRestaurante.length) {
+    if (this.extrasMostrar.length > this.storeExtras.length) {
       for (let extra of this.extrasMostrar) {
-        for (let extra2 of this.extrasRestaurante) {
+        for (let extra2 of this.storeExtras) {
           if (extra.name == extra2.name) {
             extra.checked = extra2.checked;
             extra.price = extra2.price;
@@ -64,19 +76,15 @@ export class ExtraPage {
         }
       }
     } else {
-      this.extrasMostrar = this.extrasRestaurante;
+      this.extrasMostrar = this.storeExtras;
     }
   }
   saveChecked() {
-    this.extrasRestaurante = [];
+    let extras = [];
     for (let extra of this.extrasMostrar) {
-      if (extra.checked) {
-        if (!extra.price) {
-          extra.price = 0;
-        }
-        this.extrasRestaurante.push(extra);
-      }
+      if (extra.checked) { extras.push(extra); }
     }
+    this.storeExtras = [...extras, ...this.customExtras];
     this.createAlertSucess();
   }
 
@@ -87,9 +95,13 @@ export class ExtraPage {
     Swal({
       type: 'info',
       title: 'Alerta',
-      html: msg,
+      html: msg + '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
       showCancelButton: false,
-      showConfirmButton: true
+      showConfirmButton: false
+    });
+    let btn = document.getElementById("btnGiveOptionsAccept");
+    btn.addEventListener("click", (e: Event) => {
+      Swal.close();
     });
   }
 
@@ -97,10 +109,23 @@ export class ExtraPage {
     return new RegExp(/[0-9]/).test(event.key);
   }
   validate() {
-    let extras = this.extrasMostrar.filter(e => e.checked && (e.price == 0 || !e.price));
+    let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
+    if (invalidNames.length > 0)
+      throw 'Por favor ingrese un nombre de extra correcto.';
 
-    if (extras.length > 0)
-      throw extras.pop().name.toUpperCase() + ' no tiene un precio válido. Porfavor ingrese un valor correcto.';
+    let allExtras = [...this.extrasMostrar.filter(e => { return e.checked }), ...this.customExtras];
+    let invalidPrices = allExtras.filter(e => !this.validatePrice(e.price));
+    if (invalidPrices.length > 0)
+      throw invalidPrices.pop().name.toUpperCase() + ' no tiene un precio válido. Por favor ingrese un valor correcto.';
+  }
+  validateName(name: string) {
+    if (name === undefined) { return false }
+    name = name.trim();
+    let pattern: RegExp = /^[a-zA-Z0-9 ]+$/;
+    return pattern.test(name)
+  }
+  validatePrice(price: number) {
+    return (price !== undefined && price > 0);
   }
   minus(pos) {
     this.extrasMostrar[pos].price--;
@@ -123,7 +148,23 @@ export class ExtraPage {
     this.extrasMostrar[pos].price = Number(res && res[0] ? regex.exec(event.target.value)[0] : 0);
   }
 
-  openMenu(){
+  // add item variation
+  addOption() {
+    this.customExtras.push({
+      custom: true,
+      checked: true,
+      name: undefined,
+      price: undefined
+    });
+  }
+
+  // remove variation from list
+  removeOption(index) {
+    this.customExtras.splice(index, 1);
+  }
+
+  openMenu() {
     this.menu.open();
   }
+
 }

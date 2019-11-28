@@ -1,15 +1,15 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { ModalController,ActionSheetController, ToastController, Events, NavController, MenuController } from 'ionic-angular';
+import { ModalController,ActionSheetController, ToastController, Events, MenuController } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
+import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import { mercadoPago } from '../../app/app.module';
 import { ModalmanualbookingPage } from '../modalmanualbooking/modalmanualbooking';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { RestoActivityPage } from '../restoActivity/restoActivity';
-import Recta from 'recta';
 import { UserProvider } from '../../providers/user/user';
+import * as Enums from '../../app/enums';
 
 /*
   Generated class for the LoginPage page.
@@ -23,18 +23,52 @@ import { UserProvider } from '../../providers/user/user';
 })
 export class BookingPage {
   bookings: Array<Bookings>;
+  filteredBookings: Array<Bookings>;
+  bookingStateTab: 'Confirmadas' | 'Canceladas';
+  badgeConf: number = 0;
+  badgeCanc: number = 0;
   tableCollectionFamily: Array<TableOpeningFamily>;
+  pinMenu:boolean;
 
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
     public actionSheetCtrl: ActionSheetController, public settingProvider : SettingProvider, public toast: ToastController,
-    public events:Events, public userProvider:UserProvider, public menu: MenuController) {
+    public events:Events, public userProvider:UserProvider, 
+    public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController) {
     // get data from firebase
-    this.bookings = this.bookingProvider.getAllBooks();
+    this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
+    this.bookings = this.bookingProvider.getAllBooks();    
+    this.bookingStateTab = 'Confirmadas';
+    this.filterBookings();
+    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
+    
+    let noti = this.notificationBadgesProvider.getNotificationBadges();
+    this.badgeConf = noti.bookConf;
+    this.badgeCanc = noti.bookCanc;
+  }
+  
+  ngOnInit() {
+    this.events.subscribe("bookConfUpdate", res => {
+      this.badgeConf = res;
+    });
+    this.events.subscribe("bookCancUpdate", res => {
+      this.badgeCanc = res;
+    });
+    this.events.subscribe("bookManualCancel", res => {
+      if (this.bookingStateTab === 'Confirmadas') {
+        this.filteredBookings = this.filteredBookings.filter(booking => {
+          return (booking.id !== res.id);
+        });
+      }
+    });
+    
     this.events.subscribe('foundNewBook', bookings => {
       this.bookings = bookings;
       this.filterDeteledBookings();
+      this.filterBookings();
     });
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
   filterDeteledBookings(){
@@ -67,7 +101,7 @@ export class BookingPage {
   }
 
   viewManualBooking(booking){
-    let modal2 = this.modalCtrl.create(ModalmanualbookingPage, {booking: booking}, {cssClass: 'custom-modal'});
+    let modal2 = this.modalCtrl.create(ModalmanualbookingPage, {booking: booking}, {cssClass: 'custom-modal', enableBackdropDismiss: true});
     modal2.present();
   }
 
@@ -98,4 +132,48 @@ export class BookingPage {
   openMenu(){
     this.menu.open();
   }
+
+  resetBadge() {
+    switch (this.bookingStateTab) {
+      case "Confirmadas": {
+        this.notificationBadgesProvider.resetBadge('bookConf');
+        this.badgeConf = 0;
+      }
+      case "Canceladas": {
+        this.notificationBadgesProvider.resetBadge('bookCanc');
+        this.badgeCanc = 0;
+      }
+    }
+  }
+
+  filterBookings() {
+    switch (this.bookingStateTab) {
+      case 'Confirmadas': {
+        this.filteredBookings = this.bookings.filter(booking => {
+          return (booking.bookingState === Enums.bookingStatus.Aceptada);
+        }).sort(function(a, b) {
+          if (a.bookingDate < b.bookingDate) { return -1 };
+          if (a.bookingDate > b.bookingDate) { return 1 };
+          return 0;
+        });
+        break;
+      }
+      case 'Canceladas': {
+        const canceledStates: Array<string> = [
+          Enums.bookingStatus.Cancelada, 
+          Enums.bookingStatus.Eliminada, 
+          Enums.bookingStatus.Caducada
+        ];
+        this.filteredBookings = this.bookings.filter(booking => {
+          return (canceledStates.find(x => x === booking.bookingState));
+        }).sort(function(a, b) {
+          if (a.updatedAt < b.updatedAt) { return -1 };
+          if (a.updatedAt > b.updatedAt) { return 1 };
+          return 0;
+        });
+        break;
+      }
+    }
+  }
+
 }

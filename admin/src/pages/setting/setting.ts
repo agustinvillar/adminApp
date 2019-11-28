@@ -4,7 +4,7 @@ import { mercadoPago } from './../../app/app.module';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, ToastController, ModalController, LoadingController, MenuController} from 'ionic-angular';
+import { NavController, ToastController, ModalController, LoadingController, MenuController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { BookingProvider } from '../../providers/booking/booking';
@@ -44,6 +44,7 @@ export class SettingPage {
   currentClosedDays: string[];
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
+  pinMenu: boolean;
 
   constructor(public nav: NavController, public toastCtrl: ToastController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
@@ -51,6 +52,10 @@ export class SettingPage {
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController
     , private generalProvider: GeneralProvider, public menu: MenuController) {
+    this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
     events.subscribe('restostatus', (restostatus) => {
       if (restostatus == false) {
         this.userProvider.logout();
@@ -69,7 +74,7 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
-    if(this.restaurant.allowPrinting == false){
+    if (this.restaurant.allowPrinting == false) {
       this.restaurant.printHostNumber = 0;
     }
     this.prevResto = Object.assign({}, this.restaurant);
@@ -91,7 +96,7 @@ export class SettingPage {
     this.settingsForm = formBuilder.group({
       city: new FormControl(this.restaurant.city, Validators.compose([Validators.required, this.cityValidator()])),
       open: new FormControl(this.restaurant.open, Validators.compose([this.timeValidator()])),
-      closes: new FormControl(this.restaurant.closes, Validators.compose([ this.timeValidator()])),
+      closes: new FormControl(this.restaurant.closes, Validators.compose([this.timeValidator()])),
       name: new FormControl(this.restaurant.name, Validators.compose([Validators.required, this.emptyValidator()])),
       address: new FormControl(this.restaurant.address, Validators.compose([Validators.required, this.emptyValidator()])),
       payMethods: new FormControl(this.restaurant.payMethods, Validators.compose([Validators.required, this.emptyValidator()])),
@@ -103,6 +108,7 @@ export class SettingPage {
       moodInPlace: new FormControl(this.restaurant.moodInPlace, Validators.compose([Validators.required, this.emptyValidator()])),
       costPerPerson: new FormControl(this.restaurant.costPerPerson, Validators.compose([Validators.required, this.numberValidator()])),
       openTableMargin: new FormControl(this.restaurant.openTableMargin, Validators.compose([Validators.required, this.numberValidator()])),
+      bookingQty: new FormControl(this.restaurant.bookingQty, Validators.compose([this.numberValidator()])),
       takeAwayMargin: new FormControl(this.restaurant.takeAwayMargin, Validators.compose([Validators.required])),
       cutlery: new FormControl(this.restaurant.cutlery),
       secondShift: new FormControl(this.restaurant.secondShift),
@@ -226,16 +232,16 @@ export class SettingPage {
   timeValidator() {
     //Validates time format hh:mm
     // if(this.restaurant.open || this.restaurant.closes){
-      let pattern: RegExp = /^(0[0-9]|1[0-9]|2[0-3]|[0-9]):[0-5][0-9]$/;
-      return (control: AbstractControl): { [key: string]: any } => {
-        return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };
-      };
+    let pattern: RegExp = /^(0[0-9]|1[0-9]|2[0-3]|[0-9]):[0-5][0-9]$/;
+    return (control: AbstractControl): { [key: string]: any } => {
+      return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };
+    };
     // }
   }
 
   validateForm() {
     let controls = this.settingsForm.controls;
-    let timeOptions = ( controls.open.value != "" && controls.closes.value != "") || controls.open24Hours.value;
+    let timeOptions = (controls.open.value != "" && controls.closes.value != "") || controls.open24Hours.value;
     if (this.settingsForm.valid && timeOptions) {
       this.restaurant.name = controls.name.value;
       this.restaurant.city = controls.city.value;
@@ -270,6 +276,7 @@ export class SettingPage {
       this.restaurant.secondOpen = controls.secondOpen.value;
       this.restaurant.secondCloses = controls.secondCloses.value;
       this.restaurant.printHostNumber = controls.printHostNumber.value;
+      this.restaurant.bookingQty = controls.bookingQty.value;
 
       if (!controls.closedDay.value)
         this.restaurant.closedDay = [];
@@ -290,6 +297,8 @@ export class SettingPage {
       throw 'Especialidades no son válidas';
     else if (!controls.costPerPerson.valid)
       throw 'Precio por persona no es válido';
+    else if (!controls.bookingQty.valid)
+      throw 'Cupo de reservas no es válido';
     else if (!controls.description.valid)
       throw 'Descripción no es válida';
     else if (!controls.open.valid)
@@ -342,16 +351,16 @@ export class SettingPage {
   }
 
   generateNewClosedDays() {
-      let today = moment(moment(), 'YYYY-MM-DD HH:mm');
-      let daysLength = today.daysInMonth();
-      let currentYear = today.year();
-      let currentMonth = today.month() + 1;
-      let nextMonth = currentMonth + 1;
-      let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
-      let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-      this.createDaysAndAddToDateMulti(daysLength, currentYear, currentMonth);
-      this.createDaysAndAddToDateMulti(daysLengthNextMonth, currentYear, nextMonth);
-      this.formerClosedDaysArray = this.closedDaysArray;
+    let today = moment(moment(), 'YYYY-MM-DD HH:mm');
+    let daysLength = today.daysInMonth();
+    let currentYear = today.year();
+    let currentMonth = today.month() + 1;
+    let nextMonth = currentMonth + 1;
+    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
+    let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
+    this.createDaysAndAddToDateMulti(daysLength, currentYear, currentMonth);
+    this.createDaysAndAddToDateMulti(daysLengthNextMonth, currentYear, nextMonth);
+    this.formerClosedDaysArray = this.closedDaysArray;
   }
 
   createDaysAndAddToDateMulti(daysLength, currentYear, currentMonth) {
@@ -366,11 +375,10 @@ export class SettingPage {
       for (let addDay of toAdd) {
         if (currentDay.weekday() == addDay) {
           this.restaurant.closedDays.push({
-            day: currentDay,
+            day: currentDay.format('YYYY-MM-DD'),
             generated: true,
           })
         }
-
       }
       for (let deleteDay of toDelete) {
         if (currentDay.weekday() == deleteDay) {
@@ -466,7 +474,9 @@ export class SettingPage {
     }
     if (this.restaurant.closedDay && this.restaurant.closedDay.length != 7) {
       if (this.validateDates()) {
-        if (this.bookingProvider.checkChangedBookingCalendar(this.prevResto, this.restaurant)) {
+        let impactCalendar = this.bookingProvider.checkChangedCalendar(this.prevResto, this.restaurant);
+        let impactTimeTable = this.bookingProvider.checkChangedIntervals(this.prevResto, this.restaurant);
+        if (impactCalendar || impactTimeTable) {
           Swal({
             type: 'info',
             title: 'Atencion!',
@@ -479,58 +489,76 @@ export class SettingPage {
           let btn = document.getElementById("btnGiveOptionsOk");
           btn.addEventListener("click", (e: Event) => {
             Swal.close();
-            if (this.currentClosedDays != this.restaurant.closedDay) {
-              this.checkClosedDaysAndGeneratArray();
-              this.generateNewClosedDays();
-              this.currentClosedDays = this.restaurant.closedDay;
-            }
             if (this.notificationChange != this.restaurant.allowNotifications) {
               this.events.publish('notiAllowChange');
             }
             if (this.settingsForm.valid) {
               let loading = this.loadingCtrl.create({
-                content: 'Actualizando restaurante por favor no cierre esta ventana ...'
+                content: 'Actualizando reservas por favor no cierre esta ventana o el proceso se interrumpira ...'
               });
-              this.events.subscribe("finishedBatch", () => {
-                // this.events.unsubscribe("finishedBatch");
+              loading.present();
+              let res: any = this.bookingProvider.calculateIntervals(this.restaurant);
+              if (typeof res != "string") {
+                this.restaurant.intervalsArray = res;
+                this.storeProvider.update(this.restaurant).then(res => {
+                  this.prevResto = Object.assign({}, this.restaurant);
+                  this.storeProvider.checkIfBookingsAreStillValid(this.restaurant).then(finished => {
+                    loading.dismiss();
+                    this.storeProvider.setStoreEditing(this.restaurant.id, false);
+                    Swal({
+                      title: 'Cambios Guardados!',
+                      type: 'success',
+                      timer: 2000,
+                      showCloseButton: false,
+                      showCancelButton: false,
+                      showConfirmButton: false,
+                    });
+                  })
+                })
+              } else {
                 loading.dismiss();
+                this.storeProvider.setStoreEditing(this.restaurant.id, false);
                 Swal({
-                  title:'Cambios Guardados!',
-                  type: 'success',
-                  timer: 2000,
-                  showCloseButton: false,
+                  type: 'error',
+                  title: 'Error',
+                  html: res +
+                    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
                   showCancelButton: false,
                   showConfirmButton: false,
-                })
-              });
-              this.storeProvider.update(this.restaurant);
-              loading.present();
-              this.bookingProvider.setIsEditing(this.prevResto, this.restaurant, false);
+                });
+                let btn3 = document.getElementById("btnGiveOptionsAccept");
+                btn3.addEventListener("click", (e: Event) => {
+                  Swal.close();
+                });
+              }
             }
           });
           let btn2 = document.getElementById("btnGiveOptionsCancel");
           btn2.addEventListener("click", (e: Event) => {
             Swal.close();
           });
-        }else{
+        } else {
+          if (this.notificationChange != this.restaurant.allowNotifications) {
+            this.events.publish('notiAllowChange');
+          }
+          if (this.settingsForm.valid) {
             let loading = this.loadingCtrl.create({
               content: 'Actualizando restaurante por favor no cierre esta ventana ...'
             });
-            this.events.subscribe("finishedBatch", () => {
-              // this.events.unsubscribe("finishedBatch");
-              loading.dismiss();
-              Swal({
-                title:'Cambios Guardados!',
-                type: 'success',
-                timer: 2000,
-                showCloseButton: false,
-                showCancelButton: false,
-                showConfirmButton: false,
-              })
-            });
-            this.storeProvider.update(this.restaurant);
             loading.present();
-            this.bookingProvider.setIsEditing(this.prevResto, this.restaurant, false);
+            this.storeProvider.update(this.restaurant);
+            this.prevResto = Object.assign({}, this.restaurant);
+            loading.dismiss();
+            Swal({
+              title: 'Cambios Guardados!',
+              type: 'success',
+              timer: 2000,
+              showCloseButton: false,
+              showCancelButton: false,
+              showConfirmButton: false,
+            })
+            this.storeProvider.setStoreEditing(this.restaurant.id, false);
+          }
         }
       } else {
         Swal({
@@ -546,7 +574,7 @@ export class SettingPage {
           Swal.close();
         });
       }
-    } else if(this.restaurant.closedDay){
+    } else if (this.restaurant.closedDay) {
       Swal({
         type: 'error',
         title: 'Error',
@@ -738,7 +766,7 @@ export class SettingPage {
     return BillingAutorization;
   }
 
-  openMenu(){
+  openMenu() {
     this.menu.open();
   }
 }

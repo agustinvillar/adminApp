@@ -1,3 +1,4 @@
+import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
 import { BillingAutorization } from '../providers/setting/setting';
 import { Component } from '@angular/core';
@@ -160,6 +161,12 @@ export class MyApp {
       count: 0,
       component: SettingPage
     },
+    {
+      title: 'Devoluciones',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: RefundsPage
+    },
     // import menu
   ];
   public pagesWaiter = [
@@ -287,9 +294,7 @@ export class MyApp {
           setInterval(() =>{
             this.checkTakeAwayHours();
             this.checkBookingHours();
-            this.checkBookingNonAccepted();
           }, 5000 * 60);
-          console.log(this.databo);
           this.settingsProvider.adminStatus();
           if(user){
             this.tableMovementsProvider.getLastUpdated(this.user.storeId).subscribe(a =>{
@@ -424,7 +429,7 @@ export class MyApp {
 
   checkBookingHours(){
     this.booking = [];
-    this.bookingProvider.getAllFutureBookings(this.user.storeId, this.booking).then(res =>{
+    this.bookingProvider.getAllFutureBookings(this.user.storeId).then(res =>{
       let book: any = res;
       this.booking = book;
       let bonumber = 0;
@@ -440,26 +445,6 @@ export class MyApp {
         }
       }
     })
-  }
-
-  checkBookingNonAccepted(){
-    this.bookNonAc = [];
-    this.bookingProvider.getNotAcceptedBookings(this.user.storeId, this.bookNonAc).then(res =>{
-      let bookn: any = res;
-      this.bookNonAc = bookn;
-      let bnonnumber = 0;
-      this.databononac = '';
-      for(let i=0; i<this.bookNonAc.length; i++){
-          bnonnumber = bnonnumber + 1;
-            this.databononac = 'Tiene ' + bnonnumber + ' ' + 'Reserva/s para aceptar  ';
-      }
-    })
-    let toast =  this.toastCtrl.create({
-      message: this.databo +  this.data + this.databononac,
-      cssClass: 'customToast',
-      position: 'top'
-    });
-    toast.present();
   }
 
   checkIfUserAllowsNotifications() {
@@ -494,7 +479,7 @@ export class MyApp {
   updateBadge(x) {
     this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
     this.pages[this.findIndexOfPage(RestoActivityPage)].count = x.tableActivity;
-    this.pages[this.findIndexOfPage(BookingPage)].count = x.bookings;
+    this.pages[this.findIndexOfPage(BookingPage)].count = x.bookConf + x.bookCanc;
   }
 
   // subscribe for notifications
@@ -562,12 +547,20 @@ export class MyApp {
     // we wouldn't want the back button to show in this scenario
 
     if (page == this.pages[this.findIndexOfPage(RestoActivityPage)]) {
-      this.notificationBadgesProvider.resetActivity()
+      this.notificationBadgesProvider.resetBadge('tableActivity')
       page.count = 0;
-    } else if (page == this.pages[this.findIndexOfPage(BookingPage)]) {
-      this.notificationBadgesProvider.resetBookings();
-      page.count = 0;
-    }
+    } 
+    if (page == this.pages[this.findIndexOfPage(OrderPage)]) {
+      let badges = this.notificationBadgesProvider.getNotificationBadges();
+      page.count -= badges.orderTo;
+      this.notificationBadgesProvider.resetBadge('orderTo')
+    } 
+    if (page == this.pages[this.findIndexOfPage(BookingPage)]) {
+      let badges = this.notificationBadgesProvider.getNotificationBadges();
+      page.count -= badges.bookConf;
+      this.notificationBadgesProvider.resetBadge('bookConf')
+    } 
+    
     this.nav.setRoot(page.component);
   }
 
@@ -581,5 +574,9 @@ export class MyApp {
   turnSound(value){
     this.user.activeSound = value;
     this.userProvider.setOnOffSound(value);
+  }
+  pinMenu(value){
+    this.user.pinMenu = value;
+    this.userProvider.pinUnPinMenu(value);
   }
 }

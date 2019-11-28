@@ -6,7 +6,6 @@ import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import firebase from 'firebase';
-import Recta from 'recta';
 import { OrderFamily } from '../../models/orderFamily';
 import { Store } from '../../models/store';
 import { SoundsProvider } from '../sounds/sounds';
@@ -25,8 +24,6 @@ export class OrderProvider {
   private orderCollection: AngularFirestoreCollection<Order>;
   private storeId: string;
   private orders: Array<Order>;
-  private subscription: Subscription;
-  private order: any;
   private store: Store;
   private subscriptionLastUpdated: Subscription;
   private subscriptionLastChild: Subscription;
@@ -36,13 +33,14 @@ export class OrderProvider {
 
   }
 
-  init(storeId) {
+  init(storeId) {    
     this.storeId = storeId;
-    this.get(this.storeId).subscribe(store => {
+    let store_sub = this.get(this.storeId).subscribe(store => {
+      store_sub.unsubscribe();
       this.store = store;
       // default order by latest
-     this.subscription = this.getOrdersForDate(this.store).subscribe(orders => {
-      this.subscription.unsubscribe();
+      let subscription = this.getOrdersForDate(this.store).subscribe(orders => {
+        subscription.unsubscribe();
         this.orders = orders;
         this.events.publish("gotOrders");
         this.subscriptionLastUpdated = null;
@@ -69,9 +67,9 @@ export class OrderProvider {
             }
           }
         });
-       
+
         this.subscriptionLastChild = null;
-       this.subscriptionLastChild = this.subscribeToLastOrderFamilyChild().subscribe(res => {
+        this.subscriptionLastChild = this.subscribeToLastOrderFamilyChild().subscribe(res => {
           let myOrder = res[0];
           let today = moment();
           console.log(this.store);
@@ -96,142 +94,63 @@ export class OrderProvider {
   }
 
   getOrdersForDate(store: Store) {
-    let today = moment(moment(), 'YYYY-MM-DD HH:mm');
-    let endTime;
-    this.commonCodeProvider.resetEndDate();
-    let res = this.commonCodeProvider.storeIsOpen(store.open, store.closes, store);
-    if (!res && store.secondShift) {
-      res = this.commonCodeProvider.storeIsOpen(store.secondOpen, store.secondCloses, store);
-    }
-    if (res) {
-      endTime = this.commonCodeProvider.getEndDate();
-      endTime = moment(endTime).add(30, 'minutes');
-      today.set({ hour: 0, minute: 0, second: 0, millisecond: 0 })
-      let date = today.format("YYYY-MM-DD");
-      let endDate = endTime.format("YYYY-MM-DD");
-      return this.afs.collection<Order>('orders',
-        ref => ref.where('store.id', '==', this.storeId).where('orderDate', ">=", date).where('orderDate', "<", endDate).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
-          return actions.map(a => {
-            const data = a.payload.doc.data() as Order;
-            const id = a.payload.doc.id;
-            return { id, ...data };
-          });
+    let shift = this.getCurrentShift(store);
+    return this.afs.collection<Order>('orders',
+      ref => ref.where('store.id', '==', this.storeId).where('orderDate', ">=", shift.open).where('orderDate', "<", shift.closes).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as Order;
+          const id = a.payload.doc.id;
+          return { id, ...data };
         });
-    }
+      });
   }
-  printData(myOrder) {
-    let text = "";
-    for (let item of myOrder.items) {
-      text += item.name + ' x' + item.quantity + ' $' + (item.price * item.quantity) + "\n"
-    }
-    if (myOrder.status == "pendiente" || myOrder.status == undefined) {
-      if (myOrder.orderType == "Mesas") {
-        let printer = new Recta(this.store.printHostNumber, '1811');
-        printer.open().then(function() {
-          printer.align('center')
-            .bold(true)
-            .mode('doubleHeight', 'doubleWidth', 'emphasized')
-            .text('Orden Creada')
-            .underline(false)
-            .text('')
-            .bold(true)
-            .text('Mesa Nro: ' + myOrder.address)
-            .mode('')
-            .underline(false)
-            .text('')
-            .text('Items')
-            .text(text)
-            .text('Fecha: ' + myOrder.madeAt)
-            .bold(true)
-            .text('Usuario: ' + myOrder.userName)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .cut()
-            .print()
-        });
-      }
-      if (myOrder.orderType == "Reserva") {
-        let printer = new Recta(this.store.printHostNumber, '1811');
-        printer.open().then(function() {
-          printer.align('center')
-            .bold(true)
-            .mode('doubleHeight', 'doubleWidth', 'emphasized')
-            .text('Orden Creada - Reserva')
-            .underline(false)
-            .text('')
-            .mode('')
-            .underline(false)
-            .text('')
-            .text('Items')
-            .text(text)
-            .text('Fecha: ' + myOrder.madeAt)
-            .bold(true)
-            .text('Usuario: ' + myOrder.userName)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .cut()
-            .print()
-        });
-      }
-      if (myOrder.orderType == "TakeAway") {
-        let printer = new Recta(this.store.printHostNumber, '1811');
-        printer.open().then(function() {
-          printer.align('center')
-            .bold(true)
-            .mode('doubleHeight', 'doubleWidth', 'emphasized')
-            .text('Orden Creada - TakeAway')
-            .text('Fecha: ' + myOrder.madeAt)
-            .text('Hora de TakeAway: ' + myOrder.takeAwayHour)
-            .mode('')
-            .underline(false)
-            .text('')
-            .text(text)
-            .bold(true)
-            .text('Usuario: ' + myOrder.userName)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .text('')
-            .underline(false)
-            .cut()
-            .print()
-        });
-      }
 
+  getCurrentShift(store:Store){
+    let now = moment(moment(), 'YYYY-MM-DD');
+    let nowFormat = now.format('YYYY-MM-DD');
+    let nowFormatWithHour = now.format('YYYY-MM-DD HH:mm');
+    let storeOpen;
+    let storeCloses;
+    let openFormatted; 
+    let closesFormatted;
+    let zeroHourFormatted;
+    if(store.open24Hours){
+      storeOpen = moment(nowFormat+" 00:00", 'YYYY-MM-DD HH:mm').add(-2,'hours');
+      openFormatted = storeOpen.format('YYYY-MM-DD HH:mm'); 
+      storeCloses = now.add(1, 'day');
+      closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm'); 
+      return {open: openFormatted, closes:closesFormatted}
+    }else if(store.secondShift){
+      storeOpen = moment(nowFormat+" "+store.secondOpen, 'YYYY-MM-DD HH:mm').add(-2,'hours');
+      storeCloses = moment(nowFormat+" "+store.secondCloses, 'YYYY-MM-DD HH:mm');
+      if(store.closes < store.open){
+        storeCloses.add(1, 'day');
+      }
+      openFormatted = storeOpen.format('YYYY-MM-DD HH:mm'); 
+      closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm'); 
+      if(nowFormatWithHour>openFormatted && nowFormatWithHour<closesFormatted){
+        return {open: openFormatted, closes:closesFormatted}
+      }
     }
+    storeOpen = moment(nowFormat+" "+store.open, 'YYYY-MM-DD HH:mm').add(-2,'hours');
+    storeCloses = moment(nowFormat+" "+store.closes, 'YYYY-MM-DD HH:mm');
+    zeroHourFormatted = moment(nowFormat+" "+'00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm'); 
+    if(store.closes < store.open){
+      storeCloses.add(1, 'day');
+    }
+    openFormatted = storeOpen.format('YYYY-MM-DD HH:mm'); 
+    closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm'); 
+    if(nowFormatWithHour>openFormatted &&nowFormatWithHour<closesFormatted){
+      return {open: openFormatted, closes:closesFormatted}
+    }else if(nowFormatWithHour>zeroHourFormatted &&nowFormatWithHour<closesFormatted){
+      return{open: zeroHourFormatted, closes:closesFormatted}
+    }
+    return {open: now.format('YYYY-MM-DD HH:mm'), closes: now.add(1, 'day').format('YYYY-MM-DD HH:mm')}
+  }
+
+
+  printData(myOrder) {
+
   }
   setOrdersMemory(orders) {
     this.orders = orders;

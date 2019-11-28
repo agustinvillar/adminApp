@@ -1,4 +1,4 @@
-import { TableMovementsProvider } from './../../providers/tableMovements/tableMovements';
+import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
 import { Component } from '@angular/core';
@@ -13,6 +13,7 @@ import moment from 'moment';
 import { Store } from '../../models/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import Swal from 'sweetalert2';
+import { UserProvider } from '../../providers/user/user';
 /*
  Generated class for the LoginPage page.
 
@@ -33,19 +34,23 @@ export class TablesDetailPage {
     isBusy: false
   };
   checkAvailability = false;
-  tablesDetailForm : FormGroup;
-  tables : Array<Table>;
-  isBusyForValidation : boolean;
-  tablesCollectionFamily : Array<TableOpeningFamily>;
-  store:Store;
-  prevResto:Store;
+  tablesDetailForm: FormGroup;
+  tables: Array<Table>;
+  isBusyForValidation: boolean;
+  tablesCollectionFamily: Array<TableOpeningFamily>;
+  store: Store;
+  prevResto: Store;
+  pinMenu: boolean;
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
     public itemProvider: ItemProvider, public tableProvider: TableProvider,
     public storeProvider: StoreProvider,
-    public formBuilder: FormBuilder,public bookingProvider:BookingProvider,public commonCodeProvider:CommonCodeProvider, public tableMovementsProvider: TableMovementsProvider,
-    public events: Events, public loadingCtrl: LoadingController) {
-    
+    public formBuilder: FormBuilder, public bookingProvider: BookingProvider, public commonCodeProvider: CommonCodeProvider, public tableMovementsProvider: TableMovementsProvider,
+    public events: Events, public loadingCtrl: LoadingController, public userProvider: UserProvider) {
+    this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
     // set current editing table
     if (navParams.get('table')) {
       this.isEditing = true;
@@ -65,7 +70,7 @@ export class TablesDetailPage {
       tableCapacity: new FormControl(this.table.capacity, Validators.compose([Validators.pattern(numericPattern), Validators.required])),
     });
     this.isBusyForValidation = this.table.isBusy;
-    this.tablesCollectionFamily =  tableMovementsProvider.getFamilyInitiated();
+    this.tablesCollectionFamily = tableMovementsProvider.getFamilyInitiated();
     events.subscribe('LoadedAllTableMovements', (movements) => {
       this.tablesCollectionFamily = movements;
       events.unsubscribe('LoadedAllTableMovements');
@@ -75,7 +80,7 @@ export class TablesDetailPage {
     if (this.tablesDetailForm.valid) {
       this.table.numberId = parseInt(this.tablesDetailForm.controls.tableNumber.value);
       this.table.capacity = parseInt(this.tablesDetailForm.controls.tableCapacity.value);
-    } 
+    }
     else if (this.tablesDetailForm.controls.tableNumber.hasError('tableExists'))
       throw 'Número de mesa ya existe';
     else if (this.tablesDetailForm.controls.tableNumber.hasError('pattern'))
@@ -98,7 +103,7 @@ export class TablesDetailPage {
       return !this.tables || !this.tables.some(t => t.numberId == parseInt(control.value)) ? null : { 'tableExists': 'Table already exists' };
     };
   }
-  
+
 
   // handle form submit
   submit() {
@@ -118,26 +123,26 @@ export class TablesDetailPage {
         Swal.close();
       });
     }
-  if(this.tablesDetailForm.valid){
-    if (this.isEditing) {
-      if (this.checkAvailability){
-        //va a chequear la disponibilidad
+    if (this.tablesDetailForm.valid) {
+      if (this.isEditing) {
+        if (this.checkAvailability) {
+          //va a chequear la disponibilidad
+
+        }
+      } else {
+        let loading = this.loadingCtrl.create({
+          content: 'Actualizando restaurante por favor no cierre esta ventana ...'
+        });
+        this.events.subscribe("finishedBatch", () => {
+          this.events.unsubscribe("finishedBatch");
+          loading.dismiss();
+        });
+        this.storeProvider.addTable(this.table);
+        loading.present();
 
       }
-    } else {
-      let loading = this.loadingCtrl.create({
-        content: 'Actualizando restaurante por favor no cierre esta ventana ...'
-      });
-      this.events.subscribe("finishedBatch",()=>{
-        this.events.unsubscribe("finishedBatch");
-        loading.dismiss();
-      });
-      this.storeProvider.addTable(this.table);
-      loading.present();
-      this.bookingProvider.setIsEditing(this.prevResto, this.store,false);
+      this.nav.pop();
     }
-    this.nav.pop();
-  }
   }
 
   public verifyRestoAvailability() {

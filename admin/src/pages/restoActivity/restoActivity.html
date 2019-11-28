@@ -5,11 +5,11 @@
   Ionic pages and navigation.
 -->
 <ion-header color="primary">
-        <ion-navbar color="primary">
+        <ion-navbar  color="primary">
           <ion-row>
-           <ion-col col-5>
+           <ion-col col-5 *ngIf="!pinMenu" >
             <ion-buttons left>
-              <button ion-button icon-only (click)="openMenu()">
+              <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
                 <ion-icon name="menu"></ion-icon>
               </button>
             </ion-buttons>
@@ -97,7 +97,7 @@
 
   </div>
   <div class="menuRight">
-<div *ngIf="closedDay">
+<div *ngIf="closedDay && !searchingData">
     <div class="menuRightTop" *ngIf="selectedTable && selectedMovement && selectedTable.hasMovement">
 
       <div class="menuRightTopContent">
@@ -248,7 +248,7 @@
             </ion-item>
 
       </div>
-      <div *ngIf="!loadingOrders && (!selectedMovement.tableOpeningsDetails || selectedMovement.tableOpeningsDetails.length==0)
+      <div *ngIf="!loadingOrders && (!selectedOrderArray || selectedOrderArray.length==0)
        ">
           <ion-item>
               <span ion-text color="primary">No hay ordenes aun</span> 
@@ -325,5 +325,9 @@
     <div  *ngIf="!closedDay">
         <h2>El resto esta cerrado!</h2>
     </div>
+    <div class="searchingTable && selectedTable && selectedTable.hasMovement" *ngIf="searchingData">
+      <h2>Actualizando...</h2>
+      <ion-spinner name="crescent"></ion-spinner>
+  </div>
   </div>
 </ion-content>

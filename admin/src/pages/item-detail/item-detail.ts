@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { NavController, NavParams, Navbar } from 'ionic-angular';
+import { NavController, NavParams, Navbar, Events } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import { ItemProvider } from "../../providers/item/item";
 import { StoreProvider } from "../../providers/store/store";
@@ -11,6 +11,8 @@ import { Promotion } from '../../models/promotion';
 import { CategoriesPage } from '../categories/categories';
 import Swal from 'sweetalert2';
 import moment from 'moment';
+import { IonicSelectableComponent } from 'ionic-selectable';
+import { UserProvider } from '../../providers/user/user';
 
 @Component({
   selector: 'page-item-detail',
@@ -34,9 +36,16 @@ export class ItemDetailPage {
   onlyNumbers: RegExp = /^[0-9]+$/;
 
   totalCategories: Array<NewCategory>;
+  pinMenu: boolean;
 
   constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
-    public itemProvider: ItemProvider, public storeProvider: StoreProvider) {
+    public itemProvider: ItemProvider, public storeProvider: StoreProvider,
+    public events:Events, public userProvider:UserProvider) {
+      this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
+
     // define form validator
     this.itemForm = formBuilder.group({
       name: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
@@ -72,10 +81,20 @@ export class ItemDetailPage {
         this.isFromCategoryCreated = true;
         this.item.category = this.categoryStore.name;
       }
-      else{
-         this.categoryStore = this.storeProvider.defaultcategoryStore;
+      else {
+        this.categoryStore = this.storeProvider.defaultcategoryStore;
       }
       this.totalCategories = navParams.get('categorys');
+      this.totalCategories.sort(function(a, b) {
+        if (a.name > b.name) {
+          return 1;
+        }
+        if (a.name < b.name) {
+          return -1;
+        }
+        return 0;
+      });
+      console.log('totalCategories', this.totalCategories);
     }
 
     if (this.isEditing || this.isFromCategoryCreated) {
@@ -91,27 +110,27 @@ export class ItemDetailPage {
         title: '¡Atención!',
         html: '<div class="swalButtonContainer">'
           + '<h6>Si regresa los cambios no se guardarán.</h6>'
-          + '<button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' 
+          + '<button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">'
           + 'Confirmar' + '</button>'
-          + '<button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' 
+          + '<button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">'
           + 'Cancelar' + '</button>'
           + '</div>'
-          ,
+        ,
         showCancelButton: false,
         showConfirmButton: false,
       });
 
       let btn = document.getElementById("btnGiveOptionsAccept");
-      btn.addEventListener("click", (e: Event) => {    
+      btn.addEventListener("click", (e: Event) => {
         if (this.isEditing) {
-          this.nav.setRoot( CategoriesPage )
+          this.nav.setRoot(CategoriesPage)
         } else {
           this.nav.pop();
-        }   
+        }
         Swal.close();
       });
       let btn2 = document.getElementById("btnGiveOptionsCancel");
-      btn2.addEventListener("click", (e: Event) =>{
+      btn2.addEventListener("click", (e: Event) => {
         Swal.close();
       });
     };
@@ -164,8 +183,8 @@ export class ItemDetailPage {
       if (!controls.category.valid)
         throw 'Ingrese una categoria';
     }
-    else{
-      this.item.sizes.forEach(function (size, i, array) {
+    else {
+      this.item.sizes.forEach(function(size, i, array) {
 
         //Removes the item if is empty
         if (!size.name && !size.price) {
@@ -179,7 +198,7 @@ export class ItemDetailPage {
         }
 
       }.bind(this));
-      this.item.variations.forEach(function (variation, i, array) {
+      this.item.variations.forEach(function(variation, i, array) {
 
         //Removes the item if is empty
         if (!variation.name && !variation.price) {
@@ -193,7 +212,7 @@ export class ItemDetailPage {
         }
 
       }.bind(this));
-      this.item.promotions.forEach(function (promo, i, array) {
+      this.item.promotions.forEach(function(promo, i, array) {
         this.validatePromo(promo);
       }.bind(this));
     }
@@ -244,17 +263,49 @@ export class ItemDetailPage {
     // update current item
     let updateCategoryCount = false;
     if (this.isEditing) {
-      if(this.itemForm.valid){
+      if (this.itemForm.valid) {
         let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
-        let a = moment(this.item.priceModifiedHour,'YYYY-MM-DD HH:mm:ss a');
+        let a = moment(this.item.priceModifiedHour, 'YYYY-MM-DD HH:mm:ss a');
         let b = moment(timenow, 'YYYY-MM-DD HH:mm:ss a');
         let timedif = moment.utc(a).diff(b, 'hours');
-        if(this.itemFb.price != this.item.price){
-          if(this.item.priceModifiedHour){
-            if(timedif < -3){
+        if (this.itemFb.price != this.item.price) {
+          if (this.item.priceModifiedHour) {
+            if (timedif < -3) {
               Swal({
                 title: '¿Estas seguro de que el precio ingresado correctos?',
                 html:
+                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
+                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+
+                showCancelButton: false,
+                showConfirmButton: false,
+              });
+              let btn = document.getElementById("btnGiveOptionsAccept");
+              btn.addEventListener("click", (e: Event) => {
+                this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
+                this.itemProvider.update(this.item.id, this.item, this.priceModifiedHour);
+                updateCategoryCount = true;
+                Swal.close();
+              });
+              let btn2 = document.getElementById("btnGiveOptionsCancel");
+              btn2.addEventListener("click", (e: Event) => {
+                Swal.close();
+              });
+            }
+            else {
+              Swal({
+                title: 'Eror al Editar Plato',
+                html: 'Debe esperar al menos 3 horas antes de volver a editar el precio del plato',
+                showCancelButton: false,
+                showConfirmButton: true
+              })
+              this.item.price = this.itemFb.price;
+            }
+          }
+          else {
+            Swal({
+              title: '¿Estas seguro de que los cambios que ingresaste son correctos?',
+              html:
                 '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
                 '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
 
@@ -269,44 +320,12 @@ export class ItemDetailPage {
               Swal.close();
             });
             let btn2 = document.getElementById("btnGiveOptionsCancel");
-            btn2.addEventListener("click", (e: Event) =>{
+            btn2.addEventListener("click", (e: Event) => {
               Swal.close();
             });
-            }
-            else{
-              Swal({
-                title: 'Eror al Editar Plato',
-                html: 'Debe esperar al menos 3 horas antes de volver a editar el precio del plato',
-                showCancelButton: false,
-                showConfirmButton: true
-              })
-              this.item.price = this.itemFb.price;
-            }
-          }
-          else{
-            Swal({
-              title: '¿Estas seguro de que los cambios que ingresaste son correctos?',
-              html:
-              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
-              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
-
-            showCancelButton: false,
-            showConfirmButton: false,
-          });
-          let btn = document.getElementById("btnGiveOptionsAccept");
-          btn.addEventListener("click", (e: Event) => {
-            this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
-            this.itemProvider.update(this.item.id, this.item, this.priceModifiedHour);
-            updateCategoryCount = true;
-            Swal.close();
-          });
-          let btn2 = document.getElementById("btnGiveOptionsCancel");
-          btn2.addEventListener("click", (e: Event) =>{
-            Swal.close();
-          });
           }
         }
-        else{
+        else {
           this.itemProvider.updateWithoutTime(this.item.id, this.item);
           updateCategoryCount = true;
         }
@@ -314,9 +333,10 @@ export class ItemDetailPage {
 
     } else {
       if (!this.isFromCategoryCreated) {
-        if(this.itemForm.valid){
-          let catAux = this.getCategoryPhotoByName(this.item.category);
-          this.categoryStore.name = this.item.category;
+        if (this.itemForm.valid) {
+          let catname: any = this.item.category;
+          let catAux = this.getCategoryPhotoByName(catname.name);
+          this.categoryStore.name = catname.name;
           this.categoryStore.itemCount = 1;
           this.categoryStore.itemActiveCount = this.item.isActive ? 1 : 0;
           this.categoryStore.categoryId = catAux.id;
@@ -330,14 +350,14 @@ export class ItemDetailPage {
         }
       }
       else {
-        if(this.itemForm.valid){
+        if (this.itemForm.valid) {
           this.item.categoryId = this.categoryStore.categoryId;
           this.itemProvider.add(this.item);
           updateCategoryCount = true;
         }
       }
     }
-    if (updateCategoryCount) {      
+    if (updateCategoryCount) {
       this.updateCategoryStoreItemCount();
       this.nav.pop();
     }
@@ -380,10 +400,13 @@ export class ItemDetailPage {
   removeOption(index) {
     this.item.variations.splice(index, 1);
   }
-
+  categoryChange(event: {
+    component: IonicSelectableComponent,
+    value: any
+  }) { }
   getCategoryPhotoByName(catName) {
     let resultAux = this.totalCategories[0];
-    this.totalCategories.forEach(function (value) {
+    this.totalCategories.forEach(function(value) {
       if (value.name == catName) {
         resultAux = value;
       }
@@ -406,12 +429,12 @@ export class ItemDetailPage {
   updateCategoryStoreItemCount() {
     let store = this.storeProvider.getCurrent();
     let category_id = this.item.categoryId;
-    let categories = store.categoryStore.filter(function(cat){
+    let categories = store.categoryStore.filter(function(cat) {
       return cat.categoryId == category_id;
     });
     categories.forEach(category => {
       this.itemProvider.findByCategory(category.categoryId, store.id).subscribe(items => {
-        let activeItems = items.filter(function(item){
+        let activeItems = items.filter(function(item) {
           return item.isActive;
         });
         category.itemCount = items.length;
