@@ -21,87 +21,91 @@
     </ion-row> 
   </ion-navbar>
 </ion-header>
-<ion-content padding>
+<ion-content>
+  <div class="extrasMenuSticky">
+    <ion-segment [(ngModel)]="extraTab" (ionChange)="filterExtras()">
+      <ion-segment-button value="Mesa">
+        Mesa
+      </ion-segment-button>
+      <ion-segment-button value="TakeAway">
+        Take Away
+      </ion-segment-button>
+    </ion-segment >
+  </div>
+  <div *ngIf="extras.length!=0">
+    <mat-card>
+      <ion-list class="list-full-border" *ngFor="let extra of extrasMostrar, let i = index">
+        <ion-grid item-content style="padding: 0px" style="text-align:left;">
+          <ion-row>
 
-<div *ngIf="extras.length!=0">
-  <mat-card>
-    <ion-list class="list-full-border" *ngFor="let extra of extrasMostrar, let i = index">
+            <ion-col style="max-width:6%;" item-left>
+              <ion-checkbox [(ngModel)]="extra.checked"></ion-checkbox>
+            </ion-col>
+            <ion-col item-left class="extraName">{{extra.name}}</ion-col>
+            <ion-col item-left>
+
+              <ion-icon *ngIf="extra.checked" (click)="minus(i)"
+                class="text-2x icon icon-md icon-md-primary ion-ios-remove-circle-outline item-icon" color="primary"
+                name="ios-remove-circle-outline" role="img" aria-label="remove circle-outline"
+                ng-reflect-color="primary" ng-reflect-name="ios-remove-circle-outline"></ion-icon>
+
+              <mat-form-field *ngIf="extra.checked">
+                <input matInput placeholder="Precio" type="text" class="example-right-align" [(ngModel)]="extra.price"
+                  disabled="{{!extra.checked}}" (keypress)='numberOnly($event)' (blur)='formatNumber($event, i)'>
+                <span matPrefix style='margin-right: 10px;'>$</span>
+              </mat-form-field>
+
+              <mat-form-field *ngIf="!extra.checked" style="margin-left: 26px">
+                <input matInput placeholder="Precio" type="text" class="example-right-align" [(ngModel)]="extra.price"
+                  disabled="{{!extra.checked}}" (keypress)='numberOnly($event)' (blur)='formatNumber($event, i)'>
+                <span matPrefix style='margin-right: 10px;'>$</span>
+              </mat-form-field>
+
+              <ion-icon *ngIf="extra.checked" (click)='plus(i)'
+                class="text-2x icon icon-md icon-md-primary ion-ios-add-circle-outline item-icon" color="primary"
+                name="ios-add-circle-outline" role="img" aria-label="add circle-outline" ng-reflect-color="primary"
+                ng-reflect-name="ios-add-circle-outline"> </ion-icon>
+
+            </ion-col>
+          </ion-row>                    
+        </ion-grid>
+      </ion-list>
       <ion-grid item-content style="padding: 0px" style="text-align:left;">
-        <ion-row>
-
-          <ion-col style="max-width:6%;" item-left>
-            <ion-checkbox [(ngModel)]="extra.checked"></ion-checkbox>
+        <ion-row>        
+          <ion-col col-lg-6 col-12>
+            <ion-list class="list-no-border list-form">
+              <ion-list-header>
+                Mis extras
+              </ion-list-header>
+    
+              <ion-item *ngFor="let customExtra of filteredCustomExtras, let i = index">
+                <ion-grid no-padding>
+                  <ion-row>
+                    <ion-col col-5>
+                      <ion-item>
+                        <ion-input type="text" [(ngModel)]="customExtra.name" placeholder="Nombre"></ion-input>
+                      </ion-item>
+                    </ion-col>
+                    <ion-col col-5>
+                      <ion-item>
+                        <ion-input type="number" [(ngModel)]="customExtra.price" placeholder="Precio"></ion-input>
+                      </ion-item>
+                    </ion-col>
+                    <ion-col col-2>
+                      <button ion-button no-margin color="danger" (click)="removeOption(i)">
+                        <ion-icon name="close" color="white"></ion-icon>
+                      </button>
+                    </ion-col>
+                  </ion-row>
+                </ion-grid>
+              </ion-item>
+            </ion-list>
+            <button ion-button no-margin color="primary" (click)="addOption()">
+              <ion-icon name="add" color="white"></ion-icon>
+            </button>
           </ion-col>
-          <ion-col item-left class="extraName">{{extra.name}}</ion-col>
-          <ion-col item-left>
-
-            <ion-icon *ngIf="extra.checked" (click)="minus(i)"
-              class="text-2x icon icon-md icon-md-primary ion-ios-remove-circle-outline item-icon" color="primary"
-              name="ios-remove-circle-outline" role="img" aria-label="remove circle-outline"
-              ng-reflect-color="primary" ng-reflect-name="ios-remove-circle-outline"></ion-icon>
-
-            <mat-form-field *ngIf="extra.checked">
-              <input matInput placeholder="Precio" type="text" class="example-right-align" [(ngModel)]="extra.price"
-                disabled="{{!extra.checked}}" (keypress)='numberOnly($event)' (blur)='formatNumber($event, i)'>
-              <span matPrefix style='margin-right: 10px;'>$</span>
-            </mat-form-field>
-
-            <mat-form-field *ngIf="!extra.checked" style="margin-left: 26px">
-              <input matInput placeholder="Precio" type="text" class="example-right-align" [(ngModel)]="extra.price"
-                disabled="{{!extra.checked}}" (keypress)='numberOnly($event)' (blur)='formatNumber($event, i)'>
-              <span matPrefix style='margin-right: 10px;'>$</span>
-            </mat-form-field>
-
-            <ion-icon *ngIf="extra.checked" (click)='plus(i)'
-              class="text-2x icon icon-md icon-md-primary ion-ios-add-circle-outline item-icon" color="primary"
-              name="ios-add-circle-outline" role="img" aria-label="add circle-outline" ng-reflect-color="primary"
-              ng-reflect-name="ios-add-circle-outline"> </ion-icon>
-
-          </ion-col>
-        </ion-row>                    
+        </ion-row>
       </ion-grid>
-    </ion-list>
-    <ion-grid item-content style="padding: 0px" style="text-align:left;">
-      <ion-row>        
-        <ion-col col-lg-6 col-12>
-          <ion-list class="list-no-border list-form">
-            <ion-list-header>
-              Mis extras
-            </ion-list-header>
-  
-            <ion-item *ngFor="let customExtra of customExtras, let i = index">
-              <ion-grid no-padding>
-                <ion-row>
-                  <ion-col col-5>
-                    <ion-item>
-                      <ion-input type="text" [(ngModel)]="customExtra.name" placeholder="Nombre"></ion-input>
-                    </ion-item>
-                  </ion-col>
-                  <ion-col col-5>
-                    <ion-item>
-                      <ion-input type="number" [(ngModel)]="customExtra.price" placeholder="Precio"></ion-input>
-                    </ion-item>
-                  </ion-col>
-                  <ion-col col-2>
-                    <button ion-button no-margin color="danger" (click)="removeOption(i)">
-                      <ion-icon name="close" color="white"></ion-icon>
-                    </button>
-                  </ion-col>
-                </ion-row>
-              </ion-grid>
-            </ion-item>
-          </ion-list>
-          <button ion-button no-margin color="primary" (click)="addOption()">
-            <ion-icon name="add" color="white"></ion-icon>
-          </button>
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-  </mat-card>
-</div>
-<!-- <ion-fab right bottom style="margin-bottom: 80px; margin-right: 23px; position: absolute;">
-  <button ion-fab color="primary" (click)="true">
-    <ion-icon name="add"></ion-icon>
-  </button>
-</ion-fab> -->
+    </mat-card>
+  </div>
 </ion-content>
