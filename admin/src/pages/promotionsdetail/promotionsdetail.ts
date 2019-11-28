@@ -14,6 +14,7 @@ import * as Enums from '../../app/enums';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { UserProvider } from '../../providers/user/user';
+import { ClosedDay } from '../../models/closedDay';
 /**
  * Generated class for the PromotionsdetailPage page.
  *
