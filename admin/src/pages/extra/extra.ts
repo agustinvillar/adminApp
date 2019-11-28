@@ -23,8 +23,8 @@ export class ExtraPage {
   extras: Array<Extra>;
   storeExtras: Array<Extra>;
   customExtras: Array<Extra>;
-  filteredStoreExtras: Array<Extra>;
-  filteredCustomExtras: Array<Extra>;
+  customExtrasTable: Array<Extra>;
+  customExtrasTA: Array<Extra>;
   restaurant: Store;
   extrasMostrar: Array<Extra>;
   isChecked: boolean = false;
@@ -38,20 +38,23 @@ export class ExtraPage {
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });  
+    this.extraTab = 'Mesa';
 
     this.restaurant = this.storeProvider.getCurrent();
     this.extras = [];
     this.extrasMostrar = [];
     this.storeExtras = [];
     this.customExtras = [];
+    this.customExtrasTable = [];
+    this.customExtrasTA = [];
     if (this.restaurant.extras !== undefined) {
       this.restaurant.extras.forEach((extra) => (
         extra.custom === true ? this.customExtras : this.storeExtras).push(extra)
       );
+      this.customExtras.forEach((customExtra) => (
+        customExtra.type === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).push(customExtra)
+      );    
     }
-
-    this.extraTab = 'Mesa';
-    this.filterExtras();
 
     extraProvider.all().subscribe(snapshot => {
       this.extras = snapshot;
@@ -62,10 +65,13 @@ export class ExtraPage {
   }
   submit() {
     try {
+      this.customExtras = [...this.customExtrasTable, ...this.customExtrasTA];
       this.validate();
-      // this.saveChecked();
-      // this.restaurant.extras = this.storeExtras;
-      // this.storeProvider.updateExtras(this.restaurant);
+      this.saveChecked();
+      this.restaurant.extras = this.storeExtras;
+      this.storeProvider.updateExtras(this.restaurant).then(() => {
+        this.createAlertSucess();
+      });
     } catch (error) {
       this.alert(error);
     }
@@ -74,7 +80,7 @@ export class ExtraPage {
     this.extrasMostrar = this.extras.map(item => ({ ...item }));
     if (this.extrasMostrar.length > this.storeExtras.length) {
       for (let extra of this.extrasMostrar) {
-        for (let extra2 of this.filteredStoreExtras) {
+        for (let extra2 of this.storeExtras) {
           if (extra.name == extra2.name) {
             extra.checked = extra2.checked;
             extra.price = extra2.price;
@@ -82,7 +88,7 @@ export class ExtraPage {
         }
       }
     } else {
-      this.extrasMostrar = this.filteredStoreExtras;
+      this.extrasMostrar = this.storeExtras;
     }
   }
   saveChecked() {
@@ -90,8 +96,7 @@ export class ExtraPage {
     for (let extra of this.extrasMostrar) {
       if (extra.checked) { extras.push(extra); }
     }
-    this.storeExtras = [...extras, ...this.customExtras];
-    this.createAlertSucess();
+    this.storeExtras = [...extras, ...this.customExtras];    
   }
 
   createAlertSucess() {
@@ -115,7 +120,6 @@ export class ExtraPage {
     return new RegExp(/[0-9]/).test(event.key);
   }
   validate() {
-    console.log(this.customExtras, this.storeExtras)
     let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
     if (invalidNames.length > 0)
       throw 'Por favor ingrese un nombre de extra correcto.';
@@ -157,32 +161,23 @@ export class ExtraPage {
 
   // add item variation
   addOption() {
-    this.filteredCustomExtras.push({
+    let option = {
       custom: true,
       checked: true,
       name: undefined,
       price: undefined,
       type: this.extraTab
-    });
+    };
+    (this.extraTab === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).push(option);
   }
 
   // remove variation from list
   removeOption(index) {   
-    this.filteredCustomExtras.splice(index, 1);
+    (this.extraTab === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).splice(index, 1);
   }
 
   openMenu() {
     this.menu.open();
-  }
-
-  filterExtras() {    
-    this.filteredStoreExtras = this.storeExtras.filter(extra => {
-      return (extra.type === this.extraTab);
-    });
-    this.filteredCustomExtras = this.customExtras.filter(extra => {
-      return (extra.type === this.extraTab);
-    });
-    this.includeChecked();
   }
 
 }

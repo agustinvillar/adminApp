@@ -3,10 +3,6 @@ page-extras{
     text-transform: capitalize;
   }
 }
-.extrasMenuSticky{
-  position: sticky; 
-  top:0; 
-  z-index: 5; 
-  background-color: white; 
-  margin-top:0%;
+mat-form-field {
+  width: 50%;
 }
