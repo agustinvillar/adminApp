@@ -261,10 +261,9 @@ export class RestoActivityPage {
     let table = this.selectedTable;
     let time = moment(date, "HH:mm").format('HH:mm');
     this.generalProvider.getServerIncremental().then(incremental => {
-        if(!open){
+        if(open){
           this.storeProvider.tableBusyTransactionTrasaction(this.store,table.numberId,open).then(res => {
             loader.dismiss();
-            
             let toast = this.toastCtrl.create({
               message: 'Cambios Guardados!',
               duration: 3000,
@@ -292,7 +291,7 @@ export class RestoActivityPage {
           if(this.selectedMovement!=null){
             day = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm").format('YYYY-MM-DD HH:mm')
           }
-          this.storeProvider.tableBusyTransactionTrasaction(this.store,table.numberId,!open).then(res => {
+          this.storeProvider.tableBusyTransactionTrasaction(this.store,table.numberId,open).then(res => {
             loader.dismiss();
             let toast = this.toastCtrl.create({
               message: 'Cambios Guardados!',
@@ -355,7 +354,7 @@ export class RestoActivityPage {
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", (e: Event) => {
       //CLOSE TABLE AND CLOSE TABLE OPENING
-      this.openClose(true);
+      this.openClose(false);
       //LOG THAT THERE WAS A PAYMENT 
       Swal.close();
 
