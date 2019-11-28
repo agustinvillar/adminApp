@@ -14,6 +14,7 @@ import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 /*
  Generated class for the LoginPage page.
@@ -46,7 +47,7 @@ export class CategoryDetailPage {
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
     public itemProvider: ItemProvider,
     public storeProvider: StoreProvider, public formBuilder: FormBuilder, public events:Events,
-    public userProvider:UserProvider, public logProvider: LogProvider) {
+    public userProvider:UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider) {
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -73,13 +74,6 @@ export class CategoryDetailPage {
     try {
       this.validate();
     } catch (error) {
-      this.logProvider.addError({
-        error:error,
-        userId:this.userProvider.getCurrentUser().id,
-        page:"category details adminapp",
-        function:"submit L75",
-        object:null,
-      });
       Swal({
         type: 'info',
         title: 'Error',

@@ -9,6 +9,7 @@ import { mercadoPago } from '../../app/app.module';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 /*
   Generated class for the LoginPage page.
@@ -32,7 +33,7 @@ export class ExtraPage {
   constructor(public nav: NavController, public extraProvider: ExtraProvider,
     public storeProvider: StoreProvider, public settingProvider: SettingProvider,
     public menu: MenuController, public events: Events, public userProvider:UserProvider,
-    public logProvider: LogProvider) {
+    public logProvider: LogProvider, public generalProvider: GeneralProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -64,12 +65,32 @@ export class ExtraPage {
       this.restaurant.extras = this.storeExtras;
       this.storeProvider.updateExtras(this.restaurant);
     } catch (error) {
-      this.logProvider.addError({
-        error:error,
-        userId:this.userProvider.getCurrentUser().id,
-        page:"extra adminapp",
-        function:"submit L66",
-        object:null,
+      this.generalProvider.getServerIncremental().then(time =>{
+        this.logProvider.addError({
+          error: error,
+          date: time,
+          userId:this.userProvider.getCurrentUser().id,
+          page:"ExtraPage",
+          function:"submit L67",
+          module:"adminApp"
+        }).then(a =>{
+          this.generalProvider.logErrors().then(res =>{
+            if(res){
+              return true;
+            }
+            else{
+              return false;
+            }
+          });
+          this.generalProvider.sendErrorViaEmail().then(res =>{
+            if(res){
+              return true;
+            }
+            else{
+              return false;
+            }
+          });
+        });
       });
       this.alert(error);
     }

@@ -227,13 +227,6 @@ export class ItemDetailPage {
     try {
       price = Number(price);
     } catch (error) {
-      this.logProvider.addError({
-        error:error,
-        userId:this.userProvider.getCurrentUser().id,
-        page:"item-details",
-        function:"validatePrice L229",
-        object:null,
-      });
       return false;
     }
     return price >= 0
@@ -253,13 +246,6 @@ export class ItemDetailPage {
     try {
       this.valiidateForm();
     } catch (error) {
-      this.logProvider.addError({
-        error:error,
-        userId:this.userProvider.getCurrentUser().id,
-        page:"item-details",
-        function:"submit L255",
-        object:null,
-      });
       Swal({
         type: 'error',
         title: 'Error',

@@ -429,13 +429,6 @@ export class SettingPage {
     try {
       this.validateForm();
     } catch (error) {
-      this.logProvider.addError({
-        error:error,
-        userId:this.userProvider.getCurrentUser().id,
-        page:"setting",
-        function:"save L431",
-        object:null,
-      });
       Swal({
         type: 'error',
         title: 'Error',
@@ -466,12 +459,32 @@ export class SettingPage {
         });
       }
     } catch (error) {
-      this.logProvider.addError({
-        error:error,
-        userId:this.userProvider.getCurrentUser().id,
-        page:"setting",
-        function:"save L468",
-        object:null,
+      this.generalProvider.getServerIncremental().then(time =>{
+        this.logProvider.addError({
+          error: error,
+          date: time,
+          userId:this.userProvider.getCurrentUser().id,
+          page:"SettingPage",
+          function:"save L461",
+          module:"adminApp"
+        }).then(a =>{
+          this.generalProvider.logErrors().then(res =>{
+            if(res){
+              return true;
+            }
+            else{
+              return false;
+            }
+          });
+          this.generalProvider.sendErrorViaEmail().then(res =>{
+            if(res){
+              return true;
+            }
+            else{
+              return false;
+            }
+          });
+        });
       });
       Swal({
         type: 'error',

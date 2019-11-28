@@ -9,6 +9,7 @@ import { ModalOrderPage } from '../modal-order/modal-order';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 @Component({
   selector: 'page-search',
@@ -35,7 +36,7 @@ export class SearchPage {
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public tableMovementsProvider: TableMovementsProvider,
     public events: Events, public nav: NavController, public modalCtrl: ModalController, public menu: MenuController,
-    public userProvider:UserProvider, public logProvider: LogProvider) {
+    public userProvider:UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider) {
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -122,12 +123,32 @@ export class SearchPage {
       });
 
     } catch (error) {
-      this.logProvider.addError({
-        error:error,
-        userId:this.userProvider.getCurrentUser().id,
-        page:"search",
-        function:"search L124",
-        object:null,
+      this.generalProvider.getServerIncremental().then(time =>{
+        this.logProvider.addError({
+          error: error,
+          date: time,
+          userId:this.userProvider.getCurrentUser().id,
+          page:"SearchPage",
+          function:"search L125",
+          module:"adminApp"
+        }).then(a =>{
+          this.generalProvider.logErrors().then(res =>{
+            if(res){
+              return true;
+            }
+            else{
+              return false;
+            }
+          });
+          this.generalProvider.sendErrorViaEmail().then(res =>{
+            if(res){
+              return true;
+            }
+            else{
+              return false;
+            }
+          });
+        });
       });
       this.alert(error);
       this.waiting = false;

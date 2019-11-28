@@ -145,13 +145,6 @@ export class PromotionsdetailPage {
     try {
       this.validateForm();
     } catch (error) {
-      this.logProvider.addError({
-        error:error,
-        userId:this.userProvider.getCurrentUser().id,
-        page:"promotionsdetail",
-        function:"submit L148",
-        object:null,
-      });
       Swal({
         type: 'info',
         title: 'Error',

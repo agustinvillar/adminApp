@@ -4,6 +4,7 @@ import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { SettingProvider } from '../../setting/setting';
+import { LogProvider } from '../../log/log';
 /*
   Generated class for the ChatProvider provider.
 
@@ -14,9 +15,11 @@ import { SettingProvider } from '../../setting/setting';
 export class GeneralProvider {
   private testingEnvironment;
   private dontShowServerDate = false;
+  private error: any;
 
 
-  constructor(private http: HttpClient, public events: Events, public settingsProvider: SettingProvider) {
+  constructor(private http: HttpClient, public events: Events, public settingsProvider: SettingProvider,
+    public logProvider: LogProvider) {
     this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
   }
 
@@ -32,6 +35,47 @@ export class GeneralProvider {
         });
       }
     });
+  }
+
+  sendErrorViaEmail(){
+    this.logProvider.getLastError().then(err =>{
+      this.error = err;
+    });
+    if(this.testingEnvironment == false){
+      const body = {
+          "To" : [],
+          "CC" : [],
+          "CCO" : [],
+          "Title" : "Error en " + this.error.function + "Pagina " + this.error.page,
+          "Body" : "",
+          "IsHtml" : false,
+          "DisplayName" : ""
+      }
+      const options = {
+        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+      };
+      return this.http.post('https://francisgerman.club/api/Messaging/Email', body, options).toPromise();
+    }
+  }
+
+  logErrors() {
+    this.logProvider.getLastError().then(err => {
+      this.error = err;
+    })
+    if (this.testingEnvironment == false) {
+      const body = {
+        Errores: this.error
+      }
+      const options = {
+        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+      };
+      return this.http.post('https://francisgerman.club/api/Utils/ErrorLog', body, options).toPromise();
+    }
+    else{
+      return new Promise((resolve, reject) =>{
+        return resolve();
+      })
+    }
   }
 
   getServerTime() {

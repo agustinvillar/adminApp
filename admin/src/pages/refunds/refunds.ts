@@ -7,6 +7,7 @@ import Swal from 'sweetalert2'
 import moment from 'moment';
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 @Component({
   selector: 'page-refunds',
@@ -21,7 +22,7 @@ export class RefundsPage {
 
   constructor(public navCtrl: NavController, public navParams: NavParams, private paymentProvider: PaymentProvider,
     private loading: LoadingProvider, private menu: MenuController,public events:Events, public userProvider:UserProvider,
-    public logProvider: LogProvider) {
+    public logProvider: LogProvider, public generalProvider: GeneralProvider) {
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -32,14 +33,33 @@ export class RefundsPage {
     this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
       this.payments = payments;
     }).catch(error => {
-      this.logProvider.addError({
-        error:error,
-        userId:this.userProvider.getCurrentUser().id,
-        page:"refunds",
-        function:"constructor L39",
-        object:null,
+      this.generalProvider.getServerIncremental().then(time =>{
+        this.logProvider.addError({
+          error: error,
+          date: time,
+          userId:this.userProvider.getCurrentUser().id,
+          page:"RefundsPage",
+          function:"constructor L35",
+          module:"adminApp"
+        }).then(a =>{
+          this.generalProvider.logErrors().then(res =>{
+            if(res){
+              return true;
+            }
+            else{
+              return false;
+            }
+          });
+          this.generalProvider.sendErrorViaEmail().then(res =>{
+            if(res){
+              return true;
+            }
+            else{
+              return false;
+            }
+          });
+        });
       });
-      console.log(error);
     });
   }
 
@@ -57,12 +77,32 @@ export class RefundsPage {
       });
       this.loading.dismiss();
     }).catch(error => {
-      this.logProvider.addError({
-        error:error,
-        userId:this.userProvider.getCurrentUser().id,
-        page:"refunds",
-        function:"showItems L59",
-        object:null,
+      this.generalProvider.getServerIncremental().then(time =>{
+        this.logProvider.addError({
+          error: error,
+          date: time,
+          userId:this.userProvider.getCurrentUser().id,
+          page:"RefundsPage",
+          function:"showItems L79",
+          module:"adminApp"
+        }).then(a =>{
+          this.generalProvider.logErrors().then(res =>{
+            if(res){
+              return true;
+            }
+            else{
+              return false;
+            }
+          });
+          this.generalProvider.sendErrorViaEmail().then(res =>{
+            if(res){
+              return true;
+            }
+            else{
+              return false;
+            }
+          });
+        });
       });
       this.loading.dismiss();
       console.error(error);
@@ -96,22 +136,61 @@ export class RefundsPage {
           Swal({ title: 'La devolucion se ha generado correctamente.', type: 'success', showConfirmButton: true });
           this.payments = payments;
         }).catch(error => {
-          this.logProvider.addError({
-            error:error,
-            userId:this.userProvider.getCurrentUser().id,
-            page:"refunds",
-            function:"refund L98",
-            object:null,
+          this.generalProvider.getServerIncremental().then(time =>{
+            this.logProvider.addError({
+              error: error,
+              date: time,
+              userId:this.userProvider.getCurrentUser().id,
+              page:"RefundsPage",
+              function:"refund L138",
+              module:"adminApp"
+            }).then(a =>{
+              this.generalProvider.logErrors().then(res =>{
+                if(res){
+                  return true;
+                }
+                else{
+                  return false;
+                }
+              });
+              this.generalProvider.sendErrorViaEmail().then(res =>{
+                if(res){
+                  return true;
+                }
+                else{
+                  return false;
+                }
+              });
+            });
           });
-          console.log(error);
         });
       }).catch(error => {
-        this.logProvider.addError({
-          error:error,
-          userId:this.userProvider.getCurrentUser().id,
-          page:"refunds",
-          function:"refund L108",
-          object:null,
+        this.generalProvider.getServerIncremental().then(time =>{
+          this.logProvider.addError({
+            error: error,
+            date: time,
+            userId:this.userProvider.getCurrentUser().id,
+            page:"RefundsPage",
+            function:"refund L167",
+            module:"adminApp"
+          }).then(a =>{
+            this.generalProvider.logErrors().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+            this.generalProvider.sendErrorViaEmail().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+          });
         });
         this.loading.dismiss();
         Swal({ title: 'No se ha generado la devolucion.', type: 'warning', showConfirmButton: true });

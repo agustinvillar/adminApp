@@ -67,13 +67,33 @@ export class UserProvider {
         this.initProviders(authData);
         observer.next();
       }).catch(error => {
-        this.logProvider.addError({
-          error:error,
-          userId:this.getCurrentUser().id,
-          page:"user",
-          function:"login L69",
-          object:null,
-        })
+        this.generalProvider.getServerIncremental().then(time =>{
+          this.logProvider.addError({
+            error: error,
+            date: time,
+            userId:this.getCurrentUser().id,
+            page:"UserProvider",
+            function:"login L69",
+            module:"adminApp"
+          }).then(a =>{
+            this.generalProvider.logErrors().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+            this.generalProvider.sendErrorViaEmail().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+          });
+        });
         observer.error(error);
       });
     });
@@ -104,13 +124,33 @@ export class UserProvider {
         this.authUser = this.loggedIn;
         return resolve();
       }).catch(error => {
-        this.logProvider.addError({
-          error:error,
-          userId:this.getCurrentUser().id,
-          page:"user",
-          function:"registerUser L106",
-          object:null,
-        })
+        this.generalProvider.getServerIncremental().then(time =>{
+          this.logProvider.addError({
+            error: error,
+            date: time,
+            userId:this.getCurrentUser().id,
+            page:"UserProvider",
+            function:"registerUser L126",
+            module:"adminApp"
+          }).then(a =>{
+            this.generalProvider.logErrors().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+            this.generalProvider.sendErrorViaEmail().then(res =>{
+              if(res){
+                return true;
+              }
+              else{
+                return false;
+              }
+            });
+          });
+        });
         return reject(error);
       });
     });

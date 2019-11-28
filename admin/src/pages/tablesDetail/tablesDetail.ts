@@ -111,13 +111,6 @@ export class TablesDetailPage {
     try {
       this.validateForm();
     } catch (error) {
-      this.logProvider.addError({
-        error:error,
-        userId:this.userProvider.getCurrentUser().id,
-        page:"tableDetail",
-        function:"submit L118",
-        object:null,
-      });
       Swal({
         type: 'error',
         title: 'Error',

@@ -166,12 +166,32 @@ export class OrderPage {
             this.emptyPrep = value.source.children.length == 0;
             loader.dismiss();
           }).catch(error => {
-            this.logProvider.addError({
-              error:error,
-              userId:this.userProvider.getCurrentUser().id,
-              page:"order",
-              function:"init L162",
-              object:null,
+            this.generalProvider.getServerIncremental().then(time =>{
+              this.logProvider.addError({
+                error: error,
+                date: time,
+                userId:this.userProvider.getCurrentUser().id,
+                page:"OrderPage",
+                function:"init L168",
+                module:"adminApp"
+              }).then(a =>{
+                this.generalProvider.logErrors().then(res =>{
+                  if(res){
+                    return true;
+                  }
+                  else{
+                    return false;
+                  }
+                });
+                this.generalProvider.sendErrorViaEmail().then(res =>{
+                  if(res){
+                    return true;
+                  }
+                  else{
+                    return false;
+                  }
+                });
+              });
             });
             swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
             loader.dismiss();
