@@ -112,7 +112,7 @@ export class ModalBookingPage {
       });
       let btn2 = document.getElementById("btnGiveOptionsCancel");
       btn2.addEventListener("click", (e: Event) => {
-        this.storeProvider.cancelBookingTransaction(date,booking.guestNumber,this.store).then( res=> {
+        this.storeProvider.cancelBookingTransaction(date,booking.guestNumber,this.store.id).then( res=> {
           booking.bookingState = status;
           this.bookingProvider.cancelBooking(booking.id).then(() => {
             this.events.publish("bookManualCancel", booking);

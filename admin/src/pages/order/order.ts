@@ -14,6 +14,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
+import { Subscription } from 'rxjs';
 
 
 /*
@@ -54,8 +55,7 @@ export class OrderPage {
   badgeTo: number = 0;
   badgeBook: number = 0;
   pinMenu: boolean;
-  loader: Loading;
-
+  subscription:Subscription;
 
   constructor(public nav: NavController, public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
@@ -98,6 +98,11 @@ export class OrderPage {
     }
   }
 
+  ionViewWillLeave() {
+    this.subscription.unsubscribe();
+    this.subscription = null;
+  }
+
   init() {
     this.generateSortedOrderListsResto();
     this.subscribeToUpdated();
@@ -108,12 +113,13 @@ export class OrderPage {
     this.emptyAcept = this.filteredOrderListAcept.length == 0;
     this.emptyServTA = this.filteredOrderListServTA.length == 0;
     this.emptyCancTA = this.filteredOrderListCancTA.length == 0;
-
-    this.dragulaService.dropModel().subscribe((value) => {
-      this.loader = this.loadingCtrl.create({
+    let loader = null;
+    this.subscription = null;
+    this.subscription = this.dragulaService.dropModel().subscribe((value) => {
+      loader = this.loadingCtrl.create({
         content: 'moviendo order...',
       });
-      this.loader.present();
+      loader.present();
       this.generalProvider.getServerIncremental().then(inc => {
         let id = value.item.id;
         this.emptyPrep = false;
@@ -121,44 +127,44 @@ export class OrderPage {
         if (value.target.id == "Prep") {
           this.orderProvider.updateStatus(id, 'preparando', inc);
           this.emptyPrep = false;
-          this.loader.dismiss();
+          loader.dismiss();
         }
         if (value.target.id == "Serv") {
           this.orderProvider.updateStatus(id, 'servido', inc);
           this.emptyServe = false;
           this.emptyPrep = value.source.children.length == 0;
-          this.loader.dismiss();
+          loader.dismiss();
         }
         if (value.target.id == "Canc") {
           this.orderProvider.updateStatus(id, 'cancelado', inc);
           this.emptyCanc = false;
           this.emptyPrep = value.source.children.length == 0;
-          this.loader.dismiss();
+          loader.dismiss();
         }
         if (value.target.id == "Pron") {
           this.orderProvider.updateStatus(id, 'pronto', inc);
           this.emptyPron = false;
           this.emptyPrep = value.source.children.length == 0;
-          this.loader.dismiss();
+          loader.dismiss();
         }
         if (value.target.id == "Acept") {
           this.orderProvider.updateStatus(id, 'aceptado', inc);
           this.emptyAcept = false;
           this.emptyPrep = value.source.children.length == 0;
-          this.loader.dismiss();
+          loader.dismiss();
         }
         if (value.target.id == "ServTA") {
           this.orderProvider.updateStatus(id, 'servido', inc);
           this.emptyServTA = false;
           this.emptyPrep = value.source.children.length == 0;
-          this.loader.dismiss();
+          loader.dismiss();
         }
         if (value.target.id == "CancTA") {
           this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
             this.orderProvider.updateStatus(id, 'cancelado', inc);
             this.emptyCancTA = false;
             this.emptyPrep = value.source.children.length == 0;
-            this.loader.dismiss();
+            loader.dismiss();
           }).catch(error => {
             this.logProvider.addError({
               error:error,
@@ -168,7 +174,7 @@ export class OrderPage {
               object:null,
             });
             swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
-            this.loader.dismiss();
+            loader.dismiss();
           });
         }
       });

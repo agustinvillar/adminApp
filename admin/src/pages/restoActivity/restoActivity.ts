@@ -94,7 +94,6 @@ export class RestoActivityPage {
       this.events.unsubscribe('GotStore');
       this.store = store;
       this.convertToStoreTables(store);
-
       if (this.store) {
         this.closedDay = this.store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
       }
@@ -263,7 +262,7 @@ export class RestoActivityPage {
     let time = moment(date, "HH:mm").format('HH:mm');
     this.generalProvider.getServerIncremental().then(incremental => {
         if(!open){
-          this.storeProvider.tableBusyTransactionTrasaction(this.store,table.numberId,!open).then(res => {
+          this.storeProvider.tableBusyTransactionTrasaction(this.store,table.numberId,open).then(res => {
             loader.dismiss();
             
             let toast = this.toastCtrl.create({
@@ -293,7 +292,7 @@ export class RestoActivityPage {
           if(this.selectedMovement!=null){
             day = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm").format('YYYY-MM-DD HH:mm')
           }
-          this.storeProvider.tableBusyTransactionTrasaction(this.store,table.numberId,open).then(res => {
+          this.storeProvider.tableBusyTransactionTrasaction(this.store,table.numberId,!open).then(res => {
             loader.dismiss();
             let toast = this.toastCtrl.create({
               message: 'Cambios Guardados!',
