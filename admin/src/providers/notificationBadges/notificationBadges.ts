@@ -85,20 +85,6 @@ export class NotificationBadgesProvider {
     })
   }
 
-  addNotificationBooking(status: string) {
-    switch (status) {
-      case Enums.bookingStatus.Aceptada:
-        this.notificationBadges.bookConf++;
-        break;
-      case Enums.bookingStatus.Cancelada: 
-      case Enums.bookingStatus.Eliminada: 
-      case Enums.bookingStatus.Caducada:
-        this.notificationBadges.bookCanc++;
-        break;
-    }      
-    this.update();
-  }
-
    /* 
   SCRIPT - UPDATE / INSERT notificationBadges default
   */

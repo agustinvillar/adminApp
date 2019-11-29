@@ -140,10 +140,12 @@ export class BookingPage {
       case "Confirmadas": {
         this.notificationBadgesProvider.resetBadge('bookConf');
         this.badgeConf = 0;
+        break;
       }
       case "Canceladas": {
         this.notificationBadgesProvider.resetBadge('bookCanc');
         this.badgeCanc = 0;
+        break;
       }
     }
   }

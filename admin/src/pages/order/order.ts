@@ -220,14 +220,17 @@ export class OrderPage {
       case "Mesas": {        
         this.notificationBadgesProvider.resetBadge('orderTo');
         this.badgeTo = 0;
+        break;
       }
       case "Take Away": {        
         this.notificationBadgesProvider.resetBadge('orderTa');
         this.badgeTa = 0;
+        break;
       }
       case "Reservas": {        
         this.notificationBadgesProvider.resetBadge('orderBook');
         this.badgeBook = 0;
+        break;
       }
     }
   }
