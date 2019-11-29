@@ -22,14 +22,12 @@ import { UserProvider } from '../../providers/user/user';
 export class ExtraPage {
   extras: Array<Extra>;
   storeExtras: Array<Extra>;
-  storeExtrasTable: Array<Extra>;
-  storeExtrasTA: Array<Extra>;
+  filteredStoreExtras: Array<Extra>;
   customExtras: Array<Extra>;
   customExtrasTable: Array<Extra>;
   customExtrasTA: Array<Extra>;
-  extrasMostrar: Array<Extra>;
-  extrasMostrarTable: Array<Extra>;
-  extrasMostrarTA: Array<Extra>;
+  extrasToShow: Array<Extra>;
+  filteredExtrasToShow: Array<Extra>;
   restaurant: Store;
   isChecked: boolean = false;
   pinMenu: boolean;
@@ -46,38 +44,78 @@ export class ExtraPage {
 
     this.restaurant = this.storeProvider.getCurrent();    
     this.storeExtras = [];
-    this.storeExtrasTable = [];
-    this.storeExtrasTA = [];
     this.customExtras = [];
     this.customExtrasTable = [];
     this.customExtrasTA = [];
     if (this.restaurant.extras !== undefined) {
       this.restaurant.extras.forEach((extra) => (
         extra.custom === true ? this.customExtras : this.storeExtras).push(extra)
-      );
-      this.storeExtras.forEach((storeExtra) => (
-        storeExtra.type === 'Mesa' ? this.storeExtrasTable : this.storeExtrasTA).push(storeExtra)
-      );    
+      );  
       this.customExtras.forEach((customExtra) => (
         customExtra.type === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).push(customExtra)
       );    
     }
 
-    // this.extras = []; 
-    // this.extrasMostrar = [];   
+    this.extras = []; 
+    this.extrasToShow = [];   
     extraProvider.all().subscribe(snapshot => {
       this.extras = snapshot;
       this.includeChecked();
+      this.filterExtras();
     });
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
 
+    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
+
+  includeChecked() {
+    this.extrasToShow = this.extras.map(item => ({ ...item }));
+    if (this.extrasToShow.length > this.storeExtras.length) {
+      for (let extra of this.extrasToShow) {
+        for (let extra2 of this.storeExtras) {
+          if (extra.name === extra2.name && extra.type === extra2.type) {
+            extra.checked = extra2.checked;
+            extra.price = extra2.price;
+          }
+        }
+      }
+    } else {
+      this.extrasToShow = this.storeExtras;
+    }
+  }
+
+  filterExtras() {
+    this.saveChecked();
+    this.includeChecked();
+    this.filterFixedExtras();
+    this.filterExtrasToShow(); 
+  }
+
+  filterFixedExtras() {
+    this.filteredStoreExtras = this.storeExtras.filter(extra => {
+      return extra.type === this.extraTab;
+    });
+  }
+
+  filterExtrasToShow() {
+    this.filteredExtrasToShow = this.extrasToShow.filter(extra => {
+      return extra.type === this.extraTab;
+    });
+  }
+
+  saveChecked() {
+    let extras = [];
+    for (let extra of this.extrasToShow) {
+      if (extra.checked) { extras.push(extra); }
+    }
+    this.storeExtras = extras;    
+  }
+
   submit() {
     try {
       this.customExtras = [...this.customExtrasTable, ...this.customExtrasTA];
       this.validate();
       this.saveChecked();
-      this.restaurant.extras = this.storeExtras;
+      this.restaurant.extras = [...this.storeExtras, ...this.customExtras];
       this.storeProvider.updateExtras(this.restaurant).then(() => {
         this.createAlertSucess();
       });
@@ -85,46 +123,27 @@ export class ExtraPage {
       this.alert(error);
     }
   }
-  includeChecked() {
-    this.extrasMostrar = this.extras.map(item => ({ ...item }));
-    this.extrasMostrar.forEach((extra) => (
-      extra.type === 'Mesa' ? this.extrasMostrarTable : this.extrasMostrarTA).push(extra)
-    );
 
-    if (this.extrasMostrarTable.length > this.storeExtrasTable.length) {
-      for (let extra of this.extrasMostrarTable) {
-        for (let extra2 of this.storeExtrasTable) {
-          if (extra.name == extra2.name) {
-            extra.checked = extra2.checked;
-            extra.price = extra2.price;
-          }
-        }
-      }
-    } else {
-      this.extrasMostrarTable = this.storeExtrasTable;
-    }
+  validate() {
+    let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
+    if (invalidNames.length > 0)
+      throw 'Por favor ingrese un nombre de extra correcto.';
 
-    if (this.extrasMostrarTA.length > this.storeExtrasTA.length) {
-      for (let extra of this.extrasMostrarTA) {
-        for (let extra2 of this.storeExtrasTA) {
-          if (extra.name == extra2.name) {
-            extra.checked = extra2.checked;
-            extra.price = extra2.price;
-          }
-        }
-      }
-    } else {
-      this.extrasMostrarTA = this.storeExtrasTA;
-    }
+    let allExtras = [...this.extrasToShow.filter(e => { return e.checked }), ...this.customExtras];
+    let invalidPrices = allExtras.filter(e => !this.validatePrice(e.price));
+    if (invalidPrices.length > 0)
+      throw invalidPrices.pop().name.toUpperCase() + ' no tiene un precio válido. Por favor ingrese un valor correcto.';
   }
-  saveChecked() {
-    let extras = [];
-    for (let extra of this.extrasMostrar) {
-      if (extra.checked) { extras.push(extra); }
-    }
-    this.storeExtras = [...extras, ...this.customExtras];    
+  validateName(name: string) {
+    if (name === undefined) { return false }
+    name = name.trim();
+    let pattern: RegExp = /^[a-zA-Z0-9 ]+$/;
+    return pattern.test(name)
   }
-
+  validatePrice(price: number) {
+    return (price !== undefined && price > 0);
+  }
+  
   createAlertSucess() {
     this.alert("Su configuracion ha sido guardada!");
   }
@@ -144,48 +163,28 @@ export class ExtraPage {
 
   numberOnly(event) {
     return new RegExp(/[0-9]/).test(event.key);
-  }
-  validate() {
-    let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
-    if (invalidNames.length > 0)
-      throw 'Por favor ingrese un nombre de extra correcto.';
-
-    let allExtras = [...this.extrasMostrar.filter(e => { return e.checked }), ...this.customExtras];
-    let invalidPrices = allExtras.filter(e => !this.validatePrice(e.price));
-    if (invalidPrices.length > 0)
-      throw invalidPrices.pop().name.toUpperCase() + ' no tiene un precio válido. Por favor ingrese un valor correcto.';
-  }
-  validateName(name: string) {
-    if (name === undefined) { return false }
-    name = name.trim();
-    let pattern: RegExp = /^[a-zA-Z0-9 ]+$/;
-    return pattern.test(name)
-  }
-  validatePrice(price: number) {
-    return (price !== undefined && price > 0);
-  }
+  }  
   minus(pos) {
-    this.extrasMostrar[pos].price--;
+    this.filteredExtrasToShow[pos].price--;
 
-    if (isNaN(this.extrasMostrar[pos].price))
-      this.extrasMostrar[pos].price = 0;
+    if (isNaN(this.filteredExtrasToShow[pos].price))
+      this.filteredExtrasToShow[pos].price = 0;
 
-    if (!isNaN(this.extrasMostrar[pos].price) && this.extrasMostrar[pos].price < 0)
-      this.extrasMostrar[pos].price = 0;
+    if (!isNaN(this.filteredExtrasToShow[pos].price) && this.filteredExtrasToShow[pos].price < 0)
+      this.filteredExtrasToShow[pos].price = 0;
   }
   plus(pos) {
-    this.extrasMostrar[pos].price++;
+    this.filteredExtrasToShow[pos].price++;
 
-    if (isNaN(this.extrasMostrar[pos].price))
-      this.extrasMostrar[pos].price = 0;
+    if (isNaN(this.filteredExtrasToShow[pos].price))
+      this.filteredExtrasToShow[pos].price = 0;
   }
   formatNumber(event, pos) {
     let regex = new RegExp(/[1-9][0-9]*/);
     let res = regex.exec(event.target.value);
-    this.extrasMostrar[pos].price = Number(res && res[0] ? regex.exec(event.target.value)[0] : 0);
+    this.filteredExtrasToShow[pos].price = Number(res && res[0] ? regex.exec(event.target.value)[0] : 0);
   }
 
-  // add item variation
   addOption() {
     let option = {
       custom: true,
@@ -196,8 +195,6 @@ export class ExtraPage {
     };
     (this.extraTab === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).push(option);
   }
-
-  // remove variation from list
   removeOption(index) {   
     (this.extraTab === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).splice(index, 1);
   }
