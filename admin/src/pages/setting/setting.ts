@@ -134,9 +134,9 @@ export class SettingPage {
     this.toggleTime();
     this.initAcceptedCards();
     this.billingAutorization = BillingAutorization.CHECKING;
-    this.settingProvider.restoGavePermissions(this.restaurant.name).then(res => {
-      this.billingAutorization = res;
-    });
+    // this.settingProvider.restoGavePermissions(this.restaurant.name).then(res => {
+    //   this.billingAutorization = res;
+    // });
   }
   toggleSecondTime() {
     let secondShift = this.settingsForm.controls.secondShift.value;
