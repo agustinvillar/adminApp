@@ -76,8 +76,13 @@ export class NotificationBadgesProvider {
       .doc(this.storeId).set(this.notificationBadges);
   }
 
-  update(){
-   return this.afs.doc('notificationBadges/' + this.storeId).update(this.notificationBadges);
+  update(){  
+    return firebase.firestore().runTransaction(t => {
+      return t.get(this.notiCollection.ref)
+        .then(doc => {
+          t.update(this.notiCollection.ref, this.notificationBadges);
+        })
+    })
   }
 
   addNotificationBooking(status: string) {
