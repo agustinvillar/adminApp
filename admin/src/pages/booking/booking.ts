@@ -81,6 +81,7 @@ export class BookingPage {
 
   // show order modal
   viewBooking(booking) {
+    this.resetBadge();
     if(booking.manualBooking){
       let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking});
       modal.present();
@@ -107,6 +108,7 @@ export class BookingPage {
 
   // show options
   showOptions(booking) {
+    this.resetBadge();
     let actionSheet = this.actionSheetCtrl.create({
       title: 'Opciones',
       buttons: [

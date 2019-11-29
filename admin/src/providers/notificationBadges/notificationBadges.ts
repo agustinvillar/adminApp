@@ -65,8 +65,10 @@ export class NotificationBadgesProvider {
   }
 
   resetBadge(badge: string) {
-    this.notificationBadges[badge]= 0;
-    this.update();
+    if (this.notificationBadges[badge] != 0) {
+      this.notificationBadges[badge]= 0;
+      this.update();
+    }
   }
 
   add(){

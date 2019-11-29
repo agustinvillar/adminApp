@@ -115,6 +115,7 @@ export class OrderPage {
     let loader = null;
     this.subscription = null;
     this.subscription = this.dragulaService.dropModel().subscribe((value) => {
+      this.resetBadge();
       loader = this.loadingCtrl.create({
         content: 'moviendo order...',
       });
@@ -126,49 +127,42 @@ export class OrderPage {
         if (value.target.id == "Prep") {
           this.orderProvider.updateStatus(id, 'preparando', inc);
           this.emptyPrep = false;
-          loader.dismiss();
         }
         if (value.target.id == "Serv") {
           this.orderProvider.updateStatus(id, 'servido', inc);
           this.emptyServe = false;
           this.emptyPrep = value.source.children.length == 0;
-          loader.dismiss();
         }
         if (value.target.id == "Canc") {
           this.orderProvider.updateStatus(id, 'cancelado', inc);
           this.emptyCanc = false;
           this.emptyPrep = value.source.children.length == 0;
-          loader.dismiss();
         }
         if (value.target.id == "Pron") {
           this.orderProvider.updateStatus(id, 'pronto', inc);
           this.emptyPron = false;
           this.emptyPrep = value.source.children.length == 0;
-          loader.dismiss();
         }
         if (value.target.id == "Acept") {
           this.orderProvider.updateStatus(id, 'aceptado', inc);
           this.emptyAcept = false;
           this.emptyPrep = value.source.children.length == 0;
-          loader.dismiss();
         }
         if (value.target.id == "ServTA") {
           this.orderProvider.updateStatus(id, 'servido', inc);
           this.emptyServTA = false;
           this.emptyPrep = value.source.children.length == 0;
-          loader.dismiss();
         }
         if (value.target.id == "CancTA") {
           this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
             this.orderProvider.updateStatus(id, 'cancelado', inc);
             this.emptyCancTA = false;
             this.emptyPrep = value.source.children.length == 0;
-            loader.dismiss();
           }).catch(error => {
             swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
-            loader.dismiss();
           });
         }
+        loader.dismiss();
       });
     });
     this.dragulaService.destroy("dragAndDropLists");
@@ -216,21 +210,22 @@ export class OrderPage {
 
   // show order modal
   viewOrder(order) {
+    this.resetBadge();
     let modal = this.modalCtrl.create(ModalOrderPage, { order: order });
     modal.present();
   }
 
   resetBadge() {
     switch (this.orderType) {
-      case "Mesas": {
+      case "Mesas": {        
         this.notificationBadgesProvider.resetBadge('orderTo');
         this.badgeTo = 0;
       }
-      case "Take Away": {
+      case "Take Away": {        
         this.notificationBadgesProvider.resetBadge('orderTa');
         this.badgeTa = 0;
       }
-      case "Reservas": {
+      case "Reservas": {        
         this.notificationBadgesProvider.resetBadge('orderBook');
         this.badgeBook = 0;
       }
