@@ -21,7 +21,17 @@
     </ion-row> 
   </ion-navbar>
 </ion-header>
-<ion-content padding>
+<ion-content>
+  <div class="extrasMenuSticky">
+    <ion-segment [(ngModel)]="extraTab">
+      <ion-segment-button value="Mesa">
+        Mesa
+      </ion-segment-button>
+      <ion-segment-button value="TakeAway">
+        Take Away
+      </ion-segment-button>
+    </ion-segment >
+  </div>
   <ion-grid>
       <ion-row>
         <ion-col col-lg-6 col-md-12 col-sm-12>
@@ -65,24 +75,12 @@
           </mat-card>
         </ion-col>
         <ion-col col-lg-6 col-md-12 col-sm-12>
-          <mat-card>    
-            <div class="extrasMenuSticky">
-              <ion-segment [(ngModel)]="extraTab">
-                <ion-segment-button value="Mesa">
-                  Mesa
-                </ion-segment-button>
-                <ion-segment-button value="TakeAway">
-                  Take Away
-                </ion-segment-button>
-              </ion-segment >
-            </div>
+          <mat-card>         
             <ion-grid item-content style="padding: 0px" style="text-align:left;">
               <ion-row>        
                 <ion-col col-lg-12 col-12>
                   <ion-list class="list-no-border list-form">
-                    <ion-list-header>
-                      Mis extras
-                    </ion-list-header>                    
+                    <ion-list-header>Mis extras</ion-list-header>                    
                     <div *ngIf="extraTab==='Mesa'">
                       <ion-item *ngFor="let customExtra of customExtrasTable, let i = index">
                         <ion-grid no-padding>

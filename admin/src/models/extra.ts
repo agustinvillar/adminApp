@@ -4,7 +4,7 @@ export class Extra{
   id?: string;
   name: string;
   price: number;
-  type: 'Mesa' | 'TakeAway';
+  type?: 'Mesa' | 'TakeAway';
 
   constructor() {
   }
