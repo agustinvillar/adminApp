@@ -22,11 +22,15 @@ import { UserProvider } from '../../providers/user/user';
 export class ExtraPage {
   extras: Array<Extra>;
   storeExtras: Array<Extra>;
+  storeExtrasTable: Array<Extra>;
+  storeExtrasTA: Array<Extra>;
   customExtras: Array<Extra>;
   customExtrasTable: Array<Extra>;
   customExtrasTA: Array<Extra>;
-  restaurant: Store;
   extrasMostrar: Array<Extra>;
+  extrasMostrarTable: Array<Extra>;
+  extrasMostrarTA: Array<Extra>;
+  restaurant: Store;
   isChecked: boolean = false;
   pinMenu: boolean;
   extraTab: 'Mesa' | 'TakeAway';
@@ -40,10 +44,10 @@ export class ExtraPage {
     });  
     this.extraTab = 'Mesa';
 
-    this.restaurant = this.storeProvider.getCurrent();
-    this.extras = [];
-    this.extrasMostrar = [];
+    this.restaurant = this.storeProvider.getCurrent();    
     this.storeExtras = [];
+    this.storeExtrasTable = [];
+    this.storeExtrasTA = [];
     this.customExtras = [];
     this.customExtrasTable = [];
     this.customExtrasTA = [];
@@ -51,11 +55,16 @@ export class ExtraPage {
       this.restaurant.extras.forEach((extra) => (
         extra.custom === true ? this.customExtras : this.storeExtras).push(extra)
       );
+      this.storeExtras.forEach((storeExtra) => (
+        storeExtra.type === 'Mesa' ? this.storeExtrasTable : this.storeExtrasTA).push(storeExtra)
+      );    
       this.customExtras.forEach((customExtra) => (
         customExtra.type === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).push(customExtra)
       );    
     }
 
+    // this.extras = []; 
+    // this.extrasMostrar = [];   
     extraProvider.all().subscribe(snapshot => {
       this.extras = snapshot;
       this.includeChecked();
@@ -78,9 +87,13 @@ export class ExtraPage {
   }
   includeChecked() {
     this.extrasMostrar = this.extras.map(item => ({ ...item }));
-    if (this.extrasMostrar.length > this.storeExtras.length) {
-      for (let extra of this.extrasMostrar) {
-        for (let extra2 of this.storeExtras) {
+    this.extrasMostrar.forEach((extra) => (
+      extra.type === 'Mesa' ? this.extrasMostrarTable : this.extrasMostrarTA).push(extra)
+    );
+
+    if (this.extrasMostrarTable.length > this.storeExtrasTable.length) {
+      for (let extra of this.extrasMostrarTable) {
+        for (let extra2 of this.storeExtrasTable) {
           if (extra.name == extra2.name) {
             extra.checked = extra2.checked;
             extra.price = extra2.price;
@@ -88,7 +101,20 @@ export class ExtraPage {
         }
       }
     } else {
-      this.extrasMostrar = this.storeExtras;
+      this.extrasMostrarTable = this.storeExtrasTable;
+    }
+
+    if (this.extrasMostrarTA.length > this.storeExtrasTA.length) {
+      for (let extra of this.extrasMostrarTA) {
+        for (let extra2 of this.storeExtrasTA) {
+          if (extra.name == extra2.name) {
+            extra.checked = extra2.checked;
+            extra.price = extra2.price;
+          }
+        }
+      }
+    } else {
+      this.extrasMostrarTA = this.storeExtrasTA;
     }
   }
   saveChecked() {
