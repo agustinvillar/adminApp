@@ -11,6 +11,8 @@ import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { User } from '../../models/user';
+import { StoreProvider } from '../../providers/store/store';
+import { Store } from '../../models/store';
 
 @Component({
   selector: 'page-search',
@@ -34,18 +36,17 @@ export class SearchPage {
   fromHours: any;
   toHours: any;
   pinMenu: boolean;
-  user: User;
+  store: Store;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public tableMovementsProvider: TableMovementsProvider,
     public events: Events, public nav: NavController, public modalCtrl: ModalController, public menu: MenuController,
-    public userProvider:UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider) {
+    public userProvider:UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
+    public storeProvider: StoreProvider) {
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
-    userProvider.getCurrent().subscribe(user =>{
-      this.user = user;
-    })
+    this.store = this.storeProvider.getCurrent();
     this.init();
   }
 
@@ -132,7 +133,7 @@ export class SearchPage {
         let errors = {
           error: error,
           date: time,
-          userId:this.user.email,
+          userId:this.store.id,
           page:"SearchPage",
           function:"search L130",
           module:"adminApp"

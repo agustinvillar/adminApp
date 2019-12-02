@@ -26,6 +26,7 @@ import { SoundsProvider } from '../sounds/sounds';
 import { GeneralProvider } from '../API/general/general';
 import { Events } from 'ionic-angular';
 import { LogProvider } from '../log/log';
+import { Store } from '../../models/store';
 /*
  Generated class for the UserProvider provider.
 
@@ -44,6 +45,7 @@ export class UserProvider {
   secondaryApp: firebase.app.App;
   user: User
   pinUnPin:boolean;
+  store: Store;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, 
     public storeProvider: StoreProvider, public generalProvider:GeneralProvider,
@@ -53,12 +55,10 @@ export class UserProvider {
     public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
     public soundsProvider:SoundsProvider, public events:Events, public logProvider: LogProvider) {
-      this.getCurrent().subscribe(user =>{
-        this.user = user;
-      })
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
+    this.store = this.storeProvider.getCurrent();
   }
 
   // login by email and pw
@@ -123,7 +123,7 @@ export class UserProvider {
           let errors = {
             error: error,
             date: time,
-            userId:this.user.email,
+            userId:this.store.id,
             page:"UserProvider",
             function:"registerUser L121",
             module:"adminApp"

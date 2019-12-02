@@ -47,7 +47,7 @@ export class SettingPage {
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
   pinMenu: boolean;
-  user: User;
+  store: Store;
 
   constructor(public nav: NavController, public toastCtrl: ToastController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
@@ -55,13 +55,11 @@ export class SettingPage {
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController
     , private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider) {
-      userProvider.getCurrent().subscribe(user =>{
-        this.user = user;
-      })
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
+    this.store = this.storeProvider.getCurrent();
     events.subscribe('restostatus', (restostatus) => {
       if (restostatus == false) {
         this.userProvider.logout();
@@ -468,7 +466,7 @@ export class SettingPage {
         let errors = {
           error: error,
           date: time,
-          userId:this.user.email,
+          userId:this.store.id,
           page:"SettingPage",
           function:"save L466",
           module:"adminApp"

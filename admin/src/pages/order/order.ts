@@ -16,6 +16,8 @@ import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
 import { Subscription } from 'rxjs';
 import { User } from '../../models/user';
+import { StoreProvider } from '../../providers/store/store';
+import { Store } from '../../models/store';
 
 
 /*
@@ -57,22 +59,20 @@ export class OrderPage {
   badgeBook: number = 0;
   pinMenu: boolean;
   subscription:Subscription;
-  user: User;
+  store: Store;
 
   constructor(public nav: NavController, public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,
     public settingProvider: SettingProvider, public generalProvider: GeneralProvider,
     public menu: MenuController, public userProvider: UserProvider,
-    private paymentProvider: PaymentProvider,public loadingCtrl: LoadingController, public logProvider: LogProvider) {
-      this.userProvider.getCurrent().subscribe(user =>{
-        this.user = user;
-      })
+    private paymentProvider: PaymentProvider,public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
     this.taChange = false;
+    this.store = this.storeProvider.getCurrent();
     this.filteredOrderListPend = new Array<Order>();
     this.filteredOrderListPron = new Array<Order>();
     this.filteredOrderListPrep = new Array<Order>();
@@ -175,7 +175,7 @@ export class OrderPage {
               let errors = {
                 error: error,
                 date: time,
-                userId:this.user.email,
+                userId:this.store.id,
                 page:"OrderPage",
                 function:"init L111",
                 module:"adminApp"

@@ -9,6 +9,8 @@ import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { User } from '../../models/user';
+import { StoreProvider } from '../../providers/store/store';
+import { Store } from '../../models/store';
 
 @Component({
   selector: 'page-refunds',
@@ -20,20 +22,18 @@ export class RefundsPage {
   from: string;
   to: string;
   pinMenu: boolean;
-  user: User;
+  store: Store;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, private paymentProvider: PaymentProvider,
     private loading: LoadingProvider, private menu: MenuController,public events:Events, public userProvider:UserProvider,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider) {
-      userProvider.getCurrent().subscribe(user =>{
-        this.user = user;
-      })
+    public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider) {
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
     this.from = moment().format("YYYYMMDD");
     this.to = moment().format("YYYYMMDD");
+    this.store = storeProvider.getCurrent();
 
     this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
       this.payments = payments;
@@ -42,7 +42,7 @@ export class RefundsPage {
         let errors = {
           error: error,
           date: time,
-          userId:this.user.email,
+          userId:this.store.id,
           page:"RefundsPage",
           function:"completeTakeAway L224",
           module:"adminApp"
@@ -78,7 +78,7 @@ export class RefundsPage {
         let errors = {
           error: error,
           date: time,
-          userId:this.user.email,
+          userId:this.store.id,
           page:"RefundsPage",
           function:"showItems L76",
           module:"adminApp"
@@ -129,7 +129,7 @@ export class RefundsPage {
             let errors = {
               error: error,
               date: time,
-              userId:this.user.email,
+              userId:this.store.id,
               page:"RefundsPage",
               function:"refund L127",
               module:"adminApp"
@@ -150,7 +150,7 @@ export class RefundsPage {
           let errors = {
             error: error,
             date: time,
-            userId:this.user.email,
+            userId:this.store.id,
             page:"RefundsPage",
             function:"refund L148",
             module:"adminApp"

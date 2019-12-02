@@ -41,15 +41,12 @@ export class RegisterPage {
   userToEdit: User;
   registerForm: FormGroup;
   pinMenu: boolean;
-  user: User;
 
   constructor(public nav: NavController, public userProvider: UserProvider,
     public loadingProvider: LoadingProvider, public navParams: NavParams, public storeProvider: StoreProvider,
     public settingsProvider: SettingProvider, public formBuilder: FormBuilder, public events: Events, public logProvider: LogProvider,
     public generalProvider: GeneralProvider) {
-      userProvider.getCurrent().subscribe(user =>{
-        this.user = user;
-      })
+    this.store = storeProvider.getCurrent()
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -285,7 +282,7 @@ export class RegisterPage {
           let errors = {
             error: error,
             date: time,
-            userId:this.user.email,
+            userId:this.store.id,
             page:"RegisterPage",
             function:"registerUser L283",
             module:"adminApp"
