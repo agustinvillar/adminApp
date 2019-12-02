@@ -18,6 +18,7 @@ import { Bookings } from '../../models/bookings';
 import { LogProvider } from '../log/log';
 import { UserProvider } from '../user/user';
 import * as Enums from '../../app/enums';
+import { User } from '../../models/user';
 
 /*
   Generated class for the StoreProvider provider.
@@ -41,10 +42,14 @@ export class StoreProvider {
     storeId: '',
     thumbnail: ''
   }
+  user: User;
 
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider, public alertCtrl: AlertController,
     public events: Events, public bookingProvider: BookingProvider, public generalProvider: GeneralProvider,
     public logProvider: LogProvider, public userProvider: UserProvider) {
+      userProvider.getCurrent().subscribe(user =>{
+        this.user = user;
+      })
     this.storesCollection = afs.collection<Store>('stores');
     this.stores = this.storesCollection.valueChanges();
   }
@@ -496,13 +501,25 @@ export class StoreProvider {
           });
         });
       } catch (err) {
-        this.logProvider.addError({
-          error:err,
-          userId:this.userProvider.getCurrentUser().id,
-          page:"store",
-          function:"addBooking L502",
-          object:null,
-        })
+        this.generalProvider.getServerIncremental().then(time =>{
+          let errors = {
+            error: err,
+            date: time,
+            userId:this.user.email,
+            page:"StoreProvider",
+            function:"addBooking L503",
+            module:"adminApp"
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
+                return true;
+            });
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
+            });
+          });
         reject(err);
       }
     });

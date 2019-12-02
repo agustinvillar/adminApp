@@ -41,12 +41,15 @@ export class RegisterPage {
   userToEdit: User;
   registerForm: FormGroup;
   pinMenu: boolean;
-
+  user: User;
 
   constructor(public nav: NavController, public userProvider: UserProvider,
     public loadingProvider: LoadingProvider, public navParams: NavParams, public storeProvider: StoreProvider,
     public settingsProvider: SettingProvider, public formBuilder: FormBuilder, public events: Events, public logProvider: LogProvider,
     public generalProvider: GeneralProvider) {
+      userProvider.getCurrent().subscribe(user =>{
+        this.user = user;
+      })
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -279,32 +282,24 @@ export class RegisterPage {
         this.nav.setRoot(WaitersPage);
       }).catch(error => {
         this.generalProvider.getServerIncremental().then(time =>{
-          this.logProvider.addError({
+          let errors = {
             error: error,
             date: time,
-            userId:this.userProvider.getCurrentUser().id,
+            userId:this.user.email,
             page:"RegisterPage",
-            function:"registerUser L280",
+            function:"registerUser L283",
             module:"adminApp"
-          }).then(a =>{
-            this.generalProvider.logErrors().then(res =>{
-              if(res){
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
                 return true;
-              }
-              else{
-                return false;
-              }
             });
-            this.generalProvider.sendErrorViaEmail().then(res =>{
-              if(res){
-                return true;
-              }
-              else{
-                return false;
-              }
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
             });
           });
-        });
         this.loadingProvider.dismiss();
         Swal({
           type: 'info',

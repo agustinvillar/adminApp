@@ -8,6 +8,7 @@ import moment from 'moment';
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { User } from '../../models/user';
 
 @Component({
   selector: 'page-refunds',
@@ -19,10 +20,14 @@ export class RefundsPage {
   from: string;
   to: string;
   pinMenu: boolean;
+  user: User;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, private paymentProvider: PaymentProvider,
     private loading: LoadingProvider, private menu: MenuController,public events:Events, public userProvider:UserProvider,
     public logProvider: LogProvider, public generalProvider: GeneralProvider) {
+      userProvider.getCurrent().subscribe(user =>{
+        this.user = user;
+      })
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -34,32 +39,24 @@ export class RefundsPage {
       this.payments = payments;
     }).catch(error => {
       this.generalProvider.getServerIncremental().then(time =>{
-        this.logProvider.addError({
+        let errors = {
           error: error,
           date: time,
-          userId:this.userProvider.getCurrentUser().id,
+          userId:this.user.email,
           page:"RefundsPage",
-          function:"constructor L35",
+          function:"completeTakeAway L224",
           module:"adminApp"
-        }).then(a =>{
-          this.generalProvider.logErrors().then(res =>{
-            if(res){
+        }
+        this.logProvider.addError(
+          errors
+        )
+          this.generalProvider.logErrors(errors).then(res =>{
               return true;
-            }
-            else{
-              return false;
-            }
           });
-          this.generalProvider.sendErrorViaEmail().then(res =>{
-            if(res){
-              return true;
-            }
-            else{
-              return false;
-            }
+          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+            return true;
           });
         });
-      });
     });
   }
 
@@ -78,32 +75,24 @@ export class RefundsPage {
       this.loading.dismiss();
     }).catch(error => {
       this.generalProvider.getServerIncremental().then(time =>{
-        this.logProvider.addError({
+        let errors = {
           error: error,
           date: time,
-          userId:this.userProvider.getCurrentUser().id,
+          userId:this.user.email,
           page:"RefundsPage",
-          function:"showItems L79",
+          function:"showItems L76",
           module:"adminApp"
-        }).then(a =>{
-          this.generalProvider.logErrors().then(res =>{
-            if(res){
+        }
+        this.logProvider.addError(
+          errors
+        )
+          this.generalProvider.logErrors(errors).then(res =>{
               return true;
-            }
-            else{
-              return false;
-            }
           });
-          this.generalProvider.sendErrorViaEmail().then(res =>{
-            if(res){
-              return true;
-            }
-            else{
-              return false;
-            }
+          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+            return true;
           });
         });
-      });
       this.loading.dismiss();
       console.error(error);
     });
@@ -137,61 +126,45 @@ export class RefundsPage {
           this.payments = payments;
         }).catch(error => {
           this.generalProvider.getServerIncremental().then(time =>{
-            this.logProvider.addError({
+            let errors = {
               error: error,
               date: time,
-              userId:this.userProvider.getCurrentUser().id,
+              userId:this.user.email,
               page:"RefundsPage",
-              function:"refund L138",
+              function:"refund L127",
               module:"adminApp"
-            }).then(a =>{
-              this.generalProvider.logErrors().then(res =>{
-                if(res){
+            }
+            this.logProvider.addError(
+              errors
+            )
+              this.generalProvider.logErrors(errors).then(res =>{
                   return true;
-                }
-                else{
-                  return false;
-                }
               });
-              this.generalProvider.sendErrorViaEmail().then(res =>{
-                if(res){
-                  return true;
-                }
-                else{
-                  return false;
-                }
+              this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                return true;
               });
             });
-          });
         });
       }).catch(error => {
         this.generalProvider.getServerIncremental().then(time =>{
-          this.logProvider.addError({
+          let errors = {
             error: error,
             date: time,
-            userId:this.userProvider.getCurrentUser().id,
+            userId:this.user.email,
             page:"RefundsPage",
-            function:"refund L167",
+            function:"refund L148",
             module:"adminApp"
-          }).then(a =>{
-            this.generalProvider.logErrors().then(res =>{
-              if(res){
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
                 return true;
-              }
-              else{
-                return false;
-              }
             });
-            this.generalProvider.sendErrorViaEmail().then(res =>{
-              if(res){
-                return true;
-              }
-              else{
-                return false;
-              }
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
             });
           });
-        });
         this.loading.dismiss();
         Swal({ title: 'No se ha generado la devolucion.', type: 'warning', showConfirmButton: true });
       });

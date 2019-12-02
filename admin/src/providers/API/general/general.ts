@@ -37,46 +37,37 @@ export class GeneralProvider {
     });
   }
 
-  sendErrorViaEmail(){
-    this.logProvider.getLastError().then(err =>{
-      this.error = err;
-    });
-    if(this.testingEnvironment == false){
+  sendErrorViaEmail(error){
+    if(this.testingEnvironment ==  false){
       const body = {
-          "To" : [],
+          "To" : ["soporte@menoo.com.uy"],
           "CC" : [],
           "CCO" : [],
-          "Title" : "Error en " + this.error.function + "Pagina " + this.error.page,
-          "Body" : "",
-          "IsHtml" : false,
-          "DisplayName" : ""
+          "Title" : `Error en Pagina ${error.module}`,
+          "Body" : `<h1>Ocurrio un error: </h1><br><p>Error en: ${error.page}</p> <br> <p>Funcion: ${error.function}</p> <br> <p>Detalle: ${error.error}</p><br><p>Usuario: ${error.userId}</p>`,
+          "IsHtml" : true,
+          "DisplayName" : "MenooError"
       }
       const options = {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' })
       };
       return this.http.post('https://francisgerman.club/api/Messaging/Email', body, options).toPromise();
     }
+    else{
+      return;
+    }
   }
-
-  logErrors() {
-    this.logProvider.getLastError().then(err => {
-      this.error = err;
-    })
-    if (this.testingEnvironment == false) {
+  logErrors(error) {
+    let err = [];
+    err.push(error);
       const body = {
-        Errores: this.error
+        Errores: err
       }
       const options = {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' })
       };
       return this.http.post('https://francisgerman.club/api/Utils/ErrorLog', body, options).toPromise();
     }
-    else{
-      return new Promise((resolve, reject) =>{
-        return resolve();
-      })
-    }
-  }
 
   getServerTime() {
     if (this.testingEnvironment && this.dontShowServerDate) {

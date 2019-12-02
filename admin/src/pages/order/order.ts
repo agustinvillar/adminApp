@@ -15,6 +15,7 @@ import swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
 import { Subscription } from 'rxjs';
+import { User } from '../../models/user';
 
 
 /*
@@ -56,6 +57,7 @@ export class OrderPage {
   badgeBook: number = 0;
   pinMenu: boolean;
   subscription:Subscription;
+  user: User;
 
   constructor(public nav: NavController, public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
@@ -63,6 +65,9 @@ export class OrderPage {
     public settingProvider: SettingProvider, public generalProvider: GeneralProvider,
     public menu: MenuController, public userProvider: UserProvider,
     private paymentProvider: PaymentProvider,public loadingCtrl: LoadingController, public logProvider: LogProvider) {
+      this.userProvider.getCurrent().subscribe(user =>{
+        this.user = user;
+      })
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -167,32 +172,24 @@ export class OrderPage {
             loader.dismiss();
           }).catch(error => {
             this.generalProvider.getServerIncremental().then(time =>{
-              this.logProvider.addError({
+              let errors = {
                 error: error,
                 date: time,
-                userId:this.userProvider.getCurrentUser().id,
+                userId:this.user.email,
                 page:"OrderPage",
-                function:"init L168",
+                function:"init L111",
                 module:"adminApp"
-              }).then(a =>{
-                this.generalProvider.logErrors().then(res =>{
-                  if(res){
+              }
+              this.logProvider.addError(
+                errors
+              )
+                this.generalProvider.logErrors(errors).then(res =>{
                     return true;
-                  }
-                  else{
-                    return false;
-                  }
                 });
-                this.generalProvider.sendErrorViaEmail().then(res =>{
-                  if(res){
-                    return true;
-                  }
-                  else{
-                    return false;
-                  }
+                this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                  return true;
                 });
               });
-            });
             swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
             loader.dismiss();
           });

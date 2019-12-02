@@ -20,6 +20,7 @@ import { BillingAutorization } from '../../providers/setting/setting';
 import * as firebase from 'firebase';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
+import { User } from '../../models/user';
 declare var google: any;
 
 /*
@@ -46,6 +47,7 @@ export class SettingPage {
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
   pinMenu: boolean;
+  user: User;
 
   constructor(public nav: NavController, public toastCtrl: ToastController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
@@ -53,6 +55,9 @@ export class SettingPage {
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController
     , private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider) {
+      userProvider.getCurrent().subscribe(user =>{
+        this.user = user;
+      })
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -460,32 +465,24 @@ export class SettingPage {
       }
     } catch (error) {
       this.generalProvider.getServerIncremental().then(time =>{
-        this.logProvider.addError({
+        let errors = {
           error: error,
           date: time,
-          userId:this.userProvider.getCurrentUser().id,
+          userId:this.user.email,
           page:"SettingPage",
-          function:"save L461",
+          function:"save L466",
           module:"adminApp"
-        }).then(a =>{
-          this.generalProvider.logErrors().then(res =>{
-            if(res){
+        }
+        this.logProvider.addError(
+          errors
+        )
+          this.generalProvider.logErrors(errors).then(res =>{
               return true;
-            }
-            else{
-              return false;
-            }
           });
-          this.generalProvider.sendErrorViaEmail().then(res =>{
-            if(res){
-              return true;
-            }
-            else{
-              return false;
-            }
+          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+            return true;
           });
         });
-      });
       Swal({
         type: 'error',
         title: 'Error',

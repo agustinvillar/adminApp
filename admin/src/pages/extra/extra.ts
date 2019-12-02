@@ -10,6 +10,7 @@ import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { User } from '../../models/user';
 
 /*
   Generated class for the LoginPage page.
@@ -29,6 +30,7 @@ export class ExtraPage {
   extrasMostrar: Array<Extra>;
   isChecked: boolean = false;
   pinMenu: boolean;
+  user: User;
 
   constructor(public nav: NavController, public extraProvider: ExtraProvider,
     public storeProvider: StoreProvider, public settingProvider: SettingProvider,
@@ -38,6 +40,9 @@ export class ExtraPage {
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
+    this.userProvider.getCurrent().subscribe(user =>{
+      this.user = user;
+    })
 
     this.restaurant = this.storeProvider.getCurrent();
     this.extras = [];
@@ -65,33 +70,6 @@ export class ExtraPage {
       this.restaurant.extras = this.storeExtras;
       this.storeProvider.updateExtras(this.restaurant);
     } catch (error) {
-      this.generalProvider.getServerIncremental().then(time =>{
-        this.logProvider.addError({
-          error: error,
-          date: time,
-          userId:this.userProvider.getCurrentUser().id,
-          page:"ExtraPage",
-          function:"submit L67",
-          module:"adminApp"
-        }).then(a =>{
-          this.generalProvider.logErrors().then(res =>{
-            if(res){
-              return true;
-            }
-            else{
-              return false;
-            }
-          });
-          this.generalProvider.sendErrorViaEmail().then(res =>{
-            if(res){
-              return true;
-            }
-            else{
-              return false;
-            }
-          });
-        });
-      });
       this.alert(error);
     }
   }

@@ -42,6 +42,7 @@ export class UserProvider {
   users: Observable<User[]>;
   authenticated = new BehaviorSubject(null);
   secondaryApp: firebase.app.App;
+  user: User
   pinUnPin:boolean;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, 
@@ -52,7 +53,9 @@ export class UserProvider {
     public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
     public soundsProvider:SoundsProvider, public events:Events, public logProvider: LogProvider) {
-
+      this.getCurrent().subscribe(user =>{
+        this.user = user;
+      })
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
@@ -67,31 +70,23 @@ export class UserProvider {
         this.initProviders(authData);
         observer.next();
       }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time =>{
-          this.logProvider.addError({
-            error: error,
-            date: time,
-            userId:this.getCurrentUser().id,
-            page:"UserProvider",
-            function:"login L69",
-            module:"adminApp"
-          }).then(a =>{
-            this.generalProvider.logErrors().then(res =>{
-              if(res){
-                return true;
-              }
-              else{
-                return false;
-              }
-            });
-            this.generalProvider.sendErrorViaEmail().then(res =>{
-              if(res){
-                return true;
-              }
-              else{
-                return false;
-              }
-            });
+      this.generalProvider.getServerIncremental().then(time =>{
+        let errors = {
+          error: error,
+          date: time,
+          userId:this.user.email,
+          page:"UserProvider",
+          function:"login L72",
+          module:"adminApp"
+        }
+        this.logProvider.addError(
+          errors
+        )
+          this.generalProvider.logErrors(errors).then(res =>{
+              return true;
+          });
+          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+            return true;
           });
         });
         observer.error(error);
@@ -125,32 +120,24 @@ export class UserProvider {
         return resolve();
       }).catch(error => {
         this.generalProvider.getServerIncremental().then(time =>{
-          this.logProvider.addError({
+          let errors = {
             error: error,
             date: time,
-            userId:this.getCurrentUser().id,
+            userId:this.user.email,
             page:"UserProvider",
-            function:"registerUser L126",
+            function:"registerUser L121",
             module:"adminApp"
-          }).then(a =>{
-            this.generalProvider.logErrors().then(res =>{
-              if(res){
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
                 return true;
-              }
-              else{
-                return false;
-              }
             });
-            this.generalProvider.sendErrorViaEmail().then(res =>{
-              if(res){
-                return true;
-              }
-              else{
-                return false;
-              }
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
             });
           });
-        });
         return reject(error);
       });
     });

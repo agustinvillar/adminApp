@@ -10,6 +10,7 @@ import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { User } from '../../models/user';
 
 @Component({
   selector: 'page-search',
@@ -33,6 +34,7 @@ export class SearchPage {
   fromHours: any;
   toHours: any;
   pinMenu: boolean;
+  user: User;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public tableMovementsProvider: TableMovementsProvider,
     public events: Events, public nav: NavController, public modalCtrl: ModalController, public menu: MenuController,
@@ -41,6 +43,9 @@ export class SearchPage {
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
+    userProvider.getCurrent().subscribe(user =>{
+      this.user = user;
+    })
     this.init();
   }
 
@@ -124,32 +129,24 @@ export class SearchPage {
 
     } catch (error) {
       this.generalProvider.getServerIncremental().then(time =>{
-        this.logProvider.addError({
+        let errors = {
           error: error,
           date: time,
-          userId:this.userProvider.getCurrentUser().id,
+          userId:this.user.email,
           page:"SearchPage",
-          function:"search L125",
+          function:"search L130",
           module:"adminApp"
-        }).then(a =>{
-          this.generalProvider.logErrors().then(res =>{
-            if(res){
+        }
+        this.logProvider.addError(
+          errors
+        )
+          this.generalProvider.logErrors(errors).then(res =>{
               return true;
-            }
-            else{
-              return false;
-            }
           });
-          this.generalProvider.sendErrorViaEmail().then(res =>{
-            if(res){
-              return true;
-            }
-            else{
-              return false;
-            }
+          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+            return true;
           });
         });
-      });
       this.alert(error);
       this.waiting = false;
     }
