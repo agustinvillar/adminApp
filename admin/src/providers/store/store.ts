@@ -171,7 +171,6 @@ export class StoreProvider {
     this.itemProvider.add(item);
   }
 
-
   removeTable(table: Table) {
     return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;
@@ -266,6 +265,12 @@ export class StoreProvider {
   updateExtras(store){
     return  this.afs.doc('stores/' + store.id).update({
       extras:store.extras,
+    });
+  }
+
+  updatePhotos(store){
+    return  this.afs.doc('stores/' + store.id).update({
+      photos: store.photos,
     });
   }
   

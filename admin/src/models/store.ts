@@ -20,6 +20,7 @@ export class Store {
   costPerPersonSign?: string;
   availability?:boolean;
   closes?: string;
+  photos?: string[];
   allowPrinting?: boolean;
   open?: string;
   open24Hours?: boolean;

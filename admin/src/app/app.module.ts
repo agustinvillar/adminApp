@@ -1,7 +1,7 @@
 import { PaymentProvider } from './../providers/payment/payment';
 import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
-import { NgModule } from '@angular/core';
+import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
 import { IonicSelectableModule } from 'ionic-selectable';
@@ -95,6 +95,9 @@ import { Calendar } from '@ionic-native/calendar/ngx';
 import { ModalLogPage } from './../pages/modalLog/modalLog';
 import { ModalreasonsPage } from '../pages/modalreasons/modalreasons';
 import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
+import { FileUploadModule } from 'ng2-file-upload';
+import { ComponentsMultiFileUploadComponent } from '../components/components-multi-file-upload/components-multi-file-upload';
+import { Base64 } from '@ionic-native/base64';
 // end import pages
 
 // AF2 Settings
@@ -129,8 +132,12 @@ export const API = {
 }
 
 @NgModule({
+  schemas: [
+    CUSTOM_ELEMENTS_SCHEMA
+  ],
   declarations: [
     MyApp,
+    ComponentsMultiFileUploadComponent,
     KeysPipe,
     ItemsPage,
     ItemDetailPage,
@@ -170,6 +177,7 @@ export const API = {
     IonicSelectableModule,
     HttpModule,
     HttpClientModule,
+    FileUploadModule,
     IonicModule.forRoot(MyApp),
     AngularFireModule.initializeApp(firebaseConfig),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
@@ -203,6 +211,7 @@ export const API = {
     ItemDetailPage,
     CategoriesPage,
     TablesDetailPage,
+    ComponentsMultiFileUploadComponent,
     TablesPage,
     ModalBookingPage,
     BookingPage,
@@ -235,6 +244,7 @@ export const API = {
   providers: [
     StatusBar,
     SplashScreen,
+    Base64,
     UserProvider,
     Calendar,
     ItemProvider,
