@@ -1,9 +1,9 @@
+import { API } from './../../../app/app.module';
 import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { SettingProvider } from '../../setting/setting';
-import { api } from '../../../app/app.module';
 /*
   Generated class for the ChatProvider provider.
 
@@ -25,7 +25,7 @@ export class GeneralProvider {
       if (this.testingEnvironment && this.dontShowServerDate) {
         resolve(Date.now);
       } else {
-        this.http.post(api.url + '/api/Utils/Incremental', '').subscribe(time => {
+        this.http.post('https://francisgerman.club/api/Utils/Incremental', '').subscribe(time => {
           resolve(time);
         }, error => {
           reject(error);
@@ -40,7 +40,7 @@ export class GeneralProvider {
         resolve(moment())
       });
     } else {
-      const url = api.url + '/api/Utils/Date';
+      const url = API.Url + '/api/Utils/Date';
       const options = {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' })
       };

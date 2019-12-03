@@ -1,0 +1,83 @@
+<ion-header>
+
+  <ion-navbar color="primary">
+    <ion-row>
+      <ion-col col-5  *ngIf="!pinMenu">
+        <ion-buttons left>
+          <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
+            <ion-icon name="menu"></ion-icon>
+          </button>
+        </ion-buttons>
+      </ion-col>
+      <ion-col col-5>
+        <ion-title text-left>Devoluciones</ion-title>
+      </ion-col>
+    </ion-row>
+  </ion-navbar>
+
+</ion-header>
+
+<ion-content padding>
+
+  <ion-row>
+    <ion-col text-center>
+      <pagination-controls (pageChange)="p = $event" previousLabel="Anterior" nextLabel="Siguiente"
+        *ngIf="this.payments && this.payments.length > 0">
+      </pagination-controls>
+    </ion-col>
+  </ion-row>
+
+  <ion-row *ngIf="this.payments && this.payments.length == 0" text-center>
+    <ion-col>
+      <ion-icon name="ios-sad-outline" style="font-size: 50px;" color="secondary"></ion-icon>
+      <ion-label style="font-size: 18px;">No se han encontrado pagos.</ion-label>
+    </ion-col>
+  </ion-row>
+
+  <ion-card *ngFor="let payment of this.payments | paginate: { itemsPerPage: 10, currentPage: p }">
+    <ion-card-content>
+      <ion-card-header>
+        <ion-card-title>
+          ${{payment.TransactionAmount}}
+        </ion-card-title>
+      </ion-card-header>
+      <ion-row>
+        <ion-col>
+          <ion-label color="primary">Cliente:</ion-label>{{payment.CustomerEmail}}
+        </ion-col>
+        <ion-col>
+          <ion-label color="primary">Metodo de Pago:</ion-label>{{payment.PaymentTypeFriendly}}
+        </ion-col>
+        <ion-col *ngIf="payment.PaymentMethod">
+          <ion-label color="primary">Metodo de Pago:</ion-label><span
+            style="text-transform: uppercase;">{{payment.PaymentMethod}}</span>
+        </ion-col>
+        <ion-col>
+          <ion-label color="primary">Tipo:</ion-label>{{payment.TypeFriendly}}
+        </ion-col>
+        <ion-col>
+          <ion-label color="primary">Status:</ion-label><span
+            [ngClass]="payment.Status == 'APPROVED'  ? 'approved' : 'refunded'">{{payment.StatusFriendly}}</span>
+        </ion-col>
+        <ion-col>
+          <ion-label color="primary">Fecha:</ion-label>{{payment.DateCreated}}
+        </ion-col>
+        <ion-col *ngIf="payment.Status == 'APPROVED'"><button ion-button color="primary"
+            (click)="refund(payment.PaymentId, payment.TransactionAmount)">DEVOLUCIÓN</button>
+        </ion-col>
+        <ion-col>
+          <button ion-button color="primary" (click)="showItems(payment.PaymentId, payment.Type)">VER CONSUMO</button>
+        </ion-col>
+      </ion-row>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-row>
+    <ion-col text-center>
+      <pagination-controls (pageChange)="p = $event" previousLabel="Anterior" nextLabel="Siguiente"
+        *ngIf="this.payments && this.payments.length > 0">
+      </pagination-controls>
+    </ion-col>
+  </ion-row>
+
+</ion-content>

@@ -12,7 +12,6 @@ export enum orderType {
 }
 
 export enum bookingStatus {
-    Creada = 'creada', 
     Aceptada = 'aceptada', 
     Cancelada = 'cancelada', 
     Caducada = 'caducada', 

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ModalController } from 'ionic-angular';
+import { IonicPage, NavController, NavParams, ModalController, Events } from 'ionic-angular';
 import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
 import { Promotions } from '../../models/promotions';
 import { PromotionsProvider } from '../../providers/promotions/promotions';
@@ -13,6 +13,8 @@ import { IfObservable } from 'rxjs/observable/IfObservable';
 import * as Enums from '../../app/enums';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { UserProvider } from '../../providers/user/user';
+import { ClosedDay } from '../../models/closedDay';
 /**
  * Generated class for the PromotionsdetailPage page.
  *
@@ -31,6 +33,7 @@ export class PromotionsdetailPage {
   displayedDate: any;
   selectedDate: any;
   selectedDate2: any;
+  moment: any = moment();
   today: string = moment(moment.now()).format('DD [de] MMM [de] YYYY');
   nextMonth: string;
   defaultPromotion: Promotions = {
@@ -48,10 +51,16 @@ export class PromotionsdetailPage {
   promotionForm: FormGroup;
   promotions: Array<Promotions>
   store: Store;
+  pinMenu: boolean;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public promotionsProvider: PromotionsProvider,
     public nav: NavController, public formBuilder: FormBuilder, public storeProvider: StoreProvider,
-    public modalCtrl: ModalController, private generalProvider: GeneralProvider) {
+    public modalCtrl: ModalController, private generalProvider: GeneralProvider,public events:Events, 
+    public userProvider:UserProvider) {
+      this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
     if (navParams.get('promotion')) {
       this.isEditing = true;
       this.promotion = navParams.get('promotion');
@@ -81,7 +90,9 @@ export class PromotionsdetailPage {
   }
 
   chooseFile() {
-    document.getElementById('promotion-thumb').click();
+    if(this.promotion.status == 'porAprobar'){
+      document.getElementById('promotion-thumb').click();
+    }
   }
   upload() {
     // Create a root reference
@@ -195,21 +206,33 @@ export class PromotionsdetailPage {
     }
   }
   calculateOpenDays(store: Store) {
-    let today = moment(moment(), 'YYYY-MM-DD HH:mm');
-    let daysLength = today.daysInMonth();
-    let currentYear = today.year();
-    let currentMonth = today.month() + 1;
-    let nextMonth = currentMonth + 1;
-    this._daysConfig = [];
-    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
-    let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-    this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, store.closedDays);
-    this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, store.closedDays);
+      this.generalProvider.getServerTime().then(time => {
+        let today = moment(time, 'YYYY-MM-DD HH:mm');
+        let todayNum = today.date();
+        let daysLength = today.daysInMonth();
+        if (!store.softIntegration) {
+          todayNum++;
+        }
+        let currentYear = today.year();
+        let currentMonth = today.month() + 1;
+        let nextMonth = currentMonth + 1;
+        this._daysConfig = [];
+        let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
+        let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
+        if (todayNum <= daysLength) {
+          this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, store.closedDays, todayNum);
+        }
+        if (currentMonth == 12) {
+          nextMonth = 1;
+          currentYear++;
+        }
+        this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, store.closedDays, 1);
+      });
   }
-  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays = this.store.closedDays) {
+  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays: Array<ClosedDay>, startDay) {
     let flag = true;
 
-    for (var i = 1; i <= monthLength; i++) {
+    for (var i = startDay; i <= monthLength; i++) {
       let date = moment(currentYear + "-" + currentMonth + "-" + i + '08:00', 'YYYY-MM-DD HH:mm').toDate();
       if (closedDays && closedDays.length > 0) {
         for (let day of closedDays) {
@@ -236,10 +259,12 @@ export class PromotionsdetailPage {
       }
     }
     if (!this.store.availability) {
-      this._daysConfig.push({
-        date: new Date(moment(moment(), 'YYYY-MM-DD HH:mm').format()),
-        disable: true
-      })
+      this.generalProvider.getServerTime().then(time => {
+        this._daysConfig.push({
+          date: new Date(moment(time, 'YYYY-MM-DD HH:mm').format()),
+          disable: true
+        })
+      });
     }
   }
   discountInput(input) {
@@ -254,6 +279,8 @@ export class PromotionsdetailPage {
   }
   openCalendar() {
     this.calculateOpenDays(this.store);
+    let today = new Date();
+    today.setDate(today.getDate() + 3);
     const options: CalendarModalOptions = {
       monthFormat: 'MMM YYYY',
       weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],

@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import moment from 'moment';
-import { BookingsCalendar } from '../../models/bookingsCalendar';
 import { Store } from '../../models/store';
 import { AngularFirestore } from 'angularfire2/firestore';
 import firebase from 'firebase';
@@ -15,7 +14,6 @@ import { GeneralProvider } from '../API/general/general';
 */
 @Injectable()
 export class CommonCodeProvider {
-  private endDate;
 
 
   constructor(public afs: AngularFirestore, public bookingProvider: BookingProvider,
@@ -36,7 +34,7 @@ export class CommonCodeProvider {
   }
 
   storeIsOpen(store,time) {
-    if (!store.open24Hours && (!store.availability || !this.bookingProvider.checkIfDateIsValid(store, time))) {
+    if (!store.open24Hours && (!store.availability || !this.checkIfDateIsValid(store, time))) {
         return false;
       }
       if (store.open24Hours) {
@@ -44,12 +42,51 @@ export class CommonCodeProvider {
       }
   }
 
-  resetEndDate() {
-    this.endDate = null;
+  checkIfDateIsWithinStoreTime(store, date){
+    let now = moment(date, 'YYYY-MM-DD');
+    let nowFormat = now.format('YYYY-MM-DD');
+    let nowFormatWithHour = now.format('YYYY-MM-DD HH:mm');
+    let storeOpen;
+    let storeCloses;
+    let openFormatted; 
+    let closesFormatted;
+    if(store.open24Hours){
+      return true;
+    }else if(!store.secondShift){
+      storeOpen = moment(nowFormat+" "+store.open, 'YYYY-MM-DD HH:mm');
+      storeCloses = moment(nowFormat+" "+store.closes, 'YYYY-MM-DD HH:mm');
+      if(store.closes < store.open){
+        storeCloses.add(1, 'day');
+      }
+      openFormatted = storeOpen.format('YYYY-MM-DD HH:mm'); 
+      closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm'); 
+      if(nowFormatWithHour>openFormatted &&nowFormatWithHour<closesFormatted){
+        return true;
+      }
+    }else{
+      storeOpen = moment(nowFormat+" "+store.secondOpen, 'YYYY-MM-DD HH:mm');
+      storeCloses = moment(nowFormat+" "+store.secondCloses, 'YYYY-MM-DD HH:mm');
+      if(store.closes < store.open){
+        storeCloses.add(1, 'day');
+      }
+      openFormatted = storeOpen.format('YYYY-MM-DD HH:mm'); 
+      closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm'); 
+      if(nowFormatWithHour>openFormatted && nowFormatWithHour<closesFormatted){
+       return true;
+      }
+    }
+    return false;
   }
 
-  getEndDate() {
-    return this.endDate;
+  checkIfDateIsValid(store, date){
+    let closedDate;
+    for(let day of store.closedDays){
+      closedDate = moment(day.day).format('YYYY-MM-DD')
+      if(closedDate == date.format('YYYY-MM-DD')){
+        return false;
+      }
+    }
+    return this.checkIfDateIsWithinStoreTime(store, date);
   }
 
   assignWaiter(pstore: Store, tableNum) {

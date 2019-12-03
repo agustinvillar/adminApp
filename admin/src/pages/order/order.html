@@ -1,9 +1,9 @@
 <ion-header color="primary">
     <ion-navbar color="primary">
       <ion-row>
-       <ion-col col-5>
+       <ion-col col-5  *ngIf="!pinMenu">
         <ion-buttons left>
-          <button ion-button icon-only (click)="openMenu()">
+          <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
             <ion-icon name="menu"></ion-icon>
           </button>
         </ion-buttons>
@@ -19,7 +19,7 @@
 <ion-content padding>
   <div class="orderMenuSticky">
   
-    <ion-segment [(ngModel)]="orderType" (ionChange)="segmentChanged($event)" value = "Mesas">
+    <ion-segment [(ngModel)]="orderType" (ionChange)="segmentChanged($event); resetBadge()" value = "Mesas">
         <ion-segment-button value="Mesas">
           Mesas <ion-badge danger item-right *ngIf="badgeTo>0">{{ badgeTo }}</ion-badge>
         </ion-segment-button>

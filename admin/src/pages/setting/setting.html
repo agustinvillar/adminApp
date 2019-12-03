@@ -1,9 +1,9 @@
 <ion-header color="primary">
     <ion-navbar color="primary">
       <ion-row>
-       <ion-col col-5>
+       <ion-col col-5  *ngIf="!pinMenu">
         <ion-buttons left>
-          <button ion-button icon-only (click)="openMenu()">
+          <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
             <ion-icon name="menu"></ion-icon>
           </button>
         </ion-buttons>
@@ -132,7 +132,7 @@
                   <ion-label stacked>Imprimir ordenes y reservas</ion-label>
                   <ion-toggle formControlName="allowPrinting"></ion-toggle>
                 </ion-item>
-                <ion-item>
+                <ion-item  *ngIf="settingsForm.controls.allowPrinting.value">
                   <ion-label stacked>Numero de Impresión</ion-label>
                   <ion-input disabled="{{ restaurant.allowPrinting == false }}" placeholder="Nro de Host" formControlName="printHostNumber"></ion-input>
                 </ion-item>
@@ -147,6 +147,11 @@
             <ion-item>
               <ion-label stacked>Deshabilitar Reservas</ion-label>
               <ion-toggle formControlName="disableBookings"></ion-toggle>
+            </ion-item>
+            <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
+              <ion-label stacked>Cubiertos disponibles para reservas</ion-label>
+              <ion-input formControlName="bookingQty" type="number" oninput="this.value = Math.abs(this.value)"
+                placeholder="Numero de cubiertos" (keyup)="setMax(restaurant.bookingQty)"></ion-input>
             </ion-item>
             <ion-item>
               <ion-label stacked>Hipertensos</ion-label>
@@ -166,7 +171,7 @@
             </ion-item>
           </ion-card-content>
         </ion-card>
-        <ion-card>
+        <!-- <ion-card>
           <ion-card-header>
             <ion-card-title>
               <ion-icon name="cash" color="primary" style="font-size: 30px;"></ion-icon>
@@ -198,7 +203,7 @@
             </div>
 
           </ion-card-content>
-        </ion-card>
+        </ion-card> -->
       </ion-col>
       <ion-col>
         <ion-card>

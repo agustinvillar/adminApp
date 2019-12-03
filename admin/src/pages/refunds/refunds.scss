@@ -1,0 +1,37 @@
+page-refunds {
+  .ngx-pagination .current {
+    background: #f14c13;
+    border-radius: 5px;
+  }
+
+  .ngx-pagination {
+    font-size: 15px;
+  }
+
+  .approved {
+    background-color: green;
+    color: white;
+    padding: 10px;
+    border-radius: 5px;
+  }
+
+  .refunded {
+    background-color: cornflowerblue;
+    color: white;
+    padding: 10px;
+    border-radius: 5px;
+  }
+}
+
+page-refunds,
+.swal-ok {
+  width: 150px;
+  height: 30px;
+}
+
+.items-table {
+  width: 100%;
+  font-size: 15px;
+  text-align: justify;
+  margin: 20px 0px;
+}

@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
+import { IonicPage, NavController, NavParams, ViewController, Events } from 'ionic-angular';
 import { StoreProvider } from '../../providers/store/store';
 import { Table } from '../../models/table';
+import { UserProvider } from '../../providers/user/user';
 
 /**
  * Generated class for the TablepopoverPage page.
@@ -16,13 +17,20 @@ import { Table } from '../../models/table';
 })
 export class TablepopoverPage {
   tables: Array<Table>;
-  table: Table
+  table: Table;
+  pinMenu: boolean;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public viewCtrl: ViewController, public storeProvider: StoreProvider) {
+  constructor(public navCtrl: NavController, public navParams: NavParams, public viewCtrl: ViewController,
+    public storeProvider: StoreProvider, public events: Events, public userProvider:UserProvider) {
+      this.pinMenu = this.userProvider.getPinUnPin();
     this.table = this.navParams.get('tables')
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
+
   }
 
-  deleteTable(){
+  deleteTable() {
     this.storeProvider.removeTable(this.table);
     this.tables = this.storeProvider.getTables();
     this.viewCtrl.dismiss();

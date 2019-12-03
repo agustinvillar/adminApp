@@ -5,11 +5,11 @@
   Ionic pages and navigation.
 -->
 <ion-header color="primary">
-        <ion-navbar color="primary">
+        <ion-navbar  color="primary">
           <ion-row>
-           <ion-col col-5>
+           <ion-col col-5 *ngIf="!pinMenu" >
             <ion-buttons left>
-              <button ion-button icon-only (click)="openMenu()">
+              <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
                 <ion-icon name="menu"></ion-icon>
               </button>
             </ion-buttons>
@@ -122,10 +122,10 @@
     <hr *ngIf="selectedTable && selectedMovement && selectedTable.hasMovement">
     <div class="menuRightTop" *ngIf="selectedTable && (!selectedMovement || !selectedTable.hasMovement)">
       <div class="menuRightTopContent" *ngIf="selectedTable.isBusy">
-        <button ion-button block outline color="primary" (click)="openClose(true)">Marcar como libre</button>
+        <button ion-button block outline color="primary" (click)="openClose(false)">Marcar como libre</button>
       </div>
       <div class="menuRightTopContent" *ngIf="!selectedTable.isBusy">
-        <button ion-button block outline color="primary" (click)="openClose(false)">Marcar como ocupada</button>
+        <button ion-button block outline color="primary" (click)="openClose(true)">Marcar como ocupada</button>
       </div>
     </div>
     <div class="menuRightTop" *ngIf="!selectedTable && hasActivity == false">
