@@ -1,5 +1,6 @@
 
 import { Item } from "./item";
+import { Extra } from "./extra";
 
 
 export class OrderFamily {
@@ -18,4 +19,5 @@ export class OrderFamily {
   orderDate?:string;
   storeId?:string;
   printed?:boolean;
+  extras?:Array<Extra>;
 }

@@ -46,10 +46,17 @@
       </span>
       </div>
     </ion-item>
+    <ion-item *ngFor="let extra of order.extras" >
+      <div>
+          <span ion-text color="primary">{{ extra.name }}</span> 
+          <span class="pull-right">${{ extra.price }}</span>
+          <div class="clear"></div>
+      </div>
+    </ion-item>
     <ion-item>
       <h6 class="pull-left">TOTAL</h6>
       <span *ngIf="(order.status == 'cancelado')"class="pull-right">Cancelado</span>
-      <span *ngIf="(order.status != 'cancelado')"class="pull-right">${{ order.total }}</span>
+      <span *ngIf="(order.status != 'cancelado')"class="pull-right">${{ order.total  + addExtrasTotal(order) }}</span>
     </ion-item>
     <ion-item>
       <span class="pull-left">Fecha de pedido:</span>

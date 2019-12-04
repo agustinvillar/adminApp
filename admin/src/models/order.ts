@@ -1,4 +1,5 @@
 import { CartItem } from "./cart-item";
+import { Extra } from "./extra";
 
 export class Order {
   id?: string;
@@ -19,4 +20,5 @@ export class Order {
   orderDate?:string;
   orderDateSimple?:string;
   printed?: boolean = false;
+  extras?: Array<Extra>;
 }

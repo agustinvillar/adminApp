@@ -356,6 +356,12 @@ export class OrderPage {
     });
   }
 
+  addExtrasTotal(order: Order) {
+    let total = 0;
+    if (order.extras) { order.extras.forEach(extra => { total += Number(extra.price); }); }
+    return total;
+  }
+
   openMenu() {
     this.menu.open();
   }
