@@ -71,8 +71,6 @@
             <ion-col [style.max-width]="taChange ? '20%' : '25%'">
               <div>
                   <ion-list id="Pend" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListPend">
-
-
                       <ion-card *ngFor="let order of filteredOrderListPend" (click)="viewOrder(order)" >
                           <div class="cardDiv" >
                               <div class="padding-xs">

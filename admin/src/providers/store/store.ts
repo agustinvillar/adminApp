@@ -15,7 +15,10 @@ import moment from 'moment';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../API/general/general';
 import { Bookings } from '../../models/bookings';
+import { LogProvider } from '../log/log';
+import { UserProvider } from '../user/user';
 import * as Enums from '../../app/enums';
+import { User } from '../../models/user';
 
 /*
   Generated class for the StoreProvider provider.
@@ -39,11 +42,14 @@ export class StoreProvider {
     storeId: '',
     thumbnail: ''
   }
+  store: Store;
 
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider, public alertCtrl: AlertController,
-    public events: Events, public bookingProvider: BookingProvider, public generalProvider: GeneralProvider) {
+    public events: Events, public bookingProvider: BookingProvider, public generalProvider: GeneralProvider,
+    public logProvider: LogProvider) {
     this.storesCollection = afs.collection<Store>('stores');
     this.stores = this.storesCollection.valueChanges();
+    this.store = this.getCurrent();
   }
 
   all() {
@@ -57,6 +63,9 @@ export class StoreProvider {
   }
 
   init(storeId, isSuperUser) {
+      this.afs.doc<Store>('stores/' + this.storeId).valueChanges().take(1).subscribe(store => {
+        this.store = store;
+      })
     this.storeId = storeId;
     let sub = this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
       this.setCurrent(store);
@@ -493,6 +502,25 @@ export class StoreProvider {
           });
         });
       } catch (err) {
+        this.generalProvider.getServerIncremental().then(time =>{
+          let errors = {
+            error: err,
+            date: time,
+            userId:this.store.id,
+            page:"StoreProvider",
+            function:"addBooking L503",
+            module:"adminApp"
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
+                return true;
+            });
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
+            });
+          });
         reject(err);
       }
     });

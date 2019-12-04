@@ -12,6 +12,8 @@ import { SettingProvider } from '../../providers/setting/setting';
 import { User } from '../../models/user';
 import { FormBuilder, Validators, FormControl, FormGroup, AbstractControl } from '@angular/forms';
 import Swal from 'sweetalert2';
+import { LogProvider } from '../../providers/log/log';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 
 /*
@@ -40,10 +42,11 @@ export class RegisterPage {
   registerForm: FormGroup;
   pinMenu: boolean;
 
-
   constructor(public nav: NavController, public userProvider: UserProvider,
     public loadingProvider: LoadingProvider, public navParams: NavParams, public storeProvider: StoreProvider,
-    public settingsProvider: SettingProvider, public formBuilder: FormBuilder, public events: Events) {
+    public settingsProvider: SettingProvider, public formBuilder: FormBuilder, public events: Events, public logProvider: LogProvider,
+    public generalProvider: GeneralProvider) {
+    this.store = storeProvider.getCurrent()
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -275,6 +278,25 @@ export class RegisterPage {
         this.loadingProvider.dismiss();
         this.nav.setRoot(WaitersPage);
       }).catch(error => {
+        this.generalProvider.getServerIncremental().then(time =>{
+          let errors = {
+            error: error,
+            date: time,
+            userId:this.store.id,
+            page:"RegisterPage",
+            function:"registerUser L283",
+            module:"adminApp"
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
+                return true;
+            });
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
+            });
+          });
         this.loadingProvider.dismiss();
         Swal({
           type: 'info',
