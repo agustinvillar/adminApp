@@ -597,13 +597,13 @@ export class StoreProvider {
       });
       if (evaluateIsClosedDay) {
         this.cancelBookingTransaction(bookDate, book.guestQuantity, book.store.id);
-        resolve(this.bookingProvider.cancelBooking(book.id));
+        resolve(this.bookingProvider.cancelBooking(book.id, book.userId));
       } else {
         this.createBookingTransaction(bookDate, book.guestQuantity, book.store.id).then(res => {
           resolve();
         }, err => {
           this.cancelBookingTransaction(bookDate, book.guestQuantity, book.store.id)
-          resolve(this.bookingProvider.cancelBooking(book.id));
+          resolve(this.bookingProvider.cancelBooking(book.id, book.userId));
         });
       }
     });
