@@ -46,7 +46,6 @@ export class ExtraPage {
       this.pinMenu = value;
     });  
     this.extraTab = 'Mesa';
-    });
     this.userProvider.getCurrent().subscribe(user =>{
       this.user = user;
     })
