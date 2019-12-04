@@ -114,7 +114,7 @@ export class ModalBookingPage {
       btn2.addEventListener("click", (e: Event) => {
         this.storeProvider.cancelBookingTransaction(date,booking.guestNumber,this.store.id).then( res=> {
           booking.bookingState = status;
-          this.bookingProvider.cancelBooking(booking.id);
+          this.bookingProvider.cancelBooking(booking.id, booking.userId);
         });
         Swal.close();
       });

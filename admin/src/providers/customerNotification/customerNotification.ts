@@ -20,8 +20,7 @@ export class CustomerNotificationProvider {
   }
 
   notifyCustomerOrder(userId: string, status: Enums.orderStatus) {
-    const dontNotify = [Enums.orderStatus.Pendiente, Enums.orderStatus.Servido];
-    if ( dontNotify.indexOf(status) !== -1 ) return;
+    if ( status === Enums.orderStatus.Pendiente ) { return; }
 
     let msg: string;
     switch (status) {
@@ -41,6 +40,10 @@ export class CustomerNotificationProvider {
         msg= '¡Tu pedido está pronto!';
         break;
       }
+      case Enums.orderStatus.Servido: {
+        msg= '¡Tu pedido ha sido servido!';
+        break;
+      }
     }
     
     try {
@@ -48,6 +51,19 @@ export class CustomerNotificationProvider {
         'userId': userId, 
         'msg': msg, 
         'redirectTo': 'orders'
+      });
+    } 
+    catch (error) {
+      console.log(error);
+    }
+  }
+
+  notifyCustomerBooking(userId: string) {  
+    try {
+      this.notify({
+        'userId': userId, 
+        'msg': '¡Tu reserva ha sido cancelada por el restaurante!', 
+        'redirectTo': 'bookings'
       });
     } 
     catch (error) {
