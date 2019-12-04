@@ -31,8 +31,8 @@ export class BookingPage {
   pinMenu:boolean;
 
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
-    public actionSheetCtrl: ActionSheetController, public settingProvider : SettingProvider, public toast: ToastController,
-    public events:Events, public userProvider:UserProvider, 
+    public actionSheetCtrl: ActionSheetController, public settingProvider : SettingProvider,
+    public toast: ToastController, public events:Events, public userProvider:UserProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController) {
     // get data from firebase
     this.pinMenu = this.userProvider.getPinUnPin();
@@ -56,27 +56,11 @@ export class BookingPage {
     this.events.subscribe("bookCancUpdate", res => {
       this.badgeCanc = res;
     });
-    this.events.subscribe("bookManualCancel", res => {
-      if (this.bookingStateTab === 'Confirmadas') {
-        this.filteredBookings = this.filteredBookings.filter(booking => {
-          return (booking.id !== res.id);
-        });
-      }
-    });
     
     this.events.subscribe('foundNewBook', bookings => {
       this.bookings = bookings;
-      this.filterDeteledBookings();
       this.filterBookings();
     });
-  }
-
-  filterDeteledBookings(){
-    if (this.bookings != null){
-     this.bookings = this.bookings.filter((book) => {
-      return book.bookingState != "eliminada";
-    });
-    }
   }
 
   // show order modal
@@ -108,27 +92,25 @@ export class BookingPage {
 
   // show options
   showOptions(booking) {
-    this.resetBadge();
-    let actionSheet = this.actionSheetCtrl.create({
-      title: 'Opciones',
-      buttons: [
-        {
-          text: 'Borrar Reserva',
-          role: 'destructive',
-          handler: () => {
-            // remove item
-            this.bookingProvider.deleteBooking(booking.id);
+    if (this.bookingStateTab === 'Canceladas') {
+      this.resetBadge();
+      let actionSheet = this.actionSheetCtrl.create({
+        title: 'Opciones',
+        buttons: [
+          {
+            text: 'Borrar Reserva',
+            role: 'destructive',
+            handler: () => { this.bookingProvider.deleteBooking(booking.id); }
+          },
+          {
+            text: 'Cancelar',
+            role: 'cancel',
+            handler: () => { }
           }
-        }, {
-          text: 'Cancelar',
-          role: 'cancel',
-          handler: () => {
-            console.log('Cancel clicked');
-          }
-        }
-      ]
-    });
-    actionSheet.present();
+        ]
+      });
+      actionSheet.present();
+    }
   }
 
   openMenu(){
@@ -165,7 +147,6 @@ export class BookingPage {
       case 'Canceladas': {
         const canceledStates: Array<string> = [
           Enums.bookingStatus.Cancelada, 
-          Enums.bookingStatus.Eliminada, 
           Enums.bookingStatus.Caducada
         ];
         this.filteredBookings = this.bookings.filter(booking => {

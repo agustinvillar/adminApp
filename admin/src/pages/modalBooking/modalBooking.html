@@ -111,5 +111,5 @@
   <button ion-button block color="cancelado" *ngIf="booking.bookingState == 'creada' || booking.bookingState == 'aceptada'"
           (click)="cancel()">CANCELAR
   </button>
-  <button ion-button block color="preparando" *ngIf="booking.bookingState == 'cancelada'" (click)="eraseBooking()">BORRAR</button>
+  <button ion-button block color="preparando" *ngIf="booking.bookingState == 'cancelada' || booking.bookingState == 'caducada'" (click)="eraseBooking()">BORRAR</button>
 </ion-content>
