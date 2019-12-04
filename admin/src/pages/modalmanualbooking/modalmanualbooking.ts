@@ -11,6 +11,8 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
 import { ClosedDay } from '../../models/closedDay';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { LogProvider } from '../../providers/log/log';
+import { UserProvider } from '../../providers/user/user';
 /**
  * Generated class for the ModalmanualbookingPage page.
  *
@@ -57,7 +59,8 @@ export class ModalmanualbookingPage {
   constructor(public nav: NavController, public navParams: NavParams,
     public bookingProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public afs: AngularFirestore,
-    public viewCtrl: ViewController, public formBuilder: FormBuilder, private generalProvider: GeneralProvider) {
+    public viewCtrl: ViewController, public formBuilder: FormBuilder, private generalProvider: GeneralProvider,
+    public logProvider: LogProvider, public userProvider: UserProvider) {
     this.store = storeProvider.getCurrent();
     let now = moment(moment(), 'YYYY-MM-DD HH:mm');
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");

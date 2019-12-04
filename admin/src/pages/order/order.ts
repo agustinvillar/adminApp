@@ -13,7 +13,11 @@ import * as Enums from '../../app/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
 import swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
+import { LogProvider } from '../../providers/log/log';
 import { Subscription } from 'rxjs';
+import { User } from '../../models/user';
+import { StoreProvider } from '../../providers/store/store';
+import { Store } from '../../models/store';
 
 
 /*
@@ -55,18 +59,20 @@ export class OrderPage {
   badgeBook: number = 0;
   pinMenu: boolean;
   subscription:Subscription;
+  store: Store;
 
   constructor(public nav: NavController, public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,
     public settingProvider: SettingProvider, public generalProvider: GeneralProvider,
     public menu: MenuController, public userProvider: UserProvider,
-    private paymentProvider: PaymentProvider,public loadingCtrl: LoadingController) {
+    private paymentProvider: PaymentProvider,public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
     this.taChange = false;
+    this.store = this.storeProvider.getCurrent();
     this.filteredOrderListPend = new Array<Order>();
     this.filteredOrderListPron = new Array<Order>();
     this.filteredOrderListPrep = new Array<Order>();
@@ -115,6 +121,7 @@ export class OrderPage {
     let loader = null;
     this.subscription = null;
     this.subscription = this.dragulaService.dropModel().subscribe((value) => {
+      this.resetBadge();
       loader = this.loadingCtrl.create({
         content: 'moviendo order...',
       });
@@ -127,49 +134,61 @@ export class OrderPage {
         if (value.target.id == "Prep") {
           this.orderProvider.updateStatus(id, Enums.orderStatus.Preparando, inc, userId);
           this.emptyPrep = false;
-          loader.dismiss();
         }
         if (value.target.id == "Serv") {
           this.orderProvider.updateStatus(id, Enums.orderStatus.Servido, inc, userId);
           this.emptyServe = false;
           this.emptyPrep = value.source.children.length == 0;
-          loader.dismiss();
         }
         if (value.target.id == "Canc") {
           this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId);
           this.emptyCanc = false;
           this.emptyPrep = value.source.children.length == 0;
-          loader.dismiss();
         }
         if (value.target.id == "Pron") {
           this.orderProvider.updateStatus(id, Enums.orderStatus.Pronto, inc, userId);
           this.emptyPron = false;
           this.emptyPrep = value.source.children.length == 0;
-          loader.dismiss();
         }
         if (value.target.id == "Acept") {
           this.orderProvider.updateStatus(id, Enums.orderStatus.Aceptado, inc, userId);
           this.emptyAcept = false;
           this.emptyPrep = value.source.children.length == 0;
-          loader.dismiss();
         }
         if (value.target.id == "ServTA") {
           this.orderProvider.updateStatus(id, Enums.orderStatus.Servido, inc, userId);
           this.emptyServTA = false;
           this.emptyPrep = value.source.children.length == 0;
-          loader.dismiss();
         }
         if (value.target.id == "CancTA") {
           this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
             this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId);
             this.emptyCancTA = false;
             this.emptyPrep = value.source.children.length == 0;
-            loader.dismiss();
           }).catch(error => {
+            this.generalProvider.getServerIncremental().then(time =>{
+              let errors = {
+                error: error,
+                date: time,
+                userId:this.store.id,
+                page:"OrderPage",
+                function:"init L111",
+                module:"adminApp"
+              }
+              this.logProvider.addError(
+                errors
+              )
+                this.generalProvider.logErrors(errors).then(res =>{
+                    return true;
+                });
+                this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+                  return true;
+                });
+              });
             swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
-            loader.dismiss();
           });
         }
+        loader.dismiss();
       });
     });
     this.dragulaService.destroy("dragAndDropLists");
@@ -217,23 +236,27 @@ export class OrderPage {
 
   // show order modal
   viewOrder(order) {
+    this.resetBadge();
     let modal = this.modalCtrl.create(ModalOrderPage, { order: order });
     modal.present();
   }
 
   resetBadge() {
     switch (this.orderType) {
-      case "Mesas": {
+      case "Mesas": {        
         this.notificationBadgesProvider.resetBadge('orderTo');
         this.badgeTo = 0;
+        break;
       }
-      case "Take Away": {
+      case "Take Away": {        
         this.notificationBadgesProvider.resetBadge('orderTa');
         this.badgeTa = 0;
+        break;
       }
-      case "Reservas": {
+      case "Reservas": {        
         this.notificationBadgesProvider.resetBadge('orderBook');
         this.badgeBook = 0;
+        break;
       }
     }
   }

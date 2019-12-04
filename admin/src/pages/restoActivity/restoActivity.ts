@@ -23,6 +23,7 @@ import Swal from 'sweetalert2'
 import { TableProvider } from '../../providers/table/table';
 import { OrderProvider } from '../../providers/order/order';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import * as Enums from '../../app/enums';
 
 /*
@@ -78,7 +79,7 @@ export class RestoActivityPage {
     public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider,
     public tableProvider: TableProvider, public orderProvider: OrderProvider,
     public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
-    public menu: MenuController) {
+    public menu: MenuController, public notificationBadgesProvider: NotificationBadgesProvider) {
 
 
     this.loadingOrders = true;
@@ -388,6 +389,7 @@ export class RestoActivityPage {
   }
 
   selectTable(table) {
+    this.notificationBadgesProvider.resetBadge('tableActivity');
     if (!(this.selectedMovement && this.selectedMovement.tableOpeningsDetails && this.selectedMovement.tableOpeningsDetails.length > 0)) {
       this.loadingOrders = true;
     }

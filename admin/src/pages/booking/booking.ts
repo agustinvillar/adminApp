@@ -65,6 +65,7 @@ export class BookingPage {
 
   // show order modal
   viewBooking(booking) {
+    this.resetBadge();
     if(booking.manualBooking){
       let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking});
       modal.present();
@@ -92,6 +93,7 @@ export class BookingPage {
   // show options
   showOptions(booking) {
     if (this.bookingStateTab === 'Canceladas') {
+      this.resetBadge();
       let actionSheet = this.actionSheetCtrl.create({
         title: 'Opciones',
         buttons: [
@@ -120,10 +122,12 @@ export class BookingPage {
       case "Confirmadas": {
         this.notificationBadgesProvider.resetBadge('bookConf');
         this.badgeConf = 0;
+        break;
       }
       case "Canceladas": {
         this.notificationBadgesProvider.resetBadge('bookCanc');
         this.badgeCanc = 0;
+        break;
       }
     }
   }

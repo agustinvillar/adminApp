@@ -14,6 +14,7 @@ import { Store } from '../../models/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
+import { LogProvider } from '../../providers/log/log';
 /*
  Generated class for the LoginPage page.
 
@@ -46,7 +47,7 @@ export class TablesDetailPage {
     public itemProvider: ItemProvider, public tableProvider: TableProvider,
     public storeProvider: StoreProvider,
     public formBuilder: FormBuilder, public bookingProvider: BookingProvider, public commonCodeProvider: CommonCodeProvider, public tableMovementsProvider: TableMovementsProvider,
-    public events: Events, public loadingCtrl: LoadingController, public userProvider: UserProvider) {
+    public events: Events, public loadingCtrl: LoadingController, public userProvider: UserProvider, public logProvider: LogProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
