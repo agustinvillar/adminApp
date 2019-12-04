@@ -19,6 +19,8 @@ import moment from 'moment';
 import { BillingAutorization } from '../../providers/setting/setting';
 import * as firebase from 'firebase';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { LogProvider } from '../../providers/log/log';
+import { User } from '../../models/user';
 declare var google: any;
 
 /*
@@ -45,17 +47,19 @@ export class SettingPage {
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
   pinMenu: boolean;
+  store: Store;
 
   constructor(public nav: NavController, public toastCtrl: ToastController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
     public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController
-    , private generalProvider: GeneralProvider, public menu: MenuController) {
+    , private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
+    this.store = this.storeProvider.getCurrent();
     events.subscribe('restostatus', (restostatus) => {
       if (restostatus == false) {
         this.userProvider.logout();
@@ -458,6 +462,25 @@ export class SettingPage {
         });
       }
     } catch (error) {
+      this.generalProvider.getServerIncremental().then(time =>{
+        let errors = {
+          error: error,
+          date: time,
+          userId:this.store.id,
+          page:"SettingPage",
+          function:"save L466",
+          module:"adminApp"
+        }
+        this.logProvider.addError(
+          errors
+        )
+          this.generalProvider.logErrors(errors).then(res =>{
+              return true;
+          });
+          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+            return true;
+          });
+        });
       Swal({
         type: 'error',
         title: 'Error',

@@ -95,6 +95,7 @@ import { Calendar } from '@ionic-native/calendar/ngx';
 import { ModalLogPage } from './../pages/modalLog/modalLog';
 import { ModalreasonsPage } from '../pages/modalreasons/modalreasons';
 import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
+import { LogProvider } from '../providers/log/log';
 // end import pages
 
 // AF2 Settings
@@ -262,6 +263,7 @@ export const API = {
     GeneralProvider,
     PaymentProvider,
     { provide: MAT_DATE_LOCALE, useValue: 'es-uy' },
+    LogProvider,
     /* import services */
   ]
 })
