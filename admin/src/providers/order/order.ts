@@ -53,13 +53,10 @@ export class OrderProvider {
             let tomorrow = today.add(1, "days");
             let dateTomorrow = tomorrow.format("YYYY-MM-DD");
             if (myOrder.items && myOrder.items.length > 0 && moment(myOrder.orderDate).format("YYYY-MM-DD") >= date && moment(myOrder.orderDate).format("YYYY-MM-DD") < dateTomorrow) {
-              console.log("i GOT AN ITEM", myOrder.items[0].name);
               this.orders = this.orders.filter((order) => {
                 return order.id != myOrder.id;
               });
-
               this.orders.push(myOrder);
-              console.log("i added item", this.orders);
               if (myOrder.orderType == Enums.orderType.TakeAway) {
                 this.soundsProvider.playTaSound()
               }

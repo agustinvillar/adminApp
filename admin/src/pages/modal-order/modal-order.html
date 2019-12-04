@@ -53,6 +53,10 @@
     </ion-item>
     <ion-item>
       <span class="pull-left">Fecha de pedido:</span>
+      <span ion-text class="pull-right">{{ order.orderDate }}</span>
+    </ion-item>
+    <ion-item>
+      <span class="pull-left">Fecha de realizacion:</span>
       <span ion-text class="pull-right">{{ order.madeAt }}</span>
     </ion-item>
     <ion-item *ngIf="order.isBooking">
