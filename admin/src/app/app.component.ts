@@ -545,22 +545,10 @@ export class MyApp {
   openPage(page) {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario
-
     if (page == this.pages[this.findIndexOfPage(RestoActivityPage)]) {
-      this.notificationBadgesProvider.resetBadge('tableActivity')
+      this.notificationBadgesProvider.resetBadge('tableActivity');
       page.count = 0;
-    } 
-    if (page == this.pages[this.findIndexOfPage(OrderPage)]) {
-      let badges = this.notificationBadgesProvider.getNotificationBadges();
-      page.count -= badges.orderTo;
-      this.notificationBadgesProvider.resetBadge('orderTo')
-    } 
-    if (page == this.pages[this.findIndexOfPage(BookingPage)]) {
-      let badges = this.notificationBadgesProvider.getNotificationBadges();
-      page.count -= badges.bookConf;
-      this.notificationBadgesProvider.resetBadge('bookConf')
-    } 
-    
+    }     
     this.nav.setRoot(page.component);
   }
 
