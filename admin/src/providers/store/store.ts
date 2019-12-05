@@ -832,9 +832,7 @@ export class StoreProvider {
   }
 
   calculateOpenDaysForShowingCalendar(store: Store) {
-    return new Promise<any>((resolve, reject) => {
-      this.generalProvider.getServerTime().then(time => {
-        let today = moment(time, 'YYYY-MM-DD HH:mm');
+        let today = moment();
         let todayNum = today.date();
         let daysLength = today.daysInMonth();
         let currentYear = today.year();
@@ -842,7 +840,7 @@ export class StoreProvider {
         let nextMonth = currentMonth + 1;
         let _daysConfig = [];
         if (todayNum <= daysLength) {
-          _daysConfig = this.generateDaysArrayForMonthForShowingCalendar(currentYear, currentMonth, daysLength, todayNum, store, time, _daysConfig);
+          _daysConfig = this.generateDaysArrayForMonthForShowingCalendar(currentYear, currentMonth, daysLength, todayNum, store, _daysConfig);
         }
         if (currentMonth == 12) {
           nextMonth = 1;
@@ -850,17 +848,14 @@ export class StoreProvider {
         }
         let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
         let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-        _daysConfig = this.generateDaysArrayForMonthForShowingCalendar(currentYear, nextMonth, daysLengthNextMonth, 1, store, time, _daysConfig);
-        resolve();
-      });
-    });
+        return this.generateDaysArrayForMonthForShowingCalendar(currentYear, nextMonth, daysLengthNextMonth, 1, store, _daysConfig);
   }
 
-  generateDaysArrayForMonthForShowingCalendar(currentYear, currentMonth, monthLength, startDay, store, time, _daysConfig) {
+  generateDaysArrayForMonthForShowingCalendar(currentYear, currentMonth, monthLength, startDay, store, _daysConfig) {
     let flag = true;
-    if (!this.store.availability) {
+    if (!store.availability) {
       _daysConfig.push({
-        date: new Date(moment(time, 'YYYY-MM-DD HH:mm').format()),
+        date: new Date(moment().format()),
         disable: true
       })
     }

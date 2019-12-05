@@ -218,44 +218,43 @@ export class PromotionsdetailPage {
     return porcentaje;
   }
   openCalendar() {
-    this.storeProvider.calculateOpenDaysForShowingCalendar(this.store).then(res => {
-      let aux: any = res;
-      this._daysConfig = aux;
-      let today = new Date();
-      today.setDate(today.getDate() + 3);
-      const options: CalendarModalOptions = {
-        monthFormat: 'MMM YYYY',
-        weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
-        weekStart: 1,
-        defaultDate: null,
-        daysConfig: this._daysConfig,
-        title: "Elige el día",
-        closeIcon: true,
-        doneLabel: "Aceptar",
-        pickMode: 'range',
-      };
+    this._daysConfig = this.storeProvider.calculateOpenDaysForShowingCalendar(this.store);
+    let today = moment();
+    let currentYear = today.year();
+    let currentMonth = today.month() + 1;
+    let nextMonth = currentMonth + 1;
+    const options: CalendarModalOptions = {
+      monthFormat: 'MMM YYYY',
+      weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
+      weekStart: 1,
+      to: new Date(this.nextMonth),
+      defaultDate: null,
+      daysConfig: this._daysConfig,
+      title: "Elige el día",
+      closeIcon: true,
+      doneLabel: "Reservar"
+    };
 
-      let myCalendar = this.modalCtrl.create(CalendarModal, {
-        options: options
-      });
-      myCalendar.present();
+    let myCalendar = this.modalCtrl.create(CalendarModal, {
+      options: options
+    });
+    myCalendar.present();
 
-      myCalendar.onDidDismiss((date: any, type: string) => {
-        if (date) {
-          this.selectedDate = moment(date.from.string).format('DD [de] MMM [de] YYYY');
-          this.selectedDate2 = moment(date.to.string).format('DD [de] MMM [de] YYYY');
-          let removeMonth = moment(this.selectedDate).subtract(1, 'months');
-          this.displayedDate = moment(removeMonth).format('DD [de] MMM [de] YYYY');
-          this.getHoursFromDataBase();
-          this.promotion.dateFrom = this.selectedDate;
-          this.promotion.dateTo = this.selectedDate2;
-        } else {
-          this.today = moment(moment.now()).format('DD [de] MMM [de] YYYY');
-          this.selectedDate = this.today;
-          this.promotion.dateFrom = this.today;
-          this.displayedDate = this.today;
-        }
-      });
+    myCalendar.onDidDismiss((date: any, type: string) => {
+      if (date) {
+        this.selectedDate = moment(date.from.string).format('DD [de] MMM [de] YYYY');
+        this.selectedDate2 = moment(date.to.string).format('DD [de] MMM [de] YYYY');
+        let removeMonth = moment(this.selectedDate).subtract(1, 'months');
+        this.displayedDate = moment(removeMonth).format('DD [de] MMM [de] YYYY');
+        this.getHoursFromDataBase();
+        this.promotion.dateFrom = this.selectedDate;
+        this.promotion.dateTo = this.selectedDate2;
+      } else {
+        this.today = moment(moment.now()).format('DD [de] MMM [de] YYYY');
+        this.selectedDate = this.today;
+        this.promotion.dateFrom = this.today;
+        this.displayedDate = this.today;
+      }
     });
   }
   getHoursFromDataBase() {
