@@ -15,7 +15,6 @@ import swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
 import { Subscription } from 'rxjs';
-import { User } from '../../models/user';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 
@@ -66,13 +65,14 @@ export class OrderPage {
     public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,
     public settingProvider: SettingProvider, public generalProvider: GeneralProvider,
     public menu: MenuController, public userProvider: UserProvider,
-    private paymentProvider: PaymentProvider,public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider) {
+    private paymentProvider: PaymentProvider,public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider) {    
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
     this.taChange = false;
-    this.store = this.storeProvider.getCurrent();
+    this.store = this.storeProvider.getCurrent();    
+
     this.filteredOrderListPend = new Array<Order>();
     this.filteredOrderListPron = new Array<Order>();
     this.filteredOrderListPrep = new Array<Order>();
@@ -88,18 +88,14 @@ export class OrderPage {
       this.viewOrder(this.order);
     }
 
-    let noti = this.notificationBadgesProvider.getNotificationBadges();
-    this.badgeBook = noti.orderBook;
-    this.badgeTa = noti.orderTa;
-    this.badgeTo = noti.orderTo;
-
     this.events.subscribe("gotOrders", () => {
       this.orders = this.orderProvider.getOrdersMemory();
       this.init();
     })
     this.orders = this.orderProvider.getOrdersMemory();
+
     if (this.orders) {
-      this.init();
+      this.init();      
     }
   }
 
@@ -109,6 +105,11 @@ export class OrderPage {
   }
 
   init() {
+    let noti = this.notificationBadgesProvider.getNotificationBadges();
+    this.badgeBook = noti.orderBook;
+    this.badgeTa = noti.orderTa;
+    this.badgeTo = noti.orderTo;
+    
     this.generateSortedOrderListsResto();
     this.subscribeToUpdated();
     this.emptyPrep = this.filteredOrderListPrep.length == 0;

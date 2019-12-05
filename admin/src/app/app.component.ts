@@ -404,6 +404,11 @@ export class MyApp {
     this.events.subscribe("updateMyBadges", res => {
       this.updateBadge(res);
     });
+    this.events.subscribe("gotOrders", () => {
+      let currentShift = this.orderProvider.getCurrentShift(this.storeProvider.getCurrent());
+      let currentShiftBadges = this.orderProvider.getCurrentShiftBadges();
+      this.notificationBadgesProvider.initShiftNotifications(currentShiftBadges, currentShift.open);
+    });
   }
 
 
