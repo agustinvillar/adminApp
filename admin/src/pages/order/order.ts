@@ -53,6 +53,7 @@ export class OrderPage {
   orderStatus: Enums.orderStatus;
   closed: boolean;
   dragulaGroup: Group;
+  cancelMotive: string;
   badgeTa: number = 0;
   badgeTo: number = 0;
   badgeBook: number = 0;
@@ -72,7 +73,6 @@ export class OrderPage {
     });
     this.taChange = false;
     this.store = this.storeProvider.getCurrent();    
-
     this.filteredOrderListPend = new Array<Order>();
     this.filteredOrderListPron = new Array<Order>();
     this.filteredOrderListPrep = new Array<Order>();
@@ -142,9 +142,25 @@ export class OrderPage {
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "Canc") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId);
-          this.emptyCanc = false;
-          this.emptyPrep = value.source.children.length == 0;
+          swal({
+            title:'Ingrese un motivo para la cancelación',
+            input:'textarea',
+            allowEnterKey: false,
+            allowEscapeKey: false,
+            inputValidator: (value) =>{
+              if(!value){
+                return 'Debe ingresar un motivo'
+              }
+            }
+          }).then(res =>{
+            console.log('ressss', res);
+            if(!res.dismiss){
+              this.orderProvider.updateCancelMotive(id,res.value,inc,userId);
+              this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId);
+              this.emptyCanc = false;
+              this.emptyPrep = value.source.children.length == 0;
+            }
+          })
         }
         if (value.target.id == "Pron") {
           this.orderProvider.updateStatus(id, Enums.orderStatus.Pronto, inc, userId);

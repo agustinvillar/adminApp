@@ -234,6 +234,12 @@ export class OrderProvider {
       this.customerNotificationProvider.notifyCustomerOrder(userId, status);      
     });
   }
+  updateCancelMotive(orderId: string, cancelMotive, incremental, userId: string){
+    return this.afs.collection<Order>('orders/').doc(orderId).update({
+      cancelMotive: cancelMotive,
+      updatedAt: incremental,
+    })
+  }
 
   getCurrentShiftBadges() {
     if (this.orders) {
