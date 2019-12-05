@@ -72,18 +72,6 @@ export class OrderProvider {
         this.subscriptionLastChild = this.subscribeToLastOrderFamilyChild().subscribe(res => {
           let myOrder = res[0];
           let today = moment();
-          console.log(this.store);
-          if (myOrder) {
-            if (this.store) {
-              console.log(this.store);
-              if (this.store.allowPrinting) {
-                if (myOrder.printed == undefined || myOrder.printed == false) {
-                  this.printData(myOrder);
-                  this.updatePrintedStatus(myOrder.id, true);
-                }
-              }
-            }
-          }
         });
       });
     });
