@@ -3,14 +3,11 @@ import { Component } from '@angular/core';
 import { NavController, NavParams, Events, ModalController, MenuController } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
-import { OrderPage } from '../order/order';
-import { MatSnackBar } from '@angular/material';
 import { ModalOrderPage } from '../modal-order/modal-order';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { User } from '../../models/user';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 
@@ -42,7 +39,7 @@ export class SearchPage {
     public events: Events, public nav: NavController, public modalCtrl: ModalController, public menu: MenuController,
     public userProvider:UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
     public storeProvider: StoreProvider) {
-      this.pinMenu = this.userProvider.getPinUnPin();
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
@@ -69,13 +66,14 @@ export class SearchPage {
       this.toHour = this.fromHour + 1;
   }
   clean() {
-    this.tablesCollectionFamily = [];
-    this.hasResults = true;
+    this.init();    
+    this.dateFrom = undefined;
+    this.dateTo = undefined;
+    this.toHour = undefined;
+    this.fromHour = undefined;
   }
   search() {
-
     this.waiting = true;
-
     try {
       if (this.until) {
         if (this.hour) {
@@ -83,8 +81,8 @@ export class SearchPage {
           if (!this.dateFrom || !this.dateTo || this.fromHour == undefined || this.toHour == undefined)
             throw "Debe selecionar una fecha y hora";
 
-          this.dateFrom.setHours(this.fromHour);
-          this.dateTo.setHours(this.toHour);
+          this.dateFrom.setHours(this.fromHour, 0, 0, 0);
+          this.dateTo.setHours(this.toHour, 0, 0, 0);
         }
         else {
 
@@ -116,7 +114,6 @@ export class SearchPage {
           this.dateTo.setHours(23, 59, 59, 999);
         }
       }
-
       this.tableMovementsProvider.getTableMovementsByDates(this.dateFrom.getTime(), this.dateTo.getTime()).then(tables => {
 
         this.tablesCollectionFamily = tables;
@@ -190,16 +187,7 @@ export class SearchPage {
     this.maxDateTo = new Date();
   }
   changeUntil() {
-    if (!this.until) {
-      this.initDates();
-      this.toHours = this.fillHours(0, 23);
-      this.fromHours = this.fillHours(0, 23);
-      this.fromHour = undefined;
-      this.toHour = undefined;
-    }
-    else {
-      this.dateTo = new Date(this.dateFrom);
-    }
+    if(!this.until) { this.dateTo = undefined; }
   }
   dateFromChange(value) {
     if (value) {
