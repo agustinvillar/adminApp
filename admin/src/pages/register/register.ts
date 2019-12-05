@@ -377,7 +377,7 @@ export class RegisterPage {
       this.userProvider.update(this.userToEdit);
       Swal({
         type: 'info',
-        title: 'Error',
+        title: 'Exito',
         html: 'El usuario fue actualizado' +
           '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
         showCancelButton: false,
