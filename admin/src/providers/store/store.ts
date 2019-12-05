@@ -63,9 +63,9 @@ export class StoreProvider {
   }
 
   init(storeId, isSuperUser) {
-      this.afs.doc<Store>('stores/' + this.storeId).valueChanges().take(1).subscribe(store => {
-        this.store = store;
-      })
+    this.afs.doc<Store>('stores/' + this.storeId).valueChanges().take(1).subscribe(store => {
+      this.store = store;
+    })
     this.storeId = storeId;
     let sub = this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
       this.setCurrent(store);
@@ -265,20 +265,20 @@ export class StoreProvider {
       this.generalProvider.getServerIncremental().then(time => {
         store.updatedAt = time;
         store.isEditing = true;
-        if (store.closedDays) {
-          store.closedDays = JSON.parse(JSON.stringify(store.closedDays));
+        if (store.customDates) {
+          store.customDates = JSON.parse(JSON.stringify(store.customDates));
         }
         resolve(this.afs.doc('stores/' + store.id).update(store));
       });
     });
   }
-  updateExtras(store){
-    return  this.afs.doc('stores/' + store.id).update({
-      extras:store.extras,
+  updateExtras(store) {
+    return this.afs.doc('stores/' + store.id).update({
+      extras: store.extras,
     });
   }
-  
-  updateTableNotification(store: Store, tableNum: number,incre) {
+
+  updateTableNotification(store: Store, tableNum: number, incre) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -419,13 +419,13 @@ export class StoreProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-            store.tables[numberId - 1].isBusy = busy;
-            store.tables[numberId - 1].hasMovement = false;
-            store.tables[numberId - 1].hasWaiter = false;
-            t.update(documentReference.ref, {
-              updatedAt: Date.now(),
-              tables: store.tables,
-            });
+          store.tables[numberId - 1].isBusy = busy;
+          store.tables[numberId - 1].hasMovement = false;
+          store.tables[numberId - 1].hasWaiter = false;
+          t.update(documentReference.ref, {
+            updatedAt: Date.now(),
+            tables: store.tables,
+          });
         });
     });
   }
@@ -502,25 +502,25 @@ export class StoreProvider {
           });
         });
       } catch (err) {
-        this.generalProvider.getServerIncremental().then(time =>{
+        this.generalProvider.getServerIncremental().then(time => {
           let errors = {
             error: err,
             date: time,
-            userId:this.store.id,
-            page:"StoreProvider",
-            function:"addBooking L503",
-            module:"adminApp"
+            userId: this.store.id,
+            page: "StoreProvider",
+            function: "addBooking L503",
+            module: "adminApp"
           }
           this.logProvider.addError(
             errors
           )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-              return true;
-            });
+          this.generalProvider.logErrors(errors).then(res => {
+            return true;
           });
+          this.generalProvider.sendErrorViaEmail(errors).then(res => {
+            return true;
+          });
+        });
         reject(err);
       }
     });
@@ -573,17 +573,18 @@ export class StoreProvider {
         let book;
         let bookDate;
         let length = bookings.length
-        if(!bookings || length==0){
+        if (!bookings || length == 0) {
           resolve();
         }
         for (let i = 0; i < length; i++) {
           book = bookings[i];
           bookDate = moment(book.bookingDate, 'YYYY-MM-DD HH:mm');
-          this.evaluateSpecificBooking(bookDate, book, resto).then( res => {
+          this.evaluateSpecificBooking(bookDate, book, resto).then(res => {
             if (i == length - 1) {
               resolve();
             }
           });
+          resolve();
         }
       });
     });
@@ -592,8 +593,8 @@ export class StoreProvider {
   evaluateSpecificBooking(bookDate, book, resto) {
     return new Promise<any>((resolve, reject) => {
       let bookDateSimple = moment(book.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
-      let evaluateIsClosedDay = resto.closedDays.find(day => {
-        return day.day == bookDateSimple;
+      let evaluateIsClosedDay = resto.customDates.find(day => {
+        return !day.state && day.date == bookDateSimple;
       });
       if (evaluateIsClosedDay) {
         this.cancelBookingTransaction(bookDate, book.guestQuantity, book.store.id);
@@ -731,5 +732,184 @@ export class StoreProvider {
         updatedAt: time,
       });
     });
+  }
+  checkClosedDaysAndGeneratArray(store) {
+    let closedDaysArray = new Array<Number>();
+    if (store.closedDay && store.closedDay != "") {
+      for (let day of store.closedDay) {
+        switch (day) {
+          case "Lunes": {
+            closedDaysArray.push(1);
+            break;
+          }
+          case "Martes": {
+            closedDaysArray.push(2);
+            break;
+          }
+          case "Miercoles": {
+            closedDaysArray.push(3);
+            break;
+          }
+          case "Jueves": {
+            closedDaysArray.push(4);
+            break;
+          }
+          case "Viernes": {
+            closedDaysArray.push(5);
+            break;
+          }
+          case "Sabado": {
+            closedDaysArray.push(6);
+            break;
+          }
+          case "Domingo": {
+            closedDaysArray.push(0);
+            break;
+          }
+        }
+      }
+    }
+    return closedDaysArray;
+  }
+
+  calculateOpenDays(store: Store) {
+    return new Promise<any>((resolve, reject) => {
+      this.generalProvider.getServerTime().then(time => {
+        let today = moment(time, 'YYYY-MM-DD HH:mm');
+        let todayNum = today.date();
+        let daysLength = today.daysInMonth();
+        let currentYear = today.year();
+        let currentMonth = today.month() + 1;
+        let nextMonth = currentMonth + 1;
+        let _daysConfig = [];
+        if (todayNum <= daysLength) {
+          _daysConfig = this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, _daysConfig, time);
+        }
+        if (currentMonth == 12) {
+          nextMonth = 1;
+          currentYear++;
+        }
+        let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
+        let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
+        _daysConfig = this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, _daysConfig, time);
+        resolve(_daysConfig);
+      });
+    });
+  }
+
+  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, startDay, store, _daysConfig, time) {
+    if (!store.availability) {
+      _daysConfig.push(new Date(moment(time, 'YYYY-MM-DD HH:mm').format()));
+    }
+    for (var i = startDay; i <= monthLength; i++) {
+      let date = moment(currentYear + "-" + currentMonth + "-" + i + ' 08:00', 'YYYY-MM-DD HH:mm');
+      let closedDay = this.checkClosedDaysAndGeneratArray(store);
+      if (closedDay && closedDay.length > 0) {
+        for (let day of closedDay) {
+          if (moment(date).day() == day) {
+            _daysConfig.push(date.format('YYYY-MM-DD'));
+          }
+        }
+        if (store.customDates) {
+          for (let day of store.customDates) {
+            if (moment(day.date).format("YYYY-MM-DD") == moment(date).format("YYYY-MM-DD")) {
+              if (day.state) {
+                _daysConfig = _daysConfig.filter(d => {
+                  return d != day.date;
+                });
+              } else {
+                _daysConfig = _daysConfig.filter(d => {
+                  return d != day.date;
+                });
+                _daysConfig.push(date.format('YYYY-MM-DD'));
+              }
+            }
+          }
+        }
+      }
+    }
+    return _daysConfig;
+  }
+
+  calculateOpenDaysForShowingCalendar(store: Store) {
+    return new Promise<any>((resolve, reject) => {
+      this.generalProvider.getServerTime().then(time => {
+        let today = moment(time, 'YYYY-MM-DD HH:mm');
+        let todayNum = today.date();
+        let daysLength = today.daysInMonth();
+        let currentYear = today.year();
+        let currentMonth = today.month() + 1;
+        let nextMonth = currentMonth + 1;
+        let _daysConfig = [];
+        if (todayNum <= daysLength) {
+          _daysConfig = this.generateDaysArrayForMonthForShowingCalendar(currentYear, currentMonth, daysLength, todayNum, store, time, _daysConfig);
+        }
+        if (currentMonth == 12) {
+          nextMonth = 1;
+          currentYear++;
+        }
+        let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
+        let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
+        _daysConfig = this.generateDaysArrayForMonthForShowingCalendar(currentYear, nextMonth, daysLengthNextMonth, 1, store, time, _daysConfig);
+        resolve();
+      });
+    });
+  }
+
+  generateDaysArrayForMonthForShowingCalendar(currentYear, currentMonth, monthLength, startDay, store, time, _daysConfig) {
+    let flag = true;
+    if (!this.store.availability) {
+      _daysConfig.push({
+        date: new Date(moment(time, 'YYYY-MM-DD HH:mm').format()),
+        disable: true
+      })
+    }
+    for (var i = startDay; i <= monthLength; i++) {
+      let date = moment(currentYear + "-" + currentMonth + "-" + i + ' 08:00', 'YYYY-MM-DD HH:mm');
+      let closedDay = this.checkClosedDaysAndGeneratArray(store);
+      if (closedDay && closedDay.length > 0) {
+        for (let day of closedDay) {
+          if (moment(date).day() == day) {
+            flag = false;
+            _daysConfig.push({
+              date: date.toDate(),
+              disable: true
+            })
+          }
+        }
+        if (flag) {
+          _daysConfig.push({
+            date: date.toDate(),
+            disable: false
+          })
+        }
+        flag = true;
+      } else {
+        _daysConfig.push({
+          date: date.toDate(),
+          disable: false
+        })
+      }
+      if (store.customDates) {
+        for (let day of store.customDates) {
+          if (day.date == moment(date).format("YYYY-MM-DD")) {
+            if (day.state) {
+              _daysConfig = _daysConfig.filter(d => {
+                return moment(d.date).format('YYYY-MM-DD') != day.date;
+              });
+              _daysConfig.push({
+                date: date.toDate(),
+                disable: false
+              });
+            } else {
+              _daysConfig = _daysConfig.filter(d => {
+                return moment(d.date).format('YYYY-MM-DD') != day.date;
+              });
+            }
+          }
+        }
+      }
+    }
+    return _daysConfig;
   }
 }
