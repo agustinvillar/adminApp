@@ -10,6 +10,7 @@ import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
+import moment from 'moment';
 
 @Component({
   selector: 'page-search',
@@ -77,7 +78,6 @@ export class SearchPage {
     try {
       if (this.until) {
         if (this.hour) {
-
           if (!this.dateFrom || !this.dateTo || this.fromHour == undefined || this.toHour == undefined)
             throw "Debe selecionar una fecha y hora";
 
@@ -114,9 +114,17 @@ export class SearchPage {
           this.dateTo.setHours(23, 59, 59, 999);
         }
       }
-      this.tableMovementsProvider.getTableMovementsByDates(this.dateFrom.getTime(), this.dateTo.getTime()).then(tables => {
-
-        this.tablesCollectionFamily = tables;
+      this.tableMovementsProvider.getTableMovementsByDates().then(tables => {
+        this.tablesCollectionFamily = tables.filter(table => {
+          let openedAtCompare = moment(table.openedAt,'DD-MM-YYYY HH:mm').format('YYYY-MM-DD HH:mm');
+          let dateFromCompare = moment(this.dateFrom).format('YYYY-MM-DD HH:mm');
+          let dateToCompare = moment(this.dateTo).format('YYYY-MM-DD HH:mm');
+          return openedAtCompare >= dateFromCompare && openedAtCompare <= dateToCompare;
+        }).sort((a,b) => {
+          if (a.createdAt > b.createdAt) { return -1 };
+          if (a.createdAt < b.createdAt) { return 1 };
+          return 0;
+        });
         this.waiting = false;
 
         if (this.tablesCollectionFamily.length == 0)
