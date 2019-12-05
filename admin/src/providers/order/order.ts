@@ -234,4 +234,16 @@ export class OrderProvider {
       this.customerNotificationProvider.notifyCustomerOrder(userId, status);      
     });
   }
+
+  getCurrentShiftBadges() {
+    if (this.orders) {
+      return {
+        'bookings' : this.orders.filter(order => { return (order.orderType === Enums.orderType.Reserva); }).length,
+        'tables' : this.orders.filter(order => { return (order.orderType === Enums.orderType.Mesa); }).length,
+        'takeAway' : this.orders.filter(order => { return (order.orderType === Enums.orderType.TakeAway); }).length
+      }
+    } 
+    return { 'bookings': 0, 'tables': 0, 'takeAway': 0 }  
+  }
+
 }
