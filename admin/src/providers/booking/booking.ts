@@ -60,14 +60,6 @@ export class BookingProvider {
         this.get(book.store.id).subscribe(store => {
           this.store = store;
         });
-        if (book.printed == undefined || book.printed == false) {
-          if (this.store) {
-            if (this.store.allowPrinting) {
-              this.printBookings(book);
-              this.update(book.id, true);
-            }
-          }
-        }
         if (this.bookings) {
           this.bookings = this.bookings.filter((boo) => {
             return boo.id != book.id;
@@ -368,13 +360,6 @@ export class BookingProvider {
         resolve(bok);
       })
     })
-  }
-
-  update(bookingId, printed: boolean) {
-    return this.afs.doc<Bookings>('bookings/' + bookingId).update({
-      printed: printed,
-      updatedAt: Date.now(),
-    });
   }
 
   calculateStoreTableCapacities(tables) {
