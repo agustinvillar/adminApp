@@ -116,7 +116,6 @@ export class UserProvider {
           testingUser:testing,
           type: type
         });
-        this.authUser = this.loggedIn;
         return resolve();
       }).catch(error => {
         this.generalProvider.getServerIncremental().then(time =>{

@@ -225,7 +225,7 @@ export class MyApp {
           component: ExtraPage
         },
         {
-          title: 'Mozos',
+          title: 'Gestor de Usuarios',
           icon: 'ios-home-outline',
           count: 0,
           component: WaitersPage
