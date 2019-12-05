@@ -111,4 +111,11 @@ export class CommonCodeProvider {
         throw err;
       });
   }
+
+  concatArray(array1, array2){
+    for(let item of array2){
+      array1.push(item);
+    }
+    return array1;
+  }
 }

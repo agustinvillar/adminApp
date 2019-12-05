@@ -9,7 +9,6 @@ import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
-import { ClosedDay } from '../../models/closedDay';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
 import { UserProvider } from '../../providers/user/user';
@@ -125,93 +124,40 @@ export class ModalmanualbookingPage {
     return this.commonCodeProvider.storeIsOpen(this.store, moment());
   }
 
-  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays: Array<ClosedDay>, startDay) {
-    let flag = true;
-
-    for (var i = startDay; i <= monthLength; i++) {
-      let date = moment(currentYear + "-" + currentMonth + "-" + i + '08:00', 'YYYY-MM-DD HH:mm').toDate();
-      if (closedDays && closedDays.length > 0) {
-        for (let day of closedDays) {
-          if (moment(date).format("YYYY-MM-DD") == moment(day.day).format("YYYY-MM-DD")) {
-            flag = false;
-            this._daysConfig.push({
-              date: date,
-              disable: true
-            })
-          }
-        }
-        if (flag) {
-          this._daysConfig.push({
-            date: date,
-            disable: false
-          })
-        }
-        flag = true;
-      } else {
-        this._daysConfig.push({
-          date: date,
-          disable: false
-        })
-      }
-    }
-    if (!this.store.availability) {
-      this._daysConfig.push({
-        date: new Date(moment(moment(), 'YYYY-MM-DD HH:mm').format()),
-        disable: true
-      })
-    }
-  }
-  calculateOpenDays(store: Store) {
-    let today = moment(moment(), 'YYYY-MM-DD HH:mm');
-    let todayNum = today.date();
-    let daysLength = today.daysInMonth();
-    let currentYear = today.year();
-    let currentMonth = today.month() + 1;
-    let nextMonth = currentMonth + 1;
-    this._daysConfig = [];
-
-    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
-    let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-    if (todayNum <= daysLength) {
-      this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, store.closedDays, todayNum);
-    }
-    if (currentMonth == 12) {
-      nextMonth = 1;
-      currentYear++;
-    }
-    this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, store.closedDays, 1);
-  }
   openCalendar() {
-    this.calculateOpenDays(this.store);
-    const options: CalendarModalOptions = {
-      monthFormat: 'MMM YYYY',
-      weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
-      weekStart: 1,
-      to: new Date(this.nextMonth),
-      defaultDate: null,
-      daysConfig: this._daysConfig,
-      title: "Elige el día",
-      closeIcon: true,
-      doneLabel: "Reservar"
-    };
-    let myCalendar = this.modalCtrl.create(CalendarModal, {
-      options: options
-    });
-    myCalendar.present();
-
-    myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
-      if (date) {
-        this.selectedDate = date;
-        this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
-        this.getHoursFromDataBase();
-
-      } else {
-        this.selectedDate = null;
-        this.displayedDate = "";
-        this.bookingListFlag = false;
-        this.hourText = "Seleccione un día para ver horarios";
-      }
-    });
+    this.storeProvider.calculateOpenDaysForShowingCalendar(this.store).then( res => {
+      let aux:any = res;
+      this._daysConfig = aux; 
+      const options: CalendarModalOptions = {
+        monthFormat: 'MMM YYYY',
+        weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
+        weekStart: 1,
+        to: new Date(this.nextMonth),
+        defaultDate: null,
+        daysConfig: this._daysConfig,
+        title: "Elige el día",
+        closeIcon: true,
+        doneLabel: "Reservar"
+      };
+      let myCalendar = this.modalCtrl.create(CalendarModal, {
+        options: options
+      });
+      myCalendar.present();
+  
+      myCalendar.onDidDismiss((date: CalendarResult, type: string) => {
+        if (date) {
+          this.selectedDate = date;
+          this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
+          this.getHoursFromDataBase();
+  
+        } else {
+          this.selectedDate = null;
+          this.displayedDate = "";
+          this.bookingListFlag = false;
+          this.hourText = "Seleccione un día para ver horarios";
+        }
+      });
+    })
   }
 
   getHoursFromDataBase() {
