@@ -231,12 +231,6 @@ export class OrderProvider {
     });
   }
 
-  updatePrintedStatus(orderId: string, printed: boolean) {
-    return this.afs.doc<OrderFamily>('orderFamily/' + orderId).update({
-      printed: printed,
-    })
-  }
-
   getCurrentShiftBadges() {
     if (this.orders) {
       return {
