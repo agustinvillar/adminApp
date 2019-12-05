@@ -13,6 +13,7 @@ import { Customer } from '../../models/customer';
 import { Interval } from '../../models/interval';
 import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
 import * as Enums from '../../app/enums';
+import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
 /*
  Generated class for the OrderProvider provider.
 
@@ -34,10 +35,12 @@ export class BookingProvider {
   private openDays: Array<any>;
   private store: Store;
   private tableBook: Table;
-  private firstLoad:boolean = true;;
+  private firstLoad:boolean = true;
+;
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
-    public generalProvider: GeneralProvider, public notificationBadgesProvider: NotificationBadgesProvider) {
+    public generalProvider: GeneralProvider, public notificationBadgesProvider: NotificationBadgesProvider,
+    public customerNotificationProvider: CustomerNotificationProvider) {
   }
 
   // find orders by userId, sort by created time
@@ -111,13 +114,15 @@ export class BookingProvider {
     });
   }
 
-  cancelBooking(bookingId) {
+  cancelBooking(bookingId, userId) {
     return this.generalProvider.getServerIncremental().then(time => {
       return this.afs.doc('bookings/' + bookingId).update({
         bookingState: Enums.bookingStatus.Cancelada,
         updatedAt: time,
       });
-    })
+    }).then(() => {
+      this.customerNotificationProvider.notifyCustomerBooking(userId);      
+    });
   }
 
   getCustomerByIdFromBooking(id) {

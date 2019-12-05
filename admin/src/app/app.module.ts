@@ -57,6 +57,8 @@ import { ToastProvider } from '../providers/toast/toast';
 import { ExtraProvider } from '../providers/extra/extra';
 import { SoundsProvider } from '../providers/sounds/sounds';
 import { GeneralProvider } from '../providers/API/general/general';
+import { CustomerNotificationProvider } from '../providers/customerNotification/customerNotification';
+
 import {NgxPaginationModule} from 'ngx-pagination';
 import { TooltipsModule } from 'ionic-tooltips';
 
@@ -261,6 +263,7 @@ export const API = {
     PromotionsProvider,
     SoundsProvider,
     GeneralProvider,
+    CustomerNotificationProvider,
     PaymentProvider,
     { provide: MAT_DATE_LOCALE, useValue: 'es-uy' },
     LogProvider,

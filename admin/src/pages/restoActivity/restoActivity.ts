@@ -24,6 +24,7 @@ import { TableProvider } from '../../providers/table/table';
 import { OrderProvider } from '../../providers/order/order';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
+import * as Enums from '../../app/enums';
 
 /*
  Generated class for the LoginPage page.
@@ -335,7 +336,7 @@ export class RestoActivityPage {
       if (order.status != "servido") {
         this.generalProvider.getServerIncremental().then(inc => {
           to.totalToPay -= order.total;
-          this.orderProvider.updateStatus(order.id, "cancelado", inc);
+          this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, inc, order.userId);
         });
       }
     }
