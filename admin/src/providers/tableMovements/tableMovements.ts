@@ -259,4 +259,26 @@ export class TableMovementsProvider {
     })
   }
 
+  /* 
+  SCRIPT init openedAtNumber
+  */
+  initOpenedAtNumber() {
+    console.log('--------- START BATCH INIT openedAtNumber ------------')
+    firebase.firestore().collection('tableOpeningFamily').get().then(resp => {
+      let batch = this.afs.firestore.batch();
+      let count = 0;
+      resp.docs.forEach(userDocRef => {
+        count++;
+        batch.update(userDocRef.ref, { 'openedAtNumber': moment(userDocRef.data().openedAt, 'DD-MM-YYYY HH:mm').unix() });
+        if (count == 500) {
+          batch.commit().catch(err => console.error(err));
+          batch = this.afs.firestore.batch();
+          count = 0;
+        }
+      })
+      batch.commit().catch(err => console.error(err));
+    })
+    console.log('--------- END BATCH INIT openedAtNumber ------------')
+  }
+
 }
