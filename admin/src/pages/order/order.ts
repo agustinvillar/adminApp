@@ -156,7 +156,7 @@ export class OrderPage {
             console.log('ressss', res);
             if(!res.dismiss){
               this.orderProvider.updateCancelMotive(id,res.value,inc,userId);
-              this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId);
+              this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId, res.value);
               this.emptyCanc = false;
               this.emptyPrep = value.source.children.length == 0;
             }
