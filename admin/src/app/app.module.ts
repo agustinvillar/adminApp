@@ -98,6 +98,7 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
 import { ModalreasonsPage } from '../pages/modalreasons/modalreasons';
 import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
 import { LogProvider } from '../providers/log/log';
+import { ModalTimePage } from '../pages/modalTime/modalTime';
 // end import pages
 
 // AF2 Settings
@@ -165,7 +166,8 @@ export const API = {
     SearchPage,
     WaitersPage,
     PendingTablesPage,
-    RefundsPage
+    RefundsPage,
+    ModalTimePage,
     /* import pages */
   ],
   imports: [
@@ -232,7 +234,8 @@ export const API = {
     SearchPage,
     WaitersPage,
     PendingTablesPage,
-    RefundsPage
+    RefundsPage,
+    ModalTimePage,
     /* import pages */
   ],
   providers: [

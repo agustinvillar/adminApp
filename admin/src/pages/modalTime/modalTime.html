@@ -1,0 +1,422 @@
+<ion-header>
+
+  <ion-navbar color="primary">
+    <button ion-button menuToggle>
+      <ion-icon name="menu"></ion-icon>
+    </button>
+    <button ion-button class="pull-right" text-right (click)="dismissModal()">
+      <ion-icon name="close"></ion-icon>
+    </button>
+    <button ion-button class="pull-right" text-right (click)="save()">
+      <ion-icon name="checkmark"></ion-icon>
+    </button>
+    <ion-title>Ajustar Horarios</ion-title>
+  </ion-navbar>
+
+</ion-header>
+
+<ion-content padding [formGroup]="timeForm">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="time" color="primary" style="font-size: 30px;"></ion-icon>
+        LUNES
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <!-- MONDAY -->
+      <ion-item *ngIf="timeForm.controls.openMonday && timeForm.controls.openMonday.value">
+        <ion-label stacked>Abierto</ion-label>
+        <ion-toggle formControlName="openMonday" (ionChange)="toggleTime();"></ion-toggle>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openMonday && !timeForm.controls.openMonday.value">
+        <ion-label stacked>Cerrado</ion-label>
+        <ion-toggle formControlName="openMonday" (ionChange)="toggleTime();"></ion-toggle>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openMonday && timeForm.controls.openMonday.value">
+        <ion-label stacked>Hora apertura</ion-label>
+        <ion-input formControlName="mondayOpen" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openMonday && timeForm.controls.openMonday.value">
+        <ion-label stacked>Hora de Cierre </ion-label>
+        <ion-input formControlName="mondayCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+      <ion-item
+        *ngIf="timeForm.controls.openMonday && timeForm.controls.openMonday.value && !restaurant.mondaySecondShift">
+        <button ion-button rounded (click)="toogleSecondTime('Lunes');">Agregar segundo
+          horario</button>
+      </ion-item>
+      <ion-item
+        *ngIf="timeForm.controls.openMonday && timeForm.controls.openMonday.value && restaurant.mondaySecondShift">
+        <button ion-button (click)="toogleSecondTime('Lunes');">Quitar
+          segundo horario</button>
+      </ion-item>
+      <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;"
+        *ngIf="timeForm.controls.openMonday && timeForm.controls.openMonday.value && restaurant.mondaySecondShift"
+        floating>Segunda
+        hora a la que Abre</p>
+      <ion-item
+        *ngIf="timeForm.controls.openMonday && timeForm.controls.openMonday.value && restaurant.mondaySecondShift">
+        <ion-input formControlName="secondMondayOpen" [brmasker]="{mask:'00:00'}" maxlength="5" type="text"></ion-input>
+      </ion-item>
+      <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;"
+        *ngIf="timeForm.controls.openMonday && timeForm.controls.openMonday.value && restaurant.mondaySecondShift"
+        floating>Segunda
+        hora de Cierre</p>
+      <ion-item
+        *ngIf="timeForm.controls.openMonday && timeForm.controls.openMonday.value && restaurant.mondaySecondShift">
+        <ion-input formControlName="secondMondayCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="time" color="primary" style="font-size: 30px;"></ion-icon>
+        MARTES
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <!-- TUESDAY -->
+      <ion-item *ngIf="timeForm.controls.openTuesday && timeForm.controls.openTuesday.value">
+        <ion-label stacked>Abierto</ion-label>
+        <ion-toggle formControlName="openTuesday" (ionChange)="toggleTime();"></ion-toggle>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openTuesday && !timeForm.controls.openTuesday.value">
+        <ion-label stacked>Cerrado</ion-label>
+        <ion-toggle formControlName="openTuesday" (ionChange)="toggleTime();"></ion-toggle>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openTuesday && timeForm.controls.openTuesday.value">
+        <ion-label stacked>Hora apertura</ion-label>
+        <ion-input formControlName="tuesdayOpen" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openTuesday && timeForm.controls.openTuesday.value">
+        <ion-label stacked>Hora de Cierre </ion-label>
+        <ion-input formControlName="tuesdayCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+      <ion-item
+        *ngIf="timeForm.controls.openTuesday && timeForm.controls.openTuesday.value && !restaurant.tuesdaySecondShift">
+        <button ion-button rounded (click)="toogleSecondTime('Martes');">Agregar segundo
+          horario</button>
+      </ion-item>
+      <ion-item
+        *ngIf="timeForm.controls.openTuesday && timeForm.controls.openTuesday.value && restaurant.tuesdaySecondShift">
+        <button ion-button (click)="toogleSecondTime('Martes');">Quitar
+          segundo horario</button>
+      </ion-item>
+      <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;"
+        *ngIf="timeForm.controls.openTuesday && timeForm.controls.openTuesday.value && restaurant.tuesdaySecondShift"
+        floating>Segunda
+        hora a la que Abre</p>
+      <ion-item
+        *ngIf="timeForm.controls.openTuesday && timeForm.controls.openTuesday.value && restaurant.tuesdaySecondShift">
+        <ion-input formControlName="secondTuesdayOpen" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+      <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;"
+        *ngIf="timeForm.controls.openTuesday && timeForm.controls.openTuesday.value && restaurant.tuesdaySecondShift"
+        floating>Segunda
+        hora de Cierre</p>
+      <ion-item
+        *ngIf="timeForm.controls.openTuesday && timeForm.controls.openTuesday.value && restaurant.tuesdaySecondShift">
+        <ion-input formControlName="secondTuesdayCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+
+    </ion-card-content>
+  </ion-card>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="time" color="primary" style="font-size: 30px;"></ion-icon>
+        MIERCOLES
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <!-- WEDNESDAY -->
+      <ion-item *ngIf="timeForm.controls.openWednesday && timeForm.controls.openWednesday.value">
+        <ion-label stacked>Abierto </ion-label>
+        <ion-toggle formControlName="openWednesday" (ionChange)="toggleTime();"></ion-toggle>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openWednesday && !timeForm.controls.openWednesday.value">
+        <ion-label stacked>Cerrado</ion-label>
+        <ion-toggle formControlName="openWednesday" (ionChange)="toggleTime();"></ion-toggle>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openWednesday && timeForm.controls.openWednesday.value">
+        <ion-label stacked>Hora apertura</ion-label>
+        <ion-input formControlName="wednesdayOpen" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openWednesday && timeForm.controls.openWednesday.value">
+        <ion-label stacked>Hora de Cierre </ion-label>
+        <ion-input formControlName="wednesdayCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+      <ion-item
+        *ngIf="timeForm.controls.openWednesday && timeForm.controls.openWednesday.value && !restaurant.wednesdaySecondShift">
+        <button ion-button rounded (click)="toogleSecondTime('Miercoles');">Agregar segundo
+          horario</button>
+      </ion-item>
+      <ion-item
+        *ngIf="timeForm.controls.openWednesday && timeForm.controls.openWednesday.value && restaurant.wednesdaySecondShift">
+        <button ion-button (click)="toogleSecondTime('Miercoles');">Quitar
+          segundo horario</button>
+      </ion-item>
+      <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;"
+        *ngIf="timeForm.controls.openWednesday && timeForm.controls.openWednesday.value && restaurant.wednesdaySecondShift"
+        floating>Segunda
+        hora a la que Abre</p>
+      <ion-item
+        *ngIf="timeForm.controls.openWednesday && timeForm.controls.openWednesday.value && restaurant.wednesdaySecondShift">
+        <ion-input formControlName="secondWednesdayOpen" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+      <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;"
+        *ngIf="timeForm.controls.openWednesday && timeForm.controls.openWednesday.value && restaurant.wednesdaySecondShift"
+        floating>Segunda
+        hora de Cierre</p>
+      <ion-item
+        *ngIf="timeForm.controls.openWednesday && timeForm.controls.openWednesday.value && restaurant.wednesdaySecondShift">
+        <ion-input formControlName="secondWednesdayCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+
+    </ion-card-content>
+  </ion-card>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="time" color="primary" style="font-size: 30px;"></ion-icon>
+        JUEVES
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item *ngIf="timeForm.controls.openThursday && timeForm.controls.openThursday.value">
+        <ion-label stacked>Abierto</ion-label>
+        <ion-toggle formControlName="openThursday" (ionChange)="toggleTime();"></ion-toggle>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openThursday && !timeForm.controls.openThursday.value">
+        <ion-label stacked>Cerrado</ion-label>
+        <ion-toggle formControlName="openThursday" (ionChange)="toggleTime();"></ion-toggle>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openThursday && timeForm.controls.openThursday.value">
+        <ion-label stacked>Hora apertura</ion-label>
+        <ion-input formControlName="thursdayOpen" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openThursday && timeForm.controls.openThursday.value">
+        <ion-label stacked>Hora de Cierre </ion-label>
+        <ion-input formControlName="thursdayCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+      <ion-item
+        *ngIf="timeForm.controls.openThursday && timeForm.controls.openThursday.value && !restaurant.thursdaySecondShift">
+        <button ion-button rounded (click)="toogleSecondTime('Jueves');">Agregar segundo
+          horario</button>
+      </ion-item>
+      <ion-item
+        *ngIf="timeForm.controls.openThursday && timeForm.controls.openThursday.value && restaurant.thursdaySecondShift">
+        <button ion-button (click)="toogleSecondTime('Jueves');">Quitar
+          segundo horario</button>
+      </ion-item>
+      <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;"
+        *ngIf="timeForm.controls.openThursday && timeForm.controls.openThursday.value && restaurant.thursdaySecondShift"
+        floating>Segunda
+        hora a la que Abre</p>
+      <ion-item
+        *ngIf="timeForm.controls.openThursday && timeForm.controls.openThursday.value && restaurant.thursdaySecondShift">
+        <ion-input formControlName="secondThursdayOpen" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+      <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;"
+        *ngIf="timeForm.controls.openThursday && timeForm.controls.openThursday.value && restaurant.thursdaySecondShift"
+        floating>Segunda
+        hora de Cierre</p>
+      <ion-item
+        *ngIf="timeForm.controls.openThursday && timeForm.controls.openThursday.value && restaurant.thursdaySecondShift">
+        <ion-input formControlName="secondThursdayCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+
+    </ion-card-content>
+  </ion-card>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="time" color="primary" style="font-size: 30px;"></ion-icon>
+        VIERNES
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <!-- MONDAY -->
+      <ion-item *ngIf="timeForm.controls.openFriday && timeForm.controls.openFriday.value">
+        <ion-label stacked>Abierto</ion-label>
+        <ion-toggle formControlName="openFriday" (ionChange)="toggleTime();"></ion-toggle>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openFriday && !timeForm.controls.openFriday.value">
+        <ion-label stacked>Cerrado</ion-label>
+        <ion-toggle formControlName="openFriday" (ionChange)="toggleTime();"></ion-toggle>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openFriday && timeForm.controls.openFriday.value">
+        <ion-label stacked>Hora apertura</ion-label>
+        <ion-input formControlName="fridayOpen" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openFriday && timeForm.controls.openFriday.value">
+        <ion-label stacked>Hora de Cierre </ion-label>
+        <ion-input formControlName="fridayCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+      <ion-item
+        *ngIf="timeForm.controls.openFriday && timeForm.controls.openFriday.value && !restaurant.fridaySecondShift">
+        <button ion-button rounded (click)="toogleSecondTime('Viernes');">Agregar segundo
+          horario</button>
+      </ion-item>
+      <ion-item
+        *ngIf="timeForm.controls.openFriday && timeForm.controls.openFriday.value && restaurant.fridaySecondShift">
+        <button ion-button (click)="toogleSecondTime('Viernes');">Quitar
+          segundo horario</button>
+      </ion-item>
+      <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;"
+        *ngIf="timeForm.controls.openFriday && timeForm.controls.openFriday.value && restaurant.fridaySecondShift"
+        floating>Segunda
+        hora a la que Abre</p>
+      <ion-item
+        *ngIf="timeForm.controls.openFriday && timeForm.controls.openFriday.value && restaurant.fridaySecondShift">
+        <ion-input formControlName="secondFridayOpen" [brmasker]="{mask:'00:00'}" maxlength="5" type="text"></ion-input>
+      </ion-item>
+      <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;"
+        *ngIf="timeForm.controls.openFriday && timeForm.controls.openFriday.value && restaurant.fridaySecondShift"
+        floating>Segunda
+        hora de Cierre</p>
+      <ion-item
+        *ngIf="timeForm.controls.openFriday && timeForm.controls.openFriday.value && restaurant.fridaySecondShift">
+        <ion-input formControlName="secondFridayCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+
+    </ion-card-content>
+  </ion-card>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="time" color="primary" style="font-size: 30px;"></ion-icon>
+        SABADO
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <!-- MONDAY -->
+      <ion-item *ngIf="timeForm.controls.openSaturday && timeForm.controls.openSaturday.value">
+        <ion-label stacked>Abierto</ion-label>
+        <ion-toggle formControlName="openSaturday" (ionChange)="toggleTime();"></ion-toggle>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openSaturday && !timeForm.controls.openSaturday.value">
+        <ion-label stacked>Cerrado</ion-label>
+        <ion-toggle formControlName="openSaturday" (ionChange)="toggleTime();"></ion-toggle>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openSaturday && timeForm.controls.openSaturday.value">
+        <ion-label stacked>Hora apertura</ion-label>
+        <ion-input formControlName="saturdayOpen" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openSaturday && timeForm.controls.openSaturday.value">
+        <ion-label stacked>Hora de Cierre </ion-label>
+        <ion-input formControlName="saturdayCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+      <ion-item
+        *ngIf="timeForm.controls.openSaturday && timeForm.controls.openSaturday.value && !restaurant.saturdaySecondShift">
+        <button ion-button rounded (click)="toogleSecondTime('Sabado');">Agregar segundo
+          horario</button>
+      </ion-item>
+      <ion-item
+        *ngIf="timeForm.controls.openSaturday && timeForm.controls.openSaturday.value && restaurant.saturdaySecondShift">
+        <button ion-button (click)="toogleSecondTime('Sabado');">Quitar
+          segundo horario</button>
+      </ion-item>
+      <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;"
+        *ngIf="timeForm.controls.openSaturday && timeForm.controls.openSaturday.value && restaurant.saturdaySecondShift"
+        floating>Segunda
+        hora a la que Abre</p>
+      <ion-item
+        *ngIf="timeForm.controls.openSaturday && timeForm.controls.openSaturday.value && restaurant.saturdaySecondShift">
+        <ion-input formControlName="secondSaturdayOpen" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+      <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;"
+        *ngIf="timeForm.controls.openSaturday && timeForm.controls.openSaturday.value && restaurant.saturdaySecondShift"
+        floating>Segunda
+        hora de Cierre</p>
+      <ion-item
+        *ngIf="timeForm.controls.openSaturday && timeForm.controls.openSaturday.value && restaurant.saturdaySecondShift">
+        <ion-input formControlName="secondSaturdayCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+
+    </ion-card-content>
+  </ion-card>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="time" color="primary" style="font-size: 30px;"></ion-icon>
+        DOMINGO
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <!-- MONDAY -->
+      <ion-item *ngIf="timeForm.controls.openSunday && timeForm.controls.openSunday.value">
+        <ion-label stacked>Abierto</ion-label>
+        <ion-toggle formControlName="openSunday" (ionChange)="toggleTime();"></ion-toggle>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openSunday && !timeForm.controls.openSunday.value">
+        <ion-label stacked>Cerrado</ion-label>
+        <ion-toggle formControlName="openSunday" (ionChange)="toggleTime();"></ion-toggle>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openSunday && timeForm.controls.openSunday.value">
+        <ion-label stacked>Hora apertura</ion-label>
+        <ion-input formControlName="sundayOpen" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+      <ion-item *ngIf="timeForm.controls.openSunday && timeForm.controls.openSunday.value">
+        <ion-label stacked>Hora de Cierre </ion-label>
+        <ion-input formControlName="sundayCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+      <ion-item
+        *ngIf="timeForm.controls.openSunday && timeForm.controls.openSunday.value && !restaurant.sundaySecondShift">
+        <button ion-button rounded (click)="toogleSecondTime('Domingo');">Agregar segundo
+          horario</button>
+      </ion-item>
+      <ion-item
+        *ngIf="timeForm.controls.openSunday && timeForm.controls.openSunday.value && restaurant.sundaySecondShift">
+        <button ion-button (click)="toogleSecondTime('Domingo');">Quitar
+          segundo horario</button>
+      </ion-item>
+      <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;"
+        *ngIf="timeForm.controls.openSunday && timeForm.controls.openSunday.value && restaurant.sundaySecondShift"
+        floating>Segunda
+        hora a la que Abre</p>
+      <ion-item
+        *ngIf="timeForm.controls.openSunday && timeForm.controls.openSunday.value && restaurant.sundaySecondShift">
+        <ion-input formControlName="secondSundayOpen" [brmasker]="{mask:'00:00'}" maxlength="5" type="text"></ion-input>
+      </ion-item>
+      <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;"
+        *ngIf="timeForm.controls.openSunday && timeForm.controls.openSunday.value && restaurant.sundaySecondShift"
+        floating>Segunda
+        hora de Cierre</p>
+      <ion-item
+        *ngIf="timeForm.controls.openSunday && timeForm.controls.openSunday.value && restaurant.sundaySecondShift">
+        <ion-input formControlName="secondSundayCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
+        </ion-input>
+      </ion-item>
+
+    </ion-card-content>
+  </ion-card>
+</ion-content>
