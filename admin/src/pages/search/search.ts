@@ -114,17 +114,12 @@ export class SearchPage {
           this.dateTo.setHours(23, 59, 59, 999);
         }
       }
-      this.tableMovementsProvider.getTableMovementsByDates().then(tables => {
-        this.tablesCollectionFamily = tables.filter(table => {
-          let openedAtCompare = moment(table.openedAt,'DD-MM-YYYY HH:mm').format('YYYY-MM-DD HH:mm');
-          let dateFromCompare = moment(this.dateFrom).format('YYYY-MM-DD HH:mm');
-          let dateToCompare = moment(this.dateTo).format('YYYY-MM-DD HH:mm');
-          return openedAtCompare >= dateFromCompare && openedAtCompare <= dateToCompare;
-        }).sort((a,b) => {
-          if (a.createdAt > b.createdAt) { return -1 };
-          if (a.createdAt < b.createdAt) { return 1 };
-          return 0;
-        });
+                    
+      this.tableMovementsProvider.getTableMovementsByDates(
+        moment(this.dateFrom).unix(), 
+        moment(this.dateTo).unix()
+      ).then(tables => {
+        this.tablesCollectionFamily = tables;
         this.waiting = false;
 
         if (this.tablesCollectionFamily.length == 0)

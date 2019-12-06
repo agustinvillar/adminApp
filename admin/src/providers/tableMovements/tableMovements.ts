@@ -144,12 +144,15 @@ export class TableMovementsProvider {
     }
   }
 
-  getTableMovementsByDates(): Promise<TableOpeningFamily[]> {
+  getTableMovementsByDates(dateFrom: Number, dateTo: Number): Promise<TableOpeningFamily[]> {
     this.storeId = this.storeProvider.getCurrent().id;  
     return new Promise((resolve) => {
       let movements = [];
       firebase.firestore().collection('tableOpeningFamily')
       .where('storeId', '==', this.storeId)
+      .where('openedAtNumber', '>=', dateFrom)
+      .where('openedAtNumber', '<=', dateTo)
+      .orderBy('openedAtNumber', 'desc')
       .get().then(snapshot => {
         snapshot.forEach(doc => {
           let mov = doc.data();
