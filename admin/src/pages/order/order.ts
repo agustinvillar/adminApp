@@ -147,6 +147,9 @@ export class OrderPage {
             input:'textarea',
             allowEnterKey: false,
             allowEscapeKey: false,
+            inputAttributes:{
+              maxLength: '100'
+            },
             inputValidator: (value) =>{
               if(!value){
                 return 'Debe ingresar un motivo'
