@@ -132,15 +132,11 @@ export class TablesDetailPage {
         }
       } else {
         let loading = this.loadingCtrl.create({
-          content: 'Actualizando restaurante por favor no cierre esta ventana ...'
-        });
-        this.events.subscribe("finishedBatch", () => {
-          this.events.unsubscribe("finishedBatch");
-          loading.dismiss();
+          content: 'Actualizando restaurante por favor no cierre esta ventana ...',
+          duration: 2000,
         });
         this.storeProvider.addTable(this.table);
         loading.present();
-
       }
       this.nav.pop();
     }
