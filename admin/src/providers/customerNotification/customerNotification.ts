@@ -29,7 +29,7 @@ export class CustomerNotificationProvider {
         break;
       }
       case Enums.orderStatus.Cancelado: {
-        msg= '<p style="font-size: 15px; font-weigth: bold;">¡Tu pedido ha sido cancelado por el restaurante!</p>' + '<br>'+ '<p style="font-size: 15px; font-weigth: bold;">Motivo: ' + cancelMotive.fontsize(3);
+        msg= '<p style="font-size: 15px; font-weigth: 500; font-family: "Poppins", sans-serif;">¡Tu pedido ha sido cancelado por el restaurante!</p>' + '<br>'+ '<p style="font-size: 15px; font-weigth: 400; font-family: "Poppins", sans-serif;">Motivo: ' + cancelMotive.fontsize(3);
         break;
       }
       case Enums.orderStatus.Preparando: {
