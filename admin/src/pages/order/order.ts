@@ -124,7 +124,7 @@ export class OrderPage {
     this.subscription = this.dragulaService.dropModel().subscribe((value) => {
       this.resetBadge();
       loader = this.loadingCtrl.create({
-        content: 'moviendo order...',
+        content: 'Moviendo orden...',
       });
       loader.present();
       this.generalProvider.getServerIncremental().then(inc => {
@@ -167,6 +167,7 @@ export class OrderPage {
             this.emptyCancTA = false;
             this.emptyPrep = value.source.children.length == 0;
           }).catch(error => {
+            this.orderProvider.updateStatus(id, Enums.orderStatus.Pendiente, inc, userId);
             this.generalProvider.getServerIncremental().then(time => {
               let errors = {
                 error: error,
@@ -176,9 +177,9 @@ export class OrderPage {
                 function: "init L111",
                 module: "adminApp"
               };
-              this.logProvider.addError(errors);
-              this.generalProvider.logErrors(errors);
-              this.generalProvider.sendErrorViaEmail(errors);
+              this.logProvider.addError(errors).catch(error => { console.log(error); });
+              this.generalProvider.logErrors(errors).catch(error => { console.log(error); });
+              this.generalProvider.sendErrorViaEmail(errors).catch(error => { console.log(error); });
             });
             swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
           });
@@ -189,13 +190,10 @@ export class OrderPage {
     this.dragulaService.destroy("dragAndDropLists");
     this.dragulaGroup = this.dragulaService.createGroup('dragAndDropLists', {
       revertOnSpill: true,
-
-
       accepts: (el, target, source, sibling) => {
         // To avoid dragging from right to left container
         return (source.id != "Canc" && source.id != "CancTA" && source.id != "Serv" && source.id != "ServTA" && !(source.id == "Pron" && target.id == "Acept") && !(source.id == "Pron" && target.id == "CancTA") && !(source.id == "Prep" && this.emptyPrep) && !(source.id == "Pron" && this.emptyPron) && !(source.id == "Acept" && this.emptyAcept));
       }
-
     });
 
     this.events.subscribe("orderTaUpdate", res => {
