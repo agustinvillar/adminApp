@@ -27,7 +27,7 @@ export class ComponentsMultiFileUploadComponent {
   }
 
   upload(){
-    if(!this.store.photos){
+    if(this.store.photos == undefined){
       this.store.photos = [];
     }
       for(let i=0; i< this.uploader.queue.length; i++){
