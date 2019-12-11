@@ -37,11 +37,11 @@ export class ComponentsMultiFileUploadComponent {
           reader.onload = () => resolve(reader.result);
           reader.onerror = error => reject(error);
         });
-        console.log('topooooo', this.uploader.queue[i].file.type)
         if(this.uploader.queue[i].file.type == "image/jpeg" || this.uploader.queue[i].file.type == "image/png"){
           toBase64(this.uploader.queue[i].file.rawFile).then(res =>{
             let ph: any = res;
             this.store.photos.push(ph)
+            this.storeProvider.updatePhotos(this.store)
           })
           Swal({
             title:'Subida con exito!',
@@ -57,6 +57,5 @@ export class ComponentsMultiFileUploadComponent {
         }
     }
     this.uploader.queue = [];
-    this.storeProvider.updatePhotos(this.store)
   }
 }
