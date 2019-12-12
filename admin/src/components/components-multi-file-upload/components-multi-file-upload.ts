@@ -5,6 +5,8 @@ import { forEach } from '@firebase/util';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
+import { PopoverController } from 'ionic-angular';
+import { PhotopopoverPage } from '../../pages/photopopover/photopopover';
 @Component({
   selector: 'app-components-multi-file-upload',
   templateUrl: 'components-multi-file-upload.html'
@@ -14,8 +16,8 @@ export class ComponentsMultiFileUploadComponent {
   public hasBaseDropZoneOver: boolean = false;
   public store: Store;
   @ViewChild(ComponentsMultiFileUploadComponent) fileField: ComponentsMultiFileUploadComponent;
-  constructor(private storeProvider: StoreProvider) { 
-    this.store = storeProvider.getCurrent();
+  constructor(private storeProvider: StoreProvider, public popoverCtrl: PopoverController) { 
+    this.store = storeProvider.getCurrent()
   }
   fileOverBase(ev): void {
     this.hasBaseDropZoneOver = ev;
@@ -25,7 +27,12 @@ export class ComponentsMultiFileUploadComponent {
     let element = this.uploader.queue.splice(reorderEvent.detail.from, 1)[0];
     this.uploader.queue.splice(reorderEvent.detail.to, 0, element);
   }
-
+  presentPopover(myEvent, photo) {
+    let popover = this.popoverCtrl.create(PhotopopoverPage, { photo: photo });
+    popover.present({
+      ev: myEvent,
+    })
+  }
   upload(){
     if(this.store.photos == undefined){
       this.store.photos = [];

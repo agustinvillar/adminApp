@@ -98,6 +98,7 @@ import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
 import { FileUploadModule } from 'ng2-file-upload';
 import { ComponentsMultiFileUploadComponent } from '../components/components-multi-file-upload/components-multi-file-upload';
 import { Base64 } from '@ionic-native/base64';
+import { PhotopopoverPage } from '../pages/photopopover/photopopover';
 // end import pages
 
 // AF2 Settings
@@ -149,6 +150,7 @@ export const API = {
     TablesPage,
     OrderPage,
     HomePage,
+    PhotopopoverPage,
     CategoryDetailPage,
     ModalOrderPage,
     TablepopoverPage,
@@ -220,6 +222,7 @@ export const API = {
     TablepopoverPage,
     HomePage,
     CategoryDetailPage,
+    PhotopopoverPage,
     ModalOrderPage,
     ModalRestoActivityPage,
     LoginPage,

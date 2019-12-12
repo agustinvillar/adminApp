@@ -226,6 +226,15 @@ export class StoreProvider {
     });
   }
 
+  removePhoto(photo){
+    return this.generalProvider.getServerIncremental().then(time =>{
+      let removeIndex = this.currentStore.photos.map(function(photo) {return photo;})
+      .indexOf(photo);
+      this.currentStore.photos.splice(removeIndex, 1);
+      return this.update(this.currentStore);
+    })
+  }
+
   updateTable(table: Table) {
     return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;

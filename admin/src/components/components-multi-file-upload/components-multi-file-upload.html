@@ -29,4 +29,20 @@
         </ion-reorder-group>
       </ion-list>
       <button ion-button (click)="upload()">Subir</button>
+    
+      <br>
+      <hr size="5px">
+      <br>
+      <ion-grid>
+        <ion-row>
+          <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let photo of store.photos"
+          [ngStyle]="{'background-image':'url(' + photo + ')'}">
+          <div class="bg">
+              <button style="float: right;" ion-button icon-only clear tappable (click)="presentPopover($event, photo);$event.stopPropagation()">
+                <ion-icon name="more"></ion-icon>
+              </button>
+            </div>
+        </ion-col>
+        </ion-row>
+      </ion-grid>
 </ion-content>
