@@ -58,6 +58,7 @@ export class OrderPage {
   badgeBook: number = 0;
   pinMenu: boolean;
   orderSubscription:Subscription;
+  badgesSubscription:Subscription;
   dragulaSubscription:Subscription;
   store: Store;
 
@@ -81,26 +82,30 @@ export class OrderPage {
       this.viewOrder(this.order);
     }
 
-    this.orderSubscription = this.orderProvider.getOrdersForDate(this.store).subscribe((orders: Order[]) => {
-      this.orders = orders;        
-      this.init();   
-      console.log('FEDE orders', this.orders)
+    this.badgesSubscription = this.notificationBadgesProvider.get().subscribe(badges => {
+      this.badgeBook = badges.orderBook;
+      this.badgeTa = badges.orderTa;
+      this.badgeTo = badges.orderTo;
     });
 
-    let noti = this.notificationBadgesProvider.getNotificationBadges();
-    this.badgeBook = noti.orderBook;
-    this.badgeTa = noti.orderTa;
-    this.badgeTo = noti.orderTo;
+    this.orderSubscription = this.orderProvider.getOrdersForDate(this.store).subscribe((orders: Order[]) => {
+      this.orders = orders;    
+      console.log('FEDE orders', this.orders)
+      this.segmentChanged();
+    });
+
+    this.initDragula();       
+    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
   ionViewWillLeave() {
+    this.badgesSubscription.unsubscribe();
     this.orderSubscription.unsubscribe();
     this.dragulaSubscription.unsubscribe();
     this.dragulaSubscription = null;
   }
 
-  init() {        
-    this.segmentChanged();
+  initDragula() {      
     let loader = null;
     this.dragulaSubscription = null;
     this.dragulaSubscription = this.dragulaService.dropModel().subscribe((value) => {
@@ -177,7 +182,6 @@ export class OrderPage {
     this.dragulaService.destroy("dragAndDropLists");
     this.dragulaGroup = this.dragulaService.createGroup('dragAndDropLists', {
       revertOnSpill: true,
-
       accepts: (el, target, source, sibling) => {   
         // To avoid dragging from right to left container
         let fixedStates = [ "Canc", "CancTA", "Serv", "ServTA" ];
@@ -190,19 +194,7 @@ export class OrderPage {
           && !(source.id == "Acept" && this.emptyAcept)
         );
       }
-
     });
-
-    this.events.subscribe("orderTaUpdate", res => {
-      this.badgeTa = res;
-    });
-    this.events.subscribe("orderToUpdate", res => {
-      this.badgeTo = res;
-    });
-    this.events.subscribe("orderBookUpdate", res => {
-      this.badgeBook = res;
-    });
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
   setClosedVariable() {
@@ -225,17 +217,14 @@ export class OrderPage {
     switch (this.orderType) {
       case "Mesas": {        
         this.notificationBadgesProvider.resetBadge('orderTo');
-        this.badgeTo = 0;
         break;
       }
       case "Take Away": {        
         this.notificationBadgesProvider.resetBadge('orderTa');
-        this.badgeTa = 0;
         break;
       }
       case "Reservas": {        
         this.notificationBadgesProvider.resetBadge('orderBook');
-        this.badgeBook = 0;
         break;
       }
     }
@@ -243,19 +232,22 @@ export class OrderPage {
 
   segmentChanged() {
     if (this.orders) {
-      if (this.orderType == "Mesas") {
-        this.taChange = false;
-        this.generateSortedOrderListsResto();
-      }
-
-      if (this.orderType == "Take Away") {
-        this.taChange = true;
-        this.generateSortedOrderListsTakeAway();
-      }
-
-      if (this.orderType == "Reservas") {
-        this.taChange = false;
-        this.generateSortedOrderListsBookings();
+      switch (this.orderType) {
+        case "Mesas": {        
+          this.taChange = false;
+          this.generateSortedOrderListsResto();
+          break;
+        }
+        case "Take Away": {        
+          this.taChange = true;
+          this.generateSortedOrderListsTakeAway();
+          break;
+        }
+        case "Reservas": {        
+          this.taChange = false;
+          this.generateSortedOrderListsBookings();
+          break;
+        }
       }
     }
     this.emptyPrep = this.filteredOrderListPrep.length == 0;
