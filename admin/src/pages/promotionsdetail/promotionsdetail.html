@@ -63,10 +63,10 @@
                       <ion-label >Activar o Desactivar Descuento</ion-label>
                       <ion-toggle [disabled]="promotion.status == 'Aceptada' || promotion.status == 'Rechazada'" formControlName="active" [(ngModel)]="promotion.active" class = "text-1xPrimary" >{{promotion.active}}</ion-toggle>
                     </ion-item>
-                    <ion-item>
+                    <!-- <ion-item>
                       <ion-label >Enviar Notificacion a Usuario</ion-label>
                       <ion-checkbox [disabled]="promotion.status == 'Aceptada' || promotion.status == 'Rechazada'" class = "text-1xPrimary" ></ion-checkbox>
-                    </ion-item>
+                    </ion-item> -->
                     <ion-item>
                       <ion-label >Estado de la Promocion</ion-label>
                       <ion-label *ngIf="promotion.status == 'Aceptada'" class = "text-1xPrimary" style="color: greenyellow">Aceptada</ion-label>
