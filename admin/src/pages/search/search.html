@@ -25,12 +25,19 @@
         </ion-card-header>
 
         <ion-card-content>
-          <mat-form-field class="example-full-width">
+          <mat-form-field *ngIf="until == false || until == undefined" class="example-full-width">
             <input matInput [matDatepicker]="picker" placeholder="Fecha" [(ngModel)]="dateFrom" [min]='minDateFrom'
               [max]='maxDateFrom' (dateChange)='dateFromChange($event.value);'>
             <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
             <mat-datepicker touchUi #picker></mat-datepicker>
           </mat-form-field>
+
+          <mat-form-field *ngIf="until" class="example-full-width">
+              <input matInput [matDatepicker]="picker" placeholder="Fecha desde" [(ngModel)]="dateFrom" [min]='minDateFrom'
+                [max]='maxDateFrom' (dateChange)='dateFromChange($event.value);'>
+              <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker touchUi #picker></mat-datepicker>
+            </mat-form-field>
 
           <mat-form-field class="example-full-width" *ngIf='until'>
             <input matInput [matDatepicker]="picker2" placeholder="Fecha hasta" [(ngModel)]="dateTo" [min]='minDateTo'
