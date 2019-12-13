@@ -296,17 +296,6 @@ export class MyApp {
             this.checkBookingHours();
           }, 5000 * 60);
           this.settingsProvider.adminStatus();
-          if(user){
-            this.tableMovementsProvider.getLastUpdated(this.user.storeId).subscribe(a =>{
-              if(a && a.length > 0){
-                for(let table of a){
-                  if(table.waiterNeeded == true){
-                    this.presentMozoToast();
-                  }
-                }
-              }
-            });
-          }
           events.subscribe('restostatus', (restostatus) => {
             if (restostatus == false) {
               this.userProvider.logout();
@@ -384,20 +373,6 @@ export class MyApp {
         }
       });
     });
-  }
-
-  presentMozoToast(){
-    let toasta = this.toastCtrl.create({
-      message: 'Usuario ha solicitado mozo',
-      position: 'bottom',
-      showCloseButton: true,
-      closeButtonText: 'Ver Detalles',
-      cssClass: 'customToast',
-    });
-    toasta.onDidDismiss(() =>{
-      this.nav.push(RestoActivityPage);
-    });
-    toasta.present();
   }
 
   userLoginSubscribeNotificationsAndBadges() {
