@@ -29,18 +29,19 @@
         </ion-reorder-group>
       </ion-list>
       <button ion-button (click)="upload()">Subir</button>
+      <ion-label *ngIf="counter > 0" style="float: right;">Archivos Seleccionados: {{ counter }}</ion-label>
+      <button *ngIf="counter > 0" ion-button (click)="deletePhoto()">Eliminar Fotos</button>
     
       <br>
       <hr size="5px">
       <br>
       <ion-grid>
         <ion-row>
-          <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let photo of store.photos"
-          [ngStyle]="{'background-image':'url(' + photo + ')'}">
+          <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let photo of photoArray" (click)="updateCheck(photo)"
+          [ngStyle]="{'background-image':'url(' + photo.photoUrl + ')'}">
           <div class="bg">
-              <button style="float: right;" ion-button icon-only clear tappable (click)="presentPopover($event, photo);$event.stopPropagation()">
-                <ion-icon name="more"></ion-icon>
-              </button>
+              <ion-checkbox  style="float: right;" (click)="updateCheckCheck(photo)"  [(ngModel)]="photo.checked">
+              </ion-checkbox>
             </div>
         </ion-col>
         </ion-row>

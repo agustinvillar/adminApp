@@ -5,8 +5,8 @@ import { forEach } from '@firebase/util';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
-import { PopoverController } from 'ionic-angular';
-import { PhotopopoverPage } from '../../pages/photopopover/photopopover';
+import { PopoverController, ViewController } from 'ionic-angular';
+import { Photos } from '../../models/photos';
 @Component({
   selector: 'app-components-multi-file-upload',
   templateUrl: 'components-multi-file-upload.html'
@@ -14,25 +14,62 @@ import { PhotopopoverPage } from '../../pages/photopopover/photopopover';
 export class ComponentsMultiFileUploadComponent {
   public uploader: FileUploader = new FileUploader({});
   public hasBaseDropZoneOver: boolean = false;
+  public photoArray: any;
   public store: Store;
+  public counter: number = 0;
   @ViewChild(ComponentsMultiFileUploadComponent) fileField: ComponentsMultiFileUploadComponent;
-  constructor(private storeProvider: StoreProvider, public popoverCtrl: PopoverController) { 
+  constructor(private storeProvider: StoreProvider, public popoverCtrl: PopoverController, public viewCtrl: ViewController) { 
     this.store = storeProvider.getCurrent()
+
+    this.photoArray = [];
+    for(let photo of this.store.photos){
+      this.photoArray.push({
+        photoUrl: photo,
+        checked: false,
+      });
+    }
   }
   fileOverBase(ev): void {
     this.hasBaseDropZoneOver = ev;
+  }
+
+  updateCheck(photo){
+    photo.checked = !photo.checked;
+    if(photo.checked){
+      this.counter++;
+    }
+    else{
+      this.counter--;
+    }
+  }
+  updateCheckCheck(photo){
+    if(photo.checked){
+      this.counter++;
+    }
+    else{
+      this.counter--;
+    }
   }
 
   reorderFiles(reorderEvent: CustomEvent): void {
     let element = this.uploader.queue.splice(reorderEvent.detail.from, 1)[0];
     this.uploader.queue.splice(reorderEvent.detail.to, 0, element);
   }
-  presentPopover(myEvent, photo) {
-    let popover = this.popoverCtrl.create(PhotopopoverPage, { photo: photo });
-    popover.present({
-      ev: myEvent,
-    })
+
+  deletePhoto() {
+    for(let i=0; i<this.photoArray.length; i++){
+      if(this.photoArray[i].checked){
+        this.storeProvider.removePhoto(this.photoArray[i].photoUrl);
+        Swal({
+          title:'Eliminacion con exito!',
+          type: 'success'
+        });
+
+      }
+    }
+    this.photoArray = this.photoArray.filter( photo => { return !photo.checked });
   }
+
   upload(){
     if(this.store.photos == undefined){
       this.store.photos = [];
@@ -48,6 +85,10 @@ export class ComponentsMultiFileUploadComponent {
           toBase64(this.uploader.queue[i].file.rawFile).then(res =>{
             let ph: any = res;
             this.store.photos.push(ph)
+            this.photoArray.push({
+              photoUrl: ph,
+              checked: false,
+            })
             this.storeProvider.updatePhotos(this.store)
           })
           Swal({
