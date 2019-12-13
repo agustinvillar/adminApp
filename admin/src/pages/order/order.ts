@@ -1,7 +1,7 @@
 import { PaymentProvider } from './../../providers/payment/payment';
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { NavController, ModalController, NavParams, Events, MenuController, Loading, LoadingController  } from 'ionic-angular';
+import { ModalController, NavParams, Events, MenuController, LoadingController } from 'ionic-angular';
 import { ModalOrderPage } from "../modal-order/modal-order";
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
@@ -57,17 +57,18 @@ export class OrderPage {
   badgeTo: number = 0;
   badgeBook: number = 0;
   pinMenu: boolean;
+  subscriptionArray: Array<Subscription> = [];
   orderSubscription:Subscription;
   badgesSubscription:Subscription;
   dragulaSubscription:Subscription;
   store: Store;
 
-  constructor(public nav: NavController, public modalCtrl: ModalController, public navParams: NavParams,
-    public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,
-    public settingProvider: SettingProvider, public generalProvider: GeneralProvider,
-    public menu: MenuController, public userProvider: UserProvider,
-    private paymentProvider: PaymentProvider,public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider) {    
+  constructor(public modalCtrl: ModalController, public navParams: NavParams, private dragulaService: DragulaService, 
+    public orderProvider: OrderProvider, public tableOpeningProvider: TableMovementsProvider, public events: Events,
+    public notificationBadgesProvider: NotificationBadgesProvider, public settingProvider: SettingProvider, 
+    public generalProvider: GeneralProvider, public menu: MenuController, public userProvider: UserProvider,
+    private paymentProvider: PaymentProvider,public loadingCtrl: LoadingController, public logProvider: LogProvider, 
+    public storeProvider: StoreProvider) {    
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -82,32 +83,25 @@ export class OrderPage {
       this.viewOrder(this.order);
     }
 
-    this.badgesSubscription = this.notificationBadgesProvider.get().subscribe(badges => {
+    this.badgesSubscription = this.notificationBadgesProvider.badgesSubject.subscribe(badges => {
       this.badgeBook = badges.orderBook;
       this.badgeTa = badges.orderTa;
       this.badgeTo = badges.orderTo;
     });
-
-    this.orderSubscription = this.orderProvider.getOrdersForDate(this.store).subscribe((orders: Order[]) => {
+    this.subscriptionArray.push(this.badgesSubscription);
+    
+    this.orderSubscription = this.orderProvider.ordersSubject.subscribe(orders => {
       this.orders = orders;    
-      console.log('FEDE orders', this.orders)
       this.segmentChanged();
     });
+    this.subscriptionArray.push(this.orderSubscription);
 
     this.initDragula();       
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
-  ionViewWillLeave() {
-    this.badgesSubscription.unsubscribe();
-    this.orderSubscription.unsubscribe();
-    this.dragulaSubscription.unsubscribe();
-    this.dragulaSubscription = null;
-  }
-
   initDragula() {      
     let loader = null;
-    this.dragulaSubscription = null;
     this.dragulaSubscription = this.dragulaService.dropModel().subscribe((value) => {
       this.resetBadge();
       loader = this.loadingCtrl.create({
@@ -179,6 +173,8 @@ export class OrderPage {
         loader.dismiss();
       });
     });
+    this.subscriptionArray.push(this.dragulaSubscription);
+
     this.dragulaService.destroy("dragAndDropLists");
     this.dragulaGroup = this.dragulaService.createGroup('dragAndDropLists', {
       revertOnSpill: true,
@@ -307,5 +303,9 @@ export class OrderPage {
 
   openMenu() {
     this.menu.open();
+  }
+
+  ionViewWillLeave() {
+    this.subscriptionArray.filter(sub => sub !== undefined).map(subs => subs.unsubscribe());
   }
 }
