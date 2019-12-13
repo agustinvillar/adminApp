@@ -26,10 +26,8 @@ export class OrderProvider {
 
   init(storeId) {
     this.ordersSubject = new BehaviorSubject<Array<Order>>([]);
-    let store_sub = this.getStore(storeId).subscribe(store => {
-      store_sub.unsubscribe();
+    this.getStore(storeId).take(1).subscribe(store => {
       this.store = store;
-
       this.orderSubscription = this.getShiftOrders(this.store).subscribe((orders: Order[]) => {
         this.orders = orders;    
         this.ordersSubject.next(this.orders);
