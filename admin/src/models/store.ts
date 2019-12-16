@@ -3,7 +3,7 @@ import { Table } from "./table";
 import { Extra } from "./extra";
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./StoreFeedback";
-import { ClosedDay } from "./closedDay";
+import { CustomDate } from "./customDate";
 import { TableOpeningFamily } from "./tableOpeningFamily";
 import { Promotions } from "./promotions";
 import { Interval } from "./interval";
@@ -65,7 +65,7 @@ export class Store {
   payMethods?:Array<string>;
   publicInPlace?: string;
   moodInPlace?: string;
-  closedDays?:Array<ClosedDay>;
+  customDates?:Array<CustomDate>;
   cutlery?: boolean;
   culteryPrice?:number;
   description?:string;

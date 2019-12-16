@@ -3,11 +3,14 @@ import { Component } from '@angular/core';
 import { NavController, NavParams, Events, ModalController, MenuController } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
-import { OrderPage } from '../order/order';
-import { MatSnackBar } from '@angular/material';
 import { ModalOrderPage } from '../modal-order/modal-order';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
+import { LogProvider } from '../../providers/log/log';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { StoreProvider } from '../../providers/store/store';
+import { Store } from '../../models/store';
+import moment from 'moment';
 
 @Component({
   selector: 'page-search',
@@ -31,14 +34,17 @@ export class SearchPage {
   fromHours: any;
   toHours: any;
   pinMenu: boolean;
+  store: Store;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public tableMovementsProvider: TableMovementsProvider,
     public events: Events, public nav: NavController, public modalCtrl: ModalController, public menu: MenuController,
-    public userProvider:UserProvider) {
-      this.pinMenu = this.userProvider.getPinUnPin();
+    public userProvider:UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
+    public storeProvider: StoreProvider) {
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
+    this.store = this.storeProvider.getCurrent();
     this.init();
   }
 
@@ -61,22 +67,22 @@ export class SearchPage {
       this.toHour = this.fromHour + 1;
   }
   clean() {
-    this.tablesCollectionFamily = [];
-    this.hasResults = true;
+    this.init();    
+    this.dateFrom = undefined;
+    this.dateTo = undefined;
+    this.toHour = undefined;
+    this.fromHour = undefined;
   }
   search() {
-
     this.waiting = true;
-
     try {
       if (this.until) {
         if (this.hour) {
-
           if (!this.dateFrom || !this.dateTo || this.fromHour == undefined || this.toHour == undefined)
             throw "Debe selecionar una fecha y hora";
 
-          this.dateFrom.setHours(this.fromHour);
-          this.dateTo.setHours(this.toHour);
+          this.dateFrom.setHours(this.fromHour, 0, 0, 0);
+          this.dateTo.setHours(this.toHour, 0, 0, 0);
         }
         else {
 
@@ -108,9 +114,11 @@ export class SearchPage {
           this.dateTo.setHours(23, 59, 59, 999);
         }
       }
-
-      this.tableMovementsProvider.getTableMovementsByDates(this.dateFrom.getTime(), this.dateTo.getTime()).then(tables => {
-
+                    
+      this.tableMovementsProvider.getTableMovementsByDates(
+        moment(this.dateFrom).unix(), 
+        moment(this.dateTo).unix()
+      ).then(tables => {
         this.tablesCollectionFamily = tables;
         this.waiting = false;
 
@@ -121,6 +129,25 @@ export class SearchPage {
       });
 
     } catch (error) {
+      this.generalProvider.getServerIncremental().then(time =>{
+        let errors = {
+          error: error,
+          date: time,
+          userId:this.store.id,
+          page:"SearchPage",
+          function:"search L130",
+          module:"adminApp"
+        }
+        this.logProvider.addError(
+          errors
+        )
+          this.generalProvider.logErrors(errors).then(res =>{
+              return true;
+          });
+          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+            return true;
+          });
+        });
       this.alert(error);
       this.waiting = false;
     }
@@ -163,16 +190,7 @@ export class SearchPage {
     this.maxDateTo = new Date();
   }
   changeUntil() {
-    if (!this.until) {
-      this.initDates();
-      this.toHours = this.fillHours(0, 23);
-      this.fromHours = this.fillHours(0, 23);
-      this.fromHour = undefined;
-      this.toHour = undefined;
-    }
-    else {
-      this.dateTo = new Date(this.dateFrom);
-    }
+    if(!this.until) { this.dateTo = undefined; }
   }
   dateFromChange(value) {
     if (value) {

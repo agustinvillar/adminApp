@@ -57,6 +57,8 @@ import { ToastProvider } from '../providers/toast/toast';
 import { ExtraProvider } from '../providers/extra/extra';
 import { SoundsProvider } from '../providers/sounds/sounds';
 import { GeneralProvider } from '../providers/API/general/general';
+import { CustomerNotificationProvider } from '../providers/customerNotification/customerNotification';
+
 import {NgxPaginationModule} from 'ngx-pagination';
 import { TooltipsModule } from 'ionic-tooltips';
 
@@ -98,6 +100,7 @@ import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
 import { FileUploadModule } from 'ng2-file-upload';
 import { ComponentsMultiFileUploadComponent } from '../components/components-multi-file-upload/components-multi-file-upload';
 import { Base64 } from '@ionic-native/base64';
+import { LogProvider } from '../providers/log/log';
 // end import pages
 
 // AF2 Settings
@@ -270,8 +273,10 @@ export const API = {
     PromotionsProvider,
     SoundsProvider,
     GeneralProvider,
+    CustomerNotificationProvider,
     PaymentProvider,
     { provide: MAT_DATE_LOCALE, useValue: 'es-uy' },
+    LogProvider,
     /* import services */
   ]
 })

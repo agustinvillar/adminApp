@@ -25,6 +25,8 @@ import { firebaseConfig } from '../../app/app.module';
 import { SoundsProvider } from '../sounds/sounds';
 import { GeneralProvider } from '../API/general/general';
 import { Events } from 'ionic-angular';
+import { LogProvider } from '../log/log';
+import { Store } from '../../models/store';
 /*
  Generated class for the UserProvider provider.
 
@@ -37,10 +39,13 @@ export class UserProvider {
   private authUser: firebase.User;
   private loggedIn: firebase.User;
   private loggedInUser: User;
+  private currentUser: User;
   users: Observable<User[]>;
   authenticated = new BehaviorSubject(null);
   secondaryApp: firebase.app.App;
+  user: User
   pinUnPin:boolean;
+  store: Store;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, 
     public storeProvider: StoreProvider, public generalProvider:GeneralProvider,
@@ -49,11 +54,11 @@ export class UserProvider {
     public categoryProvider: CategoryProvider, public tableProvider: TableProvider,
     public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
-    public soundsProvider:SoundsProvider, public events:Events) {
-
+    public soundsProvider:SoundsProvider, public events:Events, public logProvider: LogProvider) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
+    this.store = this.storeProvider.getCurrent();
   }
 
   // login by email and pw
@@ -65,6 +70,25 @@ export class UserProvider {
         this.initProviders(authData);
         observer.next();
       }).catch(error => {
+      this.generalProvider.getServerIncremental().then(time =>{
+        let errors = {
+          error: error,
+          date: time,
+          userId:this.user.email,
+          page:"UserProvider",
+          function:"login L72",
+          module:"adminApp"
+        }
+        this.logProvider.addError(
+          errors
+        )
+          this.generalProvider.logErrors(errors).then(res =>{
+              return true;
+          });
+          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+            return true;
+          });
+        });
         observer.error(error);
       });
     });
@@ -92,14 +116,34 @@ export class UserProvider {
           testingUser:testing,
           type: type
         });
-        this.authUser = this.loggedIn;
         return resolve();
       }).catch(error => {
+        this.generalProvider.getServerIncremental().then(time =>{
+          let errors = {
+            error: error,
+            date: time,
+            userId:this.store.id,
+            page:"UserProvider",
+            function:"registerUser L121",
+            module:"adminApp"
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
+                return true;
+            });
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
+            });
+          });
         return reject(error);
       });
     });
   }
-
+  getCurrentUser(){
+    return this.currentUser;
+  }
   add(uid: string, user: User) {
     console.log('admins/' + uid);
     return this.afs.doc<User>('admins/' + uid).set(user);

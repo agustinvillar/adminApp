@@ -225,7 +225,7 @@ export class MyApp {
           component: ExtraPage
         },
         {
-          title: 'Mozos',
+          title: 'Gestor de Usuarios',
           icon: 'ios-home-outline',
           count: 0,
           component: WaitersPage
@@ -296,17 +296,6 @@ export class MyApp {
             this.checkBookingHours();
           }, 5000 * 60);
           this.settingsProvider.adminStatus();
-          if(user){
-            this.tableMovementsProvider.getLastUpdated(this.user.storeId).subscribe(a =>{
-              if(a && a.length > 0){
-                for(let table of a){
-                  if(table.waiterNeeded == true){
-                    this.presentMozoToast();
-                  }
-                }
-              }
-            });
-          }
           events.subscribe('restostatus', (restostatus) => {
             if (restostatus == false) {
               this.userProvider.logout();
@@ -386,23 +375,14 @@ export class MyApp {
     });
   }
 
-  presentMozoToast(){
-    let toasta = this.toastCtrl.create({
-      message: 'Usuario ha solicitado mozo',
-      position: 'bottom',
-      showCloseButton: true,
-      closeButtonText: 'Ver Detalles',
-      cssClass: 'customToast',
-    });
-    toasta.onDidDismiss(() =>{
-      this.nav.push(RestoActivityPage);
-    });
-    toasta.present();
-  }
-
   userLoginSubscribeNotificationsAndBadges() {
     this.events.subscribe("updateMyBadges", res => {
       this.updateBadge(res);
+    });
+    this.events.subscribe("gotOrders", () => {
+      let currentShift = this.orderProvider.getCurrentShift(this.storeProvider.getCurrent());
+      let currentShiftBadges = this.orderProvider.getCurrentShiftBadges();
+      this.notificationBadgesProvider.initShiftNotifications(currentShiftBadges, currentShift.open);
     });
   }
 
@@ -545,22 +525,10 @@ export class MyApp {
   openPage(page) {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario
-
     if (page == this.pages[this.findIndexOfPage(RestoActivityPage)]) {
-      this.notificationBadgesProvider.resetBadge('tableActivity')
+      this.notificationBadgesProvider.resetBadge('tableActivity');
       page.count = 0;
-    } 
-    if (page == this.pages[this.findIndexOfPage(OrderPage)]) {
-      let badges = this.notificationBadgesProvider.getNotificationBadges();
-      page.count -= badges.orderTo;
-      this.notificationBadgesProvider.resetBadge('orderTo')
-    } 
-    if (page == this.pages[this.findIndexOfPage(BookingPage)]) {
-      let badges = this.notificationBadgesProvider.getNotificationBadges();
-      page.count -= badges.bookConf;
-      this.notificationBadgesProvider.resetBadge('bookConf')
-    } 
-    
+    }     
     this.nav.setRoot(page.component);
   }
 

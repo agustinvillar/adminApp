@@ -9,8 +9,9 @@ import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
-import { ClosedDay } from '../../models/closedDay';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { LogProvider } from '../../providers/log/log';
+import { UserProvider } from '../../providers/user/user';
 /**
  * Generated class for the ModalmanualbookingPage page.
  *
@@ -57,12 +58,13 @@ export class ModalmanualbookingPage {
   constructor(public nav: NavController, public navParams: NavParams,
     public bookingProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public afs: AngularFirestore,
-    public viewCtrl: ViewController, public formBuilder: FormBuilder, private generalProvider: GeneralProvider) {
+    public viewCtrl: ViewController, public formBuilder: FormBuilder, private generalProvider: GeneralProvider,
+    public logProvider: LogProvider, public userProvider: UserProvider) {
     this.store = storeProvider.getCurrent();
     let now = moment(moment(), 'YYYY-MM-DD HH:mm');
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
-    let canIopen = this.bookingProvider.checkIfDateIsWithinStoreTime(this.store,now);
+    let canIopen = this.bookingProvider.checkIfDateIsWithinStoreTime(this.store, now);
     this.isOpen = this.storeIsOpen() && canIopen;
 
     // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
@@ -122,64 +124,8 @@ export class ModalmanualbookingPage {
     return this.commonCodeProvider.storeIsOpen(this.store, moment());
   }
 
-  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays: Array<ClosedDay>, startDay) {
-    let flag = true;
-
-    for (var i = startDay; i <= monthLength; i++) {
-      let date = moment(currentYear + "-" + currentMonth + "-" + i + '08:00', 'YYYY-MM-DD HH:mm').toDate();
-      if (closedDays && closedDays.length > 0) {
-        for (let day of closedDays) {
-          if (moment(date).format("YYYY-MM-DD") == moment(day.day).format("YYYY-MM-DD")) {
-            flag = false;
-            this._daysConfig.push({
-              date: date,
-              disable: true
-            })
-          }
-        }
-        if (flag) {
-          this._daysConfig.push({
-            date: date,
-            disable: false
-          })
-        }
-        flag = true;
-      } else {
-        this._daysConfig.push({
-          date: date,
-          disable: false
-        })
-      }
-    }
-    if (!this.store.availability) {
-      this._daysConfig.push({
-        date: new Date(moment(moment(), 'YYYY-MM-DD HH:mm').format()),
-        disable: true
-      })
-    }
-  }
-  calculateOpenDays(store: Store) {
-    let today = moment(moment(), 'YYYY-MM-DD HH:mm');
-    let todayNum = today.date();
-    let daysLength = today.daysInMonth();
-    let currentYear = today.year();
-    let currentMonth = today.month() + 1;
-    let nextMonth = currentMonth + 1;
-    this._daysConfig = [];
-
-    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
-    let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-    if (todayNum <= daysLength) {
-      this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, store.closedDays, todayNum);
-    }
-    if (currentMonth == 12) {
-      nextMonth = 1;
-      currentYear++;
-    }
-    this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, store.closedDays, 1);
-  }
   openCalendar() {
-    this.calculateOpenDays(this.store);
+    this._daysConfig = this.storeProvider.calculateOpenDaysForShowingCalendar(this.store);
     const options: CalendarModalOptions = {
       monthFormat: 'MMM YYYY',
       weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
@@ -249,7 +195,7 @@ export class ModalmanualbookingPage {
     try {
       this.validateForm();
     }
-    catch (error){
+    catch (error) {
       Swal({
         type: 'info',
         title: 'Error',
@@ -262,7 +208,7 @@ export class ModalmanualbookingPage {
         Swal.close();
       });
       return;
-    }    
+    }
 
     Swal({
       title: '¿Confirmar Reserva?',

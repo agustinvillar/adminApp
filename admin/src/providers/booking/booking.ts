@@ -13,6 +13,7 @@ import { Customer } from '../../models/customer';
 import { Interval } from '../../models/interval';
 import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
 import * as Enums from '../../app/enums';
+import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
 /*
  Generated class for the OrderProvider provider.
 
@@ -34,10 +35,12 @@ export class BookingProvider {
   private openDays: Array<any>;
   private store: Store;
   private tableBook: Table;
-  private firstLoad:boolean = true;;
+  private firstLoad:boolean = true;
+;
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
-    public generalProvider: GeneralProvider, public notificationBadgesProvider: NotificationBadgesProvider) {
+    public generalProvider: GeneralProvider, public notificationBadgesProvider: NotificationBadgesProvider,
+    public customerNotificationProvider: CustomerNotificationProvider) {
   }
 
   // find orders by userId, sort by created time
@@ -60,14 +63,6 @@ export class BookingProvider {
         this.get(book.store.id).subscribe(store => {
           this.store = store;
         });
-        if (book.printed == undefined || book.printed == false) {
-          if (this.store) {
-            if (this.store.allowPrinting) {
-              this.printBookings(book);
-              this.update(book.id, true);
-            }
-          }
-        }
         if (this.bookings) {
           this.bookings = this.bookings.filter((boo) => {
             return boo.id != book.id;
@@ -119,13 +114,15 @@ export class BookingProvider {
     });
   }
 
-  cancelBooking(bookingId) {
+  cancelBooking(bookingId, userId) {
     return this.generalProvider.getServerIncremental().then(time => {
       return this.afs.doc('bookings/' + bookingId).update({
         bookingState: Enums.bookingStatus.Cancelada,
         updatedAt: time,
       });
-    })
+    }).then(() => {
+      this.customerNotificationProvider.notifyCustomerBooking(userId);      
+    });
   }
 
   getCustomerByIdFromBooking(id) {
@@ -368,13 +365,6 @@ export class BookingProvider {
         resolve(bok);
       })
     })
-  }
-
-  update(bookingId, printed: boolean) {
-    return this.afs.doc<Bookings>('bookings/' + bookingId).update({
-      printed: printed,
-      updatedAt: Date.now(),
-    });
   }
 
   calculateStoreTableCapacities(tables) {

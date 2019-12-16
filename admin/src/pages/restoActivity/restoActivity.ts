@@ -23,6 +23,8 @@ import Swal from 'sweetalert2'
 import { TableProvider } from '../../providers/table/table';
 import { OrderProvider } from '../../providers/order/order';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
+import * as Enums from '../../app/enums';
 
 /*
  Generated class for the LoginPage page.
@@ -77,7 +79,7 @@ export class RestoActivityPage {
     public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider,
     public tableProvider: TableProvider, public orderProvider: OrderProvider,
     public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
-    public menu: MenuController) {
+    public menu: MenuController, public notificationBadgesProvider: NotificationBadgesProvider) {
 
 
     this.loadingOrders = true;
@@ -334,7 +336,7 @@ export class RestoActivityPage {
       if (order.status != "servido") {
         this.generalProvider.getServerIncremental().then(inc => {
           to.totalToPay -= order.total;
-          this.orderProvider.updateStatus(order.id, "cancelado", inc);
+          this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, inc, order.userId);
         });
       }
     }
@@ -387,6 +389,7 @@ export class RestoActivityPage {
   }
 
   selectTable(table) {
+    this.notificationBadgesProvider.resetBadge('tableActivity');
     if (!(this.selectedMovement && this.selectedMovement.tableOpeningsDetails && this.selectedMovement.tableOpeningsDetails.length > 0)) {
       this.loadingOrders = true;
     }

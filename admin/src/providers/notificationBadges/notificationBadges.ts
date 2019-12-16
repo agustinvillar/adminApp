@@ -65,8 +65,10 @@ export class NotificationBadgesProvider {
   }
 
   resetBadge(badge: string) {
-    this.notificationBadges[badge]= 0;
-    this.update();
+    if (this.notificationBadges[badge] != 0) {
+      this.notificationBadges[badge]= 0;
+      this.update();
+    }
   }
 
   add(){
@@ -74,22 +76,24 @@ export class NotificationBadgesProvider {
       .doc(this.storeId).set(this.notificationBadges);
   }
 
-  update(){
-   return this.afs.doc('notificationBadges/' + this.storeId).update(this.notificationBadges);
+  update(){  
+    return firebase.firestore().runTransaction(t => {
+      return t.get(this.notiCollection.ref)
+        .then(doc => {
+          t.update(this.notiCollection.ref, this.notificationBadges);
+        })
+    })
   }
 
-  addNotificationBooking(status: string) {
-    switch (status) {
-      case Enums.bookingStatus.Aceptada:
-        this.notificationBadges.bookConf++;
-        break;
-      case Enums.bookingStatus.Cancelada: 
-      case Enums.bookingStatus.Eliminada: 
-      case Enums.bookingStatus.Caducada:
-        this.notificationBadges.bookCanc++;
-        break;
-    }      
-    this.update();
+  initShiftNotifications(currentShiftBadges, currentShiftLogin: String){
+    if (!this.notificationBadges["lastShiftLogin"] || this.notificationBadges["lastShiftLogin"] != currentShiftLogin) {
+      this.notificationBadges["orderBook"] = +currentShiftBadges.bookings;
+      this.notificationBadges["orderTo"] = +currentShiftBadges.tables;
+      this.notificationBadges["orderTa"] = +currentShiftBadges.takeAway;
+      this.notificationBadges["lastShiftLogin"] = currentShiftLogin;
+      return this.update();
+    }
+    return Promise.resolve();
   }
 
    /* 

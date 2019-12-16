@@ -14,7 +14,8 @@ import * as Enums from '../../app/enums';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { UserProvider } from '../../providers/user/user';
-import { ClosedDay } from '../../models/closedDay';
+import { LogProvider } from '../../providers/log/log';
+import { CustomDate } from '../../models/customDate';
 /**
  * Generated class for the PromotionsdetailPage page.
  *
@@ -55,9 +56,9 @@ export class PromotionsdetailPage {
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public promotionsProvider: PromotionsProvider,
     public nav: NavController, public formBuilder: FormBuilder, public storeProvider: StoreProvider,
-    public modalCtrl: ModalController, private generalProvider: GeneralProvider,public events:Events, 
-    public userProvider:UserProvider) {
-      this.pinMenu = this.userProvider.getPinUnPin();
+    public modalCtrl: ModalController, private generalProvider: GeneralProvider, public events: Events,
+    public userProvider: UserProvider, public logProvider: LogProvider) {
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
@@ -90,7 +91,7 @@ export class PromotionsdetailPage {
   }
 
   chooseFile() {
-    if(this.promotion.status == 'porAprobar'){
+    if (this.promotion.status == 'porAprobar') {
       document.getElementById('promotion-thumb').click();
     }
   }
@@ -205,68 +206,7 @@ export class PromotionsdetailPage {
       }
     }
   }
-  calculateOpenDays(store: Store) {
-      this.generalProvider.getServerTime().then(time => {
-        let today = moment(time, 'YYYY-MM-DD HH:mm');
-        let todayNum = today.date();
-        let daysLength = today.daysInMonth();
-        if (!store.softIntegration) {
-          todayNum++;
-        }
-        let currentYear = today.year();
-        let currentMonth = today.month() + 1;
-        let nextMonth = currentMonth + 1;
-        this._daysConfig = [];
-        let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
-        let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-        if (todayNum <= daysLength) {
-          this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, store.closedDays, todayNum);
-        }
-        if (currentMonth == 12) {
-          nextMonth = 1;
-          currentYear++;
-        }
-        this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, store.closedDays, 1);
-      });
-  }
-  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, closedDays: Array<ClosedDay>, startDay) {
-    let flag = true;
 
-    for (var i = startDay; i <= monthLength; i++) {
-      let date = moment(currentYear + "-" + currentMonth + "-" + i + '08:00', 'YYYY-MM-DD HH:mm').toDate();
-      if (closedDays && closedDays.length > 0) {
-        for (let day of closedDays) {
-          if (moment(date).format("YYYY-MM-DD") == moment(day.day).format("YYYY-MM-DD")) {
-            flag = false;
-            this._daysConfig.push({
-              date: date,
-              disable: true
-            })
-          }
-        }
-        if (flag) {
-          this._daysConfig.push({
-            date: date,
-            disable: false
-          })
-        }
-        flag = true;
-      } else {
-        this._daysConfig.push({
-          date: date,
-          disable: false
-        })
-      }
-    }
-    if (!this.store.availability) {
-      this.generalProvider.getServerTime().then(time => {
-        this._daysConfig.push({
-          date: new Date(moment(time, 'YYYY-MM-DD HH:mm').format()),
-          disable: true
-        })
-      });
-    }
-  }
   discountInput(input) {
     let porcentajes: RegExpExecArray = new RegExp(/[1-9][0-9]?(\.[0-9]{1,2})?/).exec(input);
     if (!porcentajes)
@@ -278,19 +218,21 @@ export class PromotionsdetailPage {
     return porcentaje;
   }
   openCalendar() {
-    this.calculateOpenDays(this.store);
-    let today = new Date();
-    today.setDate(today.getDate() + 3);
+    this._daysConfig = this.storeProvider.calculateOpenDaysForShowingCalendar(this.store);
+    let today = moment();
+    let currentYear = today.year();
+    let currentMonth = today.month() + 1;
+    let nextMonth = currentMonth + 1;
     const options: CalendarModalOptions = {
       monthFormat: 'MMM YYYY',
       weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
       weekStart: 1,
+      to: new Date(this.nextMonth),
       defaultDate: null,
       daysConfig: this._daysConfig,
       title: "Elige el día",
       closeIcon: true,
-      doneLabel: "Aceptar",
-      pickMode: 'range',
+      doneLabel: "Reservar"
     };
 
     let myCalendar = this.modalCtrl.create(CalendarModal, {

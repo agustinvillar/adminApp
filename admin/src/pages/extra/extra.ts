@@ -8,6 +8,9 @@ import { Store } from "../../models/store";
 import { mercadoPago } from '../../app/app.module';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
+import { LogProvider } from '../../providers/log/log';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { User } from '../../models/user';
 
 /*
   Generated class for the LoginPage page.
@@ -22,72 +25,133 @@ import { UserProvider } from '../../providers/user/user';
 export class ExtraPage {
   extras: Array<Extra>;
   storeExtras: Array<Extra>;
+  filteredStoreExtras: Array<Extra>;
   customExtras: Array<Extra>;
+  customExtrasTable: Array<Extra>;
+  customExtrasTA: Array<Extra>;
+  extrasToShow: Array<Extra>;
+  filteredExtrasToShow: Array<Extra>;
   restaurant: Store;
-  extrasMostrar: Array<Extra>;
   isChecked: boolean = false;
   pinMenu: boolean;
+  extraTab: 'Mesa' | 'TakeAway';
+  user: User;
 
   constructor(public nav: NavController, public extraProvider: ExtraProvider,
     public storeProvider: StoreProvider, public settingProvider: SettingProvider,
-    public menu: MenuController, public events: Events, public userProvider:UserProvider) {
+    public menu: MenuController, public events: Events, public userProvider:UserProvider,
+    public logProvider: LogProvider, public generalProvider: GeneralProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
-    });
+    });  
+    this.extraTab = 'Mesa';
+    this.userProvider.getCurrent().subscribe(user =>{
+      this.user = user;
+    })
 
-    this.restaurant = this.storeProvider.getCurrent();
-    this.extras = [];
-    this.extrasMostrar = [];
+    this.restaurant = this.storeProvider.getCurrent();    
     this.storeExtras = [];
     this.customExtras = [];
+    this.customExtrasTable = [];
+    this.customExtrasTA = [];
     if (this.restaurant.extras !== undefined) {
       this.restaurant.extras.forEach((extra) => (
         extra.custom === true ? this.customExtras : this.storeExtras).push(extra)
-      );
+      );  
+      this.customExtras.forEach((customExtra) => (
+        customExtra.type === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).push(customExtra)
+      );    
     }
 
+    this.extras = []; 
+    this.extrasToShow = [];   
     extraProvider.all().subscribe(snapshot => {
       this.extras = snapshot;
-      this.extrasMostrar = this.extras.map(item => ({ ...item }));
       this.includeChecked();
+      this.filterExtras();
     });
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
 
+    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
-  submit() {
-    try {
-      this.validate();
-      this.saveChecked();
-      this.restaurant.extras = this.storeExtras;
-      this.storeProvider.updateExtras(this.restaurant);
-    } catch (error) {
-      this.alert(error);
-    }
-  }
+
   includeChecked() {
-    if (this.extrasMostrar.length > this.storeExtras.length) {
-      for (let extra of this.extrasMostrar) {
+    this.extrasToShow = this.extras.map(item => ({ ...item }));
+    if (this.extrasToShow.length > this.storeExtras.length) {
+      for (let extra of this.extrasToShow) {
         for (let extra2 of this.storeExtras) {
-          if (extra.name == extra2.name) {
+          if (extra.name === extra2.name && extra.type === extra2.type) {
             extra.checked = extra2.checked;
             extra.price = extra2.price;
           }
         }
       }
     } else {
-      this.extrasMostrar = this.storeExtras;
+      this.extrasToShow = this.storeExtras;
     }
-  }
-  saveChecked() {
-    let extras = [];
-    for (let extra of this.extrasMostrar) {
-      if (extra.checked) { extras.push(extra); }
-    }
-    this.storeExtras = [...extras, ...this.customExtras];
-    this.createAlertSucess();
   }
 
+  filterExtras() {
+    this.saveChecked();
+    this.includeChecked();
+    this.filterFixedExtras();
+    this.filterExtrasToShow(); 
+  }
+
+  filterFixedExtras() {
+    this.filteredStoreExtras = this.storeExtras.filter(extra => {
+      return extra.type === this.extraTab;
+    });
+  }
+
+  filterExtrasToShow() {
+    this.filteredExtrasToShow = this.extrasToShow.filter(extra => {
+      return extra.type === this.extraTab;
+    });
+  }
+
+  saveChecked() {
+    let extras = [];
+    for (let extra of this.extrasToShow) {
+      if (extra.checked) { extras.push(extra); }
+    }
+    this.storeExtras = extras;    
+  }
+
+  submit() {
+    try {
+      this.customExtras = [...this.customExtrasTable, ...this.customExtrasTA];
+      this.validate();
+      this.saveChecked();
+      this.restaurant.extras = [...this.storeExtras, ...this.customExtras];
+      this.storeProvider.updateExtras(this.restaurant).then(() => {
+        this.createAlertSucess();
+      });
+    } catch (error) {
+      this.alert(error);
+    }
+  }
+
+  validate() {
+    let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
+    if (invalidNames.length > 0)
+      throw 'Por favor ingrese un nombre de extra correcto.';
+
+    let allExtras = [...this.extrasToShow.filter(e => { return e.checked }), ...this.customExtras];
+    let invalidPrices = allExtras.filter(e => !this.validatePrice(e.price));
+    if (invalidPrices.length > 0)
+      throw invalidPrices.pop().name.toUpperCase() + ' no tiene un precio válido. Por favor ingrese un valor correcto.';
+  }
+  validateName(name: string) {
+    if (name === undefined) { return false }
+    name = name.trim();
+    let pattern: RegExp = /^[a-zA-Z0-9 ]+$/;
+    return pattern.test(name)
+  }
+  validatePrice(price: number) {
+    return (price !== undefined && price > 0);
+  }
+  
   createAlertSucess() {
     this.alert("Su configuracion ha sido guardada!");
   }
@@ -107,60 +171,40 @@ export class ExtraPage {
 
   numberOnly(event) {
     return new RegExp(/[0-9]/).test(event.key);
-  }
-  validate() {
-    let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
-    if (invalidNames.length > 0)
-      throw 'Por favor ingrese un nombre de extra correcto.';
-
-    let allExtras = [...this.extrasMostrar.filter(e => { return e.checked }), ...this.customExtras];
-    let invalidPrices = allExtras.filter(e => !this.validatePrice(e.price));
-    if (invalidPrices.length > 0)
-      throw invalidPrices.pop().name.toUpperCase() + ' no tiene un precio válido. Por favor ingrese un valor correcto.';
-  }
-  validateName(name: string) {
-    if (name === undefined) { return false }
-    name = name.trim();
-    let pattern: RegExp = /^[a-zA-Z0-9 ]+$/;
-    return pattern.test(name)
-  }
-  validatePrice(price: number) {
-    return (price !== undefined && price > 0);
-  }
+  }  
   minus(pos) {
-    this.extrasMostrar[pos].price--;
+    this.filteredExtrasToShow[pos].price--;
 
-    if (isNaN(this.extrasMostrar[pos].price))
-      this.extrasMostrar[pos].price = 0;
+    if (isNaN(this.filteredExtrasToShow[pos].price))
+      this.filteredExtrasToShow[pos].price = 0;
 
-    if (!isNaN(this.extrasMostrar[pos].price) && this.extrasMostrar[pos].price < 0)
-      this.extrasMostrar[pos].price = 0;
+    if (!isNaN(this.filteredExtrasToShow[pos].price) && this.filteredExtrasToShow[pos].price < 0)
+      this.filteredExtrasToShow[pos].price = 0;
   }
   plus(pos) {
-    this.extrasMostrar[pos].price++;
+    this.filteredExtrasToShow[pos].price++;
 
-    if (isNaN(this.extrasMostrar[pos].price))
-      this.extrasMostrar[pos].price = 0;
+    if (isNaN(this.filteredExtrasToShow[pos].price))
+      this.filteredExtrasToShow[pos].price = 0;
   }
   formatNumber(event, pos) {
     let regex = new RegExp(/[1-9][0-9]*/);
     let res = regex.exec(event.target.value);
-    this.extrasMostrar[pos].price = Number(res && res[0] ? regex.exec(event.target.value)[0] : 0);
+    this.filteredExtrasToShow[pos].price = Number(res && res[0] ? regex.exec(event.target.value)[0] : 0);
   }
 
-  // add item variation
   addOption() {
-    this.customExtras.push({
+    let option = {
       custom: true,
       checked: true,
       name: undefined,
-      price: undefined
-    });
+      price: undefined,
+      type: this.extraTab
+    };
+    (this.extraTab === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).push(option);
   }
-
-  // remove variation from list
-  removeOption(index) {
-    this.customExtras.splice(index, 1);
+  removeOption(index) {   
+    (this.extraTab === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).splice(index, 1);
   }
 
   openMenu() {
