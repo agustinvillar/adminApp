@@ -144,12 +144,15 @@ export class TableMovementsProvider {
     }
   }
 
-  getTableMovementsByDates(): Promise<TableOpeningFamily[]> {
+  getTableMovementsByDates(dateFrom: Number, dateTo: Number): Promise<TableOpeningFamily[]> {
     this.storeId = this.storeProvider.getCurrent().id;  
     return new Promise((resolve) => {
       let movements = [];
       firebase.firestore().collection('tableOpeningFamily')
       .where('storeId', '==', this.storeId)
+      .where('openedAtNumber', '>=', dateFrom)
+      .where('openedAtNumber', '<=', dateTo)
+      .orderBy('openedAtNumber', 'desc')
       .get().then(snapshot => {
         snapshot.forEach(doc => {
           let mov = doc.data();
@@ -254,6 +257,28 @@ export class TableMovementsProvider {
         let data = JSON.parse(JSON.stringify(tableOpeningFamily));
         return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
     })
+  }
+
+  /* 
+  SCRIPT init openedAtNumber
+  */
+  initOpenedAtNumber() {
+    console.log('--------- START BATCH INIT openedAtNumber ------------')
+    firebase.firestore().collection('tableOpeningFamily').get().then(resp => {
+      let batch = this.afs.firestore.batch();
+      let count = 0;
+      resp.docs.forEach(userDocRef => {
+        count++;
+        batch.update(userDocRef.ref, { 'openedAtNumber': moment(userDocRef.data().openedAt, 'DD-MM-YYYY HH:mm').unix() });
+        if (count == 500) {
+          batch.commit().catch(err => console.error(err));
+          batch = this.afs.firestore.batch();
+          count = 0;
+        }
+      })
+      batch.commit().catch(err => console.error(err));
+    })
+    console.log('--------- END BATCH INIT openedAtNumber ------------')
   }
 
 }
