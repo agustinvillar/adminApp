@@ -16,9 +16,8 @@ import Swal from 'sweetalert2';
 import { GeneralProvider } from '../API/general/general';
 import { Bookings } from '../../models/bookings';
 import { LogProvider } from '../log/log';
-import { UserProvider } from '../user/user';
 import * as Enums from '../../app/enums';
-import { User } from '../../models/user';
+import { BlacklistedCustomer } from '../../models/blacklistedCustomer';
 
 /*
   Generated class for the StoreProvider provider.
@@ -276,6 +275,11 @@ export class StoreProvider {
     return this.afs.doc('stores/' + store.id).update({
       extras: store.extras,
     });
+  }
+  updateBlacklist(blacklist: Array<BlacklistedCustomer>) {
+    let store = this.getCurrent();
+    store.blacklist = blacklist;
+    return this.update(store);
   }
 
   updateTableNotification(store: Store, tableNum: number, incre) {

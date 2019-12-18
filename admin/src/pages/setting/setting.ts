@@ -14,13 +14,11 @@ import { Events } from 'ionic-angular';
 import { PreviewRestoModalPage } from "../previewRestoModal/previewRestoModal";
 import Swal from 'sweetalert2';
 import { FormGroup } from '@angular/forms';
-import { Geolocation } from '@ionic-native/geolocation';
-import moment from 'moment';
 import { BillingAutorization } from '../../providers/setting/setting';
 import * as firebase from 'firebase';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
-import { User } from '../../models/user';
+import { BlacklistModal } from "../blacklistModal/blacklistModal";
 declare var google: any;
 
 /*
@@ -53,8 +51,9 @@ export class SettingPage {
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
     public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
-    public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController
-    , private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider) {
+    public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController, 
+    private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
+    public modalCtrl: ModalController) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -707,6 +706,11 @@ export class SettingPage {
   }
   getBillingStatus() {
     return BillingAutorization;
+  }
+
+  openBlacklistModal() {
+    let modal = this.modalCtrl.create(BlacklistModal);
+    modal.present();
   }
 
   openMenu() {
