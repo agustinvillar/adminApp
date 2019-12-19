@@ -403,8 +403,8 @@
           </ion-card-header>
           <ion-card-content>
             <ion-item>
-              <span *ngIf="store.blacklist">
-                {{ store.blacklist.length }} {{ store.blacklist.length == 1 ? 'cliente' : 'clientes' }} - 
+              <span *ngIf="restaurant.blacklist">
+                {{ restaurant.blacklist.length }} {{ restaurant.blacklist.length == 1 ? 'cliente' : 'clientes' }} - 
               </span>
               <a href="#" (click)="openBlacklistModal()">Administrar</a>
             </ion-item>

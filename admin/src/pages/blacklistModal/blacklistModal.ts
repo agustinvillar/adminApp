@@ -144,9 +144,5 @@ export class BlacklistModal {
 
   dismiss() {
     this.viewCtrl.dismiss();
-  }
-
-  ionViewWillLeave() {
-    this.events.unsubscribe("StoreUpdated");
-  }
+  }  
 }
