@@ -68,7 +68,7 @@ export class TablesDetailPage {
     let numericPattern = /^[0-9]+$/;
     this.tablesDetailForm = formBuilder.group({
       tableNumber: new FormControl(this.table.numberId, Validators.compose([Validators.pattern(numericPattern), Validators.required, this.checkTablesExists()])),
-      tableCapacity: new FormControl(this.table.capacity, Validators.compose([Validators.pattern(numericPattern), Validators.required])),
+      tableCapacity: new FormControl(this.table.capacity, Validators.compose([Validators.pattern(numericPattern), Validators.required, this.checkTableCapacity()])),
     });
     this.isBusyForValidation = this.table.isBusy;
     this.tablesCollectionFamily = tableMovementsProvider.getFamilyInitiated();
@@ -92,6 +92,8 @@ export class TablesDetailPage {
       throw 'Capacidad debe ser un número';
     else if (this.tablesDetailForm.controls.tableCapacity.hasError('required'))
       throw 'Capacidad es requerida';
+    else if (this.tablesDetailForm.controls.tableCapacity.hasError('invalidCapacity'))
+      throw 'Capacidad no puede ser menor a 1';
   }
   tableHasActivity(tableNumber) {
     if (this.tablesCollectionFamily)
@@ -103,6 +105,13 @@ export class TablesDetailPage {
     return (control: AbstractControl): { [key: string]: any } => {
       return !this.tables || !this.tables.some(t => t.numberId == parseInt(control.value)) ? null : { 'tableExists': 'Table already exists' };
     };
+  }
+  checkTableCapacity(): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } => {
+      if(control.value < 1){
+        return false ? null : {'invalidCapacity' : 'Capacity below 0'};
+      }
+    }
   }
 
 
