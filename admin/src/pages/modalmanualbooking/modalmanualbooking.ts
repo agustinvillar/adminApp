@@ -85,7 +85,7 @@ export class ModalmanualbookingPage {
 
 
     this.manualForm = formBuilder.group({
-      userName: new FormControl(this.userName, Validators.compose([Validators.required, Validators.minLength(4), Validators.maxLength(50), Validators.pattern('^[a-zA-Z]+$')])),
+      userName: new FormControl(this.userName, Validators.compose([Validators.required, Validators.minLength(4), Validators.maxLength(50), Validators.pattern('^[a-zA-Z ]*$')])),
       userPhone: new FormControl(this.userPhone, Validators.compose([Validators.required, Validators.minLength(7), Validators.maxLength(9), Validators.pattern('^[0-9]+$')])),
       userEmail: new FormControl(this.userEmail, Validators.compose([Validators.pattern(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/)]))
     })
@@ -98,16 +98,27 @@ export class ModalmanualbookingPage {
       this.userPhone = controls.userPhone.value;
       this.userEmail = controls.userEmail.value;
     }
+    else if (!controls.userEmail.valid)
+      throw 'Email no válido';          
     else if (!controls.userName.valid)
       throw 'Nombre de cliente no válido';
     else if (!controls.userPhone.valid)
       throw 'Teléfono no válido';
-    else if (!controls.userEmail.valid)
-      throw 'Email no válido';
     else if (this.selectedDate == null)
       throw 'Seleccione un día por favor.';
     else if (this.selectedHour == '')
       throw 'Seleccione un horario por favor.';
+
+    this.checkBlacklist();
+  }
+
+  checkBlacklist() {
+    if (this.userEmail) {
+      this.store.blacklist.forEach(customer => {
+        if (this.userEmail == customer.email) { throw 'El email está incluído en la lista negra'; }
+      });
+    }
+    return false;
   }
 
   storeIsOpen() {
