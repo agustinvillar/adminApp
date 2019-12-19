@@ -608,14 +608,15 @@ export class SettingPage {
         Swal.close();
       });
     }
-
     // This currently only grabs category 0, TODO refactor it to grab them all
-    for (let selectedFile of [(<HTMLInputElement>document.getElementById('logoFile')).files[0]]) {
-      let path = `/images/${selectedFile.name}`;
-      let iRef = storageRef.child(path);
-      iRef.put(selectedFile).then((snapshot) => {
-        this.restaurant.logoImage = snapshot.downloadURL;
-      });
+    else{
+      for (let selectedFile of [(<HTMLInputElement>document.getElementById('logoFile')).files[0]]) {
+        let path = `/images/${selectedFile.name}`;
+        let iRef = storageRef.child(path);
+        iRef.put(selectedFile).then((snapshot) => {
+          this.restaurant.logoImage = snapshot.downloadURL;
+        });
+      }
     }
   }
 
@@ -643,12 +644,14 @@ export class SettingPage {
     }
 
     // This currently only grabs category 0, TODO refactor it to grab them all
-    for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
-      let path = `/images/${selectedFile.name}`;
-      let iRef = storageRef.child(path);
-      iRef.put(selectedFile).then((snapshot) => {
-        this.restaurant.photo = snapshot.downloadURL;
-      });
+    else{
+      for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
+        let path = `/images/${selectedFile.name}`;
+        let iRef = storageRef.child(path);
+        iRef.put(selectedFile).then((snapshot) => {
+          this.restaurant.photo = snapshot.downloadURL;
+        });
+      }
     }
   }
 
