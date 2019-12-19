@@ -386,7 +386,7 @@ export class SettingPage {
         let errors = {
           error: error,
           date: time,
-          userId:this.store.id,
+          userId:this.restaurant.id,
           page:"SettingPage",
           function:"save L466",
           module:"adminApp"
