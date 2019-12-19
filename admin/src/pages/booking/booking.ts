@@ -1,6 +1,6 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { ModalController,ActionSheetController, ToastController, Events, MenuController } from 'ionic-angular';
+import { ModalController,ActionSheetController, ToastController, Events, MenuController, LoadingController } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
@@ -33,7 +33,8 @@ export class BookingPage {
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
     public actionSheetCtrl: ActionSheetController, public settingProvider : SettingProvider,
     public toast: ToastController, public events:Events, public userProvider:UserProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController) {
+    public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController,
+    public loadingCtrl: LoadingController) {
     // get data from firebase
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -65,6 +66,10 @@ export class BookingPage {
 
   // show order modal
   viewBooking(booking) {
+    const loading = this.loadingCtrl.create({
+      content:'Cargando Reserva...',
+    })
+    loading.present();
     this.resetBadge();
     if(booking.manualBooking){
       let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking});
@@ -80,7 +85,9 @@ export class BookingPage {
           }
         }
         let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking, percent: user.bookingShowUpPercent});
-        modal.present();
+        modal.present().then(a =>{
+          loading.dismiss();
+        });
       });
     }
   }
