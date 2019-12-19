@@ -1,4 +1,4 @@
-import { API } from './../../../app/app.module';
+import { JWT, API_URL, apiSuperUser } from './../../../app/app.module';
 import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
@@ -37,37 +37,37 @@ export class GeneralProvider {
     });
   }
 
-  sendErrorViaEmail(error){
-    if(this.testingEnvironment ==  false){
+  sendErrorViaEmail(error) {
+    if (this.testingEnvironment == false) {
       const body = {
-          "To" : ["soporte@menoo.com.uy"],
-          "CC" : [],
-          "CCO" : [],
-          "Title" : `Error en Pagina ${error.module}`,
-          "Body" : `<h1>Ocurrio un error: </h1><br><p>Error en: ${error.page}</p> <br> <p>Funcion: ${error.function}</p> <br> <p>Detalle: ${error.error}</p><br><p>Usuario: ${error.userId}</p>`,
-          "IsHtml" : true,
-          "DisplayName" : "MenooError"
+        "To": ["soporte@menoo.com.uy"],
+        "CC": [],
+        "CCO": [],
+        "Title": `Error en Pagina ${error.module}`,
+        "Body": `<h1>Ocurrio un error: </h1><br><p>Error en: ${error.page}</p> <br> <p>Funcion: ${error.function}</p> <br> <p>Detalle: ${error.error}</p><br><p>Usuario: ${error.userId}</p>`,
+        "IsHtml": true,
+        "DisplayName": "MenooError"
       }
       const options = {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' })
       };
       return this.http.post('https://francisgerman.club/api/Messaging/Email', body, options).toPromise();
     }
-    else{
+    else {
       return;
     }
   }
   logErrors(error) {
     let err = [];
     err.push(error);
-      const body = {
-        Errores: err
-      }
-      const options = {
-        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-      };
-      return this.http.post('https://francisgerman.club/api/Utils/ErrorLog', body, options).toPromise();
+    const body = {
+      Errores: err
     }
+    const options = {
+      headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+    };
+    return this.http.post('https://francisgerman.club/api/Utils/ErrorLog', body, options).toPromise();
+  }
 
   getServerTime() {
     if (this.testingEnvironment && this.dontShowServerDate) {
@@ -75,12 +75,38 @@ export class GeneralProvider {
         resolve(moment())
       });
     } else {
-      const url = API.Url + '/api/Utils/Date';
+      const url = API_URL + '/api/Utils/Date';
       const options = {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' })
       };
       return this.http.get(url, options).toPromise();
     }
+  }
+
+  getTokenSuperUser() {
+    return new Promise<string>((resolve, reject) => {
+      let isExpired = true;
+
+      if (JWT && JWT.Expires)
+        isExpired = JWT.Expires.diff(moment(), 'seconds') <= 30
+
+      if (isExpired) {
+        const url = API_URL + 'api/Login/Authenticate';
+        const body = apiSuperUser;
+        const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+        this.http.post(url, body, options).subscribe(res => {
+          JWT.Token = res;
+          JWT.Expires = moment().add(JWT.Minutes, 'minutes');
+          return resolve(JWT.Token)
+        }, error => {
+          if (error.Status == 200)
+            return resolve(error);
+          return reject(error);
+        });
+      } else {
+        return resolve(JWT.Token);
+      }
+    });
   }
 }
 

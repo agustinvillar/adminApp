@@ -196,46 +196,59 @@
         </div>
         <div class="menuRightTopContent" style="margin-top:5%;">
           <h1>Actividad del Día</h1>
-          <p> {{numberTableOpening}}  Consumo en Mesas</p>
-          <p> {{numberTakeAway}}  Take Away Realizados</p>
-          <p> {{numberBooking}}  Reservas Realizadas</p>
+
+          <!-- <p><ion-spinner></ion-spinner> Cargando...</p> -->
+
+          <p *ngIf="this.numberTableOpening == -1" >Consumos en Mesas</p>
+          <p  *ngIf="this.numberTableOpening != -1"> {{numberTableOpening}}  Consumos en Mesas</p>
+
+          <p  *ngIf="this.numberTakeAway == -1" >Take Away Realizados</p>
+          <p  *ngIf="this.numberTakeAway != -1" > {{numberTakeAway}}  Take Away Realizados</p>
+
+          <p  *ngIf="this.numberBooking == -1" >Reservas Realizadas</p>
+          <p  *ngIf="this.numberBooking != -1" > {{numberBooking}}  Reservas Realizadas</p>
+
           <div class="outlineColorBox" style="margin-top: 10px;">
             <div class="contentColorBox">
               <div  class="pull-left">
                 <ion-icon name="ios-restaurant-outline" color="primary" class = "ion-icon" > 
                   </ion-icon>  
               </div>
-              <div  class="pull-right" text-left>
-                  $ {{totalFromTableOpening}}   - Total En Mesas  
+
+              <div class="pull-right" text-left *ngIf="this.totalFromTableOpening == -1"><ion-spinner></ion-spinner> Cargando...</div>
+              <div class="pull-right" text-left *ngIf="this.totalFromTableOpening != -1"> $ {{totalFromTableOpening}} - Total En Mesas </div>
+
               </div>
-            </div>
             <div class="contentColorBox">
                 <div  class="pull-left">
                 <ion-icon name="ios-walk-outline" color="primary" class = "ion-icon" > 
                   </ion-icon>  
               </div>
-              <div  class="pull-right" text-left>
-                   $ {{totalFromTakeAway}}   - Total por Take Away
+
+              <div class="pull-right" text-left *ngIf="this.totalFromTakeAway == -1"><ion-spinner></ion-spinner> Cargando...</div>
+              <div class="pull-right" text-left *ngIf="this.totalFromTakeAway != -1"> $ {{totalFromTakeAway}} - Total por Take Away </div>
+
               </div>
-            </div>
             <div class="contentColorBox">
                 <div  class="pull-left">
                     <ion-icon name="logo-usd" color="primary" class = "ion-icon" >
                   </ion-icon>  
               </div>
-              <div  class="pull-right" text-left>
-                  $ {{totalToCloseDay}}   - Total del Día
+
+              <div class="pull-right" text-left *ngIf="this.totalToCloseDay == -1"><ion-spinner></ion-spinner> Cargando...</div>
+              <div class="pull-right" text-left *ngIf="this.totalToCloseDay != -1"> $ {{totalToCloseDay}} - Total del Día </div>
+
               </div>
-            </div>
             <div class="contentColorBox">
                 <div  class="pull-left">
                     <ion-icon name="ios-bowtie-outline" color="primary" class = "ion-icon" > 
                   </ion-icon>  
               </div>
-              <div  class="pull-right" text-left>
-                  $ {{totalFromWaiterService}}   - Propina por Servicio
+
+              <div class="pull-right" text-left *ngIf="this.totalFromWaiterService == -1"><ion-spinner></ion-spinner> Cargando...</div>
+              <div class="pull-right" text-left *ngIf="this.totalFromWaiterService != -1"> $ {{totalFromWaiterService}} - Propina por Servicio </div>
+
               </div>
-            </div> 
           </div>
         </div>
         <div class="menuRightBot">

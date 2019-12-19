@@ -127,9 +127,19 @@ export const mercadoPago = {
   access_token: 'TEST-3764494757946334-062016-9396d8e9610db09c279bbf81711100e7-445704512',
   store_id: ""
 };
-export const API = {
-  Url: "https://francisgerman.club/"
-}
+
+export const apiSuperUser = {
+  Email: "fespindola@menoo.com.uy",
+  Password: "adminMenoo"
+};
+
+export const API_URL = 'https://localhost:44391/';
+
+export let JWT = {
+  Token: null,
+  Expires: null,
+  Minutes : 10
+}; //JSON Web Token
 
 @NgModule({
   declarations: [
