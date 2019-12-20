@@ -135,9 +135,16 @@ export class TablesDetailPage {
     }
     if (this.tablesDetailForm.valid) {
       if (this.isEditing) {
-        if (this.checkAvailability) {
+        if (!this.table.isBusy) {
           //va a chequear la disponibilidad
-
+          this.storeProvider.updateTable(this.table);
+        }
+        else{
+          Swal({
+            title:'Error',
+            type: 'error',
+            html: 'No puede modificar una mesa que este ocupada'
+          })
         }
       } else {
         let loading = this.loadingCtrl.create({
@@ -149,9 +156,5 @@ export class TablesDetailPage {
       }
       this.nav.pop();
     }
-  }
-
-  public verifyRestoAvailability() {
-    this.checkAvailability = this.table.isBusy;
   }
 }
