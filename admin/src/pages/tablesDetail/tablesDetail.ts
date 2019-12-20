@@ -132,11 +132,10 @@ export class TablesDetailPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
+      return;
     }
-    if (this.tablesDetailForm.valid) {
       if (this.isEditing) {
         if (!this.table.isBusy) {
-          //va a chequear la disponibilidad
           this.storeProvider.updateTable(this.table);
         }
         else{
@@ -156,5 +155,4 @@ export class TablesDetailPage {
       }
       this.nav.pop();
     }
-  }
 }
