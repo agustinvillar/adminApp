@@ -133,7 +133,7 @@ export const apiSuperUser = {
   Password: "adminMenoo"
 };
 
-export const API_URL = 'https://localhost:44391/';
+export const API_URL = 'https://francisgerman.club/';
 
 export let JWT = {
   Token: null,
