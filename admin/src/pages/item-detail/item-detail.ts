@@ -258,6 +258,7 @@ export class ItemDetailPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
+      return;
     }
     this.submitAttempt = true;
 
