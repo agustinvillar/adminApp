@@ -279,7 +279,12 @@ export class StoreProvider {
   updateBlacklist(blacklist: Array<BlacklistedCustomer>) {
     let store = this.getCurrent();
     store.blacklist = blacklist;
-    return this.update(store);
+    return new Promise<any>((resolve, reject) => {
+      this.generalProvider.getServerIncremental().then(time => {
+        store.updatedAt = time;
+        resolve(this.afs.doc('stores/' + store.id).update(store));
+      });
+    });
   }
 
   updateTableNotification(store: Store, tableNum: number, incre) {
