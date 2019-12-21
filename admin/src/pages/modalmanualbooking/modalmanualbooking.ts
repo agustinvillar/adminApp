@@ -113,11 +113,10 @@ export class ModalmanualbookingPage {
   }
 
   checkBlacklist() {
-    if (this.userEmail) {
-      this.store.blacklist.forEach(customer => {
-        if (this.userEmail == customer.email) { throw 'El email está incluído en la lista negra'; }
-      });
-    }
+    this.store.blacklist.forEach(customer => {
+      if (this.userPhone == customer.phone) { throw 'El teléfono está incluído en la lista negra'; }
+      if (this.userEmail && this.userEmail == customer.email) { throw 'El email está incluído en la lista negra'; }
+    });
     return false;
   }
 
