@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ViewController, NavParams} from 'ionic-angular';
+import { ViewController, NavParams, LoadingController, Loading} from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
@@ -19,13 +19,17 @@ import { BlacklistedCustomer } from '../../models/blacklistedCustomer';
   templateUrl: 'blacklistModal.html',
 })
 export class BlacklistModal {
+  loader: Loading;
   store: Store;
   newPhone: String;
   newEmail: String;
   newCustomerForm: FormGroup;
 
-  constructor(public viewCtrl: ViewController, public navParams: NavParams, public storeProvider: StoreProvider,
-    public userProvider: UserProvider, public formBuilder: FormBuilder, public events: Events) {
+  constructor(
+    public viewCtrl: ViewController, public navParams: NavParams, public storeProvider: StoreProvider,
+    public userProvider: UserProvider, public formBuilder: FormBuilder, public events: Events, 
+    public loadingCtrl: LoadingController
+    ) {
     this.store = this.storeProvider.getCurrent();
     events.subscribe('StoreUpdated', (store) => {
       this.store = store;
@@ -48,6 +52,16 @@ export class BlacklistModal {
         Validators.pattern(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/)
       )
     });
+  }
+
+  showLoader() {
+    this.loader = this.loadingCtrl.create({
+      content: 'Cargando..'
+    })
+    this.loader.present();
+  }
+  hideLoader() {
+    this.loader.dismiss();
   }
 
   initBlacklistStore() {
@@ -78,9 +92,11 @@ export class BlacklistModal {
 
   async addCustomer() {
     try {
+      this.showLoader();
       this.initBlacklistStore();
       this.validateForm();      
       await this.updateBlacklists();
+      this.displaySuccessMsg();
     } catch (error) {
       this.displayErrorMsg(error);
     }
@@ -109,8 +125,7 @@ export class BlacklistModal {
         phone: this.newPhone,
         email: this.newEmail
       });  
-      await this.storeProvider.updateBlacklist(blacklist);
-      this.displaySuccessMsg();
+      await this.storeProvider.updateBlacklist(blacklist);      
     } catch (error) {
       throw(error);
     }
@@ -137,6 +152,7 @@ export class BlacklistModal {
 
   async deleteCustomer(phone: String, email: String) {
     try {
+      this.showLoader();
       //update customers
       const customers = await this.userProvider.getCustomerByPhoneOrEmail(phone, email);
       if (customers.length > 0) { 
@@ -150,7 +166,7 @@ export class BlacklistModal {
             updatePromises.push(this.userProvider.updateCustomerBlacklist(customer));
           }
         });
-        await Promise.all(updatePromises);
+        await Promise.all(updatePromises);        
       }
       
       //update store
@@ -158,12 +174,14 @@ export class BlacklistModal {
         return blacklistCustomer.phone !== phone;
       });
       await this.storeProvider.updateBlacklist(blacklist);
-    } catch (error) {
+      this.hideLoader();
+    } catch (error) {      
       this.displayErrorMsg(error);
     }
   }
 
   displaySuccessMsg() {
+    this.hideLoader();
     Swal({
       type: 'success',
       title: 'Cliente bloqueado exitosamente.',
@@ -173,6 +191,7 @@ export class BlacklistModal {
   }
 
   displayErrorMsg(errorMsg: String) {
+    this.hideLoader();
     Swal({
       type: 'info',
       title: 'Error',
