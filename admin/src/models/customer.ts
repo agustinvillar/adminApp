@@ -24,6 +24,7 @@ export class Customer {
   bookingAmount?:number;
   bookingNotAssisted?:number;
   bookingShowUpPercent?:number;
+  blacklistedInStores?: Array<String>;
   constructor() {
   }
 }

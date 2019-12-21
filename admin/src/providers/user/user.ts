@@ -277,6 +277,40 @@ export class UserProvider {
   getCustomer(id){
     return this.afs.doc<Customer>('customers/' + id).valueChanges();
   }
+  getCustomerByPhoneOrEmail(phone, email){
+    let customer;
+    let customers = [];
+    let customers_ids = [];
+    const queryPhone = firebase.firestore().collection('customers').where('phone', '==', phone);
+    const queryEmail = firebase.firestore().collection('customers').where('email', '==', email);
+    return new Promise<Array<Customer>>((resolve, reject) => {
+      queryPhone.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          customer = doc.data();
+          customer.id = doc.id;
+          customers.push(customer);
+          customers_ids.push(customer.id);
+        });
+        queryEmail.get().then(snapshot => {
+          snapshot.forEach(doc => {
+            if (customers_ids.indexOf(doc.id) === -1) {
+              customer = doc.data();
+              customer.id = doc.id;
+              customers.push(customer);
+            }
+          });
+          resolve(customers);
+        });
+      });
+    });
+  }
+  updateCustomerBlacklist(customer: Customer){
+    return new Promise<any>((resolve, reject) => {
+      resolve(this.afs.doc('customers/' + customer.id).update(
+        { blacklistedInStores: customer.blacklistedInStores }
+      ));
+    });
+  }
   setOnOffSound(value){
     this.soundsProvider.turnOnOff(value);
     return this.afs.doc<User>('admins/' + this.authUser.uid).update({

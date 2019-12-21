@@ -1,6 +1,6 @@
 <ion-header>
   <ion-navbar color="dark">
-    <ion-title>Lista negra</ion-title>
+    <ion-title>Lista negra de Reservas</ion-title>
     <ion-buttons end>
       <button ion-button (click)="dismiss()">
         <ion-icon name="close"></ion-icon>
@@ -52,7 +52,7 @@
           <span ion-text>{{ customer.email ? customer.email : '-' }}</span>
         </ion-col>
         <ion-col col-2 no-padding>
-          <button ion-button clear color="danger" class="pull-right" (click)="openDeleteModal(customer.phone)">
+          <button ion-button clear color="danger" class="pull-right" (click)="openDeleteModal(customer.phone, customer.email)">
             <ion-icon name="close"></ion-icon>
           </button>
         </ion-col>

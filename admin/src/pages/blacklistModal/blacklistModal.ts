@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { ViewController, NavParams} from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
+import { UserProvider } from '../../providers/user/user';
 import Swal from 'sweetalert2';
 import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
 import { Events } from 'ionic-angular';
@@ -24,7 +25,7 @@ export class BlacklistModal {
   newCustomerForm: FormGroup;
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams, public storeProvider: StoreProvider,
-    public formBuilder: FormBuilder, public events: Events) {
+    public userProvider: UserProvider, public formBuilder: FormBuilder, public events: Events) {
     this.store = this.storeProvider.getCurrent();
     events.subscribe('StoreUpdated', (store) => {
       this.store = store;
@@ -49,8 +50,11 @@ export class BlacklistModal {
     });
   }
 
-  initBlacklist() {
+  initBlacklistStore() {
     if (!this.store.blacklist) { this.store.blacklist = new Array<BlacklistedCustomer>(); }      
+  }
+  initBlacklistCustomer(customer) {
+    if (!customer.blacklistedInStores) { customer.blacklistedInStores = new Array<String>(); }      
   }
 
   validateForm() {    
@@ -72,35 +76,47 @@ export class BlacklistModal {
       throw 'Email inválido';
   }
 
-  addCustomer() {
+  async addCustomer() {
     try {
-      this.initBlacklist();
-      this.validateForm();
+      this.initBlacklistStore();
+      this.validateForm();      
+      await this.updateBlacklists();
     } catch (error) {
       this.displayErrorMsg(error);
-      return;
     }
+  }
 
-    let blacklist = this.store.blacklist;
-    blacklist.push({
-      phone: this.newPhone,
-      email: this.newEmail
-    });
+  async updateBlacklists() {    
+    try {       
+      //update customers   
+      const customers = await this.userProvider.getCustomerByPhoneOrEmail(this.newPhone, this.newEmail);
+      if (customers.length > 0) { 
+        var updatePromises = [];          
+        customers.forEach(customer =>  {
+          this.initBlacklistCustomer(customer);
+          if (customer.blacklistedInStores.indexOf(this.store.id) === -1) {
+            customer.blacklistedInStores.push(this.store.id);              
+            updatePromises.push(this.userProvider.updateCustomerBlacklist(customer));
+          }
+        });
+        await Promise.all(updatePromises);
+      }
 
-    this.storeProvider.updateBlacklist(blacklist).then(() => {
-      Swal({
-        type: 'success',
-        title: 'Cliente bloqueado exitosamente.',
-        showConfirmButton: false,
-        timer: 1200
-      });
+      //update store
       this.newCustomerForm.reset();
-    }).catch(error => {
-      this.displayErrorMsg(error);
-    });
+      let blacklist = Object.assign([], this.store.blacklist);
+      blacklist.push({
+        phone: this.newPhone,
+        email: this.newEmail
+      });  
+      await this.storeProvider.updateBlacklist(blacklist);
+      this.displaySuccessMsg();
+    } catch (error) {
+      throw(error);
+    }
   }
   
-  openDeleteModal(phone: String) {
+  openDeleteModal(phone: String, email: String) {
     Swal({
       type: 'info',
       title: 'Alerta',
@@ -111,7 +127,7 @@ export class BlacklistModal {
       showConfirmButton: false
     });
     document.getElementById("btnAccept").addEventListener("click", () => {
-      this.deleteCustomer(phone);
+      this.deleteCustomer(phone, email);
       Swal.close();      
     });
     document.getElementById("btnCancel").addEventListener("click", () => {
@@ -119,13 +135,41 @@ export class BlacklistModal {
     });
   }
 
-  deleteCustomer(phone: String) {
-    let blacklist = this.store.blacklist.filter(blacklistCustomer => {
-      return blacklistCustomer.phone !== phone;
-    });
-    this.storeProvider.updateBlacklist(blacklist).catch(error => {
+  async deleteCustomer(phone: String, email: String) {
+    try {
+      //update customers
+      const customers = await this.userProvider.getCustomerByPhoneOrEmail(phone, email);
+      if (customers.length > 0) { 
+        var updatePromises = [];          
+        customers.forEach(customer =>  {
+          this.initBlacklistCustomer(customer);
+          if (customer.blacklistedInStores.indexOf(this.store.id) !== -1) {          
+            customer.blacklistedInStores = customer.blacklistedInStores.filter(storeId => {
+              return storeId !== this.store.id
+            });              
+            updatePromises.push(this.userProvider.updateCustomerBlacklist(customer));
+          }
+        });
+        await Promise.all(updatePromises);
+      }
+      
+      //update store
+      let blacklist = this.store.blacklist.filter(blacklistCustomer => {
+        return blacklistCustomer.phone !== phone;
+      });
+      await this.storeProvider.updateBlacklist(blacklist);
+    } catch (error) {
       this.displayErrorMsg(error);
-    });
+    }
+  }
+
+  displaySuccessMsg() {
+    Swal({
+      type: 'success',
+      title: 'Cliente bloqueado exitosamente.',
+      showConfirmButton: false,
+      timer: 1200
+    });    
   }
 
   displayErrorMsg(errorMsg: String) {
