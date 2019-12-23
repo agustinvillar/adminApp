@@ -184,7 +184,6 @@ export class StoreProvider {
     this.itemProvider.add(item);
   }
 
-
   removeTable(table: Table) {
     return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;
@@ -240,6 +239,15 @@ export class StoreProvider {
     });
   }
 
+  removePhoto(photo){
+      return this.generalProvider.getServerIncremental().then(time =>{
+        let removeIndex = this.currentStore.photos.map(function(photo) {return photo;})
+        .indexOf(photo);
+        this.currentStore.photos.splice(removeIndex, 1);
+        return this.update(this.currentStore);
+      })
+  }
+
   updateTable(table: Table) {
     return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;
@@ -282,7 +290,13 @@ export class StoreProvider {
     });
   }
 
-  updateTableNotification(store: Store, tableNum: number, incre) {
+  updatePhotos(store){
+    return  this.afs.doc('stores/' + store.id).update({
+      photos: store.photos,
+    });
+  }
+  
+  updateTableNotification(store: Store, tableNum: number,incre) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
