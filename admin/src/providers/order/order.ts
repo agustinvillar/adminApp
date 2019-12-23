@@ -1,17 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Order } from "../../models/order";
-import { AngularFirestoreCollection, AngularFirestore } from "angularfire2/firestore";
+import { AngularFirestore } from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
-import { Events } from 'ionic-angular';
-import { Subscription } from 'rxjs';
+import { Subscription, BehaviorSubject } from 'rxjs';
 import firebase from 'firebase';
-import { OrderFamily } from '../../models/orderFamily';
 import { Store } from '../../models/store';
-import { SoundsProvider } from '../sounds/sounds';
 import * as Enums from '../../app/enums';
-import { GeneralProvider } from '../API/general/general';
-import { CommonCodeProvider } from '../common-code/common-code';
 import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
 
 /*
@@ -22,77 +17,84 @@ import { CustomerNotificationProvider } from '../customerNotification/customerNo
  */
 @Injectable()
 export class OrderProvider {
-  private orderCollection: AngularFirestoreCollection<Order>;
-  private storeId: string;
   private orders: Array<Order>;
   private store: Store;
-  private subscriptionLastUpdated: Subscription;
-  private subscriptionLastChild: Subscription;
+  private orderSubscription: Subscription;
+  public ordersSubject: BehaviorSubject<Array<Order>>;
 
-  constructor(public afs: AngularFirestore, public events: Events, private soundsProvider: SoundsProvider,
-    public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider,
-    public customerNotificationProvider: CustomerNotificationProvider) {
+  constructor(public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider) { }
 
-  }
-
-  init(storeId) {    
-    this.storeId = storeId;
-    let store_sub = this.get(this.storeId).subscribe(store => {
-      store_sub.unsubscribe();
+  init(storeId) {
+    this.ordersSubject = new BehaviorSubject<Array<Order>>([]);
+    this.getStore(storeId).take(1).subscribe(store => {
       this.store = store;
-      // default order by latest
-      let subscription = this.getOrdersForDate(this.store).subscribe(orders => {
-        subscription.unsubscribe();
-        this.orders = orders;
-        this.events.publish("gotOrders");
-        this.subscriptionLastUpdated = null;
-        this.subscriptionLastUpdated = this.subscribeToLastUpdated().subscribe(res => {
-          let myOrder = res[0];
-          let today = moment(moment(), 'YYYY-MM-DD HH:mm');
-          if (myOrder) {
-            today.set({ hour: 0, minute: 0, second: 0, millisecond: 0 })
-            let date = today.format("YYYY-MM-DD");
-            let tomorrow = today.add(1, "days");
-            let dateTomorrow = tomorrow.format("YYYY-MM-DD");
-            if (myOrder.items && myOrder.items.length > 0 && moment(myOrder.orderDate).format("YYYY-MM-DD") >= date && moment(myOrder.orderDate).format("YYYY-MM-DD") < dateTomorrow) {
-              console.log("i GOT AN ITEM", myOrder.items[0].name);
-              this.orders = this.orders.filter((order) => {
-                return order.id != myOrder.id;
-              });
-
-              this.orders.push(myOrder);
-              console.log("i added item", this.orders);
-              if (myOrder.orderType == Enums.orderType.TakeAway) {
-                this.soundsProvider.playTaSound()
-              }              
-              this.events.publish("OrderWasUpdated", this.orders);
-            }
-          }
-        });
-
-        this.subscriptionLastChild = null;
-        this.subscriptionLastChild = this.subscribeToLastOrderFamilyChild().subscribe(res => {
-          let myOrder = res[0];
-          let today = moment();
-        });
+      this.orderSubscription = this.getShiftOrders(this.store).subscribe((orders: Order[]) => {
+        this.orders = orders;    
+        this.ordersSubject.next(this.orders);
       });
     });
   }
 
-  get(id: string) {
+  getStore(id: string) {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
   }
 
-  getOrdersForDate(store: Store) {
+  getShiftOrders(store: Store) {
     let shift = this.getCurrentShift(store);
     return this.afs.collection<Order>('orders',
-      ref => ref.where('store.id', '==', this.storeId).where('orderDate', ">=", shift.open).where('orderDate', "<", shift.closes).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
-        return actions.map(a => {
-          const data = a.payload.doc.data() as Order;
-          const id = a.payload.doc.id;
-          return { id, ...data };
+      ref => ref.where('store.id', '==', store.id)
+        .where('orderDate', ">=", shift.open)
+        .where('orderDate', "<", shift.closes)
+        .orderBy('orderDate', 'asc'))
+        .snapshotChanges()
+        .map(actions => {
+          return actions.map(a => {
+            const data = a.payload.doc.data() as Order;
+            const id = a.payload.doc.id;
+            return { id, ...data };
+          });
         });
+  }
+
+  printData(myOrder) {
+
+  }
+
+  getOrdersForTable(tableOpeningId: string, to: TableOpening) {
+    let order;
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('tableOpeningId', '==', tableOpeningId);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          order = doc.data();
+          order.id = doc.id;
+          to.orders.push(order);
+        });
+        resolve(to);
       });
+    });
+  }
+  
+  updateStatus(orderId: string, status: Enums.orderStatus, incremental, userId: string) {
+    return this.afs.doc<Order>('orders/' + orderId).update({
+      status: status,
+      updatedAt: incremental,
+    }).then(() => {
+      this.customerNotificationProvider.notifyCustomerOrder(userId, status);      
+    });
+  }
+
+  getCurrentShiftBadges() {
+    if (this.orders) {
+      return {
+        'bookings' : this.orders.filter(order => { return (order.orderType === Enums.orderType.Reserva); }).length,
+        'tables' : this.orders.filter(order => { return (order.orderType === Enums.orderType.Mesa); }).length,
+        'takeAway' : this.orders.filter(order => { return (order.orderType === Enums.orderType.TakeAway); }).length
+      }
+    } 
+    return { 'bookings': 0, 'tables': 0, 'takeAway': 0 }  
   }
 
   getCurrentShift(store:Store){
@@ -138,112 +140,8 @@ export class OrderProvider {
     return {open: now.format('YYYY-MM-DD HH:mm'), closes: now.add(1, 'day').format('YYYY-MM-DD HH:mm')}
   }
 
-
-  printData(myOrder) {
-
-  }
-  setOrdersMemory(orders) {
-    this.orders = orders;
-  }
-
-  addOrderMemory(order) {
-    this.orders.push(order);
-  }
-
-  getOrdersMemory() {
-    return this.orders;
-  }
-
-  all() {
-    return this.orderCollection.snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as Order;
-        const id = a.payload.doc.id;
-        return { id, ...data };
-      });
-    });
-  }
-
-  getOrdersForTable(tableOpeningId: string, to: TableOpening) {
-    let order;
-    const db = firebase.firestore();
-    const collection = db.collection('orders');
-    let query = collection.where('tableOpeningId', '==', tableOpeningId);
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
-        snapshot.forEach(doc => {
-          order = doc.data();
-          order.id = doc.id;
-          to.orders.push(order);
-        });
-        resolve(to);
-      });
-    });
-  }
-
-  subscribeToLastChild() {
-    return this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId).orderBy("createdAt", "desc").limit(1)).snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as Order;
-        const id = a.payload.doc.id;
-        return { id, ...data };
-      });
-    });
-  }
-  subscribeToLastOrderFamilyChild() {
-    return this.afs.collection<OrderFamily>('orderFamily', ref => ref.where('storeId', '==', this.storeId).orderBy("createdAt", "desc").limit(1)).snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as OrderFamily;
-        const id = a.payload.doc.id;
-        return { id, ...data };
-      });
-    });
-  }
-
-  subscribeToLastUpdated() {
-    return this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId).orderBy("updatedAt", "desc").limit(1)).snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as Order;
-        const id = a.payload.doc.id;
-        return { id, ...data };
-      });
-    });
-  }
-  subscribeToLastCreated(or: Order) {
-    let order;
-    const db = firebase.firestore();
-    const collection = db.collection('orders');
-    let query = collection.where('store.id', '==', this.storeId).orderBy("createdAt", "desc").limit(1);
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
-        snapshot.forEach(doc => {
-          order = doc.data();
-          order.id = doc.id;
-          or = order;
-          resolve(or);
-        });
-      });
-    });
-  }
-  // update order status
-  updateStatus(orderId: string, status: Enums.orderStatus, incremental, userId: string) {
-    return this.afs.doc<Order>('orders/' + orderId).update({
-      status: status,
-      updatedAt: incremental,
-    }).then(() => {
-      this.customerNotificationProvider.notifyCustomerOrder(userId, status);      
-    });
-  }
-
-  getCurrentShiftBadges() {
-    if (this.orders) {
-      return {
-        'bookings' : this.orders.filter(order => { return (order.orderType === Enums.orderType.Reserva); }).length,
-        'tables' : this.orders.filter(order => { return (order.orderType === Enums.orderType.Mesa); }).length,
-        'takeAway' : this.orders.filter(order => { return (order.orderType === Enums.orderType.TakeAway); }).length
-      }
-    } 
-    return { 'bookings': 0, 'tables': 0, 'takeAway': 0 }  
+  ngOnDestroy() {
+    this.orderSubscription.unsubscribe();
   }
 
 }

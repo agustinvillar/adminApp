@@ -10,6 +10,7 @@ import { ModalmanualbookingPage } from '../modalmanualbooking/modalmanualbooking
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
 import * as Enums from '../../app/enums';
+import { Subscription } from 'rxjs';
 
 /*
   Generated class for the LoginPage page.
@@ -27,6 +28,8 @@ export class BookingPage {
   bookingStateTab: 'Confirmadas' | 'Canceladas';
   badgeConf: number = 0;
   badgeCanc: number = 0;
+  subscriptionArray: Array<Subscription> = [];
+  badgesSubscription:Subscription;
   tableCollectionFamily: Array<TableOpeningFamily>;
   pinMenu:boolean;
 
@@ -45,19 +48,14 @@ export class BookingPage {
     this.filterBookings();
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
     
-    let noti = this.notificationBadgesProvider.getNotificationBadges();
-    this.badgeConf = noti.bookConf;
-    this.badgeCanc = noti.bookCanc;
+    this.badgesSubscription = this.notificationBadgesProvider.badgesSubject.subscribe(badges => {
+      this.badgeConf = badges.bookConf;
+      this.badgeCanc = badges.bookCanc;
+    });
+    this.subscriptionArray.push(this.badgesSubscription);
   }
   
-  ngOnInit() {
-    this.events.subscribe("bookConfUpdate", res => {
-      this.badgeConf = res;
-    });
-    this.events.subscribe("bookCancUpdate", res => {
-      this.badgeCanc = res;
-    });
-    
+  ngOnInit() {    
     this.events.subscribe('foundNewBook', bookings => {
       this.bookings = bookings;
       this.filterBookings();
@@ -128,12 +126,10 @@ export class BookingPage {
     switch (this.bookingStateTab) {
       case "Confirmadas": {
         this.notificationBadgesProvider.resetBadge('bookConf');
-        this.badgeConf = 0;
         break;
       }
       case "Canceladas": {
         this.notificationBadgesProvider.resetBadge('bookCanc');
-        this.badgeCanc = 0;
         break;
       }
     }
@@ -166,6 +162,10 @@ export class BookingPage {
         break;
       }
     }
+  }
+
+  ionViewWillLeave() {
+    this.subscriptionArray.filter(sub => sub !== undefined).map(subs => subs.unsubscribe());
   }
 
 }
