@@ -16,7 +16,6 @@ import Swal from 'sweetalert2';
 import { FormGroup } from '@angular/forms';
 import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';
-import { BillingAutorization } from '../../providers/setting/setting';
 import * as firebase from 'firebase';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
@@ -39,8 +38,6 @@ export class SettingPage {
   restaurant: Store;
   prevResto: Store;
   isSuper: boolean;
-  billingAutorization: BillingAutorization;
-
   notificationChange: boolean;
   settingsForm: FormGroup;
   currentClosedDays: string[];
@@ -136,10 +133,6 @@ export class SettingPage {
     this.toggleSecondTime();
     this.toggleTime();
     this.initAcceptedCards();
-    this.billingAutorization = BillingAutorization.CHECKING;
-    // this.settingProvider.restoGavePermissions(this.restaurant.name).then(res => {
-    //   this.billingAutorization = res;
-    // });
   }
   toggleSecondTime() {
     let secondShift = this.settingsForm.controls.secondShift.value;
@@ -382,25 +375,25 @@ export class SettingPage {
         });
       }
     } catch (error) {
-      this.generalProvider.getServerIncremental().then(time =>{
+      this.generalProvider.getServerIncremental().then(time => {
         let errors = {
           error: error,
           date: time,
-          userId:this.store.id,
-          page:"SettingPage",
-          function:"save L466",
-          module:"adminApp"
+          userId: this.store.id,
+          page: "SettingPage",
+          function: "save L466",
+          module: "adminApp"
         }
         this.logProvider.addError(
           errors
         )
-          this.generalProvider.logErrors(errors).then(res =>{
-              return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-            return true;
-          });
+        this.generalProvider.logErrors(errors).then(res => {
+          return true;
         });
+        this.generalProvider.sendErrorViaEmail(errors).then(res => {
+          return true;
+        });
+      });
       Swal({
         type: 'error',
         title: 'Error',
@@ -693,22 +686,6 @@ export class SettingPage {
       Swal.close();
     });
   }
-
-  autorize_mp() {
-    const app_id = mercadoPago.app_id;
-    const redirect_url = mercadoPago.redirect_url + `?resto_id=${this.restaurant.name}`;
-    const url = `https://auth.mercadopago.com.uy/authorization?client_id=${app_id}&response_type=code&platform_id=mp&redirect_uri=${redirect_url}`;
-    window.open(url);
-    window.onfocus = () => {
-      this.settingProvider.restoGavePermissions(this.restaurant.name).then(res => {
-        this.billingAutorization = res;
-      });
-    }
-  }
-  getBillingStatus() {
-    return BillingAutorization;
-  }
-
   openMenu() {
     this.menu.open();
   }

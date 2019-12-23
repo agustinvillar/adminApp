@@ -72,7 +72,6 @@ export class ExtraPage {
       this.filterExtras();
     });
 
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
   includeChecked() {

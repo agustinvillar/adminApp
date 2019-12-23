@@ -158,7 +158,6 @@ export class RestoActivityPage {
           this.checkIfMovement();
         }
       });
-      this.settingProvider.checkBillingPermission(mercadoPago.store_id);
     });
 
     // TODO report by most sale item

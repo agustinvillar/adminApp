@@ -36,7 +36,6 @@ export class TablesPage {
       this.pinMenu = value;
     });
     this.tables = storeProvider.getTables();
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
 
