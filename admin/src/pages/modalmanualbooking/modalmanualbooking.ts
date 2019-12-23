@@ -121,7 +121,7 @@ export class ModalmanualbookingPage {
         this.openText = this.store.open + "h a " + this.store.closes + "h";
       }
     }
-    return this.commonCodeProvider.storeIsOpen(this.store, moment());
+    return this.commonCodeProvider.storeIsOpen(this.store, moment())!=false;
   }
 
   openCalendar() {
@@ -166,13 +166,17 @@ export class ModalmanualbookingPage {
     } else {
       let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
       let evaluateTime;
-      for (let int of this.store.intervalsArray) {
-        momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm")
-        if (this.storeProvider.getAvailableIntervals(day, int.hour, momentEnd, this.store, this.customerNumber)) {
-          this.bookingHours.push(int.hour);
+      let dayOFweek = moment(this.selectedDate).add(-1, "months").day();
+      let interval = this.store.intervalsArray[dayOFweek - 1].day;
+      if (interval) {
+        for (let int of interval) {
+          momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
+          if (this.storeProvider.getAvailableIntervals(interval, day, int.hour, momentEnd, this.store, this.customerNumber)) {
+            this.bookingHours.push(int.hour);
+          }
         }
+        this.bookingListFlag = true;
       }
-      this.bookingListFlag = true;
     }
     if (this.bookingHours.length == 0) {
       this.bookingListFlag = false;

@@ -4,6 +4,8 @@ import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl } from
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { StoreProvider } from '../../providers/store/store';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import moment from 'moment';
 
 /**
  * Generated class for the ModalreasonsPage page.
@@ -19,52 +21,57 @@ import { StoreProvider } from '../../providers/store/store';
 export class ModalTimePage {
   timeForm: FormGroup;
   restaurant: Store;
+  type: number
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public toastCtrl: ToastController, public viewCtrl: ViewController,
-    public formBuilder: FormBuilder, public storeProvider: StoreProvider) {
+    public formBuilder: FormBuilder, public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider) {
     this.restaurant = this.navParams.get("resto");
+    this.type = this.navParams.get("type");
+    if (!this.restaurant.daysSchedule || this.restaurant.daysSchedule.length != 7) {
+      if (this.restaurant.daysSchedule && this.restaurant.daysSchedule.length != 7) {
+        this.errorSwal("Hubo un error en los dias de la semana, se han generado nuevamente. por favor vuelva a ingresar los horarios");
+      }
+      this.generateNewSchedule();
+    }
     // if(!this.restaurant.openMonday){
     //     this.restaurant.openMonday = false;
     // }
-    this.timeForm = formBuilder.group({
-      mondayOpen: new FormControl(this.restaurant.mondayOpen, Validators.compose([this.timeValidator()])),
-      mondayCloses: new FormControl(this.restaurant.mondayCloses, Validators.compose([this.timeValidator()])),
-      secondMondayOpen: new FormControl(this.restaurant.secondMondayOpen),
-      secondMondayCloses: new FormControl(this.restaurant.secondMondayCloses),
-      openMonday: new FormControl(this.restaurant.openMonday),
-      tuesdayOpen: new FormControl(this.restaurant.tuesdayOpen, Validators.compose([this.timeValidator()])),
-      tuesdayCloses: new FormControl(this.restaurant.tuesdayCloses, Validators.compose([this.timeValidator()])),
-      secondTuesdayOpen: new FormControl(this.restaurant.secondTuesdayOpen),
-      secondTuesdayCloses: new FormControl(this.restaurant.secondTuesdayCloses),
-      openTuesday: new FormControl(this.restaurant.openTuesday),
-      wednesdayOpen: new FormControl(this.restaurant.wednesdayOpen, Validators.compose([this.timeValidator()])),
-      wednesdayCloses: new FormControl(this.restaurant.wednesdayCloses, Validators.compose([this.timeValidator()])),
-      secondWednesdayOpen: new FormControl(this.restaurant.secondWednesdayOpen),
-      secondWednesdayCloses: new FormControl(this.restaurant.secondWednesdayCloses),
-      openWednesday: new FormControl(this.restaurant.openWednesday),
-      thursdayOpen: new FormControl(this.restaurant.thursdayOpen, Validators.compose([this.timeValidator()])),
-      thursdayCloses: new FormControl(this.restaurant.thursdayCloses, Validators.compose([this.timeValidator()])),
-      secondThursdayOpen: new FormControl(this.restaurant.secondThursdayOpen),
-      secondThursdayCloses: new FormControl(this.restaurant.secondThursdayCloses),
-      openThursday: new FormControl(this.restaurant.openThursday),
-      fridayOpen: new FormControl(this.restaurant.fridayOpen, Validators.compose([this.timeValidator()])),
-      fridayCloses: new FormControl(this.restaurant.fridayCloses, Validators.compose([this.timeValidator()])),
-      secondFridayOpen: new FormControl(this.restaurant.secondFridayOpen),
-      secondFridayCloses: new FormControl(this.restaurant.secondFridayCloses),
-      openFriday: new FormControl(this.restaurant.openFriday),
-      saturdayOpen: new FormControl(this.restaurant.saturdayOpen, Validators.compose([this.timeValidator()])),
-      saturdayCloses: new FormControl(this.restaurant.saturdayCloses, Validators.compose([this.timeValidator()])),
-      secondSaturdayOpen: new FormControl(this.restaurant.secondSaturdayOpen),
-      secondSaturdayCloses: new FormControl(this.restaurant.secondSaturdayCloses),
-      openSaturday: new FormControl(this.restaurant.openSaturday),
-      sundayOpen: new FormControl(this.restaurant.sundayOpen, Validators.compose([this.timeValidator()])),
-      sundayCloses: new FormControl(this.restaurant.sundayCloses, Validators.compose([this.timeValidator()])),
-      secondSundayOpen: new FormControl(this.restaurant.secondSundayOpen),
-      secondSundayCloses: new FormControl(this.restaurant.secondSundayCloses),
-      openSunday: new FormControl(this.restaurant.openSunday),
-    });
+    if (this.type == 0) {
+      this.timeForm = formBuilder.group({
+        open: '',
+        closes: '',
+        secondShift: false,
+        secondOpen: '',
+        secondCloses: ''
+      });
+      let control = this.timeForm.controls;
+      this.restaurant.daysSchedule.forEach(x => {
+        this.timeForm.addControl(x.name + 'Open', (new FormControl(x.open, Validators.compose([this.timeValidator()]))));
+        this.timeForm.addControl(x.name + 'FirstOpen', (new FormControl(x.firstOpen, Validators.compose([this.timeValidator()]))));
+        this.timeForm.addControl(x.name + 'FirstCloses', (new FormControl(x.firstCloses, Validators.compose([this.timeValidator()]))));
+        this.timeForm.addControl(x.name + 'SecondOpen', new FormControl(x.secondOpen, Validators.compose([this.timeValidator()])));
+        this.timeForm.addControl(x.name + 'SecondCloses', new FormControl(x.secondCloses, Validators.compose([this.timeValidator()])));
+        this.timeForm.addControl(x.name + 'Open24Hours', new FormControl(x.open24Hours));
+      });
+    } else {
+      this.timeForm = formBuilder.group({
+        minTime: '',
+        maxTime: '',
+        disableBookings: ''
+      });
+      let control = this.timeForm.controls;
+      this.restaurant.daysSchedule.forEach(x => {
+        this.timeForm.addControl(x.name + 'Open', (new FormControl(x.open)));
+        this.timeForm.addControl(x.name + 'disableBookings', (new FormControl(x.disableBookings)));
+        this.timeForm.addControl(x.name + 'tableOfTwoQty', (new FormControl(x.tableOfTwoQty)));
+        this.timeForm.addControl(x.name + 'tableOfFourQty', (new FormControl(x.tableOfFourQty)));
+        this.timeForm.addControl(x.name + 'bookingMinTime', (new FormControl(x.bookingMinTime, Validators.compose([this.timeValidator()]))));
+        this.timeForm.addControl(x.name + 'bookingMaxTime', (new FormControl(x.bookingMaxTime, Validators.compose([this.timeValidator()]))));
+      });
+    }
+
   }
   dismissModal() {
     this.viewCtrl.dismiss();
@@ -81,235 +88,151 @@ export class ModalTimePage {
 
   validateForm() {
     let controls = this.timeForm.controls;
-    if (controls.openMonday.value) {
-
-      if ((!controls.mondayOpen.value || !controls.mondayCloses.value)) {
-        throw 'Marco el Lunes como abierto pero no completo sus horarios';
-      }
-      if (!controls.mondayOpen.valid) {
-        throw 'El horario de apertura del Lunes no es valido';
-      }
-      if (!controls.mondayCloses.valid) {
-        throw 'El horario de cierre del Lunes no es valido';
-      }
-      if (this.restaurant.mondaySecondShift) {
-        if ((!controls.secondMondayOpen.value || !controls.secondMondayCloses.value)) {
-          throw 'Marco un segundo horario para el Lunes pero no completo sus horarios';
+    let flag = false;
+    for (let day of this.restaurant.daysSchedule) {
+      console.log( day);
+      let i = this.commonCodeProvider.getDaysArrayPos(day.name)
+      console.log( i);
+      if (!controls[day.name + "Open24Hours"].value) {
+        if (controls[day.name + "Open"].value) {
+          flag = true;
+          if ((!this.timeForm.controls[day.name + "FirstOpen"].value || !this.timeForm.controls[day.name + "FirstCloses"].value)) {
+            throw 'Marco el ' + day.name + ' como abierto pero no completo sus horarios';
+          }
+          if (!this.timeForm.controls[day.name + "FirstOpen"].valid) {
+            throw 'El horario de apertura del ' + day.name + ' no es valido';
+          }
+          if (!this.timeForm.controls[day.name + "FirstCloses"].valid) {
+            throw 'El horario de cierre del ' + day.name + ' no es valido';
+          }
+          if (this.restaurant.daysSchedule[i].secondShift) {
+            if (this.timeValidator())
+              if ((!this.timeForm.controls[day.name + "SecondOpen"].value || !this.timeForm.controls[day.name + "SecondCloses"].value)) {
+                throw 'Marco un segundo horario para el ' + day.name + ' pero no completo sus horarios';
+              }
+            if (!this.timeForm.controls[day.name + "SecondOpen"].valid) {
+              throw 'El segundo horario de apertura del ' + day.name + ' no es valido';
+            }
+            if (!this.timeForm.controls[day.name + "SecondCloses"].valid) {
+              throw 'El segundo horario de cierre del ' + day.name + ' no es valido';
+            }
+            if (!this.validateDates(this.timeForm.controls[day.name + "FirstOpen"].value, this.timeForm.controls[day.name + "FirstCloses"].value, this.timeForm.controls[day.name + "SecondOpen"].value, this.timeForm.controls[day.name + "SecondCloses"].value, this.timeForm.controls[day.name + "Open24Hours"].value)) {
+              throw 'El segundo horario no puede interponerse con el primero';
+            }
+            this.restaurant.daysSchedule[i].secondOpen = this.timeForm.controls[day.name + "SecondOpen"].value;
+            this.restaurant.daysSchedule[i].secondCloses = this.timeForm.controls[day.name + "SecondCloses"].value;
+          }
+          this.restaurant.daysSchedule[i].open = true;
+          this.restaurant.daysSchedule[i].open24Hours = false;
+          this.restaurant.daysSchedule[i].firstOpen = this.timeForm.controls[day.name + "FirstOpen"].value;
+          this.restaurant.daysSchedule[i].firstCloses = this.timeForm.controls[day.name + "FirstCloses"].value;
         }
-        if (!this.validateDates(controls.mondayOpen.value, controls.mondayCloses.value, controls.secondMondayOpen.value, controls.secondMondayCloses.value)) {
-          throw 'El segundo horario no puede interponerse con el primero';
-        }
-        this.restaurant.secondMondayOpen = controls.secondMondayOpen.value;
-        this.restaurant.secondMondayCloses = controls.secondMondayCloses.value;
+      } else {
+        flag = true;
+        this.restaurant.daysSchedule[i].open = true;
+        this.restaurant.daysSchedule[i].secondShift = false;
+        this.restaurant.daysSchedule[i].open24Hours = this.timeForm.controls[day.name + "Open24Hours"].value;
       }
-      this.restaurant.openMonday = true;
-      this.restaurant.mondayOpen = controls.mondayOpen.value
-      this.restaurant.mondayCloses = controls.mondayCloses.value;
+      console.log( this.restaurant.daysSchedule);
     }
-    if (controls.openTuesday.value) {
-      if ((!controls.tuesdayOpen.value || !controls.tuesdayCloses.value)) {
-        throw 'Marco el Martes como abierto pero no completo sus horarios';
-      }
-      if (!controls.tuesdayOpen.valid) {
-        throw 'El horario de apertura del Martes no es valido';
-      }
-      if (!controls.tuesdayCloses.valid) {
-        throw 'El horario de cierre del Martes no es valido';
-      }
-      if (this.restaurant.tuesdaySecondShift) {
-        if ((!controls.secondTuesdayOpen.value || !controls.secondTuesdayCloses.value)) {
-          throw 'Marco un segundo horario para el Martes pero no completo sus horarios';
-        }
-        if (!this.validateDates(controls.tuesdayOpen.value, controls.tuesdayCloses.value, controls.secondTuesdayOpen.value, controls.secondTuesdayCloses.value)) {
-          throw 'El segundo horario no puede interponerse con el primero';
-        }
-        this.restaurant.secondTuesdayOpen = controls.secondTuesdayOpen.value;
-        this.restaurant.secondTuesdayCloses = controls.secondTuesdayCloses.value;
-      }
-      this.restaurant.openTuesday = true;
-      this.restaurant.tuesdayOpen = controls.tuesdayOpen.value
-      this.restaurant.tuesdayCloses = controls.tuesdayCloses.value;
-    }
-    if (controls.openWednesday.value) {
-      if ((!controls.wednesdayOpen.value || !controls.wednesdayCloses.value)) {
-        throw 'Marco el Miercoles como abierto pero no completo sus horarios';
-      }
-      if (!controls.wednesdayOpen.valid) {
-        throw 'El horario de apertura del Miercoles no es valido';
-      }
-      if (!controls.wednesdayCloses.valid) {
-        throw 'El horario de cierre del Miercoles no es valido';
-      }
-      if (this.restaurant.wednesdaySecondShift) {
-        if ((!controls.secondWednesdayOpen.value || !controls.secondWednesdayCloses.value)) {
-          throw 'Marco un segundo horario para el Miercoles pero no completo sus horarios';
-        }
-        if (!this.validateDates(controls.wednesdayOpen.value, controls.wednesdayCloses.value, controls.secondWednesdayOpen.value, controls.secondWednesdayCloses.value)) {
-          throw 'El segundo horario no puede interponerse con el primero';
-        }
-        this.restaurant.secondWednesdayOpen = controls.secondWednesdayOpen.value;
-        this.restaurant.secondWednesdayCloses = controls.secondWednesdayCloses.value;
-      }
-      this.restaurant.openWednesday = true;
-      this.restaurant.wednesdayOpen = controls.wednesdayOpen.value
-      this.restaurant.wednesdayCloses = controls.wednesdayCloses.value;
-    }
-    if (controls.openThursday.value) {
-      if ((!controls.thursdayOpen.value || !controls.thursdayCloses.value)) {
-        throw 'Marco el Jueves como abierto pero no completo sus horarios';
-      }
-      if (!controls.thursdayOpen.valid) {
-        throw 'El horario de apertura del Jueves no es valido';
-      }
-      if (!controls.thursdayCloses.valid) {
-        throw 'El horario de cierre del Jueves no es valido';
-      }
-      if (this.restaurant.thursdaySecondShift) {
-        if ((!controls.secondThursdayOpen.value || !controls.secondThursdayCloses.value)) {
-          throw 'Marco un segundo horario para el Jueves pero no completo sus horarios';
-        }
-        if (!this.validateDates(controls.thursdayOpen.value, controls.thursdayCloses.value, controls.secondThursdayOpen.value, controls.secondThursdayCloses.value)) {
-          throw 'El segundo horario no puede interponerse con el primero';
-        }
-        this.restaurant.secondThursdayOpen = controls.secondThursdayOpen.value;
-        this.restaurant.secondThursdayCloses = controls.secondThursdayCloses.value;
-      }
-      this.restaurant.openThursday = true;
-      this.restaurant.thursdayOpen = controls.thursdayOpen.value
-      this.restaurant.thursdayCloses = controls.thursdayCloses.value;
-    }
-    if (controls.openFriday.value) {
-      if ((!controls.fridayOpen.value || !controls.fridayCloses.value)) {
-        throw 'Marco el Viernes como abierto pero no completo sus horarios';
-      }
-      if (!controls.fridayOpen.valid) {
-        throw 'El horario de apertura del Viernes no es valido';
-      }
-      if (!controls.fridayCloses.valid) {
-        throw 'El horario de cierre del Viernes no es valido';
-      }
-      if (this.restaurant.fridaySecondShift) {
-        if ((!controls.secondFridayOpen.value || !controls.secondFridayCloses.value)) {
-          throw 'Marco un segundo horario para el Viernes pero no completo sus horarios';
-        }
-        if (!this.validateDates(controls.fridayOpen.value, controls.fridayCloses.value, controls.secondFridayOpen.value, controls.secondFridayCloses.value)) {
-          throw 'El segundo horario no puede interponerse con el primero';
-        }
-        this.restaurant.secondFridayOpen = controls.secondFridayOpen.value;
-        this.restaurant.secondFridayCloses = controls.secondFridayCloses.value;
-      }
-      this.restaurant.openFriday = true;
-      this.restaurant.fridayOpen = controls.fridayOpen.value
-      this.restaurant.fridayCloses = controls.fridayCloses.value;
-    }
-    if (controls.openSaturday.value) {
-      if ((!controls.saturdayOpen.value || !controls.saturdayCloses.value)) {
-        throw 'Marco el Sabado como abierto pero no completo sus horarios';
-      }
-      if (!controls.saturdayOpen.valid) {
-        throw 'El horario de apertura del Sabado no es valido';
-      }
-      if (!controls.saturdayCloses.valid) {
-        throw 'El horario de cierre del Sabado no es valido';
-      }
-      if (this.restaurant.saturdaySecondShift) {
-        if ((!controls.secondSaturdayOpen.value || !controls.secondSaturdayCloses.value)) {
-          throw 'Marco un segundo horario para el Sabado pero no completo sus horarios';
-        }
-        if (!this.validateDates(controls.saturdayOpen.value, controls.saturdayCloses.value, controls.secondSaturdayOpen.value, controls.secondSaturdayCloses.value)) {
-          throw 'El segundo horario no puede interponerse con el primero';
-        }
-        this.restaurant.secondSaturdayOpen = controls.secondSaturdayOpen.value;
-        this.restaurant.secondSaturdayCloses = controls.secondSaturdayCloses.value;
-      }
-      this.restaurant.openSaturday = true;
-      this.restaurant.saturdayOpen = controls.saturdayOpen.value
-      this.restaurant.saturdayCloses = controls.saturdayCloses.value;
-    }
-    if (controls.openSunday.value) {
-      if ((!controls.sundayOpen.value || !controls.sundayCloses.value)) {
-        throw 'Marco el Domingo como abierto pero no completo sus horarios';
-      }
-      if (!controls.sundayOpen.valid) {
-        throw 'El horario de apertura del Domingo no es valido';
-      }
-      if (!controls.sundayCloses.valid) {
-        throw 'El horario de cierre del Domingo no es valido';
-      }
-      if (this.restaurant.sundaySecondShift) {
-        if ((!controls.secondSundayOpen.value || !controls.secondSundayCloses.value)) {
-          throw 'Marco un segundo horario para el Domingo pero no completo sus horarios';
-        }
-        if (!this.validateDates(controls.sundayOpen.value, controls.sundayCloses.value, controls.secondSundayOpen.value, controls.secondSundayCloses.value)) {
-          throw 'El segundo horario no puede interponerse con el primero';
-        }
-        this.restaurant.secondSundayOpen = controls.secondSundayOpen.value;
-        this.restaurant.secondSundayCloses = controls.secondSundayCloses.value;
-      }
-      this.restaurant.openSunday = true;
-      this.restaurant.sundayOpen = controls.sundayOpen.value
-      this.restaurant.sundayCloses = controls.sundayCloses.value;
+    if (!flag) {
+      throw 'Debe marcar algun dia como abierto';
     }
   }
 
-  validateDates(firstOpen, firstCloses, secondOpen, secondCloses) {
-    if (firstCloses < firstOpen) {
-      return secondOpen < secondCloses && secondCloses < firstOpen && secondOpen > firstCloses;
-    } else if (secondOpen < firstOpen) {
-      let aux1 =  secondOpen;
-      let aux2 = secondCloses;
-      secondOpen = firstOpen;
-      secondCloses = firstCloses;
-      firstOpen = aux1;
-      firstCloses = aux2;
-      return firstOpen < firstCloses && secondOpen < secondCloses && secondCloses < firstOpen;
-    } else if (secondOpen < firstCloses) {
-      return secondOpen < secondCloses && firstOpen < firstCloses && secondCloses < firstOpen
-    } else if (secondCloses < secondOpen) {
-      return firstOpen < firstCloses && secondCloses < firstOpen && firstCloses < secondOpen;
+  validateBookingHours() {
+    let controls = this.timeForm.controls;
+    let flag = false;
+    for (let day of this.restaurant.daysSchedule) {
+      let i = this.commonCodeProvider.getDaysArrayPos(day.name)
+      if (controls[day.name + "Open"].value) {
+        if (this.restaurant.daysSchedule[i].secondShift) {
+          if (controls[day.name + "bookingMinTime"].value && !((controls[day.name + "bookingMinTime"].value >= this.restaurant.daysSchedule[i].secondOpen && controls[day.name + "bookingMinTime"].value < this.restaurant.daysSchedule[i].secondCloses) || (controls[day.name + "bookingMinTime"].value >= this.restaurant.daysSchedule[i].firstOpen && controls[day.name + "bookingMinTime"].value < this.restaurant.daysSchedule[i].firstCloses))) {
+            throw 'El horario minimo de reserva debe estar comprendido en alguno de los dos horarios especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses + " o " + day.secondOpen + " y " + day.secondCloses;
+          }
+          if (controls[day.name + "bookingMaxTime"].value && !((controls[day.name + "bookingMaxTime"].value > this.restaurant.daysSchedule[i].secondOpen && controls[day.name + "bookingMaxTime"].value <= this.restaurant.daysSchedule[i].secondCloses) || (controls[day.name + "bookingMaxTime"].value > this.restaurant.daysSchedule[i].firstOpen && controls[day.name + "bookingMaxTime"].value <= this.restaurant.daysSchedule[i].firstCloses))) {
+            throw 'El horario maximo de reserva debe estar comprendido en alguno de los dos horarios especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses + " o " + day.secondOpen + " y " + day.secondCloses;
+          }
+
+        } else if (!this.restaurant.daysSchedule[i].open24Hours) {
+          if (controls[day.name + "bookingMinTime"].value && !(controls[day.name + "bookingMinTime"].value >= this.restaurant.daysSchedule[i].firstOpen && controls[day.name + "bookingMinTime"].value < this.restaurant.daysSchedule[i].firstCloses)) {
+            throw 'El horario minimo de reserva debe estar comprendido en el horario especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses;
+          }
+          if (controls[day.name + "bookingMaxTime"].value && !(controls[day.name + "bookingMaxTime"].value > this.restaurant.daysSchedule[i].firstOpen && controls[day.name + "bookingMaxTime"].value <= this.restaurant.daysSchedule[i].firstCloses)) {
+            throw 'El horario maximo de reserva debe estar comprendido en el horario especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses;
+          }
+
+        } else if (controls[day.name + "bookingMinTime"].value || controls[day.name + "bookingMaxTime"].value) {
+          if (!controls[day.name + "bookingMinTime"].value || !controls[day.name + "bookingMaxTime"].value) {
+            throw 'Debe completar todos los campos o dejarlos vacios.';
+          }
+          if (!this.timeForm.controls[day.name + "bookingMinTime"].valid) {
+            throw 'El horario minimo del ' + day.name + ' no es valido';
+          }
+          if (!this.timeForm.controls[day.name + "bookingMaxTime"].valid) {
+            throw 'El horario maximo del ' + day.name + ' no es valido';
+          }
+          if (controls[day.name + "bookingMinTime"].value == controls[day.name + "bookingMaxTime"].value) {
+            throw 'Los horarios para el ' + day.name + ' no pueden ser iguales';
+          }
+          if (!this.restaurant.stay) {
+            throw 'Debe marcar una estadia promedio en mesa antes de poder definir horarios';
+          }
+          if (Math.abs(moment(controls[day.name + "bookingMinTime"].value, 'HH:mm').diff(moment(controls[day.name + "bookingMaxTime"].value, 'HH:mm'), 'minutes')) < this.restaurant.stay) {
+            throw 'La diferencia entre los horarios para el ' + day.name + ' tiene que ser mayor a la estadia promedio en mesa';
+          }
+        }
+        this.restaurant.daysSchedule[i].tableOfTwoQty = this.timeForm.controls[day.name + "tableOfTwoQty"].value;
+        this.restaurant.daysSchedule[i].tableOfFourQty = this.timeForm.controls[day.name + "tableOfFourQty"].value;
+        this.restaurant.daysSchedule[i].disableBookings = this.timeForm.controls[day.name + "disableBookings"].value;
+        this.restaurant.daysSchedule[i].bookingMinTime = this.timeForm.controls[day.name + "bookingMinTime"].value;
+        this.restaurant.daysSchedule[i].bookingMaxTime = this.timeForm.controls[day.name + "bookingMaxTime"].value;
+      }
     }
-    return firstOpen < firstCloses && secondOpen > firstCloses && secondCloses > secondOpen;
+  }
+
+  validateDates(firstOpen, firstCloses, secondOpen, secondCloses, open24Hours) {
+    if (!open24Hours) {
+      if (firstCloses < firstOpen) {
+        return secondOpen < secondCloses && secondCloses < firstOpen && secondOpen > firstCloses;
+      } else if (secondOpen < firstOpen) {
+        let aux1 = secondOpen;
+        let aux2 = secondCloses;
+        secondOpen = firstOpen;
+        secondCloses = firstCloses;
+        firstOpen = aux1;
+        firstCloses = aux2;
+        return firstOpen < firstCloses && secondOpen < secondCloses && secondCloses < firstOpen;
+      } else if (secondOpen < firstCloses) {
+        return secondOpen < secondCloses && firstOpen < firstCloses && secondCloses < firstOpen
+      } else if (secondCloses < secondOpen) {
+        return firstOpen < firstCloses && secondCloses < firstOpen && firstCloses < secondOpen;
+      }
+      return firstOpen < firstCloses && secondOpen > firstCloses && secondCloses > secondOpen;
+    }
+    return true;
   }
 
 
 
   toogleSecondTime(day) {
-    switch (day) {
-      case "Lunes": {
-        this.restaurant.mondaySecondShift = !this.restaurant.mondaySecondShift;
-        break;
-      }
-      case "Martes": {
-        this.restaurant.tuesdaySecondShift = !this.restaurant.tuesdaySecondShift;
-        break;
-      }
-      case "Miercoles": {
-        this.restaurant.wednesdaySecondShift = !this.restaurant.wednesdaySecondShift;
-        break;
-      }
-      case "Jueves": {
-        this.restaurant.thursdaySecondShift = !this.restaurant.thursdaySecondShift;
-        break;
-      }
-      case "Viernes": {
-        this.restaurant.fridaySecondShift = !this.restaurant.fridaySecondShift;
-        break;
-      }
-      case "Sabado": {
-        this.restaurant.saturdaySecondShift = !this.restaurant.saturdaySecondShift;
-        break;
-      }
-      case "Domingo": {
-        this.restaurant.sundaySecondShift = !this.restaurant.sundaySecondShift;
-        break;
-      }
-    }
+    let i = this.commonCodeProvider.getDaysArrayPos(day)
+    this.restaurant.daysSchedule[i].secondShift = !this.restaurant.daysSchedule[i].secondShift;
+  }
+
+  toggleTime(day) {
+    let i = this.commonCodeProvider.getDaysArrayPos(day);
+    this.restaurant.daysSchedule[i].open = !this.restaurant.daysSchedule[i].open;
   }
 
 
   save() {
     try {
-      this.validateForm();
+      if (this.type == 0) {
+        this.validateForm();
+      } else {
+        this.validateBookingHours();
+      }
       let data = { 'resto': this.restaurant };
       this.viewCtrl.dismiss(data);
     } catch (err) {
@@ -331,6 +254,45 @@ export class ModalTimePage {
       Swal.close();
     });
     return;
+  }
+
+  generateNewSchedule() {
+    this.restaurant.daysSchedule = [];
+    this.restaurant.daysSchedule[0] = {
+      name: 'Lunes',
+      open: false,
+      open24Hours: false,
+    }
+    this.restaurant.daysSchedule[1] = {
+      name: 'Martes',
+      open: false,
+      open24Hours: false,
+    }
+    this.restaurant.daysSchedule[2] = {
+      name: 'Miercoles',
+      open: false,
+      open24Hours: false,
+    }
+    this.restaurant.daysSchedule[3] = {
+      name: 'Jueves',
+      open: false,
+      open24Hours: false,
+    }
+    this.restaurant.daysSchedule[4] = {
+      name: 'Viernes',
+      open: false,
+      open24Hours: false,
+    }
+    this.restaurant.daysSchedule[5] = {
+      name: 'Sabado',
+      open: false,
+      open24Hours: false,
+    }
+    this.restaurant.daysSchedule[6] = {
+      name: 'Domingo',
+      open: false,
+      open24Hours: false,
+    }
   }
 
 }

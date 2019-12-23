@@ -7,6 +7,7 @@ import { CustomDate } from "./customDate";
 import { TableOpeningFamily } from "./tableOpeningFamily";
 import { Promotions } from "./promotions";
 import { Interval } from "./interval";
+import { DaySchedule } from "./daySchedule";
 
 export class Store {
   id?: string;
@@ -20,11 +21,6 @@ export class Store {
   costPerPersonSign?: string;
   availability?:boolean;
   allowPrinting?: boolean;
-  open24Hours?: boolean;
-  openDay?: number;
-  closesDay?: number;
-  openNight?: number;
-  closesNight?: number;
   itemCount?: number;
   disableBookings?: boolean;
   photo?: string;
@@ -71,50 +67,10 @@ export class Store {
   pendingFamilies?:Array<TableOpeningFamily>;
   softIntegration?:boolean;
   testingResto?:boolean;
-  intervalsArray?: Array<Interval>;
-  bookingQty?:number;
-  openMonday?:boolean;
-  mondayOpen?: string;
-  mondayCloses?: string;
-  secondMondayOpen?: string;
-  secondMondayCloses?: string;
-  mondaySecondShift?:boolean;
-  openTuesday?:boolean;
-  tuesdayOpen?: string;
-  tuesdayCloses?: string;
-  secondTuesdayOpen?: string;
-  secondTuesdayCloses?: string;
-  tuesdaySecondShift?:boolean;
-  openWednesday?:boolean;
-  wednesdayOpen?: string;
-  wednesdayCloses?: string;
-  secondWednesdayOpen?: string;
-  secondWednesdayCloses?: string;
-  wednesdaySecondShift?:boolean;
-  openThursday?:boolean;
-  thursdayOpen?: string;
-  thursdayCloses?: string;
-  secondThursdayOpen?: string;
-  secondThursdayCloses?: string;
-  thursdaySecondShift?:boolean;
-  openFriday?:boolean;
-  fridayOpen?: string;
-  fridayCloses?: string;
-  secondFridayOpen?: string;
-  secondFridayCloses?: string;
-  fridaySecondShift?:boolean;
-  openSaturday?:boolean;
-  saturdayOpen?: string;
-  saturdayCloses?: string;
-  secondSaturdayOpen?: string;
-  secondSaturdayCloses?: string;
-  saturdaySecondShift?:boolean;
-  openSunday?:boolean;
-  sundayOpen?: string;
-  sundayCloses?: string;
-  secondSundayOpen?: string;
-  secondSundayCloses?: string;
-  sundaySecondShift?:boolean;
+  intervalsArray?: Array<any>;
+  daysSchedule?:Array<DaySchedule>;
+  tableOfTwoQty?:number;
+  tableOfFourQty?:number;
 
   constructor() {
   }

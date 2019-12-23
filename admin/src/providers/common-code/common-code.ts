@@ -6,6 +6,7 @@ import firebase from 'firebase';
 import { BookingProvider } from '../booking/booking';
 import { Events } from 'ionic-angular';
 import { GeneralProvider } from '../API/general/general';
+import { DaySchedule } from '../../models/daySchedule';
 /*
   Generated class for the ChatProvider provider.
 
@@ -14,6 +15,7 @@ import { GeneralProvider } from '../API/general/general';
 */
 @Injectable()
 export class CommonCodeProvider {
+  dayOpenStatusText: any
 
 
   constructor(public afs: AngularFirestore, public bookingProvider: BookingProvider,
@@ -33,60 +35,75 @@ export class CommonCodeProvider {
     return true;
   }
 
-  storeIsOpen(store,time) {
-    if (!store.open24Hours && (!store.availability || !this.checkIfDateIsValid(store, time))) {
-        return false;
-      }
-      if (store.open24Hours) {
-        return true;
-      }
+  storeIsOpen(store, time) {
+    time = moment(time, 'YYYY-MM-DD HH:mm');
+    this.dayOpenStatusText = false;
+    return store.availability && this.checkIfDateIsValid(store, time);
   }
 
-  checkIfDateIsWithinStoreTime(store, date){
+  checkIfDateIsWithinStoreTime(day: DaySchedule, date) {
     let now = moment(date, 'YYYY-MM-DD');
     let nowFormat = now.format('YYYY-MM-DD');
     let nowFormatWithHour = now.format('YYYY-MM-DD HH:mm');
     let storeOpen;
     let storeCloses;
-    let openFormatted; 
+    let openFormatted;
     let closesFormatted;
-    if(store.open24Hours){
-      return true;
-    }else if(!store.secondShift){
-      storeOpen = moment(nowFormat+" "+store.open, 'YYYY-MM-DD HH:mm');
-      storeCloses = moment(nowFormat+" "+store.closes, 'YYYY-MM-DD HH:mm');
-      if(store.closes < store.open){
+    let zeroHourFormatted;
+    if (day.firstOpen) {
+      this.dayOpenStatusText = day.firstOpen + "h a " + day.firstCloses + "h";
+    }
+    if (day.open24Hours) {
+      this.dayOpenStatusText = '24 Horas'
+      return this.dayOpenStatusText;
+    } else if (day.secondShift) {
+      storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
+      storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
+      if (day.firstCloses < day.firstOpen && now > storeOpen) {
+          storeCloses.add(1, 'day');
+      }
+      openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
+      closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
+      this.dayOpenStatusText = day.firstOpen + "h a " + day.firstCloses + "h y de " + day.secondOpen + "h a " + day.secondCloses + "h";
+      if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
+        return this.dayOpenStatusText;
+      }
+    }
+    storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
+    storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
+    zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
+    if (day.firstCloses < day.firstOpen && now > storeOpen) {
         storeCloses.add(1, 'day');
-      }
-      openFormatted = storeOpen.format('YYYY-MM-DD HH:mm'); 
-      closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm'); 
-      if(nowFormatWithHour>openFormatted &&nowFormatWithHour<closesFormatted){
-        return true;
-      }
-    }else{
-      storeOpen = moment(nowFormat+" "+store.secondOpen, 'YYYY-MM-DD HH:mm');
-      storeCloses = moment(nowFormat+" "+store.secondCloses, 'YYYY-MM-DD HH:mm');
-      if(store.closes < store.open){
-        storeCloses.add(1, 'day');
-      }
-      openFormatted = storeOpen.format('YYYY-MM-DD HH:mm'); 
-      closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm'); 
-      if(nowFormatWithHour>openFormatted && nowFormatWithHour<closesFormatted){
-       return true;
-      }
+    }
+    openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
+    closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
+    if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
+      return this.dayOpenStatusText;
+    } else if (nowFormatWithHour > zeroHourFormatted && nowFormatWithHour < closesFormatted) {
+      return this.dayOpenStatusText;
     }
     return false;
   }
 
-  checkIfDateIsValid(store, date){
-    let closedDate;
-    for(let day of store.closedDays){
-      closedDate = moment(day.day).format('YYYY-MM-DD')
-      if(closedDate == date.format('YYYY-MM-DD')){
-        return false;
+  getText(){
+    return this.dayOpenStatusText;
+  }
+
+  checkIfDateIsValid(store, date) {
+    if (store.closedDays && store.closedDays.length != 0) {
+      for (let mom of store.closedDays) {
+        if (date.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")) {
+          this.dayOpenStatusText = 'El restaurante esta errado por hoy';
+          return false;
+        }
       }
     }
-    return this.checkIfDateIsWithinStoreTime(store, date);
+    let i = date.day();
+    if(!store.daysSchedule || !store.daysSchedule[i-1]){
+      this.dayOpenStatusText = 'El restaurante esta errado por hoy';
+      return false;
+    }
+    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i-1], date);
   }
 
   assignWaiter(pstore: Store, tableNum) {
@@ -117,5 +134,40 @@ export class CommonCodeProvider {
       array1.push(item);
     }
     return array1;
+  }
+
+  getDaysArrayPos(day){
+    let i;
+    switch (day) {
+      case "Lunes": {
+        i = 0;
+        break;
+      }
+      case "Martes": {
+        i = 1;
+        break;
+      }
+      case "Miercoles": {
+        i = 2;
+        break;
+      }
+      case "Jueves": {
+        i = 3;
+        break;
+      }
+      case "Viernes": {
+        i = 4;
+        break;
+      }
+      case "Sabado": {
+        i = 5;
+        break;
+      }
+      case "Domingo": {
+        i = 6;
+        break;
+      }
+    }
+    return i;
   }
 }

@@ -442,13 +442,19 @@ export class StoreProvider {
           let hourStart = date.format('HH:mm');
           let dateEnd = date.add(store.stay, 'minutes');
           let hourEnd = dateEnd.format('HH:mm');
-          let res = this.searchInIntervals(dateOnly, hourStart, hourEnd, store, guestQuantity);
-          if (res) {
-            t.update(documentReference.ref, {
-              intervalsArray: res,
-            });
+          let dayOFweek = date.day();
+          let interval = store.intervalsArray[dayOFweek - 1].day;
+          if (interval) {
+            let res = this.searchInIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity);
+            if (res) {
+              t.update(documentReference.ref, {
+                intervalsArray: res,
+              });
+            } else {
+              throw "booked";
+            }
           } else {
-            throw "booked";
+            throw "no exists";
           }
         });
     })
@@ -464,10 +470,14 @@ export class StoreProvider {
           let hourStart = date.format('HH:mm');
           let dateEnd = date.add(store.stay, 'minutes');
           let hourEnd = dateEnd.format('HH:mm');
-          let res = this.getCancelIntervals(dateOnly, hourStart, hourEnd, store, guestQuantity);
-          t.update(documentReference.ref, {
-            intervalsArray: res,
-          });
+          let dayOFweek = date.day();
+          let interval = store.intervalsArray[dayOFweek - 1].day;
+          if (interval) {
+            let res = this.getCancelIntervals(interval,dateOnly, hourStart, hourEnd, store, guestQuantity);
+            t.update(documentReference.ref, {
+              intervalsArray: res,
+            });
+          }
         });
     })
   }
@@ -546,11 +556,9 @@ export class StoreProvider {
         name: store.name,
         city: store.city,
         address: store.address,
-        closes: store.closes,
         hasAvailability: store.hasAvailability,
         lat: store.lat,
         long: store.long,
-        open: store.open,
         photo: store.photo,
         rating: store.rating
       },
@@ -610,40 +618,40 @@ export class StoreProvider {
     });
   }
 
-  searchInIntervals(dateToCheck, hourStart, hourEnd, store, qty) {
+  searchInIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty) {
     if (Number(store.bookingQty) - qty >= 0) {
       let startInterval;
       //makes sure the algorithm found the time
       startInterval = false;
       let length = store.intervalsArray.length;
       for (let i = 0; i < length; i++) {
-        if ((store.intervalsArray[i].hour >= hourStart && store.intervalsArray[i].hour < hourEnd && hourEnd > hourStart) || (store.intervalsArray[i].hour >= hourStart && hourEnd < hourStart)) {
+        if ((intervalsArray[i].hour >= hourStart && intervalsArray[i].hour < hourEnd && hourEnd > hourStart) || (intervalsArray[i].hour >= hourStart && hourEnd < hourStart)) {
           startInterval = true;
-          if (store.intervalsArray[i].dateBooks && store.intervalsArray[i].dateBooks.length > 0) {
-            if (!this.checkDatesOfDateBooks(store.intervalsArray[i].dateBooks, dateToCheck, store, qty)) {
+          if (store.intervalsArray[i].dateBooks && intervalsArray[i].dateBooks.length > 0) {
+            if (!this.checkDatesOfDateBooks(intervalsArray[i].dateBooks, dateToCheck, store, qty)) {
               return false;
             }
           } else {
-            store.intervalsArray[i].dateBooks = [];
-            store.intervalsArray[i].dateBooks.push({ date: dateToCheck, qty: Number(store.bookingQty) - qty })
+            intervalsArray[i].dateBooks = [];
+            intervalsArray[i].dateBooks.push({ date: dateToCheck, qty: Number(store.bookingQty) - qty })
           }
           //if the for loop continues but already checked all my hours and found them, return array
-        } else if (startInterval && store.intervalsArray[i].hour >= hourEnd && hourEnd > hourStart) {
-          return store.intervalsArray;
+        } else if (startInterval && intervalsArray[i].hour >= hourEnd && hourEnd > hourStart) {
+          return intervalsArray;
         }
         //if the time is past 12 and the store continues inmediately, concat the time on the next day
-        if (hourEnd < hourStart && i == length - 1 && store.intervalsArray[i].hour == '23:45' && store.intervalsArray[0].hour == "00:00") {
+        if (hourEnd < hourStart && i == length - 1 && intervalsArray[i].hour == '23:45' && intervalsArray[0].hour == "00:00") {
           i = 0;
           hourStart = '00:00'
           dateToCheck = moment(dateToCheck, 'YYYY-MM-DD').add(1, 'day').format('YYYY-MM-DD');
           //if the time can not fit fully return 
-        } else if ((store.intervalsArray[i].hour < hourEnd && startInterval) && (!store.intervalsArray[i + 1] || moment(store.intervalsArray[i].hour, 'HH:mm').add(15, 'minutes').format('HH:mm') != store.intervalsArray[i + 1].hour)) {
+        } else if ((intervalsArray[i].hour < hourEnd && startInterval) && (!intervalsArray[i + 1] || moment(intervalsArray[i].hour, 'HH:mm').add(15, 'minutes').format('HH:mm') != intervalsArray[i + 1].hour)) {
           return false;
         }
       }
       //if the algorithm found the time once and the loop ended without toruble, it returns the arrray
       if (startInterval) {
-        return store.intervalsArray;
+        return intervalsArray;
       } else {
         return false;
       }
@@ -652,8 +660,8 @@ export class StoreProvider {
     }
   }
 
-  getCancelIntervals(dateToCheck, hourStart, hourEnd, store, qty) {
-    for (let int of store.intervalsArray) {
+  getCancelIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty) {
+    for (let int of intervalsArray) {
       if (int.hour >= hourStart && int.hour < hourEnd) {
         if (int.dateBook && int.dateBook.length > 0) {
           this.addToDateBooks(int.dateBook, dateToCheck, store, qty);
@@ -661,15 +669,15 @@ export class StoreProvider {
           int.dateBook = [];
         }
       } else if (int.hour >= hourEnd) {
-        return store.intervalsArray;
+        return intervalsArray;
       }
     }
-    return store.intervalsArray;
+    return intervalsArray;
   }
 
-  getAvailableIntervals(dateToCheck, hourStart, hourEnd, store, qty) {
+  getAvailableIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty) {
     if (Number(store.bookingQty) - qty >= 0) {
-      for (let int of store.intervalsArray) {
+      for (let int of intervalsArray) {
         if (int.hour >= hourStart && int.hour < hourEnd) {
           if (int.dateBook && int.dateBook.length > 0) {
             if (!this.checkIfItFits(int.dateBook, dateToCheck, qty)) {
@@ -832,23 +840,23 @@ export class StoreProvider {
   }
 
   calculateOpenDaysForShowingCalendar(store: Store) {
-        let today = moment();
-        let todayNum = today.date();
-        let daysLength = today.daysInMonth();
-        let currentYear = today.year();
-        let currentMonth = today.month() + 1;
-        let nextMonth = currentMonth + 1;
-        let _daysConfig = [];
-        if (todayNum <= daysLength) {
-          _daysConfig = this.generateDaysArrayForMonthForShowingCalendar(currentYear, currentMonth, daysLength, todayNum, store, _daysConfig);
-        }
-        if (currentMonth == 12) {
-          nextMonth = 1;
-          currentYear++;
-        }
-        let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
-        let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-        return this.generateDaysArrayForMonthForShowingCalendar(currentYear, nextMonth, daysLengthNextMonth, 1, store, _daysConfig);
+    let today = moment();
+    let todayNum = today.date();
+    let daysLength = today.daysInMonth();
+    let currentYear = today.year();
+    let currentMonth = today.month() + 1;
+    let nextMonth = currentMonth + 1;
+    let _daysConfig = [];
+    if (todayNum <= daysLength) {
+      _daysConfig = this.generateDaysArrayForMonthForShowingCalendar(currentYear, currentMonth, daysLength, todayNum, store, _daysConfig);
+    }
+    if (currentMonth == 12) {
+      nextMonth = 1;
+      currentYear++;
+    }
+    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
+    let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
+    return this.generateDaysArrayForMonthForShowingCalendar(currentYear, nextMonth, daysLengthNextMonth, 1, store, _daysConfig);
   }
 
   generateDaysArrayForMonthForShowingCalendar(currentYear, currentMonth, monthLength, startDay, store, _daysConfig) {

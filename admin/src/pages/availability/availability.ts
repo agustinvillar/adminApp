@@ -39,8 +39,8 @@ export class AvailabilityPage {
   constructor(public storeProvider: StoreProvider,
     public toastCtrl: ToastController, public settingProvider: SettingProvider, public modalCtrl: ModalController,
     public navCtrl: NavController, public bookingProvider: BookingProvider,
-    public events: Events, public loadingCtrl: LoadingController, private userProvider: UserProvider, 
-    public menu: MenuController, public commonCodeProvider:CommonCodeProvider) {
+    public events: Events, public loadingCtrl: LoadingController, private userProvider: UserProvider,
+    public menu: MenuController, public commonCodeProvider: CommonCodeProvider) {
     // get data from firebase
 
     this.events.subscribe("pinUnPin", value => {
@@ -104,38 +104,38 @@ export class AvailabilityPage {
     }
   }
 
-  evaluateDateArrays(){
+  evaluateDateArrays() {
     let newCustomDates = [];
     let flag = false;
     let initialRun = true;
-    if(this.dateMultiInitial && this.dateMultiInitial.length>0){
-      for(let day of this.dateMultiInitial){
+    if (this.dateMultiInitial && this.dateMultiInitial.length > 0) {
+      for (let day of this.dateMultiInitial) {
         flag = false;
-        for(let date of this.dateMulti){
-          if(moment(date).format("YYYY-MM-DD") == day){
+        for (let date of this.dateMulti) {
+          if (moment(date).format("YYYY-MM-DD") == day) {
             flag = true;
           }
-          if(initialRun){
+          if (initialRun) {
             newCustomDates.push({
-              date:moment(date).format("YYYY-MM-DD"),
-              state:false,
+              date: moment(date).format("YYYY-MM-DD"),
+              state: false,
             })
           }
         }
         initialRun = false;
-        if(!flag){
+        if (!flag) {
           newCustomDates.push({
-            date:moment(day).format("YYYY-MM-DD"),
-            state:true,
+            date: moment(day).format("YYYY-MM-DD"),
+            state: true,
           })
         }
       }
-    }else{
-      for(let date of this.dateMulti){
-        if(initialRun){
+    } else {
+      for (let date of this.dateMulti) {
+        if (initialRun) {
           newCustomDates.push({
-            date:moment(date).format("YYYY-MM-DD"),
-            state:false,
+            date: moment(date).format("YYYY-MM-DD"),
+            state: false,
           })
         }
       }
@@ -164,22 +164,26 @@ export class AvailabilityPage {
         let loading = this.loadingCtrl.create({
           content: 'Actualizando restaurante por favor no cierre esta ventana ...'
         });
-        let res: any = this.bookingProvider.calculateIntervals(this.resto);
-        if (typeof res != "string") {
-          this.resto.intervalsArray = res;
-          this.storeProvider.update(this.resto).then(res => {
-            loading.present();
-            this.storeProvider.checkIfBookingsAreStillValid(this.resto).then(finished => {
-              loading.dismiss();
-              let toast = this.toastCtrl.create({
-                message: 'Cambios Guardados!',
-                duration: 3000,
-                position: 'middle'
-              });
-              toast.present();
-              this.storeProvider.setStoreEditing(this.resto.id, false);
-            });
-          })
+        for (let i = 0; i < 7; i++) {
+          if (this.resto.daysSchedule[i]) {
+            let res: any = this.bookingProvider.calculateIntervals(this.resto, this.resto.daysSchedule[i]);
+            if (typeof res != "string") {
+              this.resto.intervalsArray[i].day = res;
+              this.storeProvider.update(this.resto).then(res => {
+                loading.present();
+                this.storeProvider.checkIfBookingsAreStillValid(this.resto).then(finished => {
+                  loading.dismiss();
+                  let toast = this.toastCtrl.create({
+                    message: 'Cambios Guardados!',
+                    duration: 3000,
+                    position: 'middle'
+                  });
+                  toast.present();
+                  this.storeProvider.setStoreEditing(this.resto.id, false);
+                });
+              })
+            }
+          }
         }
       });
       let btn2 = document.getElementById("btnGiveOptionsCancel");
