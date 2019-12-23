@@ -1,6 +1,6 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { ModalController,ActionSheetController, ToastController, Events, MenuController } from 'ionic-angular';
+import { ModalController,ActionSheetController, ToastController, Events, MenuController, LoadingController } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
@@ -10,6 +10,7 @@ import { ModalmanualbookingPage } from '../modalmanualbooking/modalmanualbooking
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
 import * as Enums from '../../app/enums';
+import { Subscription } from 'rxjs';
 
 /*
   Generated class for the LoginPage page.
@@ -27,13 +28,16 @@ export class BookingPage {
   bookingStateTab: 'Confirmadas' | 'Canceladas';
   badgeConf: number = 0;
   badgeCanc: number = 0;
+  subscriptionArray: Array<Subscription> = [];
+  badgesSubscription:Subscription;
   tableCollectionFamily: Array<TableOpeningFamily>;
   pinMenu:boolean;
 
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
     public actionSheetCtrl: ActionSheetController, public settingProvider : SettingProvider,
     public toast: ToastController, public events:Events, public userProvider:UserProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController) {
+    public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController,
+    public loadingCtrl: LoadingController) {
     // get data from firebase
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -44,19 +48,14 @@ export class BookingPage {
     this.filterBookings();
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
     
-    let noti = this.notificationBadgesProvider.getNotificationBadges();
-    this.badgeConf = noti.bookConf;
-    this.badgeCanc = noti.bookCanc;
+    this.badgesSubscription = this.notificationBadgesProvider.badgesSubject.subscribe(badges => {
+      this.badgeConf = badges.bookConf;
+      this.badgeCanc = badges.bookCanc;
+    });
+    this.subscriptionArray.push(this.badgesSubscription);
   }
   
-  ngOnInit() {
-    this.events.subscribe("bookConfUpdate", res => {
-      this.badgeConf = res;
-    });
-    this.events.subscribe("bookCancUpdate", res => {
-      this.badgeCanc = res;
-    });
-    
+  ngOnInit() {    
     this.events.subscribe('foundNewBook', bookings => {
       this.bookings = bookings;
       this.filterBookings();
@@ -65,6 +64,10 @@ export class BookingPage {
 
   // show order modal
   viewBooking(booking) {
+    const loading = this.loadingCtrl.create({
+      content:'Cargando Reserva...',
+    })
+    loading.present();
     this.resetBadge();
     if(booking.manualBooking){
       let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking});
@@ -80,7 +83,9 @@ export class BookingPage {
           }
         }
         let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking, percent: user.bookingShowUpPercent});
-        modal.present();
+        modal.present().then(a =>{
+          loading.dismiss();
+        });
       });
     }
   }
@@ -121,12 +126,10 @@ export class BookingPage {
     switch (this.bookingStateTab) {
       case "Confirmadas": {
         this.notificationBadgesProvider.resetBadge('bookConf');
-        this.badgeConf = 0;
         break;
       }
       case "Canceladas": {
         this.notificationBadgesProvider.resetBadge('bookCanc');
-        this.badgeCanc = 0;
         break;
       }
     }
@@ -159,6 +162,10 @@ export class BookingPage {
         break;
       }
     }
+  }
+
+  ionViewWillLeave() {
+    this.subscriptionArray.filter(sub => sub !== undefined).map(subs => subs.unsubscribe());
   }
 
 }
