@@ -9,6 +9,7 @@ import { mercadoPago } from '../../app/app.module';
 import { PopoverController } from 'ionic-angular';
 import { TablepopoverPage } from '../tablepopover/tablepopover';
 import { UserProvider } from '../../providers/user/user';
+import { BehaviorSubject } from 'rxjs';
 
 /*
   Generated class for the LoginPage page.
@@ -35,21 +36,21 @@ export class TablesPage {
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
-    this.tables = storeProvider.getTables();
+    this.storeProvider.tableSubject.subscribe((tables) =>{
+      this.tables = tables;
+    })
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
 
   // view table detail
-  viewCat(cat) {
+  viewTable(cat) {
     this.nav.push(TablesDetailPage, { table: cat });
-    this.tables = this.storeProvider.getTables();
   }
 
   // go to add table page
-  addCat() {
+  addTable() {
     this.nav.push(TablesDetailPage, { tables: this.tables });
-    this.tables = this.storeProvider.getTables();
   }
 
   // show options

@@ -68,7 +68,7 @@ export class TablesDetailPage {
     let numericPattern = /^[0-9]+$/;
     this.tablesDetailForm = formBuilder.group({
       tableNumber: new FormControl(this.table.numberId, Validators.compose([Validators.pattern(numericPattern), Validators.required, this.checkTablesExists()])),
-      tableCapacity: new FormControl(this.table.capacity, Validators.compose([Validators.pattern(numericPattern), Validators.required])),
+      tableCapacity: new FormControl(this.table.capacity, Validators.compose([Validators.pattern(numericPattern), Validators.required, this.checkTableCapacity()])),
     });
     this.isBusyForValidation = this.table.isBusy;
     this.tablesCollectionFamily = tableMovementsProvider.getFamilyInitiated();
@@ -92,6 +92,8 @@ export class TablesDetailPage {
       throw 'Capacidad debe ser un número';
     else if (this.tablesDetailForm.controls.tableCapacity.hasError('required'))
       throw 'Capacidad es requerida';
+    else if (this.tablesDetailForm.controls.tableCapacity.hasError('invalidCapacity'))
+      throw 'Capacidad no puede ser menor a 1';
   }
   tableHasActivity(tableNumber) {
     if (this.tablesCollectionFamily)
@@ -103,6 +105,13 @@ export class TablesDetailPage {
     return (control: AbstractControl): { [key: string]: any } => {
       return !this.tables || !this.tables.some(t => t.numberId == parseInt(control.value)) ? null : { 'tableExists': 'Table already exists' };
     };
+  }
+  checkTableCapacity(): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } => {
+      if(control.value < 1){
+        return false ? null : {'invalidCapacity' : 'Capacity below 0'};
+      }
+    }
   }
 
 
@@ -123,12 +132,18 @@ export class TablesDetailPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
+      return;
     }
-    if (this.tablesDetailForm.valid) {
       if (this.isEditing) {
-        if (this.checkAvailability) {
-          //va a chequear la disponibilidad
-
+        if (!this.table.isBusy) {
+          this.storeProvider.updateTable(this.table);
+        }
+        else{
+          Swal({
+            title:'Error',
+            type: 'error',
+            html: 'No puede modificar una mesa que este ocupada'
+          })
         }
       } else {
         let loading = this.loadingCtrl.create({
@@ -140,9 +155,4 @@ export class TablesDetailPage {
       }
       this.nav.pop();
     }
-  }
-
-  public verifyRestoAvailability() {
-    this.checkAvailability = this.table.isBusy;
-  }
 }

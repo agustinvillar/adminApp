@@ -86,6 +86,7 @@ export class CategoryDetailPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
+      return;
     }
 
     this.store.categoryStore = this.store.categoryStore.filter(cat => {
@@ -189,9 +190,9 @@ export class CategoryDetailPage {
       const promo = this.categoryStore.promotions[i];
       if (promo.name.trim().length == 0)
         throw `Nombre de promoción no es correcta ${promo.name}`;
-      if (!regexNumber.test(promo.discount + ''))
+      else if (!regexNumber.test(promo.discount + ''))
         throw `Promoción tiene descuento incorrecto`;
-
+      else
       //Pass all validations
       promo.name = promo.name.trim();
     }

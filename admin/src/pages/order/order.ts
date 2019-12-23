@@ -1,7 +1,7 @@
 import { PaymentProvider } from './../../providers/payment/payment';
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { ModalController, NavParams, Events, MenuController, LoadingController } from 'ionic-angular';
+import { ModalController, NavParams, Events, MenuController, Loading, LoadingController } from 'ionic-angular';
 import { ModalOrderPage } from "../modal-order/modal-order";
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
@@ -74,7 +74,7 @@ export class OrderPage {
       this.pinMenu = value;
     });
     this.taChange = false;
-    this.store = this.storeProvider.getCurrent();    
+    this.store = this.storeProvider.getCurrent();
 
     this.order = this.navParams.get('order');
     this.orderType = Enums.orderType.Mesa;
@@ -105,7 +105,7 @@ export class OrderPage {
     this.dragulaSubscription = this.dragulaService.dropModel().subscribe((value) => {
       this.resetBadge();
       loader = this.loadingCtrl.create({
-        content: 'moviendo order...',
+        content: 'Moviendo orden...',
       });
       loader.present();
       this.generalProvider.getServerIncremental().then(inc => {
@@ -148,26 +148,21 @@ export class OrderPage {
             this.emptyCancTA = false;
             this.emptyPrep = value.source.children.length == 0;
           }).catch(error => {
-            this.generalProvider.getServerIncremental().then(time =>{
+            this.orderProvider.updateStatus(id, Enums.orderStatus.Pendiente, inc, userId);
+            this.generalProvider.getServerIncremental().then(time => {
               let errors = {
                 error: error,
                 date: time,
-                userId:this.store.id,
-                page:"OrderPage",
-                function:"init L111",
-                module:"adminApp"
-              }
-              this.logProvider.addError(
-                errors
-              )
-                this.generalProvider.logErrors(errors).then(res =>{
-                    return true;
-                });
-                this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-                  return true;
-                });
-              });
-            swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolución', 'warning');
+                userId: this.store.id,
+                page: "OrderPage",
+                function: "init L111",
+                module: "adminApp"
+              };
+              this.logProvider.addError(errors).catch(error => { console.log(error); });
+              this.generalProvider.logErrors(errors).catch(error => { console.log(error); });
+              this.generalProvider.sendErrorViaEmail(errors).catch(error => { console.log(error); });
+            });
+            swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
           });
         }
         loader.dismiss();
@@ -211,15 +206,15 @@ export class OrderPage {
 
   resetBadge() {
     switch (this.orderType) {
-      case "Mesas": {        
+      case "Mesas": {
         this.notificationBadgesProvider.resetBadge('orderTo');
         break;
       }
-      case "Take Away": {        
+      case "Take Away": {
         this.notificationBadgesProvider.resetBadge('orderTa');
         break;
       }
-      case "Reservas": {        
+      case "Reservas": {
         this.notificationBadgesProvider.resetBadge('orderBook');
         break;
       }
