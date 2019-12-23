@@ -25,6 +25,7 @@ import { Subscription } from 'rxjs';
 export class BookingPage {
   bookings: Array<Bookings>;
   filteredBookings: Array<Bookings>;
+  modal: any;
   bookingStateTab: 'Confirmadas' | 'Canceladas';
   badgeConf: number = 0;
   badgeCanc: number = 0;
@@ -91,8 +92,12 @@ export class BookingPage {
   }
 
   viewManualBooking(booking){
-    let modal2 = this.modalCtrl.create(ModalmanualbookingPage, {booking: booking}, {cssClass: 'custom-modal', enableBackdropDismiss: true});
-    modal2.present();
+    this.modal = this.modalCtrl.create(ModalmanualbookingPage, {booking: booking}, {cssClass: 'custom-modal', enableBackdropDismiss: true});
+    this.modal.present();
+  }
+
+  ionViewWillLeave(){
+      this.modal.dismiss();
   }
 
   // show options
