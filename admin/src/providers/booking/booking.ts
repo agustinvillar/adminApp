@@ -169,10 +169,7 @@ export class BookingProvider {
         endTime2.add(1, 'day');
       }
     }
-    if(store.open24Hours){
-      console.log('perra barata');
-      return true;
-    }
+    if(store.open24Hours){ return true; }
     if (store.closes < store.open) {
       endTime.add(1, 'day');
     }
