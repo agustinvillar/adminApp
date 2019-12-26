@@ -401,24 +401,15 @@ export class RestoActivityPage {
     }
   }
   checkIfMovement() {
-    if(this.selectedTable.hasMovement){
-      this.searchingData = true;
-    }else{
-      this.searchingData = false;
-    }
+    this.searchingData = this.selectedTable.hasMovement ? true : false;        
     if (this.tablesCollectionFamily && this.tablesCollectionFamily.length>0) {
       let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
       mov.sort(function(a, b) {
-        if (a.createdAt < b.createdAt) {
-          return -1;
-        }
-        if (a.createdAt > b.createdAt) {
-          return 1;
-        }
+        if (a.createdAt < b.createdAt) { return -1; }
+        if (a.createdAt > b.createdAt) { return 1; }
         return 0;
       });
       return this.generalProvider.getServerIncremental().then(incremental => {
-        ;
         if (mov && mov[0] && !mov[0].closed) {
           this.selectedMovement = mov[0];
           this.searchingData = false;
@@ -461,8 +452,11 @@ export class RestoActivityPage {
             this.storeProvider.updateTableNotification(this.store, this.selectedTable.numberId, incremental);
           }
           this.selectedMovement = null;
+          this.searchingData = false;
         }
       });
+    } else {
+      this.searchingData = false;
     }
   }
 
