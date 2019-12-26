@@ -96,9 +96,7 @@ export class BookingPage {
     this.modal.present();
   }
 
-  ionViewWillLeave(){
-      this.modal.dismiss();
-  }
+ 
 
   // show options
   showOptions(booking) {
@@ -170,6 +168,7 @@ export class BookingPage {
   }
 
   ionViewWillLeave() {
+    this.modal.dismiss();
     this.subscriptionArray.filter(sub => sub !== undefined).map(subs => subs.unsubscribe());
   }
 
