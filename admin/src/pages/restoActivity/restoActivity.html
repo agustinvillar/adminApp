@@ -288,21 +288,22 @@
 
           <ion-col col-6>
             <ion-card>
-              <ion-item text-center *ngIf="this.totalToCloseDay == -1">Cargando...</ion-item>
-              <ion-item text-center *ngIf="this.totalToCloseDay != -1">
-                <ion-icon name="logo-usd" color="primary"></ion-icon> {{totalToCloseDay}} - Total Día
-              </ion-item>
-            </ion-card>
-          </ion-col>
-
-          <ion-col col-6>
-            <ion-card>
               <ion-item text-center *ngIf="this.totalFromWaiterService == -1">Cargando...</ion-item>
               <ion-item text-center *ngIf="this.totalFromWaiterService != -1">
                 <ion-icon name="logo-usd" color="primary"></ion-icon> {{totalFromWaiterService}} - Propina
               </ion-item>
             </ion-card>
           </ion-col>
+
+          <ion-col col-6>
+            <ion-card>
+              <ion-item text-center *ngIf="this.totalToCloseDay == -1">Cargando...</ion-item>
+              <ion-item text-center *ngIf="this.totalToCloseDay != -1">
+                <ion-icon name="logo-usd" color="primary"></ion-icon> {{totalToCloseDay}} - Total Día
+              </ion-item>
+            </ion-card>
+          </ion-col>
+          
         </ion-row>
       </ion-grid>
       <!-- FIN ACTIVIDAD DEL DIA -->
