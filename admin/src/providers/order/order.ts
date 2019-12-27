@@ -13,6 +13,7 @@ import * as Enums from '../../app/enums';
 import { GeneralProvider } from '../API/general/general';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
+import { DaySchedule } from '../../models/daySchedule';
 
 /*
  Generated class for the OrderProvider provider.
@@ -95,8 +96,10 @@ export class OrderProvider {
       });
   }
 
-  getCurrentShift(day: DaySchedule, date){
-        let now = moment(date, 'YYYY-MM-DD');
+  getCurrentShift(store){
+    let now = moment();
+    let dayPos = now.day()-1;
+    let day = store.daysSchedule[dayPos];
     let nowFormat = now.format('YYYY-MM-DD');
     let nowFormatWithHour = now.format('YYYY-MM-DD HH:mm');
     let storeOpen;
@@ -104,11 +107,7 @@ export class OrderProvider {
     let openFormatted;
     let closesFormatted;
     let zeroHourFormatted;
-    if (day.firstOpen) {
-      this.dayOpenStatusText = day.firstOpen + "h a " + day.firstCloses + "h";
-    }
     if (day.open24Hours) {
-      this.dayOpenStatusText = '24 Horas'
        return {open: openFormatted, closes:closesFormatted}
     } else if (day.secondShift) {
       storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
@@ -118,7 +117,6 @@ export class OrderProvider {
       }
       openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
       closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
-      this.dayOpenStatusText = day.firstOpen + "h a " + day.firstCloses + "h y de " + day.secondOpen + "h a " + day.secondCloses + "h";
       if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
         return {open: openFormatted, closes:closesFormatted}
       }

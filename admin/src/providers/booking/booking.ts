@@ -14,6 +14,7 @@ import { Interval } from '../../models/interval';
 import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
 import * as Enums from '../../app/enums';
 import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
+import { DaySchedule } from '../../models/daySchedule';
 /*
  Generated class for the OrderProvider provider.
 
@@ -36,6 +37,7 @@ export class BookingProvider {
   private store: Store;
   private tableBook: Table;
   private firstLoad: boolean = true;
+  dayOpenStatusText: any
   ;
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
@@ -150,42 +152,74 @@ export class BookingProvider {
     });
   }
 
+  storeIsOpen(store) {
+    let time = moment();
+    this.dayOpenStatusText = false;
+    return store.availability && this.checkIfDateIsValid(store, time);
+  }
 
-
-  checkIfDateIsWithinStoreTime(store, date) {
-    var endTime = moment(store.closes, "YYYY-MM-DD HH:mm");
-    var startTime = moment(store.open, "YYYY-MM-DD HH:mm");
-    if (!store.openTableMargin) {
-      store.openTableMargin = 60;
+  checkIfDateIsWithinStoreTime(day: DaySchedule, date) {
+    let now = moment(date, 'YYYY-MM-DD');
+    let nowFormat = now.format('YYYY-MM-DD');
+    let nowFormatWithHour = now.format('YYYY-MM-DD HH:mm');
+    let storeOpen;
+    let storeCloses;
+    let openFormatted;
+    let closesFormatted;
+    let zeroHourFormatted;
+    if (day.firstOpen) {
+      this.dayOpenStatusText = day.firstOpen + "h a " + day.firstCloses + "h";
     }
-    date.add(store.stay, 'minutes');
-    var resultOpen2 = -1;
-    var resultEnd2 = -1;
-    if (store.secondShift) {
-      var endTime2 = moment(store.secondCloses, "hh:mm");
-      var startTime2 = moment(store.secondOpen, "hh:mm");
-
-      var maxTime2 = endTime2.subtract(store.openTableMargin, 'minutes');
-      resultOpen2 = date.diff(startTime2, 'minutes', true);
-      resultEnd2 = maxTime2.diff(date, 'minutes', true);
-
-      if (store.secondCloses < store.secondOpen) {
-        endTime2.add(1, 'day');
+    if (day.open24Hours) {
+      this.dayOpenStatusText = '24 Horas'
+      return this.dayOpenStatusText;
+    } else if (day.secondShift) {
+      storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
+      storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
+      if (day.firstCloses < day.firstOpen && now > storeOpen) {
+          storeCloses.add(1, 'day');
+      }
+      openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
+      closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
+      this.dayOpenStatusText = day.firstOpen + "h a " + day.firstCloses + "h y de " + day.secondOpen + "h a " + day.secondCloses + "h";
+      if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
+        return this.dayOpenStatusText;
       }
     }
-    if (store.open24Hours) {
-      console.log('perra barata');
-      return true;
+    storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
+    storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
+    zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
+    if (day.firstCloses < day.firstOpen && now > storeOpen) {
+        storeCloses.add(1, 'day');
     }
-    if (store.closes < store.open) {
-      endTime.add(1, 'day');
+    openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
+    closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
+    if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
+      return this.dayOpenStatusText;
+    } else if (nowFormatWithHour > zeroHourFormatted && nowFormatWithHour < closesFormatted) {
+      return this.dayOpenStatusText;
     }
+    return false;
+  }
+  getText(){
+    return this.dayOpenStatusText;
+  }
 
-    var maxTime = endTime.subtract(store.openTableMargin, 'minutes');
-    var resultOpen = date.diff(startTime, 'minutes', true);
-    var resultEnd = maxTime.diff(date, 'minutes', true);
-
-    return (resultOpen > 0 && resultEnd > 0) || (resultOpen2 > 0 && resultEnd2 > 0);
+  checkIfDateIsValid(store, date) {
+    if (store.closedDays && store.closedDays.length != 0) {
+      for (let mom of store.closedDays) {
+        if (date.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")) {
+          this.dayOpenStatusText = 'El restaurante esta errado por hoy';
+          return false;
+        }
+      }
+    }
+    let i = date.day();
+    if(!store.daysSchedule || !store.daysSchedule[i-1]){
+      this.dayOpenStatusText = 'El restaurante esta errado por hoy';
+      return false;
+    }
+    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i-1], date);
   }
 
   get(id: string) {

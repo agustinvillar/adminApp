@@ -64,8 +64,7 @@ export class ModalmanualbookingPage {
     let now = moment(moment(), 'YYYY-MM-DD HH:mm');
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
-    let canIopen = this.bookingProvider.checkIfDateIsWithinStoreTime(this.store, now);
-    this.isOpen = this.storeIsOpen() && canIopen;
+    this.isOpen = this.bookingProvider.storeIsOpen(this.store);
 
     // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
     this.displayedDate = "";
@@ -108,20 +107,6 @@ export class ModalmanualbookingPage {
       throw 'Seleccione un día por favor.';
     else if (this.selectedHour == '')
       throw 'Seleccione un horario por favor.';
-  }
-
-  storeIsOpen() {
-    if (this.store.open24Hours) {
-      this.isOpen = true;
-      this.openText = "24 horas";
-    } else {
-      if (this.store.secondShift) {
-        this.openText = this.store.open + "h a " + this.store.closes + "h y de " + this.store.secondOpen + "h a " + this.store.secondCloses + "h";
-      } else {
-        this.openText = this.store.open + "h a " + this.store.closes + "h";
-      }
-    }
-    return this.commonCodeProvider.storeIsOpen(this.store, moment())!=false;
   }
 
   openCalendar() {
