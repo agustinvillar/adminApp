@@ -97,7 +97,6 @@ export class OrderPage {
     this.subscriptionArray.push(this.orderSubscription);
 
     this.initDragula();       
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
   initDragula() {      
