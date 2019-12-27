@@ -74,10 +74,6 @@ export class BookingProvider {
         }
         this.bookings.push(book);
 
-        if (this.soundsProvider.getOnOff() && !this.firstLoad) {
-          this.soundsProvider.playBookSound();
-        }
-        this.firstLoad = false;
         this.events.publish('foundNewBook', this.bookings);
       }
     });

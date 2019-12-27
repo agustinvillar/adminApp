@@ -20,6 +20,8 @@ export class Store {
   printHostNumber?: number;
   costPerPersonSign?: string;
   availability?:boolean;
+  closes?: string;
+  photos?: string[];
   allowPrinting?: boolean;
   itemCount?: number;
   disableBookings?: boolean;

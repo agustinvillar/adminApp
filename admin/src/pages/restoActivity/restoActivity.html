@@ -31,34 +31,48 @@
             <!-- busy but no movement -->
             <div class="content BusyNoMove"
               *ngIf="table.isBusy && !table.notification && !table.hasMovement && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
-              {{table.numberId}}
+              &nbsp;&nbsp;&nbsp;&nbsp;{{table.numberId}}
+              <div style="font-size: 0.5em; width: 2em; height: 1em; margin-top: 4.7em; margin-left: 0.1em;"><ion-icon name="restaurant"></ion-icon> {{table.capacity}}
+              </div>
             </div>
             <div class="content BusyNoMove blink"
             *ngIf="table.isBusy && table.notification && !table.hasMovement && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
-            {{table.numberId}}
+            &nbsp;&nbsp;&nbsp;&nbsp;{{table.numberId}}
+            <div style="font-size: 0.5em; width: 2em; height: 1em; margin-top: 4.7em; margin-left: 0.1em;"><ion-icon name="restaurant"></ion-icon> {{table.capacity}}
+            </div>
              </div>
             <!-- has movement and waiter -->
             <div class="content BusyWaiter"
               *ngIf="table.isBusy && !table.notification && table.hasMovement&& table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
-              {{table.numberId}}
+              &nbsp;&nbsp;&nbsp;&nbsp;{{table.numberId}}
+              <div style="font-size: 0.5em; width: 2em; height: 1em; margin-top: 4.7em; margin-left: 0.1em;"><ion-icon name="restaurant"></ion-icon> {{table.capacity}}
+              </div>
             </div>
             <div class="content BusyWaiter blink"
             *ngIf="table.isBusy && table.notification && table.hasMovement&& table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
-            {{table.numberId}}
+            &nbsp;&nbsp;&nbsp;&nbsp;{{table.numberId}}
+            <div style="font-size: 0.5em; width: 2em; height: 1em; margin-top: 4.7em; margin-left: 0.1em;"><ion-icon name="restaurant"></ion-icon> {{table.capacity}}
+            </div>
           </div>
             <!-- has movement no waiter -->
             <div class="content BusyNoWaiter"
               *ngIf="table.isBusy && !table.notification && table.hasMovement && !table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
-              {{table.numberId}}
+              &nbsp;&nbsp;&nbsp;&nbsp;{{table.numberId}}
+              <div style="font-size: 0.5em; width: 2em; height: 1em; margin-top: 4.7em; margin-left: 0.1em;"><ion-icon name="restaurant"></ion-icon> {{table.capacity}}
+              </div>
             </div>
             <div class="content BusyNoWaiter blink"
             *ngIf="table.isBusy && table.notification && table.hasMovement && !table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
-            {{table.numberId}}
+            &nbsp;&nbsp;&nbsp;&nbsp;{{table.numberId}}
+            <div style="font-size: 0.5em; width: 2em; height: 1em; margin-top: 4.7em; margin-left: 0.1em;"><ion-icon name="restaurant"></ion-icon> {{table.capacity}}
+            </div>
           </div>
             <!-- table is not busy -->
             <div class="content"
               *ngIf="!table.isBusy && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
-              {{table.numberId}}
+              &nbsp;&nbsp;&nbsp;&nbsp;{{table.numberId}}
+              <div style="font-size: 0.5em; width: 2em; height: 1em; margin-top: 4.7em; margin-left: 0.1em;"><ion-icon name="restaurant"></ion-icon> {{table.capacity}}
+              </div>
             </div>
       
             <!-- Table is selected -->
@@ -66,22 +80,30 @@
             <!-- table is not busy -->
             <div class="selectedSquare"
               *ngIf="!table.isBusy && !table.hasMovement && selectedTable && table.numberId == selectedTable.numberId">
-              {{table.numberId}}
+              &nbsp;&nbsp;&nbsp;&nbsp;{{table.numberId}}
+              <div style="font-size: 0.5em; width: 2em; height: 1em; margin-top: 4.7em; margin-left: 0.1em;"><ion-icon name="restaurant"></ion-icon> {{table.capacity}}
+              </div>
             </div>
             <!-- busy no movement -->
             <div class="selectedSquareBusyNoMove"
               *ngIf="table.isBusy && !table.hasMovement  && selectedTable && table.numberId == selectedTable.numberId">
-              {{table.numberId}}
+              &nbsp;&nbsp;&nbsp;&nbsp;{{table.numberId}}
+              <div style="font-size: 0.5em; width: 2em; height: 1em; margin-top: 4.7em; margin-left: 0.1em;"><ion-icon name="restaurant"></ion-icon> {{table.capacity}}
+              </div>
             </div>
             <!-- movement an waiter -->
             <div class="selectedSquareBusyWaiter"
               *ngIf="table.isBusy && table.hasMovement && table.hasWaiter && selectedTable && table.numberId == selectedTable.numberId">
-              {{table.numberId}}
+              &nbsp;&nbsp;&nbsp;&nbsp;{{table.numberId}}
+              <div style="font-size: 0.5em; width: 2em; height: 1em; margin-top: 4.7em; margin-left: 0.1em;"><ion-icon name="restaurant"></ion-icon> {{table.capacity}}
+              </div>
             </div>
             <!-- movement no waiter -->
             <div class="selectedSquareBusyNoWaiter"
               *ngIf="table.isBusy && table.hasMovement && !table.hasWaiter && selectedTable && table.numberId == selectedTable.numberId">
-              {{table.numberId}}
+              &nbsp;&nbsp;&nbsp;&nbsp;{{table.numberId}}
+              <div style="font-size: 0.5em; width: 2em; height: 1em; margin-top: 4.7em; margin-left: 0.1em;"><ion-icon name="restaurant"></ion-icon> {{table.capacity}}
+              </div>
             </div>
           </div>
     </div>
@@ -90,7 +112,9 @@
             <!-- Table is not selected -->
             <!-- busy but no movement -->
             <div class="content greyed" >
-              {{table.numberId}}
+              &nbsp;&nbsp;&nbsp;&nbsp;{{table.numberId}}
+              <div style="font-size: 0.5em; width: 2em; height: 1em; margin-top: 4.7em; margin-left: 0.1em;"><ion-icon name="restaurant"></ion-icon> {{table.capacity}}
+              </div>
             </div>
         </div>
     </div>
@@ -290,7 +314,7 @@
             Mozo</button>
           <button *ngIf="!selectedMovement.closed && user && user.type == 'Mozo' && selectedMovement.mozo == null"
             ion-button block outline color="primary" (click)="takeTable()">Tomar mesa</button>
-          <button *ngIf="!selectedMovement.closed && user && user.type != 'Mozo'" ion-button block outline color="primary"
+          <button *ngIf="!selectedMovement.closed && user && user.type != 'Mozo' && waiters.length > 0" ion-button block outline color="primary"
             (click)="assignTable()">Asignar mesa a</button>
             <div [hidden]="true">
                 <ion-select class="pull-right text-1xPrimary" [(ngModel)]="selectedWaiter" multiple="false" okText="Ok"
