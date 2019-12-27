@@ -19,8 +19,8 @@ import moment from 'moment';
 import { BillingAutorization } from '../../providers/setting/setting';
 import * as firebase from 'firebase';
 import { GeneralProvider } from '../../providers/API/general/general';
-import {FileUploader} from "ng2-file-upload";
-import {Observable} from "rxjs";
+import { FileUploader } from "ng2-file-upload";
+import { Observable } from "rxjs";
 import { ComponentsMultiFileUploadComponent } from '../../components/components-multi-file-upload/components-multi-file-upload';
 import { LogProvider } from '../../providers/log/log';
 import { User } from '../../models/user';
@@ -52,7 +52,7 @@ export class SettingPage {
   closedDaysArray: number[];
   pinMenu: boolean;
   uploadForm: FormGroup;
-  public uploader:FileUploader = new FileUploader({
+  public uploader: FileUploader = new FileUploader({
     isHTML5: true
   });
   store: Store;
@@ -469,27 +469,9 @@ export class SettingPage {
     });
     return;
   }
-goto(){
-  this.nav.push(ComponentsMultiFileUploadComponent);
-}
-  checkDays() {
-    if (this.settingsForm.controls.closedDay.value.length == 7) {
-      Swal({
-        title: '<strong>Error en dias de cierre</strong>',
-        type: 'error',
-        html: 'No se pueden seleccionar todos los dias de la semana!. Por favor modifique los parametros' +
-          '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
-      let btn = document.getElementById("btnAccept");
-      btn.addEventListener("click", (e: Event) => {
-        Swal.close();
-      });
-    }
-
-
-
+  goto() {
+    this.nav.push(ComponentsMultiFileUploadComponent);
+  }
   checkDays() {
     let oneDayOpen = false;
     let controls = this.settingsForm.controls;
@@ -537,7 +519,7 @@ goto(){
       });
     }
     // This currently only grabs category 0, TODO refactor it to grab them all
-    else{
+    else {
       for (let selectedFile of [(<HTMLInputElement>document.getElementById('logoFile')).files[0]]) {
         let path = `/images/${selectedFile.name}`;
         let iRef = storageRef.child(path);
@@ -572,7 +554,7 @@ goto(){
     }
 
     // This currently only grabs category 0, TODO refactor it to grab them all
-    else{
+    else {
       for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
         let path = `/images/${selectedFile.name}`;
         let iRef = storageRef.child(path);
