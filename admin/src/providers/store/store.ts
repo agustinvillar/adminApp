@@ -19,7 +19,6 @@ import { LogProvider } from '../log/log';
 import { UserProvider } from '../user/user';
 import * as Enums from '../../app/enums';
 import { User } from '../../models/user';
-import { BehaviorSubject } from 'rxjs';
 
 /*
   Generated class for the StoreProvider provider.
@@ -32,7 +31,6 @@ export class StoreProvider {
   private storeId: string;
   private storesCollection: AngularFirestoreCollection<Store>;
   private currentStore: Store;
-  tableSubject: BehaviorSubject<Array<Table>>;
   private reasonsCollection: AngularFirestoreCollection<RestoCloseReasons>;
   stores: Observable<Store[]>;
   defaultcategoryStore: CategoryStore = {
@@ -81,8 +79,6 @@ export class StoreProvider {
       // this.getStore2(storeId).then(res=>{
       //   console.log("THIS IS THE RESULT OF EXPERIMENT 2", res);
       // })
-      this.tableSubject = new BehaviorSubject<Array<Table>>([]);
-      this.tableSubject.next(store.tables);
       this.events.publish('StoreUpdated', store);
       //   if (isSuperUser){
       //     let alert = this.alertCtrl.create({
@@ -184,6 +180,7 @@ export class StoreProvider {
     this.itemProvider.add(item);
   }
 
+
   removeTable(table: Table) {
     return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;
@@ -239,15 +236,6 @@ export class StoreProvider {
     });
   }
 
-  removePhoto(photo){
-      return this.generalProvider.getServerIncremental().then(time =>{
-        let removeIndex = this.currentStore.photos.map(function(photo) {return photo;})
-        .indexOf(photo);
-        this.currentStore.photos.splice(removeIndex, 1);
-        return this.update(this.currentStore);
-      })
-  }
-
   updateTable(table: Table) {
     return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;
@@ -290,13 +278,7 @@ export class StoreProvider {
     });
   }
 
-  updatePhotos(store){
-    return  this.afs.doc('stores/' + store.id).update({
-      photos: store.photos,
-    });
-  }
-  
-  updateTableNotification(store: Store, tableNum: number,incre) {
+  updateTableNotification(store: Store, tableNum: number, incre) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {

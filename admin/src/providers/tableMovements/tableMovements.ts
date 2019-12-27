@@ -71,6 +71,9 @@ export class TableMovementsProvider {
         }
         this.tableOpeningFamilyArray.push(movement);
 
+        if (this.soundsProvider.getOnOff()) {
+          this.soundsProvider.playTableSound();
+        }
         this.events.publish('foundNewMovement', this.tableOpeningFamilyArray);
       }
       this.firsLoad = false;

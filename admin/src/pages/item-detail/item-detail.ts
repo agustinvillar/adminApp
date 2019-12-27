@@ -85,20 +85,17 @@ export class ItemDetailPage {
       else {
         this.categoryStore = this.storeProvider.defaultcategoryStore;
       }
-
       this.totalCategories = navParams.get('categorys');
-      if(this.totalCategories){
-        this.totalCategories.sort(function(a, b) {
-          if (a.name > b.name) {
-            return 1;
-          }
-          if (a.name < b.name) {
-            return -1;
-          }
-          return 0;
-        });
-        console.log('totalCategories', this.totalCategories);
-      }
+      this.totalCategories.sort(function(a, b) {
+        if (a.name > b.name) {
+          return 1;
+        }
+        if (a.name < b.name) {
+          return -1;
+        }
+        return 0;
+      });
+      console.log('totalCategories', this.totalCategories);
     }
 
     if (this.isEditing || this.isFromCategoryCreated) {
@@ -261,7 +258,6 @@ export class ItemDetailPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
-      return;
     }
     this.submitAttempt = true;
 
