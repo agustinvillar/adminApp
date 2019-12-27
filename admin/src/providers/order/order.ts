@@ -80,12 +80,12 @@ export class OrderProvider {
     });
   }
   
-  updateStatus(orderId: string, status: Enums.orderStatus, incremental, userId: string) {
+  updateStatus(orderId: string, status: Enums.orderStatus, incremental, userId: string, cancelMotive?: string) {
     return this.afs.doc<Order>('orders/' + orderId).update({
       status: status,
       updatedAt: incremental,
     }).then(() => {
-      this.customerNotificationProvider.notifyCustomerOrder(userId, status);      
+      this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);      
     });
   }
 
