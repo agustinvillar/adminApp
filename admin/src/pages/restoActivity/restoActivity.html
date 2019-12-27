@@ -359,12 +359,19 @@
             <span ion-text color="primary">Buscando ordenes...</span>
           </ion-item>
         </div>
-        <div class="menuRightLog" *ngIf="selectedMovement.activityLog && selectedMovement.activityLog.length>0">
-          <div>
-            <div *ngFor="let activity of selectedMovement.activityLog.slice().reverse(); let i = index"
-              (click)="viewLog()">
-              <div *ngIf="i<3 && activity.type=='newOrder'" class="logNewOrder">
-                {{activity.message}}
+        <button *ngIf="!selectedMovement.closed && selectedMovement.waiter" ion-button block outline color="primary" (click)="sendWaiter()">Enviar
+            Mozo</button>
+          <button *ngIf="!selectedMovement.closed && user && user.type == 'Mozo' && selectedMovement.mozo == null"
+            ion-button block outline color="primary" (click)="takeTable()">Tomar mesa</button>
+          <button *ngIf="!selectedMovement.closed && user && user.type != 'Mozo' && waiters.length > 0" ion-button block outline color="primary"
+            (click)="assignTable()">Asignar mesa a</button>
+            <div [hidden]="true">
+                <ion-select class="pull-right text-1xPrimary" [(ngModel)]="selectedWaiter" multiple="false" okText="Ok"
+                  cancelText="Cancelar" (ionChange)='changeWaiter()' #mySelect>
+                  <ion-option *ngFor="let waiter of waiters" [value]="{waiter:waiter}" selected-text="waiter.name">
+                    <p>{{waiter.name}}</p>
+                  </ion-option>
+                </ion-select>
               </div>
               <div *ngIf="i<3 && activity.type=='paidLeft'" class="logPaidleft">
                 {{activity.message}}
