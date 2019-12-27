@@ -214,130 +214,96 @@
       <!-- ACTIVIDAD DEL DIA -->
       <ion-grid *ngIf="hasActivity == true && !selectedTable">
 
-        <h2 text-center style="margin:20px 0px;color:#f14c13">Actividad del Día</h2>
+        <ion-row>
+          <ion-col>
+            <h2 text-center style="margin:20px 0px;color:#f14c13" *ngIf="this.loadingTotals">
+              <ion-spinner></ion-spinner>Cargando Actividad del Día...
+            </h2>
+            <h2 text-center style="margin:20px 0px;color:#f14c13" *ngIf="!this.loadingTotals">Actividad del Día</h2>
+          </ion-col>
+        </ion-row>
 
         <ion-row>
-
-          <ion-col>
+          <ion-col col-12>
             <ion-card>
-              <ion-item text-center *ngIf="this.numberTableOpening == -1">
-                <ion-spinner></ion-spinner> Cargando...
-              </ion-item>
+              <ion-item text-center *ngIf="this.numberTableOpening == -1">Cargando...</ion-item>
               <ion-item text-center *ngIf="this.numberTableOpening != -1">
-                <ion-icon name="ios-restaurant-outline" color="primary"></ion-icon> {{numberTableOpening}} Consumos en
+                <ion-icon name="ios-restaurant-outline" color="primary" class="customIcon"></ion-icon>
+                <span class="counter">{{numberTableOpening}}</span>
+                Consumos en
                 Mesas
               </ion-item>
             </ion-card>
           </ion-col>
 
-
-          <ion-col>
+          <ion-col col-12>
             <ion-card>
-              <ion-item text-center *ngIf="this.numberTakeAway == -1">
-                <ion-spinner></ion-spinner> Cargando...
-              </ion-item>
+              <ion-item text-center *ngIf="this.numberTakeAway == -1">Cargando...</ion-item>
               <ion-item text-center *ngIf="this.numberTakeAway != -1">
-                <ion-icon name="ios-car-outline" color="primary"></ion-icon> {{numberTakeAway}} Take Away Realizados
+                <ion-icon name="ios-car-outline" color="primary" class="customIcon"></ion-icon>
+                <span class="counter">{{numberTakeAway}}</span>Take
+                Away
+                Realizados
               </ion-item>
             </ion-card>
           </ion-col>
 
-          <ion-col>
+          <ion-col col-12>
             <ion-card>
-              <ion-item text-center *ngIf="this.numberBooking == -1">
-                <ion-spinner></ion-spinner> Cargando...
-              </ion-item>
+              <ion-item text-center *ngIf="this.numberBooking == -1">Cargando...</ion-item>
               <ion-item text-center *ngIf="this.numberBooking != -1">
-                <ion-icon name="ios-book-outline" color="primary"></ion-icon> {{numberBooking}} Reservas Realizadas
+                <ion-icon name="ios-book-outline" color="primary" class="customIcon"></ion-icon>
+                <span class="counter">{{numberBooking}}</span>
+                Reservas
+                Realizadas
               </ion-item>
             </ion-card>
           </ion-col>
-
         </ion-row>
 
         <ion-row>
+          <ion-col>
+            <h2 text-center style="margin:20px 0px;color:#f14c13" *ngIf="!this.loadingTotals">Totales</h2>
+          </ion-col>
+        </ion-row>
 
-          <ion-col col-3>
+        <ion-row>
+          <ion-col col-6>
             <ion-card>
-              <ion-item text-center *ngIf="this.totalFromTableOpening == -1">
-                <ion-spinner></ion-spinner> Cargando...
-              </ion-item>
+              <ion-item text-center *ngIf="this.totalFromTableOpening == -1">Cargando...</ion-item>
               <ion-item text-center *ngIf="this.totalFromTableOpening != -1">
-                <ion-icon name="logo-usd" color="primary"></ion-icon> {{totalFromTableOpening}} - Mesas
+                <ion-icon name="logo-usd" color="primary"></ion-icon> {{totalFromTableOpening}} - Consumo Mesas
               </ion-item>
             </ion-card>
           </ion-col>
 
-          <ion-col col-3>
+          <ion-col col-6>
             <ion-card>
-              <ion-item text-center *ngIf="this.totalFromTakeAway == -1">
-                <ion-spinner></ion-spinner> Cargando...
-              </ion-item>
+              <ion-item text-center *ngIf="this.totalFromTakeAway == -1">Cargando...</ion-item>
               <ion-item text-center *ngIf="this.totalFromTakeAway != -1">
                 <ion-icon name="logo-usd" color="primary"></ion-icon> {{totalFromTakeAway}} - Take Away
               </ion-item>
             </ion-card>
           </ion-col>
 
-          <ion-col col-3>
+          <ion-col col-6>
             <ion-card>
-              <ion-item text-center *ngIf="this.totalToCloseDay == -1">
-                <ion-spinner></ion-spinner> Cargando...
-              </ion-item>
+              <ion-item text-center *ngIf="this.totalToCloseDay == -1">Cargando...</ion-item>
               <ion-item text-center *ngIf="this.totalToCloseDay != -1">
-                <ion-icon name="logo-usd" color="primary"></ion-icon> {{totalToCloseDay}} - Día
+                <ion-icon name="logo-usd" color="primary"></ion-icon> {{totalToCloseDay}} - Total Día
               </ion-item>
             </ion-card>
           </ion-col>
 
-          <ion-col col-3>
+          <ion-col col-6>
             <ion-card>
-              <ion-item text-center *ngIf="this.totalFromWaiterService == -1">
-                <ion-spinner></ion-spinner> Cargando...
-              </ion-item>
+              <ion-item text-center *ngIf="this.totalFromWaiterService == -1">Cargando...</ion-item>
               <ion-item text-center *ngIf="this.totalFromWaiterService != -1">
                 <ion-icon name="logo-usd" color="primary"></ion-icon> {{totalFromWaiterService}} - Propina
               </ion-item>
             </ion-card>
           </ion-col>
-
         </ion-row>
-
-        <!-- <ion-row>
-          <ion-col>
-            <ion-card>
-
-              <ion-card-header>
-                <ion-card-title text-center>Actividad del Día</ion-card-title>
-              </ion-card-header>
-
-              <ion-card-content> -->
-
-        <!-- <ion-list> -->
-        <!-- <ion-item text-center *ngIf="this.numberTableOpening == -1"><ion-spinner></ion-spinner> Cargando...</ion-item>
-                  <ion-item text-center *ngIf="this.numberTableOpening != -1">{{numberTableOpening}} Consumos en Mesas</ion-item>
-                  <ion-item text-center *ngIf="this.numberTakeAway == -1"><ion-spinner></ion-spinner> Cargando...</ion-item>
-                  <ion-item text-center *ngIf="this.numberTakeAway != -1">{{numberTakeAway}} Take Away Realizados</ion-item>
-                  <ion-item text-center *ngIf="this.numberBooking == -1"><ion-spinner></ion-spinner> Cargando...</ion-item>
-                  <ion-item text-center *ngIf="this.numberBooking != -1">{{numberBooking}} Reservas Realizadas</ion-item>
-
-                  <ion-item text-center *ngIf="this.totalFromTableOpening == -1"><ion-spinner></ion-spinner> Cargando...</ion-item>
-                  <ion-item text-center *ngIf="this.totalFromTableOpening != -1"> $ {{totalFromTableOpening}} - Total En Mesas </ion-item>
-                  <ion-item text-center *ngIf="this.totalFromTakeAway == -1"><ion-spinner></ion-spinner> Cargando...</ion-item>
-                  <ion-item text-center *ngIf="this.totalFromTakeAway != -1"> $ {{totalFromTakeAway}} - Total por Take Away </ion-item>
-                  <ion-item text-center *ngIf="this.totalToCloseDay == -1"><ion-spinner></ion-spinner> Cargando...</ion-item>
-                  <ion-item text-center *ngIf="this.totalToCloseDay != -1"> $ {{totalToCloseDay}} - Total del Día </ion-item>
-                  <ion-item text-center  *ngIf="this.totalFromWaiterService == -1"><ion-spinner></ion-spinner> Cargando...</ion-item>
-                  <ion-item text-center  *ngIf="this.totalFromWaiterService != -1"> $ {{totalFromWaiterService}} - Propina por Servicio </ion-item> -->
-        <!-- </ion-list> -->
-
-        <!-- </ion-card-content>
-            </ion-card>
-          </ion-col>
-        </ion-row> -->
-
-
-
       </ion-grid>
       <!-- FIN ACTIVIDAD DEL DIA -->
 

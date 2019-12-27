@@ -1,7 +1,18 @@
 :root {
-  --dividend:6;
+  --dividend: 6;
 }
+
 page-restoActivity {
+
+  .customIcon {
+    font-size: 30px;
+    margin: 0px 15px;
+  }
+
+  .counter {
+    font-weight: bold;
+    ;
+  }
 
   // report grid style
 
@@ -38,32 +49,34 @@ page-restoActivity {
     align-items: center;
     /* align vertical */
   }
-  .content .greyed{
+
+  .content .greyed {
     background-color: rgb(134, 134, 133);
   }
+
   .content .BusyNoMove {
     background-color: orange;
   }
 
   .content .BusyWaiter {
-    background-color:#ae163e;
+    background-color: #ae163e;
     /* align vertical */
   }
 
   .content .BusyNoWaiter {
-    background-color:deeppink;
+    background-color: deeppink;
     /* align vertical */
   }
 
 
-  .selectedSquareBusyWaiter{
+  .selectedSquareBusyWaiter {
     border-radius: 25px;
     width: calc(100% - 5px);
     height: calc(100% - 5px);
     position: absolute;
     color: white;
     font-size: 2vw;
-    background-color:#ae163e;
+    background-color: #ae163e;
     // background-color: yellowgreen;
     display: flex;
     justify-content: center;
@@ -71,18 +84,18 @@ page-restoActivity {
     align-items: center;
     /* align vertical */
     border-radius: 25px;
-    border: 3px solid  deepskyblue;
+    border: 3px solid deepskyblue;
 
   }
 
-  .selectedSquareBusyNoWaiter{
+  .selectedSquareBusyNoWaiter {
     border-radius: 25px;
     width: calc(100% - 5px);
     height: calc(100% - 5px);
     position: absolute;
     color: white;
     font-size: 2vw;
-    background-color:deeppink;
+    background-color: deeppink;
     // background-color: yellowgreen;
     display: flex;
     justify-content: center;
@@ -90,7 +103,7 @@ page-restoActivity {
     align-items: center;
     /* align vertical */
     border-radius: 25px;
-    border: 3px solid  deepskyblue;
+    border: 3px solid deepskyblue;
 
   }
 
@@ -131,16 +144,18 @@ page-restoActivity {
   }
 
   @keyframes blinking {
-    100%{
+    100% {
       background-color: #d39898;
       border: 5px solid #c79a9a;
     }
-    50%{
+
+    50% {
       background-color: #e9c5c5;
       border: 5px solid #e0c3c3;
     }
   }
-  .blink{
+
+  .blink {
     /* NAME | TIME | ITERATION */
     animation: blinking 1s infinite;
   }
@@ -150,7 +165,7 @@ page-restoActivity {
     min-width: 40%;
     max-width: 40%;
     margin-left: 60%;
-    min-height: 100%!important;
+    min-height: 100% !important;
     z-index: 0;
   }
 
@@ -172,8 +187,8 @@ page-restoActivity {
     margin-right: 5%;
   }
 
-  .menuRightBot{
-    margin-top:0%;
+  .menuRightBot {
+    margin-top: 0%;
   }
 
   .detailsLeft {
@@ -187,90 +202,100 @@ page-restoActivity {
     position: relative;
     float: right;
   }
-  .outlineColorBox{
+
+  .outlineColorBox {
     text-align: left;
-    margin-top:20%;
-    left:10%;
+    margin-top: 20%;
+    left: 10%;
     width: 90%;
-    display:flex;
+    display: flex;
     flex: 1;
-    padding:20px;
+    padding: 20px;
     border-radius: 25px;
     border: 1px solid #c5c2c2;
     display: inline-block;
   }
-  .contentColorBox{
-    float:left;
+
+  .contentColorBox {
+    float: left;
     width: 80%;
-    margin:3%;
+    margin: 3%;
   }
+
   .foo {
-    float:left;
+    float: left;
     width: 20px;
     height: 20px;
-    margin-right:5px;
+    margin-right: 5px;
     border: 1px solid rgba(0, 0, 0, .2);
   }
-  
+
   .busy {
-    background:  orange;
+    background: orange;
   }
-  
+
   .notBusy {
     background: #4abdac;
   }
-  
+
   .noWaiter {
     background: #ae163e;
   }
 
-  .withWaiter{
+  .withWaiter {
     background: deeppink;
   }
-  .logNewOrder{
-    margin:2px;
-    padding:3%;
+
+  .logNewOrder {
+    margin: 2px;
+    padding: 3%;
     font-weight: bold;
-    background-color:#f08585;
+    background-color: #f08585;
     color: #ffffff;
     border-radius: 25px;
     border: 3px solid #b62323;
   }
-  .logPaidleft{
-    margin:2px;
-    padding:3%;
+
+  .logPaidleft {
+    margin: 2px;
+    padding: 3%;
     font-weight: bold;
-    background-color:#748aee;
+    background-color: #748aee;
     color: #fcfcfc;
     border-radius: 25px;
     border: 3px solid #180e9c;
   }
-  .logNewUser{
-    margin:2px;
-    padding:3%;
+
+  .logNewUser {
+    margin: 2px;
+    padding: 3%;
     font-weight: bold;
-    background-color:#53c967;
+    background-color: #53c967;
     color: #fcfcfc;
     border-radius: 25px;
     border: 3px solid #0e9c4e;
   }
-  .logWaiter{
-    margin:2px;
-    padding:3%;
+
+  .logWaiter {
+    margin: 2px;
+    padding: 3%;
     font-weight: bold;
-    background-color:#bd6fa8;
+    background-color: #bd6fa8;
     color: #fcfcfc;
     border-radius: 25px;
     border: 3px solid #9c0e84;
   }
-  .searchingTable{
+
+  .searchingTable {
     text-align: center;
-    margin-top:50%;
+    margin-top: 50%;
 
   }
-  ion-spinner{
-    color:warning;
+
+  ion-spinner {
+    color: warning;
   }
+
   .ion-icon {
     font-size: 25px; //Preferred size here
   }
