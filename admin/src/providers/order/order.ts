@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Order } from "../../models/order";
-import { AngularFirestore } from "angularfire2/firestore";
+import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import { Subscription, BehaviorSubject } from 'rxjs';
@@ -8,6 +8,7 @@ import firebase from 'firebase';
 import { Store } from '../../models/store';
 import * as Enums from '../../app/enums';
 import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
+import { OrderFamily } from '../../models/orderFamily';
 
 /*
  Generated class for the OrderProvider provider.
@@ -20,7 +21,9 @@ export class OrderProvider {
   private orders: Array<Order>;
   private store: Store;
   private orderSubscription: Subscription;
+  private storeId: any;
   public ordersSubject: BehaviorSubject<Array<Order>>;
+  private orderCollection: AngularFirestoreCollection<Order>;
 
   constructor(public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider) { }
 
@@ -77,12 +80,12 @@ export class OrderProvider {
     });
   }
   
-  updateStatus(orderId: string, status: Enums.orderStatus, incremental, userId: string) {
+  updateStatus(orderId: string, status: Enums.orderStatus, incremental, userId: string, cancelMotive?: string) {
     return this.afs.doc<Order>('orders/' + orderId).update({
       status: status,
       updatedAt: incremental,
     }).then(() => {
-      this.customerNotificationProvider.notifyCustomerOrder(userId, status);      
+      this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);      
     });
   }
 
@@ -140,8 +143,79 @@ export class OrderProvider {
     return {open: now.format('YYYY-MM-DD HH:mm'), closes: now.add(1, 'day').format('YYYY-MM-DD HH:mm')}
   }
 
+  setOrdersMemory(orders) {
+    this.orders = orders;
+  }
+
+  addOrderMemory(order) {
+    this.orders.push(order);
+  }
+
+  getOrdersMemory() {
+    return this.orders;
+  }
+
+  all() {
+    return this.orderCollection.snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Order;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+
+  subscribeToLastChild() {
+    return this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId).orderBy("createdAt", "desc").limit(1)).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Order;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+  subscribeToLastOrderFamilyChild() {
+    return this.afs.collection<OrderFamily>('orderFamily', ref => ref.where('storeId', '==', this.storeId).orderBy("createdAt", "desc").limit(1)).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as OrderFamily;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+
+  subscribeToLastUpdated() {
+    return this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId).orderBy("updatedAt", "desc").limit(1)).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Order;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+  subscribeToLastCreated(or: Order) {
+    let order;
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('store.id', '==', this.storeId).orderBy("createdAt", "desc").limit(1);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          order = doc.data();
+          order.id = doc.id;
+          or = order;
+          resolve(or);
+        });
+      });
+    });
+  }
+  updateCancelMotive(orderId: string, cancelMotive, incremental, userId: string){
+    return this.afs.collection<Order>('orders/').doc(orderId).update({
+      cancelMotive: cancelMotive,
+      updatedAt: incremental,
+    })
+  }
   ngOnDestroy() {
     this.orderSubscription.unsubscribe();
   }
-
 }
