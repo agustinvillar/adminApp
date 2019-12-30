@@ -90,9 +90,7 @@ export class ModalTimePage {
     let controls = this.timeForm.controls;
     let flag = false;
     for (let day of this.restaurant.daysSchedule) {
-      console.log( day);
       let i = this.commonCodeProvider.getDaysArrayPos(day.name)
-      console.log( i);
       if (!controls[day.name + "Open24Hours"].value) {
         if (controls[day.name + "Open"].value) {
           flag = true;
@@ -105,8 +103,10 @@ export class ModalTimePage {
           if (!this.timeForm.controls[day.name + "FirstCloses"].valid) {
             throw 'El horario de cierre del ' + day.name + ' no es valido';
           }
+          if (this.timeForm.controls[day.name + "FirstCloses"].value == this.timeForm.controls[day.name + "FirstOpen"].value) {
+            throw 'El horario de cierre del ' + day.name + ' no puede ser igual al horario de apertura';
+          }
           if (this.restaurant.daysSchedule[i].secondShift) {
-            if (this.timeValidator())
               if ((!this.timeForm.controls[day.name + "SecondOpen"].value || !this.timeForm.controls[day.name + "SecondCloses"].value)) {
                 throw 'Marco un segundo horario para el ' + day.name + ' pero no completo sus horarios';
               }
@@ -115,6 +115,9 @@ export class ModalTimePage {
             }
             if (!this.timeForm.controls[day.name + "SecondCloses"].valid) {
               throw 'El segundo horario de cierre del ' + day.name + ' no es valido';
+            }
+            if (this.timeForm.controls[day.name + "SecondCloses"].value == this.timeForm.controls[day.name + "SecondOpen"].value) {
+              throw 'El segundo horario  de cierre del ' + day.name + ' no puede ser igual al horario de apertura';
             }
             if (!this.validateDates(this.timeForm.controls[day.name + "FirstOpen"].value, this.timeForm.controls[day.name + "FirstCloses"].value, this.timeForm.controls[day.name + "SecondOpen"].value, this.timeForm.controls[day.name + "SecondCloses"].value, this.timeForm.controls[day.name + "Open24Hours"].value)) {
               throw 'El segundo horario no puede interponerse con el primero';
