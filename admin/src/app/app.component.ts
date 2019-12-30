@@ -385,9 +385,9 @@ export class MyApp {
       }
     });
     this.notificationBadgesProvider.badgesSubject.subscribe(badges => {      
-      this.pages[this.findIndexOfPage(OrderPage)].count = badges.orderTa + badges.orderTo + badges.orderBook;
-      this.pages[this.findIndexOfPage(RestoActivityPage)].count = badges.tableActivity;
-      this.pages[this.findIndexOfPage(BookingPage)].count = badges.bookConf + badges.bookCanc;
+      // this.pages[this.findIndexOfPage(OrderPage)].count = badges.orderTa + badges.orderTo + badges.orderBook;
+      // this.pages[this.findIndexOfPage(RestoActivityPage)].count = badges.tableActivity;
+      // this.pages[this.findIndexOfPage(BookingPage)].count = badges.bookConf + badges.bookCanc;
     });    
   }
 
