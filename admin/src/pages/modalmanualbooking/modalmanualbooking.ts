@@ -147,7 +147,6 @@ export class ModalmanualbookingPage {
         this.selectedDate = date;
         this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
         this.getHoursFromDataBase();
-
       } else {
         this.selectedDate = null;
         this.displayedDate = "";
@@ -158,25 +157,24 @@ export class ModalmanualbookingPage {
   }
 
   getHoursFromDataBase() {
-    this.bookingHours = [];
-    let momentEnd;
+    this.bookingHours = [];    
     if (this.selectedDate == null) {
       this.bookingListFlag = false;
       this.hourText = "Seleccione un día para ver horarios";
     } else {
-      let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
-      let evaluateTime;
+      let momentEnd;
+      let day = this.selectedDate.string;
       for (let int of this.store.intervalsArray) {
         momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm")
         if (this.storeProvider.getAvailableIntervals(day, int.hour, momentEnd, this.store, this.customerNumber)) {
           this.bookingHours.push(int.hour);
         }
-      }
+      }      
       this.bookingListFlag = true;
-    }
-    if (this.bookingHours.length == 0) {
-      this.bookingListFlag = false;
-      this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
+      if (this.bookingHours.length == 0) {
+        this.bookingListFlag = false;
+        this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
+      }
     }
   }
 
@@ -209,30 +207,39 @@ export class ModalmanualbookingPage {
       });
       return;
     }
-
-    Swal({
-      title: '¿Confirmar Reserva?',
-      html: "<div style = 'display: block;padding-left: 5.5em;'> <p ><div  class='pull-left'><img src='assets/icon/icons8-restaurant-table-50.png'></div>" +
-        "<div class='pull-rigth'>" +
-        "<img src='assets/icon/icons8-schedule-50.png'></div></p>" +
-        "<p><div  class='pull-left'>" + this.customerNumber + " Personas</div>" +
-        "<div  class='pull-rigth'>" + this.displayedDate + ", " + this.selectedHour + " hrs</div></p></div>" +
-        '<br><br><div class="swalButtonContainer"><button id="btnCreateBookingCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-        '<button id="btnCreateBookingOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Crear Reserva' + '</button><br></div>',
-      type: 'question',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-
-    let btn = document.getElementById("btnCreateBookingOk");
-    btn.addEventListener("click", (e: Event) => {
-      Swal.close();
-      this.createBooking();
-    });
-    let btn2 = document.getElementById("btnCreateBookingCancel");
-    btn2.addEventListener("click", (e: Event) => {
-      Swal.close();
-    });
+    if(this.displayedDate == "" || this.selectedHour == ""){
+      Swal({
+        type: 'info',
+        title: 'Error',
+        html: 'Seleccione una fecha y una hora para continuar'
+      })
+      return;
+    }
+    else{
+      Swal({
+        title: '¿Confirmar Reserva?',
+        html: "<div style = 'display: block;padding-left: 5.5em;'> <p ><div  class='pull-left'><img src='assets/icon/icons8-restaurant-table-50.png'></div>" +
+          "<div class='pull-rigth'>" +
+          "<img src='assets/icon/icons8-schedule-50.png'></div></p>" +
+          "<p><div  class='pull-left'>" + this.customerNumber + " Personas</div>" +
+          "<div  class='pull-rigth'>" + this.displayedDate + ", " + this.selectedHour + " hrs</div></p></div>" +
+          '<br><br><div class="swalButtonContainer"><button id="btnCreateBookingCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+          '<button id="btnCreateBookingOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Crear Reserva' + '</button><br></div>',
+        type: 'question',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+  
+      let btn = document.getElementById("btnCreateBookingOk");
+      btn.addEventListener("click", (e: Event) => {
+        Swal.close();
+        this.createBooking();
+      });
+      let btn2 = document.getElementById("btnCreateBookingCancel");
+      btn2.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
+    }
   }
 
   setOpenHours(open, close) {

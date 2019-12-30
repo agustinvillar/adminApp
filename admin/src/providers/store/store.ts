@@ -19,6 +19,7 @@ import { LogProvider } from '../log/log';
 import { UserProvider } from '../user/user';
 import * as Enums from '../../app/enums';
 import { User } from '../../models/user';
+import { BehaviorSubject } from 'rxjs';
 
 /*
   Generated class for the StoreProvider provider.
@@ -31,6 +32,8 @@ export class StoreProvider {
   private storeId: string;
   private storesCollection: AngularFirestoreCollection<Store>;
   private currentStore: Store;
+  tableSubject: BehaviorSubject<Array<Table>> = new BehaviorSubject<Array<Table>>([]);
+  storeSubject: BehaviorSubject<Store> = new BehaviorSubject<Store>(null);;
   private reasonsCollection: AngularFirestoreCollection<RestoCloseReasons>;
   stores: Observable<Store[]>;
   defaultcategoryStore: CategoryStore = {
@@ -63,31 +66,12 @@ export class StoreProvider {
   }
 
   init(storeId, isSuperUser) {
-    this.afs.doc<Store>('stores/' + this.storeId).valueChanges().take(1).subscribe(store => {
-      this.store = store;
-    })
-    this.storeId = storeId;
-    let sub = this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
-      this.setCurrent(store);
-      this.events.publish('GotStore', store);
-      sub.unsubscribe();
-    });
     this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
       store.id = storeId;
-      console.log(store);
       this.setCurrent(store);
-      // this.getStore2(storeId).then(res=>{
-      //   console.log("THIS IS THE RESULT OF EXPERIMENT 2", res);
-      // })
-      this.events.publish('StoreUpdated', store);
-      //   if (isSuperUser){
-      //     let alert = this.alertCtrl.create({
-      //       title: 'Hola Super Admin',
-      //       subTitle: 'Ingresaste a la configuración de ' + store.name,
-      //       buttons: ['OK']
-      //     });
-      //     alert.present();
-      // }
+      this.events.publish('GotStore', store);
+      this.tableSubject.next(store.tables);
+      this.storeSubject.next(store);
     });
   }
 
@@ -180,7 +164,6 @@ export class StoreProvider {
     this.itemProvider.add(item);
   }
 
-
   removeTable(table: Table) {
     return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;
@@ -236,6 +219,15 @@ export class StoreProvider {
     });
   }
 
+  removePhoto(photo){
+      return this.generalProvider.getServerIncremental().then(time =>{
+        let removeIndex = this.currentStore.photos.map(function(photo) {return photo;})
+        .indexOf(photo);
+        this.currentStore.photos.splice(removeIndex, 1);
+        return this.update(this.currentStore);
+      })
+  }
+
   updateTable(table: Table) {
     return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;
@@ -278,7 +270,13 @@ export class StoreProvider {
     });
   }
 
-  updateTableNotification(store: Store, tableNum: number, incre) {
+  updatePhotos(store){
+    return  this.afs.doc('stores/' + store.id).update({
+      photos: store.photos,
+    });
+  }
+  
+  updateTableNotification(store: Store, tableNum: number,incre) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -668,22 +666,26 @@ export class StoreProvider {
   }
 
   getAvailableIntervals(dateToCheck, hourStart, hourEnd, store, qty) {
-    if (Number(store.bookingQty) - qty >= 0) {
-      for (let int of store.intervalsArray) {
-        if (int.hour >= hourStart && int.hour < hourEnd) {
-          if (int.dateBook && int.dateBook.length > 0) {
-            if (!this.checkIfItFits(int.dateBook, dateToCheck, qty)) {
-              return false;
-            }
-          }
-        } else if (int.hour >= hourEnd) {
-          return true;
-        }
+    if (this.beforeNow(dateToCheck, hourStart)) { return false; }
+    if (Number(store.bookingQty) - qty < 0) { return false; }    
+    for (let int of store.intervalsArray) {
+      if (int.hour >= hourStart && int.hour < hourEnd 
+        && int.dateBook && int.dateBook.length > 0 
+        && !this.checkIfItFits(int.dateBook, dateToCheck, qty)
+        ) {
+          return false;
+      } else if (int.hour >= hourEnd) { 
+        return true; 
       }
-      return true;
-    } else {
-      return false;
     }
+    return true;
+  }
+
+  beforeNow(dateToCheck: String, hourStart: String) {
+    const now = moment();
+    const currentDay = now.format('YYYY-MM-DD');
+    const currentTime = now.format('HH:mm');
+    return currentDay === dateToCheck && currentTime > hourStart ? true : false;
   }
 
   checkIfItFits(date, dateToCheck, qty) {

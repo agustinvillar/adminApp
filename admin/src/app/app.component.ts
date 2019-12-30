@@ -376,14 +376,19 @@ export class MyApp {
   }
 
   userLoginSubscribeNotificationsAndBadges() {
-    this.events.subscribe("updateMyBadges", res => {
-      this.updateBadge(res);
+    let initNotificationsSub = this.orderProvider.ordersSubject.subscribe(orders => {
+      if (orders.length > 0) {
+        initNotificationsSub.unsubscribe();
+        let currentShift = this.orderProvider.getCurrentShift(this.storeProvider.getCurrent());
+        let currentShiftBadges = this.orderProvider.getCurrentShiftBadges();
+        this.notificationBadgesProvider.initShiftNotifications(currentShiftBadges, currentShift.open);
+      }
     });
-    this.events.subscribe("gotOrders", () => {
-      let currentShift = this.orderProvider.getCurrentShift(this.storeProvider.getCurrent());
-      let currentShiftBadges = this.orderProvider.getCurrentShiftBadges();
-      this.notificationBadgesProvider.initShiftNotifications(currentShiftBadges, currentShift.open);
-    });
+    this.notificationBadgesProvider.badgesSubject.subscribe(badges => {      
+      // this.pages[this.findIndexOfPage(OrderPage)].count = badges.orderTa + badges.orderTo + badges.orderBook;
+      // this.pages[this.findIndexOfPage(RestoActivityPage)].count = badges.tableActivity;
+      // this.pages[this.findIndexOfPage(BookingPage)].count = badges.bookConf + badges.bookCanc;
+    });    
   }
 
 
@@ -451,15 +456,6 @@ export class MyApp {
   // returns the index of the menu page
   findIndexOfPage(pageName) {
     return this.pages.map(function (page) { return page.component; }).indexOf(pageName);
-  }
-
-  //listens for changes in the providers of order,tablemovment, and booking to update notification badge
-
-
-  updateBadge(x) {
-    this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
-    this.pages[this.findIndexOfPage(RestoActivityPage)].count = x.tableActivity;
-    this.pages[this.findIndexOfPage(BookingPage)].count = x.bookConf + x.bookCanc;
   }
 
   // subscribe for notifications

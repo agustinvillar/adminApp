@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { mercadoPago } from './../../app/app.module';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { NavController, ToastController, ModalController, LoadingController, MenuController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
@@ -19,6 +19,9 @@ import moment from 'moment';
 import { BillingAutorization } from '../../providers/setting/setting';
 import * as firebase from 'firebase';
 import { GeneralProvider } from '../../providers/API/general/general';
+import {FileUploader} from "ng2-file-upload";
+import {Observable} from "rxjs";
+import { ComponentsMultiFileUploadComponent } from '../../components/components-multi-file-upload/components-multi-file-upload';
 import { LogProvider } from '../../providers/log/log';
 import { User } from '../../models/user';
 declare var google: any;
@@ -34,19 +37,23 @@ declare var google: any;
   templateUrl: 'setting.html',
 })
 export class SettingPage {
+  @ViewChild(ComponentsMultiFileUploadComponent) fileField: ComponentsMultiFileUploadComponent;
   jsonData: any;
   stay: number = 15;
   restaurant: Store;
   prevResto: Store;
   isSuper: boolean;
   billingAutorization: BillingAutorization;
-
   notificationChange: boolean;
   settingsForm: FormGroup;
   currentClosedDays: string[];
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
   pinMenu: boolean;
+  uploadForm: FormGroup;
+  public uploader:FileUploader = new FileUploader({
+    isHTML5: true
+  });
   store: Store;
 
   constructor(public nav: NavController, public toastCtrl: ToastController,
@@ -533,6 +540,10 @@ export class SettingPage {
     }
 
   }
+
+goto(){
+  this.nav.push(ComponentsMultiFileUploadComponent);
+}
   checkDays() {
     if (this.settingsForm.controls.closedDay.value.length == 7) {
       Swal({
@@ -608,14 +619,15 @@ export class SettingPage {
         Swal.close();
       });
     }
-
     // This currently only grabs category 0, TODO refactor it to grab them all
-    for (let selectedFile of [(<HTMLInputElement>document.getElementById('logoFile')).files[0]]) {
-      let path = `/images/${selectedFile.name}`;
-      let iRef = storageRef.child(path);
-      iRef.put(selectedFile).then((snapshot) => {
-        this.restaurant.logoImage = snapshot.downloadURL;
-      });
+    else{
+      for (let selectedFile of [(<HTMLInputElement>document.getElementById('logoFile')).files[0]]) {
+        let path = `/images/${selectedFile.name}`;
+        let iRef = storageRef.child(path);
+        iRef.put(selectedFile).then((snapshot) => {
+          this.restaurant.logoImage = snapshot.downloadURL;
+        });
+      }
     }
   }
 
@@ -643,12 +655,14 @@ export class SettingPage {
     }
 
     // This currently only grabs category 0, TODO refactor it to grab them all
-    for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
-      let path = `/images/${selectedFile.name}`;
-      let iRef = storageRef.child(path);
-      iRef.put(selectedFile).then((snapshot) => {
-        this.restaurant.photo = snapshot.downloadURL;
-      });
+    else{
+      for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
+        let path = `/images/${selectedFile.name}`;
+        let iRef = storageRef.child(path);
+        iRef.put(selectedFile).then((snapshot) => {
+          this.restaurant.photo = snapshot.downloadURL;
+        });
+      }
     }
   }
 
