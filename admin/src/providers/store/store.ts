@@ -666,22 +666,26 @@ export class StoreProvider {
   }
 
   getAvailableIntervals(dateToCheck, hourStart, hourEnd, store, qty) {
-    if (Number(store.bookingQty) - qty >= 0) {
-      for (let int of store.intervalsArray) {
-        if (int.hour >= hourStart && int.hour < hourEnd) {
-          if (int.dateBook && int.dateBook.length > 0) {
-            if (!this.checkIfItFits(int.dateBook, dateToCheck, qty)) {
-              return false;
-            }
-          }
-        } else if (int.hour >= hourEnd) {
-          return true;
-        }
+    if (this.beforeNow(dateToCheck, hourStart)) { return false; }
+    if (Number(store.bookingQty) - qty < 0) { return false; }    
+    for (let int of store.intervalsArray) {
+      if (int.hour >= hourStart && int.hour < hourEnd 
+        && int.dateBook && int.dateBook.length > 0 
+        && !this.checkIfItFits(int.dateBook, dateToCheck, qty)
+        ) {
+          return false;
+      } else if (int.hour >= hourEnd) { 
+        return true; 
       }
-      return true;
-    } else {
-      return false;
     }
+    return true;
+  }
+
+  beforeNow(dateToCheck: String, hourStart: String) {
+    const now = moment();
+    const currentDay = now.format('YYYY-MM-DD');
+    const currentTime = now.format('HH:mm');
+    return currentDay === dateToCheck && currentTime > hourStart ? true : false;
   }
 
   checkIfItFits(date, dateToCheck, qty) {
