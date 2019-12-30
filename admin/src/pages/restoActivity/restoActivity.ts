@@ -383,20 +383,12 @@ export class RestoActivityPage {
   }
 
   checkIfMovement() {
-    if (this.selectedTable.hasMovement) {
-      this.searchingData = true;
-    } else {
-      this.searchingData = false;
-    }
-    if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
+    this.searchingData = this.selectedTable.hasMovement ? true : false;        
+    if (this.tablesCollectionFamily && this.tablesCollectionFamily.length>0) {
       let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
       mov.sort(function(a, b) {
-        if (a.createdAt > b.createdAt) {
-          return -1;
-        }
-        if (a.createdAt < b.createdAt) {
-          return 1;
-        }
+        if (a.createdAt < b.createdAt) { return -1; }
+        if (a.createdAt > b.createdAt) { return 1; }
         return 0;
       });
       return this.generalProvider.getServerIncremental().then(incremental => {
@@ -444,6 +436,8 @@ export class RestoActivityPage {
           this.searchingData = false;
         }
       });
+    } else {
+      this.searchingData = false;
     }
   }
 
