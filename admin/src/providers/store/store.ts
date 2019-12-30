@@ -32,7 +32,8 @@ export class StoreProvider {
   private storeId: string;
   private storesCollection: AngularFirestoreCollection<Store>;
   private currentStore: Store;
-  tableSubject: BehaviorSubject<Array<Table>>;
+  tableSubject: BehaviorSubject<Array<Table>> = new BehaviorSubject<Array<Table>>([]);
+  storeSubject: BehaviorSubject<Store> = new BehaviorSubject<Store>(null);;
   private reasonsCollection: AngularFirestoreCollection<RestoCloseReasons>;
   stores: Observable<Store[]>;
   defaultcategoryStore: CategoryStore = {
@@ -65,33 +66,12 @@ export class StoreProvider {
   }
 
   init(storeId, isSuperUser) {
-    this.afs.doc<Store>('stores/' + this.storeId).valueChanges().take(1).subscribe(store => {
-      this.store = store;
-    })
-    this.storeId = storeId;
-    let sub = this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
-      this.setCurrent(store);
-      this.events.publish('GotStore', store);
-      sub.unsubscribe();
-    });
     this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
       store.id = storeId;
-      console.log(store);
       this.setCurrent(store);
-      // this.getStore2(storeId).then(res=>{
-      //   console.log("THIS IS THE RESULT OF EXPERIMENT 2", res);
-      // })
-      this.tableSubject = new BehaviorSubject<Array<Table>>([]);
+      this.events.publish('GotStore', store);
       this.tableSubject.next(store.tables);
-      this.events.publish('StoreUpdated', store);
-      //   if (isSuperUser){
-      //     let alert = this.alertCtrl.create({
-      //       title: 'Hola Super Admin',
-      //       subTitle: 'Ingresaste a la configuración de ' + store.name,
-      //       buttons: ['OK']
-      //     });
-      //     alert.present();
-      // }
+      this.storeSubject.next(store);
     });
   }
 

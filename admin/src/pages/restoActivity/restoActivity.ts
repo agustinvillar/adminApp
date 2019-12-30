@@ -1,6 +1,6 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, ToastController, Select, LoadingController ,MenuController} from 'ionic-angular';
+import { NavController, ModalController, ToastController, Select, LoadingController, MenuController } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
 import { Store } from "../../models/store";
@@ -61,14 +61,14 @@ export class RestoActivityPage {
 
   numberTableOpening: number = 9;
   numberTakeAway: number = 2;
-  numberBooking : number = 5;
+  numberBooking: number = 5;
 
   totalFromTableOpening: number = 5054;
   totalFromTakeAway: number = 405;
   totalFromWaiterService: number = 310;
-  pinMenu:boolean;
+  pinMenu: boolean;
 
-  totalToCloseDay : number = this.totalFromTableOpening + this.totalFromTakeAway;
+  totalToCloseDay: number = this.totalFromTableOpening + this.totalFromTakeAway;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -88,63 +88,44 @@ export class RestoActivityPage {
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
-
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
     });
-    this.events.subscribe('GotStore', store => {
-      this.events.unsubscribe('GotStore');
-      this.store = store;
-      this.convertToStoreTables(store);
-      if (this.store) {
-        this.closedDay = this.store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
-      }
-    });
-    this.store = this.storeProvider.getCurrent();
-    if (this.store) {
-      ;
-      this.tablesCollectionFamily = this.tableMovementsProvider.getFamilyInitiated();
-      this.convertToStoreTables(this.store);
-      this.closedDay = this.store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
-    }
-    events.subscribe('StoreUpdated', (store) => {
-      this.store = store;
-      this.convertToStoreTables(store);
-      this.closedDay = store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
-      this.firstInit = true;
-    
-      this.freeTables = this.storeProvider.getFreeTables();
-      if(this.selectedTable){
-        let filter = store.tables.filter(table => {
-          return table.numberId == this.selectedTable.numberId;
-        })
-        if(filter && filter[0]){
-          this.selectedTable = filter[0];
-          if(!this.selectedTable.hasMovement){
-            this.searchingData = false;
-            this.selectedMovement = null;
+    this.storeProvider.storeSubject.subscribe((store) => {
+      if (store) {
+        this.store = store;
+        this.convertToStoreTables(store);
+        this.closedDay = store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
+        this.firstInit = true;
+        this.freeTables = this.storeProvider.getFreeTables();
+        if (this.selectedTable) {
+          let filter = store.tables.filter(table => {
+            return table.numberId == this.selectedTable.numberId;
+          })
+          if (filter && filter[0]) {
+            this.selectedTable = filter[0];
+            if (!this.selectedTable.hasMovement) {
+              this.searchingData = false;
+              this.selectedMovement = null;
+            }
           }
         }
+        this.userProvider.getWaiters(this.store.id).subscribe(res => {
+          this.waiters = res;
+        });
       }
-      this.userProvider.getWaiters(this.store.id).subscribe(res => {
-        this.waiters = res;
-      });
     });
 
     // get data from firebase
-    this.events.subscribe('LoadedAllTableMovements', (tableOpeningFamilyArray) => {
-      ;
+    this.tableMovementsProvider.tableSubject.subscribe((tableOpeningFamilyArray) => {
       this.tablesCollectionFamily = tableOpeningFamilyArray;
-      events.subscribe('foundNewMovement', (movements) => {
-      
-        this.tablesCollectionFamily = movements;
-        if (this.selectedTable) {
-          this.checkIfMovement();
-        }
-      });
+      if (this.selectedTable) {
+        this.checkIfMovement();
+      }
       this.settingProvider.checkBillingPermission(mercadoPago.store_id);
-    });
-  
+    })
+
+
     // TODO report by most sale item
   }
 
@@ -188,7 +169,7 @@ export class RestoActivityPage {
         this.generalProvider.getServerIncremental().then(incremental => {
           let date = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm:ss");
           let tables = this.storeProvider.getTables();
-          this.bookingProvider.changeTableTransaction(date, this.store, this.changeTableNum, this.selectedTable.numberId,incremental).then(res => {
+          this.bookingProvider.changeTableTransaction(date, this.store, this.changeTableNum, this.selectedTable.numberId, incremental).then(res => {
             //success
             this.changeTableHappyOutcome(tables, loader);
             console.log("exito");
@@ -263,68 +244,68 @@ export class RestoActivityPage {
     let table = this.selectedTable;
     let time = moment(date, "HH:mm").format('HH:mm');
     this.generalProvider.getServerIncremental().then(incremental => {
-        if(open){
-          this.storeProvider.tableBusyTransactionTrasaction(this.store,table.numberId,open).then(res => {
-            loader.dismiss();
-            let toast = this.toastCtrl.create({
-              message: 'Cambios Guardados!',
-              duration: 3000,
-              position: 'middle'
-            });
-            toast.present();
-            table.isBusy = true;
-          }, err => {
-            loader.dismiss();
-            Swal({
-              type: 'error',
-              title: 'No se pudo ocupar la mesa',
-              html: '' +
-                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-              showCancelButton: false,
-              showConfirmButton: false,
-            });
-            let btn3 = document.getElementById("btnGiveOptionsAccept");
-            btn3.addEventListener("click", (e: Event) => {
-              Swal.close();
-            });
+      if (open) {
+        this.storeProvider.tableBusyTransactionTrasaction(this.store, table.numberId, open).then(res => {
+          loader.dismiss();
+          let toast = this.toastCtrl.create({
+            message: 'Cambios Guardados!',
+            duration: 3000,
+            position: 'middle'
           });
-        }else{
-          let day = null;
-          if(this.selectedMovement!=null){
-            day = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm").format('YYYY-MM-DD HH:mm')
-          }
-          this.storeProvider.tableBusyTransactionTrasaction(this.store,table.numberId,open).then(res => {
-            loader.dismiss();
-            let toast = this.toastCtrl.create({
-              message: 'Cambios Guardados!',
-              duration: 3000,
-              position: 'middle'
-            });
-            if (this.selectedMovement) {
-              for (let to of this.selectedMovement.tableOpeningsDetails) {
-                this.cancelPendingOrders(to);
-                this.tableMovementsProvider.closeTableOpening(to, this.store, this.selectedMovement,incremental);
-              }
-            }
-            toast.present();
-            table.isBusy = false;
-            this.selectedMovement = null;
-          }, err => {
-            loader.dismiss();
-            Swal({
-              type: 'error',
-              title: 'No se pudo liberar la mesa',
-              html: '' +
-                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-              showCancelButton: false,
-              showConfirmButton: false,
-            });
-            let btn3 = document.getElementById("btnGiveOptionsAccept");
-            btn3.addEventListener("click", (e: Event) => {
-              Swal.close();
-            });
-          })
+          toast.present();
+          table.isBusy = true;
+        }, err => {
+          loader.dismiss();
+          Swal({
+            type: 'error',
+            title: 'No se pudo ocupar la mesa',
+            html: '' +
+              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+            showCancelButton: false,
+            showConfirmButton: false,
+          });
+          let btn3 = document.getElementById("btnGiveOptionsAccept");
+          btn3.addEventListener("click", (e: Event) => {
+            Swal.close();
+          });
+        });
+      } else {
+        let day = null;
+        if (this.selectedMovement != null) {
+          day = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm").format('YYYY-MM-DD HH:mm')
         }
+        this.storeProvider.tableBusyTransactionTrasaction(this.store, table.numberId, open).then(res => {
+          loader.dismiss();
+          let toast = this.toastCtrl.create({
+            message: 'Cambios Guardados!',
+            duration: 3000,
+            position: 'middle'
+          });
+          if (this.selectedMovement) {
+            for (let to of this.selectedMovement.tableOpeningsDetails) {
+              this.cancelPendingOrders(to);
+              this.tableMovementsProvider.closeTableOpening(to, this.store, this.selectedMovement, incremental);
+            }
+          }
+          toast.present();
+          table.isBusy = false;
+          this.selectedMovement = null;
+        }, err => {
+          loader.dismiss();
+          Swal({
+            type: 'error',
+            title: 'No se pudo liberar la mesa',
+            html: '' +
+              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+            showCancelButton: false,
+            showConfirmButton: false,
+          });
+          let btn3 = document.getElementById("btnGiveOptionsAccept");
+          btn3.addEventListener("click", (e: Event) => {
+            Swal.close();
+          });
+        })
+      }
     });
   }
 
@@ -400,25 +381,25 @@ export class RestoActivityPage {
       this.checkIfMovement();
     }
   }
+
   checkIfMovement() {
-    if(this.selectedTable.hasMovement){
+    if (this.selectedTable.hasMovement) {
       this.searchingData = true;
-    }else{
+    } else {
       this.searchingData = false;
     }
-    if (this.tablesCollectionFamily && this.tablesCollectionFamily.length>0) {
+    if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
       let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
       mov.sort(function(a, b) {
-        if (a.createdAt < b.createdAt) {
+        if (a.createdAt > b.createdAt) {
           return -1;
         }
-        if (a.createdAt > b.createdAt) {
+        if (a.createdAt < b.createdAt) {
           return 1;
         }
         return 0;
       });
       return this.generalProvider.getServerIncremental().then(incremental => {
-        ;
         if (mov && mov[0] && !mov[0].closed) {
           this.selectedMovement = mov[0];
           this.searchingData = false;
@@ -428,11 +409,10 @@ export class RestoActivityPage {
             this.storeProvider.updateTableNotification(this.store, this.selectedMovement.tableNumberId, incremental);
           }
           this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
-            ;
             this.selectedMovement = family;
+            this.searchingData = false;
             this.calculateTotalOrders();
             this.loadingOrders = false;
-            // this.nav.setRoot(OrderPage, { 'order': data.order });
             if (this.selectedMovement && this.selectedTable && this.selectedMovement.tableNumberId != this.selectedTable.numberId) {
               this.checkIfMovement();
             }
@@ -461,6 +441,7 @@ export class RestoActivityPage {
             this.storeProvider.updateTableNotification(this.store, this.selectedTable.numberId, incremental);
           }
           this.selectedMovement = null;
+          this.searchingData = false;
         }
       });
     }
@@ -478,7 +459,6 @@ export class RestoActivityPage {
   }
 
   async viewMovement() {
-
     let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: this.selectedMovement });
     modal.onDidDismiss(data => {
       if (data != null) {
@@ -507,7 +487,7 @@ export class RestoActivityPage {
     this.nav.push(OrderPage, { order: order });
   }
 
-  openMenu(){
+  openMenu() {
     this.menu.open();
   }
 }
