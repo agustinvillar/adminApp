@@ -53,6 +53,7 @@ export class OrderPage {
   orderStatus: Enums.orderStatus;
   closed: boolean;
   dragulaGroup: Group;
+  cancelMotive: string;
   badgeTa: number = 0;
   badgeTo: number = 0;
   badgeBook: number = 0;
@@ -74,8 +75,15 @@ export class OrderPage {
       this.pinMenu = value;
     });
     this.taChange = false;
-    this.store = this.storeProvider.getCurrent();
-
+    this.store = this.storeProvider.getCurrent();    
+    this.filteredOrderListPend = new Array<Order>();
+    this.filteredOrderListPron = new Array<Order>();
+    this.filteredOrderListPrep = new Array<Order>();
+    this.filteredOrderListServ = new Array<Order>();
+    this.filteredOrderListCanc = new Array<Order>();
+    this.filteredOrderListAcept = new Array<Order>();
+    this.filteredOrderListServTA = new Array<Order>();
+    this.filteredOrderListCancTA = new Array<Order>();
     this.order = this.navParams.get('order');
     this.orderType = Enums.orderType.Mesa;
     this.closed = false;
@@ -123,9 +131,28 @@ export class OrderPage {
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "Canc") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId);
-          this.emptyCanc = false;
-          this.emptyPrep = value.source.children.length == 0;
+          swal({
+            title:'Ingrese un motivo para la cancelación',
+            input:'textarea',
+            allowEnterKey: false,
+            allowEscapeKey: false,
+            inputAttributes:{
+              maxLength: '100'
+            },
+            inputValidator: (value) =>{
+              if(!value){
+                return 'Debe ingresar un motivo'
+              }
+            }
+          }).then(res =>{
+            console.log('ressss', res);
+            if(!res.dismiss){
+              this.orderProvider.updateCancelMotive(id,res.value,inc,userId);
+              this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId, res.value);
+              this.emptyCanc = false;
+              this.emptyPrep = value.source.children.length == 0;
+            }
+          })
         }
         if (value.target.id == "Pron") {
           this.orderProvider.updateStatus(id, Enums.orderStatus.Pronto, inc, userId);

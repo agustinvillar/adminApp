@@ -352,7 +352,7 @@
     <div *ngIf="!this.isOpen">
       <ion-spinner></ion-spinner>Abriendo resto...
     </div>
-    <div class="searchingTable && selectedTable && selectedTable.hasMovement" *ngIf="searchingData">
+    <div class="searchingTable" *ngIf="searchingData && selectedTable && selectedTable.hasMovement">
       <h2>Actualizando...</h2>
       <ion-spinner name="crescent"></ion-spinner>
   </div>

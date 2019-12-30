@@ -72,19 +72,21 @@ export class BookingPage {
     this.resetBadge();
     if(booking.manualBooking){
       let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking});
-      modal.present();
+      modal.present().then(() => {
+        loading.dismiss();
+      });
     }
     else{
-      this.userProvider.getCustomer(booking.userId).take(1).subscribe( user => {
-        if(user.bookingAmount >1){
-          if(user.bookingNotAssisted){
+      this.userProvider.getCustomer(booking.userId).take(1).subscribe(user => {
+        if(user.bookingAmount >1) {
+          if(user.bookingNotAssisted) {
             user.bookingShowUpPercent =  100 -(user.bookingNotAssisted * 100 /user.bookingAmount);
           }else{
             user.bookingShowUpPercent = 100;
           }
         }
         let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking, percent: user.bookingShowUpPercent});
-        modal.present().then(a =>{
+        modal.present().then(() => {
           loading.dismiss();
         });
       });
