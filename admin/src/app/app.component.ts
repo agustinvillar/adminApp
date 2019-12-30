@@ -197,6 +197,13 @@ export class MyApp {
     public menu: MenuController
 ) {
 
+    //Closes the resto if window browser is closed
+    window.onbeforeunload = () => {
+      const store = this.storeProvider.getCurrent();
+      if (store)
+        this.storeProvider.setAvailability(false);
+    }
+
       this.mainmenus = [
         {
           title: 'Administrador',
@@ -530,10 +537,11 @@ export class MyApp {
 
   // logout
   logout() {
+    this.events.unsubscribe('StoreUpdated');
+    this.events.unsubscribe('GotStore');
+    this.storeProvider.setAvailability(false);
     this.userProvider.logout();
-
     this.nav.setRoot(LoginPage);
-    window.location.reload();
   }
   turnSound(value){
     this.user.activeSound = value;

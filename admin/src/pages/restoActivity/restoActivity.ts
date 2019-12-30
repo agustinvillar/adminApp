@@ -58,6 +58,7 @@ export class RestoActivityPage {
   closedDay: boolean;
   searchingData: boolean;
   hasActivity: boolean = true;
+  isOpen : boolean = true;
 
   numberTableOpening: number = 9;
   numberTakeAway: number = 2;
@@ -96,8 +97,10 @@ export class RestoActivityPage {
       this.events.unsubscribe('GotStore');
       this.store = store;
       this.convertToStoreTables(store);
+      this.isOpen = store.availability;
       if (this.store) {
         this.closedDay = this.store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
+        this.checkAvailabilityStore();
       }
     });
     this.store = this.storeProvider.getCurrent();
@@ -129,6 +132,8 @@ export class RestoActivityPage {
       this.userProvider.getWaiters(this.store.id).subscribe(res => {
         this.waiters = res;
       });
+      if (this.store && !this.store.availability)
+        this.checkAvailabilityStore();
     });
 
     // get data from firebase
@@ -148,6 +153,17 @@ export class RestoActivityPage {
     // TODO report by most sale item
   }
 
+  ionViewDidEnter() {
+    if (this.store && !this.store.availability) 
+     this.checkAvailabilityStore();
+  }
+  checkAvailabilityStore(){
+    this.storeProvider.setAvailability(true).then(store => {
+      this.isOpen = store.availability;
+    }).catch(error => {
+      this.isOpen = false;
+    });
+  }
   convertToStoreTables(store) {
     let newArray = [];
     if (store.tables) {

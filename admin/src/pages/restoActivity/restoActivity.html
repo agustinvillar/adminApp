@@ -346,8 +346,11 @@
 
     </div>
     </div>
-    <div  *ngIf="!closedDay">
-        <h2>El resto esta cerrado!</h2>
+    <div *ngIf="!closedDay">
+      <h2>El resto esta cerrado!</h2>
+    </div>
+    <div *ngIf="!this.isOpen">
+      <ion-spinner></ion-spinner>Abriendo resto...
     </div>
     <div class="searchingTable && selectedTable && selectedTable.hasMovement" *ngIf="searchingData">
       <h2>Actualizando...</h2>
