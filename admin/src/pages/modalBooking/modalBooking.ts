@@ -123,7 +123,7 @@ export class ModalBookingPage {
 
   // change status to preparando
   eraseBooking() {
-    this.bookingProvider.deleteBooking(this.booking.id);
+    this.booking.bookingState = "eliminadaR";
     this.dismiss();
   }
 
