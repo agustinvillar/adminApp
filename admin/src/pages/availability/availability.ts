@@ -46,6 +46,9 @@ export class AvailabilityPage {
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
+    moment.locale('es-ES',{
+      monthsShort:'Ene_Feb_Mar_Abr_Mar_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
+  });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.resto = this.storeProvider.getCurrent();
     this.storeProvider.get(this.resto.id).subscribe(res => {
