@@ -58,7 +58,6 @@ export class RestoActivityPage {
   closedDay: boolean;
   searchingData: boolean;
   hasActivity: boolean = true;
-  isOpen : boolean = true;
 
   numberTableOpening: number = 9;
   numberTakeAway: number = 2;
@@ -130,16 +129,17 @@ export class RestoActivityPage {
     // TODO report by most sale item
   }
 
-  ionViewDidEnter() {
-    if (this.store && !this.store.availability) 
-     this.checkAvailabilityStore();
+  ionViewDidEnter(){
+    this.checkAvailabilityStore();
   }
-  checkAvailabilityStore(){
-    this.storeProvider.setAvailability(true).then(store => {
-      this.isOpen = store.availability;
-    }).catch(error => {
-      this.isOpen = false;
-    });
+  checkAvailabilityStore() {
+    if (this.store && !this.store.availability) {
+      this.storeProvider.setAvailability(true).then(store => {
+        this.storeProvider.getCurrent().availability = store.availability;
+      }).catch(error => {
+        this.storeProvider.getCurrent().availability = false;
+      });
+    }
   }
   convertToStoreTables(store) {
     let newArray = [];

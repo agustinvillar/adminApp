@@ -198,11 +198,11 @@ export class MyApp {
 ) {
 
     //Closes the resto if window browser is closed
-    window.onbeforeunload = () => {
-      const store = this.storeProvider.getCurrent();
-      if (store)
-        this.storeProvider.setAvailability(false);
-    }
+    window.addEventListener("beforeunload", (e: Event) => {
+      this.storeProvider.setAvailability(false);
+      (e || window.event).returnValue = null;
+      return null;
+    });
 
       this.mainmenus = [
         {
@@ -252,6 +252,10 @@ export class MyApp {
       ];
     platform.ready().then(() => {
       
+      this.storeProvider.avaibilitySubscription = this.storeProvider.storeSubject.subscribe(store => {
+        if (store && !store.availability)
+          this.storeProvider.setAvailability(true);
+      });
 
       this.firstLoad = true;
       statusBar.styleDefault();
@@ -537,8 +541,7 @@ export class MyApp {
 
   // logout
   logout() {
-    this.events.unsubscribe('StoreUpdated');
-    this.events.unsubscribe('GotStore');
+    this.storeProvider.avaibilitySubscription.unsubscribe();
     this.storeProvider.setAvailability(false);
     this.userProvider.logout();
     this.nav.setRoot(LoginPage);
