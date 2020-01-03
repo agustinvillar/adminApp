@@ -90,7 +90,6 @@ export class ModalTimePage {
     let controls = this.timeForm.controls;
     let flag = false;
     for (let day of this.restaurant.daysSchedule) {
-      let i = this.commonCodeProvider.getDaysArrayPos(day.name)
       if (!controls[day.name + "Open24Hours"].value) {
         if (controls[day.name + "Open"].value) {
           flag = true;
@@ -106,10 +105,10 @@ export class ModalTimePage {
           if (this.timeForm.controls[day.name + "FirstCloses"].value == this.timeForm.controls[day.name + "FirstOpen"].value) {
             throw 'El horario de cierre del ' + day.name + ' no puede ser igual al horario de apertura';
           }
-          if (this.restaurant.daysSchedule[i].secondShift) {
-              if ((!this.timeForm.controls[day.name + "SecondOpen"].value || !this.timeForm.controls[day.name + "SecondCloses"].value)) {
-                throw 'Marco un segundo horario para el ' + day.name + ' pero no completo sus horarios';
-              }
+          if (day.secondShift) {
+            if ((!this.timeForm.controls[day.name + "SecondOpen"].value || !this.timeForm.controls[day.name + "SecondCloses"].value)) {
+              throw 'Marco un segundo horario para el ' + day.name + ' pero no completo sus horarios';
+            }
             if (!this.timeForm.controls[day.name + "SecondOpen"].valid) {
               throw 'El segundo horario de apertura del ' + day.name + ' no es valido';
             }
@@ -122,21 +121,21 @@ export class ModalTimePage {
             if (!this.validateDates(this.timeForm.controls[day.name + "FirstOpen"].value, this.timeForm.controls[day.name + "FirstCloses"].value, this.timeForm.controls[day.name + "SecondOpen"].value, this.timeForm.controls[day.name + "SecondCloses"].value, this.timeForm.controls[day.name + "Open24Hours"].value)) {
               throw 'El segundo horario no puede interponerse con el primero';
             }
-            this.restaurant.daysSchedule[i].secondOpen = this.timeForm.controls[day.name + "SecondOpen"].value;
-            this.restaurant.daysSchedule[i].secondCloses = this.timeForm.controls[day.name + "SecondCloses"].value;
+            day.secondOpen = this.timeForm.controls[day.name + "SecondOpen"].value;
+            day.secondCloses = this.timeForm.controls[day.name + "SecondCloses"].value;
           }
-          this.restaurant.daysSchedule[i].open = true;
-          this.restaurant.daysSchedule[i].open24Hours = false;
-          this.restaurant.daysSchedule[i].firstOpen = this.timeForm.controls[day.name + "FirstOpen"].value;
-          this.restaurant.daysSchedule[i].firstCloses = this.timeForm.controls[day.name + "FirstCloses"].value;
+          day.open = true;
+          day.open24Hours = false;
+          day.firstOpen = this.timeForm.controls[day.name + "FirstOpen"].value;
+          day.firstCloses = this.timeForm.controls[day.name + "FirstCloses"].value;
         }
       } else {
         flag = true;
-        this.restaurant.daysSchedule[i].open = true;
-        this.restaurant.daysSchedule[i].secondShift = false;
-        this.restaurant.daysSchedule[i].open24Hours = this.timeForm.controls[day.name + "Open24Hours"].value;
+        day.open = true;
+        day.secondShift = false;
+        day.open24Hours = this.timeForm.controls[day.name + "Open24Hours"].value;
       }
-      console.log( this.restaurant.daysSchedule);
+      console.log(this.restaurant.daysSchedule);
     }
     if (!flag) {
       throw 'Debe marcar algun dia como abierto';
@@ -147,25 +146,8 @@ export class ModalTimePage {
     let controls = this.timeForm.controls;
     let flag = false;
     for (let day of this.restaurant.daysSchedule) {
-      let i = this.commonCodeProvider.getDaysArrayPos(day.name)
       if (controls[day.name + "Open"].value) {
-        if (this.restaurant.daysSchedule[i].secondShift) {
-          if (controls[day.name + "bookingMinTime"].value && !((controls[day.name + "bookingMinTime"].value >= this.restaurant.daysSchedule[i].secondOpen && controls[day.name + "bookingMinTime"].value < this.restaurant.daysSchedule[i].secondCloses) || (controls[day.name + "bookingMinTime"].value >= this.restaurant.daysSchedule[i].firstOpen && controls[day.name + "bookingMinTime"].value < this.restaurant.daysSchedule[i].firstCloses))) {
-            throw 'El horario minimo de reserva debe estar comprendido en alguno de los dos horarios especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses + " o " + day.secondOpen + " y " + day.secondCloses;
-          }
-          if (controls[day.name + "bookingMaxTime"].value && !((controls[day.name + "bookingMaxTime"].value > this.restaurant.daysSchedule[i].secondOpen && controls[day.name + "bookingMaxTime"].value <= this.restaurant.daysSchedule[i].secondCloses) || (controls[day.name + "bookingMaxTime"].value > this.restaurant.daysSchedule[i].firstOpen && controls[day.name + "bookingMaxTime"].value <= this.restaurant.daysSchedule[i].firstCloses))) {
-            throw 'El horario maximo de reserva debe estar comprendido en alguno de los dos horarios especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses + " o " + day.secondOpen + " y " + day.secondCloses;
-          }
-
-        } else if (!this.restaurant.daysSchedule[i].open24Hours) {
-          if (controls[day.name + "bookingMinTime"].value && !(controls[day.name + "bookingMinTime"].value >= this.restaurant.daysSchedule[i].firstOpen && controls[day.name + "bookingMinTime"].value < this.restaurant.daysSchedule[i].firstCloses)) {
-            throw 'El horario minimo de reserva debe estar comprendido en el horario especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses;
-          }
-          if (controls[day.name + "bookingMaxTime"].value && !(controls[day.name + "bookingMaxTime"].value > this.restaurant.daysSchedule[i].firstOpen && controls[day.name + "bookingMaxTime"].value <= this.restaurant.daysSchedule[i].firstCloses)) {
-            throw 'El horario maximo de reserva debe estar comprendido en el horario especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses;
-          }
-
-        } else if (controls[day.name + "bookingMinTime"].value || controls[day.name + "bookingMaxTime"].value) {
+        if (controls[day.name + "bookingMinTime"].value || controls[day.name + "bookingMaxTime"].value) {
           if (!controls[day.name + "bookingMinTime"].value || !controls[day.name + "bookingMaxTime"].value) {
             throw 'Debe completar todos los campos o dejarlos vacios.';
           }
@@ -175,21 +157,44 @@ export class ModalTimePage {
           if (!this.timeForm.controls[day.name + "bookingMaxTime"].valid) {
             throw 'El horario maximo del ' + day.name + ' no es valido';
           }
-          if (controls[day.name + "bookingMinTime"].value == controls[day.name + "bookingMaxTime"].value) {
-            throw 'Los horarios para el ' + day.name + ' no pueden ser iguales';
+          let now = moment().format('YYYY-MM-DD');
+          let valueMin = moment(now +' '+ controls[day.name + "bookingMinTime"].value, 'YYYY-MM-DD HH:mm');
+          let valueMax = moment(now +' '+ controls[day.name + "bookingMaxTime"].value, 'YYYY-MM-DD HH:mm');
+          let firstOpen = moment(now +' '+ day.firstOpen, 'YYYY-MM-DD HH:mm');
+          let firstCloses = moment(now +' '+ day.firstCloses, 'YYYY-MM-DD HH:mm');
+          if (firstCloses < firstOpen) {
+            firstCloses.add(1, 'days');
           }
-          if (!this.restaurant.stay) {
-            throw 'Debe marcar una estadia promedio en mesa antes de poder definir horarios';
-          }
-          if (Math.abs(moment(controls[day.name + "bookingMinTime"].value, 'HH:mm').diff(moment(controls[day.name + "bookingMaxTime"].value, 'HH:mm'), 'minutes')) < this.restaurant.stay) {
-            throw 'La diferencia entre los horarios para el ' + day.name + ' tiene que ser mayor a la estadia promedio en mesa';
-          }
+            if (day.secondShift) {
+              let secondOpen = moment(day.secondOpen);
+              let secondCloses = moment(day.secondCloses);
+              if (secondCloses < secondOpen) {
+                secondCloses.add(1, 'days');
+              }
+              if ((valueMin < firstOpen && valueMin < secondOpen) || (valueMax > secondOpen && valueMax > firstOpen)) {
+                throw 'El horario minimo de reserva debe estar comprendido en alguno de los dos horarios especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses + " o " + day.secondOpen + " y " + day.secondCloses;
+              }
+            } else if (!day.open24Hours) {
+              if (valueMin < firstOpen) {
+                throw 'El horario minimo de reserva debe estar comprendido en alguno de los dos horarios especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses;
+              }
+              if (controls[day.name + "bookingMinTime"].value == controls[day.name + "bookingMaxTime"].value) {
+                throw 'Los horarios para el ' + day.name + ' no pueden ser iguales';
+              }
+              if (!this.restaurant.stay) {
+                throw 'Debe marcar una estadia promedio en mesa antes de poder definir horarios';
+              }
+              if (Math.abs(moment(controls[day.name + "bookingMinTime"].value, 'HH:mm').diff(moment(controls[day.name + "bookingMaxTime"].value, 'HH:mm'), 'minutes')) < this.restaurant.stay) {
+                throw 'La diferencia entre los horarios para el ' + day.name + ' tiene que ser mayor a la estadia promedio en mesa';
+              }
+
+            }
         }
-        this.restaurant.daysSchedule[i].tableOfTwoQty = this.timeForm.controls[day.name + "tableOfTwoQty"].value;
-        this.restaurant.daysSchedule[i].tableOfFourQty = this.timeForm.controls[day.name + "tableOfFourQty"].value;
-        this.restaurant.daysSchedule[i].disableBookings = this.timeForm.controls[day.name + "disableBookings"].value;
-        this.restaurant.daysSchedule[i].bookingMinTime = this.timeForm.controls[day.name + "bookingMinTime"].value;
-        this.restaurant.daysSchedule[i].bookingMaxTime = this.timeForm.controls[day.name + "bookingMaxTime"].value;
+        day.tableOfTwoQty = this.timeForm.controls[day.name + "tableOfTwoQty"].value;
+        day.tableOfFourQty = this.timeForm.controls[day.name + "tableOfFourQty"].value;
+        day.disableBookings = this.timeForm.controls[day.name + "disableBookings"].value;
+        day.bookingMinTime = this.timeForm.controls[day.name + "bookingMinTime"].value;
+        day.bookingMaxTime = this.timeForm.controls[day.name + "bookingMaxTime"].value;
       }
     }
   }
