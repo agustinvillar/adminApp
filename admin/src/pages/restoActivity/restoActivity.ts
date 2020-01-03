@@ -129,6 +129,18 @@ export class RestoActivityPage {
     // TODO report by most sale item
   }
 
+  ionViewDidEnter(){
+    this.checkAvailabilityStore();
+  }
+  checkAvailabilityStore() {
+    if (this.store && !this.store.availability) {
+      this.storeProvider.setAvailability(true).then(store => {
+        this.storeProvider.getCurrent().availability = store.availability;
+      }).catch(error => {
+        this.storeProvider.getCurrent().availability = false;
+      });
+    }
+  }
   convertToStoreTables(store) {
     let newArray = [];
     if (store.tables) {

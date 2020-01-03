@@ -1,3 +1,6 @@
+import { HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
+import { API } from './../../app/app.module';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { AlertController, Events } from 'ionic-angular';
@@ -19,7 +22,7 @@ import { LogProvider } from '../log/log';
 import { UserProvider } from '../user/user';
 import * as Enums from '../../app/enums';
 import { User } from '../../models/user';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subscription } from 'rxjs';
 
 /*
   Generated class for the StoreProvider provider.
@@ -32,6 +35,7 @@ export class StoreProvider {
   private storeId: string;
   private storesCollection: AngularFirestoreCollection<Store>;
   private currentStore: Store;
+  public avaibilitySubscription : Subscription;
   tableSubject: BehaviorSubject<Array<Table>> = new BehaviorSubject<Array<Table>>([]);
   storeSubject: BehaviorSubject<Store> = new BehaviorSubject<Store>(null);;
   private reasonsCollection: AngularFirestoreCollection<RestoCloseReasons>;
@@ -49,7 +53,7 @@ export class StoreProvider {
 
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider, public alertCtrl: AlertController,
     public events: Events, public bookingProvider: BookingProvider, public generalProvider: GeneralProvider,
-    public logProvider: LogProvider) {
+    public logProvider: LogProvider, private http : HttpClient) {
     this.storesCollection = afs.collection<Store>('stores');
     this.stores = this.storesCollection.valueChanges();
     this.store = this.getCurrent();
@@ -908,5 +912,23 @@ export class StoreProvider {
       }
     }
     return _daysConfig;
+  }
+
+  setAvailability(available: boolean) {
+    return new Promise<any>((resolve, reject) => {
+      if (!this.currentStore)
+        return reject();
+      const storeId = this.currentStore.id;
+      const url = API.Url + 'api/Store/Available';
+      const body = { StoreId: storeId, Available: available };
+      const options = { headers: new HttpHeaders().append('content-type', 'application/json') };
+      this.http.post(url, body, options).subscribe(res => {
+        return resolve(res);
+      }, error => {
+        if (error.status == 200)
+          return resolve(error);
+        return reject(error);
+      });
+    });
   }
 }
