@@ -387,8 +387,8 @@ export class RestoActivityPage {
     if (this.tablesCollectionFamily && this.tablesCollectionFamily.length>0) {
       let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
       mov.sort(function(a, b) {
-        if (a.createdAt < b.createdAt) { return -1; }
-        if (a.createdAt > b.createdAt) { return 1; }
+        if (a.openedAt < b.openedAt) { return -1; }
+        if (a.openedAt > b.openedAt) { return 1; }
         return 0;
       });
       return this.generalProvider.getServerIncremental().then(incremental => {
