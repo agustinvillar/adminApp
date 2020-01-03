@@ -17,6 +17,8 @@ import { LogProvider } from '../../providers/log/log';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
+import { AngularFirestore } from 'angularfire2/firestore';
+import { TakeAwayOpening } from '../../models/takeAwayOpening';
 
 
 /*
@@ -62,14 +64,15 @@ export class OrderPage {
   orderSubscription:Subscription;
   badgesSubscription:Subscription;
   dragulaSubscription:Subscription;
+  takeAway: any = [];
   store: Store;
-
+  takeAwayOpening: Array<TakeAwayOpening>;
   constructor(public modalCtrl: ModalController, public navParams: NavParams, private dragulaService: DragulaService, 
     public orderProvider: OrderProvider, public tableOpeningProvider: TableMovementsProvider, public events: Events,
     public notificationBadgesProvider: NotificationBadgesProvider, public settingProvider: SettingProvider, 
     public generalProvider: GeneralProvider, public menu: MenuController, public userProvider: UserProvider,
     private paymentProvider: PaymentProvider,public loadingCtrl: LoadingController, public logProvider: LogProvider, 
-    public storeProvider: StoreProvider) {    
+    public storeProvider: StoreProvider, public afs: AngularFirestore) {    
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -108,6 +111,9 @@ export class OrderPage {
     this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
+  getCurrentTA(tableOpeningId){
+    return this.afs.collection<TakeAwayOpening>('takeAwayOpenings', ref=> ref.where('id', '==', tableOpeningId)).valueChanges();
+  }
   initDragula() {      
     let loader = null;
     this.dragulaSubscription = this.dragulaService.dropModel().subscribe((value) => {
@@ -279,7 +285,17 @@ export class OrderPage {
   
   generateSortedOrderListsTakeAway() {
     let orderType = Enums.orderType.TakeAway;
-    this.filteredOrderListPend = this.filterColumns(Enums.orderStatus.Pendiente, orderType, true);    
+    this.filteredOrderListPend = this.filterColumns(Enums.orderStatus.Pendiente, orderType, true);  
+    console.log('pend', this.filteredOrderListPend);
+    for(let i=0; i<this.filteredOrderListPend.length; i++){
+      this.getCurrentTA(this.filteredOrderListPend[i].tableOpeningId).subscribe(res =>{
+        this.takeAwayOpening = res;
+        this.takeAway.push({
+          TableOpeningId: this.takeAwayOpening[0].id,
+          Observations: this.takeAwayOpening[0].observations
+        });
+     });
+   }
     this.filteredOrderListPrep = this.filterColumns(Enums.orderStatus.Aceptado, orderType, true);    
     this.filteredOrderListPron = this.filterColumns(Enums.orderStatus.Pronto, orderType, true);    
     this.filteredOrderListAcept = this.filterColumns(Enums.orderStatus.Aceptado, orderType, true);    
