@@ -310,9 +310,6 @@ export class RestoActivityPage {
   }
 
   cancelPendingOrders(to) {
-    to.orders = [];
-    //  this.orderProvider.getOrdersForTable(this.tableOpened).then(res => {
-    //  });
     for (let order of to.orders) {
       if (order.status != "servido") {
         this.generalProvider.getServerIncremental().then(inc => {
