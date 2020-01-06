@@ -19,6 +19,8 @@ import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
+import { TableOpening } from '../../models/tableOpening';
+import { Bookings } from '../../models/bookings';
 
 
 /*
@@ -65,8 +67,12 @@ export class OrderPage {
   badgesSubscription:Subscription;
   dragulaSubscription:Subscription;
   takeAway: any = [];
+  tableOp: any = [];
+  book: any = [];
   store: Store;
   takeAwayOpening: Array<TakeAwayOpening>;
+  tableOpening: Array<TableOpening>;
+  booking: Array<Bookings>;
   constructor(public modalCtrl: ModalController, public navParams: NavParams, private dragulaService: DragulaService, 
     public orderProvider: OrderProvider, public tableOpeningProvider: TableMovementsProvider, public events: Events,
     public notificationBadgesProvider: NotificationBadgesProvider, public settingProvider: SettingProvider, 
@@ -114,6 +120,15 @@ export class OrderPage {
   getCurrentTA(tableOpeningId){
     return this.afs.collection<TakeAwayOpening>('takeAwayOpenings', ref=> ref.where('id', '==', tableOpeningId)).valueChanges();
   }
+
+  getCurrentTO(id){
+    return this.afs.collection<TableOpening>('tableOpenings', ref => ref.where('id', '==', id)).valueChanges();
+  }
+
+  getCurrentBO(bookingNumber){
+    return this.afs.collection<Bookings>('bookings', ref => ref.where('bookingNumber', '==', bookingNumber)).valueChanges();
+  }
+
   initDragula() {      
     let loader = null;
     this.dragulaSubscription = this.dragulaService.dropModel().subscribe((value) => {
@@ -286,7 +301,6 @@ export class OrderPage {
   generateSortedOrderListsTakeAway() {
     let orderType = Enums.orderType.TakeAway;
     this.filteredOrderListPend = this.filterColumns(Enums.orderStatus.Pendiente, orderType, true);  
-    console.log('pend', this.filteredOrderListPend);
     for(let i=0; i<this.filteredOrderListPend.length; i++){
       this.getCurrentTA(this.filteredOrderListPend[i].tableOpeningId).subscribe(res =>{
         this.takeAwayOpening = res;
@@ -305,6 +319,15 @@ export class OrderPage {
   generateSortedOrderListsResto() {
     let orderType = Enums.orderType.Mesa;
     this.filteredOrderListPend = this.filterColumns(Enums.orderStatus.Pendiente, orderType);
+    for(let i=0; i<this.filteredOrderListPend.length; i++){
+      this.getCurrentTO(this.filteredOrderListPend[i].tableOpeningId).subscribe(res =>{
+        this.tableOpening = res;
+        this.tableOp.push({
+          TableOpeningId: this.tableOpening[0].id,
+          Observations: this.tableOpening[0].bookingObservations
+        });
+     });
+   }
     this.filteredOrderListPrep = this.filterColumns(Enums.orderStatus.Preparando, orderType);
     this.filteredOrderListServ = this.filterColumns(Enums.orderStatus.Servido, orderType);
     this.filteredOrderListCanc = this.filterColumns(Enums.orderStatus.Cancelado, orderType);
@@ -312,6 +335,19 @@ export class OrderPage {
   generateSortedOrderListsBookings() {
     let orderType = Enums.orderType.Reserva;
     this.filteredOrderListPend = this.filterColumns(Enums.orderStatus.Pendiente, orderType, true);
+    console.log('pendbook', this.filteredOrderListPend);
+    for(let i=0; i<this.filteredOrderListPend.length; i++){
+      let pendBook: any = this.filteredOrderListPend[i];
+      this.getCurrentBO(pendBook.bookingId).subscribe(res =>{
+        this.booking = res;
+        console.log('boookkekekekek', this.booking);
+        this.book.push({
+          TableOpeningId: this.booking[0].bookingNumber ,
+          Observations: this.booking[0].bookingObservations
+        });
+        console.log('book', this.book);
+     });
+   }
     this.filteredOrderListPrep = this.filterColumns(Enums.orderStatus.Preparando, orderType, true);
     this.filteredOrderListServ = this.filterColumns(Enums.orderStatus.Servido, orderType);
     this.filteredOrderListCanc = this.filterColumns(Enums.orderStatus.Cancelado, orderType);

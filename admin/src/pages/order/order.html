@@ -106,6 +106,20 @@
                                   </span>
                                 </ion-item>
                                 </div>
+                                <div *ngFor="let to of tableOp; let i=index">
+                                  <ion-item *ngIf="(order.tableOpeningId == to.TableOpeningId) && to.Observations != '' && i<1">
+                                    <span class="pull-left" ion-text color="primary" style="font-size: 12px;">
+                                      Orden con Comentario!
+                                    </span>
+                                  </ion-item>
+                                </div>
+                                <div *ngFor="let bo of booking; let i=index">
+                                  <ion-item *ngIf="(order.bookingId == bo.TableOpeningId) && to.Observations != '' && i<1">
+                                    <span class="pull-left" ion-text color="primary" style="font-size: 12px;">
+                                      Orden con Comentario!
+                                    </span>
+                                  </ion-item>
+                                </div>
                               </div>
                               <div class="light-bg padding-xs">
                                 <span class="pull-left">TOTAL</span>
