@@ -147,7 +147,6 @@ export class ModalmanualbookingPage {
         this.selectedDate = date;
         this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
         this.getHoursFromDataBase();
-
       } else {
         this.selectedDate = null;
         this.displayedDate = "";
@@ -158,25 +157,24 @@ export class ModalmanualbookingPage {
   }
 
   getHoursFromDataBase() {
-    this.bookingHours = [];
-    let momentEnd;
+    this.bookingHours = [];    
     if (this.selectedDate == null) {
       this.bookingListFlag = false;
       this.hourText = "Seleccione un día para ver horarios";
     } else {
-      let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
-      let evaluateTime;
+      let momentEnd;
+      let day = this.selectedDate.string;
       for (let int of this.store.intervalsArray) {
         momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm")
         if (this.storeProvider.getAvailableIntervals(day, int.hour, momentEnd, this.store, this.customerNumber)) {
           this.bookingHours.push(int.hour);
         }
-      }
+      }      
       this.bookingListFlag = true;
-    }
-    if (this.bookingHours.length == 0) {
-      this.bookingListFlag = false;
-      this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
+      if (this.bookingHours.length == 0) {
+        this.bookingListFlag = false;
+        this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
+      }
     }
   }
 

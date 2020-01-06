@@ -110,61 +110,42 @@ export class RestoActivityPage {
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
-
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
     });
-    this.events.subscribe('GotStore', store => {
-      this.events.unsubscribe('GotStore');
-      this.store = store;
-      this.convertToStoreTables(store);
-      if (this.store) {
-        this.closedDay = this.store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
-      }
-    });
-    this.store = this.storeProvider.getCurrent();
-    if (this.store) {
-      ;
-      this.tablesCollectionFamily = this.tableMovementsProvider.getFamilyInitiated();
-      this.convertToStoreTables(this.store);
-      this.closedDay = this.store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
-    }
-    events.subscribe('StoreUpdated', (store) => {
-      this.store = store;
-      this.convertToStoreTables(store);
-      this.closedDay = store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
-      this.firstInit = true;
-
-      this.freeTables = this.storeProvider.getFreeTables();
-      if (this.selectedTable) {
-        let filter = store.tables.filter(table => {
-          return table.numberId == this.selectedTable.numberId;
-        })
-        if (filter && filter[0]) {
-          this.selectedTable = filter[0];
-          if (!this.selectedTable.hasMovement) {
-            this.searchingData = false;
-            this.selectedMovement = null;
+    this.storeProvider.storeSubject.subscribe((store) => {
+      if (store) {
+        this.store = store;
+        this.convertToStoreTables(store);
+        this.closedDay = store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
+        this.firstInit = true;
+        this.freeTables = this.storeProvider.getFreeTables();
+        if (this.selectedTable) {
+          let filter = store.tables.filter(table => {
+            return table.numberId == this.selectedTable.numberId;
+          })
+          if (filter && filter[0]) {
+            this.selectedTable = filter[0];
+            if (!this.selectedTable.hasMovement) {
+              this.searchingData = false;
+              this.selectedMovement = null;
+            }
           }
         }
+        this.userProvider.getWaiters(this.store.id).subscribe(res => {
+          this.waiters = res;
+        });
       }
-      this.userProvider.getWaiters(this.store.id).subscribe(res => {
-        this.waiters = res;
-      });
     });
 
     // get data from firebase
-    this.events.subscribe('LoadedAllTableMovements', (tableOpeningFamilyArray) => {
-      ;
+    this.tableMovementsProvider.tableSubject.subscribe((tableOpeningFamilyArray) => {
       this.tablesCollectionFamily = tableOpeningFamilyArray;
-      events.subscribe('foundNewMovement', (movements) => {
+      if (this.selectedTable) {
+        this.checkIfMovement();
+      }
+    })
 
-        this.tablesCollectionFamily = movements;
-        if (this.selectedTable) {
-          this.checkIfMovement();
-        }
-      });
-    });
 
     // TODO report by most sale item
   }
@@ -340,9 +321,6 @@ export class RestoActivityPage {
   }
 
   cancelPendingOrders(to) {
-    to.orders = [];
-    //  this.orderProvider.getOrdersForTable(this.tableOpened).then(res => {
-    //  });
     for (let order of to.orders) {
       if (order.status != "servido") {
         this.generalProvider.getServerIncremental().then(inc => {
@@ -411,25 +389,17 @@ export class RestoActivityPage {
       this.checkIfMovement();
     }
   }
+
   checkIfMovement() {
-    if (this.selectedTable.hasMovement) {
-      this.searchingData = true;
-    } else {
-      this.searchingData = false;
-    }
-    if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
+    this.searchingData = this.selectedTable.hasMovement ? true : false;        
+    if (this.tablesCollectionFamily && this.tablesCollectionFamily.length>0) {
       let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
-      mov.sort(function (a, b) {
-        if (a.createdAt < b.createdAt) {
-          return -1;
-        }
-        if (a.createdAt > b.createdAt) {
-          return 1;
-        }
+      mov.sort(function(a, b) {
+        if (a.openedAt < b.openedAt) { return -1; }
+        if (a.openedAt > b.openedAt) { return 1; }
         return 0;
       });
       return this.generalProvider.getServerIncremental().then(incremental => {
-        ;
         if (mov && mov[0] && !mov[0].closed) {
           this.selectedMovement = mov[0];
           this.searchingData = false;
@@ -439,11 +409,10 @@ export class RestoActivityPage {
             this.storeProvider.updateTableNotification(this.store, this.selectedMovement.tableNumberId, incremental);
           }
           this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
-            ;
             this.selectedMovement = family;
+            this.searchingData = false;
             this.calculateTotalOrders();
             this.loadingOrders = false;
-            // this.nav.setRoot(OrderPage, { 'order': data.order });
             if (this.selectedMovement && this.selectedTable && this.selectedMovement.tableNumberId != this.selectedTable.numberId) {
               this.checkIfMovement();
             }
@@ -472,8 +441,11 @@ export class RestoActivityPage {
             this.storeProvider.updateTableNotification(this.store, this.selectedTable.numberId, incremental);
           }
           this.selectedMovement = null;
+          this.searchingData = false;
         }
       });
+    } else {
+      this.searchingData = false;
     }
   }
 
@@ -489,7 +461,6 @@ export class RestoActivityPage {
   }
 
   async viewMovement() {
-
     let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: this.selectedMovement });
     modal.onDidDismiss(data => {
       if (data != null) {

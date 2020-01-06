@@ -370,6 +370,11 @@ export class MyApp {
       let currentShiftBadges = this.orderProvider.getCurrentShiftBadges();
       this.notificationBadgesProvider.initShiftNotifications(currentShiftBadges, currentShift.open);
     });
+    // this.notificationBadgesProvider.badgesSubject.subscribe(badges => {      
+    //   // this.pages[this.findIndexOfPage(OrderPage)].count = badges.orderTa + badges.orderTo + badges.orderBook;
+    //   // this.pages[this.findIndexOfPage(RestoActivityPage)].count = badges.tableActivity;
+    //   // this.pages[this.findIndexOfPage(BookingPage)].count = badges.bookConf + badges.bookCanc;
+    // });    
   }
 
 

@@ -430,7 +430,7 @@
     <div *ngIf="!closedDay">
       <h2>El resto esta cerrado!</h2>
     </div>
-    <div class="searchingTable && selectedTable && selectedTable.hasMovement" *ngIf="searchingData">
+    <div class="searchingTable" *ngIf="searchingData && selectedTable && selectedTable.hasMovement">
       <h2>Actualizando...</h2>
       <ion-spinner name="crescent"></ion-spinner>
     </div>

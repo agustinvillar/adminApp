@@ -1,18 +1,18 @@
 import { Injectable } from '@angular/core';
 import { Order } from "../../models/order";
-import { AngularFirestoreCollection, AngularFirestore } from "angularfire2/firestore";
+import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import { Events } from 'ionic-angular';
-import { Subscription } from 'rxjs';
+import { Subscription, BehaviorSubject } from 'rxjs';
 import firebase from 'firebase';
-import { OrderFamily } from '../../models/orderFamily';
 import { Store } from '../../models/store';
 import { SoundsProvider } from '../sounds/sounds';
 import * as Enums from '../../app/enums';
 import { GeneralProvider } from '../API/general/general';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
+import { OrderFamily } from '../../models/orderFamily';
 
 /*
  Generated class for the OrderProvider provider.
@@ -26,8 +26,8 @@ export class OrderProvider {
   private storeId: string;
   private orders: Array<Order>;
   private store: Store;
-  private subscriptionLastUpdated: Subscription;
-  private subscriptionLastChild: Subscription;
+  private orderSubscription: Subscription;
+  public ordersSubject: BehaviorSubject<Array<Order>>;
 
   constructor(public afs: AngularFirestore, public events: Events, private soundsProvider: SoundsProvider,
     public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider,
@@ -45,8 +45,7 @@ export class OrderProvider {
         subscription.unsubscribe();
         this.orders = orders;
         this.events.publish("gotOrders");
-        this.subscriptionLastUpdated = null;
-        this.subscriptionLastUpdated = this.subscribeToLastUpdated().subscribe(res => {
+        this.subscribeToLastUpdated().subscribe(res => {
           let myOrder = res[0];
           let today = moment(moment(), 'YYYY-MM-DD HH:mm');
           if (myOrder) {
@@ -70,8 +69,7 @@ export class OrderProvider {
           }
         });
 
-        this.subscriptionLastChild = null;
-        this.subscriptionLastChild = this.subscribeToLastOrderFamilyChild().subscribe(res => {
+        this.subscribeToLastOrderFamilyChild().subscribe(res => {
           let myOrder = res[0];
           let today = moment();
         });
@@ -93,6 +91,26 @@ export class OrderProvider {
           return { id, ...data };
         });
       });
+  }
+  
+  updateStatus(orderId: string, status: Enums.orderStatus, incremental, userId: string, cancelMotive?: string) {
+    return this.afs.doc<Order>('orders/' + orderId).update({
+      status: status,
+      updatedAt: incremental,
+    }).then(() => {
+      this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);      
+    });
+  }
+
+  getCurrentShiftBadges() {
+    if (this.orders) {
+      return {
+        'bookings' : this.orders.filter(order => { return (order.orderType === Enums.orderType.Reserva); }).length,
+        'tables' : this.orders.filter(order => { return (order.orderType === Enums.orderType.Mesa); }).length,
+        'takeAway' : this.orders.filter(order => { return (order.orderType === Enums.orderType.TakeAway); }).length
+      }
+    } 
+    return { 'bookings': 0, 'tables': 0, 'takeAway': 0 }  
   }
 
   getCurrentShift(store:Store){
@@ -138,10 +156,6 @@ export class OrderProvider {
     return {open: now.format('YYYY-MM-DD HH:mm'), closes: now.add(1, 'day').format('YYYY-MM-DD HH:mm')}
   }
 
-
-  printData(myOrder) {
-
-  }
   setOrdersMemory(orders) {
     this.orders = orders;
   }
@@ -160,23 +174,6 @@ export class OrderProvider {
         const data = a.payload.doc.data() as Order;
         const id = a.payload.doc.id;
         return { id, ...data };
-      });
-    });
-  }
-
-  getOrdersForTable(tableOpeningId: string, to: TableOpening) {
-    let order;
-    const db = firebase.firestore();
-    const collection = db.collection('orders');
-    let query = collection.where('tableOpeningId', '==', tableOpeningId);
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
-        snapshot.forEach(doc => {
-          order = doc.data();
-          order.id = doc.id;
-          to.orders.push(order);
-        });
-        resolve(to);
       });
     });
   }
@@ -225,25 +222,13 @@ export class OrderProvider {
       });
     });
   }
-  // update order status
-  updateStatus(orderId: string, status: Enums.orderStatus, incremental, userId: string) {
-    return this.afs.doc<Order>('orders/' + orderId).update({
-      status: status,
+  updateCancelMotive(orderId: string, cancelMotive, incremental, userId: string){
+    return this.afs.collection<Order>('orders/').doc(orderId).update({
+      cancelMotive: cancelMotive,
       updatedAt: incremental,
-    }).then(() => {
-      this.customerNotificationProvider.notifyCustomerOrder(userId, status);      
-    });
+    })
   }
-
-  getCurrentShiftBadges() {
-    if (this.orders) {
-      return {
-        'bookings' : this.orders.filter(order => { return (order.orderType === Enums.orderType.Reserva); }).length,
-        'tables' : this.orders.filter(order => { return (order.orderType === Enums.orderType.Mesa); }).length,
-        'takeAway' : this.orders.filter(order => { return (order.orderType === Enums.orderType.TakeAway); }).length
-      }
-    } 
-    return { 'bookings': 0, 'tables': 0, 'takeAway': 0 }  
+  ngOnDestroy() {
+    this.orderSubscription.unsubscribe();
   }
-
 }

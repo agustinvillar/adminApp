@@ -1,3 +1,4 @@
+import { LoadingProvider } from './../../providers/loading/loading';
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
 import { ModalController,ActionSheetController, ToastController, Events, MenuController } from 'ionic-angular';
@@ -32,7 +33,8 @@ export class BookingPage {
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
     public actionSheetCtrl: ActionSheetController, public settingProvider : SettingProvider,
     public toast: ToastController, public events:Events, public userProvider:UserProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController) {
+    public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController,
+    private loading : LoadingProvider) {
     // get data from firebase
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -66,19 +68,23 @@ export class BookingPage {
     this.resetBadge();
     if(booking.manualBooking){
       let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking});
-      modal.present();
+      modal.present().then(() => {
+        this.loading.dismiss();
+      });
     }
     else{
-      this.userProvider.getCustomer(booking.userId).take(1).subscribe( user => {
-        if(user.bookingAmount >1){
-          if(user.bookingNotAssisted){
+      this.userProvider.getCustomer(booking.userId).take(1).subscribe(user => {
+        if(user.bookingAmount >1) {
+          if(user.bookingNotAssisted) {
             user.bookingShowUpPercent =  100 -(user.bookingNotAssisted * 100 /user.bookingAmount);
           }else{
             user.bookingShowUpPercent = 100;
           }
         }
         let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking, percent: user.bookingShowUpPercent});
-        modal.present();
+        modal.present().then(() => {
+          this.loading.dismiss();
+        });
       });
     }
   }
