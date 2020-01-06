@@ -95,7 +95,13 @@ export class RestoActivityPage {
       this.totalToCloseDay = this.totalFromTableOpening + this.totalFromTakeAway;
       this.loadingTotals = false;
     }).catch(error => {
-      console.error('Error en la API', error.error);
+      this.generalProvider.logErrors({
+        error: error + '',
+        function: 'BillingInfo',
+        module: 'adminApp',
+        page: 'Resto Activity',
+        userId: this.user.id
+      });
     });
 
     this.loadingOrders = true;

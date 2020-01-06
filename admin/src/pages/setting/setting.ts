@@ -19,6 +19,7 @@ import * as firebase from 'firebase';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
 import { User } from '../../models/user';
+import { ErrorLog } from '../../models/errorlog';
 declare var google: any;
 
 /*
@@ -375,7 +376,7 @@ export class SettingPage {
       }
     } catch (error) {
       this.generalProvider.getServerIncremental().then(time => {
-        let errors = {
+        let errors : ErrorLog = {
           error: error,
           date: time,
           userId: this.store.id,

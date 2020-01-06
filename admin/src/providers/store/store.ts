@@ -1,3 +1,4 @@
+import { ErrorLog } from './../../models/errorlog';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { AlertController, Events } from 'ionic-angular';
@@ -503,7 +504,7 @@ export class StoreProvider {
         });
       } catch (err) {
         this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
+          let errors : ErrorLog = {
             error: err,
             date: time,
             userId: this.store.id,

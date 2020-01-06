@@ -14,6 +14,7 @@ import { FormBuilder, Validators, FormControl, FormGroup, AbstractControl } from
 import Swal from 'sweetalert2';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { ErrorLog } from '../../models/errorlog';
 
 
 /*
@@ -279,7 +280,7 @@ export class RegisterPage {
         this.nav.setRoot(WaitersPage);
       }).catch(error => {
         this.generalProvider.getServerIncremental().then(time =>{
-          let errors = {
+          let errors : ErrorLog = {
             error: error,
             date: time,
             userId:this.store.id,

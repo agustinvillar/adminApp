@@ -1,3 +1,4 @@
+import { ErrorLog } from './../../../models/errorlog';
 import { JWT, API_SUPER_USER } from './../../constants';
 import { Injectable } from '@angular/core';
 import moment from 'moment';
@@ -60,7 +61,7 @@ export class GeneralProvider {
       return;
     }
   }
-  logErrors(error) {
+  logErrors(error: ErrorLog) {
     let err = [];
     err.push(error);
     const body = {

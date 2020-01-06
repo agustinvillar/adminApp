@@ -1,3 +1,4 @@
+import { ErrorLog } from './../../models/errorlog';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
@@ -168,7 +169,7 @@ export class OrderPage {
           }).catch(error => {
             this.orderProvider.updateStatus(id, Enums.orderStatus.Pendiente, inc, userId);
             this.generalProvider.getServerIncremental().then(time => {
-              let errors = {
+              let errors  : ErrorLog= {
                 error: error,
                 date: time,
                 userId: this.store.id,
