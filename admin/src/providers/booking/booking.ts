@@ -279,12 +279,14 @@ export class BookingProvider {
     var bookStartTime;
     var start = "00:00";
     var end = "24:00";
-    var endTime = moment(end, "HH:mm");
-    var startTime = moment(start, "HH:mm");
+    var auxTime = moment().format('YYYY-MM-DD');
+    var endTime = moment(auxTime+" "+end, "YYYY-MM-DD HH:mm");
+    var startTime = moment(auxTime+" "+start, "YYYY-MM-DD HH:mm");
+    debugger;
     if (day.open24Hours) {
       if (day.bookingMaxTime) {
-        bookMaxTime = moment(day.bookingMaxTime, "HH:mm");
-        bookStartTime = moment(day.bookingMinTime, "HH:mm");
+        bookMaxTime = moment(auxTime+" "+day.bookingMaxTime, "YYYY-MM-DD HH:mm");
+        bookStartTime = moment(auxTime+" "+day.bookingMinTime, "YYYY-MM-DD HH:mm");
         if (bookMaxTime < bookStartTime) {
           bookMaxTime.add(1, 'day');
         }
@@ -299,14 +301,14 @@ export class BookingProvider {
       }
       return this.generateIntervalsArray(start, end, 15);
     } else {
-      endTime = moment(day.firstCloses, "HH:mm");
-      startTime = moment(day.fristOpen, "HH:mm");
+      endTime = moment(auxTime+" "+day.firstCloses, "YYYY-MM-DD HH:mm");
+      startTime = moment(auxTime+" "+day.fristOpen, "YYYY-MM-DD HH:mm");
       if (endTime < startTime) {
         endTime.add(1, 'day');
       }
       if (day.bookingMaxTime) {
-        bookMaxTime = moment(day.bookingMaxTime, "HH:mm");
-        bookStartTime = moment(day.bookingMinTime, "HH:mm");
+        bookMaxTime = moment(auxTime+" "+day.bookingMaxTime, "YYYY-MM-DD HH:mm");
+        bookStartTime = moment(auxTime+" "+day.bookingMinTime, "YYYY-MM-DD HH:mm");
         if (bookMaxTime < bookStartTime) {
           bookMaxTime.add(1, 'day');
         }
@@ -325,14 +327,14 @@ export class BookingProvider {
       }
       this.generateIntervalsArray(start, maxTime.format("HH:mm"), 15);
       if (day.secondShift) {
-        endTime = moment(day.secondCloses, "HH:mm");
-        startTime = moment(day.secondOpen, "HH:mm");
+        endTime = moment(auxTime+" "+day.secondCloses, "YYYY-MM-DD HH:mm");
+        startTime = moment(auxTime+" "+day.secondOpen, "YYYY-MM-DD HH:mm");
         if (endTime < startTime) {
           endTime.add(1, 'day');
         }
         if (day.bookingMaxTime) {
-          bookMaxTime = moment(day.bookingMaxTime, "HH:mm");
-          bookStartTime = moment(day.bookingMinTime, "HH:mm");
+          bookMaxTime = moment(auxTime+" "+day.bookingMaxTime, "YYYY-MM-DD HH:mm");
+          bookStartTime = moment(auxTime+" "+day.bookingMinTime, "YYYY-MM-DD HH:mm");
           if (bookMaxTime < bookStartTime) {
             bookMaxTime.add(1, 'day');
           }
