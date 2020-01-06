@@ -231,4 +231,21 @@ export class OrderProvider {
   ngOnDestroy() {
     this.orderSubscription.unsubscribe();
   }
+
+  getOrdersForTable(tableOpeningId: string, to: TableOpening) {
+    let order;
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('tableOpeningId', '==', tableOpeningId);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          order = doc.data();
+          order.id = doc.id;
+          to.orders.push(order);
+        });
+        resolve(to);
+      });
+    });
+  }
 }
