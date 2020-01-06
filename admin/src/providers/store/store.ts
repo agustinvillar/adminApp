@@ -103,11 +103,10 @@ export class StoreProvider {
   }
 
   addCategoryStore(categoryStore: CategoryStore) {
-
-    categoryStore.storeId = this.storeId;
     let store = this.currentStore;
+    categoryStore.storeId = store.id;
     store.categoryStore.push(categoryStore);
-    return this.afs.doc('stores/' + store.id).update(store);
+    return this.afs.doc('stores/' + store.id).update(store)
   }
 
   getCategories() {
@@ -156,7 +155,6 @@ export class StoreProvider {
 
   addItem(category: CategoryStore, item: Item) {
     if (!this.categoryExists(category)) {
-
       this.addCategoryStore(category);
     }
     item.categoryId = category.categoryId;

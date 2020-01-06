@@ -310,9 +310,6 @@ export class RestoActivityPage {
   }
 
   cancelPendingOrders(to) {
-    to.orders = [];
-    //  this.orderProvider.getOrdersForTable(this.tableOpened).then(res => {
-    //  });
     for (let order of to.orders) {
       if (order.status != "servido") {
         this.generalProvider.getServerIncremental().then(inc => {
@@ -387,8 +384,8 @@ export class RestoActivityPage {
     if (this.tablesCollectionFamily && this.tablesCollectionFamily.length>0) {
       let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
       mov.sort(function(a, b) {
-        if (a.createdAt < b.createdAt) { return -1; }
-        if (a.createdAt > b.createdAt) { return 1; }
+        if (a.openedAt < b.openedAt) { return -1; }
+        if (a.openedAt > b.openedAt) { return 1; }
         return 0;
       });
       return this.generalProvider.getServerIncremental().then(incremental => {

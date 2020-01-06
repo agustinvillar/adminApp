@@ -38,49 +38,15 @@ export class TableMovementsProvider {
   // find orders by userId, sort by created time
   init(storeId) {
     this.storeId = storeId;
-    let mov;
-    let movements = [];
     let now = moment();
-    let year = now.year();
-    let month = now.month();
-    let day = now.date();
-
      this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
       ref => ref.where('storeId', '==', this.storeId)
       .where('closed', '==', false)
-      .orderBy('openedAtNumber', 'desc')).valueChanges().subscribe(res=>{
+      .orderBy('updatedAt', 'desc')).valueChanges().subscribe(res=>{
         this.tableOpeningFamilyArray = res;
         this.tableSubject.next(this.tableOpeningFamilyArray);
       });
-
   }
-
-  getAllOpenedTableMovementsOnce() {
-    let mov;
-    let movements = [];
-    let now = moment();
-    let year = now.year();
-    let month = now.month();
-    let day = now.date();
-    const db = firebase.firestore();
-    const collection = db.collection('tableOpeningFamily');
-    let query = collection.where('storeId', '==', this.storeId)
-      .where('openedAtNumber', '>=',  Number(year+""+month+""+day))
-      .where('openedAtNumber', '<=',  Number(year+""+month+""+day)+1)
-      .where('closed', '==', false)
-      .orderBy('openedAtNumber', 'desc');
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
-        snapshot.forEach(doc => {
-          mov = doc.data();
-          mov.id = doc.id;
-          movements.push(mov);
-        });
-        resolve(movements);
-      });
-    });
-  }
-
 
   getFamilyInitiated() {
     return this.tableOpeningFamilyArray;
@@ -109,9 +75,7 @@ export class TableMovementsProvider {
       let movements = [];
       firebase.firestore().collection('tableOpeningFamily')
       .where('storeId', '==', this.storeId)
-      .where('openedAtNumber', '>=', dateFrom)
-      .where('openedAtNumber', '<=', dateTo)
-      .orderBy('openedAtNumber', 'desc')
+  .orderBy('updatedAt', 'desc')
       .get().then(snapshot => {
         snapshot.forEach(doc => {
           let mov = doc.data();
@@ -125,7 +89,7 @@ export class TableMovementsProvider {
     let tempArray = [];
     this.index = 0;
     for (var i = 0; i < tableOpeningFamily.tableOpenings.length; i++) {
-
+      let myId= tableOpeningFamily.tableOpenings[i].tableOpeningId;
       this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).then(res => {
         let aux:any = res;
         let tableOp = aux.id;
