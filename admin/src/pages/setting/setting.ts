@@ -425,7 +425,6 @@ export class SettingPage {
           content: 'Actualizando restaurante por favor no cierre esta ventana ...'
         });
         loading.present();
-        this.storeProvider.update(this.restaurant);
         let day;
         this.restaurant.intervalsArray = [];
         for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
@@ -438,6 +437,7 @@ export class SettingPage {
             }
           }
         }
+          this.storeProvider.update(this.restaurant);
         this.prevResto = Object.assign({}, this.restaurant);
         loading.dismiss();
         Swal({

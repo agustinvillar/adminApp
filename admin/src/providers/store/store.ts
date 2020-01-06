@@ -280,6 +280,15 @@ export class StoreProvider {
         if (store.customDates) {
           store.customDates = JSON.parse(JSON.stringify(store.customDates));
         }
+        if(store.daysSchedule){
+          store.daysSchedule= JSON.parse(JSON.stringify(store.daysSchedule));
+        }
+        if(store.intervalsArray){
+          store.intervalsArray= JSON.parse(JSON.stringify(store.intervalsArray));
+        }
+        let show = store; 
+        let id = store.id;
+        let show2 = store.customDates;
         resolve(this.afs.doc('stores/' + store.id).update(store));
       });
     });
