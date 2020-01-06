@@ -5,7 +5,6 @@ import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
-import { mercadoPago } from '../../app/app.module';
 import { ModalmanualbookingPage } from '../modalmanualbooking/modalmanualbooking';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';

@@ -9,7 +9,6 @@ import { StoreProvider } from "../../providers/store/store";
 import { Category } from "../../models/category";
 import { CategoryStore } from "../../models/categoryStore";
 import { NewCategory } from "../../models/newCategory";
-import { mercadoPago } from '../../app/app.module';
 import { UserProvider } from '../../providers/user/user';
 
 /*

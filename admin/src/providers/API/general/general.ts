@@ -1,10 +1,11 @@
-import { JWT, API_URL, apiSuperUser } from './../../../app/app.module';
+import { JWT, API_SUPER_USER } from './../../constants';
 import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { SettingProvider } from '../../setting/setting';
 import { LogProvider } from '../../log/log';
+import { API_URL } from '../../constants';
 /*
   Generated class for the ChatProvider provider.
 
@@ -28,7 +29,8 @@ export class GeneralProvider {
       if (this.testingEnvironment && this.dontShowServerDate) {
         resolve(Date.now);
       } else {
-        this.http.post('https://francisgerman.club/api/Utils/Incremental', '').subscribe(time => {
+        const url = API_URL + 'api/Utils/Incremental';
+        this.http.post(url, '').subscribe(time => {
           resolve(time);
         }, error => {
           reject(error);
@@ -51,7 +53,8 @@ export class GeneralProvider {
       const options = {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' })
       };
-      return this.http.post('https://francisgerman.club/api/Messaging/Email', body, options).toPromise();
+      const url = API_URL + 'api/Messaging/Email';
+      return this.http.post(url, body, options).toPromise();
     }
     else {
       return;
@@ -66,7 +69,8 @@ export class GeneralProvider {
     const options = {
       headers: new HttpHeaders({ 'Content-Type': 'application/json' })
     };
-    return this.http.post('https://francisgerman.club/api/Utils/ErrorLog', body, options).toPromise();
+    const url = API_URL + 'api/Utils/ErrorLog';
+    return this.http.post(url, body, options).toPromise();
   }
 
   getServerTime() {
@@ -75,7 +79,7 @@ export class GeneralProvider {
         resolve(moment())
       });
     } else {
-      const url = API_URL + '/api/Utils/Date';
+      const url = API_URL + 'api/Utils/Date';
       const options = {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' })
       };
@@ -92,7 +96,7 @@ export class GeneralProvider {
 
       if (isExpired) {
         const url = API_URL + 'api/Login/Authenticate';
-        const body = apiSuperUser;
+        const body = API_SUPER_USER;
         const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
         this.http.post(url, body, options).subscribe(res => {
           JWT.Token = res;

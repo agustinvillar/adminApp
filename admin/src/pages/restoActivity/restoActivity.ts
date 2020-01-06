@@ -1,7 +1,7 @@
 import { PaymentProvider } from './../../providers/payment/payment';
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, ToastController, Select, LoadingController, MenuController } from 'ionic-angular';
+import { NavController, ModalController, ToastController, Select, LoadingController, MenuController, Toast } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
 import { Store } from "../../models/store";
@@ -11,7 +11,6 @@ import { OrderPage } from '../order/order';
 import { Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
-import { mercadoPago } from '../../app/app.module';
 import { Table } from '../../models/table';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { StoreProvider } from '../../providers/store/store';
@@ -27,16 +26,11 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import * as Enums from '../../app/enums';
 
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-restoActivity',
   templateUrl: 'restoActivity.html',
 })
+
 export class RestoActivityPage {
   orders: Array<Order>;
   tablesCollection: Array<TableOpening>;
@@ -68,10 +62,10 @@ export class RestoActivityPage {
   totalFromTakeAway: number = -1;
   totalFromWaiterService: number = -1;
   totalToCloseDay: number = -1;
-  loadingTotals : boolean = true;
+  loadingTotals: boolean = true;
 
   pinMenu: boolean;
-
+  toast: Toast;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -84,6 +78,12 @@ export class RestoActivityPage {
     public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
     public menu: MenuController, public notificationBadgesProvider: NotificationBadgesProvider,
     private paymentProvider: PaymentProvider) {
+
+    this.toast = this.toastCtrl.create({
+      message: 'Cambios Guardados!',
+      duration: 3000,
+      position: 'middle'
+    });
 
     this.paymentProvider.getBillingInfo().then(info => {
       this.numberTableOpening = info.CountTableOpening;
@@ -238,12 +238,7 @@ export class RestoActivityPage {
     this.freeTables = this.storeProvider.getFreeTables();
     this.selectedTable = tables[this.changeTableNum - 1];
     loader.dismiss();
-    let toast = this.toastCtrl.create({
-      message: 'Cambios Guardados!',
-      duration: 3000,
-      position: 'middle'
-    });
-    toast.present();
+    this.toast.present();
     this.changedTable = true;
   }
 
@@ -281,12 +276,7 @@ export class RestoActivityPage {
       if (open) {
         this.storeProvider.tableBusyTransactionTrasaction(this.store, table.numberId, open).then(res => {
           loader.dismiss();
-          let toast = this.toastCtrl.create({
-            message: 'Cambios Guardados!',
-            duration: 3000,
-            position: 'middle'
-          });
-          toast.present();
+          this.toast.present();
           table.isBusy = true;
         }, err => {
           loader.dismiss();

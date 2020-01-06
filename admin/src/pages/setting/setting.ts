@@ -1,6 +1,5 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { HttpClient } from '@angular/common/http';
-import { mercadoPago } from './../../app/app.module';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component } from '@angular/core';

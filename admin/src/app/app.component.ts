@@ -36,7 +36,6 @@ import { NotificationBadgesProvider } from '../providers/notificationBadges/noti
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { SettingProvider } from '../providers/setting/setting';
 import { RegisterPage } from '../pages/register/register';
-import { mercadoPago } from './app.module';
 import Swal from 'sweetalert2'
 declare let swal: any;
 import { WaitersPage } from '../pages/waiters/waiters';

@@ -7,7 +7,6 @@ import { CalendarComponentOptions } from 'ion2-calendar'
 import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
 import { CustomDate } from '../../models/customDate';
-import { mercadoPago } from '../../app/app.module';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';

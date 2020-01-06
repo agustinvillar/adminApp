@@ -1,10 +1,10 @@
 import { BillingInfo } from './../../models/billingInfo';
 import { GeneralProvider } from './../API/general/general';
-import { API_URL } from './../../app/app.module';
 import { Payment } from './../../models/payment';
 import { StoreProvider } from './../store/store';
 import { Injectable } from "@angular/core";
 import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
+import { API_URL } from '../constants';
 
 @Injectable()
 export class PaymentProvider {

@@ -1,4 +1,3 @@
-import { API_URL } from './../../app/app.module';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';

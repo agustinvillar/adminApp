@@ -5,7 +5,6 @@ import { StoreProvider } from "../../providers/store/store";
 import { Table } from "../../models/table";
 import { Store } from "../../models/store";
 import { TablesDetailPage } from "../tablesDetail/tablesDetail";
-import { mercadoPago } from '../../app/app.module';
 import { PopoverController } from 'ionic-angular';
 import { TablepopoverPage } from '../tablepopover/tablepopover';
 import { UserProvider } from '../../providers/user/user';

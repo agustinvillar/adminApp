@@ -3,7 +3,6 @@ import { Component } from '@angular/core';
 import { ReportProvider } from "../../providers/report/report";
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
-import { mercadoPago } from '../../app/app.module';
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { Events } from 'ionic-angular';

@@ -59,7 +59,7 @@ import { SoundsProvider } from '../providers/sounds/sounds';
 import { GeneralProvider } from '../providers/API/general/general';
 import { CustomerNotificationProvider } from '../providers/customerNotification/customerNotification';
 
-import {NgxPaginationModule} from 'ngx-pagination';
+import { NgxPaginationModule } from 'ngx-pagination';
 import { TooltipsModule } from 'ionic-tooltips';
 
 // import pages ModalBookingPage
@@ -118,28 +118,6 @@ export const firebaseConfig = {
   storageBucket: "comemosya.appspot.com",
   messagingSenderId: "713407117701"
 };
-export const mercadoPago = {
-  // * testing user TETE8707109
-  app_id: '3027350337600380',
-  redirect_url: 'https://localhost:44367/api/MercadoPago/TokenMP',
-  client_secret: 'r1XHi093C2HmKN8eJtPrr83S01nB12XT',
-  public_key: 'TEST-f0c46c3a-31af-45ed-9dc8-50fc61fcbf05',
-  access_token: 'TEST-3764494757946334-062016-9396d8e9610db09c279bbf81711100e7-445704512',
-  store_id: ""
-};
-
-export const apiSuperUser = {
-  Email: "fespindola@menoo.com.uy",
-  Password: "adminMenoo"
-};
-
-export const API_URL = 'https://francisgerman.club/';
-
-export let JWT = {
-  Token: null,
-  Expires: null,
-  Minutes : 10
-}; //JSON Web Token
 
 @NgModule({
   declarations: [

@@ -8,7 +8,6 @@ import { Order } from "../../models/order";
 import { DragulaService, Group } from 'ng2-dragula';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
-import { mercadoPago } from '../../app/app.module';
 import * as Enums from '../../app/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
 import swal from 'sweetalert2';
