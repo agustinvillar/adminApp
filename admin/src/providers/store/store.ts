@@ -1,3 +1,4 @@
+import { ErrorLog } from './../../models/errorlog';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { AlertController, Events } from 'ionic-angular';
@@ -162,6 +163,7 @@ export class StoreProvider {
     this.itemProvider.add(item);
   }
 
+
   removeTable(table: Table) {
     return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;
@@ -217,15 +219,6 @@ export class StoreProvider {
     });
   }
 
-  removePhoto(photo){
-      return this.generalProvider.getServerIncremental().then(time =>{
-        let removeIndex = this.currentStore.photos.map(function(photo) {return photo;})
-        .indexOf(photo);
-        this.currentStore.photos.splice(removeIndex, 1);
-        return this.update(this.currentStore);
-      })
-  }
-
   updateTable(table: Table) {
     return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;
@@ -268,13 +261,7 @@ export class StoreProvider {
     });
   }
 
-  updatePhotos(store){
-    return  this.afs.doc('stores/' + store.id).update({
-      photos: store.photos,
-    });
-  }
-  
-  updateTableNotification(store: Store, tableNum: number,incre) {
+  updateTableNotification(store: Store, tableNum: number, incre) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -499,7 +486,7 @@ export class StoreProvider {
         });
       } catch (err) {
         this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
+          let errors : ErrorLog = {
             error: err,
             date: time,
             userId: this.store.id,

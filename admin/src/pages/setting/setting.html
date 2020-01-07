@@ -1,18 +1,18 @@
 <ion-header color="primary">
-    <ion-navbar color="primary">
-      <ion-row>
-       <ion-col col-5  *ngIf="!pinMenu">
+  <ion-navbar color="primary">
+    <ion-row>
+      <ion-col col-5 *ngIf="!pinMenu">
         <ion-buttons left>
           <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
             <ion-icon name="menu"></ion-icon>
           </button>
         </ion-buttons>
-       </ion-col>
-       <ion-col col-5>
+      </ion-col>
+      <ion-col col-5>
         <ion-title text-left>Ajustes</ion-title>
-       </ion-col>
-      </ion-row> 
-    </ion-navbar>
+      </ion-col>
+    </ion-row>
+  </ion-navbar>
 </ion-header>
 
 <ion-content padding [formGroup]="settingsForm">
@@ -26,10 +26,6 @@
               <ion-icon name="image" color="primary" style="font-size: 30px;"></ion-icon>
               Fotos
             </ion-card-title>
-            <br>
-            <button ion-button block color="white" (click)="goto()">CARGAR MAS IMAGENES
-                <ion-icon color="primary" name="image" style="margin-left: 5% !important;"></ion-icon>
-            </button>
           </ion-card-header>
 
           <ion-card-content>
@@ -128,18 +124,19 @@
             </ion-card-title>
           </ion-card-header>
           <ion-card-content>
-              <ion-item *ngIf="isSuper">
-                  <ion-label stacked>DelySoft</ion-label>
-                  <ion-toggle formControlName="softIntegration"></ion-toggle>
-                </ion-item>
-                <ion-item>
-                  <ion-label stacked>Imprimir ordenes y reservas</ion-label>
-                  <ion-toggle formControlName="allowPrinting"></ion-toggle>
-                </ion-item>
-                <ion-item  *ngIf="settingsForm.controls.allowPrinting.value">
-                  <ion-label stacked>Numero de Impresión</ion-label>
-                  <ion-input disabled="{{ restaurant.allowPrinting == false }}" placeholder="Nro de Host" formControlName="printHostNumber"></ion-input>
-                </ion-item>
+            <ion-item *ngIf="isSuper">
+              <ion-label stacked>DelySoft</ion-label>
+              <ion-toggle formControlName="softIntegration"></ion-toggle>
+            </ion-item>
+            <ion-item>
+              <ion-label stacked>Imprimir ordenes y reservas</ion-label>
+              <ion-toggle formControlName="allowPrinting"></ion-toggle>
+            </ion-item>
+            <ion-item *ngIf="settingsForm.controls.allowPrinting.value">
+              <ion-label stacked>Numero de Impresión</ion-label>
+              <ion-input disabled="{{ restaurant.allowPrinting == false }}" placeholder="Nro de Host"
+                formControlName="printHostNumber"></ion-input>
+            </ion-item>
             <ion-item>
               <ion-label stacked>Es Restaurante</ion-label>
               <ion-toggle formControlName="isResto"></ion-toggle>
@@ -175,39 +172,6 @@
             </ion-item>
           </ion-card-content>
         </ion-card>
-        <!-- <ion-card>
-          <ion-card-header>
-            <ion-card-title>
-              <ion-icon name="cash" color="primary" style="font-size: 30px;"></ion-icon>
-              Facturación
-            </ion-card-title>
-          </ion-card-header>
-          <ion-card-content>
-
-            <div *ngIf="this.billingAutorization == this.getBillingStatus().CHECKING">
-              <ion-spinner color="primary" name="bubbles"></ion-spinner>
-              <ion-label style="display: inline;">Buscando permisos en Mercado Pago...</ion-label>
-            </div>
-
-            <div *ngIf="this.billingAutorization == this.getBillingStatus().AUTORIZATION_DENIED">
-              <button ion-button block style="background-color: #00b1ea;height: 60px;" (click)="autorize_mp()">
-                <img src="../../assets/img/logomp.svg" style="width:150px;">
-              </button>
-            </div>
-
-            <div *ngIf="this.billingAutorization == this.getBillingStatus().AUTORIZATION_OK">
-              <ion-icon name="checkmark-circle" color="primary"></ion-icon>
-              <ion-label style="display: inline;">Usted otorgó permisos de facturación desde MercadoPago a Menoo
-              </ion-label>
-            </div>
-
-            <div *ngIf="this.billingAutorization == this.getBillingStatus().NOT_CONNECTION">
-              <ion-icon name="warning" color="primary"></ion-icon>
-              <ion-label style="display: inline;">Hubo un problema, intente mas tarde.</ion-label>
-            </div>
-
-          </ion-card-content>
-        </ion-card> -->
       </ion-col>
       <ion-col>
         <ion-card>
@@ -287,16 +251,24 @@
               </ion-input>
             </ion-item>
             <ion-item *ngIf="!settingsForm.controls.open24Hours.value && !settingsForm.controls.secondShift.value">
-              <button ion-button rounded (click)="this.settingsForm.controls.secondShift.value = true;this.toogleSecondTime();">Agregar segundo horario</button>
+              <button ion-button rounded
+                (click)="this.settingsForm.controls.secondShift.value = true;this.toogleSecondTime();">Agregar segundo
+                horario</button>
             </ion-item>
             <ion-item *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value">
-              <button ion-button (click)="settingsForm.controls.secondShift.value = false;this.toogleSecondTime();">Quitar segundo horario</button>
+              <button ion-button
+                (click)="settingsForm.controls.secondShift.value = false;this.toogleSecondTime();">Quitar segundo
+                horario</button>
             </ion-item>
-                <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;" *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value" floating>Segunda hora a la que Abre</p>
+            <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;"
+              *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value" floating>
+              Segunda hora a la que Abre</p>
             <ion-item *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value">
               <ion-input formControlName="secondOpen" [brmasker]="{mask:'00:00'}" maxlength="5" type="text"></ion-input>
             </ion-item>
-            <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;" *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value" floating>Segunda hora de Cierre</p>
+            <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;"
+              *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value" floating>
+              Segunda hora de Cierre</p>
             <ion-item *ngIf="!settingsForm.controls.open24Hours.value && settingsForm.controls.secondShift.value">
               <ion-input formControlName="secondCloses" [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
               </ion-input>
@@ -358,7 +330,8 @@
               <ion-input type="number" formControlName="costPerPerson" oninput="this.value = Math.abs(this.value)">
               </ion-input>
             </ion-item>
-            <p style="font-size: 0.7em; color: grey; margin-top: 0.8em; margin-left: 0.7em;">* Menoo descontará el 6,49% por costos operativos.</p>
+            <p style="font-size: 0.7em; color: grey; margin-top: 0.8em; margin-left: 0.7em;">* Menoo descontará el 6,49%
+              por costos operativos.</p>
             <br>
             <br>
             <ion-item>

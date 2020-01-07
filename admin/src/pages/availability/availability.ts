@@ -7,7 +7,6 @@ import { CalendarComponentOptions } from 'ion2-calendar'
 import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
 import { CustomDate } from '../../models/customDate';
-import { mercadoPago } from '../../app/app.module';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
@@ -73,7 +72,6 @@ export class AvailabilityPage {
     let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
     let lastDayOfNextMonth = firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1);
     this.optionsMulti.to = new Date(lastDayOfNextMonth.format("YYYY-MM-DD"));
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
 

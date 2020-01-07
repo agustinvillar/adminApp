@@ -4,7 +4,8 @@ export class ErrorLog {
     page?:string;
     function?:string;
     object?:string;
-   
+    date? : number
+    module: 'adminApp' | 'mobileApp';
      constructor() {
      }
    }

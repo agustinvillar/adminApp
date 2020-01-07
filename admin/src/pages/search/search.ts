@@ -11,6 +11,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import moment from 'moment';
+import { ErrorLog } from '../../models/errorlog';
 
 @Component({
   selector: 'page-search',
@@ -130,7 +131,7 @@ export class SearchPage {
 
     } catch (error) {
       this.generalProvider.getServerIncremental().then(time =>{
-        let errors = {
+        let errors : ErrorLog = {
           error: error,
           date: time,
           userId:this.store.id,

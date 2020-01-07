@@ -1,6 +1,7 @@
+import { PaymentProvider } from './../../providers/payment/payment';
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, ToastController, Select, LoadingController, MenuController } from 'ionic-angular';
+import { NavController, ModalController, ToastController, Select, LoadingController, MenuController, Toast } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
 import { Store } from "../../models/store";
@@ -10,7 +11,6 @@ import { OrderPage } from '../order/order';
 import { Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
-import { mercadoPago } from '../../app/app.module';
 import { Table } from '../../models/table';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { StoreProvider } from '../../providers/store/store';
@@ -26,16 +26,11 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import * as Enums from '../../app/enums';
 
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-restoActivity',
   templateUrl: 'restoActivity.html',
 })
+
 export class RestoActivityPage {
   orders: Array<Order>;
   tablesCollection: Array<TableOpening>;
@@ -59,16 +54,18 @@ export class RestoActivityPage {
   searchingData: boolean;
   hasActivity: boolean = true;
 
-  numberTableOpening: number = 9;
-  numberTakeAway: number = 2;
-  numberBooking: number = 5;
+  numberTableOpening: number = -1;
+  numberTakeAway: number = -1;
+  numberBooking: number = -1;
 
-  totalFromTableOpening: number = 5054;
-  totalFromTakeAway: number = 405;
-  totalFromWaiterService: number = 310;
+  totalFromTableOpening: number = -1;
+  totalFromTakeAway: number = -1;
+  totalFromWaiterService: number = -1;
+  totalToCloseDay: number = -1;
+  loadingTotals: boolean = true;
+
   pinMenu: boolean;
-
-  totalToCloseDay: number = this.totalFromTableOpening + this.totalFromTakeAway;
+  toast: Toast;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -79,8 +76,33 @@ export class RestoActivityPage {
     public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider,
     public tableProvider: TableProvider, public orderProvider: OrderProvider,
     public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
-    public menu: MenuController, public notificationBadgesProvider: NotificationBadgesProvider) {
+    public menu: MenuController, public notificationBadgesProvider: NotificationBadgesProvider,
+    private paymentProvider: PaymentProvider) {
 
+    this.toast = this.toastCtrl.create({
+      message: 'Cambios Guardados!',
+      duration: 3000,
+      position: 'middle'
+    });
+
+    this.paymentProvider.getBillingInfo().then(info => {
+      this.numberTableOpening = info.CountTableOpening;
+      this.numberTakeAway = info.CountTakeAway;
+      this.numberBooking = info.CountBooking;
+      this.totalFromTableOpening = info.TotalTableOpenings;
+      this.totalFromTakeAway = info.TotalTakeAway;
+      this.totalFromWaiterService = info.TotalTips;
+      this.totalToCloseDay = this.totalFromTableOpening + this.totalFromTakeAway;
+      this.loadingTotals = false;
+    }).catch(error => {
+      this.generalProvider.logErrors({
+        error: error + '',
+        function: 'BillingInfo',
+        module: 'adminApp',
+        page: 'Resto Activity',
+        userId: this.user.id
+      });
+    });
 
     this.loadingOrders = true;
     this.selectedTable = null;
@@ -122,7 +144,6 @@ export class RestoActivityPage {
       if (this.selectedTable) {
         this.checkIfMovement();
       }
-      this.settingProvider.checkBillingPermission(mercadoPago.store_id);
     })
 
 
@@ -204,12 +225,7 @@ export class RestoActivityPage {
     this.freeTables = this.storeProvider.getFreeTables();
     this.selectedTable = tables[this.changeTableNum - 1];
     loader.dismiss();
-    let toast = this.toastCtrl.create({
-      message: 'Cambios Guardados!',
-      duration: 3000,
-      position: 'middle'
-    });
-    toast.present();
+    this.toast.present();
     this.changedTable = true;
   }
 
@@ -247,12 +263,7 @@ export class RestoActivityPage {
       if (open) {
         this.storeProvider.tableBusyTransactionTrasaction(this.store, table.numberId, open).then(res => {
           loader.dismiss();
-          let toast = this.toastCtrl.create({
-            message: 'Cambios Guardados!',
-            duration: 3000,
-            position: 'middle'
-          });
-          toast.present();
+          this.toast.present();
           table.isBusy = true;
         }, err => {
           loader.dismiss();

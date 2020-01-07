@@ -1,9 +1,8 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { HttpClient } from '@angular/common/http';
-import { mercadoPago } from './../../app/app.module';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
-import { Component, ViewChild } from '@angular/core';
+import { Component } from '@angular/core';
 import { NavController, ToastController, ModalController, LoadingController, MenuController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
@@ -16,14 +15,11 @@ import Swal from 'sweetalert2';
 import { FormGroup } from '@angular/forms';
 import { Geolocation } from '@ionic-native/geolocation';
 import moment from 'moment';
-import { BillingAutorization } from '../../providers/setting/setting';
 import * as firebase from 'firebase';
 import { GeneralProvider } from '../../providers/API/general/general';
-import {FileUploader} from "ng2-file-upload";
-import {Observable} from "rxjs";
-import { ComponentsMultiFileUploadComponent } from '../../components/components-multi-file-upload/components-multi-file-upload';
 import { LogProvider } from '../../providers/log/log';
 import { User } from '../../models/user';
+import { ErrorLog } from '../../models/errorlog';
 declare var google: any;
 
 /*
@@ -37,23 +33,17 @@ declare var google: any;
   templateUrl: 'setting.html',
 })
 export class SettingPage {
-  @ViewChild(ComponentsMultiFileUploadComponent) fileField: ComponentsMultiFileUploadComponent;
   jsonData: any;
   stay: number = 15;
   restaurant: Store;
   prevResto: Store;
   isSuper: boolean;
-  billingAutorization: BillingAutorization;
   notificationChange: boolean;
   settingsForm: FormGroup;
   currentClosedDays: string[];
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
   pinMenu: boolean;
-  uploadForm: FormGroup;
-  public uploader:FileUploader = new FileUploader({
-    isHTML5: true
-  });
   store: Store;
 
   constructor(public nav: NavController, public toastCtrl: ToastController,
@@ -143,10 +133,6 @@ export class SettingPage {
     this.toggleSecondTime();
     this.toggleTime();
     this.initAcceptedCards();
-    this.billingAutorization = BillingAutorization.CHECKING;
-    // this.settingProvider.restoGavePermissions(this.restaurant.name).then(res => {
-    //   this.billingAutorization = res;
-    // });
   }
   toggleSecondTime() {
     let secondShift = this.settingsForm.controls.secondShift.value;
@@ -389,25 +375,25 @@ export class SettingPage {
         });
       }
     } catch (error) {
-      this.generalProvider.getServerIncremental().then(time =>{
-        let errors = {
+      this.generalProvider.getServerIncremental().then(time => {
+        let errors : ErrorLog = {
           error: error,
           date: time,
-          userId:this.store.id,
-          page:"SettingPage",
-          function:"save L466",
-          module:"adminApp"
+          userId: this.store.id,
+          page: "SettingPage",
+          function: "save L466",
+          module: "adminApp"
         }
         this.logProvider.addError(
           errors
         )
-          this.generalProvider.logErrors(errors).then(res =>{
-              return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-            return true;
-          });
+        this.generalProvider.logErrors(errors).then(res => {
+          return true;
         });
+        this.generalProvider.sendErrorViaEmail(errors).then(res => {
+          return true;
+        });
+      });
       Swal({
         type: 'error',
         title: 'Error',
@@ -540,10 +526,6 @@ export class SettingPage {
     }
 
   }
-
-goto(){
-  this.nav.push(ComponentsMultiFileUploadComponent);
-}
   checkDays() {
     if (this.settingsForm.controls.closedDay.value.length == 7) {
       Swal({
@@ -619,15 +601,14 @@ goto(){
         Swal.close();
       });
     }
+
     // This currently only grabs category 0, TODO refactor it to grab them all
-    else{
-      for (let selectedFile of [(<HTMLInputElement>document.getElementById('logoFile')).files[0]]) {
-        let path = `/images/${selectedFile.name}`;
-        let iRef = storageRef.child(path);
-        iRef.put(selectedFile).then((snapshot) => {
-          this.restaurant.logoImage = snapshot.downloadURL;
-        });
-      }
+    for (let selectedFile of [(<HTMLInputElement>document.getElementById('logoFile')).files[0]]) {
+      let path = `/images/${selectedFile.name}`;
+      let iRef = storageRef.child(path);
+      iRef.put(selectedFile).then((snapshot) => {
+        this.restaurant.logoImage = snapshot.downloadURL;
+      });
     }
   }
 
@@ -655,14 +636,12 @@ goto(){
     }
 
     // This currently only grabs category 0, TODO refactor it to grab them all
-    else{
-      for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
-        let path = `/images/${selectedFile.name}`;
-        let iRef = storageRef.child(path);
-        iRef.put(selectedFile).then((snapshot) => {
-          this.restaurant.photo = snapshot.downloadURL;
-        });
-      }
+    for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
+      let path = `/images/${selectedFile.name}`;
+      let iRef = storageRef.child(path);
+      iRef.put(selectedFile).then((snapshot) => {
+        this.restaurant.photo = snapshot.downloadURL;
+      });
     }
   }
 
@@ -707,22 +686,6 @@ goto(){
       Swal.close();
     });
   }
-
-  autorize_mp() {
-    const app_id = mercadoPago.app_id;
-    const redirect_url = mercadoPago.redirect_url + `?resto_id=${this.restaurant.name}`;
-    const url = `https://auth.mercadopago.com.uy/authorization?client_id=${app_id}&response_type=code&platform_id=mp&redirect_uri=${redirect_url}`;
-    window.open(url);
-    window.onfocus = () => {
-      this.settingProvider.restoGavePermissions(this.restaurant.name).then(res => {
-        this.billingAutorization = res;
-      });
-    }
-  }
-  getBillingStatus() {
-    return BillingAutorization;
-  }
-
   openMenu() {
     this.menu.open();
   }

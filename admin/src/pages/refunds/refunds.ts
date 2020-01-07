@@ -1,3 +1,4 @@
+import { ErrorLog } from './../../models/errorlog';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Payment } from './../../models/payment';
 import { PaymentProvider } from './../../providers/payment/payment';
@@ -39,7 +40,7 @@ export class RefundsPage {
       this.payments = payments;
     }).catch(error => {
       this.generalProvider.getServerIncremental().then(time =>{
-        let errors = {
+        let errors : ErrorLog = {
           error: error,
           date: time,
           userId:this.store.id,
@@ -75,7 +76,7 @@ export class RefundsPage {
       this.loading.dismiss();
     }).catch(error => {
       this.generalProvider.getServerIncremental().then(time =>{
-        let errors = {
+        let errors : ErrorLog = {
           error: error,
           date: time,
           userId:this.store.id,
@@ -126,7 +127,7 @@ export class RefundsPage {
           this.payments = payments;
         }).catch(error => {
           this.generalProvider.getServerIncremental().then(time =>{
-            let errors = {
+            let errors : ErrorLog = {
               error: error,
               date: time,
               userId:this.store.id,
@@ -147,7 +148,7 @@ export class RefundsPage {
         });
       }).catch(error => {
         this.generalProvider.getServerIncremental().then(time =>{
-          let errors = {
+          let errors : ErrorLog = {
             error: error,
             date: time,
             userId:this.store.id,
