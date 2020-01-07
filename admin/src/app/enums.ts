@@ -15,7 +15,8 @@ export enum bookingStatus {
     Aceptada = 'aceptada', 
     Cancelada = 'cancelada', 
     Caducada = 'caducada', 
-    Eliminada = 'eliminada'
+    Eliminada = 'eliminada',
+    EliminadaAdm = 'eliminadaR'
 }
 
 export enum orderStatus {

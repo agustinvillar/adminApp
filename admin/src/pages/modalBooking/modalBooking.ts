@@ -123,7 +123,7 @@ export class ModalBookingPage {
 
   // change status to preparando
   eraseBooking() {
-    this.booking.bookingState = "eliminadaR";
+    this.booking.bookingState = Enums.bookingStatus.EliminadaAdm;
     this.dismiss();
   }
 
