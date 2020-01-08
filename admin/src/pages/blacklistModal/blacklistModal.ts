@@ -31,7 +31,7 @@ export class BlacklistModal {
     public loadingCtrl: LoadingController
     ) {
     this.store = this.storeProvider.getCurrent();
-    events.subscribe('StoreUpdated', (store) => {
+    events.subscribe('StoreUpdated', store => {
       this.store = store;
     });    
 
@@ -125,7 +125,7 @@ export class BlacklistModal {
         phone: this.newPhone,
         email: this.newEmail
       });  
-      await this.storeProvider.updateBlacklist(blacklist);      
+      await this.storeProvider.updateBlacklist(blacklist);     
     } catch (error) {
       throw(error);
     }

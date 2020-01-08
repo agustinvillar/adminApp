@@ -333,6 +333,7 @@ export class StoreProvider {
 
   setCurrent(store: Store) {
     this.currentStore = store;
+    this.events.publish("StoreUpdated", store);
   }
 
   getCurrent() {
