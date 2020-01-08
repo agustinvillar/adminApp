@@ -1,6 +1,5 @@
 import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
-import { BillingAutorization } from '../providers/setting/setting';
 import { Component } from '@angular/core';
 import { Platform, ToastController, MenuController} from 'ionic-angular';
 import { ViewChild } from '@angular/core';
@@ -37,7 +36,6 @@ import { NotificationBadgesProvider } from '../providers/notificationBadges/noti
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { SettingProvider } from '../providers/setting/setting';
 import { RegisterPage } from '../pages/register/register';
-import { mercadoPago } from './app.module';
 import Swal from 'sweetalert2'
 declare let swal: any;
 import { WaitersPage } from '../pages/waiters/waiters';
@@ -354,18 +352,6 @@ export class MyApp {
             }
             this.nav.setRoot(RestoActivityPage);
             //subscribes normal user to notifications and initializes badges
-            this.events.subscribe('mercadopago', (res) => {
-              const status: BillingAutorization = res;
-              if (status == BillingAutorization.AUTORIZATION_DENIED) {
-                Swal({
-                  allowOutsideClick: false,
-                  html: "<img src='../assets/img/logomp.svg'><p style='font-size:20px'>Por favor, recuerda otorgarnos permisos de pago en Mercado Pago</p>",
-                  backdrop: "rgb(0, 158, 227)"
-                }).then(() => {
-                  this.nav.setRoot(SettingPage);
-                });
-              }
-            });
           }
         } else if (user === false) {
           this.unSubNoti();
@@ -384,6 +370,11 @@ export class MyApp {
       let currentShiftBadges = this.orderProvider.getCurrentShiftBadges();
       this.notificationBadgesProvider.initShiftNotifications(currentShiftBadges, currentShift.open);
     });
+    // this.notificationBadgesProvider.badgesSubject.subscribe(badges => {      
+    //   // this.pages[this.findIndexOfPage(OrderPage)].count = badges.orderTa + badges.orderTo + badges.orderBook;
+    //   // this.pages[this.findIndexOfPage(RestoActivityPage)].count = badges.tableActivity;
+    //   // this.pages[this.findIndexOfPage(BookingPage)].count = badges.bookConf + badges.bookCanc;
+    // });    
   }
 
 

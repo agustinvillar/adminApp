@@ -27,6 +27,7 @@ import { GeneralProvider } from '../API/general/general';
 import { Events } from 'ionic-angular';
 import { LogProvider } from '../log/log';
 import { Store } from '../../models/store';
+import { ErrorLog } from '../../models/errorlog';
 /*
  Generated class for the UserProvider provider.
 
@@ -71,7 +72,7 @@ export class UserProvider {
         observer.next();
       }).catch(error => {
       this.generalProvider.getServerIncremental().then(time =>{
-        let errors = {
+        let errors : ErrorLog = {
           error: error,
           date: time,
           userId:this.user.email,
@@ -119,7 +120,7 @@ export class UserProvider {
         return resolve();
       }).catch(error => {
         this.generalProvider.getServerIncremental().then(time =>{
-          let errors = {
+          let errors : ErrorLog = {
             error: error,
             date: time,
             userId:this.store.id,

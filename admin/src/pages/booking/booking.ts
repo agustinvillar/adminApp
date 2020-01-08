@@ -1,11 +1,11 @@
+import { LoadingProvider } from './../../providers/loading/loading';
 import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { ModalController,ActionSheetController, ToastController, Events, MenuController, LoadingController } from 'ionic-angular';
+import { ModalController,ActionSheetController, ToastController, Events, MenuController } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
-import { mercadoPago } from '../../app/app.module';
 import { ModalmanualbookingPage } from '../modalmanualbooking/modalmanualbooking';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
@@ -34,7 +34,7 @@ export class BookingPage {
     public actionSheetCtrl: ActionSheetController, public settingProvider : SettingProvider,
     public toast: ToastController, public events:Events, public userProvider:UserProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController,
-    public loadingCtrl: LoadingController) {
+    private loading : LoadingProvider) {
     // get data from firebase
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -43,7 +43,6 @@ export class BookingPage {
     this.bookings = this.bookingProvider.getAllBooks();    
     this.bookingStateTab = 'Confirmadas';
     this.filterBookings();
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
     
     let noti = this.notificationBadgesProvider.getNotificationBadges();
     this.badgeConf = noti.bookConf;
@@ -66,27 +65,25 @@ export class BookingPage {
 
   // show order modal
   viewBooking(booking) {
-    const loading = this.loadingCtrl.create({
-      content:'Cargando Reserva...',
-    })
-    loading.present();
     this.resetBadge();
     if(booking.manualBooking){
       let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking});
-      modal.present();
+      modal.present().then(() => {
+        this.loading.dismiss();
+      });
     }
     else{
-      this.userProvider.getCustomer(booking.userId).take(1).subscribe( user => {
-        if(user.bookingAmount >1){
-          if(user.bookingNotAssisted){
+      this.userProvider.getCustomer(booking.userId).take(1).subscribe(user => {
+        if(user.bookingAmount >1) {
+          if(user.bookingNotAssisted) {
             user.bookingShowUpPercent =  100 -(user.bookingNotAssisted * 100 /user.bookingAmount);
           }else{
             user.bookingShowUpPercent = 100;
           }
         }
         let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking, percent: user.bookingShowUpPercent});
-        modal.present().then(a =>{
-          loading.dismiss();
+        modal.present().then(() => {
+          this.loading.dismiss();
         });
       });
     }

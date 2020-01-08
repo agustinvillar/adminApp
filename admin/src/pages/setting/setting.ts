@@ -1,6 +1,5 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { HttpClient } from '@angular/common/http';
-import { mercadoPago } from './../../app/app.module';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component } from '@angular/core';
@@ -14,11 +13,11 @@ import { Events } from 'ionic-angular';
 import { PreviewRestoModalPage } from "../previewRestoModal/previewRestoModal";
 import Swal from 'sweetalert2';
 import { FormGroup } from '@angular/forms';
-import { BillingAutorization } from '../../providers/setting/setting';
+import { BlacklistModal } from "../blacklistModal/blacklistModal";
 import * as firebase from 'firebase';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
-import { BlacklistModal } from "../blacklistModal/blacklistModal";
+import { ErrorLog } from '../../models/errorlog';
 declare var google: any;
 
 /*
@@ -37,8 +36,6 @@ export class SettingPage {
   restaurant: Store;
   prevResto: Store;
   isSuper: boolean;
-  billingAutorization: BillingAutorization;
-
   notificationChange: boolean;
   settingsForm: FormGroup;
   currentClosedDays: string[];
@@ -136,10 +133,6 @@ export class SettingPage {
     this.toggleSecondTime();
     this.toggleTime();
     this.initAcceptedCards();
-    this.billingAutorization = BillingAutorization.CHECKING;
-    // this.settingProvider.restoGavePermissions(this.restaurant.name).then(res => {
-    //   this.billingAutorization = res;
-    // });
   }
   toggleSecondTime() {
     let secondShift = this.settingsForm.controls.secondShift.value;
@@ -382,8 +375,8 @@ export class SettingPage {
         });
       }
     } catch (error) {
-      this.generalProvider.getServerIncremental().then(time =>{
-        let errors = {
+      this.generalProvider.getServerIncremental().then(time => {
+        let errors : ErrorLog = {
           error: error,
           date: time,
           userId:this.restaurant.id,
@@ -394,13 +387,13 @@ export class SettingPage {
         this.logProvider.addError(
           errors
         )
-          this.generalProvider.logErrors(errors).then(res =>{
-              return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-            return true;
-          });
+        this.generalProvider.logErrors(errors).then(res => {
+          return true;
         });
+        this.generalProvider.sendErrorViaEmail(errors).then(res => {
+          return true;
+        });
+      });
       Swal({
         type: 'error',
         title: 'Error',
@@ -608,15 +601,14 @@ export class SettingPage {
         Swal.close();
       });
     }
+
     // This currently only grabs category 0, TODO refactor it to grab them all
-    else{
-      for (let selectedFile of [(<HTMLInputElement>document.getElementById('logoFile')).files[0]]) {
-        let path = `/images/${selectedFile.name}`;
-        let iRef = storageRef.child(path);
-        iRef.put(selectedFile).then((snapshot) => {
-          this.restaurant.logoImage = snapshot.downloadURL;
-        });
-      }
+    for (let selectedFile of [(<HTMLInputElement>document.getElementById('logoFile')).files[0]]) {
+      let path = `/images/${selectedFile.name}`;
+      let iRef = storageRef.child(path);
+      iRef.put(selectedFile).then((snapshot) => {
+        this.restaurant.logoImage = snapshot.downloadURL;
+      });
     }
   }
 
@@ -644,14 +636,12 @@ export class SettingPage {
     }
 
     // This currently only grabs category 0, TODO refactor it to grab them all
-    else{
-      for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
-        let path = `/images/${selectedFile.name}`;
-        let iRef = storageRef.child(path);
-        iRef.put(selectedFile).then((snapshot) => {
-          this.restaurant.photo = snapshot.downloadURL;
-        });
-      }
+    for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
+      let path = `/images/${selectedFile.name}`;
+      let iRef = storageRef.child(path);
+      iRef.put(selectedFile).then((snapshot) => {
+        this.restaurant.photo = snapshot.downloadURL;
+      });
     }
   }
 
@@ -696,27 +686,10 @@ export class SettingPage {
       Swal.close();
     });
   }
-
-  autorize_mp() {
-    const app_id = mercadoPago.app_id;
-    const redirect_url = mercadoPago.redirect_url + `?resto_id=${this.restaurant.name}`;
-    const url = `https://auth.mercadopago.com.uy/authorization?client_id=${app_id}&response_type=code&platform_id=mp&redirect_uri=${redirect_url}`;
-    window.open(url);
-    window.onfocus = () => {
-      this.settingProvider.restoGavePermissions(this.restaurant.name).then(res => {
-        this.billingAutorization = res;
-      });
-    }
-  }
-  getBillingStatus() {
-    return BillingAutorization;
-  }
-
   openBlacklistModal() {
     let modal = this.modalCtrl.create(BlacklistModal);
     modal.present();
   }
-
   openMenu() {
     this.menu.open();
   }
