@@ -23,13 +23,13 @@
             <ion-toggle [(ngModel)]="resto.availability"></ion-toggle> 
             
           </ion-item>
-
+<!-- 
           <p style="word-break: normal">Aquí podrás seleccionar días en los cuales el resto permanecerá cerrado</p>
-       <ion-calendar [(ngModel)]="dateMulti"
+       <ion-calendar [(ngModel)]="_daysConfig"
             [options]="optionsMulti"
             [type]="type"
             [format]="'DD-MM-YYYY'">
-        </ion-calendar>
+        </ion-calendar> -->
         <button ion-button (click)="saveCalendar()"> Guardar </button>
 
       </ion-content>

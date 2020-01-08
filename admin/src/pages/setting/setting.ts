@@ -431,9 +431,12 @@ export class SettingPage {
           day = this.restaurant.daysSchedule[i];
           if (!day.disableBookings) {
             let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day);
-            if (typeof res != "string") {
+            if (res && typeof res != "string") {
               let name = day.name;
               this.restaurant.intervalsArray[i] = { day: res };
+            }else if(typeof res == "string"){
+              loading.dismiss();
+             return this.errorSwal(res);
             }
           }
         }

@@ -304,6 +304,11 @@ export class StoreProvider {
       photos: store.photos,
     });
   }
+  updateCustomDates(store) {
+    return this.afs.doc('stores/' + store.id).update({
+      customDates: store.customDates,
+    });
+  }
 
   updateTableNotification(store: Store, tableNum: number, incre) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
@@ -831,41 +836,20 @@ export class StoreProvider {
   }
   checkClosedDaysAndGeneratArray(store) {
     let closedDaysArray = new Array<Number>();
-    if (store.closedDay && store.closedDay != "") {
-      for (let day of store.closedDay) {
-        switch (day) {
-          case "Lunes": {
-            closedDaysArray.push(1);
-            break;
-          }
-          case "Martes": {
-            closedDaysArray.push(2);
-            break;
-          }
-          case "Miercoles": {
-            closedDaysArray.push(3);
-            break;
-          }
-          case "Jueves": {
-            closedDaysArray.push(4);
-            break;
-          }
-          case "Viernes": {
-            closedDaysArray.push(5);
-            break;
-          }
-          case "Sabado": {
-            closedDaysArray.push(6);
-            break;
-          }
-          case "Domingo": {
-            closedDaysArray.push(0);
-            break;
-          }
-        }
+    if (store.daysSchedule && store.daysSchedule != "") {
+      for (let i = 0; i < store.daysSchedule.length; i++) {
+        this.evaluateAndPush(store.daysSchedule[i],closedDaysArray, i);
       }
     }
     return closedDaysArray;
+  }
+
+  evaluateAndPush(day, closedDaysArray, num) {
+    if (!day.open) {
+      num++;
+      if(num==7) num = 0;
+      closedDaysArray.push(num);
+    }
   }
 
   calculateOpenDays(store: Store) {
@@ -897,9 +881,9 @@ export class StoreProvider {
     if (!store.availability) {
       _daysConfig.push(new Date(moment(time, 'YYYY-MM-DD HH:mm').format()));
     }
+    let closedDay = this.checkClosedDaysAndGeneratArray(store);
     for (var i = startDay; i <= monthLength; i++) {
       let date = moment(currentYear + "-" + currentMonth + "-" + i + ' 08:00', 'YYYY-MM-DD HH:mm');
-      let closedDay = this.checkClosedDaysAndGeneratArray(store);
       if (closedDay && closedDay.length > 0) {
         for (let day of closedDay) {
           if (moment(date).day() == day) {
@@ -955,9 +939,9 @@ export class StoreProvider {
         disable: true
       })
     }
+    let closedDay = this.checkClosedDaysAndGeneratArray(store);
     for (var i = startDay; i <= monthLength; i++) {
       let date = moment(currentYear + "-" + currentMonth + "-" + i + ' 08:00', 'YYYY-MM-DD HH:mm');
-      let closedDay = this.checkClosedDaysAndGeneratArray(store);
       if (closedDay && closedDay.length > 0) {
         for (let day of closedDay) {
           if (moment(date).day() == day) {
@@ -990,7 +974,7 @@ export class StoreProvider {
               });
               _daysConfig.push({
                 date: date.toDate(),
-                disable: false
+                disable: true
               });
             } else {
               _daysConfig = _daysConfig.filter(d => {

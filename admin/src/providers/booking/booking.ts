@@ -282,7 +282,6 @@ export class BookingProvider {
     var auxTime = moment().format('YYYY-MM-DD');
     var endTime = moment(auxTime+" "+end, "YYYY-MM-DD HH:mm");
     var startTime = moment(auxTime+" "+start, "YYYY-MM-DD HH:mm");
-    debugger;
     if (day.open24Hours) {
       if (day.bookingMaxTime) {
         bookMaxTime = moment(auxTime+" "+day.bookingMaxTime, "YYYY-MM-DD HH:mm");
@@ -302,7 +301,7 @@ export class BookingProvider {
       return this.generateIntervalsArray(start, end, 15);
     } else {
       endTime = moment(auxTime+" "+day.firstCloses, "YYYY-MM-DD HH:mm");
-      startTime = moment(auxTime+" "+day.fristOpen, "YYYY-MM-DD HH:mm");
+      startTime = moment(auxTime+" "+day.firstOpen, "YYYY-MM-DD HH:mm");
       if (endTime < startTime) {
         endTime.add(1, 'day');
       }
@@ -320,7 +319,7 @@ export class BookingProvider {
           start = day.bookingMinTime;
         }
       }
-      var maxTime = endTime.subtract(day.openTableMargin, 'minutes');
+      var maxTime = endTime.subtract(store.openTableMargin, 'minutes');
       var endTimeStay = startTime.add(store.stay, 'minutes');
       if (endTimeStay > maxTime) {
         return "Por favor asegurese que la hora de apertura mas el tiempo de estadia quede comprendida en la hora de cierre menos el margen de apertura"

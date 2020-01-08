@@ -50,27 +50,28 @@ export class AvailabilityPage {
     this.resto = this.storeProvider.getCurrent();
     this.storeProvider.get(this.resto.id).subscribe(res => {
       this.resto = res;
-      this.storeProvider.calculateOpenDays(this.resto).then(result => {
-        let daysMulti: any = result;
-        this.dateMulti = daysMulti;
-        this.dateMultiInitial = daysMulti;
-      });
+      // this.storeProvider.calculateOpenDays(this.resto).then(result => {
+
+      //   let daysMulti: any = result;
+      //   this.dateMulti = daysMulti;
+      //   this.dateMultiInitial = daysMulti;
+      // });
       if (this.resto.availability == undefined) {
         this.resto.availability = true;
       }
     });
-    let today = moment();
-    let currentYear = today.year();
-    let currentMonth = today.month() + 1;
-    let nextMonth = currentMonth + 1;
-    if (currentMonth == 12) {
-      nextMonth = 1;
-      currentYear++;
-    }
-    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
-    let lastDayOfNextMonth = firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1);
-    this.optionsMulti.to = new Date(lastDayOfNextMonth.format("YYYY-MM-DD"));
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
+    // let today = moment();
+    // let currentYear = today.year();
+    // let currentMonth = today.month() + 1;
+    // let nextMonth = currentMonth + 1;
+    // if (currentMonth == 12) {
+    //   nextMonth = 1;
+    //   currentYear++;
+    // }
+    // let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
+    // let lastDayOfNextMonth = firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1);
+    // this.optionsMulti.to = new Date(lastDayOfNextMonth.format("YYYY-MM-DD"));
+    // this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
 
 
@@ -99,9 +100,15 @@ export class AvailabilityPage {
         Swal.close();
       });
     }
-    else {
-      this.evaluateDates();
-    }
+    let toast = this.toastCtrl.create({
+      message: 'Cambios Guardados!',
+      duration: 3000,
+      position: 'middle'
+    });
+    toast.present();
+    // else {
+    //   this.evaluateDates();
+    // }
   }
 
   evaluateDateArrays() {
@@ -140,7 +147,8 @@ export class AvailabilityPage {
         }
       }
     }
-    return newCustomDates;
+    this.resto.customDates = newCustomDates;
+    this.storeProvider.updateCustomDates(this.resto);
   }
 
   evaluateDates() {
