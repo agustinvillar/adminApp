@@ -323,7 +323,7 @@ export class BookingProvider {
       var maxTime = endTime.subtract(store.openTableMargin, 'minutes');
       var endTimeStay = startTime.add(store.stay, 'minutes');
       if (endTimeStay > maxTime) {
-        return "Por favor asegurese que la hora de apertura mas el tiempo de estadia quede comprendida en la hora de cierre menos el margen de apertura"
+        return "Por favor asegurese que la hora de apertura mas el tiempo de estadia sea menor a la hora de cierre menos el margen de apertura"
       }
       this.generateIntervalsArray(start, maxTime.format("HH:mm"), 15);
       if (day.secondShift) {
@@ -350,7 +350,7 @@ export class BookingProvider {
         maxTime = endTime.subtract(store.openTableMargin, 'minutes');
         endTimeStay = startTime.add(store.stay, 'minutes');
         if (endTimeStay > maxTime) {
-          return "Por favor asegurese que la segunda hora de apertura mas el tiempo de estadia quede comprendida en la segunda hora de cierre menos el margen de apertura"
+          return "Por favor asegurese que la segunda hora de apertura mas el tiempo de estadia sea menor a la segunda hora de cierre menos el margen de apertura"
         }
         this.generateIntervalsArray(start, maxTime.format("HH:mm"), 15);
       }
