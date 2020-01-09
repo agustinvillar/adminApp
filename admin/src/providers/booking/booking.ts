@@ -314,6 +314,7 @@ export class BookingProvider {
         if (bookMaxTime < endTime) {
           endTime = bookMaxTime;
         }
+        start = day.firstOpen;
         if(startTime<bookStartTime){
           startTime = bookStartTime;
           start = day.bookingMinTime;
@@ -340,6 +341,7 @@ export class BookingProvider {
           if (bookMaxTime < endTime) {
             endTime = bookMaxTime;
           }
+          start = day.secondOpen;
           if(startTime<bookStartTime){
             startTime = bookStartTime;
             start = day.bookingMinTime;
