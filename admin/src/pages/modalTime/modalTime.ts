@@ -146,7 +146,7 @@ export class ModalTimePage {
     let controls = this.timeForm.controls;
     let flag = false;
     for (let day of this.restaurant.daysSchedule) {
-      if (controls[day.name + "Open"].value) {
+      if (day.open && !controls[day.name + "disableBookings"].value) {
         if (controls[day.name + "bookingMinTime"].value || controls[day.name + "bookingMaxTime"].value) {
           if (!controls[day.name + "bookingMinTime"].value || !controls[day.name + "bookingMaxTime"].value) {
             throw 'Debe completar todos los campos o dejarlos vacios.';
