@@ -21,6 +21,8 @@ import { UserProvider } from '../user/user';
 import * as Enums from '../../app/enums';
 import { User } from '../../models/user';
 import { BehaviorSubject } from 'rxjs';
+import { Order } from '../../models/order';
+import { TakeAwayOpening } from '../../models/takeAwayOpening';
 
 /*
   Generated class for the StoreProvider provider.
@@ -893,5 +895,15 @@ export class StoreProvider {
       }
     }
     return _daysConfig;
+  }
+  updateTakeAwayStatus(takeAwayOpeningId: string, status: Enums.orderStatus) {
+    this.afs.collection<Order>('orders').ref.where('tableOpeningId', '==', takeAwayOpeningId).get().then(ordersSnapshot => {
+      for (const orderSnapshot of ordersSnapshot.docs) {
+        const order = orderSnapshot.data() as Order;
+        order.status = status;
+        order.updatedAt = Date.now();
+        this.afs.collection('orders').doc(orderSnapshot.id).set(order);
+      }
+    });
   }
 }
