@@ -166,8 +166,8 @@ export class ModalTimePage {
             firstCloses.add(1, 'days');
           }
             if (day.secondShift) {
-              let secondOpen = moment(day.secondOpen);
-              let secondCloses = moment(day.secondCloses);
+              let secondOpen = moment(now +' '+ day.secondOpen, 'YYYY-MM-DD HH:mm');
+              let secondCloses = moment(now +' '+ day.secondCloses, 'YYYY-MM-DD HH:mm');
               if (secondCloses < secondOpen) {
                 secondCloses.add(1, 'days');
               }
