@@ -298,10 +298,10 @@ export class OrderPage {
     this.emptyServTA = this.filteredOrderListServTA.length == 0;
   }
   generateSortedOrderListsTakeAway() {
-    this.filteredOrderListPend = this.orders.filter((order) => {
-      return (order.status == Enums.orderStatus.Pendiente && order.orderType == Enums.orderType.TakeAway);
+    this.subscribeToTakeAway(this.store.id, Enums.orderStatus.Pendiente).subscribe(orders =>{
+      this.filteredOrderListPend = orders;
+      this.orderByTakeAwayHour(this.filteredOrderListPend);
     });
-    this.orderByTakeAwayHour(this.filteredOrderListPend);
     this.filteredOrderListPrep = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Aceptado && order.orderType == Enums.orderType.TakeAway);
     });
@@ -376,5 +376,9 @@ export class OrderPage {
 
   openMenu() {
     this.menu.open();
+  }
+
+  subscribeToTakeAway(storeId : string, status : string) {
+    return this.orderProvider.subscribeToTakeAwayChanges(storeId, status);
   }
 }
