@@ -275,6 +275,8 @@ export class BookingProvider {
 
   calculateIntervals(store, day) {
     this.intervalArray = [];
+    let nextDayArray = [];
+    let result = {};
     var bookMaxTime;
     var bookStartTime;
     var start = "00:00";
@@ -286,9 +288,6 @@ export class BookingProvider {
       if (day.bookingMaxTime) {
         bookMaxTime = moment(auxTime + " " + day.bookingMaxTime, "YYYY-MM-DD HH:mm");
         bookStartTime = moment(auxTime + " " + day.bookingMinTime, "YYYY-MM-DD HH:mm");
-        if (bookMaxTime < bookStartTime) {
-          bookMaxTime.add(1, 'day');
-        }
         if (bookMaxTime < endTime) {
           endTime = bookMaxTime;
           end = day.bookingMaxTime;
@@ -297,8 +296,13 @@ export class BookingProvider {
           startTime = bookStartTime;
           start = day.bookingMinTime;
         }
+        if (startTime < endTime) {
+          nextDayArray =  this.generateIntervalsArray("00:00", end, 15);
+          bookMaxTime.add(1, 'day');
+        }
       }
-      return this.generateIntervalsArray(start, end, 15);
+      this.intervalArray =  this.generateIntervalsArray(start, end, 15);
+      return {today:this.intervalArray, tomorrow:nextDayArray};
     } else {
       endTime = moment(auxTime + " " + day.firstCloses, "YYYY-MM-DD HH:mm");
       startTime = moment(auxTime + " " + day.firstOpen, "YYYY-MM-DD HH:mm");
