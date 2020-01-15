@@ -4,7 +4,7 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
 import { Events } from 'ionic-angular';
-import { Subscription, BehaviorSubject } from 'rxjs';
+import { Subscription, BehaviorSubject, Observable } from 'rxjs';
 import firebase from 'firebase';
 import { Store } from '../../models/store';
 import { SoundsProvider } from '../sounds/sounds';
@@ -247,5 +247,13 @@ export class OrderProvider {
         resolve(to);
       });
     });
+  }
+
+  subscribeToTakeAwayChanges(storeId: string, status: string) {
+    return this.afs.collection<Order>("orders",
+      ref => ref.where('store.id', '==', storeId)
+        .where('orderType', '==', 'TakeAway')
+        .where('status', '==', status))
+      .valueChanges();
   }
 }
