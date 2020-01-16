@@ -98,6 +98,7 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
 import { ModalreasonsPage } from '../pages/modalreasons/modalreasons';
 import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
 import { LogProvider } from '../providers/log/log';
+import { BlacklistModal } from '../pages/blacklistModal/blacklistModal';
 // end import pages
 
 // AF2 Settings
@@ -153,7 +154,8 @@ export const firebaseConfig = {
     SearchPage,
     WaitersPage,
     PendingTablesPage,
-    RefundsPage
+    RefundsPage,
+    BlacklistModal
     /* import pages */
   ],
   imports: [
@@ -220,7 +222,8 @@ export const firebaseConfig = {
     SearchPage,
     WaitersPage,
     PendingTablesPage,
-    RefundsPage
+    RefundsPage,
+    BlacklistModal
     /* import pages */
   ],
   providers: [

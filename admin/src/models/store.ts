@@ -6,6 +6,7 @@ import { StoreFeedback } from "./StoreFeedback";
 import { CustomDate } from "./customDate";
 import { TableOpeningFamily } from "./tableOpeningFamily";
 import { Promotions } from "./promotions";
+import { BlacklistedCustomer } from "./blacklistedCustomer";
 import { Interval } from "./interval";
 
 export class Store {
@@ -79,6 +80,7 @@ export class Store {
   testingResto?:boolean;
   intervalsArray?: Array<Interval>;
   bookingQty?:number;
+  blacklist?:Array<BlacklistedCustomer>;
 
   constructor() {
   }

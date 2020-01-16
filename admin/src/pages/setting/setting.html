@@ -120,7 +120,7 @@
           <ion-card-header>
             <ion-card-title>
               <ion-icon name="options" color="primary" style="font-size: 30px;"></ion-icon>
-              Opciónes
+              Opciones
             </ion-card-title>
           </ion-card-header>
           <ion-card-content>
@@ -368,6 +368,22 @@
                 <ion-option>Aire Libre</ion-option>
                 <ion-option>Parking</ion-option>
               </ion-select>
+            </ion-item>
+          </ion-card-content>
+        </ion-card>
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="close-circle" style="font-size: 30px;"></ion-icon>
+              Lista negra de Reservas
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-item>
+              <span *ngIf="restaurant.blacklist">
+                {{ restaurant.blacklist.length }} {{ restaurant.blacklist.length == 1 ? 'cliente' : 'clientes' }} - 
+              </span>
+              <a href="#" (click)="openBlacklistModal()">Administrar</a>
             </ion-item>
           </ion-card-content>
         </ion-card>

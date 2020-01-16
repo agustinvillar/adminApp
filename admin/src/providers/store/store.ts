@@ -17,9 +17,8 @@ import Swal from 'sweetalert2';
 import { GeneralProvider } from '../API/general/general';
 import { Bookings } from '../../models/bookings';
 import { LogProvider } from '../log/log';
-import { UserProvider } from '../user/user';
 import * as Enums from '../../app/enums';
-import { User } from '../../models/user';
+import { BlacklistedCustomer } from '../../models/blacklistedCustomer';
 import { BehaviorSubject } from 'rxjs';
 import { Order } from '../../models/order';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
@@ -262,6 +261,16 @@ export class StoreProvider {
       extras: store.extras,
     });
   }
+  updateBlacklist(blacklist: Array<BlacklistedCustomer>) {
+    let store = this.getCurrent();
+    store.blacklist = blacklist;
+    return new Promise<any>((resolve, reject) => {
+      this.generalProvider.getServerIncremental().then(time => {
+        store.updatedAt = time;
+        resolve(this.afs.doc('stores/' + store.id).update(store));
+      });
+    });
+  }
 
   updateTableNotification(store: Store, tableNum: number, incre) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
@@ -326,6 +335,7 @@ export class StoreProvider {
 
   setCurrent(store: Store) {
     this.currentStore = store;
+    this.events.publish("StoreUpdated", store);
   }
 
   getCurrent() {

@@ -13,12 +13,10 @@ import { Events } from 'ionic-angular';
 import { PreviewRestoModalPage } from "../previewRestoModal/previewRestoModal";
 import Swal from 'sweetalert2';
 import { FormGroup } from '@angular/forms';
-import { Geolocation } from '@ionic-native/geolocation';
-import moment from 'moment';
+import { BlacklistModal } from "../blacklistModal/blacklistModal";
 import * as firebase from 'firebase';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
-import { User } from '../../models/user';
 import { ErrorLog } from '../../models/errorlog';
 declare var google: any;
 
@@ -44,19 +42,18 @@ export class SettingPage {
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
   pinMenu: boolean;
-  store: Store;
 
   constructor(public nav: NavController, public toastCtrl: ToastController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
     public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
-    public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController
-    , private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider) {
+    public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController, 
+    private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
+    public modalCtrl: ModalController) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
-    this.store = this.storeProvider.getCurrent();
     events.subscribe('restostatus', (restostatus) => {
       if (restostatus == false) {
         this.userProvider.logout();
@@ -75,6 +72,9 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
+    events.subscribe('StoreUpdated', (store) => {
+      this.restaurant = store;
+    });  
     if (this.restaurant.allowPrinting == false) {
       this.restaurant.printHostNumber = 0;
     }
@@ -379,10 +379,10 @@ export class SettingPage {
         let errors : ErrorLog = {
           error: error,
           date: time,
-          userId: this.store.id,
-          page: "SettingPage",
-          function: "save L466",
-          module: "adminApp"
+          userId:this.restaurant.id,
+          page:"SettingPage",
+          function:"save L466",
+          module:"adminApp"
         }
         this.logProvider.addError(
           errors
@@ -685,6 +685,10 @@ export class SettingPage {
     btn3.addEventListener("click", (e: Event) => {
       Swal.close();
     });
+  }
+  openBlacklistModal() {
+    let modal = this.modalCtrl.create(BlacklistModal);
+    modal.present();
   }
   openMenu() {
     this.menu.open();
