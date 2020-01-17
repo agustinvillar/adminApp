@@ -476,19 +476,30 @@ export class StoreProvider {
           let dateEnd = date.add(store.stay, 'minutes');
           let hourEnd = dateEnd.format('HH:mm');
           let dayOFweek = date.day();
-          let interval = store.intervalsArray[dayOFweek - 1].day;
-          let flag = true;
+          let interval = store.intervalsArray[dayOFweek - 1]
+          let intervalTom = store.intervalsArray[dayOFweek];
           let res2;
-          if(hourEnd<hourStart && store.intervalsArray[store.intervalsArray.length-1].hour < hourEnd){
-            res2 = this.searchInIntervals(store.intervalsArray[dayOFweek].day, dateOnly,'00:00', hourEnd, store, guestQuantity)
-            hourEnd = '24:00';
-            flag = res2!= false;
+          if (interval) {
+            interval = interval.day
+          } else {
+            throw "booked";
+          }
+          if (intervalTom) {
+            intervalTom = intervalTom.day;
+          }
+          if (hourEnd < hourStart) {
+            if (intervalTom && interval[interval.length - 1].hour == "23:45" && intervalTom[0].hour == "00:00") {
+              res2 = this.searchInIntervals(intervalTom, dateOnly, '00:00', hourEnd, store, guestQuantity)
+              hourEnd = '24:00';
+            } else {
+              throw "booked";
+            }
           }
           if (interval) {
             let res = this.searchInIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity);
-            if (res && flag) {
+            if (res) {
               store.intervalsArray[dayOFweek - 1].day = res;
-              if(res2){
+              if (res2) {
                 store.intervalsArray[dayOFweek].day = res2;
               }
               t.update(documentReference.ref, {
@@ -516,16 +527,27 @@ export class StoreProvider {
           let dateEnd = date.add(store.stay, 'minutes');
           let hourEnd = dateEnd.format('HH:mm');
           let dayOFweek = date.day();
-          let interval = store.intervalsArray[dayOFweek - 1].day;
+          let interval = store.intervalsArray[dayOFweek - 1]
+          let intervalTom = store.intervalsArray[dayOFweek];
           let res2;
-          if(hourEnd<hourStart && store.intervalsArray[store.intervalsArray.length-1].hour < hourEnd){
-            res2 =this.getCancelIntervals(store.intervalsArray[dayOFweek].day, dateOnly,'00:00', hourEnd, store, guestQuantity)
-            hourEnd = '24:00';
+          if (interval) {
+            interval = interval.day
+          } else {
+            return;
+          }
+          if (intervalTom) {
+            intervalTom = intervalTom.day;
+          }
+          if (hourEnd < hourStart) {
+            if (intervalTom && interval[interval.length - 1].hour == "23:45" && intervalTom[0].hour == "00:00") {
+              res2 = this.getCancelIntervals(store.intervalsArray[dayOFweek].day, dateOnly, '00:00', hourEnd, store, guestQuantity)
+              hourEnd = '24:00';
+            }
           }
           if (interval) {
             let res = this.getCancelIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity);
             store.intervalsArray[dayOFweek - 1] = res;
-            if(res2){
+            if (res2) {
               store.intervalsArray[dayOFweek].day = res2;
             }
             t.update(documentReference.ref, {
