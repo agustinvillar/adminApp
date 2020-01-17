@@ -40,14 +40,20 @@
         <ion-item
           *ngIf='this.timeForm.controls[day.name+"Open"] && this.timeForm.controls[day.name+"Open"].value && (!this.timeForm.controls[day.name+"Open24Hours"] || (this.timeForm.controls[day.name+"Open24Hours"] && !this.timeForm.controls[day.name+"Open24Hours"].value))'>
           <ion-label stacked>Hora apertura</ion-label>
-          <ion-input [formControlName]='day.name+"FirstOpen"' [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
-          </ion-input>
+          <ion-select [formControlName]='day.name+"FirstOpen"' multiple="false" okText="Ok" cancelText="Cancelar">
+            <ion-option *ngFor="let hour of timeArray" [value] = "hour" selected-text="hour">
+              {{hour}}
+            </ion-option>
+          </ion-select>
         </ion-item>
         <ion-item
           *ngIf='this.timeForm.controls[day.name+"Open"] && this.timeForm.controls[day.name+"Open"].value && (!this.timeForm.controls[day.name+"Open24Hours"] || (this.timeForm.controls[day.name+"Open24Hours"] && !this.timeForm.controls[day.name+"Open24Hours"].value))'>
           <ion-label stacked>Hora de Cierre </ion-label>
-          <ion-input [formControlName]='day.name+"FirstCloses"' [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
-          </ion-input>
+          <ion-select [formControlName]='day.name+"FirstCloses"' multiple="false" okText="Ok" cancelText="Cancelar">
+            <ion-option *ngFor="let hour of timeArray" [value] = "hour" selected-text="hour">
+              {{hour}}
+            </ion-option>
+          </ion-select>
         </ion-item>
         <ion-item
           *ngIf='this.timeForm.controls[day.name+"Open"]  && this.timeForm.controls[day.name+"Open"].value && !day.secondShift && (!this.timeForm.controls[day.name+"Open24Hours"] || (this.timeForm.controls[day.name+"Open24Hours"] && !this.timeForm.controls[day.name+"Open24Hours"].value))'>
@@ -59,23 +65,25 @@
           <button ion-button (click)="toogleSecondTime(day.name);">Quitar
             segundo horario</button>
         </ion-item>
-        <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;"
-          *ngIf='this.timeForm.controls[day.name+"Open"]  && this.timeForm.controls[day.name+"Open"] .value && day.secondShift && (!this.timeForm.controls[day.name+"Open24Hours"] || (this.timeForm.controls[day.name+"Open24Hours"] && !this.timeForm.controls[day.name+"Open24Hours"].value))'
-          floating>Segunda
-          hora a la que Abre</p>
         <ion-item
           *ngIf='this.timeForm.controls[day.name+"Open"]  && this.timeForm.controls[day.name+"Open"] .value && day.secondShift && (!this.timeForm.controls[day.name+"Open24Hours"] || (this.timeForm.controls[day.name+"Open24Hours"] && !this.timeForm.controls[day.name+"Open24Hours"].value))'>
-          <ion-input [formControlName]='day.name+"SecondOpen"' [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
-          </ion-input>
+          <ion-label stacked>Segunda
+            hora a la que Abre </ion-label>
+          <ion-select [formControlName]='day.name+"SecondOpen"' multiple="false" okText="Ok" cancelText="Cancelar">
+            <ion-option *ngFor="let hour of timeArray" [value] = "hour" selected-text="hour">
+              {{hour}}
+            </ion-option>
+          </ion-select>
         </ion-item>
-        <p style="color: rgb(173, 173, 133); font-size: 12px; margin-left: 15px;"
-          *ngIf='this.timeForm.controls[day.name+"Open"]  && this.timeForm.controls[day.name+"Open"] .value && day.secondShift && (!this.timeForm.controls[day.name+"Open24Hours"] || (this.timeForm.controls[day.name+"Open24Hours"] && !this.timeForm.controls[day.name+"Open24Hours"].value))'
-          floating>Segunda
-          hora de Cierre</p>
         <ion-item
           *ngIf='this.timeForm.controls[day.name+"Open"]  && this.timeForm.controls[day.name+"Open"] .value && day.secondShift && (!this.timeForm.controls[day.name+"Open24Hours"] || (this.timeForm.controls[day.name+"Open24Hours"] && !this.timeForm.controls[day.name+"Open24Hours"].value))'>
-          <ion-input [formControlName]='day.name+"SecondCloses"' [brmasker]="{mask:'00:00'}" maxlength="5" type="text">
-          </ion-input>
+          <ion-label stacked>Segunda
+            hora de cierre </ion-label>
+          <ion-select [formControlName]='day.name+"SecondCloses"' multiple="false" okText="Ok" cancelText="Cancelar">
+            <ion-option *ngFor="let hour of timeArray" [value] = "hour" selected-text="hour">
+              {{hour}}
+            </ion-option>
+          </ion-select>
         </ion-item>
       </ion-card-content>
     </ion-card>
@@ -112,16 +120,20 @@
           <ion-item
             *ngIf='this.timeForm.controls[day.name+"disableBookings"] && !this.timeForm.controls[day.name+"disableBookings"].value'>
             <ion-label stacked>Horario minimo para reservas:</ion-label>
-            <ion-input [formControlName]='day.name+"bookingMinTime"' [brmasker]="{mask:'00:00'}" maxlength="5"
-              type="text">
-            </ion-input>
+            <ion-select [formControlName]='day.name+"bookingMinTime"' multiple="false" okText="Ok" cancelText="Cancelar">
+              <ion-option *ngFor="let hour of timeArray" [value] = "hour" selected-text="hour">
+                {{hour}}
+              </ion-option>
+            </ion-select>
           </ion-item>
           <ion-item
             *ngIf='this.timeForm.controls[day.name+"disableBookings"] && !this.timeForm.controls[day.name+"disableBookings"].value'>
             <ion-label stacked>Horario maximo para reservas:</ion-label>
-            <ion-input [formControlName]='day.name+"bookingMaxTime"' [brmasker]="{mask:'00:00'}" maxlength="5"
-              type="text">
-            </ion-input>
+            <ion-select [formControlName]='day.name+"bookingMaxTime"' multiple="false" okText="Ok" cancelText="Cancelar">
+              <ion-option *ngFor="let hour of timeArray" [value] = "hour" selected-text="hour">
+                {{hour}}
+              </ion-option>
+            </ion-select>
           </ion-item>
           <ion-item
             *ngIf='this.timeForm.controls[day.name+"disableBookings"] && !this.timeForm.controls[day.name+"disableBookings"].value'>

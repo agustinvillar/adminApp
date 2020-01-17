@@ -22,12 +22,14 @@ export class ModalTimePage {
   timeForm: FormGroup;
   restaurant: Store;
   type: number
+  timeArray:any[];
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public toastCtrl: ToastController, public viewCtrl: ViewController,
     public formBuilder: FormBuilder, public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider) {
     this.restaurant = this.navParams.get("resto");
+    this.timeArray = this.generateTimeArray("00:00","23:45");
     this.type = this.navParams.get("type");
     if (!this.restaurant.daysSchedule || this.restaurant.daysSchedule.length != 7) {
       if (this.restaurant.daysSchedule && this.restaurant.daysSchedule.length != 7) {
@@ -92,6 +94,7 @@ export class ModalTimePage {
     let day;
     let pos;
     let yesterday;
+   
     for (let i=0; i< this.restaurant.daysSchedule.length; i++) {
       day = this.restaurant.daysSchedule[i];
       if (!controls[day.name + "Open24Hours"].value) {
@@ -331,5 +334,21 @@ export class ModalTimePage {
       open24Hours: false,
     }
   }
+
+  generateTimeArray(start, end){
+    let arrayToReturn = [];
+    let now = moment(moment(),'YYYY-MM-DD').format('YYYY-MM-DD');
+    let momentEnd = moment(now+" "+end, 'YYYY-MM-DD HH:mm');
+    let momentStart  = moment(now+" "+start, 'YYYY-MM-DD HH:mm');
+    while(momentEnd>=momentStart){
+      arrayToReturn.push(momentStart.format('HH:mm'));
+      momentStart.add(15,'minutes');
+    }
+    return arrayToReturn;
+  }
+
+//   select(controlName, value){
+// debugger;
+//   }
 
 }
