@@ -152,7 +152,14 @@ export class ModalmanualbookingPage {
       let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
       let evaluateTime;
       let dayOFweek = moment(this.selectedDate).add(-1, "months").day();
-      let interval = this.store.intervalsArray[dayOFweek - 1].day;
+      let interval = this.store.intervalsArray[dayOFweek - 1];
+      let interval2 = this.store.intervalsArray[dayOFweek];
+      if(interval2){
+        interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval.day, interval2.day);
+      }else{
+        interval = interval.day;
+      }
+      
       if (interval) {
         for (let int of interval) {
           momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");

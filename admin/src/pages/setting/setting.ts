@@ -388,10 +388,15 @@ export class SettingPage {
           for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
             day = this.restaurant.daysSchedule[i];
             if (!day.disableBookings) {
-              let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day);
-              if (typeof res != "string") {
-                let name = day.name;
-                this.restaurant.intervalsArray[i] = { day: res };
+              if(!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day){
+                this.restaurant.intervalsArray[i] = {day:[]};
+              }
+              let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day, this.restaurant.intervalsArray[i].day);
+              if (typeof res != "string" && res.today) {
+                if(res.tomorrow){
+                  this.restaurant.intervalsArray[i+1] = { day: res.tomorrow };
+                }
+                this.restaurant.intervalsArray[i] = { day: res.today };
               }
             }
           }
@@ -430,10 +435,15 @@ export class SettingPage {
         for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
           day = this.restaurant.daysSchedule[i];
           if (!day.disableBookings) {
-            let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day);
-            if (res && typeof res != "string") {
-              let name = day.name;
-              this.restaurant.intervalsArray[i] = { day: res };
+            if(!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day){
+              this.restaurant.intervalsArray[i] = {day:[]};
+            }
+            let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day,this.restaurant.intervalsArray[i].day);
+            if (res && typeof res != "string" && res.today) {
+              if(res.tomorrow){
+                this.restaurant.intervalsArray[i+1] = { day: res.tomorrow };
+              }
+              this.restaurant.intervalsArray[i] = { day: res.today };
             }else if(typeof res == "string"){
               loading.dismiss();
              return this.errorSwal(res);

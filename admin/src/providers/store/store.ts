@@ -20,6 +20,7 @@ import { UserProvider } from '../user/user';
 import * as Enums from '../../app/enums';
 import { User } from '../../models/user';
 import { BehaviorSubject } from 'rxjs';
+import { CommonCodeProvider } from '../common-code/common-code';
 
 /*
   Generated class for the StoreProvider provider.
@@ -47,7 +48,8 @@ export class StoreProvider {
   store: Store;
 
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider, public alertCtrl: AlertController,
-    public events: Events, public bookingProvider: BookingProvider, public generalProvider: GeneralProvider,
+    public events: Events, public bookingProvider: BookingProvider, 
+    public generalProvider: GeneralProvider, public commonCodeProvider:CommonCodeProvider,
     public logProvider: LogProvider) {
     this.storesCollection = afs.collection<Store>('stores');
     this.stores = this.storesCollection.valueChanges();
@@ -475,10 +477,20 @@ export class StoreProvider {
           let hourEnd = dateEnd.format('HH:mm');
           let dayOFweek = date.day();
           let interval = store.intervalsArray[dayOFweek - 1].day;
+          let flag = true;
+          let res2;
+          if(hourEnd<hourStart && store.intervalsArray[store.intervalsArray.length-1].hour < hourEnd){
+            res2 = this.searchInIntervals(store.intervalsArray[dayOFweek].day, dateOnly,'00:00', hourEnd, store, guestQuantity)
+            hourEnd = '24:00';
+            flag = res2!= false;
+          }
           if (interval) {
             let res = this.searchInIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity);
-            if (res) {
+            if (res && flag) {
               store.intervalsArray[dayOFweek - 1].day = res;
+              if(res2){
+                store.intervalsArray[dayOFweek].day = res2;
+              }
               t.update(documentReference.ref, {
                 intervalsArray: store.intervalsArray,
               });
@@ -505,9 +517,17 @@ export class StoreProvider {
           let hourEnd = dateEnd.format('HH:mm');
           let dayOFweek = date.day();
           let interval = store.intervalsArray[dayOFweek - 1].day;
+          let res2;
+          if(hourEnd<hourStart && store.intervalsArray[store.intervalsArray.length-1].hour < hourEnd){
+            res2 =this.getCancelIntervals(store.intervalsArray[dayOFweek].day, dateOnly,'00:00', hourEnd, store, guestQuantity)
+            hourEnd = '24:00';
+          }
           if (interval) {
             let res = this.getCancelIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity);
             store.intervalsArray[dayOFweek - 1] = res;
+            if(res2){
+              store.intervalsArray[dayOFweek].day = res2;
+            }
             t.update(documentReference.ref, {
               intervalsArray: store.intervalsArray,
             });
@@ -986,5 +1006,14 @@ export class StoreProvider {
       }
     }
     return _daysConfig;
+  }
+  checkIfIntrvalsContinueToNextDayAndConcatArray(intervalsToday, intervalsTomorrow){
+    let todayLength = intervalsToday.length;
+    let lastToday = intervalsToday[todayLength-1].hour;
+    let firstTomorrow = intervalsTomorrow[0].hour;
+    if(lastToday>='23:45' && firstTomorrow =="OO:00"){
+      return this.commonCodeProvider.concatArray(intervalsToday, intervalsTomorrow);
+    }
+    return null;
   }
 }

@@ -172,11 +172,22 @@ export class AvailabilityPage {
         let loading = this.loadingCtrl.create({
           content: 'Actualizando restaurante por favor no cierre esta ventana ...'
         });
-        for (let i = 0; i < 7; i++) {
-          if (this.resto.daysSchedule[i]) {
-            let res: any = this.bookingProvider.calculateIntervals(this.resto, this.resto.daysSchedule[i]);
-            if (typeof res != "string") {
-              this.resto.intervalsArray[i].day = res;
+        let day;
+        this.resto.intervalsArray = [];
+
+        this.resto.intervalsArray = [];
+        for (let i = 0; i < this.resto.daysSchedule.length; i++) {
+          day = this.resto.daysSchedule[i];
+          if (!day.disableBookings) {
+            if(!this.resto.intervalsArray[i] || !this.resto.intervalsArray[i].day){
+              this.resto.intervalsArray[i] = {day:[]};
+            }
+            let res: any = this.bookingProvider.calculateIntervals(this.resto, day,this.resto.intervalsArray[i].day);
+            if (res && typeof res != "string" && res.today) {
+              if(res.tomorrow){
+                this.resto.intervalsArray[i+1] = { day: res.tomorrow };
+              }
+              this.resto.intervalsArray[i] = { day: res.today };
               this.storeProvider.update(this.resto).then(res => {
                 loading.present();
                 this.storeProvider.checkIfBookingsAreStillValid(this.resto).then(finished => {

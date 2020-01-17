@@ -89,7 +89,11 @@ export class ModalTimePage {
   validateForm() {
     let controls = this.timeForm.controls;
     let flag = false;
-    for (let day of this.restaurant.daysSchedule) {
+    let day;
+    let pos;
+    let yesterday;
+    for (let i=0; i< this.restaurant.daysSchedule.length; i++) {
+      day = this.restaurant.daysSchedule[i];
       if (!controls[day.name + "Open24Hours"].value) {
         if (controls[day.name + "Open"].value) {
           flag = true;
@@ -124,6 +128,25 @@ export class ModalTimePage {
             day.secondOpen = this.timeForm.controls[day.name + "SecondOpen"].value;
             day.secondCloses = this.timeForm.controls[day.name + "SecondCloses"].value;
           }
+          let now = moment().format('YYYY-MM-DD');
+          let firstOpen = moment(now +' '+ this.timeForm.controls[day.name + "FirstOpen"].value, 'YYYY-MM-DD HH:mm');
+          if(i==0){
+            pos = 6;
+          }else{
+            pos = i-1;
+          }
+          yesterday = this.restaurant.daysSchedule[pos];
+          if(yesterday.firstCloses){
+            let prevDayFirstCloses =  moment(now +' '+ this.timeForm.controls[yesterday.name + "FirstCloses"].value, 'YYYY-MM-DD HH:mm');
+            if(yesterday.secondCloses){
+              let prevDaySecondCloses = moment(now +' '+ this.timeForm.controls[yesterday.name + "SecondCloses"].value, 'YYYY-MM-DD HH:mm');
+              if(firstOpen<=prevDaySecondCloses){
+                throw 'El horario de apertura ('+firstOpen.format("HH:mm")+') del '+day.name+' no debe ser menor ni igual al horario de cierre ('+prevDaySecondCloses.format("HH:mm")+') del '+yesterday.name;
+              }
+            }else if(firstOpen<=prevDayFirstCloses){
+              throw 'El horario de apertura ('+firstOpen.format("HH:mm")+') del '+day.name+' no debe ser menor ni igual al horario de cierre ('+prevDayFirstCloses.format("HH:mm")+') del '+yesterday.name;
+            }
+          }
           day.open = true;
           day.open24Hours = false;
           day.firstOpen = this.timeForm.controls[day.name + "FirstOpen"].value;
@@ -145,7 +168,9 @@ export class ModalTimePage {
   validateBookingHours() {
     let controls = this.timeForm.controls;
     let flag = false;
-    for (let day of this.restaurant.daysSchedule) {
+    let day;
+    for (let i=0; i< this.restaurant.daysSchedule.length; i++) {
+      day = this.restaurant.daysSchedule[i];
       if (day.open && !controls[day.name + "disableBookings"].value) {
         if (controls[day.name + "bookingMinTime"].value || controls[day.name + "bookingMaxTime"].value) {
           if (!controls[day.name + "bookingMinTime"].value || !controls[day.name + "bookingMaxTime"].value) {
@@ -162,16 +187,20 @@ export class ModalTimePage {
           let valueMax = moment(now +' '+ controls[day.name + "bookingMaxTime"].value, 'YYYY-MM-DD HH:mm');
           let firstOpen = moment(now +' '+ day.firstOpen, 'YYYY-MM-DD HH:mm');
           let firstCloses = moment(now +' '+ day.firstCloses, 'YYYY-MM-DD HH:mm');
+
           if (firstCloses < firstOpen) {
             firstCloses.add(1, 'days');
           }
             if (day.secondShift) {
               let secondOpen = moment(now +' '+ day.secondOpen, 'YYYY-MM-DD HH:mm');
               let secondCloses = moment(now +' '+ day.secondCloses, 'YYYY-MM-DD HH:mm');
+              if(valueMin> valueMax){
+                valueMax.add(1, 'days');
+              }
               if (secondCloses < secondOpen) {
                 secondCloses.add(1, 'days');
               }
-              if ((valueMin < firstOpen && valueMin < secondOpen) || (valueMax > secondOpen && valueMax > firstOpen)) {
+              if ((valueMin < firstOpen && valueMin < secondOpen) || (valueMax > secondCloses && valueMax > firstCloses)) {
                 throw 'El horario minimo de reserva debe estar comprendido en alguno de los dos horarios especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses + " o " + day.secondOpen + " y " + day.secondCloses;
               }
             } else if (!day.open24Hours) {
