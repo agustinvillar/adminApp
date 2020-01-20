@@ -25,6 +25,7 @@ export class CategoryAdminPage {
   pinMenu: boolean;
   categoryForm: FormGroup;
   catsSub: Subscription;
+  isEditing: boolean;
 
   constructor(public navParams: NavParams, public formBuilder: FormBuilder, public nav: NavController,
     public newCategoryProvider: NewCategoryProvider, public userProvider:UserProvider, public toastProvider: ToastProvider,
@@ -39,6 +40,7 @@ export class CategoryAdminPage {
       this.categories = categories;
     });
     this.initForm();
+    this.isEditing = this.customCategory.id ? true : false;
   }
 
   initCustomCategory() {
@@ -74,7 +76,7 @@ export class CategoryAdminPage {
   }  
   
   updateStoreCustomCategories() {    
-    if (this.customCategory.id) {
+    if (this.isEditing) {
       let id = this.customCategory.id;
       delete this.customCategory.id;
       this.customCategoryProvider.update(id, this.customCategory).then(() => {
