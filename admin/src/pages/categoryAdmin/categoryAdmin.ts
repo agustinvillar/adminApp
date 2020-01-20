@@ -1,0 +1,176 @@
+import { Component, ViewChild } from '@angular/core';
+import { MenuController, Events, NavParams, Navbar, NavController } from 'ionic-angular';
+import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
+import Swal from 'sweetalert2';
+import * as firebase from 'firebase'
+import { UserProvider } from '../../providers/user/user';
+import { NewCategory } from '../../models/newCategory';
+import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
+import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
+import { CustomCategory } from '../../models/customCategory';
+import { Subscription } from 'rxjs';
+import { CategoriesAdminPage } from '../categoriesAdmin/categoriesAdmin';
+import { ToastProvider } from '../../providers/toast/toast';
+
+const LETTERS_OR_NUMBERS: RegExp = /^[a-zA-Z0-9 ]+$/;
+
+@Component({
+  selector: 'page-category-admin',
+  templateUrl: 'categoryAdmin.html',
+})
+export class CategoryAdminPage {
+  @ViewChild(Navbar) navBar: Navbar;
+  categories: Array<NewCategory>;
+  customCategory: CustomCategory;
+  pinMenu: boolean;
+  categoryForm: FormGroup;
+  catsSub: Subscription;
+
+  constructor(public navParams: NavParams, public formBuilder: FormBuilder, public nav: NavController,
+    public newCategoryProvider: NewCategoryProvider, public userProvider:UserProvider, public toastProvider: ToastProvider,
+    public customCategoryProvider: CustomCategoryProvider, public menu: MenuController, public events: Events) {
+    this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });  
+
+    this.initCustomCategory();
+    this.catsSub = newCategoryProvider.all().subscribe(categories => {
+      this.categories = categories;
+    });
+    this.initForm();
+  }
+
+  initCustomCategory() {
+    let categoryParam = this.navParams.get('customCategory');
+    this.customCategory = categoryParam ? categoryParam : this.customCategoryProvider.createDefaultCategory();
+  }
+  initForm() {
+    this.categoryForm = this.formBuilder.group({
+      name: new FormControl('', Validators.compose([Validators.required, Validators.pattern(LETTERS_OR_NUMBERS)])),
+      systemCategories: new FormControl('', Validators.compose([Validators.required]))
+    });
+  }
+
+  validate() {
+    try {      
+      if (!this.categoryForm.valid) {
+        let controls = this.categoryForm.controls;
+        if (!controls.name.valid) { throw 'Por favor ingrese un nombre de categoría correcto.' }
+        if (!controls.systemCategories.valid) { throw 'Por favor seleccione al menos una categoría para filtro.'; }
+      }
+    } catch (error) {
+      throw(error);
+    }
+  }
+
+  submit() {
+    try {
+      this.validate();
+      this.updateStoreCustomCategories();      
+    } catch (error) {
+      this.alert(error);
+    }
+  }  
+  
+  updateStoreCustomCategories() {    
+    if (this.customCategory.id) {
+      let id = this.customCategory.id;
+      delete this.customCategory.id;
+      this.customCategoryProvider.update(id, this.customCategory).then(() => {
+        this.toastProvider.show('¡Categoría actualizada!');
+        this.nav.pop();
+      });
+    } else {
+      this.customCategoryProvider.add(this.customCategory).then(() => {
+        this.toastProvider.show('¡Categoría creada!');
+        this.nav.pop();
+      });
+    }    
+  }
+
+  chooseFile() {
+    document.getElementById('category-thumb').click();
+  }
+
+  upload() {
+    let storageRef = firebase.storage().ref();
+
+    let file: File = (<HTMLInputElement>document.getElementById('category-thumb')).files[0];
+    let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
+    if (!supported.some(t => t == file.type.trim().toLowerCase())) {
+      Swal({
+        type: 'info',
+        title: 'Problema con Imagen',
+        html: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", () => {
+        Swal.close();
+      });
+    }
+
+    for (let selectedFile of [(<HTMLInputElement>document.getElementById('category-thumb')).files[0]]) {
+      let path = "/images/${selectedFile.name}";
+      let iRef = storageRef.child(path);
+      iRef.put(selectedFile).then((snapshot) => {
+        this.customCategory.thumbnail = snapshot.downloadURL;
+      });
+    }
+  }
+  
+  alert(msg) {
+    Swal({
+      type: 'info',
+      title: 'Alerta',
+      html: msg + '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false
+    });
+    let btn = document.getElementById("btnGiveOptionsAccept");
+    btn.addEventListener("click", () => {
+      Swal.close();
+    });
+  }
+
+  // nav back button action
+  ionViewDidEnter() {
+    this.navBar.backButtonClick = () => {
+      Swal({
+        type: 'warning',
+        title: '¡Atención!',
+        html: '<div class="swalButtonContainer">'
+          + '<h6>Si regresa los cambios no se guardarán.</h6>'
+          + '<button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">'
+          + 'Confirmar' + '</button>'
+          + '<button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">'
+          + 'Cancelar' + '</button>'
+          + '</div>'
+        ,
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+
+      let btn = document.getElementById("btnGiveOptionsAccept");
+      btn.addEventListener("click", (e: Event) => {
+        this.nav.setRoot(CategoriesAdminPage)
+        Swal.close();
+      });
+      let btn2 = document.getElementById("btnGiveOptionsCancel");
+      btn2.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
+    };
+  }
+
+  openMenu() {
+    this.menu.open();
+  }
+
+  ngOnDestroy() {
+    this.catsSub.unsubscribe();
+  }
+}

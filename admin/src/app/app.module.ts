@@ -42,6 +42,7 @@ import { UserProvider } from '../providers/user/user';
 import { ItemProvider } from '../providers/item/item';
 import { CategoryProvider } from '../providers/category/category';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
+import { CustomCategoryProvider } from '../providers/customCategory/customCategory';
 import { TableProvider } from '../providers/table/table';
 import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
 import { BookingProvider } from '../providers/booking/booking';
@@ -66,6 +67,8 @@ import { TooltipsModule } from 'ionic-tooltips';
 import { ItemsPage } from '../pages/items/items';
 import { ItemDetailPage } from '../pages/item-detail/item-detail';
 import { CategoriesPage } from '../pages/categories/categories';
+import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
+import { CategoryAdminPage } from '../pages/categoryAdmin/categoryAdmin';
 import { ModalBookingPage } from '../pages/modalBooking/modalBooking';
 import { TablesPage } from '../pages/tables/tables';
 import { TablesDetailPage } from '../pages/tablesDetail/tablesDetail';
@@ -127,6 +130,8 @@ export const firebaseConfig = {
     ItemsPage,
     ItemDetailPage,
     CategoriesPage,
+    CategoriesAdminPage,
+    CategoryAdminPage,
     ModalreasonsPage,
     ModalBookingPage,
     BookingPage,
@@ -195,6 +200,8 @@ export const firebaseConfig = {
     ItemsPage,
     ItemDetailPage,
     CategoriesPage,
+    CategoriesAdminPage,
+    CategoryAdminPage,
     TablesDetailPage,
     TablesPage,
     ModalBookingPage,
@@ -234,6 +241,7 @@ export const firebaseConfig = {
     ItemProvider,
     CategoryProvider,
     NewCategoryProvider,
+    CustomCategoryProvider,
     TableProvider,
     TableMovementsProvider,
     NotificationProvider,

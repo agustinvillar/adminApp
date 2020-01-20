@@ -12,6 +12,7 @@ import { NotificationProvider } from "../notification/notification";
 import { ReportProvider } from "../report/report";
 import { CategoryProvider } from "../category/category";
 import { NewCategoryProvider } from "../newCategory/newCategory";
+import { CustomCategoryProvider } from "../customCategory/customCategory";
 import { TableProvider } from "../table/table";
 import { TableMovementsProvider } from "../tableMovements/tableMovements";
 
@@ -55,7 +56,8 @@ export class UserProvider {
     public categoryProvider: CategoryProvider, public tableProvider: TableProvider,
     public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
-    public soundsProvider:SoundsProvider, public events:Events, public logProvider: LogProvider) {
+    public soundsProvider:SoundsProvider, public events:Events, public logProvider: LogProvider, 
+    public customCategoryProvider: CustomCategoryProvider) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
@@ -213,6 +215,7 @@ export class UserProvider {
           this.storeProvider.init(user.storeId, user.isSuperUser);
           this.categoryProvider.init(user.storeId);
           this.newCategoryProvider.init(user.storeId);
+          this.customCategoryProvider.init(user.storeId);
           this.tableProvider.init(user.storeId);
           this.tableProvider.init(user.storeId);
           this.tableMovementsProvider.init(user.storeId);
@@ -239,6 +242,7 @@ export class UserProvider {
     this.notificationBadgesProvider.init(storeId.id);
     this.categoryProvider.init(storeId.id);
     this.newCategoryProvider.init(storeId.id);
+    this.customCategoryProvider.init(storeId.id);
     this.tableProvider.init(storeId.id);
     this.tableMovementsProvider.init(storeId.id);
     this.storeProvider.init(storeId.id, true);    

@@ -18,10 +18,11 @@ import { BookingProvider } from "../providers/booking/booking";
 
 // import pages
 import { CategoriesPage } from '../pages/categories/categories';
+import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
+import { CategoryAdminPage } from '../pages/categoryAdmin/categoryAdmin';
 import { TablesPage } from '../pages/tables/tables';
 import { OrderPage } from '../pages/order/order';
 import { BookingPage } from '../pages/booking/booking';
-import { HomePage } from '../pages/home/home';
 import { ExtraPage } from '../pages/extra/extra';
 import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { LoginPage } from "../pages/login/login";
@@ -35,9 +36,7 @@ import { AvailabilityPage } from '../pages/availability/availability';
 import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { SettingProvider } from '../providers/setting/setting';
-import { RegisterPage } from '../pages/register/register';
 import Swal from 'sweetalert2'
-declare let swal: any;
 import { WaitersPage } from '../pages/waiters/waiters';
 import { PendingTablesPage } from '../pages/pendingTables/pendingTables';
 import { PromotionsPage } from '../pages/promotions/promotions';
@@ -113,6 +112,12 @@ export class MyApp {
       icon: 'ios-home-outline',
       count: 0,
       component: OrderPage
+    },
+    {
+      title: 'Admin. Categorías',
+      icon: 'ios-home-outline',
+      count: 0,
+      component: CategoriesAdminPage
     },
     // import menu
   ];
@@ -204,6 +209,12 @@ export class MyApp {
         }
       ];
       this.submenus =[
+        {
+          title: 'Categorías',
+          icon: 'ios-home-outline',
+          count: 0,
+          component: CategoriesAdminPage
+        },
         {
           title: 'Platos',
           icon: 'ios-home-outline',
