@@ -1026,4 +1026,9 @@ export class StoreProvider {
       }
     });
   }
+  updateCustomDates(store) {
+    return this.afs.doc('stores/' + store.id).update({
+      customDates: store.customDates,	
+    });
+  }
 }

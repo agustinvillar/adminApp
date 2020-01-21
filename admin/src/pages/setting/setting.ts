@@ -16,9 +16,7 @@ import { FormGroup } from '@angular/forms';
 import { BlacklistModal } from "../blacklistModal/blacklistModal";
 import * as firebase from 'firebase';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { FileUploader } from "ng2-file-upload";
 import { Observable } from "rxjs";
-import { ComponentsMultiFileUploadComponent } from '../../components/components-multi-file-upload/components-multi-file-upload';
 import { LogProvider } from '../../providers/log/log';
 import { User } from '../../models/user';
 import { ModalTimePage } from '../modalTime/modalTime';
@@ -48,9 +46,6 @@ export class SettingPage {
   closedDaysArray: number[];
   pinMenu: boolean;
   uploadForm: FormGroup;
-  public uploader: FileUploader = new FileUploader({
-    isHTML5: true
-  });
   store: Store;
 
   constructor(public nav: NavController, public toastCtrl: ToastController,
@@ -478,9 +473,6 @@ export class SettingPage {
     });
     return;
   }
-  goto() {
-    this.nav.push(ComponentsMultiFileUploadComponent);
-  }
 
   checkDays() {
     let oneDayOpen = false;
@@ -628,17 +620,6 @@ export class SettingPage {
       Swal.close();
     });
   }
-
-  autorize_mp() {
-    const app_id = mercadoPago.app_id;
-    const redirect_url = mercadoPago.redirect_url + `?resto_id=${this.restaurant.name}`;
-    const url = `https://auth.mercadopago.com.uy/authorization?client_id=${app_id}&response_type=code&platform_id=mp&redirect_uri=${redirect_url}`;
-    window.open(url);
-    window.onfocus = () => {
-      this.settingProvider.restoGavePermissions(this.restaurant.name).then(res => {
-        this.billingAutorization = res;
-      });
-    }
 
   openBlacklistModal() {
     let modal = this.modalCtrl.create(BlacklistModal);

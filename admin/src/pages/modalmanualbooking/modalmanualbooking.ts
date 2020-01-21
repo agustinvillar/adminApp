@@ -153,6 +153,7 @@ export class ModalmanualbookingPage {
 
   getHoursFromDataBase() {
     this.bookingHours = [];    
+    let momentEnd;
     if (this.selectedDate == null) {
       this.bookingListFlag = false;
       this.hourText = "Seleccione un día para ver horarios";
@@ -167,7 +168,6 @@ export class ModalmanualbookingPage {
       }else{
         interval = interval.day;
       }
-      
       if (interval) {
         for (let int of interval) {
           momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
