@@ -12,6 +12,7 @@ import * as Enums from '../../app/enums';
 import { GeneralProvider } from '../API/general/general';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
+import { DaySchedule } from '../../models/daySchedule';
 import { OrderFamily } from '../../models/orderFamily';
 
 /*
@@ -113,45 +114,43 @@ export class OrderProvider {
     return { 'bookings': 0, 'tables': 0, 'takeAway': 0 }  
   }
 
-  getCurrentShift(store:Store){
-    let now = moment(moment(), 'YYYY-MM-DD');
+  getCurrentShift(store){
+    let now = moment();
+    let dayPos = now.day()-1;
+    let day = store.daysSchedule[dayPos];
     let nowFormat = now.format('YYYY-MM-DD');
     let nowFormatWithHour = now.format('YYYY-MM-DD HH:mm');
     let storeOpen;
     let storeCloses;
-    let openFormatted; 
+    let openFormatted;
     let closesFormatted;
     let zeroHourFormatted;
-    if(store.open24Hours){
-      storeOpen = moment(nowFormat+" 00:00", 'YYYY-MM-DD HH:mm').add(-2,'hours');
-      openFormatted = storeOpen.format('YYYY-MM-DD HH:mm'); 
-      storeCloses = now.add(1, 'day');
-      closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm'); 
-      return {open: openFormatted, closes:closesFormatted}
-    }else if(store.secondShift){
-      storeOpen = moment(nowFormat+" "+store.secondOpen, 'YYYY-MM-DD HH:mm').add(-2,'hours');
-      storeCloses = moment(nowFormat+" "+store.secondCloses, 'YYYY-MM-DD HH:mm');
-      if(store.closes < store.open){
-        storeCloses.add(1, 'day');
+    if (day.open24Hours) {
+       return {open: openFormatted, closes:closesFormatted}
+    } else if (day.secondShift) {
+      storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
+      storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
+      if (day.firstCloses < day.firstOpen && now > storeOpen) {
+          storeCloses.add(1, 'day');
       }
-      openFormatted = storeOpen.format('YYYY-MM-DD HH:mm'); 
-      closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm'); 
-      if(nowFormatWithHour>openFormatted && nowFormatWithHour<closesFormatted){
+      openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
+      closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
+      if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
         return {open: openFormatted, closes:closesFormatted}
       }
     }
-    storeOpen = moment(nowFormat+" "+store.open, 'YYYY-MM-DD HH:mm').add(-2,'hours');
-    storeCloses = moment(nowFormat+" "+store.closes, 'YYYY-MM-DD HH:mm');
-    zeroHourFormatted = moment(nowFormat+" "+'00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm'); 
-    if(store.closes < store.open){
-      storeCloses.add(1, 'day');
+    storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
+    storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
+    zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
+    if (day.firstCloses < day.firstOpen && now > storeOpen) {
+        storeCloses.add(1, 'day');
     }
-    openFormatted = storeOpen.format('YYYY-MM-DD HH:mm'); 
-    closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm'); 
-    if(nowFormatWithHour>openFormatted &&nowFormatWithHour<closesFormatted){
-      return {open: openFormatted, closes:closesFormatted}
-    }else if(nowFormatWithHour>zeroHourFormatted &&nowFormatWithHour<closesFormatted){
-      return{open: zeroHourFormatted, closes:closesFormatted}
+    openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
+    closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
+    if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
+     return {open: openFormatted, closes:closesFormatted}
+    } else if (nowFormatWithHour > zeroHourFormatted && nowFormatWithHour < closesFormatted) {
+        return{open: zeroHourFormatted, closes:closesFormatted}
     }
     return {open: now.format('YYYY-MM-DD HH:mm'), closes: now.add(1, 'day').format('YYYY-MM-DD HH:mm')}
   }

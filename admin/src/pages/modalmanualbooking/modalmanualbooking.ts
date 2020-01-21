@@ -64,8 +64,7 @@ export class ModalmanualbookingPage {
     let now = moment(moment(), 'YYYY-MM-DD HH:mm');
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
-    let canIopen = this.bookingProvider.checkIfDateIsWithinStoreTime(this.store, now);
-    this.isOpen = this.storeIsOpen() && canIopen;
+    this.isOpen = this.bookingProvider.storeIsOpen(this.store);
 
     // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
     this.displayedDate = "";
@@ -120,20 +119,6 @@ export class ModalmanualbookingPage {
     return false;
   }
 
-  storeIsOpen() {
-    if (this.store.open24Hours) {
-      this.isOpen = true;
-      this.openText = "24 horas";
-    } else {
-      if (this.store.secondShift) {
-        this.openText = this.store.open + "h a " + this.store.closes + "h y de " + this.store.secondOpen + "h a " + this.store.secondCloses + "h";
-      } else {
-        this.openText = this.store.open + "h a " + this.store.closes + "h";
-      }
-    }
-    return this.commonCodeProvider.storeIsOpen(this.store, moment());
-  }
-
   openCalendar() {
     this._daysConfig = this.storeProvider.calculateOpenDaysForShowingCalendar(this.store);
     const options: CalendarModalOptions = {
@@ -172,19 +157,30 @@ export class ModalmanualbookingPage {
       this.bookingListFlag = false;
       this.hourText = "Seleccione un día para ver horarios";
     } else {
-      let momentEnd;
-      let day = this.selectedDate.string;
-      for (let int of this.store.intervalsArray) {
-        momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm")
-        if (this.storeProvider.getAvailableIntervals(day, int.hour, momentEnd, this.store, this.customerNumber)) {
-          this.bookingHours.push(int.hour);
-        }
-      }      
-      this.bookingListFlag = true;
-      if (this.bookingHours.length == 0) {
-        this.bookingListFlag = false;
-        this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
+      let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
+      let evaluateTime;
+      let dayOFweek = moment(this.selectedDate).add(-1, "months").day();
+      let interval = this.store.intervalsArray[dayOFweek - 1];
+      let interval2 = this.store.intervalsArray[dayOFweek];
+      if(interval2){
+        interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval.day, interval2.day);
+      }else{
+        interval = interval.day;
       }
+      
+      if (interval) {
+        for (let int of interval) {
+          momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
+          if (this.storeProvider.getAvailableIntervals(interval, day, int.hour, momentEnd, this.store, this.customerNumber)) {
+            this.bookingHours.push(int.hour);
+          }
+        }
+        this.bookingListFlag = true;
+      }
+    }
+    if (this.bookingHours.length == 0) {
+      this.bookingListFlag = false;
+      this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
     }
   }
 
