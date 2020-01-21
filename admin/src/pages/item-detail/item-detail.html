@@ -49,8 +49,7 @@
             <ionic-selectable  item-content formControlName="category" [(ngModel)]="item.category" 
             modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true" 
             confirmButtonText="OK" [items]="totalCategories" [canSearch]="true" itemTextField="name"
-            itemValueField="name"
-            (onChange)="categoryChange($event)">
+            itemValueField="id" groupValueField="group" groupTextField="group">
             </ionic-selectable>
             </ion-item>
             <ion-item *ngIf="isEditing || isFromCategoryCreated">

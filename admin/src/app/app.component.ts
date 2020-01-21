@@ -210,22 +210,22 @@ export class MyApp {
       ];
       this.submenus =[
         {
-          title: 'Categorías',
-          icon: 'ios-home-outline',
-          count: 0,
-          component: CategoriesAdminPage
-        },
-        {
           title: 'Platos',
           icon: 'ios-home-outline',
           count: 0,
           component: CategoriesPage
-        },
+        },        
         {
           title: 'Mesas',
           icon: 'ios-home-outline',
           count: 0,
           component: TablesPage
+        },
+        {
+          title: 'Categorías',
+          icon: 'ios-home-outline',
+          count: 0,
+          component: CategoriesAdminPage
         },
         {
           title: 'Extras',

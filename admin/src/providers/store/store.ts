@@ -115,6 +115,14 @@ export class StoreProvider {
     return this.currentStore.categoryStore;
   }
 
+  getCustomCategoryById(categoryId: string) {
+    let category: CategoryStore;
+    this.currentStore.categoryStore.forEach(cat => {
+      if (cat.categoryId == categoryId && cat.customCategory) { category = cat; }
+    });
+    return category;
+  }
+
   getTables() {
     return this.currentStore.tables;
   }
@@ -152,16 +160,27 @@ export class StoreProvider {
   }
 
   categoryExists(category: CategoryStore) {
-    return this.currentStore.categoryStore.find(e => e.name === category.name)
+    return this.currentStore.categoryStore.find(
+      e => e.categoryId === category.categoryId && e.customCategory == category.customCategory
+    );
+  }
+
+  updateCustomCategoryStore(category: CategoryStore) {
+    this.currentStore.categoryStore.forEach(cat => {
+      if (cat.categoryId === category.categoryId && cat.customCategory) {
+        cat = category;
+        return;
+      }
+    });
+    return this.updateCategoryStore(this.getCurrent());
   }
 
   addItem(category: CategoryStore, item: Item) {
     if (!this.categoryExists(category)) {
       this.addCategoryStore(category);
     }
-    item.categoryId = category.categoryId;
-    item.storeId = this.storeId;
-    this.itemProvider.add(item);
+    item.storeId = this.storeId;    
+    return this.itemProvider.add(item);
   }
 
 

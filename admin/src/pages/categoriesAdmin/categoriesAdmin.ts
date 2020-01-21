@@ -7,6 +7,8 @@ import { ToastProvider } from '../../providers/toast/toast';
 import { CategoryAdminPage } from '../categoryAdmin/categoryAdmin';
 import { Subscription } from 'rxjs';
 import Swal from 'sweetalert2';
+import { StoreProvider } from '../../providers/store/store';
+import { CategoryStore } from '../../models/categoryStore';
 
 
 @Component({
@@ -18,7 +20,7 @@ export class CategoriesAdminPage {
   customCategories: Array<CustomCategory>;
   catsSub: Subscription;
 
-  constructor(public userProvider:UserProvider, public menu: MenuController, 
+  constructor(public userProvider:UserProvider, public menu: MenuController, public storeProvider: StoreProvider,
     public customCategoryProvider: CustomCategoryProvider, public toastProvider: ToastProvider,
     public nav: NavController, public actionSheetCtrl: ActionSheetController, public events: Events) {
     this.pinMenu = this.userProvider.getPinUnPin();
@@ -37,6 +39,15 @@ export class CategoriesAdminPage {
     this.nav.push(CategoryAdminPage);
   }
 
+  hasItems(customCategory) {
+    let categoryStore: CategoryStore = this.storeProvider.getCustomCategoryById(customCategory.id);
+    if (categoryStore && categoryStore.itemCount > 0) {
+      this.alert('La categoría no puede ser eliminada ya que tiene platos asignados.');
+      return true;
+    }
+    return false;
+  }
+
   deleteCategory(customCategory) {
     this.customCategoryProvider.remove(customCategory.id).then(() => {
       this.toastProvider.show('¡Categoría eliminada!');
@@ -51,7 +62,7 @@ export class CategoriesAdminPage {
           text: 'Eliminar',
           role: 'destructive',
           handler: () => {
-            this.confirmDelete(customCategory);            
+            if (!this.hasItems(customCategory)) { this.confirmDelete(customCategory); }
           }
         }, {
           text: 'Cancelar',
@@ -85,6 +96,20 @@ export class CategoriesAdminPage {
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
+  }
+
+  alert(msg) {
+    Swal({
+      type: 'info',
+      title: 'Alerta',
+      html: msg + '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false
+    });
+    let btn = document.getElementById("btnGiveOptionsAccept");
+    btn.addEventListener("click", () => {
       Swal.close();
     });
   }

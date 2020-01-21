@@ -7,10 +7,13 @@ import { UserProvider } from '../../providers/user/user';
 import { NewCategory } from '../../models/newCategory';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
 import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
+import { StoreProvider } from '../../providers/store/store';
 import { CustomCategory } from '../../models/customCategory';
+import { CategoryStore } from '../../models/categoryStore';
 import { Subscription } from 'rxjs';
 import { CategoriesAdminPage } from '../categoriesAdmin/categoriesAdmin';
 import { ToastProvider } from '../../providers/toast/toast';
+import { ItemProvider } from '../../providers/item/item';
 
 const LETTERS_OR_NUMBERS: RegExp = /^[a-zA-Z0-9 ]+$/;
 
@@ -29,7 +32,8 @@ export class CategoryAdminPage {
 
   constructor(public navParams: NavParams, public formBuilder: FormBuilder, public nav: NavController,
     public newCategoryProvider: NewCategoryProvider, public userProvider:UserProvider, public toastProvider: ToastProvider,
-    public customCategoryProvider: CustomCategoryProvider, public menu: MenuController, public events: Events) {
+    public customCategoryProvider: CustomCategoryProvider, public menu: MenuController, public storeProvider: StoreProvider, 
+    public itemProvider: ItemProvider, public events: Events) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -80,8 +84,10 @@ export class CategoryAdminPage {
       let id = this.customCategory.id;
       delete this.customCategory.id;
       this.customCategoryProvider.update(id, this.customCategory).then(() => {
-        this.toastProvider.show('¡Categoría actualizada!');
-        this.nav.pop();
+        this.updateCategoryStore(id).then(() => {          
+          this.toastProvider.show('¡Categoría actualizada!');
+          this.nav.pop();
+        });    
       });
     } else {
       this.customCategoryProvider.add(this.customCategory).then(() => {
@@ -89,6 +95,31 @@ export class CategoryAdminPage {
         this.nav.pop();
       });
     }    
+  }
+
+  updateCategoryStore(customCategoryId: string) {
+    let categoryStore: CategoryStore = this.storeProvider.getCustomCategoryById(customCategoryId);
+    if (!categoryStore) {
+      return Promise.resolve();
+    } else {
+      categoryStore.name = this.customCategory.name;
+      categoryStore.thumbnail = this.customCategory.photo;
+      categoryStore.systemCategories = this.customCategory.systemCategories;
+      this.updateItems(categoryStore);
+      return this.storeProvider.updateCustomCategoryStore(categoryStore);
+    }
+  }
+
+  updateItems(categoryStore: CategoryStore) {
+    let store = this.storeProvider.getCurrent();
+    let sub = this.itemProvider.findByCategory(categoryStore.categoryId, store.id).subscribe(items => {
+      sub.unsubscribe();
+      items.forEach(item => {
+        item.category = categoryStore.name;
+        item.categoryFilters = categoryStore.systemCategories;
+        this.itemProvider.updateCategory(item.id, item);
+      });
+    });
   }
 
   chooseFile() {
