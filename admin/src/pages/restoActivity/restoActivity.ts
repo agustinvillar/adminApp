@@ -85,25 +85,6 @@ export class RestoActivityPage {
       position: 'middle'
     });
 
-    this.paymentProvider.getBillingInfo().then(info => {
-      this.numberTableOpening = info.CountTableOpening;
-      this.numberTakeAway = info.CountTakeAway;
-      this.numberBooking = info.CountBooking;
-      this.totalFromTableOpening = info.TotalTableOpenings;
-      this.totalFromTakeAway = info.TotalTakeAway;
-      this.totalFromWaiterService = info.TotalTips;
-      this.totalToCloseDay = this.totalFromTableOpening + this.totalFromTakeAway;
-      this.loadingTotals = false;
-    }).catch(error => {
-      this.generalProvider.logErrors({
-        error: error + '',
-        function: 'BillingInfo',
-        module: 'adminApp',
-        page: 'Resto Activity',
-        userId: this.user.id
-      });
-    });
-
     this.loadingOrders = true;
     this.selectedTable = null;
     this.pinMenu = this.userProvider.getPinUnPin();

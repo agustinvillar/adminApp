@@ -112,7 +112,7 @@ export class AvailabilityPage {
     //   this.evaluateDates();
     // }
   }
-
+  
   evaluateDateArrays() {
     let newCustomDates = [];
     let flag = false;
