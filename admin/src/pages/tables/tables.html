@@ -19,16 +19,16 @@
 <ion-content padding>
   <ion-grid>
     <ion-row>
-      <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let table of tables"
-               [ngStyle]="{'background-image': 'url(' + 'assets/img/Copa-de-vino-Mesa-Restaurante.jpg' + ')'}" (click)="viewTable(table)"
-               (press)="showOptions(table)">
+      <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let cat of tables"
+               [ngStyle]="{'background-image': 'url(' + 'assets/img/Copa-de-vino-Mesa-Restaurante.jpg' + ')'}" (click)="viewCat(cat)"
+               (press)="showOptions(cat)">
         <div class="bg">
-          <button style="float: right;" ion-button icon-only clear tappable (click)="presentPopover($event, table);$event.stopPropagation()">
+          <button style="float: right;" ion-button icon-only clear tappable (click)="presentPopover($event, cat);$event.stopPropagation()">
             <ion-icon name="more"></ion-icon>
           </button>
           <div class="align-bottom">
-            <h6 ion-text color="white">Mesa {{ table.numberId }}</h6>
-            <span ion-text color="white">Para {{ table.capacity }}</span>
+            <h6 ion-text color="white">Mesa {{ cat.numberId }}</h6>
+            <span ion-text color="white">Para {{ cat.capacity }}</span>
           </div>
         </div>
 
@@ -37,7 +37,7 @@
   </ion-grid>
 
   <ion-fab right bottom style="margin-bottom: 80px; margin-right: 23px; position: absolute;">
-    <button ion-fab color="primary" (click)="addTable()">
+    <button ion-fab color="primary" (click)="addCat()">
       <ion-icon name="add"></ion-icon>
     </button>
   </ion-fab>

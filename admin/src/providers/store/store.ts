@@ -1,3 +1,4 @@
+import { ErrorLog } from './../../models/errorlog';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { AlertController, Events } from 'ionic-angular';
@@ -16,11 +17,12 @@ import Swal from 'sweetalert2';
 import { GeneralProvider } from '../API/general/general';
 import { Bookings } from '../../models/bookings';
 import { LogProvider } from '../log/log';
-import { UserProvider } from '../user/user';
 import * as Enums from '../../app/enums';
-import { User } from '../../models/user';
+import { BlacklistedCustomer } from '../../models/blacklistedCustomer';
 import { BehaviorSubject } from 'rxjs';
 import { CommonCodeProvider } from '../common-code/common-code';
+import { Order } from '../../models/order';
+import { TakeAwayOpening } from '../../models/takeAwayOpening';
 
 /*
   Generated class for the StoreProvider provider.
@@ -33,7 +35,8 @@ export class StoreProvider {
   private storeId: string;
   private storesCollection: AngularFirestoreCollection<Store>;
   private currentStore: Store;
-  tableSubject: BehaviorSubject<Array<Table>>;
+  tableSubject: BehaviorSubject<Array<Table>> = new BehaviorSubject<Array<Table>>([]);
+  storeSubject: BehaviorSubject<Store> = new BehaviorSubject<Store>(null);;
   private reasonsCollection: AngularFirestoreCollection<RestoCloseReasons>;
   stores: Observable<Store[]>;
   defaultcategoryStore: CategoryStore = {
@@ -67,33 +70,12 @@ export class StoreProvider {
   }
 
   init(storeId, isSuperUser) {
-    this.afs.doc<Store>('stores/' + this.storeId).valueChanges().take(1).subscribe(store => {
-      this.store = store;
-    })
-    this.storeId = storeId;
-    let sub = this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
-      this.setCurrent(store);
-      this.events.publish('GotStore', store);
-      sub.unsubscribe();
-    });
     this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
       store.id = storeId;
-      console.log(store);
       this.setCurrent(store);
-      // this.getStore2(storeId).then(res=>{
-      //   console.log("THIS IS THE RESULT OF EXPERIMENT 2", res);
-      // })
-      this.tableSubject = new BehaviorSubject<Array<Table>>([]);
+      this.events.publish('GotStore', store);
       this.tableSubject.next(store.tables);
-      this.events.publish('StoreUpdated', store);
-      //   if (isSuperUser){
-      //     let alert = this.alertCtrl.create({
-      //       title: 'Hola Super Admin',
-      //       subTitle: 'Ingresaste a la configuración de ' + store.name,
-      //       buttons: ['OK']
-      //     });
-      //     alert.present();
-      // }
+      this.storeSubject.next(store);
     });
   }
 
@@ -125,11 +107,10 @@ export class StoreProvider {
   }
 
   addCategoryStore(categoryStore: CategoryStore) {
-
-    categoryStore.storeId = this.storeId;
     let store = this.currentStore;
+    categoryStore.storeId = store.id;
     store.categoryStore.push(categoryStore);
-    return this.afs.doc('stores/' + store.id).update(store);
+    return this.afs.doc('stores/' + store.id).update(store)
   }
 
   getCategories() {
@@ -178,13 +159,13 @@ export class StoreProvider {
 
   addItem(category: CategoryStore, item: Item) {
     if (!this.categoryExists(category)) {
-
       this.addCategoryStore(category);
     }
     item.categoryId = category.categoryId;
     item.storeId = this.storeId;
     this.itemProvider.add(item);
   }
+
 
   removeTable(table: Table) {
     return this.generalProvider.getServerIncremental().then(time => {
@@ -241,15 +222,6 @@ export class StoreProvider {
     });
   }
 
-  removePhoto(photo) {
-    return this.generalProvider.getServerIncremental().then(time => {
-      let removeIndex = this.currentStore.photos.map(function(photo) { return photo; })
-        .indexOf(photo);
-      this.currentStore.photos.splice(removeIndex, 1);
-      return this.update(this.currentStore);
-    })
-  }
-
   updateTable(table: Table) {
     return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;
@@ -300,15 +272,14 @@ export class StoreProvider {
       extras: store.extras,
     });
   }
-
-  updatePhotos(store) {
-    return this.afs.doc('stores/' + store.id).update({
-      photos: store.photos,
-    });
-  }
-  updateCustomDates(store) {
-    return this.afs.doc('stores/' + store.id).update({
-      customDates: store.customDates,
+  updateBlacklist(blacklist: Array<BlacklistedCustomer>) {
+    let store = this.getCurrent();
+    store.blacklist = blacklist;
+    return new Promise<any>((resolve, reject) => {
+      this.generalProvider.getServerIncremental().then(time => {
+        store.updatedAt = time;
+        resolve(this.afs.doc('stores/' + store.id).update(store));
+      });
     });
   }
 
@@ -375,6 +346,7 @@ export class StoreProvider {
 
   setCurrent(store: Store) {
     this.currentStore = store;
+    this.events.publish("StoreUpdated", store);
   }
 
   getCurrent() {
@@ -590,7 +562,7 @@ export class StoreProvider {
         });
       } catch (err) {
         this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
+          let errors : ErrorLog = {
             error: err,
             date: time,
             userId: this.store.id,
@@ -806,10 +778,15 @@ export class StoreProvider {
           return true;
         }
       }
-      return true;
-    } else {
-      return false;
     }
+    return true;
+  }
+
+  beforeNow(dateToCheck: String, hourStart: String) {
+    const now = moment();
+    const currentDay = now.format('YYYY-MM-DD');
+    const currentTime = now.format('HH:mm');
+    return currentDay === dateToCheck && currentTime > hourStart ? true : false;
   }
 
   checkIfItFits(date, dateToCheck, qty) {
@@ -1029,6 +1006,7 @@ export class StoreProvider {
     }
     return _daysConfig;
   }
+
   checkIfIntrvalsContinueToNextDayAndConcatArray(intervalsToday, intervalsTomorrow){
     let todayLength = intervalsToday.length;
     let lastToday = intervalsToday[todayLength-1].hour;
@@ -1037,5 +1015,15 @@ export class StoreProvider {
       return this.commonCodeProvider.concatArray(intervalsToday, intervalsTomorrow);
     }
     return null;
+  }
+  updateTakeAwayStatus(takeAwayOpeningId: string, status: Enums.orderStatus) {
+    this.afs.collection<Order>('orders').ref.where('tableOpeningId', '==', takeAwayOpeningId).get().then(ordersSnapshot => {
+      for (const orderSnapshot of ordersSnapshot.docs) {
+        const order = orderSnapshot.data() as Order;
+        order.status = status;
+        order.updatedAt = Date.now();
+        this.afs.collection('orders').doc(orderSnapshot.id).set(order);
+      }
+    });
   }
 }

@@ -1,20 +1,22 @@
+import { BillingInfo } from './../../models/billingInfo';
+import { GeneralProvider } from './../API/general/general';
 import { Payment } from './../../models/payment';
-import { API } from './../../app/app.module';
 import { StoreProvider } from './../store/store';
 import { Injectable } from "@angular/core";
-import { HttpClient, HttpHeaders } from "@angular/common/http";
+import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
+import { API_URL } from '../constants';
 
 @Injectable()
 export class PaymentProvider {
 
 
-    constructor(private http: HttpClient, private storeProvider: StoreProvider) {
+    constructor(private http: HttpClient, private storeProvider: StoreProvider, private generalProvider: GeneralProvider) {
     }
 
     getPaymentsByStore(from, to) {
         const storeId = this.storeProvider.getCurrent().id;
         if (storeId) {
-            const url = API.Url + '/api/Payments/GetPaymentByStore';
+            const url = API_URL + '/api/Payments/GetPaymentByStore';
             const options = {
                 headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
                 params: { storeId: storeId, from: from, to: to }
@@ -24,7 +26,7 @@ export class PaymentProvider {
     }
 
     refund(paymentId) {
-        const url = API.Url + '/api/Payments/Refund';
+        const url = API_URL + '/api/Payments/Refund';
         const options = {
             headers: new HttpHeaders({ 'Content-Type': 'application/json' })
         };
@@ -41,7 +43,7 @@ export class PaymentProvider {
     }
 
     getPaymentItems(paymentId, tipo: 'TAKE_AWAY' | 'TABLE_OPENING') {
-        const url = API.Url + 'api/Payments/Info';
+        const url = API_URL + 'api/Payments/Info';
         const type = (tipo == 'TAKE_AWAY' ? "1" : tipo == 'TABLE_OPENING' ? "2" : "3");
         const options = {
             headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
@@ -51,7 +53,7 @@ export class PaymentProvider {
     }
 
     refundByOrder(orderId) {
-        const url = API.Url + '/api/Payments/RefundByOrder';
+        const url = API_URL + '/api/Payments/RefundByOrder';
         const options = {
             headers: new HttpHeaders({ 'Content-Type': 'application/json' })
         };
@@ -63,6 +65,32 @@ export class PaymentProvider {
                 if (error.status == 200)
                     resolve()
                 reject()
+            });
+        });
+    }
+
+    getBillingInfo(): Promise<BillingInfo> {
+        return new Promise<BillingInfo>((resolve, reject) => {
+            this.generalProvider.getTokenSuperUser().then(token => {
+
+                const url = API_URL + 'api/Store/BillingDetails';
+                const store = this.storeProvider.getCurrent();
+                const options = {
+                    params: new HttpParams().append('storeId', store.id)
+                        .append('is24HoursOpen', store.open24Hours + '')
+                        .append('open', store.open)
+                        .append('closes', store.closes)
+                };
+
+                this.http.get<BillingInfo>(url, options).subscribe(response => {
+                    return resolve(response);
+                }, error => {
+                    if (error.status == 200)
+                        return resolve();
+                    return reject(error);
+                });
+            }).catch(error => {
+                return reject(error);
             });
         });
     }

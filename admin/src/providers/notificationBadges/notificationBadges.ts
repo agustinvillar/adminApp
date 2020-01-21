@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreDocument } from "angularfire2/firestore";
 import { NotificationBadges } from '../../models/notificationBadges';
-import { SoundsProvider } from '../sounds/sounds';
+import { Events } from 'ionic-angular';
+import * as Enums from '../../app/enums';
 import firebase from 'firebase';
-import { BehaviorSubject } from 'rxjs';
 
 /*
  Generated class for the NotificationProvider provider.
@@ -16,8 +16,6 @@ export class NotificationBadgesProvider {
   private notiCollection: AngularFirestoreDocument<NotificationBadges>;
   private storeId: string;
   private notificationBadges: NotificationBadges;
-  public badgesSubject: BehaviorSubject<NotificationBadges>;
-  private firstLoad: boolean = true;
   defaultNotificationBadges: NotificationBadges = {
     tableActivity: 0,
     orderTa: 0,
@@ -27,27 +25,43 @@ export class NotificationBadgesProvider {
     bookCanc: 0
   }
 
-  constructor(public afs: AngularFirestore, private soundsProvider: SoundsProvider) {
+  constructor(public afs: AngularFirestore, public events: Events) {
   }
 
-  init(storeId) {      
+  // check for notifications by storeId
+  init(storeId) {  
     this.storeId = storeId;
     this.notiCollection = this.afs.doc<NotificationBadges>('notificationBadges/' + this.storeId);
-    this.badgesSubject = new BehaviorSubject<NotificationBadges>(this.defaultNotificationBadges);
     this.get().subscribe(res => {
       if(res == undefined){
-        this.notificationBadges = this.defaultNotificationBadges;
-        this.initStoreBadges();
-      } else {          
-        this.playSoundNotifications(res);
-        this.notificationBadges = res;
+          this.notificationBadges = this.defaultNotificationBadges;
+          this.add();
+      } else {
+          if (this.notificationBadges) {
+              if(res.orderTa != this.notificationBadges.orderTa) {
+                this.events.publish("orderTaUpdate", res.orderTa);
+              } else if(res.orderBook != this.notificationBadges.orderBook) {
+                this.events.publish("orderBookUpdate", res.orderBook);
+              } else if(res.orderTo != this.notificationBadges.orderTo) {
+                this.events.publish("orderToUpdate", res.orderTo);
+              } else if(res.bookConf != this.notificationBadges.bookConf) {
+                this.events.publish("bookConfUpdate", res.bookConf);
+              } else if(res.bookCanc != this.notificationBadges.bookCanc) {
+                this.events.publish("bookCancUpdate", res.bookCanc);
+              }
+          }
+          this.notificationBadges = res;
       }
-      this.badgesSubject.next(this.notificationBadges);
+      this.events.publish("updateMyBadges", res);
     });
   }
 
   get() {
     return this.notiCollection.valueChanges();
+  }
+
+  getNotificationBadges(){
+    return this.notificationBadges;
   }
 
   resetBadge(badge: string) {
@@ -57,9 +71,9 @@ export class NotificationBadgesProvider {
     }
   }
 
-  initStoreBadges(){
+  add(){
     return this.afs.collection<NotificationBadges>('notificationBadges')
-      .doc(this.storeId).set(this.defaultNotificationBadges);
+      .doc(this.storeId).set(this.notificationBadges);
   }
 
   update(){  
@@ -80,25 +94,6 @@ export class NotificationBadgesProvider {
       return this.update();
     }
     return Promise.resolve();
-  }
-
-  playSoundNotifications(newBadges: NotificationBadges) {    
-    if (this.notificationBadges && this.soundsProvider.getOnOff() && !this.firstLoad) {            
-      if(newBadges.orderTa != this.notificationBadges.orderTa) {
-        this.soundsProvider.playTaSound();
-      } else if(newBadges.orderBook != this.notificationBadges.orderBook) {
-        this.soundsProvider.playBookSound();
-      } else if(newBadges.orderTo != this.notificationBadges.orderTo) {
-        this.soundsProvider.playTableSound();
-      } else if(newBadges.bookConf != this.notificationBadges.bookConf) {
-        this.soundsProvider.playBookSound();
-      } else if(newBadges.bookCanc != this.notificationBadges.bookCanc) {
-        this.soundsProvider.playBookSound();
-      } else if(newBadges.tableActivity != this.notificationBadges.tableActivity) {
-        this.soundsProvider.playTableSound();
-      }
-    }
-    this.firstLoad = false;
   }
 
    /* 

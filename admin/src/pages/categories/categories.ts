@@ -9,7 +9,6 @@ import { StoreProvider } from "../../providers/store/store";
 import { Category } from "../../models/category";
 import { CategoryStore } from "../../models/categoryStore";
 import { NewCategory } from "../../models/newCategory";
-import { mercadoPago } from '../../app/app.module';
 import { UserProvider } from '../../providers/user/user';
 
 /*
@@ -59,7 +58,6 @@ export class CategoriesPage {
         }
       });
     }
-    this.settingProvider.checkBillingPermission(mercadoPago.store_id);
   }
   viewCat(cat) {
     this.nav.push(CategoryDetailPage, { category: cat });

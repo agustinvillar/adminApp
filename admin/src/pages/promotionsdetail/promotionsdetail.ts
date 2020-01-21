@@ -132,7 +132,8 @@ export class PromotionsdetailPage {
       this.promotion.active = this.promotionForm.controls.active.value;
       this.promotion.discount = this.promotionForm.controls.discount.value;
     }
-    else if (!this.promotionForm.controls.title.valid)
+    else{
+    if (!this.promotionForm.controls.title.valid)
       throw 'Ingrese un titulo para la Promocion';
     else if (!this.promotionForm.controls.description.valid)
       throw 'Ingrese una descripcion para la Promocion';
@@ -140,24 +141,11 @@ export class PromotionsdetailPage {
       throw 'Ingrese plataformas para la Promocion';
     else if (!this.promotionForm.controls.discount.valid)
       throw 'Ingrese un descuento para la Promocion';
+    }
   }
   submit() {
     try {
       this.validateForm();
-    } catch (error) {
-      Swal({
-        type: 'info',
-        title: 'Error',
-        html: error +
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
-      let btn3 = document.getElementById("btnGiveOptionsAccept");
-      btn3.addEventListener("click", (e: Event) => {
-        Swal.close();
-      });
-    }
     if (this.isEditing) {
       if (this.promotion.thumbnail == 'assets/img/default-thumbnail.jpg') {
         Swal({
@@ -204,6 +192,20 @@ export class PromotionsdetailPage {
         this.nav.pop()
         this.storeProvider.getPromotions();
       }
+    }
+ } catch (error) {
+      Swal({
+        type: 'info',
+        title: 'Error',
+        html: error +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
     }
   }
 

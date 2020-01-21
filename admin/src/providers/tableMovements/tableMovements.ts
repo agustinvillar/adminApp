@@ -14,6 +14,7 @@ import firebase from 'firebase';
 import { interval } from 'rxjs/observable/interval'
 import { SoundsProvider } from '../sounds/sounds';
 import { GeneralProvider } from '../API/general/general';
+import { BehaviorSubject } from 'rxjs';
 
 
 @Injectable()
@@ -23,8 +24,7 @@ export class TableMovementsProvider {
   private tableOpeningCollection: Array<TableOpening>;
   private tableOpeningFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
   private tableOpeningFamilyArray: Array<TableOpeningFamily>;
-  private tableMomvementFamilySubscription: Subscription;
-  private initialSubscription: Subscription;
+  public tableSubject: BehaviorSubject<Array<TableOpeningFamily>> = new BehaviorSubject<Array<TableOpeningFamily>>([]);
   private index: number;
   private firsLoad:boolean = true;
 
@@ -38,71 +38,15 @@ export class TableMovementsProvider {
   // find orders by userId, sort by created time
   init(storeId) {
     this.storeId = storeId;
-    let date = new Date();
-    let start = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
-    let end = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
-
-    this.tableOpeningFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
-      ref => ref.where('storeId', '==', storeId)
-        .where('createdAt', '>=', Number(start))
-        .where('createdAt', '<=', Number(end))
-        .where('closed', '==', false)
-        .orderBy('createdAt', 'desc'));
-
-    this.tableOpeningFamilyCollection = this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
-      ref => ref.where('storeId', '==', storeId).where('closed', '==', false).orderBy('createdAt', 'desc'));
-    this.getAllOpenedTableMovementsOnce().then(movements => {
-      let aux: any = movements;
-      ;
-      this.tableOpeningFamilyArray = aux;
-      this.events.publish('LoadedAllTableMovements', this.tableOpeningFamilyArray);
-    });
-
-    this.getLastUpdated(storeId).subscribe(newMovement => {
-      ;
-      if (newMovement && newMovement.length > 0 && !this.firsLoad) {
-        let movement = newMovement[0];
-        if (this.tableOpeningFamilyArray) {
-          this.tableOpeningFamilyArray = this.tableOpeningFamilyArray.filter((mov) => {
-            return mov.id != movement.id;
-          });
-        } else {
-          this.tableOpeningFamilyArray = [];
-        }
-        this.tableOpeningFamilyArray.push(movement);
-
-        this.events.publish('foundNewMovement', this.tableOpeningFamilyArray);
-      }
-      this.firsLoad = false;
-    });
-  }
-
-  getAllOpenedTableMovementsOnce() {
-    let mov;
-    let movements = [];
     let now = moment();
-    let year = now.year();
-    let month = now.month();
-    let day = now.date();
-    const db = firebase.firestore();
-    const collection = db.collection('tableOpeningFamily');
-    let query = collection.where('storeId', '==', this.storeId)
-      .where('openedAtNumber', '>=',  Number(year+""+month+""+day))
-      .where('openedAtNumber', '<=',  Number(year+""+month+""+day)+1)
+     this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
+      ref => ref.where('storeId', '==', this.storeId)
       .where('closed', '==', false)
-      .orderBy('openedAtNumber', 'desc');
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
-        snapshot.forEach(doc => {
-          mov = doc.data();
-          mov.id = doc.id;
-          movements.push(mov);
-        });
-        resolve(movements);
+      .orderBy('updatedAt', 'desc')).valueChanges().subscribe(res=>{
+        this.tableOpeningFamilyArray = res;
+        this.tableSubject.next(this.tableOpeningFamilyArray);
       });
-    });
   }
-
 
   getFamilyInitiated() {
     return this.tableOpeningFamilyArray;
@@ -119,22 +63,6 @@ export class TableMovementsProvider {
       });
   }
 
-
-  //create new booking
-  // registerTableOpening(store: Store, bookingId: string, tableNumber : number, guestQuantity: number, observations: string) {
-  //   let now = moment();
-  //   let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-  //   this.afs.collection<TableOpening>('tableOpenings').add({
-  //     userId: this.userId,
-  //     storeId: store.id,
-  //     bookingId: bookingId,
-  //     tableNumber: tableNumber,
-  //     guestQuantity: guestQuantity,
-  //     bookingObservations: observations,
-  //     openedAt: createdAt
-  //   });
-  // }
-
   changeTableNumberInFamily(tableOpeningFamily: TableOpeningFamily) {
     for (var i = 0; i < tableOpeningFamily.tableOpenings.length; i++) {
       this.updateToTable(tableOpeningFamily.tableOpenings[i].tableOpeningId, tableOpeningFamily.tableNumberId);
@@ -147,9 +75,7 @@ export class TableMovementsProvider {
       let movements = [];
       firebase.firestore().collection('tableOpeningFamily')
       .where('storeId', '==', this.storeId)
-      .where('openedAtNumber', '>=', dateFrom)
-      .where('openedAtNumber', '<=', dateTo)
-      .orderBy('openedAtNumber', 'desc')
+  .orderBy('updatedAt', 'desc')
       .get().then(snapshot => {
         snapshot.forEach(doc => {
           let mov = doc.data();
@@ -163,6 +89,7 @@ export class TableMovementsProvider {
     let tempArray = [];
     this.index = 0;
     for (var i = 0; i < tableOpeningFamily.tableOpenings.length; i++) {
+      let myId= tableOpeningFamily.tableOpenings[i].tableOpeningId;
       this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).then(res => {
         let aux:any = res;
         let tableOp = aux.id;
@@ -179,10 +106,6 @@ export class TableMovementsProvider {
         });
       });
     }
-  }
-
-  unsubscribeFromTableMovementFamily() {
-    this.tableMomvementFamilySubscription.unsubscribe();
   }
 
   getTableMovements() {

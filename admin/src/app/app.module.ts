@@ -1,7 +1,7 @@
 import { PaymentProvider } from './../providers/payment/payment';
 import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
-import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
 import { IonicSelectableModule } from 'ionic-selectable';
@@ -59,7 +59,7 @@ import { SoundsProvider } from '../providers/sounds/sounds';
 import { GeneralProvider } from '../providers/API/general/general';
 import { CustomerNotificationProvider } from '../providers/customerNotification/customerNotification';
 
-import {NgxPaginationModule} from 'ngx-pagination';
+import { NgxPaginationModule } from 'ngx-pagination';
 import { TooltipsModule } from 'ionic-tooltips';
 
 // import pages ModalBookingPage
@@ -97,11 +97,9 @@ import { Calendar } from '@ionic-native/calendar/ngx';
 import { ModalLogPage } from './../pages/modalLog/modalLog';
 import { ModalreasonsPage } from '../pages/modalreasons/modalreasons';
 import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
-import { FileUploadModule } from 'ng2-file-upload';
-import { ComponentsMultiFileUploadComponent } from '../components/components-multi-file-upload/components-multi-file-upload';
-import { Base64 } from '@ionic-native/base64';
 import { LogProvider } from '../providers/log/log';
 import { ModalTimePage } from '../pages/modalTime/modalTime';
+import { BlacklistModal } from '../pages/blacklistModal/blacklistModal';
 // end import pages
 
 // AF2 Settings
@@ -122,26 +120,10 @@ export const firebaseConfig = {
   storageBucket: "comemosya.appspot.com",
   messagingSenderId: "713407117701"
 };
-export const mercadoPago = {
-  // * testing user TETE8707109
-  app_id: '3027350337600380',
-  redirect_url: 'https://localhost:44367/api/MercadoPago/TokenMP',
-  client_secret: 'r1XHi093C2HmKN8eJtPrr83S01nB12XT',
-  public_key: 'TEST-f0c46c3a-31af-45ed-9dc8-50fc61fcbf05',
-  access_token: 'TEST-3764494757946334-062016-9396d8e9610db09c279bbf81711100e7-445704512',
-  store_id: ""
-};
-export const API = {
-  Url: "https://francisgerman.club/"
-}
 
 @NgModule({
-  schemas: [
-    CUSTOM_ELEMENTS_SCHEMA
-  ],
   declarations: [
     MyApp,
-    ComponentsMultiFileUploadComponent,
     KeysPipe,
     ItemsPage,
     ItemDetailPage,
@@ -175,6 +157,7 @@ export const API = {
     PendingTablesPage,
     RefundsPage,
     ModalTimePage,
+    BlacklistModal
     /* import pages */
   ],
   imports: [
@@ -182,7 +165,6 @@ export const API = {
     IonicSelectableModule,
     HttpModule,
     HttpClientModule,
-    FileUploadModule,
     IonicModule.forRoot(MyApp),
     AngularFireModule.initializeApp(firebaseConfig),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
@@ -216,7 +198,6 @@ export const API = {
     ItemDetailPage,
     CategoriesPage,
     TablesDetailPage,
-    ComponentsMultiFileUploadComponent,
     TablesPage,
     ModalBookingPage,
     BookingPage,
@@ -245,12 +226,12 @@ export const API = {
     PendingTablesPage,
     RefundsPage,
     ModalTimePage,
+    BlacklistModal
     /* import pages */
   ],
   providers: [
     StatusBar,
     SplashScreen,
-    Base64,
     UserProvider,
     Calendar,
     ItemProvider,

@@ -74,6 +74,10 @@ export class BookingProvider {
         }
         this.bookings.push(book);
 
+        if (this.soundsProvider.getOnOff() && !this.firstLoad) {
+          this.soundsProvider.playBookSound();
+        }
+        this.firstLoad = false;
         this.events.publish('foundNewBook', this.bookings);
       }
     });
@@ -182,6 +186,7 @@ export class BookingProvider {
         return this.dayOpenStatusText;
       }
     }
+    
     storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
     storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
     zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');

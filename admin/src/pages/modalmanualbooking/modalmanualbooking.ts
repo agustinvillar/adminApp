@@ -84,7 +84,7 @@ export class ModalmanualbookingPage {
 
 
     this.manualForm = formBuilder.group({
-      userName: new FormControl(this.userName, Validators.compose([Validators.required, Validators.minLength(4), Validators.maxLength(50), Validators.pattern('^[a-zA-Z]+$')])),
+      userName: new FormControl(this.userName, Validators.compose([Validators.required, Validators.minLength(4), Validators.maxLength(50), Validators.pattern('^[a-zA-Z ]*$')])),
       userPhone: new FormControl(this.userPhone, Validators.compose([Validators.required, Validators.minLength(7), Validators.maxLength(9), Validators.pattern('^[0-9]+$')])),
       userEmail: new FormControl(this.userEmail, Validators.compose([Validators.pattern(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/)]))
     })
@@ -97,16 +97,26 @@ export class ModalmanualbookingPage {
       this.userPhone = controls.userPhone.value;
       this.userEmail = controls.userEmail.value;
     }
+    else if (!controls.userEmail.valid)
+      throw 'Email no válido';          
     else if (!controls.userName.valid)
       throw 'Nombre de cliente no válido';
     else if (!controls.userPhone.valid)
       throw 'Teléfono no válido';
-    else if (!controls.userEmail.valid)
-      throw 'Email no válido';
     else if (this.selectedDate == null)
       throw 'Seleccione un día por favor.';
     else if (this.selectedHour == '')
       throw 'Seleccione un horario por favor.';
+
+    this.checkBlacklist();
+  }
+
+  checkBlacklist() {
+    this.store.blacklist.forEach(customer => {
+      if (this.userPhone == customer.phone) { throw 'El teléfono está incluído en la lista negra'; }
+      if (this.userEmail && this.userEmail == customer.email) { throw 'El email está incluído en la lista negra'; }
+    });
+    return false;
   }
 
   openCalendar() {
@@ -132,7 +142,6 @@ export class ModalmanualbookingPage {
         this.selectedDate = date;
         this.displayedDate = moment(this.selectedDate.string).format("DD [de] MMM");
         this.getHoursFromDataBase();
-
       } else {
         this.selectedDate = null;
         this.displayedDate = "";
@@ -143,8 +152,7 @@ export class ModalmanualbookingPage {
   }
 
   getHoursFromDataBase() {
-    this.bookingHours = [];
-    let momentEnd;
+    this.bookingHours = [];    
     if (this.selectedDate == null) {
       this.bookingListFlag = false;
       this.hourText = "Seleccione un día para ver horarios";
@@ -205,39 +213,30 @@ export class ModalmanualbookingPage {
       });
       return;
     }
-    if(this.displayedDate == "" || this.selectedHour == ""){
-      Swal({
-        type: 'info',
-        title: 'Error',
-        html: 'Seleccione una fecha y una hora para continuar'
-      })
-      return;
-    }
-    else{
-      Swal({
-        title: '¿Confirmar Reserva?',
-        html: "<div style = 'display: block;padding-left: 5.5em;'> <p ><div  class='pull-left'><img src='assets/icon/icons8-restaurant-table-50.png'></div>" +
-          "<div class='pull-rigth'>" +
-          "<img src='assets/icon/icons8-schedule-50.png'></div></p>" +
-          "<p><div  class='pull-left'>" + this.customerNumber + " Personas</div>" +
-          "<div  class='pull-rigth'>" + this.displayedDate + ", " + this.selectedHour + " hrs</div></p></div>" +
-          '<br><br><div class="swalButtonContainer"><button id="btnCreateBookingCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-          '<button id="btnCreateBookingOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Crear Reserva' + '</button><br></div>',
-        type: 'question',
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
-  
-      let btn = document.getElementById("btnCreateBookingOk");
-      btn.addEventListener("click", (e: Event) => {
-        Swal.close();
-        this.createBooking();
-      });
-      let btn2 = document.getElementById("btnCreateBookingCancel");
-      btn2.addEventListener("click", (e: Event) => {
-        Swal.close();
-      });
-    }
+
+    Swal({
+      title: '¿Confirmar Reserva?',
+      html: "<div style = 'display: block;padding-left: 5.5em;'> <p ><div  class='pull-left'><img src='assets/icon/icons8-restaurant-table-50.png'></div>" +
+        "<div class='pull-rigth'>" +
+        "<img src='assets/icon/icons8-schedule-50.png'></div></p>" +
+        "<p><div  class='pull-left'>" + this.customerNumber + " Personas</div>" +
+        "<div  class='pull-rigth'>" + this.displayedDate + ", " + this.selectedHour + " hrs</div></p></div>" +
+        '<br><br><div class="swalButtonContainer"><button id="btnCreateBookingCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+        '<button id="btnCreateBookingOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Crear Reserva' + '</button><br></div>',
+      type: 'question',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+
+    let btn = document.getElementById("btnCreateBookingOk");
+    btn.addEventListener("click", (e: Event) => {
+      Swal.close();
+      this.createBooking();
+    });
+    let btn2 = document.getElementById("btnCreateBookingCancel");
+    btn2.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
   }
 
   setOpenHours(open, close) {

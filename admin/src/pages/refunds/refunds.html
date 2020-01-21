@@ -63,7 +63,7 @@
           <ion-label color="primary">Fecha:</ion-label>{{payment.DateCreated}}
         </ion-col>
         <ion-col *ngIf="payment.Status == 'APPROVED'"><button ion-button color="primary"
-            (click)="refund(payment.PaymentId, payment.TransactionAmount)">DEVOLUCIÓN</button>
+            (click)="refund(payment.PaymentId, payment.TransactionAmount, payment.EntityFirebaseId)">DEVOLUCIÓN</button>
         </ion-col>
         <ion-col>
           <button ion-button color="primary" (click)="showItems(payment.PaymentId, payment.Type)">VER CONSUMO</button>

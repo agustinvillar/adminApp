@@ -20,5 +20,6 @@ export class Order {
   orderDate?:string;
   orderDateSimple?:string;
   printed?: boolean = false;
+  cancelMotive?: string;
   extras?: Array<Extra>;
 }

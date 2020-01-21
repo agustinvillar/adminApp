@@ -1,9 +1,8 @@
 import { SettingProvider } from '../../providers/setting/setting';
 import { HttpClient } from '@angular/common/http';
-import { mercadoPago } from './../../app/app.module';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
-import { Component, ViewChild } from '@angular/core';
+import { Component } from '@angular/core';
 import { NavController, ToastController, ModalController, LoadingController, MenuController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
@@ -14,9 +13,7 @@ import { Events } from 'ionic-angular';
 import { PreviewRestoModalPage } from "../previewRestoModal/previewRestoModal";
 import Swal from 'sweetalert2';
 import { FormGroup } from '@angular/forms';
-import { Geolocation } from '@ionic-native/geolocation';
-import moment from 'moment';
-import { BillingAutorization } from '../../providers/setting/setting';
+import { BlacklistModal } from "../blacklistModal/blacklistModal";
 import * as firebase from 'firebase';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { FileUploader } from "ng2-file-upload";
@@ -25,6 +22,7 @@ import { ComponentsMultiFileUploadComponent } from '../../components/components-
 import { LogProvider } from '../../providers/log/log';
 import { User } from '../../models/user';
 import { ModalTimePage } from '../modalTime/modalTime';
+import { ErrorLog } from '../../models/errorlog';
 declare var google: any;
 
 /*
@@ -38,13 +36,11 @@ declare var google: any;
   templateUrl: 'setting.html',
 })
 export class SettingPage {
-  @ViewChild(ComponentsMultiFileUploadComponent) fileField: ComponentsMultiFileUploadComponent;
   jsonData: any;
   stay: number = 15;
   restaurant: Store;
   prevResto: Store;
   isSuper: boolean;
-  billingAutorization: BillingAutorization;
   notificationChange: boolean;
   settingsForm: FormGroup;
   currentClosedDays: string[];
@@ -61,13 +57,13 @@ export class SettingPage {
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
     public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
-    public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController
-    , private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider) {
+    public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController, 
+    private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
+    public modalCtrl: ModalController) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
-    this.store = this.storeProvider.getCurrent();
     events.subscribe('restostatus', (restostatus) => {
       if (restostatus == false) {
         this.userProvider.logout();
@@ -86,6 +82,9 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
+    events.subscribe('StoreUpdated', (store) => {
+      this.restaurant = store;
+    });  
     if (this.restaurant.allowPrinting == false) {
       this.restaurant.printHostNumber = 0;
     }
@@ -127,10 +126,6 @@ export class SettingPage {
     });
     this.toggleCutlery();
     this.initAcceptedCards();
-    this.billingAutorization = BillingAutorization.CHECKING;
-    // this.settingProvider.restoGavePermissions(this.restaurant.name).then(res => {
-    //   this.billingAutorization = res;
-    // });
   }
   initAcceptedCards() {
     let hasCards: string = this.settingsForm.controls.payMethods.value;
@@ -328,13 +323,13 @@ export class SettingPage {
       }
     } catch (error) {
       this.generalProvider.getServerIncremental().then(time => {
-        let errors = {
+        let errors : ErrorLog = {
           error: error,
           date: time,
-          userId: this.store.id,
-          page: "SettingPage",
-          function: "save L466",
-          module: "adminApp"
+          userId:this.restaurant.id,
+          page:"SettingPage",
+          function:"save L466",
+          module:"adminApp"
         }
         this.logProvider.addError(
           errors
@@ -467,6 +462,7 @@ export class SettingPage {
     // }
 
   }
+
   errorSwal(error) {
     Swal({
       type: 'error',
@@ -485,6 +481,7 @@ export class SettingPage {
   goto() {
     this.nav.push(ComponentsMultiFileUploadComponent);
   }
+
   checkDays() {
     let oneDayOpen = false;
     let controls = this.settingsForm.controls;
@@ -531,15 +528,14 @@ export class SettingPage {
         Swal.close();
       });
     }
+
     // This currently only grabs category 0, TODO refactor it to grab them all
-    else {
-      for (let selectedFile of [(<HTMLInputElement>document.getElementById('logoFile')).files[0]]) {
-        let path = `/images/${selectedFile.name}`;
-        let iRef = storageRef.child(path);
-        iRef.put(selectedFile).then((snapshot) => {
-          this.restaurant.logoImage = snapshot.downloadURL;
-        });
-      }
+    for (let selectedFile of [(<HTMLInputElement>document.getElementById('logoFile')).files[0]]) {
+      let path = `/images/${selectedFile.name}`;
+      let iRef = storageRef.child(path);
+      iRef.put(selectedFile).then((snapshot) => {
+        this.restaurant.logoImage = snapshot.downloadURL;
+      });
     }
   }
 
@@ -567,14 +563,12 @@ export class SettingPage {
     }
 
     // This currently only grabs category 0, TODO refactor it to grab them all
-    else {
-      for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
-        let path = `/images/${selectedFile.name}`;
-        let iRef = storageRef.child(path);
-        iRef.put(selectedFile).then((snapshot) => {
-          this.restaurant.photo = snapshot.downloadURL;
-        });
-      }
+    for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
+      let path = `/images/${selectedFile.name}`;
+      let iRef = storageRef.child(path);
+      iRef.put(selectedFile).then((snapshot) => {
+        this.restaurant.photo = snapshot.downloadURL;
+      });
     }
   }
 
@@ -619,6 +613,7 @@ export class SettingPage {
       Swal.close();
     });
   }
+  
   bookingInfo() {
     Swal({
       type: 'info',
@@ -644,11 +639,11 @@ export class SettingPage {
         this.billingAutorization = res;
       });
     }
-  }
-  getBillingStatus() {
-    return BillingAutorization;
-  }
 
+  openBlacklistModal() {
+    let modal = this.modalCtrl.create(BlacklistModal);
+    modal.present();
+  }
   openMenu() {
     this.menu.open();
   }

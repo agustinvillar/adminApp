@@ -6,6 +6,7 @@ import { StoreFeedback } from "./StoreFeedback";
 import { CustomDate } from "./customDate";
 import { TableOpeningFamily } from "./tableOpeningFamily";
 import { Promotions } from "./promotions";
+import { BlacklistedCustomer } from "./blacklistedCustomer";
 import { Interval } from "./interval";
 import { DaySchedule } from "./daySchedule";
 
@@ -21,7 +22,6 @@ export class Store {
   costPerPersonSign?: string;
   availability?:boolean;
   closes?: string;
-  photos?: string[];
   allowPrinting?: boolean;
   itemCount?: number;
   disableBookings?: boolean;
@@ -73,6 +73,7 @@ export class Store {
   daysSchedule?:Array<DaySchedule>;
   tableOfTwoQty?:number;
   tableOfFourQty?:number;
+  blacklist?:Array<BlacklistedCustomer>;
 
   constructor() {
   }

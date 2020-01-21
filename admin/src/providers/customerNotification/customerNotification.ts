@@ -19,7 +19,7 @@ export class CustomerNotificationProvider {
     ).valueChanges();
   }
 
-  notifyCustomerOrder(userId: string, status: Enums.orderStatus) {
+  notifyCustomerOrder(userId: string, status: Enums.orderStatus, cancelMotive?: string) {
     if ( status === Enums.orderStatus.Pendiente ) { return; }
 
     let msg: string;
@@ -29,7 +29,7 @@ export class CustomerNotificationProvider {
         break;
       }
       case Enums.orderStatus.Cancelado: {
-        msg= '¡Tu pedido ha sido cancelado por el restaurante!';
+        msg= '<p style="font-size: 15px; font-weigth: 500; font-family: "Poppins", sans-serif;">¡Tu pedido ha sido cancelado por el restaurante!</p>' + '<br>'+ '<p style="font-size: 15px; font-weigth: 400; font-family: "Poppins", sans-serif;">Motivo: ' + cancelMotive.fontsize(3);
         break;
       }
       case Enums.orderStatus.Preparando: {
