@@ -5,7 +5,7 @@ export class CustomCategory{
   storeId: string;
   name: string;
   systemCategories: Array<CategoryStore>;
-  thumbnail?: string;
+  photo?: string;
 
   constructor() { }
 }

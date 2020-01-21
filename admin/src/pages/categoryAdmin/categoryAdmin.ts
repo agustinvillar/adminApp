@@ -119,7 +119,7 @@ export class CategoryAdminPage {
       let path = "/images/${selectedFile.name}";
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
-        this.customCategory.thumbnail = snapshot.downloadURL;
+        this.customCategory.photo = snapshot.downloadURL;
       });
     }
   }

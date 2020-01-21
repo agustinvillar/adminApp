@@ -26,7 +26,7 @@ export class CustomCategoryProvider {
       "storeId":  '',
       "name":  '',
       "systemCategories": [],
-      "thumbnail": DEFAULT_ITEM_THUMB
+      "photo": DEFAULT_ITEM_THUMB
     }
   }
 
