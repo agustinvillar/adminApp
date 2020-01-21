@@ -248,7 +248,6 @@ export class PromotionsdetailPage {
         this.selectedDate2 = moment(date.to.string).format('DD [de] MMM [de] YYYY');
         let removeMonth = moment(this.selectedDate).subtract(1, 'months');
         this.displayedDate = moment(removeMonth).format('DD [de] MMM [de] YYYY');
-        this.getHoursFromDataBase();
         this.promotion.dateFrom = this.selectedDate;
         this.promotion.dateTo = this.selectedDate2;
       } else {
@@ -258,26 +257,6 @@ export class PromotionsdetailPage {
         this.displayedDate = this.today;
       }
     });
-  }
-  getHoursFromDataBase() {
-    let date = moment(this.selectedDate);
-    let day = date.date();
-    let month = date.month();
-    let today = moment(moment(), 'YYYY-MM-DD HH:mm');
-    let now = moment(today, "HH:mm");
-    let closeHour;
-    if (this.store.open24Hours) {
-      closeHour = false;
-    } else {
-      if (this.store.secondShift) {
-        closeHour = moment(this.store.secondCloses);
-      } else {
-        closeHour = moment(this.store.closes);
-      }
-    }
-    let todayDay = today.date();
-    let todayMonth = today.month() + 1;
-    let flag = todayDay == day && todayMonth == month;
   }
   eraseDate() {
     this.promotion.dateTo = this.today;

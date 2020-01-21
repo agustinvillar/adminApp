@@ -8,6 +8,7 @@ import { TableOpeningFamily } from "./tableOpeningFamily";
 import { Promotions } from "./promotions";
 import { BlacklistedCustomer } from "./blacklistedCustomer";
 import { Interval } from "./interval";
+import { DaySchedule } from "./daySchedule";
 
 export class Store {
   id?: string;
@@ -22,16 +23,6 @@ export class Store {
   availability?:boolean;
   closes?: string;
   allowPrinting?: boolean;
-  open?: string;
-  open24Hours?: boolean;
-  secondShift?:boolean;
-  secondOpen?:string;
-  secondCloses?:string;
-  openDay?: number;
-  closesDay?: number;
-  openNight?: number;
-  closesNight?: number;
-  closedDay?: string[];
   itemCount?: number;
   disableBookings?: boolean;
   photo?: string;
@@ -78,8 +69,10 @@ export class Store {
   pendingFamilies?:Array<TableOpeningFamily>;
   softIntegration?:boolean;
   testingResto?:boolean;
-  intervalsArray?: Array<Interval>;
-  bookingQty?:number;
+  intervalsArray?: Array<any>;
+  daysSchedule?:Array<DaySchedule>;
+  tableOfTwoQty?:number;
+  tableOfFourQty?:number;
   blacklist?:Array<BlacklistedCustomer>;
 
   constructor() {

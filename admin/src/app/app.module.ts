@@ -101,6 +101,7 @@ import { ModalLogPage } from './../pages/modalLog/modalLog';
 import { ModalreasonsPage } from '../pages/modalreasons/modalreasons';
 import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
 import { LogProvider } from '../providers/log/log';
+import { ModalTimePage } from '../pages/modalTime/modalTime';
 import { BlacklistModal } from '../pages/blacklistModal/blacklistModal';
 // end import pages
 
@@ -160,6 +161,7 @@ export const firebaseConfig = {
     WaitersPage,
     PendingTablesPage,
     RefundsPage,
+    ModalTimePage,
     BlacklistModal
     /* import pages */
   ],
@@ -230,6 +232,7 @@ export const firebaseConfig = {
     WaitersPage,
     PendingTablesPage,
     RefundsPage,
+    ModalTimePage,
     BlacklistModal
     /* import pages */
   ],
