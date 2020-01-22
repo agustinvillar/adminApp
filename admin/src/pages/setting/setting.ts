@@ -477,6 +477,9 @@ export class SettingPage {
     let oneDayOpen = false;
     let controls = this.settingsForm.controls;
     let doIhaveBaseBookingQty = controls.tableOfTwoQty.value || controls.tableOfFourQty.value;
+    if(!this.restaurant.daysSchedule){
+      throw "Debe elegir al menos un dia de apertura para el restaurante.";
+    }
     for (let day of this.restaurant.daysSchedule) {
       oneDayOpen = oneDayOpen || day.open;
       if (!doIhaveBaseBookingQty && day.open && (!day.tableOfFourQty && !day.tableOfTwoQty)) {
