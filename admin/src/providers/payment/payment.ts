@@ -69,4 +69,25 @@ export class PaymentProvider {
         });
     }
 
+    getBillingInfo(): Promise<BillingInfo> {
+        return new Promise<BillingInfo>((resolve, reject) => {
+            this.generalProvider.getTokenSuperUser().then(token => {
+
+                const url = API_URL + 'api/Store/BillingDetails';
+                const store = this.storeProvider.getCurrent();
+                const options = { params: new HttpParams().append('storeId', store.id) };
+
+                this.http.get<BillingInfo>(url, options).subscribe(response => {
+                    return resolve(response);
+                }, error => {
+                    if (error.status == 200)
+                        return resolve();
+                    return reject(error);
+                });
+            }).catch(error => {
+                return reject(error);
+            });
+        });
+    }
+
 }
