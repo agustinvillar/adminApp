@@ -351,7 +351,7 @@ export class SettingPage {
       return;
     }
     let impactCalendar = this.bookingProvider.checkChangedCalendar(this.prevResto, this.restaurant);
-    let impactTimeTable = this.bookingProvider.checkChangedIntervals(this.prevResto, this.restaurant);
+    let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevResto, this.restaurant);
     if (impactCalendar || impactTimeTable) {
       Swal({
         type: 'info',
@@ -440,22 +440,21 @@ export class SettingPage {
             }
           }
         }
-          this.storeProvider.update(this.restaurant);
-        this.prevResto = Object.assign({}, this.restaurant);
-        loading.dismiss();
-        Swal({
-          title: 'Cambios Guardados!',
-          type: 'success',
-          timer: 2000,
-          showCloseButton: false,
-          showCancelButton: false,
-          showConfirmButton: false,
-        })
-        this.storeProvider.setStoreEditing(this.restaurant.id, false);
+          this.storeProvider.update(this.restaurant).then( res => {
+            this.prevResto = Object.assign({}, this.restaurant);
+            loading.dismiss();
+            Swal({
+              title: 'Cambios Guardados!',
+              type: 'success',
+              timer: 2000,
+              showCloseButton: false,
+              showCancelButton: false,
+              showConfirmButton: false,
+            })
+            this.storeProvider.setStoreEditing(this.restaurant.id, false);
+          })
       }
     }
-    // }
-
   }
 
   errorSwal(error) {

@@ -487,13 +487,13 @@ export class BookingProvider {
   }
 
   checkChangedCalendar(old, resto) {
-    let closedDay = true;
-    if (old.closedDay && resto.closedDay) {
-      closedDay = !this.arrayEquals(old.closedDay, resto.closedDay);
-    } else if (!old.closedDay || !resto.closedDay) {
-      closedDay = false;
+    let customDates = true;
+    if (old.customDates && resto.customDates) {
+      customDates = !this.arrayEquals(old.customDates, resto.customDates);
+    } else if (!old.customDates || !resto.customDates) {
+      customDates = false;
     }
-    return closedDay;
+    return customDates;
   }
 
   checkChangedIntervals(old, resto) {
@@ -501,10 +501,28 @@ export class BookingProvider {
       || (resto.secondShift && resto.secondCloses != old.secondCloses) || (resto.firstOpen != old.firstOpen) || (resto.firstCloses != old.firstCloses);
   }
 
+  checkChangesInSchedules(old, resto){
+    let result = false;
+    if(old.daysSchedule && resto.daysSchedule){
+      for(let i = 0; i<resto.daysSchedule.length;i++){
+        if(resto.daysSchedule[i]){
+          if(old.daysSchedule[i]){
+            result = result || this.checkChangedIntervals(old.daysSchedule[i],resto.daysSchedule[i]);
+          }else{
+            return true;
+          }
+        }else if(old.daysSchedule[i]){
+          return true;
+        }
+      }
+    }
+    return result;
+  }
+
   arrayEquals(old, current) {
     if (old.length != current.length) return false;
     for (let i = 0; i < old.length; i++) {
-      if (old[i] != current[i]) {
+      if (old[i].state != current[i].state || old[i].date != current[i].date) {
         return false;
       }
     }

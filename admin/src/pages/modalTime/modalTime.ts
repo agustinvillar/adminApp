@@ -224,10 +224,10 @@ export class ModalTimePage {
         }
         day.tableOfTwoQty = this.timeForm.controls[day.name + "tableOfTwoQty"].value;
         day.tableOfFourQty = this.timeForm.controls[day.name + "tableOfFourQty"].value;
-        day.disableBookings = this.timeForm.controls[day.name + "disableBookings"].value;
         day.bookingMinTime = this.timeForm.controls[day.name + "bookingMinTime"].value;
         day.bookingMaxTime = this.timeForm.controls[day.name + "bookingMaxTime"].value;
       }
+      day.disableBookings = controls[day.name + "disableBookings"].value
     }
   }
 
@@ -346,9 +346,5 @@ export class ModalTimePage {
     }
     return arrayToReturn;
   }
-
-//   select(controlName, value){
-// debugger;
-//   }
 
 }
