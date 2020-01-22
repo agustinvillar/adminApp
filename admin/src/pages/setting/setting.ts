@@ -350,9 +350,9 @@ export class SettingPage {
       });
       return;
     }
-    let impactCalendar = this.bookingProvider.checkChangedCalendar(this.prevResto, this.restaurant);
+    // let impactCalendar = this.bookingProvider.checkChangedCalendar(this.prevResto, this.restaurant);
     let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevResto, this.restaurant);
-    if (impactCalendar || impactTimeTable) {
+    if (impactTimeTable) {
       Swal({
         type: 'info',
         title: 'Atencion!',
