@@ -27,6 +27,7 @@ export class Store {
   disableBookings?: boolean;
   photo?: string;
   stay?: number;
+  photos?: string[];
   phone?: string;
   hasAvailability: boolean;
   penaltyFee?: number;

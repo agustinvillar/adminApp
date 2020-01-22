@@ -1,7 +1,7 @@
 import { PaymentProvider } from './../providers/payment/payment';
 import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
-import { NgModule } from '@angular/core';
+import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
 import { IonicSelectableModule } from 'ionic-selectable';
@@ -100,6 +100,9 @@ import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
 import { LogProvider } from '../providers/log/log';
 import { ModalTimePage } from '../pages/modalTime/modalTime';
 import { BlacklistModal } from '../pages/blacklistModal/blacklistModal';
+import { MultiFileUploadComponent } from '../components/multi-file-upload/multi-file-upload';
+import { FileUploadModule } from 'ng2-file-upload';
+import { Base64 } from '@ionic-native/base64';
 // end import pages
 
 // AF2 Settings
@@ -122,6 +125,9 @@ export const firebaseConfig = {
 };
 
 @NgModule({
+  schemas: [
+    CUSTOM_ELEMENTS_SCHEMA
+  ],
   declarations: [
     MyApp,
     KeysPipe,
@@ -139,6 +145,7 @@ export const firebaseConfig = {
     ModalOrderPage,
     TablepopoverPage,
     ModalRestoActivityPage,
+    MultiFileUploadComponent,
     LoginPage,
     SuperLoginPage,
     RegisterPage,
@@ -165,6 +172,7 @@ export const firebaseConfig = {
     IonicSelectableModule,
     HttpModule,
     HttpClientModule,
+    FileUploadModule,
     IonicModule.forRoot(MyApp),
     AngularFireModule.initializeApp(firebaseConfig),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
@@ -196,6 +204,7 @@ export const firebaseConfig = {
     MyApp,
     ItemsPage,
     ItemDetailPage,
+    MultiFileUploadComponent,
     CategoriesPage,
     TablesDetailPage,
     TablesPage,
@@ -243,6 +252,7 @@ export const firebaseConfig = {
     BookingProvider,
     OrderProvider,
     ReportProvider,
+    Base64,
     SettingProvider,
     TaxProvider,
     StoreProvider,
