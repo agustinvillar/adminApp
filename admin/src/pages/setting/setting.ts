@@ -2,7 +2,7 @@ import { SettingProvider } from '../../providers/setting/setting';
 import { HttpClient } from '@angular/common/http';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { NavController, ToastController, ModalController, LoadingController, MenuController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
@@ -21,6 +21,8 @@ import { LogProvider } from '../../providers/log/log';
 import { User } from '../../models/user';
 import { ModalTimePage } from '../modalTime/modalTime';
 import { ErrorLog } from '../../models/errorlog';
+import { MultiFileUploadComponent } from '../../components/multi-file-upload/multi-file-upload';
+import {FileUploader} from "ng2-file-upload";
 declare var google: any;
 
 /*
@@ -34,6 +36,7 @@ declare var google: any;
   templateUrl: 'setting.html',
 })
 export class SettingPage {
+  @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
   jsonData: any;
   stay: number = 15;
   restaurant: Store;
@@ -47,6 +50,9 @@ export class SettingPage {
   pinMenu: boolean;
   uploadForm: FormGroup;
   store: Store;
+  public uploader:FileUploader = new FileUploader({
+    isHTML5: true
+  });
 
   constructor(public nav: NavController, public toastCtrl: ToastController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
@@ -562,6 +568,10 @@ export class SettingPage {
         this.restaurant.photo = snapshot.downloadURL;
       });
     }
+  }
+
+  goto(){
+    this.nav.push(MultiFileUploadComponent);
   }
 
   setMax(number) {
