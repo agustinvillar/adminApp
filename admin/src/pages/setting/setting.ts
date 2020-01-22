@@ -377,7 +377,7 @@ export class SettingPage {
           this.restaurant.intervalsArray = [];
           for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
             day = this.restaurant.daysSchedule[i];
-            if (!day.disableBookings) {
+            if (day.open && day.disableBookings!=undefined && !day.disableBookings) {
               if(!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day){
                 this.restaurant.intervalsArray[i] = {day:[]};
               }
@@ -424,7 +424,7 @@ export class SettingPage {
         this.restaurant.intervalsArray = [];
         for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
           day = this.restaurant.daysSchedule[i];
-          if (!day.disableBookings) {
+          if (day.open && day.disableBookings!=undefined && !day.disableBookings) {
             if(!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day){
               this.restaurant.intervalsArray[i] = {day:[]};
             }
@@ -480,10 +480,12 @@ export class SettingPage {
     if(!this.restaurant.daysSchedule){
       throw "Debe elegir al menos un dia de apertura para el restaurante.";
     }
-    for (let day of this.restaurant.daysSchedule) {
-      oneDayOpen = oneDayOpen || day.open;
-      if (!doIhaveBaseBookingQty && day.open && (!day.tableOfFourQty && !day.tableOfTwoQty)) {
-        throw "Si no especifica una cantidad general de mesas disponibles para reservas, debe especificar cantidades puntuales para cada dia con reservas habilitadas."
+    if(!controls.disableBookings.value){
+      for (let day of this.restaurant.daysSchedule) {
+        oneDayOpen = oneDayOpen || day.open;
+        if (!doIhaveBaseBookingQty && day.open && (!day.tableOfFourQty && !day.tableOfTwoQty)) {
+          throw "Si no especifica una cantidad general de mesas disponibles para reservas, debe especificar cantidades puntuales para cada dia con reservas habilitadas."
+        }
       }
     }
     return oneDayOpen;
