@@ -356,9 +356,9 @@ export class SettingPage {
       });
       return;
     }
-    let impactCalendar = this.bookingProvider.checkChangedCalendar(this.prevResto, this.restaurant);
-    let impactTimeTable = this.bookingProvider.checkChangedIntervals(this.prevResto, this.restaurant);
-    if (impactCalendar || impactTimeTable) {
+    // let impactCalendar = this.bookingProvider.checkChangedCalendar(this.prevResto, this.restaurant);
+    let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevResto, this.restaurant);
+    if (impactTimeTable) {
       Swal({
         type: 'info',
         title: 'Atencion!',
@@ -383,7 +383,7 @@ export class SettingPage {
           this.restaurant.intervalsArray = [];
           for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
             day = this.restaurant.daysSchedule[i];
-            if (!day.disableBookings) {
+            if (day.open && day.disableBookings!=undefined && !day.disableBookings) {
               if(!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day){
                 this.restaurant.intervalsArray[i] = {day:[]};
               }
@@ -430,7 +430,7 @@ export class SettingPage {
         this.restaurant.intervalsArray = [];
         for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
           day = this.restaurant.daysSchedule[i];
-          if (!day.disableBookings) {
+          if (day.open && day.disableBookings!=undefined && !day.disableBookings) {
             if(!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day){
               this.restaurant.intervalsArray[i] = {day:[]};
             }
@@ -446,22 +446,21 @@ export class SettingPage {
             }
           }
         }
-          this.storeProvider.update(this.restaurant);
-        this.prevResto = Object.assign({}, this.restaurant);
-        loading.dismiss();
-        Swal({
-          title: 'Cambios Guardados!',
-          type: 'success',
-          timer: 2000,
-          showCloseButton: false,
-          showCancelButton: false,
-          showConfirmButton: false,
-        })
-        this.storeProvider.setStoreEditing(this.restaurant.id, false);
+          this.storeProvider.update(this.restaurant).then( res => {
+            this.prevResto = Object.assign({}, this.restaurant);
+            loading.dismiss();
+            Swal({
+              title: 'Cambios Guardados!',
+              type: 'success',
+              timer: 2000,
+              showCloseButton: false,
+              showCancelButton: false,
+              showConfirmButton: false,
+            })
+            this.storeProvider.setStoreEditing(this.restaurant.id, false);
+          })
       }
     }
-    // }
-
   }
 
   errorSwal(error) {
@@ -484,10 +483,15 @@ export class SettingPage {
     let oneDayOpen = false;
     let controls = this.settingsForm.controls;
     let doIhaveBaseBookingQty = controls.tableOfTwoQty.value || controls.tableOfFourQty.value;
-    for (let day of this.restaurant.daysSchedule) {
-      oneDayOpen = oneDayOpen || day.open;
-      if (!doIhaveBaseBookingQty && day.open && (!day.tableOfFourQty && !day.tableOfTwoQty)) {
-        throw "Si no especifica una cantidad general de mesas disponibles para reservas, debe especificar cantidades puntuales para cada dia con reservas habilitadas."
+    if(!this.restaurant.daysSchedule){
+      throw "Debe elegir al menos un dia de apertura para el restaurante.";
+    }
+    if(!controls.disableBookings.value){
+      for (let day of this.restaurant.daysSchedule) {
+        oneDayOpen = oneDayOpen || day.open;
+        if (!doIhaveBaseBookingQty && day.open && (!day.tableOfFourQty && !day.tableOfTwoQty)) {
+          throw "Si no especifica una cantidad general de mesas disponibles para reservas, debe especificar cantidades puntuales para cada dia con reservas habilitadas."
+        }
       }
     }
     return oneDayOpen;
