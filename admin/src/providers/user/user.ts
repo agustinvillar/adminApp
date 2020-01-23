@@ -1,3 +1,6 @@
+import { API_URL } from './../constants';
+import { HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 import { AngularFireAuth } from 'angularfire2/auth';
@@ -55,7 +58,7 @@ export class UserProvider {
     public categoryProvider: CategoryProvider, public tableProvider: TableProvider,
     public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
-    public soundsProvider:SoundsProvider, public events:Events, public logProvider: LogProvider) {
+    public soundsProvider:SoundsProvider, public events:Events, public logProvider: LogProvider, private http : HttpClient) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
@@ -102,9 +105,7 @@ export class UserProvider {
   // register user
 
   registerUser(name, email, password, store, photo, type,testing) {
-    if (!photo) {
-      photo = DEFAULT_AVATAR;
-    }
+    if (!photo) { photo = DEFAULT_AVATAR; }
     return new Promise((resolve, reject) => {
       this.secondaryApp.auth().createUserWithEmailAndPassword(email, password).then(authData => {
         this.add(authData.uid, {
@@ -117,6 +118,7 @@ export class UserProvider {
           testingUser:testing,
           type: type
         });
+        this.registerUserDotNet(name, password, email,type);
         return resolve();
       }).catch(error => {
         this.generalProvider.getServerIncremental().then(time =>{
@@ -140,6 +142,24 @@ export class UserProvider {
           });
         return reject(error);
       });
+    });
+  }
+  registerUserDotNet(name, password, email, userType: 'Admin' | 'Mozo' | 'Cajero') {
+    this.generalProvider.getTokenSuperUser().then(token => {
+      // const url = API_URL + 'api/Login/CreateUser';
+      const url = 'https://localhost:44391/api/Login/CreateUser';
+      const body = {
+        UserName: name,
+        Password: password,
+        Email: email,
+        UserType: userType == "Admin" ? 1 : userType == "Mozo" ? 4 : userType == "Cajero" ? 5 : -1,
+      };
+      const options = {
+        headers: new HttpHeaders()
+        .append('Content-Type', 'application/json')
+        .append('Authorization', token)
+      };
+      this.http.post<any>(url, body, options).subscribe();
     });
   }
   getCurrentUser(){
