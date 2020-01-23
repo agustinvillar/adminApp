@@ -146,8 +146,7 @@ export class UserProvider {
   }
   registerUserDotNet(name, password, email, userType: 'Admin' | 'Mozo' | 'Cajero') {
     this.generalProvider.getTokenSuperUser().then(token => {
-      // const url = API_URL + 'api/Login/CreateUser';
-      const url = 'https://localhost:44391/api/Login/CreateUser';
+      const url = API_URL + 'api/Login/CreateUser';
       const body = {
         UserName: name,
         Password: password,
