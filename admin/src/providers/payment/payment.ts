@@ -90,4 +90,18 @@ export class PaymentProvider {
         });
     }
 
+    payWithCash(email, amount, storeId, tipo, propina) {
+        const url = API_URL + 'api/Payments/Cash';
+        const body = {
+          Email: email,
+          Amount: amount,
+          StoreId: storeId,
+          Tipo: tipo,
+          IsCreditCard: false,
+          Propina: propina
+        };
+        const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+        return this.http.post(url, body, options).toPromise();
+      }
+
 }

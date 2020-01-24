@@ -347,8 +347,4 @@ export class ModalTimePage {
     return arrayToReturn;
   }
 
-//   select(controlName, value){
-// debugger;
-//   }
-
 }

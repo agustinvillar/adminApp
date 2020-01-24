@@ -45,12 +45,11 @@ export class PendingTablesPage {
     this.pendingTables = new Array<TableOpeningFamily>();
     if (this.store.pendingFamilies && this.store.pendingFamilies.length > 0) {
       for (let fam of this.store.pendingFamilies) {
-        this.tableMovementsProvider.getTableMovementsFromFamily(fam);
-        this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
-          flag = false;
+        this.tableMovementsProvider.getTableMovementsFromFamily(fam).then(res=>{ 
+          let family:any  = res;
           if (family && family.tableOpeningsDetails) {
             for (let mov of family.tableOpeningsDetails) {
-              if (mov.orders && !mov.closed) {
+              if (mov.orders) {
                 for (let order of mov.orders) {
                   if (!flag && order.status == 'servido') {
                     flag = true;
@@ -59,7 +58,6 @@ export class PendingTablesPage {
                 }
               }
             }
-            this.events.unsubscribe('GotAllTableMovementsFromFamily');
             if (flag) {
               this.pendingTables.push(family);
             }

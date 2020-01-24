@@ -28,7 +28,7 @@ export class OrderProvider {
   private orders: Array<Order>;
   private store: Store;
   private orderSubscription: Subscription;
-  public ordersSubject: BehaviorSubject<Array<Order>>;
+  public ordersSubject: BehaviorSubject<Array<Order>> =  new BehaviorSubject<Array<Order>>([]);
 
   constructor(public afs: AngularFirestore, public events: Events, private soundsProvider: SoundsProvider,
     public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider,
@@ -36,47 +36,44 @@ export class OrderProvider {
 
   }
 
-  init(storeId) {    
+  init(storeId) { 
     this.storeId = storeId;
     let store_sub = this.get(this.storeId).subscribe(store => {
       store_sub.unsubscribe();
       this.store = store;
       // default order by latest
-      let subscription = this.getOrdersForDate(this.store).subscribe(orders => {
-        subscription.unsubscribe();
+      this.getOrdersForDate(this.store).subscribe(orders => {
         this.orders = orders;
-        this.events.publish("gotOrders");
-        this.subscribeToLastUpdated().subscribe(res => {
-          let myOrder = res[0];
-          let today = moment(moment(), 'YYYY-MM-DD HH:mm');
-          if (myOrder) {
-            today.set({ hour: 0, minute: 0, second: 0, millisecond: 0 })
-            let date = today.format("YYYY-MM-DD");
-            let tomorrow = today.add(1, "days");
-            let dateTomorrow = tomorrow.format("YYYY-MM-DD");
-            if (myOrder.items && myOrder.items.length > 0 && moment(myOrder.orderDate).format("YYYY-MM-DD") >= date && moment(myOrder.orderDate).format("YYYY-MM-DD") < dateTomorrow) {
-              console.log("i GOT AN ITEM", myOrder.items[0].name);
-              this.orders = this.orders.filter((order) => {
-                return order.id != myOrder.id;
-              });
-
-              this.orders.push(myOrder);
-              console.log("i added item", this.orders);
-              if (myOrder.orderType == Enums.orderType.TakeAway) {
-                this.soundsProvider.playTaSound()
-              }              
-              this.events.publish("OrderWasUpdated", this.orders);
-            }
-          }
-        });
-
-        this.subscribeToLastOrderFamilyChild().subscribe(res => {
-          let myOrder = res[0];
-          let today = moment();
-        });
+        this.ordersSubject.next(this.orders);
+        // this.events.publish("gotOrders");
+        // this.subscribeToLastUpdated().subscribe(res => {
+        //   let myOrder = res[0];
+        //   let today = moment(moment(), 'YYYY-MM-DD HH:mm');
+        //   if (myOrder) {
+        //     today.set({ hour: 0, minute: 0, second: 0, millisecond: 0 })
+        //     let date = today.format("YYYY-MM-DD");
+        //     let tomorrow = today.add(1, "days");
+        //     let dateTomorrow = tomorrow.format("YYYY-MM-DD");
+        //     if (myOrder.items && myOrder.items.length > 0 && moment(myOrder.orderDate).format("YYYY-MM-DD") >= date && moment(myOrder.orderDate).format("YYYY-MM-DD") < dateTomorrow) {
+        //       console.log("i GOT AN ITEM", myOrder.items[0].name);
+        //       this.orders = this.orders.filter((order) => {
+        //         return order.id != myOrder.id;
+        //       });
+        //       debugger;
+        //       this.orders.push(myOrder);
+        //       console.log("i added item", this.orders);
+        //       // if (myOrder.orderType == Enums.orderType.TakeAway) {
+        //       //   this.soundsProvider.playTaSound()
+        //       // }              
+        //       this.events.publish("OrderWasUpdated", this.orders);
+        //     }
+        //   }
+        // });
       });
     });
   }
+
+
 
   get(id: string) {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
@@ -122,8 +119,8 @@ export class OrderProvider {
     let nowFormatWithHour = now.format('YYYY-MM-DD HH:mm');
     let storeOpen;
     let storeCloses;
-    let openFormatted;
-    let closesFormatted;
+    let openFormatted = moment(nowFormat+" 00:00").format('YYYY-MM-DD HH:mm');
+    let closesFormatted= moment(nowFormat+" 24:00").format('YYYY-MM-DD HH:mm');
     let zeroHourFormatted;
     if (day.open24Hours) {
        return {open: openFormatted, closes:closesFormatted}
@@ -155,14 +152,6 @@ export class OrderProvider {
     return {open: now.format('YYYY-MM-DD HH:mm'), closes: now.add(1, 'day').format('YYYY-MM-DD HH:mm')}
   }
 
-  setOrdersMemory(orders) {
-    this.orders = orders;
-  }
-
-  addOrderMemory(order) {
-    this.orders.push(order);
-  }
-
   getOrdersMemory() {
     return this.orders;
   }
@@ -177,50 +166,6 @@ export class OrderProvider {
     });
   }
 
-  subscribeToLastChild() {
-    return this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId).orderBy("createdAt", "desc").limit(1)).snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as Order;
-        const id = a.payload.doc.id;
-        return { id, ...data };
-      });
-    });
-  }
-  subscribeToLastOrderFamilyChild() {
-    return this.afs.collection<OrderFamily>('orderFamily', ref => ref.where('storeId', '==', this.storeId).orderBy("createdAt", "desc").limit(1)).snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as OrderFamily;
-        const id = a.payload.doc.id;
-        return { id, ...data };
-      });
-    });
-  }
-
-  subscribeToLastUpdated() {
-    return this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId).orderBy("updatedAt", "desc").limit(1)).snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as Order;
-        const id = a.payload.doc.id;
-        return { id, ...data };
-      });
-    });
-  }
-  subscribeToLastCreated(or: Order) {
-    let order;
-    const db = firebase.firestore();
-    const collection = db.collection('orders');
-    let query = collection.where('store.id', '==', this.storeId).orderBy("createdAt", "desc").limit(1);
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
-        snapshot.forEach(doc => {
-          order = doc.data();
-          order.id = doc.id;
-          or = order;
-          resolve(or);
-        });
-      });
-    });
-  }
   updateCancelMotive(orderId: string, cancelMotive, incremental, userId: string){
     return this.afs.collection<Order>('orders/').doc(orderId).update({
       cancelMotive: cancelMotive,

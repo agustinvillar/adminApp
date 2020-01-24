@@ -158,8 +158,7 @@ export class SearchPage {
     modal.present();
   }
   async viewMovement(movement: TableOpeningFamily) {
-    this.tableMovementsProvider.getTableMovementsFromFamily(movement);
-    this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
+    this.tableMovementsProvider.getTableMovementsFromFamily(movement).then(family=>{
       let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: family });
       modal.onDidDismiss(data => {
         if (data != null)
@@ -167,9 +166,9 @@ export class SearchPage {
             this.viewOrder(data.order);
       });
       modal.present();
-      this.events.unsubscribe('GotAllTableMovementsFromFamily');
     });
   }
+  
   alert(mensaje) {
     Swal({
       type: 'info',

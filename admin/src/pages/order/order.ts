@@ -72,7 +72,8 @@ export class OrderPage {
       this.pinMenu = value;
     });
     this.taChange = false;
-    this.store = this.storeProvider.getCurrent();    
+    this.store = this.storeProvider.getCurrent();   
+
     this.filteredOrderListPend = new Array<Order>();
     this.filteredOrderListPron = new Array<Order>();
     this.filteredOrderListPrep = new Array<Order>();
@@ -87,20 +88,22 @@ export class OrderPage {
     if (this.order) {
       this.viewOrder(this.order);
     }
-
-    this.events.subscribe("gotOrders", () => {
-      this.orders = this.orderProvider.getOrdersMemory();
-      this.init();
-    })
-    this.orders = this.orderProvider.getOrdersMemory();
-
     if (this.orders) {
       this.init();
     }
+    this.orderProvider.ordersSubject.subscribe(res =>{
+      this.orders = res;
+      this.emptyPrep = this.filteredOrderListPrep.length == 0;
+      if (this.orders) {
+        this.segmentChanged();
+      }
+    });
   }
 
   ionViewWillLeave() {
-    this.subscription.unsubscribe();
+    if(this.subscription){
+      this.subscription.unsubscribe();
+    }
     this.subscription = null;
   }
 
@@ -111,7 +114,6 @@ export class OrderPage {
     this.badgeTo = noti.orderTo;
 
     this.generateSortedOrderListsResto();
-    this.subscribeToUpdated();
     this.emptyPrep = this.filteredOrderListPrep.length == 0;
     this.emptyServe = this.filteredOrderListServ.length == 0;
     this.emptyCanc = this.filteredOrderListCanc.length == 0;
@@ -226,16 +228,6 @@ export class OrderPage {
     });
   }
 
-
-  subscribeToUpdated() {
-    this.events.subscribe("OrderWasUpdated", res => {
-      this.orders = res;
-      this.emptyPrep = this.filteredOrderListPrep.length == 0;
-      if (this.orders) {
-        this.segmentChanged();
-      }
-    });
-  }
   setClosedVariable() {
     if (this.order.tableOpeningId && this.order.orderType == Enums.orderType.Mesa) {
       this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).then(res => {
