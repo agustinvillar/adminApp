@@ -1,7 +1,7 @@
 import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
 import { Component } from '@angular/core';
-import { Platform, ToastController, MenuController} from 'ionic-angular';
+import { Platform, ToastController, MenuController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION } from "../providers/constants";
@@ -67,8 +67,8 @@ export class MyApp {
   takeAway: Array<TakeAwayOpening>;
   data: string;
   databo: string;
-  mainmenus: Array<{title: string, icon:any, count: number, component: any}>;
-  submenus: Array<{title: string, icon: any, count: number, component: any}>;
+  mainmenus: Array<{ title: string, icon: any, count: number, component: any }>;
+  submenus: Array<{ title: string, icon: any, count: number, component: any }>;
   authenticated = new BehaviorSubject(null);
   public notiSubcriber: any;
   public user: User;
@@ -143,9 +143,9 @@ export class MyApp {
     },
     {
       title: 'Reservas',
-          icon: 'ios-home-outline',
-          count: 0,
-          component: BookingPage
+      icon: 'ios-home-outline',
+      count: 0,
+      component: BookingPage
     },
     {
       title: 'Mesas Morosas',
@@ -193,56 +193,56 @@ export class MyApp {
     public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider, public toastCtrl: ToastController,
     public menu: MenuController
-) {
+  ) {
 
-      this.mainmenus = [
-        {
-          title: 'Administrador',
-          component: '',
-          icon: 'ios-home-outline',
-          count: 0
-        }
-      ];
-      this.submenus =[
-        {
-          title: 'Platos',
-          icon: 'ios-home-outline',
-          count: 0,
-          component: CategoriesPage
-        },
-        {
-          title: 'Mesas',
-          icon: 'ios-home-outline',
-          count: 0,
-          component: TablesPage
-        },
-        {
-          title: 'Extras',
-          icon: 'ios-home-outline',
-          count: 0,
-          component: ExtraPage
-        },
-        {
-          title: 'Gestor de Usuarios',
-          icon: 'ios-home-outline',
-          count: 0,
-          component: WaitersPage
-        },
-        {
-          title: 'Promociones',
-          icon: 'ios-home-outline',
-          count: 0,
-          component: PromotionsPage
-        },
-        {
-          title: 'Calendario de Restaurante',
-          icon: 'ios-home-outline',
-          count: 0,
-          component: AvailabilityPage
-        }
-      ];
+    this.mainmenus = [
+      {
+        title: 'Administrador',
+        component: '',
+        icon: 'ios-home-outline',
+        count: 0
+      }
+    ];
+    this.submenus = [
+      {
+        title: 'Platos',
+        icon: 'ios-home-outline',
+        count: 0,
+        component: CategoriesPage
+      },
+      {
+        title: 'Mesas',
+        icon: 'ios-home-outline',
+        count: 0,
+        component: TablesPage
+      },
+      {
+        title: 'Extras',
+        icon: 'ios-home-outline',
+        count: 0,
+        component: ExtraPage
+      },
+      {
+        title: 'Gestor de Usuarios',
+        icon: 'ios-home-outline',
+        count: 0,
+        component: WaitersPage
+      },
+      {
+        title: 'Promociones',
+        icon: 'ios-home-outline',
+        count: 0,
+        component: PromotionsPage
+      },
+      {
+        title: 'Calendario de Restaurante',
+        icon: 'ios-home-outline',
+        count: 0,
+        component: AvailabilityPage
+      }
+    ];
     platform.ready().then(() => {
-      
+
 
       this.firstLoad = true;
       statusBar.styleDefault();
@@ -255,7 +255,7 @@ export class MyApp {
           this.nav.setRoot(LoginPage);
         }
       });
-      events.subscribe('superName', (storeName) =>{
+      events.subscribe('superName', (storeName) => {
         this.superUs = storeName;
         console.log('storeName', this.superUs);
       });
@@ -289,7 +289,7 @@ export class MyApp {
           this.userProvider.setCurrent(user);
           this.settingsProvider.setTestingEnvironment(user.testingUser);
           console.log("es admin posta ", this.user.isSuperUser);
-          setInterval(() =>{
+          setInterval(() => {
             this.checkTakeAwayHours();
             this.checkBookingHours();
           }, 5000 * 60);
@@ -322,7 +322,7 @@ export class MyApp {
             this.userLoginSubscribeNotificationsAndBadges();
             if (this.user.type == "Mozo") {
               this.pages = this.pagesWaiter;
-            } else if(this.user.type == "Cajero"){
+            } else if (this.user.type == "Cajero") {
               this.pages = this.pagesCasheer;
             } else {
               this.pages = this.pagesAdmin;
@@ -340,12 +340,12 @@ export class MyApp {
                 });
                 let btn3 = document.getElementById("btnGiveOptionsAccept");
                 btn3.addEventListener("click", (e: Event) => {
-                 this.subNoti();
-                 this.nav.setRoot(SettingPage);
-                 this.userProvider.setNotFirstLogin(user);
+                  this.subNoti();
+                  this.nav.setRoot(SettingPage);
+                  this.userProvider.setNotFirstLogin(user);
                   Swal.close();
                 });
-              }else{
+              } else {
                 this.nav.setRoot(RestoActivityPage);
               }
               this.nav.setRoot(RestoActivityPage);
@@ -365,16 +365,18 @@ export class MyApp {
     this.events.subscribe("updateMyBadges", res => {
       this.updateBadge(res);
     });
-    this.events.subscribe('GotStore',store =>{
-      this.orderProvider.ordersSubject.subscribe(res =>{
-        if(store.daysSchedule && store.daysSchedule.length>0){
+    this.events.subscribe('GotStore', store => {
+      this.orderProvider.ordersSubject.subscribe(res => {
+        if (store.daysSchedule && store.daysSchedule.length > 0) {
           let currentShift = this.orderProvider.getCurrentShift(store);
           let currentShiftBadges = this.orderProvider.getCurrentShiftBadges();
-          this.notificationBadgesProvider.initShiftNotifications(currentShiftBadges, currentShift.open);
+          if (currentShiftBadges && currentShift) {
+            this.notificationBadgesProvider.initShiftNotifications(currentShiftBadges, currentShift.open);
+          }
         }
       });
     })
-   
+
 
     // this.notificationBadgesProvider.badgesSubject.subscribe(badges => {      
     //   // this.pages[this.findIndexOfPage(OrderPage)].count = badges.orderTa + badges.orderTo + badges.orderBook;
@@ -384,41 +386,41 @@ export class MyApp {
   }
 
 
-  checkTakeAwayHours(){
+  checkTakeAwayHours() {
     this.takeAway = [];
-    this.bookingProvider.getAllFutureTakeAways(this.user.storeId, this.takeAway).then(res =>{
+    this.bookingProvider.getAllFutureTakeAways(this.user.storeId, this.takeAway).then(res => {
       let ta: any = res;
       this.takeAway = ta;
       let tanumber = 0;
       this.data = '';
-      for(let i=0; i<this.takeAway.length; i++){
+      for (let i = 0; i < this.takeAway.length; i++) {
         let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss');
-        let a = moment(this.takeAway[i].createdAt,'DD-MM-YYYY HH:mm:ss').format('YYYY-MM-DD HH:mm:ss');
+        let a = moment(this.takeAway[i].createdAt, 'DD-MM-YYYY HH:mm:ss').format('YYYY-MM-DD HH:mm:ss');
         let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss');
         let dif = ahour.diff(timenow, 'hours');
-        if(dif <= 1 && dif >= 0){
+        if (dif <= 1 && dif >= 0) {
           tanumber = tanumber + 1;
-          this.data = 'Tiene' + ' ' +  tanumber + ' ' + 'TakeAway/s cercano/s ';
+          this.data = 'Tiene' + ' ' + tanumber + ' ' + 'TakeAway/s cercano/s ';
         }
       }
     })
   }
 
-  checkBookingHours(){
+  checkBookingHours() {
     this.booking = [];
-    this.bookingProvider.getAllFutureBookings(this.user.storeId).then(res =>{
+    this.bookingProvider.getAllFutureBookings(this.user.storeId).then(res => {
       let book: any = res;
       this.booking = book;
       let bonumber = 0;
       this.databo = '';
-      for(let i=0; i<this.booking.length; i++){
+      for (let i = 0; i < this.booking.length; i++) {
         let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss');
-        let a = moment(this.booking[i].bookingDate,'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm:ss');
+        let a = moment(this.booking[i].bookingDate, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm:ss');
         let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss');
         let dif = ahour.diff(timenow, 'hours');
-        if(dif <= 1 && dif >= 0){
+        if (dif <= 1 && dif >= 0) {
           bonumber = bonumber + 1
-            this.databo = 'Tiene ' + bonumber + ' ' + 'Reserva/s cercana/s  ';
+          this.databo = 'Tiene ' + bonumber + ' ' + 'Reserva/s cercana/s  ';
         }
       }
     })
@@ -436,18 +438,18 @@ export class MyApp {
   }
   toggleGroup(group) {
     if (this.isGroupShown(group)) {
-        this.shownGroup = null;
+      this.shownGroup = null;
     } else {
-        this.shownGroup = group;
+      this.shownGroup = group;
     }
   }
   isGroupShown(group) {
-      return this.shownGroup === group;
+    return this.shownGroup === group;
   }
 
   // returns the index of the menu page
   findIndexOfPage(pageName) {
-    return this.pages.map(function (page) { return page.component; }).indexOf(pageName);
+    return this.pages.map(function(page) { return page.component; }).indexOf(pageName);
   }
 
   //listens for changes in the providers of order,tablemovment, and booking to update notification badge
@@ -472,7 +474,7 @@ export class MyApp {
         isShowing = true;
         // show the notifications
         let timerCountDown = this.timerCount;
-        let countdown = setInterval(function () {
+        let countdown = setInterval(function() {
           if (timerCountDown > 0) {
             timerCountDown--;
           } else {
@@ -502,7 +504,7 @@ export class MyApp {
           Swal.close();
         });
         let btn2 = document.getElementById("btnGiveOptionsCancel");
-        btn2.addEventListener("click", (e: Event) =>{
+        btn2.addEventListener("click", (e: Event) => {
           this.notificationProvider.removeAll(records);
           clearInterval(countdown);
           isShowing = false;
@@ -525,7 +527,7 @@ export class MyApp {
     if (page == this.pages[this.findIndexOfPage(RestoActivityPage)]) {
       this.notificationBadgesProvider.resetBadge('tableActivity');
       page.count = 0;
-    }     
+    }
     this.nav.setRoot(page.component);
   }
 
@@ -536,11 +538,11 @@ export class MyApp {
     this.nav.setRoot(LoginPage);
     window.location.reload();
   }
-  turnSound(value){
+  turnSound(value) {
     this.user.activeSound = value;
     this.userProvider.setOnOffSound(value);
   }
-  pinMenu(value){
+  pinMenu(value) {
     this.user.pinMenu = value;
     this.userProvider.pinUnPinMenu(value);
   }
