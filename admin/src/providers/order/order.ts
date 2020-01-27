@@ -28,7 +28,7 @@ export class OrderProvider {
   private orders: Array<Order>;
   private store: Store;
   private orderSubscription: Subscription;
-  public ordersSubject: BehaviorSubject<Array<Order>> =  new BehaviorSubject<Array<Order>>([]);
+  public ordersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject<Array<Order>>([]);
 
   constructor(public afs: AngularFirestore, public events: Events, private soundsProvider: SoundsProvider,
     public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider,
@@ -36,40 +36,42 @@ export class OrderProvider {
 
   }
 
-  init(storeId) { 
+  init(storeId) {
     this.storeId = storeId;
     let store_sub = this.get(this.storeId).subscribe(store => {
       store_sub.unsubscribe();
       this.store = store;
       // default order by latest
-      this.getOrdersForDate(this.store).subscribe(orders => {
-        this.orders = orders;
-        this.ordersSubject.next(this.orders);
-        // this.events.publish("gotOrders");
-        // this.subscribeToLastUpdated().subscribe(res => {
-        //   let myOrder = res[0];
-        //   let today = moment(moment(), 'YYYY-MM-DD HH:mm');
-        //   if (myOrder) {
-        //     today.set({ hour: 0, minute: 0, second: 0, millisecond: 0 })
-        //     let date = today.format("YYYY-MM-DD");
-        //     let tomorrow = today.add(1, "days");
-        //     let dateTomorrow = tomorrow.format("YYYY-MM-DD");
-        //     if (myOrder.items && myOrder.items.length > 0 && moment(myOrder.orderDate).format("YYYY-MM-DD") >= date && moment(myOrder.orderDate).format("YYYY-MM-DD") < dateTomorrow) {
-        //       console.log("i GOT AN ITEM", myOrder.items[0].name);
-        //       this.orders = this.orders.filter((order) => {
-        //         return order.id != myOrder.id;
-        //       });
-        //       debugger;
-        //       this.orders.push(myOrder);
-        //       console.log("i added item", this.orders);
-        //       // if (myOrder.orderType == Enums.orderType.TakeAway) {
-        //       //   this.soundsProvider.playTaSound()
-        //       // }              
-        //       this.events.publish("OrderWasUpdated", this.orders);
-        //     }
-        //   }
-        // });
-      });
+      if (store.daysSchedule && store.daysSchedule.length > 0) {
+        this.getOrdersForDate(this.store).subscribe(orders => {
+          this.orders = orders;
+          this.ordersSubject.next(this.orders);
+          // this.events.publish("gotOrders");
+          // this.subscribeToLastUpdated().subscribe(res => {
+          //   let myOrder = res[0];
+          //   let today = moment(moment(), 'YYYY-MM-DD HH:mm');
+          //   if (myOrder) {
+          //     today.set({ hour: 0, minute: 0, second: 0, millisecond: 0 })
+          //     let date = today.format("YYYY-MM-DD");
+          //     let tomorrow = today.add(1, "days");
+          //     let dateTomorrow = tomorrow.format("YYYY-MM-DD");
+          //     if (myOrder.items && myOrder.items.length > 0 && moment(myOrder.orderDate).format("YYYY-MM-DD") >= date && moment(myOrder.orderDate).format("YYYY-MM-DD") < dateTomorrow) {
+          //       console.log("i GOT AN ITEM", myOrder.items[0].name);
+          //       this.orders = this.orders.filter((order) => {
+          //         return order.id != myOrder.id;
+          //       });
+          //       debugger;
+          //       this.orders.push(myOrder);
+          //       console.log("i added item", this.orders);
+          //       // if (myOrder.orderType == Enums.orderType.TakeAway) {
+          //       //   this.soundsProvider.playTaSound()
+          //       // }              
+          //       this.events.publish("OrderWasUpdated", this.orders);
+          //     }
+          //   }
+          // });
+        });
+      }
     });
   }
 
@@ -90,66 +92,66 @@ export class OrderProvider {
         });
       });
   }
-  
+
   updateStatus(orderId: string, status: Enums.orderStatus, incremental, userId: string, cancelMotive?: string) {
     return this.afs.doc<Order>('orders/' + orderId).update({
       status: status,
       updatedAt: incremental,
     }).then(() => {
-      this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);      
+      this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
     });
   }
 
   getCurrentShiftBadges() {
     if (this.orders) {
       return {
-        'bookings' : this.orders.filter(order => { return (order.orderType === Enums.orderType.Reserva); }).length,
-        'tables' : this.orders.filter(order => { return (order.orderType === Enums.orderType.Mesa); }).length,
-        'takeAway' : this.orders.filter(order => { return (order.orderType === Enums.orderType.TakeAway); }).length
+        'bookings': this.orders.filter(order => { return (order.orderType === Enums.orderType.Reserva); }).length,
+        'tables': this.orders.filter(order => { return (order.orderType === Enums.orderType.Mesa); }).length,
+        'takeAway': this.orders.filter(order => { return (order.orderType === Enums.orderType.TakeAway); }).length
       }
-    } 
-    return { 'bookings': 0, 'tables': 0, 'takeAway': 0 }  
+    }
+    return { 'bookings': 0, 'tables': 0, 'takeAway': 0 }
   }
 
-  getCurrentShift(store){
+  getCurrentShift(store) {
     let now = moment();
-    let dayPos = now.day()-1;
+    let dayPos = now.day() - 1;
     let day = store.daysSchedule[dayPos];
     let nowFormat = now.format('YYYY-MM-DD');
     let nowFormatWithHour = now.format('YYYY-MM-DD HH:mm');
     let storeOpen;
     let storeCloses;
-    let openFormatted = moment(nowFormat+" 00:00").format('YYYY-MM-DD HH:mm');
-    let closesFormatted= moment(nowFormat+" 24:00").format('YYYY-MM-DD HH:mm');
+    let openFormatted = moment(nowFormat + " 00:00").format('YYYY-MM-DD HH:mm');
+    let closesFormatted = moment(nowFormat + " 24:00").format('YYYY-MM-DD HH:mm');
     let zeroHourFormatted;
     if (day.open24Hours) {
-       return {open: openFormatted, closes:closesFormatted}
+      return { open: openFormatted, closes: closesFormatted }
     } else if (day.secondShift) {
       storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
       storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
       if (day.firstCloses < day.firstOpen && now > storeOpen) {
-          storeCloses.add(1, 'day');
+        storeCloses.add(1, 'day');
       }
       openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
       closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
       if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
-        return {open: openFormatted, closes:closesFormatted}
+        return { open: openFormatted, closes: closesFormatted }
       }
     }
     storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
     storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
     zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
     if (day.firstCloses < day.firstOpen && now > storeOpen) {
-        storeCloses.add(1, 'day');
+      storeCloses.add(1, 'day');
     }
     openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
     closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
     if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
-     return {open: openFormatted, closes:closesFormatted}
+      return { open: openFormatted, closes: closesFormatted }
     } else if (nowFormatWithHour > zeroHourFormatted && nowFormatWithHour < closesFormatted) {
-        return{open: zeroHourFormatted, closes:closesFormatted}
+      return { open: zeroHourFormatted, closes: closesFormatted }
     }
-    return {open: now.format('YYYY-MM-DD HH:mm'), closes: now.add(1, 'day').format('YYYY-MM-DD HH:mm')}
+    return { open: now.format('YYYY-MM-DD HH:mm'), closes: now.add(1, 'day').format('YYYY-MM-DD HH:mm') }
   }
 
   getOrdersMemory() {
@@ -166,7 +168,7 @@ export class OrderProvider {
     });
   }
 
-  updateCancelMotive(orderId: string, cancelMotive, incremental, userId: string){
+  updateCancelMotive(orderId: string, cancelMotive, incremental, userId: string) {
     return this.afs.collection<Order>('orders/').doc(orderId).update({
       cancelMotive: cancelMotive,
       updatedAt: incremental,

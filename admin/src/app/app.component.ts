@@ -365,11 +365,16 @@ export class MyApp {
     this.events.subscribe("updateMyBadges", res => {
       this.updateBadge(res);
     });
-    this.orderProvider.ordersSubject.subscribe(res =>{
-      let currentShift = this.orderProvider.getCurrentShift(this.storeProvider.getCurrent());
-      let currentShiftBadges = this.orderProvider.getCurrentShiftBadges();
-      this.notificationBadgesProvider.initShiftNotifications(currentShiftBadges, currentShift.open);
-    });
+    this.events.subscribe('GotStore',store =>{
+      this.orderProvider.ordersSubject.subscribe(res =>{
+        if(store.daysSchedule && store.daysSchedule.length>0){
+          let currentShift = this.orderProvider.getCurrentShift(store);
+          let currentShiftBadges = this.orderProvider.getCurrentShiftBadges();
+          this.notificationBadgesProvider.initShiftNotifications(currentShiftBadges, currentShift.open);
+        }
+      });
+    })
+   
 
     // this.notificationBadgesProvider.badgesSubject.subscribe(badges => {      
     //   // this.pages[this.findIndexOfPage(OrderPage)].count = badges.orderTa + badges.orderTo + badges.orderBook;
