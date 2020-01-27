@@ -301,11 +301,6 @@ export class BookingProvider {
           startTime = bookStartTime;
           start = day.bookingMinTime;
         }
-        if (startTime > endTime) {
-          nextDayArray =  this.generateIntervalsArray("00:00", end, 15,this.intervalArray);
-          end = "24:00";
-          bookMaxTime.add(1, 'day');
-        }
       }
       this.intervalArray =  this.generateIntervalsArray(start, end, 15,this.intervalArray);
       return {today:this.intervalArray, tomorrow:nextDayArray};
