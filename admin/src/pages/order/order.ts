@@ -88,11 +88,9 @@ export class OrderPage {
     if (this.order) {
       this.viewOrder(this.order);
     }
-    if (this.orders) {
-      this.init();
-    }
     this.orderProvider.ordersSubject.subscribe(res => {
       this.orders = res;
+      this.init();
       this.emptyPrep = this.filteredOrderListPrep.length == 0;
       if (this.orders) {
         this.segmentChanged();
