@@ -9,4 +9,4 @@ export let AUTH_ERROR_NO_PERMISSION = 'Sin permiso. Consulta al admin';
 export let SECONDS_TO_CLOSE_NOTIFICATION = 15;
 export const API_SUPER_USER = { Email: "fespindola@menoo.com.uy", Password: "adminMenoo" };
 export const API_URL = 'https://francisgerman.club/';
-export let JWT = { Token: null, Expires: null, Minutes: 10 }; 
+export var JWT: { Token: string, Expires: number, DateExpires: Date } = { Token: null, DateExpires: null, Expires: null };
