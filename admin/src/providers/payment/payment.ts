@@ -104,4 +104,24 @@ export class PaymentProvider {
         return this.http.post(url, body, options).toPromise();
       }
 
+    updateFirebaseIdPayment(firebaseId, paymentId) {
+        return new Promise((resolve, reject) => {
+            const url = API_URL + 'api/Payments/SetFirebaseId';
+            const body = {
+                FirebaseId: firebaseId,
+                PaymentId: paymentId
+            };
+            const options = {
+                headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+            };
+            this.http.put(url, body, options).subscribe(response => {
+                return resolve();
+            }, error => {
+                if (error.status == 200)
+                    return resolve();
+                return reject(error);
+            });
+        });
+    }
+
 }

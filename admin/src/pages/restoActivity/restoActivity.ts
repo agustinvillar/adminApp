@@ -359,10 +359,10 @@ export class RestoActivityPage {
     });
   }
 
-  payWithCash(to) {
-    this.paymentProvider.payWithCash(to.user.email, to.totalToPay, this.store.id, 1, 0)
+  payWithCash(to : TableOpening) {
+    this.paymentProvider.payWithCash(this.user.email, to.totalToPay, this.store.id, 1, 0)
       .then(paymentId => {
-
+        this.paymentProvider.updateFirebaseIdPayment(to.id, paymentId);
       }).catch(error => {
         this.generalProvider.getServerIncremental().then(time => {
           let errors = {
