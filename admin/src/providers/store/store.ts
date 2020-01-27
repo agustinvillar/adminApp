@@ -79,6 +79,19 @@ export class StoreProvider {
     });
   }
 
+  removePhoto(photo){
+    return this.generalProvider.getServerIncremental().then(time =>{
+      let removeIndex = this.currentStore.photos.map(function(photo) {return photo;})
+      .indexOf(photo);
+      this.currentStore.photos.splice(removeIndex, 1);
+      return this.update(this.currentStore);
+    })
+  }
+  updatePhotos(store){
+    return  this.afs.doc('stores/' + store.id).update({
+      photos: store.photos,
+    });
+  }
   getStore(id) {
     let store;
     const db = firebase.firestore();

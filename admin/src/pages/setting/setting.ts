@@ -2,7 +2,7 @@ import { SettingProvider } from '../../providers/setting/setting';
 import { HttpClient } from '@angular/common/http';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { NavController, ToastController, ModalController, LoadingController, MenuController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
@@ -21,6 +21,8 @@ import { LogProvider } from '../../providers/log/log';
 import { User } from '../../models/user';
 import { ModalTimePage } from '../modalTime/modalTime';
 import { ErrorLog } from '../../models/errorlog';
+import { MultiFileUploadComponent } from '../../components/multi-file-upload/multi-file-upload';
+import {FileUploader} from "ng2-file-upload";
 declare var google: any;
 
 /*
@@ -34,6 +36,7 @@ declare var google: any;
   templateUrl: 'setting.html',
 })
 export class SettingPage {
+  @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
   jsonData: any;
   stay: number = 15;
   restaurant: Store;
@@ -47,6 +50,9 @@ export class SettingPage {
   pinMenu: boolean;
   uploadForm: FormGroup;
   store: Store;
+  public uploader:FileUploader = new FileUploader({
+    isHTML5: true
+  });
 
   constructor(public nav: NavController, public toastCtrl: ToastController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
@@ -350,9 +356,9 @@ export class SettingPage {
       });
       return;
     }
-    let impactCalendar = this.bookingProvider.checkChangedCalendar(this.prevResto, this.restaurant);
-    let impactTimeTable = this.bookingProvider.checkChangedIntervals(this.prevResto, this.restaurant);
-    if (impactCalendar || impactTimeTable) {
+    // let impactCalendar = this.bookingProvider.checkChangedCalendar(this.prevResto, this.restaurant);
+    let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevResto, this.restaurant);
+    if (impactTimeTable) {
       Swal({
         type: 'info',
         title: 'Atencion!',
@@ -377,7 +383,7 @@ export class SettingPage {
           this.restaurant.intervalsArray = [];
           for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
             day = this.restaurant.daysSchedule[i];
-            if (!day.disableBookings && day.open) {
+            if (day.open && day.disableBookings!=undefined && !day.disableBookings) {
               if(!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day){
                 this.restaurant.intervalsArray[i] = {day:[]};
               }
@@ -424,7 +430,7 @@ export class SettingPage {
         this.restaurant.intervalsArray = [];
         for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
           day = this.restaurant.daysSchedule[i];
-          if (!day.disableBookings && day.open) {
+          if (day.open && day.disableBookings!=undefined && !day.disableBookings) {
             if(!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day){
               this.restaurant.intervalsArray[i] = {day:[]};
             }
@@ -440,22 +446,21 @@ export class SettingPage {
             }
           }
         }
-          this.storeProvider.update(this.restaurant);
-        this.prevResto = Object.assign({}, this.restaurant);
-        loading.dismiss();
-        Swal({
-          title: 'Cambios Guardados!',
-          type: 'success',
-          timer: 2000,
-          showCloseButton: false,
-          showCancelButton: false,
-          showConfirmButton: false,
-        })
-        this.storeProvider.setStoreEditing(this.restaurant.id, false);
+          this.storeProvider.update(this.restaurant).then( res => {
+            this.prevResto = Object.assign({}, this.restaurant);
+            loading.dismiss();
+            Swal({
+              title: 'Cambios Guardados!',
+              type: 'success',
+              timer: 2000,
+              showCloseButton: false,
+              showCancelButton: false,
+              showConfirmButton: false,
+            })
+            this.storeProvider.setStoreEditing(this.restaurant.id, false);
+          })
       }
     }
-    // }
-
   }
 
   errorSwal(error) {
@@ -478,10 +483,15 @@ export class SettingPage {
     let oneDayOpen = false;
     let controls = this.settingsForm.controls;
     let doIhaveBaseBookingQty = controls.tableOfTwoQty.value || controls.tableOfFourQty.value;
-    for (let day of this.restaurant.daysSchedule) {
-      oneDayOpen = oneDayOpen || day.open;
-      if (!doIhaveBaseBookingQty && day.open && (!day.tableOfFourQty && !day.tableOfTwoQty)) {
-        throw "Si no especifica una cantidad general de mesas disponibles para reservas, debe especificar cantidades puntuales para cada dia con reservas habilitadas."
+    if(!this.restaurant.daysSchedule){
+      throw "Debe elegir al menos un dia de apertura para el restaurante.";
+    }
+    if(!controls.disableBookings.value){
+      for (let day of this.restaurant.daysSchedule) {
+        oneDayOpen = oneDayOpen || day.open;
+        if (!doIhaveBaseBookingQty && day.open && (!day.tableOfFourQty && !day.tableOfTwoQty)) {
+          throw "Si no especifica una cantidad general de mesas disponibles para reservas, debe especificar cantidades puntuales para cada dia con reservas habilitadas."
+        }
       }
     }
     return oneDayOpen;
@@ -562,6 +572,10 @@ export class SettingPage {
         this.restaurant.photo = snapshot.downloadURL;
       });
     }
+  }
+
+  goto(){
+    this.nav.push(MultiFileUploadComponent);
   }
 
   setMax(number) {
