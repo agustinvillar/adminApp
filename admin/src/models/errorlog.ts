@@ -5,7 +5,7 @@ export class ErrorLog {
     function?:string;
     object?:string;
     date? : number
-    module: 'adminApp' | 'mobileApp';
+    module: string;
      constructor() {
      }
    }

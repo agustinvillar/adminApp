@@ -280,6 +280,22 @@ export class StoreProvider {
       });
     });
   }
+
+  addPendingTable(store, tf){
+    const documentReference = this.afs.doc<Store>('stores/' + store.id);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let store = doc.data();
+          tf.pending = true;
+          store.pendingFamilies.push(tf);
+          t.update(documentReference.ref, {
+            pendingFamilies:store.pendingFamilies
+          });
+        });
+    });
+  }
   updateExtras(store) {
     return this.afs.doc('stores/' + store.id).update({
       extras: store.extras,

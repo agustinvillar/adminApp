@@ -102,7 +102,6 @@ import { ModalTimePage } from '../pages/modalTime/modalTime';
 import { BlacklistModal } from '../pages/blacklistModal/blacklistModal';
 import { MultiFileUploadComponent } from '../components/multi-file-upload/multi-file-upload';
 import { FileUploadModule } from 'ng2-file-upload';
-import { Base64 } from '@ionic-native/base64';
 // end import pages
 
 // AF2 Settings
@@ -252,7 +251,6 @@ export const firebaseConfig = {
     BookingProvider,
     OrderProvider,
     ReportProvider,
-    Base64,
     SettingProvider,
     TaxProvider,
     StoreProvider,
