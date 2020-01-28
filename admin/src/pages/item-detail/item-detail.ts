@@ -165,7 +165,7 @@ export class ItemDetailPage {
     }
 
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('item-thumb')).files[0]]) {
-      let path = "/images/${selectedFile.name}";
+      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.item.thumbnail = snapshot.downloadURL;

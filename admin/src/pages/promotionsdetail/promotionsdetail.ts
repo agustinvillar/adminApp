@@ -117,7 +117,7 @@ export class PromotionsdetailPage {
     }
 
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('promotion-thumb')).files[0]]) {
-      let path = "/images/${selectedFile.name}";
+      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.promotion.thumbnail = snapshot.downloadURL;
