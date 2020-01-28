@@ -78,39 +78,38 @@ export class AvailabilityPage {
 
 
   saveCalendar() {
-    if (!this.resto.availability) {
-      Swal({
-        type: 'info',
-        title: 'Atencion!',
-        html: 'Cerrar el restaurante por esta opcion no cancela reservas para el dia actual, solo muestra cerrado el restaurante en la app. Por favor cancele las reservas manualmente si lo considera pertinente ' +
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
-          '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Guardar calendario' + '</button><br></div>',
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
-      let btn = document.getElementById("btnGiveOptionsOk");
-      btn.addEventListener("click", (e: Event) => {
-        Swal.close();
-        let modal = this.modalCtrl.create(ModalreasonsPage);
-        modal.onDidDismiss(res => {
-          this.evaluateDates();
-        });
-        modal.present();
-      });
-      let btn2 = document.getElementById("btnGiveOptionsCancel");
-      btn2.addEventListener("click", (e: Event) => {
-        Swal.close();
-      });
-    }
     let toast = this.toastCtrl.create({
       message: 'Cambios Guardados!',
       duration: 3000,
       position: 'middle'
     });
-    toast.present();
-    // else {
-    //   this.evaluateDates();
-    // }
+    if (!this.resto.availability) {
+      let modal = this.modalCtrl.create(ModalreasonsPage,{source:'calendar'});
+      modal.onDidDismiss(res => {
+        Swal({
+          type: 'info',
+          title: 'Atencion!',
+          html: 'Cerrar el restaurante por esta opcion no cancela reservas para el dia actual, solo muestra cerrado el restaurante en la app. Por favor cancele las reservas manualmente si lo considera pertinente ' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
+            '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Guardar calendario' + '</button><br></div>',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn = document.getElementById("btnGiveOptionsOk");
+        btn.addEventListener("click", (e: Event) => {
+          this.evaluateDates(res);
+          Swal.close();
+          toast.present();
+        });
+        let btn2 = document.getElementById("btnGiveOptionsCancel");
+        btn2.addEventListener("click", (e: Event) => {
+          Swal.close();
+        });
+      });
+      modal.present();
+    }else{
+      toast.present();
+    }
   }
   
   evaluateDateArrays() {
@@ -153,7 +152,7 @@ export class AvailabilityPage {
     this.storeProvider.updateCustomDates(this.resto);
   }
 
-  evaluateDates() {
+  evaluateDates(reasons) {
     if (this.dateMulti) {
       Swal({
         type: 'info',

@@ -114,7 +114,7 @@ export class StoreProvider {
 
   addStoreClose(restoCloseReasons: RestoCloseReasons) {
     restoCloseReasons.id = moment.now().toString();
-    restoCloseReasons.storeId = this.storeId;
+    restoCloseReasons.storeId = this.currentStore.id;
     restoCloseReasons.storeName = this.currentStore.name;
     return this.afs.doc('StoreManualClosing/' + restoCloseReasons.id).set(restoCloseReasons);
   }
