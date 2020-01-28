@@ -90,12 +90,12 @@ export class OrderPage {
     }
     this.orderProvider.ordersSubject.subscribe(res => {
       this.orders = res;
-      this.init();
       this.emptyPrep = this.filteredOrderListPrep.length == 0;
       if (this.orders) {
         this.segmentChanged();
       }
     });
+    this.init();
   }
 
   ionViewWillLeave() {
@@ -206,14 +206,22 @@ export class OrderPage {
         loader.dismiss();
       });
     });
-    this.dragulaService.destroy("dragAndDropLists");
-    this.dragulaGroup = this.dragulaService.createGroup('dragAndDropLists', {
-      revertOnSpill: true,
-      accepts: (el, target, source, sibling) => {
-        // To avoid dragging from right to left container
-        return (source.id != "Canc" && source.id != "CancTA" && source.id != "Serv" && source.id != "ServTA" && !(source.id == "Pron" && target.id == "Acept") && !(source.id == "Pron" && target.id == "CancTA") && !(source.id == "Prep" && this.emptyPrep) && !(source.id == "Pron" && this.emptyPron) && !(source.id == "Acept" && this.emptyAcept));
-      }
-    });
+   
+    if(this.dragulaService){
+      console.log("I would be destroying");
+      this.dragulaService.destroy("dragAndDropLists");
+      this.dragulaGroup=null;
+    }
+    if(!this.dragulaGroup){
+      console.log("I would be creating");
+      this.dragulaGroup = this.dragulaService.createGroup('dragAndDropLists', {
+        revertOnSpill: true,
+        accepts: (el, target, source, sibling) => {
+          // To avoid dragging from right to left container
+          return (source.id != "Canc" && source.id != "CancTA" && source.id != "Serv" && source.id != "ServTA" && !(source.id == "Pron" && target.id == "Acept") && !(source.id == "Pron" && target.id == "CancTA") && !(source.id == "Prep" && this.emptyPrep) && !(source.id == "Pron" && this.emptyPron) && !(source.id == "Acept" && this.emptyAcept));
+        }
+      });
+    }
 
     this.events.subscribe("orderTaUpdate", res => {
       this.badgeTa = res;

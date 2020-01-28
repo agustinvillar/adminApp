@@ -101,11 +101,11 @@ export class TableMovementsProvider {
             this.index++;
             if (this.index == tableOpeningFamily.tableOpenings.length) {
               tableOpeningFamily.tableOpeningsDetails = tempArray;
+              resolve(tableOpeningFamily);
             }
           });
         });
       }
-      resolve(tableOpeningFamily);
     });
   }
 
