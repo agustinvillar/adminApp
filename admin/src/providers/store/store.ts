@@ -652,7 +652,7 @@ export class StoreProvider {
     return Math.floor(Math.random() * (max - min)) + min;
   }
 
-  checkIfBookingsAreStillValid(resto) {
+  checkIfBookingsAreStillValid(resto, reasons) {
     return new Promise<any>((resolve, reject) => {
       this.bookingProvider.getAllFutureBookings(resto.id).then(res => {
         let bookings: any = res;
@@ -665,32 +665,32 @@ export class StoreProvider {
         for (let i = 0; i < length; i++) {
           book = bookings[i];
           bookDate = moment(book.bookingDate, 'YYYY-MM-DD HH:mm');
-          this.evaluateSpecificBooking(bookDate, book, resto).then(res => {
+          this.evaluateSpecificBooking(bookDate, book, resto, reasons).then(res => {
             if (i == length - 1) {
               resolve();
             }
           });
-          resolve();
         }
       });
     });
   }
 
-  evaluateSpecificBooking(bookDate, book, resto) {
+  evaluateSpecificBooking(bookDate, book, resto, reasons) {
     return new Promise<any>((resolve, reject) => {
       let bookDateSimple = moment(book.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
+      let today = moment(moment(), 'YYYY-MM-DD').format('YYYY-MM-DD');
       let evaluateIsClosedDay = resto.customDates.find(day => {
         return !day.state && day.date == bookDateSimple;
       });
-      if (evaluateIsClosedDay) {
+      if (evaluateIsClosedDay || today==bookDateSimple) {
         this.cancelBookingTransaction(bookDate, book.guestQuantity, book.store.id);
-        resolve(this.bookingProvider.cancelBooking(book.id, book.userId));
+        resolve(this.bookingProvider.cancelBooking(book, reasons));
       } else {
         this.createBookingTransaction(bookDate, book.guestQuantity, book.store.id).then(res => {
           resolve();
         }, err => {
           this.cancelBookingTransaction(bookDate, book.guestQuantity, book.store.id)
-          resolve(this.bookingProvider.cancelBooking(book.id, book.userId));
+          resolve(this.bookingProvider.cancelBooking(book, reasons));
         });
       }
     });

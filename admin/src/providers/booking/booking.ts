@@ -15,6 +15,7 @@ import { NotificationBadgesProvider } from '../notificationBadges/notificationBa
 import * as Enums from '../../app/enums';
 import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
 import { DaySchedule } from '../../models/daySchedule';
+import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
 /*
  Generated class for the OrderProvider provider.
 
@@ -42,7 +43,7 @@ export class BookingProvider {
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
     public generalProvider: GeneralProvider, public notificationBadgesProvider: NotificationBadgesProvider,
-    public customerNotificationProvider: CustomerNotificationProvider) {
+    public customerNotificationProvider: CustomerNotificationProvider, public pushProvider:PushNotificationProvider) {
   }
 
   // find orders by userId, sort by created time
@@ -116,14 +117,15 @@ export class BookingProvider {
     });
   }
 
-  cancelBooking(bookingId, userId) {
+  cancelBooking(book, reasons) {
     return this.generalProvider.getServerIncremental().then(time => {
-      return this.afs.doc('bookings/' + bookingId).update({
+      return this.afs.doc('bookings/' + book.id).update({
         bookingState: Enums.bookingStatus.Cancelada,
         updatedAt: time,
       });
     }).then(() => {
-      this.customerNotificationProvider.notifyCustomerBooking(userId);
+      this.pushProvider.sendPush("Su reserva en "+book.store.name+"para el "+moment(book.bookingDate).format('DD-MM-YYYY HH:mm') +" ha sido cancelada","El motivo es: "+reasons.reason, book.userId);
+      this.customerNotificationProvider.notifyCustomerBooking(book.userId);
     });
   }
 

@@ -398,7 +398,7 @@ export class SettingPage {
           }
           this.storeProvider.update(this.restaurant).then(res => {
             this.prevResto = Object.assign({}, this.restaurant);
-            this.storeProvider.checkIfBookingsAreStillValid(this.restaurant).then(finished => {
+            this.storeProvider.checkIfBookingsAreStillValid(this.restaurant,{reason:'El restuarante cambio sus horarios'}).then(finished => {
               loading.dismiss();
               this.storeProvider.setStoreEditing(this.restaurant.id, false);
               Swal({
@@ -409,8 +409,8 @@ export class SettingPage {
                 showCancelButton: false,
                 showConfirmButton: false,
               });
-            })
-          })
+            });
+          });
         }
       });
       let btn2 = document.getElementById("btnGiveOptionsCancel");
