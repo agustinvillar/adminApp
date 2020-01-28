@@ -208,12 +208,10 @@ export class OrderPage {
     });
    
     if(this.dragulaService){
-      console.log("I would be destroying");
       this.dragulaService.destroy("dragAndDropLists");
       this.dragulaGroup=null;
     }
     if(!this.dragulaGroup){
-      console.log("I would be creating");
       this.dragulaGroup = this.dragulaService.createGroup('dragAndDropLists', {
         revertOnSpill: true,
         accepts: (el, target, source, sibling) => {
