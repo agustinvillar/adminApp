@@ -145,7 +145,7 @@ export class UserProvider {
     });
   }
   registerUserDotNet(name, password, email, userType: 'Admin' | 'Mozo' | 'Cajero') {
-    this.generalProvider.getTokenSuperUser().then(token => {
+    this.generalProvider.generateTokenAutentication().then(token => {
       const url = API_URL + 'api/Login/CreateUser';
       const body = {
         UserName: name,
