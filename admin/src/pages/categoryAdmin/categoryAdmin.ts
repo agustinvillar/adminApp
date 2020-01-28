@@ -147,7 +147,7 @@ export class CategoryAdminPage {
     }
 
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('category-thumb')).files[0]]) {
-      let path = "/images/${selectedFile.name}";
+      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.customCategory.photo = snapshot.downloadURL;
