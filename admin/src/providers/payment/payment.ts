@@ -69,4 +69,59 @@ export class PaymentProvider {
         });
     }
 
+    getBillingInfo(): Promise<BillingInfo> {
+        return new Promise<BillingInfo>((resolve, reject) => {
+            this.generalProvider.getTokenSuperUser().then(token => {
+
+                const url = API_URL + 'api/Store/BillingDetails';
+                const store = this.storeProvider.getCurrent();
+                const options = { params: new HttpParams().append('storeId', store.id) };
+
+                this.http.get<BillingInfo>(url, options).subscribe(response => {
+                    return resolve(response);
+                }, error => {
+                    if (error.status == 200)
+                        return resolve();
+                    return reject(error);
+                });
+            }).catch(error => {
+                return reject(error);
+            });
+        });
+    }
+
+    payWithCash(email, amount, storeId, tipo, propina) {
+        const url = API_URL + 'api/Payments/Cash';
+        const body = {
+          Email: email,
+          Amount: amount,
+          StoreId: storeId,
+          Tipo: tipo,
+          IsCreditCard: false,
+          Propina: propina
+        };
+        const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+        return this.http.post(url, body, options).toPromise();
+      }
+
+    updateFirebaseIdPayment(firebaseId, paymentId) {
+        return new Promise((resolve, reject) => {
+            const url = API_URL + 'api/Payments/SetFirebaseId';
+            const body = {
+                FirebaseId: firebaseId,
+                PaymentId: paymentId
+            };
+            const options = {
+                headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+            };
+            this.http.put(url, body, options).subscribe(response => {
+                return resolve();
+            }, error => {
+                if (error.status == 200)
+                    return resolve();
+                return reject(error);
+            });
+        });
+    }
+
 }

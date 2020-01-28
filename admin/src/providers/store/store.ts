@@ -79,6 +79,19 @@ export class StoreProvider {
     });
   }
 
+  removePhoto(photo){
+    return this.generalProvider.getServerIncremental().then(time =>{
+      let removeIndex = this.currentStore.photos.map(function(photo) {return photo;})
+      .indexOf(photo);
+      this.currentStore.photos.splice(removeIndex, 1);
+      return this.update(this.currentStore);
+    })
+  }
+  updatePhotos(store){
+    return  this.afs.doc('stores/' + store.id).update({
+      photos: store.photos,
+    });
+  }
   getStore(id) {
     let store;
     const db = firebase.firestore();
@@ -284,6 +297,22 @@ export class StoreProvider {
         let show2 = store.customDates;
         resolve(this.afs.doc('stores/' + store.id).update(store));
       });
+    });
+  }
+
+  addPendingTable(store, tf){
+    const documentReference = this.afs.doc<Store>('stores/' + store.id);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let store = doc.data();
+          tf.pending = true;
+          store.pendingFamilies.push(tf);
+          t.update(documentReference.ref, {
+            pendingFamilies:store.pendingFamilies
+          });
+        });
     });
   }
   updateExtras(store) {

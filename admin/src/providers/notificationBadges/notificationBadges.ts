@@ -86,12 +86,14 @@ export class NotificationBadgesProvider {
   }
 
   initShiftNotifications(currentShiftBadges, currentShiftLogin: String){
-    if (!this.notificationBadges["lastShiftLogin"] || this.notificationBadges["lastShiftLogin"] != currentShiftLogin) {
-      this.notificationBadges["orderBook"] = +currentShiftBadges.bookings;
-      this.notificationBadges["orderTo"] = +currentShiftBadges.tables;
-      this.notificationBadges["orderTa"] = +currentShiftBadges.takeAway;
-      this.notificationBadges["lastShiftLogin"] = currentShiftLogin;
-      return this.update();
+    if(this.notificationBadges){
+      if (!this.notificationBadges["lastShiftLogin"] || this.notificationBadges["lastShiftLogin"] != currentShiftLogin) {
+        this.notificationBadges["orderBook"] = +currentShiftBadges.bookings;
+        this.notificationBadges["orderTo"] = +currentShiftBadges.tables;
+        this.notificationBadges["orderTa"] = +currentShiftBadges.takeAway;
+        this.notificationBadges["lastShiftLogin"] = currentShiftLogin;
+        return this.update();
+      }
     }
     return Promise.resolve();
   }
