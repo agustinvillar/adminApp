@@ -140,9 +140,9 @@ export class ModalTimePage {
           }
           yesterday = this.restaurant.daysSchedule[pos];
           if(yesterday.firstCloses){
-            let prevDayFirstCloses =  moment(now +' '+ this.timeForm.controls[yesterday.name + "FirstCloses"].value, 'YYYY-MM-DD HH:mm');
+            let prevDayFirstCloses =  moment(now +' '+ this.timeForm.controls[yesterday.name + "FirstCloses"].value, 'YYYY-MM-DD HH:mm').subtract(1, 'day');
             if(yesterday.secondCloses){
-              let prevDaySecondCloses = moment(now +' '+ this.timeForm.controls[yesterday.name + "SecondCloses"].value, 'YYYY-MM-DD HH:mm');
+              let prevDaySecondCloses = moment(now +' '+ this.timeForm.controls[yesterday.name + "SecondCloses"].value, 'YYYY-MM-DD HH:mm').subtract(1, 'day');
               if(firstOpen<=prevDaySecondCloses){
                 throw 'El horario de apertura ('+firstOpen.format("HH:mm")+') del '+day.name+' no debe ser menor ni igual al horario de cierre ('+prevDaySecondCloses.format("HH:mm")+') del '+yesterday.name;
               }
