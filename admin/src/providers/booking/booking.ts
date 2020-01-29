@@ -124,7 +124,7 @@ export class BookingProvider {
         updatedAt: time,
       });
     }).then(() => {
-      this.pushProvider.sendPush("Su reserva en "+book.store.name+"para el "+moment(book.bookingDate).format('DD-MM-YYYY HH:mm') +" ha sido cancelada","El motivo es: "+reasons.reason, book.userId);
+      this.pushProvider.sendPush("Su reserva en "+book.store.name+" ha sido cancelada","Su reserva para el "+moment(book.bookingDate).format('DD-MM-YYYY HH:mm')+" ha sido cancelada, el motivo es: "+reasons.reason, book.userId);
       this.customerNotificationProvider.notifyCustomerBooking(book.userId);
     });
   }
@@ -495,7 +495,7 @@ export class BookingProvider {
   }
 
   checkChangedIntervals(old, resto) {
-    return (resto.open24Hours != old.open24Hours) || (resto.disableBookings != old.disableBookings) || (resto.bookingMinTime != old.bookingMinTime) || (resto.bookingMaxTime != old.bookingMaxTime) || (resto.secondShift != old.secondShift) || (resto.secondShift && resto.secondOpen != old.secondOpen)
+    return (resto.open!= old.open) || (resto.open24Hours != old.open24Hours) || (resto.disableBookings != old.disableBookings) || (resto.bookingMinTime != old.bookingMinTime) || (resto.bookingMaxTime != old.bookingMaxTime) || (resto.secondShift != old.secondShift) || (resto.secondShift && resto.secondOpen != old.secondOpen)
       || (resto.secondShift && resto.secondCloses != old.secondCloses) || (resto.firstOpen != old.firstOpen) || (resto.firstCloses != old.firstCloses);
   }
 

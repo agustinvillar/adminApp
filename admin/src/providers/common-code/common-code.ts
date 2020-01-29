@@ -60,7 +60,7 @@ export class CommonCodeProvider {
       storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
       storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
       if (day.firstCloses < day.firstOpen && now > storeOpen) {
-          storeCloses.add(1, 'day');
+        storeCloses.add(1, 'day');
       }
       openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
       closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
@@ -73,7 +73,7 @@ export class CommonCodeProvider {
     storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
     zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
     if (day.firstCloses < day.firstOpen && now > storeOpen) {
-        storeCloses.add(1, 'day');
+      storeCloses.add(1, 'day');
     }
     openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
     closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
@@ -85,7 +85,7 @@ export class CommonCodeProvider {
     return false;
   }
 
-  getText(){
+  getText() {
     return this.dayOpenStatusText;
   }
 
@@ -99,11 +99,11 @@ export class CommonCodeProvider {
       }
     }
     let i = date.day();
-    if(!store.daysSchedule || !store.daysSchedule[i-1]){
+    if (!store.daysSchedule || !store.daysSchedule[i - 1]) {
       this.dayOpenStatusText = 'El restaurante esta errado por hoy';
       return false;
     }
-    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i-1], date);
+    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i - 1], date);
   }
 
   assignWaiter(pstore: Store, tableNum) {
@@ -129,14 +129,14 @@ export class CommonCodeProvider {
       });
   }
 
-  concatArray(array1, array2){
-    for(let item of array2){
+  concatArray(array1, array2) {
+    for (let item of array2) {
       array1.push(item);
     }
     return array1;
   }
 
-  getDaysArrayPos(day){
+  getDaysArrayPos(day) {
     let i;
     switch (day) {
       case "Lunes": {
@@ -170,4 +170,37 @@ export class CommonCodeProvider {
     }
     return i;
   }
+
+  deepCopy(obj) {
+    var copy;
+    // Handle the 3 simple types, and null or undefined
+    if (null == obj || "object" != typeof obj) return obj;
+
+    // Handle Date
+    if (obj instanceof Date) {
+      copy = new Date();
+      copy.setTime(obj.getTime());
+      return copy;
+    }
+
+    // Handle Array
+    if (obj instanceof Array) {
+      copy = [];
+      for (var i = 0, len = obj.length; i < len; i++) {
+        copy[i] = this.deepCopy(obj[i]);
+      }
+      return copy;
+    }
+
+    // Handle Object
+    if (obj instanceof Object) {
+      copy = {};
+      for (var attr in obj) {
+        if (obj.hasOwnProperty(attr)) copy[attr] = this.deepCopy(obj[attr]);
+      }
+      return copy;
+    }
+    throw new Error("Unable to copy obj! Its type isn't supported.");
+  }
+  
 }

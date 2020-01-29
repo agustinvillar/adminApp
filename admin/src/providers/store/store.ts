@@ -51,8 +51,8 @@ export class StoreProvider {
   store: Store;
 
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider, public alertCtrl: AlertController,
-    public events: Events, public bookingProvider: BookingProvider, 
-    public generalProvider: GeneralProvider, public commonCodeProvider:CommonCodeProvider,
+    public events: Events, public bookingProvider: BookingProvider,
+    public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider,
     public logProvider: LogProvider) {
     this.storesCollection = afs.collection<Store>('stores');
     this.stores = this.storesCollection.valueChanges();
@@ -79,16 +79,16 @@ export class StoreProvider {
     });
   }
 
-  removePhoto(photo){
-    return this.generalProvider.getServerIncremental().then(time =>{
-      let removeIndex = this.currentStore.photos.map(function(photo) {return photo;})
-      .indexOf(photo);
+  removePhoto(photo) {
+    return this.generalProvider.getServerIncremental().then(time => {
+      let removeIndex = this.currentStore.photos.map(function(photo) { return photo; })
+        .indexOf(photo);
       this.currentStore.photos.splice(removeIndex, 1);
       return this.update(this.currentStore);
     })
   }
-  updatePhotos(store){
-    return  this.afs.doc('stores/' + store.id).update({
+  updatePhotos(store) {
+    return this.afs.doc('stores/' + store.id).update({
       photos: store.photos,
     });
   }
@@ -267,13 +267,13 @@ export class StoreProvider {
         if (store.customDates) {
           store.customDates = JSON.parse(JSON.stringify(store.customDates));
         }
-        if(store.daysSchedule){
-          store.daysSchedule= JSON.parse(JSON.stringify(store.daysSchedule));
+        if (store.daysSchedule) {
+          store.daysSchedule = JSON.parse(JSON.stringify(store.daysSchedule));
         }
-        if(store.intervalsArray){
-          store.intervalsArray= JSON.parse(JSON.stringify(store.intervalsArray));
+        if (store.intervalsArray) {
+          store.intervalsArray = JSON.parse(JSON.stringify(store.intervalsArray));
         }
-        let show = store; 
+        let show = store;
         let id = store.id;
         let show2 = store.customDates;
         resolve(this.afs.doc('stores/' + store.id).update(store));
@@ -281,7 +281,7 @@ export class StoreProvider {
     });
   }
 
-  addPendingTable(store, tf){
+  addPendingTable(store, tf) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -291,7 +291,7 @@ export class StoreProvider {
           tf.pending = true;
           store.pendingFamilies.push(tf);
           t.update(documentReference.ref, {
-            pendingFamilies:store.pendingFamilies
+            pendingFamilies: store.pendingFamilies
           });
         });
     });
@@ -499,9 +499,9 @@ export class StoreProvider {
           if (interval) {
             let res = this.searchInIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity);
             if (res) {
-              store.intervalsArray[dayOFweek - 1].day = res;
+              store.intervalsArray[dayOFweek - 1].day = JSON.parse(JSON.stringify(res));
               if (res2) {
-                store.intervalsArray[dayOFweek].day = res2;
+                store.intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res2));
               }
               t.update(documentReference.ref, {
                 intervalsArray: store.intervalsArray,
@@ -547,9 +547,9 @@ export class StoreProvider {
           }
           if (interval) {
             let res = this.getCancelIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity);
-            store.intervalsArray[dayOFweek - 1] = res;
+            store.intervalsArray[dayOFweek - 1].day = JSON.parse(JSON.stringify(res));
             if (res2) {
-              store.intervalsArray[dayOFweek].day = res2;
+              store.intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res2));
             }
             t.update(documentReference.ref, {
               intervalsArray: store.intervalsArray,
@@ -591,7 +591,7 @@ export class StoreProvider {
         });
       } catch (err) {
         this.generalProvider.getServerIncremental().then(time => {
-          let errors : ErrorLog = {
+          let errors: ErrorLog = {
             error: err,
             date: time,
             userId: this.store.id,
@@ -658,7 +658,7 @@ export class StoreProvider {
         let bookings: any = res;
         let book;
         let bookDate;
-        let length = bookings.length
+        let length = bookings.length;
         if (!bookings || length == 0) {
           resolve();
         }
@@ -677,12 +677,50 @@ export class StoreProvider {
 
   evaluateSpecificBooking(bookDate, book, resto, reasons) {
     return new Promise<any>((resolve, reject) => {
+      let date =  moment(book.bookingDate);
       let bookDateSimple = moment(book.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
+      let bookDayNum = moment(book.bookingDate, 'YYYY-MM-DD').day();
       let today = moment(moment(), 'YYYY-MM-DD').format('YYYY-MM-DD');
+      let interval = resto.intervalsArray[bookDayNum - 1]
+      let intervalTom = resto.intervalsArray[bookDayNum];
+      let hourStart = date.format('HH:mm');
+      let dateEnd = date.add(resto.stay, 'minutes');
+      let hourEnd = dateEnd.format('HH:mm');
+      let res = true;
+      let res2 = true;
+      let flag = false;
       let evaluateIsClosedDay = resto.customDates.find(day => {
         return !day.state && day.date == bookDateSimple;
       });
-      if (evaluateIsClosedDay || today==bookDateSimple) {
+      let day;
+      evaluateIsClosedDay = evaluateIsClosedDay || (today == bookDateSimple && !resto.availability);
+      for (let i = 0; i < 7; i++) {
+        day = resto.daysSchedule[i];
+        if (!evaluateIsClosedDay && i == bookDayNum - 1) {
+          if (day.open && !day.disableBookings) {
+            if (hourEnd < hourStart) {
+              if (intervalTom && interval[interval.length - 1].hour == "23:45" && intervalTom[0].hour == "00:00") {
+                res2 = this.searchInIntervals(intervalTom, bookDateSimple, '00:00', hourEnd, resto, book.guestQuantity)
+                hourEnd = '24:00';
+                flag = true;
+              }
+            }
+            if (interval) {
+              let res = this.searchInIntervals(interval, bookDateSimple, hourStart, hourEnd, resto, book.guestQuantity);
+              if (res) {
+                if (flag && !res2) {
+                  evaluateIsClosedDay = true;
+                }
+              }else{
+                evaluateIsClosedDay = true;
+              }
+            }
+          } else {
+            evaluateIsClosedDay = true;
+          }
+        }
+      }
+      if (evaluateIsClosedDay) {
         this.cancelBookingTransaction(bookDate, book.guestQuantity, book.store.id);
         resolve(this.bookingProvider.cancelBooking(book, reasons));
       } else {
@@ -886,7 +924,7 @@ export class StoreProvider {
     let closedDaysArray = new Array<Number>();
     if (store.daysSchedule && store.daysSchedule != "") {
       for (let i = 0; i < store.daysSchedule.length; i++) {
-        this.evaluateAndPush(store.daysSchedule[i],closedDaysArray, i);
+        this.evaluateAndPush(store.daysSchedule[i], closedDaysArray, i);
       }
     }
     return closedDaysArray;
@@ -895,7 +933,7 @@ export class StoreProvider {
   evaluateAndPush(day, closedDaysArray, num) {
     if (!day.open) {
       num++;
-      if(num==7) num = 0;
+      if (num == 7) num = 0;
       closedDaysArray.push(num);
     }
   }
@@ -1036,11 +1074,11 @@ export class StoreProvider {
     return _daysConfig;
   }
 
-  checkIfIntrvalsContinueToNextDayAndConcatArray(intervalsToday, intervalsTomorrow){
+  checkIfIntrvalsContinueToNextDayAndConcatArray(intervalsToday, intervalsTomorrow) {
     let todayLength = intervalsToday.length;
-    let lastToday = intervalsToday[todayLength-1].hour;
+    let lastToday = intervalsToday[todayLength - 1].hour;
     let firstTomorrow = intervalsTomorrow[0].hour;
-    if(lastToday>='23:45' && firstTomorrow =="OO:00"){
+    if (lastToday >= '23:45' && firstTomorrow == "OO:00") {
       return this.commonCodeProvider.concatArray(intervalsToday, intervalsTomorrow);
     }
     return null;
@@ -1057,7 +1095,7 @@ export class StoreProvider {
   }
   updateCustomDates(store) {
     return this.afs.doc('stores/' + store.id).update({
-      customDates: store.customDates,	
+      customDates: store.customDates,
     });
   }
 }

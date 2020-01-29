@@ -83,13 +83,13 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
+    this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
     events.subscribe('StoreUpdated', (store) => {
       this.restaurant = store;
     });  
     if (this.restaurant.allowPrinting == false) {
       this.restaurant.printHostNumber = 0;
     }
-    this.prevResto = Object.assign({}, this.restaurant);
     this.isSuper = false;
     if (!this.restaurant.allowNotifications) {
       this.restaurant.allowNotifications = false;
@@ -390,14 +390,14 @@ export class SettingPage {
               let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day, this.restaurant.intervalsArray[i].day);
               if (typeof res != "string" && res.today) {
                 if(res.tomorrow){
-                  this.restaurant.intervalsArray[i+1] = { day: res.tomorrow };
+                  this.restaurant.intervalsArray[i+1] = { day: Object.assign([], res.tomorrow)};
                 }
-                this.restaurant.intervalsArray[i] = { day: res.today };
+                this.restaurant.intervalsArray[i] = { day: Object.assign([], res.today)};
               }
             }
           }
           this.storeProvider.update(this.restaurant).then(res => {
-            this.prevResto = Object.assign({}, this.restaurant);
+            this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
             this.storeProvider.checkIfBookingsAreStillValid(this.restaurant,{reason:'El restuarante cambio sus horarios'}).then(finished => {
               loading.dismiss();
               this.storeProvider.setStoreEditing(this.restaurant.id, false);
@@ -447,7 +447,7 @@ export class SettingPage {
           }
         }
           this.storeProvider.update(this.restaurant).then( res => {
-            this.prevResto = Object.assign({}, this.restaurant);
+            this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
             loading.dismiss();
             Swal({
               title: 'Cambios Guardados!',
