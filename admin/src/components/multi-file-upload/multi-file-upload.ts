@@ -20,8 +20,8 @@ export class MultiFileUploadComponent {
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
   constructor(private storeProvider: StoreProvider, public popoverCtrl: PopoverController, public viewCtrl: ViewController) { 
     this.store = storeProvider.getCurrent()
-
     this.photoArray = [];
+    if (!this.store.photos) { this.store.photos = []; }
     for(let photo of this.store.photos){
       this.photoArray.push({
         photoUrl: photo,
@@ -29,6 +29,7 @@ export class MultiFileUploadComponent {
       });
     }
   }
+
   fileOverBase(ev): void {
     this.hasBaseDropZoneOver = ev;
   }
@@ -71,38 +72,35 @@ export class MultiFileUploadComponent {
   }
 
   upload(){
-    if(this.store.photos == undefined){
-      this.store.photos = [];
-    }
-      for(let i=0; i< this.uploader.queue.length; i++){
-        const toBase64 = file => new Promise((resolve, reject) =>{
-          const reader = new FileReader();
-          reader.readAsDataURL(file);
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = error => reject(error);
-        });
-        if(this.uploader.queue[i].file.type == "image/jpeg" || this.uploader.queue[i].file.type == "image/png"){
-          toBase64(this.uploader.queue[i].file.rawFile).then(res =>{
-            let ph: any = res;
-            this.store.photos.push(ph)
-            this.photoArray.push({
-              photoUrl: ph,
-              checked: false,
-            })
-            this.storeProvider.updatePhotos(this.store)
+    for(let i=0; i< this.uploader.queue.length; i++){
+      const toBase64 = file => new Promise((resolve, reject) =>{
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+      });
+      if(this.uploader.queue[i].file.type == "image/jpeg" || this.uploader.queue[i].file.type == "image/png"){
+        toBase64(this.uploader.queue[i].file.rawFile).then(res =>{
+          let ph: any = res;
+          this.store.photos.push(ph)
+          this.photoArray.push({
+            photoUrl: ph,
+            checked: false,
           })
-          Swal({
-            title:'Subida con exito!',
-            type: 'success'
-          });
-        }
-        else{
-          Swal({
-            title:'Eror al subir imagenes',
-            titleText:'Asegurese de que el formato de la imagen es adecuado, solo se pueden subir archivos JPG o PNG',
-            type: 'error'
-          });
-        }
+          this.storeProvider.updatePhotos(this.store)
+        })
+        Swal({
+          title:'Subida con exito!',
+          type: 'success'
+        });
+      }
+      else{
+        Swal({
+          title:'Eror al subir imagenes',
+          titleText:'Asegurese de que el formato de la imagen es adecuado, solo se pueden subir archivos JPG o PNG',
+          type: 'error'
+        });
+      }
     }
     this.uploader.queue = [];
   }
