@@ -102,6 +102,7 @@ import { ModalTimePage } from '../pages/modalTime/modalTime';
 import { BlacklistModal } from '../pages/blacklistModal/blacklistModal';
 import { MultiFileUploadComponent } from '../components/multi-file-upload/multi-file-upload';
 import { FileUploadModule } from 'ng2-file-upload';
+import { BatchesProvider } from '../providers/batches/batches';
 // end import pages
 
 // AF2 Settings
@@ -269,6 +270,7 @@ export const firebaseConfig = {
     PaymentProvider,
     { provide: MAT_DATE_LOCALE, useValue: 'es-uy' },
     LogProvider,
+    BatchesProvider,
     /* import services */
   ]
 })
