@@ -329,12 +329,11 @@ export class BookingProvider {
         }
       }
       if (!bookStartTime || bookStartTime < endTime) {
-        var maxTime = endTime.subtract(store.openTableMargin, 'minutes');
         var endTimeStay = startTime.add(store.stay, 'minutes');
-        if (endTimeStay > maxTime) {
+        if (endTimeStay > endTime) {
           return "Por favor asegurese que la hora de apertura mas el tiempo de estadia sea menor a la hora de cierre menos el margen de apertura"
         }
-        end = maxTime.format("HH:mm");
+        end = endTime.subtract(store.stay, 'minutes').format("HH:mm");
         if(startTime>moment(auxTime + " " + end, "YYYY-MM-DD HH:mm")){
           nextDayArray =  this.generateIntervalsArray("00:00", end, 15,nextDayArray);
           end = "24:00";
@@ -363,12 +362,11 @@ export class BookingProvider {
           }
         }
         if (!bookMaxTime || bookMaxTime  > startTime) {
-          maxTime = endTime.subtract(store.openTableMargin, 'minutes');
           endTimeStay = startTime.add(store.stay, 'minutes');
-          if (endTimeStay > maxTime) {
+          if (endTimeStay > endTime) {
             return "Por favor asegurese que la segunda hora de apertura mas el tiempo de estadia sea menor a la segunda hora de cierre menos el margen de apertura"
           }
-          end = maxTime.format("HH:mm");
+          end = endTime.subtract(store.stay, 'minutes').format("HH:mm");
           if(startTime>moment(auxTime + " " + end, "YYYY-MM-DD HH:mm")){
             nextDayArray =  this.generateIntervalsArray("00:00", end, 15,nextDayArray);
             end = "24:00";
@@ -389,22 +387,11 @@ export class BookingProvider {
     let dateStartTime = moment(startTime, "HH:mm");
     let dateEndTime = moment(endTime, "HH:mm");
     let currentTime = dateStartTime;
-    if (end < start) {
-      currentTime = moment('00:00', 'HH:mm');
-      this.intervalArray.push({ hour: currentTime.format("HH:mm"), dateBooks: [] });
-      while (dateEndTime.diff(currentTime, 'minutes', true) > intervalLengthMinutes) {
-        let nextTime = currentTime.add(intervalLengthMinutes, "minutes");
-        this.intervalArray.push({ hour: currentTime.format("HH:mm"), dateBooks: [] });
-        currentTime = nextTime;
-      }
-      return this.generateIntervalsArray(startTime, "24:00", intervalLengthMinutes,intervalArray);
-    } else {
+    intervalArray.push({ hour: currentTime.format("HH:mm"), dateBooks: [] });
+    while (dateEndTime.diff(currentTime, 'minutes', true) > intervalLengthMinutes) {
+      let nextTime = currentTime.add(intervalLengthMinutes, "minutes");
       intervalArray.push({ hour: currentTime.format("HH:mm"), dateBooks: [] });
-      while (dateEndTime.diff(currentTime, 'minutes', true) > intervalLengthMinutes) {
-        let nextTime = currentTime.add(intervalLengthMinutes, "minutes");
-        intervalArray.push({ hour: currentTime.format("HH:mm"), dateBooks: [] });
-        currentTime = nextTime;
-      }
+      currentTime = nextTime;
     }
     return intervalArray;
   }
