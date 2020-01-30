@@ -313,6 +313,7 @@ export class BookingProvider {
       if (endTime < startTime) {
         endTime.add(1, 'day');
       }
+      start = day.firstOpen;
       if (day.bookingMaxTime && day.bookingMinTime) {
         bookMaxTime = moment(auxTime + " " + day.bookingMaxTime, "YYYY-MM-DD HH:mm");
         bookStartTime = moment(auxTime + " " + day.bookingMinTime, "YYYY-MM-DD HH:mm");
@@ -322,7 +323,6 @@ export class BookingProvider {
         if(bookMaxTime<endTime){
           endTime = bookMaxTime;
         }
-        start = day.firstOpen;
         if (startTime < bookStartTime) {
           startTime = bookStartTime;
           start = day.bookingMinTime;
@@ -347,6 +347,7 @@ export class BookingProvider {
         if (endTime < startTime) {
           endTime.add(1, 'day');
         }
+        start = day.secondOpen;
         if (day.bookingMaxTime) {
           bookMaxTime = moment(auxTime + " " + day.bookingMaxTime, "YYYY-MM-DD HH:mm");
           bookStartTime = moment(auxTime + " " + day.bookingMinTime, "YYYY-MM-DD HH:mm");
@@ -356,7 +357,6 @@ export class BookingProvider {
           if(bookMaxTime<endTime){
             endTime = bookMaxTime;
           }
-          start = day.secondOpen;
           if (startTime < bookStartTime) {
             startTime = bookStartTime;
             start = day.bookingMinTime;

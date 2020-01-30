@@ -444,6 +444,8 @@ export class SettingPage {
               loading.dismiss();
              return this.errorSwal(res);
             }
+          }else if(!this.restaurant.intervalsArray[i]){
+            this.restaurant.intervalsArray[i] = {day:[]};
           }
         }
           this.storeProvider.update(this.restaurant).then( res => {
@@ -494,6 +496,8 @@ export class SettingPage {
         }
       }
     }
+    this.commonCodeProvider.validateForm(this.restaurant);
+    this.commonCodeProvider.validateBookingHours(this.restaurant);
     return oneDayOpen;
   }
 
