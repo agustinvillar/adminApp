@@ -114,7 +114,7 @@ export class ModalBookingPage {
       btn2.addEventListener("click", (e: Event) => {
         this.storeProvider.cancelBookingTransaction(date,booking.guestNumber,this.store.id).then( res=> {
           booking.bookingState = status;
-          this.bookingProvider.cancelBooking(booking.id, booking.userId);
+          this.bookingProvider.cancelBooking(booking,{reason:'El restaurante la cancelo manualmente'});
         });
         Swal.close();
       });
@@ -136,38 +136,22 @@ export class ModalBookingPage {
       let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
       let dif = moment(ahour).diff(timenow, 'hours');
       let month = date.month() + 1;
-      Swal({
-        type: 'info',
-        title: 'Alerta',
-        html: '¿Seguro que quiere cancelar la reserva?' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
-        '<br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Cancelar' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn = document.getElementById("btnGiveOptionsAccept");
-    btn.addEventListener("click", (e: Event) => {
       if(this.booking.bookingState == "aceptada"){
-      if(dif > 24){
+        if(dif > 24){
+          this.cancelBooking(this.booking);
+          Swal.close();  
+        }
+        else{
+          Swal({
+            title: 'No puede cancelar una reserva que se encuentre a menos de 24 horas de la hora de la misma',
+            type: 'error',
+            showCloseButton: true,
+          });
+        }
+      }
+      else{
         this.cancelBooking(this.booking);
         Swal.close();  
       }
-      else{
-        Swal({
-          title: 'No puede cancelar una reserva que se encuentre a menos de 24 horas de la hora de la misma',
-          type: 'error',
-          showCloseButton: true,
-        });
-      }
     }
-    else{
-      this.cancelBooking(this.booking);
-      Swal.close();  
-    }
-  });
-    let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", (e: Event) => {
-      Swal.close();
-    });
-  }
 }

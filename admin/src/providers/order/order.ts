@@ -46,30 +46,6 @@ export class OrderProvider {
         this.getOrdersForDate(this.store).subscribe(orders => {
           this.orders = orders;
           this.ordersSubject.next(this.orders);
-          // this.events.publish("gotOrders");
-          // this.subscribeToLastUpdated().subscribe(res => {
-          //   let myOrder = res[0];
-          //   let today = moment(moment(), 'YYYY-MM-DD HH:mm');
-          //   if (myOrder) {
-          //     today.set({ hour: 0, minute: 0, second: 0, millisecond: 0 })
-          //     let date = today.format("YYYY-MM-DD");
-          //     let tomorrow = today.add(1, "days");
-          //     let dateTomorrow = tomorrow.format("YYYY-MM-DD");
-          //     if (myOrder.items && myOrder.items.length > 0 && moment(myOrder.orderDate).format("YYYY-MM-DD") >= date && moment(myOrder.orderDate).format("YYYY-MM-DD") < dateTomorrow) {
-          //       console.log("i GOT AN ITEM", myOrder.items[0].name);
-          //       this.orders = this.orders.filter((order) => {
-          //         return order.id != myOrder.id;
-          //       });
-          //       debugger;
-          //       this.orders.push(myOrder);
-          //       console.log("i added item", this.orders);
-          //       // if (myOrder.orderType == Enums.orderType.TakeAway) {
-          //       //   this.soundsProvider.playTaSound()
-          //       // }              
-          //       this.events.publish("OrderWasUpdated", this.orders);
-          //     }
-          //   }
-          // });
         });
       }
     });

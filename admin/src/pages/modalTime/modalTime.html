@@ -49,7 +49,7 @@
         <ion-item
           *ngIf='this.timeForm.controls[day.name+"Open"] && this.timeForm.controls[day.name+"Open"].value && (!this.timeForm.controls[day.name+"Open24Hours"] || (this.timeForm.controls[day.name+"Open24Hours"] && !this.timeForm.controls[day.name+"Open24Hours"].value))'>
           <ion-label stacked>Hora de Cierre </ion-label>
-          <ion-select [formControlName]='day.name+"FirstCloses"' multiple="false" okText="Ok" cancelText="Cancelar">
+          <ion-select [formControlName]='day.name+"FirstCloses"'(ionChange)="checkSecondAvailable(day)" multiple="false" okText="Ok" cancelText="Cancelar">
             <ion-option *ngFor="let hour of timeArray" [value] = "hour" selected-text="hour">
               {{hour}}
             </ion-option>
