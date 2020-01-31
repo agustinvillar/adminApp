@@ -354,4 +354,8 @@ export class UserProvider {
     console.error(err)}
     );
   }
+
+  isSuperUser() {
+    return this.loggedInUser.isSuperUser;
+  }
 }

@@ -16,7 +16,6 @@ import { FormGroup } from '@angular/forms';
 import { BlacklistModal } from "../blacklistModal/blacklistModal";
 import * as firebase from 'firebase';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { Observable } from "rxjs";
 import { LogProvider } from '../../providers/log/log';
 import { User } from '../../models/user';
 import { ModalTimePage } from '../modalTime/modalTime';
@@ -90,7 +89,8 @@ export class SettingPage {
       this.restaurant.printHostNumber = 0;
     }
     this.prevResto = Object.assign({}, this.restaurant);
-    this.isSuper = false;
+
+    this.isSuper = this.userProvider.isSuperUser();
     if (!this.restaurant.allowNotifications) {
       this.restaurant.allowNotifications = false;
     }
@@ -650,5 +650,5 @@ export class SettingPage {
       }
     });
     modal.present();
-  }
+  }  
 }
