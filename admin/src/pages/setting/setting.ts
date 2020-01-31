@@ -82,14 +82,13 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
+    this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
     events.subscribe('StoreUpdated', (store) => {
       this.restaurant = store;
     });  
     if (this.restaurant.allowPrinting == false) {
       this.restaurant.printHostNumber = 0;
     }
-    this.prevResto = Object.assign({}, this.restaurant);
-
     this.isSuper = this.userProvider.isSuperUser();
     if (!this.restaurant.allowNotifications) {
       this.restaurant.allowNotifications = false;
@@ -390,15 +389,15 @@ export class SettingPage {
               let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day, this.restaurant.intervalsArray[i].day);
               if (typeof res != "string" && res.today) {
                 if(res.tomorrow){
-                  this.restaurant.intervalsArray[i+1] = { day: res.tomorrow };
+                  this.restaurant.intervalsArray[i+1] = { day: Object.assign([], res.tomorrow)};
                 }
-                this.restaurant.intervalsArray[i] = { day: res.today };
+                this.restaurant.intervalsArray[i] = { day: Object.assign([], res.today)};
               }
             }
           }
           this.storeProvider.update(this.restaurant).then(res => {
-            this.prevResto = Object.assign({}, this.restaurant);
-            this.storeProvider.checkIfBookingsAreStillValid(this.restaurant).then(finished => {
+            this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
+            this.storeProvider.checkIfBookingsAreStillValid(this.restaurant,{reason:'El restuarante cambio sus horarios'}).then(finished => {
               loading.dismiss();
               this.storeProvider.setStoreEditing(this.restaurant.id, false);
               Swal({
@@ -409,8 +408,8 @@ export class SettingPage {
                 showCancelButton: false,
                 showConfirmButton: false,
               });
-            })
-          })
+            });
+          });
         }
       });
       let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -444,10 +443,12 @@ export class SettingPage {
               loading.dismiss();
              return this.errorSwal(res);
             }
+          }else if(!this.restaurant.intervalsArray[i]){
+            this.restaurant.intervalsArray[i] = {day:[]};
           }
         }
           this.storeProvider.update(this.restaurant).then( res => {
-            this.prevResto = Object.assign({}, this.restaurant);
+            this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
             loading.dismiss();
             Swal({
               title: 'Cambios Guardados!',
@@ -494,6 +495,8 @@ export class SettingPage {
         }
       }
     }
+    this.commonCodeProvider.validateForm(this.restaurant);
+    this.commonCodeProvider.validateBookingHours(this.restaurant);
     return oneDayOpen;
   }
 
