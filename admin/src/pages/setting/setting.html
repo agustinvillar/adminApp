@@ -329,14 +329,15 @@
             <ion-item>
               <ion-label stacked>Margen de Apertura de Mesa</ion-label>
               <ion-input formControlName="openTableMargin" type="number" oninput="this.value = Math.abs(this.value)"
-                placeholder="Cantidad de Minutos" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
+                         placeholder="Cantidad de Minutos" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
             </ion-item>
             <ion-item>
-              <ion-label stacked>Margen para entregar Take Away (hora actual + minutos)
+              <ion-label stacked>
+                Margen para entregar Take Away (hora actual + minutos)
                 <ion-icon (click)="marginTaInfo()" name="information-circle"></ion-icon>
               </ion-label>
               <ion-input formControlName="takeAwayMargin" type="number" oninput="this.value = Math.abs(this.value)"
-                placeholder="Cantidad de Minutos" (keyup)="setMaxTa(restaurant.takeAwayMargin)"></ion-input>
+                         placeholder="Cantidad de Minutos" (keyup)="setMaxTa(restaurant.takeAwayMargin)"></ion-input>
 
             </ion-item>
             <ion-item>
@@ -345,9 +346,9 @@
               </ion-icon>&nbsp;
               <!-- <input type="text" [(ngModel)]="item.quantity"> -->
               <span class="pull-right text-12xSec"
-                style="margin-right: 5px; margin-top: 5px; margin-left: 3px">{{ restaurant.stay }}</span>
+                    style="margin-right: 5px; margin-top: 5px; margin-left: 3px">{{ restaurant.stay }}</span>
               <ion-icon class="pull-right text-2x" name="ios-remove-circle-outline" color="primary"
-                (click)="decrement()"></ion-icon>
+                        (click)="decrement()"></ion-icon>
             </ion-item>
           </ion-card-content>
         </ion-card>
@@ -368,12 +369,12 @@
             <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
               <ion-label stacked>Mesas de 2 disponibles para reservas</ion-label>
               <ion-input formControlName="tableOfTwoQty" type="number" oninput="this.value = Math.abs(this.value)"
-                placeholder="Numero de cubiertos" (keyup)="setMax(restaurant.tableOfTwoQty)"></ion-input>
+                         placeholder="Numero de cubiertos" (keyup)="setMax(restaurant.tableOfTwoQty)"></ion-input>
             </ion-item>
             <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
               <ion-label stacked>Mesas de 4 disponibles para reservas</ion-label>
               <ion-input formControlName="tableOfFourQty" type="number" oninput="this.value = Math.abs(this.value)"
-                placeholder="Numero de cubiertos" (keyup)="setMax(restaurant.tableOfFourQty)"></ion-input>
+                         placeholder="Numero de cubiertos" (keyup)="setMax(restaurant.tableOfFourQty)"></ion-input>
             </ion-item>
             <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
               <button ion-button block color="primary" (click)="adjustTime(1)">
@@ -392,9 +393,28 @@
           <ion-card-content>
             <ion-item>
               <span *ngIf="restaurant.blacklist">
-                {{ restaurant.blacklist.length }} {{ restaurant.blacklist.length == 1 ? 'cliente' : 'clientes' }} - 
+                {{ restaurant.blacklist.length }} {{ restaurant.blacklist.length == 1 ? 'cliente' : 'clientes' }} -
               </span>
               <a href="#" (click)="openBlacklistModal()">Administrar</a>
+            </ion-item>
+          </ion-card-content>
+        </ion-card>
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="md-laptop" color="primary" style="font-size: 30px;"></ion-icon>
+              Software de Gestión
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-item>
+              <ion-label floating>Seleccione sofware a integrar</ion-label>
+              <ion-select formControlName="swManager" multiple="false" okText="Ok" cancelText="Cancelar">
+                <ion-option>DeliSoft</ion-option>
+                <ion-option>SoftRestaurant</ion-option>
+                <ion-option>ICG</ion-option>
+                <ion-option>Ninguno</ion-option>
+              </ion-select>
             </ion-item>
           </ion-card-content>
         </ion-card>

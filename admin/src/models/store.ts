@@ -73,7 +73,8 @@ export class Store {
   daysSchedule?:Array<DaySchedule>;
   tableOfTwoQty?:number;
   tableOfFourQty?:number;
-  blacklist?:Array<BlacklistedCustomer>;
+  blacklist?: Array<BlacklistedCustomer>;
+  swManager?: string;
 
   constructor() {
   }
