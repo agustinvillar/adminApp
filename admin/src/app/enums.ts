@@ -27,3 +27,10 @@ export enum orderStatus {
     Aceptado = 'aceptado', 
     Pronto = 'pronto'
 }
+
+export enum swManagers {
+  DeliSoft = 'delisoft',
+  SoftRestaurant = 'softrestaurant',
+  ICG = 'icg',
+  None = 'none'
+}

@@ -35,14 +35,16 @@ export class ItemDetailPage {
   isFromCategoryCreated = false;
   onlyLetters: RegExp = /[a-zA-Z]+/;
   onlyNumbers: RegExp = /^[0-9]+$/;
+  store: any;
 
   totalCategories: Array<NewCategory>;
   pinMenu: boolean;
 
   constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider,
-    public events:Events, public userProvider:UserProvider, public logProvider: LogProvider) {
-      this.pinMenu = this.userProvider.getPinUnPin();
+    public events: Events, public userProvider: UserProvider, public logProvider: LogProvider) {
+    this.store = this.storeProvider.getCurrent();
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
@@ -54,6 +56,7 @@ export class ItemDetailPage {
       price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
       category: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
       isActive: new FormControl('', Validators.compose([Validators.required])),
+      swManagerIdItem: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
     });
 
     // set current editing item

@@ -124,6 +124,7 @@ export class SettingPage {
       disableBookings: new FormControl(this.restaurant.disableBookings),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
+      swManager: new FormControl(this.restaurant.swManager, Validators.compose([Validators.required])),
     });
     this.toggleCutlery();
     this.initAcceptedCards();

@@ -41,17 +41,17 @@
             <ion-item *ngIf="!isEditing && !isFromCategoryCreated">
               <ion-label>Categoría de Plato</ion-label>
               <!-- <ion-select formControlName="category" [(ngModel)]="item.category" multiple="false" okText="Ok"
-                cancelText="Cancelar">
-                <ion-option *ngFor="let cat of totalCategories" [value]="cat.name">
-                  {{ cat.name }}
-                </ion-option>
-              </ion-select> -->
-            <ionic-selectable  item-content formControlName="category" [(ngModel)]="item.category" 
-            modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true" 
-            confirmButtonText="OK" [items]="totalCategories" [canSearch]="true" itemTextField="name"
-            itemValueField="name"
-            (onChange)="categoryChange($event)">
-            </ionic-selectable>
+      cancelText="Cancelar">
+      <ion-option *ngFor="let cat of totalCategories" [value]="cat.name">
+        {{ cat.name }}
+      </ion-option>
+    </ion-select> -->
+              <ionic-selectable item-content formControlName="category" [(ngModel)]="item.category"
+                                modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true"
+                                confirmButtonText="OK" [items]="totalCategories" [canSearch]="true" itemTextField="name"
+                                itemValueField="name"
+                                (onChange)="categoryChange($event)">
+              </ionic-selectable>
             </ion-item>
             <ion-item *ngIf="isEditing || isFromCategoryCreated">
               <h2>{{item.category}}</h2>
@@ -67,10 +67,13 @@
             </ion-item>
             <ion-item>
               <ion-textarea type="text" formControlName="description" [(ngModel)]="item.description"
-                placeholder="Descripción"></ion-textarea>
+                            placeholder="Descripción"></ion-textarea>
             </ion-item>
             <ion-item>
               <ion-input type="text" formControlName="price" [(ngModel)]="item.price" placeholder="Precio"></ion-input>
+            </ion-item>
+            <ion-item *ngif ="store.swManager != undefined && store.swManager != 'Ninguno'">
+              <ion-input type="text" formControlName="swManagerIdItem" [(ngModel)]="item.swManagerIdItem" placeholder="Identificador SW Externo"></ion-input>
             </ion-item>
           </ion-list>
         </form>

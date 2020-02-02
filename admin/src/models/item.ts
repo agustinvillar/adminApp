@@ -21,6 +21,7 @@ export class Item {
   sizes: Array<Size>;
   promotions: Array<Promotion>;
   isActive: boolean;
+  swManagerIdItem: number;
   constructor() {
   }
 }
