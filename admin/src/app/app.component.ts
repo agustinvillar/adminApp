@@ -43,6 +43,7 @@ import { TableOpeningFamily } from '../models/tableOpeningFamily';
 import moment from 'moment';
 import { Bookings } from '../models/bookings';
 import { TakeAwayOpening } from '../models/takeAwayOpening';
+import { BatchesProvider } from '../providers/batches/batches';
 // end import pages
 
 @Component({
@@ -190,7 +191,7 @@ export class MyApp {
     public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider,
     public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider, public toastCtrl: ToastController,
-    public menu: MenuController
+    public menu: MenuController, public batchesProvider: BatchesProvider
   ) {
 
     this.mainmenus = [
@@ -265,6 +266,7 @@ export class MyApp {
         this.checkIfUserAllowsNotifications();
       })
 
+
       // listen for auth change
       userProvider.authenticated.subscribe(user => {
         if (user == AUTH_ERROR_NO_PERMISSION) {
@@ -314,6 +316,7 @@ export class MyApp {
             }
           });
           if (user.isSuperUser) {
+            // batchesProvider.updateCategorysWithAllStores();
             this.pages = this.pagesAdmin;
             this.nav.setRoot(SuperLoginPage);
           } else {
