@@ -19,6 +19,9 @@ export class MultiFileUploadComponent {
     this.store = storeProvider.getCurrent()
 
     this.photoArray = [];
+    if(!this.store.photos){
+      this.store.photos = [];
+    }
     for(let photo of this.store.photos){
       this.photoArray.push({
         photoUrl: photo,
