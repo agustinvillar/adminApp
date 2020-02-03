@@ -87,6 +87,59 @@ export class BookingProvider {
   getAllBooks() {
     return this.bookings;
   }
+  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, time) {
+    let now = moment(time, 'YYYY-MM-DD HH:mm');
+    let orders = [];
+    let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
+    let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
+    let status = Enums.bookingStatus.Aceptada;
+    return new Promise<any>((resolve, reject) => {
+      return this.generalProvider.getServerIncremental().then(incremental => {
+        this.generalProvider.getServerTime().then(time => {
+          resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental));
+        });
+      });
+    });
+  }
+
+  addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval) {
+    let now = moment(time, 'YYYY-MM-DD HH:mm');
+    let orders = [];
+    let tableNumber = 0;
+    let tableCapacity = 0;
+    let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
+    let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
+    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    if (this.tableBook) {
+      tableNumber = this.tableBook.numberId;
+      tableCapacity = this.tableBook.capacity;
+    }
+    return this.afs.collection<Bookings>('bookings').add({
+      userId: 'Manual Booking',
+      bookingDate: bookingDateHour,
+      bookingHour: bookingHour,
+      bookingNumber: this.randomise(10000, 99999),
+      guestQuantity: Number(guestQuantity),
+      bookingObservations: observations,
+      bookingState: status,
+      updatedAt: interval,
+      createdAt: createdAt,
+      tableNumber: tableNumber,
+      tableCapacity: tableCapacity,
+      store: {
+        id: store.id,
+        name: store.name,
+        city: store.city,
+        address: store.address,
+        hasAvailability: store.hasAvailability,
+        lat: store.lat,
+        long: store.long,
+        photo: store.photo,
+        rating: store.rating
+      },
+      orders: orders
+    });
+  }
 
   getLastUpdated() {
     return this.afs.collection<Bookings>('bookings',
@@ -117,6 +170,10 @@ export class BookingProvider {
     });
   }
 
+  randomise(min, max) {
+    return Math.floor(Math.random() * (max - min)) + min;
+  }
+  
   cancelBooking(book, reasons) {
     return this.generalProvider.getServerIncremental().then(time => {
       return this.afs.doc('bookings/' + book.id).update({

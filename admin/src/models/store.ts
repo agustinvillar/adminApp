@@ -26,6 +26,7 @@ export class Store {
   itemCount?: number;
   disableBookings?: boolean;
   photo?: string;
+  bookingQty?: any;
   stay?: number;
   photos?: string[];
   phone?: string;
