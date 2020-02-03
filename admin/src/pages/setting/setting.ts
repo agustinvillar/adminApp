@@ -52,15 +52,9 @@ export class SettingPage {
 
   constructor(public nav: NavController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
-<<<<<<< Updated upstream
-    public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
-    public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
-    public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController, 
-=======
     public formBuilder: FormBuilder, public modalController: ModalController,
     public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
->>>>>>> Stashed changes
     private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
     public modalCtrl: ModalController) {
     this.pinMenu = this.userProvider.getPinUnPin();
