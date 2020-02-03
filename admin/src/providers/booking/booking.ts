@@ -322,6 +322,10 @@ export class BookingProvider {
         }
         if(bookMaxTime<endTime){
           endTime = bookMaxTime;
+          let withStoreStay = moment(auxTime + " " + day.firstCloses, "YYYY-MM-DD HH:mm").subtract(store.stay, 'minutes');
+          if(withStoreStay<endTime){
+            endTime = withStoreStay;
+          }
         }else{
           endTime.subtract(store.stay, 'minutes')
         }
@@ -357,8 +361,12 @@ export class BookingProvider {
           }
           if(bookMaxTime<endTime){
             endTime = bookMaxTime;
+            let withStoreStay = moment(auxTime + " " + day.secondCloses, "YYYY-MM-DD HH:mm").subtract(store.stay, 'minutes');
+            if(withStoreStay<endTime){
+              endTime = withStoreStay;
+            }
           }else{
-            endTime.subtract(store.stay, 'minutes')
+            endTime.subtract(store.stay, 'minutes');
           }
           if (startTime < bookStartTime) {
             startTime = bookStartTime;
