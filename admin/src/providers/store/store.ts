@@ -759,7 +759,7 @@ export class StoreProvider {
             qtyTwo = 1;
           }
           if (intervalsArray[i].dateBooks && intervalsArray[i].dateBooks.length > 0) {
-            if (!this.checkDatesOfDateBooks(intervalsArray[i].dateBooks, dateToCheck, store, qtyTwo, qtyFour)) {
+            if (!this.checkDatesOfDateBooks(storeTableOfTwo, storeTableOfFour, intervalsArray[i].dateBooks, dateToCheck, qtyTwo, qtyFour)) {
               return false;
             }
           } else {
@@ -837,7 +837,7 @@ export class StoreProvider {
       for (let int of intervalsArray) {
         if (int.hour >= hourStart && int.hour < hourEnd) {
           if (int.dateBook && int.dateBooks.length > 0) {
-            if (!this.checkIfItFits(int.dateBook, dateToCheck, qty)) {
+            if (!this.checkIfItFits(int.dateBook, dateToCheck, qty,store)) {
               return false;
             }
           }
@@ -856,7 +856,9 @@ export class StoreProvider {
     return currentDay === dateToCheck && currentTime > hourStart ? true : false;
   }
 
-  checkIfItFits(date, dateToCheck, qty) {
+  checkIfItFits(date, dateToCheck, qty, store) {
+    let storeTableOfTwo;
+    let storeTableOfFour;
     let qtyTwo = 0;
     let qtyFour = 0;
     if (qty > 2) {
@@ -871,7 +873,17 @@ export class StoreProvider {
     }
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
-        return date[i].qtyTwo - qtyTwo >= 0 && date[i].qtyFour - qtyFour >= 0;
+        if (store.daysSchedule[i].tableOfTwoQty) {
+          storeTableOfTwo = Number(store.daysSchedule[i].tableOfTwoQty);
+        } else {
+          storeTableOfTwo = store.tableOfTwoQty;
+        }
+        if (store.daysSchedule[i].tableOfFourQty) {
+          storeTableOfFour = Number(store.daysSchedule[i].tableOfFourQty);
+        } else {
+          storeTableOfFour = store.tableOfFourQty;
+        }
+        return storeTableOfTwo - qtyTwo >= 0 && storeTableOfFour - qtyFour >= 0;
       } else if (date[i].date > dateToCheck) {
         return true;
       }
@@ -896,19 +908,19 @@ export class StoreProvider {
     return true;
   }
 
-  checkDatesOfDateBooks(date, dateToCheck, store, qtyTwo, qtyFour) {
+  checkDatesOfDateBooks(storeTableOfTwo, storeTableOfFour, date, dateToCheck, qtyTwo, qtyFour) {
     let i = (moment(dateToCheck).day() - 1);
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
-        date[i].qtyTwo = date[i].qtyTwo - qtyTwo;
-        date[i].qtyFour = date[i].qtyFour - qtyFour;
+        date[i].qtyTwo = storeTableOfTwo - qtyTwo;
+        date[i].qtyFour = storeTableOfFour - qtyFour;
         return date[i].qtyTwo > 0 && date[i].qtyFour > 0;
       } else if (date[i].date > dateToCheck) {
-        date.splice(i, 0, { date: dateToCheck, qtyTwo: Number(store.daysSchedule[i].tableOfTwoQty) - qtyTwo, qtyFour: Number(store.daysSchedule[i].tableOfFourQty) - qtyFour })
+        date.splice(i, 0, { date: dateToCheck, qtyTwo: Number(storeTableOfTwo) - qtyTwo, qtyFour: Number(storeTableOfFour) - qtyFour })
         return true;
       }
     }
-    date.push({ date: dateToCheck, qtyTwo: Number(store.daysSchedule[i].tableOfTwoQty) - qtyTwo, qtyFour: Number(store.daysSchedule[i].tableOfFourQty) - qtyFour })
+    date.push({ date: dateToCheck, qtyTwo: Number(storeTableOfTwo) - qtyTwo, qtyFour: Number(storeTableOfFour) - qtyFour })
     return true;
   }
 
