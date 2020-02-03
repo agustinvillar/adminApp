@@ -23,9 +23,11 @@ export class ModalreasonsPage {
   closeReasons: string;
   reasonDescription: string;
   store: Store
+  source:string;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public formBuilder: FormBuilder, public viewCtrl: ViewController,
     public storeProvider: StoreProvider, public toastCtrl: ToastController) {
+    this.source = this.navParams.get("source");
     this.reasonsForm = formBuilder.group({
       closeReasons: new FormControl('', Validators.compose([Validators.required])),
       reasonDescription: new FormControl('', Validators.compose([Validators.required]))
@@ -44,8 +46,8 @@ export class ModalreasonsPage {
       throw 'Ingrese una descripcion del motivo';
   }
 
-  dismissModal(){
-    this.viewCtrl.dismiss();
+  dismissModal(reasons){
+    this.viewCtrl.dismiss(reasons);
   }
 
   saveReasons(){
@@ -53,7 +55,7 @@ export class ModalreasonsPage {
     this.store = this.storeProvider.getCurrent();
     this.reasons = {'date': moment(moment.now()).format('YYYY-MM-DD'), 'description': this.reasonDescription, 'hour': moment(moment.now()).format('hh:mm:s a'), 'id' : '', 'reason': this.closeReasons, 'storeId': '', 'storeName': ''}
     this.storeProvider.addStoreClose(this.reasons);
-    this.dismissModal();
+    this.dismissModal(this.reasons);
   }
 
 }
