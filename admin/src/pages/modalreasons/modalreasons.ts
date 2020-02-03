@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ViewController, ToastController } from 'ionic-angular';
+import { NavController, NavParams, ViewController, ToastController } from 'ionic-angular';
 import { FormGroup, FormBuilder, FormControl, Validators } from '@angular/forms';
 import { StoreProvider } from '../../providers/store/store';
 import { RestoCloseReasons } from '../../models/restoCloseReasons';
@@ -25,8 +25,8 @@ export class ModalreasonsPage {
   store: Store
   source:string;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public formBuilder: FormBuilder, public viewCtrl: ViewController,
-    public storeProvider: StoreProvider, public toastCtrl: ToastController) {
+  constructor(public navParams: NavParams, public formBuilder: FormBuilder, public viewCtrl: ViewController,
+    public storeProvider: StoreProvider) {
     this.source = this.navParams.get("source");
     this.reasonsForm = formBuilder.group({
       closeReasons: new FormControl('', Validators.compose([Validators.required])),

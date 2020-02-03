@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ModalController, Events, MenuController } from 'ionic-angular';
+import { NavController, ModalController, Events, MenuController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
@@ -26,7 +26,7 @@ export class PendingTablesPage {
   public pendingTables: Array<TableOpeningFamily>;
   pinMenu: boolean;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams,
+  constructor(public navCtrl: NavController,
     public storeProvider: StoreProvider, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController, public events: Events, public menu: MenuController,
     public userProvider:UserProvider) {

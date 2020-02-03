@@ -1,9 +1,8 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ViewController, ToastController } from 'ionic-angular';
+import { NavParams, ViewController } from 'ionic-angular';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl } from '@angular/forms';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
-import { StoreProvider } from '../../providers/store/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import moment from 'moment';
 
@@ -25,9 +24,9 @@ export class ModalTimePage {
   timeArray: any[];
 
 
-  constructor(public navCtrl: NavController, public navParams: NavParams,
-    public toastCtrl: ToastController, public viewCtrl: ViewController,
-    public formBuilder: FormBuilder, public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider) {
+  constructor(public navParams: NavParams,
+    public viewCtrl: ViewController,
+    public formBuilder: FormBuilder, public commonCodeProvider: CommonCodeProvider) {
     this.restaurant = this.navParams.get("resto");
     this.timeArray = this.generateTimeArray("00:00", "23:45");
     this.type = this.navParams.get("type");

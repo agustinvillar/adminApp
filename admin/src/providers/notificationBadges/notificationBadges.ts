@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreDocument } from "angularfire2/firestore";
 import { NotificationBadges } from '../../models/notificationBadges';
 import { Events } from 'ionic-angular';
-import * as Enums from '../../app/enums';
 import firebase from 'firebase';
 
 /*

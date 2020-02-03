@@ -1,4 +1,3 @@
-import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
 import { NavController, ActionSheetController, MenuController, Events } from 'ionic-angular';
 import { CategoryDetailPage } from "../category-detail/category-detail";
@@ -31,8 +30,8 @@ export class CategoriesPage {
     public newCategoryProvider: NewCategoryProvider,
     public itemProvider: ItemProvider,
     public storeProvider: StoreProvider,
-    public settingProvider: SettingProvider, public menu: MenuController, public events:Events,
-    public userProvider:UserProvider) {
+    public menu: MenuController, public events: Events,
+    public userProvider: UserProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

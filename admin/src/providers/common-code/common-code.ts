@@ -3,8 +3,6 @@ import moment from 'moment';
 import { Store } from '../../models/store';
 import { AngularFirestore } from 'angularfire2/firestore';
 import firebase from 'firebase';
-import { BookingProvider } from '../booking/booking';
-import { Events } from 'ionic-angular';
 import { GeneralProvider } from '../API/general/general';
 import { DaySchedule } from '../../models/daySchedule';
 /*
@@ -18,8 +16,7 @@ export class CommonCodeProvider {
   dayOpenStatusText: any
 
 
-  constructor(public afs: AngularFirestore, public bookingProvider: BookingProvider,
-    public events: Events, public generalProvider: GeneralProvider) {
+  constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider) {
 
   }
 

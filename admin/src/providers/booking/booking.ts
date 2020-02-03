@@ -11,7 +11,6 @@ import { Table } from '../../models/table';
 import { GeneralProvider } from '../API/general/general';
 import { Customer } from '../../models/customer';
 import { Interval } from '../../models/interval';
-import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
 import * as Enums from '../../app/enums';
 import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
 import { DaySchedule } from '../../models/daySchedule';
@@ -42,8 +41,8 @@ export class BookingProvider {
     ;
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
-    public generalProvider: GeneralProvider, public notificationBadgesProvider: NotificationBadgesProvider,
-    public customerNotificationProvider: CustomerNotificationProvider, public pushProvider:PushNotificationProvider) {
+    public generalProvider: GeneralProvider,public customerNotificationProvider: CustomerNotificationProvider, 
+    public pushProvider:PushNotificationProvider) {
   }
 
   // find orders by userId, sort by created time
