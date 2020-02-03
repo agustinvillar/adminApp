@@ -1,6 +1,6 @@
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Component } from '@angular/core';
-import { NavController, NavParams, Events, ModalController, MenuController } from 'ionic-angular';
+import { Events, ModalController, MenuController } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { ModalOrderPage } from '../modal-order/modal-order';
@@ -37,8 +37,8 @@ export class SearchPage {
   pinMenu: boolean;
   store: Store;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public tableMovementsProvider: TableMovementsProvider,
-    public events: Events, public nav: NavController, public modalCtrl: ModalController, public menu: MenuController,
+  constructor(public tableMovementsProvider: TableMovementsProvider,
+    public events: Events, public modalCtrl: ModalController, public menu: MenuController,
     public userProvider:UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
     public storeProvider: StoreProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();

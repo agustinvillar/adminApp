@@ -35,9 +35,7 @@ import { AvailabilityPage } from '../pages/availability/availability';
 import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { SettingProvider } from '../providers/setting/setting';
-import { RegisterPage } from '../pages/register/register';
 import Swal from 'sweetalert2'
-declare let swal: any;
 import { WaitersPage } from '../pages/waiters/waiters';
 import { PendingTablesPage } from '../pages/pendingTables/pendingTables';
 import { PromotionsPage } from '../pages/promotions/promotions';

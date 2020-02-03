@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ActionSheetController, MenuController, Events } from 'ionic-angular';
-import { PromotionsProvider } from '../../providers/promotions/promotions';
+import { NavController, ActionSheetController, MenuController, Events } from 'ionic-angular';
 import { StoreProvider } from '../../providers/store/store';
 import { PromotionsdetailPage } from '../promotionsdetail/promotionsdetail';
 import { Store } from '../../models/store';
@@ -25,9 +24,8 @@ export class PromotionsPage {
   promotions: Array<Promotions>;
   pinMenu: boolean;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public promotionsProvider: PromotionsProvider,
-    public storeProvider: StoreProvider, public nav: NavController, public actionSheetCtrl: ActionSheetController,
-    public menu: MenuController,public events:Events, public userProvider:UserProvider) {
+  constructor(public storeProvider: StoreProvider, public nav: NavController, public actionSheetCtrl: ActionSheetController,
+    public menu: MenuController, public events:Events, public userProvider:UserProvider) {
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

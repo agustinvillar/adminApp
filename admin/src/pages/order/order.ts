@@ -1,8 +1,7 @@
 import { ErrorLog } from './../../models/errorlog';
 import { PaymentProvider } from './../../providers/payment/payment';
-import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { NavController, ModalController, NavParams, Events, MenuController, Loading, LoadingController } from 'ionic-angular';
+import { ModalController, NavParams, Events, MenuController, LoadingController } from 'ionic-angular';
 import { ModalOrderPage } from "../modal-order/modal-order";
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
@@ -61,10 +60,10 @@ export class OrderPage {
   subscription: Subscription;
   store: Store;
 
-  constructor(public nav: NavController, public modalCtrl: ModalController, public navParams: NavParams,
+  constructor(public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,
-    public settingProvider: SettingProvider, public generalProvider: GeneralProvider,
+    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events, 
+    public generalProvider: GeneralProvider,
     public menu: MenuController, public userProvider: UserProvider,
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();

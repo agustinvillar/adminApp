@@ -1,12 +1,9 @@
 import { Component, NgModule, ViewChild } from '@angular/core';
-import { Base64 } from '@ionic-native/base64';
 import { FileUploader, FileLikeObject } from 'ng2-file-upload'; 
-import { forEach } from '@firebase/util';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { PopoverController, ViewController } from 'ionic-angular';
-import { Photos } from '../../models/photos';
 @Component({
   selector: 'app-multi-file-upload',
   templateUrl: 'multi-file-upload.html'

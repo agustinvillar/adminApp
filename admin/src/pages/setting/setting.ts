@@ -1,9 +1,7 @@
-import { SettingProvider } from '../../providers/setting/setting';
-import { HttpClient } from '@angular/common/http';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, ToastController, ModalController, LoadingController, MenuController } from 'ionic-angular';
+import { NavController, ModalController, LoadingController, MenuController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { BookingProvider } from '../../providers/booking/booking';
@@ -16,9 +14,7 @@ import { FormGroup } from '@angular/forms';
 import { BlacklistModal } from "../blacklistModal/blacklistModal";
 import * as firebase from 'firebase';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { Observable } from "rxjs";
 import { LogProvider } from '../../providers/log/log';
-import { User } from '../../models/user';
 import { ModalTimePage } from '../modalTime/modalTime';
 import { ErrorLog } from '../../models/errorlog';
 import { MultiFileUploadComponent } from '../../components/multi-file-upload/multi-file-upload';
@@ -54,10 +50,10 @@ export class SettingPage {
     isHTML5: true
   });
 
-  constructor(public nav: NavController, public toastCtrl: ToastController,
+  constructor(public nav: NavController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
-    public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
-    public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
+    public formBuilder: FormBuilder, public modalController: ModalController,
+    public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
     private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
     public modalCtrl: ModalController) {

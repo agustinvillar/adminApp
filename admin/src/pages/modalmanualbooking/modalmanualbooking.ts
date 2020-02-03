@@ -1,17 +1,13 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, LoadingController, ModalController, ViewController, AlertController } from 'ionic-angular';
 import { BookingProvider } from '../../providers/booking/booking';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import moment from 'moment';
 import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
 import Swal from 'sweetalert2';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
-import { AngularFirestore } from 'angularfire2/firestore';
 import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { LogProvider } from '../../providers/log/log';
-import { UserProvider } from '../../providers/user/user';
 /**
  * Generated class for the ModalmanualbookingPage page.
  *
@@ -57,9 +53,10 @@ export class ModalmanualbookingPage {
 
   constructor(public nav: NavController, public navParams: NavParams,
     public bookingProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
-    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, public afs: AngularFirestore,
-    public viewCtrl: ViewController, public formBuilder: FormBuilder, private generalProvider: GeneralProvider,
-    public logProvider: LogProvider, public userProvider: UserProvider, public alertCtrl: AlertController) {
+    public storeProvider: StoreProvider, public viewCtrl: ViewController, 
+    public formBuilder: FormBuilder, private generalProvider: GeneralProvider,
+    public alertCtrl: AlertController) {
+
     this.store = storeProvider.getCurrent();
     let now = moment(moment(), 'YYYY-MM-DD HH:mm');
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");

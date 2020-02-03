@@ -2,10 +2,8 @@ import { ErrorLog } from './../../../models/errorlog';
 import { JWT, API_SUPER_USER } from './../../constants';
 import { Injectable } from '@angular/core';
 import moment from 'moment';
-import { Events } from 'ionic-angular';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { SettingProvider } from '../../setting/setting';
-import { LogProvider } from '../../log/log';
 import { API_URL } from '../../constants';
 /*
   Generated class for the ChatProvider provider.
@@ -17,11 +15,9 @@ import { API_URL } from '../../constants';
 export class GeneralProvider {
   private testingEnvironment;
   private dontShowServerDate = false;
-  private error: any;
 
 
-  constructor(private http: HttpClient, public events: Events, public settingsProvider: SettingProvider,
-    public logProvider: LogProvider) {
+  constructor(private http: HttpClient, public settingsProvider: SettingProvider) {
     this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
   }
 

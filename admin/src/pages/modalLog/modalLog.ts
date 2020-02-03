@@ -1,5 +1,5 @@
 import { Component} from '@angular/core';
-import { ViewController, NavParams, NavController} from 'ionic-angular';
+import { ViewController, NavParams } from 'ionic-angular';
 import { ActivityLog } from "../../models/activityLog";
 
 
@@ -17,7 +17,7 @@ import { ActivityLog } from "../../models/activityLog";
 export class ModalLogPage {
   public activityLog: Array<ActivityLog>;
 
-  constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,) {
+  constructor(public viewCtrl: ViewController, public navParams: NavParams,) {
     this.activityLog = navParams.get('activity');
   }
 

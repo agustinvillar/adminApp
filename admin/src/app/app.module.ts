@@ -103,17 +103,6 @@ import { BlacklistModal } from '../pages/blacklistModal/blacklistModal';
 import { MultiFileUploadComponent } from '../components/multi-file-upload/multi-file-upload';
 import { FileUploadModule } from 'ng2-file-upload';
 import { PushNotificationProvider } from '../providers/pushNotifications/pushNotifications';
-// end import pages
-
-// AF2 Settings
-// export const firebaseConfig = {
-// apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-//   authDomain: "comemosya.firebaseapp.com",
-//   databaseURL: "https://comemosya.firebaseio.com",
-//   projectId: "comemosya",
-//   storageBucket: "comemosya.appspot.com",
-//   messagingSenderId: "713407117701"
-// };
 
 export const firebaseConfig = {
   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",

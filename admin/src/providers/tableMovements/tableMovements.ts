@@ -2,17 +2,11 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
 import { OrderProvider } from "../../providers/order/order";
-import { Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { Subscription } from 'rxjs/Subscription';
 import moment from 'moment';
 import { Store } from '../../models/store';
-import { User } from '../../models/user';
-import { CommonCodeProvider } from '../common-code/common-code';
 import { StoreProvider } from '../store/store';
 import firebase from 'firebase';
-import { interval } from 'rxjs/observable/interval'
-import { SoundsProvider } from '../sounds/sounds';
 import { GeneralProvider } from '../API/general/general';
 import { BehaviorSubject } from 'rxjs';
 
@@ -29,9 +23,8 @@ export class TableMovementsProvider {
   private firsLoad: boolean = true;
 
 
-  constructor(public afs: AngularFirestore, public orderProvider: OrderProvider, public events: Events,
-    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
-    public soundsProvider: SoundsProvider, public generalProvider: GeneralProvider) {
+  constructor(public afs: AngularFirestore, public orderProvider: OrderProvider,
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider) {
     this.tableOpeningCollection = [];
 
   }
