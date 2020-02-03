@@ -30,8 +30,7 @@ export class CategoriesPage {
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public newCategoryProvider: NewCategoryProvider,
     public itemProvider: ItemProvider,
-    public storeProvider: StoreProvider,
-    public settingProvider: SettingProvider, public menu: MenuController, public events:Events,
+    public storeProvider: StoreProvider, public menu: MenuController, public events:Events,
     public userProvider:UserProvider, public categoryProvider: CategoryProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
