@@ -29,12 +29,18 @@
       <ion-label>Descripcion del motivo</ion-label>
       <ion-input formControlName="reasonDescription" type="text"></ion-input>
     </ion-item>
-      <p>*Atencion:
-          Menoo controlara cada cierre manual de restaurante, tanto para sacar estadisticas como por control de mal uso del sistema.
-          Personal de Menoo podrá ponerse en contacto con el establecimiento.</p>
+    <p *ngIf="source=='books'">*Atencion:
+      Menoo controlara cada cancelacion masiva de reservas, tanto para sacar estadisticas como por control de mal uso del
+      sistema.
+      Personal de Menoo podrá ponerse en contacto con el establecimiento.</p>
+    <p *ngIf="source=='calendar'">*Atencion:
+      Menoo controlara cada cierre manual de restaurante, tanto para sacar estadisticas como por control de mal uso del
+      sistema.
+      Personal de Menoo podrá ponerse en contacto con el establecimiento.</p>
   </form>
 </ion-content>
 
 <ion-footer>
-  <button style="float: right; margin-right: 20px !important;" (click)="saveReasons()" ion-button>CERRAR RESTAURANTE</button>
+  <button style="float: right; margin-right: 20px !important;" (click)="saveReasons()" ion-button>CERRAR
+    RESTAURANTE</button>
 </ion-footer>

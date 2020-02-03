@@ -41,11 +41,8 @@ export class ModalRestoActivityPage {
 
   @ViewChild('mySelect') selectRef: Select;
 
-  constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
-    public alertCtrl: AlertController, public toastCtrl: ToastController,
-    public tableMovementsProvider: TableMovementsProvider, public storeProvider: StoreProvider,
-    public bookingProvider: BookingProvider, public commonCodeProvider: CommonCodeProvider,
-    public userProvider: UserProvider, private generalProvider: GeneralProvider) {
+  constructor(public viewCtrl: ViewController, public navParams: NavParams,
+    public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider) {
 
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');

@@ -1,4 +1,3 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { adminstatus } from '../../models/adminstatus';
@@ -17,7 +16,7 @@ import { TypeOfUser } from '../../models/typeOfUser';
 export class SettingProvider {
   private testingEnvironment: boolean;
 
-  constructor(public http: HttpClient, public afs: AngularFirestore, public events: Events) {
+  constructor(public afs: AngularFirestore, public events: Events) {
   }
 
   setTestingEnvironment(val) {

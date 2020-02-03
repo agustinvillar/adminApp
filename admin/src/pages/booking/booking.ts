@@ -1,7 +1,6 @@
 import { LoadingProvider } from './../../providers/loading/loading';
-import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { ModalController,ActionSheetController, ToastController, Events, MenuController } from 'ionic-angular';
+import { ModalController,ActionSheetController, Events, MenuController } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
@@ -31,8 +30,8 @@ export class BookingPage {
   pinMenu:boolean;
 
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
-    public actionSheetCtrl: ActionSheetController, public settingProvider : SettingProvider,
-    public toast: ToastController, public events:Events, public userProvider:UserProvider,
+    public actionSheetCtrl: ActionSheetController,
+    public events: Events, public userProvider:UserProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController,
     private loading : LoadingProvider) {
     // get data from firebase

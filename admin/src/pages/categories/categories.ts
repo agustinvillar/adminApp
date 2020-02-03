@@ -1,4 +1,3 @@
-import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
 import { NavController, ActionSheetController, MenuController, Events } from 'ionic-angular';
 import { CategoryDetailPage } from "../category-detail/category-detail";

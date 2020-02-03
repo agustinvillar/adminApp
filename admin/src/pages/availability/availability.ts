@@ -1,15 +1,12 @@
-import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { ToastController, LoadingController, ModalController, NavController, Events, MenuController } from 'ionic-angular';
+import { ToastController, LoadingController, ModalController, Events, MenuController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { CalendarComponentOptions } from 'ion2-calendar'
 import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
-import { CustomDate } from '../../models/customDate';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
 import Swal from 'sweetalert2';
-import { GeneralProvider } from '../../providers/API/general/general';
 import { UserProvider } from '../../providers/user/user';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 /*
@@ -36,8 +33,8 @@ export class AvailabilityPage {
   pinMenu: boolean;
 
   constructor(public storeProvider: StoreProvider,
-    public toastCtrl: ToastController, public settingProvider: SettingProvider, public modalCtrl: ModalController,
-    public navCtrl: NavController, public bookingProvider: BookingProvider,
+    public toastCtrl: ToastController, public modalCtrl: ModalController,
+    public bookingProvider: BookingProvider,
     public events: Events, public loadingCtrl: LoadingController, private userProvider: UserProvider,
     public menu: MenuController, public commonCodeProvider: CommonCodeProvider) {
     // get data from firebase
@@ -45,9 +42,9 @@ export class AvailabilityPage {
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
-    moment.locale('es-ES',{
-      monthsShort:'Ene_Feb_Mar_Abr_Mar_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
-  });
+    moment.locale('es-ES', {
+      monthsShort: 'Ene_Feb_Mar_Abr_Mar_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
+    });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.resto = this.storeProvider.getCurrent();
     this.storeProvider.get(this.resto.id).subscribe(res => {
@@ -78,41 +75,49 @@ export class AvailabilityPage {
 
 
   saveCalendar() {
-    if (!this.resto.availability) {
-      Swal({
-        type: 'info',
-        title: 'Atencion!',
-        html: 'Cerrar el restaurante por esta opcion no cancela reservas para el dia actual, solo muestra cerrado el restaurante en la app. Por favor cancele las reservas manualmente si lo considera pertinente ' +
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
-          '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Guardar calendario' + '</button><br></div>',
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
-      let btn = document.getElementById("btnGiveOptionsOk");
-      btn.addEventListener("click", (e: Event) => {
-        Swal.close();
-        let modal = this.modalCtrl.create(ModalreasonsPage);
-        modal.onDidDismiss(res => {
-          this.evaluateDates();
-        });
-        modal.present();
-      });
-      let btn2 = document.getElementById("btnGiveOptionsCancel");
-      btn2.addEventListener("click", (e: Event) => {
-        Swal.close();
-      });
-    }
     let toast = this.toastCtrl.create({
       message: 'Cambios Guardados!',
       duration: 3000,
       position: 'middle'
     });
-    toast.present();
-    // else {
-    //   this.evaluateDates();
-    // }
+    if (!this.resto.availability) {
+      let modal = this.modalCtrl.create(ModalreasonsPage, { source: 'calendar' });
+      modal.onDidDismiss(reasons => {
+        Swal({
+          type: 'info',
+          title: 'Atencion!',
+          html: 'Cerrar el restaurante por esta opcion no cancela reservas para el dia actual, solo muestra cerrado el restaurante en la app. Por favor cancele las reservas manualmente si lo considera pertinente ' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
+            '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Guardar calendario' + '</button><br></div>',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn = document.getElementById("btnGiveOptionsOk");
+        btn.addEventListener("click", (e: Event) => {
+          // this.evaluateDates(res);
+          this.storeProvider.update(this.resto).then(res => {
+            this.storeProvider.checkIfBookingsAreStillValid(this.resto, reasons).then(finished => {
+              this.storeProvider.setStoreEditing(this.resto.id, false);
+              Swal.close();
+              toast.present();
+            });
+          })
+        });
+        let btn2 = document.getElementById("btnGiveOptionsCancel");
+        btn2.addEventListener("click", (e: Event) => {
+          Swal.close();
+        });
+      });
+      modal.present();
+    } else {
+      this.storeProvider.update(this.resto).then(res => {
+        this.storeProvider.setStoreEditing(this.resto.id, false);
+        Swal.close();
+        toast.present();
+      });
+    }
   }
-  
+
   evaluateDateArrays() {
     let newCustomDates = [];
     let flag = false;
@@ -153,7 +158,7 @@ export class AvailabilityPage {
     this.storeProvider.updateCustomDates(this.resto);
   }
 
-  evaluateDates() {
+  evaluateDates(reasons) {
     if (this.dateMulti) {
       Swal({
         type: 'info',
@@ -181,18 +186,18 @@ export class AvailabilityPage {
         for (let i = 0; i < this.resto.daysSchedule.length; i++) {
           day = this.resto.daysSchedule[i];
           if (!day.disableBookings) {
-            if(!this.resto.intervalsArray[i] || !this.resto.intervalsArray[i].day){
-              this.resto.intervalsArray[i] = {day:[]};
+            if (!this.resto.intervalsArray[i] || !this.resto.intervalsArray[i].day) {
+              this.resto.intervalsArray[i] = { day: [] };
             }
-            let res: any = this.bookingProvider.calculateIntervals(this.resto, day,this.resto.intervalsArray[i].day);
+            let res: any = this.bookingProvider.calculateIntervals(this.resto, day, this.resto.intervalsArray[i].day);
             if (res && typeof res != "string" && res.today) {
-              if(res.tomorrow){
-                this.resto.intervalsArray[i+1] = { day: res.tomorrow };
+              if (res.tomorrow) {
+                this.resto.intervalsArray[i + 1] = { day: res.tomorrow };
               }
               this.resto.intervalsArray[i] = { day: res.today };
               this.storeProvider.update(this.resto).then(res => {
                 loading.present();
-                this.storeProvider.checkIfBookingsAreStillValid(this.resto).then(finished => {
+                this.storeProvider.checkIfBookingsAreStillValid(this.resto, reasons).then(finished => {
                   loading.dismiss();
                   let toast = this.toastCtrl.create({
                     message: 'Cambios Guardados!',

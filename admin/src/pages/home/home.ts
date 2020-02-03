@@ -1,10 +1,7 @@
-import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
 import { ReportProvider } from "../../providers/report/report";
-import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
 import moment from 'moment';
-import { GeneralProvider } from '../../providers/API/general/general';
 import { Events } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
 
@@ -43,8 +40,7 @@ export class HomePage {
   total: number;
   pinMenu: boolean;
 
-  constructor(public reportProvider: ReportProvider, public orderProvider: OrderProvider,
-    public settingProvider: SettingProvider, public events: Events, public userProvider: UserProvider) {
+  constructor(public reportProvider: ReportProvider, public events: Events, public userProvider: UserProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

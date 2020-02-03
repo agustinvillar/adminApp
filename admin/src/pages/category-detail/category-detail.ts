@@ -13,8 +13,6 @@ import { Promotion } from '../../models/promotion';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
-import { LogProvider } from '../../providers/log/log';
-import { GeneralProvider } from '../../providers/API/general/general';
 
 /*
  Generated class for the LoginPage page.
@@ -46,8 +44,8 @@ export class CategoryDetailPage {
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
     public itemProvider: ItemProvider,
-    public storeProvider: StoreProvider, public formBuilder: FormBuilder, public events:Events,
-    public userProvider:UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider) {
+    public storeProvider: StoreProvider, public events: Events,
+    public userProvider: UserProvider) {
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

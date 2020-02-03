@@ -11,10 +11,10 @@ import { Table } from '../../models/table';
 import { GeneralProvider } from '../API/general/general';
 import { Customer } from '../../models/customer';
 import { Interval } from '../../models/interval';
-import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
 import * as Enums from '../../app/enums';
 import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
 import { DaySchedule } from '../../models/daySchedule';
+import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
 /*
  Generated class for the OrderProvider provider.
 
@@ -41,8 +41,8 @@ export class BookingProvider {
     ;
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
-    public generalProvider: GeneralProvider, public notificationBadgesProvider: NotificationBadgesProvider,
-    public customerNotificationProvider: CustomerNotificationProvider) {
+    public generalProvider: GeneralProvider,public customerNotificationProvider: CustomerNotificationProvider, 
+    public pushProvider:PushNotificationProvider) {
   }
 
   // find orders by userId, sort by created time
@@ -86,6 +86,59 @@ export class BookingProvider {
   getAllBooks() {
     return this.bookings;
   }
+  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, time) {
+    let now = moment(time, 'YYYY-MM-DD HH:mm');
+    let orders = [];
+    let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
+    let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
+    let status = Enums.bookingStatus.Aceptada;
+    return new Promise<any>((resolve, reject) => {
+      return this.generalProvider.getServerIncremental().then(incremental => {
+        this.generalProvider.getServerTime().then(time => {
+          resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental));
+        });
+      });
+    });
+  }
+
+  addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval) {
+    let now = moment(time, 'YYYY-MM-DD HH:mm');
+    let orders = [];
+    let tableNumber = 0;
+    let tableCapacity = 0;
+    let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
+    let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
+    let createdAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+    if (this.tableBook) {
+      tableNumber = this.tableBook.numberId;
+      tableCapacity = this.tableBook.capacity;
+    }
+    return this.afs.collection<Bookings>('bookings').add({
+      userId: 'Manual Booking',
+      bookingDate: bookingDateHour,
+      bookingHour: bookingHour,
+      bookingNumber: this.randomise(10000, 99999),
+      guestQuantity: Number(guestQuantity),
+      bookingObservations: observations,
+      bookingState: status,
+      updatedAt: interval,
+      createdAt: createdAt,
+      tableNumber: tableNumber,
+      tableCapacity: tableCapacity,
+      store: {
+        id: store.id,
+        name: store.name,
+        city: store.city,
+        address: store.address,
+        hasAvailability: store.hasAvailability,
+        lat: store.lat,
+        long: store.long,
+        photo: store.photo,
+        rating: store.rating
+      },
+      orders: orders
+    });
+  }
 
   getLastUpdated() {
     return this.afs.collection<Bookings>('bookings',
@@ -116,14 +169,19 @@ export class BookingProvider {
     });
   }
 
-  cancelBooking(bookingId, userId) {
+  randomise(min, max) {
+    return Math.floor(Math.random() * (max - min)) + min;
+  }
+  
+  cancelBooking(book, reasons) {
     return this.generalProvider.getServerIncremental().then(time => {
-      return this.afs.doc('bookings/' + bookingId).update({
+      return this.afs.doc('bookings/' + book.id).update({
         bookingState: Enums.bookingStatus.Cancelada,
         updatedAt: time,
       });
     }).then(() => {
-      this.customerNotificationProvider.notifyCustomerBooking(userId);
+      this.pushProvider.sendPush("Su reserva en "+book.store.name+" ha sido cancelada","Su reserva para el "+moment(book.bookingDate).format('DD-MM-YYYY HH:mm')+" ha sido cancelada, el motivo es: "+reasons.reason, book.userId);
+      this.customerNotificationProvider.notifyCustomerBooking(book.userId);
     });
   }
 
@@ -311,6 +369,7 @@ export class BookingProvider {
       if (endTime < startTime) {
         endTime.add(1, 'day');
       }
+      start = day.firstOpen;
       if (day.bookingMaxTime && day.bookingMinTime) {
         bookMaxTime = moment(auxTime + " " + day.bookingMaxTime, "YYYY-MM-DD HH:mm");
         bookStartTime = moment(auxTime + " " + day.bookingMinTime, "YYYY-MM-DD HH:mm");
@@ -320,19 +379,17 @@ export class BookingProvider {
         if(bookMaxTime<endTime){
           endTime = bookMaxTime;
         }
-        start = day.firstOpen;
         if (startTime < bookStartTime) {
           startTime = bookStartTime;
           start = day.bookingMinTime;
         }
       }
       if (!bookStartTime || bookStartTime < endTime) {
-        var maxTime = endTime.subtract(store.openTableMargin, 'minutes');
         var endTimeStay = startTime.add(store.stay, 'minutes');
-        if (endTimeStay > maxTime) {
+        if (endTimeStay > endTime) {
           return "Por favor asegurese que la hora de apertura mas el tiempo de estadia sea menor a la hora de cierre menos el margen de apertura"
         }
-        end = maxTime.format("HH:mm");
+        end = endTime.subtract(store.stay, 'minutes').format("HH:mm");
         if(startTime>moment(auxTime + " " + end, "YYYY-MM-DD HH:mm")){
           nextDayArray =  this.generateIntervalsArray("00:00", end, 15,nextDayArray);
           end = "24:00";
@@ -345,6 +402,7 @@ export class BookingProvider {
         if (endTime < startTime) {
           endTime.add(1, 'day');
         }
+        start = day.secondOpen;
         if (day.bookingMaxTime) {
           bookMaxTime = moment(auxTime + " " + day.bookingMaxTime, "YYYY-MM-DD HH:mm");
           bookStartTime = moment(auxTime + " " + day.bookingMinTime, "YYYY-MM-DD HH:mm");
@@ -354,19 +412,17 @@ export class BookingProvider {
           if(bookMaxTime<endTime){
             endTime = bookMaxTime;
           }
-          start = day.secondOpen;
           if (startTime < bookStartTime) {
             startTime = bookStartTime;
             start = day.bookingMinTime;
           }
         }
         if (!bookMaxTime || bookMaxTime  > startTime) {
-          maxTime = endTime.subtract(store.openTableMargin, 'minutes');
           endTimeStay = startTime.add(store.stay, 'minutes');
-          if (endTimeStay > maxTime) {
+          if (endTimeStay > endTime) {
             return "Por favor asegurese que la segunda hora de apertura mas el tiempo de estadia sea menor a la segunda hora de cierre menos el margen de apertura"
           }
-          end = maxTime.format("HH:mm");
+          end = endTime.subtract(store.stay, 'minutes').format("HH:mm");
           if(startTime>moment(auxTime + " " + end, "YYYY-MM-DD HH:mm")){
             nextDayArray =  this.generateIntervalsArray("00:00", end, 15,nextDayArray);
             end = "24:00";
@@ -387,22 +443,11 @@ export class BookingProvider {
     let dateStartTime = moment(startTime, "HH:mm");
     let dateEndTime = moment(endTime, "HH:mm");
     let currentTime = dateStartTime;
-    if (end < start) {
-      currentTime = moment('00:00', 'HH:mm');
-      this.intervalArray.push({ hour: currentTime.format("HH:mm"), dateBooks: [] });
-      while (dateEndTime.diff(currentTime, 'minutes', true) > intervalLengthMinutes) {
-        let nextTime = currentTime.add(intervalLengthMinutes, "minutes");
-        this.intervalArray.push({ hour: currentTime.format("HH:mm"), dateBooks: [] });
-        currentTime = nextTime;
-      }
-      return this.generateIntervalsArray(startTime, "24:00", intervalLengthMinutes,intervalArray);
-    } else {
+    intervalArray.push({ hour: currentTime.format("HH:mm"), dateBooks: [] });
+    while (dateEndTime.diff(currentTime, 'minutes', true) > intervalLengthMinutes) {
+      let nextTime = currentTime.add(intervalLengthMinutes, "minutes");
       intervalArray.push({ hour: currentTime.format("HH:mm"), dateBooks: [] });
-      while (dateEndTime.diff(currentTime, 'minutes', true) > intervalLengthMinutes) {
-        let nextTime = currentTime.add(intervalLengthMinutes, "minutes");
-        intervalArray.push({ hour: currentTime.format("HH:mm"), dateBooks: [] });
-        currentTime = nextTime;
-      }
+      currentTime = nextTime;
     }
     return intervalArray;
   }
@@ -493,7 +538,7 @@ export class BookingProvider {
   }
 
   checkChangedIntervals(old, resto) {
-    return (resto.open24Hours != old.open24Hours) || (resto.disableBookings != old.disableBookings) || (resto.bookingMinTime != old.bookingMinTime) || (resto.bookingMaxTime != old.bookingMaxTime) || (resto.secondShift != old.secondShift) || (resto.secondShift && resto.secondOpen != old.secondOpen)
+    return (resto.open!= old.open) || (resto.open24Hours != old.open24Hours) || (resto.disableBookings != old.disableBookings) || (resto.bookingMinTime != old.bookingMinTime) || (resto.bookingMaxTime != old.bookingMaxTime) || (resto.secondShift != old.secondShift) || (resto.secondShift && resto.secondOpen != old.secondOpen)
       || (resto.secondShift && resto.secondCloses != old.secondCloses) || (resto.firstOpen != old.firstOpen) || (resto.firstCloses != old.firstCloses);
   }
 

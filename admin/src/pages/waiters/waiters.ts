@@ -1,12 +1,11 @@
 import { RegisterPage } from './../register/register';
 import { Component } from '@angular/core';
-import { NavController, LoadingController, MenuController, Events } from 'ionic-angular';
+import { NavController, MenuController, Events } from 'ionic-angular';
 import { Store } from "../../models/store";
 import { StoreProvider } from "../../providers/store/store";
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import Swal from 'sweetalert2';
-import { SettingProvider } from '../../providers/setting/setting';
 
 
 @Component({
@@ -23,8 +22,7 @@ export class WaitersPage {
   pinMenu: boolean;
 
   constructor(public nav: NavController, public storeProvider: StoreProvider,
-    public loading: LoadingController, public userProvider: UserProvider, public settingsProvider: SettingProvider,
-    public menu: MenuController, public events: Events) {
+    public userProvider: UserProvider, public menu: MenuController, public events: Events) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

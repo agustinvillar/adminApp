@@ -1,11 +1,9 @@
-import { AngularFirestore } from 'angularfire2/firestore';
-import { OrderProvider } from './../../providers/order/order';
 import { ErrorLog } from './../../models/errorlog';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Payment } from './../../models/payment';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
-import { NavController, NavParams, MenuController, Events } from 'ionic-angular';
+import { MenuController, Events } from 'ionic-angular';
 import Swal from 'sweetalert2'
 import moment from 'moment';
 import { UserProvider } from '../../providers/user/user';
@@ -27,10 +25,9 @@ export class RefundsPage {
   pinMenu: boolean;
   store: Store;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, private paymentProvider: PaymentProvider,
+  constructor(private paymentProvider: PaymentProvider,
     private loading: LoadingProvider, private menu: MenuController,public events:Events, public userProvider:UserProvider,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider,
-    private orderProvider : OrderProvider, private afs : AngularFirestore) {
+    public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider) {
       
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
