@@ -1,5 +1,5 @@
 <ion-split-pane [when]="user && user.pinMenu">
-  <ion-menu side ="start" name = "menu" [content]="content" *ngIf="user">
+  <ion-menu side ="start" name = "menu" [content]="content" *ngIf="user" swipeEnabled="false">
     <ion-navbar color="primary" style="position: fixed;">
 
       <ion-title *ngIf="user && !user.activeSound && user.pinMenu">Menoo      
