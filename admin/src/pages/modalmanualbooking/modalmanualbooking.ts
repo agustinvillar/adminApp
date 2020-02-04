@@ -61,7 +61,9 @@ export class ModalmanualbookingPage {
     let now = moment(moment(), 'YYYY-MM-DD HH:mm');
     let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
     this.myDate = currentTime;
-    this.isOpen = this.bookingProvider.storeIsOpen(this.store);
+    let open = this.commonCodeProvider.storeIsOpen(this.store,currentTime);
+    this.isOpen = open.status
+    this.openText = open.text;
 
     // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
     this.displayedDate = "";
