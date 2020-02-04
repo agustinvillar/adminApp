@@ -400,7 +400,7 @@ export class BookingProvider {
     let dateEndTime = moment(endTime, "HH:mm");
     let currentTime = dateStartTime;
     intervalArray.push({ hour: currentTime.format("HH:mm"), dateBooks: [] });
-    while (dateEndTime.diff(currentTime, 'minutes', true) > intervalLengthMinutes) {
+    while (dateEndTime.diff(currentTime, 'minutes', true) >= intervalLengthMinutes) {
       let nextTime = currentTime.add(intervalLengthMinutes, "minutes");
       intervalArray.push({ hour: currentTime.format("HH:mm"), dateBooks: [] });
       currentTime = nextTime;
