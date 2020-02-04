@@ -8,6 +8,7 @@ import { NotificationBadgesProvider } from '../../providers/notificationBadges/n
 import { ModalmanualbookingPage } from '../modalmanualbooking/modalmanualbooking';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 import * as Enums from '../../app/enums';
 
 /*
@@ -33,7 +34,8 @@ export class BookingPage {
     public actionSheetCtrl: ActionSheetController,
     public events: Events, public userProvider:UserProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController,
-    private loading : LoadingProvider) {
+    private loading : LoadingProvider, private orientation: ScreenOrientation) {
+      orientation.lock(orientation.ORIENTATIONS.LANDSCAPE);
     // get data from firebase
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {

@@ -39,7 +39,7 @@
        </ion-title>
     </ion-navbar>
           <!-- User profile -->
-          <div text-left padding class="menu-left" style="position: fixed; margin-top: 15%;">
+          <div text-left padding class="menu-left" style="position: fixed; margin-top: 15%; margin-bottom: 30% !important;">
             <a menuClose>
               <!-- <img class="profile-picture" src="{{ user.photoUrl }}"> -->
               <h1 *ngIf="user.isSuperUser == false" color="primary" >{{ user.storeName }}</h1>
@@ -48,7 +48,7 @@
               <h5 color="dark">{{ user.name }}</h5>
             </a>
           </div>
-    <ion-content class="menu-left" overflow-scroll="true" style="margin-top:42%; height: 70%;">
+    <ion-content class="menu-left" overflow-scroll="true" style="margin-top:60%; height: 70%;">
 
       <ion-list class="list-full-border">
         <button ion-item menuClose *ngFor="let page of pages" (click)="openPage(page)">

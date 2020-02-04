@@ -44,6 +44,7 @@ import moment from 'moment';
 import { Bookings } from '../models/bookings';
 import { TakeAwayOpening } from '../models/takeAwayOpening';
 import { BatchesProvider } from '../providers/batches/batches';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 // end import pages
 
 @Component({
@@ -191,7 +192,7 @@ export class MyApp {
     public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider,
     public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider, public toastCtrl: ToastController,
-    public menu: MenuController, public batchesProvider: BatchesProvider
+    public menu: MenuController, public batchesProvider: BatchesProvider, private orientation: ScreenOrientation
   ) {
 
     this.mainmenus = [
@@ -242,6 +243,7 @@ export class MyApp {
     ];
     platform.ready().then(() => {
 
+      orientation.lock(orientation.ORIENTATIONS.LANDSCAPE);
 
       this.firstLoad = true;
       statusBar.styleDefault();

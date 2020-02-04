@@ -24,6 +24,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import * as Enums from '../../app/enums';
 import { LogProvider } from '../../providers/log/log';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 @Component({
   selector: 'page-restoActivity',
@@ -76,8 +77,9 @@ export class RestoActivityPage {
     public orderProvider: OrderProvider,
     public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
     public menu: MenuController, public notificationBadgesProvider: NotificationBadgesProvider,
-    private paymentProvider: PaymentProvider, public logProvider:LogProvider) {
-
+    private paymentProvider: PaymentProvider, public logProvider:LogProvider,
+    private orientation: ScreenOrientation) {
+      orientation.lock(orientation.ORIENTATIONS.LANDSCAPE);
     this.toast = this.toastCtrl.create({
       message: 'Cambios Guardados!',
       duration: 3000,
