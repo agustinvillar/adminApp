@@ -71,7 +71,7 @@ export class StoreProvider {
   init(storeId, isSuperUser) {
     return this.afs.firestore.doc('stores/' + storeId).get().then(storeSnap => {
       if (storeSnap.exists) {
-        let store:any = storeSnap;
+        let store:any = storeSnap.data();
         store.id = storeId;
         this.setCurrent(store);
         this.events.publish('GotStore', store);

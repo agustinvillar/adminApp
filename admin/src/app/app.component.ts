@@ -250,6 +250,21 @@ export class MyApp {
         // if user logged in
         if (authData) {
           userProvider.initProviders(authData);
+            this.events.subscribe("LogOut", res=>{
+          Swal({
+            type: 'error',
+            title: "Error",
+            html: "El restaurante asociado a esta cuenta ya no existe"+
+              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+            showCancelButton: false,
+            showConfirmButton: false,
+          });
+          let btn3 = document.getElementById("btnGiveOptionsAccept");
+          btn3.addEventListener("click", (e: Event) => {
+            Swal.close();
+            this.logout();
+          });
+        });
         } else {
           this.nav.setRoot(LoginPage);
         }
