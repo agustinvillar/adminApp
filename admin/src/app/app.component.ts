@@ -184,6 +184,7 @@ export class MyApp {
 
   //public store: Store;
   public pages = [];
+  public platform: any;
 
   constructor(platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public events: Events,
     public afAuth: AngularFireAuth, public userProvider: UserProvider,
@@ -193,6 +194,7 @@ export class MyApp {
     public settingsProvider: SettingProvider, public toastCtrl: ToastController,
     public menu: MenuController, public batchesProvider: BatchesProvider
   ) {
+    this.platform = platform;
 
     this.mainmenus = [
       {

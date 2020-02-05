@@ -3,7 +3,7 @@
     <ion-navbar color="primary" style="position: fixed;">
 
       <ion-title *ngIf="user && !user.activeSound && user.pinMenu">Menoo      
-         <button ion-button class="borderlessButton menuIcons" tooltip="Ocultar menu" positionV="bottom" event="hover" arrow>
+         <button ion-button class="borderlessButton menuIcons" tooltip="Ocultar menu" *ngIf="platform.is('mobile') == false" positionV="bottom" event="hover" arrow>
             <ion-icon color="white" name="arrow-back" (click)="pinMenu(false)"></ion-icon>
         </button>
         <button ion-button class="borderlessButton menuIcons" tooltip="Activar sonido" positionV="bottom" event="hover" arrow>
@@ -12,7 +12,7 @@
       </ion-title>
 
       <ion-title *ngIf="user && user.activeSound && user.pinMenu">Menoo  
-          <button ion-button class="borderlessButton menuIcons"class="borderlessButton menuIcons" tooltip="Ocultar menu" positionV="bottom" event="hover" arrow>
+          <button ion-button class="borderlessButton menuIcons"class="borderlessButton menuIcons" *ngIf="platform.is('mobile') == false" tooltip="Ocultar menu" positionV="bottom" event="hover" arrow>
               <ion-icon color="white" name="arrow-back" (click)="pinMenu(false)"></ion-icon>
          </button>
          <button ion-button class="borderlessButton menuIcons" tooltip="Desactivar sonido" positionV="bottom" event="hover" arrow>
@@ -21,7 +21,7 @@
        </ion-title>
 
        <ion-title *ngIf="user && !user.activeSound && !user.pinMenu">Menoo  
-          <button ion-button class="borderlessButton menuIcons" tooltip="Anclar menu" positionV="bottom" event="hover" arrow>
+          <button ion-button class="borderlessButton menuIcons" tooltip="Anclar menu" *ngIf="platform.is('mobile') == false" positionV="bottom" event="hover" arrow>
             <ion-icon color="white" name="arrow-forward" (click)="pinMenu(true)"> </ion-icon>
          </button>
          <button ion-button class="borderlessButton menuIcons" tooltip="Activar sonido" positionV="bottom" event="hover" arrow>
@@ -30,7 +30,7 @@
        </ion-title>
 
        <ion-title *ngIf="user && user.activeSound && !user.pinMenu">Menoo  
-          <button ion-button class="borderlessButton menuIcons" tooltip="Anclar menu" positionV="bottom" event="hover" arrow>
+          <button ion-button class="borderlessButton menuIcons" tooltip="Anclar menu" *ngIf="platform.is('mobile') == false" positionV="bottom" event="hover" arrow>
               <ion-icon color="white" name="arrow-forward" (click)="pinMenu(true)"></ion-icon>
          </button>
          <button ion-button class="borderlessButton menuIcons" tooltip="Desactivar sonido" positionV="bottom" event="hover" arrow>
