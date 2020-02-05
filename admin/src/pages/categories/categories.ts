@@ -10,6 +10,7 @@ import { CategoryStore } from "../../models/categoryStore";
 import { NewCategory } from "../../models/newCategory";
 import { UserProvider } from '../../providers/user/user';
 import { CategoryProvider } from '../../providers/category/category';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 /*
   Generated class for the LoginPage page.
@@ -31,7 +32,9 @@ export class CategoriesPage {
     public newCategoryProvider: NewCategoryProvider,
     public itemProvider: ItemProvider,
     public storeProvider: StoreProvider, public menu: MenuController, public events:Events,
-    public userProvider:UserProvider, public categoryProvider: CategoryProvider) {
+    public userProvider:UserProvider, public categoryProvider: CategoryProvider,
+    private orientation: ScreenOrientation) {
+      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

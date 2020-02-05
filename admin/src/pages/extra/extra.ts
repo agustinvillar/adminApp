@@ -7,6 +7,7 @@ import { Store } from "../../models/store";
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 /*
   Generated class for the LoginPage page.
@@ -35,7 +36,9 @@ export class ExtraPage {
 
   constructor(public extraProvider: ExtraProvider,
     public storeProvider: StoreProvider,
-    public menu: MenuController, public events: Events, public userProvider:UserProvider) {
+    public menu: MenuController, public events: Events, public userProvider:UserProvider,
+    private orientation: ScreenOrientation) {
+      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

@@ -6,6 +6,7 @@ import { Store } from '../../models/store';
 import { Promotions } from '../../models/promotions';
 import moment from 'moment';
 import { UserProvider } from '../../providers/user/user';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 
 /**
@@ -25,7 +26,9 @@ export class PromotionsPage {
   pinMenu: boolean;
 
   constructor(public storeProvider: StoreProvider, public nav: NavController, public actionSheetCtrl: ActionSheetController,
-    public menu: MenuController, public events:Events, public userProvider:UserProvider) {
+    public menu: MenuController, public events:Events, public userProvider:UserProvider,
+    private orientation: ScreenOrientation) {
+      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

@@ -11,6 +11,7 @@ import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import * as Enums from '../../app/enums';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 
 @Component({
@@ -47,7 +48,8 @@ export class PromotionsdetailPage {
   constructor(public navParams: NavParams,
     public nav: NavController, public formBuilder: FormBuilder, public storeProvider: StoreProvider,
     public modalCtrl: ModalController, public events: Events,
-    public userProvider: UserProvider) {
+    public userProvider: UserProvider, private orientation: ScreenOrientation) {
+      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

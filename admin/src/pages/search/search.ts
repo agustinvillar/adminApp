@@ -11,6 +11,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import moment from 'moment';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 import { ErrorLog } from '../../models/errorlog';
 
 @Component({
@@ -40,7 +41,8 @@ export class SearchPage {
   constructor(public tableMovementsProvider: TableMovementsProvider,
     public events: Events, public modalCtrl: ModalController, public menu: MenuController,
     public userProvider:UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
-    public storeProvider: StoreProvider) {
+    public storeProvider: StoreProvider, private orientation: ScreenOrientation) {
+      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

@@ -8,6 +8,7 @@ import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity
 import { OrderPage } from '../order/order';
 import { TableOpening } from '../../models/tableOpening';
 import { UserProvider } from '../../providers/user/user';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 /**
  * Generated class for the PreviewRestoModalPage page.
@@ -29,7 +30,8 @@ export class PendingTablesPage {
   constructor(public navCtrl: NavController,
     public storeProvider: StoreProvider, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController, public events: Events, public menu: MenuController,
-    public userProvider:UserProvider) {
+    public userProvider:UserProvider, private orientation: ScreenOrientation) {
+      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

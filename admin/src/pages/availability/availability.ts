@@ -9,6 +9,7 @@ import { ModalreasonsPage } from '../modalreasons/modalreasons';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 /*
   Generated class for the LoginPage page.
 
@@ -36,7 +37,8 @@ export class AvailabilityPage {
     public toastCtrl: ToastController, public modalCtrl: ModalController,
     public bookingProvider: BookingProvider,
     public events: Events, public loadingCtrl: LoadingController, private userProvider: UserProvider,
-    public menu: MenuController, public commonCodeProvider: CommonCodeProvider) {
+    public menu: MenuController, public commonCodeProvider: CommonCodeProvider, private orientation: ScreenOrientation) {
+      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
     // get data from firebase
 
     this.events.subscribe("pinUnPin", value => {

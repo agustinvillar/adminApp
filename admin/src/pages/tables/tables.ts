@@ -7,6 +7,7 @@ import { TablesDetailPage } from "../tablesDetail/tablesDetail";
 import { PopoverController } from 'ionic-angular';
 import { TablepopoverPage } from '../tablepopover/tablepopover';
 import { UserProvider } from '../../providers/user/user';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 /*
   Generated class for the LoginPage page.
@@ -28,7 +29,8 @@ export class TablesPage {
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public storeProvider: StoreProvider, public popoverCtrl: PopoverController,
     public menu: MenuController,
-    public events: Events, public userProvider: UserProvider) {
+    public events: Events, public userProvider: UserProvider, private orientation: ScreenOrientation) {
+      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
