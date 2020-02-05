@@ -545,12 +545,12 @@ export class StoreProvider {
           }
           if (hourEnd < hourStart) {
             if (intervalTom && interval[interval.length - 1].hour == "23:45" && intervalTom[0].hour == "00:00") {
-              res2 = this.getCancelIntervals(intervalTom, tomorroDateOnly, '00:00', hourEnd, store, guestQuantity,dayOFweek-1)
+              res2 = this.getCancelIntervals(intervalTom, tomorroDateOnly, '00:00', hourEnd, store, guestQuantity)
               hourEnd = '24:00';
             }
           }
           if (interval) {
-            let res = this.getCancelIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity,dayOFweek-1);
+            let res = this.getCancelIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity);
             store.intervalsArray[dayOFweek - 1].day = JSON.parse(JSON.stringify(res));
             if (res2) {
               store.intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res2));
