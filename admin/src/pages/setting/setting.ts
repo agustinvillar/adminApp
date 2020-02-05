@@ -34,7 +34,6 @@ declare var google: any;
 export class SettingPage {
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
   jsonData: any;
-  stay: number = 15;
   restaurant: Store;
   prevResto: Store;
   isSuper: boolean;
@@ -96,6 +95,9 @@ export class SettingPage {
     }
     if (!this.restaurant.allowNotifications) {
       this.restaurant.allowNotifications = false;
+    }
+    if (this.restaurant.stay == null || this.restaurant.stay == undefined){
+      this.restaurant.stay = 15;
     }
     this.notificationChange = this.restaurant.allowNotifications;
     this.settingsForm = formBuilder.group({

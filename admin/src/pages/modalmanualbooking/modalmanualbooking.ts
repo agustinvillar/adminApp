@@ -56,7 +56,7 @@ export class ModalmanualbookingPage {
     public bookingProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
     public storeProvider: StoreProvider, public viewCtrl: ViewController, 
     public formBuilder: FormBuilder, private generalProvider: GeneralProvider,
-    public alertCtrl: AlertController, public commonCodeProvider: CommonCodeProvider) {
+    public alertCtrl: AlertController, private commonCodeProvider: CommonCodeProvider) {
 
     this.store = storeProvider.getCurrent();
     let now = moment(moment(), 'YYYY-MM-DD HH:mm');
