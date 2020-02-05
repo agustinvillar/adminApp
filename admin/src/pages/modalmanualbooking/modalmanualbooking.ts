@@ -8,6 +8,7 @@ import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 /**
  * Generated class for the ModalmanualbookingPage page.
  *
@@ -55,7 +56,7 @@ export class ModalmanualbookingPage {
     public bookingProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
     public storeProvider: StoreProvider, public viewCtrl: ViewController, 
     public formBuilder: FormBuilder, private generalProvider: GeneralProvider,
-    public alertCtrl: AlertController) {
+    public alertCtrl: AlertController, private commonCodeProvider: CommonCodeProvider) {
 
     this.store = storeProvider.getCurrent();
     let now = moment(moment(), 'YYYY-MM-DD HH:mm');
