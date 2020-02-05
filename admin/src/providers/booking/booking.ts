@@ -310,6 +310,10 @@ export class BookingProvider {
     } else {
       endTime = moment(auxTime + " " + day.firstCloses, "YYYY-MM-DD HH:mm");
       startTime = moment(auxTime + " " + day.firstOpen, "YYYY-MM-DD HH:mm");
+                let withStoreStay = moment(auxTime + " " + day.firstCloses, "YYYY-MM-DD HH:mm").subtract(store.stay, 'minutes');
+          if(withStoreStay<endTime){
+            endTime = withStoreStay;
+          }
       if (endTime < startTime) {
         endTime.add(1, 'day');
       }
@@ -322,10 +326,7 @@ export class BookingProvider {
         }
         if(bookMaxTime<endTime){
           endTime = bookMaxTime;
-          let withStoreStay = moment(auxTime + " " + day.firstCloses, "YYYY-MM-DD HH:mm").subtract(store.stay, 'minutes');
-          if(withStoreStay<endTime){
-            endTime = withStoreStay;
-          }
+
         }else{
           endTime.subtract(store.stay, 'minutes')
         }
@@ -349,9 +350,14 @@ export class BookingProvider {
       if (day.secondShift) {
         endTime = moment(auxTime + " " + day.secondCloses, "YYYY-MM-DD HH:mm");
         startTime = moment(auxTime + " " + day.secondOpen, "YYYY-MM-DD HH:mm");
+                 let withStoreStay = moment(auxTime + " " + day.secondCloses, "YYYY-MM-DD HH:mm").subtract(store.stay, 'minutes');
+            if(withStoreStay<endTime){
+              endTime = withStoreStay;
+            }
         if (endTime < startTime) {
           endTime.add(1, 'day');
         }
+
         start = day.secondOpen;
         if (day.bookingMaxTime) {
           bookMaxTime = moment(auxTime + " " + day.bookingMaxTime, "YYYY-MM-DD HH:mm");
@@ -361,10 +367,7 @@ export class BookingProvider {
           }
           if(bookMaxTime<endTime){
             endTime = bookMaxTime;
-            let withStoreStay = moment(auxTime + " " + day.secondCloses, "YYYY-MM-DD HH:mm").subtract(store.stay, 'minutes');
-            if(withStoreStay<endTime){
-              endTime = withStoreStay;
-            }
+           
           }else{
             endTime.subtract(store.stay, 'minutes');
           }
@@ -376,7 +379,7 @@ export class BookingProvider {
         if (!bookMaxTime || bookMaxTime  > startTime) {
           endTimeStay = startTime.add(store.stay, 'minutes');
           if (endTimeStay > endTime) {
-            return "Por favor asegurese que la segunda hora de apertura mas el tiempo de estadia sea menor a la segunda hora de cierre menos el margen de apertura"
+            return "Por favor asegurese que la segunda hora de apertura del "+day.name+" mas el tiempo de estadia sea menor a la segunda hora de cierre menos el margen de apertura"
           }
           end = endTime.format("HH:mm");
           if(startTime>moment(auxTime + " " + end, "YYYY-MM-DD HH:mm")){

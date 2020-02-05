@@ -296,7 +296,7 @@ export class CommonCodeProvider {
             let secondCloses = moment(now + ' ' + day.secondCloses, 'YYYY-MM-DD HH:mm');
 
             if (secondOpen > secondCloses) {
-              secondOpen.add(1, 'day');
+              secondCloses.add(1, 'day');
             }
             if (secondOpen < firstCloses) {
               throw "El segundo horario de apertura para el "+ day.name +" no puede estar antes del primer horario de cierre"
