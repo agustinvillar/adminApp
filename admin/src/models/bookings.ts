@@ -4,8 +4,6 @@ import { Order } from "./order";
 export class Bookings {
   id?: string;
   userId: string;
-  tableNumber?: number;
-  tableCapacity?:number;
   userEmail?: string;
   guestQuantity: number;
   bookingDate: string;

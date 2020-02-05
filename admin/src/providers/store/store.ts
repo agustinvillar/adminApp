@@ -69,12 +69,19 @@ export class StoreProvider {
   }
 
   init(storeId, isSuperUser) {
-    this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
-      store.id = storeId;
-      this.setCurrent(store);
-      this.events.publish('GotStore', store);
-      this.tableSubject.next(store.tables);
-      this.storeSubject.next(store);
+    return this.afs.firestore.doc('stores/' + storeId).get().then(storeSnap => {
+      if (storeSnap.exists) {
+        let store:any = storeSnap.data();
+        store.id = storeId;
+        this.setCurrent(store);
+        this.events.publish('GotStore', store);
+        this.tableSubject.next(store.tables);
+        this.storeSubject.next(store);
+      }else{
+        if(!isSuperUser){
+          this.events.publish('LogOut', 'El restaurante asociado al usuario no existe');
+        }
+      }
     });
   }
 
@@ -676,7 +683,7 @@ export class StoreProvider {
 
   evaluateSpecificBooking(bookDate, book, resto, reasons) {
     return new Promise<any>((resolve, reject) => {
-      let date =  moment(book.bookingDate);
+      let date = moment(book.bookingDate);
       let bookDateSimple = moment(book.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
       let bookDayNum = moment(book.bookingDate, 'YYYY-MM-DD').day();
       let today = moment(moment(), 'YYYY-MM-DD').format('YYYY-MM-DD');
@@ -710,7 +717,7 @@ export class StoreProvider {
                 if (flag && !res2) {
                   evaluateIsClosedDay = true;
                 }
-              }else{
+              } else {
                 evaluateIsClosedDay = true;
               }
             }

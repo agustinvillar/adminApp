@@ -250,6 +250,21 @@ export class MyApp {
         // if user logged in
         if (authData) {
           userProvider.initProviders(authData);
+            this.events.subscribe("LogOut", res=>{
+          Swal({
+            type: 'error',
+            title: "Error",
+            html: "El restaurante asociado a esta cuenta ya no existe"+
+              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+            showCancelButton: false,
+            showConfirmButton: false,
+          });
+          let btn3 = document.getElementById("btnGiveOptionsAccept");
+          btn3.addEventListener("click", (e: Event) => {
+            Swal.close();
+            this.logout();
+          });
+        });
         } else {
           this.nav.setRoot(LoginPage);
         }
@@ -266,9 +281,23 @@ export class MyApp {
         this.checkIfUserAllowsNotifications();
       })
 
-
       // listen for auth change
       userProvider.authenticated.subscribe(user => {
+        this.events.subscribe("LogOut", res=>{
+          Swal({
+            type: 'error',
+            title: "Error",
+            html: "El restaurante asociado a esta cuenta ya no existe"+
+              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+            showCancelButton: false,
+            showConfirmButton: false,
+          });
+          let btn3 = document.getElementById("btnGiveOptionsAccept");
+          btn3.addEventListener("click", (e: Event) => {
+            Swal.close();
+            this.logout();
+          });
+        });
         if (user == AUTH_ERROR_NO_PERMISSION) {
           Swal({
             type: 'error',
@@ -535,7 +564,6 @@ export class MyApp {
   // logout
   logout() {
     this.userProvider.logout();
-
     this.nav.setRoot(LoginPage);
     window.location.reload();
   }
@@ -546,5 +574,20 @@ export class MyApp {
   pinMenu(value) {
     this.user.pinMenu = value;
     this.userProvider.pinUnPinMenu(value);
+  }
+
+  errorSwal(title, msg){
+    Swal({
+      type: 'error',
+      title: title,
+      html: msg +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
   }
 }

@@ -123,8 +123,6 @@ export class BookingProvider {
       bookingState: status,
       updatedAt: interval,
       createdAt: createdAt,
-      tableNumber: tableNumber,
-      tableCapacity: tableCapacity,
       store: {
         id: store.id,
         name: store.name,
