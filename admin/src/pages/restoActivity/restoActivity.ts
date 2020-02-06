@@ -49,6 +49,7 @@ export class RestoActivityPage {
   resValue: number;
   firstInit: boolean = false;
   loadingOrders: boolean;
+  allBadges: any;
   selectedOrderArray: Array<Order>;
   closedDay: boolean;
   searchingData: boolean;
@@ -79,6 +80,9 @@ export class RestoActivityPage {
     public menu: MenuController, public notificationBadgesProvider: NotificationBadgesProvider,
     private paymentProvider: PaymentProvider, public logProvider:LogProvider,
     private orientation: ScreenOrientation) {
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
       orientation.lock(orientation.ORIENTATIONS.LANDSCAPE);
     this.toast = this.toastCtrl.create({
       message: 'Cambios Guardados!',

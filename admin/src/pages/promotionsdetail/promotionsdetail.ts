@@ -44,12 +44,16 @@ export class PromotionsdetailPage {
   promotions: Array<Promotions>
   store: Store;
   pinMenu: boolean;
+  allBadges: any;
 
   constructor(public navParams: NavParams,
     public nav: NavController, public formBuilder: FormBuilder, public storeProvider: StoreProvider,
     public modalCtrl: ModalController, public events: Events,
     public userProvider: UserProvider, private orientation: ScreenOrientation) {
       orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

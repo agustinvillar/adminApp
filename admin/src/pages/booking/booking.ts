@@ -29,6 +29,7 @@ export class BookingPage {
   badgeCanc: number = 0;
   tableCollectionFamily: Array<TableOpeningFamily>;
   pinMenu:boolean;
+  allBadges: any;
 
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
     public actionSheetCtrl: ActionSheetController,
@@ -36,6 +37,9 @@ export class BookingPage {
     public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController,
     private loading : LoadingProvider, private orientation: ScreenOrientation) {
       orientation.lock(orientation.ORIENTATIONS.LANDSCAPE);
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
     // get data from firebase
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {

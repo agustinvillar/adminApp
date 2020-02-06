@@ -22,6 +22,7 @@ import { ScreenOrientation } from '@ionic-native/screen-orientation'
 })
 export class AvailabilityPage {
   resto: Store;
+  allBadges: any;
   dateMulti: string[];
   dateMultiInitial: string[];
   type: 'string'; // 'string' | 'js-date' | 'moment' | 'time' | 'object'
@@ -39,6 +40,9 @@ export class AvailabilityPage {
     public events: Events, public loadingCtrl: LoadingController, private userProvider: UserProvider,
     public menu: MenuController, public commonCodeProvider: CommonCodeProvider, private orientation: ScreenOrientation) {
       orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
     // get data from firebase
 
     this.events.subscribe("pinUnPin", value => {
