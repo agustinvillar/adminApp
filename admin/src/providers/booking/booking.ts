@@ -334,7 +334,7 @@ export class BookingProvider {
           start = day.bookingMinTime;
         }
       }
-      start = bookStartTime.format("HH:mm");
+      start = startTime.format("HH:mm");
       end = endTime.format("HH:mm");
       if (!bookStartTime || bookStartTime < endTime) {
         var endTimeStay = startTime.add(store.stay, 'minutes');
@@ -376,7 +376,7 @@ export class BookingProvider {
             start = day.bookingMinTime;
           }
         }
-        start = bookStartTime.format("HH:mm");
+        start = startTime.format("HH:mm");
         end = endTime.format("HH:mm");
         if (!bookMaxTime || bookMaxTime > startTime) {
           endTimeStay = startTime.add(store.stay, 'minutes');
