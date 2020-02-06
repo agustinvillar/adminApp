@@ -469,7 +469,7 @@ export class SettingPage {
     if (!controls.disableBookings.value) {
       for (let day of this.restaurant.daysSchedule) {
         oneDayOpen = oneDayOpen || day.open;
-        if (!doIhaveBaseBookingQty && day.open && (!day.tableOfFourQty && !day.tableOfTwoQty)) {
+        if (!doIhaveBaseBookingQty && day.open && ((!day.tableOfFourQty && !day.tableOfTwoQty)||(day.tableOfFourQty==0 && day.tableOfTwoQty==0))) {
           throw "Si no especifica una cantidad general de mesas disponibles para reservas, debe especificar cantidades puntuales para cada dia con reservas habilitadas."
         }
       }
