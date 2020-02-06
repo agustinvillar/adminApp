@@ -741,62 +741,58 @@ export class StoreProvider {
   }
 
   searchInIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty, pos) {
-    if (Number(store.bookingQty) - qty >= 0) {
-      let startInterval;
-      //makes sure the algorithm found the time
+    let startInterval;
+    //makes sure the algorithm found the time
 
-      startInterval = false;
-      let length = intervalsArray.length;
-      let qtyTwo = 0;
-      let qtyFour = 0;
-      let storeTableOfTwo;
-      let storeTableOfFour;
-      for (let i = 0; i < length; i++) {
-        if ((intervalsArray[i].hour >= hourStart && intervalsArray[i].hour < hourEnd && hourEnd > hourStart) || (intervalsArray[i].hour >= hourStart && hourEnd < hourStart)) {
-          startInterval = true;
-          if (qty > 2) {
-            if (qty == 3) {
-              qtyFour = 1;
-            } else {
-              qtyFour = qty / 4;
-              qtyTwo = qty % 4;
-            }
+    startInterval = false;
+    let length = intervalsArray.length;
+    let qtyTwo = 0;
+    let qtyFour = 0;
+    let storeTableOfTwo;
+    let storeTableOfFour;
+    for (let i = 0; i < length; i++) {
+      if ((intervalsArray[i].hour >= hourStart && intervalsArray[i].hour < hourEnd && hourEnd > hourStart) || (intervalsArray[i].hour >= hourStart && hourEnd < hourStart)) {
+        startInterval = true;
+        if (qty > 2) {
+          if (qty == 3) {
+            qtyFour = 1;
           } else {
-            qtyTwo = 1;
+            qtyFour = qty / 4;
+            qtyTwo = qty % 4;
           }
-          if (store.daysSchedule[pos].tableOfTwoQty) {
-            storeTableOfTwo = Number(store.daysSchedule[pos].tableOfTwoQty);
-          } else {
-            storeTableOfTwo = store.tableOfTwoQty;
-          }
-          if (store.daysSchedule[pos].tableOfFourQty) {
-            storeTableOfFour = Number(store.daysSchedule[pos].tableOfFourQty);
-          } else {
-            storeTableOfFour = store.tableOfFourQty;
-          }
-          if (intervalsArray[i].dateBooks && intervalsArray[i].dateBooks.length > 0) {
-            if (!this.checkDatesOfDateBooks(storeTableOfTwo, storeTableOfFour, intervalsArray[i].dateBooks, dateToCheck, qtyTwo, qtyFour)) {
-              return false;
-            }
-          } else {
-            intervalsArray[i].dateBooks = [];
-            intervalsArray[i].dateBooks.push({ date: dateToCheck, qtyTwo: storeTableOfTwo - qtyTwo, qtyFour: storeTableOfFour - qtyFour })
-          }
-          //if the for loop continues but already checked all my hours and found them, return array
-        } else if (startInterval && intervalsArray[i].hour >= hourEnd && hourEnd > hourStart) {
-          return intervalsArray;
+        } else {
+          qtyTwo = 1;
         }
-      }
-      //if the algorithm found the time once and the loop ended without toruble, it returns the arrray
-      if (startInterval) {
+        if (store.daysSchedule[pos].tableOfTwoQty) {
+          storeTableOfTwo = Number(store.daysSchedule[pos].tableOfTwoQty);
+        } else {
+          storeTableOfTwo = store.tableOfTwoQty;
+        }
+        if (store.daysSchedule[pos].tableOfFourQty) {
+          storeTableOfFour = Number(store.daysSchedule[pos].tableOfFourQty);
+        } else {
+          storeTableOfFour = store.tableOfFourQty;
+        }
+        if (intervalsArray[i].dateBooks && intervalsArray[i].dateBooks.length > 0) {
+          if (!this.checkDatesOfDateBooks(storeTableOfTwo, storeTableOfFour, intervalsArray[i].dateBooks, dateToCheck, qtyTwo, qtyFour)) {
+            return false;
+          }
+        } else {
+          intervalsArray[i].dateBooks = [];
+          intervalsArray[i].dateBooks.push({ date: dateToCheck, qtyTwo: storeTableOfTwo - qtyTwo, qtyFour: storeTableOfFour - qtyFour })
+        }
+        //if the for loop continues but already checked all my hours and found them, return array
+      } else if (startInterval && intervalsArray[i].hour >= hourEnd && hourEnd > hourStart) {
         return intervalsArray;
-      } else {
-        return false;
       }
+    }
+    //if the algorithm found the time once and the loop ended without toruble, it returns the arrray
+    if (startInterval) {
+      return intervalsArray;
     } else {
       return false;
     }
-  }
+}
 
   getCancelIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty) {
     let qtyTwo;
