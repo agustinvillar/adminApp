@@ -739,7 +739,11 @@ export class StoreProvider {
           }
         } else {
           intervalsArray[i].dateBooks = [];
-          intervalsArray[i].dateBooks.push({ date: dateToCheck, qtyTwo: storeTableOfTwo - qtyTwo, qtyFour: storeTableOfFour - qtyFour })
+          if(storeTableOfTwo - qtyTwo>=0 && storeTableOfFour - qtyFour>=0){
+            intervalsArray[i].dateBooks.push({ date: dateToCheck, qtyTwo: storeTableOfTwo - qtyTwo, qtyFour: storeTableOfFour - qtyFour })
+          }else{
+            return false;
+          }
         }
         //if the for loop continues but already checked all my hours and found them, return array
       } else if (startInterval && intervalsArray[i].hour >= hourEnd && hourEnd > hourStart) {
