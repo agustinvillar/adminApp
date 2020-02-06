@@ -499,14 +499,14 @@ export class BookingProvider {
 
   checkChangedIntervals(old, resto) {
     return (resto.open != old.open) || (resto.open24Hours != old.open24Hours) || (resto.disableBookings != old.disableBookings) || (resto.bookingMinTime != old.bookingMinTime) || (resto.bookingMaxTime != old.bookingMaxTime) || (resto.secondShift != old.secondShift) || (resto.secondShift && resto.secondOpen != old.secondOpen)
-      || (resto.secondShift && resto.secondCloses != old.secondCloses) || (resto.firstOpen != old.firstOpen) || (resto.firstCloses != old.firstCloses);
+      || (resto.secondShift && resto.secondCloses != old.secondCloses) || (resto.firstOpen != old.firstOpen) || (resto.firstCloses != old.firstCloses) || (resto.tableOfFourQty != old.tableOfFourQty)|| (resto.tableOfTwoQty != old.tableOfTwoQty);
   }
 
   checkChangesInSchedules(old, resto) {
     let result = false;
     if (old.daysSchedule && resto.daysSchedule) {
       for (let i = 0; i < resto.daysSchedule.length; i++) {
-        if (resto.daysSchedule[i]) {
+        if (resto.daysSchedule[i] || resto.stay !=old.stay || resto.tableOfFourQty!=old.tableOfFourQty || resto.tableOfTwoQty!=old.tableOfTwoQty) {
           if (old.daysSchedule[i]) {
             result = result || this.checkChangedIntervals(old.daysSchedule[i], resto.daysSchedule[i]);
           } else {

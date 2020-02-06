@@ -22,7 +22,7 @@ import { User } from '../../models/user';
 import { ModalTimePage } from '../modalTime/modalTime';
 import { ErrorLog } from '../../models/errorlog';
 import { MultiFileUploadComponent } from '../../components/multi-file-upload/multi-file-upload';
-import {FileUploader} from "ng2-file-upload";
+import { FileUploader } from "ng2-file-upload";
 declare var google: any;
 
 /*
@@ -50,7 +50,7 @@ export class SettingPage {
   pinMenu: boolean;
   uploadForm: FormGroup;
   store: Store;
-  public uploader:FileUploader = new FileUploader({
+  public uploader: FileUploader = new FileUploader({
     isHTML5: true
   });
 
@@ -58,7 +58,7 @@ export class SettingPage {
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
     public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
-    public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController, 
+    public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
     private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
     public modalCtrl: ModalController) {
     this.pinMenu = this.userProvider.getPinUnPin();
@@ -86,7 +86,7 @@ export class SettingPage {
     this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
     events.subscribe('StoreUpdated', (store) => {
       this.restaurant = store;
-    });  
+    });
     if (this.restaurant.allowPrinting == false) {
       this.restaurant.printHostNumber = 0;
     }
@@ -324,13 +324,13 @@ export class SettingPage {
       }
     } catch (error) {
       this.generalProvider.getServerIncremental().then(time => {
-        let errors : ErrorLog = {
+        let errors: ErrorLog = {
           error: error,
           date: time,
-          userId:this.restaurant.id,
-          page:"SettingPage",
-          function:"save L466",
-          module:"adminApp"
+          userId: this.restaurant.id,
+          page: "SettingPage",
+          function: "save L466",
+          module: "adminApp"
         }
         this.logProvider.addError(
           errors
@@ -383,22 +383,22 @@ export class SettingPage {
           this.restaurant.intervalsArray = [];
           for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
             day = this.restaurant.daysSchedule[i];
-            if (day.open && ((day.disableBookings!=undefined && day.disableBookings!=null  && !day.disableBookings) || day.disableBookings==null || day.disableBookings==undefined)) {
-              if(!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day){
-                this.restaurant.intervalsArray[i] = {day:[]};
+            if (day.open && ((day.disableBookings != undefined && day.disableBookings != null && !day.disableBookings) || day.disableBookings == null || day.disableBookings == undefined)) {
+              if (!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day) {
+                this.restaurant.intervalsArray[i] = { day: [] };
               }
               let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day, this.restaurant.intervalsArray[i].day);
               if (typeof res != "string" && res.today) {
-                if(res.tomorrow){
-                  this.restaurant.intervalsArray[i+1] = { day: Object.assign([], res.tomorrow)};
+                if (res.tomorrow) {
+                  this.restaurant.intervalsArray[i + 1] = { day: Object.assign([], res.tomorrow) };
                 }
-                this.restaurant.intervalsArray[i] = { day: Object.assign([], res.today)};
+                this.restaurant.intervalsArray[i] = { day: Object.assign([], res.today) };
               }
             }
           }
           this.storeProvider.update(this.restaurant).then(res => {
             this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-            this.storeProvider.checkIfBookingsAreStillValid(this.restaurant,{reason:'El restuarante cambio sus horarios'}).then(finished => {
+            this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'El restuarante cambio sus horarios' }).then(finished => {
               loading.dismiss();
               this.storeProvider.setStoreEditing(this.restaurant.id, false);
               Swal({
@@ -426,41 +426,19 @@ export class SettingPage {
           content: 'Actualizando restaurante por favor no cierre esta ventana ...'
         });
         loading.present();
-        let day;
-        this.restaurant.intervalsArray = [];
-        for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
-          day = this.restaurant.daysSchedule[i];
-          if (day.open && ((day.disableBookings!=undefined && day.disableBookings!=null  && !day.disableBookings) || day.disableBookings==null || day.disableBookings==undefined)) {
-            if(!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day){
-              this.restaurant.intervalsArray[i] = {day:[]};
-            }
-            let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day,this.restaurant.intervalsArray[i].day);
-            if (res && typeof res != "string" && res.today) {
-              if(res.tomorrow){
-                this.restaurant.intervalsArray[i+1] = { day: res.tomorrow };
-              }
-              this.restaurant.intervalsArray[i] = { day: res.today };
-            }else if(typeof res == "string"){
-              loading.dismiss();
-             return this.errorSwal(res);
-            }
-          }else if(!this.restaurant.intervalsArray[i]){
-            this.restaurant.intervalsArray[i] = {day:[]};
-          }
-        }
-          this.storeProvider.update(this.restaurant).then( res => {
-            this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-            loading.dismiss();
-            Swal({
-              title: 'Cambios Guardados!',
-              type: 'success',
-              timer: 2000,
-              showCloseButton: false,
-              showCancelButton: false,
-              showConfirmButton: false,
-            })
-            this.storeProvider.setStoreEditing(this.restaurant.id, false);
+        this.storeProvider.update(this.restaurant).then(res => {
+          this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
+          loading.dismiss();
+          Swal({
+            title: 'Cambios Guardados!',
+            type: 'success',
+            timer: 2000,
+            showCloseButton: false,
+            showCancelButton: false,
+            showConfirmButton: false,
           })
+          this.storeProvider.setStoreEditing(this.restaurant.id, false);
+        })
       }
     }
   }
@@ -485,10 +463,10 @@ export class SettingPage {
     let oneDayOpen = false;
     let controls = this.settingsForm.controls;
     let doIhaveBaseBookingQty = controls.tableOfTwoQty.value || controls.tableOfFourQty.value;
-    if(!this.restaurant.daysSchedule){
+    if (!this.restaurant.daysSchedule) {
       throw "Debe elegir al menos un dia de apertura para el restaurante.";
     }
-    if(!controls.disableBookings.value){
+    if (!controls.disableBookings.value) {
       for (let day of this.restaurant.daysSchedule) {
         oneDayOpen = oneDayOpen || day.open;
         if (!doIhaveBaseBookingQty && day.open && (!day.tableOfFourQty && !day.tableOfTwoQty)) {
@@ -578,7 +556,7 @@ export class SettingPage {
     }
   }
 
-  goto(){
+  goto() {
     this.nav.push(MultiFileUploadComponent);
   }
 
@@ -623,7 +601,7 @@ export class SettingPage {
       Swal.close();
     });
   }
-  
+
   bookingInfo() {
     Swal({
       type: 'info',

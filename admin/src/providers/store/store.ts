@@ -477,7 +477,7 @@ export class StoreProvider {
           let hourStart = date.format('HH:mm');
           let dayOFweek = date.day();
           dayOFweek = this.commonCodeProvider.getDayOfWeek(dayOFweek);
-          let dateEnd = date.add(store.stay, 'minutes');
+          let dateEnd = moment(date).add(store.stay, 'minutes');
           let hourEnd = dateEnd.format('HH:mm');
           let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek + 1);
           let interval = store.intervalsArray[dayOFweek]
@@ -531,7 +531,7 @@ export class StoreProvider {
           let hourStart = date.format('HH:mm');
           let dayOFweek = date.day();
           dayOFweek = this.commonCodeProvider.getDayOfWeek(dayOFweek);
-          let dateEnd = date.add(store.stay, 'minutes');
+          let dateEnd = moment(date).add(store.stay, 'minutes');
           let hourEnd = dateEnd.format('HH:mm');
           let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek + 1);
           let interval = store.intervalsArray[dayOFweek]
@@ -685,57 +685,12 @@ export class StoreProvider {
     return new Promise<any>((resolve, reject) => {
       let date = moment(book.bookingDate);
       let bookDateSimple = moment(book.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
-      let bookDayNum = this.commonCodeProvider.getDayOfWeek(moment(book.bookingDate, 'YYYY-MM-DD').day());
       let today = moment(moment(), 'YYYY-MM-DD').format('YYYY-MM-DD');
-      let dayTomorrow = this.commonCodeProvider.getDayOfWeek(bookDayNum+1);
-      let tomorroDateOnly = date.add(1, 'day').format('YYYY-MM-DD');
-      let interval = resto.intervalsArray[bookDayNum]
-      let intervalTom = resto.intervalsArray[dayTomorrow];
-      let hourStart = date.format('HH:mm');
-      let dateEnd = date.add(resto.stay, 'minutes');
-      let hourEnd = dateEnd.format('HH:mm');
-      let res = true;
-      let res2 = true;
-      let flag = false;
-      let evaluateIsClosedDay = resto.customDates.find(day => {
-        return !day.state && day.date == bookDateSimple;
-      });
-      let day;
-      evaluateIsClosedDay = evaluateIsClosedDay || (today == bookDateSimple && !resto.availability);
-      for (let i = 0; i < 7; i++) {
-        day = resto.daysSchedule[i];
-        if (!evaluateIsClosedDay && i == bookDayNum - 1) {
-          if (day.open && !day.disableBookings) {
-            if (hourEnd < hourStart) {
-              if (intervalTom && interval[interval.length - 1].hour == "23:45" && intervalTom[0].hour == "00:00") {
-                res2 = this.searchInIntervals(intervalTom, tomorroDateOnly, '00:00', hourEnd, resto, book.guestQuantity, bookDayNum - 1)
-                hourEnd = '24:00';
-                flag = true;
-              }
-            }
-            if (interval) {
-              let res = this.searchInIntervals(interval, bookDateSimple, hourStart, hourEnd, resto, book.guestQuantity, bookDayNum - 1);
-              if (res) {
-                if (flag && !res2) {
-                  evaluateIsClosedDay = true;
-                }
-              } else {
-                evaluateIsClosedDay = true;
-              }
-            }
-          } else {
-            evaluateIsClosedDay = true;
-          }
-        }
-      }
-      if (evaluateIsClosedDay) {
-        this.cancelBookingTransaction(bookDate, book.guestQuantity, book.store.id);
-        resolve(this.bookingProvider.cancelBooking(book, reasons));
-      } else {
-        this.createBookingTransaction(bookDate, book.guestQuantity, book.store.id).then(res => {
+      let evaluateIsClosedDay = today == bookDateSimple && !resto.availability;
+      if (!evaluateIsClosedDay) {
+        this.createBookingTransaction(date, book.guestQuantity, book.store.id).then(res => {
           resolve();
         }, err => {
-          this.cancelBookingTransaction(bookDate, book.guestQuantity, book.store.id)
           resolve(this.bookingProvider.cancelBooking(book, reasons));
         });
       }
@@ -1083,11 +1038,13 @@ export class StoreProvider {
   checkIfIntrvalsContinueToNextDayAndConcatArray(intervalsToday, intervalsTomorrow) {
     let todayLength = intervalsToday.length;
     let lastToday = intervalsToday[todayLength - 1].hour;
-    let firstTomorrow = intervalsTomorrow[0].hour;
-    if (lastToday >= '23:45' && firstTomorrow == "OO:00") {
-      return this.commonCodeProvider.concatArray(intervalsToday, intervalsTomorrow);
+    if (intervalsTomorrow && intervalsTomorrow.length > 0) {
+      let firstTomorrow = intervalsTomorrow[0].hour;
+      if (lastToday >= '23:45' && firstTomorrow == "OO:00") {
+        return this.commonCodeProvider.concatArray(intervalsToday, intervalsTomorrow);
+      }
     }
-    return null;
+    return intervalsToday;
   }
   updateTakeAwayStatus(takeAwayOpeningId: string, status: Enums.orderStatus) {
     this.afs.collection<Order>('orders').ref.where('tableOpeningId', '==', takeAwayOpeningId).get().then(ordersSnapshot => {
