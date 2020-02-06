@@ -160,9 +160,10 @@ export class ModalmanualbookingPage {
     } else {
       let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
       let evaluateTime;
-      let dayOFweek = moment(this.selectedDate).add(-1, "months").day();
-      let interval = this.store.intervalsArray[dayOFweek - 1];
-      let interval2 = this.store.intervalsArray[dayOFweek];
+      let dayOFweek = this.commonCodeProvider.getDayOfWeek(moment(this.selectedDate).add(-1, "months").day());
+      let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek+1);
+      let interval = this.store.intervalsArray[dayOFweek];
+      let interval2 = this.store.intervalsArray[dayTomorrow];
       if(interval2){
         interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval.day, interval2.day);
       }else{
