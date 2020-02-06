@@ -505,8 +505,11 @@ export class BookingProvider {
   checkChangesInSchedules(old, resto) {
     let result = false;
     if (old.daysSchedule && resto.daysSchedule) {
+      if((resto.stay !=old.stay || resto.tableOfFourQty!=old.tableOfFourQty || resto.tableOfTwoQty!=old.tableOfTwoQty)){
+        return true;
+      }
       for (let i = 0; i < resto.daysSchedule.length; i++) {
-        if (resto.daysSchedule[i] || resto.stay !=old.stay || resto.tableOfFourQty!=old.tableOfFourQty || resto.tableOfTwoQty!=old.tableOfTwoQty) {
+        if (resto.daysSchedule[i]) {
           if (old.daysSchedule[i]) {
             result = result || this.checkChangedIntervals(old.daysSchedule[i], resto.daysSchedule[i]);
           } else {
