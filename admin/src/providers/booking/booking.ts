@@ -308,7 +308,6 @@ export class BookingProvider {
       this.intervalArray =  this.generateIntervalsArray(start, end, 15,this.intervalArray);
       return {today:this.intervalArray, tomorrow:nextDayArray};
     } else {
-      debugger;
       endTime = moment(auxTime + " " + day.firstCloses, "YYYY-MM-DD HH:mm");
       startTime = moment(auxTime + " " + day.firstOpen, "YYYY-MM-DD HH:mm");
                 let withStoreStay = moment(auxTime + " " + day.firstCloses, "YYYY-MM-DD HH:mm").subtract(store.stay, 'minutes');
