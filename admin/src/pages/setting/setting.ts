@@ -383,7 +383,7 @@ export class SettingPage {
           this.restaurant.intervalsArray = [];
           for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
             day = this.restaurant.daysSchedule[i];
-            if (day.open && day.disableBookings!=undefined && !day.disableBookings) {
+            if (day.open && ((day.disableBookings!=undefined && day.disableBookings!=null  && !day.disableBookings) || day.disableBookings==null || day.disableBookings==undefined)) {
               if(!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day){
                 this.restaurant.intervalsArray[i] = {day:[]};
               }
@@ -430,7 +430,7 @@ export class SettingPage {
         this.restaurant.intervalsArray = [];
         for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
           day = this.restaurant.daysSchedule[i];
-          if (day.open && day.disableBookings!=undefined && !day.disableBookings) {
+          if (day.open && ((day.disableBookings!=undefined && day.disableBookings!=null  && !day.disableBookings) || day.disableBookings==null || day.disableBookings==undefined)) {
             if(!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day){
               this.restaurant.intervalsArray[i] = {day:[]};
             }
