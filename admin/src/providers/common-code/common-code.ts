@@ -282,10 +282,10 @@ export class CommonCodeProvider {
             let secondCloses = moment(now + ' ' + day.secondCloses, 'YYYY-MM-DD HH:mm');
 
             if (secondOpen > secondCloses) {
-              secondOpen.add(1, 'day');
+              secondCloses.add(1, 'day');
             }
             if (secondOpen < firstCloses) {
-              throw "El segundo horario de apertura para el "+ day.name +" no puede estar antes del primer horario de cierre"
+              throw "El segundo horario de apertura para el " + day.name + " no puede estar antes del primer horario de cierre"
             }
           }
           if (i == 0) {
@@ -313,6 +313,16 @@ export class CommonCodeProvider {
     if (!flag) {
       throw 'Debe marcar algun dia como abierto';
     }
+  }
+
+  getDayOfWeek(num) {
+    if (num == 0) {
+      return 6;
+    }
+    if(num==7){
+      return 0;
+    }
+    return num-1;
   }
 
 }
