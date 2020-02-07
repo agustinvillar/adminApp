@@ -21,6 +21,7 @@ export class HomePage {
   orders: Array<Order>;
   chartTitle: string;
   typeGraph: string;
+  graphicData: any;
   scalesGraph: string;
   barChartOptions: any = {
     scaleShowVerticalLines: true,
@@ -44,8 +45,12 @@ export class HomePage {
   pinMenu: boolean;
 
   constructor(public reportProvider: ReportProvider, public orderProvider: OrderProvider,
-    public settingProvider: SettingProvider, public events: Events, public userProvider: UserProvider) {
+    public settingProvider: SettingProvider, public events: Events, public userProvider: UserProvider, public generalProvider: GeneralProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
+    this.generalProvider.getFinanceDataGraphics().then(graphics =>{
+      this.graphicData = graphics;
+      console.log(this.graphicData);
+    })
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });

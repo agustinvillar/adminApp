@@ -45,8 +45,8 @@ export class GeneralProvider {
     });
   }
 
-  getFinanceData(){
-    const url = API_URL + 'api/Payments/'
+  getFinanceDataGraphics(){
+    const url = API_URL + 'api/Payments/PaymentsFinancesGraphics'
     const options = {
       headers: new HttpHeaders({ 'Content-Type' : 'application/json' }),
       params: {
@@ -54,6 +54,16 @@ export class GeneralProvider {
       }
     };
     return this.http.get(url, options).toPromise();
+  }
+  getPaymentsList(counter){
+    const url = API_URL + 'api/Payments/ListOfPayments'
+    const options = {
+      headers: new HttpHeaders({ 'Content-Type' : 'application/json' }),
+      params: {
+        storeid: this.store.userId,
+        count: counter
+      }
+    }
   }
 
   sendErrorViaEmail(error) {
