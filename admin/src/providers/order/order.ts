@@ -3,17 +3,11 @@ import { Order } from "../../models/order";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
-import { Events } from 'ionic-angular';
 import { Subscription, BehaviorSubject, Observable } from 'rxjs';
 import firebase from 'firebase';
 import { Store } from '../../models/store';
-import { SoundsProvider } from '../sounds/sounds';
 import * as Enums from '../../app/enums';
-import { GeneralProvider } from '../API/general/general';
-import { CommonCodeProvider } from '../common-code/common-code';
 import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
-import { DaySchedule } from '../../models/daySchedule';
-import { OrderFamily } from '../../models/orderFamily';
 
 /*
  Generated class for the OrderProvider provider.
@@ -30,9 +24,7 @@ export class OrderProvider {
   private orderSubscription: Subscription;
   public ordersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject<Array<Order>>([]);
 
-  constructor(public afs: AngularFirestore, public events: Events, private soundsProvider: SoundsProvider,
-    public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider,
-    public customerNotificationProvider: CustomerNotificationProvider) {
+  constructor(public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider) {
 
   }
 

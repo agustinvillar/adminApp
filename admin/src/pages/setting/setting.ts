@@ -1,9 +1,7 @@
-import { SettingProvider } from '../../providers/setting/setting';
-import { HttpClient } from '@angular/common/http';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, ToastController, ModalController, LoadingController, MenuController } from 'ionic-angular';
+import { NavController, ModalController, LoadingController, MenuController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { BookingProvider } from '../../providers/booking/booking';
@@ -16,9 +14,7 @@ import { FormGroup } from '@angular/forms';
 import { BlacklistModal } from "../blacklistModal/blacklistModal";
 import * as firebase from 'firebase';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { Observable } from "rxjs";
 import { LogProvider } from '../../providers/log/log';
-import { User } from '../../models/user';
 import { ModalTimePage } from '../modalTime/modalTime';
 import { ErrorLog } from '../../models/errorlog';
 import { MultiFileUploadComponent } from '../../components/multi-file-upload/multi-file-upload';
@@ -38,7 +34,6 @@ declare var google: any;
 export class SettingPage {
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
   jsonData: any;
-  stay: number = 15;
   restaurant: Store;
   prevResto: Store;
   isSuper: boolean;
@@ -54,13 +49,21 @@ export class SettingPage {
     isHTML5: true
   });
 
-  constructor(public nav: NavController, public toastCtrl: ToastController,
+  constructor(public nav: NavController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
     public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
     private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
     public modalCtrl: ModalController) {
+    userProvider.authenticated.subscribe(user => {
+      if (user.isSuperUser) {
+        this.isSuper = true;
+      }
+      else {
+        this.isSuper = false;
+      }
+    })
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -90,9 +93,11 @@ export class SettingPage {
     if (this.restaurant.allowPrinting == false) {
       this.restaurant.printHostNumber = 0;
     }
-    this.isSuper = false;
     if (!this.restaurant.allowNotifications) {
       this.restaurant.allowNotifications = false;
+    }
+    if (this.restaurant.stay == null || this.restaurant.stay == undefined){
+      this.restaurant.stay = 15;
     }
     this.notificationChange = this.restaurant.allowNotifications;
     this.settingsForm = formBuilder.group({
@@ -426,6 +431,7 @@ export class SettingPage {
           content: 'Actualizando restaurante por favor no cierre esta ventana ...'
         });
         loading.present();
+
         this.storeProvider.update(this.restaurant).then(res => {
           this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
           loading.dismiss();

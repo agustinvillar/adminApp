@@ -1,4 +1,3 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ErrorLog } from '../../models/errorlog';
 import { AngularFirestore } from 'angularfire2/firestore';
@@ -13,7 +12,7 @@ import firebase from 'firebase';
 @Injectable()
 export class LogProvider {
 
-  constructor(public http: HttpClient, public afs: AngularFirestore) {
+  constructor(public afs: AngularFirestore) {
   }
   addError(error) {
     return this.afs.collection<ErrorLog>('errorLog').add(error);

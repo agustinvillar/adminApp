@@ -15,6 +15,7 @@ import Swal from 'sweetalert2';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ErrorLog } from '../../models/errorlog';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 
 /*
@@ -46,7 +47,8 @@ export class RegisterPage {
   constructor(public nav: NavController, public userProvider: UserProvider,
     public loadingProvider: LoadingProvider, public navParams: NavParams, public storeProvider: StoreProvider,
     public settingsProvider: SettingProvider, public formBuilder: FormBuilder, public events: Events, public logProvider: LogProvider,
-    public generalProvider: GeneralProvider) {
+    public generalProvider: GeneralProvider, private orientation: ScreenOrientation) {
+      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
     this.store = storeProvider.getCurrent()
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {

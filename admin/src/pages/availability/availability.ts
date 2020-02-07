@@ -1,17 +1,15 @@
-import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { ToastController, LoadingController, ModalController, NavController, Events, MenuController } from 'ionic-angular';
+import { ToastController, LoadingController, ModalController, Events, MenuController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { CalendarComponentOptions } from 'ion2-calendar'
 import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
-import { CustomDate } from '../../models/customDate';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
 import Swal from 'sweetalert2';
-import { GeneralProvider } from '../../providers/API/general/general';
 import { UserProvider } from '../../providers/user/user';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 /*
   Generated class for the LoginPage page.
 
@@ -36,10 +34,11 @@ export class AvailabilityPage {
   pinMenu: boolean;
 
   constructor(public storeProvider: StoreProvider,
-    public toastCtrl: ToastController, public settingProvider: SettingProvider, public modalCtrl: ModalController,
-    public navCtrl: NavController, public bookingProvider: BookingProvider,
+    public toastCtrl: ToastController, public modalCtrl: ModalController,
+    public bookingProvider: BookingProvider,
     public events: Events, public loadingCtrl: LoadingController, private userProvider: UserProvider,
-    public menu: MenuController, public commonCodeProvider: CommonCodeProvider) {
+    public menu: MenuController, public commonCodeProvider: CommonCodeProvider, private orientation: ScreenOrientation) {
+      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
     // get data from firebase
 
     this.events.subscribe("pinUnPin", value => {

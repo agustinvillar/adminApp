@@ -1,7 +1,6 @@
 import { ErrorLog } from './../../models/errorlog';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import { AlertController, Events } from 'ionic-angular';
 import { Store } from "../../models/store";
 import { ItemProvider } from "../../providers/item/item";
 import { BookingProvider } from '../../providers/booking/booking';
@@ -22,7 +21,7 @@ import { BlacklistedCustomer } from '../../models/blacklistedCustomer';
 import { BehaviorSubject } from 'rxjs';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { Order } from '../../models/order';
-import { TakeAwayOpening } from '../../models/takeAwayOpening';
+import { Events } from 'ionic-angular';
 
 /*
   Generated class for the StoreProvider provider.
@@ -50,7 +49,7 @@ export class StoreProvider {
   }
   store: Store;
 
-  constructor(public afs: AngularFirestore, public itemProvider: ItemProvider, public alertCtrl: AlertController,
+  constructor(public afs: AngularFirestore, public itemProvider: ItemProvider,
     public events: Events, public bookingProvider: BookingProvider,
     public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider,
     public logProvider: LogProvider) {
@@ -70,12 +69,19 @@ export class StoreProvider {
   }
 
   init(storeId, isSuperUser) {
-    this.afs.doc<Store>('stores/' + storeId).valueChanges().subscribe(store => {
-      store.id = storeId;
-      this.setCurrent(store);
-      this.events.publish('GotStore', store);
-      this.tableSubject.next(store.tables);
-      this.storeSubject.next(store);
+    return this.afs.firestore.doc('stores/' + storeId).get().then(storeSnap => {
+      if (storeSnap.exists) {
+        let store:any = storeSnap.data();
+        store.id = storeId;
+        this.setCurrent(store);
+        this.events.publish('GotStore', store);
+        this.tableSubject.next(store.tables);
+        this.storeSubject.next(store);
+      }else{
+        if(!isSuperUser){
+          this.events.publish('LogOut', 'El restaurante asociado al usuario no existe');
+        }
+      }
     });
   }
 

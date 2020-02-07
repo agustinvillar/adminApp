@@ -1,6 +1,4 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { AngularFirestore } from 'angularfire2/firestore';
 import { User } from '../../models/user';
 
 
@@ -16,7 +14,7 @@ export class SoundsProvider {
 
   private onOff: boolean = true;
 
-  constructor(public http: HttpClient, public afs: AngularFirestore) {
+  constructor() {
 
   }
 
