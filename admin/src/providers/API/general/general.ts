@@ -18,11 +18,16 @@ export class GeneralProvider {
   private testingEnvironment;
   private dontShowServerDate = false;
   private error: any;
+  private store: any;
+
 
 
   constructor(private http: HttpClient, public events: Events, public settingsProvider: SettingProvider,
     public logProvider: LogProvider) {
     this.testingEnvironment = this.settingsProvider.getTestingEnvironment();
+    this.events.subscribe("StoreUpdated", (store) =>{
+      this.store = store;
+    })
   }
 
   getServerIncremental() {
@@ -38,6 +43,17 @@ export class GeneralProvider {
         });
       }
     });
+  }
+
+  getFinanceData(){
+    const url = API_URL + 'api/Payments/'
+    const options = {
+      headers: new HttpHeaders({ 'Content-Type' : 'application/json' }),
+      params: {
+        storeid: this.store.id
+      }
+    };
+    return this.http.get(url, options).toPromise();
   }
 
   sendErrorViaEmail(error) {
