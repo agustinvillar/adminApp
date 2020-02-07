@@ -252,7 +252,6 @@ export const firebaseConfig = {
     BookingProvider,
     OrderProvider,
     ReportProvider,
-    Base64,
     SettingProvider,
     TaxProvider,
     StoreProvider,
