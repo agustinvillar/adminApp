@@ -472,10 +472,10 @@ export class SettingPage {
     }
     if (!controls.disableBookings.value) {
       for (let day of this.restaurant.daysSchedule) {
-        if(!controls.tableOfTwoQty.value || !day.tableOfTwoQty){
+        if(!controls.tableOfTwoQty.value && !day.tableOfTwoQty){
           throw "No especifico una cantidad de mesas de 2 para el dia "+day.name +" puede solucionando llenando el campo para dicho dia, o especificando una cantidad generica base que se usara cuando no haya cantidad especifica";
         }
-        if(!controls.tableOfFourQty.value || !day.tableOfFourQty){
+        if(!controls.tableOfFourQty.value && !day.tableOfFourQty){
           throw "No especifico una cantidad de mesas de 4 para el dia "+day.name +" puede solucionando llenando el campo para dicho dia, o especificando una cantidad generica base que se usara cuando no haya cantidad especifica";
         }
         if(day.tableOfTwoQty ==0 && day.tableOfTwoQty==0){
