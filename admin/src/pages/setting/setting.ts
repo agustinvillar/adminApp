@@ -462,15 +462,24 @@ export class SettingPage {
   checkDays() {
     let oneDayOpen = false;
     let controls = this.settingsForm.controls;
-    let doIhaveBaseBookingQty = controls.tableOfTwoQty.value || controls.tableOfFourQty.value;
+    let doIhaveBaseBookingQty = (controls.tableOfTwoQty.value || controls.tableOfFourQty.value);
+    let bothZero = controls.tableOfFourQty.value == 0 && controls.tableOfTwoQty.value == 0;
+    if(bothZero){
+      throw "Las cantidades generales de mesas disponibles para reserva no pueden ser ambas 0";
+    }
     if (!this.restaurant.daysSchedule) {
       throw "Debe elegir al menos un dia de apertura para el restaurante.";
     }
     if (!controls.disableBookings.value) {
       for (let day of this.restaurant.daysSchedule) {
-        oneDayOpen = oneDayOpen || day.open;
-        if (!doIhaveBaseBookingQty && day.open && ((!day.tableOfFourQty && (!day.tableOfTwoQty || day.tableOfTwoQty==0))||(!day.tableOfTwoQty && (!day.tableOfFourQty || day.tableOfFourQty==0)))) {
-          throw "Si no especifica una cantidad general de mesas disponibles para reservas, debe especificar cantidades puntuales para cada dia con reservas habilitadas."
+        if(!controls.tableOfTwoQty.value || !day.tableOfTwoQty){
+          throw "No especifico una cantidad de mesas de 2 para el dia "+day.name +" puede solucionando llenando el campo para dicho dia, o especificando una cantidad generica base que se usara cuando no haya cantidad especifica";
+        }
+        if(!controls.tableOfFourQty.value || !day.tableOfFourQty){
+          throw "No especifico una cantidad de mesas de 4 para el dia "+day.name +" puede solucionando llenando el campo para dicho dia, o especificando una cantidad generica base que se usara cuando no haya cantidad especifica";
+        }
+        if(day.tableOfTwoQty ==0 && day.tableOfTwoQty==0){
+          throw "No puede dejar en 0 ambas cantidades de mesas para el dia "+day.name+" si no desea reservar mesas para ese dia, por favor marque el boton de deshabilitar la reserva en dicho dia";
         }
       }
     }
