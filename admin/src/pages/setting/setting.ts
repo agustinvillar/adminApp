@@ -19,6 +19,8 @@ import { ModalTimePage } from '../modalTime/modalTime';
 import { ErrorLog } from '../../models/errorlog';
 import { MultiFileUploadComponent } from '../../components/multi-file-upload/multi-file-upload';
 import { FileUploader } from "ng2-file-upload";
+import { SettingProvider } from '../../providers/setting/setting';
+import { HttpClient } from '@angular/common/http';
 declare var google: any;
 
 /*

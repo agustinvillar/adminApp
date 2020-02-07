@@ -15,6 +15,7 @@ import * as Enums from '../../app/enums';
 import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
 import { DaySchedule } from '../../models/daySchedule';
 import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
+import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
 /*
  Generated class for the OrderProvider provider.
 
@@ -41,9 +42,8 @@ export class BookingProvider {
     ;
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
-    public generalProvider: GeneralProvider, public notificationBadgesProvider: NotificationBadgesProvider,
-    public generalProvider: GeneralProvider, public customerNotificationProvider: CustomerNotificationProvider, 
-               public pushProvider: PushNotificationProvider) {
+    public notificationBadgesProvider: NotificationBadgesProvider, public generalProvider: GeneralProvider, 
+    public customerNotificationProvider: CustomerNotificationProvider, public pushProvider: PushNotificationProvider) {
   }
 
   // find orders by userId, sort by created time

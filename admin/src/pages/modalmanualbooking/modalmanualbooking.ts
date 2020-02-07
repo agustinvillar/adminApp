@@ -273,7 +273,7 @@ export class ModalmanualbookingPage {
         }
         this.bookingListFlag = true;
       }
-    });
+    }
   }
 
   decrement() {
