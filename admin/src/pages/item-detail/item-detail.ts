@@ -43,11 +43,12 @@ export class ItemDetailPage {
   constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider,
     public events: Events, public userProvider: UserProvider, public logProvider: LogProvider) {
-    this.store = this.storeProvider.getCurrent();
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
+
+    this.store = navParams.get('store') ;
 
     // define form validator
     this.itemForm = formBuilder.group({

@@ -27,7 +27,8 @@ export class ItemProvider {
     variations: [],
     sizes: [],
     promotions: [],
-    isActive: true
+    isActive: true,
+    swManagerIdItem: -1
   };
   public currentItem: Item;
 
@@ -142,7 +143,8 @@ export class ItemProvider {
       variations: [],
       sizes: [],
       promotions: [],
-      isActive: true
+      isActive: true,
+      swManagerIdItem: -1
     };
     return defaultItem;
   }

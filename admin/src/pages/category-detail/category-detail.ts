@@ -121,12 +121,12 @@ export class CategoryDetailPage {
 
   // add new item to this category
   addItem() {
-    this.nav.push(ItemDetailPage, { category: this.categoryStore });
+    this.nav.push(ItemDetailPage, { category: this.categoryStore, store: this.store});
   }
 
   // view item detail
   viewItem(item) {
-    this.nav.push(ItemDetailPage, { item: item });
+    this.nav.push(ItemDetailPage, { item: item , store: this.store});
   }
 
   // show options

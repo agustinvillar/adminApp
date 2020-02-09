@@ -72,7 +72,7 @@
             <ion-item>
               <ion-input type="text" formControlName="price" [(ngModel)]="item.price" placeholder="Precio"></ion-input>
             </ion-item>
-            <ion-item *ngif ="store.swManager != undefined && store.swManager != 'Ninguno'">
+            <ion-item *ngIf ="store.swManager != undefined || store.swManager != 'Ninguno'">
               <ion-input type="text" formControlName="swManagerIdItem" [(ngModel)]="item.swManagerIdItem" placeholder="Identificador SW Externo"></ion-input>
             </ion-item>
           </ion-list>
