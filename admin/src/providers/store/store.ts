@@ -782,7 +782,7 @@ export class StoreProvider {
     for (let int of intervalsArray) {
       if (int.hour >= hourStart && int.hour < hourEnd) {
         if (int.dateBooks && int.dateBooks.length > 0) {
-          this.addToDateBooks(int.dateBook, dateToCheck, store, qtyTwo, qtyFour);
+          this.addToDateBooks(int.dateBooks, dateToCheck, store, qtyTwo, qtyFour);
         } else {
           int.dateBooks = [];
         }
