@@ -69,19 +69,27 @@ export class StoreProvider {
   }
 
   init(storeId, isSuperUser) {
-    return this.afs.firestore.doc('stores/' + storeId).get().then(storeSnap => {
-      if (storeSnap.exists) {
-        let store:any = storeSnap.data();
-        store.id = storeId;
-        this.setCurrent(store);
-        this.events.publish('GotStore', store);
-        this.tableSubject.next(store.tables);
-        this.storeSubject.next(store);
-      }else{
+    this.afs.firestore.doc('stores/' + storeId).get().then(storeSnap => {
+      if (!storeSnap.exists) {
         if(!isSuperUser){
           this.events.publish('LogOut', 'El restaurante asociado al usuario no existe');
+          return;
         }
       }
+      this.afs.doc('stores/' + storeId).valueChanges().subscribe(res =>{
+        if (res) {
+          let store:any = res;
+          store.id = storeId;
+          this.setCurrent(store);
+          this.events.publish('GotStore', store);
+          this.tableSubject.next(store.tables);
+          this.storeSubject.next(store);
+        }else{
+          if(!isSuperUser){
+            this.events.publish('LogOut', 'El restaurante asociado al usuario no existe');
+          }
+        }
+      })
     });
   }
 
@@ -295,6 +303,9 @@ export class StoreProvider {
         .then(doc => {
           let store = doc.data();
           tf.pending = true;
+          if(!store.pendingFamilies){
+            store.pendingFamilies = [];
+          }
           store.pendingFamilies.push(tf);
           t.update(documentReference.ref, {
             pendingFamilies: store.pendingFamilies
