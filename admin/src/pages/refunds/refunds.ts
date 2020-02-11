@@ -1,11 +1,9 @@
-import { AngularFirestore } from 'angularfire2/firestore';
-import { OrderProvider } from './../../providers/order/order';
 import { ErrorLog } from './../../models/errorlog';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Payment } from './../../models/payment';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
-import { NavController, NavParams, MenuController, Events } from 'ionic-angular';
+import { MenuController, Events } from 'ionic-angular';
 import Swal from 'sweetalert2'
 import moment from 'moment';
 import { UserProvider } from '../../providers/user/user';
@@ -14,6 +12,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import * as Enums from '../../app/enums';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 @Component({
   selector: 'page-refunds',
@@ -22,46 +21,46 @@ import * as Enums from '../../app/enums';
 export class RefundsPage {
 
   payments: Payment[];
-  from: string;
-  to: string;
+  from: Date;
+  to: Date;
   pinMenu: boolean;
   store: Store;
+  hasError : boolean;
+  lastUpdated : string;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, private paymentProvider: PaymentProvider,
-    private loading: LoadingProvider, private menu: MenuController,public events:Events, public userProvider:UserProvider,
+  constructor(private paymentProvider: PaymentProvider,
+    private loading: LoadingProvider, private menu: MenuController, public events: Events, public userProvider: UserProvider,
     public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider,
-    private orderProvider : OrderProvider, private afs : AngularFirestore) {
-      
-      this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
-    this.from = moment().format("YYYYMMDD");
-    this.to = moment().format("YYYYMMDD");
+    private orientation: ScreenOrientation) {
+    orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+    this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => { this.pinMenu = value; });
     this.store = storeProvider.getCurrent();
-
-    this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
+    this.from = new Date();
+    this.to = new Date();
+  }
+  
+  find() {
+    this.loading.present('Cargando...');
+    const from = moment(this.from).format("YYYYMMDD");
+    const to = moment(this.to).format("YYYYMMDD");
+    this.paymentProvider.getPaymentsByStore(from, to).then(payments => {
       this.payments = payments;
-    }).catch(error => {
-      this.generalProvider.getServerIncremental().then(time =>{
-        let errors : ErrorLog = {
-          error: error,
-          date: time,
-          userId:this.store.id,
-          page:"RefundsPage",
-          function:"completeTakeAway L224",
-          module:"adminApp"
-        }
-        this.logProvider.addError(
-          errors
-        )
-          this.generalProvider.logErrors(errors).then(res =>{
-              return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-            return true;
-          });
-        });
+      this.loading.dismiss();
+      this.lastUpdated = moment().format('DD/MM/YYYY HH:mm');
+    }).catch(e => {
+      this.loading.dismiss();
+      this.hasError = true;
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.store.id,
+        page: "RefundsPage",
+        function: "completeTakeAway L224",
+        module: "adminApp"
+      }
+      this.logProvider.addError(error);
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
     });
   }
 
@@ -78,28 +77,18 @@ export class RefundsPage {
         confirmButtonClass: 'swal-ok'
       });
       this.loading.dismiss();
-    }).catch(error => {
-      this.generalProvider.getServerIncremental().then(time =>{
-        let errors : ErrorLog = {
-          error: error,
-          date: time,
-          userId:this.store.id,
-          page:"RefundsPage",
-          function:"showItems L76",
-          module:"adminApp"
-        }
-        this.logProvider.addError(
-          errors
-        )
-          this.generalProvider.logErrors(errors).then(res =>{
-              return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-            return true;
-          });
-        });
+    }).catch(e => {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.store.id,
+        page: "RefundsPage",
+        function: "showItems L76",
+        module: "adminApp"
+      }
+      this.logProvider.addError(error);
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
       this.loading.dismiss();
-      console.error(error);
     });
   }
 
@@ -131,20 +120,17 @@ export class RefundsPage {
           Swal({ title: 'La devolucion se ha generado correctamente.', type: 'success', showConfirmButton: true });
           this.payments = payments;
         }).catch(error => { throw error; });
-      }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors: ErrorLog = {
-            error: error,
-            date: time,
+      }).catch(e => {
+          const error: ErrorLog = {
+            error: JSON.stringify(e),
             userId: this.store.id,
             page: "RefundsPage",
             function: "refund L148",
             module: "adminApp"
           }
-          this.logProvider.addError(errors)
-          this.generalProvider.logErrors(errors).then(res => { return true; });
-          this.generalProvider.sendErrorViaEmail(errors).then(res => { return true; });
-        });
+          this.logProvider.addError(error);
+          this.logProvider.logErrors(error);
+          this.logProvider.sendErrorViaEmail(error);
         this.loading.dismiss();
         Swal({ title: 'No se ha generado la devolucion.', type: 'warning', showConfirmButton: true });
       });

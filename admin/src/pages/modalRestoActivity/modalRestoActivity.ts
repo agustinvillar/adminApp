@@ -41,11 +41,8 @@ export class ModalRestoActivityPage {
 
   @ViewChild('mySelect') selectRef: Select;
 
-  constructor(public nav: NavController, public viewCtrl: ViewController, public navParams: NavParams,
-    public alertCtrl: AlertController, public toastCtrl: ToastController,
-    public tableMovementsProvider: TableMovementsProvider, public storeProvider: StoreProvider,
-    public bookingProvider: BookingProvider, public commonCodeProvider: CommonCodeProvider,
-    public userProvider: UserProvider, private generalProvider: GeneralProvider) {
+  constructor(public viewCtrl: ViewController, public navParams: NavParams,
+    public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider) {
 
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
@@ -63,8 +60,8 @@ export class ModalRestoActivityPage {
     if (this.tableOpeningFamily.closed) {
       endTime = moment(this.tableOpeningFamily.closedAt, "DD-MM-YYYY HH:mm:ss");
     }
-    var startedAt = moment(this.tableOpeningFamily.openedAt, "DD-MM-YYYY HH:mm:ss");
-    var differenceInHours = (endTime.diff(startedAt, 'hours', true)).toFixed();
+    var startedAt = moment(this.tableOpeningFamily.openedAt, "YYYY-MM-DD HH:mm:ss");
+    var differenceInHours = Math.floor((endTime.diff(startedAt, 'minutes', true) / 60));
     var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
     if (Number(differenceInMinutes) < 10) {
       differenceInMinutes = "0" + differenceInMinutes;

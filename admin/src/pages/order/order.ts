@@ -1,8 +1,8 @@
 import { ErrorLog } from './../../models/errorlog';
 import { PaymentProvider } from './../../providers/payment/payment';
-import { SettingProvider } from '../../providers/setting/setting';
+import { ScreenOrientation } from '@ionic-native/screen-orientation';
 import { Component } from '@angular/core';
-import { NavController, ModalController, NavParams, Events, MenuController, Loading, LoadingController } from 'ionic-angular';
+import { ModalController, NavParams, Events, MenuController, LoadingController } from 'ionic-angular';
 import { ModalOrderPage } from "../modal-order/modal-order";
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
@@ -61,18 +61,22 @@ export class OrderPage {
   subscription: Subscription;
   store: Store;
 
-  constructor(public nav: NavController, public modalCtrl: ModalController, public navParams: NavParams,
+  constructor(public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,
-    public settingProvider: SettingProvider, public generalProvider: GeneralProvider,
+    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events, 
+    public generalProvider: GeneralProvider,
     public menu: MenuController, public userProvider: UserProvider,
-    private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider) {
+    private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
+    private screenOrientation: ScreenOrientation) {
+    console.log('peterete el que delelelele estea meememem apasd', this.screenOrientation.type);
+    this.screenOrientation.lock(this.screenOrientation.ORIENTATIONS.LANDSCAPE);
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
     this.taChange = false;
-    this.store = this.storeProvider.getCurrent();    
+    this.store = this.storeProvider.getCurrent();
+
     this.filteredOrderListPend = new Array<Order>();
     this.filteredOrderListPron = new Array<Order>();
     this.filteredOrderListPrep = new Array<Order>();
@@ -87,20 +91,20 @@ export class OrderPage {
     if (this.order) {
       this.viewOrder(this.order);
     }
-
-    this.events.subscribe("gotOrders", () => {
-      this.orders = this.orderProvider.getOrdersMemory();
-      this.init();
-    })
-    this.orders = this.orderProvider.getOrdersMemory();
-
-    if (this.orders) {
-      this.init();
-    }
+    this.orderProvider.ordersSubject.subscribe(res => {
+      this.orders = res;
+      this.emptyPrep = this.filteredOrderListPrep.length == 0;
+      if (this.orders) {
+        this.segmentChanged();
+      }
+    });
+    this.init();
   }
 
   ionViewWillLeave() {
-    this.subscription.unsubscribe();
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
     this.subscription = null;
   }
 
@@ -111,7 +115,6 @@ export class OrderPage {
     this.badgeTo = noti.orderTo;
 
     this.generateSortedOrderListsResto();
-    this.subscribeToUpdated();
     this.emptyPrep = this.filteredOrderListPrep.length == 0;
     this.emptyServe = this.filteredOrderListServ.length == 0;
     this.emptyCanc = this.filteredOrderListCanc.length == 0;
@@ -143,22 +146,22 @@ export class OrderPage {
         }
         if (value.target.id == "Canc") {
           swal({
-            title:'Ingrese un motivo para la cancelación',
-            input:'textarea',
+            title: 'Ingrese un motivo para la cancelación',
+            input: 'textarea',
             allowEnterKey: false,
             allowEscapeKey: false,
-            inputAttributes:{
+            inputAttributes: {
               maxLength: '100'
             },
-            inputValidator: (value) =>{
-              if(!value){
+            inputValidator: (value) => {
+              if (!value) {
                 return 'Debe ingresar un motivo'
               }
             }
-          }).then(res =>{
+          }).then(res => {
             console.log('ressss', res);
-            if(!res.dismiss){
-              this.orderProvider.updateCancelMotive(id,res.value,inc,userId);
+            if (!res.dismiss) {
+              this.orderProvider.updateCancelMotive(id, res.value, inc, userId);
               this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId, res.value);
               this.emptyCanc = false;
               this.emptyPrep = value.source.children.length == 0;
@@ -185,35 +188,38 @@ export class OrderPage {
             this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId);
             this.emptyCancTA = false;
             this.emptyPrep = value.source.children.length == 0;
-          }).catch(error => {
+          }).catch(e => {
             this.orderProvider.updateStatus(id, Enums.orderStatus.Pendiente, inc, userId);
-            this.generalProvider.getServerIncremental().then(time => {
-              let errors  : ErrorLog= {
-                error: error,
-                date: time,
+              const error: ErrorLog = {
+                error: JSON.stringify(e),
                 userId: this.store.id,
                 page: "OrderPage",
                 function: "init L111",
                 module: "adminApp"
               };
-              this.logProvider.addError(errors).catch(error => { console.log(error); });
-              this.generalProvider.logErrors(errors).catch(error => { console.log(error); });
-              this.generalProvider.sendErrorViaEmail(errors).catch(error => { console.log(error); });
-            });
+              this.logProvider.addError(error);
+              this.logProvider.logErrors(error);
+              this.logProvider.sendErrorViaEmail(error);
             swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
           });
         }
         loader.dismiss();
       });
     });
-    this.dragulaService.destroy("dragAndDropLists");
-    this.dragulaGroup = this.dragulaService.createGroup('dragAndDropLists', {
-      revertOnSpill: true,
-      accepts: (el, target, source, sibling) => {
-        // To avoid dragging from right to left container
-        return (source.id != "Canc" && source.id != "CancTA" && source.id != "Serv" && source.id != "ServTA" && !(source.id == "Pron" && target.id == "Acept") && !(source.id == "Pron" && target.id == "CancTA") && !(source.id == "Prep" && this.emptyPrep) && !(source.id == "Pron" && this.emptyPron) && !(source.id == "Acept" && this.emptyAcept));
-      }
-    });
+   
+    if(this.dragulaService){
+      this.dragulaService.destroy("dragAndDropLists");
+      this.dragulaGroup=null;
+    }
+    if(!this.dragulaGroup){
+      this.dragulaGroup = this.dragulaService.createGroup('dragAndDropLists', {
+        revertOnSpill: true,
+        accepts: (el, target, source, sibling) => {
+          // To avoid dragging from right to left container
+          return (source.id != "Canc" && source.id != "CancTA" && source.id != "Serv" && source.id != "ServTA" && !(source.id == "Pron" && target.id == "Acept") && !(source.id == "Pron" && target.id == "CancTA") && !(source.id == "Prep" && this.emptyPrep) && !(source.id == "Pron" && this.emptyPron) && !(source.id == "Acept" && this.emptyAcept));
+        }
+      });
+    }
 
     this.events.subscribe("orderTaUpdate", res => {
       this.badgeTa = res;
@@ -226,16 +232,6 @@ export class OrderPage {
     });
   }
 
-
-  subscribeToUpdated() {
-    this.events.subscribe("OrderWasUpdated", res => {
-      this.orders = res;
-      this.emptyPrep = this.filteredOrderListPrep.length == 0;
-      if (this.orders) {
-        this.segmentChanged();
-      }
-    });
-  }
   setClosedVariable() {
     if (this.order.tableOpeningId && this.order.orderType == Enums.orderType.Mesa) {
       this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).then(res => {
@@ -298,7 +294,7 @@ export class OrderPage {
     this.emptyServTA = this.filteredOrderListServTA.length == 0;
   }
   generateSortedOrderListsTakeAway() {
-    this.subscribeToTakeAway(this.store.id, Enums.orderStatus.Pendiente).subscribe(orders =>{
+    this.subscribeToTakeAway(this.store.id, Enums.orderStatus.Pendiente).subscribe(orders => {
       this.filteredOrderListPend = orders;
       this.orderByTakeAwayHour(this.filteredOrderListPend);
     });
@@ -357,7 +353,7 @@ export class OrderPage {
   }
 
   orderByTakeAwayHour(list) {
-    list.sort(function (a, b) {
+    list.sort(function(a, b) {
       if (a.takeAwayHour < b.takeAwayHour) {
         return -1;
       }
@@ -378,7 +374,7 @@ export class OrderPage {
     this.menu.open();
   }
 
-  subscribeToTakeAway(storeId : string, status : string) {
+  subscribeToTakeAway(storeId: string, status: string) {
     return this.orderProvider.subscribeToTakeAwayChanges(storeId, status);
   }
 }

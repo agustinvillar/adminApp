@@ -8,6 +8,7 @@ import { StoreProvider } from "../../providers/store/store";
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import Swal from 'sweetalert2';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 
 /*
@@ -28,7 +29,9 @@ export class SuperLoginPage {
   storeName: string;
 
   constructor(public nav: NavController,public events: Events,
-              public userProvider: UserProvider, public storeProvider: StoreProvider) {
+              public userProvider: UserProvider, public storeProvider: StoreProvider,
+              private orientation: ScreenOrientation) {
+                orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
                 storeProvider.all().subscribe(snapshot => {
                   this.storeList = snapshot;
                   this.storeList.sort(function (a,b){

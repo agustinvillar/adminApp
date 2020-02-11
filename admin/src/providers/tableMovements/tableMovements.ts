@@ -2,17 +2,11 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
 import { OrderProvider } from "../../providers/order/order";
-import { Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { Subscription } from 'rxjs/Subscription';
 import moment from 'moment';
 import { Store } from '../../models/store';
-import { User } from '../../models/user';
-import { CommonCodeProvider } from '../common-code/common-code';
 import { StoreProvider } from '../store/store';
 import firebase from 'firebase';
-import { interval } from 'rxjs/observable/interval'
-import { SoundsProvider } from '../sounds/sounds';
 import { GeneralProvider } from '../API/general/general';
 import { BehaviorSubject } from 'rxjs';
 
@@ -26,12 +20,11 @@ export class TableMovementsProvider {
   private tableOpeningFamilyArray: Array<TableOpeningFamily>;
   public tableSubject: BehaviorSubject<Array<TableOpeningFamily>> = new BehaviorSubject<Array<TableOpeningFamily>>([]);
   private index: number;
-  private firsLoad:boolean = true;
+  private firsLoad: boolean = true;
 
 
-  constructor(public afs: AngularFirestore, public orderProvider: OrderProvider, public events: Events,
-    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
-    public soundsProvider: SoundsProvider, public generalProvider: GeneralProvider) {
+  constructor(public afs: AngularFirestore, public orderProvider: OrderProvider,
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider) {
     this.tableOpeningCollection = [];
 
   }
@@ -39,19 +32,24 @@ export class TableMovementsProvider {
   init(storeId) {
     this.storeId = storeId;
     let now = moment();
-     this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
+    this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
       ref => ref.where('storeId', '==', this.storeId)
-      .where('closed', '==', false)
-      .orderBy('updatedAt', 'desc')).valueChanges().subscribe(res=>{
-        this.tableOpeningFamilyArray = res;
-        this.tableSubject.next(this.tableOpeningFamilyArray);
-      });
+        .where('closed', '==', false)
+        .orderBy('updatedAt', 'desc')).valueChanges().subscribe(res => {
+          this.tableOpeningFamilyArray = res;
+          this.tableSubject.next(this.tableOpeningFamilyArray);
+        });
   }
 
   getFamilyInitiated() {
     return this.tableOpeningFamilyArray;
   }
 
+  changeTableNumberInFamily(tableOpeningFamily: TableOpeningFamily) {
+    for (var i = 0; i < tableOpeningFamily.tableOpenings.length; i++) {
+      this.updateToTable(tableOpeningFamily.tableOpenings[i].tableOpeningId, tableOpeningFamily.tableNumberId);
+    }
+  }
   getLastUpdated(storeId) {
     return this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
       ref => ref.where('storeId', '==', storeId).orderBy("updatedAt", "desc").limit(1)).snapshotChanges().map(actions => {
@@ -63,50 +61,48 @@ export class TableMovementsProvider {
       });
   }
 
-  changeTableNumberInFamily(tableOpeningFamily: TableOpeningFamily) {
-    for (var i = 0; i < tableOpeningFamily.tableOpenings.length; i++) {
-      this.updateToTable(tableOpeningFamily.tableOpenings[i].tableOpeningId, tableOpeningFamily.tableNumberId);
-    }
-  }
-
   getTableMovementsByDates(dateFrom: Number, dateTo: Number): Promise<TableOpeningFamily[]> {
-    this.storeId = this.storeProvider.getCurrent().id;  
+    this.storeId = this.storeProvider.getCurrent().id;
     return new Promise((resolve) => {
       let movements = [];
       firebase.firestore().collection('tableOpeningFamily')
-      .where('storeId', '==', this.storeId)
-  .orderBy('updatedAt', 'desc')
-      .get().then(snapshot => {
-        snapshot.forEach(doc => {
-          let mov = doc.data();
-          movements.push(mov);
+        .where('storeId', '==', this.storeId)
+        .orderBy('updatedAt', 'desc')
+        .get().then(snapshot => {
+          snapshot.forEach(doc => {
+            let mov = doc.data();
+            movements.push(mov);
+          });
+          resolve(movements);
         });
-        resolve(movements);
-      });
     });
   }
   getTableMovementsFromFamily(tableOpeningFamily: TableOpeningFamily) {
     let tempArray = [];
     this.index = 0;
-    for (var i = 0; i < tableOpeningFamily.tableOpenings.length; i++) {
-      let myId= tableOpeningFamily.tableOpenings[i].tableOpeningId;
-      this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).then(res => {
-        let aux:any = res;
-        let tableOp = aux.id;
-        let to = aux;
-        this.index = 0;
-        to.orders = [];
-        this.orderProvider.getOrdersForTable(tableOp, to).then(nTo => {
-          tempArray.push(nTo);
-          this.index++;
-          if (this.index == tableOpeningFamily.tableOpenings.length) {
-            tableOpeningFamily.tableOpeningsDetails = tempArray;
-            this.events.publish("GotAllTableMovementsFromFamily", tableOpeningFamily);
-          }
+    return new Promise<any>((resolve, reject) => {
+      for (var i = 0; i < tableOpeningFamily.tableOpenings.length; i++) {
+        let myId = tableOpeningFamily.tableOpenings[i].tableOpeningId;
+        this.getIfTableOpeningFromOrder(tableOpeningFamily.tableOpenings[i].tableOpeningId).then(res => {
+          let aux: any = res;
+          let tableOp = aux.id;
+          let to = aux;
+          this.index = 0;
+          to.orders = [];
+          this.orderProvider.getOrdersForTable(tableOp, to).then(nTo => {
+            tempArray.push(nTo);
+            this.index++;
+            if (this.index == tableOpeningFamily.tableOpenings.length) {
+              tableOpeningFamily.tableOpeningsDetails = tempArray;
+              resolve(tableOpeningFamily);
+            }
+          });
         });
-      });
-    }
+      }
+    });
   }
+
+
 
   getTableMovements() {
     return this.tableOpeningCollection;
@@ -153,6 +149,12 @@ export class TableMovementsProvider {
     });
   }
 
+  updatePending(tableOpeningFam) {
+    return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFam.id).update({
+      pending: true,
+    });
+  }
+
   all() {
     return this.tableOpeningFamilyCollection.snapshotChanges().map(actions => {
       return actions.map(a => {
@@ -173,9 +175,9 @@ export class TableMovementsProvider {
       let closedAt = moment(now.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
       tableOpeningFamily.closedAt = closedAt;
       tableOpeningFamily.closed = true;
-        tableOpeningFamily.updatedAt = incremental;
-        let data = JSON.parse(JSON.stringify(tableOpeningFamily));
-        return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
+      tableOpeningFamily.updatedAt = incremental;
+      let data = JSON.parse(JSON.stringify(tableOpeningFamily));
+      return this.afs.doc('tableOpeningFamily/' + tableOpeningFamily.id).update(data);
     })
   }
 

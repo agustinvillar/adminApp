@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ModalController, Events, MenuController } from 'ionic-angular';
+import { NavController, ModalController, Events, MenuController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
@@ -8,6 +8,7 @@ import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity
 import { OrderPage } from '../order/order';
 import { TableOpening } from '../../models/tableOpening';
 import { UserProvider } from '../../providers/user/user';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 /**
  * Generated class for the PreviewRestoModalPage page.
@@ -26,10 +27,11 @@ export class PendingTablesPage {
   public pendingTables: Array<TableOpeningFamily>;
   pinMenu: boolean;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams,
+  constructor(public navCtrl: NavController,
     public storeProvider: StoreProvider, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController, public events: Events, public menu: MenuController,
-    public userProvider:UserProvider) {
+    public userProvider:UserProvider, private orientation: ScreenOrientation) {
+      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -45,12 +47,11 @@ export class PendingTablesPage {
     this.pendingTables = new Array<TableOpeningFamily>();
     if (this.store.pendingFamilies && this.store.pendingFamilies.length > 0) {
       for (let fam of this.store.pendingFamilies) {
-        this.tableMovementsProvider.getTableMovementsFromFamily(fam);
-        this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
-          flag = false;
+        this.tableMovementsProvider.getTableMovementsFromFamily(fam).then(res=>{ 
+          let family:any  = res;
           if (family && family.tableOpeningsDetails) {
             for (let mov of family.tableOpeningsDetails) {
-              if (mov.orders && !mov.closed) {
+              if (mov.orders) {
                 for (let order of mov.orders) {
                   if (!flag && order.status == 'servido') {
                     flag = true;
@@ -59,7 +60,6 @@ export class PendingTablesPage {
                 }
               }
             }
-            this.events.unsubscribe('GotAllTableMovementsFromFamily');
             if (flag) {
               this.pendingTables.push(family);
             }

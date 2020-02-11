@@ -1,5 +1,4 @@
 import { PaymentProvider } from './../../providers/payment/payment';
-import { SettingProvider } from '../../providers/setting/setting';
 import { Component, ViewChild } from '@angular/core';
 import { NavController, ModalController, ToastController, Select, LoadingController, MenuController, Toast } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
@@ -20,11 +19,12 @@ import * as moment from 'moment';
 import { ModalLogPage } from '../modalLog/modalLog';
 import { timeout } from 'rxjs/operators';
 import Swal from 'sweetalert2'
-import { TableProvider } from '../../providers/table/table';
 import { OrderProvider } from '../../providers/order/order';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import * as Enums from '../../app/enums';
+import { LogProvider } from '../../providers/log/log';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 @Component({
   selector: 'page-restoActivity',
@@ -71,14 +71,15 @@ export class RestoActivityPage {
 
   constructor(public nav: NavController, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController, public events: Events, public userProvider: UserProvider,
-    public settingProvider: SettingProvider, public storeProvider: StoreProvider,
+    public storeProvider: StoreProvider,
     public bookingProvider: BookingProvider,
     public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider,
-    public tableProvider: TableProvider, public orderProvider: OrderProvider,
+    public orderProvider: OrderProvider,
     public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
     public menu: MenuController, public notificationBadgesProvider: NotificationBadgesProvider,
-    private paymentProvider: PaymentProvider) {
-
+    private paymentProvider: PaymentProvider, public logProvider:LogProvider,
+    private orientation: ScreenOrientation) {
+      orientation.lock(orientation.ORIENTATIONS.LANDSCAPE);
     this.toast = this.toastCtrl.create({
       message: 'Cambios Guardados!',
       duration: 3000,
@@ -97,6 +98,7 @@ export class RestoActivityPage {
     this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
         this.store = store;
+        this.getActivity(store);
         this.convertToStoreTables(store);
         this.closedDay = store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
         this.firstInit = true;
@@ -129,6 +131,27 @@ export class RestoActivityPage {
 
 
     // TODO report by most sale item
+  }
+
+  getActivity(store : Store) {
+    this.paymentProvider.getBillingInfo(store).then(info => {
+      this.numberTableOpening = info.CountTableOpening;
+      this.numberTakeAway = info.CountTakeAway;
+      this.numberBooking = info.CountBooking;
+      this.totalFromTableOpening = info.TotalTableOpenings;
+      this.totalFromTakeAway = info.TotalTakeAway;
+      this.totalFromWaiterService = info.TotalTips;
+      this.totalToCloseDay = this.totalFromTableOpening + this.totalFromTakeAway;
+      this.loadingTotals = false;
+    }).catch(error => {
+      this.logProvider.logErrors({
+        error: JSON.stringify(error),
+        function: 'BillingInfo',
+        module: 'adminApp',
+        page: 'Resto Activity',
+        userId: this.user.id
+      });
+    });
   }
 
   convertToStoreTables(store) {
@@ -276,6 +299,9 @@ export class RestoActivityPage {
           if (this.selectedMovement) {
             for (let to of this.selectedMovement.tableOpeningsDetails) {
               this.cancelPendingOrders(to);
+              if(!this.selectedMovement.pending){
+                this.payWithCash(to);
+              }
               this.tableMovementsProvider.closeTableOpening(to, this.store, this.selectedMovement, incremental);
             }
           }
@@ -327,14 +353,39 @@ export class RestoActivityPage {
     btn.addEventListener("click", (e: Event) => {
       //CLOSE TABLE AND CLOSE TABLE OPENING
       this.openClose(false);
-      //LOG THAT THERE WAS A PAYMENT 
       Swal.close();
-
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
+      this.sendToPending();
       Swal.close();
-      //SEND TABLE TO PENDING TABLES
+    });
+  }
+
+  payWithCash(to : TableOpening) {
+    this.paymentProvider.payWithCash(this.user.email, to.totalToPay, this.store.id, 1, 0)
+      .then(paymentId => {
+        this.paymentProvider.updateFirebaseIdPayment(to.id, paymentId);
+      }).catch(e => {
+        const error = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "CloseTableCheckoutPage",
+          function: "payWithCash L101",
+          module: "adminApp",
+        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+      });
+  }
+
+  sendToPending() {
+    this.selectedMovement.pending = true;
+    this.storeProvider.addPendingTable(this.store,this.selectedMovement).then(res =>{ 
+      this.tableMovementsProvider.updatePending(this.selectedMovement).then(res => {
+        this.openClose(false);
+      })
     });
   }
 
@@ -385,11 +436,7 @@ export class RestoActivityPage {
           this.selectedMovement = mov[0];
           this.searchingData = false;
           this.freeTables = this.storeProvider.getFreeTables();
-          this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement);
-          if (this.selectedTable.notification) {
-            this.storeProvider.updateTableNotification(this.store, this.selectedMovement.tableNumberId, incremental);
-          }
-          this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
+          this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement).then(family=>{
             this.selectedMovement = family;
             this.searchingData = false;
             this.calculateTotalOrders();
@@ -397,8 +444,10 @@ export class RestoActivityPage {
             if (this.selectedMovement && this.selectedTable && this.selectedMovement.tableNumberId != this.selectedTable.numberId) {
               this.checkIfMovement();
             }
-            this.events.unsubscribe('GotAllTableMovementsFromFamily');
           });
+          if (this.selectedTable.notification) {
+            this.storeProvider.updateTableNotification(this.store, this.selectedMovement.tableNumberId, incremental);
+          }
           this.changeTableNum = this.selectedMovement.tableNumberId;
           var rightNow = moment(moment(), 'YYYY-MM-DD HH:mm');
           var endTime = rightNow;
@@ -410,8 +459,8 @@ export class RestoActivityPage {
           if (this.selectedMovement.closed) {
             endTime = moment(this.selectedMovement.closedAt, "DD-MM-YYYY HH:mm:ss");
           }
-          var startedAt = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm:ss");
-          var differenceInHours = (endTime.diff(startedAt, 'hours', true)).toFixed();
+          var startedAt = moment(this.selectedMovement.openedAt, "YYYY-MM-DD HH:mm:ss");
+          var differenceInHours  = Math.floor((endTime.diff(startedAt, 'minutes', true) / 60));
           var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
           if (Number(differenceInMinutes) < 10) {
             differenceInMinutes = "0" + differenceInMinutes;

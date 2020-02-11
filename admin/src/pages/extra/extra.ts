@@ -1,15 +1,13 @@
-import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { NavController, MenuController, Events } from 'ionic-angular';
+import { MenuController, Events } from 'ionic-angular';
 import { ExtraProvider } from "../../providers/extra/extra";
 import { StoreProvider } from "../../providers/store/store";
 import { Extra } from "../../models/extra";
 import { Store } from "../../models/store";
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
-import { LogProvider } from '../../providers/log/log';
-import { GeneralProvider } from '../../providers/API/general/general';
 import { User } from '../../models/user';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 /*
   Generated class for the LoginPage page.
@@ -36,10 +34,11 @@ export class ExtraPage {
   extraTab: 'Mesa' | 'TakeAway';
   user: User;
 
-  constructor(public nav: NavController, public extraProvider: ExtraProvider,
-    public storeProvider: StoreProvider, public settingProvider: SettingProvider,
+  constructor(public extraProvider: ExtraProvider,
+    public storeProvider: StoreProvider,
     public menu: MenuController, public events: Events, public userProvider:UserProvider,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider) {
+    private orientation: ScreenOrientation) {
+      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

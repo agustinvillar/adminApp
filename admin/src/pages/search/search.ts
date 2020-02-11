@@ -1,6 +1,6 @@
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Component } from '@angular/core';
-import { NavController, NavParams, Events, ModalController, MenuController } from 'ionic-angular';
+import { Events, ModalController, MenuController } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { ModalOrderPage } from '../modal-order/modal-order';
@@ -11,6 +11,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import moment from 'moment';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 import { ErrorLog } from '../../models/errorlog';
 
 @Component({
@@ -37,10 +38,11 @@ export class SearchPage {
   pinMenu: boolean;
   store: Store;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public tableMovementsProvider: TableMovementsProvider,
-    public events: Events, public nav: NavController, public modalCtrl: ModalController, public menu: MenuController,
+  constructor(public tableMovementsProvider: TableMovementsProvider,
+    public events: Events, public modalCtrl: ModalController, public menu: MenuController,
     public userProvider:UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
-    public storeProvider: StoreProvider) {
+    public storeProvider: StoreProvider, private orientation: ScreenOrientation) {
+      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -129,26 +131,17 @@ export class SearchPage {
           this.hasResults = true;
       });
 
-    } catch (error) {
-      this.generalProvider.getServerIncremental().then(time =>{
-        let errors : ErrorLog = {
-          error: error,
-          date: time,
-          userId:this.store.id,
-          page:"SearchPage",
-          function:"search L130",
-          module:"adminApp"
-        }
-        this.logProvider.addError(
-          errors
-        )
-          this.generalProvider.logErrors(errors).then(res =>{
-              return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-            return true;
-          });
-        });
+    } catch (e) {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.store.id,
+        page: "SearchPage",
+        function: "search L130",
+        module: "adminApp"
+      }
+      this.logProvider.addError(error);
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
       this.alert(error);
       this.waiting = false;
     }
@@ -158,8 +151,7 @@ export class SearchPage {
     modal.present();
   }
   async viewMovement(movement: TableOpeningFamily) {
-    this.tableMovementsProvider.getTableMovementsFromFamily(movement);
-    this.events.subscribe('GotAllTableMovementsFromFamily', (family) => {
+    this.tableMovementsProvider.getTableMovementsFromFamily(movement).then(family=>{
       let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: family });
       modal.onDidDismiss(data => {
         if (data != null)
@@ -167,9 +159,9 @@ export class SearchPage {
             this.viewOrder(data.order);
       });
       modal.present();
-      this.events.unsubscribe('GotAllTableMovementsFromFamily');
     });
   }
+  
   alert(mensaje) {
     Swal({
       type: 'info',

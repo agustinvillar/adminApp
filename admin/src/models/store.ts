@@ -26,7 +26,9 @@ export class Store {
   itemCount?: number;
   disableBookings?: boolean;
   photo?: string;
+  bookingQty?: any;
   stay?: number;
+  photos?: string[];
   phone?: string;
   hasAvailability: boolean;
   penaltyFee?: number;
@@ -45,7 +47,6 @@ export class Store {
   storeFeedbacks?: Array<StoreFeedback>;
   extras?:Array<Extra>;
   distanceFromUser?: number;
-  isActive?:boolean;
   isResto?:boolean;
   isCeliac?:boolean;
   isHyperTense?:boolean;
