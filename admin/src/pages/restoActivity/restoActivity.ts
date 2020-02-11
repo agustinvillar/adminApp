@@ -1,6 +1,6 @@
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, ToastController, Select, LoadingController, MenuController, Toast } from 'ionic-angular';
+import { NavController, ModalController, ToastController, Select, LoadingController, MenuController, Toast, Loading } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
 import { Store } from "../../models/store";
@@ -63,7 +63,7 @@ export class RestoActivityPage {
   totalFromWaiterService: number = -1;
   totalToCloseDay: number = -1;
   loadingTotals: boolean = true;
-
+  loader:Loading;
   pinMenu: boolean;
   toast: Toast;
 
@@ -77,9 +77,9 @@ export class RestoActivityPage {
     public orderProvider: OrderProvider,
     public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
     public menu: MenuController, public notificationBadgesProvider: NotificationBadgesProvider,
-    private paymentProvider: PaymentProvider, public logProvider:LogProvider,
+    private paymentProvider: PaymentProvider, public logProvider: LogProvider,
     private orientation: ScreenOrientation) {
-      orientation.lock(orientation.ORIENTATIONS.LANDSCAPE);
+    orientation.lock(orientation.ORIENTATIONS.LANDSCAPE);
     this.toast = this.toastCtrl.create({
       message: 'Cambios Guardados!',
       duration: 3000,
@@ -95,16 +95,18 @@ export class RestoActivityPage {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
     });
+
     this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
         this.store = store;
         this.getActivity(store);
         this.convertToStoreTables(store);
+        console.log(this.storeTables);
         this.closedDay = store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
         this.firstInit = true;
         this.freeTables = this.storeProvider.getFreeTables();
         if (this.selectedTable) {
-          let filter = store.tables.filter(table => {
+          let filter = this.storeTables.filter(table => {
             return table.numberId == this.selectedTable.numberId;
           })
           if (filter && filter[0]) {
@@ -250,14 +252,14 @@ export class RestoActivityPage {
     });
   }
   openClose(open) {
-    let loadCont = "Ocupando la mesa";
+    let loadCont = "Liberando la mesa";
     if (open) {
-      loadCont = "liberando la mesa";
+      loadCont = "Ocupando la mesa";
     }
-    let loader = this.loadingCtrl.create({
+    this.loader = this.loadingCtrl.create({
       content: loadCont,
-    })
-    loader.present();
+    });
+    this.loader.present();
     let date = moment(moment(), 'YYYY-MM-DD HH:mm');
     let day = date.date();
     let month = date.month() + 1;
@@ -266,11 +268,11 @@ export class RestoActivityPage {
     this.generalProvider.getServerIncremental().then(incremental => {
       if (open) {
         this.storeProvider.tableBusyTransactionTrasaction(this.store, table.numberId, open).then(res => {
-          loader.dismiss();
+          this.loader.dismiss();
           this.toast.present();
           table.isBusy = true;
         }, err => {
-          loader.dismiss();
+          this.loader.dismiss();
           Swal({
             type: 'error',
             title: 'No se pudo ocupar la mesa',
@@ -290,7 +292,7 @@ export class RestoActivityPage {
           day = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm").format('YYYY-MM-DD HH:mm')
         }
         this.storeProvider.tableBusyTransactionTrasaction(this.store, table.numberId, open).then(res => {
-          loader.dismiss();
+          this.loader.dismiss();
           let toast = this.toastCtrl.create({
             message: 'Cambios Guardados!',
             duration: 3000,
@@ -299,7 +301,7 @@ export class RestoActivityPage {
           if (this.selectedMovement) {
             for (let to of this.selectedMovement.tableOpeningsDetails) {
               this.cancelPendingOrders(to);
-              if(!this.selectedMovement.pending){
+              if (!this.selectedMovement.pending) {
                 this.payWithCash(to);
               }
               this.tableMovementsProvider.closeTableOpening(to, this.store, this.selectedMovement, incremental);
@@ -309,7 +311,7 @@ export class RestoActivityPage {
           table.isBusy = false;
           this.selectedMovement = null;
         }, err => {
-          loader.dismiss();
+          this.loader.dismiss();
           Swal({
             type: 'error',
             title: 'No se pudo liberar la mesa',
@@ -357,12 +359,16 @@ export class RestoActivityPage {
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
+      this.loader = this.loadingCtrl.create({
+        content: "Moviendo mesa a pendientes",
+      });
+      this.loader.present();
       this.sendToPending();
       Swal.close();
     });
   }
 
-  payWithCash(to : TableOpening) {
+  payWithCash(to: TableOpening) {
     this.paymentProvider.payWithCash(this.user.email, to.totalToPay, this.store.id, 1, 0)
       .then(paymentId => {
         this.paymentProvider.updateFirebaseIdPayment(to.id, paymentId);
@@ -382,10 +388,26 @@ export class RestoActivityPage {
 
   sendToPending() {
     this.selectedMovement.pending = true;
-    this.storeProvider.addPendingTable(this.store,this.selectedMovement).then(res =>{ 
-      this.tableMovementsProvider.updatePending(this.selectedMovement).then(res => {
+    this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement).then(res => {
+      let family: any = res;
+      if (family && family.tableOpeningsDetails) {
+        for (let mov of family.tableOpeningsDetails) {
+          if (mov.orders) {
+            for (let order of mov.orders) {
+              if (order.status == 'servido') {
+                this.storeProvider.addPendingTable(this.store, this.selectedMovement).then(res => {
+                  this.tableMovementsProvider.updatePending(this.selectedMovement).then(res => {
+                    this.loader.dismiss();
+                    this.openClose(false);
+                  })
+                });
+              }
+            }
+          }
+        }
+        this.loader.dismiss();
         this.openClose(false);
-      })
+      }
     });
   }
 
@@ -423,8 +445,8 @@ export class RestoActivityPage {
   }
 
   checkIfMovement() {
-    this.searchingData = this.selectedTable.hasMovement ? true : false;        
-    if (this.tablesCollectionFamily && this.tablesCollectionFamily.length>0) {
+    this.searchingData = this.selectedTable.hasMovement ? true : false;
+    if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
       let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
       mov.sort(function(a, b) {
         if (a.openedAt < b.openedAt) { return -1; }
@@ -436,7 +458,7 @@ export class RestoActivityPage {
           this.selectedMovement = mov[0];
           this.searchingData = false;
           this.freeTables = this.storeProvider.getFreeTables();
-          this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement).then(family=>{
+          this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement).then(family => {
             this.selectedMovement = family;
             this.searchingData = false;
             this.calculateTotalOrders();
@@ -445,7 +467,7 @@ export class RestoActivityPage {
               this.checkIfMovement();
             }
           });
-          if (this.selectedTable.notification) {
+          if (this.selectedTable && this.selectedTable.notification) {
             this.storeProvider.updateTableNotification(this.store, this.selectedMovement.tableNumberId, incremental);
           }
           this.changeTableNum = this.selectedMovement.tableNumberId;
@@ -460,14 +482,14 @@ export class RestoActivityPage {
             endTime = moment(this.selectedMovement.closedAt, "DD-MM-YYYY HH:mm:ss");
           }
           var startedAt = moment(this.selectedMovement.openedAt, "YYYY-MM-DD HH:mm:ss");
-          var differenceInHours  = Math.floor((endTime.diff(startedAt, 'minutes', true) / 60));
+          var differenceInHours = Math.floor((endTime.diff(startedAt, 'minutes', true) / 60));
           var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
           if (Number(differenceInMinutes) < 10) {
             differenceInMinutes = "0" + differenceInMinutes;
           }
           this.timeInTable = differenceInHours + ":" + differenceInMinutes;
         } else {
-          if (this.selectedTable.notification) {
+          if (this.selectedTable && this.selectedTable.notification) {
             this.storeProvider.updateTableNotification(this.store, this.selectedTable.numberId, incremental);
           }
           this.selectedMovement = null;

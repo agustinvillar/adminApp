@@ -69,19 +69,27 @@ export class StoreProvider {
   }
 
   init(storeId, isSuperUser) {
-    return this.afs.firestore.doc('stores/' + storeId).get().then(storeSnap => {
-      if (storeSnap.exists) {
-        let store:any = storeSnap.data();
-        store.id = storeId;
-        this.setCurrent(store);
-        this.events.publish('GotStore', store);
-        this.tableSubject.next(store.tables);
-        this.storeSubject.next(store);
-      }else{
+    this.afs.firestore.doc('stores/' + storeId).get().then(storeSnap => {
+      if (!storeSnap.exists) {
         if(!isSuperUser){
           this.events.publish('LogOut', 'El restaurante asociado al usuario no existe');
+          return;
         }
       }
+      this.afs.doc('stores/' + storeId).valueChanges().subscribe(res =>{
+        if (res) {
+          let store:any = res;
+          store.id = storeId;
+          this.setCurrent(store);
+          this.events.publish('GotStore', store);
+          this.tableSubject.next(store.tables);
+          this.storeSubject.next(store);
+        }else{
+          if(!isSuperUser){
+            this.events.publish('LogOut', 'El restaurante asociado al usuario no existe');
+          }
+        }
+      })
     });
   }
 
@@ -295,6 +303,9 @@ export class StoreProvider {
         .then(doc => {
           let store = doc.data();
           tf.pending = true;
+          if(!store.pendingFamilies){
+            store.pendingFamilies = [];
+          }
           store.pendingFamilies.push(tf);
           t.update(documentReference.ref, {
             pendingFamilies: store.pendingFamilies
@@ -584,70 +595,6 @@ export class StoreProvider {
             tables: store.tables,
           });
         });
-    });
-  }
-
-  addBooking(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string,
-    manualBooking: boolean, userPhone: string, userEmail: string, userName: string) {
-    let now = moment(moment(), 'YYYY-MM-DD HH:mm');
-    let orders = [];
-    let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
-    let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm");
-    let status = Enums.bookingStatus.Aceptada;
-    return new Promise<any>((resolve, reject) => {
-      try {
-        this.generalProvider.getServerIncremental().then(incremental => {
-          this.createBookingTransaction(bookingDateHour, guestQuantity, store.id).then(res => {
-            resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, manualBooking, userPhone, userEmail, userName, incremental));
-          });
-        });
-      } catch (e) {
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.store.id,
-          page: "StoreProvider",
-          function: "addBooking L503",
-          module: "adminApp"
-        }
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-        reject(e);
-      }
-    });
-  }
-  addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string
-    , manualBooking: boolean, userPhone: string, userEmail: string, userName: string, incremental) {
-    let orders = [];
-    let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
-    let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
-    let createdAt = moment(moment().format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
-    return this.afs.collection<Bookings>('bookings').add({
-      userId: "",
-      bookingDate: bookingDateHour,
-      bookingHour: bookingHour,
-      bookingNumber: this.randomise(10000, 99999),
-      guestQuantity: Number(guestQuantity),
-      bookingObservations: observations,
-      bookingState: status,
-      updatedAt: incremental,
-      createdAt: incremental,
-      store: {
-        id: store.id,
-        name: store.name,
-        city: store.city,
-        address: store.address,
-        hasAvailability: store.hasAvailability,
-        lat: store.lat,
-        long: store.long,
-        photo: store.photo,
-        rating: store.rating
-      },
-      orders: orders,
-      manualBooking: manualBooking,
-      userPhone: userPhone,
-      userEmail: userEmail,
-      userName: userName
     });
   }
 

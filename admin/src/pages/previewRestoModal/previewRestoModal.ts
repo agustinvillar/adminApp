@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavParams, Events } from 'ionic-angular';
+import { NavParams, Events, ViewController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { UserProvider } from '../../providers/user/user';
 
@@ -20,12 +20,16 @@ export class PreviewRestoModalPage {
   pinMenu: boolean;
 
   constructor(public navParams: NavParams,public events: Events,
-    public userProvider:UserProvider) {
+    public userProvider:UserProvider, public viewCtrl: ViewController) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
     this.restaurant = this.navParams.get('resto');
+  }
+
+  dismiss(){
+    this.viewCtrl.dismiss()
   }
 
 
