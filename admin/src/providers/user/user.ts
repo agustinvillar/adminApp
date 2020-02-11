@@ -1,10 +1,12 @@
+import { LoadingProvider } from './../loading/loading';
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { StoreProvider } from "../store/store";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { User } from "../../models/user";
-import { AUTH_ERROR_NO_PERMISSION, DEFAULT_AVATAR } from "../constants";
+import { AUTH_ERROR_NO_PERMISSION, DEFAULT_AVATAR, API_URL } from "../constants";
 import { ItemProvider } from "../item/item";
 import { OrderProvider } from "../order/order";
 import { BookingProvider } from "../booking/booking";
@@ -28,6 +30,10 @@ import { Events } from 'ionic-angular';
 import { LogProvider } from '../log/log';
 import { Store } from '../../models/store';
 import { ErrorLog } from '../../models/errorlog';
+import { HttpHeaders } from '@angular/common/http';
+import { JsonWebToken } from '../../models/jwt';
+import { Storage } from '@ionic/storage';
+import swal from 'sweetalert2';
 /*
  Generated class for the UserProvider provider.
 
@@ -55,48 +61,50 @@ export class UserProvider {
     public categoryProvider: CategoryProvider, public tableProvider: TableProvider,
     public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
-    public soundsProvider:SoundsProvider, public events:Events, public logProvider: LogProvider) {
+    public soundsProvider:SoundsProvider, public events:Events, public logProvider: LogProvider, private loading : LoadingProvider,
+    private http : HttpClient, private storage : Storage) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
     this.store = this.storeProvider.getCurrent();
+    this.logoutDotNet();
   }
 
   // login by email and pw
   login(email, password) {
     return Observable.create(observer => {
-      this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
-        console.log("aca es donde va a explotar ", authData);
-        this.loggedIn = authData;
-        this.initProviders(authData);
-        observer.next();
-      }).catch(error => {
-      this.generalProvider.getServerIncremental().then(time =>{
-        let errors : ErrorLog = {
-          error: error,
-          date: time,
-          userId:this.user.email,
-          page:"UserProvider",
-          function:"login L72",
-          module:"adminApp"
-        }
-        this.logProvider.addError(
-          errors
-        )
-          this.generalProvider.logErrors(errors).then(res =>{
-              return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-            return true;
-          });
+      this.authenticateInDotNet(email, password).then(token => {
+        this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
+          this.loggedIn = authData;
+          this.initProviders(authData);
+          observer.next();
+        }).catch(e => {
+          const error: ErrorLog = {
+            error: JSON.stringify(e),
+            userId: this.user.email,
+            page: "UserProvider",
+            function: "login L72",
+            module: "adminApp"
+          }
+          this.logProvider.addError(error);
+          this.logProvider.logErrors(error);
+          this.logProvider.sendErrorViaEmail(error);
+          observer.error(error);
         });
-        observer.error(error);
       });
     });
   }
 
   logout() {
     return this.afAuth.auth.signOut().then(() => this.authenticated.next(false));
+  }
+
+  logoutDotNet() {
+    this.events.subscribe('LogoutDotNet', () => {
+      swal({ title: 'Sesión  Expirada', html: '<p>La sesión ha expirado</p>', type: 'info' });
+      this.loading.dismiss();
+      this.logout();
+    });
   }
 
   // register user
@@ -118,26 +126,17 @@ export class UserProvider {
           type: type
         });
         return resolve();
-      }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time =>{
-          let errors : ErrorLog = {
-            error: error,
-            date: time,
-            userId:this.store.id,
-            page:"UserProvider",
-            function:"registerUser L121",
-            module:"adminApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-              return true;
-            });
-          });
+      }).catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.store.id,
+          page: "UserProvider",
+          function: "registerUser L121",
+          module: "adminApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
         return reject(error);
       });
     });
@@ -353,5 +352,19 @@ export class UserProvider {
     err => {
     console.error(err)}
     );
+  }
+
+  authenticateInDotNet(email: string, password: string) {
+    return new Promise<string>((resolve, reject) => {
+      const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+      const url = API_URL + 'api/Login/Authenticate';
+      const body = { Email: email, Password: password };
+      this.http.post<JsonWebToken>(url, body, options).subscribe(response => {
+        this.storage.set('token', JSON.stringify(response));
+        return resolve(response.AccessToken)
+      }, error => {
+        return reject(error);
+      });
+    });
   }
 }
