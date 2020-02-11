@@ -5,6 +5,7 @@ import { StoreProvider } from '../../providers/store/store';
 import { RestoCloseReasons } from '../../models/restoCloseReasons';
 import moment from 'moment';
 import { Store } from '../../models/store';
+import Swal from 'sweetalert2'
 
 /**
  * Generated class for the ModalreasonsPage page.
@@ -51,7 +52,24 @@ export class ModalreasonsPage {
   }
 
   saveReasons(){
-    this.validateForm();
+    try{
+      this.validateForm();
+    }
+    catch(error){
+      Swal({
+        type: 'error',
+        title: 'Error',
+        html: error +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
+      return;
+    }
     this.store = this.storeProvider.getCurrent();
     this.reasons = {'date': moment(moment.now()).format('YYYY-MM-DD'), 'description': this.reasonDescription, 'hour': moment(moment.now()).format('hh:mm:s a'), 'id' : '', 'reason': this.closeReasons, 'storeId': '', 'storeName': ''}
     this.storeProvider.addStoreClose(this.reasons);
