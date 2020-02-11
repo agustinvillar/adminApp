@@ -2,7 +2,7 @@
 
   <ion-navbar color="primary">
     <ion-row>
-      <ion-col col-5  *ngIf="!pinMenu">
+      <ion-col col-5 *ngIf="!pinMenu">
         <ion-buttons left>
           <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
             <ion-icon name="menu"></ion-icon>
@@ -19,6 +19,41 @@
 
 <ion-content padding>
 
+  <ion-card>
+    <ion-row>
+
+      <ion-col>
+        <mat-form-field (click)="picker.open()">
+          <input matInput [matDatepicker]="picker" placeholder="Desde" [(ngModel)]="this.from">
+          <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
+        </mat-form-field>
+      </ion-col>
+
+      <ion-col>
+        <mat-form-field (click)="picker2.open()">
+          <input matInput [matDatepicker]="picker2" placeholder="Hasta" [(ngModel)]="this.to">
+          <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
+          <mat-datepicker touchUi #picker2 disabled="false"></mat-datepicker>
+        </mat-form-field>
+      </ion-col>
+
+      <ion-col>
+        <button ion-button color="primary" (click)="this.find()">Buscar</button>
+      </ion-col>
+    </ion-row>
+
+    <ion-row *ngIf="this.lastUpdated && this.lastUpdated.length >0">
+      <ion-col>
+        <ion-label>Ultima actualización: {{this.lastUpdated}}
+          <ion-icon name="md-refresh-circle" (click)="this.find()" color="primary"
+            style="margin-left: 10px;font-size: 30px;">
+          </ion-icon>
+        </ion-label>
+      </ion-col>
+    </ion-row>
+  </ion-card>
+
   <ion-row>
     <ion-col text-center>
       <pagination-controls (pageChange)="p = $event" previousLabel="Anterior" nextLabel="Siguiente"
@@ -33,6 +68,14 @@
       <ion-label style="font-size: 18px;">No se han encontrado pagos.</ion-label>
     </ion-col>
   </ion-row>
+
+  <ion-row *ngIf="this.hasError" text-center>
+    <ion-col>
+      <ion-icon name="ios-sad-outline" style="font-size: 50px;" color="secondary"></ion-icon>
+      <ion-label style="font-size: 18px;">Ha ocurrido un error.</ion-label>
+    </ion-col>
+  </ion-row>
+
 
   <ion-card *ngFor="let payment of this.payments | paginate: { itemsPerPage: 10, currentPage: p }">
     <ion-card-content>
