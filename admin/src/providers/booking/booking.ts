@@ -16,6 +16,7 @@ import { CustomerNotificationProvider } from '../customerNotification/customerNo
 import { DaySchedule } from '../../models/daySchedule';
 import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
 import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
+import { BehaviorSubject } from 'rxjs';
 /*
  Generated class for the OrderProvider provider.
 
@@ -28,18 +29,12 @@ export class BookingProvider {
   private bookings: Array<Bookings>;
   private bookingCollection: AngularFirestoreCollection<Bookings>;
   private storeId: string;
-  private customer: any;
-  private firstArrayLenght: number;
   private intervalArray: Array<Interval>;
-  private timeFitsSplit: boolean;
-  private missing: number;
   private tableArrays: number[];
-  private openDays: Array<any>;
-  private store: Store;
   private tableBook: Table;
   private firstLoad: boolean = true;
-  dayOpenStatusText: any
-    ;
+  dayOpenStatusText: any;
+  public bookingsSubject: BehaviorSubject<Array<Bookings>> = new BehaviorSubject<Array<Bookings>>([]);
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public generalProvider: GeneralProvider, 
@@ -51,36 +46,14 @@ export class BookingProvider {
     this.storeId = storeId;
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
       ref => ref.where('store.id', '==', this.storeId).orderBy('bookingDate', 'desc'));
-    this.getAllBookingsOnce().then(books => {
-      let boo: any = books;
-      this.bookings = boo;
-    });
-    this.getLastUpdated().subscribe(newBook => {
-      if (newBook && newBook.length > 0) {
-        let book = newBook[0];
-        if (book.userId) { //if not manual bookings from admin
-          this.getCustomerByIdFromBooking(book.userId).subscribe(cus => {
-            this.customer = cus;
-          });
-        }
-        this.get(book.store.id).subscribe(store => {
-          this.store = store;
-        });
-        if (this.bookings) {
-          this.bookings = this.bookings.filter((boo) => {
-            return boo.id != book.id;
-          });
-        } else {
-          this.bookings = [];
-        }
-        this.bookings.push(book);
-
-        if (this.soundsProvider.getOnOff() && !this.firstLoad) {
-          this.soundsProvider.playBookSound();
-        }
-        this.firstLoad = false;
-        this.events.publish('foundNewBook', this.bookings);
+    this.all().subscribe(res=>{ 
+      let books:any = res;
+      this.bookings = books;
+      this.bookingsSubject.next(this.bookings);
+      if (this.soundsProvider.getOnOff() && !this.firstLoad) {
+        this.soundsProvider.playBookSound();
       }
+      this.firstLoad = false;
     });
   }
 
@@ -124,6 +97,7 @@ export class BookingProvider {
       bookingState: status,
       updatedAt: interval,
       createdAt: createdAt,
+      manualBooking:true,
       store: {
         id: store.id,
         name: store.name,
@@ -137,17 +111,6 @@ export class BookingProvider {
       },
       orders: orders
     });
-  }
-
-  getLastUpdated() {
-    return this.afs.collection<Bookings>('bookings',
-      ref => ref.where('store.id', '==', this.storeId).orderBy("updatedAt", "desc").limit(1)).snapshotChanges().map(actions => {
-        return actions.map(a => {
-          const data = a.payload.doc.data() as Bookings;
-          const id = a.payload.doc.id;
-          return { id, ...data };
-        });
-      });
   }
 
   getAllBookingsOnce() {
