@@ -8,6 +8,7 @@ import firebase from 'firebase';
 import { Store } from '../../models/store';
 import * as Enums from '../../app/enums';
 import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
+import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
 
 /*
  Generated class for the OrderProvider provider.
@@ -24,7 +25,8 @@ export class OrderProvider {
   private orderSubscription: Subscription;
   public ordersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject<Array<Order>>([]);
 
-  constructor(public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider) {
+  constructor(public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,
+    public pushProvider:PushNotificationProvider) {
 
   }
 
@@ -61,11 +63,18 @@ export class OrderProvider {
       });
   }
 
-  updateStatus(orderId: string, status: Enums.orderStatus, incremental, userId: string, cancelMotive?: string) {
-    return this.afs.doc<Order>('orders/' + orderId).update({
+  updateStatus(order: Order, status: Enums.orderStatus, incremental, userId: string, cancelMotive?: string) {
+    return this.afs.doc<Order>('orders/' + order.id).update({
       status: status,
       updatedAt: incremental,
     }).then(() => {
+      let res;
+      if(cancelMotive){
+        res = this.textByStatus(order,status, cancelMotive);
+      }else{
+        res = this.textByStatus(order,status);
+      }
+      this.pushProvider.sendPush(res.title, res.text, userId);
       this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
     });
   }
@@ -161,6 +170,40 @@ export class OrderProvider {
         resolve(to);
       });
     });
+  }
+
+  textByStatus(order:Order, status: Enums.orderStatus, cancelMotive?){
+    let text; 
+    let qty; 
+    let moreItems;
+    let title;
+    qty = order.items[0].quantity;
+    text =  "Su orden de ";
+    moreItems =  order.items.length;
+    if(qty>1){
+      text+= qty+"x "
+    }
+    text+= order.items[0].name;
+    if(moreItems>1){
+      text+= " y "+moreItems+ " items mas";
+    }
+    if(status == Enums.orderStatus.Aceptado){
+      title = "Orden aceptada!"
+      text+= " ha sido aceptada por el restaurante";
+    }else if(status == Enums.orderStatus.Preparando){
+      title = "Orden en preparacion!"
+      text+= " esta siendo preparada por el restaurante";
+    }else if(status == Enums.orderStatus.Pronto){
+      title = "Take Away listo para retirar!"
+      text+= " esta pronta!";
+    }else if(status == Enums.orderStatus.Cancelado){
+      title = "Su orden fue cancelada"
+      text+= " fue cancelada por el restaurante.";
+      if(cancelMotive){
+        text+= " El motivo es: "+cancelMotive;
+      }
+    }
+    return {title:title, text:text};
   }
 
   subscribeToTakeAwayChanges(storeId: string, status: string) {
