@@ -280,31 +280,22 @@ export class RegisterPage {
       this.userProvider.registerUser(this.storeName, this.email, this.password, this.store, this.photo, this.selectedUserType, this.currentUser.testingUser).then(a => {
         this.loadingProvider.dismiss();
         this.nav.setRoot(WaitersPage);
-      }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time =>{
-          let errors : ErrorLog = {
-            error: error,
-            date: time,
-            userId:this.store.id,
-            page:"RegisterPage",
-            function:"registerUser L283",
-            module:"adminApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-              return true;
-            });
-          });
+      }).catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.store.id,
+          page: "RegisterPage",
+          function: "registerUser L283",
+          module: "adminApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
         this.loadingProvider.dismiss();
         Swal({
           type: 'info',
           title: 'Error',
-          html: error.message +
+          html: e.message +
             '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
           showCancelButton: false,
           showConfirmButton: false,

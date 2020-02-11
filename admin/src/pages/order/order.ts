@@ -188,21 +188,18 @@ export class OrderPage {
             this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId);
             this.emptyCancTA = false;
             this.emptyPrep = value.source.children.length == 0;
-          }).catch(error => {
+          }).catch(e => {
             this.orderProvider.updateStatus(id, Enums.orderStatus.Pendiente, inc, userId);
-            this.generalProvider.getServerIncremental().then(time => {
-              let errors: ErrorLog = {
-                error: error,
-                date: time,
+              const error: ErrorLog = {
+                error: JSON.stringify(e),
                 userId: this.store.id,
                 page: "OrderPage",
                 function: "init L111",
                 module: "adminApp"
               };
-              this.logProvider.addError(errors).catch(error => { console.log(error); });
-              this.generalProvider.logErrors(errors).catch(error => { console.log(error); });
-              this.generalProvider.sendErrorViaEmail(errors).catch(error => { console.log(error); });
-            });
+              this.logProvider.addError(error);
+              this.logProvider.logErrors(error);
+              this.logProvider.sendErrorViaEmail(error);
             swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
           });
         }

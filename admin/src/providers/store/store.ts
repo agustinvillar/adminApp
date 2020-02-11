@@ -601,27 +601,18 @@ export class StoreProvider {
             resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, manualBooking, userPhone, userEmail, userName, incremental));
           });
         });
-      } catch (err) {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors: ErrorLog = {
-            error: err,
-            date: time,
-            userId: this.store.id,
-            page: "StoreProvider",
-            function: "addBooking L503",
-            module: "adminApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-          this.generalProvider.logErrors(errors).then(res => {
-            return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors).then(res => {
-            return true;
-          });
-        });
-        reject(err);
+      } catch (e) {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.store.id,
+          page: "StoreProvider",
+          function: "addBooking L503",
+          module: "adminApp"
+        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+        reject(e);
       }
     });
   }
