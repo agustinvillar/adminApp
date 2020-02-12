@@ -7,4 +7,4 @@ export let ORDER_STATUS_servido = 'servido';
 export let ORDER_STATUS_cancelado = 'cancelado';
 export let AUTH_ERROR_NO_PERMISSION = 'Sin permiso. Consulta al admin';
 export let SECONDS_TO_CLOSE_NOTIFICATION = 15;
-export const API_URL = 'https://localhost:44391/';
+export const API_URL = 'https://francisgerman.club/';
