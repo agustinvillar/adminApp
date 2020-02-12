@@ -304,6 +304,7 @@ export class BookingProvider {
     let result = {};
     var bookMaxTime;
     var bookStartTime;
+    var bookingMarginBeforeEnd = false;
     var start = "00:00";
     var end = "24:00";
     var auxTime = moment().format('YYYY-MM-DD');
@@ -343,7 +344,7 @@ export class BookingProvider {
         }
         if (bookMaxTime < endTime) {
           endTime = bookMaxTime;
-
+           bookingMarginBeforeEnd = true;
         } else {
           endTime.subtract(store.stay, 'minutes')
         }
@@ -351,9 +352,16 @@ export class BookingProvider {
           startTime = bookStartTime;
           start = day.bookingMinTime;
         }
+
       }
       start = startTime.format("HH:mm");
       end = endTime.format("HH:mm");
+
+      if( bookingMarginBeforeEnd){
+        this.generateIntervalsArray(start, end, 15, this.intervalArray);
+         return { today: this.intervalArray, tomorrow: null };
+      }
+      bookingMarginBeforeEnd = false;
       if (!bookStartTime || bookStartTime < endTime) {
         var endTimeStay = startTime.add(store.stay, 'minutes');
         if (endTimeStay > endTime) {
@@ -385,6 +393,7 @@ export class BookingProvider {
           }
           if (bookMaxTime < endTime) {
             endTime = bookMaxTime;
+             bookingMarginBeforeEnd = true;
 
           } else {
             endTime.subtract(store.stay, 'minutes');
@@ -402,6 +411,10 @@ export class BookingProvider {
             return "Por favor asegurese que la segunda hora de apertura del " + day.name + " mas el tiempo de estadia sea menor a la segunda hora de cierre menos el margen de apertura"
           }
         }
+              if( bookingMarginBeforeEnd){
+        this.generateIntervalsArray(start, end, 15, this.intervalArray);
+         return { today: this.intervalArray, tomorrow: null };
+      }
         if (startTime > moment(auxTime + " " + end, "YYYY-MM-DD HH:mm")) {
           nextDayArray = this.generateIntervalsArray("00:00", end, 15, nextDayArray);
           end = "24:00";
