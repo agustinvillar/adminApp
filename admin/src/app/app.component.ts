@@ -243,8 +243,6 @@ export class MyApp {
     ];
     platform.ready().then(() => {
 
-      orientation.lock(orientation.ORIENTATIONS.LANDSCAPE);
-
       this.firstLoad = true;
       statusBar.styleDefault();
       // check auth on init

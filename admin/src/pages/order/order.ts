@@ -68,7 +68,6 @@ export class OrderPage {
     public menu: MenuController, public userProvider: UserProvider,
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
     private screenOrientation: ScreenOrientation) {
-    console.log('peterete el que delelelele estea meememem apasd', this.screenOrientation.type);
     this.screenOrientation.lock(this.screenOrientation.ORIENTATIONS.LANDSCAPE);
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -159,7 +158,6 @@ export class OrderPage {
               }
             }
           }).then(res => {
-            console.log('ressss', res);
             if (!res.dismiss) {
               this.orderProvider.updateCancelMotive(id, res.value, inc, userId);
               this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId, res.value);
