@@ -3,6 +3,7 @@ import { Events } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
 import Swal from 'sweetalert2';
+import { ScreenOrientation } from '@ionic-native/screen-orientation';
 
 
 /*
@@ -20,7 +21,9 @@ export class LoginPage {
   password: any;
   pinMenu: boolean;
 
-  constructor(public userProvider: UserProvider, public loadingProvider: LoadingProvider,public events:Events) {
+  constructor(public userProvider: UserProvider, public loadingProvider: LoadingProvider,public events:Events,
+    public orientation: ScreenOrientation) {
+      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
