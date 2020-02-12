@@ -210,7 +210,7 @@ export class CommonCodeProvider {
           if (valueMin > valueMax) {
             valueMax.add(1, 'days');
           }
-          if (day.secondShift) {
+          if (!day.open24Hours && day.secondShift) {
             let secondOpen = moment(now + ' ' + day.secondOpen, 'YYYY-MM-DD HH:mm');
             let secondCloses = moment(now + ' ' + day.secondCloses, 'YYYY-MM-DD HH:mm');
             if (secondCloses < secondOpen) {
@@ -223,16 +223,15 @@ export class CommonCodeProvider {
             if (valueMin < firstOpen || valueMax > firstCloses) {
               throw 'El horario minimo de reserva debe estar comprendido en alguno de los dos horarios especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses;
             }
-            if (day.bookingMinTime == day.bookingMaxTime) {
-              throw 'Los horarios de reserva para el ' + day.name + ' no pueden ser iguales';
-            }
-            if (!restaurant.stay) {
-              throw 'Debe marcar una estadia promedio en mesa antes de poder definir horarios';
-            }
-            if (Math.abs(moment(day.bookingMinTime, 'HH:mm').diff(moment(day.bookingMaxTime, 'HH:mm'), 'minutes')) < restaurant.stay) {
-              throw 'La diferencia entre los horarios para el ' + day.name + ' tiene que ser mayor a la estadia promedio en mesa';
-            }
-
+          }
+          if (day.bookingMinTime == day.bookingMaxTime) {
+            throw 'Los horarios de reserva para el ' + day.name + ' no pueden ser iguales';
+          }
+          if (!restaurant.stay) {
+            throw 'Debe marcar una estadia promedio en mesa antes de poder definir horarios';
+          }
+          if (Math.abs(moment(day.bookingMinTime, 'HH:mm').diff(moment(day.bookingMaxTime, 'HH:mm'), 'minutes')) < restaurant.stay) {
+            throw 'La diferencia entre los horarios para el ' + day.name + ' tiene que ser mayor a la estadia promedio en mesa';
           }
         }
       }
