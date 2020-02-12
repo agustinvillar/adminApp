@@ -812,9 +812,9 @@ export class StoreProvider {
     let i = (moment(dateToCheck).day() - 1);
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
-        date[i].qtyTwo =  Number(storeTableOfTwo) - qtyTwo;
-        date[i].qtyFour =Number(storeTableOfFour) - qtyFour;
-        return date[i].qtyTwo > 0 && date[i].qtyFour > 0;
+        date[i].qtyTwo = date[i].qtyTwo  - qtyTwo;
+        date[i].qtyFour = date[i].qtyFour - qtyFour;
+        return date[i].qtyTwo >= 0 && date[i].qtyFour >= 0;
       } else if (date[i].date > dateToCheck) {
         date.splice(i, 0, { date: dateToCheck, qtyTwo: Number(storeTableOfTwo) - qtyTwo, qtyFour: Number(storeTableOfFour) - qtyFour })
         return true;
