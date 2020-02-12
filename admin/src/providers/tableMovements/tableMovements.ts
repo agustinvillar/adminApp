@@ -9,6 +9,7 @@ import { StoreProvider } from '../store/store';
 import firebase from 'firebase';
 import { GeneralProvider } from '../API/general/general';
 import { BehaviorSubject } from 'rxjs';
+import { SoundsProvider } from '../sounds/sounds';
 
 
 @Injectable()
@@ -24,7 +25,7 @@ export class TableMovementsProvider {
 
 
   constructor(public afs: AngularFirestore, public orderProvider: OrderProvider,
-    public storeProvider: StoreProvider, public generalProvider: GeneralProvider) {
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public soundsProvider:SoundsProvider) {
     this.tableOpeningCollection = [];
 
   }
@@ -38,6 +39,7 @@ export class TableMovementsProvider {
         .orderBy('updatedAt', 'desc')).valueChanges().subscribe(res => {
           this.tableOpeningFamilyArray = res;
           this.tableSubject.next(this.tableOpeningFamilyArray);
+          this.soundsProvider.playTableSound();
         });
   }
 
