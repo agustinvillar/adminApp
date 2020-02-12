@@ -66,10 +66,6 @@ export class GeneralProvider {
               this.storage.set('token', JSON.stringify(response));
               return resolve(response.AccessToken);
             }, error => {
-              if (error.status == 200) {
-                this.storage.set('token', JSON.stringify(error));
-                return resolve(error.AccessToken);
-              }
               return this.events.publish('LogoutDotNet');
             })
           } else {
