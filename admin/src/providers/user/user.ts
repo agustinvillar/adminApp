@@ -94,9 +94,9 @@ export class UserProvider {
       }).catch(error => {
         swal({
           type: 'error',
-          html: '<p>Ha ocurrido un error</p>',
+          html: '<p>El usuario no es correcto</p>',
           showConfirmButton: true,
-          title: 'Problema de conexión'
+          title: 'Login Incorrecto'
         });
         this.loading.dismiss();
       });;
