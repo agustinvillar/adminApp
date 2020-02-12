@@ -312,10 +312,10 @@ export class CommonCodeProvider {
             } else {
               prevDaySecondCloses = moment(now + ' ' + yesterday.secondCloses, 'YYYY-MM-DD HH:mm').subtract(1, 'day');
             }
-            if (firstOpen <= prevDaySecondCloses) {
+            if (firstOpen < prevDaySecondCloses) {
               throw 'El horario de apertura (' + firstOpen.format("HH:mm") + ') del ' + day.name + ' no debe ser menor ni igual al horario de cierre (' + prevDaySecondCloses.format("HH:mm") + ') del ' + yesterday.name;
             }
-          } else if (firstOpen <= prevDayFirstCloses) {
+          } else if (firstOpen < prevDayFirstCloses) {
             throw 'El horario de apertura (' + firstOpen.format("HH:mm") + ') del ' + day.name + ' no debe ser menor ni igual al horario de cierre (' + prevDayFirstCloses.format("HH:mm") + ') del ' + yesterday.name;
           }
         }
