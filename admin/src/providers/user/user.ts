@@ -91,11 +91,20 @@ export class UserProvider {
           this.logProvider.sendErrorViaEmail(error);
           observer.error(error);
         });
-      });
+      }).catch(error => {
+        swal({
+          type: 'error',
+          html: '<p>Ha ocurrido un error</p>',
+          showConfirmButton: true,
+          title: 'Problema de conexión'
+        });
+        this.loading.dismiss();
+      });;
     });
   }
 
   logout() {
+    this.storage.remove('token');
     return this.afAuth.auth.signOut().then(() => this.authenticated.next(false));
   }
 
