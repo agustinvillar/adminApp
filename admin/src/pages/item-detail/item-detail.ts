@@ -14,6 +14,9 @@ import moment from 'moment';
 import { IonicSelectableComponent } from 'ionic-selectable';
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
+import { CategoryProvider } from '../../providers/category/category';
+import { Category } from '../../models/category';
+import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 @Component({
   selector: 'page-item-detail',
@@ -41,7 +44,9 @@ export class ItemDetailPage {
 
   constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider,
-    public events:Events, public userProvider:UserProvider, public logProvider: LogProvider) {
+    public events:Events, public userProvider:UserProvider, public logProvider: LogProvider,
+    public categoryProvider: CategoryProvider, private orientation: ScreenOrientation) {
+      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -346,6 +351,11 @@ export class ItemDetailPage {
           new Promise((resolve, reject) => {
             //this.storeProvider.addCategoryStore(this.categoryStore);
             this.storeProvider.addItem(this.categoryStore, this.item);
+            this.categoryProvider.getCategoryById(this.categoryStore.categoryId).then(cat =>{
+              console.log('catttteeeetetetetetetete', cat)
+              let cate: any = cat;
+              this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId, cate, this.categoryStore.storeId);
+            });
           });
           this.nav.pop();
         }

@@ -10,6 +10,7 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Geolocation } from '@ionic-native/geolocation';
 import { NativeGeocoder } from '@ionic-native/native-geocoder';
+import { ScreenOrientation } from '@ionic-native/screen-orientation';
 import { BrMaskerModule } from 'brmasker-ionic-3';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -102,18 +103,8 @@ import { ModalTimePage } from '../pages/modalTime/modalTime';
 import { BlacklistModal } from '../pages/blacklistModal/blacklistModal';
 import { MultiFileUploadComponent } from '../components/multi-file-upload/multi-file-upload';
 import { FileUploadModule } from 'ng2-file-upload';
+import { BatchesProvider } from '../providers/batches/batches';
 import { PushNotificationProvider } from '../providers/pushNotifications/pushNotifications';
-// end import pages
-
-// AF2 Settings
-// export const firebaseConfig = {
-// apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-//   authDomain: "comemosya.firebaseapp.com",
-//   databaseURL: "https://comemosya.firebaseio.com",
-//   projectId: "comemosya",
-//   storageBucket: "comemosya.appspot.com",
-//   messagingSenderId: "713407117701"
-// };
 
 export const firebaseConfig = {
   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
@@ -254,6 +245,7 @@ export const firebaseConfig = {
     ReportProvider,
     SettingProvider,
     TaxProvider,
+    ScreenOrientation,
     StoreProvider,
     Geolocation,
     LoadingProvider,
@@ -270,6 +262,7 @@ export const firebaseConfig = {
     PaymentProvider,
     { provide: MAT_DATE_LOCALE, useValue: 'es-uy' },
     LogProvider,
+    BatchesProvider,
     PushNotificationProvider,
     /* import services */
   ]
