@@ -250,21 +250,21 @@ export class MyApp {
         // if user logged in
         if (authData) {
           userProvider.initProviders(authData);
-            this.events.subscribe("LogOut", res=>{
-          Swal({
-            type: 'error',
-            title: "Error",
-            html: "El restaurante asociado a esta cuenta ya no existe"+
-              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-            showCancelButton: false,
-            showConfirmButton: false,
+          this.events.subscribe("LogOut", res => {
+            Swal({
+              type: 'error',
+              title: "Error",
+              html: "El restaurante asociado a esta cuenta ya no existe" +
+                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+              showCancelButton: false,
+              showConfirmButton: false,
+            });
+            let btn3 = document.getElementById("btnGiveOptionsAccept");
+            btn3.addEventListener("click", (e: Event) => {
+              Swal.close();
+              this.logout();
+            });
           });
-          let btn3 = document.getElementById("btnGiveOptionsAccept");
-          btn3.addEventListener("click", (e: Event) => {
-            Swal.close();
-            this.logout();
-          });
-        });
         } else {
           this.nav.setRoot(LoginPage);
         }
@@ -283,11 +283,11 @@ export class MyApp {
 
       // listen for auth change
       userProvider.authenticated.subscribe(user => {
-        this.events.subscribe("LogOut", res=>{
+        this.events.subscribe("LogOut", res => {
           Swal({
             type: 'error',
             title: "Error",
-            html: "El restaurante asociado a esta cuenta ya no existe"+
+            html: "El restaurante asociado a esta cuenta ya no existe" +
               '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
             showCancelButton: false,
             showConfirmButton: false,
@@ -486,9 +486,11 @@ export class MyApp {
 
 
   updateBadge(x) {
-    this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
-    this.pages[this.findIndexOfPage(RestoActivityPage)].count = x.tableActivity;
-    this.pages[this.findIndexOfPage(BookingPage)].count = x.bookConf + x.bookCanc;
+    if (x) {
+      this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
+      this.pages[this.findIndexOfPage(RestoActivityPage)].count = x.tableActivity;
+      this.pages[this.findIndexOfPage(BookingPage)].count = x.bookConf + x.bookCanc;
+    }
   }
 
   // subscribe for notifications
@@ -576,7 +578,7 @@ export class MyApp {
     this.userProvider.pinUnPinMenu(value);
   }
 
-  errorSwal(title, msg){
+  errorSwal(title, msg) {
     Swal({
       type: 'error',
       title: title,

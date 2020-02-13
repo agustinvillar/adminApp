@@ -189,14 +189,19 @@ export class CommonCodeProvider {
     throw new Error("Unable to copy obj! Its type isn't supported.");
   }
 
-  validateBookingHours(restaurant) {
+  validateBookingHours(restaurant:Store) {
     let day;
+    let bookTwo = restaurant.tableOfTwoQty && restaurant.tableOfTwoQty!=0;
+    let bookFour = restaurant.tableOfTwoQty && restaurant.tableOfTwoQty!=0;
     for (let i = 0; i < restaurant.daysSchedule.length; i++) {
       day = restaurant.daysSchedule[i];
       if (day.open && !day.disableBookings) {
         if (day.bookingMinTime || day.bookingMaxTime) {
           if (!day.bookingMinTime || !day.bookingMaxTime) {
             throw 'Debe completar todos los campos o dejarlos vacios.';
+          }
+          if(!bookTwo && !day.tableOfTwoQty && !bookFour && !day.tableOfFourQty){
+            throw 'Si deja los cupos de mesas genericos vacios, debe especificarlos para el dia '+day.name;
           }
           let now = moment().format('YYYY-MM-DD');
           let valueMin = moment(now + ' ' + day.bookingMinTime, 'YYYY-MM-DD HH:mm');
