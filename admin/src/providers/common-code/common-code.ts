@@ -39,7 +39,6 @@ export class CommonCodeProvider {
   }
 
   setAllBadges(allbadges){
-    console.log('todas las badges en el common',allbadges)
     this.allBadges = allbadges;
     this.events.publish('badges', this.allBadges)
   }
