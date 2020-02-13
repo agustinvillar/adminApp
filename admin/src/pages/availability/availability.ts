@@ -89,7 +89,7 @@ export class AvailabilityPage {
           Swal({
             type: 'info',
             title: 'Atencion!',
-            html: 'Cerrar el restaurante por esta opcion no cancela reservas para el dia actual, solo muestra cerrado el restaurante en la app. Por favor cancele las reservas manualmente si lo considera pertinente ' +
+            html: 'Cerrar el restaurante por esta opcion cancela reservas para el dia actual y muestra cerrado el restaurante en la app. ¿Esta seguro de que quiere realizar esta accion?' +
               '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
               '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Guardar calendario' + '</button><br></div>',
             showCancelButton: false,
