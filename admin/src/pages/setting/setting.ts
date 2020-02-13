@@ -481,7 +481,7 @@ export class SettingPage {
         if(!controls.tableOfFourQty.value && !day.tableOfFourQty){
           throw "No especifico una cantidad de mesas de 4 para el dia "+day.name +" puede solucionando llenando el campo para dicho dia, o especificando una cantidad generica base que se usara cuando no haya cantidad especifica";
         }
-        if(day.tableOfTwoQty ==0 && day.tableOfTwoQty==0){
+        if(day.tableOfTwoQty && day.tableOfTwoQty ==0 && day.tableOfFourQty && day.tableOfFourQty==0){
           throw "No puede dejar en 0 ambas cantidades de mesas para el dia "+day.name+" si no desea reservar mesas para ese dia, por favor marque el boton de deshabilitar la reserva en dicho dia";
         }
       }
