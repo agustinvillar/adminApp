@@ -231,7 +231,7 @@
             <br>
             <ion-item>
               <ion-label floating>Métodos de Pago</ion-label>
-              <ion-select formControlName="payMethods" multiple="true" okText="Ok" cancelText="Cancelar"
+              <ion-select formControlName="payMethods" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar"
                 (ionChange)="initAcceptedCards()">
                 <ion-option>Efectivo</ion-option>
                 <ion-option>Crédito</ion-option>
@@ -241,7 +241,7 @@
             </ion-item>
             <ion-item>
               <ion-label floating>Tarjetas Aceptadas</ion-label>
-              <ion-select formControlName="acceptedCards" multiple="true" okText="Ok" cancelText="Cancelar">
+              <ion-select formControlName="acceptedCards" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
                 <ion-option>Visa</ion-option>
                 <ion-option>Visa Débito</ion-option>
                 <ion-option>Master Card</ion-option>
@@ -253,7 +253,7 @@
             </ion-item>
             <ion-item>
               <ion-label floating>Servicios Brindados</ion-label>
-              <ion-select formControlName="services" multiple="true" okText="Ok" cancelText="Cancelar">
+              <ion-select formControlName="services" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
                 <ion-option>Wi-Fi</ion-option>
                 <ion-option>Baño Embarazadas</ion-option>
                 <ion-option>Baño Discapacitados</ion-option>
@@ -288,7 +288,7 @@
             </ion-item>
             <ion-item>
               <ion-label floating>Ambiente</ion-label>
-              <ion-select formControlName="moodInPlace" multiple="true" okText="Ok" cancelText="Cancelar">
+              <ion-select formControlName="moodInPlace" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
                 <ion-option>Familiar</ion-option>
                 <ion-option>Ejecutivo</ion-option>
                 <ion-option>After Office</ion-option>
