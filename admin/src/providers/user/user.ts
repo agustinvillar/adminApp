@@ -79,6 +79,7 @@ export class UserProvider {
           this.initProviders(authData);
           observer.next();
         }).catch(e => {
+          this.storage.remove('token');
           const error: ErrorLog = {
             error: JSON.stringify(e),
             userId: this.user.email,
