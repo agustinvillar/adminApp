@@ -30,9 +30,9 @@
 
           <ion-card-content>
             <ion-list class="list-full-border">
-            <button ion-button block color="white" (click)="goto()">CARGAR MAS IMAGENES
-                <ion-icon color="primary" name="image" style="margin-left: 5% !important;"></ion-icon>
-            </button>
+              <button *ngIf="isSuper" ion-button block color="white" (click)="goto()">CARGAR MAS IMAGENES
+                  <ion-icon color="primary" name="image" style="margin-left: 5% !important;"></ion-icon>
+              </button>
               <ion-grid>
                 <ion-row>
                   <!-- Portada -->

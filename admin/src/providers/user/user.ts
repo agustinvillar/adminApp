@@ -393,4 +393,8 @@ export class UserProvider {
       });
     });
   }
+  
+  isSuperUser() {
+    return this.loggedInUser.isSuperUser;
+  }
 }

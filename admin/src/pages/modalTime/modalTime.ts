@@ -22,13 +22,15 @@ export class ModalTimePage {
   restaurant: Store;
   type: number
   timeArray: any[];
+  timeBookArray:any[];
 
 
   constructor(public navParams: NavParams,
     public viewCtrl: ViewController,
     public formBuilder: FormBuilder, public commonCodeProvider: CommonCodeProvider) {
     this.restaurant = this.navParams.get("resto");
-    this.timeArray = this.generateTimeArray("00:00", "23:45");
+    this.timeArray = this.generateTimeArray("00:00", "23:45",false);
+    this.timeBookArray = this.generateTimeArray("00:00", "23:45",true);
     this.type = this.navParams.get("type");
     if (!this.restaurant.daysSchedule || this.restaurant.daysSchedule.length != 7) {
       if (this.restaurant.daysSchedule && this.restaurant.daysSchedule.length != 7) {
@@ -123,8 +125,16 @@ export class ModalTimePage {
       if (!day.disableBookings) {
         day.tableOfTwoQty = this.timeForm.controls[day.name + "tableOfTwoQty"].value;
         day.tableOfFourQty = this.timeForm.controls[day.name + "tableOfFourQty"].value;
-        day.bookingMinTime = this.timeForm.controls[day.name + "bookingMinTime"].value;
-        day.bookingMaxTime = this.timeForm.controls[day.name + "bookingMaxTime"].value;
+        if(this.timeForm.controls[day.name + "bookingMinTime"].value!=this.timeBookArray[0]){
+          day.bookingMinTime = this.timeForm.controls[day.name + "bookingMinTime"].value;
+        }else{
+          day.bookingMinTime = undefined;
+        }
+        if(this.timeForm.controls[day.name + "bookingMaxTime"].value!=this.timeBookArray[0]){
+          day.bookingMaxTime = this.timeForm.controls[day.name + "bookingMaxTime"].value;
+        }else{
+          day.bookingMaxTime = undefined;
+        }
       }
     }
   }
@@ -210,8 +220,11 @@ export class ModalTimePage {
     }
   }
 
-  generateTimeArray(start, end) {
+  generateTimeArray(start, end,book) {
     let arrayToReturn = [];
+    if(book){
+      arrayToReturn.push("(Dejar Vacio)")
+    }
     let now = moment(moment(), 'YYYY-MM-DD').format('YYYY-MM-DD');
     let momentEnd = moment(now + " " + end, 'YYYY-MM-DD HH:mm');
     let momentStart = moment(now + " " + start, 'YYYY-MM-DD HH:mm');

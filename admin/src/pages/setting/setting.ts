@@ -59,12 +59,7 @@ export class SettingPage {
     private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
     public modalCtrl: ModalController) {
     userProvider.authenticated.subscribe(user => {
-      if (user.isSuperUser) {
-        this.isSuper = true;
-      }
-      else {
-        this.isSuper = false;
-      }
+      this.isSuper = user.isSuperUser;      
     })
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -477,7 +472,7 @@ export class SettingPage {
         if(!controls.tableOfFourQty.value && !day.tableOfFourQty){
           throw "No especifico una cantidad de mesas de 4 para el dia "+day.name +" puede solucionando llenando el campo para dicho dia, o especificando una cantidad generica base que se usara cuando no haya cantidad especifica";
         }
-        if(day.tableOfTwoQty ==0 && day.tableOfTwoQty==0){
+        if(day.tableOfTwoQty && day.tableOfTwoQty ==0 && day.tableOfFourQty && day.tableOfFourQty==0){
           throw "No puede dejar en 0 ambas cantidades de mesas para el dia "+day.name+" si no desea reservar mesas para ese dia, por favor marque el boton de deshabilitar la reserva en dicho dia";
         }
       }
@@ -523,7 +518,7 @@ export class SettingPage {
 
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('logoFile')).files[0]]) {
-      let path = `/images/${selectedFile.name}`;
+      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.restaurant.logoImage = snapshot.downloadURL;
@@ -556,7 +551,7 @@ export class SettingPage {
 
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
-      let path = `/images/${selectedFile.name}`;
+      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.restaurant.photo = snapshot.downloadURL;
@@ -640,5 +635,5 @@ export class SettingPage {
       }
     });
     modal.present();
-  }
+  }  
 }
