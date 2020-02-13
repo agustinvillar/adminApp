@@ -19,6 +19,8 @@ import { ModalTimePage } from '../modalTime/modalTime';
 import { ErrorLog } from '../../models/errorlog';
 import { MultiFileUploadComponent } from '../../components/multi-file-upload/multi-file-upload';
 import { FileUploader } from "ng2-file-upload";
+import { SettingProvider } from '../../providers/setting/setting';
+import { HttpClient } from '@angular/common/http';
 declare var google: any;
 
 /*
@@ -52,8 +54,8 @@ export class SettingPage {
 
   constructor(public nav: NavController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
-    public formBuilder: FormBuilder, public modalController: ModalController,
-    public bookingProvider: BookingProvider,
+    public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
+    public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
     private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
     public modalCtrl: ModalController) {
@@ -61,12 +63,7 @@ export class SettingPage {
         this.allBadges = allbadges;
       });
     userProvider.authenticated.subscribe(user => {
-      if (user.isSuperUser) {
-        this.isSuper = true;
-      }
-      else {
-        this.isSuper = false;
-      }
+      this.isSuper = user.isSuperUser;      
     })
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -392,7 +389,7 @@ export class SettingPage {
           this.restaurant.intervalsArray = [];
           for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
             day = this.restaurant.daysSchedule[i];
-            if (day.open && day.disableBookings != undefined && !day.disableBookings) {
+            if (day.open && ((day.disableBookings != undefined && day.disableBookings != null && !day.disableBookings) || day.disableBookings == null || day.disableBookings == undefined)) {
               if (!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day) {
                 this.restaurant.intervalsArray[i] = { day: [] };
               }
@@ -435,28 +432,7 @@ export class SettingPage {
           content: 'Actualizando restaurante por favor no cierre esta ventana ...'
         });
         loading.present();
-        let day;
-        this.restaurant.intervalsArray = [];
-        for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
-          day = this.restaurant.daysSchedule[i];
-          if (day.open && day.disableBookings != undefined && !day.disableBookings) {
-            if (!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day) {
-              this.restaurant.intervalsArray[i] = { day: [] };
-            }
-            let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day, this.restaurant.intervalsArray[i].day);
-            if (res && typeof res != "string" && res.today) {
-              if (res.tomorrow) {
-                this.restaurant.intervalsArray[i + 1] = { day: res.tomorrow };
-              }
-              this.restaurant.intervalsArray[i] = { day: res.today };
-            } else if (typeof res == "string") {
-              loading.dismiss();
-              return this.errorSwal(res);
-            }
-          } else if (!this.restaurant.intervalsArray[i]) {
-            this.restaurant.intervalsArray[i] = { day: [] };
-          }
-        }
+
         this.storeProvider.update(this.restaurant).then(res => {
           this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
           loading.dismiss();
@@ -493,15 +469,24 @@ export class SettingPage {
   checkDays() {
     let oneDayOpen = false;
     let controls = this.settingsForm.controls;
-    let doIhaveBaseBookingQty = controls.tableOfTwoQty.value || controls.tableOfFourQty.value;
+    let doIhaveBaseBookingQty = (controls.tableOfTwoQty.value || controls.tableOfFourQty.value);
+    let bothZero = controls.tableOfFourQty.value == 0 && controls.tableOfTwoQty.value == 0;
+    if(bothZero){
+      throw "Las cantidades generales de mesas disponibles para reserva no pueden ser ambas 0";
+    }
     if (!this.restaurant.daysSchedule) {
       throw "Debe elegir al menos un dia de apertura para el restaurante.";
     }
     if (!controls.disableBookings.value) {
       for (let day of this.restaurant.daysSchedule) {
-        oneDayOpen = oneDayOpen || day.open;
-        if (!doIhaveBaseBookingQty && day.open && (!day.tableOfFourQty && !day.tableOfTwoQty)) {
-          throw "Si no especifica una cantidad general de mesas disponibles para reservas, debe especificar cantidades puntuales para cada dia con reservas habilitadas."
+        if(!controls.tableOfTwoQty.value && !day.tableOfTwoQty){
+          throw "No especifico una cantidad de mesas de 2 para el dia "+day.name +" puede solucionando llenando el campo para dicho dia, o especificando una cantidad generica base que se usara cuando no haya cantidad especifica";
+        }
+        if(!controls.tableOfFourQty.value && !day.tableOfFourQty){
+          throw "No especifico una cantidad de mesas de 4 para el dia "+day.name +" puede solucionando llenando el campo para dicho dia, o especificando una cantidad generica base que se usara cuando no haya cantidad especifica";
+        }
+        if(day.tableOfTwoQty && day.tableOfTwoQty ==0 && day.tableOfFourQty && day.tableOfFourQty==0){
+          throw "No puede dejar en 0 ambas cantidades de mesas para el dia "+day.name+" si no desea reservar mesas para ese dia, por favor marque el boton de deshabilitar la reserva en dicho dia";
         }
       }
     }
@@ -546,7 +531,7 @@ export class SettingPage {
 
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('logoFile')).files[0]]) {
-      let path = `/images/${selectedFile.name}`;
+      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.restaurant.logoImage = snapshot.downloadURL;
@@ -579,7 +564,7 @@ export class SettingPage {
 
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
-      let path = `/images/${selectedFile.name}`;
+      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.restaurant.photo = snapshot.downloadURL;
@@ -663,5 +648,5 @@ export class SettingPage {
       }
     });
     modal.present();
-  }
+  }  
 }

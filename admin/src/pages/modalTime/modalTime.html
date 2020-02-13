@@ -121,7 +121,7 @@
             *ngIf='this.timeForm.controls[day.name+"disableBookings"] && !this.timeForm.controls[day.name+"disableBookings"].value'>
             <ion-label stacked>Horario minimo para reservas:</ion-label>
             <ion-select [formControlName]='day.name+"bookingMinTime"' multiple="false" okText="Ok" cancelText="Cancelar">
-              <ion-option *ngFor="let hour of timeArray" [value] = "hour" selected-text="hour">
+              <ion-option *ngFor="let hour of timeBookArray" [value] = "hour" selected-text="hour">
                 {{hour}}
               </ion-option>
             </ion-select>
@@ -130,7 +130,7 @@
             *ngIf='this.timeForm.controls[day.name+"disableBookings"] && !this.timeForm.controls[day.name+"disableBookings"].value'>
             <ion-label stacked>Horario maximo para reservas:</ion-label>
             <ion-select [formControlName]='day.name+"bookingMaxTime"' multiple="false" okText="Ok" cancelText="Cancelar">
-              <ion-option *ngFor="let hour of timeArray" [value] = "hour" selected-text="hour">
+              <ion-option *ngFor="let hour of timeBookArray" [value] = "hour" selected-text="hour">
                 {{hour}}
               </ion-option>
             </ion-select>

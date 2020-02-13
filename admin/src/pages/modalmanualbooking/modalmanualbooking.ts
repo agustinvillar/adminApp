@@ -245,31 +245,26 @@ export class ModalmanualbookingPage {
   getHoursFromDataBase() {
     this.bookingHours = [];
     let momentEnd;
-    let currentInterval;
-    this.generalProvider.getServerTime().then(time => {
-      if (this.selectedDate == null) {
-        this.bookingListFlag = false;
-        this.hourText = "Seleccione un día para ver horarios";
-      } else if (!this.store.bookingQty || this.store.bookingQty == 0) {
-        this.hourText = "El restaurante no cupos para reserva"
-      } else {
-        let day = moment(this.selectedDate.string).format('YYYY-MM-DD');
-        let dayOFweek = moment(this.selectedDate.string, 'YYYY-MM-DD').day();
-        let initialInterval = JSON.parse(JSON.stringify(this.store.intervalsArray[dayOFweek - 1])); 
-        let interval = JSON.parse(JSON.stringify(this.store.intervalsArray[dayOFweek - 1])); 
-        let interval2 = JSON.parse(JSON.stringify(this.store.intervalsArray[dayOFweek])); 
-        if (interval2 && interval2.day && interval2.day.length>0) {
-          interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval.day, interval2.day);
-        }
-        if(!interval){
-          interval = initialInterval.day;
-        }
-        if (interval && initialInterval) {
-          for (let int of initialInterval.day) {
-            momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
-            if (this.storeProvider.getAvailableIntervals(interval, day, int.hour, momentEnd, this.store, this.customerNumber)) {
-              this.bookingHours.push(int.hour);
-            }
+    if (this.selectedDate == null) {
+      this.bookingListFlag = false;
+      this.hourText = "Seleccione un día para ver horarios";
+    } else {
+      let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
+      let evaluateTime;
+      let dayOFweek = this.commonCodeProvider.getDayOfWeek(moment(this.selectedDate).add(-1, "months").day());
+      let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek+1);
+      let interval = this.store.intervalsArray[dayOFweek];
+      let interval2 = this.store.intervalsArray[dayTomorrow];
+      if(interval2){
+        interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval.day, interval2.day);
+      }else{
+        interval = interval.day;
+      }
+      if (interval) {
+        for (let int of interval) {
+          momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
+          if (this.storeProvider.getAvailableIntervals(interval, day, int.hour, momentEnd, this.store, this.customerNumber)) {
+            this.bookingHours.push(int.hour);
           }
           this.bookingListFlag = true;
         }
@@ -278,7 +273,7 @@ export class ModalmanualbookingPage {
         }
         this.bookingListFlag = true;
       }
-    });
+    }
   }
 
   decrement() {

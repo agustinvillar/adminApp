@@ -162,7 +162,6 @@ export class OrderPage {
               }
             }
           }).then(res => {
-            console.log('ressss', res);
             if (!res.dismiss) {
               this.orderProvider.updateCancelMotive(id, res.value, inc, userId);
               this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId, res.value);

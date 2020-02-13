@@ -61,9 +61,8 @@ export class BookingPage {
     this.events.subscribe("bookCancUpdate", res => {
       this.badgeCanc = res;
     });
-    
-    this.events.subscribe('foundNewBook', bookings => {
-      this.bookings = bookings;
+    this.bookingProvider.bookingsSubject.subscribe(books=>{
+      this.bookings = books;
       this.filterBookings();
     });
   }
