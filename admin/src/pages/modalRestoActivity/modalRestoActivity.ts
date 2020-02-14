@@ -13,6 +13,7 @@ import { UserProvider } from '../../providers/user/user';
 import Swal from 'sweetalert2'
 import { MoroseDebt } from '../../models/moroseDebt';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { SettingProvider } from '../../providers/setting/setting';
 declare let swal: any;
 
 
