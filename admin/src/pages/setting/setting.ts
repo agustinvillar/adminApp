@@ -449,7 +449,7 @@ export class SettingPage {
     if (!this.restaurant.daysSchedule) {
       throw "Debe elegir al menos un dia de apertura para el restaurante.";
     }
-    if (!controls.disableBookings.value) {
+    if (controls.isResto.value && !controls.disableBookings.value) {
       for (let day of this.restaurant.daysSchedule) {
         if (!controls.tableOfTwoQty.value && !day.tableOfTwoQty) {
           throw "No especifico una cantidad de mesas de 2 para el dia " + day.name + " puede solucionando llenando el campo para dicho dia, o especificando una cantidad generica base que se usara cuando no haya cantidad especifica";
