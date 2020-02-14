@@ -74,15 +74,8 @@
       <span ion-text class="pull-right" color="secondary">{{ booking.createdAt }}</span>
     </ion-item>
     <ion-item *ngIf="booking.bookingState == 'creada'">
-      <ion-label stacked>Número de Mesa Asignada</ion-label>
-      <ion-input  type="number" [(ngModel)]="bookingTable" placeholder="Mesa "></ion-input>
       <span color="secondary" *ngIf="booking.bookingState == 'aceptada' ||
       booking.bookingState == 'cancelada'">{{ booking.createdAt}}</span>
-    </ion-item>
-    <ion-item *ngIf="booking.bookingState == 'aceptada' ||
-    booking.bookingState == 'cancelada'">
-      <span class="pull-left">Número de Mesa Asignada</span>
-      <span ion-text class="pull-right" color="secondary" >{{ booking.table}}</span>
     </ion-item>
     <ion-item *ngFor="let order of booking.orders" (click)="goToOrders(order)">
       <div>

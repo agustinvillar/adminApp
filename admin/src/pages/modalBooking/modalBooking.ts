@@ -1,15 +1,13 @@
 import { Component } from '@angular/core';
-import { ViewController, NavParams, ToastController} from 'ionic-angular';
+import { ViewController, NavParams } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
-import { AngularFirestore } from 'angularfire2/firestore';
 import moment from 'moment';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import * as Enums from '../../app/enums';
-import { Events } from 'ionic-angular';
 
 /*
  Generated class for the LoginPage page.
@@ -29,9 +27,9 @@ export class ModalBookingPage {
   percent: number;
   
 
-  constructor(public afs: AngularFirestore, public viewCtrl: ViewController, public navParams: NavParams,
-    public bookingProvider: BookingProvider, public storeProvider: StoreProvider, public toast: ToastController,
-    public generalProvider:GeneralProvider, public events: Events) {
+  constructor(public viewCtrl: ViewController, public navParams: NavParams,
+    public bookingProvider: BookingProvider, public storeProvider: StoreProvider,
+    public generalProvider: GeneralProvider) {
     this.booking = navParams.get('booking');
     this.percent = navParams.get('percent');
     this.manualBooking = this.booking.manualBooking;

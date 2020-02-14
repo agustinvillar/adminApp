@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Category } from "../../models/category";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Observable } from "rxjs/Observable";
+import firebase from 'firebase';
 
 /*
   Generated class for the CategoryProvider provider.
@@ -33,9 +34,46 @@ export class CategoryProvider {
   add(category: Category) {
     return this.categoryCollection.add(category);
   }
+  
+  getCategoryById(catId){
+    let cat;
+    let category;
+    const db = firebase.firestore();
+    const collection = db.collection('category');
+    let query = collection.where('id', '==', catId);
+    return new Promise ((resolve, reject) =>{
+      query.get().then(snapshot =>{
+        snapshot.forEach(doc =>{
+          cat = doc.data()
+          cat.id = doc.id
+          category = cat
+        });
+        resolve(category);
+      })
+    })
+  }
 
   update(id, category: Category) {
     return this.afs.doc('categories/' + id).update(category);
+  }
+
+  updateStoreInCategory(id, category: Category, storeId){
+    if(category.storesWithCat == undefined){
+      category.storesWithCat = [];
+    }
+    category.storesWithCat.push(storeId)
+    return this.afs.doc('category/' + id).update({
+      storesWithCat: category.storesWithCat,
+    });
+  }
+
+  deleteStoreInCategory(id, storeId, category: Category){
+   category.storesWithCat = category.storesWithCat.filter(store =>{
+      return store != storeId
+    });
+    return this.afs.doc('category/' + id).update({
+      storesWithCat: category.storesWithCat,
+    });
   }
 
   remove(id) {

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ViewController, NavParams, LoadingController, Loading} from 'ionic-angular';
+import { ViewController, LoadingController, Loading} from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
@@ -26,7 +26,7 @@ export class BlacklistModal {
   newCustomerForm: FormGroup;
 
   constructor(
-    public viewCtrl: ViewController, public navParams: NavParams, public storeProvider: StoreProvider,
+    public viewCtrl: ViewController, public storeProvider: StoreProvider,
     public userProvider: UserProvider, public formBuilder: FormBuilder, public events: Events, 
     public loadingCtrl: LoadingController
     ) {
