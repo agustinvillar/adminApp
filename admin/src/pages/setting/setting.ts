@@ -100,8 +100,6 @@ export class SettingPage {
       else{
         this.restaurant.photo = this.localPhoto;
       }
-      console.log('restaurante logo', this.localLogo);
-      console.log('restaurante foto', this.localPhoto);
     });
     if (this.restaurant.allowPrinting == false) {
       this.restaurant.printHostNumber = 0;
