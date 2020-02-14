@@ -128,7 +128,7 @@ export class ModalRestoActivityPage {
   calculateTotalToPay(overCharge, mov) {
     let ret = 0;
     for (let order of mov.orders) {
-      if (order.status == "servido") {
+      if (order.status == "servido" || order.status == "preparando") {
         for (let it of order.items) {
           ret += it.price;
         }
