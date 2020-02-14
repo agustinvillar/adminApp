@@ -245,6 +245,7 @@ export class MyApp {
 
       this.firstLoad = true;
       statusBar.styleDefault();
+      this.settingsProvider.getConstantsOnce();
       // check auth on init
       afAuth.authState.take(1).subscribe(authData => {
         // if user logged in

@@ -42,7 +42,8 @@ export class ModalRestoActivityPage {
   @ViewChild('mySelect') selectRef: Select;
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
-    public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider) {
+    public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider,
+    public settingsProvider:SettingProvider) {
 
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
@@ -90,8 +91,8 @@ export class ModalRestoActivityPage {
           let morose = {
             tableFam: this.tableOpeningFamily.id,
             tableOp: mov,
-            overCharge: 50,
-            totalToPay: this.calculateTotalToPay(50, mov),
+            overCharge: this.settingsProvider.getConstantMorosePenalty(),
+            totalToPay: this.calculateTotalToPay(this.settingsProvider.getConstantMorosePenalty(), mov),
           };
           this.debts.push(morose);
         }
@@ -103,8 +104,8 @@ export class ModalRestoActivityPage {
       let morose = {
         tableFam: this.tableOpeningFamily.id,
         tableOp: this.tableOpeningFamily.tableOpeningsDetails[0],
-        overCharge: 50,
-        totalToPay: this.calculateTotalToPay(50, this.tableOpeningFamily.tableOpeningsDetails[0]),
+        overCharge: this.settingsProvider.getConstantMorosePenalty(),
+        totalToPay: this.calculateTotalToPay(this.settingsProvider.getConstantMorosePenalty(), this.tableOpeningFamily.tableOpeningsDetails[0]),
       };
       this.debts.push(morose);
       this.confirmSwal();

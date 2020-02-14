@@ -15,8 +15,20 @@ import { TypeOfUser } from '../../models/typeOfUser';
 @Injectable()
 export class SettingProvider {
   private testingEnvironment: boolean;
+  private morosePenalty: number;
 
   constructor(public afs: AngularFirestore, public events: Events) {
+  }
+
+
+  getConstantsOnce(){
+    return this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res=>{
+      this.morosePenalty = res.morosePenalty;
+    });
+  }
+
+  getConstantMorosePenalty(){
+    return this.bookingTimeLimitFromNow;
   }
 
   setTestingEnvironment(val) {
