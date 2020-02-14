@@ -207,35 +207,35 @@ export class SettingPage {
     let controls = this.settingsForm.controls;
     this.checkDays();
     if (this.settingsForm.valid) {
-        this.restaurant.name = controls.name.value;
-        this.restaurant.city = controls.city.value;
-        this.restaurant.phone = controls.phone.value;
-        this.restaurant.cutlery = controls.cutlery.value;
-        this.restaurant.softIntegration = controls.softIntegration.value;
-        this.restaurant.isResto = controls.isResto.value;
-        this.restaurant.address = controls.address.value;
-        this.restaurant.isCeliac = controls.isCeliac.value;
-        this.restaurant.payMethods = controls.payMethods.value;
-        this.restaurant.isTakeAway = controls.isTakeAway.value;
-        this.restaurant.isDiabetic = controls.isDiabetic.value;
-        this.restaurant.speciality = controls.speciality.value;
-        this.restaurant.description = controls.description.value;
-        this.restaurant.moodInPlace = controls.moodInPlace.value;
-        this.restaurant.isHyperTense = controls.isHyperTense.value;
-        this.restaurant.culteryPrice = controls.cutleryPrice.value;
-        this.restaurant.neighborhood = controls.neighborhood.value;
-        this.restaurant.acceptedCards = controls.acceptedCards.value;
-        this.restaurant.publicInPlace = controls.publicInPlace.value;
-        this.restaurant.costPerPerson = controls.costPerPerson.value;
-        this.restaurant.openTableMargin = controls.openTableMargin.value;
-        this.restaurant.takeAwayMargin = controls.takeAwayMargin.value;
-        this.restaurant.allowNotifications = controls.allowNotifications.value;
-        this.restaurant.disableBookings = controls.disableBookings.value;
-        this.restaurant.allowPrinting = controls.allowPrinting.value;
-        this.restaurant.services = controls.services.value;
-        this.restaurant.printHostNumber = controls.printHostNumber.value;
-        this.restaurant.tableOfTwoQty = controls.tableOfTwoQty.value;
-        this.restaurant.tableOfFourQty = controls.tableOfFourQty.value;
+      this.restaurant.name = controls.name.value;
+      this.restaurant.city = controls.city.value;
+      this.restaurant.phone = controls.phone.value;
+      this.restaurant.cutlery = controls.cutlery.value;
+      this.restaurant.softIntegration = controls.softIntegration.value;
+      this.restaurant.isResto = controls.isResto.value;
+      this.restaurant.address = controls.address.value;
+      this.restaurant.isCeliac = controls.isCeliac.value;
+      this.restaurant.payMethods = controls.payMethods.value;
+      this.restaurant.isTakeAway = controls.isTakeAway.value;
+      this.restaurant.isDiabetic = controls.isDiabetic.value;
+      this.restaurant.speciality = controls.speciality.value;
+      this.restaurant.description = controls.description.value;
+      this.restaurant.moodInPlace = controls.moodInPlace.value;
+      this.restaurant.isHyperTense = controls.isHyperTense.value;
+      this.restaurant.culteryPrice = controls.cutleryPrice.value;
+      this.restaurant.neighborhood = controls.neighborhood.value;
+      this.restaurant.acceptedCards = controls.acceptedCards.value;
+      this.restaurant.publicInPlace = controls.publicInPlace.value;
+      this.restaurant.costPerPerson = controls.costPerPerson.value;
+      this.restaurant.openTableMargin = controls.openTableMargin.value;
+      this.restaurant.takeAwayMargin = controls.takeAwayMargin.value;
+      this.restaurant.allowNotifications = controls.allowNotifications.value;
+      this.restaurant.disableBookings = controls.disableBookings.value;
+      this.restaurant.allowPrinting = controls.allowPrinting.value;
+      this.restaurant.services = controls.services.value;
+      this.restaurant.printHostNumber = controls.printHostNumber.value;
+      this.restaurant.tableOfTwoQty = controls.tableOfTwoQty.value;
+      this.restaurant.tableOfFourQty = controls.tableOfFourQty.value;
     }
     else if (!controls.name.valid)
       throw 'Nombre no es válido';
@@ -271,11 +271,10 @@ export class SettingPage {
       throw 'Margen de Apertura de Mesa no es válida';
     else if (!controls.services.valid)
       throw 'Servicios no son válidos';
-    else if (controls.isTakeAway.value && !controls.takeAwayMargin.value)
-      throw 'Ingrese un margen de tiempo para el Take Away.';
     else if (!controls.printHostNumber.valid)
       throw 'Ingrese un numero de impresion correcto';
-
+    if (controls.isTakeAway.value && !controls.takeAwayMargin.value)
+      throw 'Ingrese un margen de tiempo para el Take Away.';
   }
   preview() {
     let resto = this.restaurant;
