@@ -47,6 +47,8 @@ export class SettingPage {
   pinMenu: boolean;
   uploadForm: FormGroup;
   store: Store;
+  localLogo: string;
+  localPhoto: string;
   public uploader: FileUploader = new FileUploader({
     isHTML5: true
   });
@@ -86,6 +88,18 @@ export class SettingPage {
     this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
     events.subscribe('StoreUpdated', (store) => {
       this.restaurant = store;
+      if(this.localLogo == undefined){
+        this.localLogo = this.restaurant.logoImage;
+      }
+      else{
+        this.restaurant.logoImage = this.localLogo;
+      }
+      if(this.localPhoto == undefined){
+        this.localPhoto = this.restaurant.photo;
+      }
+      else{
+        this.restaurant.photo = this.localPhoto;
+      }
     });
     if (this.restaurant.allowPrinting == false) {
       this.restaurant.printHostNumber = 0;
@@ -530,6 +544,7 @@ export class SettingPage {
       let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
+        this.localLogo = snapshot.downloadURL;
         this.restaurant.logoImage = snapshot.downloadURL;
       });
     }
@@ -563,6 +578,7 @@ export class SettingPage {
       let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
+        this.localPhoto = snapshot.downloadURL;
         this.restaurant.photo = snapshot.downloadURL;
       });
     }
