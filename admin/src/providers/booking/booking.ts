@@ -75,6 +75,22 @@ export class BookingProvider {
     });
   }
 
+  getBookingById(bookid){
+    let book;
+    const db = firebase.firestore();
+    const collection = db.collection('bookings');
+    let query = collection.where('store.id', '==', this.storeId).where('id', '==', bookid)
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          book = doc.data();
+          book.id = doc.id;
+        });
+        resolve(book);
+      });
+    });
+  }
+
   addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let orders = [];

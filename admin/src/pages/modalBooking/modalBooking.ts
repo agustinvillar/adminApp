@@ -110,11 +110,24 @@ export class ModalBookingPage {
       });
       let btn2 = document.getElementById("btnGiveOptionsCancel");
       btn2.addEventListener("click", (e: Event) => {
+      let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss');
+      let a = moment(this.booking.bookingDate,'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(this.booking.bookingHour, 'HH:mm:ss').format('HH:mm:ss');
+      let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
+      let dif = moment(ahour).diff(timenow, 'hours');
+      if(dif > 24){
         this.storeProvider.cancelBookingTransaction(date,booking.guestNumber,this.store.id).then( res=> {
           booking.bookingState = status;
           this.bookingProvider.cancelBooking(booking,{reason:'El restaurante la cancelo manualmente'});
         });
         Swal.close();
+      }
+      else{
+        Swal({
+          title: 'No puede cancelar una reserva que se encuentre a menos de 24 horas de la hora de la misma',
+          type: 'error',
+          showCloseButton: true,
+        });
+      }
       });
     });
   }

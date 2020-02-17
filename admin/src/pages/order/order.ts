@@ -17,6 +17,9 @@ import { LogProvider } from '../../providers/log/log';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import moment from 'moment';
+import { BookingProvider } from '../../providers/booking/booking';
 
 
 /*
@@ -67,7 +70,7 @@ export class OrderPage {
     public generalProvider: GeneralProvider,
     public menu: MenuController, public userProvider: UserProvider,
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
-    private screenOrientation: ScreenOrientation) {
+    private screenOrientation: ScreenOrientation, public commonProvider: CommonCodeProvider, public bookingProvider: BookingProvider) {
     this.screenOrientation.lock(this.screenOrientation.ORIENTATIONS.LANDSCAPE);
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -144,6 +147,46 @@ export class OrderPage {
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "Canc") {
+          if(value.item.orderType == Enums.orderType.Reserva){
+            this.bookingProvider.getBookingById(value.item.bookingId).then(book =>{
+              let booking: any = book
+              let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss');
+              let a = moment(booking.bookingDate,'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(booking.bookingHour, 'HH:mm:ss').format('HH:mm:ss');
+              let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
+              let dif = moment(ahour).diff(timenow, 'hours');
+              if(dif < 1){
+                swal({
+                  title: 'Ingrese un motivo para la cancelación',
+                  input: 'textarea',
+                  allowEnterKey: false,
+                  allowEscapeKey: false,
+                  inputAttributes: {
+                    maxLength: '100'
+                  },
+                  inputValidator: (value) => {
+                    if (!value) {
+                      return 'Debe ingresar un motivo'
+                    }
+                  }
+                }).then(res => {
+                  if (!res.dismiss) {
+                      this.orderProvider.updateCancelMotive(id, res.value, inc, userId);
+                      this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId, res.value);
+                      this.emptyCanc = false;
+                      this.emptyPrep = value.source.children.length == 0;
+                  }
+                });
+            }
+            else{
+              swal({
+                title: 'Error',
+                html:'Solo se puede cancelar un TakeAway en los primeros 10 minutos de haberse realizado el mismo',
+                type: 'error'
+              });
+            }
+          });
+        }
+        else{
           swal({
             title: 'Ingrese un motivo para la cancelación',
             input: 'textarea',
@@ -163,9 +206,11 @@ export class OrderPage {
               this.orderProvider.updateStatus(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value);
               this.emptyCanc = false;
               this.emptyPrep = value.source.children.length == 0;
+
             }
-          })
+          });
         }
+      }
         if (value.target.id == "Pron") {
           this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId);
           this.emptyPron = false;
@@ -182,27 +227,121 @@ export class OrderPage {
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "CancTA") {
-          this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
-            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Cancelado, inc, userId);
-            this.emptyCancTA = false;
-            this.emptyPrep = value.source.children.length == 0;
-          }).catch(error => {
-            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pendiente, inc, userId);
-            this.generalProvider.getServerIncremental().then(time => {
-              let errors: ErrorLog = {
-                error: error,
-                date: time,
-                userId: this.store.id,
-                page: "OrderPage",
-                function: "init L111",
-                module: "adminApp"
-              };
-              this.logProvider.addError(errors).catch(error => { console.log(error); });
-              this.generalProvider.logErrors(errors).catch(error => { console.log(error); });
-              this.generalProvider.sendErrorViaEmail(errors).catch(error => { console.log(error); });
-            });
-            swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
-          });
+          let today = moment(moment.now());
+          let todayday = this.commonProvider.getDayOfWeek(today.day());
+          if(this.store.daysSchedule[todayday].open24Hours){       
+          let now = moment(moment.now()).format('YYYY-MM-DD HH:mm');
+          let nowmoment = moment(now, 'YYYY-MM-DD HH:mm');
+          let orderDate = moment(value.item.madeAt, 'YYYY-MM-DD HH:mm');
+            if(nowmoment.diff(orderDate, 'minutes') >= 0 && nowmoment.diff(orderDate, 'minutes') < 10){
+              this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
+                this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId);
+                this.emptyCancTA = false;
+                this.emptyPrep = value.source.children.length == 0;
+              }).catch(error => {
+                this.orderProvider.updateStatus(id, Enums.orderStatus.Pendiente, inc, userId);
+                this.generalProvider.getServerIncremental().then(time => {
+                  let errors: ErrorLog = {
+                    error: error,
+                    date: time,
+                    userId: this.store.id,
+                    page: "OrderPage",
+                    function: "init L111",
+                    module: "adminApp"
+                  };
+                  this.logProvider.addError(errors).catch(error => { console.log(error); });
+                  this.generalProvider.logErrors(errors).catch(error => { console.log(error); });
+                  this.generalProvider.sendErrorViaEmail(errors).catch(error => { console.log(error); });
+                });
+                swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
+              });
+            }
+            else{
+              swal({
+                title: 'Error',
+                html:'Solo se puede cancelar un TakeAway en los primeros 10 minutos de haberse realizado el mismo',
+                type: 'error'
+              });
+            }
+          }
+          else{
+            if(this.store.daysSchedule[todayday].firstOpen){
+              let now = moment();
+              let nowFormat = moment(now).format('YYYY-MM-DD');
+              let nowFormatM = moment(moment(), 'YYYY-MM-DD HH:mm');
+              let firstopen = moment(nowFormat + " " + this.store.daysSchedule[todayday].firstOpen, 'YYYY-MM-DD HH:mm');
+              let firstcloses = moment(nowFormat + " " + this.store.daysSchedule[todayday].firstCloses, 'YYYY-MM-DD HH:mm');
+              let orderDate = moment(value.item.madeAt, 'YYYY-MM-DD HH:mm');
+              if(orderDate.isBetween(firstopen, firstcloses)){
+                if(nowFormatM.diff(orderDate, 'minutes') >= 0 && nowFormatM.diff(orderDate, 'minutes') < 10){
+                  this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
+                    this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId);
+                    this.emptyCancTA = false;
+                    this.emptyPrep = value.source.children.length == 0;
+                  }).catch(error => {
+                    this.orderProvider.updateStatus(id, Enums.orderStatus.Pendiente, inc, userId);
+                    this.generalProvider.getServerIncremental().then(time => {
+                      let errors: ErrorLog = {
+                        error: error,
+                        date: time,
+                        userId: this.store.id,
+                        page: "OrderPage",
+                        function: "init L111",
+                        module: "adminApp"
+                      };
+                      this.logProvider.addError(errors).catch(error => { console.log(error); });
+                      this.generalProvider.logErrors(errors).catch(error => { console.log(error); });
+                      this.generalProvider.sendErrorViaEmail(errors).catch(error => { console.log(error); });
+                    });
+                    swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
+                  });
+                }
+                else{
+                  swal({
+                    title: 'Error',
+                    html:'Solo se puede cancelar un TakeAway en los primeros 10 minutos de haberse realizado el mismo',
+                    type: 'error'
+                  });
+                }
+              }
+              else if(this.store.daysSchedule[todayday].secondOpen){  
+              let secondopen = moment(nowFormat + " " + this.store.daysSchedule[todayday].secondOpen, 'YYYY-MM-DD HH:mm' );
+              let secondcloses = moment(nowFormat + " " + this.store.daysSchedule[todayday].secondCloses, 'YYYY-MM-DD HH:mm' );
+                if(orderDate.isBetween(secondopen, secondcloses)){
+                  if(nowFormatM.diff(orderDate, 'minutes') >= 0 && nowFormatM.diff(orderDate, 'minutes') < 10){
+                    this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
+                      this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId);
+                      this.emptyCancTA = false;
+                      this.emptyPrep = value.source.children.length == 0;
+                    }).catch(error => {
+                      this.orderProvider.updateStatus(id, Enums.orderStatus.Pendiente, inc, userId);
+                      this.generalProvider.getServerIncremental().then(time => {
+                        let errors: ErrorLog = {
+                          error: error,
+                          date: time,
+                          userId: this.store.id,
+                          page: "OrderPage",
+                          function: "init L111",
+                          module: "adminApp"
+                        };
+                        this.logProvider.addError(errors).catch(error => { console.log(error); });
+                        this.generalProvider.logErrors(errors).catch(error => { console.log(error); });
+                        this.generalProvider.sendErrorViaEmail(errors).catch(error => { console.log(error); });
+                      });
+                      swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
+                    });
+                  }
+                  else{
+                    swal({
+                      title: 'Error',
+                      html:'Solo se puede cancelar un TakeAway en los primeros 10 minutos de haberse realizado el mismo',
+                      type: 'error'
+                    });
+                  }
+                }
+              }
+            }
+          }
         }
         loader.dismiss();
       });
