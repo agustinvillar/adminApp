@@ -9,6 +9,9 @@ import { Store } from '../../models/store';
 import * as Enums from '../../app/enums';
 import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
 import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
+import { GeneralProvider } from '../API/general/general';
+import { LogProvider } from '../log/log';
+import { ErrorLog } from '../../models/errorlog';
 
 /*
  Generated class for the OrderProvider provider.
@@ -26,7 +29,7 @@ export class OrderProvider {
   public ordersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject<Array<Order>>([]);
 
   constructor(public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,
-    public pushProvider:PushNotificationProvider) {
+    public pushProvider:PushNotificationProvider, public generalProvider:GeneralProvider, public logProvider:LogProvider) {
 
   }
 
@@ -69,13 +72,35 @@ export class OrderProvider {
       updatedAt: incremental,
     }).then(() => {
       let res;
-      if(cancelMotive){
-        res = this.textByStatus(order,status, cancelMotive);
-      }else{
-        res = this.textByStatus(order,status);
+      try{
+        if(cancelMotive){
+          res = this.textByStatus(order,status, cancelMotive);
+        }else{
+          res = this.textByStatus(order,status);
+        }
+        this.pushProvider.sendPush(res.title, res.text, userId);
+        this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
+      }catch(error){
+        this.generalProvider.getServerIncremental().then(time =>{
+          let errors : ErrorLog = {
+            error: error,
+            date: time,
+            userId:this.store.id,
+            page:"SearchPage",
+            function:"search L130",
+            module:"adminApp"
+          }
+          this.logProvider.addError(
+            errors
+          )
+            this.generalProvider.logErrors(errors).then(res =>{
+                return true;
+            });
+            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
+              return true;
+            });
+          });
       }
-      this.pushProvider.sendPush(res.title, res.text, userId);
-      this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
     });
   }
 
@@ -177,33 +202,36 @@ export class OrderProvider {
     let qty; 
     let moreItems;
     let title;
-    qty = order.items[0].quantity;
-    text =  "Su orden de ";
-    moreItems =  order.items.length;
-    if(qty>1){
-      text+= qty+"x "
-    }
-    text+= order.items[0].name;
-    if(moreItems>1){
-      text+= " y "+moreItems+ " items mas";
-    }
-    if(status == Enums.orderStatus.Aceptado){
-      title = "Orden aceptada!"
-      text+= " ha sido aceptada por el restaurante";
-    }else if(status == Enums.orderStatus.Preparando){
-      title = "Orden en preparacion!"
-      text+= " esta siendo preparada por el restaurante";
-    }else if(status == Enums.orderStatus.Pronto){
-      title = "Take Away listo para retirar!"
-      text+= " esta pronta!";
-    }else if(status == Enums.orderStatus.Cancelado){
-      title = "Su orden fue cancelada"
-      text+= " fue cancelada por el restaurante.";
-      if(cancelMotive){
-        text+= " El motivo es: "+cancelMotive;
+    if(order.items && order.items.length>0){
+      qty = order.items[0].quantity;
+      text =  "Su orden de ";
+      moreItems =  order.items.length;
+      if(qty>1){
+        text+= qty+"x "
       }
+      text+= order.items[0].name;
+      if(moreItems>1){
+        text+= " y "+moreItems+ " items más";
+      }
+      if(status == Enums.orderStatus.Aceptado){
+        title = "Orden aceptada!"
+        text+= " ha sido aceptada por el restaurante";
+      }else if(status == Enums.orderStatus.Preparando){
+        title = "Orden en preparación!"
+        text+= " está siendo preparada por el restaurante";
+      }else if(status == Enums.orderStatus.Pronto){
+        title = "Take Away listo para retirar!"
+        text+= " está pronta!";
+      }else if(status == Enums.orderStatus.Cancelado){
+        title = "Su orden fue cancelada"
+        text+= " fue cancelada por el restaurante.";
+        if(cancelMotive){
+          text+= " El motivo es: "+cancelMotive;
+        }
+      }
+      return {title:title, text:text};
     }
-    return {title:title, text:text};
+    throw "No hay items"
   }
 
   subscribeToTakeAwayChanges(storeId: string, status: string) {
