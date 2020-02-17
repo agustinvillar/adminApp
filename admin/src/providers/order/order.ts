@@ -43,8 +43,6 @@ export class OrderProvider {
     });
   }
 
-
-
   get(id: string) {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
   }
