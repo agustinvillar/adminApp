@@ -116,26 +116,27 @@ export class RefundsPage {
       this.paymentProvider.refund(paymentId).then(response => {
         this.loading.dismiss();
         this.storeProvider.updateTakeAwayStatus(entityFirebaseId, Enums.orderStatus.Cancelado);
-        this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
+        const from = moment(this.from).format("YYYYMMDD");
+        const to = moment(this.to).format("YYYYMMDD");
+        this.paymentProvider.getPaymentsByStore(from, to).then(payments => {
           Swal({ title: 'La devolucion se ha generado correctamente.', type: 'success', showConfirmButton: true });
           this.payments = payments;
         }).catch(error => { throw error; });
       }).catch(e => {
-          const error: ErrorLog = {
-            error: JSON.stringify(e),
-            userId: this.store.id,
-            page: "RefundsPage",
-            function: "refund L148",
-            module: "adminApp"
-          }
-          this.logProvider.addError(error);
-          this.logProvider.logErrors(error);
-          this.logProvider.sendErrorViaEmail(error);
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.store.id,
+          page: "RefundsPage",
+          function: "refund L148",
+          module: "adminApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
         this.loading.dismiss();
         Swal({ title: 'No se ha generado la devolucion.', type: 'warning', showConfirmButton: true });
       });
     });
-
   }
 
 }
