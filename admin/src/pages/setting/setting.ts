@@ -274,7 +274,7 @@ export class SettingPage {
     else if (!controls.printHostNumber.valid)
       throw 'Ingrese un numero de impresion correcto';
     if (controls.isTakeAway.value && !controls.takeAwayMargin.value)
-      throw 'Ingrese un margen de tiempo para el Take Away.';
+      throw 'Ingrese tiempo mínimo para preparar un Take Away.';
   }
   preview() {
     let resto = this.restaurant;
@@ -332,7 +332,7 @@ export class SettingPage {
           return true;
         });
       });
-      this.errorSwal("La direccion no es valida!");
+      this.errorSwal("La dirección no es válida");
       return;
     }
     // let impactCalendar = this.bookingProvider.checkChangedCalendar(this.prevResto, this.restaurant);
@@ -451,10 +451,10 @@ export class SettingPage {
     if (controls.isResto.value && !controls.disableBookings.value) {
       for (let day of this.restaurant.daysSchedule) {
         if (!controls.tableOfTwoQty.value && !day.tableOfTwoQty) {
-          throw "No especifico una cantidad de mesas de 2 para el dia " + day.name + " puede solucionando llenando el campo para dicho dia, o especificando una cantidad generica base que se usara cuando no haya cantidad especifica";
+          throw "No especifico una cantidad de mesas de 2 para el dia " + day.name + " puede solucionarlo llenando el campo para dicho dia, o especificando una cantidad generica que se usara cuando no haya cantidad especifica";
         }
         if (!controls.tableOfFourQty.value && !day.tableOfFourQty) {
-          throw "No especifico una cantidad de mesas de 4 para el dia " + day.name + " puede solucionando llenando el campo para dicho dia, o especificando una cantidad generica base que se usara cuando no haya cantidad especifica";
+          throw "No especifico una cantidad de mesas de 4 para el dia " + day.name + " puede solucionarlo llenando el campo para dicho dia, o especificando una cantidad generica que se usara cuando no haya cantidad especifica";
         }
         if (day.tableOfTwoQty && day.tableOfTwoQty == 0 && day.tableOfFourQty && day.tableOfFourQty == 0) {
           throw "No puede dejar en 0 ambas cantidades de mesas para el dia " + day.name + " si no desea reservar mesas para ese dia, por favor marque el boton de deshabilitar la reserva en dicho dia";

@@ -192,7 +192,7 @@ export class CommonCodeProvider {
   validateBookingHours(restaurant:Store) {
     let day;
     let bookTwo = restaurant.tableOfTwoQty && restaurant.tableOfTwoQty!=0;
-    let bookFour = restaurant.tableOfTwoQty && restaurant.tableOfTwoQty!=0;
+    let bookFour = restaurant.tableOfFourQty && restaurant.tableOfFourQty!=0;
     for (let i = 0; i < restaurant.daysSchedule.length; i++) {
       day = restaurant.daysSchedule[i];
       if (day.open && !day.disableBookings) {
