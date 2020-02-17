@@ -135,11 +135,11 @@ export class OrderPage {
         this.emptyPrep = false;
         this.filteredOrderListPrep.length;
         if (value.target.id == "Prep") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Preparando, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Preparando, inc, userId);
           this.emptyPrep = false;
         }
         if (value.target.id == "Serv") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Servido, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId);
           this.emptyServe = false;
           this.emptyPrep = value.source.children.length == 0;
         }
@@ -160,44 +160,44 @@ export class OrderPage {
           }).then(res => {
             if (!res.dismiss) {
               this.orderProvider.updateCancelMotive(id, res.value, inc, userId);
-              this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId, res.value);
+              this.orderProvider.updateStatus(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value);
               this.emptyCanc = false;
               this.emptyPrep = value.source.children.length == 0;
             }
           })
         }
         if (value.target.id == "Pron") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Pronto, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId);
           this.emptyPron = false;
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "Acept") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Aceptado, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
           this.emptyAcept = false;
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "ServTA") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Servido, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId);
           this.emptyServTA = false;
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "CancTA") {
           this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
-            this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId);
+            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Cancelado, inc, userId);
             this.emptyCancTA = false;
             this.emptyPrep = value.source.children.length == 0;
           }).catch(e => {
-            this.orderProvider.updateStatus(id, Enums.orderStatus.Pendiente, inc, userId);
-              const error: ErrorLog = {
-                error: JSON.stringify(e),
-                userId: this.store.id,
-                page: "OrderPage",
-                function: "init L111",
-                module: "adminApp"
-              };
-              this.logProvider.addError(error);
-              this.logProvider.logErrors(error);
-              this.logProvider.sendErrorViaEmail(error);
+            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pendiente, inc, userId);
+            const error: ErrorLog = {
+              error: JSON.stringify(e),
+              userId: this.store.id,
+              page: "OrderPage",  
+              function: "init L111",
+              module: "adminApp"
+            };
+            this.logProvider.addError(error);
+            this.logProvider.logErrors(error);
+            this.logProvider.sendErrorViaEmail(error);
             swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
           });
         }
