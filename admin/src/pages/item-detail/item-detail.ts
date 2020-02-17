@@ -38,7 +38,6 @@ export class ItemDetailPage {
   isFromCategoryCreated = false;
   onlyLetters: RegExp = /[a-zA-Z]+/;
   onlyNumbers: RegExp = /^[0-9]+$/;
-
   totalCategories: Array<NewCategory>;
   pinMenu: boolean;
 
@@ -51,6 +50,7 @@ export class ItemDetailPage {
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
+
 
     // define form validator
     this.itemForm = formBuilder.group({

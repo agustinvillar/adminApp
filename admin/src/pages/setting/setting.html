@@ -90,9 +90,9 @@
               <ion-label stacked>Dirección</ion-label>
               <ion-input type="text" formControlName="address"></ion-input>
             </ion-item>
-            <ion-item>
+            <ion-item *ngIf="neighbourhoods">
               <ion-label stacked>Barrio</ion-label>
-              <ion-select formControlName="neighborhood" multiple="false" okText="Ok" cancelText="Cancelar">
+              <!-- <ion-select formControlName="neighborhood" multiple="false" okText="Ok" cancelText="Cancelar">
                 <ion-option>Buceo</ion-option>
                 <ion-option>Ciudad Vieja</ion-option>
                 <ion-option>Centro</ion-option>
@@ -107,7 +107,16 @@
                 <ion-option>Punta Gorda</ion-option>
                 <ion-option>Tres Cruces</ion-option>
                 <ion-option>Unión</ion-option>
-              </ion-select>
+              </ion-select> -->
+              <ionic-selectable  item-content formControlName="neighborhood" [(ngModel)]="restaurant.neighborhood" 
+              modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true" 
+              confirmButtonText="OK" [items]="cities" [canSearch]="true" itemTextField="name"
+              itemValueField="name" groupValueField="cities.name" groupTextField="cities.name"
+              (onChange)="neighbourhoodChange($event)">
+              <ng-template ionicSelectableGroupTemplate let-group="group">
+                {{group.text}}
+              </ng-template>
+              </ionic-selectable>
             </ion-item>
             <ion-item>
               <ion-label stacked>Ciudad</ion-label>

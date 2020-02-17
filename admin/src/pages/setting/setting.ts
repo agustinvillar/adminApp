@@ -21,6 +21,8 @@ import { MultiFileUploadComponent } from '../../components/multi-file-upload/mul
 import { FileUploader } from "ng2-file-upload";
 import { SettingProvider } from '../../providers/setting/setting';
 import { HttpClient } from '@angular/common/http';
+import { Neighbourhoods } from '../../models/neighbourhoods';
+import { IonicSelectableComponent } from 'ionic-selectable';
 declare var google: any;
 
 /*
@@ -50,6 +52,8 @@ export class SettingPage {
   public uploader: FileUploader = new FileUploader({
     isHTML5: true
   });
+  cities: any[];
+  neighbourhoods: any;
 
   constructor(public nav: NavController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
@@ -58,6 +62,19 @@ export class SettingPage {
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
     private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
     public modalCtrl: ModalController) {
+      this.cities = [];
+   this.storeProvider.getNeighbourhoods().subscribe(neig =>{
+    this.neighbourhoods = neig;
+    console.log(this.neighbourhoods);
+    for(let i = 0; i<this.neighbourhoods.length; i++){
+      for(let p = 0; p<this.neighbourhoods[i].neighborhoods.length; p++){
+        this.cities.push({
+          name: this.neighbourhoods[i].neighborhoods[p]
+        });
+        console.log('cities', this.cities);
+      }
+    }
+   });
     userProvider.authenticated.subscribe(user => {
       this.isSuper = user.isSuperUser;      
     })
@@ -164,6 +181,11 @@ export class SettingPage {
       return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };
     };
   }
+  neighbourhoodChange(event: {
+    component: IonicSelectableComponent,
+    value: any
+  }) { }
+
   onlyLetters(): ValidatorFn {
     //Validates input has letters
     let pattern: RegExp = /^[a-zA-Z]+$/
