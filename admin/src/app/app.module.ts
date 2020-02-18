@@ -105,6 +105,7 @@ import { MultiFileUploadComponent } from '../components/multi-file-upload/multi-
 import { FileUploadModule } from 'ng2-file-upload';
 import { BatchesProvider } from '../providers/batches/batches';
 import { PushNotificationProvider } from '../providers/pushNotifications/pushNotifications';
+import { IonicStorageModule } from '@ionic/storage';
 
 export const firebaseConfig = {
   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
@@ -189,6 +190,10 @@ export const firebaseConfig = {
     MatCardModule,
     NgxPaginationModule,
     TooltipsModule.forRoot(),
+    IonicStorageModule.forRoot({
+      name: '__menoo',
+      driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage']
+    })
   ],
   bootstrap: [IonicApp],
   entryComponents: [

@@ -330,26 +330,17 @@ export class SettingPage {
           }
         });
       }
-    } catch (error) {
-      this.generalProvider.getServerIncremental().then(time => {
-        let errors: ErrorLog = {
-          error: error,
-          date: time,
-          userId: this.restaurant.id,
-          page: "SettingPage",
-          function: "save L466",
-          module: "adminApp"
-        }
-        this.logProvider.addError(
-          errors
-        )
-        this.generalProvider.logErrors(errors).then(res => {
-          return true;
-        });
-        this.generalProvider.sendErrorViaEmail(errors).then(res => {
-          return true;
-        });
-      });
+    } catch (e) {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.restaurant.id,
+        page: "SettingPage",
+        function: "save L466",
+        module: "adminApp"
+      }
+      this.logProvider.addError(error);
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
       this.errorSwal("La dirección no es válida");
       return;
     }

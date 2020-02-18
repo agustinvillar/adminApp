@@ -78,26 +78,17 @@ export class OrderProvider {
         }
         this.pushProvider.sendPush(res.title, res.text, userId);
         this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
-      }catch(error){
-        this.generalProvider.getServerIncremental().then(time =>{
-          let errors : ErrorLog = {
-            error: error,
-            date: time,
-            userId:this.store.id,
-            page:"SearchPage",
-            function:"search L130",
-            module:"adminApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-              return true;
-            });
-          });
+      } catch (e) {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.store.id,
+          page: "SearchPage",
+          function: "search L130",
+          module: "adminApp"
+        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
       }
     });
   }
