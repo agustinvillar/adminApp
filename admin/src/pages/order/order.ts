@@ -57,6 +57,7 @@ export class OrderPage {
   badgeTa: number = 0;
   badgeTo: number = 0;
   badgeBook: number = 0;
+  allBadges: any;
   pinMenu: boolean;
   subscription: Subscription;
   store: Store;
@@ -69,6 +70,9 @@ export class OrderPage {
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
     private screenOrientation: ScreenOrientation) {
     this.screenOrientation.lock(this.screenOrientation.ORIENTATIONS.LANDSCAPE);
+    this.events.subscribe('badges', (allbadges)=>{
+      this.allBadges = allbadges;
+    });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

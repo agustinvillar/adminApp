@@ -34,6 +34,7 @@ export class SearchPage {
   minDateTo: Date;
   maxDateTo: Date;
   fromHours: any;
+  allBadges: any;
   toHours: any;
   pinMenu: boolean;
   store: Store;
@@ -43,6 +44,9 @@ export class SearchPage {
     public userProvider:UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
     public storeProvider: StoreProvider, private orientation: ScreenOrientation) {
       orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

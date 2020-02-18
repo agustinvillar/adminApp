@@ -45,6 +45,7 @@ export class SettingPage {
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
   pinMenu: boolean;
+  allBadges: any;
   uploadForm: FormGroup;
   store: Store;
   localLogo: string;
@@ -60,6 +61,9 @@ export class SettingPage {
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
     private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
     public modalCtrl: ModalController) {
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
     userProvider.authenticated.subscribe(user => {
       this.isSuper = user.isSuperUser;
     })

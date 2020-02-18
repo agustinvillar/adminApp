@@ -45,6 +45,7 @@ import { Bookings } from '../models/bookings';
 import { TakeAwayOpening } from '../models/takeAwayOpening';
 import { BatchesProvider } from '../providers/batches/batches';
 import { ScreenOrientation } from '@ionic-native/screen-orientation'
+import { CommonCodeProvider } from '../providers/common-code/common-code';
 // end import pages
 
 @Component({
@@ -60,6 +61,7 @@ export class MyApp {
   public nav: any;
   name: string = 'Administracion';
   shownGroup = null;
+  allBadges: number;
   mozoStore: any;
   databononac: string;
   bookNonAc: Array<Bookings>;
@@ -192,7 +194,8 @@ export class MyApp {
     public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider,
     public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider, public toastCtrl: ToastController,
-    public menu: MenuController, public batchesProvider: BatchesProvider, private orientation: ScreenOrientation
+    public menu: MenuController, public batchesProvider: BatchesProvider, private orientation: ScreenOrientation,
+    public commonProvider: CommonCodeProvider
   ) {
 
     this.mainmenus = [
@@ -490,6 +493,8 @@ export class MyApp {
       this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
       this.pages[this.findIndexOfPage(RestoActivityPage)].count = x.tableActivity;
       this.pages[this.findIndexOfPage(BookingPage)].count = x.bookConf + x.bookCanc;
+      this.allBadges = this.pages[this.findIndexOfPage(OrderPage)].count + this.pages[this.findIndexOfPage(RestoActivityPage)].count + this.pages[this.findIndexOfPage(BookingPage)].count;
+      this.commonProvider.setAllBadges(this.allBadges);
     }
   }
 

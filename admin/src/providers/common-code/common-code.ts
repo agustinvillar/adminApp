@@ -5,6 +5,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import firebase from 'firebase';
 import { GeneralProvider } from '../API/general/general';
 import { DaySchedule } from '../../models/daySchedule';
+import { Events } from 'ionic-angular';
 /*
   Generated class for the ChatProvider provider.
 
@@ -14,8 +15,9 @@ import { DaySchedule } from '../../models/daySchedule';
 @Injectable()
 export class CommonCodeProvider {
 
+  allBadges: any;
 
-  constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider) {
+  constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events) {
 
   }
 
@@ -34,6 +36,11 @@ export class CommonCodeProvider {
   storeIsOpen(store, time) {
     time = moment(time, 'YYYY-MM-DD HH:mm');
     return this.checkIfDateIsValid(store, time);
+  }
+
+  setAllBadges(allbadges){
+    this.allBadges = allbadges;
+    this.events.publish('badges', this.allBadges)
   }
 
   checkIfDateIsWithinStoreTime(day: DaySchedule, date) {

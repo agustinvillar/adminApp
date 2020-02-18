@@ -26,6 +26,7 @@ export class PendingTablesPage {
   public store: Store;
   public pendingTables: Array<TableOpeningFamily>;
   pinMenu: boolean;
+  allBadges: any;
   loader: Loading;
 
   constructor(public navCtrl: NavController,
@@ -33,6 +34,9 @@ export class PendingTablesPage {
     public modalCtrl: ModalController, public events: Events, public menu: MenuController,
     public userProvider:UserProvider, private orientation: ScreenOrientation, public loadingCtrl: LoadingController) {
       orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
