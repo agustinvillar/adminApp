@@ -328,9 +328,11 @@ export class RestoActivityPage {
 
   cancelPendingOrders(to) {
     for (let order of to.orders) {
-      if (order.status != "servido") {
+      if (order.status != "servido" && order.status!="cancelado") {
         this.generalProvider.getServerIncremental().then(inc => {
-          to.totalToPay -= order.total;
+          if(order.status == "pendiente"){
+            to.totalToPay -= order.total;
+          }
           this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, inc, order.userId);
         });
       }
@@ -398,7 +400,7 @@ export class RestoActivityPage {
         for (let mov of family.tableOpeningsDetails) {
           if (mov.orders) {
             for (let order of mov.orders) {
-              if (order.status == 'servido') {
+              if (order.status == 'servido' || order.status == 'preparando') {
                 this.storeProvider.addPendingTable(this.store, this.selectedMovement).then(res => {
                   this.tableMovementsProvider.updatePending(this.selectedMovement).then(res => {
                     this.loader.dismiss();
