@@ -44,7 +44,7 @@ export class ModalRestoActivityPage {
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider,
-    public settingsProvider:SettingProvider) {
+    public settingsProvider: SettingProvider) {
 
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
@@ -82,47 +82,55 @@ export class ModalRestoActivityPage {
   }
 
   confirmDebt() {
-    this.debts = new Array<MoroseDebt>();
-    let evaluate: boolean = false;
-    if (this.tableOpeningFamily.tableOpeningsDetails.length > 1) {
-      for (let mov of this.tableOpeningFamily.tableOpeningsDetails) {
-        evaluate = evaluate || mov.morose;
-        if (mov.morose) {
-          let morose = {
-            tableFam: this.tableOpeningFamily.id,
-            tableOp: mov,
-            overCharge: this.settingsProvider.getConstantMorosePenalty(),
-            totalToPay: this.calculateTotalToPay(this.settingsProvider.getConstantMorosePenalty(), mov),
-          };
-          this.debts.push(morose);
+    Swal({
+      type: 'info',
+      title: 'Desea confirmar la mesa como morosa?',
+      html: 'Si Prosigue se le generara una deuda al usuario.' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Confirmar' + '</button><br></div>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnGiveOptionsOk");
+    btn.addEventListener("click", (e: Event) => {
+      this.debts = new Array<MoroseDebt>();
+      let evaluate: boolean = false;
+      if (this.tableOpeningFamily.tableOpeningsDetails.length > 0) {
+        for (let mov of this.tableOpeningFamily.tableOpeningsDetails) {
+          evaluate = evaluate || mov.morose;
+          if (mov.morose) {
+            let morose = {
+              tableFam: this.tableOpeningFamily.id,
+              tableOp: mov,
+              overCharge: this.settingsProvider.getConstantMorosePenalty(),
+              totalToPay: this.calculateTotalToPay(this.settingsProvider.getConstantMorosePenalty(), mov),
+            };
+            this.debts.push(morose);
+          }
         }
       }
-    } else {
-      this.tableOpeningFamily.tableOpeningsDetails[0].morose = true;
-      this.tableOpeningFamily.pending = false;
-      evaluate = true;
-      let morose = {
-        tableFam: this.tableOpeningFamily.id,
-        tableOp: this.tableOpeningFamily.tableOpeningsDetails[0],
-        overCharge: this.settingsProvider.getConstantMorosePenalty(),
-        totalToPay: this.calculateTotalToPay(this.settingsProvider.getConstantMorosePenalty(), this.tableOpeningFamily.tableOpeningsDetails[0]),
-      };
-      this.debts.push(morose);
-      this.confirmSwal();
-    }
-    if (evaluate) {
-      this.tableOpeningFamily.morose = true;
-      this.tableOpeningFamily.pending = false;
-      this.confirmSwal();
-      this.dismiss();
-    } else {
-      let alert = this.alertCtrl.create({
-        title: 'Error',
-        message: 'Debe marcar al menos un usuario de la mesa como moroso',
-        buttons: ['OK']
-      });
-      return alert.present();
-    }
+      if (evaluate) {
+        this.tableOpeningFamily.morose = true;
+        this.tableOpeningFamily.pending = false;
+        this.dismiss();
+      } else {
+        let alert = this.alertCtrl.create({
+          title: 'Error',
+          message: 'Debe marcar al menos un usuario de la mesa como moroso',
+          buttons: ['OK']
+        });
+        return alert.present();
+      }
+      this.storeProvider.resolvePending(this.tableOpeningFamily);
+      for (let mor of this.debts) {
+        this.userProvider.setAsMorosoeAndSetDebt(mor);
+      }
+      Swal.close();
+    });
+    let btn2 = document.getElementById("btnGiveOptionsCancel");
+    btn2.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
   }
 
   calculateTotalToPay(overCharge, mov) {
@@ -135,30 +143,6 @@ export class ModalRestoActivityPage {
       }
     }
     return ret * (1 + (overCharge / 100));
-  }
-
-  confirmSwal() {
-    Swal({
-      type: 'info',
-      title: 'Desea confirmar la mesa como morosa?',
-      html: 'Si Prosigue se le generara una deuda al usuario.' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Confirmar' + '</button><br></div>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn = document.getElementById("btnGiveOptionsOk");
-    btn.addEventListener("click", (e: Event) => {
-      this.storeProvider.resolvePending(this.tableOpeningFamily);
-      for (let mor of this.debts) {
-        this.userProvider.setAsMorosoeAndSetDebt(mor);
-      }
-      Swal.close();
-    });
-    let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", (e: Event) => {
-      Swal.close();
-    });
   }
 
   confirmOk() {
