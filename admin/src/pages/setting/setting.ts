@@ -66,6 +66,11 @@ export class SettingPage {
    this.storeProvider.getNeighbourhoods().subscribe(city =>{
     this.cities = city;
     this.neighborhoods = this.getNeighbourhoods();
+    this.neighborhoods.sort(function(a,b){
+      if(a.name > b.name){return 1}
+      if(a.name < b.name){return -1}
+      return 0;
+    });
    });
     userProvider.authenticated.subscribe(user => {
       this.isSuper = user.isSuperUser;      
