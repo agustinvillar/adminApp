@@ -52,8 +52,9 @@ export class SettingPage {
   public uploader: FileUploader = new FileUploader({
     isHTML5: true
   });
-  cities: any[];
-  neighbourhoods: any;
+  cities: any;
+  neighborhood: Neighbourhoods;
+  neighborhoods: Neighbourhoods[];
 
   constructor(public nav: NavController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
@@ -62,18 +63,9 @@ export class SettingPage {
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
     private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
     public modalCtrl: ModalController) {
-      this.cities = [];
-   this.storeProvider.getNeighbourhoods().subscribe(neig =>{
-    this.neighbourhoods = neig;
-    console.log(this.neighbourhoods);
-    for(let i = 0; i<this.neighbourhoods.length; i++){
-      for(let p = 0; p<this.neighbourhoods[i].neighborhoods.length; p++){
-        this.cities.push({
-          name: this.neighbourhoods[i].neighborhoods[p]
-        });
-        console.log('cities', this.cities);
-      }
-    }
+   this.storeProvider.getNeighbourhoods().subscribe(city =>{
+    this.cities = city;
+    this.neighborhoods = this.getNeighbourhoods();
    });
     userProvider.authenticated.subscribe(user => {
       this.isSuper = user.isSuperUser;      
@@ -193,6 +185,23 @@ export class SettingPage {
       return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };
     };
   }
+
+  getGroupText(neighborhood: Neighbourhoods, neighIndex: number, neighborhoods: Neighbourhoods[]){
+    if (neighIndex === 0 || neighborhood.city.id !== neighborhoods[neighIndex - 1].city.id){
+      return neighborhood.city.name;
+    }
+    return null;
+  }
+  getNeighbourhoods(){
+    let neighborhoods = [];
+    this.cities.forEach(city =>{
+      city.neighborhoods.forEach(neighborhood =>{
+        neighborhoods.push(neighborhood);
+      });
+    });
+    return neighborhoods
+  }
+
   emptyValidator(): ValidatorFn {
     //Validates input has letters
     let pattern: RegExp = /[a-zA-Z]+/

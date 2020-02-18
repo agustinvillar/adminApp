@@ -90,32 +90,12 @@
               <ion-label stacked>Dirección</ion-label>
               <ion-input type="text" formControlName="address"></ion-input>
             </ion-item>
-            <ion-item *ngIf="neighbourhoods">
+            <ion-item *ngIf="neighborhoods">
               <ion-label stacked>Barrio</ion-label>
-              <!-- <ion-select formControlName="neighborhood" multiple="false" okText="Ok" cancelText="Cancelar">
-                <ion-option>Buceo</ion-option>
-                <ion-option>Ciudad Vieja</ion-option>
-                <ion-option>Centro</ion-option>
-                <ion-option>Cordón</ion-option>
-                <ion-option>Carrasco</ion-option>
-                <ion-option>Malvín</ion-option>
-                <ion-option>Parque Batlle</ion-option>
-                <ion-option>Parque Rodó</ion-option>
-                <ion-option>Pocitos</ion-option>
-                <ion-option>Prado</ion-option>
-                <ion-option>Punta Carretas</ion-option>
-                <ion-option>Punta Gorda</ion-option>
-                <ion-option>Tres Cruces</ion-option>
-                <ion-option>Unión</ion-option>
-              </ion-select> -->
               <ionic-selectable  item-content formControlName="neighborhood" [(ngModel)]="restaurant.neighborhood" 
               modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true" 
-              confirmButtonText="OK" [items]="cities" [canSearch]="true" itemTextField="name"
-              itemValueField="name" groupValueField="cities.name" groupTextField="cities.name"
-              (onChange)="neighbourhoodChange($event)">
-              <ng-template ionicSelectableGroupTemplate let-group="group">
-                {{group.text}}
-              </ng-template>
+              confirmButtonText="OK" [items]="neighborhoods" [canSearch]="true" itemTextField="name"
+              itemValueField="id" [hasVirtualScroll]="true" [virtualScrollHeaderFn]="getGroupText">
               </ionic-selectable>
             </ion-item>
             <ion-item>
