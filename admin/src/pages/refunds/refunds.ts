@@ -25,12 +25,16 @@ export class RefundsPage {
   to: string;
   pinMenu: boolean;
   store: Store;
+  allBadges: any;
 
   constructor(private paymentProvider: PaymentProvider,
     private loading: LoadingProvider, private menu: MenuController,public events:Events, public userProvider:UserProvider,
     public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider,
     private orientation: ScreenOrientation) {
       orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

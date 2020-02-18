@@ -57,6 +57,7 @@ export class OrderPage {
   badgeTa: number = 0;
   badgeTo: number = 0;
   badgeBook: number = 0;
+  allBadges: any;
   pinMenu: boolean;
   subscription: Subscription;
   store: Store;
@@ -69,6 +70,9 @@ export class OrderPage {
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
     private screenOrientation: ScreenOrientation) {
     this.screenOrientation.lock(this.screenOrientation.ORIENTATIONS.LANDSCAPE);
+    this.events.subscribe('badges', (allbadges)=>{
+      this.allBadges = allbadges;
+    });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -135,11 +139,11 @@ export class OrderPage {
         this.emptyPrep = false;
         this.filteredOrderListPrep.length;
         if (value.target.id == "Prep") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Preparando, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Preparando, inc, userId);
           this.emptyPrep = false;
         }
         if (value.target.id == "Serv") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Servido, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId);
           this.emptyServe = false;
           this.emptyPrep = value.source.children.length == 0;
         }
@@ -166,17 +170,17 @@ export class OrderPage {
           })
         }
         if (value.target.id == "Pron") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Pronto, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId);
           this.emptyPron = false;
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "Acept") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Aceptado, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
           this.emptyAcept = false;
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "ServTA") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Servido, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId);
           this.emptyServTA = false;
           this.emptyPrep = value.source.children.length == 0;
         }
@@ -311,10 +315,10 @@ export class OrderPage {
     this.emptyServTA = this.filteredOrderListServTA.length == 0;
   }
   generateSortedOrderListsTakeAway() {
-    this.subscribeToTakeAway(this.store.id, Enums.orderStatus.Pendiente).subscribe(orders => {
-      this.filteredOrderListPend = orders;
-      this.orderByTakeAwayHour(this.filteredOrderListPend);
+    this.filteredOrderListPend = this.orders.filter((order) => {
+      return (order.status == Enums.orderStatus.Pendiente && order.orderType == Enums.orderType.TakeAway);
     });
+    this.orderByTakeAwayHour(this.filteredOrderListPend);
     this.filteredOrderListPrep = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Aceptado && order.orderType == Enums.orderType.TakeAway);
     });

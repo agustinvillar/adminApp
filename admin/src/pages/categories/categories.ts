@@ -27,6 +27,7 @@ export class CategoriesPage {
   categoryStore: Array<CategoryStore>;
   categorys: Array<NewCategory>;
   pinMenu:boolean;
+  allBadges: any;
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public newCategoryProvider: NewCategoryProvider,
@@ -35,6 +36,9 @@ export class CategoriesPage {
     public userProvider:UserProvider, public categoryProvider: CategoryProvider,
     private orientation: ScreenOrientation) {
       orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
