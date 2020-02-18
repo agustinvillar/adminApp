@@ -16,6 +16,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingProvider } from '../../providers/setting/setting';
 import * as Enums from '../../app/enums';
 import { TableOpening } from '../../models/tableOpening';
+import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
 declare let swal: any;
 
 
@@ -125,7 +126,7 @@ export class ModalRestoActivityPage {
       }
       this.storeProvider.resolvePending(this.tableOpeningFamily);
       for (let mor of this.debts) {
-        this.userProvider.setAsMorosoeAndSetDebt(mor);
+        this.userProvider.setAsMorosoeAndSetDebt(mor,this.store.name);
       }
       Swal.close();
     });

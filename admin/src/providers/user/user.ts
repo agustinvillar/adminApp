@@ -28,6 +28,7 @@ import { Events } from 'ionic-angular';
 import { LogProvider } from '../log/log';
 import { Store } from '../../models/store';
 import { ErrorLog } from '../../models/errorlog';
+import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
 /*
  Generated class for the UserProvider provider.
 
@@ -55,7 +56,7 @@ export class UserProvider {
     public categoryProvider: CategoryProvider, public tableProvider: TableProvider,
     public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
-    public soundsProvider:SoundsProvider, public events:Events, public logProvider: LogProvider) {
+    public soundsProvider:SoundsProvider, public events:Events, public logProvider: LogProvider, public pushProvider:PushNotificationProvider) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
@@ -334,7 +335,7 @@ export class UserProvider {
   getPinUnPin(){
     return this.pinUnPin;
   }
-  setAsMorosoeAndSetDebt(debt:MoroseDebt){
+  setAsMorosoeAndSetDebt(debt:MoroseDebt, storeName:string){
     const documentReference = this.afs.doc<Customer>('customers/' + debt.tableOp.userId);
     // running the transaction
        firebase.firestore().runTransaction(t => {
@@ -349,6 +350,7 @@ export class UserProvider {
               });
            });
     }).then(res => {
+      this.pushProvider.sendPush("Deuda generada!","El restaurante "+storeName+" ha marcado una mesa suya como abandonada. para poder seguir usando la aplicacion por favor salde su deuda", debt.tableOp.userId)
     },
     err => {
     console.error(err)}
