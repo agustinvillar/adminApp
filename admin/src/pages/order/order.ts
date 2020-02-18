@@ -139,11 +139,11 @@ export class OrderPage {
         this.emptyPrep = false;
         this.filteredOrderListPrep.length;
         if (value.target.id == "Prep") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Preparando, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Preparando, inc, userId);
           this.emptyPrep = false;
         }
         if (value.target.id == "Serv") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Servido, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId);
           this.emptyServe = false;
           this.emptyPrep = value.source.children.length == 0;
         }
@@ -164,34 +164,34 @@ export class OrderPage {
           }).then(res => {
             if (!res.dismiss) {
               this.orderProvider.updateCancelMotive(id, res.value, inc, userId);
-              this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId, res.value);
+              this.orderProvider.updateStatus(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value);
               this.emptyCanc = false;
               this.emptyPrep = value.source.children.length == 0;
             }
           })
         }
         if (value.target.id == "Pron") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Pronto, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId);
           this.emptyPron = false;
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "Acept") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Aceptado, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
           this.emptyAcept = false;
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "ServTA") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Servido, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId);
           this.emptyServTA = false;
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "CancTA") {
           this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
-            this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId);
+            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Cancelado, inc, userId);
             this.emptyCancTA = false;
             this.emptyPrep = value.source.children.length == 0;
           }).catch(error => {
-            this.orderProvider.updateStatus(id, Enums.orderStatus.Pendiente, inc, userId);
+            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pendiente, inc, userId);
             this.generalProvider.getServerIncremental().then(time => {
               let errors: ErrorLog = {
                 error: error,
@@ -299,10 +299,10 @@ export class OrderPage {
     this.emptyServTA = this.filteredOrderListServTA.length == 0;
   }
   generateSortedOrderListsTakeAway() {
-    this.subscribeToTakeAway(this.store.id, Enums.orderStatus.Pendiente).subscribe(orders => {
-      this.filteredOrderListPend = orders;
-      this.orderByTakeAwayHour(this.filteredOrderListPend);
+    this.filteredOrderListPend = this.orders.filter((order) => {
+      return (order.status == Enums.orderStatus.Pendiente && order.orderType == Enums.orderType.TakeAway);
     });
+    this.orderByTakeAwayHour(this.filteredOrderListPend);
     this.filteredOrderListPrep = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Aceptado && order.orderType == Enums.orderType.TakeAway);
     });
