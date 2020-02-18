@@ -148,6 +148,11 @@ export class SettingPage {
     this.toggleCutlery();
     this.initAcceptedCards();
   }
+  ionViewWillEnter(){
+    if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
+      this.restaurant.stay = 15;
+    }
+  }
   initAcceptedCards() {
     let hasCards: string = this.settingsForm.controls.payMethods.value;
     if (hasCards && (hasCards.includes('Crédito') || hasCards.includes('Débito'))) {
