@@ -337,7 +337,7 @@ export class RestoActivityPage {
         to.totalToPay += order.total;
         this.generalProvider.getServerIncremental().then(inc => {
           if(order.status == Enums.orderStatus.Preparando){
-            this.orderProvider.updateStatusCancel(order.id, Enums.orderStatus.Cancelado, inc, order.userId,null,Enums.cancelSource.system);
+            this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, inc, order.userId,null,Enums.cancelSource.system);
           }
         });
       }

@@ -163,7 +163,7 @@ export class OrderPage {
             }
           }).then(res => {
             if (!res.dismiss) {
-              this.orderProvider.updateStatusCancel(id, Enums.orderStatus.Cancelado, inc, userId, res.value,Enums.cancelSource.restaurant);
+              this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value,Enums.cancelSource.restaurant);
               this.emptyCanc = false;
               this.emptyPrep = value.source.children.length == 0;
             }
@@ -201,11 +201,11 @@ export class OrderPage {
           }).then(motive => {
             if (!motive.dismiss) {
               this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
-                this.orderProvider.updateStatusCancel(id, Enums.orderStatus.Cancelado, inc, userId,motive.value,Enums.cancelSource.restaurant);
+                this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId,motive.value,Enums.cancelSource.restaurant);
                 this.emptyCancTA = false;
                 this.emptyPrep = value.source.children.length == 0;
               }).catch(error => {
-                this.orderProvider.updateStatus(id, Enums.orderStatus.Pendiente, inc, userId);
+                this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pendiente, inc, userId);
                 this.generalProvider.getServerIncremental().then(time => {
                   let errors: ErrorLog = {
                     error: error,
