@@ -12,7 +12,6 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import * as Enums from '../../app/enums';
-import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 @Component({
   selector: 'page-refunds',
@@ -30,9 +29,7 @@ export class RefundsPage {
 
   constructor(private paymentProvider: PaymentProvider,
     private loading: LoadingProvider, private menu: MenuController, public events: Events, public userProvider: UserProvider,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider,
-    private orientation: ScreenOrientation) {
-    orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+    public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => { this.pinMenu = value; });
     this.store = storeProvider.getCurrent();

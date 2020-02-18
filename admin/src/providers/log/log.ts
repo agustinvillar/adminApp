@@ -5,15 +5,8 @@ import { ErrorLog } from '../../models/ErrorLog';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { API_URL } from '../constants';
 
-/*
-  Generated class for the CategoryProvider provider.
-
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class LogProvider {
-
 
   constructor(public afs: AngularFirestore, private http : HttpClient, private generalProvider : GeneralProvider) {
   }
@@ -34,7 +27,7 @@ export class LogProvider {
   sendErrorViaEmail(error : ErrorLog) {
     this.generalProvider.getJsonWebToken().then(token => {
         const body = {
-          "To": ["soporte@menoo.com.uy"],
+          "To": ["soporte@menoo.com.uy", "avillar@menoo.com.uy"],
           "CC": [],
           "CCO": [],
           "Title": `Error en Pagina ${error.module}`,
