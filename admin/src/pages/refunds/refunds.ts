@@ -24,14 +24,20 @@ export class RefundsPage {
   to: Date;
   pinMenu: boolean;
   store: Store;
-  hasError : boolean;
-  lastUpdated : string;
+  allBadges: any;
+  hasError: boolean;
+  lastUpdated: string;
 
   constructor(private paymentProvider: PaymentProvider,
-    private loading: LoadingProvider, private menu: MenuController, public events: Events, public userProvider: UserProvider,
+    private loading: LoadingProvider, private menu: MenuController,public events:Events, public userProvider:UserProvider,
     public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider) {
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => { this.pinMenu = value; });
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
+      this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
     this.store = storeProvider.getCurrent();
     this.from = new Date();
     this.to = new Date();

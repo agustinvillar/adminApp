@@ -4,7 +4,9 @@
       <ion-col col-5 *ngIf="!pinMenu">
         <ion-buttons left>
           <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
-            <ion-icon name="menu"></ion-icon>
+            <ion-icon name="menu">
+              <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
+            </ion-icon>
           </button>
         </ion-buttons>
       </ion-col>
@@ -31,7 +33,7 @@
           <ion-card-content>
             <ion-list class="list-full-border">
               <button *ngIf="isSuper" ion-button block color="white" (click)="goto()">CARGAR MAS IMAGENES
-                  <ion-icon color="primary" name="image" style="margin-left: 5% !important;"></ion-icon>
+                <ion-icon color="primary" name="image" style="margin-left: 5% !important;"></ion-icon>
               </button>
               <ion-grid>
                 <ion-row>
@@ -149,6 +151,13 @@
               <ion-toggle formControlName="isTakeAway"></ion-toggle>
             </ion-item>
             <ion-item>
+              <ion-label stacked>Tiempo mínimo para preparar Take Away (hora actual + minutos)
+                <ion-icon (click)="marginTaInfo()" name="information-circle"></ion-icon>
+              </ion-label>
+              <ion-input formControlName="takeAwayMargin" type="number" oninput="this.value = Math.abs(this.value)"
+                placeholder="Cantidad de Minutos" [disabled]="!settingsForm.controls.isTakeAway.value" (keyup)="setMaxTa(restaurant.takeAwayMargin)"></ion-input>
+            </ion-item>
+            <ion-item>
               <ion-label stacked>Hipertensos</ion-label>
               <ion-toggle formControlName="isHyperTense"></ion-toggle>
             </ion-item>
@@ -224,7 +233,7 @@
             <br>
             <ion-item>
               <ion-label floating>Métodos de Pago</ion-label>
-              <ion-select formControlName="payMethods" multiple="true" okText="Ok" cancelText="Cancelar"
+              <ion-select formControlName="payMethods" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar"
                 (ionChange)="initAcceptedCards()">
                 <ion-option>Efectivo</ion-option>
                 <ion-option>Crédito</ion-option>
@@ -234,7 +243,7 @@
             </ion-item>
             <ion-item>
               <ion-label floating>Tarjetas Aceptadas</ion-label>
-              <ion-select formControlName="acceptedCards" multiple="true" okText="Ok" cancelText="Cancelar">
+              <ion-select formControlName="acceptedCards" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
                 <ion-option>Visa</ion-option>
                 <ion-option>Visa Débito</ion-option>
                 <ion-option>Master Card</ion-option>
@@ -246,7 +255,7 @@
             </ion-item>
             <ion-item>
               <ion-label floating>Servicios Brindados</ion-label>
-              <ion-select formControlName="services" multiple="true" okText="Ok" cancelText="Cancelar">
+              <ion-select formControlName="services" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
                 <ion-option>Wi-Fi</ion-option>
                 <ion-option>Baño Embarazadas</ion-option>
                 <ion-option>Baño Discapacitados</ion-option>
@@ -281,7 +290,7 @@
             </ion-item>
             <ion-item>
               <ion-label floating>Ambiente</ion-label>
-              <ion-select formControlName="moodInPlace" multiple="true" okText="Ok" cancelText="Cancelar">
+              <ion-select formControlName="moodInPlace" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
                 <ion-option>Familiar</ion-option>
                 <ion-option>Ejecutivo</ion-option>
                 <ion-option>After Office</ion-option>
@@ -332,14 +341,6 @@
                 placeholder="Cantidad de Minutos" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
             </ion-item>
             <ion-item>
-              <ion-label stacked>Margen para entregar Take Away (hora actual + minutos)
-                <ion-icon (click)="marginTaInfo()" name="information-circle"></ion-icon>
-              </ion-label>
-              <ion-input formControlName="takeAwayMargin" type="number" oninput="this.value = Math.abs(this.value)"
-                placeholder="Cantidad de Minutos" (keyup)="setMaxTa(restaurant.takeAwayMargin)"></ion-input>
-
-            </ion-item>
-            <ion-item>
               <label stacked>Tiempo de Estadia Promedio</label>
               <ion-icon class="pull-right text-2x" name="ios-add-circle-outline" color="primary" (click)="increment()">
               </ion-icon>&nbsp;
@@ -363,20 +364,20 @@
           <ion-card-content>
             <ion-item>
               <ion-label stacked>Deshabilitar Reservas</ion-label>
-              <ion-toggle formControlName="disableBookings"></ion-toggle>
+              <ion-toggle [disabled]="!settingsForm.controls.isResto.value" formControlName="disableBookings"></ion-toggle>
             </ion-item>
             <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
               <ion-label stacked>Mesas de 2 disponibles para reservas</ion-label>
               <ion-input formControlName="tableOfTwoQty" type="number" oninput="this.value = Math.abs(this.value)"
-                placeholder="Numero de cubiertos" (keyup)="setMax(restaurant.tableOfTwoQty)"></ion-input>
+                placeholder="Numero de cubiertos" [disabled]="!settingsForm.controls.isResto.value" (keyup)="setMax(restaurant.tableOfTwoQty)"></ion-input>
             </ion-item>
             <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
               <ion-label stacked>Mesas de 4 disponibles para reservas</ion-label>
               <ion-input formControlName="tableOfFourQty" type="number" oninput="this.value = Math.abs(this.value)"
-                placeholder="Numero de cubiertos" (keyup)="setMax(restaurant.tableOfFourQty)"></ion-input>
+                placeholder="Numero de cubiertos" [disabled]="!settingsForm.controls.isResto.value" (keyup)="setMax(restaurant.tableOfFourQty)"></ion-input>
             </ion-item>
             <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
-              <button ion-button block color="primary" (click)="adjustTime(1)">
+              <button ion-button block color="primary" [disabled]="!settingsForm.controls.isResto.value" (click)="adjustTime(1)">
                 Ajustar reservas por dias
               </button>
             </ion-item>
@@ -392,7 +393,7 @@
           <ion-card-content>
             <ion-item>
               <span *ngIf="restaurant.blacklist">
-                {{ restaurant.blacklist.length }} {{ restaurant.blacklist.length == 1 ? 'cliente' : 'clientes' }} - 
+                {{ restaurant.blacklist.length }} {{ restaurant.blacklist.length == 1 ? 'cliente' : 'clientes' }} -
               </span>
               <a href="#" (click)="openBlacklistModal()">Administrar</a>
             </ion-item>

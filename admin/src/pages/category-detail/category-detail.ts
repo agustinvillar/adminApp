@@ -40,6 +40,7 @@ export class CategoryDetailPage {
     promotions: new Array<Promotion>()
   };
   categoryStore: CategoryStore;
+  allBadges: any;
   pinMenu: boolean;
 
 
@@ -48,6 +49,9 @@ export class CategoryDetailPage {
     public storeProvider: StoreProvider, public events: Events,
     public userProvider: UserProvider, private orientation: ScreenOrientation) {
       orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

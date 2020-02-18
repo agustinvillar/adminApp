@@ -20,12 +20,16 @@ export class WaitersPage {
   admins: Array<User>;
   searchTerm: String;
   userTypeList: string;
+  allBadges: any;
   pinMenu: boolean;
 
   constructor(public nav: NavController, public storeProvider: StoreProvider,
     public userProvider: UserProvider, public menu: MenuController, public events: Events,
     private orientation: ScreenOrientation) {
       orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

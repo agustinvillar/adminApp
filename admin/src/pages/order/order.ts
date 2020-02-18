@@ -57,6 +57,7 @@ export class OrderPage {
   badgeTa: number = 0;
   badgeTo: number = 0;
   badgeBook: number = 0;
+  allBadges: any;
   pinMenu: boolean;
   subscription: Subscription;
   store: Store;
@@ -69,6 +70,9 @@ export class OrderPage {
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
     private screenOrientation: ScreenOrientation) {
     this.screenOrientation.lock(this.screenOrientation.ORIENTATIONS.LANDSCAPE);
+    this.events.subscribe('badges', (allbadges)=>{
+      this.allBadges = allbadges;
+    });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -292,10 +296,10 @@ export class OrderPage {
     this.emptyServTA = this.filteredOrderListServTA.length == 0;
   }
   generateSortedOrderListsTakeAway() {
-    this.subscribeToTakeAway(this.store.id, Enums.orderStatus.Pendiente).subscribe(orders => {
-      this.filteredOrderListPend = orders;
-      this.orderByTakeAwayHour(this.filteredOrderListPend);
+    this.filteredOrderListPend = this.orders.filter((order) => {
+      return (order.status == Enums.orderStatus.Pendiente && order.orderType == Enums.orderType.TakeAway);
     });
+    this.orderByTakeAwayHour(this.filteredOrderListPend);
     this.filteredOrderListPrep = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Aceptado && order.orderType == Enums.orderType.TakeAway);
     });
