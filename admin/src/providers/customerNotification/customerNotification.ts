@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { NotificationUser } from '../../models/notificationUser';
 import * as Enums from '../../app/enums';
+import { Store } from '../../models/store';
 
 /*
  Generated class for the CustomerNotificationProvider provider.
@@ -54,6 +55,19 @@ export class CustomerNotificationProvider {
         'userId': userId, 
         'msg': msg, 
         'redirectTo': 'orders'
+      });
+    } 
+    catch (error) {
+      console.log(error);
+    }
+  }
+
+  notifyCustomerOfTableDebt(userId: string, store:Store){
+    try {
+      this.notify({
+        'userId': userId, 
+        'msg': 'El restuarente '+Store.name + ' te ha adjuntado una deuda por mesa abandonada',
+        'redirectTo': 'home'
       });
     } 
     catch (error) {

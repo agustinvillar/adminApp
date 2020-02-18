@@ -297,7 +297,7 @@ export class RestoActivityPage {
           });
           if (this.selectedMovement) {
             for (let to of this.selectedMovement.tableOpeningsDetails) {
-              this.cancelPendingOrders(to);
+              this.cancelPendingOrdersPayWithCash(to);
               if (!this.selectedMovement.pending) {
                 this.payWithCash(to);
               }
@@ -326,14 +326,15 @@ export class RestoActivityPage {
     });
   }
 
-  cancelPendingOrders(to) {
+  cancelPendingOrdersPayWithCash(to:TableOpening) {
+    to.totalToPay = 0;
     for (let order of to.orders) {
-      if (order.status != "servido" && order.status!="cancelado") {
+      if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
+        to.totalToPay += order.total;
         this.generalProvider.getServerIncremental().then(inc => {
-          if(order.status == "pendiente"){
-            to.totalToPay -= order.total;
+          if(order.status == Enums.orderStatus.Preparando){
+            this.orderProvider.updateStatusCancel(order.id, Enums.orderStatus.Cancelado, inc, order.userId,null,Enums.cancelSource.system);
           }
-          this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, inc, order.userId);
         });
       }
     }

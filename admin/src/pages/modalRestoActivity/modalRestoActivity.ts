@@ -14,6 +14,8 @@ import Swal from 'sweetalert2'
 import { MoroseDebt } from '../../models/moroseDebt';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingProvider } from '../../providers/setting/setting';
+import * as Enums from '../../app/enums';
+import { TableOpening } from '../../models/tableOpening';
 declare let swal: any;
 
 
@@ -133,10 +135,10 @@ export class ModalRestoActivityPage {
     });
   }
 
-  calculateTotalToPay(overCharge, mov) {
+  calculateTotalToPay(overCharge, mov:TableOpening) {
     let ret = 0;
     for (let order of mov.orders) {
-      if (order.status == "servido" || order.status == "preparando") {
+      if (order.status == Enums.orderStatus.Servido || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system)) {
         for (let it of order.items) {
           ret += it.price;
         }

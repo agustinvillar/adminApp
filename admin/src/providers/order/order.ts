@@ -61,12 +61,25 @@ export class OrderProvider {
       });
   }
 
-  updateStatus(orderId: string, status: Enums.orderStatus, incremental, userId: string, cancelMotive?: string) {
+  updateStatus(orderId: string, status: Enums.orderStatus, incremental, userId: string) {
     return this.afs.doc<Order>('orders/' + orderId).update({
       status: status,
       updatedAt: incremental,
     }).then(() => {
-      this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
+      this.customerNotificationProvider.notifyCustomerOrder(userId, status);
+    });
+  }
+
+  updateStatusCancel(orderId: string, status: Enums.orderStatus, incremental, userId: string, cancelMotive: string, cancelSource:Enums.cancelSource){
+    return this.afs.doc<Order>('orders/' + orderId).update({
+      status: status,
+      updatedAt: incremental,
+      cancelMotive: cancelMotive,
+      cancelSource:cancelSource,
+    }).then(() => {
+      if(cancelMotive!=null){
+        this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
+      }
     });
   }
 
@@ -134,13 +147,6 @@ export class OrderProvider {
         return { id, ...data };
       });
     });
-  }
-
-  updateCancelMotive(orderId: string, cancelMotive, incremental, userId: string) {
-    return this.afs.collection<Order>('orders/').doc(orderId).update({
-      cancelMotive: cancelMotive,
-      updatedAt: incremental,
-    })
   }
   ngOnDestroy() {
     this.orderSubscription.unsubscribe();
