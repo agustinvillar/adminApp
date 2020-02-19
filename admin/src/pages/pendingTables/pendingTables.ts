@@ -30,7 +30,8 @@ export class PendingTablesPage {
 
   constructor(public navCtrl: NavController,
     public storeProvider: StoreProvider, public tableMovementsProvider: TableMovementsProvider,
-    public modalCtrl: ModalController, public events: Events, public menu: MenuController, public loadingCtrl: LoadingController) {
+    public modalCtrl: ModalController, public events: Events, public menu: MenuController, public loadingCtrl: LoadingController,
+    public userProvider: UserProvider) {
       this.events.subscribe('badges', (allbadges)=>{
         this.allBadges = allbadges;
       });
