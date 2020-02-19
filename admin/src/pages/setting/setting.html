@@ -218,17 +218,15 @@
           <ion-card-content>
             <ion-item>
               <ion-label stacked>Costo por cubiertos</ion-label>
-              <ion-input formControlName="cutleryPrice" type="number" [disabled]="!settingsForm.controls.cutlery.value"
+              <ion-input formControlName="cutleryPrice" type="number" [disabled]="!settingsForm.controls.isResto.value || !settingsForm.controls.cutlery.value"
                 oninput="this.value = Math.abs(this.value)" placeholder="Costo por cubiertos"></ion-input>
               <ion-toggle formControlName="cutlery" (ionChange)="toogleCutlery()"></ion-toggle>
             </ion-item>
             <ion-item>
               <ion-label stacked>Costo por Persona</ion-label>
-              <ion-input type="number" formControlName="costPerPerson" oninput="this.value = Math.abs(this.value)">
+              <ion-input type="number" formControlName="costPerPerson" [disabled]="!settingsForm.controls.isResto.value" oninput="this.value = Math.abs(this.value)">
               </ion-input>
             </ion-item>
-            <p style="font-size: 0.7em; color: grey; margin-top: 0.8em; margin-left: 0.7em;">* Menoo descontará el 6,49%
-              por costos operativos.</p>
             <br>
             <br>
             <ion-item>
@@ -338,9 +336,9 @@
             <ion-item>
               <ion-label stacked>Margen de Apertura de Mesa</ion-label>
               <ion-input formControlName="openTableMargin" type="number" oninput="this.value = Math.abs(this.value)"
-                placeholder="Cantidad de Minutos" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
+                placeholder="Cantidad de Minutos" [disabled]="!settingsForm.controls.isResto.value" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
             </ion-item>
-            <ion-item>
+            <ion-item *ngIf="settingsForm.controls.isResto.value">
               <label stacked>Tiempo de Estadia Promedio</label>
               <ion-icon class="pull-right text-2x" name="ios-add-circle-outline" color="primary" (click)="increment()">
               </ion-icon>&nbsp;
