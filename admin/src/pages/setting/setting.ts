@@ -126,7 +126,7 @@ export class SettingPage {
       this.restaurant.allowNotifications = false;
     }
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
-      this.restaurant.stay = this.settingsProvider.getConstantDefaultStay();
+      this.restaurant.stay = this.settingProvider.getConstantDefaultStay();
     }
     this.notificationChange = this.restaurant.allowNotifications;
     this.settingsForm = formBuilder.group({
