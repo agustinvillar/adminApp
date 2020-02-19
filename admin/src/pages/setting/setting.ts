@@ -60,7 +60,7 @@ export class SettingPage {
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
     private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
-    public modalCtrl: ModalController) {
+    public modalCtrl: ModalController, public settingsProvider:SettingProvider) {
       this.events.subscribe('badges', (allbadges)=>{
         this.allBadges = allbadges;
       });
@@ -112,7 +112,7 @@ export class SettingPage {
       this.restaurant.allowNotifications = false;
     }
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
-      this.restaurant.stay = 15;
+      this.restaurant.stay = this.settingsProvider.getConstantDefaultStay();
     }
     this.notificationChange = this.restaurant.allowNotifications;
     this.settingsForm = formBuilder.group({
@@ -147,6 +147,11 @@ export class SettingPage {
     });
     this.toggleCutlery();
     this.initAcceptedCards();
+  }
+  ionViewWillEnter(){
+    if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
+      this.restaurant.stay = 15;
+    }
   }
   initAcceptedCards() {
     let hasCards: string = this.settingsForm.controls.payMethods.value;
