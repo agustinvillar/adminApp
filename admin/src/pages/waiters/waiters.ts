@@ -6,7 +6,6 @@ import { StoreProvider } from "../../providers/store/store";
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import Swal from 'sweetalert2';
-import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 
 @Component({
@@ -24,9 +23,7 @@ export class WaitersPage {
   pinMenu: boolean;
 
   constructor(public nav: NavController, public storeProvider: StoreProvider,
-    public userProvider: UserProvider, public menu: MenuController, public events: Events,
-    private orientation: ScreenOrientation) {
-      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+    public userProvider: UserProvider, public menu: MenuController, public events: Events) {
       this.events.subscribe('badges', (allbadges)=>{
         this.allBadges = allbadges;
       });

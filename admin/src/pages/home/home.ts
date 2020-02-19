@@ -4,7 +4,6 @@ import { Order } from "../../models/order";
 import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
-import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 export enum GRAPH_TYPE {
   ORDERS, MONEY
@@ -41,9 +40,7 @@ export class HomePage {
   total: number;
   pinMenu: boolean;
 
-  constructor(public reportProvider: ReportProvider, public events: Events, public userProvider: UserProvider,
-    private orientation: ScreenOrientation) {
-      orientation.lock(orientation.ORIENTATIONS.LANDSCAPE);
+  constructor(public reportProvider: ReportProvider, public events: Events, public userProvider: UserProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
