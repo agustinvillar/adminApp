@@ -59,6 +59,7 @@ export class ItemDetailPage {
       price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
       category: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
       isActive: new FormControl('', Validators.compose([Validators.required])),
+      
     });
 
     // set current editing item
@@ -225,7 +226,7 @@ export class ItemDetailPage {
   }
   validateName(name: string) {
     name = name.trim();
-    let pattern: RegExp = /^[a-zA-Z0-9 ]+$/;
+    let pattern: RegExp = /^[a-zA-Z0-9,.!? ]*$/;
     return pattern.test(name)
   }
   validatePrice(price: number) {
