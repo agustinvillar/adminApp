@@ -37,12 +37,16 @@ export class TablesDetailPage {
   store: Store;
   prevResto: Store;
   pinMenu: boolean;
+  allBadges: any;
 
   constructor(public nav: NavController, public navParams: NavParams, public storeProvider: StoreProvider,
     public formBuilder: FormBuilder, public tableMovementsProvider: TableMovementsProvider,
     public events: Events, public loadingCtrl: LoadingController, public userProvider: UserProvider,
     private orientation: ScreenOrientation) {
       orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

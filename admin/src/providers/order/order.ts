@@ -8,6 +8,10 @@ import firebase from 'firebase';
 import { Store } from '../../models/store';
 import * as Enums from '../../app/enums';
 import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
+import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
+import { GeneralProvider } from '../API/general/general';
+import { LogProvider } from '../log/log';
+import { ErrorLog } from '../../models/errorlog';
 
 /*
  Generated class for the OrderProvider provider.
@@ -24,7 +28,8 @@ export class OrderProvider {
   private orderSubscription: Subscription;
   public ordersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject<Array<Order>>([]);
 
-  constructor(public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider) {
+  constructor(public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,
+    public pushProvider:PushNotificationProvider, public generalProvider:GeneralProvider, public logProvider:LogProvider) {
 
   }
 
@@ -43,8 +48,6 @@ export class OrderProvider {
     });
   }
 
-
-
   get(id: string) {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
   }
@@ -61,12 +64,32 @@ export class OrderProvider {
       });
   }
 
-  updateStatus(orderId: string, status: Enums.orderStatus, incremental, userId: string, cancelMotive?: string) {
-    return this.afs.doc<Order>('orders/' + orderId).update({
+  updateStatus(order: Order, status: Enums.orderStatus, incremental, userId: string, cancelMotive?: string) {
+    return this.afs.doc<Order>('orders/' + order.id).update({
       status: status,
       updatedAt: incremental,
     }).then(() => {
-      this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
+      let res;
+      try{
+        if(cancelMotive){
+          res = this.textByStatus(order,status, cancelMotive);
+        }else{
+          res = this.textByStatus(order,status);
+        }
+        this.pushProvider.sendPush(res.title, res.text, userId);
+        this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
+      } catch (e) {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.store.id,
+          page: "SearchPage",
+          function: "search L130",
+          module: "adminApp"
+        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+      }
     });
   }
 
@@ -161,6 +184,43 @@ export class OrderProvider {
         resolve(to);
       });
     });
+  }
+
+  textByStatus(order:Order, status: Enums.orderStatus, cancelMotive?){
+    let text; 
+    let qty; 
+    let moreItems;
+    let title;
+    if(order.items && order.items.length>0){
+      qty = order.items[0].quantity;
+      text =  "Su orden de ";
+      moreItems =  order.items.length;
+      if(qty>1){
+        text+= qty+"x "
+      }
+      text+= order.items[0].name;
+      if(moreItems>1){
+        text+= " y "+moreItems+ " items más";
+      }
+      if(status == Enums.orderStatus.Aceptado){
+        title = "Orden aceptada!"
+        text+= " ha sido aceptada por el restaurante";
+      }else if(status == Enums.orderStatus.Preparando){
+        title = "Orden en preparación!"
+        text+= " está siendo preparada por el restaurante";
+      }else if(status == Enums.orderStatus.Pronto){
+        title = "Take Away listo para retirar!"
+        text+= " está pronta!";
+      }else if(status == Enums.orderStatus.Cancelado){
+        title = "Su orden fue cancelada"
+        text+= " fue cancelada por el restaurante.";
+        if(cancelMotive){
+          text+= " El motivo es: "+cancelMotive;
+        }
+      }
+      return {title:title, text:text};
+    }
+    throw "No hay items"
   }
 
   subscribeToTakeAwayChanges(storeId: string, status: string) {

@@ -49,6 +49,7 @@ export class RestoActivityPage {
   resValue: number;
   firstInit: boolean = false;
   loadingOrders: boolean;
+  allBadges: any;
   selectedOrderArray: Array<Order>;
   closedDay: boolean;
   searchingData: boolean;
@@ -79,30 +80,14 @@ export class RestoActivityPage {
     public menu: MenuController, public notificationBadgesProvider: NotificationBadgesProvider,
     private paymentProvider: PaymentProvider, public logProvider: LogProvider,
     private orientation: ScreenOrientation) {
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
     orientation.lock(orientation.ORIENTATIONS.LANDSCAPE);
     this.toast = this.toastCtrl.create({
       message: 'Cambios Guardados!',
       duration: 3000,
       position: 'middle'
-    });
-
-    this.paymentProvider.getBillingInfo().then(info => {
-      this.numberTableOpening = info.CountTableOpening;
-      this.numberTakeAway = info.CountTakeAway;
-      this.numberBooking = info.CountBooking;
-      this.totalFromTableOpening = info.TotalTableOpenings;
-      this.totalFromTakeAway = info.TotalTakeAway;
-      this.totalFromWaiterService = info.TotalTips;
-      this.totalToCloseDay = this.totalFromTableOpening + this.totalFromTakeAway;
-      this.loadingTotals = false;
-    }).catch(error => {
-      this.generalProvider.logErrors({
-        error: error + '',
-        function: 'BillingInfo',
-        module: 'adminApp',
-        page: 'Resto Activity',
-        userId: this.user.id
-      });
     });
 
     this.loadingOrders = true;
@@ -118,6 +103,7 @@ export class RestoActivityPage {
     this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
         this.store = store;
+        this.getActivity(store);
         this.convertToStoreTables(store);
         console.log(this.storeTables);
         this.closedDay = store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
@@ -151,6 +137,27 @@ export class RestoActivityPage {
 
 
     // TODO report by most sale item
+  }
+
+  getActivity(store : Store) {
+    this.paymentProvider.getBillingInfo(store).then(info => {
+      this.numberTableOpening = info.CountTableOpening;
+      this.numberTakeAway = info.CountTakeAway;
+      this.numberBooking = info.CountBooking;
+      this.totalFromTableOpening = info.TotalTableOpenings;
+      this.totalFromTakeAway = info.TotalTakeAway;
+      this.totalFromWaiterService = info.TotalTips;
+      this.totalToCloseDay = this.totalFromTableOpening + this.totalFromTakeAway;
+      this.loadingTotals = false;
+    }).catch(error => {
+      this.logProvider.logErrors({
+        error: JSON.stringify(error),
+        function: 'BillingInfo',
+        module: 'adminApp',
+        page: 'Resto Activity',
+        userId: this.user.id
+      });
+    });
   }
 
   convertToStoreTables(store) {
@@ -369,24 +376,17 @@ export class RestoActivityPage {
     this.paymentProvider.payWithCash(this.user.email, to.totalToPay, this.store.id, 1, 0)
       .then(paymentId => {
         this.paymentProvider.updateFirebaseIdPayment(to.id, paymentId);
-      }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: error,
-            date: time,
-            userId: this.user.email,
-            page: "CloseTableCheckoutPage",
-            function: "payWithCash L101",
-            module: "adminApp",
-          }
-          this.logProvider.addError(
-            errors
-          )
-          this.generalProvider.logErrors(errors).then(res => {
-            return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
+      }).catch(e => {
+        const error = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "CloseTableCheckoutPage",
+          function: "payWithCash L101",
+          module: "adminApp",
+        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
       });
   }
 

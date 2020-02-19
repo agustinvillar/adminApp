@@ -25,12 +25,16 @@ export class TablesPage {
   table: Table
   tablesCount: any;
   pinMenu: boolean;
+  allBadges: any;
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public storeProvider: StoreProvider, public popoverCtrl: PopoverController,
     public menu: MenuController,
     public events: Events, public userProvider: UserProvider, private orientation: ScreenOrientation) {
       orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

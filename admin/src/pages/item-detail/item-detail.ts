@@ -59,6 +59,7 @@ export class ItemDetailPage {
       price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
       category: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
       isActive: new FormControl('', Validators.compose([Validators.required])),
+      
     });
 
     // set current editing item
@@ -90,17 +91,18 @@ export class ItemDetailPage {
       else {
         this.categoryStore = this.storeProvider.defaultcategoryStore;
       }
-      this.totalCategories = navParams.get('categorys');
-      this.totalCategories.sort(function(a, b) {
-        if (a.name > b.name) {
-          return 1;
-        }
-        if (a.name < b.name) {
-          return -1;
-        }
-        return 0;
-      });
-      console.log('totalCategories', this.totalCategories);
+      if(!this.isFromCategoryCreated){
+        this.totalCategories = navParams.get('categorys');
+        this.totalCategories.sort(function(a, b) {
+          if (a.name > b.name) {
+            return 1;
+          }
+          if (a.name < b.name) {
+            return -1;
+          }
+          return 0;
+        });      
+      }
     }
 
     if (this.isEditing || this.isFromCategoryCreated) {
@@ -225,7 +227,7 @@ export class ItemDetailPage {
   }
   validateName(name: string) {
     name = name.trim();
-    let pattern: RegExp = /^[a-zA-Z0-9 ]+$/;
+    let pattern: RegExp = /^[a-zA-Z0-9,.!? ]*$/;
     return pattern.test(name)
   }
   validatePrice(price: number) {
@@ -263,6 +265,7 @@ export class ItemDetailPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
+      return false;
     }
     this.submitAttempt = true;
 
@@ -352,7 +355,6 @@ export class ItemDetailPage {
             //this.storeProvider.addCategoryStore(this.categoryStore);
             this.storeProvider.addItem(this.categoryStore, this.item);
             this.categoryProvider.getCategoryById(this.categoryStore.categoryId).then(cat =>{
-              console.log('catttteeeetetetetetetete', cat)
               let cate: any = cat;
               this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId, cate, this.categoryStore.storeId);
             });
@@ -450,9 +452,6 @@ export class ItemDetailPage {
         });
         category.itemCount = items.length;
         category.itemActiveCount = activeItems.length;
-        console.log(items.length);
-        console.log(activeItems.length);
-        console.log(store)
         this.storeProvider.updateCategoryStore(store);
       });
     })
