@@ -160,8 +160,7 @@ export class OrderPage {
             }
           }).then(res => {
             if (!res.dismiss) {
-              this.orderProvider.updateCancelMotive(id, res.value, inc, userId);
-              this.orderProvider.updateStatus(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value);
+              this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value,Enums.cancelSource.restaurant);
               this.emptyCanc = false;
               this.emptyPrep = value.source.children.length == 0;
             }
@@ -183,24 +182,44 @@ export class OrderPage {
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "CancTA") {
-          this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
-            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Cancelado, inc, userId);
-            this.emptyCancTA = false;
-            this.emptyPrep = value.source.children.length == 0;
-          }).catch(e => {
-            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pendiente, inc, userId);
-            const error: ErrorLog = {
-              error: JSON.stringify(e),
-              userId: this.store.id,
-              page: "OrderPage",  
-              function: "init L111",
-              module: "adminApp"
-            };
-            this.logProvider.addError(error);
-            this.logProvider.logErrors(error);
-            this.logProvider.sendErrorViaEmail(error);
-            swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
-          });
+          swal({
+            title: 'Ingrese un motivo para la cancelación',
+            input: 'textarea',
+            allowEnterKey: false,
+            allowEscapeKey: false,
+            inputAttributes: {
+              maxLength: '100'
+            },
+            inputValidator: (value) => {
+              if (!value) {
+                return 'Debe ingresar un motivo'
+              }
+            }
+          }).then(motive => {
+            if (!motive.dismiss) {
+              this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
+                this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId,motive.value,Enums.cancelSource.restaurant);
+                this.emptyCancTA = false;
+                this.emptyPrep = value.source.children.length == 0;
+              }).catch(error => {
+                this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pendiente, inc, userId);
+                this.generalProvider.getServerIncremental().then(time => {
+                  let errors: ErrorLog = {
+                    error: error,
+                    date: time,
+                    userId: this.store.id,
+                    page: "OrderPage",
+                    function: "init L111",
+                    module: "adminApp"
+                  };
+                  this.logProvider.addError(errors).catch(error => { console.log(error); });
+                  this.logProvider.logErrors(errors);
+                  this.logProvider.sendErrorViaEmail(errors);
+                });
+                swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolución', 'warning');
+              });
+            }
+          })
         }
         loader.dismiss();
       });

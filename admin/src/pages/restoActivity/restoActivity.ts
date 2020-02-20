@@ -63,7 +63,7 @@ export class RestoActivityPage {
   totalFromWaiterService: number = -1;
   totalToCloseDay: number = -1;
   loadingTotals: boolean = true;
-  loader:Loading;
+  loader: Loading;
   pinMenu: boolean;
   toast: Toast;
 
@@ -301,7 +301,7 @@ export class RestoActivityPage {
           });
           if (this.selectedMovement) {
             for (let to of this.selectedMovement.tableOpeningsDetails) {
-              this.cancelPendingOrders(to);
+              this.cancelPendingOrdersPayWithCash(to);
               if (!this.selectedMovement.pending) {
                 this.payWithCash(to);
               }
@@ -330,15 +330,20 @@ export class RestoActivityPage {
     });
   }
 
-  cancelPendingOrders(to) {
-    for (let order of to.orders) {
-      if (order.status != "servido") {
-        this.generalProvider.getServerIncremental().then(inc => {
-          to.totalToPay -= order.total;
-          this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, inc, order.userId);
-        });
+  cancelPendingOrdersPayWithCash(to: TableOpening) {
+    to.totalToPay = 0;
+    this.generalProvider.getServerIncremental().then(inc => {
+      for (let order of to.orders) {
+        if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
+          to.totalToPay += order.total;
+          if (order.status == Enums.orderStatus.Preparando) {
+            this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, inc, order.userId, null, Enums.cancelSource.system);
+          }
+        } else if (order.status == Enums.orderStatus.Pendiente) {
+          this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, inc, order.userId, null, Enums.cancelSource.pending);
+        }
       }
-    }
+    });
   }
 
   closeTable() {
@@ -395,7 +400,7 @@ export class RestoActivityPage {
         for (let mov of family.tableOpeningsDetails) {
           if (mov.orders) {
             for (let order of mov.orders) {
-              if (order.status == 'servido') {
+              if (order.status == 'servido' || order.status == 'preparando') {
                 this.storeProvider.addPendingTable(this.store, this.selectedMovement).then(res => {
                   this.tableMovementsProvider.updatePending(this.selectedMovement).then(res => {
                     this.loader.dismiss();
