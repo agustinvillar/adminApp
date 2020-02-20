@@ -96,6 +96,7 @@ export class ModalRestoActivityPage {
     });
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", (e: Event) => {
+      Swal.close();
       this.debts = new Array<MoroseDebt>();
       let evaluate: boolean = false;
       if (this.tableOpeningFamily.tableOpeningsDetails.length > 0) {
@@ -117,18 +118,17 @@ export class ModalRestoActivityPage {
         this.tableOpeningFamily.pending = false;
         this.dismiss();
       } else {
-        let alert = this.alertCtrl.create({
-          title: 'Error',
-          message: 'Debe marcar al menos un usuario de la mesa como moroso',
-          buttons: ['OK']
+        Swal({
+          title: "Error",
+          html:'Debe marcar al menos un usuario de la mesa como moroso',
+          type: 'error',
+          showConfirmButton: true,
         });
-        return alert.present();
       }
       this.storeProvider.resolvePending(this.tableOpeningFamily);
       for (let mor of this.debts) {
         this.userProvider.setAsMorosoeAndSetDebt(mor,this.store.name);
       }
-      Swal.close();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
@@ -149,6 +149,7 @@ export class ModalRestoActivityPage {
   }
 
   confirmOk() {
+
     Swal({
       type: 'info',
       title: 'Desea confirmar regularidad?',
