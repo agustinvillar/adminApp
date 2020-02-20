@@ -6,7 +6,9 @@ import { Order } from "../../models/order";
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { Events } from 'ionic-angular';
+import { Events, ModalController, NavController } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
+import { ModalPaymentsinfoPage } from '../modal-paymentsinfo/modal-paymentsinfo';
 
 export enum GRAPH_TYPE {
   ORDERS, MONEY
@@ -45,16 +47,26 @@ export class HomePage {
   pinMenu: boolean;
 
   constructor(public reportProvider: ReportProvider, public orderProvider: OrderProvider,
-    public settingProvider: SettingProvider, public events: Events, public userProvider: UserProvider, public generalProvider: GeneralProvider) {
+    public settingProvider: SettingProvider,private ModalCtrl : ModalController, public events: Events,
+     public userProvider: UserProvider, public generalProvider: GeneralProvider,
+     public nav: NavController) {
     this.pinMenu = this.userProvider.getPinUnPin();
-    this.generalProvider.getFinanceDataGraphics().then(graphics =>{
-      this.graphicData = graphics;
-      console.log(this.graphicData);
+
+    this.generalProvider.getFinanceDataGraphics().then(graphics => {
+      debugger;
+     let modal = ModalCtrl.create
+      // this.graphicData = graphics;
+      console.log('SDFSDFSFSFSDFFAAAAAA7FAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASDFSDF', graphics );
+    }).catch(ex => {
+      debugger;
+      console.log(ex)
     })
+
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
 
+    
     this.reportProvider.getReport().subscribe(res => {
       let report: any = res;
       this.today = report.today;
@@ -71,13 +83,18 @@ export class HomePage {
     });
     this.init();
   }
-
+  
   init() {
     this.scalesGraph = 'days';
     this.typeGraph = 'money';
     this.scaleOfYear();
     this.refreshChart();
   }
+  
+  gotoinfopayments() {
+    
+  }
+  
   refreshChart() {
     var localLocale = moment(moment(), 'YYYY-MM-DD HH:mm');
     moment.locale('es');
@@ -196,6 +213,10 @@ export class HomePage {
   clean() {
     this.barChartLabels = [];
     this.barChartData = [];
+  }
+  
+  gotoPayments(){
+    this.nav.push(ModalPaymentsinfoPage);
   }
 
   addLine(data: number[], labels: string[], dataLabel: string) {

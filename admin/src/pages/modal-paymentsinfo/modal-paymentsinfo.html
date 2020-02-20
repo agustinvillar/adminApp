@@ -1,0 +1,23 @@
+
+<ion-header>
+
+  <ion-navbar>
+    <ion-title>Payments Info</ion-title>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+
+  <ion-select [(ngModel)]="paymentQty">
+    <ion-option>15</ion-option>
+    <ion-option>30</ion-option>
+    <ion-option>45</ion-option>
+  </ion-select>
+<button ion-button color="primary" (click)="getPayments(paymentQty)">Traer Pagos</button>
+
+
+  
+
+</ion-content>

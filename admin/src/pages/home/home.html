@@ -47,7 +47,10 @@
   <canvas baseChart *ngIf="barChartData" [datasets]="barChartData" [labels]="barChartLabels" [options]="barChartOptions"
     [legend]="barChartLegend" [chartType]="barChartType">
   </canvas>
-
+  <button ion-button class="borderlessButton menuIcons" tooltip="Ocultar menu" positionV="bottom" event="hover" arrow>
+    <ion-icon color="white" name="arrow-back" (click)="pinMenu(false)"></ion-icon>
+</button>
+ <button ion-button (click)="gotoPayments()">Prueba</button>
   <ion-grid class="report-grid">
     <ion-row>
       <ion-col class="total" col-6 col-sm-6 col-md-6 col-lg-3>

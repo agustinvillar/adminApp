@@ -103,6 +103,7 @@ import { BlacklistModal } from '../pages/blacklistModal/blacklistModal';
 import { MultiFileUploadComponent } from '../components/multi-file-upload/multi-file-upload';
 import { FileUploadModule } from 'ng2-file-upload';
 import { Base64 } from '@ionic-native/base64';
+import { ModalPaymentsinfoPage } from '../pages/modal-paymentsinfo/modal-paymentsinfo';
 // end import pages
 
 // AF2 Settings
@@ -136,6 +137,7 @@ export const firebaseConfig = {
     CategoriesPage,
     ModalreasonsPage,
     ModalBookingPage,
+    ModalPaymentsinfoPage,
     BookingPage,
     TablesDetailPage,
     TablesPage,
@@ -205,6 +207,7 @@ export const firebaseConfig = {
     ItemsPage,
     ItemDetailPage,
     MultiFileUploadComponent,
+    ModalPaymentsinfoPage,
     CategoriesPage,
     TablesDetailPage,
     TablesPage,

@@ -3,7 +3,7 @@ import { JWT, API_SUPER_USER } from './../../constants';
 import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { SettingProvider } from '../../setting/setting';
 import { LogProvider } from '../../log/log';
 import { API_URL } from '../../constants';
@@ -45,25 +45,25 @@ export class GeneralProvider {
     });
   }
 
-  getFinanceDataGraphics(){
-    const url = API_URL + 'api/Payments/PaymentsFinancesGraphics'
+  getFinanceDataGraphics() {
+    const url = 'https://localhost:44391/api/Payments/GetPaymentsToGraphicate'
     const options = {
-      headers: new HttpHeaders({ 'Content-Type' : 'application/json' }),
-      params: {
-        storeid: this.store.id
-      }
+      headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
+      params: new HttpParams().append('storeid', this.store.id)
     };
     return this.http.get(url, options).toPromise();
   }
   getPaymentsList(counter){
-    const url = API_URL + 'api/Payments/ListOfPayments'
+    const url =  'https://localhost:44391/api/Payments/ListOfPayments'
     const options = {
       headers: new HttpHeaders({ 'Content-Type' : 'application/json' }),
-      params: {
-        storeid: this.store.userId,
-        count: counter
-      }
+      params: new HttpParams()
+      .append('count', counter)
+      .append('storeId', this.store.id)
+      .append('desde', null)
+      .append('hasta', null)
     }
+    return this.http.get(url, options).toPromise();
   }
 
   sendErrorViaEmail(error) {
