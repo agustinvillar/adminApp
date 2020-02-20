@@ -10,7 +10,6 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Geolocation } from '@ionic-native/geolocation';
 import { NativeGeocoder } from '@ionic-native/native-geocoder';
-import { ScreenOrientation } from '@ionic-native/screen-orientation';
 import { BrMaskerModule } from 'brmasker-ionic-3';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -105,6 +104,7 @@ import { MultiFileUploadComponent } from '../components/multi-file-upload/multi-
 import { FileUploadModule } from 'ng2-file-upload';
 import { BatchesProvider } from '../providers/batches/batches';
 import { PushNotificationProvider } from '../providers/pushNotifications/pushNotifications';
+import { IonicStorageModule } from '@ionic/storage';
 
 export const firebaseConfig = {
   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
@@ -189,6 +189,10 @@ export const firebaseConfig = {
     MatCardModule,
     NgxPaginationModule,
     TooltipsModule.forRoot(),
+    IonicStorageModule.forRoot({
+      name: '__menoo',
+      driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage']
+    })
   ],
   bootstrap: [IonicApp],
   entryComponents: [
@@ -245,7 +249,6 @@ export const firebaseConfig = {
     ReportProvider,
     SettingProvider,
     TaxProvider,
-    ScreenOrientation,
     StoreProvider,
     Geolocation,
     LoadingProvider,

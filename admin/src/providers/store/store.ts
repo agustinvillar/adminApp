@@ -22,6 +22,7 @@ import { BehaviorSubject } from 'rxjs';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { Order } from '../../models/order';
 import { Events } from 'ionic-angular';
+import { Neighbourhoods } from '../../models/neighbourhoods';
 
 /*
   Generated class for the StoreProvider provider.
@@ -34,6 +35,7 @@ export class StoreProvider {
   private storeId: string;
   private storesCollection: AngularFirestoreCollection<Store>;
   private currentStore: Store;
+  private neighbourhoodCollection: AngularFirestoreCollection<Neighbourhoods>;
   tableSubject: BehaviorSubject<Array<Table>> = new BehaviorSubject<Array<Table>>([]);
   storeSubject: BehaviorSubject<Store> = new BehaviorSubject<Store>(null);;
   private reasonsCollection: AngularFirestoreCollection<RestoCloseReasons>;
@@ -117,6 +119,16 @@ export class StoreProvider {
         resolve(store);
       });
     });
+  }
+  
+  getNeighbourhoods(){   
+   return this.afs.collection<Neighbourhoods>('cities/').snapshotChanges().map(actions => {
+    return actions.map(a => {
+      const data = a.payload.doc.data() as Neighbourhoods;
+      const id = a.payload.doc.id;
+      return {id, ...data};
+    });
+  });
   }
 
   add(store: Store) {

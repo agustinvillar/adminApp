@@ -9,7 +9,6 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
-import { ScreenOrientation } from '@ionic-native/screen-orientation'
 /*
  Generated class for the LoginPage page.
 
@@ -41,9 +40,7 @@ export class TablesDetailPage {
 
   constructor(public nav: NavController, public navParams: NavParams, public storeProvider: StoreProvider,
     public formBuilder: FormBuilder, public tableMovementsProvider: TableMovementsProvider,
-    public events: Events, public loadingCtrl: LoadingController, public userProvider: UserProvider,
-    private orientation: ScreenOrientation) {
-      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+    public events: Events, public loadingCtrl: LoadingController, public userProvider: UserProvider) {
       this.events.subscribe('badges', (allbadges)=>{
         this.allBadges = allbadges;
       });

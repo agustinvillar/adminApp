@@ -15,7 +15,6 @@ import Swal from 'sweetalert2';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ErrorLog } from '../../models/errorlog';
-import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 
 /*
@@ -47,8 +46,7 @@ export class RegisterPage {
   constructor(public nav: NavController, public userProvider: UserProvider,
     public loadingProvider: LoadingProvider, public navParams: NavParams, public storeProvider: StoreProvider,
     public settingsProvider: SettingProvider, public formBuilder: FormBuilder, public events: Events, public logProvider: LogProvider,
-    public generalProvider: GeneralProvider, private orientation: ScreenOrientation) {
-      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+    public generalProvider: GeneralProvider) {
     this.store = storeProvider.getCurrent()
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -280,31 +278,22 @@ export class RegisterPage {
       this.userProvider.registerUser(this.storeName, this.email, this.password, this.store, this.photo, this.selectedUserType, this.currentUser.testingUser).then(a => {
         this.loadingProvider.dismiss();
         this.nav.setRoot(WaitersPage);
-      }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time =>{
-          let errors : ErrorLog = {
-            error: error,
-            date: time,
-            userId:this.store.id,
-            page:"RegisterPage",
-            function:"registerUser L283",
-            module:"adminApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-              return true;
-            });
-          });
+      }).catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.store.id,
+          page: "RegisterPage",
+          function: "registerUser L283",
+          module: "adminApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
         this.loadingProvider.dismiss();
         Swal({
           type: 'info',
           title: 'Error',
-          html: error.message +
+          html: e.message +
             '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
           showCancelButton: false,
           showConfirmButton: false,

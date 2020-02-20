@@ -16,7 +16,6 @@ import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
 import { CategoryProvider } from '../../providers/category/category';
 import { Category } from '../../models/category';
-import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 @Component({
   selector: 'page-item-detail',
@@ -38,19 +37,18 @@ export class ItemDetailPage {
   isFromCategoryCreated = false;
   onlyLetters: RegExp = /[a-zA-Z]+/;
   onlyNumbers: RegExp = /^[0-9]+$/;
-
   totalCategories: Array<NewCategory>;
   pinMenu: boolean;
 
   constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider,
     public events:Events, public userProvider:UserProvider, public logProvider: LogProvider,
-    public categoryProvider: CategoryProvider, private orientation: ScreenOrientation) {
-      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+    public categoryProvider: CategoryProvider) {
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
+
 
     // define form validator
     this.itemForm = formBuilder.group({
@@ -59,6 +57,7 @@ export class ItemDetailPage {
       price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
       category: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
       isActive: new FormControl('', Validators.compose([Validators.required])),
+      
     });
 
     // set current editing item
@@ -90,17 +89,18 @@ export class ItemDetailPage {
       else {
         this.categoryStore = this.storeProvider.defaultcategoryStore;
       }
-      this.totalCategories = navParams.get('categorys');
-      this.totalCategories.sort(function(a, b) {
-        if (a.name > b.name) {
-          return 1;
-        }
-        if (a.name < b.name) {
-          return -1;
-        }
-        return 0;
-      });
-      console.log('totalCategories', this.totalCategories);
+      if(!this.isFromCategoryCreated){
+        this.totalCategories = navParams.get('categorys');
+        this.totalCategories.sort(function(a, b) {
+          if (a.name > b.name) {
+            return 1;
+          }
+          if (a.name < b.name) {
+            return -1;
+          }
+          return 0;
+        });      
+      }
     }
 
     if (this.isEditing || this.isFromCategoryCreated) {
@@ -225,7 +225,7 @@ export class ItemDetailPage {
   }
   validateName(name: string) {
     name = name.trim();
-    let pattern: RegExp = /^[a-zA-Z0-9 ]+$/;
+    let pattern: RegExp = /^[a-zA-Z0-9,.!? ]*$/;
     return pattern.test(name)
   }
   validatePrice(price: number) {
@@ -263,6 +263,7 @@ export class ItemDetailPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
+      return false;
     }
     this.submitAttempt = true;
 
@@ -352,7 +353,6 @@ export class ItemDetailPage {
             //this.storeProvider.addCategoryStore(this.categoryStore);
             this.storeProvider.addItem(this.categoryStore, this.item);
             this.categoryProvider.getCategoryById(this.categoryStore.categoryId).then(cat =>{
-              console.log('catttteeeetetetetetetete', cat)
               let cate: any = cat;
               this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId, cate, this.categoryStore.storeId);
             });
@@ -450,9 +450,6 @@ export class ItemDetailPage {
         });
         category.itemCount = items.length;
         category.itemActiveCount = activeItems.length;
-        console.log(items.length);
-        console.log(activeItems.length);
-        console.log(store)
         this.storeProvider.updateCategoryStore(store);
       });
     })

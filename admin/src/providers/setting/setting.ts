@@ -18,22 +18,28 @@ import { Constants } from '../../models/constants';
 export class SettingProvider {
   private testingEnvironment: boolean;
   private morosePenalty: number = MOROSE_PENALTY;
-
+  private defaultStay:number;
 
   constructor(public afs: AngularFirestore, public events: Events) {
   }
-
-
+  
   getConstantsOnce() {
     return this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res => {
-      if (res && res.morosePenalty) {
+      if(res){
+           this.defaultStay = res.defaultStay;
+      if (res.morosePenalty) {
         this.morosePenalty = res.morosePenalty;
+      }
       }
     });
   }
 
   getConstantMorosePenalty() {
     return this.morosePenalty;
+  }
+
+  getConstantDefaultStay(){
+    return this.defaultStay;
   }
 
   setTestingEnvironment(val) {
