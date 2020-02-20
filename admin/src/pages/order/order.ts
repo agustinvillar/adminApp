@@ -213,8 +213,8 @@ export class OrderPage {
                     module: "adminApp"
                   };
                   this.logProvider.addError(errors).catch(error => { console.log(error); });
-                  this.generalProvider.logErrors(errors).catch(error => { console.log(error); });
-                  this.generalProvider.sendErrorViaEmail(errors).catch(error => { console.log(error); });
+                  this.logProvider.logErrors(errors);
+                  this.logProvider.sendErrorViaEmail(errors);
                 });
                 swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
               });

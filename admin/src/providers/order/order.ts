@@ -86,12 +86,8 @@ export class OrderProvider {
           this.logProvider.addError(
             errors
           )
-          this.generalProvider.logErrors(errors).then(res => {
-            return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors).then(res => {
-            return true;
-          });
+          this.logProvider.logErrors(errors);
+          this.logProvider.sendErrorViaEmail(errors);
         });
       }
     });
@@ -122,12 +118,8 @@ export class OrderProvider {
             this.logProvider.addError(
               errors
             )
-            this.generalProvider.logErrors(errors).then(res => {
-              return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors).then(res => {
-              return true;
-            });
+            this.logProvider.logErrors(errors);
+            this.logProvider.sendErrorViaEmail(errors);
           });
         }
       }
