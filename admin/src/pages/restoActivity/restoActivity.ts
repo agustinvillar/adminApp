@@ -64,7 +64,7 @@ export class RestoActivityPage {
   totalFromWaiterService: number = -1;
   totalToCloseDay: number = -1;
   loadingTotals: boolean = true;
-  loader:Loading;
+  loader: Loading;
   pinMenu: boolean;
   toast: Toast;
 
@@ -80,9 +80,9 @@ export class RestoActivityPage {
     public menu: MenuController, public notificationBadgesProvider: NotificationBadgesProvider,
     private paymentProvider: PaymentProvider, public logProvider: LogProvider,
     private orientation: ScreenOrientation) {
-      this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
     orientation.lock(orientation.ORIENTATIONS.LANDSCAPE);
     this.toast = this.toastCtrl.create({
       message: 'Cambios Guardados!',
@@ -330,18 +330,20 @@ export class RestoActivityPage {
     });
   }
 
-  cancelPendingOrdersPayWithCash(to:TableOpening) {
+  cancelPendingOrdersPayWithCash(to: TableOpening) {
     to.totalToPay = 0;
-    for (let order of to.orders) {
-      if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
-        to.totalToPay += order.total;
-        this.generalProvider.getServerIncremental().then(inc => {
-          if(order.status == Enums.orderStatus.Preparando){
-            this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, inc, order.userId,null,Enums.cancelSource.system);
+    this.generalProvider.getServerIncremental().then(inc => {
+      for (let order of to.orders) {
+        if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
+          to.totalToPay += order.total;
+          if (order.status == Enums.orderStatus.Preparando) {
+            this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, inc, order.userId, null, Enums.cancelSource.system);
           }
-        });
+        } else if (order.status == Enums.orderStatus.Pendiente) {
+          this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, inc, order.userId, null, Enums.cancelSource.pending);
+        }
       }
-    }
+    });
   }
 
   closeTable() {

@@ -138,6 +138,7 @@ export class ModalRestoActivityPage {
 
   calculateTotalToPay(overCharge, mov:TableOpening) {
     let ret = 0;
+    debugger;
     for (let order of mov.orders) {
       if (order.status == Enums.orderStatus.Servido || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system)) {
         for (let it of order.items) {
