@@ -319,7 +319,6 @@ export class MyApp {
         } else if (user) {
           this.user = user;
           this.userProvider.setCurrent(user);
-          this.settingsProvider.setTestingEnvironment(user.testingUser);
           console.log("es admin posta ", this.user.isSuperUser);
           setInterval(() => {
             this.checkTakeAwayHours();

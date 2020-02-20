@@ -15,7 +15,6 @@ import { Storage } from '@ionic/storage';
 */
 @Injectable()
 export class GeneralProvider {
-  private testingEnvironment;
   private dontShowServerDate = false;
   private serverTime: string;
 
@@ -36,7 +35,7 @@ export class GeneralProvider {
 
   getServerTime() {
     const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') };
-    if (this.testingEnvironment && this.dontShowServerDate) {
+    if (this.dontShowServerDate) {
       return new Promise<any>(resolve => { resolve(moment()) });
     } else {
       const url = API_URL + 'api/Utils/Date';

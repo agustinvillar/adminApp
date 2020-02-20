@@ -69,7 +69,6 @@ export class Store {
   inProduction?:boolean;
   pendingFamilies?:Array<TableOpeningFamily>;
   softIntegration?:boolean;
-  testingResto?:boolean;
   intervalsArray?: Array<any>;
   daysSchedule?:Array<DaySchedule>;
   tableOfTwoQty?:number;

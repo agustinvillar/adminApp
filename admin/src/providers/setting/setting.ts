@@ -15,7 +15,6 @@ import { Constants } from '../../models/constants';
 
 @Injectable()
 export class SettingProvider {
-  private testingEnvironment: boolean;
   private defaultStay:number;
 
   constructor(public afs: AngularFirestore, public events: Events) {
@@ -29,13 +28,6 @@ export class SettingProvider {
 
   getConstantDefaultStay(){
     return this.defaultStay;
-  }
-
-  setTestingEnvironment(val) {
-    this.testingEnvironment = val;
-  }
-  getTestingEnvironment() {
-    return this.testingEnvironment;
   }
 
   adminStatus() {

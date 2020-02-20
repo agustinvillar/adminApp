@@ -119,7 +119,7 @@ export class UserProvider {
 
   // register user
 
-  registerUser(name, email, password, store, photo, type,testing) {
+  registerUser(name, email, password, store, photo, type) {
     if (!photo) { photo = DEFAULT_AVATAR; }
     return new Promise((resolve, reject) => {
       this.secondaryApp.auth().createUserWithEmailAndPassword(email, password).then(authData => {
@@ -130,7 +130,6 @@ export class UserProvider {
           storeId: store.id,
           firstLogin: false,
           isSuperUser: false,
-          testingUser:testing,
           type: type
         });
         this.registerUserDotNet(name, password, email,type);
