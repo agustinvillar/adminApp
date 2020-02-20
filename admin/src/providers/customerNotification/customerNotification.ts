@@ -58,7 +58,6 @@ export class CustomerNotificationProvider {
       });
     } 
     catch (error) {
-      console.log(error);
     }
   }
 
@@ -66,12 +65,11 @@ export class CustomerNotificationProvider {
     try {
       this.notify({
         'userId': userId, 
-        'msg': 'El restuarente '+Store.name + ' te ha adjuntado una deuda por mesa abandonada',
+        'msg': 'El restuarente '+Store.name + ' te ha generado una deuda por mesa sin cerrar',
         'redirectTo': 'home'
       });
     } 
     catch (error) {
-      console.log(error);
     }
   }
 
@@ -84,7 +82,6 @@ export class CustomerNotificationProvider {
       });
     } 
     catch (error) {
-      console.log(error);
     }
   }
 

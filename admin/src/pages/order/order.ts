@@ -216,7 +216,7 @@ export class OrderPage {
                   this.logProvider.logErrors(errors);
                   this.logProvider.sendErrorViaEmail(errors);
                 });
-                swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
+                swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolución', 'warning');
               });
             }
           })
