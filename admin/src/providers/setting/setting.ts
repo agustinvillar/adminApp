@@ -52,4 +52,5 @@ export class SettingProvider {
   getUserTypes() {
     return this.afs.collection('settings').doc<TypeOfUser>('typesOfRestoUsers').valueChanges();
   }
+
 }

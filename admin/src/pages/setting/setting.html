@@ -388,9 +388,9 @@
               Lista negra de Reservas
             </ion-card-title>
           </ion-card-header>
-          <ion-card-content>
+          <ion-card-content *ngIf="settingsForm.controls.isResto.value && !settingsForm.controls.disableBookings.value" >
             <ion-item>
-              <span *ngIf="restaurant.blacklist">
+              <span *ngIf="restaurant.blacklist ">
                 {{ restaurant.blacklist.length }} {{ restaurant.blacklist.length == 1 ? 'cliente' : 'clientes' }} -
               </span>
               <a href="#" (click)="openBlacklistModal()">Administrar</a>
