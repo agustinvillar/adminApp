@@ -1,6 +1,6 @@
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Component } from '@angular/core';
-import { NavController, NavParams, Events, ModalController, MenuController } from 'ionic-angular';
+import { Events, ModalController, MenuController } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { ModalOrderPage } from '../modal-order/modal-order';
@@ -33,14 +33,18 @@ export class SearchPage {
   minDateTo: Date;
   maxDateTo: Date;
   fromHours: any;
+  allBadges: any;
   toHours: any;
   pinMenu: boolean;
   store: Store;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public tableMovementsProvider: TableMovementsProvider,
-    public events: Events, public nav: NavController, public modalCtrl: ModalController, public menu: MenuController,
+  constructor(public tableMovementsProvider: TableMovementsProvider,
+    public events: Events, public modalCtrl: ModalController, public menu: MenuController,
     public userProvider:UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
     public storeProvider: StoreProvider) {
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -129,26 +133,17 @@ export class SearchPage {
           this.hasResults = true;
       });
 
-    } catch (error) {
-      this.generalProvider.getServerIncremental().then(time =>{
-        let errors : ErrorLog = {
-          error: error,
-          date: time,
-          userId:this.store.id,
-          page:"SearchPage",
-          function:"search L130",
-          module:"adminApp"
-        }
-        this.logProvider.addError(
-          errors
-        )
-          this.generalProvider.logErrors(errors).then(res =>{
-              return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-            return true;
-          });
-        });
+    } catch (e) {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.store.id,
+        page: "SearchPage",
+        function: "search L130",
+        module: "adminApp"
+      }
+      this.logProvider.addError(error);
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
       this.alert(error);
       this.waiting = false;
     }

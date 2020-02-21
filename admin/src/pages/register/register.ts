@@ -278,31 +278,22 @@ export class RegisterPage {
       this.userProvider.registerUser(this.storeName, this.email, this.password, this.store, this.photo, this.selectedUserType, this.currentUser.testingUser).then(a => {
         this.loadingProvider.dismiss();
         this.nav.setRoot(WaitersPage);
-      }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time =>{
-          let errors : ErrorLog = {
-            error: error,
-            date: time,
-            userId:this.store.id,
-            page:"RegisterPage",
-            function:"registerUser L283",
-            module:"adminApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-              return true;
-            });
-          });
+      }).catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.store.id,
+          page: "RegisterPage",
+          function: "registerUser L283",
+          module: "adminApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
         this.loadingProvider.dismiss();
         Swal({
           type: 'info',
           title: 'Error',
-          html: error.message +
+          html: e.message +
             '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
           showCancelButton: false,
           showConfirmButton: false,
@@ -342,7 +333,7 @@ export class RegisterPage {
     }
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
-      let path = `/images/${selectedFile.name}`;
+      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         if (this.userToEdit) {

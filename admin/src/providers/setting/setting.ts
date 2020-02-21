@@ -1,9 +1,10 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { adminstatus } from '../../models/adminstatus';
 import { Events } from 'ionic-angular';
 import { TypeOfUser } from '../../models/typeOfUser';
+import { MOROSE_PENALTY } from "../constants";
+import { Constants } from '../../models/constants';
 
 /*
   Generated class for the SettingProvider provider.
@@ -16,8 +17,29 @@ import { TypeOfUser } from '../../models/typeOfUser';
 @Injectable()
 export class SettingProvider {
   private testingEnvironment: boolean;
+  private morosePenalty: number = MOROSE_PENALTY;
+  private defaultStay:number;
 
-  constructor(public http: HttpClient, public afs: AngularFirestore, public events: Events) {
+  constructor(public afs: AngularFirestore, public events: Events) {
+  }
+  
+  getConstantsOnce() {
+    return this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res => {
+      if(res){
+           this.defaultStay = res.defaultStay;
+      if (res.morosePenalty) {
+        this.morosePenalty = res.morosePenalty;
+      }
+      }
+    });
+  }
+
+  getConstantMorosePenalty() {
+    return this.morosePenalty;
+  }
+
+  getConstantDefaultStay(){
+    return this.defaultStay;
   }
 
   setTestingEnvironment(val) {

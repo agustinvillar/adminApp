@@ -52,8 +52,11 @@
             itemValueField="id" groupValueField="group" groupTextField="group">
             </ionic-selectable>
             </ion-item>
-            <ion-item *ngIf="isEditing || isFromCategoryCreated">
+            <ion-item *ngIf="(isEditing || isFromCategoryCreated) && item.category.name == undefined">
               <h2>{{item.category}}</h2>
+            </ion-item>
+            <ion-item *ngIf="(isEditing || isFromCategoryCreated) && item.category.name">
+              <h2>{{item.category.name}}</h2>
             </ion-item>
             <ion-item>
               <ion-toggle item-start formControlName="isActive" [(ngModel)]="item.isActive"></ion-toggle>

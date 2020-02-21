@@ -13,8 +13,6 @@ import { Promotion } from '../../models/promotion';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
-import { LogProvider } from '../../providers/log/log';
-import { GeneralProvider } from '../../providers/API/general/general';
 
 /*
  Generated class for the LoginPage page.
@@ -41,13 +39,17 @@ export class CategoryDetailPage {
     promotions: new Array<Promotion>()
   };
   categoryStore: CategoryStore;
+  allBadges: any;
   pinMenu: boolean;
 
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
     public itemProvider: ItemProvider,
-    public storeProvider: StoreProvider, public formBuilder: FormBuilder, public events:Events,
-    public userProvider:UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider) {
+    public storeProvider: StoreProvider, public events: Events,
+    public userProvider: UserProvider) {
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -111,7 +113,7 @@ export class CategoryDetailPage {
 
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
-      let path = `/images/${selectedFile.name}`;
+      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.category.thumbnail = snapshot.downloadURL;

@@ -16,6 +16,8 @@ import { LogProvider } from '../../providers/log/log';
 import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
 import { Subscription } from 'rxjs';
 import { ToastProvider } from '../../providers/toast/toast';
+import { CategoryProvider } from '../../providers/category/category';
+import { Category } from '../../models/category';
 
 @Component({
   selector: 'page-item-detail',
@@ -44,15 +46,16 @@ export class ItemDetailPage {
   myCategoriesTitle = 'Mis Categorías';
   menooCategoriesTitle = 'Categorías Menoo';
 
-
   constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider:UserProvider,
     public events:Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
-    public customCategoryProvider: CustomCategoryProvider) {
-      this.pinMenu = this.userProvider.getPinUnPin();
+    public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider) {
+
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
+
 
     // define form validator
     this.itemForm = formBuilder.group({
@@ -61,6 +64,7 @@ export class ItemDetailPage {
       price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
       category: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
       isActive: new FormControl('', Validators.compose([Validators.required])),
+      
     });
 
     // set current editing item
@@ -92,6 +96,18 @@ export class ItemDetailPage {
       else {
         this.categoryStore = this.storeProvider.defaultcategoryStore;
         this.setAvailableCategories();
+      }
+      if(!this.isFromCategoryCreated){
+        this.totalCategories = navParams.get('categorys');
+        this.totalCategories.sort(function(a, b) {
+          if (a.name > b.name) {
+            return 1;
+          }
+          if (a.name < b.name) {
+            return -1;
+          }
+          return 0;
+        });      
       }
     }
 
@@ -181,7 +197,7 @@ export class ItemDetailPage {
     }
 
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('item-thumb')).files[0]]) {
-      let path = "/images/${selectedFile.name}";
+      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.item.thumbnail = snapshot.downloadURL;
@@ -237,7 +253,7 @@ export class ItemDetailPage {
   }
   validateName(name: string) {
     name = name.trim();
-    let pattern: RegExp = /^[a-zA-Z0-9 ]+$/;
+    let pattern: RegExp = /^[a-zA-Z0-9,.!? ]*$/;
     return pattern.test(name)
   }
   validatePrice(price: number) {

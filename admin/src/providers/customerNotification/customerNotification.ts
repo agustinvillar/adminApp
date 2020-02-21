@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
 import { NotificationUser } from '../../models/notificationUser';
 import * as Enums from '../../app/enums';
+import { Store } from '../../models/store';
 
 /*
  Generated class for the CustomerNotificationProvider provider.
@@ -21,15 +22,18 @@ export class CustomerNotificationProvider {
 
   notifyCustomerOrder(userId: string, status: Enums.orderStatus, cancelMotive?: string) {
     if ( status === Enums.orderStatus.Pendiente ) { return; }
-
+    let extraMsg = "";
     let msg: string;
+    if(cancelMotive){
+      extraMsg = cancelMotive.fontsize(3);
+    }
     switch (status) {
       case Enums.orderStatus.Aceptado: {
         msg= '¡Tu pedido ha sido aceptado!';
         break;
       }
       case Enums.orderStatus.Cancelado: {
-        msg= '<p style="font-size: 15px; font-weigth: 500; font-family: "Poppins", sans-serif;">¡Tu pedido ha sido cancelado por el restaurante!</p>' + '<br>'+ '<p style="font-size: 15px; font-weigth: 400; font-family: "Poppins", sans-serif;">Motivo: ' + cancelMotive.fontsize(3);
+        msg= '<p style="font-size: 15px; font-weigth: 500; font-family: "Poppins", sans-serif;">¡Tu pedido ha sido cancelado por el restaurante!</p>' + '<br>'+ '<p style="font-size: 15px; font-weigth: 400; font-family: "Poppins", sans-serif;">Motivo: ' +  extraMsg;
         break;
       }
       case Enums.orderStatus.Preparando: {
@@ -54,7 +58,18 @@ export class CustomerNotificationProvider {
       });
     } 
     catch (error) {
-      console.log(error);
+    }
+  }
+
+  notifyCustomerOfTableDebt(userId: string, store:Store){
+    try {
+      this.notify({
+        'userId': userId, 
+        'msg': 'El restuarente '+Store.name + ' te ha generado una deuda por mesa sin cerrar',
+        'redirectTo': 'home'
+      });
+    } 
+    catch (error) {
     }
   }
 
@@ -67,7 +82,6 @@ export class CustomerNotificationProvider {
       });
     } 
     catch (error) {
-      console.log(error);
     }
   }
 

@@ -2,19 +2,14 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
 import { OrderProvider } from "../../providers/order/order";
-import { Events } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { Subscription } from 'rxjs/Subscription';
 import moment from 'moment';
 import { Store } from '../../models/store';
-import { User } from '../../models/user';
-import { CommonCodeProvider } from '../common-code/common-code';
 import { StoreProvider } from '../store/store';
 import firebase from 'firebase';
-import { interval } from 'rxjs/observable/interval'
-import { SoundsProvider } from '../sounds/sounds';
 import { GeneralProvider } from '../API/general/general';
 import { BehaviorSubject } from 'rxjs';
+import { SoundsProvider } from '../sounds/sounds';
 
 
 @Injectable()
@@ -26,12 +21,11 @@ export class TableMovementsProvider {
   private tableOpeningFamilyArray: Array<TableOpeningFamily>;
   public tableSubject: BehaviorSubject<Array<TableOpeningFamily>> = new BehaviorSubject<Array<TableOpeningFamily>>([]);
   private index: number;
-  private firsLoad: boolean = true;
+  private firstLoad: boolean = true;
 
 
-  constructor(public afs: AngularFirestore, public orderProvider: OrderProvider, public events: Events,
-    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
-    public soundsProvider: SoundsProvider, public generalProvider: GeneralProvider) {
+  constructor(public afs: AngularFirestore, public orderProvider: OrderProvider,
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public soundsProvider:SoundsProvider) {
     this.tableOpeningCollection = [];
 
   }
@@ -45,6 +39,10 @@ export class TableMovementsProvider {
         .orderBy('updatedAt', 'desc')).valueChanges().subscribe(res => {
           this.tableOpeningFamilyArray = res;
           this.tableSubject.next(this.tableOpeningFamilyArray);
+          if(!this.firstLoad){
+            this.soundsProvider.playTableSound();
+          }
+          this.firstLoad = false;
         });
   }
 
@@ -101,11 +99,11 @@ export class TableMovementsProvider {
             this.index++;
             if (this.index == tableOpeningFamily.tableOpenings.length) {
               tableOpeningFamily.tableOpeningsDetails = tempArray;
+              resolve(tableOpeningFamily);
             }
           });
         });
       }
-      resolve(tableOpeningFamily);
     });
   }
 

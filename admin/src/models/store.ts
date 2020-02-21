@@ -15,7 +15,7 @@ export class Store {
   name: string;
   address: string;
   city?: string;
-  neighborhood?: string;
+  neighborhood?: any;
   speciality?: string;
   costPerPerson?: number;
   printHostNumber?: number;
@@ -26,6 +26,7 @@ export class Store {
   itemCount?: number;
   disableBookings?: boolean;
   photo?: string;
+  bookingQty?: any;
   stay?: number;
   photos?: string[];
   phone?: string;

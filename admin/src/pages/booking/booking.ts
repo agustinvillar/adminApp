@@ -1,7 +1,6 @@
 import { LoadingProvider } from './../../providers/loading/loading';
-import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { ModalController,ActionSheetController, ToastController, Events, MenuController } from 'ionic-angular';
+import { ModalController,ActionSheetController, Events, MenuController } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
@@ -29,12 +28,16 @@ export class BookingPage {
   badgeCanc: number = 0;
   tableCollectionFamily: Array<TableOpeningFamily>;
   pinMenu:boolean;
+  allBadges: any;
 
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
-    public actionSheetCtrl: ActionSheetController, public settingProvider : SettingProvider,
-    public toast: ToastController, public events:Events, public userProvider:UserProvider,
+    public actionSheetCtrl: ActionSheetController,
+    public events: Events, public userProvider:UserProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController,
     private loading : LoadingProvider) {
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
     // get data from firebase
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -56,9 +59,8 @@ export class BookingPage {
     this.events.subscribe("bookCancUpdate", res => {
       this.badgeCanc = res;
     });
-    
-    this.events.subscribe('foundNewBook', bookings => {
-      this.bookings = bookings;
+    this.bookingProvider.bookingsSubject.subscribe(books=>{
+      this.bookings = books;
       this.filterBookings();
     });
   }

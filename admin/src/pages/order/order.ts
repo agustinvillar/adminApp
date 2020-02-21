@@ -1,8 +1,7 @@
 import { ErrorLog } from './../../models/errorlog';
 import { PaymentProvider } from './../../providers/payment/payment';
-import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
-import { NavController, ModalController, NavParams, Events, MenuController, Loading, LoadingController } from 'ionic-angular';
+import { ModalController, NavParams, Events, MenuController, LoadingController } from 'ionic-angular';
 import { ModalOrderPage } from "../modal-order/modal-order";
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
@@ -57,16 +56,20 @@ export class OrderPage {
   badgeTa: number = 0;
   badgeTo: number = 0;
   badgeBook: number = 0;
+  allBadges: any;
   pinMenu: boolean;
   subscription: Subscription;
   store: Store;
 
-  constructor(public nav: NavController, public modalCtrl: ModalController, public navParams: NavParams,
+  constructor(public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,
-    public settingProvider: SettingProvider, public generalProvider: GeneralProvider,
+    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events, 
+    public generalProvider: GeneralProvider,
     public menu: MenuController, public userProvider: UserProvider,
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider) {
+    this.events.subscribe('badges', (allbadges)=>{
+      this.allBadges = allbadges;
+    });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -90,12 +93,12 @@ export class OrderPage {
     }
     this.orderProvider.ordersSubject.subscribe(res => {
       this.orders = res;
-      this.init();
       this.emptyPrep = this.filteredOrderListPrep.length == 0;
       if (this.orders) {
         this.segmentChanged();
       }
     });
+    this.init();
   }
 
   ionViewWillLeave() {
@@ -133,11 +136,11 @@ export class OrderPage {
         this.emptyPrep = false;
         this.filteredOrderListPrep.length;
         if (value.target.id == "Prep") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Preparando, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Preparando, inc, userId);
           this.emptyPrep = false;
         }
         if (value.target.id == "Serv") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Servido, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId);
           this.emptyServe = false;
           this.emptyPrep = value.source.children.length == 0;
         }
@@ -156,64 +159,85 @@ export class OrderPage {
               }
             }
           }).then(res => {
-            console.log('ressss', res);
             if (!res.dismiss) {
-              this.orderProvider.updateCancelMotive(id, res.value, inc, userId);
-              this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId, res.value);
+              this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value,Enums.cancelSource.restaurant);
               this.emptyCanc = false;
               this.emptyPrep = value.source.children.length == 0;
             }
           })
         }
         if (value.target.id == "Pron") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Pronto, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId);
           this.emptyPron = false;
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "Acept") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Aceptado, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
           this.emptyAcept = false;
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "ServTA") {
-          this.orderProvider.updateStatus(id, Enums.orderStatus.Servido, inc, userId);
+          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId);
           this.emptyServTA = false;
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "CancTA") {
-          this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
-            this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId);
-            this.emptyCancTA = false;
-            this.emptyPrep = value.source.children.length == 0;
-          }).catch(error => {
-            this.orderProvider.updateStatus(id, Enums.orderStatus.Pendiente, inc, userId);
-            this.generalProvider.getServerIncremental().then(time => {
-              let errors: ErrorLog = {
-                error: error,
-                date: time,
-                userId: this.store.id,
-                page: "OrderPage",
-                function: "init L111",
-                module: "adminApp"
-              };
-              this.logProvider.addError(errors).catch(error => { console.log(error); });
-              this.generalProvider.logErrors(errors).catch(error => { console.log(error); });
-              this.generalProvider.sendErrorViaEmail(errors).catch(error => { console.log(error); });
-            });
-            swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
-          });
+          swal({
+            title: 'Ingrese un motivo para la cancelación',
+            input: 'textarea',
+            allowEnterKey: false,
+            allowEscapeKey: false,
+            inputAttributes: {
+              maxLength: '100'
+            },
+            inputValidator: (value) => {
+              if (!value) {
+                return 'Debe ingresar un motivo'
+              }
+            }
+          }).then(motive => {
+            if (!motive.dismiss) {
+              this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
+                this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId,motive.value,Enums.cancelSource.restaurant);
+                this.emptyCancTA = false;
+                this.emptyPrep = value.source.children.length == 0;
+              }).catch(error => {
+                this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pendiente, inc, userId);
+                this.generalProvider.getServerIncremental().then(time => {
+                  let errors: ErrorLog = {
+                    error: error,
+                    date: time,
+                    userId: this.store.id,
+                    page: "OrderPage",
+                    function: "init L111",
+                    module: "adminApp"
+                  };
+                  this.logProvider.addError(errors).catch(error => { console.log(error); });
+                  this.logProvider.logErrors(errors);
+                  this.logProvider.sendErrorViaEmail(errors);
+                });
+                swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolución', 'warning');
+              });
+            }
+          })
         }
         loader.dismiss();
       });
     });
-    this.dragulaService.destroy("dragAndDropLists");
-    this.dragulaGroup = this.dragulaService.createGroup('dragAndDropLists', {
-      revertOnSpill: true,
-      accepts: (el, target, source, sibling) => {
-        // To avoid dragging from right to left container
-        return (source.id != "Canc" && source.id != "CancTA" && source.id != "Serv" && source.id != "ServTA" && !(source.id == "Pron" && target.id == "Acept") && !(source.id == "Pron" && target.id == "CancTA") && !(source.id == "Prep" && this.emptyPrep) && !(source.id == "Pron" && this.emptyPron) && !(source.id == "Acept" && this.emptyAcept));
-      }
-    });
+   
+    if(this.dragulaService){
+      this.dragulaService.destroy("dragAndDropLists");
+      this.dragulaGroup=null;
+    }
+    if(!this.dragulaGroup){
+      this.dragulaGroup = this.dragulaService.createGroup('dragAndDropLists', {
+        revertOnSpill: true,
+        accepts: (el, target, source, sibling) => {
+          // To avoid dragging from right to left container
+          return (source.id != "Canc" && source.id != "CancTA" && source.id != "Serv" && source.id != "ServTA" && !(source.id == "Pron" && target.id == "Acept") && !(source.id == "Pron" && target.id == "CancTA") && !(source.id == "Prep" && this.emptyPrep) && !(source.id == "Pron" && this.emptyPron) && !(source.id == "Acept" && this.emptyAcept));
+        }
+      });
+    }
 
     this.events.subscribe("orderTaUpdate", res => {
       this.badgeTa = res;
@@ -288,10 +312,10 @@ export class OrderPage {
     this.emptyServTA = this.filteredOrderListServTA.length == 0;
   }
   generateSortedOrderListsTakeAway() {
-    this.subscribeToTakeAway(this.store.id, Enums.orderStatus.Pendiente).subscribe(orders => {
-      this.filteredOrderListPend = orders;
-      this.orderByTakeAwayHour(this.filteredOrderListPend);
+    this.filteredOrderListPend = this.orders.filter((order) => {
+      return (order.status == Enums.orderStatus.Pendiente && order.orderType == Enums.orderType.TakeAway);
     });
+    this.orderByTakeAwayHour(this.filteredOrderListPend);
     this.filteredOrderListPrep = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Aceptado && order.orderType == Enums.orderType.TakeAway);
     });

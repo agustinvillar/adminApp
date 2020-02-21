@@ -3,17 +3,15 @@ import { Order } from "../../models/order";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
-import { Events } from 'ionic-angular';
 import { Subscription, BehaviorSubject, Observable } from 'rxjs';
 import firebase from 'firebase';
 import { Store } from '../../models/store';
-import { SoundsProvider } from '../sounds/sounds';
 import * as Enums from '../../app/enums';
-import { GeneralProvider } from '../API/general/general';
-import { CommonCodeProvider } from '../common-code/common-code';
 import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
-import { DaySchedule } from '../../models/daySchedule';
-import { OrderFamily } from '../../models/orderFamily';
+import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
+import { GeneralProvider } from '../API/general/general';
+import { LogProvider } from '../log/log';
+import { ErrorLog } from '../../models/errorlog';
 
 /*
  Generated class for the OrderProvider provider.
@@ -30,9 +28,8 @@ export class OrderProvider {
   private orderSubscription: Subscription;
   public ordersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject<Array<Order>>([]);
 
-  constructor(public afs: AngularFirestore, public events: Events, private soundsProvider: SoundsProvider,
-    public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider,
-    public customerNotificationProvider: CustomerNotificationProvider) {
+  constructor(public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,
+    public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider, public logProvider: LogProvider) {
 
   }
 
@@ -46,36 +43,10 @@ export class OrderProvider {
         this.getOrdersForDate(this.store).subscribe(orders => {
           this.orders = orders;
           this.ordersSubject.next(this.orders);
-          // this.events.publish("gotOrders");
-          // this.subscribeToLastUpdated().subscribe(res => {
-          //   let myOrder = res[0];
-          //   let today = moment(moment(), 'YYYY-MM-DD HH:mm');
-          //   if (myOrder) {
-          //     today.set({ hour: 0, minute: 0, second: 0, millisecond: 0 })
-          //     let date = today.format("YYYY-MM-DD");
-          //     let tomorrow = today.add(1, "days");
-          //     let dateTomorrow = tomorrow.format("YYYY-MM-DD");
-          //     if (myOrder.items && myOrder.items.length > 0 && moment(myOrder.orderDate).format("YYYY-MM-DD") >= date && moment(myOrder.orderDate).format("YYYY-MM-DD") < dateTomorrow) {
-          //       console.log("i GOT AN ITEM", myOrder.items[0].name);
-          //       this.orders = this.orders.filter((order) => {
-          //         return order.id != myOrder.id;
-          //       });
-          //       debugger;
-          //       this.orders.push(myOrder);
-          //       console.log("i added item", this.orders);
-          //       // if (myOrder.orderType == Enums.orderType.TakeAway) {
-          //       //   this.soundsProvider.playTaSound()
-          //       // }              
-          //       this.events.publish("OrderWasUpdated", this.orders);
-          //     }
-          //   }
-          // });
         });
       }
     });
   }
-
-
 
   get(id: string) {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
@@ -93,12 +64,65 @@ export class OrderProvider {
       });
   }
 
-  updateStatus(orderId: string, status: Enums.orderStatus, incremental, userId: string, cancelMotive?: string) {
-    return this.afs.doc<Order>('orders/' + orderId).update({
+  updateStatus(order: Order, status: Enums.orderStatus, incremental, userId: string) {
+    return this.afs.doc<Order>('orders/' + order.id).update({
       status: status,
       updatedAt: incremental,
     }).then(() => {
-      this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
+      try {
+        let res = this.textByStatus(order, status);
+        this.pushProvider.sendPush(res.title, res.text, userId);
+        this.customerNotificationProvider.notifyCustomerOrder(userId, status);
+      } catch (error) {
+        this.generalProvider.getServerIncremental().then(time => {
+          let errors: ErrorLog = {
+            error: error,
+            date: time,
+            userId: this.store.id,
+            page: "SearchPage",
+            function: "search L130",
+            module: "adminApp"
+          }
+          this.logProvider.addError(
+            errors
+          )
+          this.logProvider.logErrors(errors);
+          this.logProvider.sendErrorViaEmail(errors);
+        });
+      }
+    });
+  }
+
+  updateStatusCancel(order: Order, status: Enums.orderStatus, incremental, userId: string, cancelMotive: string, cancelSource: Enums.cancelSource) {
+    return this.afs.doc<Order>('orders/' + order.id).update({
+      status: status,
+      updatedAt: incremental,
+      cancelMotive: cancelMotive,
+      cancelSource: cancelSource,
+    }).then(() => {
+      if (cancelMotive != null) {
+        try {
+          let res = this.textByStatus(order, status);
+          this.pushProvider.sendPush(res.title, res.text, userId);
+          this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
+        } catch (error) {
+          this.generalProvider.getServerIncremental().then(time => {
+            let errors: ErrorLog = {
+              error: error,
+              date: time,
+              userId: this.store.id,
+              page: "SearchPage",
+              function: "search L130",
+              module: "adminApp"
+            }
+            this.logProvider.addError(
+              errors
+            )
+            this.logProvider.logErrors(errors);
+            this.logProvider.sendErrorViaEmail(errors);
+          });
+        }
+      }
     });
   }
 
@@ -167,13 +191,6 @@ export class OrderProvider {
       });
     });
   }
-
-  updateCancelMotive(orderId: string, cancelMotive, incremental, userId: string) {
-    return this.afs.collection<Order>('orders/').doc(orderId).update({
-      cancelMotive: cancelMotive,
-      updatedAt: incremental,
-    })
-  }
   ngOnDestroy() {
     this.orderSubscription.unsubscribe();
   }
@@ -193,6 +210,43 @@ export class OrderProvider {
         resolve(to);
       });
     });
+  }
+
+  textByStatus(order: Order, status: Enums.orderStatus, cancelMotive?) {
+    let text;
+    let qty;
+    let moreItems;
+    let title;
+    if (order.items && order.items.length > 0) {
+      qty = order.items[0].quantity;
+      text = "Su orden de ";
+      moreItems = order.items.length;
+      if (qty > 1) {
+        text += qty + "x "
+      }
+      text += order.items[0].name;
+      if (moreItems > 1) {
+        text += " y " + moreItems + " items más";
+      }
+      if (status == Enums.orderStatus.Aceptado) {
+        title = "Orden aceptada!"
+        text += " ha sido aceptada por el restaurante";
+      } else if (status == Enums.orderStatus.Preparando) {
+        title = "Orden en preparación!"
+        text += " está siendo preparada por el restaurante";
+      } else if (status == Enums.orderStatus.Pronto) {
+        title = "Take Away listo para retirar!"
+        text += " está pronta!";
+      } else if (status == Enums.orderStatus.Cancelado) {
+        title = "Su orden fue cancelada"
+        text += " fue cancelada por el restaurante.";
+        if (cancelMotive) {
+          text += " El motivo es: " + cancelMotive;
+        }
+      }
+      return { title: title, text: text };
+    }
+    throw "No hay items"
   }
 
   subscribeToTakeAwayChanges(storeId: string, status: string) {

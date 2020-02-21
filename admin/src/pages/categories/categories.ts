@@ -1,4 +1,3 @@
-import { SettingProvider } from '../../providers/setting/setting';
 import { Component } from '@angular/core';
 import { NavController, ActionSheetController, MenuController, Events } from 'ionic-angular';
 import { CategoryDetailPage } from "../category-detail/category-detail";
@@ -10,6 +9,7 @@ import { Category } from "../../models/category";
 import { CategoryStore } from "../../models/categoryStore";
 import { NewCategory } from "../../models/newCategory";
 import { UserProvider } from '../../providers/user/user';
+import { CategoryProvider } from '../../providers/category/category';
 
 /*
   Generated class for the LoginPage page.
@@ -26,13 +26,16 @@ export class CategoriesPage {
   categoryStore: Array<CategoryStore>;
   categorys: Array<NewCategory>;
   pinMenu:boolean;
+  allBadges: any;
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public newCategoryProvider: NewCategoryProvider,
     public itemProvider: ItemProvider,
-    public storeProvider: StoreProvider,
-    public settingProvider: SettingProvider, public menu: MenuController, public events:Events,
-    public userProvider:UserProvider) {
+    public storeProvider: StoreProvider, public menu: MenuController, public events:Events,
+    public userProvider:UserProvider, public categoryProvider: CategoryProvider) {
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -81,6 +84,10 @@ export class CategoriesPage {
             // remove category
             this.storeProvider.removeCategory(category).then(() => {
               this.itemProvider.removeByCategory(category.categoryId, category.storeId);
+              this.categoryProvider.getCategoryById(category.categoryId).then(cat =>{
+                let cate: any = cat;
+                this.categoryProvider.deleteStoreInCategory(category.categoryId, category.storeId, cate);
+              })
               this.categoryStore = this.storeProvider.getCategories();
             });
 

@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreDocument } from "angularfire2/firestore";
 import { NotificationBadges } from '../../models/notificationBadges';
 import { Events } from 'ionic-angular';
-import * as Enums from '../../app/enums';
 import firebase from 'firebase';
+import { SoundsProvider } from '../sounds/sounds';
 
 /*
  Generated class for the NotificationProvider provider.
@@ -25,7 +25,7 @@ export class NotificationBadgesProvider {
     bookCanc: 0
   }
 
-  constructor(public afs: AngularFirestore, public events: Events) {
+  constructor(public afs: AngularFirestore, public events: Events, public soundsProvider:SoundsProvider) {
   }
 
   // check for notifications by storeId
@@ -40,6 +40,7 @@ export class NotificationBadgesProvider {
           if (this.notificationBadges) {
               if(res.orderTa != this.notificationBadges.orderTa) {
                 this.events.publish("orderTaUpdate", res.orderTa);
+                this.soundsProvider.playTaSound();
               } else if(res.orderBook != this.notificationBadges.orderBook) {
                 this.events.publish("orderBookUpdate", res.orderBook);
               } else if(res.orderTo != this.notificationBadges.orderTo) {

@@ -1,27 +1,17 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ModalController, Events } from 'ionic-angular';
-import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
+import { NavController, NavParams, ModalController, Events } from 'ionic-angular';
+import { CalendarModal, CalendarModalOptions, DayConfig } from "ion2-calendar";
 import { Promotions } from '../../models/promotions';
-import { PromotionsProvider } from '../../providers/promotions/promotions';
 import * as firebase from 'firebase'
 import { FormGroup, FormBuilder, FormControl, Validators } from '@angular/forms';
 import moment from 'moment';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
-import { IfObservable } from 'rxjs/observable/IfObservable';
 import * as Enums from '../../app/enums';
 import Swal from 'sweetalert2';
-import { GeneralProvider } from '../../providers/API/general/general';
 import { UserProvider } from '../../providers/user/user';
-import { LogProvider } from '../../providers/log/log';
-import { CustomDate } from '../../models/customDate';
-/**
- * Generated class for the PromotionsdetailPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
+
 
 @Component({
   selector: 'page-promotionsdetail',
@@ -53,11 +43,15 @@ export class PromotionsdetailPage {
   promotions: Array<Promotions>
   store: Store;
   pinMenu: boolean;
+  allBadges: any;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public promotionsProvider: PromotionsProvider,
+  constructor(public navParams: NavParams,
     public nav: NavController, public formBuilder: FormBuilder, public storeProvider: StoreProvider,
-    public modalCtrl: ModalController, private generalProvider: GeneralProvider, public events: Events,
-    public userProvider: UserProvider, public logProvider: LogProvider) {
+    public modalCtrl: ModalController, public events: Events,
+    public userProvider: UserProvider) {
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -117,7 +111,7 @@ export class PromotionsdetailPage {
     }
 
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('promotion-thumb')).files[0]]) {
-      let path = "/images/${selectedFile.name}";
+      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.promotion.thumbnail = snapshot.downloadURL;

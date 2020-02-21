@@ -105,17 +105,9 @@ import { ModalTimePage } from '../pages/modalTime/modalTime';
 import { BlacklistModal } from '../pages/blacklistModal/blacklistModal';
 import { MultiFileUploadComponent } from '../components/multi-file-upload/multi-file-upload';
 import { FileUploadModule } from 'ng2-file-upload';
-// end import pages
-
-// AF2 Settings
-// export const firebaseConfig = {
-// apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-//   authDomain: "comemosya.firebaseapp.com",
-//   databaseURL: "https://comemosya.firebaseio.com",
-//   projectId: "comemosya",
-//   storageBucket: "comemosya.appspot.com",
-//   messagingSenderId: "713407117701"
-// };
+import { BatchesProvider } from '../providers/batches/batches';
+import { PushNotificationProvider } from '../providers/pushNotifications/pushNotifications';
+import { IonicStorageModule } from '@ionic/storage';
 
 export const firebaseConfig = {
   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
@@ -202,6 +194,10 @@ export const firebaseConfig = {
     MatCardModule,
     NgxPaginationModule,
     TooltipsModule.forRoot(),
+    IonicStorageModule.forRoot({
+      name: '__menoo',
+      driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage']
+    })
   ],
   bootstrap: [IonicApp],
   entryComponents: [
@@ -277,6 +273,8 @@ export const firebaseConfig = {
     PaymentProvider,
     { provide: MAT_DATE_LOCALE, useValue: 'es-uy' },
     LogProvider,
+    BatchesProvider,
+    PushNotificationProvider,
     /* import services */
   ]
 })

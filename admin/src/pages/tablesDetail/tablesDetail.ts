@@ -2,19 +2,13 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, NavParams, ActionSheetController, Events, LoadingController } from 'ionic-angular';
+import { NavController, NavParams, Events, LoadingController } from 'ionic-angular';
 import { Table } from "../../models/table";
 import { StoreProvider } from "../../providers/store/store";
-import { TableProvider } from '../../providers/table/table';
-import { ItemProvider } from '../../providers/item/item';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { BookingProvider } from '../../providers/booking/booking';
-import moment from 'moment';
 import { Store } from '../../models/store';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
-import { LogProvider } from '../../providers/log/log';
 /*
  Generated class for the LoginPage page.
 
@@ -42,12 +36,14 @@ export class TablesDetailPage {
   store: Store;
   prevResto: Store;
   pinMenu: boolean;
+  allBadges: any;
 
-  constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
-    public itemProvider: ItemProvider, public tableProvider: TableProvider,
-    public storeProvider: StoreProvider,
-    public formBuilder: FormBuilder, public bookingProvider: BookingProvider, public commonCodeProvider: CommonCodeProvider, public tableMovementsProvider: TableMovementsProvider,
-    public events: Events, public loadingCtrl: LoadingController, public userProvider: UserProvider, public logProvider: LogProvider) {
+  constructor(public nav: NavController, public navParams: NavParams, public storeProvider: StoreProvider,
+    public formBuilder: FormBuilder, public tableMovementsProvider: TableMovementsProvider,
+    public events: Events, public loadingCtrl: LoadingController, public userProvider: UserProvider) {
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
