@@ -174,8 +174,7 @@ export class SettingPage {
     if (cutlery) {
       this.settingsForm.removeControl('cutleryPrice');
       this.settingsForm.addControl('cutleryPrice', new FormControl(this.restaurant.culteryPrice, Validators.compose([Validators.required, this.numberValidator(), this.cutleryPriceValidator()])));
-    }
-    else {
+    } else {
       this.settingsForm.removeControl('cutleryPrice');
       this.settingsForm.addControl('cutleryPrice', new FormControl(this.restaurant.culteryPrice));
     }
@@ -236,7 +235,7 @@ export class SettingPage {
       throw 'Ingrese tiempo mínimo para abrir una mesa.';
     if (controls.isResto.value && (!controls.costPerPerson.value))
       throw 'Ingrese costo por persona.';
-      if (controls.isResto.value && (!controls.cutlery.value))
+      if (controls.isResto.value && (controls.cutlery.value) && !controls.cutleryPrice.value)
       throw 'Ingrese costo por cubiertos.';
 
     if (this.settingsForm.valid) {
@@ -254,7 +253,7 @@ export class SettingPage {
         this.restaurant.tableOfTwoQty = null;
         this.restaurant.tableOfFourQty = null;
       }
-      if( this.restaurant.isResto){
+      if(this.restaurant.isResto){
         this.restaurant.cutlery = controls.cutlery.value;
         this.restaurant.culteryPrice = controls.cutleryPrice.value;
         this.restaurant.costPerPerson = controls.costPerPerson.value;

@@ -281,12 +281,9 @@ export class MyApp {
             }
           });
           if (user.isSuperUser) {
-            // batchesProvider.updateCategorysWithAllStores();
-            debugger;
             this.pagesBuilder(Enums.userType.admin,true,true);
             this.nav.setRoot(SuperLoginPage);
           } else {
-            debugger;
             this.pagesBuilder(this.user.type,true,true);
               if (user.firstLogin) {
                 Swal({
@@ -326,7 +323,6 @@ export class MyApp {
       this.updateBadge(res);
     });
     this.events.subscribe('GotStore', store => {
-      debugger;
       this.pagesBuilder(this.user.type,store.isResto,!store.disableBookings);
       this.orderProvider.ordersSubject.subscribe(res => {
         if (store.daysSchedule && store.daysSchedule.length > 0) {
