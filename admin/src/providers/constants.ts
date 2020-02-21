@@ -8,6 +8,5 @@ export let ORDER_STATUS_cancelado = 'cancelado';
 export let AUTH_ERROR_NO_PERMISSION = 'Sin permiso. Consulta al admin';
 export let SECONDS_TO_CLOSE_NOTIFICATION = 15;
 export const API_URL = 'https://francisgerman.club/';
-export let JWT = { Token: null, Expires: null, Minutes: 10 }; 
 export let MOROSE_PENALTY = 25;
 
