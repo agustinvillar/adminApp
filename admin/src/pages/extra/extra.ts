@@ -128,8 +128,8 @@ export class ExtraPage {
 
   validate() {
     let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
-    if (invalidNames.length > 0)
-      throw 'Por favor ingrese un nombre de extra correcto.';
+    // if (invalidNames.length > 0)
+    //   throw 'Por favor ingrese un nombre de extra correcto.';
 
     let allExtras = [...this.extrasToShow.filter(e => { return e.checked }), ...this.customExtras];
     let invalidPrices = allExtras.filter(e => !this.validatePrice(e.price));

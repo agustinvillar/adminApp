@@ -180,10 +180,10 @@ export class ItemDetailPage {
   valiidateForm() {
     if (!this.itemForm.valid) {
       let controls = this.itemForm.controls;
-      if (!controls.name.valid)
-        throw 'Nombre no es válido';
-      if (!controls.description.valid)
-        throw 'Descripción no es válida';
+      // if (!controls.name.valid)
+      //   throw 'Nombre no es válido';
+      // if (!controls.description.valid)
+      //   throw 'Descripción no es válida';
       if (!controls.price.valid)
         throw 'Precio es incorrecto';
       if (!controls.category.valid)
@@ -197,8 +197,6 @@ export class ItemDetailPage {
           this.removeSize(i);
         }
         else {
-          if (!this.validateName(size.name))
-            throw `Nombre ${size.name} de tamaño es incorrecto`;
           if (!this.validatePrice(size.price))
             throw `Precio del tamaño ${size.name} no es correcto`;
         }
@@ -211,8 +209,6 @@ export class ItemDetailPage {
           this.removeOption(i);
         }
         else {
-          if (!this.validateName(variation.name))
-            throw `Nombre ${variation.name} de extra es incorrecto`;
           if (!this.validatePrice(variation.price))
             throw `Precio del extra ${variation.name} no es correcto`;
         }
