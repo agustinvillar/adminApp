@@ -145,6 +145,7 @@ export class SettingPage {
       tableOfTwoQty: new FormControl(this.restaurant.tableOfTwoQty, Validators.compose([this.numberValidator()])),
       tableOfFourQty: new FormControl(this.restaurant.tableOfFourQty, Validators.compose([this.numberValidator()])),
       takeAwayMargin: new FormControl(this.restaurant.takeAwayMargin),
+      takeAwayBeforeClose: new FormControl(this.restaurant.takeAwayBeforeClose),
       cutlery: new FormControl(this.restaurant.cutlery),
       softIntegration: new FormControl(this.restaurant.softIntegration),
       isResto: new FormControl(this.restaurant.isResto),
@@ -288,6 +289,7 @@ export class SettingPage {
       this.restaurant.costPerPerson = controls.costPerPerson.value;
       this.restaurant.openTableMargin = controls.openTableMargin.value;
       this.restaurant.takeAwayMargin = controls.takeAwayMargin.value;
+      this.restaurant.takeAwayBeforeClose = controls.takeAwayBeforeClose.value;
       this.restaurant.allowNotifications = controls.allowNotifications.value;
       this.restaurant.disableBookings = controls.disableBookings.value;
       this.restaurant.allowPrinting = controls.allowPrinting.value;
@@ -611,6 +613,14 @@ export class SettingPage {
       this.restaurant.takeAwayMargin = parseInt(number);
       if (this.restaurant.takeAwayMargin > 60) {
         this.restaurant.takeAwayMargin = 60;
+      }
+    }
+  }
+  setMaxTaBef(number){
+    if(number){
+      this.restaurant.takeAwayBeforeClose = parseInt(number);
+      if(this.restaurant.takeAwayBeforeClose > 60){
+        this.restaurant.takeAwayBeforeClose = 60;
       }
     }
   }
