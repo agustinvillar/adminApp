@@ -30,6 +30,7 @@ export class Store {
   stay?: number;
   photos?: string[];
   phone?: string;
+  takeAwayBeforeClose?: number;
   hasAvailability: boolean;
   penaltyFee?: number;
   hasActivePromotions?: boolean;

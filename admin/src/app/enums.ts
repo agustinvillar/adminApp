@@ -27,6 +27,13 @@ export enum orderStatus {
     Aceptado = 'aceptado', 
     Pronto = 'pronto'
 }
+
+export enum userType { 
+    cahseer = 'Cajero',
+    waiter = 'Mozo',
+    admin = 'admin'
+}
+
 export enum cancelSource {
     customer = 'cliente', 
     restaurant = 'restaurante', 

@@ -15,6 +15,7 @@ import Swal from 'sweetalert2';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ErrorLog } from '../../models/errorlog';
+import * as Enums from '../../app/enums';
 
 
 /*
@@ -38,7 +39,7 @@ export class RegisterPage {
   store: Store;
   currentUser: User;
   userTypes: String[];
-  selectedUserType: string;
+  selectedUserType: Enums.userType;
   userToEdit: User;
   registerForm: FormGroup;
   pinMenu: boolean;
@@ -75,7 +76,7 @@ export class RegisterPage {
         if (this.userToEdit) {
           this.selectedUserType = this.userToEdit.type;
         } else {
-          this.selectedUserType = "Mozo";
+          this.selectedUserType = Enums.userType.waiter;
         }
       });
     }
