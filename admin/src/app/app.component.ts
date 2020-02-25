@@ -1,7 +1,7 @@
 import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
 import { Component } from '@angular/core';
-import { Platform, ToastController, MenuController } from 'ionic-angular';
+import { Platform, ToastController, MenuController, ModalController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION } from "../providers/constants";
@@ -45,6 +45,8 @@ import { Bookings } from '../models/bookings';
 import { TakeAwayOpening } from '../models/takeAwayOpening';
 import { BatchesProvider } from '../providers/batches/batches';
 import { CommonCodeProvider } from '../providers/common-code/common-code';
+import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
+import { TableOpening } from '../models/tableOpening';
 // end import pages
 
 @Component({
@@ -78,6 +80,8 @@ export class MyApp {
   public resto: any;
   public restaurant: Store;
   public timerCount = SECONDS_TO_CLOSE_NOTIFICATION;
+  pendingConfirmation: Array<TableOpening>;
+  public modalInProcess:boolean;
   public pagesCasheer = [
     {
       title: 'Actividad del Lugar',
@@ -194,7 +198,7 @@ export class MyApp {
     public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider, public toastCtrl: ToastController,
     public menu: MenuController, public batchesProvider: BatchesProvider,
-    public commonProvider: CommonCodeProvider
+    public commonProvider: CommonCodeProvider, public modalCtrl: ModalController,
   ) {
 
     this.mainmenus = [
@@ -357,8 +361,10 @@ export class MyApp {
               this.pages = this.pagesWaiter;
             } else if (this.user.type == "Cajero") {
               this.pages = this.pagesCasheer;
+              this.subscribeToMovements();
             } else {
               this.pages = this.pagesAdmin;
+              this.subscribeToMovements();
               if (user.firstLogin) {
                 Swal({
                   type: 'info',
@@ -416,6 +422,16 @@ export class MyApp {
     //   // this.pages[this.findIndexOfPage(RestoActivityPage)].count = badges.tableActivity;
     //   // this.pages[this.findIndexOfPage(BookingPage)].count = badges.bookConf + badges.bookCanc;
     // });    
+  }
+
+  subscribeToMovements() {
+    this.tableMovementsProvider.tableOpeningSubject.subscribe((tableOpeningsArray) => {
+      this.pendingConfirmation = tableOpeningsArray;
+      this.filterPendingConfirmation();
+      if(!this.modalInProcess && this.pendingConfirmation.length>0){
+        this.checkPendingConfirmation();
+      }
+    })
   }
 
 
@@ -595,6 +611,41 @@ export class MyApp {
     let btn3 = document.getElementById("btnGiveOptionsAccept");
     btn3.addEventListener("click", (e: Event) => {
       Swal.close();
+    });
+  }
+
+  checkPendingConfirmation() {
+    let i = 0;
+    let condition = true;
+    let to;
+    while (condition) {
+      to = this.pendingConfirmation[i];
+      if (to.confirmationCash) {
+        condition = false;
+        let modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { tableOpening: to });
+        modal.onDidDismiss(data=>{
+          if(data){
+            this.pendingConfirmation = this.pendingConfirmation.filter(m =>{
+              return m.id != data.to.id;
+            });
+          }
+          if(this.pendingConfirmation.length>0){
+            this.checkPendingConfirmation();
+          }else{
+            this.modalInProcess = false;
+          }
+        });
+        modal.present();
+        this.modalInProcess = true;
+      }
+      i++;
+      condition = condition && this.pendingConfirmation.length > i;
+    }
+  }
+
+  filterPendingConfirmation(){
+    this.pendingConfirmation = this.pendingConfirmation.filter(m =>{
+      return m.confirmationCash && !m.cashPaymentConfirmed;
     });
   }
 }

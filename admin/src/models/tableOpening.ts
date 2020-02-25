@@ -22,4 +22,6 @@ export class TableOpening {
   waiterNeeded?: boolean;
   culteryPricePerHead?:number;
   morose?:boolean;
+  confirmationCash?:boolean;
+  cashPaymentConfirmed?:boolean;
 }

@@ -86,6 +86,15 @@ export class PaymentProvider {
         });
     }
 
+    confirmPayWithCash(TableopeningsId){
+        return this.generalProvider.getJsonWebToken().then(token => {
+          const url = API_URL + 'api/Payments/ConfirmCashPayment';
+          const body  = { TableOpeningsId: TableopeningsId };
+          const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+          return this.http.put(url, body, options).toPromise();
+        });
+      }
+
     updateFirebaseIdPayment(firebaseId, paymentId) {
         return this.generalProvider.getJsonWebToken().then(token => {
             const url = API_URL + 'api/Payments/SetFirebaseId';
