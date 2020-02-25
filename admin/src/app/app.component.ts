@@ -17,6 +17,7 @@ import { TableMovementsProvider } from "../providers/tableMovements/tableMovemen
 import { BookingProvider } from "../providers/booking/booking";
 
 // import pages
+import { HomePage } from '../pages/home/home';
 import { CategoriesPage } from '../pages/categories/categories';
 import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
 import { CategoryAdminPage } from '../pages/categoryAdmin/categoryAdmin';
