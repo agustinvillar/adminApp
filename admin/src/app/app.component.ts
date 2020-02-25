@@ -45,6 +45,7 @@ import { Bookings } from '../models/bookings';
 import { TakeAwayOpening } from '../models/takeAwayOpening';
 import { BatchesProvider } from '../providers/batches/batches';
 import { CommonCodeProvider } from '../providers/common-code/common-code';
+import * as Enums from '../app/enums';
 // end import pages
 
 @Component({
@@ -68,7 +69,6 @@ export class MyApp {
   takeAway: Array<TakeAwayOpening>;
   data: string;
   databo: string;
-  mainmenus: Array<{ title: string, icon: any, count: number, component: any }>;
   submenus: Array<{ title: string, icon: any, count: number, component: any }>;
   authenticated = new BehaviorSubject(null);
   public notiSubcriber: any;
@@ -78,111 +78,90 @@ export class MyApp {
   public resto: any;
   public restaurant: Store;
   public timerCount = SECONDS_TO_CLOSE_NOTIFICATION;
-  public pagesCasheer = [
-    {
-      title: 'Actividad del Lugar',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: RestoActivityPage
-    },
-    {
-      title: 'Calendario de Restaurante',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: AvailabilityPage
-    },
-    {
-      title: 'Admin. Reservas',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: BookingPage
-    },
-    {
-      title: 'Admin. Mesas',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: TablesPage
-    },
-    {
-      title: 'Admin. Extras',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: ExtraPage
-    },
-    {
-      title: 'Ordenes',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: OrderPage
-    },
-    // import menu
-  ];
-  public pagesAdmin = [
-    {
-      title: 'Actividad del Lugar',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: RestoActivityPage
-    },
-    /* {
-      title: 'Finanzas',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: HomePage
-    }, */
-    {
-      title: 'Buscador',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: SearchPage
-    },
-    {
-      title: 'Ordenes',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: OrderPage
-    },
-    {
-      title: 'Reservas',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: BookingPage
-    },
-    {
-      title: 'Mesas Morosas',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: PendingTablesPage
-    },
-    {
-      title: 'Ajustes de Resto',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: SettingPage
-    },
-    {
-      title: 'Devoluciones',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: RefundsPage
-    },
-    // import menu
-  ];
-  public pagesWaiter = [
-    {
-      title: 'Actividad del Lugar',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: RestoActivityPage
-    },
-    {
-      title: 'Ordenes',
-      icon: 'ios-home-outline',
-      count: 0,
-      component: OrderPage
-    },
-    // import menu
-  ];
+  public pageActivity = {
+    title: 'Actividad del Lugar',
+    icon: 'ios-home-outline',
+    count: 0,
+    component: RestoActivityPage
+  };
+  public pageBook = {
+    title: 'Admin. Reservas',
+    icon: 'ios-home-outline',
+    count: 0,
+    component: BookingPage
+  };
+  public pageOrder = {
+    title: 'Ordenes',
+    icon: 'ios-home-outline',
+    count: 0,
+    component: OrderPage
+  };
+  public pageSearch = {
+    title: 'Buscador',
+    icon: 'ios-home-outline',
+    count: 0,
+    component: SearchPage
+  };
+  public pageFinances = {
+    title: 'Finanzas',
+    icon: 'ios-home-outline',
+    count: 0,
+    component: HomePage
+  };
+  public pageMorose = {
+    title: 'Mesas Morosas',
+    icon: 'ios-home-outline',
+    count: 0,
+    component: PendingTablesPage
+  }
+  public pageSettings = {
+    title: 'Ajustes de Resto',
+    icon: 'ios-home-outline',
+    count: 0,
+    component: SettingPage
+  };
+  public pageRefunds = {
+    title: 'Devoluciones',
+    icon: 'ios-home-outline',
+    count: 0,
+    component: RefundsPage
+  };
+  public pageSubMenu = {
+    title: 'Platos',
+    icon: 'ios-home-outline',
+    count: 0,
+    component: CategoriesPage
+  }
+  public pageSubTables = {
+    title: 'Mesas',
+    icon: 'ios-home-outline',
+    count: 0,
+    component: TablesPage
+  };
+  public pageSubExtras = {
+    title: 'Admin. Extras',
+    icon: 'ios-home-outline',
+    count: 0,
+    component: ExtraPage
+  };
+  public pageSubPromotions = {
+    title: 'Promociones',
+    icon: 'ios-home-outline',
+    count: 0,
+    component: PromotionsPage
+  };
+  public pageSubCalendar = {
+    title: 'Calendario de Restaurante',
+    icon: 'ios-home-outline',
+    count: 0,
+    component: AvailabilityPage
+  };
+  public pageSubUsers = {
+    title: 'Gestor de Usuarios',
+    icon: 'ios-home-outline',
+    count: 0,
+    component: WaitersPage
+  };
 
   //public store: Store;
   public pages = [];
@@ -196,53 +175,6 @@ export class MyApp {
     public menu: MenuController, public batchesProvider: BatchesProvider,
     public commonProvider: CommonCodeProvider
   ) {
-
-    this.mainmenus = [
-      {
-        title: 'Administrador',
-        component: '',
-        icon: 'ios-home-outline',
-        count: 0
-      }
-    ];
-    this.submenus = [
-      {
-        title: 'Platos',
-        icon: 'ios-home-outline',
-        count: 0,
-        component: CategoriesPage
-      },
-      {
-        title: 'Mesas',
-        icon: 'ios-home-outline',
-        count: 0,
-        component: TablesPage
-      },
-      {
-        title: 'Extras',
-        icon: 'ios-home-outline',
-        count: 0,
-        component: ExtraPage
-      },
-      {
-        title: 'Gestor de Usuarios',
-        icon: 'ios-home-outline',
-        count: 0,
-        component: WaitersPage
-      },
-      {
-        title: 'Promociones',
-        icon: 'ios-home-outline',
-        count: 0,
-        component: PromotionsPage
-      },
-      {
-        title: 'Calendario de Restaurante',
-        icon: 'ios-home-outline',
-        count: 0,
-        component: AvailabilityPage
-      }
-    ];
     platform.ready().then(() => {
 
       this.firstLoad = true;
@@ -348,17 +280,10 @@ export class MyApp {
             }
           });
           if (user.isSuperUser) {
-            // batchesProvider.updateCategorysWithAllStores();
-            this.pages = this.pagesAdmin;
+            this.pagesBuilder(Enums.userType.admin,true,true);
             this.nav.setRoot(SuperLoginPage);
           } else {
-            this.userLoginSubscribeNotificationsAndBadges();
-            if (this.user.type == "Mozo") {
-              this.pages = this.pagesWaiter;
-            } else if (this.user.type == "Cajero") {
-              this.pages = this.pagesCasheer;
-            } else {
-              this.pages = this.pagesAdmin;
+            this.pagesBuilder(this.user.type,true,true);
               if (user.firstLogin) {
                 Swal({
                   type: 'info',
@@ -383,9 +308,7 @@ export class MyApp {
               }
               this.nav.setRoot(RestoActivityPage);
             }
-            this.nav.setRoot(RestoActivityPage);
             //subscribes normal user to notifications and initializes badges
-          }
         } else if (user === false) {
           this.unSubNoti();
           this.nav.setRoot(LoginPage);
@@ -399,6 +322,7 @@ export class MyApp {
       this.updateBadge(res);
     });
     this.events.subscribe('GotStore', store => {
+      this.pagesBuilder(this.user.type,store.isResto,!store.disableBookings);
       this.orderProvider.ordersSubject.subscribe(res => {
         if (store.daysSchedule && store.daysSchedule.length > 0) {
           let currentShift = this.orderProvider.getCurrentShift(store);
@@ -596,5 +520,72 @@ export class MyApp {
     btn3.addEventListener("click", (e: Event) => {
       Swal.close();
     });
+  }
+
+  pagesBuilder(type: Enums.userType, isResto: boolean, hasBookings: boolean) {
+    this.pages = [];
+    this.submenus = [];
+    switch (type) {
+      case Enums.userType.admin:
+        this.submenus.push(this.pageSubMenu);
+        if (isResto) {
+          this.pages.push(this.pageActivity);
+          this.submenus.push(this.pageSubTables);
+          if (hasBookings) {
+            this.pages.push(this.pageBook);
+          }
+          this.pages.push(this.pageOrder);
+          this.pages.push(this.pageMorose);
+        } else {
+          this.pages.push(this.pageOrder);
+        }
+        this.pages.push(this.pageSearch);
+        this.pages.push(this.pageSettings);
+        this.pages.push(this.pageRefunds);
+        this.submenus.push(this.pageSubExtras);
+        this.submenus.push(this.pageSubPromotions);
+        this.submenus.push(this.pageSubCalendar);
+        this.submenus.push(this.pageSubUsers);
+        break;
+      case Enums.userType.cahseer:
+        if (isResto) {
+          this.pages.push(this.pageActivity);
+          this.submenus.push(this.pageSubTables);
+          if (hasBookings) {
+            this.pages.push(this.pageBook);
+          }
+        }
+        this.pages.push(this.pageOrder);
+        this.submenus.push(this.pageSubExtras);
+        this.submenus.push(this.pageSubCalendar);
+        break;
+      case Enums.userType.waiter:
+        if (isResto) {
+          this.pages.push(this.pageActivity);
+        }
+        this.pages.push(this.pageOrder);
+        break;
+       default:
+       this.submenus.push(this.pageSubMenu);
+        if (isResto) {
+          this.pages.push(this.pageActivity);
+          this.submenus.push(this.pageSubTables);
+          if (hasBookings) {
+            this.pages.push(this.pageBook);
+          }
+          this.pages.push(this.pageOrder);
+          this.pages.push(this.pageMorose);
+        } else {
+          this.pages.push(this.pageOrder);
+        }
+        this.pages.push(this.pageSearch);
+        this.pages.push(this.pageSettings);
+        this.pages.push(this.pageRefunds);
+        this.submenus.push(this.pageSubExtras);
+        this.submenus.push(this.pageSubPromotions);
+        this.submenus.push(this.pageSubCalendar);
+        this.submenus.push(this.pageSubUsers);
+        break;
+    }
   }
 }

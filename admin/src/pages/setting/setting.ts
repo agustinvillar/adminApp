@@ -65,10 +65,10 @@ export class SettingPage {
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
     private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
-    public modalCtrl: ModalController) {
-          this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
+    public modalCtrl: ModalController, public settingsProvider: SettingProvider) {
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
    this.storeProvider.getNeighbourhoods().subscribe(city =>{
     this.cities = city;
     this.neighborhoods = this.getNeighbourhoods();
@@ -106,16 +106,16 @@ export class SettingPage {
     this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
     events.subscribe('StoreUpdated', (store) => {
       this.restaurant = store;
-      if(this.localLogo == undefined){
+      if (this.localLogo == undefined) {
         this.localLogo = this.restaurant.logoImage;
       }
-      else{
+      else {
         this.restaurant.logoImage = this.localLogo;
       }
-      if(this.localPhoto == undefined){
+      if (this.localPhoto == undefined) {
         this.localPhoto = this.restaurant.photo;
       }
-      else{
+      else {
         this.restaurant.photo = this.localPhoto;
       }
     });
@@ -140,8 +140,8 @@ export class SettingPage {
       acceptedCards: new FormControl(this.restaurant.acceptedCards, Validators.compose([Validators.required, this.emptyValidator()])),
       phone: new FormControl(this.restaurant.phone, Validators.compose([Validators.required, this.numberValidator()])),
       moodInPlace: new FormControl(this.restaurant.moodInPlace, Validators.compose([Validators.required, this.emptyValidator()])),
-      costPerPerson: new FormControl(this.restaurant.costPerPerson, Validators.compose([Validators.required, this.numberValidator()])),
-      openTableMargin: new FormControl(this.restaurant.openTableMargin, Validators.compose([Validators.required, this.numberValidator()])),
+      costPerPerson: new FormControl(this.restaurant.costPerPerson, Validators.compose([this.numberValidator()])),
+      openTableMargin: new FormControl(this.restaurant.openTableMargin, Validators.compose([this.numberValidator()])),
       tableOfTwoQty: new FormControl(this.restaurant.tableOfTwoQty, Validators.compose([this.numberValidator()])),
       tableOfFourQty: new FormControl(this.restaurant.tableOfFourQty, Validators.compose([this.numberValidator()])),
       takeAwayMargin: new FormControl(this.restaurant.takeAwayMargin),
@@ -163,7 +163,7 @@ export class SettingPage {
     this.toggleCutlery();
     this.initAcceptedCards();
   }
-  ionViewWillEnter(){
+  ionViewWillEnter() {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
       this.restaurant.stay = 15;
     }
@@ -189,8 +189,7 @@ export class SettingPage {
     if (cutlery) {
       this.settingsForm.removeControl('cutleryPrice');
       this.settingsForm.addControl('cutleryPrice', new FormControl(this.restaurant.culteryPrice, Validators.compose([Validators.required, this.numberValidator(), this.cutleryPriceValidator()])));
-    }
-    else {
+    } else {
       this.settingsForm.removeControl('cutleryPrice');
       this.settingsForm.addControl('cutleryPrice', new FormControl(this.restaurant.culteryPrice));
     }
@@ -266,37 +265,68 @@ export class SettingPage {
   validateForm() {
     let controls = this.settingsForm.controls;
     this.checkDays();
+
+    if (controls.isTakeAway.value && !controls.takeAwayMargin.value)
+      throw 'Ingrese tiempo mínimo para preparar un Take Away.';
+    if (controls.isResto.value && (!controls.openTableMargin.value || controls.openTableMargin.value == 0))
+      throw 'Ingrese tiempo mínimo para abrir una mesa.';
+    if (controls.isResto.value && (!controls.costPerPerson.value))
+      throw 'Ingrese costo por persona.';
+      if (controls.isResto.value && (controls.cutlery.value) && !controls.cutleryPrice.value)
+      throw 'Ingrese costo por cubiertos.';
+
     if (this.settingsForm.valid) {
       this.restaurant.name = controls.name.value;
       this.restaurant.city = controls.city.value;
       this.restaurant.phone = controls.phone.value;
-      this.restaurant.cutlery = controls.cutlery.value;
+    
       this.restaurant.softIntegration = controls.softIntegration.value;
       this.restaurant.isResto = controls.isResto.value;
+      this.restaurant.disableBookings = controls.disableBookings.value;
+      if(!this.restaurant.disableBookings){
+        this.restaurant.tableOfTwoQty = controls.tableOfTwoQty.value;
+        this.restaurant.tableOfFourQty = controls.tableOfFourQty.value;
+      }else{
+        this.restaurant.tableOfTwoQty = null;
+        this.restaurant.tableOfFourQty = null;
+      }
+      if(this.restaurant.isResto){
+        this.restaurant.cutlery = controls.cutlery.value;
+        this.restaurant.culteryPrice = controls.cutleryPrice.value;
+        this.restaurant.costPerPerson = controls.costPerPerson.value;
+        this.restaurant.openTableMargin = controls.openTableMargin.value;
+      }else{
+        this.restaurant.cutlery = null;
+        this.restaurant.culteryPrice = null;
+        this.restaurant.costPerPerson= null;
+        this.restaurant.openTableMargin = null;
+        this.restaurant.tableOfTwoQty = null;
+        this.restaurant.tableOfFourQty = null;
+      }
+      this.restaurant.isTakeAway = controls.isTakeAway.value;
+      if(this.restaurant.isTakeAway){
+        this.restaurant.takeAwayMargin = controls.takeAwayMargin.value;
+        this.restaurant.takeAwayBeforeClose = controls.takeAwayBeforeClose.value;
+      }else{
+        this.restaurant.takeAwayMargin = null;
+        this.restaurant.takeAwayBeforeClose = null;
+      }
       this.restaurant.address = controls.address.value;
       this.restaurant.isCeliac = controls.isCeliac.value;
       this.restaurant.payMethods = controls.payMethods.value;
-      this.restaurant.isTakeAway = controls.isTakeAway.value;
       this.restaurant.isDiabetic = controls.isDiabetic.value;
       this.restaurant.speciality = controls.speciality.value;
       this.restaurant.description = controls.description.value;
       this.restaurant.moodInPlace = controls.moodInPlace.value;
       this.restaurant.isHyperTense = controls.isHyperTense.value;
-      this.restaurant.culteryPrice = controls.cutleryPrice.value;
       this.restaurant.neighborhood = controls.neighborhood.value;
       this.restaurant.acceptedCards = controls.acceptedCards.value;
       this.restaurant.publicInPlace = controls.publicInPlace.value;
-      this.restaurant.costPerPerson = controls.costPerPerson.value;
-      this.restaurant.openTableMargin = controls.openTableMargin.value;
-      this.restaurant.takeAwayMargin = controls.takeAwayMargin.value;
-      this.restaurant.takeAwayBeforeClose = controls.takeAwayBeforeClose.value;
       this.restaurant.allowNotifications = controls.allowNotifications.value;
-      this.restaurant.disableBookings = controls.disableBookings.value;
       this.restaurant.allowPrinting = controls.allowPrinting.value;
       this.restaurant.services = controls.services.value;
       this.restaurant.printHostNumber = controls.printHostNumber.value;
-      this.restaurant.tableOfTwoQty = controls.tableOfTwoQty.value;
-      this.restaurant.tableOfFourQty = controls.tableOfFourQty.value;
+     
     }
     else if (!controls.name.valid)
       throw 'Nombre no es válido';
@@ -334,8 +364,6 @@ export class SettingPage {
       throw 'Servicios no son válidos';
     else if (!controls.printHostNumber.valid)
       throw 'Ingrese un numero de impresion correcto';
-    if (controls.isTakeAway.value && !controls.takeAwayMargin.value)
-      throw 'Ingrese tiempo mínimo para preparar un Take Away.';
   }
   preview() {
     let resto = this.restaurant;
