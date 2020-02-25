@@ -17,11 +17,13 @@ import { TableMovementsProvider } from "../providers/tableMovements/tableMovemen
 import { BookingProvider } from "../providers/booking/booking";
 
 // import pages
+import { HomePage } from '../pages/home/home';
 import { CategoriesPage } from '../pages/categories/categories';
+import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
+import { CategoryAdminPage } from '../pages/categoryAdmin/categoryAdmin';
 import { TablesPage } from '../pages/tables/tables';
 import { OrderPage } from '../pages/order/order';
 import { BookingPage } from '../pages/booking/booking';
-import { HomePage } from '../pages/home/home';
 import { ExtraPage } from '../pages/extra/extra';
 import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { LoginPage } from "../pages/login/login";
@@ -137,6 +139,12 @@ export class MyApp {
     icon: 'ios-home-outline',
     count: 0,
     component: TablesPage
+  };
+  public pageSubCategories = {
+    title: 'Categorías',
+    icon: 'ios-home-outline',
+    count: 0,
+    component: CategoriesAdminPage
   };
   public pageSubExtras = {
     title: 'Admin. Extras',
@@ -530,7 +538,7 @@ export class MyApp {
         this.submenus.push(this.pageSubMenu);
         if (isResto) {
           this.pages.push(this.pageActivity);
-          this.submenus.push(this.pageSubTables);
+          this.submenus.push(this.pageSubTables);          
           if (hasBookings) {
             this.pages.push(this.pageBook);
           }
@@ -542,6 +550,7 @@ export class MyApp {
         this.pages.push(this.pageSearch);
         this.pages.push(this.pageSettings);
         this.pages.push(this.pageRefunds);
+        this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubPromotions);
         this.submenus.push(this.pageSubCalendar);
@@ -556,6 +565,7 @@ export class MyApp {
           }
         }
         this.pages.push(this.pageOrder);
+        this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubCalendar);
         break;
@@ -581,6 +591,7 @@ export class MyApp {
         this.pages.push(this.pageSearch);
         this.pages.push(this.pageSettings);
         this.pages.push(this.pageRefunds);
+        this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubPromotions);
         this.submenus.push(this.pageSubCalendar);
