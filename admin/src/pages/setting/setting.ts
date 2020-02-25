@@ -21,6 +21,8 @@ import { MultiFileUploadComponent } from '../../components/multi-file-upload/mul
 import { FileUploader } from "ng2-file-upload";
 import { SettingProvider } from '../../providers/setting/setting';
 import { HttpClient } from '@angular/common/http';
+import { Neighbourhoods } from '../../models/neighbourhoods';
+import { IonicSelectableComponent } from 'ionic-selectable';
 declare var google: any;
 
 /*
@@ -53,6 +55,9 @@ export class SettingPage {
   public uploader: FileUploader = new FileUploader({
     isHTML5: true
   });
+  cities: any;
+  neighborhood: Neighbourhoods;
+  neighborhoods: Neighbourhoods[];
 
   constructor(public nav: NavController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
@@ -64,6 +69,15 @@ export class SettingPage {
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
+   this.storeProvider.getNeighbourhoods().subscribe(city =>{
+    this.cities = city;
+    this.neighborhoods = this.getNeighbourhoods();
+    this.neighborhoods.sort(function(a,b){
+      if(a.name > b.name){return 1}
+      if(a.name < b.name){return -1}
+      return 0;
+    });
+   });
     userProvider.authenticated.subscribe(user => {
       this.isSuper = user.isSuperUser;
     })
@@ -112,7 +126,7 @@ export class SettingPage {
       this.restaurant.allowNotifications = false;
     }
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
-      this.restaurant.stay = this.settingsProvider.getConstantDefaultStay();
+      this.restaurant.stay = this.settingProvider.getConstantDefaultStay();
     }
     this.notificationChange = this.restaurant.allowNotifications;
     this.settingsForm = formBuilder.group({
@@ -131,6 +145,7 @@ export class SettingPage {
       tableOfTwoQty: new FormControl(this.restaurant.tableOfTwoQty, Validators.compose([this.numberValidator()])),
       tableOfFourQty: new FormControl(this.restaurant.tableOfFourQty, Validators.compose([this.numberValidator()])),
       takeAwayMargin: new FormControl(this.restaurant.takeAwayMargin),
+      takeAwayBeforeClose: new FormControl(this.restaurant.takeAwayBeforeClose),
       cutlery: new FormControl(this.restaurant.cutlery),
       softIntegration: new FormControl(this.restaurant.softIntegration),
       isResto: new FormControl(this.restaurant.isResto),
@@ -186,6 +201,11 @@ export class SettingPage {
       return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };
     };
   }
+  neighbourhoodChange(event: {
+    component: IonicSelectableComponent,
+    value: any
+  }) { }
+
   onlyLetters(): ValidatorFn {
     //Validates input has letters
     let pattern: RegExp = /^[a-zA-Z]+$/
@@ -193,6 +213,23 @@ export class SettingPage {
       return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };
     };
   }
+
+  getGroupText(neighborhood: Neighbourhoods, neighIndex: number, neighborhoods: Neighbourhoods[]){
+    if (neighIndex === 0 || neighborhood.city.id !== neighborhoods[neighIndex - 1].city.id){
+      return neighborhood.city.name;
+    }
+    return null;
+  }
+  getNeighbourhoods(){
+    let neighborhoods = [];
+    this.cities.forEach(city =>{
+      city.neighborhoods.forEach(neighborhood =>{
+        neighborhoods.push(neighborhood);
+      });
+    });
+    return neighborhoods
+  }
+
   emptyValidator(): ValidatorFn {
     //Validates input has letters
     let pattern: RegExp = /[a-zA-Z]+/
@@ -269,8 +306,10 @@ export class SettingPage {
       this.restaurant.isTakeAway = controls.isTakeAway.value;
       if(this.restaurant.isTakeAway){
         this.restaurant.takeAwayMargin = controls.takeAwayMargin.value;
+        this.restaurant.takeAwayBeforeClose = controls.takeAwayBeforeClose.value;
       }else{
         this.restaurant.takeAwayMargin = null;
+        this.restaurant.takeAwayBeforeClose = null;
       }
       this.restaurant.address = controls.address.value;
       this.restaurant.isCeliac = controls.isCeliac.value;
@@ -602,6 +641,14 @@ export class SettingPage {
       this.restaurant.takeAwayMargin = parseInt(number);
       if (this.restaurant.takeAwayMargin > 60) {
         this.restaurant.takeAwayMargin = 60;
+      }
+    }
+  }
+  setMaxTaBef(number){
+    if(number){
+      this.restaurant.takeAwayBeforeClose = parseInt(number);
+      if(this.restaurant.takeAwayBeforeClose > 60){
+        this.restaurant.takeAwayBeforeClose = 60;
       }
     }
   }

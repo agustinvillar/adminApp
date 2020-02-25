@@ -44,7 +44,6 @@ import moment from 'moment';
 import { Bookings } from '../models/bookings';
 import { TakeAwayOpening } from '../models/takeAwayOpening';
 import { BatchesProvider } from '../providers/batches/batches';
-import { ScreenOrientation } from '@ionic-native/screen-orientation'
 import { CommonCodeProvider } from '../providers/common-code/common-code';
 import * as Enums from '../app/enums';
 // end import pages
@@ -173,7 +172,7 @@ export class MyApp {
     public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider,
     public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider, public toastCtrl: ToastController,
-    public menu: MenuController, public batchesProvider: BatchesProvider, private orientation: ScreenOrientation,
+    public menu: MenuController, public batchesProvider: BatchesProvider,
     public commonProvider: CommonCodeProvider
   ) {
     platform.ready().then(() => {

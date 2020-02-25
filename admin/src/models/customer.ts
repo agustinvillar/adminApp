@@ -9,7 +9,6 @@ export class Customer {
   phone?: string;
   photoUrl?: string;
   firstLogin?: boolean;
-  hasTableOpened?: boolean;
   didTakeAway?: boolean;
   favorites?: Array<string>;
   offerCupons?: Array<OfferCupon>;

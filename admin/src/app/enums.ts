@@ -33,3 +33,10 @@ export enum userType {
     waiter = 'Mozo',
     admin = 'admin'
 }
+
+export enum cancelSource {
+    customer = 'cliente', 
+    restaurant = 'restaurante', 
+    system = 'sistema', 
+    pending = 'pendiente'
+}

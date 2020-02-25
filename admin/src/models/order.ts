@@ -1,5 +1,6 @@
 import { CartItem } from "./cart-item";
 import { Extra } from "./extra";
+import * as Enums from '../app/enums';
 
 export class Order {
   id?: string;
@@ -7,7 +8,7 @@ export class Order {
   userId?: string;
   total?: number;
   address?: string;
-  status?: string;
+  status?: Enums.orderStatus;
   orderNumber?: string;
   madeAt?: string;
   createdAt?: number;
@@ -22,4 +23,5 @@ export class Order {
   printed?: boolean = false;
   cancelMotive?: string;
   extras?: Array<Extra>;
+  cancelSource?:Enums.cancelSource
 }
