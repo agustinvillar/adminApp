@@ -40,7 +40,7 @@ export class PromotionsdetailPage {
     thumbnail: DEFAULT_ITEM_THUMB
   }
   promotionForm: FormGroup;
-  promotions: Array<Promotions>
+  promotions: Array<Promotions>;
   store: Store;
   pinMenu: boolean;
   allBadges: any;
