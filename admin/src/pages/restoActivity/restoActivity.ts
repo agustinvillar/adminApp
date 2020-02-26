@@ -24,7 +24,6 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import * as Enums from '../../app/enums';
 import { LogProvider } from '../../providers/log/log';
-import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 @Component({
   selector: 'page-restoActivity',
@@ -49,6 +48,7 @@ export class RestoActivityPage {
   resValue: number;
   firstInit: boolean = false;
   loadingOrders: boolean;
+  allBadges: any;
   selectedOrderArray: Array<Order>;
   closedDay: boolean;
   searchingData: boolean;
@@ -63,7 +63,7 @@ export class RestoActivityPage {
   totalFromWaiterService: number = -1;
   totalToCloseDay: number = -1;
   loadingTotals: boolean = true;
-  loader:Loading;
+  loader: Loading;
   pinMenu: boolean;
   toast: Toast;
 
@@ -77,32 +77,14 @@ export class RestoActivityPage {
     public orderProvider: OrderProvider,
     public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
     public menu: MenuController, public notificationBadgesProvider: NotificationBadgesProvider,
-    private paymentProvider: PaymentProvider, public logProvider: LogProvider,
-    private orientation: ScreenOrientation) {
-    orientation.lock(orientation.ORIENTATIONS.LANDSCAPE);
+    private paymentProvider: PaymentProvider, public logProvider: LogProvider) {
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
     this.toast = this.toastCtrl.create({
       message: 'Cambios Guardados!',
       duration: 3000,
       position: 'middle'
-    });
-
-    this.paymentProvider.getBillingInfo().then(info => {
-      this.numberTableOpening = info.CountTableOpening;
-      this.numberTakeAway = info.CountTakeAway;
-      this.numberBooking = info.CountBooking;
-      this.totalFromTableOpening = info.TotalTableOpenings;
-      this.totalFromTakeAway = info.TotalTakeAway;
-      this.totalFromWaiterService = info.TotalTips;
-      this.totalToCloseDay = this.totalFromTableOpening + this.totalFromTakeAway;
-      this.loadingTotals = false;
-    }).catch(error => {
-      this.generalProvider.logErrors({
-        error: error + '',
-        function: 'BillingInfo',
-        module: 'adminApp',
-        page: 'Resto Activity',
-        userId: this.user.id
-      });
     });
 
     this.loadingOrders = true;
@@ -118,6 +100,7 @@ export class RestoActivityPage {
     this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
         this.store = store;
+        this.getActivity(store);
         this.convertToStoreTables(store);
         console.log(this.storeTables);
         this.closedDay = store.availability && this.commonCodeProvider.checkIfTodayIsClosedDayCalendar(this.store);
@@ -151,6 +134,27 @@ export class RestoActivityPage {
 
 
     // TODO report by most sale item
+  }
+
+  getActivity(store : Store) {
+    this.paymentProvider.getBillingInfo(store).then(info => {
+      this.numberTableOpening = info.CountTableOpening;
+      this.numberTakeAway = info.CountTakeAway;
+      this.numberBooking = info.CountBooking;
+      this.totalFromTableOpening = info.TotalTableOpenings;
+      this.totalFromTakeAway = info.TotalTakeAway;
+      this.totalFromWaiterService = info.TotalTips;
+      this.totalToCloseDay = this.totalFromTableOpening + this.totalFromTakeAway;
+      this.loadingTotals = false;
+    }).catch(error => {
+      this.logProvider.logErrors({
+        error: JSON.stringify(error),
+        function: 'BillingInfo',
+        module: 'adminApp',
+        page: 'Resto Activity',
+        userId: this.user.id
+      });
+    });
   }
 
   convertToStoreTables(store) {
@@ -297,7 +301,7 @@ export class RestoActivityPage {
           });
           if (this.selectedMovement) {
             for (let to of this.selectedMovement.tableOpeningsDetails) {
-              this.cancelPendingOrders(to);
+              this.cancelPendingOrdersPayWithCash(to);
               if (!this.selectedMovement.pending) {
                 this.payWithCash(to);
               }
@@ -326,15 +330,20 @@ export class RestoActivityPage {
     });
   }
 
-  cancelPendingOrders(to) {
-    for (let order of to.orders) {
-      if (order.status != "servido") {
-        this.generalProvider.getServerIncremental().then(inc => {
-          to.totalToPay -= order.total;
-          this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, inc, order.userId);
-        });
+  cancelPendingOrdersPayWithCash(to: TableOpening) {
+    to.totalToPay = 0;
+    this.generalProvider.getServerIncremental().then(inc => {
+      for (let order of to.orders) {
+        if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
+          to.totalToPay += order.total;
+          if (order.status == Enums.orderStatus.Preparando) {
+            this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, inc, order.userId, null, Enums.cancelSource.system);
+          }
+        } else if (order.status == Enums.orderStatus.Pendiente) {
+          this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, inc, order.userId, null, Enums.cancelSource.pending);
+        }
       }
-    }
+    });
   }
 
   closeTable() {
@@ -369,24 +378,17 @@ export class RestoActivityPage {
     this.paymentProvider.payWithCash(this.user.email, to.totalToPay, this.store.id, 1, 0)
       .then(paymentId => {
         this.paymentProvider.updateFirebaseIdPayment(to.id, paymentId);
-      }).catch(error => {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors = {
-            error: error,
-            date: time,
-            userId: this.user.email,
-            page: "CloseTableCheckoutPage",
-            function: "payWithCash L101",
-            module: "adminApp",
-          }
-          this.logProvider.addError(
-            errors
-          )
-          this.generalProvider.logErrors(errors).then(res => {
-            return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors);
-        });
+      }).catch(e => {
+        const error = {
+          error: JSON.stringify(e),
+          userId: this.user.email,
+          page: "CloseTableCheckoutPage",
+          function: "payWithCash L101",
+          module: "adminApp",
+        }
+        this.logProvider.addError(error)
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
       });
   }
 
@@ -398,7 +400,7 @@ export class RestoActivityPage {
         for (let mov of family.tableOpeningsDetails) {
           if (mov.orders) {
             for (let order of mov.orders) {
-              if (order.status == 'servido') {
+              if (order.status == 'servido' || order.status == 'preparando') {
                 this.storeProvider.addPendingTable(this.store, this.selectedMovement).then(res => {
                   this.tableMovementsProvider.updatePending(this.selectedMovement).then(res => {
                     this.loader.dismiss();

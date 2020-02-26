@@ -13,7 +13,6 @@ import { Promotion } from '../../models/promotion';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
-import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 /*
  Generated class for the LoginPage page.
@@ -40,14 +39,17 @@ export class CategoryDetailPage {
     promotions: new Array<Promotion>()
   };
   categoryStore: CategoryStore;
+  allBadges: any;
   pinMenu: boolean;
 
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
     public itemProvider: ItemProvider,
     public storeProvider: StoreProvider, public events: Events,
-    public userProvider: UserProvider, private orientation: ScreenOrientation) {
-      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+    public userProvider: UserProvider) {
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

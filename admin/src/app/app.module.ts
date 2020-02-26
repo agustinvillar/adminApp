@@ -10,7 +10,6 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Geolocation } from '@ionic-native/geolocation';
 import { NativeGeocoder } from '@ionic-native/native-geocoder';
-import { ScreenOrientation } from '@ionic-native/screen-orientation';
 import { BrMaskerModule } from 'brmasker-ionic-3';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -43,6 +42,7 @@ import { UserProvider } from '../providers/user/user';
 import { ItemProvider } from '../providers/item/item';
 import { CategoryProvider } from '../providers/category/category';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
+import { CustomCategoryProvider } from '../providers/customCategory/customCategory';
 import { TableProvider } from '../providers/table/table';
 import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
 import { BookingProvider } from '../providers/booking/booking';
@@ -67,6 +67,8 @@ import { TooltipsModule } from 'ionic-tooltips';
 import { ItemsPage } from '../pages/items/items';
 import { ItemDetailPage } from '../pages/item-detail/item-detail';
 import { CategoriesPage } from '../pages/categories/categories';
+import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
+import { CategoryAdminPage } from '../pages/categoryAdmin/categoryAdmin';
 import { ModalBookingPage } from '../pages/modalBooking/modalBooking';
 import { TablesPage } from '../pages/tables/tables';
 import { TablesDetailPage } from '../pages/tablesDetail/tablesDetail';
@@ -105,6 +107,7 @@ import { MultiFileUploadComponent } from '../components/multi-file-upload/multi-
 import { FileUploadModule } from 'ng2-file-upload';
 import { BatchesProvider } from '../providers/batches/batches';
 import { PushNotificationProvider } from '../providers/pushNotifications/pushNotifications';
+import { IonicStorageModule } from '@ionic/storage';
 
 export const firebaseConfig = {
   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
@@ -125,6 +128,8 @@ export const firebaseConfig = {
     ItemsPage,
     ItemDetailPage,
     CategoriesPage,
+    CategoriesAdminPage,
+    CategoryAdminPage,
     ModalreasonsPage,
     ModalBookingPage,
     BookingPage,
@@ -189,6 +194,10 @@ export const firebaseConfig = {
     MatCardModule,
     NgxPaginationModule,
     TooltipsModule.forRoot(),
+    IonicStorageModule.forRoot({
+      name: '__menoo',
+      driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage']
+    })
   ],
   bootstrap: [IonicApp],
   entryComponents: [
@@ -197,6 +206,8 @@ export const firebaseConfig = {
     ItemDetailPage,
     MultiFileUploadComponent,
     CategoriesPage,
+    CategoriesAdminPage,
+    CategoryAdminPage,
     TablesDetailPage,
     TablesPage,
     ModalBookingPage,
@@ -237,6 +248,7 @@ export const firebaseConfig = {
     ItemProvider,
     CategoryProvider,
     NewCategoryProvider,
+    CustomCategoryProvider,
     TableProvider,
     TableMovementsProvider,
     NotificationProvider,
@@ -245,7 +257,6 @@ export const firebaseConfig = {
     ReportProvider,
     SettingProvider,
     TaxProvider,
-    ScreenOrientation,
     StoreProvider,
     Geolocation,
     LoadingProvider,

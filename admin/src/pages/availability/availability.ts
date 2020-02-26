@@ -9,7 +9,6 @@ import { ModalreasonsPage } from '../modalreasons/modalreasons';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { ScreenOrientation } from '@ionic-native/screen-orientation'
 /*
   Generated class for the LoginPage page.
 
@@ -22,6 +21,7 @@ import { ScreenOrientation } from '@ionic-native/screen-orientation'
 })
 export class AvailabilityPage {
   resto: Store;
+  allBadges: any;
   dateMulti: string[];
   dateMultiInitial: string[];
   type: 'string'; // 'string' | 'js-date' | 'moment' | 'time' | 'object'
@@ -37,8 +37,10 @@ export class AvailabilityPage {
     public toastCtrl: ToastController, public modalCtrl: ModalController,
     public bookingProvider: BookingProvider,
     public events: Events, public loadingCtrl: LoadingController, private userProvider: UserProvider,
-    public menu: MenuController, public commonCodeProvider: CommonCodeProvider, private orientation: ScreenOrientation) {
-      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+    public menu: MenuController, public commonCodeProvider: CommonCodeProvider) {
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
     // get data from firebase
 
     this.events.subscribe("pinUnPin", value => {

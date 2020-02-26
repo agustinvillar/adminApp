@@ -8,7 +8,6 @@ import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity
 import { OrderPage } from '../order/order';
 import { TableOpening } from '../../models/tableOpening';
 import { UserProvider } from '../../providers/user/user';
-import { ScreenOrientation } from '@ionic-native/screen-orientation'
 
 /**
  * Generated class for the PreviewRestoModalPage page.
@@ -26,13 +25,16 @@ export class PendingTablesPage {
   public store: Store;
   public pendingTables: Array<TableOpeningFamily>;
   pinMenu: boolean;
+  allBadges: any;
   loader: Loading;
 
   constructor(public navCtrl: NavController,
     public storeProvider: StoreProvider, public tableMovementsProvider: TableMovementsProvider,
-    public modalCtrl: ModalController, public events: Events, public menu: MenuController,
-    public userProvider:UserProvider, private orientation: ScreenOrientation, public loadingCtrl: LoadingController) {
-      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+    public modalCtrl: ModalController, public events: Events, public menu: MenuController, public loadingCtrl: LoadingController,
+    public userProvider: UserProvider) {
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

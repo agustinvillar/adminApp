@@ -1,6 +1,5 @@
 import { ErrorLog } from './../../models/errorlog';
 import { PaymentProvider } from './../../providers/payment/payment';
-import { ScreenOrientation } from '@ionic-native/screen-orientation';
 import { Component } from '@angular/core';
 import { ModalController, NavParams, Events, MenuController, LoadingController } from 'ionic-angular';
 import { ModalOrderPage } from "../modal-order/modal-order";
@@ -20,6 +19,7 @@ import { Store } from '../../models/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import moment from 'moment';
 import { BookingProvider } from '../../providers/booking/booking';
+import { SettingProvider } from '../../providers/setting/setting';
 
 
 /*
@@ -60,6 +60,7 @@ export class OrderPage {
   badgeTa: number = 0;
   badgeTo: number = 0;
   badgeBook: number = 0;
+  allBadges: any;
   pinMenu: boolean;
   subscription: Subscription;
   store: Store;
@@ -70,8 +71,10 @@ export class OrderPage {
     public generalProvider: GeneralProvider,
     public menu: MenuController, public userProvider: UserProvider,
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
-    private screenOrientation: ScreenOrientation, public commonProvider: CommonCodeProvider, public bookingProvider: BookingProvider) {
-    this.screenOrientation.lock(this.screenOrientation.ORIENTATIONS.LANDSCAPE);
+    public commonProvider: CommonCodeProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider) {
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -153,8 +156,8 @@ export class OrderPage {
               let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss');
               let a = moment(booking.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(booking.bookingHour, 'HH:mm:ss').format('HH:mm:ss');
               let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
-              let dif = moment(ahour).diff(timenow, 'hours');
-              if (dif < 1) {
+              let dif = moment(ahour).diff(timenow, 'minutes');
+              if (dif < this.settingsProvider.getConstantBookingCancelLimit()) {
                 this.cancelTableBookOrderRefactor(value, inc, userId);
               }
               else {
@@ -165,8 +168,7 @@ export class OrderPage {
                 });
               }
             });
-          }
-          else {
+          } else {
             this.cancelTableBookOrderRefactor(value, inc, userId);
           }
         }
@@ -186,95 +188,93 @@ export class OrderPage {
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "CancTA") {
-          let today = moment(moment.now());
-          let todayday = this.commonProvider.getDayOfWeek(today.day());
-          let now = moment(moment.now(), 'YYYY-MM-DD HH:mm');
-          let startMoment;
-          let orderDate = moment(value.item.madeAt, 'YYYY-MM-DD HH:mm');
-          if (this.store.daysSchedule[todayday].open24Hours) {
-            startMoment = now;
-          } else {
-            if (this.store.daysSchedule[todayday].firstOpen) {
-              let nowFormat = moment(now).format('YYYY-MM-DD');
-              let firstopen = moment(nowFormat + " " + this.store.daysSchedule[todayday].firstOpen, 'YYYY-MM-DD HH:mm');
-              let firstcloses = moment(nowFormat + " " + this.store.daysSchedule[todayday].firstCloses, 'YYYY-MM-DD HH:mm');
-              if (firstcloses < firstopen) {
-                firstcloses.add(1, 'day');
+          swal({
+            title: 'Ingrese un motivo para la cancelación',
+            input: 'textarea',
+            allowEnterKey: false,
+            allowEscapeKey: false,
+            inputAttributes: {
+              maxLength: '100'
+            },
+            inputValidator: (value) => {
+              if (!value) {
+                return 'Debe ingresar un motivo'
               }
-              if (now > firstopen && now < firstcloses) {
+            }
+          }).then(res => {
+            if (!res.dismiss) {
+              let today = moment(moment.now());
+              let todayday = this.commonProvider.getDayOfWeek(today.day());
+              let now = moment(moment.now(), 'YYYY-MM-DD HH:mm');
+              let startMoment;
+              let orderDate = moment(value.item.madeAt, 'YYYY-MM-DD HH:mm');
+              if (this.store.daysSchedule[todayday].open24Hours) {
                 startMoment = now;
-              } else if (now < firstopen) {
-                startMoment = firstopen;
-              }
-              else if (now > firstcloses && this.store.daysSchedule[todayday].secondShift) {
-                let secondopen = moment(nowFormat + " " + this.store.daysSchedule[todayday].secondOpen, 'YYYY-MM-DD HH:mm');
-                let secondcloses = moment(nowFormat + " " + this.store.daysSchedule[todayday].secondCloses, 'YYYY-MM-DD HH:mm');
-                if (now > secondopen && now < secondcloses) {
-                  startMoment = secondopen;
-                } else {
-                  startMoment = now;
+              } else {
+                if (this.store.daysSchedule[todayday].firstOpen) {
+                  let nowFormat = moment(now).format('YYYY-MM-DD');
+                  let firstopen = moment(nowFormat + " " + this.store.daysSchedule[todayday].firstOpen, 'YYYY-MM-DD HH:mm');
+                  let firstcloses = moment(nowFormat + " " + this.store.daysSchedule[todayday].firstCloses, 'YYYY-MM-DD HH:mm');
+                  if (firstcloses < firstopen) {
+                    firstcloses.add(1, 'day');
+                  }
+                  if (now > firstopen && now < firstcloses) {
+                    startMoment = now;
+                  } else if (now < firstopen) {
+                    startMoment = firstopen;
+                  }
+                  else if (now > firstcloses && this.store.daysSchedule[todayday].secondShift) {
+                    let secondopen = moment(nowFormat + " " + this.store.daysSchedule[todayday].secondOpen, 'YYYY-MM-DD HH:mm');
+                    let secondcloses = moment(nowFormat + " " + this.store.daysSchedule[todayday].secondCloses, 'YYYY-MM-DD HH:mm');
+                    if (now > secondopen && now < secondcloses) {
+                      startMoment = secondopen;
+                    } else {
+                      startMoment = now;
+                    }
+                  }
                 }
               }
-            }
-            if (startMoment && startMoment.diff(orderDate, 'minutes') >= 0 && startMoment.diff(orderDate, 'minutes') < 10) {
-              this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
-                this.orderProvider.updateStatus(id, Enums.orderStatus.Cancelado, inc, userId);
-                this.emptyCancTA = false;
-                this.emptyPrep = value.source.children.length == 0;
-              }).catch(error => {
-                this.orderProvider.updateStatus(id, Enums.orderStatus.Pendiente, inc, userId);
-                this.generalProvider.getServerIncremental().then(time => {
-                  let errors: ErrorLog = {
-                    error: error,
-                    date: time,
-                    userId: this.store.id,
-                    page: "OrderPage",
-                    function: "init L111",
-                    module: "adminApp"
-                  };
-                  this.logProvider.addError(errors).catch(error => { console.log(error); });
-                  this.generalProvider.logErrors(errors).catch(error => { console.log(error); });
-                  this.generalProvider.sendErrorViaEmail(errors).catch(error => { console.log(error); });
+              if (startMoment && startMoment.diff(orderDate, 'minutes') >= 0 && startMoment.diff(orderDate, 'minutes') < this.settingsProvider.getConstantTakeAwayLimit()) {
+                this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
+                  this.orderProvider.updateStatusCancel(value.item.id, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant);
+                  this.emptyCancTA = false;
+                  this.emptyPrep = value.source.children.length == 0;
+                  loader.dismiss();
+                }).catch(error => {
+                  this.orderProvider.updateStatus(id, Enums.orderStatus.Pendiente, inc, userId);
+                  loader.dismiss();
                 });
-                swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolción', 'warning');
-              });
+              }
             }
-            else {
-              swal({
-                title: 'Error',
-                html: 'Solo se puede cancelar un TakeAway en los primeros 10 minutos de haberse realizado el mismo',
-                type: 'error'
-              });
+          });
+        }
+        if (this.dragulaService) {
+          this.dragulaService.destroy("dragAndDropLists");
+          this.dragulaGroup = null;
+        }
+        if (!this.dragulaGroup) {
+          this.dragulaGroup = this.dragulaService.createGroup('dragAndDropLists', {
+            revertOnSpill: true,
+            accepts: (el, target, source, sibling) => {
+              // To avoid dragging from right to left container
+              return (source.id != "Canc" && source.id != "CancTA" && source.id != "Serv" && source.id != "ServTA" && !(source.id == "Pron" && target.id == "Acept") && !(source.id == "Pron" && target.id == "CancTA") && !(source.id == "Prep" && this.emptyPrep) && !(source.id == "Pron" && this.emptyPron) && !(source.id == "Acept" && this.emptyAcept));
             }
-          }
+          });
         }
-        loader.dismiss();
-      });
-    });
-    if (this.dragulaService) {
-      this.dragulaService.destroy("dragAndDropLists");
-      this.dragulaGroup = null;
-    }
-    if (!this.dragulaGroup) {
-      this.dragulaGroup = this.dragulaService.createGroup('dragAndDropLists', {
-        revertOnSpill: true,
-        accepts: (el, target, source, sibling) => {
-          // To avoid dragging from right to left container
-          return (source.id != "Canc" && source.id != "CancTA" && source.id != "Serv" && source.id != "ServTA" && !(source.id == "Pron" && target.id == "Acept") && !(source.id == "Pron" && target.id == "CancTA") && !(source.id == "Prep" && this.emptyPrep) && !(source.id == "Pron" && this.emptyPron) && !(source.id == "Acept" && this.emptyAcept));
-        }
-      });
-    }
+        this.events.subscribe("orderTaUpdate", res => {
+          this.badgeTa = res;
+        });
+        this.events.subscribe("orderToUpdate", res => {
+          this.badgeTo = res;
+        });
+        this.events.subscribe("orderBookUpdate", res => {
+          this.badgeBook = res;
+        });
 
-    this.events.subscribe("orderTaUpdate", res => {
-      this.badgeTa = res;
-    });
-    this.events.subscribe("orderToUpdate", res => {
-      this.badgeTo = res;
-    });
-    this.events.subscribe("orderBookUpdate", res => {
-      this.badgeBook = res;
+      });
     });
   }
+
 
   cancelTableBookOrderRefactor(value, inc, userId) {
     swal({
@@ -292,8 +292,7 @@ export class OrderPage {
       }
     }).then(res => {
       if (!res.dismiss) {
-        this.orderProvider.updateCancelMotive(value.item.id, res.value, inc, userId);
-        this.orderProvider.updateStatus(value.item.id, Enums.orderStatus.Cancelado, inc, userId, res.value);
+        this.orderProvider.updateStatusCancel(value.item.id, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant);
         this.emptyCanc = false;
         this.emptyPrep = value.source.children.length == 0;
       }
@@ -362,10 +361,10 @@ export class OrderPage {
     this.emptyServTA = this.filteredOrderListServTA.length == 0;
   }
   generateSortedOrderListsTakeAway() {
-    this.subscribeToTakeAway(this.store.id, Enums.orderStatus.Pendiente).subscribe(orders => {
-      this.filteredOrderListPend = orders;
-      this.orderByTakeAwayHour(this.filteredOrderListPend);
+    this.filteredOrderListPend = this.orders.filter((order) => {
+      return (order.status == Enums.orderStatus.Pendiente && order.orderType == Enums.orderType.TakeAway);
     });
+    this.orderByTakeAwayHour(this.filteredOrderListPend);
     this.filteredOrderListPrep = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Aceptado && order.orderType == Enums.orderType.TakeAway);
     });

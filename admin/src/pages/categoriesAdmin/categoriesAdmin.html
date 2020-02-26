@@ -1,0 +1,43 @@
+<ion-header color="primary">
+  <ion-navbar color="primary">
+    <ion-row>
+     <ion-col col-5  *ngIf="!pinMenu">
+      <ion-buttons left>
+        <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
+          <ion-icon name="menu"></ion-icon>
+        </button>
+      </ion-buttons>
+     </ion-col>
+     <ion-col col-5>
+      <ion-title text-left>Mis categorías</ion-title>
+     </ion-col>
+    </ion-row> 
+  </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+<ion-grid>
+  <ion-row>
+    <ion-col 
+      *ngFor="let customCategory of customCategories"
+      col-12 col-sm-6 col-md-4 col-lg-3 
+      class="item-block" 
+      [ngStyle]="{'background-image': 'url(' + customCategory.photo + ')'}" 
+      (click)="viewCat(customCategory)"
+      (press)="showOptions(customCategory)"
+    >
+      <div class="bg">
+        <div class="align-bottom">
+          <h6 ion-text color="white">{{ customCategory.name }}</h6>
+        </div>
+      </div>
+    </ion-col>
+  </ion-row>
+</ion-grid>
+
+<ion-fab right bottom style="margin-bottom: 80px; margin-right: 23px; position: absolute;">
+  <button ion-fab color="primary" (click)="addCat()">
+    <ion-icon name="add"></ion-icon>
+  </button>
+</ion-fab>
+</ion-content>

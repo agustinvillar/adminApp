@@ -22,6 +22,7 @@ import { BehaviorSubject } from 'rxjs';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { Order } from '../../models/order';
 import { Events } from 'ionic-angular';
+import { Neighbourhoods } from '../../models/neighbourhoods';
 
 /*
   Generated class for the StoreProvider provider.
@@ -34,6 +35,7 @@ export class StoreProvider {
   private storeId: string;
   private storesCollection: AngularFirestoreCollection<Store>;
   private currentStore: Store;
+  private neighbourhoodCollection: AngularFirestoreCollection<Neighbourhoods>;
   tableSubject: BehaviorSubject<Array<Table>> = new BehaviorSubject<Array<Table>>([]);
   storeSubject: BehaviorSubject<Store> = new BehaviorSubject<Store>(null);;
   private reasonsCollection: AngularFirestoreCollection<RestoCloseReasons>;
@@ -118,6 +120,16 @@ export class StoreProvider {
       });
     });
   }
+  
+  getNeighbourhoods(){   
+   return this.afs.collection<Neighbourhoods>('cities/').snapshotChanges().map(actions => {
+    return actions.map(a => {
+      const data = a.payload.doc.data() as Neighbourhoods;
+      const id = a.payload.doc.id;
+      return {id, ...data};
+    });
+  });
+  }
 
   add(store: Store) {
     return this.generalProvider.getServerIncremental().then(time => {
@@ -142,6 +154,14 @@ export class StoreProvider {
 
   getCategories() {
     return this.currentStore.categoryStore;
+  }
+
+  getCustomCategoryById(categoryId: string) {
+    let category: CategoryStore;
+    this.currentStore.categoryStore.forEach(cat => {
+      if (cat.categoryId == categoryId && cat.customCategory) { category = cat; }
+    });
+    return category;
   }
 
   getTables() {
@@ -181,16 +201,27 @@ export class StoreProvider {
   }
 
   categoryExists(category: CategoryStore) {
-    return this.currentStore.categoryStore.find(e => e.name === category.name)
+    return this.currentStore.categoryStore.find(
+      e => e.categoryId === category.categoryId && e.customCategory == category.customCategory
+    );
+  }
+
+  updateCustomCategoryStore(category: CategoryStore) {
+    this.currentStore.categoryStore.forEach(cat => {
+      if (cat.categoryId === category.categoryId && cat.customCategory) {
+        cat = category;
+        return;
+      }
+    });
+    return this.updateCategoryStore(this.getCurrent());
   }
 
   addItem(category: CategoryStore, item: Item) {
     if (!this.categoryExists(category)) {
       this.addCategoryStore(category);
     }
-    item.categoryId = category.categoryId;
-    item.storeId = this.storeId;
-    this.itemProvider.add(item);
+    item.storeId = this.storeId;    
+    return this.itemProvider.add(item);
   }
 
 

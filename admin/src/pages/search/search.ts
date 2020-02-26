@@ -11,7 +11,6 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import moment from 'moment';
-import { ScreenOrientation } from '@ionic-native/screen-orientation'
 import { ErrorLog } from '../../models/errorlog';
 
 @Component({
@@ -34,6 +33,7 @@ export class SearchPage {
   minDateTo: Date;
   maxDateTo: Date;
   fromHours: any;
+  allBadges: any;
   toHours: any;
   pinMenu: boolean;
   store: Store;
@@ -41,8 +41,10 @@ export class SearchPage {
   constructor(public tableMovementsProvider: TableMovementsProvider,
     public events: Events, public modalCtrl: ModalController, public menu: MenuController,
     public userProvider:UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
-    public storeProvider: StoreProvider, private orientation: ScreenOrientation) {
-      orientation.lock(orientation.ORIENTATIONS.PORTRAIT);
+    public storeProvider: StoreProvider) {
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -131,26 +133,17 @@ export class SearchPage {
           this.hasResults = true;
       });
 
-    } catch (error) {
-      this.generalProvider.getServerIncremental().then(time =>{
-        let errors : ErrorLog = {
-          error: error,
-          date: time,
-          userId:this.store.id,
-          page:"SearchPage",
-          function:"search L130",
-          module:"adminApp"
-        }
-        this.logProvider.addError(
-          errors
-        )
-          this.generalProvider.logErrors(errors).then(res =>{
-              return true;
-          });
-          this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-            return true;
-          });
-        });
+    } catch (e) {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        userId: this.store.id,
+        page: "SearchPage",
+        function: "search L130",
+        module: "adminApp"
+      }
+      this.logProvider.addError(error);
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
       this.alert(error);
       this.waiting = false;
     }

@@ -29,7 +29,7 @@ export class OrderProvider {
   public ordersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject<Array<Order>>([]);
 
   constructor(public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,
-    public pushProvider:PushNotificationProvider, public generalProvider:GeneralProvider, public logProvider:LogProvider) {
+    public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider, public logProvider: LogProvider) {
 
   }
 
@@ -48,8 +48,6 @@ export class OrderProvider {
     });
   }
 
-
-
   get(id: string) {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
   }
@@ -66,40 +64,64 @@ export class OrderProvider {
       });
   }
 
-  updateStatus(order: Order, status: Enums.orderStatus, incremental, userId: string, cancelMotive?: string) {
+  updateStatus(order: Order, status: Enums.orderStatus, incremental, userId: string) {
     return this.afs.doc<Order>('orders/' + order.id).update({
       status: status,
       updatedAt: incremental,
     }).then(() => {
-      let res;
-      try{
-        if(cancelMotive){
-          res = this.textByStatus(order,status, cancelMotive);
-        }else{
-          res = this.textByStatus(order,status);
-        }
+      try {
+        let res = this.textByStatus(order, status);
         this.pushProvider.sendPush(res.title, res.text, userId);
-        this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
-      }catch(error){
-        this.generalProvider.getServerIncremental().then(time =>{
-          let errors : ErrorLog = {
+        this.customerNotificationProvider.notifyCustomerOrder(userId, status);
+      } catch (error) {
+        this.generalProvider.getServerIncremental().then(time => {
+          let errors: ErrorLog = {
             error: error,
             date: time,
-            userId:this.store.id,
-            page:"SearchPage",
-            function:"search L130",
-            module:"adminApp"
+            userId: this.store.id,
+            page: "SearchPage",
+            function: "search L130",
+            module: "adminApp"
           }
           this.logProvider.addError(
             errors
           )
-            this.generalProvider.logErrors(errors).then(res =>{
-                return true;
-            });
-            this.generalProvider.sendErrorViaEmail(errors).then(res =>{
-              return true;
-            });
+          this.logProvider.logErrors(errors);
+          this.logProvider.sendErrorViaEmail(errors);
+        });
+      }
+    });
+  }
+
+  updateStatusCancel(order: Order, status: Enums.orderStatus, incremental, userId: string, cancelMotive: string, cancelSource: Enums.cancelSource) {
+    return this.afs.doc<Order>('orders/' + order.id).update({
+      status: status,
+      updatedAt: incremental,
+      cancelMotive: cancelMotive,
+      cancelSource: cancelSource,
+    }).then(() => {
+      if (cancelMotive != null) {
+        try {
+          let res = this.textByStatus(order, status);
+          this.pushProvider.sendPush(res.title, res.text, userId);
+          this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
+        } catch (error) {
+          this.generalProvider.getServerIncremental().then(time => {
+            let errors: ErrorLog = {
+              error: error,
+              date: time,
+              userId: this.store.id,
+              page: "SearchPage",
+              function: "search L130",
+              module: "adminApp"
+            }
+            this.logProvider.addError(
+              errors
+            )
+            this.logProvider.logErrors(errors);
+            this.logProvider.sendErrorViaEmail(errors);
           });
+        }
       }
     });
   }
@@ -169,13 +191,6 @@ export class OrderProvider {
       });
     });
   }
-
-  updateCancelMotive(orderId: string, cancelMotive, incremental, userId: string) {
-    return this.afs.collection<Order>('orders/').doc(orderId).update({
-      cancelMotive: cancelMotive,
-      updatedAt: incremental,
-    })
-  }
   ngOnDestroy() {
     this.orderSubscription.unsubscribe();
   }
@@ -197,39 +212,39 @@ export class OrderProvider {
     });
   }
 
-  textByStatus(order:Order, status: Enums.orderStatus, cancelMotive?){
-    let text; 
-    let qty; 
+  textByStatus(order: Order, status: Enums.orderStatus, cancelMotive?) {
+    let text;
+    let qty;
     let moreItems;
     let title;
-    if(order.items && order.items.length>0){
+    if (order.items && order.items.length > 0) {
       qty = order.items[0].quantity;
-      text =  "Su orden de ";
-      moreItems =  order.items.length;
-      if(qty>1){
-        text+= qty+"x "
+      text = "Su orden de ";
+      moreItems = order.items.length;
+      if (qty > 1) {
+        text += qty + "x "
       }
-      text+= order.items[0].name;
-      if(moreItems>1){
-        text+= " y "+moreItems+ " items más";
+      text += order.items[0].name;
+      if (moreItems > 1) {
+        text += " y " + moreItems + " items más";
       }
-      if(status == Enums.orderStatus.Aceptado){
+      if (status == Enums.orderStatus.Aceptado) {
         title = "Orden aceptada!"
-        text+= " ha sido aceptada por el restaurante";
-      }else if(status == Enums.orderStatus.Preparando){
+        text += " ha sido aceptada por el restaurante";
+      } else if (status == Enums.orderStatus.Preparando) {
         title = "Orden en preparación!"
-        text+= " está siendo preparada por el restaurante";
-      }else if(status == Enums.orderStatus.Pronto){
+        text += " está siendo preparada por el restaurante";
+      } else if (status == Enums.orderStatus.Pronto) {
         title = "Take Away listo para retirar!"
-        text+= " está pronta!";
-      }else if(status == Enums.orderStatus.Cancelado){
+        text += " está pronta!";
+      } else if (status == Enums.orderStatus.Cancelado) {
         title = "Su orden fue cancelada"
-        text+= " fue cancelada por el restaurante.";
-        if(cancelMotive){
-          text+= " El motivo es: "+cancelMotive;
+        text += " fue cancelada por el restaurante.";
+        if (cancelMotive) {
+          text += " El motivo es: " + cancelMotive;
         }
       }
-      return {title:title, text:text};
+      return { title: title, text: text };
     }
     throw "No hay items"
   }
