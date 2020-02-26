@@ -286,6 +286,9 @@ export class CommonCodeProvider {
             if (!day.secondCloses) {
               throw 'El segundo horario de cierre del ' + day.name + ' no es valido';
             }
+            if(day.firstCloses > day.secondOpen){
+              throw 'Su segundo horario del ' + day.name + ' corresponde al dia siguiente, por favor carguelo en el siguiente dia';
+            }
             if (day.secondCloses == day.secondOpen) {
               throw 'El segundo horario  de cierre del ' + day.name + ' no puede ser igual al horario de apertura';
             }
