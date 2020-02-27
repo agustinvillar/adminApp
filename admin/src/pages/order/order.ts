@@ -156,7 +156,6 @@ export class OrderPage {
               let a = moment(booking.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(booking.bookingHour, 'HH:mm:ss').format('HH:mm:ss');
               let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
               let dif = moment(ahour).diff(timenow, 'minutes');
-              debugger;
               if (dif > Number(this.settingsProvider.getConstantBookingCancelLimit())) {
                 this.cancelTableBookOrderRefactor(value, inc, userId);
                 loader.dismiss();
