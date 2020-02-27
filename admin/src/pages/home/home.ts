@@ -5,7 +5,6 @@ import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { Events } from 'ionic-angular';
 import { Events, ModalController, NavController } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
 import { ModalPaymentsinfoPage } from '../modal-paymentsinfo/modal-paymentsinfo';

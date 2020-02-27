@@ -1,6 +1,6 @@
 export class Payment {
     PaymentId: number;
-    PaymentId_Mp: number;
+    PaymentdId_Mp: number;
     TransactionAmount: number;
     StoreId: string;
     CustomerEmail: string;
@@ -13,4 +13,5 @@ export class Payment {
     StatusFriendly: string;
     TypeFriendly: string;
     PaymentTypeFriendly: string;
+    Service: number;
 }
