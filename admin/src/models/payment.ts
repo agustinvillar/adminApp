@@ -13,4 +13,5 @@ export class Payment {
     StatusFriendly: string;
     TypeFriendly: string;
     PaymentTypeFriendly: string;
+    Service: number;
 }
