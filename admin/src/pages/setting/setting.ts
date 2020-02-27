@@ -159,6 +159,7 @@ export class SettingPage {
       disableBookings: new FormControl(this.restaurant.disableBookings),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
+      comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
     });
     this.toggleCutlery();
     this.initAcceptedCards();
@@ -290,6 +291,9 @@ export class SettingPage {
         this.restaurant.tableOfTwoQty = null;
         this.restaurant.tableOfFourQty = null;
       }
+      if(this.isSuper){
+        this.restaurant.comissionPercentage = controls.comissionPercentage.value;
+      }
       if(this.restaurant.isResto){
         this.restaurant.cutlery = controls.cutlery.value;
         this.restaurant.culteryPrice = controls.cutleryPrice.value;
@@ -364,6 +368,8 @@ export class SettingPage {
       throw 'Servicios no son válidos';
     else if (!controls.printHostNumber.valid)
       throw 'Ingrese un numero de impresion correcto';
+    else if (this.isSuper && !this.restaurant.comissionPercentage)
+      throw 'Ingrese un porcentaje de comisión';
   }
   preview() {
     let resto = this.restaurant;

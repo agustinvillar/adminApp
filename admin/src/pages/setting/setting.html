@@ -247,6 +247,10 @@
                 <ion-option>Prex</ion-option>
               </ion-select>
             </ion-item>
+            <ion-item *ngIf="isSuper">
+              <ion-label floating>Porcentaje de Comisión</ion-label>
+              <ion-input type="number" formControlName="comissionPercentage" oninput="this.value = Math.abs(this.value)"></ion-input>
+            </ion-item>
             <ion-item>
               <ion-label floating>Servicios Brindados</ion-label>
               <ion-select formControlName="services" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">

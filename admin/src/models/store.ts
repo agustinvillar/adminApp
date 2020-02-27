@@ -27,6 +27,7 @@ export class Store {
   disableBookings?: boolean;
   photo?: string;
   bookingQty?: any;
+  comissionPercentage?: number;
   stay?: number;
   photos?: string[];
   phone?: string;
