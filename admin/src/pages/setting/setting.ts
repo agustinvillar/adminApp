@@ -47,6 +47,7 @@ export class SettingPage {
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
   pinMenu: boolean;
+  comPer: any;
   allBadges: any;
   uploadForm: FormGroup;
   store: Store;
@@ -265,6 +266,7 @@ export class SettingPage {
 
   validateForm() {
     let controls = this.settingsForm.controls;
+    console.log('aver', controls.comissionPercentage.value);
     this.checkDays();
 
     if (controls.isTakeAway.value && !controls.takeAwayMargin.value)
@@ -368,7 +370,7 @@ export class SettingPage {
       throw 'Servicios no son válidos';
     else if (!controls.printHostNumber.valid)
       throw 'Ingrese un numero de impresion correcto';
-    else if (this.isSuper && !this.restaurant.comissionPercentage)
+    else if (this.isSuper && controls.comissionPercentage.value == undefined)
       throw 'Ingrese un porcentaje de comisión';
   }
   preview() {
