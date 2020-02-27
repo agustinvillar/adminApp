@@ -68,7 +68,6 @@ export class ItemProvider {
 
   add(item: Item) {
     item.storeId = this.storeId;
-    console.log("ItemProvider, el categoryId es: ", item.categoryId);
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
     return this.itemCollection.add(item);
@@ -84,6 +83,10 @@ export class ItemProvider {
   updateWithoutTime(id, item:Item){
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
+    return this.afs.doc('items/' + id).update(item);
+  }
+
+  updateCategory(id, item:Item){
     return this.afs.doc('items/' + id).update(item);
   }
 
@@ -116,8 +119,21 @@ export class ItemProvider {
   }
 
   findByCategory(catId,storeId) {
-    console.log("el ´param que llega ", catId);
     return this.afs.collection<Item>('items', ref => ref.where('categoryId', '==', catId)
+      .where('storeId', '==', storeId))
+      .snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Item;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
+
+  findByCustomCategory(catId,storeId) {
+    return this.afs.collection<Item>('items', ref => 
+      ref.where('categoryId', '==', catId)
+      .where('customCategory', '==', true)
       .where('storeId', '==', storeId))
       .snapshotChanges().map(actions => {
       return actions.map(a => {
