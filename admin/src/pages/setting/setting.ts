@@ -266,7 +266,6 @@ export class SettingPage {
 
   validateForm() {
     let controls = this.settingsForm.controls;
-    console.log('aver', controls.comissionPercentage.value);
     this.checkDays();
 
     if (controls.isTakeAway.value && !controls.takeAwayMargin.value)
@@ -343,7 +342,7 @@ export class SettingPage {
     else if (!controls.city.valid)
       throw 'Ciudad no es válida';
     else if (!controls.phone.valid)
-      throw 'Telefono no es válido';
+      throw 'Teléfono no es válido';
     else if (!controls.speciality.valid)
       throw 'Especialidades no son válidas';
     else if (!controls.costPerPerson.valid)
@@ -357,7 +356,7 @@ export class SettingPage {
     else if (!controls.cutleryPrice.valid)
       throw 'Precio de cubiertos no es válido';
     else if (!controls.payMethods.valid)
-      throw 'Metodos de pago no son válidos';
+      throw 'Métodos de pago no son válidos';
     else if (!controls.acceptedCards.valid)
       throw 'Tarjetas Aceptadas no son válidas';
     else if (!controls.publicInPlace.valid)
@@ -369,7 +368,7 @@ export class SettingPage {
     else if (!controls.services.valid)
       throw 'Servicios no son válidos';
     else if (!controls.printHostNumber.valid)
-      throw 'Ingrese un numero de impresion correcto';
+      throw 'Ingrese un número de impresión correcto';
     else if (this.isSuper && controls.comissionPercentage.value == undefined)
       throw 'Ingrese un porcentaje de comisión';
   }
@@ -423,7 +422,6 @@ export class SettingPage {
       this.errorSwal("La dirección no es válida");
       return;
     }
-    // let impactCalendar = this.bookingProvider.checkChangedCalendar(this.prevResto, this.restaurant);
     let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevResto, this.restaurant);
     if (impactTimeTable) {
       Swal({
@@ -534,18 +532,18 @@ export class SettingPage {
       throw "Las cantidades generales de mesas disponibles para reserva no pueden ser ambas 0";
     }
     if (!this.restaurant.daysSchedule) {
-      throw "Debe elegir al menos un dia de apertura para el restaurante.";
+      throw "Debe elegir al menos un día de apertura para el restaurante.";
     }
     if (controls.isResto.value && !controls.disableBookings.value) {
       for (let day of this.restaurant.daysSchedule) {
         if (!controls.tableOfTwoQty.value && !day.tableOfTwoQty) {
-          throw "No especifico una cantidad de mesas de 2 para el dia " + day.name + " puede solucionarlo llenando el campo para dicho dia, o especificando una cantidad generica que se usara cuando no haya cantidad especifica";
+          throw "No especificó una cantidad de mesas de 2 para el día " + day.name + " puede solucionarlo llenando el campo para dicho día, o especificando una cantidad generica que se usará cuando no haya cantidad especifica";
         }
         if (!controls.tableOfFourQty.value && !day.tableOfFourQty) {
-          throw "No especifico una cantidad de mesas de 4 para el dia " + day.name + " puede solucionarlo llenando el campo para dicho dia, o especificando una cantidad generica que se usara cuando no haya cantidad especifica";
+          throw "No especificó una cantidad de mesas de 4 para el día " + day.name + " puede solucionarlo llenando el campo para dicho día, o especificando una cantidad generica que se usará cuando no haya cantidad especifica";
         }
         if (day.tableOfTwoQty && day.tableOfTwoQty == 0 && day.tableOfFourQty && day.tableOfFourQty == 0) {
-          throw "No puede dejar en 0 ambas cantidades de mesas para el dia " + day.name + " si no desea reservar mesas para ese dia, por favor marque el boton de deshabilitar la reserva en dicho dia";
+          throw "No puede dejar en 0 ambas cantidades de mesas para el día " + day.name + " si no desea reservar mesas para ese día, por favor marque el boton de deshabilitar la reserva en dicho día";
         }
       }
       this.commonCodeProvider.validateBookingHours(this.restaurant);
@@ -675,7 +673,7 @@ export class SettingPage {
     Swal({
       type: 'info',
       title: 'Margen de Take Away',
-      html: 'El margen de entrega de Take Away se refiere al tiempo minimo necesario (en minutos) que el restaurante necesita para entregar un pedido. De forma que los clientes no puedan concretar una entrega antes de que haya pasado dicho tiempo' +
+      html: 'El margen de entrega de Take Away se refiere al tiempo mínimo necesario (en minutos) que el restaurante necesita para entregar un pedido. De forma que los clientes no puedan concretar una entrega antes de que haya pasado dicho tiempo' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,
@@ -690,7 +688,7 @@ export class SettingPage {
     Swal({
       type: 'info',
       title: 'Reservas',
-      html: 'Por defecto el sistema permitira a los usuarios efectuar reservas para los horarios y dias especificados previamente en la seccion Horarios. Tambien usara los cupos genericos especificados en esta seccion. Si desea configurar un horario o cupos diferentes para dias dados de la semana por favor especifiquelo usando el boton de ajustar horarios. Tenga en cuenta que los dias de apertura estan determinados por la seccion de horarios y no se puede aceptar reservas en un dia marcado como cerrado' +
+      html: 'Por defecto el sistema permitira a los usuarios efectuar reservas para los horarios y días especificados previamente en la seccion Horarios. También usará los cupos genericos especificados en esta sección. Si desea configurar un horario o cupos diferentes para días dados de la semana por favor especifiquelo usando el boton de ajustar horarios. Tenga en cuenta que los días de apertura están determinados por la sección de horarios y no se puede aceptar reservas en un día marcado como cerrado' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,
