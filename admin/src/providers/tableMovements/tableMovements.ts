@@ -20,12 +20,13 @@ export class TableMovementsProvider {
   private tableOpeningFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
   private tableOpeningFamilyArray: Array<TableOpeningFamily>;
   public tableSubject: BehaviorSubject<Array<TableOpeningFamily>> = new BehaviorSubject<Array<TableOpeningFamily>>([]);
+  public tableOpeningSubject: BehaviorSubject<Array<TableOpening>> = new BehaviorSubject<Array<TableOpening>>([]);
   private index: number;
   private firstLoad: boolean = true;
 
 
   constructor(public afs: AngularFirestore, public orderProvider: OrderProvider,
-    public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public soundsProvider:SoundsProvider) {
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public soundsProvider: SoundsProvider) {
     this.tableOpeningCollection = [];
 
   }
@@ -39,10 +40,15 @@ export class TableMovementsProvider {
         .orderBy('updatedAt', 'desc')).valueChanges().subscribe(res => {
           this.tableOpeningFamilyArray = res;
           this.tableSubject.next(this.tableOpeningFamilyArray);
-          if(!this.firstLoad){
+          if (!this.firstLoad) {
             this.soundsProvider.playTableSound();
           }
           this.firstLoad = false;
+        });
+    this.afs.collection<TableOpening>('tableOpenings',
+      ref => ref.where('storeId', '==', this.storeId)
+        .where('closed', '==', false)).valueChanges().subscribe(res => {
+          this.tableOpeningSubject.next(res);
         });
   }
 
@@ -107,7 +113,31 @@ export class TableMovementsProvider {
     });
   }
 
+  getTableOpeningFamilyById(id) {
+    return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + id).valueChanges();
+  }
 
+  setTableOpeningCashConfirmed(tableOpening: TableOpening, batch) {
+    let docRef = this.afs.collection('tableOpenings').doc(tableOpening.id);
+    batch.update(docRef.ref, {
+      cashPaymentConfirmed: true,
+      confirmationCash: false
+    });
+  }
+  setTableOpeningFamilyCashConfirmed(tableOpeningFam: TableOpeningFamily, batch) {
+    let docRef = this.afs.collection('tableOpeningFamily').doc(tableOpeningFam.id);
+    batch.update(docRef.ref, {
+      confirmationCash: false
+    });
+  }
+
+  setTableFamilyReceipt(tableOpeningFam: TableOpeningFamily, batch) {
+    let docRef = this.afs.collection('tableOpeningFamily').doc(tableOpeningFam.id);
+    batch.update(docRef.ref, {
+      confirmationReceipt: false,
+      receiptNumber: tableOpeningFam.receiptNumber
+    });
+  }
 
   getTableMovements() {
     return this.tableOpeningCollection;

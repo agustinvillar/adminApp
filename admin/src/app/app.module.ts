@@ -108,6 +108,7 @@ import { FileUploadModule } from 'ng2-file-upload';
 import { BatchesProvider } from '../providers/batches/batches';
 import { PushNotificationProvider } from '../providers/pushNotifications/pushNotifications';
 import { IonicStorageModule } from '@ionic/storage';
+import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
 
 export const firebaseConfig = {
   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
@@ -160,7 +161,8 @@ export const firebaseConfig = {
     PendingTablesPage,
     RefundsPage,
     ModalTimePage,
-    BlacklistModal
+    BlacklistModal,
+    ModalFamilyConfirmationPage
     /* import pages */
   ],
   imports: [
@@ -237,7 +239,8 @@ export const firebaseConfig = {
     PendingTablesPage,
     RefundsPage,
     ModalTimePage,
-    BlacklistModal
+    BlacklistModal,
+    ModalFamilyConfirmationPage
     /* import pages */
   ],
   providers: [

@@ -24,4 +24,7 @@ export class TableOpeningFamily {
     activityLog?:Array<ActivityLog>;
     pending?:boolean;
     morose?:boolean;
+    confirmationCash?:boolean;
+    confirmationReceipt?:boolean;
+    receiptNumber?:string;
 }
