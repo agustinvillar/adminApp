@@ -267,7 +267,6 @@ export class SettingPage {
   validateForm() {
     let controls = this.settingsForm.controls;
     this.checkDays();
-
     if (controls.isTakeAway.value && !controls.takeAwayMargin.value)
       throw 'Ingrese tiempo mínimo para preparar un Take Away.';
     if (controls.isResto.value && (!controls.openTableMargin.value || controls.openTableMargin.value == 0))
@@ -276,7 +275,6 @@ export class SettingPage {
       throw 'Ingrese costo por persona.';
       if (controls.isResto.value && (controls.cutlery.value) && !controls.cutleryPrice.value)
       throw 'Ingrese costo por cubiertos.';
-
     if (this.settingsForm.valid) {
       this.restaurant.name = controls.name.value;
       this.restaurant.city = controls.city.value;
@@ -331,8 +329,8 @@ export class SettingPage {
       this.restaurant.allowPrinting = controls.allowPrinting.value;
       this.restaurant.services = controls.services.value;
       this.restaurant.printHostNumber = controls.printHostNumber.value;
-     
     }
+
     else if (!controls.name.valid)
       throw 'Nombre no es válido';
     else if (!controls.address.valid)
@@ -527,7 +525,10 @@ export class SettingPage {
 
   checkDays() {
     let controls = this.settingsForm.controls;
-    let bothZero = controls.tableOfFourQty.value == 0 && controls.tableOfTwoQty.value == 0;
+    let bothZero
+    if( controls.tableOfTwoQty.value && controls.tableOfFourQty.value){
+      bothZero = controls.tableOfFourQty.value == 0 && controls.tableOfTwoQty.value == 0;
+    }
     if (bothZero) {
       throw "Las cantidades generales de mesas disponibles para reserva no pueden ser ambas 0";
     }

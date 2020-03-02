@@ -193,7 +193,7 @@ export class CommonCodeProvider {
       }
       return copy;
     }
-    throw new Error("Unable to copy obj! Its type isn't supported.");
+    throw new Error("Tipo no soportado; no se puede realizar la copia.");
   }
 
   validateBookingHours(restaurant:Store) {
@@ -205,10 +205,10 @@ export class CommonCodeProvider {
       if (day.open && !day.disableBookings) {
         if (day.bookingMinTime || day.bookingMaxTime) {
           if (!day.bookingMinTime || !day.bookingMaxTime) {
-            throw 'Debe completar todos los campos o dejarlos vacios.';
+            throw 'Debe completar todos los campos o dejarlos vacíos.';
           }
           if(!bookTwo && !day.tableOfTwoQty && !bookFour && !day.tableOfFourQty){
-            throw 'Si deja los cupos de mesas genericos vacios, debe especificarlos para el dia '+day.name;
+            throw 'Si deja los cupos de mesas genericos vacíos, debe especificarlos para el día '+day.name;
           }
           let now = moment().format('YYYY-MM-DD');
           let valueMin = moment(now + ' ' + day.bookingMinTime, 'YYYY-MM-DD HH:mm');
@@ -229,21 +229,21 @@ export class CommonCodeProvider {
               secondCloses.add(1, 'days');
             }
             if ((valueMin < firstOpen && valueMin < secondOpen) || (valueMax > secondCloses && valueMax > firstCloses)) {
-              throw 'El horario minimo de reserva debe estar comprendido en alguno de los dos horarios especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses + " o " + day.secondOpen + " y " + day.secondCloses;
+              throw 'El horario mínimo de reserva debe estar comprendido en alguno de los dos horarios especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses + " o " + day.secondOpen + " y " + day.secondCloses;
             }
           } else if (!day.open24Hours) {
             if (valueMin < firstOpen || valueMax > firstCloses) {
-              throw 'El horario minimo de reserva debe estar comprendido en alguno de los dos horarios especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses;
+              throw 'El horario mínimo de reserva debe estar comprendido en alguno de los dos horarios especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses;
             }
           }
           if (day.bookingMinTime == day.bookingMaxTime) {
             throw 'Los horarios de reserva para el ' + day.name + ' no pueden ser iguales';
           }
           if (!restaurant.stay) {
-            throw 'Debe marcar una estadia promedio en mesa antes de poder definir horarios';
+            throw 'Debe marcar una estadía promedio en mesa antes de poder definir horarios';
           }
           if (Math.abs(moment(day.bookingMinTime, 'HH:mm').diff(moment(day.bookingMaxTime, 'HH:mm'), 'minutes')) < restaurant.stay) {
-            throw 'La diferencia entre los horarios para el ' + day.name + ' tiene que ser mayor a la estadia promedio en mesa';
+            throw 'La diferencia entre los horarios para el ' + day.name + ' tiene que ser mayor a la estadía promedio en mesa';
           }
         }
       }
@@ -278,13 +278,16 @@ export class CommonCodeProvider {
           let firstCloses = moment(now + ' ' + day.firstCloses, 'YYYY-MM-DD HH:mm');
           if (day.secondShift) {
             if ((!day.secondOpen || !day.secondCloses)) {
-              throw 'Marco un segundo horario para el ' + day.name + ' pero no completo sus horarios';
+              throw 'Marcó un segundo horario para el ' + day.name + ' pero no completó sus horarios';
             }
             if (!day.secondOpen) {
-              throw 'El segundo horario de apertura del ' + day.name + ' no es valido';
+              throw 'El segundo horario de apertura del ' + day.name + ' no es válido';
             }
             if (!day.secondCloses) {
-              throw 'El segundo horario de cierre del ' + day.name + ' no es valido';
+              throw 'El segundo horario de cierre del ' + day.name + ' no es válido';
+            }
+            if(day.firstCloses > day.secondOpen){
+              throw 'Su segundo horario del ' + day.name + ' corresponde al dia siguiente, por favor carguelo en el siguiente día';
             }
             if (day.secondCloses == day.secondOpen) {
               throw 'El segundo horario  de cierre del ' + day.name + ' no puede ser igual al horario de apertura';
@@ -333,7 +336,7 @@ export class CommonCodeProvider {
       }
     }
     if (!flag) {
-      throw 'Debe marcar algun dia como abierto';
+      throw 'Debe marcar algun día como abierto';
     }
   }
 
