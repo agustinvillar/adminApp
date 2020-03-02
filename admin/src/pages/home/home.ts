@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { ReportProvider } from "../../providers/report/report";
 import { Order } from "../../models/order";
 import moment from 'moment';
-import { Events, ModalController } from 'ionic-angular';
+import { Events, ModalController, Nav } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
 import { ModalPaymentsinfoPage } from '../modal-paymentsinfo/modal-paymentsinfo';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -44,7 +44,7 @@ export class HomePage {
   pinMenu: boolean;
 
   constructor(public reportProvider: ReportProvider, private modalCtrl : ModalController,
-     public events: Events, public userProvider: UserProvider,private generalProvider : GeneralProvider, private loading : LoadingProvider) {
+     public events: Events, private nav : Nav, public userProvider: UserProvider,private generalProvider : GeneralProvider, private loading : LoadingProvider) {
       this.generalProvider.getFinanceDataGraphics().then(graphics => {
        let modal = modalCtrl.create
         // this.graphicData = graphics;
@@ -141,11 +141,7 @@ export class HomePage {
   }
 
   LisOfPaymentsPage(){
-
-    let modal = this.modalCtrl.create(ModalPaymentsinfoPage)
-    modal.present().then(() => {
-      this.loading.dismiss();
-    });
+    this.nav.push(ModalPaymentsinfoPage)
   }
 
 
