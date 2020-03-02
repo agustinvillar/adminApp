@@ -109,6 +109,7 @@ import { BatchesProvider } from '../providers/batches/batches';
 import { PushNotificationProvider } from '../providers/pushNotifications/pushNotifications';
 import { IonicStorageModule } from '@ionic/storage';
 import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
+import { ModalPaymentsinfoPage } from '../pages/modal-paymentsinfo/modal-paymentsinfo';
 
 export const firebaseConfig = {
   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
@@ -162,7 +163,8 @@ export const firebaseConfig = {
     RefundsPage,
     ModalTimePage,
     BlacklistModal,
-    ModalFamilyConfirmationPage
+    ModalFamilyConfirmationPage,
+    ModalPaymentsinfoPage
     /* import pages */
   ],
   imports: [
@@ -240,7 +242,8 @@ export const firebaseConfig = {
     RefundsPage,
     ModalTimePage,
     BlacklistModal,
-    ModalFamilyConfirmationPage
+    ModalFamilyConfirmationPage,
+    ModalPaymentsinfoPage
     /* import pages */
   ],
   providers: [

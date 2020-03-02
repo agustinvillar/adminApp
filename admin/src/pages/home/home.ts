@@ -2,8 +2,11 @@ import { Component } from '@angular/core';
 import { ReportProvider } from "../../providers/report/report";
 import { Order } from "../../models/order";
 import moment from 'moment';
-import { Events } from 'ionic-angular';
+import { Events, ModalController } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
+import { ModalPaymentsinfoPage } from '../modal-paymentsinfo/modal-paymentsinfo';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 export enum GRAPH_TYPE {
   ORDERS, MONEY
@@ -40,7 +43,16 @@ export class HomePage {
   total: number;
   pinMenu: boolean;
 
-  constructor(public reportProvider: ReportProvider, public events: Events, public userProvider: UserProvider) {
+  constructor(public reportProvider: ReportProvider, private modalCtrl : ModalController,
+     public events: Events, public userProvider: UserProvider,private generalProvider : GeneralProvider, private loading : LoadingProvider) {
+      this.generalProvider.getFinanceDataGraphics().then(graphics => {
+       let modal = modalCtrl.create
+        // this.graphicData = graphics;
+        console.log('SDFSDFSFSFSDFFAAAAAA7FAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASDFSDF', graphics );
+      }).catch(ex => {
+        debugger;
+        console.log(ex)
+      })
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -69,6 +81,9 @@ export class HomePage {
     this.scaleOfYear();
     this.refreshChart();
   }
+
+
+
   refreshChart() {
     var localLocale = moment(moment(), 'YYYY-MM-DD HH:mm');
     moment.locale('es');
@@ -124,6 +139,17 @@ export class HomePage {
     }
     return data;
   }
+
+  LisOfPaymentsPage(){
+
+    let modal = this.modalCtrl.create(ModalPaymentsinfoPage)
+    modal.present().then(() => {
+      this.loading.dismiss();
+    });
+  }
+
+
+
   getDataForMonth(type: GRAPH_TYPE, days: number): number[] {
     let data: number[] = [];
 
