@@ -16,6 +16,10 @@ import { LogProvider } from '../../providers/log/log';
 import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import moment from 'moment';
+import { BookingProvider } from '../../providers/booking/booking';
+import { SettingProvider } from '../../providers/setting/setting';
 
 
 /*
@@ -63,11 +67,12 @@ export class OrderPage {
 
   constructor(public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events, 
+    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,
     public generalProvider: GeneralProvider,
     public menu: MenuController, public userProvider: UserProvider,
-    private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider) {
-    this.events.subscribe('badges', (allbadges)=>{
+    private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
+    public commonProvider: CommonCodeProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider) {
+    this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
     this.pinMenu = this.userProvider.getPinUnPin();
@@ -107,7 +112,6 @@ export class OrderPage {
     }
     this.subscription = null;
   }
-
   init() {
     let noti = this.notificationBadgesProvider.getNotificationBadges();
     this.badgeBook = noti.orderBook;
@@ -145,26 +149,31 @@ export class OrderPage {
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "Canc") {
-          swal({
-            title: 'Ingrese un motivo para la cancelación',
-            input: 'textarea',
-            allowEnterKey: false,
-            allowEscapeKey: false,
-            inputAttributes: {
-              maxLength: '100'
-            },
-            inputValidator: (value) => {
-              if (!value) {
-                return 'Debe ingresar un motivo'
+          if (value.item.orderType == Enums.orderType.Reserva) {
+            this.bookingProvider.getBookingById(value.item.bookingId).take(1).subscribe(book => {
+              let booking: any = book
+              let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss');
+              let a = moment(booking.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(booking.bookingHour, 'HH:mm:ss').format('HH:mm:ss');
+              let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
+              let dif = moment(ahour).diff(timenow, 'minutes');
+              if (dif > Number(this.settingsProvider.getConstantBookingCancelLimit())) {
+                this.cancelTableBookOrderRefactor(value, inc, userId);
+                loader.dismiss();
               }
-            }
-          }).then(res => {
-            if (!res.dismiss) {
-              this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value,Enums.cancelSource.restaurant);
-              this.emptyCanc = false;
-              this.emptyPrep = value.source.children.length == 0;
-            }
-          })
+              else {
+                swal({
+                  title: 'Error',
+                  html: 'Solo se puede cancelar la orden de una reserva hasta ' + this.settingsProvider.getConstantBookingCancelLimit() + ' minutos antes de la misma',
+                  type: 'error'
+                });
+                this.revertOnSource(value, inc, userId);
+                loader.dismiss();
+              }
+            });
+          } else {
+            this.cancelTableBookOrderRefactor(value, inc, userId);
+            loader.dismiss();
+          }
         }
         if (value.target.id == "Pron") {
           this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId);
@@ -182,54 +191,83 @@ export class OrderPage {
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "CancTA") {
-          swal({
-            title: 'Ingrese un motivo para la cancelación',
-            input: 'textarea',
-            allowEnterKey: false,
-            allowEscapeKey: false,
-            inputAttributes: {
-              maxLength: '100'
-            },
-            inputValidator: (value) => {
-              if (!value) {
-                return 'Debe ingresar un motivo'
+          let today = moment(moment.now());
+          let todayday = this.commonProvider.getDayOfWeek(today.day());
+          let now = moment(moment(), 'YYYY-MM-DD HH:mm');
+          let startMoment;
+          let orderDate = moment(value.item.madeAt, 'YYYY-MM-DD HH:mm');
+          if (this.store.daysSchedule[todayday].open24Hours) {
+            startMoment = now;
+          } else {
+            if (this.store.daysSchedule[todayday].firstOpen) {
+              let nowFormat = moment(now).format('YYYY-MM-DD');
+              let firstopen = moment(nowFormat + " " + this.store.daysSchedule[todayday].firstOpen, 'YYYY-MM-DD HH:mm');
+              let firstcloses = moment(nowFormat + " " + this.store.daysSchedule[todayday].firstCloses, 'YYYY-MM-DD HH:mm');
+              if (firstcloses < firstopen) {
+                firstcloses.add(1, 'day');
+              }
+              if (now > firstopen && now < firstcloses) {
+                startMoment = now;
+              } else if (now < firstopen) {
+                startMoment = firstopen;
+              }
+              else if (now > firstcloses && this.store.daysSchedule[todayday].secondShift) {
+                let secondopen = moment(nowFormat + " " + this.store.daysSchedule[todayday].secondOpen, 'YYYY-MM-DD HH:mm');
+                let secondcloses = moment(nowFormat + " " + this.store.daysSchedule[todayday].secondCloses, 'YYYY-MM-DD HH:mm');
+                if (now > secondopen && now < secondcloses) {
+                  startMoment = secondopen;
+                } else {
+                  startMoment = now;
+                }
               }
             }
-          }).then(motive => {
-            if (!motive.dismiss) {
-              this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
-                this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId,motive.value,Enums.cancelSource.restaurant);
-                this.emptyCancTA = false;
-                this.emptyPrep = value.source.children.length == 0;
-              }).catch(error => {
-                this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pendiente, inc, userId);
-                this.generalProvider.getServerIncremental().then(time => {
-                  let errors: ErrorLog = {
-                    error: error,
-                    date: time,
-                    userId: this.store.id,
-                    page: "OrderPage",
-                    function: "init L111",
-                    module: "adminApp"
-                  };
-                  this.logProvider.addError(errors).catch(error => { console.log(error); });
-                  this.logProvider.logErrors(errors);
-                  this.logProvider.sendErrorViaEmail(errors);
+          }
+          if (startMoment.diff(orderDate, 'minutes') < this.settingsProvider.getConstantTakeAwayLimit()) {
+            swal({
+              title: 'Ingrese motivo de cancelación',
+              input: 'textarea',
+              allowEnterKey: false,
+              allowEscapeKey: false,
+              inputAttributes: {
+                maxLength: '100'
+              },
+              inputValidator: (value) => {
+                if (!value) {
+                  return 'Debe ingresar un motivo'
+                }
+              }
+            }).then(motive => {
+              if (!motive.dismiss) {
+                this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
+                  this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, motive.value, Enums.cancelSource.restaurant);
+                  this.emptyCancTA = false;
+                  this.emptyPrep = value.source.children.length == 0;
+                }).catch(error => {
+                  this.revertOnSource(value, inc, userId);
+                  loader.dismiss();
+                  swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolución', 'warning');
                 });
-                swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolución', 'warning');
-              });
-            }
-          })
+              }
+            })
+          } else {
+            swal({
+              title: 'Error',
+              html: 'No se puede cancelar un TakeAway pasados los ' + this.settingsProvider.getConstantTakeAwayLimit() + ' minutos luego de haber creado.',
+              type: 'error'
+            });
+            this.revertOnSource(value, inc, userId);
+            loader.dismiss();
+          }
         }
         loader.dismiss();
       });
     });
-   
-    if(this.dragulaService){
+
+    if (this.dragulaService) {
       this.dragulaService.destroy("dragAndDropLists");
-      this.dragulaGroup=null;
+      this.dragulaGroup = null;
     }
-    if(!this.dragulaGroup){
+    if (!this.dragulaGroup) {
       this.dragulaGroup = this.dragulaService.createGroup('dragAndDropLists', {
         revertOnSpill: true,
         accepts: (el, target, source, sibling) => {
@@ -247,6 +285,45 @@ export class OrderPage {
     });
     this.events.subscribe("orderBookUpdate", res => {
       this.badgeBook = res;
+    });
+  }
+
+  revertOnSource(value, inc, userId) {
+    switch (value.source.id) {
+      case "Prep":
+        this.orderProvider.updateStatus(value.item, Enums.orderStatus.Preparando, inc, userId);
+        break;
+      case "Acept":
+        this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
+        break;
+      case "Pend":
+        this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pendiente, inc, userId);
+        break;
+    }
+    this.segmentChanged();
+  }
+
+
+  cancelTableBookOrderRefactor(value, inc, userId) {
+    swal({
+      title: 'Ingrese motivo de cancelación',
+      input: 'textarea',
+      allowEnterKey: false,
+      allowEscapeKey: false,
+      inputAttributes: {
+        maxLength: '100'
+      },
+      inputValidator: (value) => {
+        if (!value) {
+          return 'Debe ingresar un motivo'
+        }
+      }
+    }).then(res => {
+      if (!res.dismiss) {
+        this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant);
+        this.emptyCanc = false;
+        this.emptyPrep = value.source.children.length == 0;
+      }
     });
   }
 
@@ -287,6 +364,7 @@ export class OrderPage {
   }
 
   segmentChanged() {
+    this.orders = this.orderProvider.getOrdersMemory();
     if (this.orders) {
       if (this.orderType == "Mesas") {
         this.taChange = false;
@@ -395,4 +473,6 @@ export class OrderPage {
   subscribeToTakeAway(storeId: string, status: string) {
     return this.orderProvider.subscribeToTakeAwayChanges(storeId, status);
   }
+
+
 }

@@ -4,6 +4,8 @@ import { adminstatus } from '../../models/adminstatus';
 import { Events } from 'ionic-angular';
 import { TypeOfUser } from '../../models/typeOfUser';
 import { MOROSE_PENALTY } from "../constants";
+import { TAKEAWAY_CANCEL_LIMIT } from "../constants";
+import { BOOKING_ORDER_CANCEL_LIMIT } from "../constants";
 import { Constants } from '../../models/constants';
 
 /*
@@ -18,18 +20,26 @@ import { Constants } from '../../models/constants';
 export class SettingProvider {
   private testingEnvironment: boolean;
   private morosePenalty: number = MOROSE_PENALTY;
-  private defaultStay:number;
+  private defaultStay: number;
+  private takeAwayCancelTime: number = TAKEAWAY_CANCEL_LIMIT;
+  private bookingCancelTime: number = BOOKING_ORDER_CANCEL_LIMIT;
 
   constructor(public afs: AngularFirestore, public events: Events) {
   }
-  
+
   getConstantsOnce() {
     return this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res => {
-      if(res){
-           this.defaultStay = res.defaultStay;
-      if (res.morosePenalty) {
-        this.morosePenalty = res.morosePenalty;
-      }
+      if (res) {
+        this.defaultStay = res.defaultStay;
+        if (res.morosePenalty) {
+          this.morosePenalty = res.morosePenalty;
+        }
+        if (res.takeAwayCancelLimit) {
+          this.takeAwayCancelTime = res.takeAwayCancelLimit;
+        }
+        if (res.bookingCancelLimit) {
+          this.bookingCancelTime = res.bookingCancelLimit;
+        }
       }
     });
   }
@@ -38,8 +48,16 @@ export class SettingProvider {
     return this.morosePenalty;
   }
 
-  getConstantDefaultStay(){
+  getConstantDefaultStay() {
     return this.defaultStay;
+  }
+
+  getConstantTakeAwayLimit() {
+    return this.takeAwayCancelTime;
+  }
+
+  getConstantBookingCancelLimit() {
+    return this.bookingCancelTime;
   }
 
   setTestingEnvironment(val) {
