@@ -94,7 +94,7 @@ export class ModalBookingPage {
         potentialDebt += (150 * (booking.guestQuantity - 2));
       }
       let title = 'Cancelar Reserva';
-      let body = 'seguro que desea cancelar esta reserva?' +
+      let body = 'Seguro que desea cancelar la reserva?' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar reserva' + '</button>' +
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'No cancelar' + '</button><br></div>';
       Swal({
@@ -117,13 +117,13 @@ export class ModalBookingPage {
       if(dif > 24){
         this.storeProvider.cancelBookingTransaction(date,booking.guestNumber,this.store.id).then( res=> {
           booking.bookingState = status;
-          this.bookingProvider.cancelBooking(booking,{reason:'El restaurante la cancelo manualmente'});
+          this.bookingProvider.cancelBooking(booking,{reason:'El restaurante la canceló manualmente'});
         });
         Swal.close();
       }
       else{
         Swal({
-          title: 'No puede cancelar una reserva que se encuentre a menos de 24 horas de la hora de la misma',
+          title: 'No puede cancelar una reserva que se encuentre a menos de 24 horas de la misma',
           type: 'error',
           showCloseButton: true,
         });
@@ -154,7 +154,7 @@ export class ModalBookingPage {
         }
         else{
           Swal({
-            title: 'No puede cancelar una reserva que se encuentre a menos de 24 horas de la hora de la misma',
+            title: 'No puede cancelar una reserva que se encuentre a menos de 24 horas de la misma',
             type: 'error',
             showCloseButton: true,
           });
