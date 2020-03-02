@@ -142,23 +142,19 @@ export class ItemDetailPage {
     };
   }
 
-  // choose file for upload
   chooseFile() {
     document.getElementById('item-thumb').click();
   }
 
-  // upload thumb for item
   upload() {
-    // Create a root reference
     let storageRef = firebase.storage().ref();
-    //Validates extension
     let file: File = (<HTMLInputElement>document.getElementById('item-thumb')).files[0];
     let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
     if (!supported.some(t => t == file.type.trim().toLowerCase())) {
       Swal({
         type: 'info',
-        title: 'Problema con Imagen',
-        html: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG' +
+        title: 'Problema con imagen',
+        html: 'La imagen sólo puede ser de tipo JPEG, JPG o PNG' +
           '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
         showCancelButton: false,
         showConfirmButton: false,
@@ -180,19 +176,14 @@ export class ItemDetailPage {
   valiidateForm() {
     if (!this.itemForm.valid) {
       let controls = this.itemForm.controls;
-      // if (!controls.name.valid)
-      //   throw 'Nombre no es válido';
-      // if (!controls.description.valid)
-      //   throw 'Descripción no es válida';
       if (!controls.price.valid)
-        throw 'Precio es incorrecto';
+        throw 'Precio incorrecto';
       if (!controls.category.valid)
-        throw 'Ingrese una categoria';
+        throw 'Ingrese una categoría';
     }
     else {
       this.item.sizes.forEach(function(size, i, array) {
 
-        //Removes the item if is empty
         if (!size.name && !size.price) {
           this.removeSize(i);
         }
@@ -204,7 +195,6 @@ export class ItemDetailPage {
       }.bind(this));
       this.item.variations.forEach(function(variation, i, array) {
 
-        //Removes the item if is empty
         if (!variation.name && !variation.price) {
           this.removeOption(i);
         }
@@ -346,7 +336,6 @@ export class ItemDetailPage {
           this.categoryStore.thumbnail = catAux.photo;
 
           new Promise((resolve, reject) => {
-            //this.storeProvider.addCategoryStore(this.categoryStore);
             this.storeProvider.addItem(this.categoryStore, this.item);
             this.categoryProvider.getCategoryById(this.categoryStore.categoryId).then(cat =>{
               let cate: any = cat;
