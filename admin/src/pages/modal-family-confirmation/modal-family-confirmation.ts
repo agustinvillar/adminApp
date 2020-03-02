@@ -15,12 +15,6 @@ import { Subscription } from 'rxjs';
 import { TableOpening } from '../../models/tableOpening';
 import { OrderProvider } from '../../providers/order/order';
 
-/**
- * Generated class for the ModalFamilyConfirmationPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
 @Component({
   selector: 'page-modal-family-confirmation',
   templateUrl: 'modal-family-confirmation.html',
@@ -68,10 +62,6 @@ export class ModalFamilyConfirmationPage {
     this.timeInTable = differenceInHours + ":" + differenceInMinutes;
   }
 
-  ionViewDidLoad() {
-    console.log('ionViewDidLoad ModalFamilyConfirmationPage');
-  }
-
   dismiss() {
     let batch = firebase.firestore().batch();
     let arrayTo = [];
@@ -86,7 +76,6 @@ export class ModalFamilyConfirmationPage {
         }
       }
     }
-    // this.tableMovementProvider.setTableFamilyReceipt(this.tableOpeningFamily,batch);
     if (arrayTo.length > 0) {
       this.paymentProvider.confirmPayWithCash(arrayTo).then(suc => {
         batch.commit().then(res => {
