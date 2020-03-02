@@ -224,7 +224,7 @@ export class OrderPage {
           }
           if (startMoment.diff(orderDate, 'minutes') < this.settingsProvider.getConstantTakeAwayLimit()) {
             swal({
-              title: 'Ingrese un motivo para la cancelación',
+              title: 'Ingrese motivo de cancelación',
               input: 'textarea',
               allowEnterKey: false,
               allowEscapeKey: false,
@@ -252,7 +252,7 @@ export class OrderPage {
           } else {
             swal({
               title: 'Error',
-              html: 'No se puede cancelar un TakeAway pasados los ' + this.settingsProvider.getConstantTakeAwayLimit() + ' minutos luego de haber sido ingresado al sistema',
+              html: 'No se puede cancelar un TakeAway pasados los ' + this.settingsProvider.getConstantTakeAwayLimit() + ' minutos luego de haber creado.',
               type: 'error'
             });
             this.revertOnSource(value, inc, userId);
@@ -306,7 +306,7 @@ export class OrderPage {
 
   cancelTableBookOrderRefactor(value, inc, userId) {
     swal({
-      title: 'Ingrese un motivo para la cancelación',
+      title: 'Ingrese motivo de cancelación',
       input: 'textarea',
       allowEnterKey: false,
       allowEscapeKey: false,
