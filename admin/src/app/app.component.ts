@@ -581,6 +581,8 @@ export class MyApp {
 
   pagesBuilder(type: Enums.userType, isResto: boolean, hasBookings: boolean) {
     this.pages = [];
+    
+    console.log('tipoo', type)
     this.submenus = [];
     switch (type) {
       case Enums.userType.admin:
@@ -597,6 +599,7 @@ export class MyApp {
         } else {
           this.pages.push(this.pageOrder);
         }
+        this.pages.push(this.pageFinances);
         this.pages.push(this.pageSearch);
         this.pages.push(this.pageSettings);
         this.pages.push(this.pageRefunds);
@@ -642,6 +645,7 @@ export class MyApp {
         this.pages.push(this.pageSearch);
         this.pages.push(this.pageSettings);
         this.pages.push(this.pageRefunds);
+        this.pages.push(this.pageFinances);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubPromotions);
