@@ -10,20 +10,13 @@ import { filter } from 'rxjs/operator/filter';
 import { THIS_EXPR } from '@angular/compiler/src/output/output_ast';
 import { count } from 'rxjs/operator/count';
 
-/**
- * Generated class for the ModalPaymentsinfoPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
-
 @Component({
   selector: 'page-modal-paymentsinfo',
   templateUrl: 'modal-paymentsinfo.html',
 })
 export class ModalPaymentsinfoPage {
 
-  paymentQty = 45;
+  paymentQty = 15;
   filterPayments: Array<Payment>;
   _daysConfig: DayConfig[];
   PaymentTypeFriendly: string;
@@ -31,8 +24,8 @@ export class ModalPaymentsinfoPage {
   TypeOrder: string;
   selectedDate: string;
   selectedDate2: string;
-  desde: string;
-  hasta: string;
+  desde: any;
+  hasta: any;
   status: string;
 
   constructor(public navCtrl: NavController, private storeProvider: StoreProvider, public navParams: NavParams, public generalProvider: GeneralProvider,
@@ -51,11 +44,12 @@ export class ModalPaymentsinfoPage {
   
 
   openCalendar() {
+    let firstDayOfYear = moment().subtract(1, 'y');
     const options: CalendarModalOptions = {
       title: 'Selecione fechas',
       monthFormat: 'MMM YYYY',
       weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
-      closeIcon: true,
+      from:firstDayOfYear.toDate(),
       doneLabel: "Elegir",
       pickMode: 'range',
     };
@@ -67,35 +61,39 @@ export class ModalPaymentsinfoPage {
 
     myCalendar.onDidDismiss((date: any, type: string) => {
       if (date) {
-        this.selectedDate = moment(date.from.string).format('DD [de] MMM [de] YYYY');
-        this.selectedDate2 = moment(date.to.string).format('DD [de] MMM [de] YYYY');
-        this.desde = this.selectedDate;
-        this.hasta = this.selectedDate2;
+        this.desde =  moment(date.from.string)
+        this.hasta = moment(date.to.string);
+        this.selectedDate = moment(date.from.string).format('DD/MM/YYYY');
+        this.selectedDate2 = moment(date.to.string).format('DD/MM/YYYY');
+       
       }
     });
-
-
-    console.log(this.desde);
-    console.log("ssssssssssssssssssssssssssssssss");
-    console.log(this.hasta);
   }
 
   eraseDate() {
     this.desde = null;
     this.hasta = null;
+    this.selectedDate = null;
+    this.selectedDate2 = null;
   }
 
   fereshListOfPayments() {
-    debugger;
+  
     this.filterPayments = this.payments.slice(0,this.paymentQty);
-    if(this.status){
-      this.filterPayments = this.filterPayments.filter(p =>{ p.StatusFriendly == this.status} )
-    }
-     if(this.PaymentTypeFriendly){
-       this.filterPayments = this.filterPayments.filter(p =>{ p.PaymentTypeFriendly== this.PaymentTypeFriendly} )
+    if(this.status && this.status != '...'){
+      this.filterPayments = this.filterPayments.filter(p => p.StatusFriendly.toUpperCase() == this.status.toUpperCase())
       }
-      console.log(this.filterPayments)
-  }
- 
 
-}
+    if(this.PaymentTypeFriendly && this.PaymentTypeFriendly != '...'){
+       this.filterPayments = this.filterPayments.filter(p => p.PaymentTypeFriendly.toUpperCase() == this.PaymentTypeFriendly.toUpperCase() )
+      }
+      
+     if(this.TypeOrder && this.TypeOrder != '...'){
+        this.filterPayments = this.filterPayments.filter(p => p.TypeFriendly.toUpperCase() == this.TypeOrder.toUpperCase() )
+      }
+
+      if(this.desde && this.hasta){
+        this.filterPayments = this.filterPayments.filter(p => moment(p.DateCreated, 'DD-MM-YYYY HH:mm') < this.hasta &&  moment(p.DateCreated, 'DD-MM-YYYY HH:mm') > this.desde)
+      }
+  }
+} 

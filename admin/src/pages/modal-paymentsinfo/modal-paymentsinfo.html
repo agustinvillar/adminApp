@@ -1,9 +1,10 @@
 <ion-header>
-
-  <ion-navbar>
-    <ion-title>Payments Info</ion-title>
+  <ion-navbar color="primary">
+    <button ion-button menuToggle>
+      <ion-icon name="menu"></ion-icon>
+    </button>
+    <ion-title>Listado de pagos</ion-title>
   </ion-navbar>
-
 </ion-header>
 
 
@@ -29,6 +30,7 @@
           <ion-option>Tarjeta de Débito</ion-option>
           <ion-option>Efectivo</ion-option>
           <ion-option>Dinero en cuenta</ion-option>
+          <ion-option>...</ion-option>
         </ion-select>
       </ion-item>
     </ion-col>
@@ -40,10 +42,12 @@
       <ion-item>
         <ion-label>Status</ion-label>
         <ion-select [(ngModel)]="status" >
-          <ion-option>Aprovado</ion-option>
-          <ion-option>Pendiente</ion-option>
-          <ion-option>Cancelado</ion-option>
-          <ion-option>Refundado</ion-option>
+          <ion-option>Aprobada</ion-option>
+          <ion-option>Pending</ion-option>
+          <ion-option>rechazada</ion-option>
+          <ion-option>reembolsado</ion-option>
+          <ion-option>...</ion-option>
+
         </ion-select>
       </ion-item>
     </ion-col>
@@ -56,6 +60,8 @@
           <ion-option>Consumo en Mesa</ion-option>
           <ion-option>Deuda</ion-option>
           <ion-option>Reserva</ion-option>
+          <ion-option>...</ion-option>
+
         </ion-select>
       </ion-item>
     </ion-col>
@@ -70,12 +76,12 @@
     
     <ion-item style=" width: 25%">
       <ion-label>Fecha de Inicio:</ion-label>
-      <ion-label class="text-1xPrimary">{{desde}}</ion-label>
+      <ion-label class="text-1xPrimary">{{selectedDate}}</ion-label>
     </ion-item>
    
     <ion-item style=" width: 25%">
       <ion-label>Fecha de Fin:</ion-label>
-      <ion-label class="text-1xPrimary">{{hasta}}</ion-label>
+      <ion-label class="text-1xPrimary">{{selectedDate2}}</ion-label>
     </ion-item>
 
   </ion-col>
