@@ -48,6 +48,7 @@ export class SettingPage {
   closedDaysArray: number[];
   pinMenu: boolean;
   comPer: any;
+  disabledNeighbourhoods: Neighbourhoods[] = [];
   allBadges: any;
   uploadForm: FormGroup;
   store: Store;
@@ -82,6 +83,7 @@ export class SettingPage {
     userProvider.authenticated.subscribe(user => {
       this.isSuper = user.isSuperUser;
     })
+
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -170,6 +172,14 @@ export class SettingPage {
       this.restaurant.stay = 15;
     }
   }
+
+  neighbourHoodsChange(event:{
+    component: IonicSelectableComponent,
+    value: any
+  }){
+    this.disabledNeighbourhoods = this.neighborhoods;
+  }
+
   initAcceptedCards() {
     let hasCards: string = this.settingsForm.controls.payMethods.value;
     if (hasCards && (hasCards.includes('Crédito') || hasCards.includes('Débito'))) {
@@ -196,6 +206,7 @@ export class SettingPage {
       this.settingsForm.addControl('cutleryPrice', new FormControl(this.restaurant.culteryPrice));
     }
   }
+
   emptyCards() {
     //Validates input has letters
     let pattern: RegExp = /^$/
