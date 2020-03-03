@@ -193,6 +193,7 @@ export class UserProvider {
   getCurrent() {
     return this.afs.doc<User>('admins/' + this.authUser.uid).valueChanges();
   }
+  
   setCurrent(user) {
     this.loggedInUser = user;
   }
@@ -274,6 +275,10 @@ export class UserProvider {
     this.storeProvider.init(storeId.id, true);    
   }
 
+  isEmailUsed(email) {
+    return this.afAuth.auth.fetchSignInMethodsForEmail(email);
+  }
+  
   getWaiters(storeId) {
     return this.afs.collection<User>('admins',
       ref => ref.where('storeId', '==', storeId).where('type', '==', 'Mozo')).snapshotChanges().map(actions => {

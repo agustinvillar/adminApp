@@ -109,6 +109,8 @@ import { BatchesProvider } from '../providers/batches/batches';
 import { PushNotificationProvider } from '../providers/pushNotifications/pushNotifications';
 import { IonicStorageModule } from '@ionic/storage';
 import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
+import { ModalforgotpasswordPage } from '../pages/modalforgotpassword/modalforgotpassword';
+import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
 
 export const firebaseConfig = {
   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
@@ -134,6 +136,7 @@ export const firebaseConfig = {
     ModalreasonsPage,
     ModalBookingPage,
     BookingPage,
+    ModalforgotpasswordPage,
     TablesDetailPage,
     TablesPage,
     OrderPage,
@@ -157,6 +160,7 @@ export const firebaseConfig = {
     PromotionsdetailPage,
     ModalLogPage,
     SearchPage,
+    ResetpasswordPage,
     WaitersPage,
     PendingTablesPage,
     RefundsPage,
@@ -212,7 +216,9 @@ export const firebaseConfig = {
     CategoryAdminPage,
     TablesDetailPage,
     TablesPage,
+    ResetpasswordPage,
     ModalBookingPage,
+    ModalforgotpasswordPage,
     BookingPage,
     OrderPage,
     ModalreasonsPage,

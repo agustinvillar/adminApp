@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
-import { Events } from 'ionic-angular';
+import { Events, NavController } from 'ionic-angular';
 import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
 import Swal from 'sweetalert2';
+import { ModalforgotpasswordPage } from '../modalforgotpassword/modalforgotpassword';
 
 
 /*
@@ -20,13 +21,16 @@ export class LoginPage {
   password: any;
   pinMenu: boolean;
 
-  constructor(public userProvider: UserProvider, public loadingProvider: LoadingProvider,public events:Events) {
+  constructor(public userProvider: UserProvider, public loadingProvider: LoadingProvider,public events:Events,
+    public nav: NavController) {
       this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
   }
-
+  resetPassword(){
+    this.nav.push(ModalforgotpasswordPage);
+  }
   // login and go to home page
   login() {
     if (!this.email || !this.password) {
