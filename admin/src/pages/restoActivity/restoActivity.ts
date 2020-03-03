@@ -78,9 +78,9 @@ export class RestoActivityPage {
     public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
     public menu: MenuController, public notificationBadgesProvider: NotificationBadgesProvider,
     private paymentProvider: PaymentProvider, public logProvider: LogProvider) {
-      this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
     this.toast = this.toastCtrl.create({
       message: 'Cambios Guardados!',
       duration: 3000,
@@ -136,7 +136,7 @@ export class RestoActivityPage {
     // TODO report by most sale item
   }
 
-  getActivity(store : Store) {
+  getActivity(store: Store) {
     this.paymentProvider.getBillingInfo(store).then(info => {
       this.numberTableOpening = info.CountTableOpening;
       this.numberTakeAway = info.CountTakeAway;
@@ -453,13 +453,13 @@ export class RestoActivityPage {
   checkIfMovement() {
     this.searchingData = this.selectedTable.hasMovement ? true : false;
     if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
-      let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
-      mov.sort(function(a, b) {
-        if (a.openedAt < b.openedAt) { return -1; }
-        if (a.openedAt > b.openedAt) { return 1; }
-        return 0;
-      });
       return this.generalProvider.getServerIncremental().then(incremental => {
+        let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
+        mov.sort(function(a, b) {
+          if (a.openedAt < b.openedAt) { return 1; }
+          if (a.openedAt > b.openedAt) { return -1; }
+          return 0;
+        });
         if (mov && mov[0] && !mov[0].closed) {
           this.selectedMovement = mov[0];
           this.searchingData = false;

@@ -42,6 +42,7 @@ import { UserProvider } from '../providers/user/user';
 import { ItemProvider } from '../providers/item/item';
 import { CategoryProvider } from '../providers/category/category';
 import { NewCategoryProvider } from '../providers/newCategory/newCategory';
+import { CustomCategoryProvider } from '../providers/customCategory/customCategory';
 import { TableProvider } from '../providers/table/table';
 import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
 import { BookingProvider } from '../providers/booking/booking';
@@ -66,6 +67,8 @@ import { TooltipsModule } from 'ionic-tooltips';
 import { ItemsPage } from '../pages/items/items';
 import { ItemDetailPage } from '../pages/item-detail/item-detail';
 import { CategoriesPage } from '../pages/categories/categories';
+import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
+import { CategoryAdminPage } from '../pages/categoryAdmin/categoryAdmin';
 import { ModalBookingPage } from '../pages/modalBooking/modalBooking';
 import { TablesPage } from '../pages/tables/tables';
 import { TablesDetailPage } from '../pages/tablesDetail/tablesDetail';
@@ -105,6 +108,7 @@ import { FileUploadModule } from 'ng2-file-upload';
 import { BatchesProvider } from '../providers/batches/batches';
 import { PushNotificationProvider } from '../providers/pushNotifications/pushNotifications';
 import { IonicStorageModule } from '@ionic/storage';
+import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
 
 export const firebaseConfig = {
   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
@@ -125,6 +129,8 @@ export const firebaseConfig = {
     ItemsPage,
     ItemDetailPage,
     CategoriesPage,
+    CategoriesAdminPage,
+    CategoryAdminPage,
     ModalreasonsPage,
     ModalBookingPage,
     BookingPage,
@@ -155,7 +161,8 @@ export const firebaseConfig = {
     PendingTablesPage,
     RefundsPage,
     ModalTimePage,
-    BlacklistModal
+    BlacklistModal,
+    ModalFamilyConfirmationPage
     /* import pages */
   ],
   imports: [
@@ -201,6 +208,8 @@ export const firebaseConfig = {
     ItemDetailPage,
     MultiFileUploadComponent,
     CategoriesPage,
+    CategoriesAdminPage,
+    CategoryAdminPage,
     TablesDetailPage,
     TablesPage,
     ModalBookingPage,
@@ -230,7 +239,8 @@ export const firebaseConfig = {
     PendingTablesPage,
     RefundsPage,
     ModalTimePage,
-    BlacklistModal
+    BlacklistModal,
+    ModalFamilyConfirmationPage
     /* import pages */
   ],
   providers: [
@@ -241,6 +251,7 @@ export const firebaseConfig = {
     ItemProvider,
     CategoryProvider,
     NewCategoryProvider,
+    CustomCategoryProvider,
     TableProvider,
     TableMovementsProvider,
     NotificationProvider,

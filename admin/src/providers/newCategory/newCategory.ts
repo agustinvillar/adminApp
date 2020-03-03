@@ -18,15 +18,20 @@ export class NewCategoryProvider {
   constructor(public afs: AngularFirestore) {
   }
 
+  init(storeId) {
+    this.storeId = storeId;
+    this.categoryCollection = this.afs.collection<NewCategory>('category', ref => ref.orderBy("name", "asc"));
+  }
+
   // get all categories
   all() {
     return this.categoryCollection.snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as NewCategory;
-        const id = a.payload.doc.id;
-        return {id, ...data};
+        return actions.map(a => {
+          const data = a.payload.doc.data() as NewCategory;
+          const id = a.payload.doc.id;
+          return { id, ...data };
+        });
       });
-    });
   }
 
   // add  category
@@ -40,10 +45,5 @@ export class NewCategoryProvider {
 
   remove(id) {
     return this.afs.doc('category/' + id).delete();
-  }
-
-  init(storeId) {
-    this.storeId = storeId;
-    this.categoryCollection = this.afs.collection<NewCategory>('category', ref => ref);
   }
 }

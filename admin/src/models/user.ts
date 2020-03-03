@@ -1,3 +1,5 @@
+import * as Enums from '../app/enums';
+
 export class User {
   id?:string;
   email: string;
@@ -7,7 +9,7 @@ export class User {
   storeName?: string;
   firstLogin: boolean;
   isSuperUser?: boolean;
-  type:string;
+  type:Enums.userType;
   chosenSound?:string;
   activeSound?:boolean;
   pinMenu?:boolean;

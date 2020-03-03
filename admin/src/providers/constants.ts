@@ -7,6 +7,9 @@ export let ORDER_STATUS_servido = 'servido';
 export let ORDER_STATUS_cancelado = 'cancelado';
 export let AUTH_ERROR_NO_PERMISSION = 'Sin permiso. Consulta al admin';
 export let SECONDS_TO_CLOSE_NOTIFICATION = 15;
-export const API_URL = 'https://francisgerman.club/';
 export let MOROSE_PENALTY = 25;
+export let TAKEAWAY_CANCEL_LIMIT = 15;
+export let BOOKING_ORDER_CANCEL_LIMIT = 60;
+export const API_URL = 'https://francisgerman.club/';
+
 

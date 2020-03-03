@@ -74,21 +74,23 @@ export class OrderProvider {
         this.pushProvider.sendPush(res.title, res.text, userId);
         this.customerNotificationProvider.notifyCustomerOrder(userId, status);
       } catch (error) {
-        this.generalProvider.getServerIncremental().then(time => {
-          let errors: ErrorLog = {
-            error: error,
-            date: time,
-            userId: this.store.id,
-            page: "SearchPage",
-            function: "search L130",
-            module: "adminApp"
-          }
-          this.logProvider.addError(
-            errors
-          )
-          this.logProvider.logErrors(errors);
-          this.logProvider.sendErrorViaEmail(errors);
-        });
+        if(error){
+          this.generalProvider.getServerIncremental().then(time => {
+            let errors: ErrorLog = {
+              error: error,
+              date: time,
+              userId: this.store.id,
+              page: "SearchPage",
+              function: "search L130",
+              module: "adminApp"
+            }
+            this.logProvider.addError(
+              errors
+            )
+            this.logProvider.logErrors(errors);
+            this.logProvider.sendErrorViaEmail(errors);
+          });
+        }
       }
     });
   }
