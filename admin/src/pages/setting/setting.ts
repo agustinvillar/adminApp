@@ -177,7 +177,9 @@ export class SettingPage {
     component: IonicSelectableComponent,
     value: any
   }){
-    this.disabledNeighbourhoods = this.neighborhoods;
+    if(!this.isSuper){
+      this.disabledNeighbourhoods = this.neighborhoods;
+    }
   }
 
   initAcceptedCards() {
