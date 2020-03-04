@@ -1,7 +1,7 @@
 import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
 import { Component } from '@angular/core';
-import { Platform, ToastController, MenuController, ModalController } from 'ionic-angular';
+import { Platform, ToastController, MenuController, ModalController, LoadingController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION } from "../providers/constants";
@@ -185,7 +185,7 @@ export class MyApp {
     public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider, public toastCtrl: ToastController,
     public menu: MenuController, public batchesProvider: BatchesProvider,
-    public commonProvider: CommonCodeProvider, public modalCtrl: ModalController,
+    public commonProvider: CommonCodeProvider, public modalCtrl: ModalController,public loadingCtrl: LoadingController
   ) {
     platform.ready().then(() => {
 
@@ -218,7 +218,6 @@ export class MyApp {
       });
       events.subscribe('superName', (storeName) => {
         this.superUs = storeName;
-        console.log('storeName', this.superUs);
       });
       events.subscribe('superUserLogin', () => {
         //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
@@ -259,12 +258,11 @@ export class MyApp {
             Swal.close();
           });
           // logout
-          this.userProvider.logout();
+          this.logout();
         } else if (user) {
           this.user = user;
           this.userProvider.setCurrent(user);
           this.settingsProvider.setTestingEnvironment(user.testingUser);
-          console.log("es admin posta ", this.user.isSuperUser);
           setInterval(() => {
             this.checkTakeAwayHours();
             this.checkBookingHours();
@@ -272,7 +270,7 @@ export class MyApp {
           this.settingsProvider.adminStatus();
           events.subscribe('restostatus', (restostatus) => {
             if (restostatus == false) {
-              this.userProvider.logout();
+              this.logout();
               this.user = null;
               this.restaurant = null;
               this.resto = null;
@@ -516,8 +514,11 @@ export class MyApp {
 
   // logout
   logout() {
+    let loader = this.loadingCtrl.create({
+      content: 'cerrando sesion...',
+    });
+    loader.present();
     this.userProvider.logout();
-    this.nav.setRoot(LoginPage);
     window.location.reload();
   }
   turnSound(value) {
