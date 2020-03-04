@@ -1,4 +1,5 @@
 import { Promotion } from "./promotion";
+import { NewCategory } from "./newCategory";
 
 export class CategoryStore {
   categoryId: string;
@@ -8,6 +9,8 @@ export class CategoryStore {
   itemCount?: number;
   itemActiveCount?: number;
   promotions: Array<Promotion>;
+  customCategory?: boolean;
+  systemCategories?: Array<NewCategory>;
   constructor() {
   }
 }

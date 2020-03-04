@@ -47,6 +47,7 @@ export class SettingPage {
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
   pinMenu: boolean;
+  comPer: any;
   allBadges: any;
   uploadForm: FormGroup;
   store: Store;
@@ -65,10 +66,10 @@ export class SettingPage {
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
     private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
-    public modalCtrl: ModalController) {
-          this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
+    public modalCtrl: ModalController, public settingsProvider: SettingProvider) {
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
    this.storeProvider.getNeighbourhoods().subscribe(city =>{
     this.cities = city;
     this.neighborhoods = this.getNeighbourhoods();
@@ -106,16 +107,16 @@ export class SettingPage {
     this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
     events.subscribe('StoreUpdated', (store) => {
       this.restaurant = store;
-      if(this.localLogo == undefined){
+      if (this.localLogo == undefined) {
         this.localLogo = this.restaurant.logoImage;
       }
-      else{
+      else {
         this.restaurant.logoImage = this.localLogo;
       }
-      if(this.localPhoto == undefined){
+      if (this.localPhoto == undefined) {
         this.localPhoto = this.restaurant.photo;
       }
-      else{
+      else {
         this.restaurant.photo = this.localPhoto;
       }
     });
@@ -140,11 +141,12 @@ export class SettingPage {
       acceptedCards: new FormControl(this.restaurant.acceptedCards, Validators.compose([Validators.required, this.emptyValidator()])),
       phone: new FormControl(this.restaurant.phone, Validators.compose([Validators.required, this.numberValidator()])),
       moodInPlace: new FormControl(this.restaurant.moodInPlace, Validators.compose([Validators.required, this.emptyValidator()])),
-      costPerPerson: new FormControl(this.restaurant.costPerPerson, Validators.compose([Validators.required, this.numberValidator()])),
-      openTableMargin: new FormControl(this.restaurant.openTableMargin, Validators.compose([Validators.required, this.numberValidator()])),
+      costPerPerson: new FormControl(this.restaurant.costPerPerson, Validators.compose([this.numberValidator()])),
+      openTableMargin: new FormControl(this.restaurant.openTableMargin, Validators.compose([this.numberValidator()])),
       tableOfTwoQty: new FormControl(this.restaurant.tableOfTwoQty, Validators.compose([this.numberValidator()])),
       tableOfFourQty: new FormControl(this.restaurant.tableOfFourQty, Validators.compose([this.numberValidator()])),
       takeAwayMargin: new FormControl(this.restaurant.takeAwayMargin),
+      takeAwayBeforeClose: new FormControl(this.restaurant.takeAwayBeforeClose),
       cutlery: new FormControl(this.restaurant.cutlery),
       softIntegration: new FormControl(this.restaurant.softIntegration),
       isResto: new FormControl(this.restaurant.isResto),
@@ -158,11 +160,12 @@ export class SettingPage {
       disableBookings: new FormControl(this.restaurant.disableBookings),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
+      comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
     });
     this.toggleCutlery();
     this.initAcceptedCards();
   }
-  ionViewWillEnter(){
+  ionViewWillEnter() {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
       this.restaurant.stay = 15;
     }
@@ -188,8 +191,7 @@ export class SettingPage {
     if (cutlery) {
       this.settingsForm.removeControl('cutleryPrice');
       this.settingsForm.addControl('cutleryPrice', new FormControl(this.restaurant.culteryPrice, Validators.compose([Validators.required, this.numberValidator(), this.cutleryPriceValidator()])));
-    }
-    else {
+    } else {
       this.settingsForm.removeControl('cutleryPrice');
       this.settingsForm.addControl('cutleryPrice', new FormControl(this.restaurant.culteryPrice));
     }
@@ -265,37 +267,70 @@ export class SettingPage {
   validateForm() {
     let controls = this.settingsForm.controls;
     this.checkDays();
+    if (controls.isTakeAway.value && !controls.takeAwayMargin.value)
+      throw 'Ingrese tiempo mínimo para preparar un Take Away.';
+    if (controls.isResto.value && (!controls.openTableMargin.value || controls.openTableMargin.value == 0))
+      throw 'Ingrese tiempo mínimo para abrir una mesa.';
+    if (controls.isResto.value && (!controls.costPerPerson.value))
+      throw 'Ingrese costo por persona.';
+      if (controls.isResto.value && (controls.cutlery.value) && !controls.cutleryPrice.value)
+      throw 'Ingrese costo por cubiertos.';
     if (this.settingsForm.valid) {
       this.restaurant.name = controls.name.value;
       this.restaurant.city = controls.city.value;
       this.restaurant.phone = controls.phone.value;
-      this.restaurant.cutlery = controls.cutlery.value;
+    
       this.restaurant.softIntegration = controls.softIntegration.value;
       this.restaurant.isResto = controls.isResto.value;
+      this.restaurant.disableBookings = controls.disableBookings.value;
+      if(!this.restaurant.disableBookings){
+        this.restaurant.tableOfTwoQty = controls.tableOfTwoQty.value;
+        this.restaurant.tableOfFourQty = controls.tableOfFourQty.value;
+      }else{
+        this.restaurant.tableOfTwoQty = null;
+        this.restaurant.tableOfFourQty = null;
+      }
+      if(this.isSuper){
+        this.restaurant.comissionPercentage = controls.comissionPercentage.value;
+      }
+      if(this.restaurant.isResto){
+        this.restaurant.cutlery = controls.cutlery.value;
+        this.restaurant.culteryPrice = controls.cutleryPrice.value;
+        this.restaurant.costPerPerson = controls.costPerPerson.value;
+        this.restaurant.openTableMargin = controls.openTableMargin.value;
+      }else{
+        this.restaurant.cutlery = null;
+        this.restaurant.culteryPrice = null;
+        this.restaurant.costPerPerson= null;
+        this.restaurant.openTableMargin = null;
+        this.restaurant.tableOfTwoQty = null;
+        this.restaurant.tableOfFourQty = null;
+      }
+      this.restaurant.isTakeAway = controls.isTakeAway.value;
+      if(this.restaurant.isTakeAway){
+        this.restaurant.takeAwayMargin = controls.takeAwayMargin.value;
+        this.restaurant.takeAwayBeforeClose = controls.takeAwayBeforeClose.value;
+      }else{
+        this.restaurant.takeAwayMargin = null;
+        this.restaurant.takeAwayBeforeClose = null;
+      }
       this.restaurant.address = controls.address.value;
       this.restaurant.isCeliac = controls.isCeliac.value;
       this.restaurant.payMethods = controls.payMethods.value;
-      this.restaurant.isTakeAway = controls.isTakeAway.value;
       this.restaurant.isDiabetic = controls.isDiabetic.value;
       this.restaurant.speciality = controls.speciality.value;
       this.restaurant.description = controls.description.value;
       this.restaurant.moodInPlace = controls.moodInPlace.value;
       this.restaurant.isHyperTense = controls.isHyperTense.value;
-      this.restaurant.culteryPrice = controls.cutleryPrice.value;
       this.restaurant.neighborhood = controls.neighborhood.value;
       this.restaurant.acceptedCards = controls.acceptedCards.value;
       this.restaurant.publicInPlace = controls.publicInPlace.value;
-      this.restaurant.costPerPerson = controls.costPerPerson.value;
-      this.restaurant.openTableMargin = controls.openTableMargin.value;
-      this.restaurant.takeAwayMargin = controls.takeAwayMargin.value;
       this.restaurant.allowNotifications = controls.allowNotifications.value;
-      this.restaurant.disableBookings = controls.disableBookings.value;
       this.restaurant.allowPrinting = controls.allowPrinting.value;
       this.restaurant.services = controls.services.value;
       this.restaurant.printHostNumber = controls.printHostNumber.value;
-      this.restaurant.tableOfTwoQty = controls.tableOfTwoQty.value;
-      this.restaurant.tableOfFourQty = controls.tableOfFourQty.value;
     }
+
     else if (!controls.name.valid)
       throw 'Nombre no es válido';
     else if (!controls.address.valid)
@@ -305,7 +340,7 @@ export class SettingPage {
     else if (!controls.city.valid)
       throw 'Ciudad no es válida';
     else if (!controls.phone.valid)
-      throw 'Telefono no es válido';
+      throw 'Teléfono no es válido';
     else if (!controls.speciality.valid)
       throw 'Especialidades no son válidas';
     else if (!controls.costPerPerson.valid)
@@ -319,7 +354,7 @@ export class SettingPage {
     else if (!controls.cutleryPrice.valid)
       throw 'Precio de cubiertos no es válido';
     else if (!controls.payMethods.valid)
-      throw 'Metodos de pago no son válidos';
+      throw 'Métodos de pago no son válidos';
     else if (!controls.acceptedCards.valid)
       throw 'Tarjetas Aceptadas no son válidas';
     else if (!controls.publicInPlace.valid)
@@ -331,9 +366,9 @@ export class SettingPage {
     else if (!controls.services.valid)
       throw 'Servicios no son válidos';
     else if (!controls.printHostNumber.valid)
-      throw 'Ingrese un numero de impresion correcto';
-    if (controls.isTakeAway.value && !controls.takeAwayMargin.value)
-      throw 'Ingrese tiempo mínimo para preparar un Take Away.';
+      throw 'Ingrese un número de impresión correcto';
+    else if (this.isSuper && controls.comissionPercentage.value == undefined)
+      throw 'Ingrese un porcentaje de comisión';
   }
   preview() {
     let resto = this.restaurant;
@@ -385,7 +420,6 @@ export class SettingPage {
       this.errorSwal("La dirección no es válida");
       return;
     }
-    // let impactCalendar = this.bookingProvider.checkChangedCalendar(this.prevResto, this.restaurant);
     let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevResto, this.restaurant);
     if (impactTimeTable) {
       Swal({
@@ -491,23 +525,26 @@ export class SettingPage {
 
   checkDays() {
     let controls = this.settingsForm.controls;
-    let bothZero = controls.tableOfFourQty.value == 0 && controls.tableOfTwoQty.value == 0;
+    let bothZero
+    if( controls.tableOfTwoQty.value && controls.tableOfFourQty.value){
+      bothZero = controls.tableOfFourQty.value == 0 && controls.tableOfTwoQty.value == 0;
+    }
     if (bothZero) {
       throw "Las cantidades generales de mesas disponibles para reserva no pueden ser ambas 0";
     }
     if (!this.restaurant.daysSchedule) {
-      throw "Debe elegir al menos un dia de apertura para el restaurante.";
+      throw "Debe elegir al menos un día de apertura para el restaurante.";
     }
     if (controls.isResto.value && !controls.disableBookings.value) {
       for (let day of this.restaurant.daysSchedule) {
         if (!controls.tableOfTwoQty.value && !day.tableOfTwoQty) {
-          throw "No especifico una cantidad de mesas de 2 para el dia " + day.name + " puede solucionarlo llenando el campo para dicho dia, o especificando una cantidad generica que se usara cuando no haya cantidad especifica";
+          throw "No especificó una cantidad de mesas de 2 para el día " + day.name + " puede solucionarlo llenando el campo para dicho día, o especificando una cantidad generica que se usará cuando no haya cantidad especifica";
         }
         if (!controls.tableOfFourQty.value && !day.tableOfFourQty) {
-          throw "No especifico una cantidad de mesas de 4 para el dia " + day.name + " puede solucionarlo llenando el campo para dicho dia, o especificando una cantidad generica que se usara cuando no haya cantidad especifica";
+          throw "No especificó una cantidad de mesas de 4 para el día " + day.name + " puede solucionarlo llenando el campo para dicho día, o especificando una cantidad generica que se usará cuando no haya cantidad especifica";
         }
         if (day.tableOfTwoQty && day.tableOfTwoQty == 0 && day.tableOfFourQty && day.tableOfFourQty == 0) {
-          throw "No puede dejar en 0 ambas cantidades de mesas para el dia " + day.name + " si no desea reservar mesas para ese dia, por favor marque el boton de deshabilitar la reserva en dicho dia";
+          throw "No puede dejar en 0 ambas cantidades de mesas para el día " + day.name + " si no desea reservar mesas para ese día, por favor marque el boton de deshabilitar la reserva en dicho día";
         }
       }
       this.commonCodeProvider.validateBookingHours(this.restaurant);
@@ -614,6 +651,14 @@ export class SettingPage {
       }
     }
   }
+  setMaxTaBef(number){
+    if(number){
+      this.restaurant.takeAwayBeforeClose = parseInt(number);
+      if(this.restaurant.takeAwayBeforeClose > 60){
+        this.restaurant.takeAwayBeforeClose = 60;
+      }
+    }
+  }
   decrement() {
     if (this.restaurant.stay > 15) {
       this.restaurant.stay -= 15;
@@ -629,7 +674,7 @@ export class SettingPage {
     Swal({
       type: 'info',
       title: 'Margen de Take Away',
-      html: 'El margen de entrega de Take Away se refiere al tiempo minimo necesario (en minutos) que el restaurante necesita para entregar un pedido. De forma que los clientes no puedan concretar una entrega antes de que haya pasado dicho tiempo' +
+      html: 'El margen de entrega de Take Away se refiere al tiempo mínimo necesario (en minutos) que el restaurante necesita para entregar un pedido. De forma que los clientes no puedan concretar una entrega antes de que haya pasado dicho tiempo' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,
@@ -644,7 +689,7 @@ export class SettingPage {
     Swal({
       type: 'info',
       title: 'Reservas',
-      html: 'Por defecto el sistema permitira a los usuarios efectuar reservas para los horarios y dias especificados previamente en la seccion Horarios. Tambien usara los cupos genericos especificados en esta seccion. Si desea configurar un horario o cupos diferentes para dias dados de la semana por favor especifiquelo usando el boton de ajustar horarios. Tenga en cuenta que los dias de apertura estan determinados por la seccion de horarios y no se puede aceptar reservas en un dia marcado como cerrado' +
+      html: 'Por defecto el sistema permitira a los usuarios efectuar reservas para los horarios y días especificados previamente en la seccion Horarios. También usará los cupos genericos especificados en esta sección. Si desea configurar un horario o cupos diferentes para días dados de la semana por favor especifiquelo usando el boton de ajustar horarios. Tenga en cuenta que los días de apertura están determinados por la sección de horarios y no se puede aceptar reservas en un día marcado como cerrado' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,

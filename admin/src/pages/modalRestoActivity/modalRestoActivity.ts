@@ -13,6 +13,10 @@ import { UserProvider } from '../../providers/user/user';
 import Swal from 'sweetalert2'
 import { MoroseDebt } from '../../models/moroseDebt';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { SettingProvider } from '../../providers/setting/setting';
+import * as Enums from '../../app/enums';
+import { TableOpening } from '../../models/tableOpening';
+import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
 declare let swal: any;
 
 
@@ -42,12 +46,12 @@ export class ModalRestoActivityPage {
   @ViewChild('mySelect') selectRef: Select;
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
-    public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider) {
+    public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider,
+    public settingsProvider: SettingProvider) {
 
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
-    console.log(this.tableOpeningFamily);
     this.selectedTable = this.tableOpeningFamily.tableNumberId;
     this.store = this.storeProvider.getCurrent();
     this.userProvider.getCurrent().take(1).subscribe(usu => {
@@ -81,62 +85,6 @@ export class ModalRestoActivityPage {
   }
 
   confirmDebt() {
-    this.debts = new Array<MoroseDebt>();
-    let evaluate: boolean = false;
-    if (this.tableOpeningFamily.tableOpeningsDetails.length > 1) {
-      for (let mov of this.tableOpeningFamily.tableOpeningsDetails) {
-        evaluate = evaluate || mov.morose;
-        if (mov.morose) {
-          let morose = {
-            tableFam: this.tableOpeningFamily.id,
-            tableOp: mov,
-            overCharge: 50,
-            totalToPay: this.calculateTotalToPay(50, mov),
-          };
-          this.debts.push(morose);
-        }
-      }
-    } else {
-      this.tableOpeningFamily.tableOpeningsDetails[0].morose = true;
-      this.tableOpeningFamily.pending = false;
-      evaluate = true;
-      let morose = {
-        tableFam: this.tableOpeningFamily.id,
-        tableOp: this.tableOpeningFamily.tableOpeningsDetails[0],
-        overCharge: 50,
-        totalToPay: this.calculateTotalToPay(50, this.tableOpeningFamily.tableOpeningsDetails[0]),
-      };
-      this.debts.push(morose);
-      this.confirmSwal();
-    }
-    if (evaluate) {
-      this.tableOpeningFamily.morose = true;
-      this.tableOpeningFamily.pending = false;
-      this.confirmSwal();
-      this.dismiss();
-    } else {
-      let alert = this.alertCtrl.create({
-        title: 'Error',
-        message: 'Debe marcar al menos un usuario de la mesa como moroso',
-        buttons: ['OK']
-      });
-      return alert.present();
-    }
-  }
-
-  calculateTotalToPay(overCharge, mov) {
-    let ret = 0;
-    for (let order of mov.orders) {
-      if (order.status == "servido") {
-        for (let it of order.items) {
-          ret += it.price;
-        }
-      }
-    }
-    return ret * (1 + (overCharge / 100));
-  }
-
-  confirmSwal() {
     Swal({
       type: 'info',
       title: 'Desea confirmar la mesa como morosa?',
@@ -148,11 +96,39 @@ export class ModalRestoActivityPage {
     });
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", (e: Event) => {
+      Swal.close();
+      this.debts = new Array<MoroseDebt>();
+      let evaluate: boolean = false;
+      if (this.tableOpeningFamily.tableOpeningsDetails.length > 0) {
+        for (let mov of this.tableOpeningFamily.tableOpeningsDetails) {
+          evaluate = evaluate || mov.morose;
+          if (mov.morose) {
+            let morose = {
+              tableFam: this.tableOpeningFamily.id,
+              tableOp: mov,
+              overCharge: this.settingsProvider.getConstantMorosePenalty(),
+              totalToPay: this.calculateTotalToPay(this.settingsProvider.getConstantMorosePenalty(), mov),
+            };
+            this.debts.push(morose);
+          }
+        }
+      }
+      if (evaluate) {
+        this.tableOpeningFamily.morose = true;
+        this.tableOpeningFamily.pending = false;
+        this.dismiss();
+      } else {
+        Swal({
+          title: "Error",
+          html:'Debe marcar al menos un usuario de la mesa como moroso',
+          type: 'error',
+          showConfirmButton: true,
+        });
+      }
       this.storeProvider.resolvePending(this.tableOpeningFamily);
       for (let mor of this.debts) {
-        this.userProvider.setAsMorosoeAndSetDebt(mor);
+        this.userProvider.setAsMorosoeAndSetDebt(mor,this.store.name);
       }
-      Swal.close();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
@@ -160,7 +136,20 @@ export class ModalRestoActivityPage {
     });
   }
 
+  calculateTotalToPay(overCharge, mov:TableOpening) {
+    let ret = 0;
+    for (let order of mov.orders) {
+      if (order.status == Enums.orderStatus.Servido || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system)) {
+        for (let it of order.items) {
+          ret += it.price;
+        }
+      }
+    }
+    return ret * (1 + (overCharge / 100));
+  }
+
   confirmOk() {
+
     Swal({
       type: 'info',
       title: 'Desea confirmar regularidad?',

@@ -63,7 +63,7 @@ export class RestoActivityPage {
   totalFromWaiterService: number = -1;
   totalToCloseDay: number = -1;
   loadingTotals: boolean = true;
-  loader:Loading;
+  loader: Loading;
   pinMenu: boolean;
   toast: Toast;
 
@@ -78,9 +78,9 @@ export class RestoActivityPage {
     public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
     public menu: MenuController, public notificationBadgesProvider: NotificationBadgesProvider,
     private paymentProvider: PaymentProvider, public logProvider: LogProvider) {
-      this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
     this.toast = this.toastCtrl.create({
       message: 'Cambios Guardados!',
       duration: 3000,
@@ -136,7 +136,7 @@ export class RestoActivityPage {
     // TODO report by most sale item
   }
 
-  getActivity(store : Store) {
+  getActivity(store: Store) {
     this.paymentProvider.getBillingInfo(store).then(info => {
       this.numberTableOpening = info.CountTableOpening;
       this.numberTakeAway = info.CountTakeAway;
@@ -301,7 +301,7 @@ export class RestoActivityPage {
           });
           if (this.selectedMovement) {
             for (let to of this.selectedMovement.tableOpeningsDetails) {
-              this.cancelPendingOrders(to);
+              this.cancelPendingOrdersPayWithCash(to);
               if (!this.selectedMovement.pending) {
                 this.payWithCash(to);
               }
@@ -330,15 +330,20 @@ export class RestoActivityPage {
     });
   }
 
-  cancelPendingOrders(to) {
-    for (let order of to.orders) {
-      if (order.status != "servido") {
-        this.generalProvider.getServerIncremental().then(inc => {
-          to.totalToPay -= order.total;
-          this.orderProvider.updateStatus(order.id, Enums.orderStatus.Cancelado, inc, order.userId);
-        });
+  cancelPendingOrdersPayWithCash(to: TableOpening) {
+    to.totalToPay = 0;
+    this.generalProvider.getServerIncremental().then(inc => {
+      for (let order of to.orders) {
+        if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
+          to.totalToPay += order.total;
+          if (order.status == Enums.orderStatus.Preparando) {
+            this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, inc, order.userId, null, Enums.cancelSource.system);
+          }
+        } else if (order.status == Enums.orderStatus.Pendiente) {
+          this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, inc, order.userId, null, Enums.cancelSource.pending);
+        }
       }
-    }
+    });
   }
 
   closeTable() {
@@ -395,7 +400,7 @@ export class RestoActivityPage {
         for (let mov of family.tableOpeningsDetails) {
           if (mov.orders) {
             for (let order of mov.orders) {
-              if (order.status == 'servido') {
+              if (order.status == 'servido' || order.status == 'preparando') {
                 this.storeProvider.addPendingTable(this.store, this.selectedMovement).then(res => {
                   this.tableMovementsProvider.updatePending(this.selectedMovement).then(res => {
                     this.loader.dismiss();
@@ -448,13 +453,13 @@ export class RestoActivityPage {
   checkIfMovement() {
     this.searchingData = this.selectedTable.hasMovement ? true : false;
     if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
-      let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
-      mov.sort(function(a, b) {
-        if (a.openedAt < b.openedAt) { return -1; }
-        if (a.openedAt > b.openedAt) { return 1; }
-        return 0;
-      });
       return this.generalProvider.getServerIncremental().then(incremental => {
+        let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
+        mov.sort(function(a, b) {
+          if (a.openedAt < b.openedAt) { return 1; }
+          if (a.openedAt > b.openedAt) { return -1; }
+          return 0;
+        });
         if (mov && mov[0] && !mov[0].closed) {
           this.selectedMovement = mov[0];
           this.searchingData = false;

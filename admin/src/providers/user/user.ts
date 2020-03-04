@@ -14,6 +14,7 @@ import { NotificationProvider } from "../notification/notification";
 import { ReportProvider } from "../report/report";
 import { CategoryProvider } from "../category/category";
 import { NewCategoryProvider } from "../newCategory/newCategory";
+import { CustomCategoryProvider } from "../customCategory/customCategory";
 import { TableProvider } from "../table/table";
 import { TableMovementsProvider } from "../tableMovements/tableMovements";
 
@@ -30,6 +31,7 @@ import { Events } from 'ionic-angular';
 import { LogProvider } from '../log/log';
 import { Store } from '../../models/store';
 import { ErrorLog } from '../../models/errorlog';
+import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
 import { HttpHeaders } from '@angular/common/http';
 import { JsonWebToken } from '../../models/jwt';
 import { Storage } from '@ionic/storage';
@@ -61,8 +63,9 @@ export class UserProvider {
     public categoryProvider: CategoryProvider, public tableProvider: TableProvider,
     public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
-    public soundsProvider:SoundsProvider, public events:Events, public logProvider: LogProvider, private loading : LoadingProvider,
-    private http : HttpClient, private storage : Storage) {
+    public soundsProvider:SoundsProvider, public events:Events, public logProvider: LogProvider, public pushProvider:PushNotificationProvider, 
+    private loading : LoadingProvider, private http : HttpClient, private storage : Storage, 
+    public customCategoryProvider: CustomCategoryProvider) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
@@ -237,6 +240,7 @@ export class UserProvider {
           this.storeProvider.init(user.storeId, user.isSuperUser);
           this.categoryProvider.init(user.storeId);
           this.newCategoryProvider.init(user.storeId);
+          this.customCategoryProvider.init(user.storeId);
           this.tableProvider.init(user.storeId);
           this.tableProvider.init(user.storeId);
           this.tableMovementsProvider.init(user.storeId);
@@ -263,6 +267,7 @@ export class UserProvider {
     this.notificationBadgesProvider.init(storeId.id);
     this.categoryProvider.init(storeId.id);
     this.newCategoryProvider.init(storeId.id);
+    this.customCategoryProvider.init(storeId.id);
     this.tableProvider.init(storeId.id);
     this.tableMovementsProvider.init(storeId.id);
     this.storeProvider.init(storeId.id, true);    
@@ -358,7 +363,7 @@ export class UserProvider {
   getPinUnPin(){
     return this.pinUnPin;
   }
-  setAsMorosoeAndSetDebt(debt:MoroseDebt){
+  setAsMorosoeAndSetDebt(debt:MoroseDebt, storeName:string){
     const documentReference = this.afs.doc<Customer>('customers/' + debt.tableOp.userId);
     // running the transaction
        firebase.firestore().runTransaction(t => {
@@ -373,6 +378,7 @@ export class UserProvider {
               });
            });
     }).then(res => {
+      this.pushProvider.sendPush("Deuda generada!","El restaurante "+storeName+" ha marcado una mesa suya como abandonada. para poder seguir usando la aplicacion por favor salde su deuda", debt.tableOp.userId)
     },
     err => {
     console.error(err)}
