@@ -105,10 +105,12 @@ export class UserProvider {
   }
 
   logout() {
-    this.storage.remove('token');
-    this.currentUser = null;
-    this.authUser = null;
-    return this.afAuth.auth.signOut().then(() => this.authenticated.next(false));
+    if(this.storage.get('token')){
+      this.storage.remove('token');
+      this.currentUser = null;
+      this.authUser = null;
+      return this.afAuth.auth.signOut().then(() => this.authenticated.next(false));
+    }
   }
 
   logoutDotNet() {
