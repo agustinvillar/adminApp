@@ -135,14 +135,14 @@
               <ion-label stacked>Tiempo mínimo para preparar Take Away (hora actual + minutos)
                 <ion-icon (click)="marginTaInfo()" name="information-circle"></ion-icon>
               </ion-label>
-              <ion-input [disabled]="!isSuper" formControlName="takeAwayMargin" type="number" oninput="this.value = Math.abs(this.value)"
+              <ion-input formControlName="takeAwayMargin" type="number" oninput="this.value = Math.abs(this.value)"
                 placeholder="Cantidad de Minutos" [disabled]="!settingsForm.controls.isTakeAway.value" (keyup)="setMaxTa(restaurant.takeAwayMargin)"></ion-input>
             </ion-item>
             <ion-item>
               <ion-label stacked>Tiempo máximo para poder realizar Take Away antes del cierre del Restaurante
                 <ion-icon (click)="taBeforeCloseInfo()" name="information-circle"></ion-icon>
               </ion-label>
-              <ion-input [disabled]="!isSuper" formControlName="takeAwayBeforeClose" type="number" oninput="this.value = Math.abs(this.value)"
+              <ion-input formControlName="takeAwayBeforeClose" type="number" oninput="this.value = Math.abs(this.value)"
               placeholder="Cantidad de Minutos" [disabled]="!settingsForm.controls.isTakeAway.value" (keyup)="setMaxTaBef(restaurant.takeAwayBeforeClose)"></ion-input>
             </ion-item>
             <ion-item>
