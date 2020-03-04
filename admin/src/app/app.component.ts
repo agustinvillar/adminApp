@@ -178,6 +178,7 @@ export class MyApp {
 
   //public store: Store;
   public pages = [];
+  
 
   constructor(platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public events: Events,
     public afAuth: AngularFireAuth, public userProvider: UserProvider,
@@ -188,6 +189,7 @@ export class MyApp {
     public menu: MenuController, public batchesProvider: BatchesProvider,
     public commonProvider: CommonCodeProvider, public modalCtrl: ModalController,public loadingCtrl: LoadingController
   ) {
+    this.loaded = false;
     platform.ready().then(() => {
 
       this.firstLoad = true;
@@ -223,7 +225,6 @@ export class MyApp {
       events.subscribe('superUserLogin', () => {
         //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
         this.userLoginSubscribeNotificationsAndBadges();
-        this.loaded = true;
       });
       events.subscribe('notiAllowChange', () => {
         this.checkIfUserAllowsNotifications();
@@ -318,7 +319,6 @@ export class MyApp {
               } else {
                 this.nav.setRoot(RestoActivityPage);
               }
-              this.loaded = true;
             }
             //subscribes normal user to notifications and initializes badges
         } else if (user === false) {
@@ -521,7 +521,7 @@ export class MyApp {
     });
     loader.present();
     this.userProvider.logout();
-    window.location.reload();
+    // window.location.reload();
   }
   turnSound(value) {
     this.user.activeSound = value;
@@ -652,5 +652,6 @@ export class MyApp {
         this.submenus.push(this.pageSubUsers);
         break;
     }
+    this.loaded = true;
   }
 }
