@@ -21,7 +21,7 @@
 
       <ion-item>
         <ion-label>Tipo</ion-label>
-        <ion-select [(ngModel)]="barChartType">
+        <ion-select [(ngModel)]="barChartType" (ionChange)='refreshChart()'>
           <ion-option value='bar' selected>Barras</ion-option>
           <ion-option value='line'>Lineas</ion-option>
           <ion-option value='radar'>Radar</ion-option>
@@ -44,8 +44,7 @@
 
   <ion-label text-center>{{chartTitle}}</ion-label>
 
-  <canvas baseChart *ngIf="barChartData" [datasets]="barChartData" [labels]="barChartLabels" [options]="barChartOptions"
-    [legend]="barChartLegend" [chartType]="barChartType">
+  <canvas #barCanvas>
   </canvas>
 
   <ion-grid class="report-grid">

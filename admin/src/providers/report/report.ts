@@ -30,7 +30,7 @@ export class ReportProvider {
       //* Miliseconds passed from 1 January 1970 to current year
       const miliseconds = Date.UTC(currentYear, 0);
 
-      this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId).where('updatedAt', '>=', miliseconds))
+      this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId))
         .valueChanges().subscribe(orders => {
 
           const today = this.getTotalDays(orders);

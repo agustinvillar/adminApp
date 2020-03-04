@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild, ElementRef } from '@angular/core';
 import { ReportProvider } from "../../providers/report/report";
 import { Order } from "../../models/order";
+import { Chart } from 'chart.js';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
@@ -14,6 +15,7 @@ export enum GRAPH_TYPE {
   templateUrl: 'home.html',
 })
 export class HomePage {
+  @ViewChild("barCanvas") barCanvas: ElementRef;
 
   orders: Array<Order>;
   chartTitle: string;
@@ -39,13 +41,19 @@ export class HomePage {
   avg: number;
   total: number;
   pinMenu: boolean;
+  barChart: Chart;
+
 
   constructor(public reportProvider: ReportProvider, public events: Events, public userProvider: UserProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
+  }
 
+  ngOnInit(){
+
+    this.barChart =  new Chart(this.barCanvas.nativeElement,this.barChartOptions)
     this.reportProvider.getReport().subscribe(res => {
       let report: any = res;
       this.today = report.today;
@@ -58,10 +66,12 @@ export class HomePage {
       this.avg = report.averange;
       this.total = report.total;
       this.orders = report.orders;
+   
       this.refreshChart();
     });
     this.init();
   }
+
 
   init() {
     this.scalesGraph = 'days';
@@ -69,38 +79,36 @@ export class HomePage {
     this.scaleOfYear();
     this.refreshChart();
   }
+
   refreshChart() {
+
     var localLocale = moment(moment(), 'YYYY-MM-DD HH:mm');
     moment.locale('es');
     localLocale.locale(false);
-
+    this.clean();
     if (this.scalesGraph == 'year' && this.typeGraph == 'money') {
+
       let scale = this.scaleOfYear();
       this.addLine(this.getDataForYear(GRAPH_TYPE.MONEY, scale.length), scale, '$');
-      this.chartTitle = 'Ingresos por Año - ' + new Date().getFullYear();
     }
     if (this.scalesGraph == 'month' && this.typeGraph == 'money') {
       let scale = this.scaleOfMonth();
       this.addLine(this.getDataForMonth(GRAPH_TYPE.MONEY, scale.length), scale, '$');
-      this.chartTitle = 'Ingresos por mes - ' + localLocale.format('MMMM');
+     
     }
     if (this.scalesGraph == 'days' && this.typeGraph == 'money') {
       this.addLine(this.getDataForDays(GRAPH_TYPE.MONEY), this.scaleDay(), '$');
-      this.chartTitle = 'Ingresos por día - ' + localLocale.format('dddd Do [de] MMMM');
     }
     if (this.scalesGraph == 'year' && this.typeGraph == 'quantity') {
       let scale = this.scaleOfYear();
       this.addLine(this.getDataForYear(GRAPH_TYPE.ORDERS, scale.length), scale, 'Cantidad');
-      this.chartTitle = 'Órdenes por año';
     }
     if (this.scalesGraph == 'month' && this.typeGraph == 'quantity') {
       let scale = this.scaleOfMonth();
       this.addLine(this.getDataForMonth(GRAPH_TYPE.ORDERS, scale.length), scale, 'Cantidad');
-      this.chartTitle = 'Órdenes por mes';
     }
     if (this.scalesGraph == 'days' && this.typeGraph == 'quantity') {
       this.addLine(this.getDataForDays(GRAPH_TYPE.ORDERS), this.scaleDay(), 'Cantidad');
-      this.chartTitle = 'Órdenes por día';
     }
   }
 
@@ -109,11 +117,16 @@ export class HomePage {
 
     if (!this.orders)
       return data;
-
+    let hour = "00";
+    let today = moment().format('YYYY-MM-DD');
     for (let i = 0; i < 24; i++) {
-
-      let startHour = new Date().setHours(i, 0, 0, 0);
-      let endHour = new Date().setHours(i, 59, 0, 0);
+      hour = i+"";
+      if(i<10){
+        hour = "0"+i;
+      }
+     
+      let startHour = moment(today+' '+hour+":00",'YYYY-MM-DD HH:mm');
+      let endHour = moment(today+' '+hour+":59",'YYYY-MM-DD HH:mm');
 
       let ordenes = this.filterOrders(startHour, endHour);
 
@@ -190,9 +203,21 @@ export class HomePage {
   }
 
   addLine(data: number[], labels: string[], dataLabel: string) {
-    const line = { data: data, label: dataLabel }
-    this.barChartData = [line];
-    this.barChartLabels = labels;
+    const line = { data: data,
+                   label: dataLabel,
+                   borderColor:'rgba(255, 99, 132, 1)',
+                   backgroundColor:'rgba(255, 99, 132, 0.2)'
+                  }
+    this.barChart.destroy()
+    this.barChart =  new Chart(this.barCanvas.nativeElement,{
+      type: this.barChartType,
+      data: {
+        labels: labels,
+        datasets: [line],
+      },
+      options:this.barChartOptions
+    })
+    
   }
   scaleDay(): string[] {
     let scaleOfDay: string[] = [];
@@ -248,7 +273,7 @@ export class HomePage {
   sumQuantity(orders: Order[]): number {
     return orders.length;
   }
-  filterOrders(start: number, end: number) {
-    return this.orders.filter(o => o.updatedAt >= start && o.updatedAt <= end && o.status == 'servido');
+  filterOrders(start, end) {
+    return this.orders.filter(o => moment(o.orderDate) >= start &&  moment(o.orderDate) <= end && o.status == 'servido');
   }
 }
