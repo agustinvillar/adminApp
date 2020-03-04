@@ -21,6 +21,8 @@ export class Store {
   printHostNumber?: number;
   costPerPersonSign?: string;
   availability?:boolean;
+  softIntegrated?: boolean;
+  softName?: string;
   closes?: string;
   allowPrinting?: boolean;
   itemCount?: number;
