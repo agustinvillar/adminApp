@@ -73,7 +73,7 @@
               </ion-row>
           </ion-item>
         </ion-list>
-        <button ion-item menuClose (click)="logout()">
+        <button [disabled]="!loaded" ion-item menuClose (click)="logout()">
             <!--<ion-icon item-left name="ios-exit-outline"></ion-icon>-->
             Salir
         </button>

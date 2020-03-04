@@ -84,6 +84,7 @@ export class MyApp {
   public timerCount = SECONDS_TO_CLOSE_NOTIFICATION;
   public pendingConfirmation: Array<TableOpening>;
   public modalInProcess:boolean;
+  public loaded:boolean;
   public pageActivity = {
     title: 'Actividad del Lugar',
     icon: 'ios-home-outline',
@@ -222,6 +223,7 @@ export class MyApp {
       events.subscribe('superUserLogin', () => {
         //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
         this.userLoginSubscribeNotificationsAndBadges();
+        this.loaded = true;
       });
       events.subscribe('notiAllowChange', () => {
         this.checkIfUserAllowsNotifications();
@@ -316,7 +318,7 @@ export class MyApp {
               } else {
                 this.nav.setRoot(RestoActivityPage);
               }
-              this.nav.setRoot(RestoActivityPage);
+              this.loaded = true;
             }
             //subscribes normal user to notifications and initializes badges
         } else if (user === false) {
