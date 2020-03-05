@@ -67,6 +67,7 @@ export class BookingPage {
 
   // show order modal
   viewBooking(booking) {
+    this.loading.present("Cargando Reserva...");
     this.resetBadge();
     if(booking.manualBooking){
       let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking});
