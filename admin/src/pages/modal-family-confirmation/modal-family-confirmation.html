@@ -37,7 +37,7 @@
   <div class="clear"></div>
   <h5 style="font-size: 1.1em; color: primary;">Pedidos</h5>
   <ion-list>
-      <ion-item *ngIf="tableOpening.orders.length>0">
+      <ion-item *ngIf="tableOpening.orders && tableOpening.orders.length>0">
         <ion-label style="color: primary;">{{tableOpening.userName}}:</ion-label>
       </ion-item>
       <ion-item *ngIf="tableOpening.confirmationCash">

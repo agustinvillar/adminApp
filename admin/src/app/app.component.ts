@@ -629,6 +629,7 @@ export class MyApp {
        default:
        this.submenus.push(this.pageSubMenu);
         if (isResto) {
+          this.subscribeToMovements();
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
           if (hasBookings) {
