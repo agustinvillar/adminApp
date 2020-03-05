@@ -64,7 +64,6 @@ export class ModalFamilyConfirmationPage {
 
   dismiss() {
     let batch = firebase.firestore().batch();
-    let to;
     if (this.tableOpening.confirmationCash) {
       if (this.tableOpening.confirmationCash) {
         if (this.tableOpening.cashPaymentConfirmed) {
