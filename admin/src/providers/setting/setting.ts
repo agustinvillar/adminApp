@@ -23,6 +23,7 @@ export class SettingProvider {
   private defaultStay: number;
   private takeAwayCancelTime: number = TAKEAWAY_CANCEL_LIMIT;
   private bookingCancelTime: number = BOOKING_ORDER_CANCEL_LIMIT;
+  private bookingTimeLimitFromNow:number;
 
   constructor(public afs: AngularFirestore, public events: Events) {
   }
@@ -40,8 +41,15 @@ export class SettingProvider {
         if (res.bookingCancelLimit) {
           this.bookingCancelTime = res.bookingCancelLimit;
         }
+        if(res.bookingTimeLimitFromNow){
+          this.bookingTimeLimitFromNow = res.bookingTimeLimitFromNow;
+        }
       }
     });
+  }
+
+  getConstantBookingTimeLimit(){
+    return this.bookingTimeLimitFromNow;
   }
 
   getConstantMorosePenalty() {

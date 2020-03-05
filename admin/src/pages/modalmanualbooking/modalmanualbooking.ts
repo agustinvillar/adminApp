@@ -9,6 +9,7 @@ import { StoreProvider } from '../../providers/store/store';
 import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { SettingProvider } from '../../providers/setting/setting';
 /**
  * Generated class for the ModalmanualbookingPage page.
  *
@@ -56,7 +57,8 @@ export class ModalmanualbookingPage {
     public bookingProvider: BookingProvider, public loadingCtrl: LoadingController, public modalCtrl: ModalController,
     public storeProvider: StoreProvider, public viewCtrl: ViewController, 
     public formBuilder: FormBuilder, private generalProvider: GeneralProvider,
-    public alertCtrl: AlertController, private commonCodeProvider: CommonCodeProvider) {
+    public alertCtrl: AlertController, private commonCodeProvider: CommonCodeProvider,
+    public settingsProvider: SettingProvider) {
 
     this.store = storeProvider.getCurrent();
     let now = moment(moment(), 'YYYY-MM-DD HH:mm');
@@ -234,13 +236,15 @@ export class ModalmanualbookingPage {
   }
   
   getHoursFromDataBase() {
-    this.bookingHours = [];
+    this.bookingHours = [];    
     let momentEnd;
     if (this.selectedDate == null) {
       this.bookingListFlag = false;
       this.hourText = "Seleccione un día para ver horarios";
     } else {
       let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
+      let today = moment().format('YYYY-MM-DD');
+      let thisHour =  moment().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');
       let evaluateTime;
       let dayOFweek = this.commonCodeProvider.getDayOfWeek(moment(this.selectedDate).add(-1, "months").day());
       let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek+1);
@@ -253,17 +257,19 @@ export class ModalmanualbookingPage {
       }
       if (interval) {
         for (let int of interval) {
-          momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
-          if (this.storeProvider.getAvailableIntervals(interval, day, int.hour, momentEnd, this.store, this.customerNumber)) {
-            this.bookingHours.push(int.hour);
+          if(day!=today || int.hour>=thisHour){
+            momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
+            if (this.storeProvider.getAvailableIntervals(interval, day, int.hour, momentEnd, this.store, this.customerNumber)) {
+              this.bookingHours.push(int.hour);
+            }
           }
-          this.bookingListFlag = true;
-        }
-        if (!this.bookingHours || this.bookingHours.length == 0) {
-          this.hourText = "El restaurante no tiene horarios para reserva"
         }
         this.bookingListFlag = true;
       }
+    }
+    if (this.bookingHours.length == 0) {
+      this.bookingListFlag = false;
+      this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
     }
   }
 
