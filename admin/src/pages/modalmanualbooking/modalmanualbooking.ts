@@ -107,17 +107,8 @@ export class ModalmanualbookingPage {
       throw 'Seleccione un día por favor.';
     else if (this.selectedHour == '')
       throw 'Seleccione un horario por favor.';
-
-    this.checkBlacklist();
   }
 
-  checkBlacklist() {
-    this.store.blacklist.forEach(customer => {
-      if (this.userPhone == customer.phone) { throw 'El teléfono está incluído en la lista negra'; }
-      if (this.userEmail && this.userEmail == customer.email) { throw 'El email está incluído en la lista negra'; }
-    });
-    return false;
-  }
 
   openCalendar() {
     let loading = this.loadingCtrl.create({
@@ -288,6 +279,13 @@ export class ModalmanualbookingPage {
     this.recalculateAvailableBookings();
   }
   checkBeforeSaveBooking() {
+    try{
+      this.validateForm();
+    }
+    catch (error) {
+      this.errorSwal(error);
+      return;
+    }
     if (this.selectedDate == null) {
       let alert = this.alertCtrl.create({
         title: 'Día',
@@ -341,6 +339,22 @@ export class ModalmanualbookingPage {
     this.openedHours = auxArray;
   }
 
+  errorSwal(error) {
+    Swal({
+      type: 'error',
+      title: 'Error',
+      html: error +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
+    return;
+  }
+
   createBooking(date, guestQuantity, store) {
     let loading = this.loadingCtrl.create({
       content: 'Creando reserva...'
@@ -349,7 +363,7 @@ export class ModalmanualbookingPage {
     this.storeProvider.createBookingTransaction(date, guestQuantity, store.id).then(res => {
       this.generalProvider.getServerTime().then(t => {
         this.bookingProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
-          '', t).then((x) => {
+          '', t, this.userName, this.userPhone, this.userEmail).then((x) => {
             loading.dismiss();
             Swal({
               type: 'success',
