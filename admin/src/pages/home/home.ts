@@ -3,8 +3,10 @@ import { ReportProvider } from "../../providers/report/report";
 import { Order } from "../../models/order";
 import { Chart } from 'chart.js';
 import moment from 'moment';
-import { Events } from 'ionic-angular';
+import { Events, Loading, LoadingController } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { InfoToFinances } from '../../models/InfoToFinaces';
 
 export enum GRAPH_TYPE {
   ORDERS, MONEY
@@ -42,9 +44,11 @@ export class HomePage {
   total: number;
   pinMenu: boolean;
   barChart: Chart;
+  loader: Loading;
+  infoToFinances: InfoToFinances;
 
 
-  constructor(public reportProvider: ReportProvider, public events: Events, public userProvider: UserProvider) {
+  constructor(public reportProvider: ReportProvider, private loadingCtrl : LoadingController, private generalProvider : GeneralProvider , public events: Events, public userProvider: UserProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -72,6 +76,7 @@ export class HomePage {
     this.init();
   }
 
+  
 
   init() {
     this.scalesGraph = 'days';
@@ -79,6 +84,42 @@ export class HomePage {
     this.scaleOfYear();
     this.refreshChart();
   }
+
+  getFinanceDataGraphics() {
+    this.loader = this.loadingCtrl.create({
+      content: 'Cargando..'
+    })
+    this.loader.present();
+    
+    this.generalProvider.getFinanceDataGraphics().then(payments => {
+      this.infoToFinances = payments as InfoToFinances;
+
+      this.cancelado = 0;
+      this.servido = 0;
+      this.preparando = 0;
+      this.pendiente = 0;
+      this.today = 0;
+      this.thisMonth = 0;
+      this.thisYear = 0;
+      this.total = 0;
+      //todo en 0 para que no se sobrescriba
+      console.log(payments);
+      this.total = this.infoToFinances.Total;
+      this.pendiente = this.infoToFinances.OrdersPending;
+      this.cancelado = this.infoToFinances.OrdersCanceled;
+      this.preparando = this.infoToFinances.OrdersPreparing;
+      this.servido = this.infoToFinances.OrdersServed;
+      this.infoToFinances.AmountsPerDay.forEach(element => { this.today += element.Total });
+      this.infoToFinances.AmountsPerMonth.forEach(element => { this.thisMonth += element.Total });
+      this.infoToFinances.AmountsPerYear.forEach(element => this.thisYear += element.Total);
+      this.loader.dismiss();
+    }).catch(ex => {
+      this.loader.dismiss();
+      console.log(ex);
+    })
+  }
+
+
 
   refreshChart() {
 
