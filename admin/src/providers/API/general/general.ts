@@ -6,6 +6,8 @@ import { interval } from 'rxjs/observable/interval'
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { JsonWebToken } from '../../../models/jwt';
 import { Storage } from '@ionic/storage';
+import { Payment } from '../../../models/payment';
+import { InfoToFinances } from '../../../models/InfoToFinances';
 
 @Injectable()
 export class GeneralProvider {
@@ -18,6 +20,9 @@ export class GeneralProvider {
       this.store = store;
     })
     this.getServerTime().then(time => {
+      this.events.subscribe("StoreUpdated", (store) =>{
+        this.store = store;
+      })
       this.serverTime = time;
       interval(1000 * 60).subscribe(x => {
         this.getServerTime().then(time => {
@@ -43,10 +48,7 @@ export class GeneralProvider {
     }
   }
 
-
-
-
-getFinanceDataGraphics() {
+  getFinanceDataGraphics() {
     const url = 'https://localhost:44391/api/Payments/GetPaymentsToGraphicate'
     const options = {headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
       params: new HttpParams().append('storeid', this.store.id)
