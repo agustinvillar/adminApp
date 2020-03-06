@@ -48,7 +48,6 @@ export class SettingPage {
   closedDaysArray: number[];
   pinMenu: boolean;
   comPer: any;
-  disabledNeighbourhoods: Neighbourhoods[] = [];
   allBadges: any;
   uploadForm: FormGroup;
   store: Store;
@@ -83,7 +82,6 @@ export class SettingPage {
     userProvider.authenticated.subscribe(user => {
       this.isSuper = user.isSuperUser;
     })
-
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -140,7 +138,6 @@ export class SettingPage {
       speciality: new FormControl(this.restaurant.speciality, Validators.compose([Validators.required, this.emptyValidator()])),
       description: new FormControl(this.restaurant.description, Validators.compose([Validators.required, this.emptyValidator()])),
       neighborhood: new FormControl(this.restaurant.neighborhood, Validators.compose([Validators.required, this.emptyValidator()])),
-      acceptedCards: new FormControl(this.restaurant.acceptedCards, Validators.compose([Validators.required, this.emptyValidator()])),
       phone: new FormControl(this.restaurant.phone, Validators.compose([Validators.required, this.numberValidator()])),
       moodInPlace: new FormControl(this.restaurant.moodInPlace, Validators.compose([Validators.required, this.emptyValidator()])),
       costPerPerson: new FormControl(this.restaurant.costPerPerson, Validators.compose([this.numberValidator()])),
@@ -165,7 +162,6 @@ export class SettingPage {
       comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
     });
     this.toggleCutlery();
-    this.initAcceptedCards();
   }
   ionViewWillEnter() {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
@@ -173,25 +169,6 @@ export class SettingPage {
     }
   }
 
-  neighbourHoodsChange(event:{
-    component: IonicSelectableComponent,
-    value: any
-  }){
-    if(!this.isSuper){
-      this.disabledNeighbourhoods = this.neighborhoods;
-    }
-  }
-
-  initAcceptedCards() {
-    let hasCards: string = this.settingsForm.controls.payMethods.value;
-    if (hasCards && (hasCards.includes('Crédito') || hasCards.includes('Débito'))) {
-      this.settingsForm.removeControl('acceptedCards');
-      this.settingsForm.addControl('acceptedCards', new FormControl(this.restaurant.acceptedCards, Validators.compose([Validators.required, this.emptyValidator()])));
-    } else {
-      this.settingsForm.removeControl('acceptedCards');
-      this.settingsForm.addControl('acceptedCards', new FormControl(this.restaurant.acceptedCards, Validators.compose([this.emptyCards()])));
-    }
-  }
   cutleryPriceValidator(): ValidatorFn {
     let pattern: RegExp = /^[0-9]+$/;
     return (control: AbstractControl): { [key: string]: any } => {
@@ -209,13 +186,6 @@ export class SettingPage {
     }
   }
 
-  emptyCards() {
-    //Validates input has letters
-    let pattern: RegExp = /^$/
-    return (control: AbstractControl): { [key: string]: any } => {
-      return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };
-    };
-  }
   neighbourhoodChange(event: {
     component: IonicSelectableComponent,
     value: any
@@ -336,7 +306,6 @@ export class SettingPage {
       this.restaurant.moodInPlace = controls.moodInPlace.value;
       this.restaurant.isHyperTense = controls.isHyperTense.value;
       this.restaurant.neighborhood = controls.neighborhood.value;
-      this.restaurant.acceptedCards = controls.acceptedCards.value;
       this.restaurant.publicInPlace = controls.publicInPlace.value;
       this.restaurant.allowNotifications = controls.allowNotifications.value;
       this.restaurant.allowPrinting = controls.allowPrinting.value;
@@ -368,8 +337,6 @@ export class SettingPage {
       throw 'Precio de cubiertos no es válido';
     else if (!controls.payMethods.valid)
       throw 'Métodos de pago no son válidos';
-    else if (!controls.acceptedCards.valid)
-      throw 'Tarjetas Aceptadas no son válidas';
     else if (!controls.publicInPlace.valid)
       throw 'Publico Objetivo no es válido';
     else if (!controls.moodInPlace.valid)
