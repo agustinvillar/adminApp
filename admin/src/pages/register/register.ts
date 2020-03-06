@@ -380,7 +380,6 @@ export class RegisterPage {
   }
   // go to login page
   login() {
-    console.log("here culprit")
     this.nav.setRoot(LoginPage);
   }
 }
