@@ -123,8 +123,6 @@ export class ExtraPage {
 
   validate() {
     let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
-    if (invalidNames.length > 0)
-      throw 'Por favor ingrese un nombre de extra correcto.';
 
     let allExtras = [...this.extrasToShow.filter(e => { return e.checked }), ...this.customExtras];
     let invalidPrices = allExtras.filter(e => !this.validatePrice(e.price));
@@ -142,7 +140,7 @@ export class ExtraPage {
   }
   
   createAlertSucess() {
-    this.alert("Su configuracion ha sido guardada!");
+    this.alert("Su configuración ha sido guardada!");
   }
   alert(msg) {
     Swal({
