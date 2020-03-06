@@ -55,7 +55,7 @@ export class ResetpasswordPage {
           this.generalProvider.resetNewPassword(this.currentPassword, this.newPassword)
           Swal({
             type: 'success',
-            title: 'Por favor revise su mail.',
+            title: 'Por favor revise su correo.',
             showConfirmButton: false,
             timer: 1200
           });

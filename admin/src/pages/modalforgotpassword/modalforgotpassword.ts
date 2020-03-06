@@ -16,6 +16,7 @@ export class ModalforgotpasswordPage {
 
   email: string;
   newPassword: string;
+  newPasswordRepeat: string;
   loginForm: FormGroup;
 
   constructor(public userProvider: UserProvider,
@@ -26,6 +27,7 @@ export class ModalforgotpasswordPage {
       this.loginForm = formBuilder.group({
         'email' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(emailRexExp)])),
         'newPassword' : new FormControl('', Validators.compose([Validators.required, Validators.pattern(passRegex)])),
+        'newPasswordRepeat' : new FormControl('', Validators.compose([Validators.required])),
       });
   }
   forgotPassword(){
@@ -55,7 +57,7 @@ export class ModalforgotpasswordPage {
           this.generalProvider.resetPassword(this.email, this.newPassword)
           Swal({
             type: 'success',
-            title: 'Por favor revise su mail.',
+            title: 'Por favor revise su correo.',
             showConfirmButton: false,
             timer: 1200
           });
@@ -66,7 +68,7 @@ export class ModalforgotpasswordPage {
 
       }).catch(() =>  {
         Swal({
-          title: 'El email no esta registrado',
+          title: 'Su correo no está registrado',
           html: "¿Desea crear una cuenta nueva?"+
           '<br><br><div class="swalButtonContainer"><button id="btnNewAccCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
           '<button id="btnNewAccOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Crear cuenta' + '</button><br></div>',
@@ -86,7 +88,7 @@ export class ModalforgotpasswordPage {
       });
     }else{
       Swal({
-        title: 'Ingrese su correo por favor.',
+        title: 'Por favor ingrese su correo.',
         type: 'warning',
         showConfirmButton: true,
         reverseButtons: true,
@@ -101,8 +103,12 @@ export class ModalforgotpasswordPage {
     if(this.loginForm.valid){
       this.email = controls.email.value;
       this.newPassword = controls.newPassword.value
+      this.newPasswordRepeat = controls.newPasswordRepeat.value;
+      if (this.newPassword != this.newPasswordRepeat){
+        throw "Las contraseñas no coinciden";
+      }
     }else if(!controls.email.valid){
-      throw "El email no es válido";
+      throw "El correo no es válido.";
     }else if(!controls.newPassword.valid){
       if(controls.newPassword.errors.pattern)
       throw "La contraseña debe tener un largo de 6 a 18 caracteres, al menos una mayúscula y una minúscula";
