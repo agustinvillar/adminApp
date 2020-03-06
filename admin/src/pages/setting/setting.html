@@ -118,9 +118,14 @@
             </ion-card-title>
           </ion-card-header>
           <ion-card-content>
-            <ion-item *ngIf="isSuper">
-              <ion-label stacked>DelySoft</ion-label>
-              <ion-toggle formControlName="softIntegration"></ion-toggle>
+            <ion-item>
+              <ion-label stacked>Software de Gestión</ion-label>
+              <ion-select formControlName="softwareIntegration" multiple="false" okText="Ok" cancelText="Cancelar">
+                <ion-option>Ninguno</ion-option>
+                <ion-option>Soft Restaurant</ion-option>
+                <ion-option>Delisoft</ion-option>
+                <ion-option>ICG</ion-option>
+              </ion-select>
             </ion-item>
             <ion-item>
               <ion-label stacked>Imprimir ordenes y reservas</ion-label>
