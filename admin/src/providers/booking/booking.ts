@@ -61,6 +61,7 @@ export class BookingProvider {
   getAllBooks() {
     return this.bookings;
   }
+  
   add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, time, userName, userPhone, userMail) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let orders = [];
@@ -75,6 +76,7 @@ export class BookingProvider {
       });
     });
   }
+  
 
   getBookingById(bookid){
     return this.afs.doc<Bookings>('bookings/' + bookid).valueChanges();

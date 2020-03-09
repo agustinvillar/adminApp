@@ -75,21 +75,38 @@ export class ModalmanualbookingPage {
     /*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
         this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
-
-    let _daysConfig: DayConfig[] = [];
-    let today = now;
-    let currentYear = today.year();
-    let currentMonth = today.month() + 1;
-    let nextMonth = currentMonth + 1;
-    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
-    this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
-
+    
+    this.generalProvider.getServerTime().then(time => {
+      let today = moment(time, 'YYYY-MM-DD HH:mm');
+      let currentYear = today.year();
+      let currentMonth = today.month() + 1;
+      let nextMonth = currentMonth + 1;
+      let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
+      this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
+      this.storeChecks();
+    });
 
     this.manualForm = formBuilder.group({
       userName: new FormControl(this.userName, Validators.compose([Validators.required, Validators.minLength(4), Validators.maxLength(50), Validators.pattern('^[a-zA-Z ]*$')])),
       userPhone: new FormControl(this.userPhone, Validators.compose([Validators.required, Validators.minLength(7), Validators.maxLength(9), Validators.pattern('^[0-9]+$')])),
       userEmail: new FormControl(this.userEmail, Validators.compose([Validators.pattern(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/)]))
     })
+  }
+
+  storeChecks() {
+    this.generalProvider.getServerTime().then(time => {
+      let now = moment(time, 'YYYY-MM-DD HH:mm');
+      let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
+      this.myDate = currentTime;
+      // let i = now.day();
+      // let canIopen = false;
+      // if(this.store.daysSchedule && this.store.daysSchedule[i-1]){
+      //   canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store.daysSchedule[i-1], now);
+      // }
+      let result = this.commonCodeProvider.storeIsOpen(this.store, time);
+      this.isOpen = result.status!=false;
+      this.openText = result.text;
+    });
   }
 
   validateForm() {
@@ -404,45 +421,24 @@ export class ModalmanualbookingPage {
     this.recalculateAvailableBookings();
   }
 
-  bookingHourisValid(open, close, selected) {
-    let beginningTime = moment(open, "HH:mm");
-    let endTime = moment(close, "HH:mm");
-    let currentTime = moment(selected, "HH:mm");
-
-    let splittedCurrentTime = selected.split(':')[0];
-    let splitedEndTime = close.split(':')[0];
-
-    if (Number(splitedEndTime) < 6) {
-      if (Number(splittedCurrentTime) > 6) {
-        return (beginningTime.isBefore(currentTime));
-      }
-      else {
-        return currentTime.isBefore(endTime);
-      }
-    }
-    else {
-      return (beginningTime.isBefore(currentTime) && currentTime.isBefore(endTime));
-    }
-  }
-
   selectHour(hour) {
     if (this.selectedHour == hour) {
       this.selectedHour = null;
     } else {
       this.selectedHour = hour;
     }
-
+    let day = moment(moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD') + " " + hour, "YYYY-MM-DD HH:mm");
   }
 
   recalculateAvailableBookings() {
     let loading = this.loadingCtrl.create({
       content: 'Cargando Horarios...'
     });
+    this.getHoursFromDataBase();
     loading.present();
-
-
     loading.dismiss();
   }
+
   dismissModal() {
     this.viewCtrl.dismiss();
   }
