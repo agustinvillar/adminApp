@@ -36,7 +36,6 @@ export class OrderPage {
   filteredOrderListCanc: Array<Order>;
   filteredOrderListCancTA: Array<Order>;
   filteredOrderListAcept: Array<Order>;
-  filteredOrderListServTA: Array<Order>;
   filteredOrderListPron: Array<Order>;
   emptyPrep: boolean;
   emptyServe: boolean;
@@ -45,7 +44,6 @@ export class OrderPage {
   emptyAcept: boolean;
   emptyPron: boolean;
   taChange: boolean;
-  emptyServTA: boolean;
   order: Order;
   orderType: string;
   orderStatus: Enums.orderStatus;
@@ -83,7 +81,6 @@ export class OrderPage {
     this.filteredOrderListServ = new Array<Order>();
     this.filteredOrderListCanc = new Array<Order>();
     this.filteredOrderListAcept = new Array<Order>();
-    this.filteredOrderListServTA = new Array<Order>();
     this.filteredOrderListCancTA = new Array<Order>();
     this.order = this.navParams.get('order');
     this.orderType = Enums.orderType.Mesa;
@@ -119,7 +116,6 @@ export class OrderPage {
     this.emptyCanc = this.filteredOrderListCanc.length == 0;
     this.emptyPron = this.filteredOrderListPron.length == 0;
     this.emptyAcept = this.filteredOrderListAcept.length == 0;
-    this.emptyServTA = this.filteredOrderListServTA.length == 0;
     this.emptyCancTA = this.filteredOrderListCancTA.length == 0;
     let loader = null;
     this.subscription = null;
@@ -178,11 +174,6 @@ export class OrderPage {
         if (value.target.id == "Acept") {
           this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
           this.emptyAcept = false;
-          this.emptyPrep = value.source.children.length == 0;
-        }
-        if (value.target.id == "ServTA") {
-          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId);
-          this.emptyServTA = false;
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "CancTA") {
@@ -382,7 +373,6 @@ export class OrderPage {
     this.emptyPron = this.filteredOrderListPron.length == 0;
     this.emptyAcept = this.filteredOrderListAcept.length == 0;
     this.emptyCancTA = this.filteredOrderListCancTA.length == 0;
-    this.emptyServTA = this.filteredOrderListServTA.length == 0;
   }
   generateSortedOrderListsTakeAway() {
     this.filteredOrderListPend = this.orders.filter((order) => {
@@ -401,10 +391,6 @@ export class OrderPage {
       return (order.status == Enums.orderStatus.Aceptado && order.orderType == Enums.orderType.TakeAway);
     })
     this.orderByTakeAwayHour(this.filteredOrderListAcept);
-    this.filteredOrderListServTA = this.orders.filter((order) => {
-      return (order.status == Enums.orderStatus.Servido && order.orderType == Enums.orderType.TakeAway);
-    });
-    this.orderByTakeAwayHour(this.filteredOrderListServTA);
     this.filteredOrderListCancTA = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Cancelado && order.orderType == Enums.orderType.TakeAway);
     });
