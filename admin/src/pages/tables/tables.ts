@@ -8,12 +8,7 @@ import { PopoverController } from 'ionic-angular';
 import { TablepopoverPage } from '../tablepopover/tablepopover';
 import { UserProvider } from '../../providers/user/user';
 
-/*
-  Generated class for the LoginPage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
-*/
+ 
 @Component({
   selector: 'page-tables',
   templateUrl: 'tables.html',

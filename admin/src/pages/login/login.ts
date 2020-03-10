@@ -5,13 +5,6 @@ import { LoadingProvider } from "../../providers/loading/loading";
 import Swal from 'sweetalert2';
 import { ModalforgotpasswordPage } from '../modalforgotpassword/modalforgotpassword';
 
-
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-login',
   templateUrl: 'login.html'

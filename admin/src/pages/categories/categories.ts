@@ -11,12 +11,7 @@ import { NewCategory } from "../../models/newCategory";
 import { UserProvider } from '../../providers/user/user';
 import { CategoryProvider } from '../../providers/category/category';
 
-/*
-  Generated class for the LoginPage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
-*/
+ 
 @Component({
   selector: 'page-categories',
   templateUrl: 'categories.html',
