@@ -118,7 +118,7 @@
             </ion-card-title>
           </ion-card-header>
           <ion-card-content>
-            <ion-item>
+            <ion-item *ngIf="isSuper">
               <ion-label stacked>Software de Gestión</ion-label>
               <ion-select formControlName="softwareIntegration" multiple="false" okText="Ok" cancelText="Cancelar">
                 <ion-option>Ninguno</ion-option>
