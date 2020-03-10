@@ -7,15 +7,6 @@ import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { TableOpening } from '../../models/tableOpening';
 import * as Enums from '../../app/enums';
 
-
-
-
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
  @Component({
    selector: 'page-modal-order',
    templateUrl: 'modal-order.html',

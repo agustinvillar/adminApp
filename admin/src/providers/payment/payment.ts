@@ -86,10 +86,10 @@ export class PaymentProvider {
         });
     }
 
-    confirmPayWithCash(TableopeningsId){
+    confirmPayWithCash(tableopeningId){
         return this.generalProvider.getJsonWebToken().then(token => {
           const url = API_URL + 'api/Payments/ConfirmCashPayment';
-          const body  = { TableOpeningsId: TableopeningsId };
+          const body  = { TableOpeningId: tableopeningId};
           const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
           return this.http.put(url, body, options).toPromise();
         });

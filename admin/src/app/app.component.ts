@@ -1,7 +1,7 @@
 import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
 import { Component } from '@angular/core';
-import { Platform, ToastController, MenuController, ModalController } from 'ionic-angular';
+import { Platform, ToastController, MenuController, ModalController, LoadingController } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION } from "../providers/constants";
@@ -83,7 +83,7 @@ export class MyApp {
   public restaurant: Store;
   public timerCount = SECONDS_TO_CLOSE_NOTIFICATION;
   public pendingConfirmation: Array<TableOpening>;
-  public modalInProcess:boolean;
+  public modalInProcess: boolean;
   public pageActivity = {
     title: 'Actividad del Lugar',
     icon: 'ios-home-outline',
@@ -178,6 +178,7 @@ export class MyApp {
   //public store: Store;
   public pages = [];
 
+
   constructor(platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public events: Events,
     public afAuth: AngularFireAuth, public userProvider: UserProvider,
     public notificationProvider: NotificationProvider, public storeProvider: StoreProvider,
@@ -185,7 +186,7 @@ export class MyApp {
     public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider, public toastCtrl: ToastController,
     public menu: MenuController, public batchesProvider: BatchesProvider,
-    public commonProvider: CommonCodeProvider, public modalCtrl: ModalController,
+    public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController
   ) {
     platform.ready().then(() => {
 
@@ -218,7 +219,6 @@ export class MyApp {
       });
       events.subscribe('superName', (storeName) => {
         this.superUs = storeName;
-        console.log('storeName', this.superUs);
       });
       events.subscribe('superUserLogin', () => {
         //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
@@ -259,12 +259,11 @@ export class MyApp {
             Swal.close();
           });
           // logout
-          this.userProvider.logout();
+          this.logout();
         } else if (user) {
           this.user = user;
           this.userProvider.setCurrent(user);
           this.settingsProvider.setTestingEnvironment(user.testingUser);
-          console.log("es admin posta ", this.user.isSuperUser);
           setInterval(() => {
             this.checkTakeAwayHours();
             this.checkBookingHours();
@@ -272,7 +271,7 @@ export class MyApp {
           this.settingsProvider.adminStatus();
           events.subscribe('restostatus', (restostatus) => {
             if (restostatus == false) {
-              this.userProvider.logout();
+              this.logout();
               this.user = null;
               this.restaurant = null;
               this.resto = null;
@@ -292,35 +291,34 @@ export class MyApp {
             }
           });
           if (user.isSuperUser) {
-            this.pagesBuilder(Enums.userType.admin,true,true);
+            this.pagesBuilder(Enums.userType.admin, true, true);
             this.nav.setRoot(SuperLoginPage);
           } else {
-            this.pagesBuilder(this.user.type,true,true);
-              if (user.firstLogin) {
-                Swal({
-                  type: 'info',
-                  title: 'Completar Registro',
-                  html: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!' +
-                    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-                  showCancelButton: false,
-                  showConfirmButton: false,
-                  allowOutsideClick: false,
-                  allowEnterKey: false,
-                  allowEscapeKey: false
-                });
-                let btn3 = document.getElementById("btnGiveOptionsAccept");
-                btn3.addEventListener("click", (e: Event) => {
-                  this.subNoti();
-                  this.nav.setRoot(SettingPage);
-                  this.userProvider.setNotFirstLogin(user);
-                  Swal.close();
-                });
-              } else {
-                this.nav.setRoot(RestoActivityPage);
-              }
+            this.pagesBuilder(this.user.type, true, true);
+            if (user.firstLogin) {
+              Swal({
+                type: 'info',
+                title: 'Completar Registro',
+                html: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!' +
+                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                showCancelButton: false,
+                showConfirmButton: false,
+                allowOutsideClick: false,
+                allowEnterKey: false,
+                allowEscapeKey: false
+              });
+              let btn3 = document.getElementById("btnGiveOptionsAccept");
+              btn3.addEventListener("click", (e: Event) => {
+                this.subNoti();
+                this.nav.setRoot(SettingPage);
+                this.userProvider.setNotFirstLogin(user);
+                Swal.close();
+              });
+            } else {
               this.nav.setRoot(RestoActivityPage);
             }
-            //subscribes normal user to notifications and initializes badges
+          }
+          //subscribes normal user to notifications and initializes badges
         } else if (user === false) {
           this.unSubNoti();
           this.nav.setRoot(LoginPage);
@@ -334,7 +332,7 @@ export class MyApp {
       this.updateBadge(res);
     });
     this.events.subscribe('GotStore', store => {
-      this.pagesBuilder(this.user.type,store.isResto,!store.disableBookings);
+      this.pagesBuilder(this.user.type, store.isResto, !store.disableBookings);
       this.orderProvider.ordersSubject.subscribe(res => {
         if (store.daysSchedule && store.daysSchedule.length > 0) {
           let currentShift = this.orderProvider.getCurrentShift(store);
@@ -358,7 +356,7 @@ export class MyApp {
     this.tableMovementsProvider.tableOpeningSubject.subscribe((tableOpeningsArray) => {
       this.pendingConfirmation = tableOpeningsArray;
       this.filterPendingConfirmation();
-      if(!this.modalInProcess && this.pendingConfirmation.length>0){
+      if (!this.modalInProcess && this.pendingConfirmation.length > 0) {
         this.checkPendingConfirmation();
       }
     })
@@ -516,9 +514,13 @@ export class MyApp {
 
   // logout
   logout() {
-    this.userProvider.logout();
-    this.nav.setRoot(LoginPage);
+    let loader = this.loadingCtrl.create({
+      content: 'cerrando sesion...',
+    });
+    loader.present();
+    this.userProvider.logout().then(after => {
     window.location.reload();
+    })
   }
   turnSound(value) {
     this.user.activeSound = value;
@@ -553,15 +555,15 @@ export class MyApp {
       if (to.confirmationCash) {
         condition = false;
         let modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { tableOpening: to });
-        modal.onDidDismiss(data=>{
-          if(data){
-            this.pendingConfirmation = this.pendingConfirmation.filter(m =>{
+        modal.onDidDismiss(data => {
+          if (data) {
+            this.pendingConfirmation = this.pendingConfirmation.filter(m => {
               return m.id != data.to.id;
             });
           }
-          if(this.pendingConfirmation.length>0){
+          if (this.pendingConfirmation.length > 0) {
             this.checkPendingConfirmation();
-          }else{
+          } else {
             this.modalInProcess = false;
           }
         });
@@ -573,8 +575,8 @@ export class MyApp {
     }
   }
 
-  filterPendingConfirmation(){
-    this.pendingConfirmation = this.pendingConfirmation.filter(m =>{
+  filterPendingConfirmation() {
+    this.pendingConfirmation = this.pendingConfirmation.filter(m => {
       return m.confirmationCash && !m.cashPaymentConfirmed;
     });
   }
@@ -588,7 +590,7 @@ export class MyApp {
         if (isResto) {
           this.subscribeToMovements();
           this.pages.push(this.pageActivity);
-          this.submenus.push(this.pageSubTables);          
+          this.submenus.push(this.pageSubTables);
           if (hasBookings) {
             this.pages.push(this.pageBook);
           }
@@ -626,9 +628,10 @@ export class MyApp {
         }
         this.pages.push(this.pageOrder);
         break;
-       default:
-       this.submenus.push(this.pageSubMenu);
+      default:
+        this.submenus.push(this.pageSubMenu);
         if (isResto) {
+          this.subscribeToMovements();
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
           if (hasBookings) {

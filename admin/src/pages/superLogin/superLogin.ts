@@ -9,13 +9,6 @@ import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import Swal from 'sweetalert2';
 
-
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-superLogin',
   templateUrl: 'superLogin.html'

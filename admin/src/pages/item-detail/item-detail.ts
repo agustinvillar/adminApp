@@ -173,23 +173,19 @@ export class ItemDetailPage {
     };
   }
 
-  // choose file for upload
   chooseFile() {
     document.getElementById('item-thumb').click();
   }
 
-  // upload thumb for item
   upload() {
-    // Create a root reference
     let storageRef = firebase.storage().ref();
-    //Validates extension
     let file: File = (<HTMLInputElement>document.getElementById('item-thumb')).files[0];
     let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
     if (!supported.some(t => t == file.type.trim().toLowerCase())) {
       Swal({
         type: 'info',
-        title: 'Problema con Imagen',
-        html: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG' +
+        title: 'Problema con imagen',
+        html: 'La imagen sólo puede ser de tipo JPEG, JPG o PNG' +
           '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
         showCancelButton: false,
         showConfirmButton: false,
@@ -224,13 +220,10 @@ export class ItemDetailPage {
     } else {
       this.item.sizes.forEach(function(size, i, array) {
 
-        //Removes the item if is empty
         if (!size.name && !size.price) {
           this.removeSize(i);
         }
         else {
-          if (!this.validateName(size.name))
-            throw `Nombre ${size.name} de tamaño es incorrecto`;
           if (!this.validatePrice(size.price))
             throw `Precio del tamaño ${size.name} no es correcto`;
         }
@@ -238,13 +231,10 @@ export class ItemDetailPage {
       }.bind(this));
       this.item.variations.forEach(function(variation, i, array) {
 
-        //Removes the item if is empty
         if (!variation.name && !variation.price) {
           this.removeOption(i);
         }
         else {
-          if (!this.validateName(variation.name))
-            throw `Nombre ${variation.name} de extra es incorrecto`;
           if (!this.validatePrice(variation.price))
             throw `Precio del extra ${variation.name} no es correcto`;
         }

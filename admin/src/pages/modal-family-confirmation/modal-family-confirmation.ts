@@ -64,27 +64,23 @@ export class ModalFamilyConfirmationPage {
 
   dismiss() {
     let batch = firebase.firestore().batch();
-    let arrayTo = [];
     if (this.tableOpening.confirmationCash) {
       if (this.tableOpening.confirmationCash) {
         if (this.tableOpening.cashPaymentConfirmed) {
-          arrayTo.push(this.tableOpening.id);
-          this.tableMovementProvider.setTableOpeningCashConfirmed(this.tableOpening, batch);
+          this.paymentProvider.confirmPayWithCash(this.tableOpening.id).then(suc => {
+            this.tableMovementProvider.setTableOpeningCashConfirmed(this.tableOpening, batch);
+            batch.commit().then(res => {
+              this.viewCtrl.dismiss({ to: this.tableOpening });
+            })
+          }, err => {
+            this.showErrorSwal('Error', err, 'error');
+            this.viewCtrl.dismiss();
+          });
         } else {
           this.showErrorSwal("Error", "confirme los pagos en efectivo", "error");
           return;
         }
       }
-    }
-    if (arrayTo.length > 0) {
-      this.paymentProvider.confirmPayWithCash(arrayTo).then(suc => {
-        batch.commit().then(res => {
-          this.viewCtrl.dismiss({ to: this.tableOpening });
-        })
-      }, err => {
-        this.showErrorSwal('Error', err, 'error');
-        this.viewCtrl.dismiss();
-      });
     }
   }
 

@@ -10,12 +10,7 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
 import * as Enums from '../../app/enums';
 
-/*
-  Generated class for the LoginPage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
-*/
+ 
 @Component({
   selector: 'page-booking',
   templateUrl: 'booking.html',
@@ -67,6 +62,7 @@ export class BookingPage {
 
   // show order modal
   viewBooking(booking) {
+    this.loading.present("Cargando Reserva...");
     this.resetBadge();
     if(booking.manualBooking){
       let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking});
