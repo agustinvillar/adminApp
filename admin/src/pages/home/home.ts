@@ -87,14 +87,14 @@ export class HomePage {
       this.total = 0;
       //todo en 0 para que no se sobrescriba
       console.log(payments);
-      this.total = this.infoToFinances.Total;
-      this.pendiente = this.infoToFinances.OrdersPending;
-      this.cancelado = this.infoToFinances.OrdersCanceled;
-      this.preparando = this.infoToFinances.OrdersPreparing;
-      this.servido = this.infoToFinances.OrdersServed;
-      this.infoToFinances.AmountsPerDay.forEach(element => { this.today += element.Total });
-      this.infoToFinances.AmountsPerMonth.forEach(element => { this.thisMonth += element.Total });
-      this.infoToFinances.AmountsPerYear.forEach(element => this.thisYear += element.Total);
+      this.total = Math.round(this.infoToFinances.Total);
+      this.pendiente = Math.round(this.infoToFinances.OrdersPending);
+      this.cancelado = Math.round(this.infoToFinances.OrdersCanceled);
+      this.preparando = Math.round(this.infoToFinances.OrdersPreparing);
+      this.servido = Math.round(this.infoToFinances.OrdersServed);
+      this.infoToFinances.AmountsPerDay.forEach(element => { this.today += Math.round(element.Total) });
+      this.infoToFinances.AmountsPerMonth.forEach(element => { this.thisMonth += Math.round(element.Total) });
+      this.infoToFinances.AmountsPerYear.forEach(element => this.thisYear += Math.round(element.Total));
       this.loader.dismiss();
     }).catch(ex => {
       this.loader.dismiss();

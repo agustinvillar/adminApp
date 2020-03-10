@@ -16,7 +16,7 @@ import { count } from 'rxjs/operator/count';
 })
 export class ModalPaymentsinfoPage {
 
-  paymentQty = 15;
+  paymentQty = 45;
   filterPayments: Array<Payment>;
   _daysConfig: DayConfig[];
   PaymentTypeFriendly: string;
@@ -47,7 +47,7 @@ export class ModalPaymentsinfoPage {
     let firstDayOfYear = moment().subtract(1, 'y');
     const options: CalendarModalOptions = {
       title: 'Selecione fechas',
-      monthFormat: 'MMM YYYY',
+      monthFormat: 'MMM YYYY' ,
       weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
       from:firstDayOfYear.toDate(),
       doneLabel: "Elegir",

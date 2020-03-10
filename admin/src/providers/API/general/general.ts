@@ -49,23 +49,30 @@ export class GeneralProvider {
   }
 
   getFinanceDataGraphics() {
-    const url = 'https://localhost:44391/api/Payments/GetPaymentsToGraphicate'
-    const options = {headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
+    return this.getJsonWebToken().then( token =>{
+    const url = API_URL + 'api/Payments/GetPaymentsToGraphicate'
+    const options = {
+      headers: new HttpHeaders().append('Content-Type','application/json' ).append('Authorization' , token),
       params: new HttpParams().append('storeid', this.store.id)
     };
     return this.http.get(url, options).toPromise();
+  })
+}
+  getPaymentsList(counter){ 
+    return this.getJsonWebToken().then( token =>{
+      const url = API_URL  +  'api/Payments/ListOfPayments'
+      const options = {
+        headers: new HttpHeaders().append('Content-Type','application/json' ).append('Authorization' , token),
+        params: new HttpParams()
+        .append('count', counter)
+        .append('storeId', this.store.id)
+        .append('desde', null)
+        .append('hasta', null)
+      }
+      return this.http.get(url, options).toPromise();
+    })
   }
-  getPaymentsList(counter){    const url =  'https://localhost:44391/api/Payments/ListOfPayments'
-    const options = {
-      headers: new HttpHeaders({ 'Content-Type' : 'application/json' }), params: new HttpParams()
-      .append('count', counter)
-      .append('storeId', this.store.id)
-      .append('desde', null)
-      .append('hasta', null)
-    }
-    return this.http.get(url, options).toPromise();
-  }
-
+  
   getJsonWebToken() {
     return new Promise<string>((resolve, reject) => {
       this.storage.ready().then(() => {
