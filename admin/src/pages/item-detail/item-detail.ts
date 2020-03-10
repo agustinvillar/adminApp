@@ -47,8 +47,8 @@ export class ItemDetailPage {
   menooCategoriesTitle = 'Categorías Menoo';
 
   constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
-    public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider:UserProvider,
-    public events:Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
+    public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
+    public events: Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
     public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider) {
 
     this.pinMenu = this.userProvider.getPinUnPin();
@@ -64,7 +64,7 @@ export class ItemDetailPage {
       price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
       category: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
       isActive: new FormControl('', Validators.compose([Validators.required])),
-      
+
     });
 
     // set current editing item
@@ -74,14 +74,14 @@ export class ItemDetailPage {
       this.itemFb = Object.assign({}, this.item);
 
       // need to set sizes and option as array
-      if (!this.item.sizes) {
-        this.item.sizes = [];
-      }
+      // if (!this.item.sizes) {
+      //   this.item.sizes = [];
+      // }
       if (!this.item.promotions) {
         this.item.promotions = [];
       }
-      if (!this.item.variations) {
-        this.item.variations = [];
+      if (!this.item.options) {
+        this.item.options = [];
       }
       if (this.item.isActive === undefined) {
         this.item.isActive = true;
@@ -97,7 +97,7 @@ export class ItemDetailPage {
         this.categoryStore = this.storeProvider.defaultcategoryStore;
         this.setAvailableCategories();
       }
-      if(!this.isFromCategoryCreated){
+      if (!this.isFromCategoryCreated) {
         this.totalCategories = navParams.get('categorys');
         this.totalCategories.sort(function(a, b) {
           if (a.name > b.name) {
@@ -107,7 +107,7 @@ export class ItemDetailPage {
             return -1;
           }
           return 0;
-        });      
+        });
       }
     }
 
@@ -131,7 +131,7 @@ export class ItemDetailPage {
           systemCat.group = this.menooCategoriesTitle;
         });
         this.totalCategories = [...customCategories, ...systemCategories];
-      }      
+      }
     });
   }
 
@@ -193,7 +193,7 @@ export class ItemDetailPage {
     }
 
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('item-thumb')).files[0]]) {
-      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
+      let path = '/images/' + new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.item.thumbnail = snapshot.downloadURL;
@@ -211,31 +211,26 @@ export class ItemDetailPage {
         throw 'Precio es incorrecto';
       else if (!controls.category.valid)
         throw 'Ingrese una categoria';
-      else 
+      else
         throw 'Formulario inválido';
     } else {
-      this.item.sizes.forEach(function(size, i, array) {
-
-        if (!size.name && !size.price) {
-          this.removeSize(i);
+      this.item.options.forEach((opt, i, array) => {
+        if (!opt.title) {
+          throw `Debe ingresar un titulo para la opcion`;
         }
-        else {
-          if (!this.validatePrice(size.price))
-            throw `Precio del tamaño ${size.name} no es correcto`;
+        opt.options.forEach((op, j, array) => {
+          if (!op.name && !op.price) {
+            this.removeSubOption(i,j);
+          }
+          else {
+            if (!this.validatePrice(Number(op.price)))
+              throw `Precio del extra ${op.name} no es correcto`;
+          }
+        });
+        if (opt.options.length == 0) {
+          throw `Debe tener al menos una opcion`;
         }
-
-      }.bind(this));
-      this.item.variations.forEach(function(variation, i, array) {
-
-        if (!variation.name && !variation.price) {
-          this.removeOption(i);
-        }
-        else {
-          if (!this.validatePrice(variation.price))
-            throw `Precio del extra ${variation.name} no es correcto`;
-        }
-
-      }.bind(this));
+      });
       this.item.promotions.forEach(function(promo, i, array) {
         this.validatePromo(promo);
       }.bind(this));
@@ -285,11 +280,11 @@ export class ItemDetailPage {
     let timedif = moment.utc(a).diff(b, 'hours');
     if (this.itemFb.price != this.item.price) {
       if (this.item.priceModifiedHour) {
-        if (timedif < -3) {        
+        if (timedif < -3) {
           this.confirmChangesAlert('¿Está seguro de que el precio ingresado es correcto?');
         } else {
           this.item.price = this.itemFb.price;
-          throw('Debe esperar al menos 3 horas antes de volver a editar el precio del plato');
+          throw ('Debe esperar al menos 3 horas antes de volver a editar el precio del plato');
         }
       } else {
         this.confirmChangesAlert('¿Está seguro de que los cambios que ingreso son correctos?');
@@ -298,7 +293,7 @@ export class ItemDetailPage {
       this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
         this.updateCategoryStoreItemCount();
         this.showSuccessMsg('¡Plato actualizado!');
-      });      
+      });
     }
   }
 
@@ -310,9 +305,9 @@ export class ItemDetailPage {
     });
   }
 
-  createItemAndCategory() {    
+  createItemAndCategory() {
     this.setCategoryValues();
-    this.setCategoryToItem();    
+    this.setCategoryToItem();
     this.storeProvider.addItem(this.categoryStore, this.item).then(() => {
       this.updateCategoryStoreItemCount();
       this.showSuccessMsg('¡Plato creado!');
@@ -324,20 +319,20 @@ export class ItemDetailPage {
     this.categoryStore = catAux;
     this.categoryStore.categoryId = catAux.id;
     this.categoryStore.thumbnail = catAux.photo;
-    if (catAux.group && catAux.group === this.myCategoriesTitle) { this.categoryStore.customCategory= true; }
+    if (catAux.group && catAux.group === this.myCategoriesTitle) { this.categoryStore.customCategory = true; }
   }
 
   setCategoryToItem() {
-    this.item.categoryId = this.categoryStore.categoryId;    
+    this.item.categoryId = this.categoryStore.categoryId;
     this.item.category = this.categoryStore.name;
-    if (this.categoryStore.customCategory) { 
+    if (this.categoryStore.customCategory) {
       this.item.customCategory = this.categoryStore.customCategory;
       this.item.categoryFilters = this.categoryStore.systemCategories;
     } else {
       this.item.categoryFilters = [this.categoryStore];
     }
   }
-  
+
   confirmChangesAlert(msg: string) {
     Swal({
       title: msg,
@@ -383,17 +378,17 @@ export class ItemDetailPage {
   }
 
   // add sizes
-  addSize() {
-    this.item.sizes.push({
-      name: undefined,
-      price: undefined
-    })
-  }
+  // addSize() {
+  //   this.item.sizes.push({
+  //     name: undefined,
+  //     price: undefined
+  //   })
+  // }
 
   // remove size from list
-  removeSize(index) {
-    this.item.sizes.splice(index, 1);
-  }
+  // removeSize(index) {
+  //   this.item.sizes.splice(index, 1);
+  // }
 
   addPromotion() {
     this.item.promotions.push({
@@ -407,17 +402,27 @@ export class ItemDetailPage {
     this.item.promotions.splice(index, 1);
   }
 
-  // add item variation
+  // // add item variation
   addOption() {
-    this.item.variations.push({
+    this.item.options.push({
+      title: undefined,
+      options: [],
+      optionalSelect: false,
+      selectMultiple: false,
+    });
+  }
+  addSubOption(index) {
+    this.item.options[index].options.push({
       name: undefined,
       price: undefined
     });
   }
-
   // remove variation from list
   removeOption(index) {
-    this.item.variations.splice(index, 1);
+    this.item.options.splice(index, 1);
+  }
+  removeSubOption(indexI, indexJ) {
+    this.item.options[indexI].options.splice(indexJ, 1);
   }
 
   getCategoryPhotoByName(catName) {
