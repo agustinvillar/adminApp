@@ -33,15 +33,15 @@ export class HomePage {
   barChartData: any[];
 
   // other reports
-  today: number;
-  thisMonth: number;
-  thisYear: number;
+  today: number = 0;
+  thisMonth: number = 0;
+  thisYear: number = 0;
   pendiente: number = 0;
   preparando: number = 0;
   servido: number = 0;
   cancelado: number = 0;
   avg: number;
-  total: number;
+  total: number = 0;
   pinMenu: boolean;
   barChart: Chart;
   loader: Loading;
@@ -60,17 +60,7 @@ export class HomePage {
     this.barChart =  new Chart(this.barCanvas.nativeElement,this.barChartOptions)
     this.reportProvider.getReport().subscribe(res => {
       let report: any = res;
-      this.today = report.today;
-      this.thisMonth = report.thisMonth;
-      this.thisYear = report.thisYear;
-      this.pendiente = report.pendiente;
-      this.preparando = report.preparando;
-      this.servido = report.servido;
-      this.cancelado = report.cancelados;
-      this.avg = report.averange;
-      this.total = report.total;
       this.orders = report.orders;
-   
       this.refreshChart();
     });
     this.init();
@@ -104,14 +94,15 @@ export class HomePage {
       this.total = 0;
       //todo en 0 para que no se sobrescriba
       console.log(payments);
-      this.total = this.infoToFinances.Total;
-      this.pendiente = this.infoToFinances.OrdersPending;
-      this.cancelado = this.infoToFinances.OrdersCanceled;
-      this.preparando = this.infoToFinances.OrdersPreparing;
-      this.servido = this.infoToFinances.OrdersServed;
-      this.infoToFinances.AmountsPerDay.forEach(element => { this.today += element.Total });
-      this.infoToFinances.AmountsPerMonth.forEach(element => { this.thisMonth += element.Total });
-      this.infoToFinances.AmountsPerYear.forEach(element => this.thisYear += element.Total);
+      this.total = Math.round(this.infoToFinances.Total);
+      this.pendiente = Math.round(this.infoToFinances.OrdersPending);
+      this.cancelado = Math.round(this.infoToFinances.OrdersCanceled);
+      this.preparando = Math.round(this.infoToFinances.OrdersPreparing);
+      this.servido = Math.round(this.infoToFinances.OrdersServed);
+      this.infoToFinances.AmountsPerDay.forEach(element => { this.today += Math.round(element.Total) });
+      this.infoToFinances.AmountsPerMonth.forEach(element => { this.thisMonth += Math.round(element.Total)});
+      this.infoToFinances.AmountsPerYear.forEach(element => this.thisYear += Math.round(element.Total));
+
       this.loader.dismiss();
     }).catch(ex => {
       this.loader.dismiss();
@@ -122,7 +113,8 @@ export class HomePage {
 
 
   refreshChart() {
-
+    
+    this.getFinanceDataGraphics();
     var localLocale = moment(moment(), 'YYYY-MM-DD HH:mm');
     moment.locale('es');
     localLocale.locale(false);
@@ -151,6 +143,7 @@ export class HomePage {
     if (this.scalesGraph == 'days' && this.typeGraph == 'quantity') {
       this.addLine(this.getDataForDays(GRAPH_TYPE.ORDERS), this.scaleDay(), 'Cantidad');
     }
+    this.loader.dismiss();
   }
 
   getDataForDays(type: GRAPH_TYPE): number[] {
