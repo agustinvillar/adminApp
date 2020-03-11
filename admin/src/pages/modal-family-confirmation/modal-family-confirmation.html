@@ -61,9 +61,7 @@
         </div>
         <div padding-left *ngIf="order.items.length > 0">
           <span class="text-sm" *ngFor="let option of order.items[0].options, let i = index">
-            <span class="text-sm" *ngFor="let opt of option.options, let j = index">
-              <span ion-text color="light-dark">{{ opt.name }}</span>
-            </span>
+              <span ion-text color="light-dark">{{ option.name }}</span>
           </span>
         </div>
       </ion-item>

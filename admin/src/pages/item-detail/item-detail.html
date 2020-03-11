@@ -116,8 +116,8 @@
             </ion-item>
             <ion-item>
               <ion-toggle [(ngModel)]="option.optionalSelect"></ion-toggle>
-              <ion-label *ngIf="option.optionalSelect">Seleccion obligatoria activada</ion-label>
-              <ion-label *ngIf="!option.optionalSelect">Seleccion obligatoria desactivada</ion-label>
+              <ion-label *ngIf="option.optionalSelect">opcional activada</ion-label>
+              <ion-label *ngIf="!option.optionalSelect">opcional desactivada</ion-label>
             </ion-item>
             <ion-item *ngFor="let opt of option.options, let j = index">
               <ion-grid no-padding>
@@ -132,7 +132,7 @@
                       <ion-input type="number" [(ngModel)]="opt.price" placeholder="Precio"></ion-input>
                     </ion-item>
                     <ion-item *ngIf="option.optionalSelect">
-                      <ion-input type="number" [(ngModel)]="opt.price" [disabled]="true"
+                      <ion-input type="number" [disabled]="true"
                         placeholder="Precio deshabilitado"></ion-input>
                     </ion-item>
                   </ion-col>

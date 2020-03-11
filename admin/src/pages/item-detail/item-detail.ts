@@ -222,9 +222,11 @@ export class ItemDetailPage {
           if (!op.name && !op.price) {
             this.removeSubOption(i,j);
           }
-          else {
+          else if(!opt.optionalSelect){
             if (!this.validatePrice(Number(op.price)))
               throw `Precio del extra ${op.name} no es correcto`;
+          }else{
+            op.price = 0;
           }
         });
         if (opt.options.length == 0) {
