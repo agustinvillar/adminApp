@@ -156,12 +156,6 @@ export class MyApp {
     count: 0,
     component: ExtraPage
   };
-  public pageSubPromotions = {
-    title: 'Promociones',
-    icon: 'ios-home-outline',
-    count: 0,
-    component: PromotionsPage
-  };
   public pageSubCalendar = {
     title: 'Cierre de Restaurante',
     icon: 'ios-home-outline',
@@ -604,7 +598,7 @@ export class MyApp {
         this.pages.push(this.pageRefunds);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
-        this.submenus.push(this.pageSubPromotions);
+        //this.submenus.push(this.pageSubPromotions);
         this.submenus.push(this.pageSubCalendar);
         this.submenus.push(this.pageSubUsers);
         break;
@@ -647,7 +641,7 @@ export class MyApp {
         this.pages.push(this.pageRefunds);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
-        this.submenus.push(this.pageSubPromotions);
+        //this.submenus.push(this.pageSubPromotions);
         this.submenus.push(this.pageSubCalendar);
         this.submenus.push(this.pageSubUsers);
         break;
