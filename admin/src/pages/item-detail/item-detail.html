@@ -128,10 +128,10 @@
                     </ion-item>
                   </ion-col>
                   <ion-col col-5>
-                    <ion-item *ngIf="!option.optionalSelect">
+                    <ion-item *ngIf="option.optionalSelect">
                       <ion-input type="number" [(ngModel)]="opt.price" placeholder="Precio"></ion-input>
                     </ion-item>
-                    <ion-item *ngIf="option.optionalSelect">
+                    <ion-item *ngIf="!option.optionalSelect">
                       <ion-input type="number" [disabled]="true"
                         placeholder="Precio deshabilitado"></ion-input>
                     </ion-item>
