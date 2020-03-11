@@ -119,6 +119,15 @@
             </ion-card-title>
           </ion-card-header>
           <ion-card-content>
+            <ion-item *ngIf="isSuper">
+              <ion-label stacked>Software de Gestión</ion-label>
+              <ion-select formControlName="softwareIntegration" multiple="false" okText="Ok" cancelText="Cancelar">
+                <ion-option>Ninguno</ion-option>
+                <ion-option>Soft Restaurant</ion-option>
+                <ion-option>Delisoft</ion-option>
+                <ion-option>ICG</ion-option>
+              </ion-select>
+            </ion-item>
             <ion-item>
               <ion-label stacked>Es Restaurante</ion-label>
               <ion-toggle [disabled]="!isSuper" formControlName="isResto"></ion-toggle>

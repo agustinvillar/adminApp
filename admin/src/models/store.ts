@@ -21,6 +21,8 @@ export class Store {
   printHostNumber?: number;
   costPerPersonSign?: string;
   availability?:boolean;
+  softIntegrated?: boolean;
+  softName?: string;
   closes?: string;
   allowPrinting?: boolean;
   itemCount?: number;
@@ -70,7 +72,6 @@ export class Store {
   takeAwayMargin?: number;
   inProduction?:boolean;
   pendingFamilies?:Array<TableOpeningFamily>;
-  softIntegration?:boolean;
   testingResto?:boolean;
   intervalsArray?: Array<any>;
   daysSchedule?:Array<DaySchedule>;

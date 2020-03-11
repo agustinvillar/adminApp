@@ -142,7 +142,7 @@ export class SettingPage {
       takeAwayMargin: new FormControl(this.restaurant.takeAwayMargin),
       takeAwayBeforeClose: new FormControl(this.restaurant.takeAwayBeforeClose),
       cutlery: new FormControl(this.restaurant.cutlery),
-      softIntegration: new FormControl(this.restaurant.softIntegration),
+      softwareIntegration: new FormControl(this.restaurant.softName),
       isResto: new FormControl(this.restaurant.isResto),
       isCeliac: new FormControl(this.restaurant.isCeliac),
       isTakeAway: new FormControl(this.restaurant.isTakeAway),
@@ -258,7 +258,19 @@ export class SettingPage {
       this.restaurant.city = controls.city.value;
       this.restaurant.phone = controls.phone.value;
     
-      this.restaurant.softIntegration = controls.softIntegration.value;
+      if(controls.softwareIntegration.value != ""){
+        this.restaurant.softName = controls.softwareIntegration.value;
+        if(controls.softwareIntegration.value == "Ninguno"){
+          this.restaurant.softIntegrated = false;
+        }
+        else{
+          this.restaurant.softIntegrated = true;
+        }
+      }
+      else{
+        this.restaurant.softName = "Ninguno"
+        this.restaurant.softIntegrated = false;
+      }
       this.restaurant.isResto = controls.isResto.value;
       this.restaurant.disableBookings = controls.disableBookings.value;
       if(!this.restaurant.disableBookings){
