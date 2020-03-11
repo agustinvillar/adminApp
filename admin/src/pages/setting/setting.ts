@@ -537,13 +537,13 @@ export class SettingPage {
     }
     if (controls.isResto.value && !controls.disableBookings.value) {
       for (let day of this.restaurant.daysSchedule) {
-        if (!controls.tableOfTwoQty.value && !day.tableOfTwoQty) {
+        if (day.open && !controls.tableOfTwoQty.value && !day.tableOfTwoQty) {
           throw "No especificó una cantidad de mesas de 2 para el día " + day.name + " puede solucionarlo llenando el campo para dicho día, o especificando una cantidad generica que se usará cuando no haya cantidad especifica";
         }
-        if (!controls.tableOfFourQty.value && !day.tableOfFourQty) {
+        if (day.open && !controls.tableOfFourQty.value && !day.tableOfFourQty) {
           throw "No especificó una cantidad de mesas de 4 para el día " + day.name + " puede solucionarlo llenando el campo para dicho día, o especificando una cantidad generica que se usará cuando no haya cantidad especifica";
         }
-        if (day.tableOfTwoQty && day.tableOfTwoQty == 0 && day.tableOfFourQty && day.tableOfFourQty == 0) {
+        if (day.open && day.tableOfTwoQty && day.tableOfTwoQty == 0 && day.tableOfFourQty && day.tableOfFourQty == 0) {
           throw "No puede dejar en 0 ambas cantidades de mesas para el día " + day.name + " si no desea reservar mesas para ese día, por favor marque el boton de deshabilitar la reserva en dicho día";
         }
       }
