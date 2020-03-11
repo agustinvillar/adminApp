@@ -27,6 +27,9 @@
       (press)="showOptions(customCategory)"
     >
       <div class="bg">
+          <button style="float: right;" ion-button icon-only clear tappable (click)="presentPopover($event, customCategory);$event.stopPropagation()">
+              <ion-icon name="more"></ion-icon>
+            </button>
         <div class="align-bottom">
           <h6 ion-text color="white">{{ customCategory.name }}</h6>
         </div>

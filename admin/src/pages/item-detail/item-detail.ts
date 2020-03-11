@@ -63,10 +63,10 @@ export class ItemDetailPage {
 
     // define form validator
     this.itemForm = formBuilder.group({
-      name: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
+      name: new FormControl('', Validators.compose([Validators.required])),
       description: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
       price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
-      category: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
+      category: new FormControl('', Validators.compose([Validators.required])),
       isActive: new FormControl('', Validators.compose([Validators.required])),
       softId: new FormControl('')
     });
