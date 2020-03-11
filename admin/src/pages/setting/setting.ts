@@ -24,6 +24,7 @@ import { HttpClient } from '@angular/common/http';
 import { Neighbourhoods } from '../../models/neighbourhoods';
 import { IonicSelectableComponent } from 'ionic-selectable';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
+import { CategoriesPage } from '../categories/categories';
 declare var google: any;
 
  
@@ -714,5 +715,9 @@ export class SettingPage {
       }
     });
     modal.present();
+  }
+
+  createDishes(){
+    this.nav.push(CategoriesPage);
   }
 }

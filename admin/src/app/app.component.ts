@@ -132,18 +132,18 @@ export class MyApp {
     count: 0,
     component: RefundsPage
   };
-  public pageSubMenu = {
-    title: 'Platos',
-    icon: 'ios-home-outline',
-    count: 0,
-    component: CategoriesPage
-  }
+  // public pageSubMenu = {
+  //   title: 'Platos',
+  //   icon: 'ios-home-outline',
+  //   count: 0,
+  //   component: CategoriesPage
+  // }
   public pageSubTables = {
     title: 'Mesas',
     icon: 'ios-home-outline',
     count: 0,
     component: TablesPage
-  };
+  }
   public pageSubCategories = {
     title: 'Categorías',
     icon: 'ios-home-outline',
@@ -580,7 +580,7 @@ export class MyApp {
     this.submenus = [];
     switch (type) {
       case Enums.userType.admin:
-        this.submenus.push(this.pageSubMenu);
+        //this.submenus.push(this.pageSubMenu);
         if (isResto) {
           this.subscribeToMovements();
           this.pages.push(this.pageActivity);
@@ -623,7 +623,7 @@ export class MyApp {
         this.pages.push(this.pageOrder);
         break;
       default:
-        this.submenus.push(this.pageSubMenu);
+        //this.submenus.push(this.pageSubMenu);
         if (isResto) {
           this.subscribeToMovements();
           this.pages.push(this.pageActivity);
