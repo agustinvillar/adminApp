@@ -53,7 +53,7 @@ export class CategoryAdminPage {
   }
   initForm() {
     this.categoryForm = this.formBuilder.group({
-      name: new FormControl('', Validators.compose([Validators.required, Validators.pattern(LETTERS_OR_NUMBERS)])),
+      name: new FormControl('', Validators.compose([Validators.required])),
       systemCategories: new FormControl('', Validators.compose([Validators.required]))
     });
   }

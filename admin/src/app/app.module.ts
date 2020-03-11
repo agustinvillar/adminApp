@@ -100,6 +100,7 @@ import { Calendar } from '@ionic-native/calendar/ngx';
 import { ModalLogPage } from './../pages/modalLog/modalLog';
 import { ModalreasonsPage } from '../pages/modalreasons/modalreasons';
 import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
+import { CustomCategoryPopOverPage } from '../pages/customCategoryPopOver/customCategoryPopOver';
 import { LogProvider } from '../providers/log/log';
 import { ModalTimePage } from '../pages/modalTime/modalTime';
 import { BlacklistModal } from '../pages/blacklistModal/blacklistModal';
@@ -111,6 +112,7 @@ import { IonicStorageModule } from '@ionic/storage';
 import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
 import { ModalforgotpasswordPage } from '../pages/modalforgotpassword/modalforgotpassword';
 import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
+
 
 export const firebaseConfig = {
   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
@@ -144,6 +146,7 @@ export const firebaseConfig = {
     CategoryDetailPage,
     ModalOrderPage,
     TablepopoverPage,
+    CustomCategoryPopOverPage,
     ModalRestoActivityPage,
     MultiFileUploadComponent,
     LoginPage,
@@ -223,6 +226,7 @@ export const firebaseConfig = {
     OrderPage,
     ModalreasonsPage,
     TablepopoverPage,
+    CustomCategoryPopOverPage,
     HomePage,
     CategoryDetailPage,
     ModalOrderPage,
