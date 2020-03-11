@@ -23,6 +23,7 @@ import { SettingProvider } from '../../providers/setting/setting';
 import { HttpClient } from '@angular/common/http';
 import { Neighbourhoods } from '../../models/neighbourhoods';
 import { IonicSelectableComponent } from 'ionic-selectable';
+import { ResetpasswordPage } from '../resetpassword/resetpassword';
 declare var google: any;
 
  
@@ -181,6 +182,17 @@ export class SettingPage {
     }
   }
 
+  emptyCards() {
+    //Validates input has letters
+    let pattern: RegExp = /^$/
+    return (control: AbstractControl): { [key: string]: any } => {
+      return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };
+    };
+  }
+
+  resetPassword(){
+    this.nav.push(ResetpasswordPage);
+  }
   neighbourhoodChange(event: {
     component: IonicSelectableComponent,
     value: any
