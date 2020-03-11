@@ -378,7 +378,9 @@
       </ion-col>
     </ion-row>
   </ion-grid>
-
+  <button *ngIf = "isSuper" ion-button block color="primary" (click)="createDishes()">
+    Crear Platos
+  </button>
   <button ion-button block color="primary" (click)="save()">
     GUARDAR
   </button>
