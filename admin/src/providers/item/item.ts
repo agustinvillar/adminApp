@@ -154,6 +154,7 @@ export class ItemProvider {
       thumbnail: DEFAULT_ITEM_THUMB,
       images: [],
       promotions: [],
+      options:[],
       isActive: true
     };
     return defaultItem;
