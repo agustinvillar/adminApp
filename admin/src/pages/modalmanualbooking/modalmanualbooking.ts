@@ -110,6 +110,7 @@ export class ModalmanualbookingPage {
   }
 
   validateForm() {
+    console.log('oeoeoeoeoe', this.selectedHour);
     let controls = this.manualForm.controls;
     if (this.manualForm.valid) {
       this.userName = controls.userName.value;
@@ -317,7 +318,7 @@ export class ModalmanualbookingPage {
       });
       return alert.present();
     }
-    if(this.selectedHour == null){
+    if(this.selectedHour == null || this.selectedHour == ''){
       let alert = this.alertCtrl.create({
         title: 'Hora',
         message: 'Elija un horario por favor',
