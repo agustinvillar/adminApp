@@ -163,7 +163,7 @@ export class MyApp {
     component: PromotionsPage
   };
   public pageSubCalendar = {
-    title: 'Calendario de Restaurante',
+    title: 'Cierre de Restaurante',
     icon: 'ios-home-outline',
     count: 0,
     component: AvailabilityPage
