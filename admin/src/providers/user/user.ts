@@ -95,7 +95,7 @@ export class UserProvider {
       }).catch(error => {
         swal({
           type: 'error',
-          html: '<p>El usuario no es correcto</p>',
+          html: '<p>El usuario o la contraseña ingresados no son correctos</p>',
           showConfirmButton: true,
           title: 'Login Incorrecto'
         });
