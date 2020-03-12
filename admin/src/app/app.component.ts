@@ -289,6 +289,7 @@ export class MyApp {
             this.nav.setRoot(SuperLoginPage);
           } else {
             this.pagesBuilder(this.user.type, true, true);
+            this.userLoginSubscribeNotificationsAndBadges();
             if (user.firstLogin) {
               Swal({
                 type: 'info',
