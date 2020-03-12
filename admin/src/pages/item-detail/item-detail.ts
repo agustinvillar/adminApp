@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { NavController, NavParams, Navbar, Events } from 'ionic-angular';
+import { NavController, NavParams, Navbar, Events, Loading, LoadingController } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import { ItemProvider } from "../../providers/item/item";
 import { StoreProvider } from "../../providers/store/store";
@@ -41,7 +41,7 @@ export class ItemDetailPage {
   totalCategories: Array<NewCategory>;
   pinMenu: boolean;
   catsSub: Subscription;
-
+  loader: Loading;
   onlyLetters: RegExp = /[a-zA-Z]+/;
   onlyNumbers: RegExp = /^[0-9]+$/;
 
@@ -49,9 +49,9 @@ export class ItemDetailPage {
   menooCategoriesTitle = 'Categorías Menoo';
 
   constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
-    public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider:UserProvider,
-    public events:Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
-    public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider) {
+    public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
+    public events: Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
+    public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController) {
 
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -101,7 +101,7 @@ export class ItemDetailPage {
         this.categoryStore = this.storeProvider.defaultcategoryStore;
         this.setAvailableCategories();
       }
-      if(!this.isFromCategoryCreated){
+      if (!this.isFromCategoryCreated) {
         this.totalCategories = navParams.get('categorys');
         this.totalCategories.sort(function(a, b) {
           if (a.name > b.name) {
@@ -111,7 +111,7 @@ export class ItemDetailPage {
             return -1;
           }
           return 0;
-        });      
+        });
       }
     }
 
@@ -135,7 +135,7 @@ export class ItemDetailPage {
           systemCat.group = this.menooCategoriesTitle;
         });
         this.totalCategories = [...customCategories, ...systemCategories];
-      }      
+      }
     });
   }
 
@@ -197,7 +197,7 @@ export class ItemDetailPage {
     }
 
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('item-thumb')).files[0]]) {
-      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
+      let path = '/images/' + new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.item.thumbnail = snapshot.downloadURL;
@@ -205,8 +205,8 @@ export class ItemDetailPage {
     }
   }
   validateForm() {
+    let controls = this.itemForm.controls;
     if (!this.itemForm.valid) {
-      let controls = this.itemForm.controls;
       if (!controls.name.valid)
         throw 'Nombre no es válido';
       else if (!controls.description.valid)
@@ -215,9 +215,12 @@ export class ItemDetailPage {
         throw 'Precio es incorrecto';
       else if (!controls.category.valid)
         throw 'Ingrese una categoria';
-      else 
+      else
         throw 'Formulario inválido';
     } else {
+      if (!this.validatePriceNoZero(controls.price.value)) {
+        throw 'El precio debe ser un numero mayor a cero';
+      }
       this.item.sizes.forEach(function(size, i, array) {
 
         if (!size.name && !size.price) {
@@ -258,6 +261,16 @@ export class ItemDetailPage {
     }
     return price >= 0
   }
+
+  validatePriceNoZero(price: number) {
+    try {
+      price = Number(price);
+    } catch (error) {
+      return false;
+    }
+    return price > 0
+  }
+
   validatePromo(promo: Promotion) {
     let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
     if (promo.name.trim().length == 0)
@@ -269,6 +282,10 @@ export class ItemDetailPage {
   }
 
   submit() {
+    this.loader = this.loadingCtrl.create({
+      content: 'guardando cambios...',
+    });
+    this.loader.present();
     try {
       this.validateForm();
       if (this.isEditing)
@@ -278,6 +295,7 @@ export class ItemDetailPage {
       else
         this.createItemAndCategory();
     } catch (error) {
+      this.loader.dismiss();
       this.showErrorMsg(error);
     }
   }
@@ -289,20 +307,21 @@ export class ItemDetailPage {
     let timedif = moment.utc(a).diff(b, 'hours');
     if (this.itemFb.price != this.item.price) {
       if (this.item.priceModifiedHour) {
-        if (timedif < -3) {        
+        if (timedif < -3) {
           this.confirmChangesAlert('¿Está seguro de que el precio ingresado es correcto?');
         } else {
           this.item.price = this.itemFb.price;
-          throw('Debe esperar al menos 3 horas antes de volver a editar el precio del plato');
+          throw ('Debe esperar al menos 3 horas antes de volver a editar el precio del plato');
         }
       } else {
         this.confirmChangesAlert('¿Está seguro de que los cambios que ingreso son correctos?');
       }
     } else {
       this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
+        this.loader.dismiss();
         this.updateCategoryStoreItemCount();
         this.showSuccessMsg('¡Plato actualizado!');
-      });      
+      });
     }
   }
 
@@ -310,15 +329,17 @@ export class ItemDetailPage {
     this.setCategoryToItem();
     this.itemProvider.add(this.item).then(() => {
       this.updateCategoryStoreItemCount();
+      this.loader.dismiss();
       this.showSuccessMsg('¡Plato creado!');
     });
   }
 
-  createItemAndCategory() {    
+  createItemAndCategory() {
     this.setCategoryValues();
-    this.setCategoryToItem();    
+    this.setCategoryToItem();
     this.storeProvider.addItem(this.categoryStore, this.item).then(() => {
       this.updateCategoryStoreItemCount();
+      this.loader.dismiss();
       this.showSuccessMsg('¡Plato creado!');
     })
   }
@@ -328,20 +349,20 @@ export class ItemDetailPage {
     this.categoryStore = catAux;
     this.categoryStore.categoryId = catAux.id;
     this.categoryStore.thumbnail = catAux.photo;
-    if (catAux.group && catAux.group === this.myCategoriesTitle) { this.categoryStore.customCategory= true; }
+    if (catAux.group && catAux.group === this.myCategoriesTitle) { this.categoryStore.customCategory = true; }
   }
 
   setCategoryToItem() {
-    this.item.categoryId = this.categoryStore.categoryId;    
+    this.item.categoryId = this.categoryStore.categoryId;
     this.item.category = this.categoryStore.name;
-    if (this.categoryStore.customCategory) { 
+    if (this.categoryStore.customCategory) {
       this.item.customCategory = this.categoryStore.customCategory;
       this.item.categoryFilters = this.categoryStore.systemCategories;
     } else {
       this.item.categoryFilters = [this.categoryStore];
     }
   }
-  
+
   confirmChangesAlert(msg: string) {
     Swal({
       title: msg,
@@ -356,12 +377,14 @@ export class ItemDetailPage {
       this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
       this.itemProvider.update(this.item.id, this.item, this.priceModifiedHour).then(() => {
         this.updateCategoryStoreItemCount();
+        this.loader.dismiss();
         this.showSuccessMsg('¡Plato actualizado!');
       });
       Swal.close();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => {
+      this.loader.dismiss();
       Swal.close();
     });
   }
