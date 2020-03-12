@@ -131,7 +131,6 @@ export class SettingPage {
       city: new FormControl(this.restaurant.city, Validators.compose([Validators.required, this.cityValidator()])),
       name: new FormControl(this.restaurant.name, Validators.compose([Validators.required, this.emptyValidator()])),
       address: new FormControl(this.restaurant.address, Validators.compose([Validators.required, this.emptyValidator()])),
-      payMethods: new FormControl(this.restaurant.payMethods, Validators.compose([Validators.required, this.emptyValidator()])),
       speciality: new FormControl(this.restaurant.speciality, Validators.compose([Validators.required, this.emptyValidator()])),
       description: new FormControl(this.restaurant.description, Validators.compose([Validators.required, this.emptyValidator()])),
       neighborhood: new FormControl(this.restaurant.neighborhood, Validators.compose([Validators.required, this.emptyValidator()])),
@@ -181,14 +180,6 @@ export class SettingPage {
       this.settingsForm.removeControl('cutleryPrice');
       this.settingsForm.addControl('cutleryPrice', new FormControl(this.restaurant.culteryPrice));
     }
-  }
-
-  emptyCards() {
-    //Validates input has letters
-    let pattern: RegExp = /^$/
-    return (control: AbstractControl): { [key: string]: any } => {
-      return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };
-    };
   }
 
   resetPassword(){
@@ -319,7 +310,6 @@ export class SettingPage {
       }
       this.restaurant.address = controls.address.value;
       this.restaurant.isCeliac = controls.isCeliac.value;
-      this.restaurant.payMethods = controls.payMethods.value;
       this.restaurant.isDiabetic = controls.isDiabetic.value;
       this.restaurant.speciality = controls.speciality.value;
       this.restaurant.description = controls.description.value;
@@ -355,8 +345,6 @@ export class SettingPage {
       throw 'Descripción no es válida';
     else if (!controls.cutleryPrice.valid)
       throw 'Precio de cubiertos no es válido';
-    else if (!controls.payMethods.valid)
-      throw 'Métodos de pago no son válidos';
     else if (!controls.publicInPlace.valid)
       throw 'Publico Objetivo no es válido';
     else if (!controls.moodInPlace.valid)
