@@ -65,6 +65,7 @@ export class RestoActivityPage {
   loadingTotals: boolean = true;
   loader: Loading;
   pinMenu: boolean;
+  selected: boolean;
   toast: Toast;
 
   @ViewChild('mySelect') selectRef: Select;
@@ -419,6 +420,7 @@ export class RestoActivityPage {
 
   takeTable() {
     this.selectedMovement.waiter = this.user;
+    this.selectedMovement.selectedByWaiter = true;
     this.tableMovementsProvider.addWaiter(this.selectedMovement);
     this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
   }
