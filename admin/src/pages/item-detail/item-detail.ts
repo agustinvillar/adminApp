@@ -279,6 +279,7 @@ export class ItemDetailPage {
         this.createItemAndCategory();
     } catch (error) {
       this.showErrorMsg(error);
+      return;
     }
   }
 

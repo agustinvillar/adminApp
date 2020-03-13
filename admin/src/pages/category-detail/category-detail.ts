@@ -82,6 +82,7 @@ export class CategoryDetailPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
+      return;
     }
 
     this.store.categoryStore = this.store.categoryStore.filter(cat => {
