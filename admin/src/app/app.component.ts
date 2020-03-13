@@ -504,8 +504,8 @@ export class MyApp {
       this.notificationBadgesProvider.resetBadge('tableActivity');
       page.count = 0;
     }
-    if(page == this.pages[this.findIndexOfPage(OrderPage)]){
-      this.nav.setRoot(page.component, {orderFormat:this.orderPageNav});
+    if(page.component.name == 'OrderPage' || page.component.name == 'WaitersPage'){
+      this.nav.setRoot(page.component, {restoTypeFormat:this.orderPageNav});
     }else{
       this.nav.setRoot(page.component);
     }

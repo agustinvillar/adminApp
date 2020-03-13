@@ -29,7 +29,7 @@
     hay resultados.
   </ion-label>
   <ion-segment [(ngModel)]="userTypeList">
-    <ion-segment-button value="Mozo">
+    <ion-segment-button value="Mozo" *ngIf="restoType!='onlyTa'">
       Mozos
     </ion-segment-button>
     <ion-segment-button value="Cajero">
@@ -39,7 +39,7 @@
       Admins
     </ion-segment-button>
   </ion-segment>
-  <ion-list *ngIf="userTypeList=='Mozo'">
+  <ion-list *ngIf="userTypeList=='Mozo' && restoType!='onlyTa'">
     <div *ngFor="let waiter of waiters">
       <ion-item>
         <ion-thumbnail item-start>

@@ -1,11 +1,12 @@
 import { RegisterPage } from './../register/register';
 import { Component } from '@angular/core';
-import { NavController, MenuController, Events } from 'ionic-angular';
+import { NavController, MenuController, Events, NavParams } from 'ionic-angular';
 import { Store } from "../../models/store";
 import { StoreProvider } from "../../providers/store/store";
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import Swal from 'sweetalert2';
+import * as Enums from '../../app/enums';
 
 
 @Component({
@@ -21,12 +22,15 @@ export class WaitersPage {
   userTypeList: string;
   allBadges: any;
   pinMenu: boolean;
+  restoType: Enums.orderPageFormat;
 
   constructor(public nav: NavController, public storeProvider: StoreProvider,
-    public userProvider: UserProvider, public menu: MenuController, public events: Events) {
-      this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
+    public userProvider: UserProvider, public menu: MenuController, public events: Events,
+    public navParams: NavParams) {
+    this.restoType = this.navParams.get('restoTypeFormat');
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -34,7 +38,12 @@ export class WaitersPage {
 
     this.searchTerm = "";
 
-    this.userTypeList = "Mozo";
+
+    if (this.restoType == Enums.orderPageFormat.onlyTa) {
+      this.userTypeList = "Cajero";
+    } else {
+      this.userTypeList = "Mozo";
+    }
     this.resto = this.storeProvider.getCurrent();
     this.userProvider.getWaiters(this.resto.id).subscribe(res => {
       this.waiters = res;
@@ -49,11 +58,11 @@ export class WaitersPage {
   }
 
   newUser() {
-    this.nav.push(RegisterPage, { userType: true });
+    this.nav.push(RegisterPage, { userType: true, restoType: this.restoType });
   }
 
   edit(user) {
-    this.nav.push(RegisterPage, { edit: user });
+    this.nav.push(RegisterPage, { edit: user, restoType: this.restoType });
   }
 
   delete(waiter: User) {

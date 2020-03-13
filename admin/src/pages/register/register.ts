@@ -36,11 +36,13 @@ export class RegisterPage {
   userToEdit: User;
   registerForm: FormGroup;
   pinMenu: boolean;
+  restoType: Enums.orderPageFormat;
 
   constructor(public nav: NavController, public userProvider: UserProvider,
     public loadingProvider: LoadingProvider, public navParams: NavParams, public storeProvider: StoreProvider,
     public settingsProvider: SettingProvider, public formBuilder: FormBuilder, public events: Events, public logProvider: LogProvider,
     public generalProvider: GeneralProvider) {
+    this.restoType = this.navParams.get('restoType');
     this.store = storeProvider.getCurrent()
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -66,10 +68,17 @@ export class RegisterPage {
       this.store = this.storeProvider.getCurrent();
       this.settingsProvider.getUserTypes().take(1).subscribe(res => {
         this.userTypes = res.types;
+        if (this.restoType && this.restoType == Enums.orderPageFormat.onlyTa) {
+          this.userTypes = this.userTypes.filter(o => {
+            return o != Enums.userType.waiter;
+          });
+        }
         if (this.userToEdit) {
           this.selectedUserType = this.userToEdit.type;
-        } else {
+        } else if (this.restoType != Enums.orderPageFormat.onlyTa) {
           this.selectedUserType = Enums.userType.waiter;
+        } else {
+          this.selectedUserType = Enums.userType.cahseer;
         }
       });
     }
@@ -224,7 +233,7 @@ export class RegisterPage {
     }
     if (this.register()) {
       this.loadingProvider.present('Cargando...');
-      if(!this.currentUser.testingUser){
+      if (!this.currentUser.testingUser) {
         this.currentUser.testingUser = false;
       }
       this.userProvider.registerUser(this.storeName, this.email, this.password, this.store, this.photo, this.selectedUserType, this.currentUser.testingUser).then(a => {
@@ -266,7 +275,7 @@ export class RegisterPage {
     }
     if (this.register()) {
       this.loadingProvider.present('Cargando...');
-      if(!this.currentUser.testingUser){
+      if (!this.currentUser.testingUser) {
         this.currentUser.testingUser = false;
       }
       this.userProvider.registerUser(this.storeName, this.email, this.password, this.store, this.photo, this.selectedUserType, this.currentUser.testingUser).then(a => {
@@ -327,7 +336,7 @@ export class RegisterPage {
     }
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
-      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
+      let path = '/images/' + new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         if (this.userToEdit) {
