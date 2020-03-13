@@ -47,3 +47,11 @@ export enum integrSoftware{
     icg = 'ICG',
     none = ""
 }
+
+export enum orderPageFormat{
+    all = 'all',
+    onlyTa = 'onlyTa',
+    allButTa = 'allButTa',
+    allButBook = 'allButBook',
+    onlyTo = 'onlyTo',
+}

@@ -22,7 +22,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
 
 
- 
+
 @Component({
   selector: 'page-order',
   templateUrl: 'order.html',
@@ -57,6 +57,7 @@ export class OrderPage {
   pinMenu: boolean;
   subscription: Subscription;
   store: Store;
+  orderPageFormat: Enums.orderPageFormat;
 
   constructor(public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
@@ -65,6 +66,7 @@ export class OrderPage {
     public menu: MenuController, public userProvider: UserProvider,
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
     public commonProvider: CommonCodeProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider) {
+    this.orderPageFormat = this.navParams.get('orderFormat');
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
@@ -83,11 +85,13 @@ export class OrderPage {
     this.filteredOrderListAcept = new Array<Order>();
     this.filteredOrderListCancTA = new Array<Order>();
     this.order = this.navParams.get('order');
-    this.orderType = Enums.orderType.Mesa;
+
+
     this.closed = false;
     if (this.order) {
       this.viewOrder(this.order);
     }
+    this.prepareFormat();
     this.orderProvider.ordersSubject.subscribe(res => {
       this.orders = res;
       this.emptyPrep = this.filteredOrderListPrep.length == 0;
@@ -96,6 +100,21 @@ export class OrderPage {
       }
     });
     this.init();
+  }
+
+  prepareFormat() {
+    switch (this.orderPageFormat) {
+      case Enums.orderPageFormat.all:
+        this.orderType = Enums.orderType.Mesa;
+        break;
+      case Enums.orderPageFormat.allButTa:
+        this.orderType = Enums.orderType.Mesa;
+        break;
+      case Enums.orderPageFormat.onlyTa:
+        this.orderType = Enums.orderType.TakeAway;
+        break;
+      default:
+    }
   }
 
   ionViewWillLeave() {

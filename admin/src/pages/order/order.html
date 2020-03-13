@@ -22,13 +22,13 @@
   <div class="orderMenuSticky">
 
     <ion-segment [(ngModel)]="orderType" (ionChange)="segmentChanged($event); resetBadge()" value="Mesas">
-      <ion-segment-button value="Mesas">
+      <ion-segment-button value="Mesas" *ngIf="orderPageFormat=='onlyTo'|| orderPageFormat=='allButTa'|| orderPageFormat=='allButBook'|| orderPageFormat=='all'">
         Mesas <ion-badge danger item-right *ngIf="badgeTo>0">{{ badgeTo }}</ion-badge>
       </ion-segment-button>
-      <ion-segment-button value="Take Away">
+      <ion-segment-button value="Take Away" *ngIf="orderPageFormat=='onlyTa'|| orderPageFormat=='allButBook'|| orderPageFormat=='all'">
         Take Away <ion-badge danger item-right *ngIf="badgeTa>0">{{ badgeTa }}</ion-badge>
       </ion-segment-button>
-      <ion-segment-button value="Reservas">
+      <ion-segment-button value="Reservas" *ngIf="orderPageFormat=='allButTa'|| orderPageFormat=='all'">
         Reservas <ion-badge danger item-right *ngIf="badgeBook>0">{{ badgeBook }}</ion-badge>
       </ion-segment-button>
     </ion-segment>
@@ -47,7 +47,6 @@
     <ion-badge color="cancelado" style="width:25%;">
       Cancelado
     </ion-badge>
-
   </div>
   <div *ngIf="taChange" style="width:100%;  display: flex;" class="orderHeader">
     <ion-badge color="pendiente" style="width:25%;">
