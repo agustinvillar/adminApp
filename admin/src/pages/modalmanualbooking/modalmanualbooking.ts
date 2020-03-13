@@ -98,11 +98,6 @@ export class ModalmanualbookingPage {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
       this.myDate = currentTime;
-      // let i = now.day();
-      // let canIopen = false;
-      // if(this.store.daysSchedule && this.store.daysSchedule[i-1]){
-      //   canIopen = this.commonCodeProvider.checkIfDateIsWithinStoreTime(this.store.daysSchedule[i-1], now);
-      // }
       let result = this.commonCodeProvider.storeIsOpen(this.store, time);
       this.isOpen = result.status!=false;
       this.openText = result.text;
