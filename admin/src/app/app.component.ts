@@ -289,7 +289,7 @@ export class MyApp {
             this.pagesBuilder(Enums.userType.admin, true, true, true);
             this.nav.setRoot(SuperLoginPage);
           } else {
-            this.pagesBuilder(this.user.type, true, true, true);
+            this.userLoginSubscribeNotificationsAndBadges();
             if (user.firstLogin) {
               Swal({
                 type: 'info',
@@ -327,7 +327,8 @@ export class MyApp {
       this.updateBadge(res);
     });
     this.events.subscribe('GotStore', store => {
-      this.pagesBuilder(this.user.type, store.isResto, !store.disableBookings, store.isTakeAway);
+      debugger;
+      this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway);
       this.orderProvider.ordersSubject.subscribe(res => {
         if (store.daysSchedule && store.daysSchedule.length > 0) {
           let currentShift = this.orderProvider.getCurrentShift(store);
@@ -583,6 +584,7 @@ export class MyApp {
   pagesBuilder(type: Enums.userType, isResto: boolean, hasBookings: boolean, hastA: boolean) {
     this.pages = [];
     this.submenus = [];
+    debugger;
     switch (type) {
       case Enums.userType.admin:
         //this.submenus.push(this.pageSubMenu);

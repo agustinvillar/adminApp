@@ -74,7 +74,7 @@ export class OrderPage {
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
-    this.taChange = false;
+
     this.store = this.storeProvider.getCurrent();
 
     this.filteredOrderListPend = new Array<Order>();
@@ -105,12 +105,15 @@ export class OrderPage {
   prepareFormat() {
     switch (this.orderPageFormat) {
       case Enums.orderPageFormat.all:
+        this.taChange = false;
         this.orderType = Enums.orderType.Mesa;
         break;
       case Enums.orderPageFormat.allButTa:
+        this.taChange = false;
         this.orderType = Enums.orderType.Mesa;
         break;
       case Enums.orderPageFormat.onlyTa:
+        this.taChange = true;
         this.orderType = Enums.orderType.TakeAway;
         break;
       default:

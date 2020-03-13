@@ -133,7 +133,7 @@ export class UserProvider {
           firstLogin: false,
           isSuperUser: false,
           testingUser:testing,
-          type: type
+          userType: type
         });
         this.registerUserDotNet(name, password, email,type);
         return resolve();

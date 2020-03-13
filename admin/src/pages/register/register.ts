@@ -59,7 +59,7 @@ export class RegisterPage {
     if (this.userToEdit) {
       this.email = this.userToEdit.email;
       this.storeName = this.userToEdit.name;
-      this.userType = this.userToEdit.type;
+      this.userType = this.userToEdit.userType;
     } else {
       this.email = "";
       this.storeName = "";
@@ -74,7 +74,7 @@ export class RegisterPage {
           });
         }
         if (this.userToEdit) {
-          this.selectedUserType = this.userToEdit.type;
+          this.selectedUserType = this.userToEdit.userType;
         } else if (this.restoType != Enums.orderPageFormat.onlyTa) {
           this.selectedUserType = Enums.userType.waiter;
         } else {
@@ -366,7 +366,7 @@ export class RegisterPage {
       });
     }
     this.loadingProvider.present('Guardando...');
-    this.userToEdit.type = this.selectedUserType;
+    this.userToEdit.userType = this.selectedUserType;
     this.userToEdit.name = this.storeName;
     if (this.register()) {
       this.userProvider.update(this.userToEdit);
