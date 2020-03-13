@@ -110,7 +110,6 @@ export class ModalmanualbookingPage {
   }
 
   validateForm() {
-    console.log('oeoeoeoeoe', this.selectedHour);
     let controls = this.manualForm.controls;
     if (this.manualForm.valid) {
       this.userName = controls.userName.value;
