@@ -21,6 +21,8 @@ export class Store {
   printHostNumber?: number;
   costPerPersonSign?: string;
   availability?:boolean;
+  softIntegrated?: boolean;
+  softName?: string;
   closes?: string;
   allowPrinting?: boolean;
   itemCount?: number;
@@ -55,8 +57,6 @@ export class Store {
   isDiabetic?:boolean;
   isTakeAway?:boolean;
   logoImage?:string;
-  acceptedCards?:Array<string>;
-  payMethods?:Array<string>;
   publicInPlace?: string;
   moodInPlace?: string;
   customDates?:Array<CustomDate>;
@@ -70,7 +70,6 @@ export class Store {
   takeAwayMargin?: number;
   inProduction?:boolean;
   pendingFamilies?:Array<TableOpeningFamily>;
-  softIntegration?:boolean;
   intervalsArray?: Array<any>;
   daysSchedule?:Array<DaySchedule>;
   tableOfTwoQty?:number;

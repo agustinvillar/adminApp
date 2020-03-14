@@ -23,14 +23,11 @@ import { SettingProvider } from '../../providers/setting/setting';
 import { HttpClient } from '@angular/common/http';
 import { Neighbourhoods } from '../../models/neighbourhoods';
 import { IonicSelectableComponent } from 'ionic-selectable';
+import { ResetpasswordPage } from '../resetpassword/resetpassword';
+import { CategoriesPage } from '../categories/categories';
 declare var google: any;
 
-/*
-  Generated class for the LoginPage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
-*/
+ 
 @Component({
   selector: 'page-setting',
   templateUrl: 'setting.html',
@@ -134,11 +131,9 @@ export class SettingPage {
       city: new FormControl(this.restaurant.city, Validators.compose([Validators.required, this.cityValidator()])),
       name: new FormControl(this.restaurant.name, Validators.compose([Validators.required, this.emptyValidator()])),
       address: new FormControl(this.restaurant.address, Validators.compose([Validators.required, this.emptyValidator()])),
-      payMethods: new FormControl(this.restaurant.payMethods, Validators.compose([Validators.required, this.emptyValidator()])),
       speciality: new FormControl(this.restaurant.speciality, Validators.compose([Validators.required, this.emptyValidator()])),
       description: new FormControl(this.restaurant.description, Validators.compose([Validators.required, this.emptyValidator()])),
       neighborhood: new FormControl(this.restaurant.neighborhood, Validators.compose([Validators.required, this.emptyValidator()])),
-      acceptedCards: new FormControl(this.restaurant.acceptedCards, Validators.compose([Validators.required, this.emptyValidator()])),
       phone: new FormControl(this.restaurant.phone, Validators.compose([Validators.required, this.numberValidator()])),
       moodInPlace: new FormControl(this.restaurant.moodInPlace, Validators.compose([Validators.required, this.emptyValidator()])),
       costPerPerson: new FormControl(this.restaurant.costPerPerson, Validators.compose([this.numberValidator()])),
@@ -148,7 +143,7 @@ export class SettingPage {
       takeAwayMargin: new FormControl(this.restaurant.takeAwayMargin),
       takeAwayBeforeClose: new FormControl(this.restaurant.takeAwayBeforeClose),
       cutlery: new FormControl(this.restaurant.cutlery),
-      softIntegration: new FormControl(this.restaurant.softIntegration),
+      softwareIntegration: new FormControl(this.restaurant.softName),
       isResto: new FormControl(this.restaurant.isResto),
       isCeliac: new FormControl(this.restaurant.isCeliac),
       isTakeAway: new FormControl(this.restaurant.isTakeAway),
@@ -163,23 +158,13 @@ export class SettingPage {
       comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
     });
     this.toggleCutlery();
-    this.initAcceptedCards();
   }
   ionViewWillEnter() {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
       this.restaurant.stay = 15;
     }
   }
-  initAcceptedCards() {
-    let hasCards: string = this.settingsForm.controls.payMethods.value;
-    if (hasCards && (hasCards.includes('Crédito') || hasCards.includes('Débito'))) {
-      this.settingsForm.removeControl('acceptedCards');
-      this.settingsForm.addControl('acceptedCards', new FormControl(this.restaurant.acceptedCards, Validators.compose([Validators.required, this.emptyValidator()])));
-    } else {
-      this.settingsForm.removeControl('acceptedCards');
-      this.settingsForm.addControl('acceptedCards', new FormControl(this.restaurant.acceptedCards, Validators.compose([this.emptyCards()])));
-    }
-  }
+
   cutleryPriceValidator(): ValidatorFn {
     let pattern: RegExp = /^[0-9]+$/;
     return (control: AbstractControl): { [key: string]: any } => {
@@ -196,12 +181,9 @@ export class SettingPage {
       this.settingsForm.addControl('cutleryPrice', new FormControl(this.restaurant.culteryPrice));
     }
   }
-  emptyCards() {
-    //Validates input has letters
-    let pattern: RegExp = /^$/
-    return (control: AbstractControl): { [key: string]: any } => {
-      return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };
-    };
+
+  resetPassword(){
+    this.nav.push(ResetpasswordPage);
   }
   neighbourhoodChange(event: {
     component: IonicSelectableComponent,
@@ -280,7 +262,19 @@ export class SettingPage {
       this.restaurant.city = controls.city.value;
       this.restaurant.phone = controls.phone.value;
     
-      this.restaurant.softIntegration = controls.softIntegration.value;
+      if(controls.softwareIntegration.value != ""){
+        this.restaurant.softName = controls.softwareIntegration.value;
+        if(controls.softwareIntegration.value == "Ninguno"){
+          this.restaurant.softIntegrated = false;
+        }
+        else{
+          this.restaurant.softIntegrated = true;
+        }
+      }
+      else{
+        this.restaurant.softName = "Ninguno"
+        this.restaurant.softIntegrated = false;
+      }
       this.restaurant.isResto = controls.isResto.value;
       this.restaurant.disableBookings = controls.disableBookings.value;
       if(!this.restaurant.disableBookings){
@@ -316,14 +310,12 @@ export class SettingPage {
       }
       this.restaurant.address = controls.address.value;
       this.restaurant.isCeliac = controls.isCeliac.value;
-      this.restaurant.payMethods = controls.payMethods.value;
       this.restaurant.isDiabetic = controls.isDiabetic.value;
       this.restaurant.speciality = controls.speciality.value;
       this.restaurant.description = controls.description.value;
       this.restaurant.moodInPlace = controls.moodInPlace.value;
       this.restaurant.isHyperTense = controls.isHyperTense.value;
       this.restaurant.neighborhood = controls.neighborhood.value;
-      this.restaurant.acceptedCards = controls.acceptedCards.value;
       this.restaurant.publicInPlace = controls.publicInPlace.value;
       this.restaurant.allowNotifications = controls.allowNotifications.value;
       this.restaurant.allowPrinting = controls.allowPrinting.value;
@@ -353,10 +345,6 @@ export class SettingPage {
       throw 'Descripción no es válida';
     else if (!controls.cutleryPrice.valid)
       throw 'Precio de cubiertos no es válido';
-    else if (!controls.payMethods.valid)
-      throw 'Métodos de pago no son válidos';
-    else if (!controls.acceptedCards.valid)
-      throw 'Tarjetas Aceptadas no son válidas';
     else if (!controls.publicInPlace.valid)
       throw 'Publico Objetivo no es válido';
     else if (!controls.moodInPlace.valid)
@@ -537,13 +525,13 @@ export class SettingPage {
     }
     if (controls.isResto.value && !controls.disableBookings.value) {
       for (let day of this.restaurant.daysSchedule) {
-        if (!controls.tableOfTwoQty.value && !day.tableOfTwoQty) {
+        if (day.open && !controls.tableOfTwoQty.value && !day.tableOfTwoQty && !day.disableBookings) {
           throw "No especificó una cantidad de mesas de 2 para el día " + day.name + " puede solucionarlo llenando el campo para dicho día, o especificando una cantidad generica que se usará cuando no haya cantidad especifica";
         }
-        if (!controls.tableOfFourQty.value && !day.tableOfFourQty) {
+        if (day.open && !controls.tableOfFourQty.value && !day.tableOfFourQty  && !day.disableBookings) {
           throw "No especificó una cantidad de mesas de 4 para el día " + day.name + " puede solucionarlo llenando el campo para dicho día, o especificando una cantidad generica que se usará cuando no haya cantidad especifica";
         }
-        if (day.tableOfTwoQty && day.tableOfTwoQty == 0 && day.tableOfFourQty && day.tableOfFourQty == 0) {
+        if (day.open && day.tableOfTwoQty && day.tableOfTwoQty == 0 && day.tableOfFourQty && day.tableOfFourQty == 0  && !day.disableBookings) {
           throw "No puede dejar en 0 ambas cantidades de mesas para el día " + day.name + " si no desea reservar mesas para ese día, por favor marque el boton de deshabilitar la reserva en dicho día";
         }
       }
@@ -715,5 +703,9 @@ export class SettingPage {
       }
     });
     modal.present();
+  }
+
+  createDishes(){
+    this.nav.push(CategoriesPage);
   }
 }

@@ -9,12 +9,6 @@ import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import * as Enums from '../../app/enums';
 
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-modalBooking',
   templateUrl: 'modalBooking.html',

@@ -8,12 +8,6 @@ import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms'
 import { Events } from 'ionic-angular';
 import { BlacklistedCustomer } from '../../models/blacklistedCustomer';
 
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'blacklist-modal',
   templateUrl: 'blacklistModal.html',

@@ -40,3 +40,10 @@ export enum cancelSource {
     system = 'sistema', 
     pending = 'pendiente'
 }
+
+export enum integrSoftware{
+    softRestaurant = 'SoftRestaurant',
+    delisoft = 'Delisoft',
+    icg = 'ICG',
+    none = ""
+}

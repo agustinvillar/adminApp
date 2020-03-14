@@ -46,8 +46,6 @@ import swal from 'sweetalert2';
 export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
-  private loggedIn: firebase.User;
-  private loggedInUser: User;
   private currentUser: User;
   users: Observable<User[]>;
   authenticated = new BehaviorSubject(null);
@@ -78,7 +76,6 @@ export class UserProvider {
     return Observable.create(observer => {
       this.authenticateInDotNet(email, password).then(token => {
         this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
-          this.loggedIn = authData;
           this.initProviders(authData);
           observer.next();
         }).catch(e => {
@@ -109,6 +106,8 @@ export class UserProvider {
 
   logout() {
     this.storage.remove('token');
+    this.currentUser = null;
+    this.authUser = null;
     return this.afAuth.auth.signOut().then(() => this.authenticated.next(false));
   }
 
@@ -182,7 +181,7 @@ export class UserProvider {
   }
 
   resetUser() {
-    return this.afs.doc<User>('admins/' + this.authUser.uid).update(this.loggedInUser);
+    return this.afs.doc<User>('admins/' + this.authUser.uid).update(this.currentUser);
   }
 
   delete(user: User) {
@@ -192,8 +191,9 @@ export class UserProvider {
   getCurrent() {
     return this.afs.doc<User>('admins/' + this.authUser.uid).valueChanges();
   }
+  
   setCurrent(user) {
-    this.loggedInUser = user;
+    this.currentUser = user;
   }
 
   setNotFirstLogin(user: User) {
@@ -273,6 +273,10 @@ export class UserProvider {
     this.storeProvider.init(storeId.id, true);    
   }
 
+  isEmailUsed(email) {
+    return this.afAuth.auth.fetchSignInMethodsForEmail(email);
+  }
+  
   getWaiters(storeId) {
     return this.afs.collection<User>('admins',
       ref => ref.where('storeId', '==', storeId).where('type', '==', 'Mozo')).snapshotChanges().map(actions => {
@@ -400,6 +404,6 @@ export class UserProvider {
   }
   
   isSuperUser() {
-    return this.loggedInUser.isSuperUser;
+    return this.currentUser.isSuperUser;
   }
 }

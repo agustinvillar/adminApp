@@ -100,6 +100,7 @@ import { Calendar } from '@ionic-native/calendar/ngx';
 import { ModalLogPage } from './../pages/modalLog/modalLog';
 import { ModalreasonsPage } from '../pages/modalreasons/modalreasons';
 import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
+import { CustomCategoryPopOverPage } from '../pages/customCategoryPopOver/customCategoryPopOver';
 import { LogProvider } from '../providers/log/log';
 import { ModalTimePage } from '../pages/modalTime/modalTime';
 import { BlacklistModal } from '../pages/blacklistModal/blacklistModal';
@@ -109,6 +110,9 @@ import { BatchesProvider } from '../providers/batches/batches';
 import { PushNotificationProvider } from '../providers/pushNotifications/pushNotifications';
 import { IonicStorageModule } from '@ionic/storage';
 import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
+import { ModalforgotpasswordPage } from '../pages/modalforgotpassword/modalforgotpassword';
+import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
+
 
 
 //TOGGLE TESTING PRODUCTION
@@ -144,6 +148,7 @@ export const firebaseConfig = {
     ModalreasonsPage,
     ModalBookingPage,
     BookingPage,
+    ModalforgotpasswordPage,
     TablesDetailPage,
     TablesPage,
     OrderPage,
@@ -151,6 +156,7 @@ export const firebaseConfig = {
     CategoryDetailPage,
     ModalOrderPage,
     TablepopoverPage,
+    CustomCategoryPopOverPage,
     ModalRestoActivityPage,
     MultiFileUploadComponent,
     LoginPage,
@@ -167,6 +173,7 @@ export const firebaseConfig = {
     PromotionsdetailPage,
     ModalLogPage,
     SearchPage,
+    ResetpasswordPage,
     WaitersPage,
     PendingTablesPage,
     RefundsPage,
@@ -222,11 +229,14 @@ export const firebaseConfig = {
     CategoryAdminPage,
     TablesDetailPage,
     TablesPage,
+    ResetpasswordPage,
     ModalBookingPage,
+    ModalforgotpasswordPage,
     BookingPage,
     OrderPage,
     ModalreasonsPage,
     TablepopoverPage,
+    CustomCategoryPopOverPage,
     HomePage,
     CategoryDetailPage,
     ModalOrderPage,

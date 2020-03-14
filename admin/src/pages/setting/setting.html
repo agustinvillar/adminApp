@@ -86,27 +86,28 @@
           <ion-card-content>
             <ion-item>
               <ion-label stacked>Nombre de Restaurant</ion-label>
-              <ion-input type="text" formControlName="name"></ion-input>
+              <ion-input [disabled]="!isSuper" type="text" formControlName="name"></ion-input>
             </ion-item>
             <ion-item>
               <ion-label stacked>Dirección</ion-label>
-              <ion-input type="text" formControlName="address"></ion-input>
+              <ion-input [disabled]="!isSuper" type="text" formControlName="address"></ion-input>
             </ion-item>
             <ion-item *ngIf="neighborhoods">
               <ion-label stacked>Barrio</ion-label>
-              <ionic-selectable  item-content formControlName="neighborhood" [(ngModel)]="restaurant.neighborhood" 
+              <ionic-selectable [disabledItems]="disabledNeighbourhoods" item-content formControlName="neighborhood" [(ngModel)]="restaurant.neighborhood" 
               modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true" 
               confirmButtonText="OK" [items]="neighborhoods" [canSearch]="true" itemTextField="name"
-              itemValueField="id" [hasVirtualScroll]="true" [virtualScrollHeaderFn]="getGroupText">
+              itemValueField="id" [hasVirtualScroll]="true" [virtualScrollHeaderFn]="getGroupText"
+              (onOpen)="neighbourHoodsChange($event)" [disabledItems]="disabledNeighbourhoods">
               </ionic-selectable>
             </ion-item>
             <ion-item>
               <ion-label stacked>Ciudad</ion-label>
-              <ion-input type="text" formControlName="city"></ion-input>
+              <ion-input [disabled]="!isSuper" type="text" formControlName="city"></ion-input>
             </ion-item>
             <ion-item>
               <ion-label stacked>Teléfono</ion-label>
-              <ion-input type="text" formControlName="phone"></ion-input>
+              <ion-input [disabled]="!isSuper" type="text" formControlName="phone"></ion-input>
             </ion-item>
           </ion-card-content>
         </ion-card>
@@ -119,21 +120,17 @@
           </ion-card-header>
           <ion-card-content>
             <ion-item *ngIf="isSuper">
-              <ion-label stacked>DelySoft</ion-label>
-              <ion-toggle formControlName="softIntegration"></ion-toggle>
-            </ion-item>
-            <ion-item>
-              <ion-label stacked>Imprimir ordenes y reservas</ion-label>
-              <ion-toggle formControlName="allowPrinting"></ion-toggle>
-            </ion-item>
-            <ion-item *ngIf="settingsForm.controls.allowPrinting.value">
-              <ion-label stacked>Numero de Impresión</ion-label>
-              <ion-input disabled="{{ restaurant.allowPrinting == false }}" placeholder="Nro de Host"
-                formControlName="printHostNumber"></ion-input>
+              <ion-label stacked>Software de Gestión</ion-label>
+              <ion-select formControlName="softwareIntegration" multiple="false" okText="Ok" cancelText="Cancelar">
+                <ion-option>Ninguno</ion-option>
+                <ion-option>Soft Restaurant</ion-option>
+                <ion-option>Delisoft</ion-option>
+                <ion-option>ICG</ion-option>
+              </ion-select>
             </ion-item>
             <ion-item>
               <ion-label stacked>Es Restaurante</ion-label>
-              <ion-toggle formControlName="isResto"></ion-toggle>
+              <ion-toggle [disabled]="!isSuper" formControlName="isResto"></ion-toggle>
             </ion-item>
             <ion-item>
               <ion-label stacked>Tiene Take Away</ion-label>
@@ -155,19 +152,22 @@
             </ion-item>
             <ion-item>
               <ion-label stacked>Hipertensos</ion-label>
-              <ion-toggle formControlName="isHyperTense"></ion-toggle>
+              <ion-toggle [disabled]="!isSuper" formControlName="isHyperTense"></ion-toggle>
             </ion-item>
             <ion-item>
               <ion-label stacked>Diabeticos</ion-label>
-              <ion-toggle formControlName="isDiabetic"></ion-toggle>
+              <ion-toggle [disabled]="!isSuper" formControlName="isDiabetic"></ion-toggle>
             </ion-item>
             <ion-item>
               <ion-label stacked>Celiacos</ion-label>
-              <ion-toggle formControlName="isCeliac"></ion-toggle>
+              <ion-toggle [disabled]="!isSuper" formControlName="isCeliac"></ion-toggle>
             </ion-item>
             <ion-item>
               <ion-label stacked>Permitir Notificaciones</ion-label>
               <ion-toggle formControlName="allowNotifications"></ion-toggle>
+            </ion-item>
+            <ion-item>
+              <button ion-button block color="primary" (click)="resetPassword()">Cambiar Contraseña</button>
             </ion-item>
           </ion-card-content>
         </ion-card>
@@ -225,30 +225,8 @@
             </ion-item>
             <br>
             <br>
-            <ion-item>
-              <ion-label floating>Métodos de Pago</ion-label>
-              <ion-select formControlName="payMethods" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar"
-                (ionChange)="initAcceptedCards()">
-                <ion-option>Efectivo</ion-option>
-                <ion-option>Crédito</ion-option>
-                <ion-option>Débito</ion-option>
-                <ion-option>Ticket Restaurat</ion-option>
-              </ion-select>
-            </ion-item>
-            <ion-item>
-              <ion-label floating>Tarjetas Aceptadas</ion-label>
-              <ion-select formControlName="acceptedCards" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
-                <ion-option>Visa</ion-option>
-                <ion-option>Visa Débito</ion-option>
-                <ion-option>Master Card</ion-option>
-                <ion-option>Oca</ion-option>
-                <ion-option>Diners Club</ion-option>
-                <ion-option>Lider</ion-option>
-                <ion-option>Prex</ion-option>
-              </ion-select>
-            </ion-item>
             <ion-item *ngIf="isSuper">
-              <ion-label floating>Porcentaje de Comisión</ion-label>
+              <ion-label stacked>Porcentaje de Comisión</ion-label>
               <ion-input type="number" formControlName="comissionPercentage" oninput="this.value = Math.abs(this.value)"></ion-input>
             </ion-item>
             <ion-item>
@@ -277,8 +255,8 @@
           </ion-card-header>
           <ion-card-content>
             <ion-item>
-              <ion-label floating>Publico Objetivo</ion-label>
-              <ion-select formControlName="publicInPlace" multiple="false" okText="Ok" cancelText="Cancelar">
+              <ion-label floating>Público Objetivo</ion-label>
+              <ion-select [disabled]="!isSuper" formControlName="publicInPlace" multiple="false" okText="Ok" cancelText="Cancelar">
                 <ion-option>+15</ion-option>
                 <ion-option>+20</ion-option>
                 <ion-option>+30</ion-option>
@@ -288,7 +266,7 @@
             </ion-item>
             <ion-item>
               <ion-label floating>Ambiente</ion-label>
-              <ion-select formControlName="moodInPlace" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
+              <ion-select [disabled]="!isSuper" formControlName="moodInPlace" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
                 <ion-option>Familiar</ion-option>
                 <ion-option>Ejecutivo</ion-option>
                 <ion-option>After Office</ion-option>
@@ -312,11 +290,11 @@
           <ion-card-content>
             <ion-item>
               <ion-label stacked>Especialidad de Restaurant</ion-label>
-              <ion-input type="text" formControlName="speciality"></ion-input>
+              <ion-input [disabled]="!isSuper" type="text" formControlName="speciality"></ion-input>
             </ion-item>
             <ion-item>
               <ion-label stacked>Descripción de Restaurat</ion-label>
-              <ion-textarea type="text" formControlName="description"></ion-textarea>
+              <ion-textarea [disabled]="!isSuper" type="text" formControlName="description"></ion-textarea>
             </ion-item>
           </ion-card-content>
         </ion-card>
@@ -400,7 +378,9 @@
       </ion-col>
     </ion-row>
   </ion-grid>
-
+  <button *ngIf = "isSuper" ion-button block color="primary" (click)="createDishes()">
+    Crear Platos
+  </button>
   <button ion-button block color="primary" (click)="save()">
     GUARDAR
   </button>

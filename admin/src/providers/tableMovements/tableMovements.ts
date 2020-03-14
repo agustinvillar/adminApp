@@ -78,7 +78,9 @@ export class TableMovementsProvider {
       let movements = [];
       firebase.firestore().collection('tableOpeningFamily')
         .where('storeId', '==', this.storeId)
-        .orderBy('updatedAt', 'desc')
+        .where('openedAtNumber', '>=', dateFrom)
+        .where('openedAtNumber', '<=', dateTo)
+        .orderBy('openedAtNumber', 'desc')
         .get().then(snapshot => {
           snapshot.forEach(doc => {
             let mov = doc.data();
@@ -226,7 +228,7 @@ export class TableMovementsProvider {
       let count = 0;
       resp.docs.forEach(userDocRef => {
         count++;
-        batch.update(userDocRef.ref, { 'openedAtNumber': moment(userDocRef.data().openedAt, 'DD-MM-YYYY HH:mm').unix() });
+        batch.update(userDocRef.ref, { 'openedAtNumber': moment(userDocRef.data().openedAt, 'YYYY-MM-DD HH:mm').unix() });
         if (count == 500) {
           batch.commit().catch(err => console.error(err));
           batch = this.afs.firestore.batch();

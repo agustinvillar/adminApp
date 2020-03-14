@@ -18,6 +18,7 @@ import { Subscription } from 'rxjs';
 import { ToastProvider } from '../../providers/toast/toast';
 import { CategoryProvider } from '../../providers/category/category';
 import { Category } from '../../models/category';
+import { Store } from '../../models/store';
 
 @Component({
   selector: 'page-item-detail',
@@ -34,6 +35,7 @@ export class ItemDetailPage {
   promotionForm = [];
   itemFb: Item;
   variationForm = [];
+  store: Store;
   currentNewCat: any;
   isFromCategoryCreated = false;
   totalCategories: Array<NewCategory>;
@@ -56,15 +58,17 @@ export class ItemDetailPage {
       this.pinMenu = value;
     });
 
+    this.store = storeProvider.getCurrent();
+
 
     // define form validator
     this.itemForm = formBuilder.group({
-      name: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
+      name: new FormControl('', Validators.compose([Validators.required])),
       description: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
       price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
-      category: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
+      category: new FormControl('', Validators.compose([Validators.required])),
       isActive: new FormControl('', Validators.compose([Validators.required])),
-      
+      softId: new FormControl('')
     });
 
     // set current editing item
@@ -169,23 +173,19 @@ export class ItemDetailPage {
     };
   }
 
-  // choose file for upload
   chooseFile() {
     document.getElementById('item-thumb').click();
   }
 
-  // upload thumb for item
   upload() {
-    // Create a root reference
     let storageRef = firebase.storage().ref();
-    //Validates extension
     let file: File = (<HTMLInputElement>document.getElementById('item-thumb')).files[0];
     let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
     if (!supported.some(t => t == file.type.trim().toLowerCase())) {
       Swal({
         type: 'info',
-        title: 'Problema con Imagen',
-        html: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG' +
+        title: 'Problema con imagen',
+        html: 'La imagen sólo puede ser de tipo JPEG, JPG o PNG' +
           '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
         showCancelButton: false,
         showConfirmButton: false,
@@ -220,13 +220,10 @@ export class ItemDetailPage {
     } else {
       this.item.sizes.forEach(function(size, i, array) {
 
-        //Removes the item if is empty
         if (!size.name && !size.price) {
           this.removeSize(i);
         }
         else {
-          if (!this.validateName(size.name))
-            throw `Nombre ${size.name} de tamaño es incorrecto`;
           if (!this.validatePrice(size.price))
             throw `Precio del tamaño ${size.name} no es correcto`;
         }
@@ -234,13 +231,10 @@ export class ItemDetailPage {
       }.bind(this));
       this.item.variations.forEach(function(variation, i, array) {
 
-        //Removes the item if is empty
         if (!variation.name && !variation.price) {
           this.removeOption(i);
         }
         else {
-          if (!this.validateName(variation.name))
-            throw `Nombre ${variation.name} de extra es incorrecto`;
           if (!this.validatePrice(variation.price))
             throw `Precio del extra ${variation.name} no es correcto`;
         }
