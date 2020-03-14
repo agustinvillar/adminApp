@@ -18,7 +18,6 @@ import { Constants } from '../../models/constants';
 
 @Injectable()
 export class SettingProvider {
-  private testingEnvironment: boolean;
   private morosePenalty: number = MOROSE_PENALTY;
   private defaultStay: number;
   private takeAwayCancelTime: number = TAKEAWAY_CANCEL_LIMIT;
@@ -58,13 +57,6 @@ export class SettingProvider {
 
   getConstantBookingCancelLimit() {
     return this.bookingCancelTime;
-  }
-
-  setTestingEnvironment(val) {
-    this.testingEnvironment = val;
-  }
-  getTestingEnvironment() {
-    return this.testingEnvironment;
   }
   
   adminStatus() {
