@@ -149,7 +149,9 @@ export class StoreProvider {
     let store = this.currentStore;
     categoryStore.storeId = store.id;
     store.categoryStore.push(categoryStore);
-    return this.afs.doc('stores/' + store.id).update(store)
+    return this.afs.doc('stores/' + store.id).update({
+      categoryStore: store.categoryStore,
+    })
   }
 
   getCategories() {
@@ -213,7 +215,7 @@ export class StoreProvider {
         return;
       }
     });
-    return this.updateCategoryStore(this.getCurrent());
+    return this.updateCategoryStore(this.getCurrent().id,category);
   }
 
   addItem(category: CategoryStore, item: Item) {
@@ -376,7 +378,22 @@ export class StoreProvider {
     });
   }
 
-  updateCategoryStore(store: Store) {
+  updateCategoryStore(storeId: string, category:CategoryStore) {
+    const documentReference = this.afs.doc<Store>('stores/' + storeId);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      // returning the transaction function
+      return t.get(documentReference.ref)
+        .then(doc => {
+          const store = doc.data();
+          store.push(category);
+          t.update(documentReference.ref, {
+            categoryStore: store.categoryStore,
+          });
+        });
+    })
+  }
+  updateCategoryStoreAll(store: Store) {
     return this.afs.doc('stores/' + store.id).update({
       categoryStore: store.categoryStore
     });
@@ -484,7 +501,7 @@ export class StoreProvider {
                   category.itemActiveCount = category.itemCount;
                 }
               })
-              this.updateCategoryStore(store);
+              this.updateCategoryStoreAll(store);
             }
           });
         }

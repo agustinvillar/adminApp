@@ -90,7 +90,7 @@ export class CategoryDetailPage {
 
     this.store.categoryStore.push(this.categoryStore);
     this.storeProvider.setCurrent(this.store);
-    this.storeProvider.update(this.store).then(() => {
+    this.storeProvider.updateCategoryStore(this.store.id,this.categoryStore).then(() => {
       this.nav.push(CategoriesPage);
     });
   }
