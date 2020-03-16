@@ -36,14 +36,10 @@
         <span class="pull-right">${{ item.subTotal }}</span>
         <div class="clear"></div>
       </div>
-      <div class="text-sm" padding-left *ngIf="item.size">
-        {{ item.size.name }}
-      </div>
       <div padding-left>
-        <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
-        <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-        <span ion-text color="light-dark">{{ variation.name }}</span>
-      </span>
+        <span class="text-sm" *ngFor="let option of item.options, let i = index">
+            <span ion-text color="light-dark">{{ option.name }}</span>
+        </span>
       </div>
     </ion-item>
     <ion-item *ngFor="let extra of order.extras" >
