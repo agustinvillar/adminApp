@@ -219,7 +219,7 @@ export class ItemDetailPage {
         throw 'Formulario inválido';
     } else {
       if (!this.validatePriceNoZero(controls.price.value)) {
-        throw 'El precio debe ser un numero mayor a cero';
+        throw 'El precio debe ser un número mayor a cero';
       }
       this.item.options.forEach((opt, i, array) => {
         if (!opt.title) {
@@ -280,7 +280,7 @@ export class ItemDetailPage {
 
   submit() {
     this.loader = this.loadingCtrl.create({
-      content: 'guardando cambios...',
+      content: 'Guardando cambios...',
     });
     this.loader.present();
     try {

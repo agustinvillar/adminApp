@@ -41,7 +41,6 @@ export class CategoriesPage {
     this.categoryStore = storeProvider.getCategories();
     for (let cat of this.categoryStore) {
       var count = 0;
-      console.log('categorias', this.categoryStore);
       itemProvider.findByCategory(cat.categoryId, cat.storeId).subscribe(items => {
         count = items.length;
         let activeItems = items.filter(function(item) {
@@ -52,7 +51,6 @@ export class CategoriesPage {
         if (cat.itemCount == 0) {
           storeProvider.removeCategory(cat);
           this.categoryStore = storeProvider.getCategories();
-          console.log("mis categories", this.categoryStore);
         }
       });
     }
