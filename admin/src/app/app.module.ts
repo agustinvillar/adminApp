@@ -112,6 +112,8 @@ import { IonicStorageModule } from '@ionic/storage';
 import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
 import { ModalforgotpasswordPage } from '../pages/modalforgotpassword/modalforgotpassword';
 import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
+import { CategoryPopOverPage } from '../pages/category-pop-over/category-pop-over';
+import { ItemPopOverPage } from '../pages/item-pop-over/item-pop-over';
 
 
 export const firebaseConfig = {
@@ -170,7 +172,9 @@ export const firebaseConfig = {
     RefundsPage,
     ModalTimePage,
     BlacklistModal,
-    ModalFamilyConfirmationPage
+    ModalFamilyConfirmationPage,
+    CategoryPopOverPage,
+    ItemPopOverPage
     /* import pages */
   ],
   imports: [
@@ -251,7 +255,9 @@ export const firebaseConfig = {
     RefundsPage,
     ModalTimePage,
     BlacklistModal,
-    ModalFamilyConfirmationPage
+    ModalFamilyConfirmationPage,
+    CategoryPopOverPage,
+    ItemPopOverPage
     /* import pages */
   ],
   providers: [
