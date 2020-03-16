@@ -73,7 +73,7 @@
               <div class="cardDiv">
                 <div class="padding-xs">
                   <h4 ion-text color="primary">#{{ order.orderNumber }}</h4>
-                  <h4 *ngIf="order.orderType!='TakeAway'" ion-text color="primary" style="float:left;">Mesa:
+                  <h4 *ngIf="order.orderType!='TakeAway'" ion-text color="dark" style="float:left;font-size: 1em;font-weight: bold;">Mesa:
                     {{ order.address }}</h4>
                   <h4 ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
                   <ion-item *ngFor="let item of order.items">

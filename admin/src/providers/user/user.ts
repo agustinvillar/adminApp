@@ -121,7 +121,7 @@ export class UserProvider {
 
   // register user
 
-  registerUser(name, email, password, store, photo, type,testing) {
+  registerUser(name, email, password, store, photo, type) {
     if (!photo) { photo = DEFAULT_AVATAR; }
     return new Promise((resolve, reject) => {
       this.secondaryApp.auth().createUserWithEmailAndPassword(email, password).then(authData => {
@@ -132,7 +132,6 @@ export class UserProvider {
           storeId: store.id,
           firstLogin: false,
           isSuperUser: false,
-          testingUser:testing,
           type: type
         });
         this.registerUserDotNet(name, password, email,type);
@@ -192,6 +191,7 @@ export class UserProvider {
   getCurrent() {
     return this.afs.doc<User>('admins/' + this.authUser.uid).valueChanges();
   }
+  
   setCurrent(user) {
     this.currentUser = user;
   }
@@ -273,6 +273,10 @@ export class UserProvider {
     this.storeProvider.init(storeId.id, true);    
   }
 
+  isEmailUsed(email) {
+    return this.afAuth.auth.fetchSignInMethodsForEmail(email);
+  }
+  
   getWaiters(storeId) {
     return this.afs.collection<User>('admins',
       ref => ref.where('storeId', '==', storeId).where('type', '==', 'Mozo')).snapshotChanges().map(actions => {

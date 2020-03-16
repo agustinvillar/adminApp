@@ -18,6 +18,7 @@ import { Subscription } from 'rxjs';
 import { ToastProvider } from '../../providers/toast/toast';
 import { CategoryProvider } from '../../providers/category/category';
 import { Category } from '../../models/category';
+import { Store } from '../../models/store';
 
 @Component({
   selector: 'page-item-detail',
@@ -34,6 +35,7 @@ export class ItemDetailPage {
   promotionForm = [];
   itemFb: Item;
   variationForm = [];
+  store: Store;
   currentNewCat: any;
   isFromCategoryCreated = false;
   totalCategories: Array<NewCategory>;
@@ -56,15 +58,17 @@ export class ItemDetailPage {
       this.pinMenu = value;
     });
 
+    this.store = storeProvider.getCurrent();
+
 
     // define form validator
     this.itemForm = formBuilder.group({
-      name: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
+      name: new FormControl('', Validators.compose([Validators.required])),
       description: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
       price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
-      category: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
+      category: new FormControl('', Validators.compose([Validators.required])),
       isActive: new FormControl('', Validators.compose([Validators.required])),
-
+      softId: new FormControl('')
     });
 
     // set current editing item

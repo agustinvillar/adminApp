@@ -18,6 +18,7 @@ export class Item {
   soldCount?: number;
   rating?: number;
   thumbnail: string;
+  softId?: string;
   images: Array<Image>;
   promotions: Array<Promotion>;
   isActive: boolean;

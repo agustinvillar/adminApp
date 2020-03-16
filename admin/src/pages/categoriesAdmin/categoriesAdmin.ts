@@ -9,6 +9,8 @@ import { Subscription } from 'rxjs';
 import Swal from 'sweetalert2';
 import { StoreProvider } from '../../providers/store/store';
 import { CategoryStore } from '../../models/categoryStore';
+import { CustomCategoryPopOverPage } from '../customCategoryPopOver/customCategoryPopOver';
+import { PopoverController } from 'ionic-angular';
 
 
 @Component({
@@ -22,7 +24,7 @@ export class CategoriesAdminPage {
 
   constructor(public userProvider:UserProvider, public menu: MenuController, public storeProvider: StoreProvider,
     public customCategoryProvider: CustomCategoryProvider, public toastProvider: ToastProvider,
-    public nav: NavController, public actionSheetCtrl: ActionSheetController, public events: Events) {
+    public nav: NavController, public actionSheetCtrl: ActionSheetController, public events: Events,public popoverCtrl: PopoverController) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -120,5 +122,12 @@ export class CategoriesAdminPage {
 
   ngOnDestroy() {
     this.catsSub.unsubscribe();
+  }
+
+  presentPopover(myEvent, category) {
+    let popover = this.popoverCtrl.create(CustomCategoryPopOverPage, { categoryId: category.id });
+    popover.present({
+      ev: myEvent,
+    })
   }
 }

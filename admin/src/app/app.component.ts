@@ -132,18 +132,18 @@ export class MyApp {
     count: 0,
     component: RefundsPage
   };
-  public pageSubMenu = {
-    title: 'Platos',
-    icon: 'ios-home-outline',
-    count: 0,
-    component: CategoriesPage
-  }
+  // public pageSubMenu = {
+  //   title: 'Platos',
+  //   icon: 'ios-home-outline',
+  //   count: 0,
+  //   component: CategoriesPage
+  // }
   public pageSubTables = {
     title: 'Mesas',
     icon: 'ios-home-outline',
     count: 0,
     component: TablesPage
-  };
+  }
   public pageSubCategories = {
     title: 'Categorías',
     icon: 'ios-home-outline',
@@ -156,14 +156,8 @@ export class MyApp {
     count: 0,
     component: ExtraPage
   };
-  public pageSubPromotions = {
-    title: 'Promociones',
-    icon: 'ios-home-outline',
-    count: 0,
-    component: PromotionsPage
-  };
   public pageSubCalendar = {
-    title: 'Calendario de Restaurante',
+    title: 'Cierre de Restaurante',
     icon: 'ios-home-outline',
     count: 0,
     component: AvailabilityPage
@@ -263,7 +257,6 @@ export class MyApp {
         } else if (user) {
           this.user = user;
           this.userProvider.setCurrent(user);
-          this.settingsProvider.setTestingEnvironment(user.testingUser);
           setInterval(() => {
             this.checkTakeAwayHours();
             this.checkBookingHours();
@@ -586,7 +579,7 @@ export class MyApp {
     this.submenus = [];
     switch (type) {
       case Enums.userType.admin:
-        this.submenus.push(this.pageSubMenu);
+        //this.submenus.push(this.pageSubMenu);
         if (isResto) {
           this.subscribeToMovements();
           this.pages.push(this.pageActivity);
@@ -604,7 +597,7 @@ export class MyApp {
         this.pages.push(this.pageRefunds);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
-        this.submenus.push(this.pageSubPromotions);
+        //this.submenus.push(this.pageSubPromotions);
         this.submenus.push(this.pageSubCalendar);
         this.submenus.push(this.pageSubUsers);
         break;
@@ -629,7 +622,7 @@ export class MyApp {
         this.pages.push(this.pageOrder);
         break;
       default:
-        this.submenus.push(this.pageSubMenu);
+        //this.submenus.push(this.pageSubMenu);
         if (isResto) {
           this.subscribeToMovements();
           this.pages.push(this.pageActivity);
@@ -647,7 +640,7 @@ export class MyApp {
         this.pages.push(this.pageRefunds);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
-        this.submenus.push(this.pageSubPromotions);
+        //this.submenus.push(this.pageSubPromotions);
         this.submenus.push(this.pageSubCalendar);
         this.submenus.push(this.pageSubUsers);
         break;

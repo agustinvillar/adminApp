@@ -18,11 +18,11 @@ import { Constants } from '../../models/constants';
 
 @Injectable()
 export class SettingProvider {
-  private testingEnvironment: boolean;
   private morosePenalty: number = MOROSE_PENALTY;
   private defaultStay: number;
   private takeAwayCancelTime: number = TAKEAWAY_CANCEL_LIMIT;
   private bookingCancelTime: number = BOOKING_ORDER_CANCEL_LIMIT;
+  private bookingTimeLimitFromNow:number;
 
   constructor(public afs: AngularFirestore, public events: Events) {
   }
@@ -40,8 +40,15 @@ export class SettingProvider {
         if (res.bookingCancelLimit) {
           this.bookingCancelTime = res.bookingCancelLimit;
         }
+        if(res.bookingTimeLimitFromNow){
+          this.bookingTimeLimitFromNow = res.bookingTimeLimitFromNow;
+        }
       }
     });
+  }
+
+  getConstantBookingTimeLimit(){
+    return this.bookingTimeLimitFromNow;
   }
 
   getConstantMorosePenalty() {
@@ -51,7 +58,7 @@ export class SettingProvider {
   getConstantDefaultStay() {
     return this.defaultStay;
   }
-
+  
   getConstantTakeAwayLimit() {
     return this.takeAwayCancelTime;
   }
@@ -59,14 +66,7 @@ export class SettingProvider {
   getConstantBookingCancelLimit() {
     return this.bookingCancelTime;
   }
-
-  setTestingEnvironment(val) {
-    this.testingEnvironment = val;
-  }
-  getTestingEnvironment() {
-    return this.testingEnvironment;
-  }
-
+  
   adminStatus() {
     this.adminStatus2().subscribe(doc => {
       let adminstatus = doc.statusAdminResto;

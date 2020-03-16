@@ -15,7 +15,6 @@ import { Storage } from '@ionic/storage';
 */
 @Injectable()
 export class GeneralProvider {
-  private testingEnvironment;
   private dontShowServerDate = false;
   private serverTime: string;
 
@@ -36,7 +35,7 @@ export class GeneralProvider {
 
   getServerTime() {
     const options = { headers: new HttpHeaders().append('Content-Type', 'application/json') };
-    if (this.testingEnvironment && this.dontShowServerDate) {
+    if (this.dontShowServerDate) {
       return new Promise<any>(resolve => { resolve(moment()) });
     } else {
       const url = API_URL + 'api/Utils/Date';
@@ -73,6 +72,26 @@ export class GeneralProvider {
           }
         })
       });
+    });
+  }
+  
+  resetPassword(email, password) {
+    const url = API_URL + "api/Login/ResetPasswordFirebaseUser";
+    const options = {
+      headers: new HttpHeaders().append("Content-Type", "application/json")
+    };
+    const body = { Email: email, NewPassword: password };
+    return this.http.post(url, body, options).toPromise();
+  }
+
+  resetNewPassword(currentpassword, newpassword){
+    return this.getJsonWebToken().then(token =>{
+      const url = API_URL + "api/Login/ChangePassword";
+      const options = {
+        headers: new HttpHeaders().append("Content-Type", "application/json").append('Authorization', token)
+      };
+      const body = { CurrentPassword: currentpassword, NewPassword: newpassword };
+      return this.http.post(url, body, options).toPromise();
     });
   }
 
