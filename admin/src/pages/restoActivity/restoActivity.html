@@ -393,7 +393,7 @@
         <button *ngIf="!selectedMovement.closed && selectedMovement.waiter && user.type != 'Mozo'" ion-button block outline color="primary"
           (click)="sendWaiter()">Enviar
           Mozo</button>
-        <button *ngIf="!selectedMovement.closed && user && user.type == 'Mozo' && selectedMovement.mozo == null && selectedMovement.selectedByWaiter != true"
+        <button *ngIf="!selectedMovement.closed && user && user.type == 'Mozo' && selectedMovement.mozo == null && selectedByWaiter != true"
           ion-button block outline color="primary" (click)="takeTable()">Tomar mesa</button>
         <button *ngIf="!selectedMovement.closed && user && user.type != 'Mozo'" ion-button block outline color="primary"
           (click)="assignTable()">Asignar mesa a</button>

@@ -65,6 +65,7 @@ export class RestoActivityPage {
   loadingTotals: boolean = true;
   loader: Loading;
   pinMenu: boolean;
+  selectedByWaiter: boolean;
   selected: boolean;
   toast: Toast;
 
@@ -420,7 +421,7 @@ export class RestoActivityPage {
 
   takeTable() {
     this.selectedMovement.waiter = this.user;
-    this.selectedMovement.selectedByWaiter = true;
+    this.selectedMovement.waiter.waiterSelectedTable = true;
     this.tableMovementsProvider.addWaiter(this.selectedMovement);
     this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
   }
@@ -468,6 +469,7 @@ export class RestoActivityPage {
           this.freeTables = this.storeProvider.getFreeTables();
           this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement).then(family => {
             this.selectedMovement = family;
+            this.selectedByWaiter = this.selectedMovement.waiter.waiterSelectedTable;
             this.searchingData = false;
             this.calculateTotalOrders();
             this.loadingOrders = false;
