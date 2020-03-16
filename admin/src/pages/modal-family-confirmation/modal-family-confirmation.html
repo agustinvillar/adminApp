@@ -79,7 +79,7 @@
     <div *ngIf="tableOpening.culteryPricePerHead && tableOpening.culteryPricePerHead>0">
       <ion-item
         *ngIf="tableOpening.culteryPricePerHead && tableOpening.culteryPricePerHead>0&&tableOpening.guestQuantity>1">
-        <h5 class="pull-left">Costo de cubierto {{ tableOpening.guestQuantity}} unidades</h5>
+        <h5 class="pull-left">Costo de cubierto {{ tableOpening.guestQuantity}} por persona</h5>
         <span class="pull-right">${{ tableOpening.culteryPricePerHead*tableOpening.guestQuantity}}</span>
       </ion-item>
       <ion-item
@@ -90,7 +90,7 @@
     </div>
     <div *ngIf="tableOpening.propina">
       <ion-item>
-        <h5 class="pull-left"><strong>Propina</strong></h5>
+        <h5 class="pull-left"><strong>Servicio</strong></h5>
         <span class="pull-right"><strong>${{ tableOpening.propina}}</strong></span>
       </ion-item>
     </div>

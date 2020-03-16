@@ -163,15 +163,6 @@ export class ItemProvider {
   convertPrice(item: Item) {
     var i;
     item.price *= 1;
-
-    // for (i = 0; i < item.variations.length; i++) {
-    //   item.variations[i].price *= 1;
-    // }
-
-    // for (i = 0; i < item.sizes.length; i++) {
-    //   item.sizes[i].price *= 1;
-    // }
-
     return item;
   }
 }

@@ -1,6 +1,6 @@
 import { Store } from "./store";
 import { Promotion } from "./promotion";
-import { DishOption } from "./dishOption";
+import { ItemVariableDetail } from "./itemVariableDetail";
 
 export class CartItem {
   id?: string;
@@ -10,7 +10,7 @@ export class CartItem {
   subTotal?: number;
   quantity: number;
   thumbnail: string;
-  options?:Array<DishOption>;
+  options?:Array<ItemVariableDetail>;
   promotion: Promotion;
 
   constructor() {

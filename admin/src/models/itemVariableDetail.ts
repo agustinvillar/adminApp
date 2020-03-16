@@ -1,4 +1,4 @@
-export class DishOption {
+export class ItemVariableDetail {
     name:string;
     price:number;
   

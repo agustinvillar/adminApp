@@ -1,7 +1,7 @@
 import { Image } from "./image";
 import { Promotion } from "./promotion";
 import { NewCategory } from "./newCategory";
-import { DishOptions } from "./dishOptions";
+import { ItemVariable } from "./itemVariable";
 
 export class Item {
   id?: string;
@@ -22,7 +22,7 @@ export class Item {
   images: Array<Image>;
   promotions: Array<Promotion>;
   isActive: boolean;
-  options?:Array<DishOptions>;
+  options?:Array<ItemVariable>;
   constructor() {
   }
 }

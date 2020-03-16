@@ -214,13 +214,13 @@ export class ItemDetailPage {
       else if (!controls.price.valid)
         throw 'Precio es incorrecto';
       else if (!controls.category.valid)
-        throw 'Ingrese una categoria';
+        throw 'Ingrese una categoría';
       else
         throw 'Formulario inválido';
     } else {
       this.item.options.forEach((opt, i, array) => {
         if (!opt.title) {
-          throw `Debe ingresar un titulo para la opcion`;
+          throw `Debe ingresar un titulo para la opción`;
         }
         opt.options.forEach((op, j, array) => {
           if (!op.name && !op.price) {
@@ -234,7 +234,7 @@ export class ItemDetailPage {
           }
         });
         if (opt.options.length == 0) {
-          throw `Debe tener al menos una opcion`;
+          throw `Debe tener al menos una opción`;
         }
       });
       this.item.promotions.forEach(function(promo, i, array) {
@@ -383,19 +383,6 @@ export class ItemDetailPage {
     });
   }
 
-  // add sizes
-  // addSize() {
-  //   this.item.sizes.push({
-  //     name: undefined,
-  //     price: undefined
-  //   })
-  // }
-
-  // remove size from list
-  // removeSize(index) {
-  //   this.item.sizes.splice(index, 1);
-  // }
-
   addPromotion() {
     this.item.promotions.push({
       name: '',
@@ -413,7 +400,7 @@ export class ItemDetailPage {
     this.item.options.push({
       title: undefined,
       options: [],
-      optionalSelect: false,
+      optionalSelect: true,
       selectMultiple: false,
     });
   }

@@ -106,8 +106,8 @@
             </ion-grid>
             <ion-item>
               <ion-toggle [(ngModel)]="option.selectMultiple"></ion-toggle>
-              <ion-label *ngIf="option.selectMultiple">Seleccion multiple activada</ion-label>
-              <ion-label *ngIf="!option.selectMultiple">Seleccion multiple desactivada</ion-label>
+              <ion-label *ngIf="option.selectMultiple">Selección múltiple activada</ion-label>
+              <ion-label *ngIf="!option.selectMultiple">Selección múltiple desactivada</ion-label>
             </ion-item>
             <ion-item *ngIf="option.selectMultiple">
               <ion-input type="number" [(ngModel)]="option.selectMinQty"
@@ -115,12 +115,12 @@
             </ion-item>
             <ion-item *ngIf="option.selectMultiple">
               <ion-input type="number" [(ngModel)]="option.selectMaxQty"
-                placeholder="Cantidad maxima de items seleccionables"></ion-input>
+                placeholder="Cantidad máxima de items seleccionables"></ion-input>
             </ion-item>
             <ion-item>
-              <ion-toggle [(ngModel)]="option.optionalSelect"></ion-toggle>
-              <ion-label *ngIf="option.optionalSelect">opcional activada</ion-label>
-              <ion-label *ngIf="!option.optionalSelect">opcional desactivada</ion-label>
+              <ion-toggle [(ngModel)]="option.optionalSelect" ></ion-toggle>
+              <ion-label *ngIf="option.optionalSelect">Opcional activada</ion-label>
+              <ion-label *ngIf="!option.optionalSelect">Obligatorio activado</ion-label>
             </ion-item>
             <ion-item *ngFor="let opt of option.options, let j = index">
               <ion-grid no-padding>

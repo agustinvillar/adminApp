@@ -1,14 +1,14 @@
-import { DishOption } from "./dishOption";
+import { ItemVariableDetail } from "./itemVariableDetail";
 
 
-export class DishOptions {
+export class ItemVariable {
     id?: string;
     title:string;
     optionalSelect?:boolean;
     selectMultiple?:boolean;
     selectMaxQty?:number;
     selectMinQty?:number;
-    options?:Array<DishOption>;
+    options?:Array<ItemVariableDetail>;
   
     constructor() {
     }
