@@ -120,7 +120,7 @@
             <ion-item>
               <ion-toggle [(ngModel)]="option.optionalSelect" ></ion-toggle>
               <ion-label *ngIf="option.optionalSelect">Opcional activada</ion-label>
-              <ion-label *ngIf="!option.optionalSelect">Obligatorio activado</ion-label>
+              <ion-label *ngIf="!option.optionalSelect">Opcional desactivada</ion-label>
             </ion-item>
             <ion-item *ngFor="let opt of option.options, let j = index">
               <ion-grid no-padding>
