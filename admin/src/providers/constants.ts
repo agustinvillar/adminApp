@@ -11,7 +11,5 @@ export let SECONDS_TO_CLOSE_NOTIFICATION = 15;
 export let MOROSE_PENALTY = 25;
 export let TAKEAWAY_CANCEL_LIMIT = 15;
 export let BOOKING_ORDER_CANCEL_LIMIT = 60;
-//TOGGLE TESTING PRODUCTION
-// export const API_URL = 'https://francisgerman.club/';
-export const API_URL = 'http://ec2-54-166-134-222.compute-1.amazonaws.com/';
+export const API_URL = 'https://francisgerman.club/';
 
