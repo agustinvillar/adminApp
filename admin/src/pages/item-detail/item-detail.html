@@ -74,7 +74,7 @@
             <ion-item>
               <ion-input type="text" formControlName="price" [(ngModel)]="item.price" placeholder="Precio"></ion-input>
             </ion-item>
-            <ion-item *ngIf="store.softIntegrated">
+            <ion-item *ngIf="store.softIntegrated && store.softName && store.softName != none">
               <ion-input type="text" formControlName="softId" [(ngModel)]="item.softId" placeholder="SoftRestaurant ID"></ion-input>
             </ion-item>
           </ion-list>
