@@ -11,7 +11,6 @@ import { NewCategory } from "../../models/newCategory";
 import { UserProvider } from '../../providers/user/user';
 import { CategoryProvider } from '../../providers/category/category';
 import { Subscription } from 'rxjs';
-import { Subscribable } from 'rxjs/Observable';
 
  
 @Component({
@@ -24,7 +23,7 @@ export class CategoriesPage {
   categorys: Array<NewCategory>;
   pinMenu:boolean;
   allBadges: any;
-  subscription:Subscribable;
+  subscription: Subscription;
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public newCategoryProvider: NewCategoryProvider,
@@ -46,9 +45,8 @@ export class CategoriesPage {
       this.categoryStore = storeProvider.getCategories();
       for (let cat of this.categoryStore) {
         var count = 0;
-        this.subscription = itemProvider.findByCategory(cat.categoryId, cat.storeId).subscribe(items => {
-          console.log("entering for",items);
-          this.subscription.unsubscribe();
+        itemProvider.findByCategoryOnce(cat.categoryId, cat.storeId).then(res => {
+          let items:any = res;
           count = items.length;
           let activeItems = items.filter(function(item) {
             return item.isActive;
