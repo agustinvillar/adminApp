@@ -78,14 +78,14 @@ export class ItemDetailPage {
       this.itemFb = Object.assign({}, this.item);
 
       // need to set sizes and option as array
-      if (!this.item.sizes) {
-        this.item.sizes = [];
-      }
+      // if (!this.item.sizes) {
+      //   this.item.sizes = [];
+      // }
       if (!this.item.promotions) {
         this.item.promotions = [];
       }
-      if (!this.item.variations) {
-        this.item.variations = [];
+      if (!this.item.options) {
+        this.item.options = [];
       }
       if (this.item.isActive === undefined) {
         this.item.isActive = true;
@@ -214,35 +214,32 @@ export class ItemDetailPage {
       else if (!controls.price.valid)
         throw 'Precio es incorrecto';
       else if (!controls.category.valid)
-        throw 'Ingrese una categoria';
+        throw 'Ingrese una categoría';
       else
         throw 'Formulario inválido';
     } else {
       if (!this.validatePriceNoZero(controls.price.value)) {
         throw 'El precio debe ser un numero mayor a cero';
       }
-      this.item.sizes.forEach(function(size, i, array) {
-
-        if (!size.name && !size.price) {
-          this.removeSize(i);
+      this.item.options.forEach((opt, i, array) => {
+        if (!opt.title) {
+          throw `Debe ingresar un titulo para la opción`;
         }
-        else {
-          if (!this.validatePrice(size.price))
-            throw `Precio del tamaño ${size.name} no es correcto`;
+        opt.options.forEach((op, j, array) => {
+          if (!op.name && !op.price) {
+            this.removeSubOption(i,j);
+          }
+          else if(opt.optionalSelect){
+            if (!this.validatePrice(Number(op.price)))
+              throw `Precio del extra ${op.name} no es correcto`;
+          }else{
+            op.price = 0;
+          }
+        });
+        if (opt.options.length == 0) {
+          throw `Debe tener al menos una opción`;
         }
-
-      }.bind(this));
-      this.item.variations.forEach(function(variation, i, array) {
-
-        if (!variation.name && !variation.price) {
-          this.removeOption(i);
-        }
-        else {
-          if (!this.validatePrice(variation.price))
-            throw `Precio del extra ${variation.name} no es correcto`;
-        }
-
-      }.bind(this));
+      });
       this.item.promotions.forEach(function(promo, i, array) {
         this.validatePromo(promo);
       }.bind(this));
@@ -409,19 +406,6 @@ export class ItemDetailPage {
     });
   }
 
-  // add sizes
-  addSize() {
-    this.item.sizes.push({
-      name: undefined,
-      price: undefined
-    })
-  }
-
-  // remove size from list
-  removeSize(index) {
-    this.item.sizes.splice(index, 1);
-  }
-
   addPromotion() {
     this.item.promotions.push({
       name: '',
@@ -434,17 +418,27 @@ export class ItemDetailPage {
     this.item.promotions.splice(index, 1);
   }
 
-  // add item variation
+  // // add item variation
   addOption() {
-    this.item.variations.push({
+    this.item.options.push({
+      title: undefined,
+      options: [],
+      optionalSelect: true,
+      selectMultiple: false,
+    });
+  }
+  addSubOption(index) {
+    this.item.options[index].options.push({
       name: undefined,
       price: undefined
     });
   }
-
   // remove variation from list
   removeOption(index) {
-    this.item.variations.splice(index, 1);
+    this.item.options.splice(index, 1);
+  }
+  removeSubOption(indexI, indexJ) {
+    this.item.options[indexI].options.splice(indexJ, 1);
   }
 
   getCategoryPhotoByName(catName) {

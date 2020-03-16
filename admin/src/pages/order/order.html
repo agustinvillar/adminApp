@@ -83,13 +83,11 @@
                         x {{ item.quantity }}</span>
                       <div class="clear"></div>
                     </div>
-                    <div class="text-sm" padding-left *ngIf="item.size">
-                      {{ item.size.name }}
-                    </div>
                     <div padding-left>
-                      <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
-                        <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-                        <span ion-text color="light-dark">{{ variation.name }}</span>
+                      <span class="text-sm" *ngFor="let option of item.options, let i = index">
+                        <span class="text-sm" *ngFor="let opt of option.options, let j = index">
+                          <span ion-text color="light-dark">{{ opt.name }}</span>
+                        </span>
                       </span>
                     </div>
                   </ion-item>
@@ -135,13 +133,11 @@
                         x {{ item.quantity }}</span>
                       <div class="clear"></div>
                     </div>
-                    <div class="text-sm" padding-left *ngIf="item.size">
-                      {{ item.size.name }}
-                    </div>
                     <div padding-left>
-                      <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
-                        <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-                        <span ion-text color="light-dark">{{ variation.name }}</span>
+                      <span class="text-sm" *ngFor="let option of item.options, let i = index">
+                        <span class="text-sm" *ngFor="let opt of option.options, let j = index">
+                          <span ion-text color="light-dark">{{ opt.name }}</span>
+                        </span>
                       </span>
                     </div>
                   </ion-item>
@@ -183,13 +179,11 @@
                         x {{ item.quantity }}</span>
                       <div class="clear"></div>
                     </div>
-                    <div class="text-sm" padding-left *ngIf="item.size">
-                      {{ item.size.name }}
-                    </div>
                     <div padding-left>
-                      <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
-                        <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-                        <span ion-text color="light-dark">{{ variation.name }}</span>
+                      <span class="text-sm" *ngFor="let option of item.options, let i = index">
+                        <span class="text-sm" *ngFor="let opt of option.options, let j = index">
+                          <span ion-text color="light-dark">{{ opt.name }}</span>
+                        </span>
                       </span>
                     </div>
                   </ion-item>
@@ -237,9 +231,10 @@
                       {{ item.size.name }}
                     </div>
                     <div padding-left>
-                      <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
-                        <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-                        <span ion-text color="light-dark">{{ variation.name }}</span>
+                      <span class="text-sm" *ngFor="let option of item.options, let i = index">
+                        <span class="text-sm" *ngFor="let opt of option.options, let j = index">
+                          <span ion-text color="light-dark">{{ opt.name }}</span>
+                        </span>
                       </span>
                     </div>
                   </ion-item>
@@ -281,13 +276,11 @@
                         x {{ item.quantity }}</span>
                       <div class="clear"></div>
                     </div>
-                    <div class="text-sm" padding-left *ngIf="item.size">
-                      {{ item.size.name }}
-                    </div>
                     <div padding-left>
-                      <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
-                        <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-                        <span ion-text color="light-dark">{{ variation.name }}</span>
+                      <span class="text-sm" *ngFor="let option of item.options, let i = index">
+                        <span class="text-sm" *ngFor="let opt of option.options, let j = index">
+                          <span ion-text color="light-dark">{{ opt.name }}</span>
+                        </span>
                       </span>
                     </div>
                   </ion-item>
@@ -337,9 +330,10 @@
                       {{ item.size.name }}
                     </div>
                     <div padding-left>
-                      <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
-                        <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-                        <span ion-text color="light-dark">{{ variation.name }}</span>
+                      <span class="text-sm" *ngFor="let option of item.options, let i = index">
+                        <span class="text-sm" *ngFor="let opt of option.options, let j = index">
+                          <span ion-text color="light-dark">{{ opt.name }}</span>
+                        </span>
                       </span>
                     </div>
                   </ion-item>
@@ -384,13 +378,11 @@
                           x {{ item.quantity }}</span>
                         <div class="clear"></div>
                       </div>
-                      <div class="text-sm" padding-left *ngIf="item.size">
-                        {{ item.size.name }}
-                      </div>
                       <div padding-left>
-                        <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
-                          <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-                          <span ion-text color="light-dark">{{ variation.name }}</span>
+                        <span class="text-sm" *ngFor="let option of item.options, let i = index">
+                          <span class="text-sm" *ngFor="let opt of option.options, let j = index">
+                            <span ion-text color="light-dark">{{ opt.name }}</span>
+                          </span>
                         </span>
                       </div>
                     </ion-item>

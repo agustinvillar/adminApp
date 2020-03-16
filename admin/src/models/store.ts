@@ -70,7 +70,6 @@ export class Store {
   takeAwayMargin?: number;
   inProduction?:boolean;
   pendingFamilies?:Array<TableOpeningFamily>;
-  testingResto?:boolean;
   intervalsArray?: Array<any>;
   daysSchedule?:Array<DaySchedule>;
   tableOfTwoQty?:number;

@@ -123,6 +123,7 @@ export const firebaseConfig = {
   messagingSenderId: "713407117701"
 };
 
+
 @NgModule({
   schemas: [
     CUSTOM_ELEMENTS_SCHEMA
