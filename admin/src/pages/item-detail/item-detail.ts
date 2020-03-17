@@ -47,6 +47,7 @@ export class ItemDetailPage {
 
   myCategoriesTitle = 'Mis Categorías';
   menooCategoriesTitle = 'Categorías Menoo';
+  subjectSubscription: Subscription;
 
   constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
@@ -90,12 +91,14 @@ export class ItemDetailPage {
       if (this.item.isActive === undefined) {
         this.item.isActive = true;
       }
+      this.subscribeIfNecesary(this.item.categoryId)
     } else {
       this.item = itemProvider.createNewDefaultItem();
       if (navParams.get('category')) {
         this.categoryStore = navParams.get('category');
         this.isFromCategoryCreated = true;
         this.item.category = this.categoryStore.name;
+        this.subscribeIfNecesary(this.categoryStore.categoryId)
       }
       else {
         this.categoryStore = this.storeProvider.defaultcategoryStore;
@@ -114,7 +117,6 @@ export class ItemDetailPage {
         });
       }
     }
-
     if (this.isEditing || this.isFromCategoryCreated) {
       this.itemForm.removeControl('category');
     }
@@ -135,6 +137,26 @@ export class ItemDetailPage {
           systemCat.group = this.menooCategoriesTitle;
         });
         this.totalCategories = [...customCategories, ...systemCategories];
+      }
+    });
+  }
+
+  subscribeIfNecesary(categoryId){
+    this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res => {
+      let categories = this.storeProvider.getCategories();
+      let exists = categories.filter(cat => {
+        return cat.categoryId == categoryId;
+      })
+      if (exists.length == 0) {
+        Swal({
+          title: 'La categoria fue eliminada',
+          text: 'Otro usuario ha borrado la categoria',
+          type: 'info',
+          showConfirmButton: true,
+          onClose: () => {
+            this.nav.setRoot(CategoriesPage);
+          }
+        })
       }
     });
   }
@@ -227,12 +249,12 @@ export class ItemDetailPage {
         }
         opt.options.forEach((op, j, array) => {
           if (!op.name && !op.price) {
-            this.removeSubOption(i,j);
+            this.removeSubOption(i, j);
           }
-          else if(opt.optionalSelect){
+          else if (opt.optionalSelect) {
             if (!this.validatePrice(Number(op.price)))
               throw `Precio del extra ${op.name} no es correcto`;
-          }else{
+          } else {
             op.price = 0;
           }
         });
@@ -477,12 +499,18 @@ export class ItemDetailPage {
         });
         category.itemCount = items.length;
         category.itemActiveCount = activeItems.length;
-        this.storeProvider.updateCategoryStore(store);
+        this.storeProvider.updateCategoryStore(store.id, category);
       });
     })
   }
 
   ngOnDestroy() {
     if (this.catsSub) { this.catsSub.unsubscribe(); }
+  }
+
+  ionViewWillLeave() {
+    if(this.subjectSubscription){
+      this.subjectSubscription  .unsubscribe();
+    }
   }
 }

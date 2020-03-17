@@ -13,6 +13,7 @@ import { Promotion } from '../../models/promotion';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
+import { Subscription } from 'rxjs';
 import { ItemPopOverPage } from '../item-pop-over/item-pop-over';
 
 @Component({
@@ -36,6 +37,7 @@ export class CategoryDetailPage {
   categoryStore: CategoryStore;
   allBadges: any;
   pinMenu: boolean;
+  subjectSubscription: Subscription;
 
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
@@ -50,7 +52,6 @@ export class CategoryDetailPage {
       this.pinMenu = value;
     });
     this.store = this.storeProvider.getCurrent();
-    // set current editing category
     if (navParams.get('category')) {
       this.isEditing = true;
       this.categoryStore = navParams.get('category');
@@ -64,6 +65,27 @@ export class CategoryDetailPage {
       this.category = this.defaultCategory;
       this.category.storeId = this.store.id;
     }
+
+    this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res =>{
+      let categories = storeProvider.getCategories();
+      let exists = categories.filter(cat =>{
+        return cat.categoryId == this.categoryStore.categoryId;
+      })
+      if(exists.length==0){
+        Swal({
+          title: 'La categoria fue eliminada',
+          text: 'Otro usuario ha borrado la categoria',
+          type: 'info',
+          showConfirmButton: true,
+          onClose: () => {
+            this.nav.pop();
+          }
+        })
+      }
+    });
+ 
+    // set current editing category
+   
   }
 
   // handle form submit
@@ -84,14 +106,8 @@ export class CategoryDetailPage {
         Swal.close();
       });
     }
-
-    this.store.categoryStore = this.store.categoryStore.filter(cat => {
-      return this.categoryStore.categoryId != cat.categoryId;
-    })
-
-    this.store.categoryStore.push(this.categoryStore);
     this.storeProvider.setCurrent(this.store);
-    this.storeProvider.update(this.store).then(() => {
+    this.storeProvider.updateCategoryStore(this.store.id, this.categoryStore).then(() => {
       this.nav.push(CategoriesPage);
     });
   }
@@ -108,7 +124,7 @@ export class CategoryDetailPage {
 
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
-      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
+      let path = '/images/' + new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.category.thumbnail = snapshot.downloadURL;
@@ -124,6 +140,10 @@ export class CategoryDetailPage {
   // view item detail
   viewItem(item) {
     this.nav.push(ItemDetailPage, { item: item });
+  }
+
+  ionViewWillLeave(){
+    this.subjectSubscription.unsubscribe();
   }
 
   // show options
@@ -146,7 +166,6 @@ export class CategoryDetailPage {
           text: 'Cancelar',
           role: 'cancel',
           handler: () => {
-            console.log('Cancel clicked');
           }
         }
       ]

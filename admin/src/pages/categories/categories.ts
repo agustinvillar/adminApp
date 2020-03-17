@@ -10,6 +10,7 @@ import { CategoryStore } from "../../models/categoryStore";
 import { NewCategory } from "../../models/newCategory";
 import { UserProvider } from '../../providers/user/user';
 import { CategoryProvider } from '../../providers/category/category';
+import { Subscription } from 'rxjs';
 import { CategoryPopOverPage } from '../category-pop-over/category-pop-over';
 
  
@@ -23,6 +24,7 @@ export class CategoriesPage {
   categorys: Array<NewCategory>;
   pinMenu:boolean;
   allBadges: any;
+  subscription: Subscription;
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public newCategoryProvider: NewCategoryProvider,
@@ -37,26 +39,29 @@ export class CategoriesPage {
       this.pinMenu = value;
     });
     newCategoryProvider.all().subscribe(cats => {
-      this.categorys = cats;
+     this.categorys = cats;
     });
     this.categoryStore = storeProvider.getCategories();
-    for (let cat of this.categoryStore) {
-      var count = 0;
-      console.log('categorias', this.categoryStore);
-      itemProvider.findByCategory(cat.categoryId, cat.storeId).subscribe(items => {
-        count = items.length;
-        let activeItems = items.filter(function(item) {
-          return item.isActive;
+    this.storeProvider.storeSubject.subscribe(res =>{
+      this.categoryStore = storeProvider.getCategories();
+      for (let cat of this.categoryStore) {
+        var count = 0;
+        itemProvider.findByCategoryOnce(cat.categoryId, cat.storeId).then(res => {
+          let items:any = res;
+          count = items.length;
+          let activeItems = items.filter(function(item) {
+            return item.isActive;
+          });
+          cat.itemCount = count;
+          cat.itemActiveCount = activeItems.length;
+          if (cat.itemCount == 0) {
+            storeProvider.removeCategory(cat);
+            this.categoryStore = storeProvider.getCategories();
+          }
         });
-        cat.itemCount = count;
-        cat.itemActiveCount = activeItems.length;
-        if (cat.itemCount == 0) {
-          storeProvider.removeCategory(cat);
-          this.categoryStore = storeProvider.getCategories();
-          console.log("mis categories", this.categoryStore);
-        }
-      });
-    }
+      }
+    });
+  
   }
   viewCat(cat) {
     this.nav.push(CategoryDetailPage, { category: cat });
