@@ -66,8 +66,6 @@ export class GeneralProvider {
         params: new HttpParams()
         .append('count', counter)
         .append('storeId', this.store.id)
-        .append('desde', null)
-        .append('hasta', null)
       }
       return this.http.get(url, options).toPromise();
     })

@@ -15,9 +15,9 @@
       <ion-item>
         <ion-label>Cantidad</ion-label>
         <ion-select [(ngModel)]="paymentQty" >
-          <ion-option selected>15</ion-option>
+          <ion-option >15</ion-option>
           <ion-option>30</ion-option>
-          <ion-option>45</ion-option>
+          <ion-option selected>45</ion-option>
         </ion-select>
       </ion-item>
     </ion-col>
@@ -86,25 +86,7 @@
 
   </ion-col>
 
-
-
-
-
-
-
-  <!-- <ion-col>
-    <ion-item>
-      <ion-label>Met</ion-label>
-      <ion-select >
-        <ion-option value='year'>Año</ion-option>
-        <ion-option value='month'>Mes</ion-option>
-        <ion-option value='days' selected>Día</ion-option>
-      </ion-select>
-    </ion-item>
-  </ion-col>
- </ion-row> -->
-
-  <button ion-button color="primary" (click)="fereshListOfPayments()">Traer Pagos</button>
+  <button ion-button color="primary" (click)="getPayments(paymentQty)">Traer Pagos</button>
 
 
   <ion-card *ngFor="let payment of filterPayments ">
