@@ -16,6 +16,7 @@ export class ExtraProvider {
   }
 
 
+
   all() {
     return this.afs.collection<Extra>('extras/').snapshotChanges().map(actions => {
       return actions.map(a => {

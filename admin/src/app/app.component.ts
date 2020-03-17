@@ -16,6 +16,7 @@ import { OrderProvider } from "../providers/order/order";
 import { TableMovementsProvider } from "../providers/tableMovements/tableMovements";
 import { BookingProvider } from "../providers/booking/booking";
 
+
 // import pages
 import { HomePage } from '../pages/home/home';
 import { CategoriesPage } from '../pages/categories/categories';
@@ -218,11 +219,14 @@ export class MyApp {
         //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
         this.userLoginSubscribeNotificationsAndBadges();
       });
+
+
       events.subscribe('notiAllowChange', () => {
         this.checkIfUserAllowsNotifications();
       })
 
       // listen for auth change
+
       userProvider.authenticated.subscribe(user => {
         this.events.subscribe("LogOut", res => {
           Swal({
@@ -405,6 +409,7 @@ export class MyApp {
         this.unSubNoti();
       }
     });
+
   }
   toggleGroup(group) {
     if (this.isGroupShown(group)) {
@@ -440,9 +445,7 @@ export class MyApp {
     let isShowing = false;
     let notiCount = 0;
     let alert;
-    // subscribe to notifications
     this.notiSubcriber = this.notificationProvider.all().subscribe(records => {
-      // Only listen for new notifcation
 
       if (records.length > notiCount && !isShowing) {
         isShowing = true;

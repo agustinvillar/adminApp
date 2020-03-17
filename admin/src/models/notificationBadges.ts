@@ -1,4 +1,5 @@
 export class NotificationBadges {
+
     orderTa?:number;
     orderTo?:number;
     orderBook?:number;
@@ -9,4 +10,4 @@ export class NotificationBadges {
     constructor() {
     }
   }
-  
+

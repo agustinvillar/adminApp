@@ -6,8 +6,10 @@ import { Order } from "../../models/order";
 import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
+import { NotificationBadgesProvider } from "../../providers/notificationBadges/notificationBadges";
 import { OrderPage } from '../order/order';
 import { Events } from 'ionic-angular';
+
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
 import { Table } from '../../models/table';
@@ -21,7 +23,6 @@ import { timeout } from 'rxjs/operators';
 import Swal from 'sweetalert2'
 import { OrderProvider } from '../../providers/order/order';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import * as Enums from '../../app/enums';
 import { LogProvider } from '../../providers/log/log';
 

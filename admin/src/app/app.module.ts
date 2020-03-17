@@ -10,6 +10,7 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Geolocation } from '@ionic-native/geolocation';
 import { NativeGeocoder } from '@ionic-native/native-geocoder';
+import { HttpModule } from '@angular/http';
 import { BrMaskerModule } from 'brmasker-ionic-3';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -21,7 +22,6 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatCardModule } from '@angular/material/card';
-import { HttpModule } from '@angular/http';
 import { HttpClientModule } from '@angular/common/http';
 
 // Import the AF2 Module
@@ -45,9 +45,10 @@ import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { CustomCategoryProvider } from '../providers/customCategory/customCategory';
 import { TableProvider } from '../providers/table/table';
 import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
+import { TakeAwayOpeningProvider } from '../providers/takeAway/takeAway';
 import { BookingProvider } from '../providers/booking/booking';
 import { NotificationProvider } from '../providers/notification/notification';
-import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
+import { NotificationBadgesProvider } from "../providers/notificationBadges/notificationBadges";
 import { OrderProvider } from '../providers/order/order';
 import { ReportProvider } from '../providers/report/report';
 import { SettingProvider } from '../providers/setting/setting';
@@ -187,6 +188,7 @@ export const firebaseConfig = {
     /* import pages */
   ],
   imports: [
+    HttpModule,
     BrowserModule,
     IonicSelectableModule,
     HttpModule,
@@ -280,6 +282,7 @@ export const firebaseConfig = {
     CustomCategoryProvider,
     TableProvider,
     TableMovementsProvider,
+    TakeAwayOpeningProvider,
     NotificationProvider,
     BookingProvider,
     OrderProvider,
@@ -291,10 +294,12 @@ export const firebaseConfig = {
     LoadingProvider,
     ToastProvider,
     ExtraProvider,
+    NotificationBadgesProvider,
     NativeGeocoder,
     DragulaService,
     CommonCodeProvider,
     NotificationBadgesProvider,
+
     PromotionsProvider,
     SoundsProvider,
     GeneralProvider,
