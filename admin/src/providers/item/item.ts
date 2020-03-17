@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Item } from "../../models/item";
 import { DEFAULT_ITEM_THUMB } from "../constants";
+import firebase from 'firebase';
 
 /*
  Generated class for the ItemProvider provider.
@@ -23,8 +24,8 @@ export class ItemProvider {
     stock: null,
     thumbnail: DEFAULT_ITEM_THUMB,
     images: [],
-    variations: [],
-    sizes: []
+    promotions: [],
+    isActive: true
   };
   public currentItem: Item;
 
@@ -47,17 +48,43 @@ export class ItemProvider {
     });
   }
 
+  getItemById(id, it: Item){
+    let item;
+      const db = firebase.firestore();
+      const collection = db.collection('orders');
+      let query = collection.where('id', '==', id);
+      return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          item = doc.data();
+          item.id = doc.id;
+        });
+        resolve(it);
+      });
+    });
+  }
+
   add(item: Item) {
     item.storeId = this.storeId;
-    console.log("ItemProvider, el categoryId es: ", item.categoryId);
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
     return this.itemCollection.add(item);
   }
 
-  update(id, item: Item) {
+  update(id, item: Item, priceModifiedHour) {
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
+    item.priceModifiedHour = priceModifiedHour
+    return this.afs.doc('items/' + id).update(item);
+  }
+
+  updateWithoutTime(id, item:Item){
+    item = this.convertPrice(item);
+    item = this.setThumbnail(item);
+    return this.afs.doc('items/' + id).update(item);
+  }
+
+  updateCategory(id, item:Item){
     return this.afs.doc('items/' + id).update(item);
   }
 
@@ -90,8 +117,21 @@ export class ItemProvider {
   }
 
   findByCategory(catId,storeId) {
-    console.log("el ´param que llega ", catId);
     return this.afs.collection<Item>('items', ref => ref.where('categoryId', '==', catId)
+      .where('storeId', '==', storeId))
+      .snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Item;
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
+    });
+  }
+
+  findByCustomCategory(catId,storeId) {
+    return this.afs.collection<Item>('items', ref => 
+      ref.where('categoryId', '==', catId)
+      .where('customCategory', '==', true)
       .where('storeId', '==', storeId))
       .snapshotChanges().map(actions => {
       return actions.map(a => {
@@ -113,8 +153,9 @@ export class ItemProvider {
       stock: null,
       thumbnail: DEFAULT_ITEM_THUMB,
       images: [],
-      variations: [],
-      sizes: []
+      promotions: [],
+      options:[],
+      isActive: true
     };
     return defaultItem;
   }
@@ -122,15 +163,6 @@ export class ItemProvider {
   convertPrice(item: Item) {
     var i;
     item.price *= 1;
-
-    for (i = 0; i < item.variations.length; i++) {
-      item.variations[i].price *= 1;
-    }
-
-    for (i = 0; i < item.sizes.length; i++) {
-      item.sizes[i].price *= 1;
-    }
-
     return item;
   }
 }

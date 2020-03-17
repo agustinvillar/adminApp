@@ -1,0 +1,54 @@
+<ion-header>
+  <ion-navbar color="primary">
+    <button ion-button menuToggle>
+      <ion-icon name="menu"></ion-icon>
+    </button>
+    <ion-buttons end>
+      <button ion-button (click)="submit()">
+        <ion-icon name="md-checkmark"></ion-icon>
+      </button>
+    </ion-buttons>
+    <ion-title>{{ isEditing ? 'Detalle de Categoría' : 'Agregar Categoría'}}</ion-title>
+  </ion-navbar>
+</ion-header>
+<ion-content>
+  <ion-grid>
+    <ion-row>        
+      <ion-col col-12 col-lg-6 class="col-thumb" (click)="chooseFile()">
+        <img class="category-thumb" src="{{ customCategory.photo }}" alt="Thumbnail">
+        <div class="middle">
+          <div class="text">Click para cambiar imagen</div>
+        </div>
+        <form ngNoForm>
+          <input id="category-thumb" name="file" type="file" (change)="upload()">
+        </form>
+      </ion-col>     
+      <ion-col col-6 col-lg-3>
+        <form [formGroup]="categoryForm">
+          <ion-list class="list-no-border list-form">
+            <ion-item>
+              <ion-input type="text" formControlName="name" [(ngModel)]="customCategory.name" placeholder="Nombre"></ion-input>
+            </ion-item>          
+            <ion-item>
+              <ion-label>Categorías para filtro</ion-label>
+              <ionic-selectable  
+                item-content 
+                formControlName="systemCategories"
+                [(ngModel)]="customCategory.systemCategories" 
+                [items]="categories" 
+                [isMultiple]="true"
+                [hasConfirmButton]="true" 
+                [canSearch]="true" 
+                confirmButtonText="OK" 
+                modalCssClass="searchRestoModal" 
+                headerColor="primary" 
+                itemTextField="name"
+                itemValueField="id">
+              </ionic-selectable>
+            </ion-item>
+          </ion-list>
+        </form>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>

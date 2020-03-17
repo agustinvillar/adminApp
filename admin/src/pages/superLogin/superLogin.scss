@@ -12,4 +12,10 @@ page-superLogin {
   .login-content {
     margin: 5em auto;
   }
+
+  .searchRestoModal {
+    ion-navbar{
+      background-color: orangered;
+    }
+  }
 }

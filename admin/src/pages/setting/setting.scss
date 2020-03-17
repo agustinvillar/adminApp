@@ -7,4 +7,10 @@ page-setting {
   .list-form .item.ng-invalid {
     border: none;
   }
+  .item-input ion-label{
+    pointer-events:all!important;
+   }
+   .ionSelectMultiple{
+     width:250px;
+   }
 }

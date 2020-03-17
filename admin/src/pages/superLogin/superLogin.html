@@ -9,7 +9,8 @@
 
     <!-- Logo -->
     <div padding text-center>
-      <img class="full-image" src="assets/img/icon.png" alt=""/>
+      <img src="../../assets/img/Menoo_Logo-Final_color-3.png" style="margin-bottom: -70px; align-content: center;" width="200" height="200" alt="">
+      <img src="../../assets/img/Menoo_Logo-Final_5.png" style="margin-bottom: -100px; margin-top: -30px;" alt="">
       <!-- <div class="logo primary-bg">
 
       </div> -->
@@ -19,12 +20,11 @@
     <ion-list class="list-form list-no-border">
       <ion-item >
         <ion-label>Seleccione Restaurante a Administrar</ion-label>
-        <ion-select [(ngModel)]="storeSelected" multiple="false"
-          okText="Ok" cancelText="Cancelar">
-          <ion-option *ngFor="let store of storeList" [value] = "store.id">
-            {{ store.name}}
-          </ion-option>
-        </ion-select>
+        <ionic-selectable item-content [(ngModel)]="storeSelected" modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true" confirmButtonText="OK" [items]="storeList" itemValueField="id" itemTextField="name" groupValueField="store.id" groupTextField="store.name" [canSearch]="true" (onChange)="restoChange($event)">
+            <ng-template ionicSelectableGroupTemplate let-group="group">
+                {{group.text}}
+              </ng-template>
+        </ionic-selectable>
       </ion-item>
     </ion-list>
 
@@ -34,10 +34,6 @@
       <button ion-button block color="primary" (click)="login()" [disabled]="storeSelected == undefined">
         Elegir Resto
       </button>
-    </div>
-
-    <div text-center margin-top>
-      <span ion-text (click)="register()" color="primary">Crear Nuevo Restaurante</span>
     </div>
 
   </div>

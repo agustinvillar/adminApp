@@ -1,18 +1,20 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<ion-header>
-
-  <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title>Administración de Mesas</ion-title>
-  </ion-navbar>
-
+<ion-header color="primary">
+    <ion-navbar color="primary">
+      <ion-row>
+       <ion-col col-5  *ngIf="!pinMenu">
+        <ion-buttons left>
+          <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
+            <ion-icon name="menu">
+              <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
+            </ion-icon>
+          </button>
+        </ion-buttons>
+       </ion-col>
+       <ion-col col-5>
+        <ion-title text-left>Administración de Mesas</ion-title>
+       </ion-col>
+      </ion-row> 
+    </ion-navbar>
 </ion-header>
 
 
@@ -23,6 +25,9 @@
                [ngStyle]="{'background-image': 'url(' + 'assets/img/Copa-de-vino-Mesa-Restaurante.jpg' + ')'}" (click)="viewCat(cat)"
                (press)="showOptions(cat)">
         <div class="bg">
+          <button style="float: right;" ion-button icon-only clear tappable (click)="presentPopover($event, cat);$event.stopPropagation()">
+            <ion-icon name="more"></ion-icon>
+          </button>
           <div class="align-bottom">
             <h6 ion-text color="white">Mesa {{ cat.numberId }}</h6>
             <span ion-text color="white">Para {{ cat.capacity }}</span>
@@ -33,7 +38,7 @@
     </ion-row>
   </ion-grid>
 
-  <ion-fab right bottom>
+  <ion-fab right bottom style="margin-bottom: 80px; margin-right: 23px; position: absolute;">
     <button ion-fab color="primary" (click)="addCat()">
       <ion-icon name="add"></ion-icon>
     </button>

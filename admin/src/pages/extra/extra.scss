@@ -1,0 +1,15 @@
+page-extras{
+  .extraName{
+    text-transform: capitalize;
+  }
+}
+mat-form-field {
+  width: 50%;
+}
+.extrasMenuSticky{
+  position: sticky; 
+  top:0; 
+  z-index: 5; 
+  background-color: white; 
+  margin-top:0%;
+}

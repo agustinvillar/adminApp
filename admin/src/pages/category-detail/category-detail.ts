@@ -1,77 +1,99 @@
+import { CategoriesPage } from './../categories/categories';
 import { Component } from '@angular/core';
-import { NavController, NavParams, ActionSheetController, AlertController } from 'ionic-angular';
+import { NavController, NavParams, ActionSheetController, Events, PopoverController } from 'ionic-angular';
 import { ItemDetailPage } from "../item-detail/item-detail";
 import * as firebase from 'firebase';
 import { ItemProvider } from "../../providers/item/item";
-import { CategoryStoreProvider } from "../../providers/categoryStore/categoryStore";
 import { Category } from "../../models/category";
 import { CategoryStore } from "../../models/categoryStore";
 import { StoreProvider } from "../../providers/store/store";
 import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
+import { FormBuilder } from '@angular/forms';
+import { Promotion } from '../../models/promotion';
+import { Store } from '../../models/store';
+import Swal from 'sweetalert2';
+import { UserProvider } from '../../providers/user/user';
+import { ItemPopOverPage } from '../item-pop-over/item-pop-over';
 
-/*
- Generated class for the LoginPage page.
-
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-category-detail',
   templateUrl: 'category-detail.html',
 })
 export class CategoryDetailPage {
   items: any;
+  store: Store;
   category: Category;
+  categoryForm: any;
   isEditing = false;
+  promotionForm = [];
   defaultCategory: Category = {
     storeId: '',
     name: '',
     thumbnail: DEFAULT_ITEM_THUMB,
-    itemCount: 0
+    itemCount: 0,
+    promotions: new Array<Promotion>()
   };
-  categoryStore : CategoryStore;
+  categoryStore: CategoryStore;
+  allBadges: any;
+  pinMenu: boolean;
 
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
-              public itemProvider: ItemProvider, public categoryStoreProvider: CategoryStoreProvider,
-              public alertCtrl: AlertController, public storeProvider: StoreProvider) {
-
+    public itemProvider: ItemProvider,
+    public storeProvider: StoreProvider, public events: Events,
+    public userProvider: UserProvider, public popoverCtrl: PopoverController) {
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
+      this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
+    this.store = this.storeProvider.getCurrent();
     // set current editing category
     if (navParams.get('category')) {
       this.isEditing = true;
-      // this.category = navParams.get('category');
       this.categoryStore = navParams.get('category');
-      console.log("la categoryStore por param es ", this.categoryStore);
-      itemProvider.findByCategory(this.categoryStore.categoryId, storeProvider.getCurrent().id).subscribe(items => {
+      itemProvider.findByCategory(this.categoryStore.categoryId, this.store.id).subscribe(items => {
         this.items = items;
       });
+      if (this.categoryStore && !this.categoryStore.promotions) {
+        this.categoryStore.promotions = [];
+      }
     } else {
       this.category = this.defaultCategory;
-      this.category.storeId = this.storeProvider.getCurrent().id;
+      this.category.storeId = this.store.id;
     }
-
-      itemProvider.findByCategory(this.categoryStore.categoryId, this.categoryStore.storeId).subscribe(items => {
-      this.categoryStore.itemCount = items.length;
-    });
-
   }
 
   // handle form submit
   submit() {
-    if (!this.categoryStore.name) {
-      let alert = this.alertCtrl.create({
-        message: 'Please enter category name',
-        buttons: ['OK']
+    try {
+      this.validate();
+    } catch (error) {
+      Swal({
+        type: 'info',
+        title: 'Error',
+        html: error +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
       });
-      return alert.present();
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
     }
 
-    if (this.isEditing) {
-      //this.categoryStoreProvider.update(this.categoryStore.id, this.categoryStore);
-    } else {
-      // this.categoryStoreProvider.add(this.categoryStore);
-    }
-    this.nav.pop();
+    this.store.categoryStore = this.store.categoryStore.filter(cat => {
+      return this.categoryStore.categoryId != cat.categoryId;
+    })
+
+    this.store.categoryStore.push(this.categoryStore);
+    this.storeProvider.setCurrent(this.store);
+    this.storeProvider.update(this.store).then(() => {
+      this.nav.push(CategoriesPage);
+    });
   }
 
   // choose file for upload
@@ -86,7 +108,7 @@ export class CategoryDetailPage {
 
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
-      let path = `/images/${selectedFile.name}`;
+      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.category.thumbnail = snapshot.downloadURL;
@@ -96,12 +118,12 @@ export class CategoryDetailPage {
 
   // add new item to this category
   addItem() {
-    this.nav.push(ItemDetailPage, {category: this.categoryStore});
+    this.nav.push(ItemDetailPage, { category: this.categoryStore });
   }
 
   // view item detail
   viewItem(item) {
-    this.nav.push(ItemDetailPage, {item: item});
+    this.nav.push(ItemDetailPage, { item: item });
   }
 
   // show options
@@ -110,18 +132,18 @@ export class CategoryDetailPage {
       title: 'Action',
       buttons: [
         {
-          text: 'Delete',
+          text: 'Eliminar',
           role: 'destructive',
           handler: () => {
             // remove item
             this.itemProvider.remove(item.id);
             this.categoryStore.itemCount--;
-            if(this.categoryStore.itemCount==0){
-                this.nav.pop();
+            if (this.categoryStore.itemCount == 0) {
+              this.nav.pop();
             }
           }
         }, {
-          text: 'Cancel',
+          text: 'Cancelar',
           role: 'cancel',
           handler: () => {
             console.log('Cancel clicked');
@@ -130,5 +152,51 @@ export class CategoryDetailPage {
       ]
     });
     actionSheet.present();
+  }
+
+  addPromotion() {
+    this.categoryStore.promotions.push({
+      name: '',
+      discount: 0,
+      activated: false
+    })
+  }
+  removePromotion(index) {
+    this.categoryStore.promotions.splice(index, 1);
+  }
+
+  discountInput(input) {
+    let porcentajes: RegExpExecArray = new RegExp(/[1-9][0-9]?(\.[0-9]{1,2})?/).exec(input);
+    if (!porcentajes)
+      return "";
+    let porcentaje: string = porcentajes.length > 0 && Number(porcentajes[0]) <= 100 && Number(porcentajes[0]) > 0 ? porcentajes[0] + "%" : "";
+
+    if (porcentaje.includes(".00"))
+      porcentaje = porcentaje.replace(".00", "");
+
+    return porcentaje;
+  }
+  validate() {
+    if (!this.categoryStore.name)
+      throw "Porfavor, ingrese un nombre de categoria";
+
+    let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
+
+    for (let i = 0; i < this.categoryStore.promotions.length; i++) {
+      const promo = this.categoryStore.promotions[i];
+      if (promo.name.trim().length == 0)
+        throw `Nombre de promoción no es correcta ${promo.name}`;
+      if (!regexNumber.test(promo.discount + ''))
+        throw `Promoción tiene descuento incorrecto`;
+
+      //Pass all validations
+      promo.name = promo.name.trim();
+    }
+  }
+  presentPopover(myEvent, item) {
+    let popover = this.popoverCtrl.create(ItemPopOverPage, { item:item});
+    popover.present({
+      ev: myEvent,
+    })
   }
 }

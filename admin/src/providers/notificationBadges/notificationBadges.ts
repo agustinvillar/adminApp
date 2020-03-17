@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { AngularFirestoreCollection, AngularFirestore, AngularFirestoreDocument } from "angularfire2/firestore";
+import { AngularFirestore, AngularFirestoreDocument } from "angularfire2/firestore";
 import { NotificationBadges } from '../../models/notificationBadges';
 import { Events } from 'ionic-angular';
-import { THIS_EXPR } from '@angular/compiler/src/output/output_ast';
-import { Bookings } from '../../models/bookings';
+import firebase from 'firebase';
+import { SoundsProvider } from '../sounds/sounds';
 
 /*
  Generated class for the NotificationProvider provider.
@@ -16,37 +16,43 @@ export class NotificationBadgesProvider {
   private notiCollection: AngularFirestoreDocument<NotificationBadges>;
   private storeId: string;
   private notificationBadges: NotificationBadges;
+  defaultNotificationBadges: NotificationBadges = {
+    tableActivity: 0,
+    orderTa: 0,
+    orderTo: 0,
+    orderBook: 0,
+    bookConf: 0,
+    bookCanc: 0
+  }
 
-  constructor(public afs: AngularFirestore, public events: Events) {
+  constructor(public afs: AngularFirestore, public events: Events, public soundsProvider:SoundsProvider) {
   }
 
   // check for notifications by storeId
-  init(storeId) {
+  init(storeId) {  
     this.storeId = storeId;
     this.notiCollection = this.afs.doc<NotificationBadges>('notificationBadges/' + this.storeId);
     this.get().subscribe(res => {
-    if(res.orderTa == undefined){
-        this.notificationBadges = {
-            orders: res.orders,
-            bookings: res.bookings,
-            tableActivity: res.tableActivity,
-            orderTa: 0,
-            orderTo: 0,
-            orderBook: 0,
-        }
-        this.update();
-    }else{
-        if(this.notificationBadges){
-            if(res.orderTa != this.notificationBadges.orderTa){
+      if(res == undefined){
+          this.notificationBadges = this.defaultNotificationBadges;
+          this.add();
+      } else {
+          if (this.notificationBadges) {
+              if(res.orderTa != this.notificationBadges.orderTa) {
                 this.events.publish("orderTaUpdate", res.orderTa);
-            }else if(res.orderBook != this.notificationBadges.orderBook){
+                this.soundsProvider.playTaSound();
+              } else if(res.orderBook != this.notificationBadges.orderBook) {
                 this.events.publish("orderBookUpdate", res.orderBook);
-            }else if(res.orderTo != this.notificationBadges.orderTo){
+              } else if(res.orderTo != this.notificationBadges.orderTo) {
                 this.events.publish("orderToUpdate", res.orderTo);
-            }
-        }
-    }
-      this.notificationBadges = res;
+              } else if(res.bookConf != this.notificationBadges.bookConf) {
+                this.events.publish("bookConfUpdate", res.bookConf);
+              } else if(res.bookCanc != this.notificationBadges.bookCanc) {
+                this.events.publish("bookCancUpdate", res.bookCanc);
+              }
+          }
+          this.notificationBadges = res;
+      }
       this.events.publish("updateMyBadges", res);
     });
   }
@@ -56,30 +62,62 @@ export class NotificationBadgesProvider {
   }
 
   getNotificationBadges(){
-      return this.notificationBadges;
+    return this.notificationBadges;
   }
 
-  resetOrderTo() {
-    this.afs.doc('notificationBadges/' + this.storeId).update({'orderTo': 0});
-  }
-  resetOrderTa(){
-    this.afs.doc('notificationBadges/' + this.storeId).update({'orderTa': 0});
-  }
-  resetOrderBookings(){
-    this.afs.doc('notificationBadges/' + this.storeId).update({'orderBook': 0});
-  }
-  resetOrders() {
-    this.afs.doc('notificationBadges/' + this.storeId).update({'orders': 0});
-  }
-  resetActivity() {
-    this.afs.doc('notificationBadges/' + this.storeId).update({'tableActivity': 0});
-  }
-  resetBookings() {
-    this.afs.doc('notificationBadges/' + this.storeId).update({'bookings': 0});
+  resetBadge(badge: string) {
+    if (this.notificationBadges[badge] != 0) {
+      this.notificationBadges[badge]= 0;
+      this.update();
+    }
   }
 
-  update(){
-   return this.afs.doc('notificationBadges/' + this.storeId).update(this.notificationBadges);
+  add(){
+    return this.afs.collection<NotificationBadges>('notificationBadges')
+      .doc(this.storeId).set(this.notificationBadges);
+  }
+
+  update(){  
+    return firebase.firestore().runTransaction(t => {
+      return t.get(this.notiCollection.ref)
+        .then(doc => {
+          t.update(this.notiCollection.ref, this.notificationBadges);
+        })
+    })
+  }
+
+  initShiftNotifications(currentShiftBadges, currentShiftLogin: String){
+    if(this.notificationBadges){
+      if (!this.notificationBadges["lastShiftLogin"] || this.notificationBadges["lastShiftLogin"] != currentShiftLogin) {
+        this.notificationBadges["orderBook"] = +currentShiftBadges.bookings;
+        this.notificationBadges["orderTo"] = +currentShiftBadges.tables;
+        this.notificationBadges["orderTa"] = +currentShiftBadges.takeAway;
+        this.notificationBadges["lastShiftLogin"] = currentShiftLogin;
+        return this.update();
+      }
+    }
+    return Promise.resolve();
+  }
+
+   /* 
+  SCRIPT - UPDATE / INSERT notificationBadges default
+  */
+  resetAllStores() {
+    console.log('--------- START BATCH UPDATE resetAllStores ------------')
+    firebase.firestore().collection('stores').get().then(resp => {
+      let batch = this.afs.firestore.batch();
+      
+      resp.docs.forEach(userDocRef => {
+        if (userDocRef.data().id !== undefined && userDocRef.data().name !== undefined) {
+          batch.set(
+            this.afs.collection('notificationBadges').doc(userDocRef.data().id).ref,
+            this.defaultNotificationBadges
+          );
+        }
+      })
+      batch.commit().catch(err => console.error(err));
+    })
+    console.log('--------- END BATCH UPDATE resetAllStores ------------')
   }
 
 }

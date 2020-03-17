@@ -1,9 +1,10 @@
 import { Store } from "./store";
+import { Order } from "./order";
 
 export class Bookings {
   id?: string;
   userId: string;
-  table?: number;
+  userEmail?: string;
   guestQuantity: number;
   bookingDate: string;
   bookingHour: string;
@@ -11,6 +12,11 @@ export class Bookings {
   bookingNumber?: string;
   bookingState?: string;
   createdAt?: string;
-  updatedAt?: string;
+  updatedAt?: number;
+  userPhone?: string;
+  userName?: string;
+  manualBooking?: boolean;
+  printed?: boolean;
   store: Store;
+  orders: Array<Order>;
 }

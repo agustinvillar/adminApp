@@ -14,7 +14,9 @@
     <ion-title *ngIf="!isEditing">Crear Mesa</ion-title>
     <ion-buttons end>
       <button ion-button (click)="submit()">
-        <ion-icon name="md-checkmark"></ion-icon>
+        <ion-icon name="md-checkmark">
+          <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
+        </ion-icon>
       </button>
     </ion-buttons>
   </ion-navbar>
@@ -29,7 +31,7 @@
         <ion-list class="list-no-border list-form" [formGroup]="tablesDetailForm">
           <ion-item>
             <ion-label stacked>Número de Mesa</ion-label>
-            <ion-input type="text" formControlName="tableNumber" placeholder="Numero"></ion-input>
+            <ion-input disabled="true" type="number" formControlName="tableNumber" placeholder="Numero"></ion-input>
           </ion-item>
           <ion-item>
             <ion-label stacked>Capacidad de Mesa</ion-label>
@@ -41,11 +43,6 @@
           </ion-item> -->
         </ion-list>
         <br>
-        <div class="light-bg padding-xs">
-          <h5 ion-text class="pull-left" color="primary">Está Ocupada?</h5>
-          <ion-toggle class="pull-right"[(ngModel)]="table.isBusy" (ionChange)="verifyRestoAvailability()"></ion-toggle>
-          <div class="clear"></div>
-        </div>
         <ion-card *ngIf="table.qrCode">
           <ngx-qrcode [qrc-value]="table.qrCode" style="height:100%;">
          

@@ -8,7 +8,9 @@
 
   <ion-navbar color="primary">
     <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
+      <ion-icon name="menu">
+        <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
+      </ion-icon>
     </button>
     <ion-title>Detalle Categoría</ion-title>
     <ion-buttons end>
@@ -25,7 +27,7 @@
   <ion-grid>
     <ion-row>
       <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block"
-               [ngStyle]="{'background-image': 'url(' + categoryStore.thumbnail + ')'}" >
+        [ngStyle]="{'background-image': 'url(' + categoryStore.thumbnail + ')'}">
         <div class="bg">
           <div class="align-bottom">
             <h6 ion-text color="white">{{ categoryStore.name }}</h6>
@@ -42,24 +44,57 @@
   <ion-grid>
     <ion-row>
       <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let item of items"
-               [ngStyle]="{'background-image': 'url(' + item.thumbnail + ')'}" (click)="viewItem(item)"
-               (press)="showOptions(item)">
+        [ngStyle]="{'background-image': 'url(' + item.thumbnail + ')'}" (click)="viewItem(item)"
+        (press)="showOptions(item)">
         <div class="bg">
+          <button style="float: right;" ion-button icon-only clear tappable
+            (click)="presentPopover($event, item);$event.stopPropagation()">
+            <ion-icon name="more"></ion-icon>
+          </button>
           <div class="align-bottom">
-            <h6 ion-text  color="white">{{ item.name }}</h6>
-            <span ion-text color="white" class="pull-right" >${{ item.price }}</span>
-            <!-- <div class="light-bg padding-xs">
-              <span class="pull-left" color="white">Precio</span>
-              <strong  color="white">${{ item.price}}</strong>
-              <div class="clear"></div>
-            </div> -->
+            <ion-badge *ngIf="item.isActive === false" id="notifications-badge" color="light">Inactivo</ion-badge>
+            <h6 ion-text color="white">{{ item.name }}</h6>
+            <span ion-text color="white" class="pull-right">${{ item.price }}</span>
           </div>
         </div>
       </ion-col>
     </ion-row>
   </ion-grid>
+  <div class="padding-xs">Promociones</div>
+  <ion-row>
+    <ion-col col-lg-6 col-12>
+      <ion-list class="list-no-border list-form">
+        <ion-item *ngFor="let promotion of categoryStore.promotions, let i = index">
+          <ion-grid no-padding>
+            <ion-row>
+              <ion-col col-5>
+                <ion-item>
+                  <ion-input type="text" [(ngModel)]="promotion.name" placeholder="Nombre"></ion-input>
+                </ion-item>
+              </ion-col>
+              <ion-col col-5>
+                <ion-item>
+                  <ion-input type="text" name="percent" placeholder="% Descuento" [(ngModel)]="promotion.discount"
+                    (ionBlur)='promotion.discount = this.discountInput($event.value)'></ion-input>
+                  <ion-toggle [(ngModel)]="promotion.activated"></ion-toggle>
+                </ion-item>
+              </ion-col>
+              <ion-col col-2>
+                <button ion-button no-margin color="danger" (click)="removePromotion(i)">
+                  <ion-icon name="close" color="white"></ion-icon>
+                </button>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-item>
+      </ion-list>
+      <button ion-button color="primary" (click)="addPromotion()">
+        <ion-icon name="add" color="white"></ion-icon>
+      </button>
+    </ion-col>
+  </ion-row>
 
-  <ion-fab right bottom *ngIf="isEditing">
+  <ion-fab right bottom *ngIf="isEditing" style="margin-bottom: 80px; margin-right: 23px; position: absolute;">
     <button ion-fab color="primary" (click)="addItem()">
       <ion-icon name="add"></ion-icon>
     </button>

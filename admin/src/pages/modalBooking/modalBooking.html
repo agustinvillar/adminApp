@@ -21,16 +21,50 @@
 <ion-content padding>
   <!-- order items -->
   <ion-list>
+      <ion-item *ngIf="booking.bookingState == 'aceptada' || booking.bookingState == 'creada' ">
+          <div>
+            <span class="pull-left"><span ion-text >Probabilidad de asistencia</span></span>
+            <span *ngIf="!percent && booking.manualBooking" ion-text class="pull-right" color="secondary" >Reserva manual</span>
+            <span *ngIf="!percent && !booking.manualBooking" ion-text class="pull-right" color="secondary" >Primer reserva</span>
+            <span *ngIf="percent && percent > 95" ion-text class="pull-right" color="asegurada" >Asegurada!</span>
+            <span *ngIf="percent && percent > 70 && percent <94" ion-text class="pull-right" color="muyProbable" > muy probable</span>
+            <span *ngIf="percent && percent > 50 && percent <69" ion-text class="pull-right" color="probable" > Probable</span>
+            <span *ngIf="percent && percent > 30 && percent <49" ion-text class="pull-right" color="pocoProbable" > poco Probable</span>
+            <span *ngIf="percent && percent > 30 && percent <49" ion-text class="pull-right" color="noAsistenia" > Casi nula</span>
+            <div class="clear"></div>
+          </div>
+        </ion-item>
     <ion-item>
       <div>
         <span class="pull-left"><span ion-text >Cantidad de Personas</span></span>
-        <span ion-text class="pull-right" color="secondary" >{{booking.guestQuantity}}</span>
+        <span ion-text class="pull-right" color="secondary" >{{ booking.guestQuantity }}</span>
+        <div class="clear"></div>
+      </div>
+    </ion-item>
+    <ion-item *ngIf="manualBooking">
+      <div>
+        <span class="pull-left"><span ion-text>Nombre de Cliente</span></span>
+        <span ion-text class="pull-right" color="secondary" >{{booking.userName}}</span>
+        <div class="clear"></div>
+      </div>
+    </ion-item>
+    <ion-item *ngIf="manualBooking">
+      <div>
+        <span class="pull-left"><span ion-text>Telefono del Cliente</span></span>
+        <span ion-text class="pull-right" color="secondary" >{{booking.userPhone}}</span>
+        <div class="clear"></div>
+      </div>
+    </ion-item>
+    <ion-item *ngIf="manualBooking">
+      <div>
+        <span class="pull-left"><span ion-text>Email de Cliente</span></span>
+        <span ion-text class="pull-right" color="secondary" >{{booking.userEmail}}</span>
         <div class="clear"></div>
       </div>
     </ion-item>
     <ion-item>
       <h6 class="pull-left">Fecha de Reserva</h6>
-      <span ion-text color="primary" class="pull-right">{{ booking.bookingDate }}, {{ booking.bookingHour }} Hrs</span>
+      <span ion-text color="primary" class="pull-right">{{ booking.bookingDate | date:'d-M-y'}}, {{ booking.bookingHour }} Hrs</span>
     </ion-item>
     <ion-item>
       <span class="pull-left">Observaciones</span>
@@ -41,15 +75,8 @@
       <span ion-text class="pull-right" color="secondary">{{ booking.createdAt }}</span>
     </ion-item>
     <ion-item *ngIf="booking.bookingState == 'creada'">
-      <ion-label stacked>Número de Mesa Asignada</ion-label>
-      <ion-input  type="number" [(ngModel)]="bookingTable" placeholder="Mesa "></ion-input>
       <span color="secondary" *ngIf="booking.bookingState == 'aceptada' ||
       booking.bookingState == 'cancelada'">{{ booking.createdAt}}</span>
-    </ion-item>
-    <ion-item *ngIf="booking.bookingState == 'aceptada' ||
-    booking.bookingState == 'cancelada'">
-      <span class="pull-left">Número de Mesa Asignada</span>
-      <span ion-text class="pull-right" color="secondary" >{{ booking.table}}</span>
     </ion-item>
     <ion-item *ngFor="let order of booking.orders" (click)="goToOrders(order)">
       <div>
@@ -61,14 +88,10 @@
         <span class="pull-right" *ngIf="order.items.length > 0">${{ order.items[0].subTotal }}</span>
         <div class="clear"></div>
       </div>
-      <div class="text-sm" padding-left *ngIf="order.items[0] != undefined && order.items[0].size != null ">
-        {{ order.items[0].size.name }}
-      </div>
       <div padding-left *ngIf="order.items.length > 0">
-        <span class="text-sm" *ngFor="let variation of order.items[0].variations, let i = index">
-        <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-        <span ion-text color="light-dark">{{ variation.name }}</span>
-      </span>
+        <span class="text-sm" *ngFor="let option of order.items[0].options, let i = index">
+            <span ion-text color="light-dark">{{ option.name }}</span>
+        </span>
       </div>
     </ion-item>
   </ion-list>
@@ -78,5 +101,5 @@
   <button ion-button block color="cancelado" *ngIf="booking.bookingState == 'creada' || booking.bookingState == 'aceptada'"
           (click)="cancel()">CANCELAR
   </button>
-  <button ion-button block color="preparando" *ngIf="booking.bookingState == 'cancelada'" (click)="eraseBooking()">BORRAR</button>
+  <button ion-button block color="preparando" *ngIf="booking.bookingState == 'cancelada' || booking.bookingState == 'caducada'" (click)="eraseBooking()">BORRAR</button>
 </ion-content>

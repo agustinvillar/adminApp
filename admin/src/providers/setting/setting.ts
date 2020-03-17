@@ -1,5 +1,12 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { AngularFirestore } from 'angularfire2/firestore';
+import { adminstatus } from '../../models/adminstatus';
+import { Events } from 'ionic-angular';
+import { TypeOfUser } from '../../models/typeOfUser';
+import { MOROSE_PENALTY } from "../constants";
+import { TAKEAWAY_CANCEL_LIMIT } from "../constants";
+import { BOOKING_ORDER_CANCEL_LIMIT } from "../constants";
+import { Constants } from '../../models/constants';
 
 /*
   Generated class for the SettingProvider provider.
@@ -7,11 +14,72 @@ import { Injectable } from '@angular/core';
   See https://angular.io/guide/dependency-injection for more info on providers
   and Angular DI.
 */
+
+
 @Injectable()
 export class SettingProvider {
+  private morosePenalty: number = MOROSE_PENALTY;
+  private defaultStay: number;
+  private takeAwayCancelTime: number = TAKEAWAY_CANCEL_LIMIT;
+  private bookingCancelTime: number = BOOKING_ORDER_CANCEL_LIMIT;
+  private bookingTimeLimitFromNow:number;
 
-  constructor(public http: HttpClient) {
-    console.log('Hello SettingProvider Provider');
+  constructor(public afs: AngularFirestore, public events: Events) {
+  }
+
+  getConstantsOnce() {
+    return this.afs.collection('settings').doc<Constants>('constants').valueChanges().take(1).subscribe(res => {
+      if (res) {
+        this.defaultStay = res.defaultStay;
+        if (res.morosePenalty) {
+          this.morosePenalty = res.morosePenalty;
+        }
+        if (res.takeAwayCancelLimit) {
+          this.takeAwayCancelTime = res.takeAwayCancelLimit;
+        }
+        if (res.bookingCancelLimit) {
+          this.bookingCancelTime = res.bookingCancelLimit;
+        }
+        if(res.bookingTimeLimitFromNow){
+          this.bookingTimeLimitFromNow = res.bookingTimeLimitFromNow;
+        }
+      }
+    });
+  }
+
+  getConstantBookingTimeLimit(){
+    return this.bookingTimeLimitFromNow;
+  }
+
+  getConstantMorosePenalty() {
+    return this.morosePenalty;
+  }
+
+  getConstantDefaultStay() {
+    return this.defaultStay;
+  }
+  
+  getConstantTakeAwayLimit() {
+    return this.takeAwayCancelTime;
+  }
+
+  getConstantBookingCancelLimit() {
+    return this.bookingCancelTime;
+  }
+  
+  adminStatus() {
+    this.adminStatus2().subscribe(doc => {
+      let adminstatus = doc.statusAdminResto;
+      this.events.publish('restostatus', adminstatus);
+    })
+  }
+
+  adminStatus2() {
+    return this.afs.collection('settings').doc<adminstatus>('PlatformStatus').valueChanges();
+  }
+
+  getUserTypes() {
+    return this.afs.collection('settings').doc<TypeOfUser>('typesOfRestoUsers').valueChanges();
   }
 
 }

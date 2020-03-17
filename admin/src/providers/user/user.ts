@@ -1,26 +1,41 @@
+import { LoadingProvider } from './../loading/loading';
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { StoreProvider } from "../store/store";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { User } from "../../models/user";
-import { AUTH_ERROR_NO_PERMISSION, DEFAULT_AVATAR } from "../constants";
+import { AUTH_ERROR_NO_PERMISSION, DEFAULT_AVATAR, API_URL } from "../constants";
 import { ItemProvider } from "../item/item";
 import { OrderProvider } from "../order/order";
 import { BookingProvider } from "../booking/booking";
 import { NotificationProvider } from "../notification/notification";
 import { ReportProvider } from "../report/report";
 import { CategoryProvider } from "../category/category";
-import { CategoryStoreProvider } from "../categoryStore/categoryStore";
 import { NewCategoryProvider } from "../newCategory/newCategory";
-import { NotificationBadgesProvider } from "../notificationBadges/notificationBadges";
+import { CustomCategoryProvider } from "../customCategory/customCategory";
 import { TableProvider } from "../table/table";
 import { TableMovementsProvider } from "../tableMovements/tableMovements";
 
 import 'rxjs/add/operator/take';
 import * as firebase from 'firebase/app';
 import { BehaviorSubject } from "rxjs/BehaviorSubject";
-
+import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
+import { Customer } from '../../models/customer';
+import { MoroseDebt } from '../../models/moroseDebt';
+import { firebaseConfig } from '../../app/app.module';
+import { SoundsProvider } from '../sounds/sounds';
+import { GeneralProvider } from '../API/general/general';
+import { Events } from 'ionic-angular';
+import { LogProvider } from '../log/log';
+import { Store } from '../../models/store';
+import { ErrorLog } from '../../models/errorlog';
+import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
+import { HttpHeaders } from '@angular/common/http';
+import { JsonWebToken } from '../../models/jwt';
+import { Storage } from '@ionic/storage';
+import swal from 'sweetalert2';
 /*
  Generated class for the UserProvider provider.
 
@@ -31,101 +46,179 @@ import { BehaviorSubject } from "rxjs/BehaviorSubject";
 export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
   private authUser: firebase.User;
+  private currentUser: User;
   users: Observable<User[]>;
   authenticated = new BehaviorSubject(null);
+  secondaryApp: firebase.app.App;
+  user: User
+  pinUnPin:boolean;
+  store: Store;
 
-  constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, public storeProvider: StoreProvider,
-              public itemProvider: ItemProvider, public orderProvider: OrderProvider,
-              public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
-              public categoryProvider: CategoryProvider,public tableProvider: TableProvider,
-              public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
-              public categoryStoreProvider: CategoryStoreProvider,public notificationBadgesProvider:NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider) {
+  constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, 
+    public storeProvider: StoreProvider, public generalProvider:GeneralProvider,
+    public itemProvider: ItemProvider, public orderProvider: OrderProvider,
+    public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
+    public categoryProvider: CategoryProvider, public tableProvider: TableProvider,
+    public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
+    public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
+    public soundsProvider:SoundsProvider, public events:Events, public logProvider: LogProvider, public pushProvider:PushNotificationProvider, 
+    private loading : LoadingProvider, private http : HttpClient, private storage : Storage, 
+    public customCategoryProvider: CustomCategoryProvider) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
+    this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
+    this.store = this.storeProvider.getCurrent();
+    this.logoutDotNet();
   }
 
   // login by email and pw
   login(email, password) {
     return Observable.create(observer => {
-      this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
-        console.log("aca es donde va a explotar ", authData);
-        this.initProviders(authData);
-        observer.next();
+      this.authenticateInDotNet(email, password).then(token => {
+        this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
+          this.initProviders(authData);
+          observer.next();
+        }).catch(e => {
+          this.storage.remove('token');
+          const error: ErrorLog = {
+            error: JSON.stringify(e),
+            userId: this.user.email,
+            page: "UserProvider",
+            function: "login L72",
+            module: "adminApp"
+          }
+          this.logProvider.addError(error);
+          this.logProvider.logErrors(error);
+          this.logProvider.sendErrorViaEmail(error);
+          observer.error(error);
+        });
       }).catch(error => {
-        observer.error(error);
-      });
+        swal({
+          type: 'error',
+          html: '<p>El usuario no es correcto</p>',
+          showConfirmButton: true,
+          title: 'Login Incorrecto'
+        });
+        this.loading.dismiss();
+      });;
     });
   }
 
   logout() {
+    this.storage.remove('token');
+    this.currentUser = null;
+    this.authUser = null;
     return this.afAuth.auth.signOut().then(() => this.authenticated.next(false));
   }
 
-  // register user
-  register(email, password, storeName) {
-    return Observable.create(observer => {
-      this.afAuth.auth.createUserWithEmailAndPassword(email, password).then(authData => {
-        console.log("voy a grabar el store y el usuario... ", authData);
-                // setup default data for store
-        this.storeProvider.add({
-          name: storeName,
-          address: '',
-          costPerPersonSign: '$',
-          costPerPerson: 0,
-          hasAvailability: true,
-          isActive : false,
-          isResto: false,
-          isTakeAway: false,
-          lat: -34.894064,
-          long: -56.1684877,
-          rating: 0,
-          price:0,
-          commentNumber: 0,
-          openTableMargin:60,
-          takeAwayMargin:30,
-          feedbackCount:0,
-          tables: [],
-          services:[],
-          storeFeedbacks: [],
-          categoryStore: [],
-          updatedAt: Date.now()
-        }).then(store => {
-          // add user to users collection
-          this.add(authData.uid, {
-            email: authData.email,
-            name: authData.email,
-            photoUrl: DEFAULT_AVATAR,
-            storeId: store.id,
-            storeName: storeName,
-            firstLogin: true,
-            isSuperUser: false
-          });
-          console.log("llego a grabar el los datos... ahora inicializo providers");
-          this.initProviders(authData);
-          observer.next();
-        });
-      }).catch(error => {
-        observer.error(error);
-      });
+  logoutDotNet() {
+    this.events.subscribe('LogoutDotNet', () => {
+      swal({ title: 'Sesión  Expirada', html: '<p>La sesión ha expirado</p>', type: 'info' });
+      this.loading.dismiss();
+      this.logout();
     });
   }
 
+  // register user
+
+  registerUser(name, email, password, store, photo, type) {
+    if (!photo) { photo = DEFAULT_AVATAR; }
+    return new Promise((resolve, reject) => {
+      this.secondaryApp.auth().createUserWithEmailAndPassword(email, password).then(authData => {
+        this.add(authData.uid, {
+          email: authData.email,
+          name: name,
+          photoUrl: photo,
+          storeId: store.id,
+          firstLogin: false,
+          isSuperUser: false,
+          type: type
+        });
+        this.registerUserDotNet(name, password, email,type);
+        return resolve();
+      }).catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.store.id,
+          page: "UserProvider",
+          function: "registerUser L121",
+          module: "adminApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+        return reject(error);
+      });
+    });
+  }
+  registerUserDotNet(name, password, email, userType: 'Admin' | 'Mozo' | 'Cajero') {
+    this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Login/CreateUser';
+      const body = {
+        UserName: name,
+        Password: password,
+        Email: email,
+        UserType: userType == "Admin" ? 1 : userType == "Mozo" ? 4 : userType == "Cajero" ? 5 : -1,
+      };
+      const options = {
+        headers: new HttpHeaders()
+        .append('Content-Type', 'application/json')
+        .append('Authorization', token)
+      };
+      this.http.post<any>(url, body, options).subscribe();
+    });
+  }
+  getCurrentUser(){
+    return this.currentUser;
+  }
   add(uid: string, user: User) {
     console.log('admins/' + uid);
     return this.afs.doc<User>('admins/' + uid).set(user);
   }
 
   update(user: User) {
-    return this.afs.doc<User>('admins/' + this.authUser.uid).update(user);
+    return this.afs.doc<User>('admins/' + user.id).update(user);
+  }
+
+  resetUser() {
+    return this.afs.doc<User>('admins/' + this.authUser.uid).update(this.currentUser);
+  }
+
+  delete(user: User) {
+    return this.afs.doc<User>('admins/' + user.id).delete();
   }
 
   getCurrent() {
     return this.afs.doc<User>('admins/' + this.authUser.uid).valueChanges();
   }
+  
+  setCurrent(user) {
+    this.currentUser = user;
+  }
 
-  setNotFirstLogin(user: User){
+  setNotFirstLogin(user: User) {
     user.firstLogin = false;
     return this.afs.doc<User>('admins/' + this.authUser.uid).update(user);
+  }
+
+  addBooking(userId, incremental) {
+    const documentReference = this.afs.doc<User>('customers/' + userId);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let user = doc.data();
+          if( user.bookingAmount){
+            user.bookingAmount++;
+          }else{
+            user.bookingAmount = 1;
+          }
+          t.update(documentReference.ref, {
+            updatedAt: incremental,
+            bookingAmount: user.bookingAmount,
+          });
+        });
+    });
   }
 
   // init other service providers with user
@@ -135,24 +228,25 @@ export class UserProvider {
 
     this.getCurrent().take(1).subscribe(user => {
       if (user) {
-        if (!user.isSuperUser)
-        {
+        this.pinUnPin = user.pinMenu;
+        this.soundsProvider.init(user);
+        if (!user.isSuperUser) {
           this.itemProvider.init(user.storeId);
           this.bookingProvider.init(user.storeId);
           this.orderProvider.init(user.storeId);
           this.notiProvider.init(user.storeId);
           this.notificationBadgesProvider.init(user.storeId);
           this.reportProvider.init(user.storeId);
-          this.storeProvider.init(user.storeId,user.isSuperUser);
+          this.storeProvider.init(user.storeId, user.isSuperUser);
           this.categoryProvider.init(user.storeId);
           this.newCategoryProvider.init(user.storeId);
-          this.categoryStoreProvider.init(user.storeId);
+          this.customCategoryProvider.init(user.storeId);
           this.tableProvider.init(user.storeId);
           this.notificationBadgesProvider.init(user.storeId);
           this.tableMovementsProvider.init(user.storeId);
-          this.authenticated.next(user);
+          this.authenticated.next(user);          
         }
-        else{
+        else {
           this.authenticated.next(user);
         }
       } else {
@@ -163,20 +257,153 @@ export class UserProvider {
 
   initProvidersSuperUser(storeId) {
     // set current user
-          // let storeName = this.storeProvider.init(storeId);
+    // let storeName = this.storeProvider.init(storeId);
 
-          this.itemProvider.init(storeId);
-          this.bookingProvider.init(storeId);
-          this.orderProvider.init(storeId);
-          this.notiProvider.init(storeId);
-          this.reportProvider.init(storeId);
-          this.notificationBadgesProvider.init(storeId);
-          this.categoryProvider.init(storeId);
-          this.newCategoryProvider.init(storeId);
-          this.categoryStoreProvider.init(storeId);
-          this.tableProvider.init(storeId);
-          this.notificationBadgesProvider.init(storeId);
-          this.tableMovementsProvider.init(storeId);
-          this.storeProvider.init(storeId, true);
-        }
+    this.itemProvider.init(storeId.id);
+    this.bookingProvider.init(storeId.id);
+    this.orderProvider.init(storeId.id);
+    this.notiProvider.init(storeId.id);
+    this.reportProvider.init(storeId.id);
+    this.notificationBadgesProvider.init(storeId.id);
+    this.categoryProvider.init(storeId.id);
+    this.newCategoryProvider.init(storeId.id);
+    this.customCategoryProvider.init(storeId.id);
+    this.tableProvider.init(storeId.id);
+    this.tableMovementsProvider.init(storeId.id);
+    this.storeProvider.init(storeId.id, true);    
+  }
+
+  isEmailUsed(email) {
+    return this.afAuth.auth.fetchSignInMethodsForEmail(email);
+  }
+  
+  getWaiters(storeId) {
+    return this.afs.collection<User>('admins',
+      ref => ref.where('storeId', '==', storeId).where('type', '==', 'Mozo')).snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as User;
+          const id = a.payload.doc.id;
+          return { id, ...data };
+        });
+      });
+  }
+  getAdmin(storeId) {
+    return this.afs.collection<User>('admins',
+      ref => ref.where('storeId', '==', storeId).where('type', '==', 'Admin')).snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as User;
+          const id = a.payload.doc.id;
+          return { id, ...data };
+        });
+      });
+  }
+  getCajero(storeId) {
+    return this.afs.collection<User>('admins',
+      ref => ref.where('storeId', '==', storeId).where('type', '==', 'Cajero')).snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as User;
+          const id = a.payload.doc.id;
+          return { id, ...data };
+        });
+      });
+  }
+
+  getCustomer(id){
+    return this.afs.doc<Customer>('customers/' + id).valueChanges();
+  }
+  getCustomerByPhoneOrEmail(phone, email){
+    let customer;
+    let customers = [];
+    let customers_ids = [];
+    const queryPhone = firebase.firestore().collection('customers').where('phone', '==', phone);
+    const queryEmail = firebase.firestore().collection('customers').where('email', '==', email);
+    return new Promise<Array<Customer>>((resolve, reject) => {
+      queryPhone.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          customer = doc.data();
+          customer.id = doc.id;
+          customers.push(customer);
+          customers_ids.push(customer.id);
+        });
+        queryEmail.get().then(snapshot => {
+          snapshot.forEach(doc => {
+            if (customers_ids.indexOf(doc.id) === -1) {
+              customer = doc.data();
+              customer.id = doc.id;
+              customers.push(customer);
+            }
+          });
+          resolve(customers);
+        });
+      });
+    });
+  }
+  updateCustomerBlacklist(customer: Customer){
+    return new Promise<any>((resolve, reject) => {
+      resolve(this.afs.doc('customers/' + customer.id).update(
+        { blacklistedInStores: customer.blacklistedInStores }
+      ));
+    });
+  }
+  setOnOffSound(value){
+    this.soundsProvider.turnOnOff(value);
+    return this.afs.doc<User>('admins/' + this.authUser.uid).update({
+      activeSound: value,
+    });
+  }
+  changeSound(value){
+    this.changeSound(value);
+    return this.afs.doc<User>('admins/' + this.authUser.uid).update({
+      chosenSound: value,
+    });
+  }
+  pinUnPinMenu(value){
+    this.events.publish("pinUnPin", value);
+    this.pinUnPin = value;
+    return this.afs.doc<User>('admins/' + this.authUser.uid).update({
+      pinMenu: value,
+    });
+  }
+  getPinUnPin(){
+    return this.pinUnPin;
+  }
+  setAsMorosoeAndSetDebt(debt:MoroseDebt, storeName:string){
+    const documentReference = this.afs.doc<Customer>('customers/' + debt.tableOp.userId);
+    // running the transaction
+       firebase.firestore().runTransaction(t => {
+                      // returning the transaction function
+        return t.get(documentReference.ref)
+          .then(doc => {
+             const user= doc.data();
+            
+             t.update(documentReference.ref, {
+                morose:true,
+                debt:debt,
+              });
+           });
+    }).then(res => {
+      this.pushProvider.sendPush("Deuda generada!","El restaurante "+storeName+" ha marcado una mesa suya como abandonada. para poder seguir usando la aplicacion por favor salde su deuda", debt.tableOp.userId)
+    },
+    err => {
+    console.error(err)}
+    );
+  }
+
+  authenticateInDotNet(email: string, password: string) {
+    return new Promise<string>((resolve, reject) => {
+      const options = { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) };
+      const url = API_URL + 'api/Login/Authenticate';
+      const body = { Email: email, Password: password };
+      this.http.post<JsonWebToken>(url, body, options).subscribe(response => {
+        this.storage.set('token', JSON.stringify(response));
+        return resolve(response.AccessToken)
+      }, error => {
+        return reject(error);
+      });
+    });
+  }
+  
+  isSuperUser() {
+    return this.currentUser.isSuperUser;
+  }
 }

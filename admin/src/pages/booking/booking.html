@@ -1,39 +1,57 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-<ion-header>
-
-  <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title>Administrar Reservas</ion-title>
-  </ion-navbar>
-
+<ion-header color="primary">
+    <ion-navbar color="primary">
+      <ion-row>
+       <ion-col col-5  *ngIf="!pinMenu">
+        <ion-buttons left>
+          <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
+            <ion-icon name="menu">
+              <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
+            </ion-icon>
+          </button>
+        </ion-buttons>
+       </ion-col>
+       <ion-col col-5>
+        <ion-title text-left>Reservas</ion-title>
+       </ion-col>
+      </ion-row> 
+    </ion-navbar>
 </ion-header>
 
-
-<ion-content padding>
-  <ion-grid>
-    <ion-row>
-      <ion-col col-6 col-sm-4 col-md-3 col-lg-3 *ngFor="let booking of bookings" (click)="viewBooking(booking)"
-      (press)="showOptions(booking)">
-        <div class="card">
-          <div class="padding-xs">
-            <ion-badge color="{{ booking.bookingState }}">
-              {{ booking.bookingState }}
-            </ion-badge>
-            <h4 ion-text color="primary">Mesa Para {{ booking.guestQuantity }}</h4></div>
-          <div class="light-bg padding-xs">
-            <span class="pull-left">Fecha</span>
-            <strong class="pull-right">{{ booking.bookingDate }} {{ booking.bookingHour }}</strong>
-            <div class="clear"></div>
+<ion-content>
+  <div class="bookingMenuSticky">
+    <ion-segment [(ngModel)]="bookingStateTab" (ionChange)="filterBookings($event); resetBadge()">
+      <ion-segment-button value="Confirmadas">
+        Confirmadas <ion-badge danger item-right *ngIf="badgeConf>0">{{ badgeConf }}</ion-badge>
+      </ion-segment-button>
+      <ion-segment-button value="Canceladas">
+        Canceladas <ion-badge danger item-right *ngIf="badgeCanc>0">{{ badgeCanc }}</ion-badge>
+      </ion-segment-button>
+    </ion-segment >
+  </div>
+  <div padding>
+    <label color="primary">Tiempo de Espera Promedio</label> <button ion-button round outline color="primary" (click)="viewManualBooking(booking)">Crear Reserva Manual</button>
+    <hr style="background-color: grey">
+    <ion-grid>
+      <ion-row>
+        <ion-col col-6 col-sm-4 col-md-3 col-lg-3 *ngFor="let booking of filteredBookings" (click)="viewBooking(booking)"
+        (press)="showOptions(booking)">
+          <div class="card" *ngIf="booking.bookingState != 'eliminadaR'">
+            <div class="padding-xs">
+              <ion-badge color="{{ booking.bookingState }}" style="color: white;">
+                  {{ booking.bookingState }}
+              </ion-badge>
+              <ion-badge *ngIf="booking.orders && booking.orders.length > 0" color="orangered" style="color: white; float: right;">
+                {{ booking.orders.length  }}
+              </ion-badge>
+              <h4 ion-text color="primary">Mesa Para {{ booking.guestQuantity }}</h4></div>
+              <div class="light-bg padding-xs">
+                <span class="pull-left">Fecha</span>
+                <strong class="pull-right">{{ booking.bookingDate | date:'d-M-y' }} {{ booking.bookingHour }}</strong>
+                <div class="clear"></div>
+              </div>
           </div>
-        </div>
-      </ion-col>
-    </ion-row>
-  </ion-grid>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
 </ion-content>

@@ -1,0 +1,43 @@
+<ion-header color="primary">
+    <ion-navbar color="primary">
+      <ion-row>
+       <ion-col col-5  *ngIf="!pinMenu">
+        <ion-buttons left>
+          <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
+            <ion-icon name="menu">
+              <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
+            </ion-icon>
+          </button>
+        </ion-buttons>
+       </ion-col>
+       <ion-col col-5>
+        <ion-title text-left>Promociones</ion-title>
+       </ion-col>
+      </ion-row> 
+    </ion-navbar>
+</ion-header>
+
+
+
+<ion-content padding>
+    <ion-grid>
+        <ion-row>
+          <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let prom of promotions"
+                   [ngStyle]="{'background-image': 'url(' + prom.thumbnail + ')'}" (click)="viewProm(prom)"
+                   (press)="showOptions(prom)">
+            <div class="bg">
+              <div class="align-bottom">
+                <h6 ion-text  color="white">{{ prom.title }}</h6>
+              </div>
+            </div>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    
+      <ion-fab right bottom style="margin-bottom: 80px; margin-right: 23px; position: absolute;">
+        <button ion-fab color="primary" (click)="addProm()">
+          <ion-icon name="add"></ion-icon>
+        </button>
+      </ion-fab>
+</ion-content>
+

@@ -1,65 +1,166 @@
+import { LoadingProvider } from './../../providers/loading/loading';
 import { Component } from '@angular/core';
-import { ModalController,ActionSheetController } from 'ionic-angular';
+import { ModalController,ActionSheetController, Events, MenuController } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { NotificationBadgesProvider } from "../../providers/notificationBadges/notificationBadges";
 import { Bookings } from "../../models/bookings";
+import { ModalmanualbookingPage } from '../modalmanualbooking/modalmanualbooking';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { UserProvider } from '../../providers/user/user';
+import * as Enums from '../../app/enums';
 
-
+ 
 @Component({
   selector: 'page-booking',
   templateUrl: 'booking.html',
 })
 export class BookingPage {
   bookings: Array<Bookings>;
+  filteredBookings: Array<Bookings>;
+  bookingStateTab: 'Confirmadas' | 'Canceladas';
+  badgeConf: number = 0;
+  badgeCanc: number = 0;
+  tableCollectionFamily: Array<TableOpeningFamily>;
+  pinMenu:boolean;
+  allBadges: any;
 
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
-    public actionSheetCtrl: ActionSheetController, public notificationBadgesProvider: NotificationBadgesProvider) {
-
+    public actionSheetCtrl: ActionSheetController,
+    public events: Events, public userProvider:UserProvider,
+    public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController,
+    private loading : LoadingProvider) {
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
     // get data from firebase
-    notificationBadgesProvider.removeBookings();
-    bookingProvider.all().subscribe(bookings => {
-      this.bookings = bookings;
-      this.filterDeteledBookings();
+    this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
+    this.bookings = this.bookingProvider.getAllBooks();    
+    this.bookingStateTab = 'Confirmadas';
+    this.filterBookings();
+    
+    let noti = this.notificationBadgesProvider.getNotificationBadges();
+    this.badgeConf = noti.bookConf;
+    this.badgeCanc = noti.bookCanc;
+  }
+  
+  ngOnInit() {
+    this.events.subscribe("bookConfUpdate", res => {
+      this.badgeConf = res;
+    });
+    this.events.subscribe("bookCancUpdate", res => {
+      this.badgeCanc = res;
+    });
+    this.bookingProvider.bookingsSubject.subscribe(books=>{
+      this.bookings = books;
+      this.filterBookings();
     });
   }
-
-  filterDeteledBookings(){
-    if (this.bookings != null){
-     this.bookings = this.bookings.filter((book) => {
-      return book.bookingState != "eliminada";
-    });
-    }
-  }
-
 
   // show order modal
   viewBooking(booking) {
-    let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking});
-    modal.present();
+    this.loading.present("Cargando Reserva...");
+    this.resetBadge();
+    if(booking.manualBooking){
+      let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking});
+      modal.present().then(() => {
+        this.loading.dismiss();
+      });
+    }
+    else{
+      this.userProvider.getCustomer(booking.userId).take(1).subscribe(user => {
+        if(user.bookingAmount >1) {
+          if(user.bookingNotAssisted) {
+            user.bookingShowUpPercent =  100 -(user.bookingNotAssisted * 100 /user.bookingAmount);
+          }else{
+            user.bookingShowUpPercent = 100;
+          }
+        }
+        let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking, percent: user.bookingShowUpPercent});
+        modal.present().then(() => {
+          this.loading.dismiss();
+        });
+      });
+    }
+  }
+
+  viewManualBooking(booking){
+    let modal2 = this.modalCtrl.create(ModalmanualbookingPage, {booking: booking}, {cssClass: 'custom-modal', enableBackdropDismiss: true});
+    modal2.present();
   }
 
   // show options
   showOptions(booking) {
-    let actionSheet = this.actionSheetCtrl.create({
-      title: 'Opciones',
-      buttons: [
-        {
-          text: 'Borrar Reserva',
-          role: 'destructive',
-          handler: () => {
-            // remove item
-            this.bookingProvider.deleteBooking(booking.id);
+    if (this.bookingStateTab === 'Canceladas') {
+      this.resetBadge();
+      let actionSheet = this.actionSheetCtrl.create({
+        title: 'Opciones',
+        buttons: [
+          {
+            text: 'Borrar Reserva',
+            role: 'destructive',
+            handler: () => { this.bookingProvider.deleteBooking(booking.id); }
+          },
+          {
+            text: 'Cancelar',
+            role: 'cancel',
+            handler: () => { }
           }
-        }, {
-          text: 'Cancelar',
-          role: 'cancel',
-          handler: () => {
-            console.log('Cancel clicked');
-          }
-        }
-      ]
-    });
-    actionSheet.present();
+        ]
+      });
+      actionSheet.present();
+    }
   }
+
+  openMenu(){
+    this.menu.open();
+  }
+
+  resetBadge() {
+    switch (this.bookingStateTab) {
+      case "Confirmadas": {
+        this.notificationBadgesProvider.resetBadge('bookConf');
+        this.badgeConf = 0;
+        break;
+      }
+      case "Canceladas": {
+        this.notificationBadgesProvider.resetBadge('bookCanc');
+        this.badgeCanc = 0;
+        break;
+      }
+    }
+  }
+
+  filterBookings() {
+    switch (this.bookingStateTab) {
+      case 'Confirmadas': {
+        this.filteredBookings = this.bookings.filter(booking => {
+          return (booking.bookingState === Enums.bookingStatus.Aceptada);
+        }).sort(function(a, b) {
+          if (a.bookingDate < b.bookingDate) { return -1 };
+          if (a.bookingDate > b.bookingDate) { return 1 };
+          return 0;
+        });
+        break;
+      }
+      case 'Canceladas': {
+        const canceledStates: Array<string> = [
+          Enums.bookingStatus.Cancelada, 
+          Enums.bookingStatus.Caducada
+        ];
+        this.filteredBookings = this.bookings.filter(booking => {
+          return (canceledStates.find(x => x === booking.bookingState));
+        }).sort(function(a, b) {
+          if (a.updatedAt < b.updatedAt) { return -1 };
+          if (a.updatedAt > b.updatedAt) { return 1 };
+          return 0;
+        });
+        break;
+      }
+    }
+  }
+
 }

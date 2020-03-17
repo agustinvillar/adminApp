@@ -1,34 +1,51 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
 <ion-header>
-
   <ion-navbar color="primary">
     <button ion-button menuToggle>
       <ion-icon name="menu"></ion-icon>
     </button>
     <ion-title>Inicio</ion-title>
   </ion-navbar>
-
 </ion-header>
 
-
 <ion-content padding>
-  <canvas baseChart
-          [datasets]="barChartData"
-          [labels]="barChartLabels"
-          [options]="barChartOptions"
-          [legend]="barChartLegend"
-          [chartType]="barChartType">
-  </canvas>
-  <canvas *ngIf="pieChartData.length && pieChartLabels.length" baseChart
-          [data]="pieChartData"
-          [labels]="pieChartLabels"
-          [options]="pieChartOptions"
-          [chartType]="pieChartType">
+  <ion-row>
+
+    <ion-col>
+      <ion-item>
+        <ion-label>Datos</ion-label>
+        <ion-select [(ngModel)]="typeGraph" (ionChange)='refreshChart()'>
+          <ion-option value='quantity'>Ordenes</ion-option>
+          <ion-option value='money' selected>Ingresos</ion-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item>
+        <ion-label>Tipo</ion-label>
+        <ion-select [(ngModel)]="barChartType">
+          <ion-option value='bar' selected>Barras</ion-option>
+          <ion-option value='line'>Lineas</ion-option>
+          <ion-option value='radar'>Radar</ion-option>
+          <ion-option value='polarArea'>Area</ion-option>
+        </ion-select>
+      </ion-item>
+    </ion-col>
+
+    <ion-col>
+      <ion-item>
+        <ion-label>Escalas</ion-label>
+        <ion-select [(ngModel)]="scalesGraph" (ionChange)='refreshChart()'>
+          <ion-option value='year'>Año</ion-option>
+          <ion-option value='month'>Mes</ion-option>
+          <ion-option value='days' selected>Día</ion-option>
+        </ion-select>
+      </ion-item>
+    </ion-col>
+  </ion-row>
+
+  <ion-label text-center>{{chartTitle}}</ion-label>
+
+  <canvas baseChart *ngIf="barChartData" [datasets]="barChartData" [labels]="barChartLabels" [options]="barChartOptions"
+    [legend]="barChartLegend" [chartType]="barChartType">
   </canvas>
 
   <ion-grid class="report-grid">

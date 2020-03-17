@@ -1,9 +1,17 @@
 import { Injectable } from '@angular/core';
 import { Order } from "../../models/order";
-import { AngularFirestoreCollection, AngularFirestore } from "angularfire2/firestore";
+import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
-import { Events } from 'ionic-angular';
+import { Subscription, BehaviorSubject, Observable } from 'rxjs';
+import firebase from 'firebase';
+import { Store } from '../../models/store';
+import * as Enums from '../../app/enums';
+import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
+import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
+import { GeneralProvider } from '../API/general/general';
+import { LogProvider } from '../log/log';
+import { ErrorLog } from '../../models/errorlog';
 
 /*
  Generated class for the OrderProvider provider.
@@ -16,63 +24,163 @@ export class OrderProvider {
   private orderCollection: AngularFirestoreCollection<Order>;
   private storeId: string;
   private orders: Array<Order>;
+  private store: Store;
+  private orderSubscription: Subscription;
+  public ordersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject<Array<Order>>([]);
 
-
-  constructor(public afs: AngularFirestore, public events: Events) {
+  constructor(public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,
+    public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider, public logProvider: LogProvider) {
 
   }
 
   init(storeId) {
     this.storeId = storeId;
-    // default order by latest
-      this.getOrdersForDate().take(1).subscribe(orders => {
-        this.orders = orders;
-
-          this.subscribeToLastUpdated().subscribe( res => {
-            let myOrder = res[0];
-            let today = moment();
-            today.set({hour:0,minute:0,second:0,millisecond:0})
-            let date = today.format("YYYY-MM-DD");
-            let tomorrow = today.add(1, "days");
-            let dateTomorrow = tomorrow.format("YYYY-MM-DD");
-            if(myOrder.orderNumber && moment(myOrder.orderDate).format("YYYY-MM-DD")>=date && moment(myOrder.orderDate).format("YYYY-MM-DD")<dateTomorrow){
-              this.orders = this.orders.filter((order) => {
-                return order.orderNumber != myOrder.orderNumber;
-            });
-              this.orders.push (myOrder);
-              this.events.publish("OrderWasUpdated", this.orders);
-            }
+    let store_sub = this.get(this.storeId).subscribe(store => {
+      store_sub.unsubscribe();
+      this.store = store;
+      // default order by latest
+      if (store.daysSchedule && store.daysSchedule.length > 0) {
+        this.getOrdersForDate(this.store).subscribe(orders => {
+          this.orders = orders;
+          this.ordersSubject.next(this.orders);
         });
-      });
-
+      }
+    });
   }
 
+  get(id: string) {
+    return this.afs.doc<Store>('stores/' + id).valueChanges();
+  }
 
-  getOrdersForDate(){
-    let today = moment();
-    today.set({hour:0,minute:0,second:0,millisecond:0})
-    let date = today.format("YYYY-MM-DD");
-    let tomorrow = today.add(1, "days");
-    let dateTomorrow = tomorrow.format("YYYY-MM-DD");
+  getOrdersForDate(store: Store) {
+    let shift = this.getCurrentShift(store);
     return this.afs.collection<Order>('orders',
-      ref => ref.where('store.id', '==', this.storeId).where('orderDate', ">=", date).where('orderDate', "<", dateTomorrow).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
+      ref => ref.where('store.id', '==', this.storeId).where('orderDate', ">=", shift.open).where('orderDate', "<", shift.closes).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as Order;
           const id = a.payload.doc.id;
-          return {id, ...data};
+          return { id, ...data };
         });
       });
   }
 
-  setOrdersMemory(orders){
-    this.orders = orders;
+  updateStatus(order: Order, status: Enums.orderStatus, incremental, userId: string) {
+    return this.afs.doc<Order>('orders/' + order.id).update({
+      status: status,
+      updatedAt: incremental,
+    }).then(() => {
+      try {
+        let res = this.textByStatus(order, status);
+        this.pushProvider.sendPush(res.title, res.text, userId);
+        this.customerNotificationProvider.notifyCustomerOrder(userId, status);
+      } catch (error) {
+        if(error){
+          this.generalProvider.getServerIncremental().then(time => {
+            let errors: ErrorLog = {
+              error: error,
+              date: time,
+              userId: this.store.id,
+              page: "SearchPage",
+              function: "search L130",
+              module: "adminApp"
+            }
+            this.logProvider.addError(
+              errors
+            )
+            this.logProvider.logErrors(errors);
+            this.logProvider.sendErrorViaEmail(errors);
+          });
+        }
+      }
+    });
   }
 
-  addOrderMemory(order){
-    this.orders.push(order);
+  updateStatusCancel(order: Order, status: Enums.orderStatus, incremental, userId: string, cancelMotive: string, cancelSource: Enums.cancelSource) {
+    return this.afs.doc<Order>('orders/' + order.id).update({
+      status: status,
+      updatedAt: incremental,
+      cancelMotive: cancelMotive,
+      cancelSource: cancelSource,
+    }).then(() => {
+      if (cancelMotive != null) {
+        try {
+          let res = this.textByStatus(order, status);
+          this.pushProvider.sendPush(res.title, res.text, userId);
+          this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
+        } catch (error) {
+          this.generalProvider.getServerIncremental().then(time => {
+            let errors: ErrorLog = {
+              error: error,
+              date: time,
+              userId: this.store.id,
+              page: "SearchPage",
+              function: "search L130",
+              module: "adminApp"
+            }
+            this.logProvider.addError(
+              errors
+            )
+            this.logProvider.logErrors(errors);
+            this.logProvider.sendErrorViaEmail(errors);
+          });
+        }
+      }
+    });
   }
-  
-  getOrdersMemory(){
+
+  getCurrentShiftBadges() {
+    if (this.orders) {
+      return {
+        'bookings': this.orders.filter(order => { return (order.orderType === Enums.orderType.Reserva); }).length,
+        'tables': this.orders.filter(order => { return (order.orderType === Enums.orderType.Mesa); }).length,
+        'takeAway': this.orders.filter(order => { return (order.orderType === Enums.orderType.TakeAway); }).length
+      }
+    }
+    return { 'bookings': 0, 'tables': 0, 'takeAway': 0 }
+  }
+
+  getCurrentShift(store) {
+    let now = moment();
+    let dayPos = now.day() - 1;
+    let day = store.daysSchedule[dayPos];
+    let nowFormat = now.format('YYYY-MM-DD');
+    let nowFormatWithHour = now.format('YYYY-MM-DD HH:mm');
+    let storeOpen;
+    let storeCloses;
+    let openFormatted = moment(nowFormat + " 00:00").format('YYYY-MM-DD HH:mm');
+    let closesFormatted = moment(nowFormat + " 24:00").format('YYYY-MM-DD HH:mm');
+    let zeroHourFormatted;
+    if (day.open24Hours) {
+      return { open: openFormatted, closes: closesFormatted }
+    } else if (day.secondShift) {
+      storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
+      storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
+      if (day.firstCloses < day.firstOpen && now > storeOpen) {
+        storeCloses.add(1, 'day');
+      }
+      openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
+      closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
+      if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
+        return { open: openFormatted, closes: closesFormatted }
+      }
+    }
+    storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
+    storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
+    zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
+    if (day.firstCloses < day.firstOpen && now > storeOpen) {
+      storeCloses.add(1, 'day');
+    }
+    openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
+    closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
+    if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
+      return { open: openFormatted, closes: closesFormatted }
+    } else if (nowFormatWithHour > zeroHourFormatted && nowFormatWithHour < closesFormatted) {
+      return { open: zeroHourFormatted, closes: closesFormatted }
+    }
+    return { open: now.format('YYYY-MM-DD HH:mm'), closes: now.add(1, 'day').format('YYYY-MM-DD HH:mm') }
+  }
+
+  getOrdersMemory() {
     return this.orders;
   }
 
@@ -81,49 +189,73 @@ export class OrderProvider {
       return actions.map(a => {
         const data = a.payload.doc.data() as Order;
         const id = a.payload.doc.id;
-        return {id, ...data};
+        return { id, ...data };
       });
     });
   }
-
-  getTakeAwayTotal(){
-    
+  ngOnDestroy() {
+    this.orderSubscription.unsubscribe();
   }
-  getOrdersForTable(tableOpening: TableOpening){
-    return this.afs.collection<Order>('orders', ref => ref.where('tableOpeningId', '==', tableOpening.id))
-      .snapshotChanges().map(actions => {
-        return actions.map(a => {
-          const data = a.payload.doc.data() as Order;
-          const id = a.payload.doc.id;
-          return {id, ...data};
+
+  getOrdersForTable(tableOpeningId: string, to: TableOpening) {
+    let order;
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('tableOpeningId', '==', tableOpeningId);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          order = doc.data();
+          order.id = doc.id;
+          to.orders.push(order);
         });
-      });
-  }
-
-  subscribeToLastChild(){
-    return this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId).orderBy("createdAt", "desc").limit(1)).snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as Order;
-        const id = a.payload.doc.id;
-        return {id, ...data};
+        resolve(to);
       });
     });
   }
 
-  subscribeToLastUpdated(){
-    return this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId).orderBy("updatedAt", "desc").limit(1)).snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as Order;
-        const id = a.payload.doc.id;
-        return {id, ...data};
-      });
-    });
+  textByStatus(order: Order, status: Enums.orderStatus, cancelMotive?) {
+    let text;
+    let qty;
+    let moreItems;
+    let title;
+    if (order.items && order.items.length > 0) {
+      qty = order.items[0].quantity;
+      text = "Su orden de ";
+      moreItems = order.items.length;
+      if (qty > 1) {
+        text += qty + "x "
+      }
+      text += order.items[0].name;
+      if (moreItems > 1) {
+        text += " y " + moreItems + " items más";
+      }
+      if (status == Enums.orderStatus.Aceptado) {
+        title = "Orden aceptada!"
+        text += " ha sido aceptada por el restaurante";
+      } else if (status == Enums.orderStatus.Preparando) {
+        title = "Orden en preparación!"
+        text += " está siendo preparada por el restaurante";
+      } else if (status == Enums.orderStatus.Pronto) {
+        title = "Take Away listo para retirar!"
+        text += " está pronta!";
+      } else if (status == Enums.orderStatus.Cancelado) {
+        title = "Su orden fue cancelada"
+        text += " fue cancelada por el restaurante.";
+        if (cancelMotive) {
+          text += " El motivo es: " + cancelMotive;
+        }
+      }
+      return { title: title, text: text };
+    }
+    throw "No hay items"
   }
-  // update order status
-  updateStatus(orderId: string, status: string) {
-    return this.afs.doc<Order>('orders/' + orderId).update({
-      status: status,
-      updatedAt: Date.now(),
-    });
+
+  subscribeToTakeAwayChanges(storeId: string, status: string) {
+    return this.afs.collection<Order>("orders",
+      ref => ref.where('store.id', '==', storeId)
+        .where('orderType', '==', 'TakeAway')
+        .where('status', '==', status))
+      .valueChanges();
   }
 }

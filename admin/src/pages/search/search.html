@@ -1,0 +1,145 @@
+<ion-header color="primary">
+    <ion-navbar color="primary">
+      <ion-row>
+       <ion-col col-5  *ngIf="!pinMenu">
+        <ion-buttons left>
+          <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
+            <ion-icon name="menu">
+              <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
+            </ion-icon>
+          </button>
+        </ion-buttons>
+       </ion-col>
+       <ion-col col-5>
+        <ion-title text-left>Buscar Actividad</ion-title>
+       </ion-col>
+      </ion-row> 
+    </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+  <ion-row>
+    <ion-col>
+      <ion-card>
+
+        <ion-card-header>
+          <ion-label>Búsqueda Actividad de Mesa</ion-label>
+        </ion-card-header>
+
+        <ion-card-content>
+          <mat-form-field *ngIf="until == false || until == undefined" class="example-full-width" (click)="picker.open()">
+            <input matInput [matDatepicker]="picker" placeholder="Fecha" [(ngModel)]="dateFrom" [min]='minDateFrom'
+              [max]='maxDateFrom' (dateChange)='dateFromChange($event.value);' disabled>
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field *ngIf="until" class="example-full-width" (click)="picker.open()">
+              <input matInput [matDatepicker]="picker" placeholder="Fecha desde" [(ngModel)]="dateFrom" [min]='minDateFrom'
+                [max]='maxDateFrom' (dateChange)='dateFromChange($event.value);' disabled>
+              <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
+            </mat-form-field>
+
+          <mat-form-field class="example-full-width" *ngIf='until' (click)="picker2.open()">
+            <input matInput [matDatepicker]="picker2" placeholder="Fecha hasta" [(ngModel)]="dateTo" [min]='minDateTo'
+              [max]='maxDateTo' (dateChange)='dateToChange($event.value)' disabled>
+            <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
+            <mat-datepicker touchUi #picker2 disabled="false"></mat-datepicker>
+          </mat-form-field>
+
+          <ion-icon name="ios-clock-outline" *ngIf="hour" style="margin-left: 50px"></ion-icon>
+          <mat-form-field *ngIf="hour">
+            <mat-label>Hora desde</mat-label>
+            <mat-select [(ngModel)]="fromHour" (selectionChange)='hourFromChange($event.value)'>
+              <mat-option *ngFor="let h of fromHours" [value]="h.value">
+                {{h.text}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field *ngIf="hour">
+            <mat-label>Hora hasta</mat-label>
+            <mat-select [(ngModel)]="toHour" (selectionChange)='hourToChange($event.value)'>
+              <mat-option *ngFor="let h of toHours" [value]="h.value">
+                {{h.text}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+        </ion-card-content>
+
+        <ion-item>
+          <mat-slide-toggle [(ngModel)]="until" color='primary' (change)='changeUntil()'>
+            Filtrar por período
+          </mat-slide-toggle>
+        </ion-item>
+
+        <ion-item>
+          <mat-slide-toggle [(ngModel)]="hour" color='primary'>Buscar por hora</mat-slide-toggle>
+        </ion-item>
+
+        <ion-item>
+          <button ion-button color='primary' (click)="search()" default>Buscar</button>
+          <button ion-button color='secondary' (click)="clean()" default>Limpiar</button>
+        </ion-item>
+
+        <ion-item *ngIf='!this.hasResults'>
+          <ion-label>No se encontraron resultados</ion-label>
+        </ion-item>
+
+        <mat-progress-bar mode="indeterminate" *ngIf="this.waiting" color='warn'></mat-progress-bar>
+      </ion-card>
+    </ion-col>
+  </ion-row>
+
+  <ion-row>
+    <ion-col>
+      <div class="card white-bg" margin-top>
+        <ion-list *ngFor="let movement of tablesCollectionFamily">
+          <ion-item *ngIf="movement.closed" style="background-color:#d02c39;" (click)="viewMovement(movement)">
+            <div>
+              <div class="pull-left">
+                <h3 style="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement.tableNumberId }}
+                  &bull;
+                </h3>
+                <span color="tunned-gray" style="padding-left: 5px; font-style: italic; left:0;font-size: 0.9em;">
+                  Se abrió {{ movement.openedAt }}
+                </span>
+              </div>
+
+              <div class="pull-right" text-right>
+                <span class="pull-right price" ion-text color="white" style="font-size: 1.1em;">
+                  Total $ {{ movement.totalToPay }}
+                </span>
+                <div *ngIf="movement.waiterNeeded" class="ratingNew round">A la espera de Mozo</div>
+              </div>
+            </div>
+
+          </ion-item>
+          <ion-item *ngIf="!movement.closed" style="background-color:#6F9373;" (click)="viewMovement(movement)">
+            <div>
+              <div class="pull-left">
+                <h3 style="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement.tableNumberId }}
+                  &bull;
+                </h3>
+                <span color="tunned-gray" style="padding-left: 5px; font-style: italic; left:0;font-size: 0.9em;">
+                  Abierta {{ movement.openedAt }} &bull;
+                  <div class="pull-right" text-right *ngIf="movement.waiterNeeded" class="ratingNew round"> A la
+                    espera
+                    de Mozo</div>
+                </span>
+              </div>
+
+              <div class="pull-right" text-right>
+                <span class="pull-right price" ion-text color="white" style="font-size: 1.1em;">
+                  Total $ {{ movement.totalToPay }}
+                </span>
+              </div>
+            </div>
+          </ion-item>
+        </ion-list>
+      </div>
+    </ion-col>
+  </ion-row>
+</ion-content>

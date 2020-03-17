@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
-  <title>Morfi</title>
+  <title>Menoo</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="format-detection" content="telephone=no">
   <meta name="msapplication-tap-highlight" content="no">
@@ -10,6 +10,7 @@
   <link rel="icon" type="image/x-icon" href="assets/icon/favicon.ico">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="build/animate.css">
+  <link rel="stylesheet" href="assets/css/indigo-pink.css">
   <meta name="theme-color" content="#4e8ef7">
 
   <script src="https://cdn.polyfill.io/v2/polyfill.min.js?features=Intl.~locale.en"></script>
@@ -18,7 +19,92 @@
 
   <!-- cordova.js required for cordova apps -->
   <script src="cordova.js"></script>
-
+  <script type="text/javascript">
+    (function(d, m){
+      var kommunicateSettings = {"appId":"27273abc08727d1ac5850d038f4d6599e","popupWidget":true,"automaticChatOpenOnNavigation":true, 
+    "askUserDetails": ["name"],  
+    "labels": {
+      'input.message': 'Escribe tu mensaje...',
+      'conversations.title': 'Conversaciones',
+      'start.new': 'Comenzar Nueva Conversacion',
+      'empty.messages': 'Aun no hay mensajes!',
+      'no.more.messages': 'No hay mas mensajes!',
+      'empty.conversations': 'Aun no tiene conversaciones!',
+      'no.more.conversations': 'No hay mas conversaciones!',
+      'search.placeholder': 'Buscar...',
+      'location.placeholder': 'Ingrese una ubicacion',
+      'members.title': 'Miembros',
+      'typing': 'escribiendo...',
+      'is.typing': 'esta escribiendo...',
+      'online': 'Online',
+      'offline': 'Offline',
+      'clear.messages': 'Limpiar Mensajes',
+      'delete': 'Borrar',
+      'reply': 'Responder',
+      'location.share.title': 'Compartir Ubicacion',
+      'my.location': 'Mi Ubicacion',
+      'send': 'Enviar',
+      'send.message': 'Enviar Mensaje',
+      'smiley': 'Elegir Emoji',
+      'close': 'Cerrar',
+      'edit': 'Editar',
+      'save': 'Guardar',
+      'file.attachment': 'Subir Adjunto',
+      'file.attach.title': 'Archivo Adjunto',
+      'last.seen': 'Ultima vez',
+      'last.seen.on': 'Ultima vez hace',
+      'time.format.AM': 'AM',
+      'time.format.PM': 'PM',
+      'hour': ' hora',
+      'min': ' minuto',
+      'yesterday': 'ayer',
+      'hours': ' houras',
+      'mins': ' minutos',
+      'ago': 'hace',
+      'admin': 'Admin',
+      'user': 'Usuario',
+      'member': 'Miembro',
+      'you': 'Tu',
+      'away': 'Away',
+      'closed.conversation.message': 'Esta conversacion ha sido marcada como resuelta. Si tienes cualquier otra consulta, escribe de nuevo aqui o inicia una nueva conversacion.',
+      'search.faq': 'Buscar en FAQs...',
+      'looking.for.something.else': '¿Buscando algo mas?',
+      'no-faq-found': 'Estamos aqui para ayudarte.',
+      'talk.to.agent': 'Hablar con personal',
+      'how.to.reachout': '¿Como podemos contactarte?',
+      'email.error.alert': 'Parece que ingresaste un email no valido',
+      'conversation.rated': 'puntua esta conversacion',
+      'lead.collection':{
+        'email': 'Email',
+        'name': 'Nombre',
+        'contactNumber': 'Numero de Contacto',
+        'heading': 'Antes de comezar, necesitamos algunos detalles para poder atenderlo de manera adecuada',
+        'submit': 'Comenzar Conversacion',
+      },
+      'csat.rating': {
+        'CONVERSATION_RATED': 'Has puntuado la conversacion',
+        'RATE_CONVERSATION': 'Puntua la conversacion',
+        'CONVERSATION_REVIEW_PLACEHOLDER': 'Añadir Comentario…',
+        'OTHER_QUERIES': '¿Tienes alguna otra consulta?',
+        'RESTART_CONVERSATION': 'Reiniciar la conversacion',
+    },
+      'page.title.on.new.message': 'Nuevo mensaje de ',
+        'emoji.hover.text': {
+          'poor': 'Mala',
+          'great': 'Buena',
+          'average': 'Promedio'
+      },
+      'rich.message': {
+          'notification.preview' : 'Mensaje'
+      }
+      }
+  };
+      var s = document.createElement("script"); s.type = "text/javascript"; s.async = true;
+      s.src = "https://widget.kommunicate.io/v2/kommunicate.app";
+      var h = document.getElementsByTagName("head")[0]; h.appendChild(s);
+      window.kommunicate = m; m._globals = kommunicateSettings;
+    })(document, window.kommunicate || {});
+</script>
   <!-- un-comment this code to enable service worker
   <script>
     if ('serviceWorker' in navigator) {

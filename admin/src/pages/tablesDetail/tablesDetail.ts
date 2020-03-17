@@ -1,17 +1,15 @@
+import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
 import { Component } from '@angular/core';
-import { NavController, NavParams, ActionSheetController, AlertController } from 'ionic-angular';
-import { ItemProvider } from "../../providers/item/item";
-import { TableProvider } from "../../providers/table/table";
+import { NavController, NavParams, Events, LoadingController } from 'ionic-angular';
 import { Table } from "../../models/table";
 import { StoreProvider } from "../../providers/store/store";
-/*
- Generated class for the LoginPage page.
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { Store } from '../../models/store';
+import Swal from 'sweetalert2';
+import { UserProvider } from '../../providers/user/user';
 
- See http://ionicframework.com/docs/v2/components/#navigation for more info on
- Ionic pages and navigation.
- */
 @Component({
   selector: 'page-tablesDetail',
   templateUrl: 'tablesDetail.html',
@@ -26,37 +24,55 @@ export class TablesDetailPage {
     isBusy: false
   };
   checkAvailability = false;
-  tablesDetailForm : FormGroup;
-  tables : Array<Table>;
+  tablesDetailForm: FormGroup;
+  tables: Array<Table>;
+  isBusyForValidation: boolean;
+  tablesCollectionFamily: Array<TableOpeningFamily>;
+  store: Store;
+  prevResto: Store;
+  pinMenu: boolean;
+  allBadges: any;
 
-
-  constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
-              public itemProvider: ItemProvider, public tableProvider: TableProvider,
-              public alertCtrl: AlertController, public storeProvider: StoreProvider,
-              public formBuilder : FormBuilder) {
-
-
+  constructor(public nav: NavController, public navParams: NavParams, public storeProvider: StoreProvider,
+    public formBuilder: FormBuilder, public tableMovementsProvider: TableMovementsProvider,
+    public events: Events, public loadingCtrl: LoadingController, public userProvider: UserProvider) {
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
+    this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
     // set current editing table
     if (navParams.get('table')) {
       this.isEditing = true;
       this.table = navParams.get('table');
+      this.tables = null;
     } else {
       this.tables = navParams.get('tables');
       this.table = this.defaultTable;
       this.table.numberId = this.tables.length + 1;
       this.table.storeId = this.storeProvider.getCurrent().id;
     }
-    let numericPattern = /^[1-9]+$/;
+    this.store = this.storeProvider.getCurrent();
+    this.prevResto = Object.assign({}, this.store);
+    let numericPattern = /^[0-9]+$/;
     this.tablesDetailForm = formBuilder.group({
       tableNumber: new FormControl(this.table.numberId, Validators.compose([Validators.pattern(numericPattern), Validators.required, this.checkTablesExists()])),
       tableCapacity: new FormControl(this.table.capacity, Validators.compose([Validators.pattern(numericPattern), Validators.required])),
+    });
+    this.isBusyForValidation = this.table.isBusy;
+    this.tablesCollectionFamily = tableMovementsProvider.getFamilyInitiated();
+    events.subscribe('LoadedAllTableMovements', (movements) => {
+      this.tablesCollectionFamily = movements;
+      events.unsubscribe('LoadedAllTableMovements');
     });
   }
   validateForm() {
     if (this.tablesDetailForm.valid) {
       this.table.numberId = parseInt(this.tablesDetailForm.controls.tableNumber.value);
       this.table.capacity = parseInt(this.tablesDetailForm.controls.tableCapacity.value);
-    } 
+    }
     else if (this.tablesDetailForm.controls.tableNumber.hasError('tableExists'))
       throw 'Número de mesa ya existe';
     else if (this.tablesDetailForm.controls.tableNumber.hasError('pattern'))
@@ -68,42 +84,53 @@ export class TablesDetailPage {
     else if (this.tablesDetailForm.controls.tableCapacity.hasError('required'))
       throw 'Capacidad es requerida';
   }
+  tableHasActivity(tableNumber) {
+    if (this.tablesCollectionFamily)
+      return this.tablesCollectionFamily.filter(t => t.tableNumberId == tableNumber && t.storeId == this.table.storeId && !t.closed).length == 1;
+    return false;
+  }
 
   checkTablesExists(): ValidatorFn {
-    console.log(this.tables);
     return (control: AbstractControl): { [key: string]: any } => {
-      console.log(control.value);
-      return !this.tables.some(t => t.numberId == parseInt(control.value)) ? null : { 'tableExists': 'Table already exists' };
+      return !this.tables || !this.tables.some(t => t.numberId == parseInt(control.value)) ? null : { 'tableExists': 'Table already exists' };
     };
   }
-  
+
 
   // handle form submit
   submit() {
-
     try {
       this.validateForm();
     } catch (error) {
-      let alert = this.alertCtrl.create({
-        message: error,
-        buttons: ['OK']
+      Swal({
+        type: 'error',
+        title: 'Error',
+        html: error +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
       });
-      return alert.present();
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
     }
-     
-    if (this.isEditing) {
-      this.storeProvider.updateTable(this.table);
-      this.storeProvider.checkStoreAvailability();
+    if (this.tablesDetailForm.valid) {
+      if (this.isEditing) {
+        if (this.checkAvailability) {
+          //va a chequear la disponibilidad
 
-      if (this.checkAvailability){
-        //va a chequear la disponibilidad
-
+        }
+      } else {
+        let loading = this.loadingCtrl.create({
+          content: 'Actualizando restaurante por favor no cierre esta ventana ...',
+          duration: 2000,
+        });
+        this.storeProvider.addTable(this.table);
+        loading.present();
       }
-    } else {
-      this.storeProvider.addTable(this.table);
-      
+      this.nav.pop();
     }
-    this.nav.pop();
   }
 
   public verifyRestoAvailability() {

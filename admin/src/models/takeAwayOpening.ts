@@ -15,5 +15,7 @@ export class TakeAwayOpening {
   payMethod?: string;
   subTotal?: number;
   extras?: Array<Extra>;
+  userName:string;
   discountAmmount?: number;
+  storeLogoImage?: string;
 }
