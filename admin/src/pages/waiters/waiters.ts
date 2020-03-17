@@ -39,9 +39,6 @@ export class WaitersPage {
     this.userProvider.getWaiters(this.resto.id).subscribe(res => {
       this.waiters = res;
     });
-    this.userProvider.getAdmin(this.resto.id).subscribe(res => {
-      this.admins = res;
-    });
     this.userProvider.getCajero(this.resto.id).subscribe(res => {
       this.casheers = res;
     });
@@ -59,7 +56,7 @@ export class WaitersPage {
   delete(waiter: User) {
     Swal({
       type: 'info',
-      title: 'Eliminar Mozo',
+      title: 'Eliminar usuario',
       html: '¿Seguro de que quiere eliminar este usuario?' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Eliminar' + '</button>' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Cancelar' + '</button>',

@@ -71,7 +71,7 @@
       </ion-item>
 
     </ion-list>
-      <ion-item *ngIf="userType || userToEdit">
+      <ion-item *ngIf="userType && !userToEdit">
         <ion-label stacked>Elegir tipo</ion-label>
         <ion-select class="pull-left text-1xPrimary" [(ngModel)]="selectedUserType" multiple="false"
           okText="Ok" cancelText="Cancelar" style="font-size: 1.3em;margin-left:3%" title="Elgir tipo de usuario">
