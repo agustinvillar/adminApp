@@ -1,6 +1,6 @@
 import { CategoriesPage } from './../categories/categories';
 import { Component } from '@angular/core';
-import { NavController, NavParams, ActionSheetController, Events } from 'ionic-angular';
+import { NavController, NavParams, ActionSheetController, Events, PopoverController } from 'ionic-angular';
 import { ItemDetailPage } from "../item-detail/item-detail";
 import * as firebase from 'firebase';
 import { ItemProvider } from "../../providers/item/item";
@@ -14,6 +14,7 @@ import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { Subscription } from 'rxjs';
+import { ItemPopOverPage } from '../item-pop-over/item-pop-over';
 
 @Component({
   selector: 'page-category-detail',
@@ -42,11 +43,11 @@ export class CategoryDetailPage {
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
     public itemProvider: ItemProvider,
     public storeProvider: StoreProvider, public events: Events,
-    public userProvider: UserProvider) {
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.pinMenu = this.userProvider.getPinUnPin();
+    public userProvider: UserProvider, public popoverCtrl: PopoverController) {
+      this.events.subscribe('badges', (allbadges)=>{
+        this.allBadges = allbadges;
+      });
+      this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
@@ -151,7 +152,7 @@ export class CategoryDetailPage {
       title: 'Action',
       buttons: [
         {
-          text: 'Delete',
+          text: 'Eliminar',
           role: 'destructive',
           handler: () => {
             // remove item
@@ -162,7 +163,7 @@ export class CategoryDetailPage {
             }
           }
         }, {
-          text: 'Cancel',
+          text: 'Cancelar',
           role: 'cancel',
           handler: () => {
           }
@@ -210,5 +211,11 @@ export class CategoryDetailPage {
       //Pass all validations
       promo.name = promo.name.trim();
     }
+  }
+  presentPopover(myEvent, item) {
+    let popover = this.popoverCtrl.create(ItemPopOverPage, { item:item});
+    popover.present({
+      ev: myEvent,
+    })
   }
 }

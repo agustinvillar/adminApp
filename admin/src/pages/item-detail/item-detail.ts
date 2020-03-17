@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { NavController, NavParams, Navbar, Events } from 'ionic-angular';
+import { NavController, NavParams, Navbar, Events, Loading, LoadingController } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import { ItemProvider } from "../../providers/item/item";
 import { StoreProvider } from "../../providers/store/store";
@@ -41,7 +41,7 @@ export class ItemDetailPage {
   totalCategories: Array<NewCategory>;
   pinMenu: boolean;
   catsSub: Subscription;
-
+  loader: Loading;
   onlyLetters: RegExp = /[a-zA-Z]+/;
   onlyNumbers: RegExp = /^[0-9]+$/;
 
@@ -52,7 +52,7 @@ export class ItemDetailPage {
   constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
     public events: Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
-    public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider) {
+    public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController) {
 
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -227,8 +227,8 @@ export class ItemDetailPage {
     }
   }
   validateForm() {
+    let controls = this.itemForm.controls;
     if (!this.itemForm.valid) {
-      let controls = this.itemForm.controls;
       if (!controls.name.valid)
         throw 'Nombre no es válido';
       else if (!controls.description.valid)
@@ -240,6 +240,9 @@ export class ItemDetailPage {
       else
         throw 'Formulario inválido';
     } else {
+      if (!this.validatePriceNoZero(controls.price.value)) {
+        throw 'El precio debe ser un numero mayor a cero';
+      }
       this.item.options.forEach((opt, i, array) => {
         if (!opt.title) {
           throw `Debe ingresar un titulo para la opción`;
@@ -277,6 +280,16 @@ export class ItemDetailPage {
     }
     return price >= 0
   }
+
+  validatePriceNoZero(price: number) {
+    try {
+      price = Number(price);
+    } catch (error) {
+      return false;
+    }
+    return price > 0
+  }
+
   validatePromo(promo: Promotion) {
     let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
     if (promo.name.trim().length == 0)
@@ -288,6 +301,10 @@ export class ItemDetailPage {
   }
 
   submit() {
+    this.loader = this.loadingCtrl.create({
+      content: 'guardando cambios...',
+    });
+    this.loader.present();
     try {
       this.validateForm();
       if (this.isEditing)
@@ -297,6 +314,7 @@ export class ItemDetailPage {
       else
         this.createItemAndCategory();
     } catch (error) {
+      this.loader.dismiss();
       this.showErrorMsg(error);
     }
   }
@@ -319,6 +337,7 @@ export class ItemDetailPage {
       }
     } else {
       this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
+        this.loader.dismiss();
         this.updateCategoryStoreItemCount();
         this.showSuccessMsg('¡Plato actualizado!');
       });
@@ -329,6 +348,7 @@ export class ItemDetailPage {
     this.setCategoryToItem();
     this.itemProvider.add(this.item).then(() => {
       this.updateCategoryStoreItemCount();
+      this.loader.dismiss();
       this.showSuccessMsg('¡Plato creado!');
     });
   }
@@ -338,6 +358,7 @@ export class ItemDetailPage {
     this.setCategoryToItem();
     this.storeProvider.addItem(this.categoryStore, this.item).then(() => {
       this.updateCategoryStoreItemCount();
+      this.loader.dismiss();
       this.showSuccessMsg('¡Plato creado!');
     })
   }
@@ -375,12 +396,14 @@ export class ItemDetailPage {
       this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
       this.itemProvider.update(this.item.id, this.item, this.priceModifiedHour).then(() => {
         this.updateCategoryStoreItemCount();
+        this.loader.dismiss();
         this.showSuccessMsg('¡Plato actualizado!');
       });
       Swal.close();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => {
+      this.loader.dismiss();
       Swal.close();
     });
   }

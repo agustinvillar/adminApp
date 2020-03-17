@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ActionSheetController, MenuController, Events } from 'ionic-angular';
+import { NavController, ActionSheetController, MenuController, Events, PopoverController } from 'ionic-angular';
 import { CategoryDetailPage } from "../category-detail/category-detail";
 import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
 import { ItemDetailPage } from "../item-detail/item-detail";
@@ -11,6 +11,7 @@ import { NewCategory } from "../../models/newCategory";
 import { UserProvider } from '../../providers/user/user';
 import { CategoryProvider } from '../../providers/category/category';
 import { Subscription } from 'rxjs';
+import { CategoryPopOverPage } from '../category-pop-over/category-pop-over';
 
  
 @Component({
@@ -29,7 +30,7 @@ export class CategoriesPage {
     public newCategoryProvider: NewCategoryProvider,
     public itemProvider: ItemProvider,
     public storeProvider: StoreProvider, public menu: MenuController, public events:Events,
-    public userProvider:UserProvider, public categoryProvider: CategoryProvider) {
+    public userProvider:UserProvider, public categoryProvider: CategoryProvider, public popoverCtrl: PopoverController) {
       this.events.subscribe('badges', (allbadges)=>{
         this.allBadges = allbadges;
       });
@@ -102,6 +103,13 @@ export class CategoriesPage {
       ]
     });
     actionSheet.present();
+  }
+
+  presentPopover(myEvent, category) {
+    let popover = this.popoverCtrl.create(CategoryPopOverPage, { category:category});
+    popover.present({
+      ev: myEvent,
+    })
   }
 
   openMenu() {
