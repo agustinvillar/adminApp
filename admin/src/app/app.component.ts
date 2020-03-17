@@ -327,7 +327,6 @@ export class MyApp {
       this.updateBadge(res);
     });
     this.events.subscribe('GotStore', store => {
-      debugger;
       this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway);
       this.orderProvider.ordersSubject.subscribe(res => {
         if (store.daysSchedule && store.daysSchedule.length > 0) {
@@ -584,7 +583,6 @@ export class MyApp {
   pagesBuilder(type: Enums.userType, isResto: boolean, hasBookings: boolean, hastA: boolean) {
     this.pages = [];
     this.submenus = [];
-    debugger;
     switch (type) {
       case Enums.userType.admin:
         //this.submenus.push(this.pageSubMenu);
