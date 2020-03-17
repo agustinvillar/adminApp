@@ -228,37 +228,40 @@ export class StoreProvider {
 
 
   removeTable(table: Table) {
-    return this.generalProvider.getServerIncremental().then(time => {
-      this.currentStore.updatedAt = time;
-      let removeIndex = this.currentStore.tables.map(function(table) { return table.numberId; })
-        .indexOf(table.numberId);
-      if ((removeIndex + 1) < this.currentStore.tables.length) {
-        Swal({
-          type: 'info',
-          title: 'Borrar Mesa',
-          html: 'Si continúa, se borrara esta mesa y todas las de un número mayor' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
-        let btn = document.getElementById("btnGiveOptionsAccept");
-        btn.addEventListener("click", (e: Event) => {
-          this.currentStore.tables.splice(removeIndex, (this.currentStore.tables.length - removeIndex));
+    return new Promise<any>((resolve, reject) => {
+      return this.generalProvider.getServerIncremental().then(time => {
+        this.currentStore.updatedAt = time;
+        let removeIndex = this.currentStore.tables.map(function(table) { return table.numberId; })
+          .indexOf(table.numberId);
+        if ((removeIndex + 1) < this.currentStore.tables.length) {
+          Swal({
+            type: 'info',
+            title: 'Borrar Mesa',
+            html: 'Si continúa, se borrara esta mesa y todas las de un número mayor' +
+              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
+              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+            showCancelButton: false,
+            showConfirmButton: false,
+          });
+          let btn = document.getElementById("btnGiveOptionsAccept");
+          btn.addEventListener("click", (e: Event) => {
+            this.currentStore.tables.splice(removeIndex, (this.currentStore.tables.length - removeIndex));
+            this.currentStore.tables.sort((n1, n2) => n1.numberId - n2.numberId);
+            resolve(this.update(this.currentStore));
+            Swal.close();
+          });
+          let btn2 = document.getElementById("btnGiveOptionsCancel");
+          btn2.addEventListener("click", (e: Event) => {
+            Swal.close();
+            resolve();
+          })
+        }
+        else {
+          this.currentStore.tables.splice(removeIndex, 1);
           this.currentStore.tables.sort((n1, n2) => n1.numberId - n2.numberId);
-          this.update(this.currentStore);
-          Swal.close();
-        });
-        let btn2 = document.getElementById("btnGiveOptionsCancel");
-        btn2.addEventListener("click", (e: Event) => {
-          Swal.close();
-        })
-      }
-      else {
-        this.currentStore.tables.splice(removeIndex, 1);
-        this.currentStore.tables.sort((n1, n2) => n1.numberId - n2.numberId);
-        return this.update(this.currentStore);
-      }
+          resolve(this.update(this.currentStore));
+        }
+      });
     });
   }
 
