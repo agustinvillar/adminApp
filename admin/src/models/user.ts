@@ -14,7 +14,6 @@ export class User {
   activeSound?:boolean;
   pinMenu?:boolean;
   waiterSelectedTable?: boolean;
-  testingUser?:boolean;
   
   constructor() {
   }

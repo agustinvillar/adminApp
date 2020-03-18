@@ -112,9 +112,11 @@ import { IonicStorageModule } from '@ionic/storage';
 import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
 import { ModalforgotpasswordPage } from '../pages/modalforgotpassword/modalforgotpassword';
 import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
+import { CategoryPopOverPage } from '../pages/category-pop-over/category-pop-over';
+import { ItemPopOverPage } from '../pages/item-pop-over/item-pop-over';
 
 
-export const firebaseConfig = {
+/* export const firebaseConfig = {
   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
   authDomain: "comemosya.firebaseapp.com",
   databaseURL: "https://comemosya.firebaseio.com",
@@ -122,6 +124,16 @@ export const firebaseConfig = {
   storageBucket: "comemosya.appspot.com",
   messagingSenderId: "713407117701"
 };
+ */
+export const firebaseConfig = {
+  apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
+  authDomain: "menootest-9fa5a.firebaseapp.com",
+  databaseURL: "https://menootest-9fa5a.firebaseio.com",
+  projectId: "menootest-9fa5a",
+  storageBucket: "menootest-9fa5a.appspot.com",
+  messagingSenderId: "152369353977"
+};
+
 
 @NgModule({
   schemas: [
@@ -169,7 +181,9 @@ export const firebaseConfig = {
     RefundsPage,
     ModalTimePage,
     BlacklistModal,
-    ModalFamilyConfirmationPage
+    ModalFamilyConfirmationPage,
+    CategoryPopOverPage,
+    ItemPopOverPage
     /* import pages */
   ],
   imports: [
@@ -250,7 +264,9 @@ export const firebaseConfig = {
     RefundsPage,
     ModalTimePage,
     BlacklistModal,
-    ModalFamilyConfirmationPage
+    ModalFamilyConfirmationPage,
+    CategoryPopOverPage,
+    ItemPopOverPage
     /* import pages */
   ],
   providers: [

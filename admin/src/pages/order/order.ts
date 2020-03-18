@@ -22,7 +22,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
 
 
- 
+
 @Component({
   selector: 'page-order',
   templateUrl: 'order.html',
@@ -57,6 +57,10 @@ export class OrderPage {
   pinMenu: boolean;
   subscription: Subscription;
   store: Store;
+  col1Height: any;
+  col2Height: any;
+  col3Height: any;
+  col4Height: any;
 
   constructor(public modalCtrl: ModalController, public navParams: NavParams,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
@@ -373,6 +377,78 @@ export class OrderPage {
     this.emptyPron = this.filteredOrderListPron.length == 0;
     this.emptyAcept = this.filteredOrderListAcept.length == 0;
     this.emptyCancTA = this.filteredOrderListCancTA.length == 0;
+    this.checkHeights();
+
+  }
+
+  ionViewDidEnter() {
+    this.checkHeights();
+  }
+
+  checkHeights(){
+    document.documentElement.style
+    .setProperty('--height1', 0 + 'px');
+    document.documentElement.style
+    .setProperty('--height2', 0 + 'px');
+    document.documentElement.style
+    .setProperty('--height3', 0 + 'px');
+    document.documentElement.style
+    .setProperty('--height4', 0 + 'px');
+    document.documentElement.style
+    .setProperty('--height5', 0 + 'px');
+    document.documentElement.style
+    .setProperty('--height6', 0 + 'px');
+
+    let element = document.getElementById("orderColumnNone");
+
+    let element2 = document.getElementById("orderColumnNtwo");
+
+    let element3 = document.getElementById("orderColumnNthree");
+
+    let element4 = document.getElementById("orderColumnNfour");
+
+    if (element) {
+      this.col1Height = Number(window.getComputedStyle(element).height.split('px')[0]);
+      this.col2Height = Number(window.getComputedStyle(element2).height.split('px')[0]);
+      this.col3Height = Number(window.getComputedStyle(element3).height.split('px')[0]);
+      this.col4Height = Number(window.getComputedStyle(element4).height.split('px')[0]);
+      let max = this.col1Height;
+      if(this.col2Height>max){
+        max = this.col2Height;
+      }
+      if(this.col3Height>max){
+        max = this.col3Height;
+      }
+      if(this.col4Height>max){
+        max = this.col4Height;
+      }
+      let res = 0;
+      if(this.col2Height!=max){
+        res = max-this.col2Height;
+      }
+      document.documentElement.style
+      .setProperty('--height1', res + 'px');
+      document.documentElement.style
+      .setProperty('--height2', res + 'px');
+
+      res = 0;
+      if(this.col3Height!=max){
+        res = max-this.col3Height;
+      }
+      document.documentElement.style
+      .setProperty('--height3', res + 'px');
+      document.documentElement.style
+      .setProperty('--height4', res + 'px');
+
+      res = 0;
+      if(this.col4Height!=max){
+        res = max-this.col4Height;
+      }
+      document.documentElement.style
+      .setProperty('--height5', res + 'px');
+      document.documentElement.style
+      .setProperty('--height6', res + 'px');
+    }
   }
   generateSortedOrderListsTakeAway() {
     this.filteredOrderListPend = this.orders.filter((order) => {
@@ -395,6 +471,8 @@ export class OrderPage {
       return (order.status == Enums.orderStatus.Cancelado && order.orderType == Enums.orderType.TakeAway);
     });
     this.orderByTakeAwayHour(this.filteredOrderListCancTA);
+
+
   }
   generateSortedOrderListsResto() {
     this.filteredOrderListPend = this.orders.filter((order) => {

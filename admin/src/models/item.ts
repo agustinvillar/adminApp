@@ -1,8 +1,7 @@
-import { Variation } from "./variation";
 import { Image } from "./image";
-import { Size } from "./size";
 import { Promotion } from "./promotion";
 import { NewCategory } from "./newCategory";
+import { ItemVariable } from "./itemVariable";
 
 export class Item {
   id?: string;
@@ -21,10 +20,9 @@ export class Item {
   thumbnail: string;
   softId?: string;
   images: Array<Image>;
-  variations: Array<Variation>;
-  sizes: Array<Size>;
   promotions: Array<Promotion>;
   isActive: boolean;
+  options?:Array<ItemVariable>;
   constructor() {
   }
 }
