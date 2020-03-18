@@ -156,6 +156,7 @@ export class SettingPage {
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
+      maxUsQty: new FormControl(this.restaurant.maxUsQty, Validators.compose([Validators.required, Validators.min(1)]))
     });
     this.toggleCutlery();
   }
@@ -280,6 +281,7 @@ export class SettingPage {
       if(!this.restaurant.disableBookings){
         this.restaurant.tableOfTwoQty = controls.tableOfTwoQty.value;
         this.restaurant.tableOfFourQty = controls.tableOfFourQty.value;
+        this.restaurant.maxUsQty = controls.maxUsQty.value;
       }else{
         this.restaurant.tableOfTwoQty = null;
         this.restaurant.tableOfFourQty = null;
@@ -322,7 +324,6 @@ export class SettingPage {
       this.restaurant.services = controls.services.value;
       this.restaurant.printHostNumber = controls.printHostNumber.value;
     }
-
     else if (!controls.name.valid)
       throw 'Nombre no es válido';
     else if (!controls.address.valid)
@@ -337,6 +338,10 @@ export class SettingPage {
       throw 'Especialidades no son válidas';
     else if (!controls.costPerPerson.valid)
       throw 'Precio por persona no es válido';
+    else if (controls.maxUsQty.errors.required)
+      throw 'Ingrese un numero Maximo de Usuarios para Reserva'
+    else if (controls.maxUsQty.errors.min)
+      throw 'Debe ingresar un numero de personas mayor a 0 para el Numero Maximo de Usuarios para Reserva'
     else if (!controls.tableOfTwoQty.valid)
       throw 'Cupo de reservas de 2 no es válido';
     else if (!controls.tableOfFourQty.valid)
@@ -631,6 +636,7 @@ export class SettingPage {
       }
     }
   }
+
   setMaxTa(number) {
     if (number) {
       this.restaurant.takeAwayMargin = parseInt(number);
