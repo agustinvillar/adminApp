@@ -35,9 +35,7 @@
     <ion-segment-button value="Cajero">
       Cajeros
     </ion-segment-button>
-    <ion-segment-button value="Admin">
-      Admins
-    </ion-segment-button>
+
   </ion-segment>
   <ion-list *ngIf="userTypeList=='Mozo' && restoType!='onlyTa'">
     <div *ngFor="let waiter of waiters">
@@ -70,24 +68,6 @@
           <ion-label>Editar</ion-label>
         </ion-chip>
         <ion-chip outline class="btn" color="primary" item-end (click)="delete(casheer)">
-          <ion-label>Eliminar</ion-label>
-        </ion-chip>
-      </ion-item>
-    </div>
-  </ion-list>
-  <ion-list *ngIf="userTypeList=='Admin'">
-    <div *ngFor="let admin of admins">
-      <ion-item>
-        <ion-thumbnail item-start>
-          <img src="{{admin.photoUrl}}" style="border-radius: 15%">
-        </ion-thumbnail>
-        <ion-label>
-          <h2 style="margin:2% 0"><b>{{ admin.name }}</b></h2>
-        </ion-label>
-        <ion-chip outline class="btn" color="secondary" item-end (click)="edit(admin)">
-          <ion-label>Editar</ion-label>
-        </ion-chip>
-        <ion-chip outline class="btn" color="primary" item-end (click)="delete(admin)">
           <ion-label>Eliminar</ion-label>
         </ion-chip>
       </ion-item>

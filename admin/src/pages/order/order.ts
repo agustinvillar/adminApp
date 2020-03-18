@@ -57,7 +57,7 @@ export class OrderPage {
   pinMenu: boolean;
   subscription: Subscription;
   store: Store;
-  orderPageFormat: Enums.orderPageFormat;
+  typeOfRestaurant: Enums.typeOfRestaurant;
   col1Height: any;
   col2Height: any;
   col3Height: any;
@@ -70,7 +70,7 @@ export class OrderPage {
     public menu: MenuController, public userProvider: UserProvider,
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
     public commonProvider: CommonCodeProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider) {
-    this.orderPageFormat = this.navParams.get('restoTypeFormat');
+    this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
@@ -88,39 +88,42 @@ export class OrderPage {
     this.filteredOrderListCanc = new Array<Order>();
     this.filteredOrderListAcept = new Array<Order>();
     this.filteredOrderListCancTA = new Array<Order>();
+    this.emptyPrep = this.filteredOrderListPrep.length == 0;
+    this.emptyServe = this.filteredOrderListServ.length == 0;
+    this.emptyCanc = this.filteredOrderListCanc.length == 0;
+    this.emptyPron = this.filteredOrderListPron.length == 0;
+    this.emptyAcept = this.filteredOrderListAcept.length == 0;
+    this.emptyCancTA = this.filteredOrderListCancTA.length == 0;
     this.order = this.navParams.get('order');
 
-
-    this.closed = false;
-    if (this.order) {
-      this.viewOrder(this.order);
-    }
-    this.prepareFormat();
     this.orderProvider.ordersSubject.subscribe(res => {
       this.orders = res;
-      this.emptyPrep = this.filteredOrderListPrep.length == 0;
+      this.prepareFormat();
       if (this.orders) {
         this.segmentChanged();
       }
     });
+    this.closed = false;
+    if (this.order) {
+      this.viewOrder(this.order);
+    }
     this.init();
   }
 
   prepareFormat() {
-    switch (this.orderPageFormat) {
-      case Enums.orderPageFormat.all:
-        this.taChange = false;
-        this.orderType = Enums.orderType.Mesa;
-        break;
-      case Enums.orderPageFormat.allButTa:
-        this.taChange = false;
-        this.orderType = Enums.orderType.Mesa;
-        break;
-      case Enums.orderPageFormat.onlyTa:
+    switch (this.typeOfRestaurant) {
+      case Enums.typeOfRestaurant.onlyTa:
         this.taChange = true;
+        this.generateSortedOrderListsTakeAway();
         this.orderType = Enums.orderType.TakeAway;
+        this.segmentChanged();
         break;
       default:
+        this.generateSortedOrderListsResto();
+        this.taChange = false;
+        this.orderType = Enums.orderType.Mesa;
+        this.segmentChanged();
+        break;
     }
   }
 
@@ -130,19 +133,13 @@ export class OrderPage {
     }
     this.subscription = null;
   }
+
   init() {
     let noti = this.notificationBadgesProvider.getNotificationBadges();
     this.badgeBook = noti.orderBook;
     this.badgeTa = noti.orderTa;
     this.badgeTo = noti.orderTo;
 
-    this.generateSortedOrderListsResto();
-    this.emptyPrep = this.filteredOrderListPrep.length == 0;
-    this.emptyServe = this.filteredOrderListServ.length == 0;
-    this.emptyCanc = this.filteredOrderListCanc.length == 0;
-    this.emptyPron = this.filteredOrderListPron.length == 0;
-    this.emptyAcept = this.filteredOrderListAcept.length == 0;
-    this.emptyCancTA = this.filteredOrderListCancTA.length == 0;
     let loader = null;
     this.subscription = null;
     this.subscription = this.dragulaService.dropModel().subscribe((value) => {
@@ -357,17 +354,17 @@ export class OrderPage {
 
   resetBadge() {
     switch (this.orderType) {
-      case "Mesas": {
+      case Enums.orderType.Mesa: {
         this.notificationBadgesProvider.resetBadge('orderTo');
         this.badgeTo = 0;
         break;
       }
-      case "Take Away": {
+      case Enums.orderType.TakeAway: {
         this.notificationBadgesProvider.resetBadge('orderTa');
         this.badgeTa = 0;
         break;
       }
-      case "Reservas": {
+      case Enums.orderType.Reserva: {
         this.notificationBadgesProvider.resetBadge('orderBook');
         this.badgeBook = 0;
         break;
@@ -378,17 +375,17 @@ export class OrderPage {
   segmentChanged() {
     this.orders = this.orderProvider.getOrdersMemory();
     if (this.orders) {
-      if (this.orderType == "Mesas") {
+      if (this.orderType == Enums.orderType.Mesa) {
         this.taChange = false;
         this.generateSortedOrderListsResto();
       }
 
-      if (this.orderType == "Take Away") {
+      if (this.orderType == Enums.orderType.TakeAway) {
         this.taChange = true;
         this.generateSortedOrderListsTakeAway();
       }
 
-      if (this.orderType == "Reservas") {
+      if (this.orderType == Enums.orderType.Reserva) {
         this.taChange = false;
         this.generateSortedOrderListsBookings();
       }
@@ -402,7 +399,7 @@ export class OrderPage {
 
   }
 
-  ngAfterViewChecked(){
+  ngAfterViewChecked() {
     this.checkHeights();
   }
 
@@ -410,19 +407,19 @@ export class OrderPage {
     this.checkHeights();
   }
 
-  checkHeights(){
+  checkHeights() {
     document.documentElement.style
-    .setProperty('--height1', 0 + 'px');
+      .setProperty('--height1', 0 + 'px');
     document.documentElement.style
-    .setProperty('--height2', 0 + 'px');
+      .setProperty('--height2', 0 + 'px');
     document.documentElement.style
-    .setProperty('--height3', 0 + 'px');
+      .setProperty('--height3', 0 + 'px');
     document.documentElement.style
-    .setProperty('--height4', 0 + 'px');
+      .setProperty('--height4', 0 + 'px');
     document.documentElement.style
-    .setProperty('--height5', 0 + 'px');
+      .setProperty('--height5', 0 + 'px');
     document.documentElement.style
-    .setProperty('--height6', 0 + 'px');
+      .setProperty('--height6', 0 + 'px');
 
     let element = document.getElementById("orderColumnNone");
 
@@ -438,56 +435,56 @@ export class OrderPage {
       this.col3Height = Number(window.getComputedStyle(element3).height.split('px')[0]);
       this.col4Height = Number(window.getComputedStyle(element4).height.split('px')[0]);
       let max = this.col1Height;
-      if(this.col2Height>max){
+      if (this.col2Height > max) {
         max = this.col2Height;
       }
-      if(this.col3Height>max){
+      if (this.col3Height > max) {
         max = this.col3Height;
       }
-      if(this.col4Height>max){
+      if (this.col4Height > max) {
         max = this.col4Height;
       }
-      let res:any = 0;
-      if(max<=25){
+      let res: any = 0;
+      if (max <= 25) {
         res = '100vh';
         document.documentElement.style
-        .setProperty('--height1', res);
+          .setProperty('--height1', res);
         document.documentElement.style
-        .setProperty('--height2', res);
+          .setProperty('--height2', res);
         document.documentElement.style
-        .setProperty('--height3', res);
+          .setProperty('--height3', res);
         document.documentElement.style
-        .setProperty('--height4', res);
+          .setProperty('--height4', res);
         document.documentElement.style
-        .setProperty('--height5', res);
+          .setProperty('--height5', res);
         document.documentElement.style
-        .setProperty('--height6', res);
-      }else{
-        if(this.col2Height!=max){
-          res = Number(max-this.col2Height) + 'px';
+          .setProperty('--height6', res);
+      } else {
+        if (this.col2Height != max) {
+          res = Number(max - this.col2Height) + 'px';
         }
         document.documentElement.style
-        .setProperty('--height1', res);
+          .setProperty('--height1', res);
         document.documentElement.style
-        .setProperty('--height2', res);
+          .setProperty('--height2', res);
         res = 0;
-        if(this.col3Height!=max){
-          res =  Number(max-this.col3Height) + 'px';;
+        if (this.col3Height != max) {
+          res = Number(max - this.col3Height) + 'px';;
         }
         document.documentElement.style
-        .setProperty('--height3', res);
+          .setProperty('--height3', res);
         document.documentElement.style
-        .setProperty('--height4', res);
+          .setProperty('--height4', res);
         res = 0;
-        if(this.col4Height!=max){
-          res = Number(max-this.col4Height) + 'px';
+        if (this.col4Height != max) {
+          res = Number(max - this.col4Height) + 'px';
         }
         document.documentElement.style
-        .setProperty('--height5', res);
+          .setProperty('--height5', res);
         document.documentElement.style
-        .setProperty('--height6', res);
+          .setProperty('--height6', res);
       }
-     
+
     }
   }
   generateSortedOrderListsTakeAway() {
@@ -511,9 +508,8 @@ export class OrderPage {
       return (order.status == Enums.orderStatus.Cancelado && order.orderType == Enums.orderType.TakeAway);
     });
     this.orderByTakeAwayHour(this.filteredOrderListCancTA);
-
-
   }
+
   generateSortedOrderListsResto() {
     this.filteredOrderListPend = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Pendiente && order.orderType == Enums.orderType.Mesa);

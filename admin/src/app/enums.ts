@@ -48,7 +48,7 @@ export enum integrSoftware{
     none = ""
 }
 
-export enum orderPageFormat{
+export enum typeOfRestaurant{
     all = 'all',
     onlyTa = 'onlyTa',
     allButTa = 'allButTa',

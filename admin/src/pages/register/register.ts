@@ -36,13 +36,13 @@ export class RegisterPage {
   userToEdit: User;
   registerForm: FormGroup;
   pinMenu: boolean;
-  restoType: Enums.orderPageFormat;
+  restoType: Enums.typeOfRestaurant;
 
   constructor(public nav: NavController, public userProvider: UserProvider,
     public loadingProvider: LoadingProvider, public navParams: NavParams, public storeProvider: StoreProvider,
     public settingsProvider: SettingProvider, public formBuilder: FormBuilder, public events: Events, public logProvider: LogProvider,
     public generalProvider: GeneralProvider) {
-    this.restoType = this.navParams.get('restoType');
+    this.restoType = this.userProvider.getTypeOfRestaurant();
     this.store = storeProvider.getCurrent()
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -66,21 +66,19 @@ export class RegisterPage {
     }
     if (this.userType) {
       this.store = this.storeProvider.getCurrent();
-      this.settingsProvider.getUserTypes().take(1).subscribe(res => {
-        this.userTypes = res.types;
-        if (this.restoType && this.restoType == Enums.orderPageFormat.onlyTa) {
+      this.userTypes = [Enums.userType.waiter,Enums.userType.cahseer];
+        if (this.restoType && this.restoType == Enums.typeOfRestaurant.onlyTa) {
           this.userTypes = this.userTypes.filter(o => {
             return o != Enums.userType.waiter;
           });
         }
         if (this.userToEdit) {
           this.selectedUserType = this.userToEdit.userType;
-        } else if (this.restoType != Enums.orderPageFormat.onlyTa) {
+        } else if (this.restoType != Enums.typeOfRestaurant.onlyTa) {
           this.selectedUserType = Enums.userType.waiter;
         } else {
           this.selectedUserType = Enums.userType.cahseer;
         }
-      });
     }
     if (this.userToEdit) {
       this.registerForm = formBuilder.group({
