@@ -316,6 +316,7 @@ export class ItemDetailPage {
     } catch (error) {
       this.loader.dismiss();
       this.showErrorMsg(error);
+      return;
     }
   }
 

@@ -105,6 +105,7 @@ export class CategoryDetailPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
+      return;
     }
     this.storeProvider.setCurrent(this.store);
     this.storeProvider.updateCategoryStore(this.store.id, this.categoryStore).then(() => {
