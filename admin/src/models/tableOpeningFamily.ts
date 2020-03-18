@@ -27,4 +27,5 @@ export class TableOpeningFamily {
     confirmationCash?:boolean;
     confirmationReceipt?:boolean;
     receiptNumber?:string;
+    selectedByWaiter?: boolean;
 }
