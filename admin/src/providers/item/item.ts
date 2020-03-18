@@ -24,8 +24,6 @@ export class ItemProvider {
     stock: null,
     thumbnail: DEFAULT_ITEM_THUMB,
     images: [],
-    variations: [],
-    sizes: [],
     promotions: [],
     isActive: true
   };
@@ -45,17 +43,17 @@ export class ItemProvider {
       return actions.map(a => {
         const data = a.payload.doc.data() as Item;
         const id = a.payload.doc.id;
-        return {id, ...data};
+        return { id, ...data };
       });
     });
   }
 
-  getItemById(id, it: Item){
+  getItemById(id, it: Item) {
     let item;
-      const db = firebase.firestore();
-      const collection = db.collection('orders');
-      let query = collection.where('id', '==', id);
-      return new Promise((resolve, reject) => {
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('id', '==', id);
+    return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
           item = doc.data();
@@ -80,13 +78,13 @@ export class ItemProvider {
     return this.afs.doc('items/' + id).update(item);
   }
 
-  updateWithoutTime(id, item:Item){
+  updateWithoutTime(id, item: Item) {
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
     return this.afs.doc('items/' + id).update(item);
   }
 
-  updateCategory(id, item:Item){
+  updateCategory(id, item: Item) {
     return this.afs.doc('items/' + id).update(item);
   }
 
@@ -111,40 +109,58 @@ export class ItemProvider {
   }
 
   removeByCategory(catId, storeId) {
-    this.findByCategory(catId,storeId).take(1).subscribe(items => {
+    this.findByCategory(catId, storeId).take(1).subscribe(items => {
       items.forEach(item => {
         this.remove(item.id);
       })
     });
   }
 
-  findByCategory(catId,storeId) {
+  findByCategory(catId, storeId) {
     return this.afs.collection<Item>('items', ref => ref.where('categoryId', '==', catId)
       .where('storeId', '==', storeId))
       .snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as Item;
-        const id = a.payload.doc.id;
-        return {id, ...data};
+        return actions.map(a => {
+          const data = a.payload.doc.data() as Item;
+          const id = a.payload.doc.id;
+          return { id, ...data };
+        });
+      });
+  }
+
+  findByCategoryOnce(catId, storeId) {
+    let items = [];
+    const db = firebase.firestore();
+    const collection = db.collection('items');
+    let query = collection.where('categoryId', '==', catId)
+      .where('storeId', '==', storeId)
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          let item = doc.data();
+          item.id = doc.id;
+          items.push(item);
+        });
+        resolve(items);
       });
     });
   }
 
-  findByCustomCategory(catId,storeId) {
-    return this.afs.collection<Item>('items', ref => 
+  findByCustomCategory(catId, storeId) {
+    return this.afs.collection<Item>('items', ref =>
       ref.where('categoryId', '==', catId)
-      .where('customCategory', '==', true)
-      .where('storeId', '==', storeId))
+        .where('customCategory', '==', true)
+        .where('storeId', '==', storeId))
       .snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as Item;
-        const id = a.payload.doc.id;
-        return {id, ...data};
+        return actions.map(a => {
+          const data = a.payload.doc.data() as Item;
+          const id = a.payload.doc.id;
+          return { id, ...data };
+        });
       });
-    });
   }
 
-  createNewDefaultItem(){
+  createNewDefaultItem() {
     let defaultItem: Item = {
       storeId: '',
       categoryId: '',
@@ -155,9 +171,8 @@ export class ItemProvider {
       stock: null,
       thumbnail: DEFAULT_ITEM_THUMB,
       images: [],
-      variations: [],
-      sizes: [],
       promotions: [],
+      options:[],
       isActive: true
     };
     return defaultItem;
@@ -166,15 +181,6 @@ export class ItemProvider {
   convertPrice(item: Item) {
     var i;
     item.price *= 1;
-
-    for (i = 0; i < item.variations.length; i++) {
-      item.variations[i].price *= 1;
-    }
-
-    for (i = 0; i < item.sizes.length; i++) {
-      item.sizes[i].price *= 1;
-    }
-
     return item;
   }
 }

@@ -1,6 +1,6 @@
 import { CategoriesPage } from './../categories/categories';
 import { Component } from '@angular/core';
-import { NavController, NavParams, ActionSheetController, Events } from 'ionic-angular';
+import { NavController, NavParams, ActionSheetController, Events, PopoverController } from 'ionic-angular';
 import { ItemDetailPage } from "../item-detail/item-detail";
 import * as firebase from 'firebase';
 import { ItemProvider } from "../../providers/item/item";
@@ -13,6 +13,8 @@ import { Promotion } from '../../models/promotion';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
+import { Subscription } from 'rxjs';
+import { ItemPopOverPage } from '../item-pop-over/item-pop-over';
 
 @Component({
   selector: 'page-category-detail',
@@ -35,12 +37,13 @@ export class CategoryDetailPage {
   categoryStore: CategoryStore;
   allBadges: any;
   pinMenu: boolean;
+  subjectSubscription: Subscription;
 
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
     public itemProvider: ItemProvider,
     public storeProvider: StoreProvider, public events: Events,
-    public userProvider: UserProvider) {
+    public userProvider: UserProvider, public popoverCtrl: PopoverController) {
       this.events.subscribe('badges', (allbadges)=>{
         this.allBadges = allbadges;
       });
@@ -49,7 +52,6 @@ export class CategoryDetailPage {
       this.pinMenu = value;
     });
     this.store = this.storeProvider.getCurrent();
-    // set current editing category
     if (navParams.get('category')) {
       this.isEditing = true;
       this.categoryStore = navParams.get('category');
@@ -63,6 +65,27 @@ export class CategoryDetailPage {
       this.category = this.defaultCategory;
       this.category.storeId = this.store.id;
     }
+
+    this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res =>{
+      let categories = storeProvider.getCategories();
+      let exists = categories.filter(cat =>{
+        return cat.categoryId == this.categoryStore.categoryId;
+      })
+      if(exists.length==0){
+        Swal({
+          title: 'La categoria fue eliminada',
+          text: 'Otro usuario ha borrado la categoria',
+          type: 'info',
+          showConfirmButton: true,
+          onClose: () => {
+            this.nav.pop();
+          }
+        })
+      }
+    });
+ 
+    // set current editing category
+   
   }
 
   // handle form submit
@@ -82,15 +105,10 @@ export class CategoryDetailPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
+      return;
     }
-
-    this.store.categoryStore = this.store.categoryStore.filter(cat => {
-      return this.categoryStore.categoryId != cat.categoryId;
-    })
-
-    this.store.categoryStore.push(this.categoryStore);
     this.storeProvider.setCurrent(this.store);
-    this.storeProvider.update(this.store).then(() => {
+    this.storeProvider.updateCategoryStore(this.store.id, this.categoryStore).then(() => {
       this.nav.push(CategoriesPage);
     });
   }
@@ -107,7 +125,7 @@ export class CategoryDetailPage {
 
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
-      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
+      let path = '/images/' + new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.category.thumbnail = snapshot.downloadURL;
@@ -125,13 +143,17 @@ export class CategoryDetailPage {
     this.nav.push(ItemDetailPage, { item: item });
   }
 
+  ionViewWillLeave(){
+    this.subjectSubscription.unsubscribe();
+  }
+
   // show options
   showOptions(item) {
     let actionSheet = this.actionSheetCtrl.create({
       title: 'Action',
       buttons: [
         {
-          text: 'Delete',
+          text: 'Eliminar',
           role: 'destructive',
           handler: () => {
             // remove item
@@ -142,10 +164,9 @@ export class CategoryDetailPage {
             }
           }
         }, {
-          text: 'Cancel',
+          text: 'Cancelar',
           role: 'cancel',
           handler: () => {
-            console.log('Cancel clicked');
           }
         }
       ]
@@ -191,5 +212,11 @@ export class CategoryDetailPage {
       //Pass all validations
       promo.name = promo.name.trim();
     }
+  }
+  presentPopover(myEvent, item) {
+    let popover = this.popoverCtrl.create(ItemPopOverPage, { item:item});
+    popover.present({
+      ev: myEvent,
+    })
   }
 }
