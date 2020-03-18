@@ -64,7 +64,7 @@ export class RegisterPage {
     }
     if (this.userType) {
       this.store = this.storeProvider.getCurrent();
-      this.userTypes = ['Mozo','Cajero'];
+      this.userTypes = [Enums.userType.waiter,Enums.userType.cahseer];
       if (this.userToEdit) {
         this.selectedUserType = this.userToEdit.type;
       } else {
