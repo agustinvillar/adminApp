@@ -64,14 +64,12 @@ export class RegisterPage {
     }
     if (this.userType) {
       this.store = this.storeProvider.getCurrent();
-      this.settingsProvider.getUserTypes().take(1).subscribe(res => {
-        this.userTypes = res.types;
-        if (this.userToEdit) {
-          this.selectedUserType = this.userToEdit.type;
-        } else {
-          this.selectedUserType = Enums.userType.waiter;
-        }
-      });
+      this.userTypes = [Enums.userType.waiter,Enums.userType.cahseer];
+      if (this.userToEdit) {
+        this.selectedUserType = this.userToEdit.type;
+      } else {
+        this.selectedUserType = Enums.userType.waiter;
+      }
     }
     if (this.userToEdit) {
       this.registerForm = formBuilder.group({
