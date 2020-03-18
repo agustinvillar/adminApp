@@ -233,10 +233,7 @@ export class RegisterPage {
     }
     if (this.register()) {
       this.loadingProvider.present('Cargando...');
-      if (!this.currentUser.testingUser) {
-        this.currentUser.testingUser = false;
-      }
-      this.userProvider.registerUser(this.storeName, this.email, this.password, this.store, this.photo, this.selectedUserType, this.currentUser.testingUser).then(a => {
+      this.userProvider.registerUser(this.storeName, this.email, this.password, this.store, this.photo, this.selectedUserType).then(a => {
         this.loadingProvider.dismiss();
         this.nav.setRoot(HomePage);
       }, error => {
@@ -275,10 +272,7 @@ export class RegisterPage {
     }
     if (this.register()) {
       this.loadingProvider.present('Cargando...');
-      if (!this.currentUser.testingUser) {
-        this.currentUser.testingUser = false;
-      }
-      this.userProvider.registerUser(this.storeName, this.email, this.password, this.store, this.photo, this.selectedUserType, this.currentUser.testingUser).then(a => {
+      this.userProvider.registerUser(this.storeName, this.email, this.password, this.store, this.photo, this.selectedUserType).then(a => {
         this.loadingProvider.dismiss();
         this.nav.setRoot(WaitersPage);
       }).catch(e => {

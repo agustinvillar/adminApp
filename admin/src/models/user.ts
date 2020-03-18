@@ -13,7 +13,6 @@ export class User {
   chosenSound?:string;
   activeSound?:boolean;
   pinMenu?:boolean;
-  testingUser?:boolean;
   
   constructor() {
   }

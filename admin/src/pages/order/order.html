@@ -63,16 +63,16 @@
     </ion-badge>
   </div>
   <br>
-  <ion-grid>
-    <ion-row>
-      <ion-col [style.max-width]="'25%'">
+    <div>
+      <div id="orderColumnNone" class="orderColumn">
         <div>
           <ion-list id="Pend" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListPend">
             <ion-card *ngFor="let order of filteredOrderListPend" (click)="viewOrder(order)">
               <div class="cardDiv">
                 <div class="padding-xs">
                   <h4 ion-text color="primary">#{{ order.orderNumber }}</h4>
-                  <h4 *ngIf="order.orderType!='TakeAway'" ion-text color="dark" style="float:left;font-size: 1em;font-weight: bold;">Mesa:
+                  <h4 *ngIf="order.orderType!='TakeAway'" ion-text color="dark"
+                    style="float:left;font-size: 1em;font-weight: bold;">Mesa:
                     {{ order.address }}</h4>
                   <h4 ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
                   <ion-item *ngFor="let item of order.items">
@@ -82,13 +82,11 @@
                         x {{ item.quantity }}</span>
                       <div class="clear"></div>
                     </div>
-                    <div class="text-sm" padding-left *ngIf="item.size">
-                      {{ item.size.name }}
-                    </div>
                     <div padding-left>
-                      <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
-                        <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-                        <span ion-text color="light-dark">{{ variation.name }}</span>
+                      <span class="text-sm" *ngFor="let option of item.options, let i = index">
+                        <span class="text-sm" *ngFor="let opt of option.options, let j = index">
+                          <span ion-text color="light-dark">{{ opt.name }}</span>
+                        </span>
                       </span>
                     </div>
                   </ion-item>
@@ -111,14 +109,11 @@
 
           </ion-list>
         </div>
-      </ion-col>
-      <ion-col [style.max-width]="'25%'">
+      </div>
+      <div id="orderColumnNtwo" class="orderColumn">
         <div *ngIf="taChange == false">
           <ion-list id="Prep" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListPrep">
-            <ion-card *ngIf="emptyPrep">
-              <ion-label style="color:darkslategrey; text-align: center">Arrastre pedidos aquí!</ion-label>
 
-            </ion-card>
             <ion-card *ngFor="let order of filteredOrderListPrep" (click)="viewOrder(order)">
               <div class="cardDiv">
                 <div class="padding-xs">
@@ -134,13 +129,11 @@
                         x {{ item.quantity }}</span>
                       <div class="clear"></div>
                     </div>
-                    <div class="text-sm" padding-left *ngIf="item.size">
-                      {{ item.size.name }}
-                    </div>
                     <div padding-left>
-                      <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
-                        <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-                        <span ion-text color="light-dark">{{ variation.name }}</span>
+                      <span class="text-sm" *ngFor="let option of item.options, let i = index">
+                        <span class="text-sm" *ngFor="let opt of option.options, let j = index">
+                          <span ion-text color="light-dark">{{ opt.name }}</span>
+                        </span>
                       </span>
                     </div>
                   </ion-item>
@@ -160,13 +153,13 @@
                 </div>
               </div>
             </ion-card>
+            <ion-card id="dragTemplate1">
+              <ion-label style="color:darkslategrey; text-align: center;"> </ion-label>
+            </ion-card>
           </ion-list>
         </div>
         <div *ngIf="taChange">
           <ion-list id="Acept" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListAcept">
-            <ion-card *ngIf="emptyAcept">
-              <ion-label style="color:darkslategrey; text-align: center">Arrastre pedidos aquí!</ion-label>
-            </ion-card>
             <ion-card *ngFor="let order of filteredOrderListAcept" (click)="viewOrder(order)">
               <div class="cardDiv">
                 <div class="padding-xs">
@@ -182,13 +175,11 @@
                         x {{ item.quantity }}</span>
                       <div class="clear"></div>
                     </div>
-                    <div class="text-sm" padding-left *ngIf="item.size">
-                      {{ item.size.name }}
-                    </div>
                     <div padding-left>
-                      <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
-                        <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-                        <span ion-text color="light-dark">{{ variation.name }}</span>
+                      <span class="text-sm" *ngFor="let option of item.options, let i = index">
+                        <span class="text-sm" *ngFor="let opt of option.options, let j = index">
+                          <span ion-text color="light-dark">{{ opt.name }}</span>
+                        </span>
                       </span>
                     </div>
                   </ion-item>
@@ -208,15 +199,15 @@
                 </div>
               </div>
             </ion-card>
+            <ion-card id="dragTemplate2">
+              <ion-label style="color:darkslategrey; text-align: center;"></ion-label>
+            </ion-card>
           </ion-list>
         </div>
-      </ion-col>
-      <ion-col [style.max-width]="'25%'">
+      </div>
+      <div id="orderColumnNthree" class="orderColumn">
         <div *ngIf="taChange == false">
           <ion-list id="Serv" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListServ">
-            <ion-card *ngIf="emptyServe">
-              <ion-label style="color:darkslategrey; text-align: center">Arrastre pedidos aquí!</ion-label>
-            </ion-card>
             <ion-card *ngFor="let order of filteredOrderListServ" (click)="viewOrder(order)">
               <div class="cardDiv">
                 <div class="padding-xs">
@@ -236,9 +227,10 @@
                       {{ item.size.name }}
                     </div>
                     <div padding-left>
-                      <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
-                        <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-                        <span ion-text color="light-dark">{{ variation.name }}</span>
+                      <span class="text-sm" *ngFor="let option of item.options, let i = index">
+                        <span class="text-sm" *ngFor="let opt of option.options, let j = index">
+                          <span ion-text color="light-dark">{{ opt.name }}</span>
+                        </span>
                       </span>
                     </div>
                   </ion-item>
@@ -258,13 +250,13 @@
                 </div>
               </div>
             </ion-card>
+            <ion-card id="dragTemplate3">
+              <ion-label style="color:darkslategrey; text-align: center;"></ion-label>
+            </ion-card>
           </ion-list>
         </div>
         <div *ngIf="taChange">
           <ion-list id="Pron" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListPron">
-            <ion-card *ngIf="emptyPron">
-              <ion-label style="color:darkslategrey; text-align: center">Arrastre pedidos aquí!</ion-label>
-            </ion-card>
             <ion-card *ngFor="let order of filteredOrderListPron" (click)="viewOrder(order)">
               <div class="cardDiv">
                 <div class="padding-xs">
@@ -280,13 +272,11 @@
                         x {{ item.quantity }}</span>
                       <div class="clear"></div>
                     </div>
-                    <div class="text-sm" padding-left *ngIf="item.size">
-                      {{ item.size.name }}
-                    </div>
                     <div padding-left>
-                      <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
-                        <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-                        <span ion-text color="light-dark">{{ variation.name }}</span>
+                      <span class="text-sm" *ngFor="let option of item.options, let i = index">
+                        <span class="text-sm" *ngFor="let opt of option.options, let j = index">
+                          <span ion-text color="light-dark">{{ opt.name }}</span>
+                        </span>
                       </span>
                     </div>
                   </ion-item>
@@ -306,16 +296,15 @@
                 </div>
               </div>
             </ion-card>
+            <ion-card id="dragTemplate4">
+              <ion-label style="color:darkslategrey; text-align: center;"></ion-label>
+            </ion-card>
           </ion-list>
         </div>
-      </ion-col>
-      <ion-col [style.max-width]="'25%'">
+      </div>
+      <div id="orderColumnNfour" class="orderColumn">
         <div *ngIf="taChange == false">
           <ion-list id="Canc" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListCanc">
-            <ion-card *ngIf="emptyCanc">
-              <ion-label style="color:darkslategrey; text-align: center">Arrastre pedidos aquí!</ion-label>
-
-            </ion-card>
             <ion-card *ngFor="let order of filteredOrderListCanc" (click)="viewOrder(order)">
               <div class="cardDiv">
                 <div class="padding-xs">
@@ -336,9 +325,10 @@
                       {{ item.size.name }}
                     </div>
                     <div padding-left>
-                      <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
-                        <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-                        <span ion-text color="light-dark">{{ variation.name }}</span>
+                      <span class="text-sm" *ngFor="let option of item.options, let i = index">
+                        <span class="text-sm" *ngFor="let opt of option.options, let j = index">
+                          <span ion-text color="light-dark">{{ opt.name }}</span>
+                        </span>
                       </span>
                     </div>
                   </ion-item>
@@ -358,15 +348,14 @@
                 </div>
               </div>
             </ion-card>
+            <ion-card id="dragTemplate5">
+              <ion-label style="color:darkslategrey; text-align: center;"></ion-label>
+            </ion-card>
           </ion-list>
         </div>
         <div *ngIf="taChange">
           <div>
             <ion-list id="CancTA" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListCancTA">
-              <ion-card *ngIf="emptyCancTA">
-                <ion-label style="color:darkslategrey; text-align: center">Arrastre pedidos aquí!</ion-label>
-
-              </ion-card>
               <ion-card *ngFor="let order of filteredOrderListCancTA" (click)="viewOrder(order)">
                 <div class="cardDiv">
                   <div class="padding-xs">
@@ -383,13 +372,11 @@
                           x {{ item.quantity }}</span>
                         <div class="clear"></div>
                       </div>
-                      <div class="text-sm" padding-left *ngIf="item.size">
-                        {{ item.size.name }}
-                      </div>
                       <div padding-left>
-                        <span class="text-sm" *ngFor="let variation of item.variations, let i = index">
-                          <span ion-text color="light-dark" *ngIf="i > 0">,</span>
-                          <span ion-text color="light-dark">{{ variation.name }}</span>
+                        <span class="text-sm" *ngFor="let option of item.options, let i = index">
+                          <span class="text-sm" *ngFor="let opt of option.options, let j = index">
+                            <span ion-text color="light-dark">{{ opt.name }}</span>
+                          </span>
                         </span>
                       </div>
                     </ion-item>
@@ -409,9 +396,11 @@
                   </div>
                 </div>
               </ion-card>
+              <ion-card id="dragTemplate6">
+                <ion-label style="color:darkslategrey; text-align: center;"></ion-label>
+              </ion-card>
             </ion-list>
           </div>
         </div>
-      </ion-col>
-    </ion-row>
-  </ion-grid>
+      </div>
+    </div>

@@ -85,7 +85,6 @@ export class SearchPage {
         if (this.hour) {
           if (!this.dateFrom || !this.dateTo || this.fromHour == undefined || this.toHour == undefined)
             throw "Debe selecionar una fecha y hora";
-
           this.dateFrom.setHours(this.fromHour, 0, 0, 0);
           this.dateTo.setHours(this.toHour, 0, 0, 0);
         }
@@ -144,7 +143,7 @@ export class SearchPage {
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
-      this.alert(error);
+      this.alert(error.error);
       this.waiting = false;
     }
   }

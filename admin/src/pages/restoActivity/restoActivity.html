@@ -395,7 +395,7 @@
           Mozo</button>
         <button *ngIf="!selectedMovement.closed && user && user.type == 'Mozo' && selectedMovement.mozo == null"
           ion-button block outline color="primary" (click)="takeTable()">Tomar mesa</button>
-        <button *ngIf="!selectedMovement.closed && user && user.type != 'Mozo'" ion-button block outline color="primary"
+        <button *ngIf="!selectedMovement.closed && waiters && waiters.length>0 && user && user.type != 'Mozo'" ion-button block outline color="primary"
           (click)="assignTable()">Asignar mesa a</button>
         <div [hidden]="true">
           <ion-select class="pull-right text-1xPrimary" [(ngModel)]="selectedWaiter" multiple="false" okText="Ok"

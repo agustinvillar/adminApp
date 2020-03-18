@@ -80,22 +80,11 @@ export class UserProvider {
           observer.next();
         }).catch(e => {
           this.storage.remove('token');
-          const error: ErrorLog = {
-            error: JSON.stringify(e),
-            userId: this.user.email,
-            page: "UserProvider",
-            function: "login L72",
-            module: "adminApp"
-          }
-          this.logProvider.addError(error);
-          this.logProvider.logErrors(error);
-          this.logProvider.sendErrorViaEmail(error);
-          observer.error(error);
         });
       }).catch(error => {
         swal({
           type: 'error',
-          html: '<p>El usuario no es correcto</p>',
+          html: '<p>El usuario o la contraseña ingresados no son correctos</p>',
           showConfirmButton: true,
           title: 'Login Incorrecto'
         });
@@ -121,7 +110,7 @@ export class UserProvider {
 
   // register user
 
-  registerUser(name, email, password, store, photo, type,testing) {
+  registerUser(name, email, password, store, photo, type) {
     if (!photo) { photo = DEFAULT_AVATAR; }
     return new Promise((resolve, reject) => {
       this.secondaryApp.auth().createUserWithEmailAndPassword(email, password).then(authData => {
@@ -132,23 +121,18 @@ export class UserProvider {
           storeId: store.id,
           firstLogin: false,
           isSuperUser: false,
-          testingUser:testing,
           userType: type
         });
         this.registerUserDotNet(name, password, email,type);
         return resolve();
       }).catch(e => {
-        const error: ErrorLog = {
-          error: JSON.stringify(e),
-          userId: this.store.id,
-          page: "UserProvider",
-          function: "registerUser L121",
-          module: "adminApp"
-        }
-        this.logProvider.addError(error);
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
-        return reject(error);
+        swal({
+          type: 'error',
+          html: '<p>El mail ingresado ya está en uso o ha ocurrido un problema en el registro.</p>',
+          showConfirmButton: true,
+          title: 'Registro Incorrecto'
+        });
+        this.loading.dismiss();
       });
     });
   }

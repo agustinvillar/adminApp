@@ -17,6 +17,7 @@ import { DaySchedule } from '../../models/daySchedule';
 import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
 import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
 import { BehaviorSubject } from 'rxjs';
+import { DEFAULT_STORE_LOGO } from '../constants';
 /*
  Generated class for the OrderProvider provider.
 
@@ -60,7 +61,8 @@ export class BookingProvider {
   getAllBooks() {
     return this.bookings;
   }
-  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, time) {
+  
+  add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, time, userName, userPhone, userMail) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let orders = [];
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
@@ -69,18 +71,19 @@ export class BookingProvider {
     return new Promise<any>((resolve, reject) => {
       return this.generalProvider.getServerIncremental().then(incremental => {
         this.generalProvider.getServerTime().then(time => {
-          resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental));
+          resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental, userName, userPhone, userMail));
         });
       });
     });
   }
+  
 
   getBookingById(bookid){
     return this.afs.doc<Bookings>('bookings/' + bookid).valueChanges();
   }
   
 
-  addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval) {
+  addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval, name, phone, mail) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let orders = [];
     let tableNumber = 0;
@@ -92,6 +95,9 @@ export class BookingProvider {
       tableNumber = this.tableBook.numberId;
       tableCapacity = this.tableBook.capacity;
     }
+    if(!store.logoImage){
+      store.logoImage = DEFAULT_STORE_LOGO;
+    }
     return this.afs.collection<Bookings>('bookings').add({
       userId: 'Manual Booking',
       bookingDate: bookingDateHour,
@@ -102,6 +108,9 @@ export class BookingProvider {
       bookingState: status,
       updatedAt: interval,
       createdAt: createdAt,
+      userEmail: mail,
+      userPhone: phone,
+      userName: name,
       manualBooking:true,
       store: {
         id: store.id,
@@ -111,7 +120,7 @@ export class BookingProvider {
         hasAvailability: store.hasAvailability,
         lat: store.lat,
         long: store.long,
-        photo: store.photo,
+        photo: store.logoImage,
         rating: store.rating
       },
       orders: orders

@@ -46,11 +46,11 @@
                   {{ cat.name }}
                 </ion-option>
               </ion-select> -->
-            <ionic-selectable  item-content formControlName="category" [(ngModel)]="item.category" 
-            modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true" 
-            confirmButtonText="OK" [items]="totalCategories" [canSearch]="true" itemTextField="name"
-            itemValueField="id" groupValueField="group" groupTextField="group">
-            </ionic-selectable>
+              <ionic-selectable item-content formControlName="category" [(ngModel)]="item.category"
+                modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true" confirmButtonText="OK"
+                [items]="totalCategories" [canSearch]="true" itemTextField="name" itemValueField="id"
+                groupValueField="group" groupTextField="group">
+              </ionic-selectable>
             </ion-item>
             <ion-item *ngIf="(isEditing || isFromCategoryCreated) && item.category.name == undefined">
               <h2>{{item.category}}</h2>
@@ -74,88 +74,93 @@
             <ion-item>
               <ion-input type="text" formControlName="price" [(ngModel)]="item.price" placeholder="Precio"></ion-input>
             </ion-item>
-            <ion-item *ngIf="store.softIntegrated">
+            <ion-item *ngIf="store.softIntegrated && store.softName && store.softName != none">
               <ion-input type="text" formControlName="softId" [(ngModel)]="item.softId" placeholder="SoftRestaurant ID"></ion-input>
             </ion-item>
           </ion-list>
         </form>
       </ion-col>
     </ion-row>
-
     <ion-row>
       <ion-col col-lg-6 col-12>
-        <ion-list class="list-no-border list-form" *ngIf="item.sizes != null">
-          <ion-list-header>
-            Tamaño
-          </ion-list-header>
-
-          <ion-item *ngFor="let size of item.sizes, let i = index">
-            <ion-grid no-padding>
-              <ion-row>
-                <ion-col col-5>
-                  <ion-item>
-                    <ion-input type="text" [(ngModel)]="size.name" placeholder="Tamaño"></ion-input>
-                  </ion-item>
-                </ion-col>
-                <ion-col col-5>
-                  <ion-item>
-                    <ion-input type="number" [(ngModel)]="size.price" placeholder="Price"></ion-input>
-                  </ion-item>
-                </ion-col>
-                <ion-col col-2>
-                  <button ion-button no-margin color="danger" (click)="removeSize(i)">
-                    <ion-icon name="close" color="white"></ion-icon>
-                  </button>
-                </ion-col>
-              </ion-row>
-            </ion-grid>
-          </ion-item>
-        </ion-list>
-        <button ion-button color="primary" (click)="addSize()">
-          <ion-icon name="add" color="white"></ion-icon>
-        </button>
-      </ion-col>
-
-      <ion-col col-lg-6 col-12>
-        <ion-list class="list-no-border list-form">
+        <ion-list class="list-no-border list-form optionList">
           <ion-list-header>
             Extras
           </ion-list-header>
 
-          <ion-item *ngFor="let variation of item.variations, let i = index">
+          <div class="optionItem" *ngFor="let option of item.options, let i = index">
+
             <ion-grid no-padding>
               <ion-row>
                 <ion-col col-5>
                   <ion-item>
-                    <ion-input type="text" [(ngModel)]="variation.name" placeholder="Nombre"></ion-input>
-                  </ion-item>
-                </ion-col>
-                <ion-col col-5>
-                  <ion-item>
-                    <ion-input type="number" [(ngModel)]="variation.price" placeholder="Precio"></ion-input>
+                    <ion-input type="text" [(ngModel)]="option.title" placeholder="Titulo"></ion-input>
                   </ion-item>
                 </ion-col>
                 <ion-col col-2>
-                  <button ion-button no-margin color="danger" (click)="removeOption(i)">
+                  <button lass="itemButtons" ion-button no-margin color="danger" (click)="removeOption(i)">
                     <ion-icon name="close" color="white"></ion-icon>
                   </button>
                 </ion-col>
               </ion-row>
             </ion-grid>
-          </ion-item>
+            <ion-item>
+              <ion-toggle [(ngModel)]="option.selectMultiple"></ion-toggle>
+              <ion-label *ngIf="option.selectMultiple">Selección múltiple activada</ion-label>
+              <ion-label *ngIf="!option.selectMultiple">Selección múltiple desactivada</ion-label>
+            </ion-item>
+            <ion-item *ngIf="option.selectMultiple">
+              <ion-input type="number" [(ngModel)]="option.selectMinQty"
+                placeholder="Cantidad minima de items seleccionables"></ion-input>
+            </ion-item>
+            <ion-item *ngIf="option.selectMultiple">
+              <ion-input type="number" [(ngModel)]="option.selectMaxQty"
+                placeholder="Cantidad máxima de items seleccionables"></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-toggle [(ngModel)]="option.optionalSelect" ></ion-toggle>
+              <ion-label *ngIf="option.optionalSelect">Opcional activada</ion-label>
+              <ion-label *ngIf="!option.optionalSelect">Opcional desactivada</ion-label>
+            </ion-item>
+            <ion-item *ngFor="let opt of option.options, let j = index">
+              <ion-grid no-padding>
+                <ion-row>
+                  <ion-col col-5>
+                    <ion-item>
+                      <ion-input type="text" [(ngModel)]="opt.name" placeholder="Nombre"></ion-input>
+                    </ion-item>
+                  </ion-col>
+                  <ion-col col-5>
+                    <ion-item *ngIf="option.optionalSelect">
+                      <ion-input type="number" [(ngModel)]="opt.price" placeholder="Precio"></ion-input>
+                    </ion-item>
+                    <ion-item *ngIf="!option.optionalSelect">
+                      <ion-input type="number" [disabled]="true"
+                        placeholder="Precio deshabilitado"></ion-input>
+                    </ion-item>
+                  </ion-col>
+                  <ion-col col-2>
+                    <button ion-button no-margin color="danger" (click)="removeSubOption(i,j)">
+                      <ion-icon name="close" color="white"></ion-icon>
+                    </button>
+                  </ion-col>
+                </ion-row>
+              </ion-grid>
+            </ion-item>
+            <button ion-button no-margin color="primary" (click)="addSubOption(i)">
+              Agregar opcion
+            </button>
+          </div>
         </ion-list>
         <button ion-button no-margin color="primary" (click)="addOption()">
-          <ion-icon name="add" color="white"></ion-icon>
+          Agregar nueva lista de opciones
         </button>
       </ion-col>
-    </ion-row>
-    <ion-row>
       <ion-col col-lg-6 col-12>
         <ion-list class="list-no-border list-form">
           <ion-list-header>
             Promociones
           </ion-list-header>
-
           <ion-item *ngFor="let promotion of item.promotions, let i = index">
             <ion-grid no-padding>
               <ion-row>
