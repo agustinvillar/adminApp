@@ -247,7 +247,7 @@ export class OrderProvider {
         }
       } else if (status == Enums.orderStatus.Servido) {
         title = "Su orden fue servida"
-        text += " fue servida, esperamos que disfrute su comida!";
+        text += " Esperamos que disfrute su comida!";
       }
       return { title: title, text: text };
     }
