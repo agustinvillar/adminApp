@@ -129,7 +129,7 @@ export class UserProvider {
       }).catch(e => {
         swal({
           type: 'error',
-          html: '<p>El mail ingresado ya esta en uso o ha ocurrido un problema en el registro</p>',
+          html: '<p>El mail ingresado ya está en uso o ha ocurrido un problema en el registro.</p>',
           showConfirmButton: true,
           title: 'Registro Incorrecto'
         });
