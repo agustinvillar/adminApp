@@ -21,7 +21,7 @@
 <ion-content padding>
   <div class="orderMenuSticky">
 
-    <ion-segment [(ngModel)]="orderType" (ionChange)="segmentChanged($event); resetBadge()" value="Mesas">
+    <ion-segment [(ngModel)]="orderType" (ionChange)="segmentChanged($event); resetBadge(); checkHeights()" value="Mesas">
       <ion-segment-button value="Mesas">
         Mesas <ion-badge danger item-right *ngIf="badgeTo>0">{{ badgeTo }}</ion-badge>
       </ion-segment-button>

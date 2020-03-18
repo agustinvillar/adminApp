@@ -377,8 +377,11 @@ export class OrderPage {
     this.emptyPron = this.filteredOrderListPron.length == 0;
     this.emptyAcept = this.filteredOrderListAcept.length == 0;
     this.emptyCancTA = this.filteredOrderListCancTA.length == 0;
-    this.checkHeights();
 
+  }
+
+  ngAfterViewChecked(){
+    this.checkHeights();
   }
 
   ionViewDidEnter() {
@@ -422,32 +425,47 @@ export class OrderPage {
       if(this.col4Height>max){
         max = this.col4Height;
       }
-      let res = 0;
-      if(this.col2Height!=max){
-        res = max-this.col2Height;
+      let res:any = 0;
+      if(max<=25){
+        res = '100vh';
+        document.documentElement.style
+        .setProperty('--height1', res);
+        document.documentElement.style
+        .setProperty('--height2', res);
+        document.documentElement.style
+        .setProperty('--height3', res);
+        document.documentElement.style
+        .setProperty('--height4', res);
+        document.documentElement.style
+        .setProperty('--height5', res);
+        document.documentElement.style
+        .setProperty('--height6', res);
+      }else{
+        if(this.col2Height!=max){
+          res = Number(max-this.col2Height) + 'px';
+        }
+        document.documentElement.style
+        .setProperty('--height1', res);
+        document.documentElement.style
+        .setProperty('--height2', res);
+        res = 0;
+        if(this.col3Height!=max){
+          res =  Number(max-this.col3Height) + 'px';;
+        }
+        document.documentElement.style
+        .setProperty('--height3', res);
+        document.documentElement.style
+        .setProperty('--height4', res);
+        res = 0;
+        if(this.col4Height!=max){
+          res = Number(max-this.col4Height) + 'px';
+        }
+        document.documentElement.style
+        .setProperty('--height5', res);
+        document.documentElement.style
+        .setProperty('--height6', res);
       }
-      document.documentElement.style
-      .setProperty('--height1', res + 'px');
-      document.documentElement.style
-      .setProperty('--height2', res + 'px');
-
-      res = 0;
-      if(this.col3Height!=max){
-        res = max-this.col3Height;
-      }
-      document.documentElement.style
-      .setProperty('--height3', res + 'px');
-      document.documentElement.style
-      .setProperty('--height4', res + 'px');
-
-      res = 0;
-      if(this.col4Height!=max){
-        res = max-this.col4Height;
-      }
-      document.documentElement.style
-      .setProperty('--height5', res + 'px');
-      document.documentElement.style
-      .setProperty('--height6', res + 'px');
+     
     }
   }
   generateSortedOrderListsTakeAway() {
