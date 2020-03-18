@@ -14,6 +14,7 @@ import { Subscribable } from 'rxjs/Observable';
 import { Subscription } from 'rxjs';
 import { TableOpening } from '../../models/tableOpening';
 import { OrderProvider } from '../../providers/order/order';
+import { orderStatus } from '../../app/enums';
 
 @Component({
   selector: 'page-modal-family-confirmation',
@@ -30,6 +31,7 @@ export class ModalFamilyConfirmationPage {
   user: User;
   selectedWaiter: any;
   subscription: Subscription;
+  orderTotal: number = 0;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     private storeProvider: StoreProvider, private userProvider: UserProvider,
@@ -38,7 +40,15 @@ export class ModalFamilyConfirmationPage {
     this.tableOpening = navParams.get('tableOpening');
     this.orderProvider.getOrdersForTable(this.tableOpening.id, this.tableOpening).then(res => {
       this.tableOpening = res;
+      for(let order of this.tableOpening.orders){
+        if(order.status != orderStatus.Cancelado){
+          for(let item of order.items){
+            this.orderTotal = this.orderTotal + item.price;
+          }
+        }
+      }
     })
+
     this.table = navParams.get('table');
     this.selectedTable = this.tableOpening.tableNumber;
     this.store = this.storeProvider.getCurrent();

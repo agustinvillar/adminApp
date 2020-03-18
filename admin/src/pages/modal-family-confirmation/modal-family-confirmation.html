@@ -87,16 +87,65 @@
         <h5 class="pull-left">Costo de cubierto</h5>
         <span class="pull-right">${{ tableOpening.culteryPricePerHead}}</span>
       </ion-item>
-    </div>
-    <div *ngIf="tableOpening.propina">
-      <ion-item>
-        <h5 class="pull-left"><strong>Servicio</strong></h5>
-        <span class="pull-right"><strong>${{ tableOpening.propina}}</strong></span>
+      <ion-item *ngIf="tableOpening.confirmationCash">
+        <ion-label style="color: primary;">Confirmar pago en efectivo:</ion-label>
+        <ion-toggle [(ngModel)]="tableOpening.cashPaymentConfirmed"></ion-toggle>
       </ion-item>
-    </div>
+      <div *ngFor="let order of tableOpening.orders">
+        <ion-item (click)="goToOrders(order)" *ngIf="order.status !== 'cancelado'">
+          <div>
+            <span class="pull-left" *ngIf="order.items.length > 0"><span ion-text
+                color="primary">{{ order.items[0].name }} </span>x {{ order.items[0].quantity }} unidades &nbsp;</span>
+            <ion-badge *ngIf="order.status == 'pendiente'" color="pendiente"> {{ order.status.toUpperCase() }}
+            </ion-badge>
+            <ion-badge *ngIf="order.status == 'preparando'" color="preparando"> {{ order.status.toUpperCase() }}
+            </ion-badge>
+            <ion-badge *ngIf="order.status == 'servido'" color="servido"> {{ order.status.toUpperCase() }}</ion-badge>
+            <span class="pull-right" *ngIf="order.items.length > 0">${{ order.items[0].subTotal }}</span>
+            <div class="clear"></div>
+          </div>
+          <div class="text-sm" padding-left *ngIf="order.items[0] != undefined && order.items[0].size != null ">
+            {{ order.items[0].size.name }}
+          </div>
+          <div padding-left *ngIf="order.items.length > 0">
+            <span class="text-sm" *ngFor="let variation of order.items[0].variations, let i = index">
+              <span ion-text color="light-dark" *ngIf="i > 0">,</span>
+              <span ion-text color="light-dark">{{ variation.name }}</span>
+            </span>
+          </div>
+        </ion-item>
+      </div>
+      <div *ngIf="tableOpening.extras && tableOpening.extras.length>0">
+        <ion-item>
+          <div *ngFor="let extra of tableOpening.extras">
+            <span class="pull-left" *ngIf="(extra.price>0)"><span ion-text color="primary">{{ extra.name}}
+              </span></span>
+            <span class="pull-right" *ngIf="(extra.price>0)">$ {{ extra.price}}</span>
+            <div class="clear"></div>
+          </div>
+        </ion-item>
+      </div>
+      <div *ngIf="tableOpening.culteryPricePerHead && tableOpening.culteryPricePerHead>0">
+        <ion-item
+          *ngIf="tableOpening.culteryPricePerHead && tableOpening.culteryPricePerHead>0&&tableOpening.guestQuantity>1">
+          <h5 class="pull-left">Costo de cubierto {{ tableOpening.guestQuantity}} unidades</h5>
+          <span class="pull-right">${{ tableOpening.culteryPricePerHead*tableOpening.guestQuantity}}</span>
+        </ion-item>
+        <ion-item
+          *ngIf="tableOpening.culteryPricePerHead && tableOpening.culteryPricePerHead>0&&tableOpening.guestQuantity==1">
+          <h5 class="pull-left">Costo de cubierto</h5>
+          <span class="pull-right">${{ tableOpening.culteryPricePerHead}}</span>
+        </ion-item>
+      </div>
+      <div *ngIf="tableOpening.propina">
+        <ion-item>
+          <h5 class="pull-left"><strong>Propina</strong></h5>
+          <span class="pull-right"><strong>${{ tableOpening.propina}}</strong></span>
+        </ion-item>
+      </div>
     <ion-item>
       <h5 class="pull-left"><strong>TOTAL</strong></h5>
-      <span class="pull-right"><strong>${{ tableOpening.totalToPay}}</strong></span>
+      <span class="pull-right"><strong>${{ orderTotal }}</strong></span>
     </ion-item>
   </ion-list>
   <button ion-button block outline color="primary" (click)="dismiss()">Confirmar</button>
