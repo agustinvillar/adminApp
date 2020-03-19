@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { interval } from 'rxjs/observable/interval'
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { JsonWebToken } from '../../../models/jwt';
 import { Storage } from '@ionic/storage';
 
@@ -17,8 +17,15 @@ import { Storage } from '@ionic/storage';
 export class GeneralProvider {
   private dontShowServerDate = false;
   private serverTime: string;
+  store: any;
 
   constructor(private http: HttpClient, public events: Events, private storage: Storage) {
+
+    this.getServerTime().then(time => {
+      this.events.subscribe("StoreUpdated", (store) => {
+        this.store = store;
+      })
+    });
     this.getServerTime().then(time => {
       this.serverTime = time;
       interval(1000 * 60).subscribe(x => {
@@ -94,6 +101,20 @@ export class GeneralProvider {
       return this.http.post(url, body, options).toPromise();
     });
   }
+
+  getFinanceDataGraphics() {
+    return this.getJsonWebToken().then(token => {
+
+      const url = API_URL + 'api/Payments/GetPaymentsToGraphicate'
+      const options = {
+        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
+        params: new HttpParams().append('storeid', this.store.id)
+      };
+      return this.http.get<any>(url, options).toPromise();
+    })
+  }
+
+
 
   getServerIncremental(): Promise<any> {
     return this.getJsonWebToken().then(token => {

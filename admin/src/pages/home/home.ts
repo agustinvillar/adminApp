@@ -1,9 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild, ElementRef } from '@angular/core';
 import { ReportProvider } from "../../providers/report/report";
 import { Order } from "../../models/order";
+import { Chart } from 'chart.js';
 import moment from 'moment';
-import { Events } from 'ionic-angular';
+import { Events, Loading, LoadingController } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { InfoToFinances } from '../../models/InfoToFinaces';
 
 export enum GRAPH_TYPE {
   ORDERS, MONEY
@@ -14,6 +17,7 @@ export enum GRAPH_TYPE {
   templateUrl: 'home.html',
 })
 export class HomePage {
+  @ViewChild("barCanvas") barCanvas: ElementRef;
 
   orders: Array<Order>;
   chartTitle: string;
@@ -29,39 +33,40 @@ export class HomePage {
   barChartData: any[];
 
   // other reports
-  today: number;
-  thisMonth: number;
-  thisYear: number;
+  today: number = 0;
+  thisMonth: number = 0;
+  thisYear: number = 0;
   pendiente: number = 0;
   preparando: number = 0;
   servido: number = 0;
   cancelado: number = 0;
   avg: number;
-  total: number;
+  total: number = 0;
   pinMenu: boolean;
+  barChart: Chart;
+  loader: Loading;
+  infoToFinances: InfoToFinances;
 
-  constructor(public reportProvider: ReportProvider, public events: Events, public userProvider: UserProvider) {
+
+  constructor(public reportProvider: ReportProvider, private loadingCtrl : LoadingController, private generalProvider : GeneralProvider , public events: Events, public userProvider: UserProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
+  }
 
+  ngOnInit(){
+
+    this.barChart =  new Chart(this.barCanvas.nativeElement,this.barChartOptions)
     this.reportProvider.getReport().subscribe(res => {
       let report: any = res;
-      this.today = report.today;
-      this.thisMonth = report.thisMonth;
-      this.thisYear = report.thisYear;
-      this.pendiente = report.pendiente;
-      this.preparando = report.preparando;
-      this.servido = report.servido;
-      this.cancelado = report.cancelados;
-      this.avg = report.averange;
-      this.total = report.total;
       this.orders = report.orders;
       this.refreshChart();
     });
     this.init();
   }
+
+  
 
   init() {
     this.scalesGraph = 'days';
@@ -69,39 +74,76 @@ export class HomePage {
     this.scaleOfYear();
     this.refreshChart();
   }
+
+  getFinanceDataGraphics() {
+    this.loader = this.loadingCtrl.create({
+      content: 'Cargando..'
+    })
+    this.loader.present();
+    
+    this.generalProvider.getFinanceDataGraphics().then(payments => {
+      this.infoToFinances = payments as InfoToFinances;
+
+      this.cancelado = 0;
+      this.servido = 0;
+      this.preparando = 0;
+      this.pendiente = 0;
+      this.today = 0;
+      this.thisMonth = 0;
+      this.thisYear = 0;
+      this.total = 0;
+      //todo en 0 para que no se sobrescriba
+      console.log(payments);
+      this.total = Math.round(this.infoToFinances.Total);
+      this.pendiente = Math.round(this.infoToFinances.OrdersPending);
+      this.cancelado = Math.round(this.infoToFinances.OrdersCanceled);
+      this.preparando = Math.round(this.infoToFinances.OrdersPreparing);
+      this.servido = Math.round(this.infoToFinances.OrdersServed);
+      this.infoToFinances.AmountsPerDay.forEach(element => { this.today += Math.round(element.Total) });
+      this.infoToFinances.AmountsPerMonth.forEach(element => { this.thisMonth += Math.round(element.Total)});
+      this.infoToFinances.AmountsPerYear.forEach(element => this.thisYear += Math.round(element.Total));
+
+      this.loader.dismiss();
+    }).catch(ex => {
+      this.loader.dismiss();
+      console.log(ex);
+    })
+  }
+
+
+
   refreshChart() {
+    
+    this.getFinanceDataGraphics();
     var localLocale = moment(moment(), 'YYYY-MM-DD HH:mm');
     moment.locale('es');
     localLocale.locale(false);
-
+    this.clean();
     if (this.scalesGraph == 'year' && this.typeGraph == 'money') {
+
       let scale = this.scaleOfYear();
       this.addLine(this.getDataForYear(GRAPH_TYPE.MONEY, scale.length), scale, '$');
-      this.chartTitle = 'Ingresos por Año - ' + new Date().getFullYear();
     }
     if (this.scalesGraph == 'month' && this.typeGraph == 'money') {
       let scale = this.scaleOfMonth();
       this.addLine(this.getDataForMonth(GRAPH_TYPE.MONEY, scale.length), scale, '$');
-      this.chartTitle = 'Ingresos por mes - ' + localLocale.format('MMMM');
+     
     }
     if (this.scalesGraph == 'days' && this.typeGraph == 'money') {
       this.addLine(this.getDataForDays(GRAPH_TYPE.MONEY), this.scaleDay(), '$');
-      this.chartTitle = 'Ingresos por día - ' + localLocale.format('dddd Do [de] MMMM');
     }
     if (this.scalesGraph == 'year' && this.typeGraph == 'quantity') {
       let scale = this.scaleOfYear();
       this.addLine(this.getDataForYear(GRAPH_TYPE.ORDERS, scale.length), scale, 'Cantidad');
-      this.chartTitle = 'Órdenes por año';
     }
     if (this.scalesGraph == 'month' && this.typeGraph == 'quantity') {
       let scale = this.scaleOfMonth();
       this.addLine(this.getDataForMonth(GRAPH_TYPE.ORDERS, scale.length), scale, 'Cantidad');
-      this.chartTitle = 'Órdenes por mes';
     }
     if (this.scalesGraph == 'days' && this.typeGraph == 'quantity') {
       this.addLine(this.getDataForDays(GRAPH_TYPE.ORDERS), this.scaleDay(), 'Cantidad');
-      this.chartTitle = 'Órdenes por día';
     }
+    this.loader.dismiss();
   }
 
   getDataForDays(type: GRAPH_TYPE): number[] {
@@ -109,11 +151,16 @@ export class HomePage {
 
     if (!this.orders)
       return data;
-
+    let hour = "00";
+    let today = moment().format('YYYY-MM-DD');
     for (let i = 0; i < 24; i++) {
-
-      let startHour = new Date().setHours(i, 0, 0, 0);
-      let endHour = new Date().setHours(i, 59, 0, 0);
+      hour = i+"";
+      if(i<10){
+        hour = "0"+i;
+      }
+     
+      let startHour = moment(today+' '+hour+":00",'YYYY-MM-DD HH:mm');
+      let endHour = moment(today+' '+hour+":59",'YYYY-MM-DD HH:mm');
 
       let ordenes = this.filterOrders(startHour, endHour);
 
@@ -190,9 +237,21 @@ export class HomePage {
   }
 
   addLine(data: number[], labels: string[], dataLabel: string) {
-    const line = { data: data, label: dataLabel }
-    this.barChartData = [line];
-    this.barChartLabels = labels;
+    const line = { data: data,
+                   label: dataLabel,
+                   borderColor:'rgba(255, 99, 132, 1)',
+                   backgroundColor:'rgba(255, 99, 132, 0.2)'
+                  }
+    this.barChart.destroy()
+    this.barChart =  new Chart(this.barCanvas.nativeElement,{
+      type: this.barChartType,
+      data: {
+        labels: labels,
+        datasets: [line],
+      },
+      options:this.barChartOptions
+    })
+    
   }
   scaleDay(): string[] {
     let scaleOfDay: string[] = [];
@@ -248,7 +307,7 @@ export class HomePage {
   sumQuantity(orders: Order[]): number {
     return orders.length;
   }
-  filterOrders(start: number, end: number) {
-    return this.orders.filter(o => o.updatedAt >= start && o.updatedAt <= end && o.status == 'servido');
+  filterOrders(start, end) {
+    return this.orders.filter(o => moment(o.orderDate) >= start &&  moment(o.orderDate) <= end && o.status == 'servido');
   }
 }
