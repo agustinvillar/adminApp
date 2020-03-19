@@ -10,6 +10,10 @@ import firebase from 'firebase';
 import { GeneralProvider } from '../API/general/general';
 import { BehaviorSubject } from 'rxjs';
 import { SoundsProvider } from '../sounds/sounds';
+import { ActivityLog } from '../../models/activityLog';
+import { CommonCodeProvider } from '../common-code/common-code';
+import { User } from '../../models/user';
+import { Customer } from '../../models/customer';
 
 
 @Injectable()
@@ -26,7 +30,8 @@ export class TableMovementsProvider {
 
 
   constructor(public afs: AngularFirestore, public orderProvider: OrderProvider,
-    public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public soundsProvider: SoundsProvider) {
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public soundsProvider: SoundsProvider,
+    public commonCodeProvider: CommonCodeProvider) {
     this.tableOpeningCollection = [];
 
   }
@@ -126,10 +131,87 @@ export class TableMovementsProvider {
       confirmationCash: false
     });
   }
-  setTableOpeningFamilyCashConfirmed(tableOpeningFam: TableOpeningFamily, batch) {
-    let docRef = this.afs.collection('tableOpeningFamily').doc(tableOpeningFam.id);
-    batch.update(docRef.ref, {
-      confirmationCash: false
+
+
+  updateTableFamilyWithTableOpening(tableOpening: TableOpening, store: Store, incre, time) {
+    const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpening.tableOpeningFamilyId);
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let tableFamily = doc.data();
+          let closed = true;
+          let changeHost = false;
+          let mom = moment(time, 'YYYY-MM-DD HH:mm');
+          let name;
+          tableFamily.totalToPay = 0;
+          if (tableFamily.hostUserId == tableOpening.userId && tableFamily.tableOpenings.length > 1) {
+            changeHost = true;
+          }
+          name = tableOpening.userName ? this.commonCodeProvider.capitalize(tableOpening.userName) : ' un usuario';
+          if (tableOpening.closed) {
+            tableFamily.activeGuestQuantity--;
+            if (!tableFamily.activityLog) {
+              tableFamily.activityLog = new Array<ActivityLog>();
+            }
+            tableFamily.activityLog.push({
+              date: Date.now(),
+              message: mom.format('HH:mm') + ' ' + name + ' ha cerrado su mesa.',
+              type: "paidLeft"
+            });
+          }
+          for (let to of tableFamily.tableOpenings) {
+
+            if (to.tableOpeningId == tableOpening.id) {
+              to.closed = true;
+              tableFamily.newUser = false;
+            }
+            if (changeHost) {
+              if (!to.closed) {
+                tableFamily.hostUserId = to.userId;
+                changeHost = false;
+              }
+            }
+            closed = closed && to.closed;
+            tableFamily.totalToPay += to.totalToPay;
+          }
+          if (closed) {
+            let closedAt = moment(mom.format(), moment.ISO_8601).format("DD-MM-YYYY HH:mm");
+            tableFamily.closedAt = closedAt;
+            tableFamily.closed = closed;
+            this.setTableFree(tableFamily.storeId, tableFamily.tableNumberId);
+          }
+          tableFamily.updatedAt = incre;
+          let data = JSON.parse(JSON.stringify(tableFamily));
+          t.update(documentReference.ref, data)
+          return Promise.resolve();
+        });
+    })
+  }
+
+  setTableFree(storeId: string, tableNumber: number) {
+    const documentReference = this.afs.doc<Store>('stores/' + storeId);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          if (doc) {
+            let storeT = doc.data();
+            storeT.tables[tableNumber - 1].isBusy = false;
+            storeT.tables[tableNumber - 1].hasMovement = false;
+            storeT.tables[tableNumber - 1].hasWaiter = false;
+            t.update(documentReference.ref, {
+              tables: storeT.tables
+            });
+          } else {
+            t.update(documentReference.ref, {});
+          }
+        });
+    })
+  }
+
+  removeCurrentFamilyFromUser(userId:string) {
+    return this.afs.doc<Customer>('customers/' +userId).update({
+      currentFamilyOpened: "",
     });
   }
 

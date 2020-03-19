@@ -350,4 +350,8 @@ export class CommonCodeProvider {
     return num - 1;
   }
 
+  capitalize(string) {
+    return string.charAt(0).toUpperCase() + string.slice(1);
+  }
+
 }
