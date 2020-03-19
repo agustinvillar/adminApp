@@ -295,6 +295,12 @@ export class OrderPage {
     this.events.subscribe("orderBookUpdate", res => {
       this.badgeBook = res;
     });
+    this.events.subscribe('SegmentsChangedFinished', res => {
+      setTimeout(() => {
+        this.checkHeights();
+      }, 0);
+
+    })
   }
 
   revertOnSource(value, inc, userId) {
@@ -396,11 +402,7 @@ export class OrderPage {
     this.emptyPron = this.filteredOrderListPron.length == 0;
     this.emptyAcept = this.filteredOrderListAcept.length == 0;
     this.emptyCancTA = this.filteredOrderListCancTA.length == 0;
-
-  }
-
-  ngAfterViewChecked() {
-    this.checkHeights();
+    this.events.publish('SegmentsChangedFinished');
   }
 
   ionViewDidEnter() {
@@ -429,6 +431,14 @@ export class OrderPage {
 
     let element4 = document.getElementById("orderColumnNfour");
 
+    let orderHeader = document.getElementById("orderHeader");
+    let stickyMenu = document.getElementById("stickyHeader");
+
+    var screeHeight = window.innerHeight - Number(window.getComputedStyle(orderHeader).height.split('px')[0]) - Number(window.getComputedStyle(stickyMenu).height.split('px')[0]);;
+
+
+
+
     if (element) {
       this.col1Height = Number(window.getComputedStyle(element).height.split('px')[0]);
       this.col2Height = Number(window.getComputedStyle(element2).height.split('px')[0]);
@@ -443,6 +453,9 @@ export class OrderPage {
       }
       if (this.col4Height > max) {
         max = this.col4Height;
+      }
+      if (max < screeHeight) {
+        max = screeHeight;
       }
       let res: any = 0;
       if (max <= 25) {
