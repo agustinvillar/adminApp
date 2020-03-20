@@ -343,7 +343,7 @@
               <ion-toggle [disabled]="!settingsForm.controls.isResto.value" formControlName="disableBookings"></ion-toggle>
             </ion-item>
             <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
-              <ion-label stacked>Cantidad Maxima de Personas por Reserva</ion-label>
+              <ion-label stacked>Cantidad Máxima de Personas por Reserva</ion-label>
               <ion-input formControlName="maxUsQty" type="number"
                 placeholder="Numero maximo de Personas" [disabled]="!settingsForm.controls.isResto.value"></ion-input>
             </ion-item>
