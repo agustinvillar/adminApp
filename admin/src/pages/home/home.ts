@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild, ElementRef } from '@angular/core';
 import { Order } from "../../models/order";
 import moment from 'moment';
+import { Chart } from 'chart.js';
 import { Events, ModalController, Nav, DateTime } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
 import { ModalPaymentsinfoPage } from '../modal-paymentsinfo/modal-paymentsinfo';
@@ -22,6 +23,7 @@ export enum GRAPH_TYPE {
   templateUrl: 'home.html',
 })
 export class HomePage {
+  @ViewChild("barCanvas") barCanvas: ElementRef;
 
   chartTitle: string;
   typeGraph: string;
@@ -48,10 +50,13 @@ export class HomePage {
   orders: Array<Order>
   loader: Loading;
   infoToFinances: InfoToFinances;
+  barChart: Chart;
+  CharCreated = false;
 
   constructor(public reportProvider: ReportProvider, private modalCtrl: ModalController,
     public events: Events, private nav: Nav, public userProvider: UserProvider,
     private generalProvider: GeneralProvider, private loading: LoadingProvider, private loadingCtrl: LoadingController) {
+    this.refreshChart();
     this.getFinanceDataGraphics();
     this.init();
     this.pinMenu = this.userProvider.getPinUnPin();
@@ -59,6 +64,13 @@ export class HomePage {
       this.pinMenu = value;
     });
 
+  }
+  ngOnInit() {
+    this.reportProvider.getReport().subscribe(res => {
+      let report: any = res;
+      this.orders = report.orders;
+
+    });
   }
 
   getFinanceDataGraphics() {
@@ -87,11 +99,11 @@ export class HomePage {
       this.infoToFinances.AmountsPerDay.forEach(element => { this.today += Math.round(element.Total) });
       this.infoToFinances.AmountsPerMonth.forEach(element => { this.thisMonth += Math.round(element.Total) });
       this.infoToFinances.AmountsPerYear.forEach(element => this.thisYear += Math.round(element.Total));
-      this.loader.dismiss();
+      debugger;
     }).catch(ex => {
-      this.loader.dismiss();
       console.log(ex);
     })
+    this.loader.dismiss();
   }
 
   ///by Elias
@@ -114,6 +126,7 @@ export class HomePage {
 
       for (let i = 1; i <= moment().daysInMonth(); i++)
         label.push(year + "-" + month + "-" + i)
+
       this.barChartLabels = label;
       if (type == "Total")
         this.barChartData = [{ data: data, label: '$' }]
@@ -137,6 +150,7 @@ export class HomePage {
         this.barChartData = [{ data: data, label: '$' }]
       else
         this.barChartData = [{ data: data, label: 'Cantidad' }]
+
     }
 
     if (scale == 'Quincena') {
@@ -168,6 +182,7 @@ export class HomePage {
           idx = (month * 2) - 1;
         data[idx] = DataSet[i][type];
       }
+
       this.barChartLabels = label;
       if (type == "Total")
         this.barChartData = [{ data: data, label: '$' }]
@@ -175,14 +190,30 @@ export class HomePage {
         this.barChartData = [{ data: data, label: 'Cantidad' }]
     }
 
+    if (this.barChart != undefined || this.barChart != null)
+      this.barChart.destroy()
+
+    const colors = "borderColor:'rgba(255, 99, 132, 1)', backgroundColor:'rgba(255, 99, 132, 0.2)'"
+
+    this.barChart = new Chart(this.barCanvas.nativeElement, {
+      type: this.barChartType,
+      data: {
+        labels: label,
+        datasets: type == 'Total' ?
+          [{ data: data, label: '$', borderColor: 'rgba(255, 99, 132, 1)', backgroundColor: 'rgba(255, 99, 132, 0.2)' }] :
+          [{ data: data, label: 'Cantidad', borderColor: 'rgba(255, 99, 132, 1)', backgroundColor: 'rgba(255, 99, 132, 0.2)' }]
+      },
+      options: this.barChartOptions
+    })
 
 
   }
 
   init() {
-    this.scalesGraph = 'days';
+    this.scalesGraph = 'year';
     this.typeGraph = 'money';
     this.scaleOfYear();
+    this.ngOnInit();
 
   }
 
@@ -199,10 +230,6 @@ export class HomePage {
     }
     if (this.scalesGraph == 'month' && this.typeGraph == 'money') {
       this.CreatingData(this.infoToFinances.AmountsPerMonth, 'Total', 'Day');
-      this.barChartLabels = ["2020-01-01", "2020-01-31", "2020-02-01", "2020-02-29", "2020-03-01", "2020-03-31",
-      "2020-04-01", "2020-04-30", "2020-05-01", "2020-05-31", "2020-06-01", "2020-06-30",
-      "2020-07-01", "2020-07-31", "2020-08-01", "2020-08-31", "2020-09-01", "2020-09-30", "2020-10-01",
-      "2020-10-31", "2020-11-01", "2020-11-30", "2020-12-01", "2020-12-31"]
       this.chartTitle = 'Ingresos por mes - ' + localLocale.format('MMMM');
     }
     if (this.scalesGraph == 'days' && this.typeGraph == 'money') {
@@ -210,101 +237,23 @@ export class HomePage {
       this.chartTitle = 'Ingresos por día - ' + localLocale.format('dddd Do [de] MMMM');
     }
     if (this.scalesGraph == 'year' && this.typeGraph == 'quantity') {
-      this.CreatingData(this.infoToFinances.AmountsPerDay, 'Orders', 'Quincena');
+      this.CreatingData(this.infoToFinances.OrdersPerDay, 'Orders', 'Quincena');
       this.chartTitle = 'Órdenes por año';
     }
     if (this.scalesGraph == 'month' && this.typeGraph == 'quantity') {
-      this.CreatingData(this.infoToFinances.AmountsPerMonth, 'Orders', 'Day');
+      this.CreatingData(this.infoToFinances.OrdersPerMonth, 'Orders', 'Day');
       this.chartTitle = 'Órdenes por mes';
     }
     if (this.scalesGraph == 'days' && this.typeGraph == 'quantity') {
-      this.CreatingData(this.infoToFinances.AmountsPerMonth, 'Orders', 'Hora');
+      this.CreatingData(this.infoToFinances.OrdersPerYear, 'Orders', 'Hora');
       this.chartTitle = 'Órdenes por día';
     }
-    this.loader.dismiss();
+    debugger;
 
-  }
-
-  getDataForDays(type: GRAPH_TYPE): number[] {
-    let data: number[] = [];
-    if (!this.orders)
-      return data;
-
-    for (let i = 0; i < 24; i++) {
-
-      let startHour = new Date().setHours(i, 0, 0, 0);
-      let endHour = new Date().setHours(i, 59, 0, 0);
-
-      let ordenes = this.filterOrders(startHour, endHour);
-
-      if (type == GRAPH_TYPE.MONEY)
-        data.push(this.sumTotal(ordenes));
-      else
-        data.push(this.sumQuantity(ordenes));
-    }
-    return data;
   }
 
   LisOfPaymentsPage() {
     this.nav.push(ModalPaymentsinfoPage)
-  }
-
-
-
-  getDataForMonth(type: GRAPH_TYPE, days: number): number[] {
-    let data: number[] = [];
-
-    if (!this.orders)
-      return data;
-
-    let today = new Date();
-
-    for (let i = 1; i <= days; i++) {
-
-      let startDay = Date.UTC(today.getFullYear(), today.getMonth(), i, 0, 0, 0, 0);
-      let endDay = Date.UTC(today.getFullYear(), today.getMonth(), i, 23, 59, 59, 999);
-
-      let ordenes = this.filterOrders(startDay, endDay);
-      if (type == GRAPH_TYPE.MONEY)
-        data.push(this.sumTotal(ordenes));
-      else
-        data.push(this.sumQuantity(ordenes));
-    }
-
-    return data;
-  }
-  getDataForYear(type: GRAPH_TYPE, days: number): number[] {
-    let data: number[] = [];
-
-    if (!this.orders)
-      return data;
-
-    let today = new Date();
-    let isFirtsQuincena = true;
-
-    for (let i = 0; i < 24; i++) {
-
-      let start: number;
-      let end: number;
-
-      if (isFirtsQuincena) {
-        start = Date.UTC(today.getFullYear(), i / 2, 1, 0, 0, 0, 0);
-        end = Date.UTC(today.getFullYear(), i / 2, 14, 23, 59, 59, 999);
-      } else {
-        start = Date.UTC(today.getFullYear(), i - 1, 15, 0, 0, 0, 0);
-        end = Date.UTC(today.getFullYear(), i - 1, days, 23, 59, 59, 999);
-      }
-
-      let ordenes = this.filterOrders(start, end);
-
-      if (type == GRAPH_TYPE.MONEY)
-        data.push(this.sumTotal(ordenes));
-      else
-        data.push(this.sumQuantity(ordenes));
-
-      isFirtsQuincena = !isFirtsQuincena;
-    }
-    return data;
   }
 
   //* for testing
@@ -316,67 +265,12 @@ export class HomePage {
     this.barChartData = [];
   }
 
-  addLine(data: number[], labels: string[], dataLabel: string) {
-    const line = { data: data, label: dataLabel }
-    this.barChartData = [line];
-    this.barChartLabels = labels;
-  }
-  scaleDay(): string[] {
-    let scaleOfDay: string[] = [];
-    let miliseconds = new Date().setHours(0, 0, 0, 0);
-    let date = new Date(miliseconds);
-    for (let i = 0; i < 24; i++) {
-      scaleOfDay.push(date.toTimeString().substring(0, 5));
-      date.setHours(date.getHours() + 1);
-    }
-    return scaleOfDay;
-  }
-  scaleOfMonth(): string[] {
+  scaleOfYear() {
+    this.barChartLabels = ["2020-01-01", "2020-01-31", "2020-02-01", "2020-02-29", "2020-03-01", "2020-03-31",
+      "2020-04-01", "2020-04-30", "2020-05-01", "2020-05-31", "2020-06-01", "2020-06-30",
+      "2020-07-01", "2020-07-31", "2020-08-01", "2020-08-31", "2020-09-01", "2020-09-30", "2020-10-01",
+      "2020-10-31", "2020-11-01", "2020-11-30", "2020-12-01", "2020-12-31"]
 
-    let scale: string[] = [];
-    let miliseconds = new Date().setDate(1);
-    let date = new Date(miliseconds);
-    let currentMonth = new Date().getMonth();
-    let currentYear = new Date().getFullYear();
-    let lastDayOfMonth = new Date(currentYear, currentMonth, 0).getDate() + 1;
-
-    while (date.getMonth() == currentMonth) {
-      scale.push(date.getDate().toString());
-      let ms = date.setDate(date.getDate() + 1);
-      date = new Date(ms);
-      if (date.getDate() == lastDayOfMonth) {
-        scale.push(date.getDate().toString());
-        break;
-      }
-    }
-    return scale;
-  }
-  scaleOfYear(): string[] {
-
-    let scaleOfYear: string[] =
-      ['Enero', 'Enero 2da',
-        'Febrero', 'Febrero 2da',
-        'Marzo', 'Marzo 2da',
-        'Abril', 'Abril 2da',
-        'Mayo', 'Mayo 2da',
-        'Junio', 'Junio 2da',
-        'Julio', 'Julio 2da',
-        'Agosto', 'Agosto 2da',
-        'Septiembre', 'Septiembre 2da',
-        'Octubre', 'Octubre 2da',
-        'Noviembre', 'Noviembre 2da',
-        'Diciembre', 'Diciembre 2da'];
-
-    return scaleOfYear;
-  }
-  sumTotal(orders: Order[]): number {
-    return orders.reduce((sum, current) => sum += current.total, 0);
-  }
-  sumQuantity(orders: Order[]): number {
-    return orders.length;
-  }
-  filterOrders(start: number, end: number) {
-    return this.orders.filter(o => o.updatedAt >= start && o.updatedAt <= end && o.status == 'servido');
   }
 
 }
