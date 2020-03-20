@@ -375,6 +375,22 @@
             </ion-item>
           </ion-card-content>
         </ion-card>
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="time" color="primary" style="font-size: 30px;"></ion-icon>
+              Abrir o Cerrar Restaurante
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <p>Atención, de proseguir el restaurante aparecerá como cerrado y sin disponibilidad desde la aplicación</p>
+            <ion-item>
+              <ion-label *ngIf="restaurant.availability"> El restaurante está abierto </ion-label>
+              <ion-label *ngIf="!restaurant.availability"> El restaurante está cerrado </ion-label>
+              <ion-toggle [disabled]="!isSuper" formControlName="isClosed"></ion-toggle> 
+            </ion-item>
+          </ion-card-content>
+        </ion-card>
       </ion-col>
     </ion-row>
   </ion-grid>

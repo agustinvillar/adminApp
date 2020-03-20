@@ -33,7 +33,6 @@ import { User } from "../models/user";
 import { BehaviorSubject } from "rxjs/BehaviorSubject";
 import { Events } from 'ionic-angular';
 import { Store } from '../models/store';
-import { AvailabilityPage } from '../pages/availability/availability';
 import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { SettingProvider } from '../providers/setting/setting';
@@ -156,12 +155,12 @@ export class MyApp {
     count: 0,
     component: ExtraPage
   };
-  public pageSubCalendar = {
+  /*public pageSubCalendar = {
     title: 'Cierre de Restaurante',
     icon: 'ios-home-outline',
     count: 0,
     component: AvailabilityPage
-  };
+  };*/
   public pageSubUsers = {
     title: 'Gestor de Usuarios',
     icon: 'ios-home-outline',
@@ -598,7 +597,7 @@ export class MyApp {
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
         //this.submenus.push(this.pageSubPromotions);
-        this.submenus.push(this.pageSubCalendar);
+        //this.submenus.push(this.pageSubCalendar);
         this.submenus.push(this.pageSubUsers);
         break;
       case Enums.userType.cahseer:
@@ -613,7 +612,7 @@ export class MyApp {
         this.pages.push(this.pageOrder);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
-        this.submenus.push(this.pageSubCalendar);
+        //this.submenus.push(this.pageSubCalendar);
         break;
       case Enums.userType.waiter:
         if (isResto) {
@@ -641,7 +640,7 @@ export class MyApp {
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
         //this.submenus.push(this.pageSubPromotions);
-        this.submenus.push(this.pageSubCalendar);
+        //this.submenus.push(this.pageSubCalendar);
         this.submenus.push(this.pageSubUsers);
         break;
     }
