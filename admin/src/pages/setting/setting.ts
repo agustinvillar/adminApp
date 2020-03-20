@@ -339,9 +339,9 @@ export class SettingPage {
     else if (!controls.costPerPerson.valid)
       throw 'Precio por persona no es válido';
     else if (controls.maxUsQty.errors.required)
-      throw 'Ingrese un numero Maximo de Usuarios para Reserva'
+      throw 'Ingrese un número máximo de usuarios para reserva'
     else if (controls.maxUsQty.errors.min)
-      throw 'Debe ingresar un numero de personas mayor a 0 para el Numero Maximo de Usuarios para Reserva'
+      throw 'Debe ingresar un número de personas mayor a 0 para el Número Máximo de Usuarios para Reserva'
     else if (!controls.tableOfTwoQty.valid)
       throw 'Cupo de reservas de 2 no es válido';
     else if (!controls.tableOfFourQty.valid)
