@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavParams, ViewController, Events } from 'ionic-angular';
+import { NavParams, ViewController, Events, Loading, LoadingController } from 'ionic-angular';
 import { StoreProvider } from '../../providers/store/store';
 import { Table } from '../../models/table';
 import { UserProvider } from '../../providers/user/user';
@@ -13,20 +13,29 @@ export class TablepopoverPage {
   tables: Array<Table>;
   table: Table;
   pinMenu: boolean;
+  loader: Loading;
 
   constructor(public navParams: NavParams, public viewCtrl: ViewController,
-    public storeProvider: StoreProvider, public events: Events, public userProvider:UserProvider) {
-      this.pinMenu = this.userProvider.getPinUnPin();
+    public storeProvider: StoreProvider, public events: Events, public userProvider: UserProvider,
+    public loadingCtrl: LoadingController) {
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.table = this.navParams.get('tables')
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
-
   }
 
   deleteTable() {
-    this.storeProvider.removeTable(this.table);
-    this.tables = this.storeProvider.getTables();
-    this.viewCtrl.dismiss();
+    this.loader = this.loadingCtrl.create({
+      content: 'Eliminando mesa...',
+      duration: 2000,
+    });
+    this.loader.present();
+    this.storeProvider.removeTable(this.table).then(res => {
+      this.tables = this.storeProvider.getTables();
+      this.viewCtrl.dismiss();
+      this.loader.dismiss();
+    })
+
   }
 }

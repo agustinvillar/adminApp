@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ActionSheetController, MenuController, Events } from 'ionic-angular';
+import { NavController, ActionSheetController, MenuController, Events, Loading, LoadingController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { Table } from "../../models/table";
 import { Store } from "../../models/store";
@@ -7,6 +7,7 @@ import { TablesDetailPage } from "../tablesDetail/tablesDetail";
 import { PopoverController } from 'ionic-angular';
 import { TablepopoverPage } from '../tablepopover/tablepopover';
 import { UserProvider } from '../../providers/user/user';
+import { Subscription } from 'rxjs';
 
  
 @Component({
@@ -20,10 +21,12 @@ export class TablesPage {
   tablesCount: any;
   pinMenu: boolean;
   allBadges: any;
+  subjectSubscription:Subscription;
+  loader:Loading;
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public storeProvider: StoreProvider, public popoverCtrl: PopoverController,
-    public menu: MenuController,
+    public menu: MenuController, public loadingCtrl: LoadingController,
     public events: Events, public userProvider: UserProvider) {
       this.events.subscribe('badges', (allbadges)=>{
         this.allBadges = allbadges;
@@ -32,9 +35,17 @@ export class TablesPage {
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
-    this.tables = storeProvider.getTables();
   }
 
+
+  ionViewDidLeave(){
+    this.subjectSubscription.unsubscribe();
+  }
+  ionViewWillEnter(){
+    this.subjectSubscription =this.storeProvider.tableSubject.subscribe(res=>{
+      this.tables = res;
+    });
+  }
 
   // view table detail
   viewCat(cat) {
@@ -58,7 +69,14 @@ export class TablesPage {
           text: 'Eliminar',
           role: 'destructive',
           handler: () => {
-            this.storeProvider.removeTable(table);
+            this.loader = this.loadingCtrl.create({
+              content: 'Eliminando mesa...',
+              duration: 2000,
+            });
+            this.loader.present();
+            this.storeProvider.removeTable(table).then(res=>{
+              this.loader.dismiss();
+            })
             this.tables = this.storeProvider.getTables();
           }
         }, {
@@ -83,4 +101,5 @@ export class TablesPage {
   openMenu() {
     this.menu.open();
   }
+
 }
