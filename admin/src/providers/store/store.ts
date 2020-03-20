@@ -535,10 +535,9 @@ export class StoreProvider {
   //NEW BOOKING MODULE 
 
   updateIntervals(storeId, intervalsArray){
-    if (intervalsArray) {
-      intervalsArray = JSON.parse(JSON.stringify(intervalsArray));
-    }
-    return this.afs.doc('intervals/' + storeId).set(intervalsArray);
+    return this.afs.doc('intervals/' + storeId).set({
+      intervals:intervalsArray
+    });
   }
   getIntervalsOnce(storeId){
     let interval;
@@ -546,8 +545,7 @@ export class StoreProvider {
     const doc = db.collection('intervals').doc(storeId);
     return new Promise((resolve, reject) => {
       doc.get().then(doc => {
-        interval = doc.data();
-        interval.id = doc.id;
+        interval = doc.data().intervals;
         resolve(interval);
       });
     });
