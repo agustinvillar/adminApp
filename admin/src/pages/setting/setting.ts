@@ -27,7 +27,7 @@ import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { CategoriesPage } from '../categories/categories';
 declare var google: any;
 
- 
+
 @Component({
   selector: 'page-setting',
   templateUrl: 'setting.html',
@@ -67,15 +67,15 @@ export class SettingPage {
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
-   this.storeProvider.getNeighbourhoods().subscribe(city =>{
-    this.cities = city;
-    this.neighborhoods = this.getNeighbourhoods();
-    this.neighborhoods.sort(function(a,b){
-      if(a.name > b.name){return 1}
-      if(a.name < b.name){return -1}
-      return 0;
+    this.storeProvider.getNeighbourhoods().subscribe(city => {
+      this.cities = city;
+      this.neighborhoods = this.getNeighbourhoods();
+      this.neighborhoods.sort(function(a, b) {
+        if (a.name > b.name) { return 1 }
+        if (a.name < b.name) { return -1 }
+        return 0;
+      });
     });
-   });
     userProvider.authenticated.subscribe(user => {
       this.isSuper = user.isSuperUser;
     })
@@ -156,7 +156,7 @@ export class SettingPage {
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
-      maxUsQty: new FormControl(this.restaurant.maxUsQty, Validators.compose([Validators.required, Validators.min(1)]))
+      maxUsQty: new FormControl(this.restaurant.maxUsQty)
     });
     this.toggleCutlery();
   }
@@ -183,7 +183,7 @@ export class SettingPage {
     }
   }
 
-  resetPassword(){
+  resetPassword() {
     this.nav.push(ResetpasswordPage);
   }
   neighbourhoodChange(event: {
@@ -199,16 +199,16 @@ export class SettingPage {
     };
   }
 
-  getGroupText(neighborhood: Neighbourhoods, neighIndex: number, neighborhoods: Neighbourhoods[]){
-    if (neighIndex === 0 || neighborhood.city.id !== neighborhoods[neighIndex - 1].city.id){
+  getGroupText(neighborhood: Neighbourhoods, neighIndex: number, neighborhoods: Neighbourhoods[]) {
+    if (neighIndex === 0 || neighborhood.city.id !== neighborhoods[neighIndex - 1].city.id) {
       return neighborhood.city.name;
     }
     return null;
   }
-  getNeighbourhoods(){
+  getNeighbourhoods() {
     let neighborhoods = [];
-    this.cities.forEach(city =>{
-      city.neighborhoods.forEach(neighborhood =>{
+    this.cities.forEach(city => {
+      city.neighborhoods.forEach(neighborhood => {
         neighborhoods.push(neighborhood);
       });
     });
@@ -256,57 +256,63 @@ export class SettingPage {
       throw 'Ingrese tiempo mínimo para abrir una mesa.';
     if (controls.isResto.value && (!controls.costPerPerson.value))
       throw 'Ingrese costo por persona.';
-      if (controls.isResto.value && (controls.cutlery.value) && !controls.cutleryPrice.value)
+    if (controls.isResto.value && (controls.cutlery.value) && !controls.cutleryPrice.value)
       throw 'Ingrese costo por cubiertos.';
+    if (controls.isResto.value && !controls.disableBookings.value) {
+      if (!controls.maxUsQty.value)
+        throw 'Ingrese un número máximo de usuarios para reserva'
+      else if ( controls.maxUsQty.value < 1)
+        throw 'Debe ingresar un número de personas mayor a 0 para el Número Máximo de Usuarios para Reserva'
+    }
     if (this.settingsForm.valid) {
       this.restaurant.name = controls.name.value;
       this.restaurant.city = controls.city.value;
       this.restaurant.phone = controls.phone.value;
-    
-      if(controls.softwareIntegration.value != ""){
+
+      if (controls.softwareIntegration.value != "") {
         this.restaurant.softName = controls.softwareIntegration.value;
-        if(controls.softwareIntegration.value == "Ninguno"){
+        if (controls.softwareIntegration.value == "Ninguno") {
           this.restaurant.softIntegrated = false;
         }
-        else{
+        else {
           this.restaurant.softIntegrated = true;
         }
       }
-      else{
+      else {
         this.restaurant.softName = "Ninguno"
         this.restaurant.softIntegrated = false;
       }
       this.restaurant.isResto = controls.isResto.value;
       this.restaurant.disableBookings = controls.disableBookings.value;
-      if(!this.restaurant.disableBookings){
+      if (!this.restaurant.disableBookings) {
         this.restaurant.tableOfTwoQty = controls.tableOfTwoQty.value;
         this.restaurant.tableOfFourQty = controls.tableOfFourQty.value;
         this.restaurant.maxUsQty = controls.maxUsQty.value;
-      }else{
+      } else {
         this.restaurant.tableOfTwoQty = null;
         this.restaurant.tableOfFourQty = null;
       }
-      if(this.isSuper){
+      if (this.isSuper) {
         this.restaurant.comissionPercentage = controls.comissionPercentage.value;
       }
-      if(this.restaurant.isResto){
+      if (this.restaurant.isResto) {
         this.restaurant.cutlery = controls.cutlery.value;
         this.restaurant.culteryPrice = controls.cutleryPrice.value;
         this.restaurant.costPerPerson = controls.costPerPerson.value;
         this.restaurant.openTableMargin = controls.openTableMargin.value;
-      }else{
+      } else {
         this.restaurant.cutlery = null;
         this.restaurant.culteryPrice = null;
-        this.restaurant.costPerPerson= null;
+        this.restaurant.costPerPerson = null;
         this.restaurant.openTableMargin = null;
         this.restaurant.tableOfTwoQty = null;
         this.restaurant.tableOfFourQty = null;
       }
       this.restaurant.isTakeAway = controls.isTakeAway.value;
-      if(this.restaurant.isTakeAway){
+      if (this.restaurant.isTakeAway) {
         this.restaurant.takeAwayMargin = controls.takeAwayMargin.value;
         this.restaurant.takeAwayBeforeClose = controls.takeAwayBeforeClose.value;
-      }else{
+      } else {
         this.restaurant.takeAwayMargin = null;
         this.restaurant.takeAwayBeforeClose = null;
       }
@@ -338,10 +344,6 @@ export class SettingPage {
       throw 'Especialidades no son válidas';
     else if (!controls.costPerPerson.valid)
       throw 'Precio por persona no es válido';
-    else if (controls.maxUsQty.errors.required)
-      throw 'Ingrese un número máximo de usuarios para reserva'
-    else if (controls.maxUsQty.errors.min)
-      throw 'Debe ingresar un número de personas mayor a 0 para el Número Máximo de Usuarios para Reserva'
     else if (!controls.tableOfTwoQty.valid)
       throw 'Cupo de reservas de 2 no es válido';
     else if (!controls.tableOfFourQty.valid)
@@ -519,7 +521,7 @@ export class SettingPage {
   checkDays() {
     let controls = this.settingsForm.controls;
     let bothZero
-    if( controls.tableOfTwoQty.value && controls.tableOfFourQty.value){
+    if (controls.tableOfTwoQty.value && controls.tableOfFourQty.value) {
       bothZero = controls.tableOfFourQty.value == 0 && controls.tableOfTwoQty.value == 0;
     }
     if (bothZero) {
@@ -533,10 +535,10 @@ export class SettingPage {
         if (day.open && !controls.tableOfTwoQty.value && !day.tableOfTwoQty && !day.disableBookings) {
           throw "No especificó una cantidad de mesas de 2 para el día " + day.name + " puede solucionarlo llenando el campo para dicho día, o especificando una cantidad generica que se usará cuando no haya cantidad especifica";
         }
-        if (day.open && !controls.tableOfFourQty.value && !day.tableOfFourQty  && !day.disableBookings) {
+        if (day.open && !controls.tableOfFourQty.value && !day.tableOfFourQty && !day.disableBookings) {
           throw "No especificó una cantidad de mesas de 4 para el día " + day.name + " puede solucionarlo llenando el campo para dicho día, o especificando una cantidad generica que se usará cuando no haya cantidad especifica";
         }
-        if (day.open && day.tableOfTwoQty && day.tableOfTwoQty == 0 && day.tableOfFourQty && day.tableOfFourQty == 0  && !day.disableBookings) {
+        if (day.open && day.tableOfTwoQty && day.tableOfTwoQty == 0 && day.tableOfFourQty && day.tableOfFourQty == 0 && !day.disableBookings) {
           throw "No puede dejar en 0 ambas cantidades de mesas para el día " + day.name + " si no desea reservar mesas para ese día, por favor marque el boton de deshabilitar la reserva en dicho día";
         }
       }
@@ -645,10 +647,10 @@ export class SettingPage {
       }
     }
   }
-  setMaxTaBef(number){
-    if(number){
+  setMaxTaBef(number) {
+    if (number) {
       this.restaurant.takeAwayBeforeClose = parseInt(number);
-      if(this.restaurant.takeAwayBeforeClose > 60){
+      if (this.restaurant.takeAwayBeforeClose > 60) {
         this.restaurant.takeAwayBeforeClose = 60;
       }
     }
@@ -711,7 +713,7 @@ export class SettingPage {
     modal.present();
   }
 
-  createDishes(){
+  createDishes() {
     this.nav.push(CategoriesPage);
   }
 }
