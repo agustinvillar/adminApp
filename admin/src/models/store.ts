@@ -75,6 +75,7 @@ export class Store {
   tableOfTwoQty?:number;
   tableOfFourQty?:number;
   blacklist?:Array<BlacklistedCustomer>;
+  maxUsQty?: number;
 
   constructor() {
   }

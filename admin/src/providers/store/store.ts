@@ -188,8 +188,14 @@ export class StoreProvider {
       table.qrCode = "https://www.menoo.com.uy/download.html?" + btoa(this.currentStore.id + "_" + table.numberId + "_" + false);
       this.currentStore.tables.push(table);
       this.currentStore.tables.sort((n1, n2) => n1.numberId - n2.numberId);
-      return this.update(this.currentStore);
+      return this.updateTables(this.currentStore);
     });
+  }
+
+  updateTables(store) {
+    this.afs.doc('stores/' + store.id).update({
+      tables: store.tables,
+    })
   }
 
   addPromotion(promotion: Promotions) {
@@ -247,7 +253,7 @@ export class StoreProvider {
           btn.addEventListener("click", (e: Event) => {
             this.currentStore.tables.splice(removeIndex, (this.currentStore.tables.length - removeIndex));
             this.currentStore.tables.sort((n1, n2) => n1.numberId - n2.numberId);
-            resolve(this.update(this.currentStore));
+            resolve(this.updateTables(this.currentStore));
             Swal.close();
           });
           let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -259,7 +265,7 @@ export class StoreProvider {
         else {
           this.currentStore.tables.splice(removeIndex, 1);
           this.currentStore.tables.sort((n1, n2) => n1.numberId - n2.numberId);
-          resolve(this.update(this.currentStore));
+          resolve(this.updateTables(this.currentStore));
         }
       });
     });

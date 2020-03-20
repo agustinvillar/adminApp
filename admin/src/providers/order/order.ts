@@ -245,6 +245,9 @@ export class OrderProvider {
         if (cancelMotive) {
           text += " El motivo es: " + cancelMotive;
         }
+      } else if (status == Enums.orderStatus.Servido) {
+        title = "Su orden fue servida"
+        text += " Esperamos que disfrute su comida!";
       }
       return { title: title, text: text };
     }
