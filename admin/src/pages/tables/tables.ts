@@ -39,11 +39,9 @@ export class TablesPage {
 
 
   ionViewDidLeave(){
-    console.log("Will leave");
     this.subjectSubscription.unsubscribe();
   }
   ionViewWillEnter(){
-    console.log("Will enter");
     this.subjectSubscription =this.storeProvider.tableSubject.subscribe(res=>{
       this.tables = res;
     });
