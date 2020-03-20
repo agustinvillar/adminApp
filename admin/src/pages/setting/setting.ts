@@ -56,6 +56,7 @@ export class SettingPage {
   cities: any;
   neighborhood: Neighbourhoods;
   neighborhoods: Neighbourhoods[];
+  intervalsArray:any;
 
   constructor(public nav: NavController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
@@ -436,36 +437,38 @@ export class SettingPage {
           });
           loading.present();
           let day;
-          this.restaurant.intervalsArray = [];
+          this.intervalsArray = [];
           for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
             day = this.restaurant.daysSchedule[i];
             if (day.open && ((day.disableBookings != undefined && day.disableBookings != null && !day.disableBookings) || day.disableBookings == null || day.disableBookings == undefined)) {
-              if (!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day) {
-                this.restaurant.intervalsArray[i] = { day: [] };
+              if (!this.intervalsArray[i] || !this.intervalsArray[i].day) {
+                this.intervalsArray[i] = { day: [] };
               }
-              let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day, this.restaurant.intervalsArray[i].day);
+              let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day, this.intervalsArray[i].day);
               if (typeof res != "string" && res.today) {
                 if (res.tomorrow) {
-                  this.restaurant.intervalsArray[i + 1] = { day: Object.assign([], res.tomorrow) };
+                  this.intervalsArray[i + 1] = { day: Object.assign([], res.tomorrow) };
                 }
-                this.restaurant.intervalsArray[i] = { day: Object.assign([], res.today) };
+                this.intervalsArray[i] = { day: Object.assign([], res.today) };
               }
             }
           }
           this.storeProvider.update(this.restaurant).then(res => {
-            this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-            this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'El restuarante cambio sus horarios' }).then(finished => {
-              loading.dismiss();
-              this.storeProvider.setStoreEditing(this.restaurant.id, false);
-              Swal({
-                title: 'Cambios Guardados!',
-                type: 'success',
-                timer: 2000,
-                showCloseButton: false,
-                showCancelButton: false,
-                showConfirmButton: false,
+            this.storeProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(suc =>{
+              this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
+              this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'El restuarante cambio sus horarios' }).then(finished => {
+                loading.dismiss();
+                this.storeProvider.setStoreEditing(this.restaurant.id, false);
+                Swal({
+                  title: 'Cambios Guardados!',
+                  type: 'success',
+                  timer: 2000,
+                  showCloseButton: false,
+                  showCancelButton: false,
+                  showConfirmButton: false,
+                });
               });
-            });
+            })
           });
         }
       });

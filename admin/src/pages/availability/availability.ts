@@ -9,6 +9,7 @@ import { ModalreasonsPage } from '../modalreasons/modalreasons';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { Interval } from '../../models/interval';
  
 @Component({
   selector: 'page-availability',
@@ -19,6 +20,7 @@ export class AvailabilityPage {
   allBadges: any;
   dateMulti: string[];
   dateMultiInitial: string[];
+  intervalsArray:any;
   type: 'string'; // 'string' | 'js-date' | 'moment' | 'time' | 'object'
   optionsMulti: CalendarComponentOptions = {
     pickMode: 'multi',
@@ -181,22 +183,20 @@ export class AvailabilityPage {
           content: 'Actualizando restaurante por favor no cierre esta ventana ...'
         });
         let day;
-        this.resto.intervalsArray = [];
-
-        this.resto.intervalsArray = [];
+        this.intervalsArray = [];
         for (let i = 0; i < this.resto.daysSchedule.length; i++) {
           day = this.resto.daysSchedule[i];
           if (!day.disableBookings) {
-            if (!this.resto.intervalsArray[i] || !this.resto.intervalsArray[i].day) {
-              this.resto.intervalsArray[i] = { day: [] };
+            if (!this.intervalsArray[i] || !this.intervalsArray[i].day) {
+              this.intervalsArray[i] = { day: [] };
             }
-            let res: any = this.bookingProvider.calculateIntervals(this.resto, day, this.resto.intervalsArray[i].day);
+            let res: any = this.bookingProvider.calculateIntervals(this.resto, day, this.intervalsArray[i].day);
             if (res && typeof res != "string" && res.today) {
               if (res.tomorrow) {
-                this.resto.intervalsArray[i + 1] = { day: res.tomorrow };
+                this.intervalsArray[i + 1] = { day: res.tomorrow };
               }
-              this.resto.intervalsArray[i] = { day: res.today };
-              this.storeProvider.update(this.resto).then(res => {
+              this.intervalsArray[i] = { day: res.today };
+              this.storeProvider.updateIntervals(this.resto.id,this.intervalsArray).then(res => {
                 loading.present();
                 this.storeProvider.checkIfBookingsAreStillValid(this.resto, reasons).then(finished => {
                   loading.dismiss();

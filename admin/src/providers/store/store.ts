@@ -23,6 +23,7 @@ import { CommonCodeProvider } from '../common-code/common-code';
 import { Order } from '../../models/order';
 import { Events } from 'ionic-angular';
 import { Neighbourhoods } from '../../models/neighbourhoods';
+import { Interval } from '../../models/interval';
 
 /*
   Generated class for the StoreProvider provider.
@@ -321,12 +322,6 @@ export class StoreProvider {
         if (store.daysSchedule) {
           store.daysSchedule = JSON.parse(JSON.stringify(store.daysSchedule));
         }
-        if (store.intervalsArray) {
-          store.intervalsArray = JSON.parse(JSON.stringify(store.intervalsArray));
-        }
-        let show = store;
-        let id = store.id;
-        let show2 = store.customDates;
         resolve(this.afs.doc('stores/' + store.id).update(store));
       });
     });
@@ -538,6 +533,26 @@ export class StoreProvider {
     console.log('--------- END BATCH UPDATE isActive ------------')
   }
   //NEW BOOKING MODULE 
+
+  updateIntervals(storeId, intervalsArray){
+    if (intervalsArray) {
+      intervalsArray = JSON.parse(JSON.stringify(intervalsArray));
+    }
+    return this.afs.doc('intervals/' + storeId).set(intervalsArray);
+  }
+  getIntervalsOnce(storeId){
+    let interval;
+    const db = firebase.firestore();
+    const doc = db.collection('intervals').doc(storeId);
+    return new Promise((resolve, reject) => {
+      doc.get().then(doc => {
+        interval = doc.data();
+        interval.id = doc.id;
+        resolve(interval);
+      });
+    });
+  }
+
   tableBusyTransactionTrasaction(store, numberId, busy) {
     const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
@@ -556,13 +571,14 @@ export class StoreProvider {
     });
   }
 
-  createBookingTransaction(date, guestQuantity, storeId) {
-    const documentReference = this.afs.doc<Store>('stores/' + storeId);
+  createBookingTransaction(date, guestQuantity, store) {
+    
+    const documentReference = this.afs.doc<Interval>('intervals/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
-          let store = doc.data();
+          let intervalsArray = doc.data();
           let dateOnly = date.format('YYYY-MM-DD');
           let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
           let hourStart = date.format('HH:mm');
@@ -571,8 +587,8 @@ export class StoreProvider {
           let dateEnd = moment(date).add(store.stay, 'minutes');
           let hourEnd = dateEnd.format('HH:mm');
           let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek + 1);
-          let interval = store.intervalsArray[dayOFweek]
-          let intervalTom = store.intervalsArray[dayTomorrow];
+          let interval = intervalsArray[dayOFweek]
+          let intervalTom = intervalsArray[dayTomorrow];
           let res2;
           if (interval) {
             interval = interval.day
@@ -593,13 +609,11 @@ export class StoreProvider {
           if (interval) {
             let res = this.searchInIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity, dayOFweek);
             if (res) {
-              store.intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res));
+              intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res));
               if (res2) {
-                store.intervalsArray[dayTomorrow].day = JSON.parse(JSON.stringify(res2));
+                intervalsArray[dayTomorrow].day = JSON.parse(JSON.stringify(res2));
               }
-              t.update(documentReference.ref, {
-                intervalsArray: store.intervalsArray,
-              });
+              t.update(documentReference.ref, {intervalsArray});
             } else {
               throw "booked";
             }
@@ -610,13 +624,13 @@ export class StoreProvider {
     })
   }
 
-  cancelBookingTransaction(date, guestQuantity, storeId) {
-    const documentReference = this.afs.doc<Store>('stores/' + storeId);
+  cancelBookingTransaction(date, guestQuantity, store) {
+    const documentReference = this.afs.doc<Interval>('intervals/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
-          let store = doc.data();
+          let intervalsArray = doc.data();
           let dateOnly = date.format('YYYY-MM-DD');
           let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
           let hourStart = date.format('HH:mm');
@@ -625,8 +639,8 @@ export class StoreProvider {
           let dateEnd = moment(date).add(store.stay, 'minutes');
           let hourEnd = dateEnd.format('HH:mm');
           let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek + 1);
-          let interval = store.intervalsArray[dayOFweek]
-          let intervalTom = store.intervalsArray[dayTomorrow];
+          let interval = intervalsArray[dayOFweek]
+          let intervalTom = intervalsArray[dayTomorrow];
           let res2;
           if (interval) {
             interval = interval.day
@@ -644,13 +658,11 @@ export class StoreProvider {
           }
           if (interval) {
             let res = this.getCancelIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity);
-            store.intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res));
+            intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res));
             if (res2) {
-              store.intervalsArray[dayTomorrow].day = JSON.parse(JSON.stringify(res2));
+              intervalsArray[dayTomorrow].day = JSON.parse(JSON.stringify(res2));
             }
-            t.update(documentReference.ref, {
-              intervalsArray: store.intervalsArray,
-            });
+            t.update(documentReference.ref, {intervalsArray});
           }
         });
     })
@@ -707,7 +719,7 @@ export class StoreProvider {
       let today = moment(moment(), 'YYYY-MM-DD').format('YYYY-MM-DD');
       let evaluateIsClosedDay = today == bookDateSimple && !resto.availability;
       if (!evaluateIsClosedDay) {
-        this.createBookingTransaction(date, book.guestQuantity, book.store.id).then(res => {
+        this.createBookingTransaction(date, book.guestQuantity, this.currentStore).then(res => {
           resolve();
         }, err => {
           resolve(this.bookingProvider.cancelBooking(book, reasons));
