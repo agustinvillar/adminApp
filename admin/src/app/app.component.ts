@@ -174,6 +174,7 @@ export class MyApp {
 
   //public store: Store;
   public pages = [];
+  private orderPageNav: Enums.typeOfRestaurant;
 
 
   constructor(platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public events: Events,
@@ -287,10 +288,10 @@ export class MyApp {
             }
           });
           if (user.isSuperUser) {
-            this.pagesBuilder(Enums.userType.admin, true, true);
+            this.pagesBuilder(Enums.userType.admin, true, true, true);
             this.nav.setRoot(SuperLoginPage);
           } else {
-            this.pagesBuilder(this.user.type, true, true);
+            this.userLoginSubscribeNotificationsAndBadges();
             if (user.firstLogin) {
               Swal({
                 type: 'info',
@@ -328,7 +329,7 @@ export class MyApp {
       this.updateBadge(res);
     });
     this.events.subscribe('GotStore', store => {
-      this.pagesBuilder(this.user.type, store.isResto, !store.disableBookings);
+      this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway);
       this.orderProvider.ordersSubject.subscribe(res => {
         if (store.daysSchedule && store.daysSchedule.length > 0) {
           let currentShift = this.orderProvider.getCurrentShift(store);
@@ -510,7 +511,11 @@ export class MyApp {
       this.notificationBadgesProvider.resetBadge('tableActivity');
       page.count = 0;
     }
-    this.nav.setRoot(page.component);
+    if(page.component.name == 'OrderPage' || page.component.name == 'WaitersPage'){
+      this.nav.setRoot(page.component, {restoTypeFormat:this.orderPageNav});
+    }else{
+      this.nav.setRoot(page.component);
+    }
   }
 
   // logout
@@ -520,7 +525,7 @@ export class MyApp {
     });
     loader.present();
     this.userProvider.logout().then(after => {
-    window.location.reload();
+      window.location.reload();
     })
   }
   turnSound(value) {
@@ -582,7 +587,7 @@ export class MyApp {
     });
   }
 
-  pagesBuilder(type: Enums.userType, isResto: boolean, hasBookings: boolean) {
+  pagesBuilder(type: Enums.userType, isResto: boolean, hasBookings: boolean, hastA: boolean) {
     this.pages = [];
     this.submenus = [];
     switch (type) {
@@ -594,12 +599,21 @@ export class MyApp {
           this.submenus.push(this.pageSubTables);
           if (hasBookings) {
             this.pages.push(this.pageBook);
+            if (hastA) {
+              this.orderPageNav = Enums.typeOfRestaurant.all;
+            } else {
+              this.orderPageNav = Enums.typeOfRestaurant.allButTa;
+            }
+          } else if (hastA) {
+            this.orderPageNav = Enums.typeOfRestaurant.allButBook;
+          } else {
+            this.orderPageNav = Enums.typeOfRestaurant.onlyTo
           }
-          this.pages.push(this.pageOrder);
           this.pages.push(this.pageMorose);
         } else {
-          this.pages.push(this.pageOrder);
+          this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
+        this.pages.push(this.pageOrder);
         this.pages.push(this.pageSearch);
         this.pages.push(this.pageSettings);
         this.pages.push(this.pageRefunds);
@@ -616,7 +630,18 @@ export class MyApp {
           this.submenus.push(this.pageSubTables);
           if (hasBookings) {
             this.pages.push(this.pageBook);
+            if (hastA) {
+              this.orderPageNav = Enums.typeOfRestaurant.all;
+            } else {
+              this.orderPageNav = Enums.typeOfRestaurant.allButTa;
+            }
+          } else if (hastA) {
+            this.orderPageNav = Enums.typeOfRestaurant.allButBook;
+          } else {
+            this.orderPageNav = Enums.typeOfRestaurant.onlyTo
           }
+        } else {
+          this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
         this.submenus.push(this.pageSubCategories);
@@ -627,6 +652,7 @@ export class MyApp {
         if (isResto) {
           this.pages.push(this.pageActivity);
         }
+        this.orderPageNav = Enums.typeOfRestaurant.onlyTo;
         this.pages.push(this.pageOrder);
         break;
       default:
@@ -637,12 +663,21 @@ export class MyApp {
           this.submenus.push(this.pageSubTables);
           if (hasBookings) {
             this.pages.push(this.pageBook);
+            if (hastA) {
+              this.orderPageNav = Enums.typeOfRestaurant.all;
+            } else {
+              this.orderPageNav = Enums.typeOfRestaurant.allButTa;
+            }
+          } else if (hastA) {
+            this.orderPageNav = Enums.typeOfRestaurant.allButBook;
+          } else {
+            this.orderPageNav = Enums.typeOfRestaurant.onlyTo
           }
-          this.pages.push(this.pageOrder);
           this.pages.push(this.pageMorose);
         } else {
-          this.pages.push(this.pageOrder);
+          this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
+        this.pages.push(this.pageOrder);
         this.pages.push(this.pageSearch);
         this.pages.push(this.pageSettings);
         this.pages.push(this.pageRefunds);
@@ -653,5 +688,6 @@ export class MyApp {
         this.submenus.push(this.pageSubUsers);
         break;
     }
+    this.userProvider.setTypeOfRestaurant(this.orderPageNav);
   }
 }

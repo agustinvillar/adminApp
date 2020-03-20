@@ -36,6 +36,7 @@ import { HttpHeaders } from '@angular/common/http';
 import { JsonWebToken } from '../../models/jwt';
 import { Storage } from '@ionic/storage';
 import swal from 'sweetalert2';
+import * as Enums from '../../app/enums';
 /*
  Generated class for the UserProvider provider.
 
@@ -53,6 +54,7 @@ export class UserProvider {
   user: User
   pinUnPin:boolean;
   store: Store;
+  typeOfRestaurant:Enums.typeOfRestaurant;
 
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, 
     public storeProvider: StoreProvider, public generalProvider:GeneralProvider,
@@ -121,7 +123,7 @@ export class UserProvider {
           storeId: store.id,
           firstLogin: false,
           isSuperUser: false,
-          type: type
+          userType: type
         });
         this.registerUserDotNet(name, password, email,type);
         return resolve();
@@ -390,5 +392,12 @@ export class UserProvider {
   
   isSuperUser() {
     return this.currentUser.isSuperUser;
+  }
+
+  setTypeOfRestaurant(type:Enums.typeOfRestaurant){
+    this.typeOfRestaurant = type;
+  }
+  getTypeOfRestaurant(){
+    return this.typeOfRestaurant;
   }
 }

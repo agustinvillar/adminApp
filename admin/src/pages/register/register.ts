@@ -36,11 +36,13 @@ export class RegisterPage {
   userToEdit: User;
   registerForm: FormGroup;
   pinMenu: boolean;
+  restoType: Enums.typeOfRestaurant;
 
   constructor(public nav: NavController, public userProvider: UserProvider,
     public loadingProvider: LoadingProvider, public navParams: NavParams, public storeProvider: StoreProvider,
     public settingsProvider: SettingProvider, public formBuilder: FormBuilder, public events: Events, public logProvider: LogProvider,
     public generalProvider: GeneralProvider) {
+    this.restoType = this.userProvider.getTypeOfRestaurant();
     this.store = storeProvider.getCurrent()
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -57,21 +59,26 @@ export class RegisterPage {
     if (this.userToEdit) {
       this.email = this.userToEdit.email;
       this.storeName = this.userToEdit.name;
-      this.userType = this.userToEdit.type;
+      this.userType = this.userToEdit.userType;
     } else {
       this.email = "";
       this.storeName = "";
     }
     if (this.userType) {
       this.store = this.storeProvider.getCurrent();
-      this.settingsProvider.getUserTypes().take(1).subscribe(res => {
-        this.userTypes = res.types;
-        if (this.userToEdit) {
-          this.selectedUserType = this.userToEdit.type;
-        } else {
-          this.selectedUserType = Enums.userType.waiter;
+      this.userTypes = [Enums.userType.waiter,Enums.userType.cahseer];
+        if (this.restoType && this.restoType == Enums.typeOfRestaurant.onlyTa) {
+          this.userTypes = this.userTypes.filter(o => {
+            return o != Enums.userType.waiter;
+          });
         }
-      });
+        if (this.userToEdit) {
+          this.selectedUserType = this.userToEdit.userType;
+        } else if (this.restoType != Enums.typeOfRestaurant.onlyTa) {
+          this.selectedUserType = Enums.userType.waiter;
+        } else {
+          this.selectedUserType = Enums.userType.cahseer;
+        }
     }
     if (this.userToEdit) {
       this.registerForm = formBuilder.group({
@@ -321,7 +328,7 @@ export class RegisterPage {
     }
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
-      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
+      let path = '/images/' + new Date().getTime() + '-' + selectedFile.name;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         if (this.userToEdit) {
@@ -351,7 +358,7 @@ export class RegisterPage {
       });
     }
     this.loadingProvider.present('Guardando...');
-    this.userToEdit.type = this.selectedUserType;
+    this.userToEdit.userType = this.selectedUserType;
     this.userToEdit.name = this.storeName;
     if (this.register()) {
       this.userProvider.update(this.userToEdit);

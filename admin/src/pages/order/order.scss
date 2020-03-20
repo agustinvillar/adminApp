@@ -41,6 +41,7 @@ page-order {
   .scroll-content {
     padding-top: 0px !important;
     height: 100% !important;
+    padding-bottom: 4% !important;
   }
 
   .orderHeader {
@@ -55,18 +56,23 @@ page-order {
   #dragTemplate1 {
     height: var(--height1);
   }
+
   #dragTemplate2 {
     height: var(--height2);
   }
+
   #dragTemplate3 {
     height: var(--height3);
   }
+
   #dragTemplate4 {
     height: var(--height4);
   }
+
   #dragTemplate5 {
     height: var(--height5);
   }
+
   #dragTemplate6 {
     height: var(--height6);
   }

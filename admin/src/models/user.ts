@@ -9,7 +9,7 @@ export class User {
   storeName?: string;
   firstLogin: boolean;
   isSuperUser?: boolean;
-  type:Enums.userType;
+  userType:Enums.userType;
   chosenSound?:string;
   activeSound?:boolean;
   pinMenu?:boolean;
