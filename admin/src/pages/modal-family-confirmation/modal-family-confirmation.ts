@@ -76,7 +76,7 @@ export class ModalFamilyConfirmationPage {
 
   dismiss() {
     this.loader = this.loadingCtrl.create({
-      content: 'confirmando pago...',
+      content: 'Confirmando Pago ...',
     });
     this.loader.present();
     let batch = firebase.firestore().batch();
@@ -97,7 +97,7 @@ export class ModalFamilyConfirmationPage {
                   })
                 }, err => {
                   this.loader.dismiss();
-                  this.showErrorSwal("Error", "No se pudo liberar la mesa", "error");
+                  this.showErrorSwal("Error", "No se pudo liberar la mesa.", "error");
                   return;
                 });
               }, err => {
@@ -108,7 +108,7 @@ export class ModalFamilyConfirmationPage {
             });
           });
         } else {
-          this.showErrorSwal("Error", "confirme los pagos en efectivo", "error");
+          this.showErrorSwal("Error", "Confirme los pagos en efectivo.", "error");
           return;
         }
       }
