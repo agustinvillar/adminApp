@@ -85,7 +85,6 @@ import { RegisterPage } from '../pages/register/register';
 import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { SettingPage } from '../pages/setting/setting';
 import { ExtraPage } from '../pages/extra/extra';
-import { AvailabilityPage } from '../pages/availability/availability';
 import { CommonCodeProvider } from '../providers/common-code/common-code';
 import { ModalmanualbookingPage } from '../pages/modalmanualbooking/modalmanualbooking';
 import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewRestoModal';
@@ -167,7 +166,6 @@ export const firebaseConfig = {
     RestoActivityPage,
     SettingPage,
     ExtraPage,
-    AvailabilityPage,
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     WaitersPage,
@@ -251,7 +249,6 @@ export const firebaseConfig = {
     RestoActivityPage,
     SettingPage,
     ExtraPage,
-    AvailabilityPage,
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     WaitersPage,
