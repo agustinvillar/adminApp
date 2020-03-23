@@ -25,6 +25,7 @@ import { Neighbourhoods } from '../../models/neighbourhoods';
 import { IonicSelectableComponent } from 'ionic-selectable';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { CategoriesPage } from '../categories/categories';
+import { ModalreasonsPage } from '../modalreasons/modalreasons';
 declare var google: any;
 
  
@@ -154,6 +155,7 @@ export class SettingPage {
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       disableBookings: new FormControl(this.restaurant.disableBookings),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
+      isClosed: new FormControl(this.restaurant.availability),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
       maxUsQty: new FormControl(this.restaurant.maxUsQty, Validators.compose([Validators.required, Validators.min(1)]))
@@ -321,6 +323,7 @@ export class SettingPage {
       this.restaurant.publicInPlace = controls.publicInPlace.value;
       this.restaurant.allowNotifications = controls.allowNotifications.value;
       this.restaurant.allowPrinting = controls.allowPrinting.value;
+      this.restaurant.availability = controls.isClosed.value;
       this.restaurant.services = controls.services.value;
       this.restaurant.printHostNumber = controls.printHostNumber.value;
     }
@@ -414,7 +417,8 @@ export class SettingPage {
       return;
     }
     let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevResto, this.restaurant);
-    if (impactTimeTable) {
+    let closeResto = this.bookingProvider.isRestoClosed(this.prevResto, this.restaurant);
+    if (impactTimeTable || closeResto) {
       Swal({
         type: 'info',
         title: 'Atencion!',
@@ -427,46 +431,70 @@ export class SettingPage {
       let btn = document.getElementById("btnGiveOptionsOk");
       btn.addEventListener("click", (e: Event) => {
         Swal.close();
-        if (this.notificationChange != this.restaurant.allowNotifications) {
-          this.events.publish('notiAllowChange');
-        }
-        if (this.settingsForm.valid) {
-          let loading = this.loadingCtrl.create({
-            content: 'Actualizando reservas por favor no cierre esta ventana o el proceso se interrumpira ...'
+        if (closeResto) {
+          let modal = this.modalCtrl.create(ModalreasonsPage, { source: 'calendar' });
+          modal.onDidDismiss(reasons => {
+            if(reasons){
+              this.storeProvider.update(this.restaurant).then(res => {
+                this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
+                this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(finished => {
+                  this.storeProvider.setStoreEditing(this.restaurant.id, false);
+                  Swal({
+                    title: 'Cambios Guardados!',
+                    type: 'success',
+                    timer: 2000,
+                    showCloseButton: false,
+                    showCancelButton: false,
+                    showConfirmButton: false,
+                  });
+                });
+              })
+              Swal.close();
+            }
           });
-          loading.present();
-          let day;
-          this.restaurant.intervalsArray = [];
-          for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
-            day = this.restaurant.daysSchedule[i];
-            if (day.open && ((day.disableBookings != undefined && day.disableBookings != null && !day.disableBookings) || day.disableBookings == null || day.disableBookings == undefined)) {
-              if (!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day) {
-                this.restaurant.intervalsArray[i] = { day: [] };
-              }
-              let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day, this.restaurant.intervalsArray[i].day);
-              if (typeof res != "string" && res.today) {
-                if (res.tomorrow) {
-                  this.restaurant.intervalsArray[i + 1] = { day: Object.assign([], res.tomorrow) };
+          modal.present();
+        } else {
+          if (this.notificationChange != this.restaurant.allowNotifications) {
+            this.events.publish('notiAllowChange');
+          }
+          if (this.settingsForm.valid) {
+            let loading = this.loadingCtrl.create({
+              content: 'Actualizando reservas por favor no cierre esta ventana o el proceso se interrumpirá ...'
+            });
+            loading.present();
+            let day;
+            this.restaurant.intervalsArray = [];
+            for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
+              day = this.restaurant.daysSchedule[i];
+              if (day.open && ((day.disableBookings != undefined && day.disableBookings != null && !day.disableBookings) || day.disableBookings == null || day.disableBookings == undefined)) {
+                if (!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day) {
+                  this.restaurant.intervalsArray[i] = { day: [] };
                 }
-                this.restaurant.intervalsArray[i] = { day: Object.assign([], res.today) };
+                let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day, this.restaurant.intervalsArray[i].day);
+                if (typeof res != "string" && res.today) {
+                  if (res.tomorrow) {
+                    this.restaurant.intervalsArray[i + 1] = { day: Object.assign([], res.tomorrow) };
+                  }
+                  this.restaurant.intervalsArray[i] = { day: Object.assign([], res.today) };
+                }
               }
             }
-          }
-          this.storeProvider.update(this.restaurant).then(res => {
-            this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-            this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'El restuarante cambio sus horarios' }).then(finished => {
-              loading.dismiss();
-              this.storeProvider.setStoreEditing(this.restaurant.id, false);
-              Swal({
-                title: 'Cambios Guardados!',
-                type: 'success',
-                timer: 2000,
-                showCloseButton: false,
-                showCancelButton: false,
-                showConfirmButton: false,
+            this.storeProvider.update(this.restaurant).then(res => {
+              this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
+              this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'El restuarante cambio sus horarios' }).then(finished => {
+                loading.dismiss();
+                this.storeProvider.setStoreEditing(this.restaurant.id, false);
+                Swal({
+                  title: 'Cambios Guardados!',
+                  type: 'success',
+                  timer: 2000,
+                  showCloseButton: false,
+                  showCancelButton: false,
+                  showConfirmButton: false,
+                });
               });
             });
-          });
+          }
         }
       });
       let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -474,29 +502,34 @@ export class SettingPage {
         Swal.close();
       });
     } else {
-      if (this.notificationChange != this.restaurant.allowNotifications) {
-        this.events.publish('notiAllowChange');
-      }
-      if (this.settingsForm.valid) {
-        let loading = this.loadingCtrl.create({
-          content: 'Actualizando restaurante por favor no cierre esta ventana ...'
-        });
-        loading.present();
-
         this.storeProvider.update(this.restaurant).then(res => {
-          this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-          loading.dismiss();
-          Swal({
-            title: 'Cambios Guardados!',
-            type: 'success',
-            timer: 2000,
-            showCloseButton: false,
-            showCancelButton: false,
-            showConfirmButton: false,
-          })
           this.storeProvider.setStoreEditing(this.restaurant.id, false);
-        })
-      }
+          Swal.close();
+        });
+        
+        if (this.notificationChange != this.restaurant.allowNotifications) {
+          this.events.publish('notiAllowChange');
+        }
+        if (this.settingsForm.valid) {
+          let loading = this.loadingCtrl.create({
+            content: 'Actualizando restaurante, por favor no cierre esta ventana ...'
+          });
+          loading.present();
+
+          this.storeProvider.update(this.restaurant).then(res => {
+            this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
+            loading.dismiss();
+            Swal({
+              title: 'Cambios Guardados!',
+              type: 'success',
+              timer: 2000,
+              showCloseButton: false,
+              showCancelButton: false,
+              showConfirmButton: false,
+            })
+            this.storeProvider.setStoreEditing(this.restaurant.id, false);
+          })
+        }
     }
   }
 
@@ -683,7 +716,7 @@ export class SettingPage {
     Swal({
       type: 'info',
       title: 'Reservas',
-      html: 'Por defecto el sistema permitira a los usuarios efectuar reservas para los horarios y días especificados previamente en la seccion Horarios. También usará los cupos genericos especificados en esta sección. Si desea configurar un horario o cupos diferentes para días dados de la semana por favor especifiquelo usando el boton de ajustar horarios. Tenga en cuenta que los días de apertura están determinados por la sección de horarios y no se puede aceptar reservas en un día marcado como cerrado' +
+      html: 'Por defecto el sistema permitirá a los usuarios efectuar reservas para los horarios y días especificados previamente en la sección Horarios. También usará los cupos genéricos especificados en esta sección. Si desea configurar un horario o cupos diferentes para días dados de la semana, por favor especifiquelo usando el boton de ajustar horarios. Tenga en cuenta que los días de apertura están determinados por la sección de horarios y no se puede aceptar reservas en un día marcado como cerrado.' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,
