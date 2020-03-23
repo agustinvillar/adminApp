@@ -114,10 +114,12 @@ export class HomePage {
     if (scale == 'Day') {
       for (let i = 0; i < moment().daysInMonth(); i++)
         data[i] = 0;
-      for (let i = 0; i < DataSet.length; i++) {
-        let idx = DataSet[i][scale].split('T')[0].split('-')[2];
-        idx = Number.parseInt(idx)
-        data[idx] = DataSet[i][type];
+      if (DataSet != null || DataSet != undefined) {
+        for (let i = 0; i < DataSet.length; i++) {
+          let idx = DataSet[i][scale].split('T')[0].split('-')[2];
+          idx = Number.parseInt(idx)
+          data[idx] = DataSet[i][type];
+        }
       }
       let year = moment().year();
       let month = moment().month() + 1;
@@ -139,9 +141,11 @@ export class HomePage {
         data[i] = 0;
         label[i] = i + ':00'
       }
-      for (let i = 0; i < DataSet.length; i++) {
-        let idx = Number.parseInt(DataSet[i][scale]);
-        data[idx] = DataSet[i][type];
+      if (DataSet != null || DataSet != undefined) {
+        for (let i = 0; i < DataSet.length; i++) {
+          let idx = Number.parseInt(DataSet[i][scale]);
+          data[idx] = DataSet[i][type];
+        }
       }
       this.barChartLabels = label;
       if (type == "Total")
@@ -167,7 +171,7 @@ export class HomePage {
 
       for (let i = 0; i < 24; i++)
         data[i] = 0;
-
+        if (DataSet != null || DataSet != undefined) {
       for (let i = 0; i < DataSet.length; i++) {
         let day = DataSet[i][scale].split('T')[0].split('-')[2];
         day = Number.parseInt(day)
@@ -179,7 +183,7 @@ export class HomePage {
         else
           idx = (month * 2) - 1;
         data[idx] = DataSet[i][type];
-      }
+      }}
 
       this.barChartLabels = label;
       if (type == "Total")
