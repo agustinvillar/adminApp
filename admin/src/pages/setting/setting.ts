@@ -437,6 +437,7 @@ export class SettingPage {
           });
           loading.present();
           let day;
+          let pos;
           this.intervalsArray = [];
           for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
             day = this.restaurant.daysSchedule[i];
@@ -446,8 +447,18 @@ export class SettingPage {
               }
               let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day, this.intervalsArray[i].day);
               if (typeof res != "string" && res.today) {
-                if (res.tomorrow) {
-                  this.intervalsArray[i + 1] = { day: Object.assign([], res.tomorrow) };
+                if (i == 6) {
+                  pos = 0;
+                } else {
+                  pos = i + 1;
+                }
+                if (res.tomorrow && res.tomorrow.length>0) {
+                  if(pos == 0 && this.intervalsArray[pos] && this.intervalsArray[pos].day.length>0){
+                    this.intervalsArray[pos] = { day: this.commonCodeProvider.concatArray(res.tomorrow,this.intervalsArray[pos].day)};
+                  }else{
+                    this.intervalsArray[pos] = { day: res.tomorrow };
+                  }
+                
                 }
                 this.intervalsArray[i] = { day: Object.assign([], res.today) };
               }

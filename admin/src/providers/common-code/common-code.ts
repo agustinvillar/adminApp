@@ -198,10 +198,18 @@ export class CommonCodeProvider {
 
   validateBookingHours(restaurant:Store) {
     let day;
+    let pos;
+    let tomorrow;
     let bookTwo = restaurant.tableOfTwoQty && restaurant.tableOfTwoQty!=0;
     let bookFour = restaurant.tableOfFourQty && restaurant.tableOfFourQty!=0;
     for (let i = 0; i < restaurant.daysSchedule.length; i++) {
+      if (i == 6) {
+        pos = 0;
+      } else {
+        pos = i + 1;
+      }
       day = restaurant.daysSchedule[i];
+      tomorrow = restaurant.daysSchedule[pos];
       if (day.open && !day.disableBookings) {
         if (day.bookingMinTime || day.bookingMaxTime) {
           if (!day.bookingMinTime || !day.bookingMaxTime) {
@@ -244,6 +252,12 @@ export class CommonCodeProvider {
           }
           if (Math.abs(moment(day.bookingMinTime, 'HH:mm').diff(moment(day.bookingMaxTime, 'HH:mm'), 'minutes')) < restaurant.stay) {
             throw 'La diferencia entre los horarios para el ' + day.name + ' tiene que ser mayor a la estadía promedio en mesa';
+          }
+          if(day.bookingMinTime > day.bookingMaxTime &&  day.bookingMaxTime >= tomorrow.bookingMinTime ){
+            throw 'El horario maximo de reserva para el ' + day.name +' '+ day.bookingMaxTime + ' se superpone con el horario minimo de reservas del '+tomorrow.name + ' '+ tomorrow.bookingMinTime;
+          }
+          if(tomorrow.open24Hours && day.bookingMinTime >= day.bookingMaxTime && !tomorrow.bookingMinTime){
+            throw 'El horario maximo de reserva para el ' + day.name +' '+ day.bookingMaxTime +' se superpone con el horario minimo de reserva del '+tomorrow.name +'. Esto sucede porque marco el dia '+tomorrow.name+" como 24 horas y no marco un horario minimo en reservas, por lo que toma las 00:00 como mismo.";
           }
         }
       }

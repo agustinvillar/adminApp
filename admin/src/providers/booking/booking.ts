@@ -38,7 +38,7 @@ export class BookingProvider {
   public bookingsSubject: BehaviorSubject<Array<Bookings>> = new BehaviorSubject<Array<Bookings>>([]);
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public generalProvider: GeneralProvider, 
+    public notificationBadgesProvider: NotificationBadgesProvider, public generalProvider: GeneralProvider,
     public customerNotificationProvider: CustomerNotificationProvider, public pushProvider: PushNotificationProvider) {
   }
 
@@ -47,8 +47,8 @@ export class BookingProvider {
     this.storeId = storeId;
     this.bookingCollection = this.afs.collection<Bookings>('bookings',
       ref => ref.where('store.id', '==', this.storeId).orderBy('bookingDate', 'desc'));
-    this.all().subscribe(res=>{ 
-      let books:any = res;
+    this.all().subscribe(res => {
+      let books: any = res;
       this.bookings = books;
       this.bookingsSubject.next(this.bookings);
       if (this.soundsProvider.getOnOff() && !this.firstLoad) {
@@ -61,7 +61,7 @@ export class BookingProvider {
   getAllBooks() {
     return this.bookings;
   }
-  
+
   add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, time, userName, userPhone, userMail) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let orders = [];
@@ -76,12 +76,12 @@ export class BookingProvider {
       });
     });
   }
-  
 
-  getBookingById(bookid){
+
+  getBookingById(bookid) {
     return this.afs.doc<Bookings>('bookings/' + bookid).valueChanges();
   }
-  
+
 
   addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval, name, phone, mail) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -95,7 +95,7 @@ export class BookingProvider {
       tableNumber = this.tableBook.numberId;
       tableCapacity = this.tableBook.capacity;
     }
-    if(!store.logoImage){
+    if (!store.logoImage) {
       store.logoImage = DEFAULT_STORE_LOGO;
     }
     return this.afs.collection<Bookings>('bookings').add({
@@ -111,7 +111,7 @@ export class BookingProvider {
       userEmail: mail,
       userPhone: phone,
       userName: name,
-      manualBooking:true,
+      manualBooking: true,
       store: {
         id: store.id,
         name: store.name,
@@ -148,7 +148,7 @@ export class BookingProvider {
   randomise(min, max) {
     return Math.floor(Math.random() * (max - min)) + min;
   }
-  
+
   cancelBooking(book, reasons) {
     return this.generalProvider.getServerIncremental().then(time => {
       return this.afs.doc('bookings/' + book.id).update({
@@ -316,124 +316,83 @@ export class BookingProvider {
     this.intervalArray = array;
     let nextDayArray = [];
     let result = {};
-    var bookMaxTime;
+    var bookEndTime;
     var bookStartTime;
-    var bookingMarginBeforeEnd = false;
     var start = "00:00";
     var end = "24:00";
+    var firstEnd;
+    var secondStart;
     var auxTime = moment().format('YYYY-MM-DD');
     var endTime = moment(auxTime + " " + end, "YYYY-MM-DD HH:mm");
     var startTime = moment(auxTime + " " + start, "YYYY-MM-DD HH:mm");
+    var firstEndTime;
+    var secondStartTime;
+    var acrossShifts = false;
     if (day.open24Hours) {
       if (day.bookingMaxTime) {
-        bookMaxTime = moment(auxTime + " " + day.bookingMaxTime, "YYYY-MM-DD HH:mm");
+        bookEndTime = moment(auxTime + " " + day.bookingMaxTime, "YYYY-MM-DD HH:mm");
         bookStartTime = moment(auxTime + " " + day.bookingMinTime, "YYYY-MM-DD HH:mm");
-        if (bookMaxTime < endTime) {
-          endTime = bookMaxTime;
-          end = day.bookingMaxTime;
-        }
-        if (startTime < bookStartTime) {
-          startTime = bookStartTime;
-          start = day.bookingMinTime;
-        }
+        endTime = bookEndTime;
+        end = day.bookingMaxTime;
+        startTime = bookStartTime;
+        start = day.bookingMinTime;
         nextDayArray = [];
+        if (startTime > endTime) {
+          nextDayArray = this.generateIntervalsArray("00:00", end, 15, nextDayArray);
+          end = '23:45';
+        }
       }
       this.intervalArray = this.generateIntervalsArray(start, end, 15, this.intervalArray);
       return { today: this.intervalArray, tomorrow: nextDayArray };
     } else {
-      endTime = moment(auxTime + " " + day.firstCloses, "YYYY-MM-DD HH:mm");
+      //setting my start time as the first open time. 
       startTime = moment(auxTime + " " + day.firstOpen, "YYYY-MM-DD HH:mm");
+      //setting my end time as my firt closes with the store stay subtracted. 
       let withStoreStay = moment(auxTime + " " + day.firstCloses, "YYYY-MM-DD HH:mm").subtract(store.stay, 'minutes');
-      if (withStoreStay < endTime) {
-        endTime = withStoreStay;
-      }
-      if (endTime < startTime) {
-        endTime.add(1, 'day');
-      }
+      endTime = withStoreStay;
+
+      //if there are custom dates. 
       if (day.bookingMaxTime && day.bookingMinTime) {
-        bookMaxTime = moment(auxTime + " " + day.bookingMaxTime, "YYYY-MM-DD HH:mm");
+        bookEndTime = moment(auxTime + " " + day.bookingMaxTime, "YYYY-MM-DD HH:mm");
         bookStartTime = moment(auxTime + " " + day.bookingMinTime, "YYYY-MM-DD HH:mm");
-        if (bookMaxTime < bookStartTime) {
-          bookMaxTime.add(1, 'day');
-        }
-        if (bookMaxTime < endTime) {
-          endTime = bookMaxTime;
-           bookingMarginBeforeEnd = true;
-        } else {
-          endTime.subtract(store.stay, 'minutes')
-        }
-        if (startTime < bookStartTime) {
+        //I need to evaluate if custom dates are whithin a single shift, or across. 
+        //if the custom times are greater than the first shift, or whithin the first shift I only need to generate the array for today once. 
+        if ((bookStartTime > startTime && bookStartTime > endTime) || (bookStartTime >= startTime && bookEndTime <= endTime)) {
           startTime = bookStartTime;
-          start = day.bookingMinTime;
+          endTime = bookEndTime;
+          // if the custom times are across shifts, I need to generate the array for today twice. 
+        } else if (day.secondShift) {
+          startTime = bookStartTime;
+          firstEndTime = endTime;
+          secondStartTime = moment(auxTime + " " + day.secondOpen, "YYYY-MM-DD HH:mm");
+          endTime = bookEndTime;
+          acrossShifts = true;
         }
+        // if there arent custom dates but there is a second shift I need to generate the array for today twice, taking into account store stay time. 
+      } else if (day.secondShift) {
+        firstEndTime = endTime;
+        secondStartTime = moment(auxTime + " " + day.secondOpen, "YYYY-MM-DD HH:mm");
+        endTime = moment(auxTime + " " + day.secondCloses, "YYYY-MM-DD HH:mm").subtract(store.stay, 'minutes');
+        acrossShifts = true;
+      }
 
-      }
-      start = startTime.format("HH:mm");
-      end = endTime.format("HH:mm");
-
-      if( bookingMarginBeforeEnd){
-        this.generateIntervalsArray(start, end, 15, this.intervalArray);
-         return { today: this.intervalArray, tomorrow: null };
-      }
-      bookingMarginBeforeEnd = false;
-      if (!bookStartTime || bookStartTime < endTime) {
-        var endTimeStay = startTime.add(store.stay, 'minutes');
-        if (endTimeStay > endTime) {
-          return "Por favor asegurese que la hora de apertura mas el tiempo de estadia sea menor a la hora de cierre menos el margen de apertura"
-        }
-      }
-      if (startTime > moment(auxTime + " " + end, "YYYY-MM-DD HH:mm")) {
+      // Now that I have set all my times. I need to write the array and check if I need to also write next days array. 
+      start = startTime.format('HH:mm');
+      //if my times end on the next day then I need to generate the array for next day and limit todays endtime to midnight.
+      if (endTime < startTime) {
         nextDayArray = this.generateIntervalsArray("00:00", end, 15, nextDayArray);
-        end = "24:00";
+        end = '23:45';
+      }else{
+        end = endTime.format('HH:mm');
       }
-      this.generateIntervalsArray(start, end, 15, this.intervalArray);
-      if (day.secondShift) {
-        endTime = moment(auxTime + " " + day.secondCloses, "YYYY-MM-DD HH:mm");
-        startTime = moment(auxTime + " " + day.secondOpen, "YYYY-MM-DD HH:mm");
-        let withStoreStay = moment(auxTime + " " + day.secondCloses, "YYYY-MM-DD HH:mm").subtract(store.stay, 'minutes');
-        if (withStoreStay < endTime) {
-          endTime = withStoreStay;
-        }
-        if (endTime < startTime) {
-          endTime.add(1, 'day');
-        }
-
-        start = day.secondOpen;
-        if (day.bookingMaxTime) {
-          bookMaxTime = moment(auxTime + " " + day.bookingMaxTime, "YYYY-MM-DD HH:mm");
-          bookStartTime = moment(auxTime + " " + day.bookingMinTime, "YYYY-MM-DD HH:mm");
-          if (bookMaxTime < bookStartTime) {
-            bookMaxTime.add(1, 'day');
-          }
-          if (bookMaxTime < endTime) {
-            endTime = bookMaxTime;
-             bookingMarginBeforeEnd = true;
-
-          } else {
-            endTime.subtract(store.stay, 'minutes');
-          }
-          if (startTime < bookStartTime) {
-            startTime = bookStartTime;
-            start = day.bookingMinTime;
-          }
-        }
-        start = startTime.format("HH:mm");
-        end = endTime.format("HH:mm");
-        if (!bookMaxTime || bookMaxTime > startTime) {
-          endTimeStay = startTime.add(store.stay, 'minutes');
-          if (endTimeStay > endTime) {
-            return "Por favor asegurese que la segunda hora de apertura del " + day.name + " mas el tiempo de estadia sea menor a la segunda hora de cierre menos el margen de apertura"
-          }
-        }
-              if( bookingMarginBeforeEnd){
-        this.generateIntervalsArray(start, end, 15, this.intervalArray);
-         return { today: this.intervalArray, tomorrow: null };
-      }
-        if (startTime > moment(auxTime + " " + end, "YYYY-MM-DD HH:mm")) {
-          nextDayArray = this.generateIntervalsArray("00:00", end, 15, nextDayArray);
-          end = "24:00";
-        }
-        this.generateIntervalsArray(start, end, 15, this.intervalArray);
+      //now I finished checking for nex days array, I generate my array for today according to shift distribution. 
+      if (acrossShifts) {
+        firstEnd = firstEndTime.format('HH:mm');
+        secondStart = secondStartTime.format('HH:mm');
+        this.intervalArray = this.generateIntervalsArray(start, firstEnd, 15, this.intervalArray);
+        this.intervalArray = this.generateIntervalsArray(secondStart, end, 15, this.intervalArray);
+      } else {
+        this.intervalArray = this.generateIntervalsArray(start, end, 15, this.intervalArray);
       }
     }
     return { today: this.intervalArray, tomorrow: nextDayArray };
@@ -544,13 +503,13 @@ export class BookingProvider {
 
   checkChangedIntervals(old, resto) {
     return (resto.open != old.open) || (resto.open24Hours != old.open24Hours) || (resto.disableBookings != old.disableBookings) || (resto.bookingMinTime != old.bookingMinTime) || (resto.bookingMaxTime != old.bookingMaxTime) || (resto.secondShift != old.secondShift) || (resto.secondShift && resto.secondOpen != old.secondOpen)
-      || (resto.secondShift && resto.secondCloses != old.secondCloses) || (resto.firstOpen != old.firstOpen) || (resto.firstCloses != old.firstCloses) || (resto.tableOfFourQty != old.tableOfFourQty)|| (resto.tableOfTwoQty != old.tableOfTwoQty);
+      || (resto.secondShift && resto.secondCloses != old.secondCloses) || (resto.firstOpen != old.firstOpen) || (resto.firstCloses != old.firstCloses) || (resto.tableOfFourQty != old.tableOfFourQty) || (resto.tableOfTwoQty != old.tableOfTwoQty);
   }
 
   checkChangesInSchedules(old, resto) {
     let result = false;
     if (old.daysSchedule && resto.daysSchedule) {
-      if((resto.stay !=old.stay || resto.tableOfFourQty!=old.tableOfFourQty || resto.tableOfTwoQty!=old.tableOfTwoQty)){
+      if ((resto.stay != old.stay || resto.tableOfFourQty != old.tableOfFourQty || resto.tableOfTwoQty != old.tableOfTwoQty)) {
         return true;
       }
       for (let i = 0; i < resto.daysSchedule.length; i++) {
