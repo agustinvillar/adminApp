@@ -617,6 +617,7 @@ export class MyApp {
         this.pages.push(this.pageSearch);
         this.pages.push(this.pageSettings);
         this.pages.push(this.pageRefunds);
+        this.pages.push(this.pageFinances);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
         //this.submenus.push(this.pageSubPromotions);
@@ -681,6 +682,7 @@ export class MyApp {
         this.pages.push(this.pageSearch);
         this.pages.push(this.pageSettings);
         this.pages.push(this.pageRefunds);
+        this.pages.push(this.pageFinances);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
         //this.submenus.push(this.pageSubPromotions);
