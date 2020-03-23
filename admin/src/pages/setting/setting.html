@@ -387,7 +387,7 @@
             <ion-item>
               <ion-label *ngIf="restaurant.availability"> El restaurante está abierto </ion-label>
               <ion-label *ngIf="!restaurant.availability"> El restaurante está cerrado </ion-label>
-              <ion-toggle [disabled]="!isSuper" formControlName="isClosed"></ion-toggle> 
+              <ion-toggle formControlName="isClosed"></ion-toggle> 
             </ion-item>
           </ion-card-content>
         </ion-card>

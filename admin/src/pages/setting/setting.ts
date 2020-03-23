@@ -431,6 +431,7 @@ export class SettingPage {
           modal.onDidDismiss(reasons => {
             if(reasons){
               this.storeProvider.update(this.restaurant).then(res => {
+                this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
                 this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(finished => {
                   this.storeProvider.setStoreEditing(this.restaurant.id, false);
                   Swal({
