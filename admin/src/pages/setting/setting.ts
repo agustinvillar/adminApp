@@ -249,7 +249,6 @@ export class SettingPage {
 
   validateForm() {
     let controls = this.settingsForm.controls;
-    this.checkDays();
     if (controls.isTakeAway.value && !controls.takeAwayMargin.value)
       throw 'Ingrese tiempo mínimo para preparar un Take Away.';
     if (controls.isResto.value && (!controls.openTableMargin.value || controls.openTableMargin.value == 0))
@@ -261,7 +260,7 @@ export class SettingPage {
     if (controls.isResto.value && !controls.disableBookings.value) {
       if (!controls.maxUsQty.value)
         throw 'Ingrese un número máximo de usuarios para reserva'
-      else if ( controls.maxUsQty.value < 1)
+      else if (controls.maxUsQty.value < 1)
         throw 'Debe ingresar un número de personas mayor a 0 para el Número Máximo de Usuarios para Reserva'
     }
     if (this.settingsForm.valid) {
@@ -364,6 +363,7 @@ export class SettingPage {
       throw 'Ingrese un número de impresión correcto';
     else if (this.isSuper && controls.comissionPercentage.value == undefined)
       throw 'Ingrese un porcentaje de comisión';
+    this.checkDays();
   }
   preview() {
     let resto = this.restaurant;
