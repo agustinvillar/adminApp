@@ -25,6 +25,7 @@ import { Neighbourhoods } from '../../models/neighbourhoods';
 import { IonicSelectableComponent } from 'ionic-selectable';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { CategoriesPage } from '../categories/categories';
+import { ModalreasonsPage } from '../modalreasons/modalreasons';
 declare var google: any;
 
  
@@ -411,7 +412,8 @@ export class SettingPage {
       return;
     }
     let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevResto, this.restaurant);
-    if (impactTimeTable) {
+    let closeResto = this.bookingProvider.isRestoClosed(this.prevResto, this.restaurant);
+    if (impactTimeTable || closeResto) {
       Swal({
         type: 'info',
         title: 'Atencion!',
@@ -424,46 +426,69 @@ export class SettingPage {
       let btn = document.getElementById("btnGiveOptionsOk");
       btn.addEventListener("click", (e: Event) => {
         Swal.close();
-        if (this.notificationChange != this.restaurant.allowNotifications) {
-          this.events.publish('notiAllowChange');
-        }
-        if (this.settingsForm.valid) {
-          let loading = this.loadingCtrl.create({
-            content: 'Actualizando reservas por favor no cierre esta ventana o el proceso se interrumpira ...'
+        if (closeResto) {
+          let modal = this.modalCtrl.create(ModalreasonsPage, { source: 'calendar' });
+          modal.onDidDismiss(reasons => {
+            if(reasons){
+              this.storeProvider.update(this.restaurant).then(res => {
+                this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(finished => {
+                  this.storeProvider.setStoreEditing(this.restaurant.id, false);
+                  Swal({
+                    title: 'Cambios Guardados!',
+                    type: 'success',
+                    timer: 2000,
+                    showCloseButton: false,
+                    showCancelButton: false,
+                    showConfirmButton: false,
+                  });
+                });
+              })
+              Swal.close();
+            }
           });
-          loading.present();
-          let day;
-          this.restaurant.intervalsArray = [];
-          for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
-            day = this.restaurant.daysSchedule[i];
-            if (day.open && ((day.disableBookings != undefined && day.disableBookings != null && !day.disableBookings) || day.disableBookings == null || day.disableBookings == undefined)) {
-              if (!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day) {
-                this.restaurant.intervalsArray[i] = { day: [] };
-              }
-              let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day, this.restaurant.intervalsArray[i].day);
-              if (typeof res != "string" && res.today) {
-                if (res.tomorrow) {
-                  this.restaurant.intervalsArray[i + 1] = { day: Object.assign([], res.tomorrow) };
+          modal.present();
+        } else {
+          if (this.notificationChange != this.restaurant.allowNotifications) {
+            this.events.publish('notiAllowChange');
+          }
+          if (this.settingsForm.valid) {
+            let loading = this.loadingCtrl.create({
+              content: 'Actualizando reservas por favor no cierre esta ventana o el proceso se interrumpira ...'
+            });
+            loading.present();
+            let day;
+            this.restaurant.intervalsArray = [];
+            for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
+              day = this.restaurant.daysSchedule[i];
+              if (day.open && ((day.disableBookings != undefined && day.disableBookings != null && !day.disableBookings) || day.disableBookings == null || day.disableBookings == undefined)) {
+                if (!this.restaurant.intervalsArray[i] || !this.restaurant.intervalsArray[i].day) {
+                  this.restaurant.intervalsArray[i] = { day: [] };
                 }
-                this.restaurant.intervalsArray[i] = { day: Object.assign([], res.today) };
+                let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day, this.restaurant.intervalsArray[i].day);
+                if (typeof res != "string" && res.today) {
+                  if (res.tomorrow) {
+                    this.restaurant.intervalsArray[i + 1] = { day: Object.assign([], res.tomorrow) };
+                  }
+                  this.restaurant.intervalsArray[i] = { day: Object.assign([], res.today) };
+                }
               }
             }
-          }
-          this.storeProvider.update(this.restaurant).then(res => {
-            this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-            this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'El restuarante cambio sus horarios' }).then(finished => {
-              loading.dismiss();
-              this.storeProvider.setStoreEditing(this.restaurant.id, false);
-              Swal({
-                title: 'Cambios Guardados!',
-                type: 'success',
-                timer: 2000,
-                showCloseButton: false,
-                showCancelButton: false,
-                showConfirmButton: false,
+            this.storeProvider.update(this.restaurant).then(res => {
+              this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
+              this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'El restuarante cambio sus horarios' }).then(finished => {
+                loading.dismiss();
+                this.storeProvider.setStoreEditing(this.restaurant.id, false);
+                Swal({
+                  title: 'Cambios Guardados!',
+                  type: 'success',
+                  timer: 2000,
+                  showCloseButton: false,
+                  showCancelButton: false,
+                  showConfirmButton: false,
+                });
               });
             });
-          });
+          }
         }
       });
       let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -471,29 +496,34 @@ export class SettingPage {
         Swal.close();
       });
     } else {
-      if (this.notificationChange != this.restaurant.allowNotifications) {
-        this.events.publish('notiAllowChange');
-      }
-      if (this.settingsForm.valid) {
-        let loading = this.loadingCtrl.create({
-          content: 'Actualizando restaurante por favor no cierre esta ventana ...'
-        });
-        loading.present();
-
         this.storeProvider.update(this.restaurant).then(res => {
-          this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-          loading.dismiss();
-          Swal({
-            title: 'Cambios Guardados!',
-            type: 'success',
-            timer: 2000,
-            showCloseButton: false,
-            showCancelButton: false,
-            showConfirmButton: false,
-          })
           this.storeProvider.setStoreEditing(this.restaurant.id, false);
-        })
-      }
+          Swal.close();
+        });
+        
+        if (this.notificationChange != this.restaurant.allowNotifications) {
+          this.events.publish('notiAllowChange');
+        }
+        if (this.settingsForm.valid) {
+          let loading = this.loadingCtrl.create({
+            content: 'Actualizando restaurante por favor no cierre esta ventana ...'
+          });
+          loading.present();
+
+          this.storeProvider.update(this.restaurant).then(res => {
+            this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
+            loading.dismiss();
+            Swal({
+              title: 'Cambios Guardados!',
+              type: 'success',
+              timer: 2000,
+              showCloseButton: false,
+              showCancelButton: false,
+              showConfirmButton: false,
+            })
+            this.storeProvider.setStoreEditing(this.restaurant.id, false);
+          })
+        }
     }
   }
 

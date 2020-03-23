@@ -578,5 +578,9 @@ export class BookingProvider {
     return true;
   }
 
+  isRestoClosed(prevResto: Store, restaurant: Store) {
+    if(prevResto.availability && !restaurant.availability) return true;
+    return false;
+  }
 
 }
