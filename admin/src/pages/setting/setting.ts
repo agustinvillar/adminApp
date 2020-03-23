@@ -454,7 +454,7 @@ export class SettingPage {
           }
           if (this.settingsForm.valid) {
             let loading = this.loadingCtrl.create({
-              content: 'Actualizando reservas por favor no cierre esta ventana o el proceso se interrumpira ...'
+              content: 'Actualizando reservas por favor no cierre esta ventana o el proceso se interrumpirá ...'
             });
             loading.present();
             let day;
@@ -507,7 +507,7 @@ export class SettingPage {
         }
         if (this.settingsForm.valid) {
           let loading = this.loadingCtrl.create({
-            content: 'Actualizando restaurante por favor no cierre esta ventana ...'
+            content: 'Actualizando restaurante, por favor no cierre esta ventana ...'
           });
           loading.present();
 
@@ -710,7 +710,7 @@ export class SettingPage {
     Swal({
       type: 'info',
       title: 'Reservas',
-      html: 'Por defecto el sistema permitira a los usuarios efectuar reservas para los horarios y días especificados previamente en la seccion Horarios. También usará los cupos genericos especificados en esta sección. Si desea configurar un horario o cupos diferentes para días dados de la semana por favor especifiquelo usando el boton de ajustar horarios. Tenga en cuenta que los días de apertura están determinados por la sección de horarios y no se puede aceptar reservas en un día marcado como cerrado' +
+      html: 'Por defecto el sistema permitirá a los usuarios efectuar reservas para los horarios y días especificados previamente en la sección Horarios. También usará los cupos genéricos especificados en esta sección. Si desea configurar un horario o cupos diferentes para días dados de la semana, por favor especifiquelo usando el boton de ajustar horarios. Tenga en cuenta que los días de apertura están determinados por la sección de horarios y no se puede aceptar reservas en un día marcado como cerrado.' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,
