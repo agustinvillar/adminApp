@@ -56,7 +56,6 @@ export class HomePage {
   constructor(public reportProvider: ReportProvider, private modalCtrl: ModalController,
     public events: Events, private nav: Nav, public userProvider: UserProvider,
     private generalProvider: GeneralProvider, private loading: LoadingProvider, private loadingCtrl: LoadingController) {
-    this.refreshChart();
     this.getFinanceDataGraphics();
     this.init();
     this.pinMenu = this.userProvider.getPinUnPin();
@@ -90,7 +89,6 @@ export class HomePage {
       this.thisYear = 0;
       this.total = 0;
       //todo en 0 para que no se sobrescriba
-      console.log(payments);
       this.total = Math.round(this.infoToFinances.Total);
       this.pendiente = Math.round(this.infoToFinances.OrdersPending);
       this.cancelado = Math.round(this.infoToFinances.OrdersCanceled);
@@ -99,17 +97,17 @@ export class HomePage {
       this.infoToFinances.AmountsPerDay.forEach(element => { this.today += Math.round(element.Total) });
       this.infoToFinances.AmountsPerMonth.forEach(element => { this.thisMonth += Math.round(element.Total) });
       this.infoToFinances.AmountsPerYear.forEach(element => this.thisYear += Math.round(element.Total));
-      debugger;
+      if (!this.CharCreated)
+        this.refreshChart();
     }).catch(ex => {
       console.log(ex);
     })
     this.loader.dismiss();
   }
 
-  ///by Elias
+
   CreatingData(DataSet: any[], type: 'Total' | 'Orders', scale: 'Hora' | 'Day' | 'Quincena') {
     this.clean()
-    debugger;
     let label = [];
     let data = [];
 
@@ -193,8 +191,6 @@ export class HomePage {
     if (this.barChart != undefined || this.barChart != null)
       this.barChart.destroy()
 
-    const colors = "borderColor:'rgba(255, 99, 132, 1)', backgroundColor:'rgba(255, 99, 132, 0.2)'"
-
     this.barChart = new Chart(this.barCanvas.nativeElement, {
       type: this.barChartType,
       data: {
@@ -210,15 +206,15 @@ export class HomePage {
   }
 
   init() {
+    this.ngOnInit();
     this.scalesGraph = 'year';
     this.typeGraph = 'money';
     this.scaleOfYear();
-    this.ngOnInit();
 
   }
 
   refreshChart() {
-    debugger;
+    this.CharCreated = true;
     this.getFinanceDataGraphics();
     var localLocale = moment(moment(), 'YYYY-MM-DD HH:mm');
     moment.locale('es');
@@ -237,7 +233,8 @@ export class HomePage {
       this.chartTitle = 'Ingresos por día - ' + localLocale.format('dddd Do [de] MMMM');
     }
     if (this.scalesGraph == 'year' && this.typeGraph == 'quantity') {
-      this.CreatingData(this.infoToFinances.OrdersPerDay, 'Orders', 'Quincena');
+      debugger;
+      this.CreatingData(this.infoToFinances.OrdersPerYear, 'Orders', 'Quincena');
       this.chartTitle = 'Órdenes por año';
     }
     if (this.scalesGraph == 'month' && this.typeGraph == 'quantity') {
@@ -245,21 +242,15 @@ export class HomePage {
       this.chartTitle = 'Órdenes por mes';
     }
     if (this.scalesGraph == 'days' && this.typeGraph == 'quantity') {
-      this.CreatingData(this.infoToFinances.OrdersPerYear, 'Orders', 'Hora');
+      this.CreatingData(this.infoToFinances.OrdersPerDay, 'Orders', 'Hora');
       this.chartTitle = 'Órdenes por día';
     }
-    debugger;
-
   }
 
   LisOfPaymentsPage() {
     this.nav.push(ModalPaymentsinfoPage)
   }
 
-  //* for testing
-  random(): number {
-    return Math.floor(Math.random() * 100) + 1;
-  }
   clean() {
     this.barChartLabels = [];
     this.barChartData = [];
