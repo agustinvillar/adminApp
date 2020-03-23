@@ -141,7 +141,6 @@ export const firebaseConfig = {
     CUSTOM_ELEMENTS_SCHEMA
   ],
   declarations: [
-    ModalPaymentsinfoPage,
     MyApp,
     KeysPipe,
     ItemsPage,
@@ -185,12 +184,11 @@ export const firebaseConfig = {
     BlacklistModal,
     ModalFamilyConfirmationPage,
     CategoryPopOverPage,
-    ItemPopOverPage
+    ItemPopOverPage,
+    ModalPaymentsinfoPage,
     /* import pages */
   ],
   imports: [
-    
-    ModalPaymentsinfoPage,
     BrowserModule,
     IonicSelectableModule,
     HttpModule,
@@ -228,7 +226,6 @@ export const firebaseConfig = {
   ],
   bootstrap: [IonicApp],
   entryComponents: [
-    ModalPaymentsinfoPage,
     MyApp,
     ItemsPage,
     ItemDetailPage,
@@ -271,7 +268,8 @@ export const firebaseConfig = {
     BlacklistModal,
     ModalFamilyConfirmationPage,
     CategoryPopOverPage,
-    ItemPopOverPage
+    ItemPopOverPage,
+    ModalPaymentsinfoPage,
     /* import pages */
   ],
   providers: [
