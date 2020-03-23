@@ -353,7 +353,7 @@ export class BookingProvider {
 
       //if there are custom dates. 
       if (day.bookingMaxTime && day.bookingMinTime) {
-        bookEndTime = moment(auxTime + " " + day.bookingMaxTime, "YYYY-MM-DD HH:mm");
+        bookEndTime = moment(auxTime + " " + day.bookingMaxTime, "YYYY-MM-DD HH:mm").subtract(store.stay, 'minutes');
         bookStartTime = moment(auxTime + " " + day.bookingMinTime, "YYYY-MM-DD HH:mm");
         //I need to evaluate if custom dates are whithin a single shift, or across. 
         //if the custom times are greater than the first shift, or whithin the first shift I only need to generate the array for today once. 
@@ -379,11 +379,13 @@ export class BookingProvider {
       // Now that I have set all my times. I need to write the array and check if I need to also write next days array. 
       start = startTime.format('HH:mm');
       //if my times end on the next day then I need to generate the array for next day and limit todays endtime to midnight.
-      if (endTime < startTime) {
+      let endUpdated = moment(endTime.toString())
+      let startUpdated = moment(startTime.toString())
+      let diff = endUpdated.add(1, 'day').diff(startUpdated, 'hours');
+      end = endUpdated.format('HH:mm');
+      if (endUpdated < startUpdated || diff > 24 || end=="00:00") {
         nextDayArray = this.generateIntervalsArray("00:00", end, 15, nextDayArray);
         end = '23:45';
-      }else{
-        end = endTime.format('HH:mm');
       }
       //now I finished checking for nex days array, I generate my array for today according to shift distribution. 
       if (acrossShifts) {
