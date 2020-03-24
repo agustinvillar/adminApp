@@ -575,7 +575,7 @@ export class StoreProvider {
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
-          let intervalsArray = doc.data();
+          let intervalsArray = doc.data().intervals;
           let dateOnly = date.format('YYYY-MM-DD');
           let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
           let hourStart = date.format('HH:mm');
@@ -627,7 +627,7 @@ export class StoreProvider {
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
-          let intervalsArray = doc.data();
+          let intervalsArray = doc.data().intervals;
           let dateOnly = date.format('YYYY-MM-DD');
           let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
           let hourStart = date.format('HH:mm');
