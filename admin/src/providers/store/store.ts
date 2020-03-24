@@ -583,7 +583,7 @@ export class StoreProvider {
           dayOFweek = this.commonCodeProvider.getDayOfWeek(dayOFweek);
           let dateEnd = moment(date).add(store.stay, 'minutes');
           let hourEnd = dateEnd.format('HH:mm');
-          let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek + 1);
+          let dayTomorrow = this.commonCodeProvider.getDayOfWeek(date.add(1, 'day').day());
           let interval = intervalsArray[dayOFweek]
           let intervalTom = intervalsArray[dayTomorrow];
           let res2;
@@ -637,7 +637,7 @@ export class StoreProvider {
           dayOFweek = this.commonCodeProvider.getDayOfWeek(dayOFweek);
           let dateEnd = moment(date).add(store.stay, 'minutes');
           let hourEnd = dateEnd.format('HH:mm');
-          let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek + 1);
+          let dayTomorrow = this.commonCodeProvider.getDayOfWeek(date.add(1, 'day').day());
           let interval = intervalsArray[dayOFweek]
           let intervalTom = intervalsArray[dayTomorrow];
           let res2;
