@@ -240,7 +240,10 @@
             <br>
             <br>
             <ion-item *ngIf="isSuper">
-              <ion-label stacked>Porcentaje de Comisión</ion-label>
+              <ion-label stacked>Porcentaje de Comisión
+                <ion-icon (click)="informationBtn('Porcentaje de Comisión', 'Porcentaje de comisión refiere al porcentaje sobre el total del pago que será tomado como comisión')" 
+                  name="information-circle"></ion-icon>
+              </ion-label>
               <ion-input type="number" formControlName="comissionPercentage" oninput="this.value = Math.abs(this.value)"></ion-input>
             </ion-item>
           </ion-card-content>
@@ -341,7 +344,7 @@
               <ion-card-title>
                 <ion-icon name="md-calendar" color="primary" style="font-size: 30px;"></ion-icon>
                 Reservas <ion-icon (click)="informationBtn('Reservas', 'Por defecto el sistema permitirá a los usuarios efectuar reservas para los horarios y días especificados previamente en la sección Horarios. También usará los cupos genéricos especificados en esta sección. Si desea configurar un horario o cupos diferentes para días dados de la semana, por favor especifiquelo usando el boton de ajustar horarios. Tenga en cuenta que los días de apertura están determinados por la sección de horarios y no se puede aceptar reservas en un día marcado como cerrado.')" 
-                          color="primary" name="information-circle"></ion-icon>
+                          color="black" name="information-circle"></ion-icon>
               </ion-card-title>
             </ion-card-header>
           </ion-card-header>
