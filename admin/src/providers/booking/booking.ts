@@ -18,6 +18,7 @@ import { PushNotificationProvider } from '../pushNotifications/pushNotifications
 import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
 import { BehaviorSubject } from 'rxjs';
 import { DEFAULT_STORE_LOGO } from '../constants';
+import { CommonCodeProvider } from '../common-code/common-code';
 /*
  Generated class for the OrderProvider provider.
 
@@ -39,7 +40,8 @@ export class BookingProvider {
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public generalProvider: GeneralProvider,
-    public customerNotificationProvider: CustomerNotificationProvider, public pushProvider: PushNotificationProvider) {
+    public customerNotificationProvider: CustomerNotificationProvider, public pushProvider: PushNotificationProvider,
+    public commonCodeProvider:CommonCodeProvider) {
   }
 
   // find orders by userId, sort by created time
@@ -210,7 +212,7 @@ export class BookingProvider {
     } else if (day.secondShift) {
       storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
       storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
-      if (day.firstCloses < day.firstOpen && now > storeOpen) {
+      if ((this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat,day.secondOpen, day.secondCloses)) && now > storeOpen) {
         storeCloses.add(1, 'day');
       }
       openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -224,7 +226,7 @@ export class BookingProvider {
     storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
     storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
     zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
-    if (day.firstCloses < day.firstOpen && now > storeOpen) {
+    if (this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat,day.firstOpen, day.firstCloses) && now > storeOpen) {
       storeCloses.add(1, 'day');
     }
     openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -383,7 +385,7 @@ export class BookingProvider {
       let startUpdated = moment(startTime.toString())
       let diff = endUpdated.add(1, 'day').diff(startUpdated, 'hours');
       end = endUpdated.format('HH:mm');
-      if (endUpdated < startUpdated || diff > 24 || end=="00:00") {
+      if (endUpdated < startUpdated || diff > 24 || end == "00:00") {
         nextDayArray = this.generateIntervalsArray("00:00", end, 15, nextDayArray);
         end = '23:45';
       }
@@ -505,13 +507,13 @@ export class BookingProvider {
 
   checkChangedIntervals(old, resto) {
     return (resto.open != old.open) || (resto.open24Hours != old.open24Hours) || (resto.disableBookings != old.disableBookings) || (resto.bookingMinTime != old.bookingMinTime) || (resto.bookingMaxTime != old.bookingMaxTime) || (resto.secondShift != old.secondShift) || (resto.secondShift && resto.secondOpen != old.secondOpen)
-      || (resto.secondShift && resto.secondCloses != old.secondCloses) || (resto.firstOpen != old.firstOpen) || (resto.firstCloses != old.firstCloses) || (resto.tableOfFourQty != old.tableOfFourQty) || (resto.tableOfTwoQty != old.tableOfTwoQty);
+      || (resto.secondShift && resto.secondCloses != old.secondCloses) || (resto.firstOpen != old.firstOpen) || (resto.firstCloses != old.firstCloses) || (resto.bookingGuestQty != old.bookingGuestQty);
   }
 
   checkChangesInSchedules(old, resto) {
     let result = false;
     if (old.daysSchedule && resto.daysSchedule) {
-      if ((resto.stay != old.stay || resto.tableOfFourQty != old.tableOfFourQty || resto.tableOfTwoQty != old.tableOfTwoQty)) {
+      if ((resto.stay != old.stay || resto.bookingGuestQty != old.bookingGuestQty)) {
         return true;
       }
       for (let i = 0; i < resto.daysSchedule.length; i++) {

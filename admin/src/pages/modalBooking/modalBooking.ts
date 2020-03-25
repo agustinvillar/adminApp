@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ViewController, NavParams } from 'ionic-angular';
+import { ViewController, NavParams, Loading, LoadingController } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
 import moment from 'moment';
@@ -19,11 +19,12 @@ export class ModalBookingPage {
   manualBooking: boolean;
   store: Store;
   percent: number;
+  loader: Loading;
   
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public bookingProvider: BookingProvider, public storeProvider: StoreProvider,
-    public generalProvider: GeneralProvider) {
+    public generalProvider: GeneralProvider,public loadingCtrl: LoadingController) {
     this.booking = navParams.get('booking');
     this.percent = navParams.get('percent');
     this.manualBooking = this.booking.manualBooking;
@@ -109,10 +110,19 @@ export class ModalBookingPage {
       let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
       let dif = moment(ahour).diff(timenow, 'hours');
       if(dif > 24){
-        this.storeProvider.cancelBookingTransaction(date,booking.guestNumber,this.store.id).then( res=> {
-          booking.bookingState = status;
-          this.bookingProvider.cancelBooking(booking,{reason:'El restaurante la canceló manualmente'});
+        this.loader = this.loadingCtrl.create({
+          content: 'Cancelando reserva...',
         });
+        this.loader.present();
+        this.storeProvider.cancelBookingTransaction(date,booking.guestQuantity).then( res=> {
+          booking.bookingState = status;
+          this.bookingProvider.cancelBooking(booking,{reason:'El restaurante la canceló manualmente'}).then( res=>{
+            this.loader.dismiss();
+            this.viewCtrl.dismiss();
+          });
+        }, err=>{
+          this.loader.dismiss();
+        })
         Swal.close();
       }
       else{

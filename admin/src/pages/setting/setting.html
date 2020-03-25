@@ -348,14 +348,9 @@
                 placeholder="Numero maximo de Personas" [disabled]="!settingsForm.controls.isResto.value"></ion-input>
             </ion-item>
             <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
-              <ion-label stacked>Mesas de 2 disponibles para reservas</ion-label>
-              <ion-input formControlName="tableOfTwoQty" type="number" oninput="this.value = Math.abs(this.value)"
-                placeholder="Numero de cubiertos" [disabled]="!settingsForm.controls.isResto.value" (keyup)="setMax(restaurant.tableOfTwoQty)"></ion-input>
-            </ion-item>
-            <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
-              <ion-label stacked>Mesas de 4 disponibles para reservas</ion-label>
-              <ion-input formControlName="tableOfFourQty" type="number" oninput="this.value = Math.abs(this.value)"
-                placeholder="Numero de cubiertos" [disabled]="!settingsForm.controls.isResto.value" (keyup)="setMax(restaurant.tableOfFourQty)"></ion-input>
+              <ion-label stacked>Cubiertos que desea reservar</ion-label>
+              <ion-input formControlName="bookingGuestQty" type="number" oninput="this.value = Math.abs(this.value)"
+                placeholder="Numero de cubiertos" [disabled]="!settingsForm.controls.isResto.value" (keyup)="setMax(restaurant.bookingGuestQty)"></ion-input>
             </ion-item>
             <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
               <button ion-button block color="primary" [disabled]="!settingsForm.controls.isResto.value" (click)="adjustTime(1)">

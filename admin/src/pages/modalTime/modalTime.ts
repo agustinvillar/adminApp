@@ -59,8 +59,7 @@ export class ModalTimePage {
         this.timeForm.addControl(x.name + 'Open24Hours', new FormControl(x.open24Hours));
         this.timeForm.addControl(x.name + 'Open', (new FormControl(x.open)));
         this.timeForm.addControl(x.name + 'disableBookings', (new FormControl(x.disableBookings)));
-        this.timeForm.addControl(x.name + 'tableOfTwoQty', (new FormControl(x.tableOfTwoQty)));
-        this.timeForm.addControl(x.name + 'tableOfFourQty', (new FormControl(x.tableOfFourQty)));
+        this.timeForm.addControl(x.name + 'bookingGuestQty', (new FormControl(x.bookingGuestQty)));
         this.timeForm.addControl(x.name + 'bookingMinTime', (new FormControl(x.bookingMinTime, Validators.compose([this.timeValidator()]))));
         this.timeForm.addControl(x.name + 'bookingMaxTime', (new FormControl(x.bookingMaxTime, Validators.compose([this.timeValidator()]))));
       });
@@ -74,8 +73,7 @@ export class ModalTimePage {
       this.restaurant.daysSchedule.forEach(x => {
         this.timeForm.addControl(x.name + 'Open', (new FormControl(x.open)));
         this.timeForm.addControl(x.name + 'disableBookings', (new FormControl(x.disableBookings)));
-        this.timeForm.addControl(x.name + 'tableOfTwoQty', (new FormControl(x.tableOfTwoQty)));
-        this.timeForm.addControl(x.name + 'tableOfFourQty', (new FormControl(x.tableOfFourQty)));
+        this.timeForm.addControl(x.name + 'bookingGuestQty', (new FormControl(x.bookingGuestQty)));
         this.timeForm.addControl(x.name + 'bookingMinTime', (new FormControl(x.bookingMinTime, Validators.compose([this.timeValidator()]))));
         this.timeForm.addControl(x.name + 'bookingMaxTime', (new FormControl(x.bookingMaxTime, Validators.compose([this.timeValidator()]))));
       });
@@ -123,8 +121,7 @@ export class ModalTimePage {
       }
       day.disableBookings = this.timeForm.controls[day.name + "disableBookings"].value
       if (!day.disableBookings) {
-        day.tableOfTwoQty = this.timeForm.controls[day.name + "tableOfTwoQty"].value;
-        day.tableOfFourQty = this.timeForm.controls[day.name + "tableOfFourQty"].value;
+        day.bookingGuestQty = this.timeForm.controls[day.name + "bookingGuestQty"].value;
         if(this.timeForm.controls[day.name + "bookingMinTime"].value!=this.timeBookArray[0]){
           day.bookingMinTime = this.timeForm.controls[day.name + "bookingMinTime"].value;
         }else{
