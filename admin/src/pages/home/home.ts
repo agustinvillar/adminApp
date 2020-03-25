@@ -118,7 +118,7 @@ export class HomePage {
         for (let i = 0; i < DataSet.length; i++) {
           let idx = DataSet[i][scale].split('T')[0].split('-')[2];
           idx = Number.parseInt(idx)
-          data[idx] = DataSet[i][type];
+          data[idx-1] = DataSet[i][type];
         }
       }
       let year = moment().year();
@@ -137,7 +137,7 @@ export class HomePage {
 
 
     if (scale == 'Hora') {
-      for (let i = 0; i <= 24; i++) {
+      for (let i = 0; i < 24; i++) {
         data[i] = 0;
         label[i] = i + ':00'
       }
