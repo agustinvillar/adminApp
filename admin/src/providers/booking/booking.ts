@@ -351,11 +351,12 @@ export class BookingProvider {
       startTime = moment(auxTime + " " + day.firstOpen, "YYYY-MM-DD HH:mm");
       //setting my end time as my firt closes with the store stay subtracted. 
       let withStoreStay = moment(auxTime + " " + day.firstCloses, "YYYY-MM-DD HH:mm").subtract(store.stay, 'minutes');
+      withStoreStay = moment(auxTime + " " + withStoreStay.format('HH:mm'), "YYYY-MM-DD HH:mm")
       endTime = withStoreStay;
-
       //if there are custom dates. 
       if (day.bookingMaxTime && day.bookingMinTime) {
         bookEndTime = moment(auxTime + " " + day.bookingMaxTime, "YYYY-MM-DD HH:mm").subtract(store.stay, 'minutes');
+        bookEndTime = moment(auxTime + " " +  bookEndTime.format('HH:mm'), "YYYY-MM-DD HH:mm");
         bookStartTime = moment(auxTime + " " + day.bookingMinTime, "YYYY-MM-DD HH:mm");
         //I need to evaluate if custom dates are whithin a single shift, or across. 
         //if the custom times are greater than the first shift, or whithin the first shift I only need to generate the array for today once. 
@@ -375,17 +376,19 @@ export class BookingProvider {
         firstEndTime = endTime;
         secondStartTime = moment(auxTime + " " + day.secondOpen, "YYYY-MM-DD HH:mm");
         endTime = moment(auxTime + " " + day.secondCloses, "YYYY-MM-DD HH:mm").subtract(store.stay, 'minutes');
+        endTime = moment(auxTime + " " +  endTime.format('HH:mm'), "YYYY-MM-DD HH:mm")
         acrossShifts = true;
       }
 
       // Now that I have set all my times. I need to write the array and check if I need to also write next days array. 
       start = startTime.format('HH:mm');
       //if my times end on the next day then I need to generate the array for next day and limit todays endtime to midnight.
-      let endUpdated = moment(endTime.toString())
-      let startUpdated = moment(startTime.toString())
-      let diff = endUpdated.add(1, 'day').diff(startUpdated, 'hours');
+      let endUpdated = moment(endTime.format("YYYY-MM-DD HH:mm"))
+      let startUpdated = moment(startTime.format("YYYY-MM-DD HH:mm"))
+
+      let diff = startUpdated.add(1, 'day').diff(endUpdated, 'hours');
       end = endUpdated.format('HH:mm');
-      if (endUpdated < startUpdated || diff > 24 || end == "00:00") {
+      if (diff > 24 || end == "00:00") {
         nextDayArray = this.generateIntervalsArray("00:00", end, 15, nextDayArray);
         end = '23:45';
       }
