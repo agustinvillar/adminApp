@@ -49,7 +49,7 @@ export class GeneralProvider {
 
   getFinanceDataGraphics() {
     return this.getJsonWebToken().then( token =>{
-    const url = 'https://francisgerman.club/api/Payments/GetPaymentsToGraphicate'
+    const url = API_URL + 'api/Payments/GetPaymentsToGraphicate'
     const options = {
       headers: new HttpHeaders().append('Content-Type','application/json' ).append('Authorization' , token),
       params: new HttpParams().append('storeid', this.store.id)
@@ -59,7 +59,7 @@ export class GeneralProvider {
 }
   getPaymentsList(counter){ 
     return this.getJsonWebToken().then( token =>{
-      const url = 'https://francisgerman.club/api/Payments/ListOfPayments'
+      const url = API_URL  +  'api/Payments/ListOfPayments'
       const options = {
         headers: new HttpHeaders().append('Content-Type','application/json' ).append('Authorization' , token),
         params: new HttpParams()
