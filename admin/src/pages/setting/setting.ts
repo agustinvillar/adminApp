@@ -58,6 +58,7 @@ export class SettingPage {
   neighborhood: Neighbourhoods;
   neighborhoods: Neighbourhoods[];
   intervalsArray: any;
+  sundayArrayPosition: number = 6;
 
   constructor(public nav: NavController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
@@ -345,7 +346,7 @@ export class SettingPage {
       throw 'Precio por persona no es válido';
 
     else if (!controls.bookingGuestQty.valid)
-      throw 'El numero de cubiertos para reservas no es válido';
+      throw 'El número de cubiertos para reservas no es válido';
     else if (!controls.description.valid)
       throw 'Descripción no es válida';
     else if (!controls.cutleryPrice.valid)
@@ -497,12 +498,12 @@ export class SettingPage {
 
   updateIntervalsAndCheckBookings(){
     let loading = this.loadingCtrl.create({
-      content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpiran ...'
+      content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
     });
     loading.present();
     loading.present();
     let day;
-    let pos;
+    let tomorrowPos;
     this.intervalsArray = [];
     for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
       day = this.restaurant.daysSchedule[i];
@@ -515,16 +516,16 @@ export class SettingPage {
         res = this.bookingProvider.calculateIntervals(this.restaurant, day, this.intervalsArray[i].day);
       }
       if (typeof res != "string" && res.today) {
-        if (i == 6) {
-          pos = 0;
+        if (i == this.sundayArrayPosition) {
+          tomorrowPos = 0;
         } else {
-          pos = i + 1;
+          tomorrowPos = i + 1;
         }
         if (res.tomorrow && res.tomorrow.length > 0) {
-          if (pos == 0 && this.intervalsArray[pos] && this.intervalsArray[pos].day.length > 0) {
-            this.intervalsArray[pos] = { day: this.commonCodeProvider.concatArray(res.tomorrow, this.intervalsArray[pos].day) };
+          if (tomorrowPos == 0 && this.intervalsArray[tomorrowPos] && this.intervalsArray[tomorrowPos].day.length > 0) {
+            this.intervalsArray[tomorrowPos] = { day: this.commonCodeProvider.concatArray(res.tomorrow, this.intervalsArray[tomorrowPos].day) };
           } else {
-            this.intervalsArray[pos] = { day: res.tomorrow };
+            this.intervalsArray[tomorrowPos] = { day: res.tomorrow };
           }
 
         }

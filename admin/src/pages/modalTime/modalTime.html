@@ -139,7 +139,7 @@
             *ngIf='this.timeForm.controls[day.name+"disableBookings"] && !this.timeForm.controls[day.name+"disableBookings"].value'>
             <ion-label stacked>Cantidad de cubiertos que desea reservar</ion-label>
             <ion-input [formControlName]='day.name+"bookingGuestQty"' type="number"
-              oninput="this.value = Math.abs(this.value) || null" placeholder="Numero de cubiertos"></ion-input>
+              oninput="this.value = Math.abs(this.value) || null" placeholder="Número de cubiertos"></ion-input>
           </ion-item>
         </ion-card-content>
       </div>

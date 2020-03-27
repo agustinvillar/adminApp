@@ -16,6 +16,7 @@ import { Events } from 'ionic-angular';
 export class CommonCodeProvider {
 
   allBadges: any;
+  sundayArrayPosition: 6;
 
   constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events) {
 
@@ -198,24 +199,24 @@ export class CommonCodeProvider {
 
   validateBookingHours(restaurant: Store) {
     let day;
-    let pos;
+    let tomorrowPos;
     let tomorrow;
     let bookQty = restaurant.bookingGuestQty && restaurant.bookingGuestQty != 0;
     for (let i = 0; i < restaurant.daysSchedule.length; i++) {
-      if (i == 6) {
-        pos = 0;
+      if (i == this.sundayArrayPosition) {
+        tomorrowPos = 0;
       } else {
-        pos = i + 1;
+        tomorrowPos = i + 1;
       }
       day = restaurant.daysSchedule[i];
-      tomorrow = restaurant.daysSchedule[pos];
+      tomorrow = restaurant.daysSchedule[tomorrowPos];
       if (day.open && !day.disableBookings) {
         if (day.bookingMinTime || day.bookingMaxTime) {
           if (!day.bookingMinTime || !day.bookingMaxTime) {
             throw 'Debe completar todos los campos o dejarlos vacíos.';
           }
           if (!bookQty && !day.bookingGuestQty) {
-            throw 'Si deja la cantidad generica de cubiertos vacía, debe especificarla para el día ' + day.name;
+            throw 'Si deja la cantidad genérica de cubiertos vacía, debe especificarla para el día ' + day.name;
           }
           let now = moment().format('YYYY-MM-DD');
           let valueMin = moment(now + ' ' + day.bookingMinTime, 'YYYY-MM-DD HH:mm');
@@ -253,10 +254,10 @@ export class CommonCodeProvider {
             throw 'La diferencia entre los horarios para el ' + day.name + ' tiene que ser mayor a la estadía promedio en mesa';
           }
           if (day.bookingMinTime > day.bookingMaxTime && day.bookingMaxTime >= tomorrow.bookingMinTime) {
-            throw 'El horario maximo de reserva para el ' + day.name + ' ' + day.bookingMaxTime + ' se superpone con el horario minimo de reservas del ' + tomorrow.name + ' ' + tomorrow.bookingMinTime;
+            throw 'El horario máximo de reserva para el ' + day.name + ' ' + day.bookingMaxTime + ' se superpone con el horario mínimo de reservas del ' + tomorrow.name + ' ' + tomorrow.bookingMinTime;
           }
           if (tomorrow.open24Hours && day.bookingMinTime >= day.bookingMaxTime && !tomorrow.bookingMinTime) {
-            throw 'El horario maximo de reserva para el ' + day.name + ' ' + day.bookingMaxTime + ' se superpone con el horario minimo de reserva del ' + tomorrow.name + '. Esto sucede porque marco el dia ' + tomorrow.name + " como 24 horas y no marco un horario minimo en reservas, por lo que toma las 00:00 como mismo.";
+            throw 'El horario máximo de reserva para el ' + day.name + ' ' + day.bookingMaxTime + ' se superpone con el horario mínimo de reserva del ' + tomorrow.name + '. Esto sucede porque marco el dia ' + tomorrow.name + " como 24 horas y no marco un horario mínimo en reservas, por lo que toma las 00:00 como mismo.";
           }
         }
       }

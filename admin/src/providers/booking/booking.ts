@@ -19,6 +19,7 @@ import { NotificationBadgesProvider } from '../notificationBadges/notificationBa
 import { BehaviorSubject } from 'rxjs';
 import { DEFAULT_STORE_LOGO } from '../constants';
 import { CommonCodeProvider } from '../common-code/common-code';
+import { INTERVAL_MINUTES } from "../constants"
 /*
  Generated class for the OrderProvider provider.
 
@@ -340,11 +341,11 @@ export class BookingProvider {
         start = day.bookingMinTime;
         nextDayArray = [];
         if (startTime > endTime) {
-          nextDayArray = this.generateIntervalsArray("00:00", end, 15, nextDayArray);
+          nextDayArray = this.generateIntervalsArray("00:00", end, nextDayArray);
           end = '23:45';
         }
       }
-      this.intervalArray = this.generateIntervalsArray(start, end, 15, this.intervalArray);
+      this.intervalArray = this.generateIntervalsArray(start, end, this.intervalArray);
       return { today: this.intervalArray, tomorrow: nextDayArray };
     } else {
       //setting my start time as the first open time. 
@@ -389,23 +390,23 @@ export class BookingProvider {
       let diff = startUpdated.add(1, 'day').diff(endUpdated, 'hours');
       end = endUpdated.format('HH:mm');
       if (diff > 24 || end == "00:00") {
-        nextDayArray = this.generateIntervalsArray("00:00", end, 15, nextDayArray);
+        nextDayArray = this.generateIntervalsArray("00:00", end, nextDayArray);
         end = '23:45';
       }
       //now I finished checking for nex days array, I generate my array for today according to shift distribution. 
       if (acrossShifts) {
         firstEnd = firstEndTime.format('HH:mm');
         secondStart = secondStartTime.format('HH:mm');
-        this.intervalArray = this.generateIntervalsArray(start, firstEnd, 15, this.intervalArray);
-        this.intervalArray = this.generateIntervalsArray(secondStart, end, 15, this.intervalArray);
+        this.intervalArray = this.generateIntervalsArray(start, firstEnd, this.intervalArray);
+        this.intervalArray = this.generateIntervalsArray(secondStart, end, this.intervalArray);
       } else {
-        this.intervalArray = this.generateIntervalsArray(start, end, 15, this.intervalArray);
+        this.intervalArray = this.generateIntervalsArray(start, end, this.intervalArray);
       }
     }
     return { today: this.intervalArray, tomorrow: nextDayArray };
   }
 
-  generateIntervalsArray(startTime: string, endTime: string, intervalLengthMinutes: number, intervalArray) {
+  generateIntervalsArray(startTime: string, endTime: string, intervalArray) {
     let startSt = startTime.split(":");
     let start = Number(startSt[0]);
     let endSt = endTime.split(":");
@@ -415,8 +416,8 @@ export class BookingProvider {
     let dateEndTime = moment(endTime, "HH:mm");
     let currentTime = dateStartTime;
     intervalArray.push({ hour: currentTime.format("HH:mm"), dateBooks: [] });
-    while (dateEndTime.diff(currentTime, 'minutes', true) >= intervalLengthMinutes) {
-      let nextTime = currentTime.add(intervalLengthMinutes, "minutes");
+    while (dateEndTime.diff(currentTime, 'minutes', true) >= INTERVAL_MINUTES) {
+      let nextTime = currentTime.add(INTERVAL_MINUTES, "minutes");
       intervalArray.push({ hour: currentTime.format("HH:mm"), dateBooks: [] });
       currentTime = nextTime;
     }
