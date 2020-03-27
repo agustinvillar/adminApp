@@ -506,27 +506,29 @@ export class SettingPage {
     this.intervalsArray = [];
     for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
       day = this.restaurant.daysSchedule[i];
-      if (day.open && ((day.disableBookings != undefined && day.disableBookings != null && !day.disableBookings) || day.disableBookings == null || day.disableBookings == undefined)) {
-        if (!this.intervalsArray[i] || !this.intervalsArray[i].day) {
-          this.intervalsArray[i] = { day: [] };
-        }
-        let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day, this.intervalsArray[i].day);
-        if (typeof res != "string" && res.today) {
-          if (i == 6) {
-            pos = 0;
-          } else {
-            pos = i + 1;
-          }
-          if (res.tomorrow && res.tomorrow.length > 0) {
-            if (pos == 0 && this.intervalsArray[pos] && this.intervalsArray[pos].day.length > 0) {
-              this.intervalsArray[pos] = { day: this.commonCodeProvider.concatArray(res.tomorrow, this.intervalsArray[pos].day) };
-            } else {
-              this.intervalsArray[pos] = { day: res.tomorrow };
-            }
 
-          }
-          this.intervalsArray[i] = { day: Object.assign([], res.today) };
+      if (!this.intervalsArray[i] || !this.intervalsArray[i].day) {
+        this.intervalsArray[i] = { day: [] };
+      }
+      let res: any = [];
+      if (day.open && ((day.disableBookings != undefined && day.disableBookings != null && !day.disableBookings) || day.disableBookings == null || day.disableBookings == undefined)) {
+        res = this.bookingProvider.calculateIntervals(this.restaurant, day, this.intervalsArray[i].day);
+      }
+      if (typeof res != "string" && res.today) {
+        if (i == 6) {
+          pos = 0;
+        } else {
+          pos = i + 1;
         }
+        if (res.tomorrow && res.tomorrow.length > 0) {
+          if (pos == 0 && this.intervalsArray[pos] && this.intervalsArray[pos].day.length > 0) {
+            this.intervalsArray[pos] = { day: this.commonCodeProvider.concatArray(res.tomorrow, this.intervalsArray[pos].day) };
+          } else {
+            this.intervalsArray[pos] = { day: res.tomorrow };
+          }
+
+        }
+        this.intervalsArray[i] = { day: Object.assign([], res.today) };
       }
     }
     this.storeProvider.update(this.restaurant).then(res => {
