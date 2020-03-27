@@ -25,6 +25,7 @@ import { Neighbourhoods } from '../../models/neighbourhoods';
 import { IonicSelectableComponent } from 'ionic-selectable';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { CategoriesPage } from '../categories/categories';
+import { ModalreasonsPage } from '../modalreasons/modalreasons';
 declare var google: any;
 
 
@@ -154,9 +155,10 @@ export class SettingPage {
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       disableBookings: new FormControl(this.restaurant.disableBookings),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
+      isClosed: new FormControl(this.restaurant.availability),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
-      maxUsQty: new FormControl(this.restaurant.maxUsQty, Validators.compose([Validators.required, Validators.min(1)]))
+      maxUsQty: new FormControl(this.restaurant.maxUsQty)
     });
     this.toggleCutlery();
   }
@@ -257,6 +259,12 @@ export class SettingPage {
       throw 'Ingrese costo por persona.';
     if (controls.isResto.value && (controls.cutlery.value) && !controls.cutleryPrice.value)
       throw 'Ingrese costo por cubiertos.';
+    if (controls.isResto.value && !controls.disableBookings.value) {
+      if (!controls.maxUsQty.value)
+        throw 'Ingrese un número máximo de usuarios para reserva'
+      else if (controls.maxUsQty.value < 1)
+        throw 'Debe ingresar un número de personas mayor a 0 para el Número Máximo de Usuarios para Reserva'
+    }
     if (this.settingsForm.valid) {
       this.restaurant.name = controls.name.value;
       this.restaurant.city = controls.city.value;
@@ -317,6 +325,7 @@ export class SettingPage {
       this.restaurant.publicInPlace = controls.publicInPlace.value;
       this.restaurant.allowNotifications = controls.allowNotifications.value;
       this.restaurant.allowPrinting = controls.allowPrinting.value;
+      this.restaurant.availability = controls.isClosed.value;
       this.restaurant.services = controls.services.value;
       this.restaurant.printHostNumber = controls.printHostNumber.value;
     }
@@ -334,10 +343,7 @@ export class SettingPage {
       throw 'Especialidades no son válidas';
     else if (!controls.costPerPerson.valid)
       throw 'Precio por persona no es válido';
-    else if (controls.maxUsQty.errors.required)
-      throw 'Ingrese un número máximo de usuarios para reserva'
-    else if (controls.maxUsQty.errors.min)
-      throw 'Debe ingresar un número de personas mayor a 0 para el Número Máximo de Usuarios para Reserva'
+
     else if (!controls.bookingGuestQty.valid)
       throw 'El numero de cubiertos para reservas no es válido';
     else if (!controls.description.valid)
@@ -356,6 +362,7 @@ export class SettingPage {
       throw 'Ingrese un número de impresión correcto';
     else if (this.isSuper && controls.comissionPercentage.value == undefined)
       throw 'Ingrese un porcentaje de comisión';
+    this.checkDays();
   }
   preview() {
     let resto = this.restaurant;
@@ -409,7 +416,8 @@ export class SettingPage {
       return;
     }
     let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevResto, this.restaurant);
-    if (impactTimeTable) {
+    let closeResto = this.bookingProvider.isRestoClosed(this.prevResto, this.restaurant);
+    if (impactTimeTable || closeResto) {
       Swal({
         type: 'info',
         title: 'Atencion!',
@@ -422,59 +430,33 @@ export class SettingPage {
       let btn = document.getElementById("btnGiveOptionsOk");
       btn.addEventListener("click", (e: Event) => {
         Swal.close();
-        if (this.notificationChange != this.restaurant.allowNotifications) {
-          this.events.publish('notiAllowChange');
-        }
-        if (this.settingsForm.valid) {
-          let loading = this.loadingCtrl.create({
-            content: 'Actualizando reservas por favor no cierre esta ventana o el proceso se interrumpira ...'
-          });
-          loading.present();
-          let day;
-          let pos;
-          this.intervalsArray = [];
-          for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
-            day = this.restaurant.daysSchedule[i];
-            if (day.open && ((day.disableBookings != undefined && day.disableBookings != null && !day.disableBookings) || day.disableBookings == null || day.disableBookings == undefined)) {
-              if (!this.intervalsArray[i] || !this.intervalsArray[i].day) {
-                this.intervalsArray[i] = { day: [] };
+        if (closeResto) {
+          let modal = this.modalCtrl.create(ModalreasonsPage, { source: 'calendar' });
+          modal.onDidDismiss(reasons => {
+            if(reasons){
+              if(impactTimeTable){
+                this.updateIntervalsAndCheckBookings()
+              }else{
+                this.storeProvider.update(this.restaurant).then(res => {
+                  this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
+                  this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(finished => {
+                    this.storeProvider.setStoreEditing(this.restaurant.id, false);
+                    Swal({
+                      title: 'Cambios Guardados!',
+                      type: 'success',
+                      timer: 2000,
+                      showCloseButton: false,
+                      showCancelButton: false,
+                      showConfirmButton: false,
+                    });
+                  });
+                })
               }
-              let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day, this.intervalsArray[i].day);
-              if (typeof res != "string" && res.today) {
-                if (i == 6) {
-                  pos = 0;
-                } else {
-                  pos = i + 1;
-                }
-                if (res.tomorrow && res.tomorrow.length > 0) {
-                  if (pos == 0 && this.intervalsArray[pos] && this.intervalsArray[pos].day.length > 0) {
-                    this.intervalsArray[pos] = { day: this.commonCodeProvider.concatArray(res.tomorrow, this.intervalsArray[pos].day) };
-                  } else {
-                    this.intervalsArray[pos] = { day: res.tomorrow };
-                  }
-
-                }
-                this.intervalsArray[i] = { day: Object.assign([], res.today) };
-              }
+              Swal.close();
             }
-          }
-          this.storeProvider.update(this.restaurant).then(res => {
-            this.storeProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(suc => {
-              this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-              this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'El restuarante cambio sus horarios' }).then(finished => {
-                loading.dismiss();
-                this.storeProvider.setStoreEditing(this.restaurant.id, false);
-                Swal({
-                  title: 'Cambios Guardados!',
-                  type: 'success',
-                  timer: 2000,
-                  showCloseButton: false,
-                  showCancelButton: false,
-                  showConfirmButton: false,
-                });
-              });
-            })
           });
+        }else {
+          this.updateIntervalsAndCheckBookings();
         }
       });
       let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -482,18 +464,77 @@ export class SettingPage {
         Swal.close();
       });
     } else {
-      if (this.notificationChange != this.restaurant.allowNotifications) {
-        this.events.publish('notiAllowChange');
-      }
-      if (this.settingsForm.valid) {
-        let loading = this.loadingCtrl.create({
-          content: 'Actualizando restaurante por favor no cierre esta ventana ...'
-        });
-        loading.present();
-
         this.storeProvider.update(this.restaurant).then(res => {
-          this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
+          this.storeProvider.setStoreEditing(this.restaurant.id, false);
+          Swal.close();
+        });
+        
+        if (this.notificationChange != this.restaurant.allowNotifications) {
+          this.events.publish('notiAllowChange');
+        }
+        if (this.settingsForm.valid) {
+          let loading = this.loadingCtrl.create({
+            content: 'Actualizando restaurante, por favor no cierre esta ventana ...'
+          });
+          loading.present();
+
+          this.storeProvider.update(this.restaurant).then(res => {
+            this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
+            loading.dismiss();
+            Swal({
+              title: 'Cambios Guardados!',
+              type: 'success',
+              timer: 2000,
+              showCloseButton: false,
+              showCancelButton: false,
+              showConfirmButton: false,
+            })
+            this.storeProvider.setStoreEditing(this.restaurant.id, false);
+          })
+        }
+    }
+  }
+
+  updateIntervalsAndCheckBookings(){
+    let loading = this.loadingCtrl.create({
+      content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpiran ...'
+    });
+    loading.present();
+    loading.present();
+    let day;
+    let pos;
+    this.intervalsArray = [];
+    for (let i = 0; i < this.restaurant.daysSchedule.length; i++) {
+      day = this.restaurant.daysSchedule[i];
+      if (day.open && ((day.disableBookings != undefined && day.disableBookings != null && !day.disableBookings) || day.disableBookings == null || day.disableBookings == undefined)) {
+        if (!this.intervalsArray[i] || !this.intervalsArray[i].day) {
+          this.intervalsArray[i] = { day: [] };
+        }
+        let res: any = this.bookingProvider.calculateIntervals(this.restaurant, day, this.intervalsArray[i].day);
+        if (typeof res != "string" && res.today) {
+          if (i == 6) {
+            pos = 0;
+          } else {
+            pos = i + 1;
+          }
+          if (res.tomorrow && res.tomorrow.length > 0) {
+            if (pos == 0 && this.intervalsArray[pos] && this.intervalsArray[pos].day.length > 0) {
+              this.intervalsArray[pos] = { day: this.commonCodeProvider.concatArray(res.tomorrow, this.intervalsArray[pos].day) };
+            } else {
+              this.intervalsArray[pos] = { day: res.tomorrow };
+            }
+
+          }
+          this.intervalsArray[i] = { day: Object.assign([], res.today) };
+        }
+      }
+    }
+    this.storeProvider.update(this.restaurant).then(res => {
+      this.storeProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(suc => {
+        this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
+        this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'El restuarante cambio sus horarios' }).then(finished => {
           loading.dismiss();
+          this.storeProvider.setStoreEditing(this.restaurant.id, false);
           Swal({
             title: 'Cambios Guardados!',
             type: 'success',
@@ -501,11 +542,10 @@ export class SettingPage {
             showCloseButton: false,
             showCancelButton: false,
             showConfirmButton: false,
-          })
-          this.storeProvider.setStoreEditing(this.restaurant.id, false);
-        })
-      }
-    }
+          });
+        });
+      })
+    });
   }
 
   errorSwal(error) {
@@ -526,7 +566,6 @@ export class SettingPage {
 
   checkDays() {
     let controls = this.settingsForm.controls;
-
     if (!this.restaurant.daysSchedule) {
       throw "Debe elegir al menos un día de apertura para el restaurante.";
     }
@@ -682,7 +721,7 @@ export class SettingPage {
     Swal({
       type: 'info',
       title: 'Reservas',
-      html: 'Por defecto el sistema permitira a los usuarios efectuar reservas para los horarios y días especificados previamente en la seccion Horarios. También usará los cupos genericos especificados en esta sección. Si desea configurar un horario o cupos diferentes para días dados de la semana por favor especifiquelo usando el boton de ajustar horarios. Tenga en cuenta que los días de apertura están determinados por la sección de horarios y no se puede aceptar reservas en un día marcado como cerrado' +
+      html: 'Por defecto el sistema permitirá a los usuarios efectuar reservas para los horarios y días especificados previamente en la sección Horarios. También usará los cupos genéricos especificados en esta sección. Si desea configurar un horario o cupos diferentes para días dados de la semana, por favor especifiquelo usando el boton de ajustar horarios. Tenga en cuenta que los días de apertura están determinados por la sección de horarios y no se puede aceptar reservas en un día marcado como cerrado.' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,

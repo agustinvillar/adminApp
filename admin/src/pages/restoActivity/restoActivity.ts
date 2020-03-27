@@ -469,7 +469,9 @@ export class RestoActivityPage {
           this.freeTables = this.storeProvider.getFreeTables();
           this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement).then(family => {
             this.selectedMovement = family;
-            this.selectedByWaiter = this.selectedMovement.waiter.waiterSelectedTable;
+            if( this.selectedMovement.waiter){
+              this.selectedByWaiter = this.selectedMovement.waiter.waiterSelectedTable;
+            }
             this.searchingData = false;
             this.calculateTotalOrders();
             this.loadingOrders = false;

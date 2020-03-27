@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController } from 'ionic-angular';
+import { NavController, NavParams, ViewController, Loading, LoadingController } from 'ionic-angular';
 import { Table } from '../../models/table';
 import { Store } from '../../models/store';
 import moment from 'moment';
@@ -10,11 +10,11 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import Swal from 'sweetalert2'
 import * as firebase from 'firebase/app';
 import { PaymentProvider } from '../../providers/payment/payment';
-import { Subscribable } from 'rxjs/Observable';
 import { Subscription } from 'rxjs';
 import { TableOpening } from '../../models/tableOpening';
 import { OrderProvider } from '../../providers/order/order';
 import { orderStatus } from '../../app/enums';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 @Component({
   selector: 'page-modal-family-confirmation',
@@ -32,17 +32,19 @@ export class ModalFamilyConfirmationPage {
   selectedWaiter: any;
   subscription: Subscription;
   orderTotal: number = 0;
+  loader: Loading;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     private storeProvider: StoreProvider, private userProvider: UserProvider,
     public viewCtrl: ViewController, public tableMovementProvider: TableMovementsProvider,
-    public paymentProvider: PaymentProvider, public orderProvider: OrderProvider) {
+    public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
+    public generalProvider: GeneralProvider, public loadingCtrl: LoadingController) {
     this.tableOpening = navParams.get('tableOpening');
     this.orderProvider.getOrdersForTable(this.tableOpening.id, this.tableOpening).then(res => {
       this.tableOpening = res;
-      for(let order of this.tableOpening.orders){
-        if(order.status != orderStatus.Cancelado){
-          for(let item of order.items){
+      for (let order of this.tableOpening.orders) {
+        if (order.status != orderStatus.Cancelado) {
+          for (let item of order.items) {
             this.orderTotal = this.orderTotal + item.price;
           }
         }
@@ -73,21 +75,40 @@ export class ModalFamilyConfirmationPage {
   }
 
   dismiss() {
+    this.loader = this.loadingCtrl.create({
+      content: 'Confirmando Pago ...',
+    });
+    this.loader.present();
     let batch = firebase.firestore().batch();
     if (this.tableOpening.confirmationCash) {
       if (this.tableOpening.confirmationCash) {
         if (this.tableOpening.cashPaymentConfirmed) {
-          this.paymentProvider.confirmPayWithCash(this.tableOpening.id).then(suc => {
-            this.tableMovementProvider.setTableOpeningCashConfirmed(this.tableOpening, batch);
-            batch.commit().then(res => {
-              this.viewCtrl.dismiss({ to: this.tableOpening });
-            })
-          }, err => {
-            this.showErrorSwal('Error', err, 'error');
-            this.viewCtrl.dismiss();
+          this.loader.present();
+          this.generalProvider.getServerIncremental().then(incre => {
+            this.generalProvider.getServerTime().then(time => {
+              this.paymentProvider.confirmPayWithCash(this.tableOpening.id).then(suc => {
+                this.tableMovementProvider.updateTableFamilyWithTableOpening(this.tableOpening, this.store, incre, time).then(res => {
+                  this.tableMovementProvider.setTableOpeningCashConfirmed(this.tableOpening, batch);
+                  batch.commit().then(res => {
+                    this.tableMovementProvider.removeCurrentFamilyFromUser(this.tableOpening.userId);
+                    this.loader.dismiss();
+                    this.viewCtrl.dismiss({ to: this.tableOpening });
+
+                  })
+                }, err => {
+                  this.loader.dismiss();
+                  this.showErrorSwal("Error", "No se pudo liberar la mesa.", "error");
+                  return;
+                });
+              }, err => {
+                this.showErrorSwal('Error', err, 'error');
+                this.loader.dismiss();
+                this.viewCtrl.dismiss();
+              });
+            });
           });
         } else {
-          this.showErrorSwal("Error", "confirme los pagos en efectivo", "error");
+          this.showErrorSwal("Error", "Confirme los pagos en efectivo.", "error");
           return;
         }
       }

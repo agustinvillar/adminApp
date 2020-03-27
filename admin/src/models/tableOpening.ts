@@ -24,4 +24,5 @@ export class TableOpening {
   morose?:boolean;
   confirmationCash?:boolean;
   cashPaymentConfirmed?:boolean;
+  tableOpeningFamilyId?:string;
 }

@@ -229,19 +229,6 @@
               <ion-label stacked>Porcentaje de Comisión</ion-label>
               <ion-input type="number" formControlName="comissionPercentage" oninput="this.value = Math.abs(this.value)"></ion-input>
             </ion-item>
-            <ion-item>
-              <ion-label floating>Servicios Brindados</ion-label>
-              <ion-select formControlName="services" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
-                <ion-option>Wi-Fi</ion-option>
-                <ion-option>Baño Embarazadas</ion-option>
-                <ion-option>Baño Discapacitados</ion-option>
-                <ion-option>Entrada Discapacitados</ion-option>
-                <ion-option>Segundo Piso</ion-option>
-                <ion-option>Terraza</ion-option>
-                <ion-option>Aire Libre</ion-option>
-                <ion-option>Parking</ion-option>
-              </ion-select>
-            </ion-item>
           </ion-card-content>
         </ion-card>
       </ion-col>
@@ -250,10 +237,18 @@
           <ion-card-header>
             <ion-card-title>
               <ion-icon name="people" color="primary" style="font-size: 30px;"></ion-icon>
-              Público
+              Información
             </ion-card-title>
           </ion-card-header>
           <ion-card-content>
+            <ion-item>
+              <ion-label stacked>Descripción de Restaurante</ion-label>
+              <ion-textarea [disabled]="!isSuper" type="text" formControlName="description"></ion-textarea>
+            </ion-item>
+            <ion-item>
+              <ion-label stacked>Especialidad de Restaurante</ion-label>
+              <ion-input [disabled]="!isSuper" type="text" formControlName="speciality"></ion-input>
+            </ion-item>
             <ion-item>
               <ion-label floating>Público Objetivo</ion-label>
               <ion-select [disabled]="!isSuper" formControlName="publicInPlace" multiple="false" okText="Ok" cancelText="Cancelar">
@@ -278,23 +273,18 @@
                 <ion-option>Encuentros</ion-option>
               </ion-select>
             </ion-item>
-          </ion-card-content>
-        </ion-card>
-        <ion-card>
-          <ion-card-header>
-            <ion-card-title>
-              <ion-icon name="restaurant" color="primary" style="font-size: 30px;"></ion-icon>
-              Descripción
-            </ion-card-title>
-          </ion-card-header>
-          <ion-card-content>
             <ion-item>
-              <ion-label stacked>Especialidad de Restaurant</ion-label>
-              <ion-input [disabled]="!isSuper" type="text" formControlName="speciality"></ion-input>
-            </ion-item>
-            <ion-item>
-              <ion-label stacked>Descripción de Restaurat</ion-label>
-              <ion-textarea [disabled]="!isSuper" type="text" formControlName="description"></ion-textarea>
+              <ion-label floating>Servicios Brindados</ion-label>
+              <ion-select formControlName="services" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
+                <ion-option>Wi-Fi</ion-option>
+                <ion-option>Baño Embarazadas</ion-option>
+                <ion-option>Baño Discapacitados</ion-option>
+                <ion-option>Entrada Discapacitados</ion-option>
+                <ion-option>Segundo Piso</ion-option>
+                <ion-option>Terraza</ion-option>
+                <ion-option>Aire Libre</ion-option>
+                <ion-option>Parking</ion-option>
+              </ion-select>
             </ion-item>
           </ion-card-content>
         </ion-card>
@@ -372,6 +362,22 @@
                 {{ restaurant.blacklist.length }} {{ restaurant.blacklist.length == 1 ? 'cliente' : 'clientes' }} -
               </span>
               <a href="#" (click)="openBlacklistModal()">Administrar</a>
+            </ion-item>
+          </ion-card-content>
+        </ion-card>
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="time" color="primary" style="font-size: 30px;"></ion-icon>
+              Abrir o Cerrar Restaurante
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <p>Atención, de proseguir el restaurante aparecerá como cerrado y sin disponibilidad desde la aplicación</p>
+            <ion-item>
+              <ion-label *ngIf="restaurant.availability"> El restaurante está abierto </ion-label>
+              <ion-label *ngIf="!restaurant.availability"> El restaurante está cerrado </ion-label>
+              <ion-toggle formControlName="isClosed"></ion-toggle> 
             </ion-item>
           </ion-card-content>
         </ion-card>

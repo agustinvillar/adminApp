@@ -85,7 +85,6 @@ import { RegisterPage } from '../pages/register/register';
 import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { SettingPage } from '../pages/setting/setting';
 import { ExtraPage } from '../pages/extra/extra';
-import { AvailabilityPage } from '../pages/availability/availability';
 import { CommonCodeProvider } from '../providers/common-code/common-code';
 import { ModalmanualbookingPage } from '../pages/modalmanualbooking/modalmanualbooking';
 import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewRestoModal';
@@ -114,6 +113,7 @@ import { ModalforgotpasswordPage } from '../pages/modalforgotpassword/modalforgo
 import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
 import { CategoryPopOverPage } from '../pages/category-pop-over/category-pop-over';
 import { ItemPopOverPage } from '../pages/item-pop-over/item-pop-over';
+import { ModalPaymentsinfoPage } from '../pages/modal-paymentsinfo/modal-paymentsinfo';
 
 
 /* export const firebaseConfig = {
@@ -167,7 +167,6 @@ export const firebaseConfig = {
     RestoActivityPage,
     SettingPage,
     ExtraPage,
-    AvailabilityPage,
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     WaitersPage,
@@ -183,7 +182,8 @@ export const firebaseConfig = {
     BlacklistModal,
     ModalFamilyConfirmationPage,
     CategoryPopOverPage,
-    ItemPopOverPage
+    ItemPopOverPage,
+    ModalPaymentsinfoPage,
     /* import pages */
   ],
   imports: [
@@ -251,7 +251,6 @@ export const firebaseConfig = {
     RestoActivityPage,
     SettingPage,
     ExtraPage,
-    AvailabilityPage,
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     WaitersPage,
@@ -266,7 +265,8 @@ export const firebaseConfig = {
     BlacklistModal,
     ModalFamilyConfirmationPage,
     CategoryPopOverPage,
-    ItemPopOverPage
+    ItemPopOverPage,
+    ModalPaymentsinfoPage,
     /* import pages */
   ],
   providers: [

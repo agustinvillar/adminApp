@@ -21,7 +21,7 @@
 
       <ion-item>
         <ion-label>Tipo</ion-label>
-        <ion-select [(ngModel)]="barChartType">
+        <ion-select [(ngModel)]="barChartType" (ionChange)='refreshChart()'>
           <ion-option value='bar' selected>Barras</ion-option>
           <ion-option value='line'>Lineas</ion-option>
           <ion-option value='radar'>Radar</ion-option>
@@ -34,9 +34,9 @@
       <ion-item>
         <ion-label>Escalas</ion-label>
         <ion-select [(ngModel)]="scalesGraph" (ionChange)='refreshChart()'>
-          <ion-option value='year'>Año</ion-option>
+          <ion-option value='year' selected >Año</ion-option>
           <ion-option value='month'>Mes</ion-option>
-          <ion-option value='days' selected>Día</ion-option>
+          <ion-option value='days'>Día</ion-option>
         </ion-select>
       </ion-item>
     </ion-col>
@@ -44,11 +44,14 @@
 
   <ion-label text-center>{{chartTitle}}</ion-label>
 
-  <canvas baseChart *ngIf="barChartData" [datasets]="barChartData" [labels]="barChartLabels" [options]="barChartOptions"
-    [legend]="barChartLegend" [chartType]="barChartType">
+  <!-- <canvas baseChart *ngIf="barChartData" [datasets]="barChartData" [labels]="barChartLabels" [options]="barChartOptions"
+    [legend]="barChartLegend" [chartType]="barChartType"> -->
+    <canvas #barCanvas>
   </canvas>
 
+  
   <ion-grid class="report-grid">
+    <button style="width: 25%;" ion-button (click)="LisOfPaymentsPage()">Listado de Pagos</button>
     <ion-row>
       <ion-col class="total" col-6 col-sm-6 col-md-6 col-lg-3>
         <span class="report-label">LIQUIDACIÓN TOTAL</span>
