@@ -43,7 +43,7 @@
         <ion-label>Status</ion-label>
         <ion-select [(ngModel)]="status" >
           <ion-option>Aprobada</ion-option>
-          <ion-option>Pending</ion-option>
+          <ion-option value = "Pending" >Pendiente</ion-option>
           <ion-option>rechazada</ion-option>
           <ion-option>reembolsado</ion-option>
           <ion-option>...</ion-option>
@@ -107,10 +107,10 @@
           <ion-label color="primary">Tipo de pago:</ion-label>{{payment.PaymentTypeFriendly}}
         </ion-col>
         <ion-col *ngIf="payment.PaymentTypeFriendly == 'Efectivo'">
-          <ion-label color="primary">Metodo de pago:</ion-label>Efectivo
+          <ion-label color="primary">Método de pago:</ion-label>Efectivo
         </ion-col>
         <ion-col *ngIf="payment.PaymentTypeFriendly != 'Efectivo'">
-          <ion-label color="primary">Metodo de pago:</ion-label>{{payment.PaymentMethod}}
+          <ion-label color="primary">Método de pago:</ion-label>{{payment.PaymentMethod}}
         </ion-col>
         <ion-col>
           <ion-label color="primary">Tipo de pedido:</ion-label>{{payment.TypeFriendly}}
@@ -119,7 +119,7 @@
           <ion-label color="primary">Fecha:</ion-label>{{payment.DateCreated}}
         </ion-col>
         <ion-col>
-          <ion-label color="primary">Propina:</ion-label>{{payment.Service}}
+          <ion-label color="primary">Servicio:</ion-label>{{payment.Service}}
         </ion-col>
       </ion-row>
     </ion-card-content>
