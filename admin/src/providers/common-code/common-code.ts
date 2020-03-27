@@ -324,7 +324,7 @@ export class CommonCodeProvider {
           firstOpen = moment(now + ' ' + "00:00", 'YYYY-MM-DD HH:mm');
         }
         yesterday = restaurant.daysSchedule[pos];
-        if (yesterday.firstCloses) {
+        if (!yesterday.open24Hours && yesterday.open && yesterday.firstCloses) {
           let prevDayFirstCloses;
           if (yesterday.firstCloses < yesterday.firstOpen) {
             prevDayFirstCloses = moment(now + ' ' + yesterday.firstCloses, 'YYYY-MM-DD HH:mm');
