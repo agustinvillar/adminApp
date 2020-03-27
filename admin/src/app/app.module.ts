@@ -113,6 +113,7 @@ import { ModalforgotpasswordPage } from '../pages/modalforgotpassword/modalforgo
 import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
 import { CategoryPopOverPage } from '../pages/category-pop-over/category-pop-over';
 import { ItemPopOverPage } from '../pages/item-pop-over/item-pop-over';
+import { ModalPaymentsinfoPage } from '../pages/modal-paymentsinfo/modal-paymentsinfo';
 
 
 /* export const firebaseConfig = {
@@ -181,7 +182,8 @@ export const firebaseConfig = {
     BlacklistModal,
     ModalFamilyConfirmationPage,
     CategoryPopOverPage,
-    ItemPopOverPage
+    ItemPopOverPage,
+    ModalPaymentsinfoPage,
     /* import pages */
   ],
   imports: [
@@ -263,7 +265,8 @@ export const firebaseConfig = {
     BlacklistModal,
     ModalFamilyConfirmationPage,
     CategoryPopOverPage,
-    ItemPopOverPage
+    ItemPopOverPage,
+    ModalPaymentsinfoPage,
     /* import pages */
   ],
   providers: [
