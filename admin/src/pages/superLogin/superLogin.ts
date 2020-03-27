@@ -19,7 +19,7 @@ export class SuperLoginPage {
   storeList: Array<Store>;
   storeSelected: string;
   storeName: string;
-  emptyRestoListText: string = "Buscando restaurantes...";
+  emptyRestoListText: string = "Cargando lista de restaurantes ...";
 
   constructor(public nav: NavController, public events: Events,
     public userProvider: UserProvider, public storeProvider: StoreProvider) {
