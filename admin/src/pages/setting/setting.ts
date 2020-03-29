@@ -145,6 +145,7 @@ export class SettingPage {
       takeAwayBeforeClose: new FormControl(this.restaurant.takeAwayBeforeClose),
       cutlery: new FormControl(this.restaurant.cutlery),
       softwareIntegration: new FormControl(this.restaurant.softName),
+      softId: new FormControl(this.restaurant.softId),
       isResto: new FormControl(this.restaurant.isResto),
       isCeliac: new FormControl(this.restaurant.isCeliac),
       isTakeAway: new FormControl(this.restaurant.isTakeAway),
@@ -331,6 +332,7 @@ export class SettingPage {
       this.restaurant.availability = controls.isClosed.value;
       this.restaurant.services = controls.services.value;
       this.restaurant.printHostNumber = controls.printHostNumber.value;
+      this.restaurant.softId = controls.softId.value;
     }
     else if (!controls.name.valid)
       throw 'Nombre no es válido';
