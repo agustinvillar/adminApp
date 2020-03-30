@@ -72,7 +72,7 @@ export class RefundsPage {
     this.paymentProvider.getPaymentItems(paymentId, type).then(items => {
       let html = '<table class="items-table"><tr><th>Nombre</th><th>Precio</th></tr>';
       for (const item of items)
-        html += `<tr><td>${item.Name}</td><td>$${item.Price}</td></tr>`
+        html += `<tr><td>${item.Name}</td><td>$${item.Price} X ${item.Quantity}</td></tr>`
       html += '</table>';
       Swal({
         html: html,
