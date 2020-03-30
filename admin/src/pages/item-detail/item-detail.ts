@@ -149,8 +149,8 @@ export class ItemDetailPage {
       })
       if (exists.length == 0) {
         Swal({
-          title: 'La categoria fue eliminada',
-          text: 'Otro usuario ha borrado la categoria',
+          title: 'La categoría fue eliminada',
+          text: 'Otro usuario ha borrado la categoría',
           type: 'info',
           showConfirmButton: true,
           onClose: () => {
@@ -170,7 +170,7 @@ export class ItemDetailPage {
         html: '<div class="swalButtonContainer">'
           + '<h6>Si regresa los cambios no se guardarán.</h6>'
           + '<button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">'
-          + 'Confirmar' + '</button>'
+          + 'Salir' + '</button>'
           + '<button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">'
           + 'Cancelar' + '</button>'
           + '</div>'

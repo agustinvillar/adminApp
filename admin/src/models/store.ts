@@ -23,6 +23,7 @@ export class Store {
   availability?:boolean;
   softIntegrated?: boolean;
   softName?: string;
+  softId?: string;
   closes?: string;
   allowPrinting?: boolean;
   itemCount?: number;
