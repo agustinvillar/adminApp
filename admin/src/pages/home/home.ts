@@ -235,7 +235,6 @@ export class HomePage {
       this.chartTitle = 'Ingresos por día - ' + localLocale.format('dddd Do [de] MMMM');
     }
     if (this.scalesGraph == 'year' && this.typeGraph == 'quantity') {
-      debugger;
       this.CreatingData(this.infoToFinances.OrdersPerYear, 'Orders', 'Quincena');
       this.chartTitle = 'Órdenes por año';
     }

@@ -143,7 +143,7 @@ export class OrderProvider {
 
   getCurrentShift(store) {
     let now = moment();
-    let dayPos = now.day() - 1;
+    let dayPos = now.day();
     let day = store.daysSchedule[dayPos];
     let nowFormat = now.format('YYYY-MM-DD');
     let nowFormatWithHour = now.format('YYYY-MM-DD HH:mm');

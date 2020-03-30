@@ -260,8 +260,8 @@ export class ModalmanualbookingPage {
         let today = moment().format('YYYY-MM-DD');
         let thisHour = moment().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');
         let evaluateTime;
-        let dayOFweek = this.commonCodeProvider.getDayOfWeek(moment(this.selectedDate).add(-1, "months").day());
-        let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek + 1);
+        let dayOFweek = moment(this.selectedDate).add(-1, "months").day();
+        let dayTomorrow = this.commonCodeProvider.getTomorrow(dayOFweek);
         let interval = intervalsArray[dayOFweek];
         let interval2 = intervalsArray[dayTomorrow];
         if (interval2) {

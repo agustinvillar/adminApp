@@ -580,10 +580,9 @@ export class StoreProvider {
           let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
           let hourStart = date.format('HH:mm');
           let dayOFweek = date.day();
-          dayOFweek = this.commonCodeProvider.getDayOfWeek(dayOFweek);
           let dateEnd = moment(date).add(store.stay, 'minutes');
           let hourEnd = dateEnd.format('HH:mm');
-          let dayTomorrow = this.commonCodeProvider.getDayOfWeek(date.add(1, 'day').day());
+          let dayTomorrow = this.commonCodeProvider.getTomorrow(dayOFweek);
           let interval = intervalsArray[dayOFweek]
           let intervalTom = intervalsArray[dayTomorrow];
           let res2;
@@ -634,10 +633,9 @@ export class StoreProvider {
           let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
           let hourStart = date.format('HH:mm');
           let dayOFweek = date.day();
-          dayOFweek = this.commonCodeProvider.getDayOfWeek(dayOFweek);
           let dateEnd = moment(date).add(this.currentStore.stay, 'minutes');
           let hourEnd = dateEnd.format('HH:mm');
-          let dayTomorrow = this.commonCodeProvider.getDayOfWeek(date.add(1, 'day').day());
+          let dayTomorrow = this.commonCodeProvider.getTomorrow(dayOFweek);
           let interval = intervalsArray[dayOFweek]
           let intervalTom = intervalsArray[dayTomorrow];
           let res2;
@@ -810,7 +808,7 @@ export class StoreProvider {
 
   checkIfItFits(date, dateToCheck, qty, store) {
     let storeBookingGuestQty;
-    let dayPos =this.commonCodeProvider.getDayOfWeek(moment(dateToCheck).day());
+    let dayPos = moment(dateToCheck).day();
     if (store.daysSchedule[dayPos].bookingGuestQty) {
       storeBookingGuestQty = Number(store.daysSchedule[dayPos].bookingGuestQty);
     } else {
@@ -827,19 +825,17 @@ export class StoreProvider {
   }
 
   addToDateBooks(date, dateToCheck, store, qty) {
-    let i = (moment(dateToCheck).day() - 1);
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
         date[i].qty = date[i].qty + Number(qty);
         return true;
       }
     }
-    date.push({ date: dateToCheck, qty: Number(store.daysSchedule[i].bookingGuestQty)})
+    date.push({ date: dateToCheck, qty: Number(store.daysSchedule[moment(dateToCheck).day()].bookingGuestQty)})
     return true;
   }
 
   checkDatesOfDateBooks(storeBookingGuestQty, date, dateToCheck, qty) {
-    let i = (moment(dateToCheck).day() - 1);
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
         date[i].qty= date[i].qty - qty;
@@ -865,7 +861,7 @@ export class StoreProvider {
     let closedDaysArray = new Array<Number>();
     if (store.daysSchedule && store.daysSchedule != "") {
       for (let i = 0; i < store.daysSchedule.length; i++) {
-        this.evaluateAndPush(store.daysSchedule[i], closedDaysArray, i);
+        this.evaluateAndPush(store.daysSchedule[this.commonCodeProvider.getTomorrow(i)], closedDaysArray, i);
       }
     }
     return closedDaysArray;

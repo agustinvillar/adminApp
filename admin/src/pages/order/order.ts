@@ -201,7 +201,7 @@ export class OrderPage {
         }
         if (value.target.id == "CancTA") {
           let today = moment(moment.now());
-          let todayday = this.commonProvider.getDayOfWeek(today.day());
+          let todayday = this.commonProvider.getYesterday(today.day());
           let now = moment(moment(), 'YYYY-MM-DD HH:mm');
           let startMoment;
           let orderDate = moment(value.item.madeAt, 'YYYY-MM-DD HH:mm');
