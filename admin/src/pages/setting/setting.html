@@ -85,15 +85,15 @@
           </ion-card-header>
           <ion-card-content>
             <ion-item>
-              <ion-label stacked>Nombre de Restaurant</ion-label>
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Nombre de Restaurant</ion-label>
               <ion-input [disabled]="!isSuper" type="text" formControlName="name"></ion-input>
             </ion-item>
             <ion-item>
-              <ion-label stacked>Dirección</ion-label>
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Dirección</ion-label>
               <ion-input [disabled]="!isSuper" type="text" formControlName="address"></ion-input>
             </ion-item>
             <ion-item *ngIf="neighborhoods">
-              <ion-label stacked>Barrio</ion-label>
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Barrio</ion-label>
               <ionic-selectable [disabledItems]="disabledNeighbourhoods" item-content formControlName="neighborhood" [(ngModel)]="restaurant.neighborhood" 
               modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true" 
               confirmButtonText="OK" [items]="neighborhoods" [canSearch]="true" itemTextField="name"
@@ -102,11 +102,11 @@
               </ionic-selectable>
             </ion-item>
             <ion-item>
-              <ion-label stacked>Ciudad</ion-label>
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Ciudad</ion-label>
               <ion-input [disabled]="!isSuper" type="text" formControlName="city"></ion-input>
             </ion-item>
             <ion-item>
-              <ion-label stacked>Teléfono</ion-label>
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Teléfono</ion-label>
               <ion-input [disabled]="!isSuper" type="text" formControlName="phone"></ion-input>
             </ion-item>
           </ion-card-content>
@@ -259,15 +259,15 @@
           </ion-card-header>
           <ion-card-content>
             <ion-item>
-              <ion-label stacked>Descripción de Restaurat</ion-label>
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Descripción de Restaurat</ion-label>
               <ion-textarea [disabled]="!isSuper" type="text" formControlName="description"></ion-textarea>
             </ion-item>
             <ion-item>
-              <ion-label stacked>Especialidad de Restaurant</ion-label>
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Especialidad de Restaurant</ion-label>
               <ion-input [disabled]="!isSuper" type="text" formControlName="speciality"></ion-input>
             </ion-item>
             <ion-item>
-              <ion-label floating>Público Objetivo</ion-label>
+              <ion-label style="color:rgb(0, 0, 0);" floating>Público Objetivo</ion-label>
               <ion-select formControlName="publicInPlace" multiple="false" okText="Ok" cancelText="Cancelar">
                 <ion-option>+15</ion-option>
                 <ion-option>+20</ion-option>
@@ -277,7 +277,7 @@
               </ion-select>
             </ion-item>
             <ion-item>
-              <ion-label floating>Ambiente</ion-label>
+              <ion-label style="color:rgb(0, 0, 0);" floating>Ambiente</ion-label>
               <ion-select formControlName="moodInPlace" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
                 <ion-option>Familiar</ion-option>
                 <ion-option>Ejecutivo</ion-option>
@@ -291,7 +291,7 @@
               </ion-select>
             </ion-item>
             <ion-item>
-              <ion-label floating>Servicios Brindados</ion-label>
+              <ion-label style="color:rgb(0, 0, 0);" floating>Servicios Brindados</ion-label>
               <ion-select formControlName="services" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
                 <ion-option>Wi-Fi</ion-option>
                 <ion-option>Baño Embarazadas</ion-option>
