@@ -12,6 +12,7 @@ import { PushNotificationProvider } from '../pushNotifications/pushNotifications
 import { GeneralProvider } from '../API/general/general';
 import { LogProvider } from '../log/log';
 import { ErrorLog } from '../../models/errorlog';
+import { CommonCodeProvider } from '../common-code/common-code';
 
 /*
  Generated class for the OrderProvider provider.
@@ -29,7 +30,8 @@ export class OrderProvider {
   public ordersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject<Array<Order>>([]);
 
   constructor(public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,
-    public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider, public logProvider: LogProvider) {
+    public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider, public logProvider: LogProvider,
+    public commonCodeProvider:CommonCodeProvider) {
 
   }
 
@@ -155,7 +157,7 @@ export class OrderProvider {
     } else if (day.secondShift) {
       storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
       storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
-      if (day.firstCloses < day.firstOpen && now > storeOpen) {
+      if (this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat,day.secondOpen, day.secondCloses) && now > storeOpen) {
         storeCloses.add(1, 'day');
       }
       openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -167,7 +169,7 @@ export class OrderProvider {
     storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
     storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
     zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
-    if (day.firstCloses < day.firstOpen && now > storeOpen) {
+    if (this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat,day.firstOpen, day.firstCloses) && now > storeOpen) {
       storeCloses.add(1, 'day');
     }
     openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');

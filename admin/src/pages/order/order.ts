@@ -69,7 +69,7 @@ export class OrderPage {
     public generalProvider: GeneralProvider,
     public menu: MenuController, public userProvider: UserProvider,
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
-    public commonProvider: CommonCodeProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider) {
+    public commonProvider: CommonCodeProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider, public commonCodeProvider:CommonCodeProvider) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
@@ -212,7 +212,7 @@ export class OrderPage {
               let nowFormat = moment(now).format('YYYY-MM-DD');
               let firstopen = moment(nowFormat + " " + this.store.daysSchedule[todayday].firstOpen, 'YYYY-MM-DD HH:mm');
               let firstcloses = moment(nowFormat + " " + this.store.daysSchedule[todayday].firstCloses, 'YYYY-MM-DD HH:mm');
-              if (firstcloses < firstopen) {
+              if (this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat,this.store.daysSchedule[todayday].firstOpen,this.store.daysSchedule[todayday].firstCloses)) {
                 firstcloses.add(1, 'day');
               }
               if (now > firstopen && now < firstcloses) {
