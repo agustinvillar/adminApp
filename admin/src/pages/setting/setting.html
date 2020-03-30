@@ -126,7 +126,12 @@
                 <ion-option>Soft Restaurant</ion-option>
                 <ion-option>Delisoft</ion-option>
                 <ion-option>ICG</ion-option>
+                <ion-option>Otro</ion-option>
               </ion-select>
+            </ion-item>
+            <ion-item *ngIf="isSuper">
+              <ion-label stacked>Identificador externo de Restaurante</ion-label>
+              <ion-input [disabled]="!isSuper" type="text" formControlName="softId"></ion-input>
             </ion-item>
             <ion-item>
               <ion-label stacked>Es Restaurante</ion-label>

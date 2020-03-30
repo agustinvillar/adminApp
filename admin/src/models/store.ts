@@ -63,6 +63,7 @@ export class Store {
   publicInPlace?: string;
   rating?: number;
   services?: Array<string>;
+  softId?: string;
   softIntegrated?: boolean;
   softName?: string;
   speciality?: string;
