@@ -253,11 +253,11 @@ export class BookingProvider {
       }
     }
     let i = date.day();
-    if (!store.daysSchedule || !store.daysSchedule[i - 1]) {
+    if (!store.daysSchedule || !store.daysSchedule[i]) {
       this.dayOpenStatusText = 'El restaurante esta errado por hoy';
       return false;
     }
-    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i - 1], date);
+    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i], date);
   }
 
   get(id: string) {
@@ -322,7 +322,7 @@ export class BookingProvider {
     var bookEndTime;
     var bookStartTime;
     var start = "00:00";
-    var end = "24:00";
+    var end = "23:45";
     var firstEnd;
     var secondStart;
     var auxTime = moment().format('YYYY-MM-DD');

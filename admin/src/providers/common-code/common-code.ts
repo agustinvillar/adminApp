@@ -94,10 +94,10 @@ export class CommonCodeProvider {
     if (!store.availability) {
       return { text: 'Cerrado hoy', status: false };
     }
-    if (!store.daysSchedule || !store.daysSchedule[i - 1]) {
+    if (!store.daysSchedule || !store.daysSchedule[i]) {
       return { text: 'Sin horarios', status: false };
     }
-    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i - 1], date);
+    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i], date);
   }
 
   assignWaiter(pstore: Store, tableNum) {
@@ -201,15 +201,19 @@ export class CommonCodeProvider {
     let day;
     let tomorrowPos;
     let tomorrow;
+    let tomorrowBookMin;
     let bookQty = restaurant.bookingGuestQty && restaurant.bookingGuestQty != 0;
     for (let i = 0; i < restaurant.daysSchedule.length; i++) {
-      if (i == this.sundayArrayPosition) {
-        tomorrowPos = 0;
-      } else {
-        tomorrowPos = i + 1;
-      }
       day = restaurant.daysSchedule[i];
-      tomorrow = restaurant.daysSchedule[tomorrowPos];
+      tomorrow = restaurant.daysSchedule[this.getTomorrow(i)];
+      
+      if(tomorrow.bookingMinTime ){
+        tomorrowBookMin = tomorrow.bookingMinTime;
+      }else{
+        if(tomorrow.open && tomorrow.open24Hours){
+          tomorrowBookMin = '00:00';
+         }
+      }
       if (day.open && !day.disableBookings) {
         if (day.bookingMinTime || day.bookingMaxTime) {
           if (!day.bookingMinTime || !day.bookingMaxTime) {
@@ -253,11 +257,8 @@ export class CommonCodeProvider {
           if (valueMax.diff(valueMin, 'minutes') < restaurant.stay) {
             throw 'La diferencia entre los horarios para el ' + day.name + ' tiene que ser mayor a la estadía promedio en mesa';
           }
-          if (day.bookingMinTime > day.bookingMaxTime && day.bookingMaxTime >= tomorrow.bookingMinTime) {
-            throw 'El horario máximo de reserva para el ' + day.name + ' ' + day.bookingMaxTime + ' se superpone con el horario mínimo de reservas del ' + tomorrow.name + ' ' + tomorrow.bookingMinTime;
-          }
-          if (tomorrow.open24Hours && day.bookingMinTime >= day.bookingMaxTime && !tomorrow.bookingMinTime) {
-            throw 'El horario máximo de reserva para el ' + day.name + ' ' + day.bookingMaxTime + ' se superpone con el horario mínimo de reserva del ' + tomorrow.name + '. Esto sucede porque marco el dia ' + tomorrow.name + " como 24 horas y no marco un horario mínimo en reservas, por lo que toma las 00:00 como mismo.";
+          if (day.bookingMinTime > day.bookingMaxTime && (tomorrowBookMin && day.bookingMaxTime >= tomorrowBookMin)) {
+            throw 'El horario máximo de reserva para el ' + day.name + ' ' + day.bookingMaxTime + ' se superpone con el horario mínimo de reservas del ' + tomorrow.name + ' ' + tomorrowBookMin;
           }
         }
       }
@@ -316,11 +317,7 @@ export class CommonCodeProvider {
             }
           }
         }
-        if (i == 0) {
-          pos = 6;
-        } else {
-          pos = i - 1;
-        }
+        pos = this.getYesterday(i);
         if (day.open24Hours) {
           firstOpen = moment(now + ' ' + "00:00", 'YYYY-MM-DD HH:mm');
         }
@@ -353,14 +350,18 @@ export class CommonCodeProvider {
     }
   }
 
-  getDayOfWeek(num) {
-    if (num == 0) {
-      return 6;
-    }
-    if (num == 7) {
+  getTomorrow(num){
+    if(num==6){
       return 0;
     }
-    return num - 1;
+    return num+1;
+  }
+
+  getYesterday(num){
+    if(num==0){
+      return 6;
+    }
+    return num-1;
   }
 
   checkIfIneedToAddOneDay(now, firstDate, secondDate) {

@@ -32,6 +32,7 @@ export class ModalTimePage {
     this.timeArray = this.generateTimeArray("00:00", "23:45",false);
     this.timeBookArray = this.generateTimeArray("00:00", "23:45",true);
     this.type = this.navParams.get("type");
+    debugger;
     if (!this.restaurant.daysSchedule || this.restaurant.daysSchedule.length != 7) {
       if (this.restaurant.daysSchedule && this.restaurant.daysSchedule.length != 7) {
         this.errorSwal("Hubo un error en los dias de la semana, se han generado nuevamente. por favor vuelva a ingresar los horarios");
@@ -181,37 +182,37 @@ export class ModalTimePage {
   generateNewSchedule() {
     this.restaurant.daysSchedule = [];
     this.restaurant.daysSchedule[0] = {
-      name: 'Lunes',
+      name: 'Domingo',
       open: false,
       open24Hours: false,
     }
     this.restaurant.daysSchedule[1] = {
-      name: 'Martes',
+      name: 'Lunes',
       open: false,
       open24Hours: false,
     }
     this.restaurant.daysSchedule[2] = {
-      name: 'Miercoles',
+      name: 'Martes',
       open: false,
       open24Hours: false,
     }
     this.restaurant.daysSchedule[3] = {
-      name: 'Jueves',
+      name: 'Miercoles',
       open: false,
       open24Hours: false,
     }
     this.restaurant.daysSchedule[4] = {
-      name: 'Viernes',
+      name: 'Jueves',
       open: false,
       open24Hours: false,
     }
     this.restaurant.daysSchedule[5] = {
-      name: 'Sabado',
+      name: 'Viernes',
       open: false,
       open24Hours: false,
     }
     this.restaurant.daysSchedule[6] = {
-      name: 'Domingo',
+      name: 'Sabado',
       open: false,
       open24Hours: false,
     }

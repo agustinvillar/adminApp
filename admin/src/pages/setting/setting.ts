@@ -514,15 +514,11 @@ export class SettingPage {
         this.intervalsArray[i] = { day: [] };
       }
       let res: any = [];
-      if (day.open && ((day.disableBookings != undefined && day.disableBookings != null && !day.disableBookings) || day.disableBookings == null || day.disableBookings == undefined)) {
+      if (!this.restaurant.disableBookings && day.open && ((day.disableBookings != undefined && day.disableBookings != null && !day.disableBookings) || day.disableBookings == null || day.disableBookings == undefined)) {
         res = this.bookingProvider.calculateIntervals(this.restaurant, day, this.intervalsArray[i].day);
       }
       if (typeof res != "string" && res.today) {
-        if (i == this.sundayArrayPosition) {
-          tomorrowPos = 0;
-        } else {
-          tomorrowPos = i + 1;
-        }
+        tomorrowPos = this.commonCodeProvider.getTomorrow(i);
         if (res.tomorrow && res.tomorrow.length > 0) {
           if (tomorrowPos == 0 && this.intervalsArray[tomorrowPos] && this.intervalsArray[tomorrowPos].day.length > 0) {
             this.intervalsArray[tomorrowPos] = { day: this.commonCodeProvider.concatArray(res.tomorrow, this.intervalsArray[tomorrowPos].day) };
@@ -746,7 +742,6 @@ export class SettingPage {
   }
   adjustTime(type) {
     try {
-      this.validateForm();
       const modal = this.modalController.create(ModalTimePage, { "resto": this.restaurant, 'type': Number(type) });
       modal.onDidDismiss(data => {
         if (data) {
