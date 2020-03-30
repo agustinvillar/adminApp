@@ -16,7 +16,8 @@ import { Events } from 'ionic-angular';
 export class CommonCodeProvider {
 
   allBadges: any;
-  sundayArrayPosition: 6;
+  sundayArrayPosition: 0;
+  saturdayArrayPosition: 6;
 
   constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events) {
 
@@ -351,15 +352,15 @@ export class CommonCodeProvider {
   }
 
   getTomorrow(num){
-    if(num==6){
-      return 0;
+    if(num==this.saturdayArrayPosition){
+      return this.sundayArrayPosition;
     }
     return num+1;
   }
 
   getYesterday(num){
-    if(num==0){
-      return 6;
+    if(num==this.sundayArrayPosition){
+      return this.saturdayArrayPosition;
     }
     return num-1;
   }

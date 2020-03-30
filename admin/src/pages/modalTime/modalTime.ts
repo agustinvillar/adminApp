@@ -32,7 +32,6 @@ export class ModalTimePage {
     this.timeArray = this.generateTimeArray("00:00", "23:45",false);
     this.timeBookArray = this.generateTimeArray("00:00", "23:45",true);
     this.type = this.navParams.get("type");
-    debugger;
     if (!this.restaurant.daysSchedule || this.restaurant.daysSchedule.length != 7) {
       if (this.restaurant.daysSchedule && this.restaurant.daysSchedule.length != 7) {
         this.errorSwal("Hubo un error en los dias de la semana, se han generado nuevamente. por favor vuelva a ingresar los horarios");
