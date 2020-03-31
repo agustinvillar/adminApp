@@ -37,12 +37,14 @@ export class OrderProvider {
 
   init(storeId) {
     this.storeId = storeId;
-    let store_sub = this.get(this.storeId).subscribe(store => {
-      store_sub.unsubscribe();
+    this.get(this.storeId).subscribe(store => {
       this.store = store;
       // default order by latest
+      if( this.orderSubscription){
+        this.orderSubscription.unsubscribe();
+      }
       if (store.daysSchedule && store.daysSchedule.length > 0) {
-        this.getOrdersForDate(this.store).subscribe(orders => {
+        this.orderSubscription = this.getOrdersForDate(this.store).subscribe(orders => {
           this.orders = orders;
           this.ordersSubject.next(this.orders);
         });
@@ -149,8 +151,8 @@ export class OrderProvider {
     let nowFormatWithHour = now.format('YYYY-MM-DD HH:mm');
     let storeOpen;
     let storeCloses;
-    let openFormatted = moment(nowFormat + " 00:00").format('YYYY-MM-DD HH:mm');
-    let closesFormatted = moment(nowFormat + " 24:00").format('YYYY-MM-DD HH:mm');
+    let openFormatted = moment().subtract(12,'hours').format('YYYY-MM-DD HH:mm');
+    let closesFormatted = moment().add(12,'hours').format('YYYY-MM-DD HH:mm');
     let zeroHourFormatted;
     if (day.open24Hours) {
       return { open: openFormatted, closes: closesFormatted }
