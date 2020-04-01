@@ -556,4 +556,14 @@ export class RestoActivityPage {
   openMenu() {
     this.menu.open();
   }
+  isWaiter(table:Table){
+    let ret = false;
+    this.user = this.userProvider.getCurrentUser();
+    this.tablesCollectionFamily = this.tableMovementsProvider.getFamilyInitiated();
+    this.tablesCollectionFamily.forEach(tableInstance => {
+      if(tableInstance.tableNumberId == table.numberId && tableInstance.waiter && this.user.email == tableInstance.waiter.email) 
+        ret = true;
+    });
+    return ret;
+  }
 }
