@@ -266,7 +266,7 @@ export class UserProvider {
   
   getWaiters(storeId) {
     return this.afs.collection<User>('admins',
-      ref => ref.where('storeId', '==', storeId).where('type', '==', 'Mozo')).snapshotChanges().map(actions => {
+      ref => ref.where('storeId', '==', storeId).where('userType', '==', 'Mozo')).snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as User;
           const id = a.payload.doc.id;
@@ -276,7 +276,7 @@ export class UserProvider {
   }
   getAdmin(storeId) {
     return this.afs.collection<User>('admins',
-      ref => ref.where('storeId', '==', storeId).where('type', '==', 'Admin')).snapshotChanges().map(actions => {
+      ref => ref.where('storeId', '==', storeId).where('userType', '==', 'Admin')).snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as User;
           const id = a.payload.doc.id;
@@ -286,7 +286,7 @@ export class UserProvider {
   }
   getCajero(storeId) {
     return this.afs.collection<User>('admins',
-      ref => ref.where('storeId', '==', storeId).where('type', '==', 'Cajero')).snapshotChanges().map(actions => {
+      ref => ref.where('storeId', '==', storeId).where('userType', '==', 'Cajero')).snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as User;
           const id = a.payload.doc.id;
