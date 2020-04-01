@@ -224,6 +224,7 @@ export class PromotionsdetailPage {
       weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
       weekStart: 1,
       to: new Date(this.nextMonth),
+      pickMode: 'range',
       defaultDate: null,
       daysConfig: this._daysConfig,
       title: "Elige el día",

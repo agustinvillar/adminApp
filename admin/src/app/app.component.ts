@@ -122,6 +122,12 @@ export class MyApp {
     count: 0,
     component: PendingTablesPage
   }
+  public pagesPromos = {
+    title: 'Promociones',
+    icon: 'ios-home-outline',
+    count: 0,
+    component: PromotionsPage
+  }
   public pageSettings = {
     title: 'Ajustes de Resto',
     icon: 'ios-home-outline',
@@ -609,6 +615,7 @@ export class MyApp {
         this.pages.push(this.pageOrder);
         this.pages.push(this.pageSearch);
         this.pages.push(this.pageSettings);
+        this.pages.push(this.pagesPromos);
         this.pages.push(this.pageRefunds);
         this.pages.push(this.pageFinances);
         this.submenus.push(this.pageSubCategories);
