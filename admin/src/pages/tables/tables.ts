@@ -69,13 +69,13 @@ export class TablesPage {
           text: 'Eliminar',
           role: 'destructive',
           handler: () => {
-            this.loader = this.loadingCtrl.create({
+            this.loading = this.loadingCtrl.create({
               content: 'Eliminando mesa...',
               duration: 2000,
             });
-            this.loader.present();
+            this.loading.present();
             this.storeProvider.removeTable(table).then(res=>{
-              this.loader.dismiss();
+              this.loading.dismiss();
             })
             this.tables = this.storeProvider.getTables();
           }

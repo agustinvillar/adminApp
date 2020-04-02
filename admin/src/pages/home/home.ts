@@ -48,7 +48,7 @@ export class HomePage {
   total: number = 0;
   pinMenu: boolean;
   orders: Array<Order>
-  loader: Loading;
+  loading: Loading;
   infoToFinances: InfoToFinances;
   barChart: Chart;
   CharCreated = false;
@@ -73,10 +73,10 @@ export class HomePage {
   }
 
   getFinanceDataGraphics() {
-    this.loader = this.loadingCtrl.create({
+    this.loading = this.loadingCtrl.create({
       content: 'Cargando..'
     })
-    this.loader.present();
+    this.loading.present();
 
     this.generalProvider.getFinanceDataGraphics().then(payments => {
       this.infoToFinances = payments as InfoToFinances;
@@ -102,7 +102,7 @@ export class HomePage {
     }).catch(ex => {
       console.log(ex);
     })
-    this.loader.dismiss();
+    this.loading.dismiss();
   }
 
 
