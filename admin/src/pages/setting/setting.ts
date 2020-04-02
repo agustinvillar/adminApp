@@ -440,10 +440,15 @@ export class SettingPage {
               if(impactTimeTable){
                 this.updateIntervalsAndCheckBookings()
               }else{
+                let loading = this.loadingCtrl.create({
+                  content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
+                });
+                loading.present();
                 this.storeProvider.update(this.restaurant).then(res => {
                   this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
                   this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(finished => {
                     this.storeProvider.setStoreEditing(this.restaurant.id, false);
+                    loading.dismiss();
                     Swal({
                       title: 'Cambios Guardados!',
                       type: 'success',
@@ -458,6 +463,7 @@ export class SettingPage {
               Swal.close();
             }
           });
+          modal.present();
         }else {
           this.updateIntervalsAndCheckBookings();
         }
@@ -502,7 +508,6 @@ export class SettingPage {
     let loading = this.loadingCtrl.create({
       content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
     });
-    loading.present();
     loading.present();
     let day;
     let tomorrowPos;
