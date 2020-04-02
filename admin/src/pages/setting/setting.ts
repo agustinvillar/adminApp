@@ -51,6 +51,9 @@ export class SettingPage {
   store: Store;
   localLogo: string;
   localPhoto: string;
+  servicesProvided: string[];
+  moodInPlace: string[];
+  publicInPlace: string[];
   public uploader: FileUploader = new FileUploader({
     isHTML5: true
   });
@@ -67,6 +70,19 @@ export class SettingPage {
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
     private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
     public modalCtrl: ModalController, public settingsProvider: SettingProvider) {
+    
+    this.settingProvider.getServicesProvided().subscribe(ser => {
+      this.servicesProvided = ser.Options;
+    });
+
+    this.settingProvider.getMoodInPlace().subscribe(mood => {
+      this.moodInPlace = mood.Options;
+    });
+
+    this.settingProvider.getPublicInPlace().subscribe(publ => {
+      this.publicInPlace = publ.Options;
+    });
+
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
@@ -138,7 +154,7 @@ export class SettingPage {
       description: new FormControl(this.restaurant.description, Validators.compose([Validators.required, this.emptyValidator()])),
       neighborhood: new FormControl(this.restaurant.neighborhood, Validators.compose([Validators.required, this.emptyValidator()])),
       phone: new FormControl(this.restaurant.phone, Validators.compose([Validators.required, this.numberValidator()])),
-      moodInPlace: new FormControl(this.restaurant.moodInPlace, Validators.compose([Validators.required, this.emptyValidator()])),
+      moodInPlace: new FormControl(this.moodInPlace, Validators.compose([Validators.required, this.emptyValidator()])),
       costPerPerson: new FormControl(this.restaurant.costPerPerson, Validators.compose([this.numberValidator()])),
       openTableMargin: new FormControl(this.restaurant.openTableMargin, Validators.compose([this.numberValidator()])),
       bookingGuestQty: new FormControl(this.restaurant.bookingGuestQty, Validators.compose([this.numberValidator()])),
@@ -150,10 +166,10 @@ export class SettingPage {
       isResto: new FormControl(this.restaurant.isResto),
       isCeliac: new FormControl(this.restaurant.isCeliac),
       isTakeAway: new FormControl(this.restaurant.isTakeAway),
-      services: new FormControl(this.restaurant.services),
+      services: new FormControl(this.servicesProvided),
       isDiabetic: new FormControl(this.restaurant.isDiabetic),
       isHyperTense: new FormControl(this.restaurant.isHyperTense),
-      publicInPlace: new FormControl(this.restaurant.publicInPlace, Validators.compose([Validators.required])),
+      publicInPlace: new FormControl(this.publicInPlace, Validators.compose([Validators.required])),
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       disableBookings: new FormControl(this.restaurant.disableBookings),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),

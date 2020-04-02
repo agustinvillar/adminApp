@@ -7,6 +7,9 @@ import { MOROSE_PENALTY } from "../constants";
 import { TAKEAWAY_CANCEL_LIMIT } from "../constants";
 import { BOOKING_ORDER_CANCEL_LIMIT } from "../constants";
 import { Constants } from '../../models/constants';
+import { ServicesProvided } from '../../models/servicesProvided';
+import { MoodInPlace } from '../../models/moodInPlace';
+import { PublicInPlace } from '../../models/publicInPlace';
 
 /*
   Generated class for the SettingProvider provider.
@@ -80,6 +83,16 @@ export class SettingProvider {
 
   getUserTypes() {
     return this.afs.collection('settings').doc<TypeOfUser>('typesOfRestoUsers').valueChanges();
+  }
+
+  getServicesProvided(){
+    return this.afs.collection('settings').doc<ServicesProvided>('ServicesProvided').valueChanges();
+  }
+  getMoodInPlace(){
+    return this.afs.collection('settings').doc<MoodInPlace>('Ambience').valueChanges();
+  }
+  getPublicInPlace(){
+    return this.afs.collection('settings').doc<PublicInPlace>('TargetAudience').valueChanges();
   }
 
 }
