@@ -41,7 +41,7 @@ export class ItemDetailPage {
   totalCategories: Array<NewCategory>;
   pinMenu: boolean;
   catsSub: Subscription;
-  loader: Loading;
+  loading: Loading;
   onlyLetters: RegExp = /[a-zA-Z]+/;
   onlyNumbers: RegExp = /^[0-9]+$/;
 
@@ -301,10 +301,10 @@ export class ItemDetailPage {
   }
 
   submit() {
-    this.loader = this.loadingCtrl.create({
+    this.loading = this.loadingCtrl.create({
       content: 'guardando cambios...',
     });
-    this.loader.present();
+    this.loading.present();
     try {
       this.validateForm();
       if (this.isEditing)
@@ -314,7 +314,7 @@ export class ItemDetailPage {
       else
         this.createItemAndCategory();
     } catch (error) {
-      this.loader.dismiss();
+      this.loading.dismiss();
       this.showErrorMsg(error);
       return;
     }
@@ -338,7 +338,7 @@ export class ItemDetailPage {
       }
     } else {
       this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
-        this.loader.dismiss();
+        this.loading.dismiss();
         this.updateCategoryStoreItemCount();
         this.showSuccessMsg('¡Plato actualizado!');
       });
@@ -349,7 +349,7 @@ export class ItemDetailPage {
     this.setCategoryToItem();
     this.itemProvider.add(this.item).then(() => {
       this.updateCategoryStoreItemCount();
-      this.loader.dismiss();
+      this.loading.dismiss();
       this.showSuccessMsg('¡Plato creado!');
     });
   }
@@ -363,7 +363,7 @@ export class ItemDetailPage {
         this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId, cate, this.categoryStore.storeId);
       });
       this.updateCategoryStoreItemCount();
-      this.loader.dismiss();
+      this.loading.dismiss();
       this.showSuccessMsg('¡Plato creado!');
     })
   }
@@ -401,14 +401,14 @@ export class ItemDetailPage {
       this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
       this.itemProvider.update(this.item.id, this.item, this.priceModifiedHour).then(() => {
         this.updateCategoryStoreItemCount();
-        this.loader.dismiss();
+        this.loading.dismiss();
         this.showSuccessMsg('¡Plato actualizado!');
       });
       Swal.close();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => {
-      this.loader.dismiss();
+      this.loading.dismiss();
       Swal.close();
     });
   }
