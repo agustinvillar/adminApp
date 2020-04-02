@@ -4,7 +4,6 @@ import moment from 'moment';
 import { Chart } from 'chart.js';
 import { Events, ModalController, Nav, DateTime } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
-import { LoadingProvider } from '../../providers/loading/loading';
 import { LoadingController, Loading } from 'ionic-angular';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { InfoToFinances } from '../../models/InfoToFinances';
@@ -55,7 +54,7 @@ export class HomePage {
 
   constructor(public reportProvider: ReportProvider, private modalCtrl: ModalController,
     public events: Events, private nav: Nav, public userProvider: UserProvider,
-    private generalProvider: GeneralProvider, private loading: LoadingProvider, private loadingCtrl: LoadingController) {
+    private generalProvider: GeneralProvider, private loadingCtrl: LoadingController) {
     this.getFinanceDataGraphics();
     this.init();
     this.pinMenu = this.userProvider.getPinUnPin();
@@ -68,7 +67,6 @@ export class HomePage {
     this.reportProvider.getReport().subscribe(res => {
       let report: any = res;
       this.orders = report.orders;
-
     });
   }
 

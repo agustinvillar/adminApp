@@ -22,7 +22,7 @@ export class TablesPage {
   pinMenu: boolean;
   allBadges: any;
   subjectSubscription:Subscription;
-  loader:Loading;
+  loading:Loading;
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public storeProvider: StoreProvider, public popoverCtrl: PopoverController,
