@@ -129,9 +129,9 @@
                 <ion-option>Otro</ion-option>
               </ion-select>
             </ion-item>
-            <ion-item>
+            <ion-item *ngIf="isSuper">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Identificador externo de Restaurante</ion-label>
-              <ion-input [disabled]="!isSuper" type="text" formControlName="softId"></ion-input>
+              <ion-input type="text" formControlName="softId"></ion-input>
             </ion-item>
             <ion-item *ngIf="isSuper">
               <ion-label style="color:rgb(0, 0, 0);"  stacked>Es Restaurante
@@ -333,7 +333,7 @@
               <ion-input formControlName="maxUsQty" type="number"
                 placeholder="Número maximo de Personas" [disabled]="!settingsForm.controls.isResto.value"></ion-input>
             </ion-item>
-            <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
+            <ion-item *ngIf="settingsForm.controls.disableBookings.value">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Cubiertos que desea reservar</ion-label>
               <ion-input formControlName="bookingGuestQty" type="number" oninput="this.value = Math.abs(this.value)"
                 placeholder="Número de cubiertos" [disabled]="!settingsForm.controls.isResto.value" (keyup)="setMax(restaurant.bookingGuestQty)"></ion-input>
