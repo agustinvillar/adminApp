@@ -10,8 +10,7 @@ export class DaySchedule {
   bookingMinTime?:string;
   bookingMaxTime?:string;
   disableBookings?:boolean;
-  tableOfTwoQty?:number;
-  tableOfFourQty?:number;
+  bookingGuestQty?:number;
 
   constructor() {
   }

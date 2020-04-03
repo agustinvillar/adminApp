@@ -126,7 +126,12 @@
                 <ion-option>Soft Restaurant</ion-option>
                 <ion-option>Delisoft</ion-option>
                 <ion-option>ICG</ion-option>
+                <ion-option>Otro</ion-option>
               </ion-select>
+            </ion-item>
+            <ion-item>
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Identificador externo de Restaurante</ion-label>
+              <ion-input [disabled]="!isSuper" type="text" formControlName="softId"></ion-input>
             </ion-item>
             <ion-item *ngIf="isSuper">
               <ion-label style="color:rgb(0, 0, 0);"  stacked>Es Restaurante
@@ -326,23 +331,12 @@
                 name="information-circle"></ion-icon>
               </ion-label>
               <ion-input formControlName="maxUsQty" type="number"
-                placeholder="Numero máximo de Personas"></ion-input>
+                placeholder="Número maximo de Personas" [disabled]="!settingsForm.controls.isResto.value"></ion-input>
             </ion-item>
-            <ion-item *ngIf="settingsForm.controls.disableBookings.value">
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Mesas de 2 disponibles para reservas
-                <ion-icon (click)="informationBtn('Mesas de 2 disponibles para reservas', 'Esta opción refiere a cuántas mesas con capacidad de 2 personas desea habilitar para reservar. (Según la cantidad de comensales permitidos para reservar el sistema descontará la cantidad de mesas correspondiente a la cantidad de comensales).')" 
-                name="information-circle"></ion-icon>
-              </ion-label>
-              <ion-input formControlName="tableOfTwoQty" type="number" oninput="this.value = Math.abs(this.value)"
-                placeholder="Número de cubiertos" (keyup)="setMax(restaurant.tableOfTwoQty)"></ion-input>
-            </ion-item>
-            <ion-item *ngIf="settingsForm.controls.disableBookings.value">
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Mesas de 4 disponibles para reservas
-                <ion-icon (click)="informationBtn('Mesas de 4 disponibles para reservas', 'Esta opción refiere a cuántas mesas con capacidad de 4 personas desea habilitar para reservar. (Según la cantidad de comensales permitidos para reservar el sistema descontará¡ la cantidad de mesas correspondiente a la cantidad de comensales).')" 
-                name="information-circle"></ion-icon>
-              </ion-label>
-              <ion-input formControlName="tableOfFourQty" type="number" oninput="this.value = Math.abs(this.value)"
-                placeholder="Número de cubiertos" [disabled]="!settingsForm.controls.isResto.value" (keyup)="setMax(restaurant.tableOfFourQty)"></ion-input>
+            <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Cubiertos que desea reservar</ion-label>
+              <ion-input formControlName="bookingGuestQty" type="number" oninput="this.value = Math.abs(this.value)"
+                placeholder="Número de cubiertos" [disabled]="!settingsForm.controls.isResto.value" (keyup)="setMax(restaurant.bookingGuestQty)"></ion-input>
             </ion-item>
             <ion-item *ngIf="settingsForm.controls.disableBookings.value">
               <button ion-button block color="primary" (click)="adjustTime(1)">

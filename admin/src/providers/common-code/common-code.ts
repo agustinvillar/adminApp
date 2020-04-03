@@ -16,6 +16,8 @@ import { Events } from 'ionic-angular';
 export class CommonCodeProvider {
 
   allBadges: any;
+  sundayArrayPosition = 0
+  saturdayArrayPosition= 6;
 
   constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events) {
 
@@ -38,7 +40,7 @@ export class CommonCodeProvider {
     return this.checkIfDateIsValid(store, time);
   }
 
-  setAllBadges(allbadges){
+  setAllBadges(allbadges) {
     this.allBadges = allbadges;
     this.events.publish('badges', this.allBadges)
   }
@@ -62,7 +64,7 @@ export class CommonCodeProvider {
     } else if (day.secondShift) {
       storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
       storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
-      if (day.firstCloses < day.firstOpen && now > storeOpen) {
+      if (this.checkIfIneedToAddOneDay(nowFormat, day.secondOpen, day.secondCloses) && now > storeOpen) {
         storeCloses.add(1, 'day');
       }
       openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -75,7 +77,7 @@ export class CommonCodeProvider {
     storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
     storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
     zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
-    if (day.firstCloses < day.firstOpen && now > storeOpen) {
+    if (this.checkIfIneedToAddOneDay(nowFormat, day.firstOpen, day.firstCloses) && now > storeOpen) {
       storeCloses.add(1, 'day');
     }
     openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -93,10 +95,10 @@ export class CommonCodeProvider {
     if (!store.availability) {
       return { text: 'Cerrado hoy', status: false };
     }
-    if (!store.daysSchedule || !store.daysSchedule[i - 1]) {
+    if (!store.daysSchedule || !store.daysSchedule[i]) {
       return { text: 'Sin horarios', status: false };
     }
-    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i - 1], date);
+    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i], date);
   }
 
   assignWaiter(pstore: Store, tableNum) {
@@ -196,36 +198,46 @@ export class CommonCodeProvider {
     throw new Error("Tipo no soportado; no se puede realizar la copia.");
   }
 
-  validateBookingHours(restaurant:Store) {
+  validateBookingHours(restaurant: Store) {
     let day;
-    let bookTwo = restaurant.tableOfTwoQty && restaurant.tableOfTwoQty!=0;
-    let bookFour = restaurant.tableOfFourQty && restaurant.tableOfFourQty!=0;
+    let tomorrowPos;
+    let tomorrow;
+    let tomorrowBookMin;
+    let bookQty = restaurant.bookingGuestQty && restaurant.bookingGuestQty != 0;
     for (let i = 0; i < restaurant.daysSchedule.length; i++) {
       day = restaurant.daysSchedule[i];
+      tomorrow = restaurant.daysSchedule[this.getTomorrow(i)];
+      
+      if(tomorrow.bookingMinTime ){
+        tomorrowBookMin = tomorrow.bookingMinTime;
+      }else{
+        if(tomorrow.open && tomorrow.open24Hours){
+          tomorrowBookMin = '00:00';
+         }
+      }
       if (day.open && !day.disableBookings) {
         if (day.bookingMinTime || day.bookingMaxTime) {
           if (!day.bookingMinTime || !day.bookingMaxTime) {
             throw 'Debe completar todos los campos o dejarlos vacíos.';
           }
-          if(!bookTwo && !day.tableOfTwoQty && !bookFour && !day.tableOfFourQty){
-            throw 'Si deja los cupos de mesas genericos vacíos, debe especificarlos para el día '+day.name;
+          if (!bookQty && !day.bookingGuestQty) {
+            throw 'Si deja la cantidad genérica de cubiertos vacía, debe especificarla para el día ' + day.name;
           }
           let now = moment().format('YYYY-MM-DD');
           let valueMin = moment(now + ' ' + day.bookingMinTime, 'YYYY-MM-DD HH:mm');
           let valueMax = moment(now + ' ' + day.bookingMaxTime, 'YYYY-MM-DD HH:mm');
           let firstOpen = moment(now + ' ' + day.firstOpen, 'YYYY-MM-DD HH:mm');
           let firstCloses = moment(now + ' ' + day.firstCloses, 'YYYY-MM-DD HH:mm');
-
-          if (firstCloses < firstOpen) {
+          if (this.checkIfIneedToAddOneDay(now, day.firstOpen, day.firstCloses)) {
             firstCloses.add(1, 'days');
           }
-          if (valueMin > valueMax) {
+          if (this.checkIfIneedToAddOneDay(now, day.bookingMinTime, day.bookingMaxTime)) {
             valueMax.add(1, 'days');
           }
           if (!day.open24Hours && day.secondShift) {
             let secondOpen = moment(now + ' ' + day.secondOpen, 'YYYY-MM-DD HH:mm');
             let secondCloses = moment(now + ' ' + day.secondCloses, 'YYYY-MM-DD HH:mm');
-            if (secondCloses < secondOpen) {
+            if (this.checkIfIneedToAddOneDay(now, day.secondOpen, day.secondCloses)) {
               secondCloses.add(1, 'days');
             }
             if ((valueMin < firstOpen && valueMin < secondOpen) || (valueMax > secondCloses && valueMax > firstCloses)) {
@@ -242,8 +254,12 @@ export class CommonCodeProvider {
           if (!restaurant.stay) {
             throw 'Debe marcar una estadía promedio en mesa antes de poder definir horarios';
           }
-          if (Math.abs(moment(day.bookingMinTime, 'HH:mm').diff(moment(day.bookingMaxTime, 'HH:mm'), 'minutes')) < restaurant.stay) {
+          let diff = valueMin.diff(valueMax, 'minutes');
+          if (valueMax.diff(valueMin, 'minutes') < restaurant.stay) {
             throw 'La diferencia entre los horarios para el ' + day.name + ' tiene que ser mayor a la estadía promedio en mesa';
+          }
+          if (day.bookingMinTime > day.bookingMaxTime && (tomorrowBookMin && day.bookingMaxTime >= tomorrowBookMin)) {
+            throw 'El horario máximo de reserva para el ' + day.name + ' ' + day.bookingMaxTime + ' se superpone con el horario mínimo de reservas del ' + tomorrow.name + ' ' + tomorrowBookMin;
           }
         }
       }
@@ -286,7 +302,7 @@ export class CommonCodeProvider {
             if (!day.secondCloses) {
               throw 'El segundo horario de cierre del ' + day.name + ' no es válido';
             }
-            if(day.firstCloses > day.secondOpen){
+            if (day.firstCloses > day.secondOpen) {
               throw 'Su segundo horario del ' + day.name + ' corresponde al dia siguiente, por favor carguelo en el siguiente día';
             }
             if (day.secondCloses == day.secondOpen) {
@@ -294,8 +310,7 @@ export class CommonCodeProvider {
             }
             let secondOpen = moment(now + ' ' + day.secondOpen, 'YYYY-MM-DD HH:mm');
             let secondCloses = moment(now + ' ' + day.secondCloses, 'YYYY-MM-DD HH:mm');
-
-            if (secondOpen > secondCloses) {
+            if (this.checkIfIneedToAddOneDay(now, day.secondOpen, day.secondCloses)) {
               secondCloses.add(1, 'day');
             }
             if (secondOpen < firstCloses) {
@@ -303,16 +318,12 @@ export class CommonCodeProvider {
             }
           }
         }
-        if (i == 0) {
-          pos = 6;
-        } else {
-          pos = i - 1;
-        }
+        pos = this.getYesterday(i);
         if (day.open24Hours) {
           firstOpen = moment(now + ' ' + "00:00", 'YYYY-MM-DD HH:mm');
         }
         yesterday = restaurant.daysSchedule[pos];
-        if (yesterday.firstCloses) {
+        if (!yesterday.open24Hours && yesterday.open && yesterday.firstCloses) {
           let prevDayFirstCloses;
           if (yesterday.firstCloses < yesterday.firstOpen) {
             prevDayFirstCloses = moment(now + ' ' + yesterday.firstCloses, 'YYYY-MM-DD HH:mm');
@@ -340,16 +351,25 @@ export class CommonCodeProvider {
     }
   }
 
-  getDayOfWeek(num) {
-    if (num == 0) {
-      return 6;
+  getTomorrow(num){
+    if(num==this.saturdayArrayPosition){
+      return this.sundayArrayPosition;
     }
-    if (num == 7) {
-      return 0;
-    }
-    return num - 1;
+    return num+1;
   }
 
+  getYesterday(num){
+    if(num==this.sundayArrayPosition){
+      return this.saturdayArrayPosition;
+    }
+    return num-1;
+  }
+
+  checkIfIneedToAddOneDay(now, firstDate, secondDate) {
+    let diff = moment(now + " " + firstDate, 'YYYY-MM-DD HH:mm').add(1, 'day').diff(moment(now + " " + secondDate, 'YYYY-MM-DD HH:mm'), 'hours');
+    return secondDate < firstDate || diff > 24
+  }
+  
   capitalize(string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
   }
