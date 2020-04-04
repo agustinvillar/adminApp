@@ -7,6 +7,8 @@ import { Store } from "../../models/store";
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
+import firebase from 'firebase';
+import { Observable } from 'rxjs';
 
  
 @Component({
@@ -124,10 +126,26 @@ export class ExtraPage {
   validate() {
     let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
 
+    let repeatedNames = this.customExtras.filter(e => this.nameIsRepeated(e.name));
+    if (repeatedNames.length > 0)
+      throw 'El nombre ' + repeatedNames.pop().name.toUpperCase() + ' ya esta registrado como extra de este restaurante.';
+
     let allExtras = [...this.extrasToShow.filter(e => { return e.checked }), ...this.customExtras];
     let invalidPrices = allExtras.filter(e => !this.validatePrice(e.price));
     if (invalidPrices.length > 0)
       throw invalidPrices.pop().name.toUpperCase() + ' no tiene un precio válido. Por favor ingrese un valor correcto.';
+  }
+
+  nameIsRepeated(name: string) {
+    /*let aux = this.storeProvider.getExtras(this.restaurant).subscribe(e => {
+      this.extras = e;
+    });*/
+
+    this.restaurant = this.storeProvider.getStore(this.restaurant.id);
+    let aux = this.restaurant.extras;
+    aux.filter(e => e.name == name);
+    if (aux.length != 0) return true;
+    return false;
   }
   validateName(name: string) {
     if (name === undefined) { return false }
