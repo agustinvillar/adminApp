@@ -241,11 +241,11 @@ export class ItemDetailPage {
         throw 'Formulario inválido';
     } else {
       if (!this.validatePriceNoZero(controls.price.value)) {
-        throw 'El precio debe ser un numero mayor a cero';
+        throw 'El precio debe ser un número mayor a cero';
       }
       this.item.options.forEach((opt, i, array) => {
         if (!opt.title) {
-          throw `Debe ingresar un titulo para la opción`;
+          throw `Debe ingresar un título para la opción`;
         }
         opt.options.forEach((op, j, array) => {
           if (!op.name && !op.price) {
