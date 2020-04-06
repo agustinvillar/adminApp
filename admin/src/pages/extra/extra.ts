@@ -126,9 +126,10 @@ export class ExtraPage {
   validate() {
     let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
 
-    let repeatedNames = this.customExtras.filter(e => this.nameIsRepeated(e.name));
+    let allExtrasOne = [...this.extrasToShow.filter(e => { return e.checked }), ...this.customExtras];
+    let repeatedNames = allExtrasOne.filter(e => this.nameOcurrences(e.name, allExtrasOne) > 1);
     if (repeatedNames.length > 0)
-      throw 'El nombre ' + repeatedNames.pop().name.toUpperCase() + ' ya esta registrado como extra de este restaurante.';
+      throw 'No se puede ingresar mas de un extra con el mismo nombre';
 
     let allExtras = [...this.extrasToShow.filter(e => { return e.checked }), ...this.customExtras];
     let invalidPrices = allExtras.filter(e => !this.validatePrice(e.price));
@@ -136,16 +137,12 @@ export class ExtraPage {
       throw invalidPrices.pop().name.toUpperCase() + ' no tiene un precio válido. Por favor ingrese un valor correcto.';
   }
 
-  nameIsRepeated(name: string) {
-    /*let aux = this.storeProvider.getExtras(this.restaurant).subscribe(e => {
-      this.extras = e;
-    });*/
-
-    this.restaurant = this.storeProvider.getStore(this.restaurant.id);
-    let aux = this.restaurant.extras;
-    aux.filter(e => e.name == name);
-    if (aux.length != 0) return true;
-    return false;
+  nameOcurrences(name: string, list: Extra[]): number {
+    let ret = 0;
+    list.forEach(e => {
+      if(e.name == name) ret++;
+    });
+    return ret;
   }
   validateName(name: string) {
     if (name === undefined) { return false }
