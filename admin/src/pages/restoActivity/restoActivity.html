@@ -47,14 +47,14 @@
         </div>
         <!-- has movement and waiter -->
         <div class="content BusyWaiter"
-          *ngIf="table.isBusy && !table.notification && table.hasMovement&& table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId)) && !isWaiter(table)">
+          *ngIf="table.isBusy && !table.notification && table.hasMovement&& table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId)) && !table.myTable">
           &nbsp;&nbsp;&nbsp;&nbsp;{{table.numberId}}
           <div style="font-size: 0.5em; width: 2em; height: 1em; margin-top: 4.7em; margin-left: 0.1em;">
             <ion-icon name="restaurant"></ion-icon> {{table.capacity}}
           </div>
         </div>
         <div class="content BusyWaiter blink"
-          *ngIf="table.isBusy && table.notification && table.hasMovement&& table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId)) && !isWaiter(table)">
+          *ngIf="table.isBusy && table.notification && table.hasMovement&& table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId)) && !table.myTable">
           &nbsp;&nbsp;&nbsp;&nbsp;{{table.numberId}}
           <div style="font-size: 0.5em; width: 2em; height: 1em; margin-top: 4.7em; margin-left: 0.1em;">
             <ion-icon name="restaurant"></ion-icon> {{table.capacity}}
@@ -63,14 +63,14 @@
 
         <!-- has movement and waiter is the user -->
         <div class="content BusyWaiter isWaiter" style="background-color: rgb(17, 3, 216)"
-          *ngIf="table.isBusy && !table.notification && table.hasMovement&& table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId)) && isWaiter(table)">
+          *ngIf="table.isBusy && !table.notification && table.hasMovement&& table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId)) && table.myTable">
           &nbsp;&nbsp;&nbsp;&nbsp;{{table.numberId}}
           <div style="font-size: 0.5em; width: 2em; height: 1em; margin-top: 4.7em; margin-left: 0.1em;">
             <ion-icon name="restaurant"></ion-icon> {{table.capacity}}
           </div>
         </div>
         <div class="content BusyWaiter blink isWaiter" style="background-color: rgb(17, 3, 216)"
-          *ngIf="table.isBusy && table.notification && table.hasMovement&& table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId)) && isWaiter(table)">
+          *ngIf="table.isBusy && table.notification && table.hasMovement&& table.hasWaiter && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId)) && table.myTable">
           &nbsp;&nbsp;&nbsp;&nbsp;{{table.numberId}}
           <div style="font-size: 0.5em; width: 2em; height: 1em; margin-top: 4.7em; margin-left: 0.1em;">
             <ion-icon name="restaurant"></ion-icon> {{table.capacity}}
@@ -121,7 +121,7 @@
         </div>
         <!-- movement an waiter -->
         <div class="selectedSquareBusyWaiter"
-          *ngIf="table.isBusy && table.hasMovement && table.hasWaiter && selectedTable && table.numberId == selectedTable.numberId && !isWaiter(table)">
+          *ngIf="table.isBusy && table.hasMovement && table.hasWaiter && selectedTable && table.numberId == selectedTable.numberId && !table.myTable">
           &nbsp;&nbsp;&nbsp;&nbsp;{{table.numberId}}
           <div style="font-size: 0.5em; width: 2em; height: 1em; margin-top: 4.7em; margin-left: 0.1em;">
             <ion-icon name="restaurant"></ion-icon> {{table.capacity}}
@@ -130,7 +130,7 @@
 
         <!-- movement an waiter is user -->
         <div class="selectedSquareBusyWaiter" style="background-color: rgb(17, 3, 216)"
-          *ngIf="table.isBusy && table.hasMovement && table.hasWaiter && selectedTable && table.numberId == selectedTable.numberId && isWaiter(table)">
+          *ngIf="table.isBusy && table.hasMovement && table.hasWaiter && selectedTable && table.numberId == selectedTable.numberId && table.myTable">
           &nbsp;&nbsp;&nbsp;&nbsp;{{table.numberId}}
           <div style="font-size: 0.5em; width: 2em; height: 1em; margin-top: 4.7em; margin-left: 0.1em;">
             <ion-icon name="restaurant"></ion-icon> {{table.capacity}}
