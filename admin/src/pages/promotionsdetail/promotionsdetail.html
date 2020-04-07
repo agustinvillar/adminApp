@@ -67,7 +67,7 @@
                     </ion-item>
                     <ion-item *ngIf="store.isPremium">
                       <ion-label >Enviar Notificacion a Usuario</ion-label>
-                      <ion-checkbox [disabled]="promotion.status == 'Aceptada' || promotion.status == 'Rechazada'" class = "text-1xPrimary" ></ion-checkbox>
+                      <ion-checkbox [disabled]="promotion.status == 'Aceptada' || promotion.status == 'Rechazada'" class = "text-1xPrimary" [checked]=true formControlName="sendNotification" [(ngModel)]="sendNotification"></ion-checkbox>
                     </ion-item>
                     <ion-item>
                       <ion-label >Estado de la Promocion</ion-label>

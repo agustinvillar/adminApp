@@ -66,7 +66,7 @@ export class UserProvider {
     public soundsProvider:SoundsProvider, public events:Events, public logProvider: LogProvider, public pushProvider:PushNotificationProvider, 
     private loading : LoadingProvider, private http : HttpClient, private storage : Storage, 
     public customCategoryProvider: CustomCategoryProvider) {
-    this.userCollection = this.afs.collection<User>('admins');
+    this.userCollection = this.afs.collection<User>('customers');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
     this.store = this.storeProvider.getCurrent();
@@ -92,6 +92,16 @@ export class UserProvider {
         });
         this.loading.dismiss();
       });;
+    });
+  }
+
+  allUsers(){
+    return this.userCollection.snapshotChanges().map(actions =>{
+      return actions.map(a =>{
+        const data = a.payload.doc.data() as User
+        const id = a.payload.doc.id;
+        return {id, ...data};
+      });
     });
   }
 

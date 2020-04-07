@@ -12,5 +12,6 @@ export class Promotions{
     description?: string;
     platforms?: string;
     images?: Array<Image>;
+    pushSended?: boolean;
     thumbnail?: string;
 }
