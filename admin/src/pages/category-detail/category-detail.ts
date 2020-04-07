@@ -177,7 +177,7 @@ export class CategoryDetailPage {
   addPromotion() {
     this.categoryStore.promotions.push({
       name: '',
-      discount: 0,
+      discount: '0',
       activated: false
     })
   }
