@@ -322,10 +322,11 @@
           </ion-card-header>
           <ion-card-content>
             <ion-item>
-              <ion-label stacked>Deshabilitar Reservas</ion-label>
+              <ion-label  *ngIf="!settingsForm.controls.disableBookings.value" stacked>Reservas habilitadas</ion-label>
+              <ion-label  *ngIf="settingsForm.controls.disableBookings.value" stacked>Reservas deshabilitadas</ion-label>
               <ion-toggle formControlName="disableBookings"></ion-toggle>
             </ion-item>
-            <ion-item *ngIf="settingsForm.controls.disableBookings.value">
+            <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Cantidad Máxima de Personas por Reserva
                 <ion-icon (click)="informationBtn('Cantidad Máxima de Personas por Reserva', 'La cantidad máxima de personas por reserva se refiere al número máximo de personas que pueden ser incluidas en una reserva de mesa. ej: grupo de 5, grupo de 12, etc.')" 
                 name="information-circle"></ion-icon>
@@ -333,12 +334,12 @@
               <ion-input formControlName="maxUsQty" type="number"
                 placeholder="Número maximo de Personas" [disabled]="!settingsForm.controls.isResto.value"></ion-input>
             </ion-item>
-            <ion-item *ngIf="settingsForm.controls.disableBookings.value">
+            <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Cubiertos que desea reservar</ion-label>
               <ion-input formControlName="bookingGuestQty" type="number" oninput="this.value = Math.abs(this.value)"
                 placeholder="Número de cubiertos" [disabled]="!settingsForm.controls.isResto.value" (keyup)="setMax(restaurant.bookingGuestQty)"></ion-input>
             </ion-item>
-            <ion-item *ngIf="settingsForm.controls.disableBookings.value">
+            <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
               <button ion-button block color="primary" (click)="adjustTime(1)">
                 Ajustar reservas por dias
               </button>
