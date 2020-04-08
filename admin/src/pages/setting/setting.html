@@ -314,8 +314,8 @@
             <ion-card-header>
               <ion-card-title>
                 <ion-icon name="ios-calendar" color="primary" style="font-size: 30px;"></ion-icon>
-                Reservas  <ion-icon *ngIf="!settingsForm.controls.disableBookings.value" style="color:rgb(76, 97, 97);" name="information-circle"></ion-icon>
-                          <ion-icon *ngIf="settingsForm.controls.disableBookings.value" (click)="informationBtn('Reservas', 'Por defecto el sistema permitirá a los usuarios efectuar reservas para los horarios y días especificados previamente en la sección Horarios. También usará los cupos genéricos especificados en esta sección. Si desea configurar un horario o cupos diferentes para días dados de la semana, por favor especifiquelo usando el boton de ajustar horarios. Tenga en cuenta que los días de apertura están determinados por la sección de horarios y no se puede aceptar reservas en un día marcado como cerrado.')" 
+                Reservas  <ion-icon *ngIf="settingsForm.controls.disableBookings.value" style="color:rgb(76, 97, 97);" name="information-circle"></ion-icon>
+                          <ion-icon *ngIf="!settingsForm.controls.disableBookings.value" (click)="informationBtn('Reservas', 'Por defecto el sistema permitirá a los usuarios efectuar reservas para los horarios y días especificados previamente en la sección Horarios. También usará los cupos genéricos especificados en esta sección. Si desea configurar un horario o cupos diferentes para días dados de la semana, por favor especifiquelo usando el boton de ajustar horarios. Tenga en cuenta que los días de apertura están determinados por la sección de horarios y no se puede aceptar reservas en un día marcado como cerrado.')" 
                           color="black" name="information-circle"></ion-icon>
               </ion-card-title>
             </ion-card-header>
@@ -325,7 +325,7 @@
               <ion-label stacked>Deshabilitar Reservas</ion-label>
               <ion-toggle formControlName="disableBookings"></ion-toggle>
             </ion-item>
-            <ion-item *ngIf="settingsForm.controls.disableBookings.value">
+            <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Cantidad Máxima de Personas por Reserva
                 <ion-icon (click)="informationBtn('Cantidad Máxima de Personas por Reserva', 'La cantidad máxima de personas por reserva se refiere al número máximo de personas que pueden ser incluidas en una reserva de mesa. ej: grupo de 5, grupo de 12, etc.')" 
                 name="information-circle"></ion-icon>
@@ -333,19 +333,19 @@
               <ion-input formControlName="maxUsQty" type="number"
                 placeholder="Número maximo de Personas" [disabled]="!settingsForm.controls.isResto.value"></ion-input>
             </ion-item>
-            <ion-item *ngIf="settingsForm.controls.disableBookings.value">
+            <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Cubiertos que desea reservar</ion-label>
               <ion-input formControlName="bookingGuestQty" type="number" oninput="this.value = Math.abs(this.value)"
                 placeholder="Número de cubiertos" [disabled]="!settingsForm.controls.isResto.value" (keyup)="setMax(restaurant.bookingGuestQty)"></ion-input>
             </ion-item>
-            <ion-item *ngIf="settingsForm.controls.disableBookings.value">
+            <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
               <button ion-button block color="primary" (click)="adjustTime(1)">
                 Ajustar reservas por dias
               </button>
             </ion-item>
           </ion-card-content>
         </ion-card>
-        <ion-card *ngIf="settingsForm.controls.isResto.value && settingsForm.controls.disableBookings.value">
+        <ion-card *ngIf="settingsForm.controls.isResto.value && !settingsForm.controls.disableBookings.value">
           <ion-card-header>
             <ion-card-title>
               <ion-icon name="ios-close-circle" style="font-size: 30px;"></ion-icon>
