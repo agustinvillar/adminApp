@@ -63,7 +63,7 @@ export class RestoActivityPage {
   totalFromWaiterService: number = -1;
   totalToCloseDay: number = -1;
   loadingTotals: boolean = true;
-  loader: Loading;
+  loading: Loading;
   pinMenu: boolean;
   selectedByWaiter: boolean;
   selected: boolean;
@@ -259,10 +259,10 @@ export class RestoActivityPage {
     if (open) {
       loadCont = "Ocupando la mesa";
     }
-    this.loader = this.loadingCtrl.create({
+    this.loading = this.loadingCtrl.create({
       content: loadCont,
     });
-    this.loader.present();
+    this.loading.present();
     let date = moment(moment(), 'YYYY-MM-DD HH:mm');
     let day = date.date();
     let month = date.month() + 1;
@@ -271,11 +271,11 @@ export class RestoActivityPage {
     this.generalProvider.getServerIncremental().then(incremental => {
       if (open) {
         this.storeProvider.tableBusyTransactionTrasaction(this.store, table.numberId, open).then(res => {
-          this.loader.dismiss();
+          this.loading.dismiss();
           this.toast.present();
           table.isBusy = true;
         }, err => {
-          this.loader.dismiss();
+          this.loading.dismiss();
           Swal({
             type: 'error',
             title: 'No se pudo ocupar la mesa',
@@ -295,7 +295,7 @@ export class RestoActivityPage {
           day = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm").format('YYYY-MM-DD HH:mm')
         }
         this.storeProvider.tableBusyTransactionTrasaction(this.store, table.numberId, open).then(res => {
-          this.loader.dismiss();
+          this.loading.dismiss();
           let toast = this.toastCtrl.create({
             message: 'Cambios Guardados!',
             duration: 3000,
@@ -314,7 +314,7 @@ export class RestoActivityPage {
           table.isBusy = false;
           this.selectedMovement = null;
         }, err => {
-          this.loader.dismiss();
+          this.loading.dismiss();
           Swal({
             type: 'error',
             title: 'No se pudo liberar la mesa',
@@ -367,10 +367,10 @@ export class RestoActivityPage {
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
-      this.loader = this.loadingCtrl.create({
+      this.loading = this.loadingCtrl.create({
         content: "Moviendo mesa a pendientes",
       });
-      this.loader.present();
+      this.loading.present();
       this.sendToPending();
       Swal.close();
     });
@@ -405,7 +405,7 @@ export class RestoActivityPage {
               if (order.status == 'servido' || order.status == 'preparando') {
                 this.storeProvider.addPendingTable(this.store, this.selectedMovement).then(res => {
                   this.tableMovementsProvider.updatePending(this.selectedMovement).then(res => {
-                    this.loader.dismiss();
+                    this.loading.dismiss();
                     this.openClose(false);
                   })
                 });
@@ -413,7 +413,7 @@ export class RestoActivityPage {
             }
           }
         }
-        this.loader.dismiss();
+        this.loading.dismiss();
         this.openClose(false);
       }
     });

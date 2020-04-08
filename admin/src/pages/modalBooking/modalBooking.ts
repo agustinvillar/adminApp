@@ -19,7 +19,7 @@ export class ModalBookingPage {
   manualBooking: boolean;
   store: Store;
   percent: number;
-  loader: Loading;
+  loading: Loading;
   
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
@@ -110,18 +110,18 @@ export class ModalBookingPage {
       let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
       let dif = moment(ahour).diff(timenow, 'hours');
       if(dif > 24){
-        this.loader = this.loadingCtrl.create({
+        this.loading = this.loadingCtrl.create({
           content: 'Cancelando reserva...',
         });
-        this.loader.present();
+        this.loading.present();
         this.storeProvider.cancelBookingTransaction(date,booking.guestQuantity).then( res=> {
           booking.bookingState = status;
           this.bookingProvider.cancelBooking(booking,{reason:'El restaurante la canceló manualmente'}).then( res=>{
-            this.loader.dismiss();
+            this.loading.dismiss();
             this.viewCtrl.dismiss();
           });
         }, err=>{
-          this.loader.dismiss();
+          this.loading.dismiss();
         })
         Swal.close();
       }
