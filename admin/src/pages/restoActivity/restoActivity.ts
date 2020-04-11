@@ -123,6 +123,7 @@ export class RestoActivityPage {
         this.userProvider.getWaiters(this.store.id).subscribe(res => {
           this.waiters = res;
         });
+        this.getWaiters();
       }
     });
 
@@ -132,6 +133,7 @@ export class RestoActivityPage {
       if (this.selectedTable) {
         this.checkIfMovement();
       }
+      this.getWaiters();
     })
 
 
@@ -458,7 +460,7 @@ export class RestoActivityPage {
     if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
       return this.generalProvider.getServerIncremental().then(incremental => {
         let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
-        mov.sort(function(a, b) {
+        mov.sort(function (a, b) {
           if (a.openedAt < b.openedAt) { return 1; }
           if (a.openedAt > b.openedAt) { return -1; }
           return 0;
@@ -469,7 +471,7 @@ export class RestoActivityPage {
           this.freeTables = this.storeProvider.getFreeTables();
           this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement).then(family => {
             this.selectedMovement = family;
-            if( this.selectedMovement.waiter){
+            if (this.selectedMovement.waiter) {
               this.selectedByWaiter = this.selectedMovement.waiter.waiterSelectedTable;
             }
             this.searchingData = false;
@@ -555,5 +557,25 @@ export class RestoActivityPage {
 
   openMenu() {
     this.menu.open();
+  }
+
+  getWaiters() {
+    if (this.storeTables) {
+      this.storeTables.forEach(table => {
+        if (table && table.hasMovement && table.hasWaiter) {
+          let mov = this.getTableMovementForTable(table.numberId);
+          table.myTable = mov && mov.waiter.email == this.user.email
+        }
+      });
+    }
+  }
+
+  getTableMovementForTable(numberId) {
+    let movementRet;
+    this.tablesCollectionFamily.forEach(movement => {
+      if (movement && movement.tableNumberId == numberId)
+        movementRet = movement;
+    })
+    return movementRet;
   }
 }
