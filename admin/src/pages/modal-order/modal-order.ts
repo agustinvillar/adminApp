@@ -16,6 +16,7 @@ import * as Enums from '../../app/enums';
    takeAwayOpening: Array<TakeAwayOpening>;
    tableOpening: Array<TableOpening>;
    closed: boolean;
+   userUsername: string = "";
 
    constructor(public viewCtrl: ViewController, public navParams: NavParams, public tableOpeningProvider: TableMovementsProvider,
     public afs: AngularFirestore) {
@@ -24,11 +25,14 @@ import * as Enums from '../../app/enums';
        let subs = this.getCurrentTA(this.order.tableOpeningId).subscribe(res =>{
         subs.unsubscribe();
         this.takeAwayOpening = res;
+        this.userUsername = res.pop().userName;
         console.log('ta', this.takeAwayOpening);
       });
       let subs2 = this.getCurrentTableOpening(this.order.tableOpeningId).subscribe(res =>{
         subs2.unsubscribe();
         this.tableOpening = res;
+        if(this.userUsername == "")
+          this.userUsername = res.pop().userName;
       })
        this.closed=false;
        this.setClosedVariable();
@@ -39,6 +43,8 @@ import * as Enums from '../../app/enums';
         this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).then(res => {
           let tOpening: any = res;
           this.closed = tOpening.closed;
+          if(this.userUsername == "")
+            this.userUsername = tOpening.userName;
         });
       }
     }
