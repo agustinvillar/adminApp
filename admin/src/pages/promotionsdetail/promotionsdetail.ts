@@ -23,7 +23,7 @@ export class PromotionsdetailPage {
   _daysConfig: DayConfig[];
   isEditing = false;
   displayedDate: any;
-  sendNotification: boolean = false;
+  sendNotification: boolean = true;
   selectedDate: any;
   selectedDate2: any;
   moment: any = moment();
@@ -73,6 +73,7 @@ export class PromotionsdetailPage {
       this.promotions = navParams.get('promotions');
       this.promotion = this.defaultPromotion;
       this.promotion.storeId = this.storeProvider.getCurrent().id;
+      this.promotion.sendNotification = false;
     }
     this.store = this.storeProvider.getCurrent();
     this.displayedDate = this.today;
@@ -128,7 +129,7 @@ export class PromotionsdetailPage {
       this.promotion.platforms = this.promotionForm.controls.platforms.value;
       this.promotion.active = this.promotionForm.controls.active.value;
       this.promotion.discount = this.promotionForm.controls.discount.value;
-      this.promotion.pushSended = this.promotionForm.controls.sendNotification.value;
+      this.promotion.sendNotification = this.sendNotification;
     }
     else{
     if (!this.promotionForm.controls.title.valid)

@@ -13,5 +13,6 @@ export class Promotions{
     platforms?: string;
     images?: Array<Image>;
     pushSended?: boolean;
+    sendNotification?: boolean;
     thumbnail?: string;
 }
