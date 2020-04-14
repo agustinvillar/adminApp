@@ -122,12 +122,6 @@ export class MyApp {
     count: 0,
     component: PendingTablesPage
   }
-  public pagesPromos = {
-    title: 'Promociones',
-    icon: 'ios-home-outline',
-    count: 0,
-    component: PromotionsPage
-  }
   public pageSettings = {
     title: 'Ajustes de Resto',
     icon: 'ios-home-outline',
@@ -140,6 +134,12 @@ export class MyApp {
     count: 0,
     component: RefundsPage
   };
+  public pagesSubPromos = {
+    title: 'Promociones',
+    icon: 'ios-home-outline',
+    count: 0,
+    component: PromotionsPage
+  }
   public pageSubMenu = {
     title: 'Platos',
     icon: 'ios-home-outline',
@@ -597,7 +597,6 @@ export class MyApp {
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
           if (hasBookings) {
-            this.pages.push(this.pageBook);
             if (hastA) {
               this.orderPageNav = Enums.typeOfRestaurant.all;
             } else {
@@ -608,19 +607,21 @@ export class MyApp {
           } else {
             this.orderPageNav = Enums.typeOfRestaurant.onlyTo
           }
-          this.pages.push(this.pageMorose);
         } else {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
+        if(hasBookings)
+          this.pages.push(this.pageBook);
         this.pages.push(this.pageSearch);
-        this.pages.push(this.pageSettings);
-        this.pages.push(this.pagesPromos);
-        this.pages.push(this.pageRefunds);
         this.pages.push(this.pageFinances);
+        this.pages.push(this.pageRefunds);
+        if(isResto) 
+          this.pages.push(this.pageMorose);
+        this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
-        //this.submenus.push(this.pageSubPromotions);
+        this.submenus.push(this.pagesSubPromos);
         this.submenus.push(this.pageSubUsers);
         break;
       case Enums.userType.cahseer:
@@ -661,7 +662,6 @@ export class MyApp {
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
           if (hasBookings) {
-            this.pages.push(this.pageBook);
             if (hastA) {
               this.orderPageNav = Enums.typeOfRestaurant.all;
             } else {
@@ -672,18 +672,21 @@ export class MyApp {
           } else {
             this.orderPageNav = Enums.typeOfRestaurant.onlyTo
           }
-          this.pages.push(this.pageMorose);
         } else {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
+        if(hasBookings)
+          this.pages.push(this.pageBook);
         this.pages.push(this.pageSearch);
-        this.pages.push(this.pageSettings);
-        this.pages.push(this.pageRefunds);
         this.pages.push(this.pageFinances);
+        this.pages.push(this.pageRefunds);
+        if(isResto) 
+          this.pages.push(this.pageMorose);
+        this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
-        //this.submenus.push(this.pageSubPromotions);
+        this.submenus.push(this.pagesSubPromos);
         this.submenus.push(this.pageSubUsers);
         break;
     }
