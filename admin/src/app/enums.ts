@@ -20,7 +20,6 @@ export enum bookingStatus {
 }
 
 export enum orderStatus {
-    Pendiente = 'pendiente', 
     Preparando = 'preparando', 
     Servido = 'servido', 
     Cancelado = 'cancelado', 
