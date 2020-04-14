@@ -160,17 +160,7 @@ export class PromotionsdetailPage {
         });
       }
       else {
-        this.storeProvider.updatePromotion(this.promotion).then(()=>{
-          if(this.sendNotification){
-            this.promotion.pushSended = true;
-            this.storeProvider.updatePromotion(this.promotion);
-            this.userProvider.allUsers().subscribe(users =>{
-              for(let user of users){
-                this.pushNotificationProvider.sendPush('Promocion de ' + this.store.name, this.promotion.description, user.id);
-              }
-            })
-          }
-        });
+        this.storeProvider.updatePromotion(this.promotion);
         this.nav.pop()
         this.storeProvider.getPromotions();
       }
@@ -196,17 +186,7 @@ export class PromotionsdetailPage {
         if (this.promotion.platforms == "") {
           this.promotion.platforms = "Android, iOS";
         }
-        this.storeProvider.addPromotion(this.promotion).then(()=>{
-          if(this.sendNotification){
-            this.promotion.pushSended = true;
-            this.storeProvider.updatePromotion(this.promotion);
-            this.userProvider.allUsers().subscribe(users =>{
-              for(let user of users){
-                this.pushNotificationProvider.sendPush('Promocion de ' + this.store.name, this.promotion.description, user.id);
-              }
-            })
-          }
-        });
+        this.storeProvider.addPromotion(this.promotion);
         this.nav.pop()
         this.storeProvider.getPromotions();
       }
