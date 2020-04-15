@@ -131,7 +131,7 @@ export class ModalBookingPage {
 
   // cancel order
   cancel() {
-    if (this.booking.bookingState == "aceptada") {
+    if (this.booking.bookingState == Enums.bookingStatus.Aceptada) {
       this.cancelBooking(this.booking);
       Swal.close();
     }
