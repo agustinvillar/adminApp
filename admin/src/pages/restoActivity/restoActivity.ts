@@ -204,10 +204,7 @@ export class RestoActivityPage {
           this.bookingProvider.changeTableTransaction(date, this.store, this.changeTableNum, this.selectedTable.numberId, incremental).then(res => {
             //success
             this.changeTableHappyOutcome(tables, loader);
-            console.log("exito");
           }, err => {
-
-            console.log("fail");
             loader.dismiss();
           });
 
@@ -224,7 +221,7 @@ export class RestoActivityPage {
   errorReserved(loader) {
     Swal({
       type: 'error',
-      title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
+      title: 'Lo sentimos, el horario ya fue reservado o es muy próximo a otra reserva',
       showConfirmButton: true,
     });
   }
@@ -405,7 +402,7 @@ export class RestoActivityPage {
         for (let mov of family.tableOpeningsDetails) {
           if (mov.orders) {
             for (let order of mov.orders) {
-              if (order.status != 'cancelado') {
+              if (order.status != Enums.orderStatus.Cancelado) {
                 flag = true;
               }
             }
