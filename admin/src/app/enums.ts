@@ -7,7 +7,7 @@ export enum promotionStatus {
   
 export enum orderType {
     TakeAway = "TakeAway",
-    Reserva = "Reserva",
+    Reserva = "Reservas",
     Mesa = "Mesas"
 }
 
