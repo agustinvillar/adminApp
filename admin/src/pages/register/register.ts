@@ -325,6 +325,7 @@ export class RegisterPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
+      return;
     }
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {

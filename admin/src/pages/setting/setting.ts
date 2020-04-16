@@ -621,6 +621,7 @@ export class SettingPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
+      return;
     }
 
     // This currently only grabs category 0, TODO refactor it to grab them all
@@ -655,6 +656,7 @@ export class SettingPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
+      return;
     }
 
     // This currently only grabs category 0, TODO refactor it to grab them all
