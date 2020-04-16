@@ -1,0 +1,35 @@
+<!--
+  Generated template for the ModaltakeawaytimePage page.
+
+  See http://ionicframework.com/docs/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header>
+
+  <ion-navbar>
+    <ion-title>Tiempo Estimado</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+  <div>
+    <h5>Ingrese Tiempo Estimado para la Entrega</h5>
+  </div>
+
+
+
+  <ion-select [(ngModel)]="estimatedTime">
+    <ion-option>15 minutos</ion-option>
+    <ion-option>30 minutos</ion-option>
+    <ion-option>45 minutos</ion-option>
+    <ion-option>60 minutos</ion-option>
+  </ion-select>
+
+</ion-content>

@@ -97,6 +97,7 @@ export class OrderProvider {
     });
   }
 
+
   updateStatusCancel(order: Order, status: Enums.orderStatus, incremental, userId: string, cancelMotive: string, cancelSource: Enums.cancelSource) {
     return this.afs.doc<Order>('orders/' + order.id).update({
       status: status,
@@ -127,6 +128,13 @@ export class OrderProvider {
           });
         }
       }
+    });
+  }
+
+  updateEstimatedTime(order: Order, time: number, incremental){
+    return this.afs.doc<Order>('orders/' + order.id).update({
+      estimatedTimeTA: time,
+      updatedAt: incremental
     });
   }
 

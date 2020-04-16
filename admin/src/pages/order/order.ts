@@ -20,6 +20,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import moment from 'moment';
 import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
+import { ModaltakeawaytimePage } from '../modaltakeawaytime/modaltakeawaytime';
 
 
 
@@ -195,9 +196,18 @@ export class OrderPage {
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "Acept") {
-          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
-          this.emptyAcept = false;
-          this.emptyPrep = value.source.children.length == 0;
+          if(value.item.orderType == Enums.orderType.TakeAway){
+            this.modalCtrl.create(ModaltakeawaytimePage, {order: value.item}).onDidDismiss((data)=>{
+              this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
+              this.emptyAcept = false;
+              this.emptyPrep = value.source.children.length == 0;
+            });
+          }
+          else{
+            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
+            this.emptyAcept = false;
+            this.emptyPrep = value.source.children.length == 0;
+          }
         }
         if (value.target.id == "CancTA") {
           let today = moment(moment.now());
