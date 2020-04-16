@@ -78,7 +78,6 @@ export class ModalFamilyConfirmationPage {
     this.loading = this.loadingCtrl.create({
       content: 'Confirmando Pago ...',
     });
-    this.loading.present();
     let batch = firebase.firestore().batch();
     if (this.tableOpening.confirmationCash) {
       if (this.tableOpening.confirmationCash) {
