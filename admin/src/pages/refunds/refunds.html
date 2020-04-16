@@ -59,12 +59,14 @@
   <ion-row>
     <ion-col text-center>
       <pagination-controls (pageChange)="p = $event" previousLabel="Anterior" nextLabel="Siguiente"
-        *ngIf="this.payments && this.payments.length > 0">
+        *ngIf="this.payments && this.payments.length > 0"> 
       </pagination-controls>
     </ion-col>
   </ion-row>
 
   <ion-row *ngIf="this.payments && this.payments.length == 0" text-center>
+    <!--cobro minimo 100 pesos-->
+    <input type="range" min="-100">
     <ion-col>
       <ion-icon name="ios-sad-outline" style="font-size: 50px;" color="secondary"></ion-icon>
       <ion-label style="font-size: 18px;">No se han encontrado pagos.</ion-label>
