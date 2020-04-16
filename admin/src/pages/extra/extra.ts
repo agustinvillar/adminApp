@@ -127,7 +127,7 @@ export class ExtraPage {
     let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
 
     let allExtrasOne = [...this.extrasToShow.filter(e => { return e.checked }), ...this.customExtras, ...this.extrasToShow];
-    let repeatedNames = allExtrasOne.filter(e => this.nameOcurrences(e.name, allExtrasOne) > 1);
+    let repeatedNames = allExtrasOne.filter(e => this.nameOcurrences(e, allExtrasOne) > 1);
     if (repeatedNames.length > 0)
       throw 'No se puede ingresar mas de un extra con el mismo nombre';
 
@@ -137,10 +137,10 @@ export class ExtraPage {
       throw invalidPrices.pop().name.toUpperCase() + ' no tiene un precio válido. Por favor ingrese un valor correcto.';
   }
 
-  nameOcurrences(name: string, list: Extra[]): number {
+  nameOcurrences(extra: Extra, list: Extra[]): number {
     let ret = 0;
     list.forEach(e => {
-      if(e.name == name) ret++;
+      if(e.name == extra.name && e.type == extra.type) ret++;
     });
     return ret;
   }
