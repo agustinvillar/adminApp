@@ -456,10 +456,15 @@ export class SettingPage {
               if(impactTimeTable){
                 this.updateIntervalsAndCheckBookings()
               }else{
+                let loading = this.loadingCtrl.create({
+                  content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
+                });
+                loading.present();
                 this.storeProvider.update(this.restaurant).then(res => {
                   this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
                   this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(finished => {
                     this.storeProvider.setStoreEditing(this.restaurant.id, false);
+                    loading.dismiss();
                     Swal({
                       title: 'Cambios Guardados!',
                       type: 'success',
@@ -474,6 +479,7 @@ export class SettingPage {
               Swal.close();
             }
           });
+          modal.present();
         }else {
           this.updateIntervalsAndCheckBookings();
         }
@@ -518,7 +524,6 @@ export class SettingPage {
     let loading = this.loadingCtrl.create({
       content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
     });
-    loading.present();
     loading.present();
     let day;
     let tomorrowPos;
@@ -719,27 +724,11 @@ export class SettingPage {
     }
   }
 
-  marginTaInfo() {
+  informationBtn(title:string, info:string) {
     Swal({
       type: 'info',
-      title: 'Margen de Take Away',
-      html: 'El margen de entrega de Take Away se refiere al tiempo mínimo necesario (en minutos) que el restaurante necesita para entregar un pedido. De forma que los clientes no puedan concretar una entrega antes de que haya pasado dicho tiempo' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn3 = document.getElementById("btnGiveOptionsAccept");
-    btn3.addEventListener("click", (e: Event) => {
-      Swal.close();
-    });
-  }
-
-  bookingInfo() {
-    Swal({
-      type: 'info',
-      title: 'Reservas',
-      html: 'Por defecto el sistema permitirá a los usuarios efectuar reservas para los horarios y días especificados previamente en la sección Horarios. También usará los cupos genéricos especificados en esta sección. Si desea configurar un horario o cupos diferentes para días dados de la semana, por favor especifiquelo usando el boton de ajustar horarios. Tenga en cuenta que los días de apertura están determinados por la sección de horarios y no se puede aceptar reservas en un día marcado como cerrado.' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      title: title,
+      html: info + '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,
     });

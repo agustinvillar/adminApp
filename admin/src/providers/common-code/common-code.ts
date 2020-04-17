@@ -134,31 +134,31 @@ export class CommonCodeProvider {
   getDaysArrayPos(day) {
     let i;
     switch (day) {
-      case "Lunes": {
+      case "Domingo": {
         i = 0;
         break;
       }
-      case "Martes": {
+      case "Lunes": {
         i = 1;
         break;
       }
-      case "Miercoles": {
+      case "Martes": {
         i = 2;
         break;
       }
-      case "Jueves": {
+      case "Miercoles": {
         i = 3;
         break;
       }
-      case "Viernes": {
+      case "Jueves": {
         i = 4;
         break;
       }
-      case "Sabado": {
+      case "Viernes": {
         i = 5;
         break;
       }
-      case "Domingo": {
+      case "Sabado": {
         i = 6;
         break;
       }

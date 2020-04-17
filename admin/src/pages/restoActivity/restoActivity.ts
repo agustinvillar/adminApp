@@ -123,6 +123,7 @@ export class RestoActivityPage {
         this.userProvider.getWaiters(this.store.id).subscribe(res => {
           this.waiters = res;
         });
+        this.getWaiters();
       }
     });
 
@@ -132,6 +133,7 @@ export class RestoActivityPage {
       if (this.selectedTable) {
         this.checkIfMovement();
       }
+      this.getWaiters();
     })
 
 
@@ -202,10 +204,7 @@ export class RestoActivityPage {
           this.bookingProvider.changeTableTransaction(date, this.store, this.changeTableNum, this.selectedTable.numberId, incremental).then(res => {
             //success
             this.changeTableHappyOutcome(tables, loader);
-            console.log("exito");
           }, err => {
-
-            console.log("fail");
             loader.dismiss();
           });
 
@@ -222,7 +221,7 @@ export class RestoActivityPage {
   errorReserved(loader) {
     Swal({
       type: 'error',
-      title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
+      title: 'Lo sentimos, el horario ya fue reservado o es muy próximo a otra reserva',
       showConfirmButton: true,
     });
   }
@@ -398,19 +397,21 @@ export class RestoActivityPage {
     this.selectedMovement.pending = true;
     this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement).then(res => {
       let family: any = res;
+      let flag = false;
       if (family && family.tableOpeningsDetails) {
         for (let mov of family.tableOpeningsDetails) {
           if (mov.orders) {
             for (let order of mov.orders) {
-              if (order.status == 'servido' || order.status == 'preparando') {
-                this.storeProvider.addPendingTable(this.store, this.selectedMovement).then(res => {
-                  this.tableMovementsProvider.updatePending(this.selectedMovement).then(res => {
-                    this.loading.dismiss();
-                    this.openClose(false);
-                  })
-                });
+              if (order.status != Enums.orderStatus.Cancelado) {
+                flag = true;
               }
             }
+            this.storeProvider.addPendingTable(this.store, this.selectedMovement).then(res => {
+              this.tableMovementsProvider.updatePending(this.selectedMovement).then(res => {
+                this.loading.dismiss();
+                this.openClose(false);
+              })
+            });
           }
         }
         this.loading.dismiss();
@@ -458,7 +459,7 @@ export class RestoActivityPage {
     if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
       return this.generalProvider.getServerIncremental().then(incremental => {
         let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
-        mov.sort(function(a, b) {
+        mov.sort(function (a, b) {
           if (a.openedAt < b.openedAt) { return 1; }
           if (a.openedAt > b.openedAt) { return -1; }
           return 0;
@@ -469,7 +470,7 @@ export class RestoActivityPage {
           this.freeTables = this.storeProvider.getFreeTables();
           this.tableMovementsProvider.getTableMovementsFromFamily(this.selectedMovement).then(family => {
             this.selectedMovement = family;
-            if( this.selectedMovement.waiter){
+            if (this.selectedMovement.waiter) {
               this.selectedByWaiter = this.selectedMovement.waiter.waiterSelectedTable;
             }
             this.searchingData = false;
@@ -555,5 +556,25 @@ export class RestoActivityPage {
 
   openMenu() {
     this.menu.open();
+  }
+
+  getWaiters() {
+    if (this.storeTables) {
+      this.storeTables.forEach(table => {
+        if (table && table.hasMovement && table.hasWaiter) {
+          let mov = this.getTableMovementForTable(table.numberId);
+          table.myTable = mov && mov.waiter.email == this.user.email
+        }
+      });
+    }
+  }
+
+  getTableMovementForTable(numberId) {
+    let movementRet;
+    this.tablesCollectionFamily.forEach(movement => {
+      if (movement && movement.tableNumberId == numberId)
+        movementRet = movement;
+    })
+    return movementRet;
   }
 }
