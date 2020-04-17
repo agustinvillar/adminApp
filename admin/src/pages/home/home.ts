@@ -2,7 +2,7 @@ import { Component, ViewChild, ElementRef } from '@angular/core';
 import { Order } from "../../models/order";
 import moment from 'moment';
 import { Chart } from 'chart.js';
-import { Events, ModalController, Nav, DateTime } from 'ionic-angular';
+import { Events, ModalController, Nav, DateTime, MenuController } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
 import { LoadingController, Loading } from 'ionic-angular';
 import { GeneralProvider } from '../../providers/API/general/general';
@@ -52,16 +52,20 @@ export class HomePage {
   barChart: Chart;
   CharCreated = false;
 
+  allBadges: any;
+
   constructor(public reportProvider: ReportProvider, private modalCtrl: ModalController,
     public events: Events, private nav: Nav, public userProvider: UserProvider,
-    private generalProvider: GeneralProvider, private loadingCtrl: LoadingController) {
+    private generalProvider: GeneralProvider, private loadingCtrl: LoadingController, public menu: MenuController) {
     this.getFinanceDataGraphics();
     this.init();
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
-
   }
   ngOnInit() {
     this.reportProvider.getReport().subscribe(res => {
@@ -253,6 +257,10 @@ export class HomePage {
   clean() {
     this.barChartLabels = [];
     this.barChartData = [];
+  }
+
+  openMenu() {
+    this.menu.open();
   }
 
 }
