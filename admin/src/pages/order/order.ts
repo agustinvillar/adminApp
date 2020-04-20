@@ -21,6 +21,7 @@ import moment from 'moment';
 import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
 import { ModaltakeawaytimePage } from '../modaltakeawaytime/modaltakeawaytime';
+import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
 
 
 
@@ -70,7 +71,8 @@ export class OrderPage {
     public generalProvider: GeneralProvider,
     public menu: MenuController, public userProvider: UserProvider,
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
-    public commonProvider: CommonCodeProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider, public commonCodeProvider:CommonCodeProvider) {
+    public commonProvider: CommonCodeProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider, public commonCodeProvider:CommonCodeProvider,
+    public pushNotificationProvider: PushNotificationProvider) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
@@ -197,11 +199,15 @@ export class OrderPage {
         }
         if (value.target.id == "Acept") {
           if(value.item.orderType == Enums.orderType.TakeAway){
-            this.modalCtrl.create(ModaltakeawaytimePage, {order: value.item}).onDidDismiss((data)=>{
-              this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
-              this.emptyAcept = false;
-              this.emptyPrep = value.source.children.length == 0;
-            });
+           let modal = this.modalCtrl.create(ModaltakeawaytimePage, {order: value.item});
+           modal.present();
+           modal.onDidDismiss((data)=>{
+            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
+            this.pushNotificationProvider.sendPush('Take Away Aceptado!', 'Tu Take Away ha sido aceptado por ' + value.item.store.name + '. El tiempo de espera estimado es de ' + data.estimated + '.', value.item.userId);
+            this.emptyAcept = false;
+            this.emptyPrep = value.source.children.length == 0;
+           });
+           
           }
           else{
             this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);

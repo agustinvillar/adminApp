@@ -114,6 +114,7 @@ import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
 import { CategoryPopOverPage } from '../pages/category-pop-over/category-pop-over';
 import { ItemPopOverPage } from '../pages/item-pop-over/item-pop-over';
 import { ModalPaymentsinfoPage } from '../pages/modal-paymentsinfo/modal-paymentsinfo';
+import { ModaltakeawaytimePage } from '../pages/modaltakeawaytime/modaltakeawaytime';
 
 
 /* export const firebaseConfig = {
@@ -170,6 +171,7 @@ export const firebaseConfig = {
     PromotionsPage,
     ModalmanualbookingPage,
     PreviewRestoModalPage,
+    ModaltakeawaytimePage,
     WaitersPage,
     PromotionsPage,
     PromotionsdetailPage,
@@ -254,6 +256,7 @@ export const firebaseConfig = {
     SettingPage,
     ExtraPage,
     ModalmanualbookingPage,
+    ModaltakeawaytimePage,
     PreviewRestoModalPage,
     WaitersPage,
     PromotionsPage,

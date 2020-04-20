@@ -5,6 +5,7 @@ import { Order } from '../../models/order';
 import { GeneralProvider } from '../../providers/API/general/general';
 import swal from 'sweetalert2';
 import { ItemProvider } from '../../providers/item/item';
+import { FormGroup, FormBuilder, FormControl, Validators } from '@angular/forms';
 
 /**
  * Generated class for the ModaltakeawaytimePage page.
@@ -20,22 +21,54 @@ import { ItemProvider } from '../../providers/item/item';
 export class ModaltakeawaytimePage {
 
   estimatedTime: number;
+  estimatedForm: FormGroup;
   order: Order;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public viewCtrl: ViewController, 
-    public orderProvider: OrderProvider, public generalProvider: GeneralProvider) {
+    public orderProvider: OrderProvider, public generalProvider: GeneralProvider,
+    public formBuilder: FormBuilder) {
       this.order = navParams.get('order');
-      console.log('orden', this.order);
+      this.estimatedForm = formBuilder.group({
+        estimated: new FormControl('', Validators.compose([Validators.required]))
+      })
   }
 
   dismiss(){
     this.viewCtrl.dismiss();
   }
 
+
+  validateForm(){
+    let controls = this.estimatedForm.controls;
+    if(this.estimatedForm.valid){
+      this.estimatedTime = controls.estimated.value;
+    }
+    else if(!controls.estimated.valid)
+      throw 'Debe ingresar un tiempo estimado';
+  }
+
   setEstimatedTime(){
+    try{
+      this.validateForm()
+    }
+    catch(error){
+      swal({
+        type: 'error',
+        title: 'Error',
+        html: error +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn3 = document.getElementById("btnGiveOptionsAccept");
+      btn3.addEventListener("click", (e: Event) => {
+        swal.close();
+      });
+      return;
+    }
     this.generalProvider.getServerIncremental().then(incremental=>{
       this.orderProvider.updateEstimatedTime(this.order, this.estimatedTime, incremental).then(()=>{
-        this.viewCtrl.dismiss();
+        this.viewCtrl.dismiss({estimated: this.estimatedTime});
         swal({
           title: 'Tiempo agregado con Exito',
           type: "success",
