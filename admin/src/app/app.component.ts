@@ -50,6 +50,9 @@ import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/
 import { TableOpening } from '../models/tableOpening';
 import * as Enums from '../app/enums';
 import { Subscription } from 'rxjs';
+import { GeneralProvider } from '../providers/API/general/general';
+import { App } from 'ionic-angular';
+import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
 // end import pages
 
 @Component({
@@ -86,6 +89,8 @@ export class MyApp {
   public modalInProcess: boolean;
   private modal: Modal;
   private tableSubjectSubscription: Subscription;
+  private connected = true;
+  private pageBeforeConnectionLost;
   public pageActivity = {
     title: 'Actividad del Lugar',
     icon: 'ios-home-outline',
@@ -183,7 +188,8 @@ export class MyApp {
     public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider, public toastCtrl: ToastController,
     public menu: MenuController, public batchesProvider: BatchesProvider,
-    public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController
+    public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
+    public generalProvider: GeneralProvider, private app: App
   ) {
     platform.ready().then(() => {
 
@@ -192,6 +198,7 @@ export class MyApp {
       this.settingsProvider.getConstantsOnce();
       // check auth on init
       afAuth.authState.take(1).subscribe(authData => {
+        this.checkInternetConection();
         // if user logged in
         if (authData) {
           userProvider.initProviders(authData);
@@ -348,8 +355,25 @@ export class MyApp {
     // });    
   }
 
+  checkInternetConection() {
+    this.commonProvider.setInterval(() => {
+      this.generalProvider.getServerTime().then(res => {
+        if (!this.connected) {
+          this.nav.setRoot(this.pageBeforeConnectionLost.component);
+        }
+        this.connected = true;
+      })
+        .catch(() => {
+          this.connected = false;
+          this.pageBeforeConnectionLost = this.app.getActiveNav().getActive();
+          this.nav.setRoot(ConnectionLostPage);
+        })
+    }, 10000);
+  }
+
+
   subscribeToMovements() {
-    if(this.tableSubjectSubscription){
+    if (this.tableSubjectSubscription) {
       this.tableSubjectSubscription.unsubscribe();
     }
     this.tableSubjectSubscription = this.tableMovementsProvider.tableOpeningSubject.subscribe((tableOpeningsArray) => {
@@ -357,7 +381,7 @@ export class MyApp {
       this.filterPendingConfirmation();
       if (!this.modalInProcess && this.pendingConfirmation.length > 0) {
         this.checkPendingConfirmation();
-      }else if(this.modalInProcess && this.pendingConfirmation.length==0){
+      } else if (this.modalInProcess && this.pendingConfirmation.length == 0) {
         this.modal.dismiss();
       }
     });
@@ -510,9 +534,9 @@ export class MyApp {
       this.notificationBadgesProvider.resetBadge('tableActivity');
       page.count = 0;
     }
-    if(page.component.name == 'OrderPage' || page.component.name == 'WaitersPage'){
-      this.nav.setRoot(page.component, {restoTypeFormat:this.orderPageNav});
-    }else{
+    if (page.component.name == 'OrderPage' || page.component.name == 'WaitersPage') {
+      this.nav.setRoot(page.component, { restoTypeFormat: this.orderPageNav });
+    } else {
       this.nav.setRoot(page.component);
     }
   }
@@ -611,12 +635,12 @@ export class MyApp {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
-        if(hasBookings)
+        if (hasBookings)
           this.pages.push(this.pageBook);
         this.pages.push(this.pageSearch);
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
-        if(isResto) 
+        if (isResto)
           this.pages.push(this.pageMorose);
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
@@ -676,12 +700,12 @@ export class MyApp {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
-        if(hasBookings)
+        if (hasBookings)
           this.pages.push(this.pageBook);
         this.pages.push(this.pageSearch);
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
-        if(isResto) 
+        if (isResto)
           this.pages.push(this.pageMorose);
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
