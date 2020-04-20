@@ -37,6 +37,7 @@ export class ModalPaymentsinfoPage {
     this.generalProvider.getPaymentsList(paymentQty).then(ListOfPayments => {
       let paymentList = ListOfPayments as Array<Payment>
       this.payments = paymentList;
+      this.fereshListOfPayments();
     }).catch(ex => {
       console.log(ex);
     })
