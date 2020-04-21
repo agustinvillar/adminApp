@@ -202,7 +202,7 @@ export class OrderPage {
            let modal = this.modalCtrl.create(ModaltakeawaytimePage, {order: value.item});
            modal.present();
            modal.onDidDismiss((data)=>{
-            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
+            this.orderProvider.updateStatus(data.order, Enums.orderStatus.Aceptado, inc, userId);
             this.emptyAcept = false;
             this.emptyPrep = value.source.children.length == 0;
            });

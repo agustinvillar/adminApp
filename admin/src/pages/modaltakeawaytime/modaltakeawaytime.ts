@@ -68,7 +68,8 @@ export class ModaltakeawaytimePage {
     }
     this.generalProvider.getServerIncremental().then(incremental=>{
       this.orderProvider.updateEstimatedTime(this.order, this.estimatedTime, incremental).then(()=>{
-        this.viewCtrl.dismiss({estimated: this.estimatedTime});
+        this.order.estimatedTimeTA = this.estimatedTime;
+        this.viewCtrl.dismiss({estimated: this.estimatedTime, order: this.order});
         swal({
           title: 'Tiempo agregado con Exito',
           type: "success",

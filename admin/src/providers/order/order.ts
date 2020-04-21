@@ -74,7 +74,7 @@ export class OrderProvider {
       try {
         let res = this.textByStatus(order, status);
         this.pushProvider.sendPush(res.title, res.text, userId);
-        let estimated;
+        let estimated = '';
         if(order.estimatedTimeTA){
           estimated = order.estimatedTimeTA;
         }
