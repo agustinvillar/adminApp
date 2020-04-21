@@ -125,8 +125,10 @@ export class ExtraPage {
 
   validate() {
     let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
+    if (invalidNames.length > 0)
+    throw 'No todos los extras tienen un nombre válido.';
 
-    let allExtrasOne = [...this.extrasToShow.filter(e => { return e.checked }), ...this.customExtras, ...this.extrasToShow];
+    let allExtrasOne = [...this.customExtras, ...this.extrasToShow];
     let repeatedNames = allExtrasOne.filter(e => this.nameOcurrences(e, allExtrasOne) > 1);
     if (repeatedNames.length > 0)
       throw 'No se puede ingresar mas de un extra con el mismo nombre';
