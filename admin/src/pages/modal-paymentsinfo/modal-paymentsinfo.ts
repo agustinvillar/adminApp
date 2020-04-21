@@ -53,6 +53,8 @@ export class ModalPaymentsinfoPage {
       from:firstDayOfYear.toDate(),
       doneLabel: "Elegir",
       pickMode: 'range',
+      defaultScrollTo: new Date(),
+      to:new Date()
     };
     let myCalendar = this.modalCtrl.create(CalendarModal, {
       options: options
