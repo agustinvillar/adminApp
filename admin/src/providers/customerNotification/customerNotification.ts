@@ -26,7 +26,7 @@ export class CustomerNotificationProvider {
     let msg: string;
     let estimated = '';
     if(estimatedTime){
-      estimated = 'Tiempo Estimado: ' + estimatedTime;
+      estimated = ('Tiempo Estimado: ' + estimatedTime).fontsize(3);
     }
     if(cancelMotive){
       extraMsg = cancelMotive.fontsize(3);
