@@ -20,7 +20,7 @@ import { FormGroup, FormBuilder, FormControl, Validators } from '@angular/forms'
 })
 export class ModaltakeawaytimePage {
 
-  estimatedTime: number;
+  estimatedTime: string;
   estimatedForm: FormGroup;
   order: Order;
 

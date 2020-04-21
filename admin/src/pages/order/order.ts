@@ -203,7 +203,6 @@ export class OrderPage {
            modal.present();
            modal.onDidDismiss((data)=>{
             this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
-            this.pushNotificationProvider.sendPush('Take Away Aceptado!', 'Tu Take Away ha sido aceptado por ' + value.item.store.name + '. El tiempo de espera estimado es de ' + data.estimated + '.', value.item.userId);
             this.emptyAcept = false;
             this.emptyPrep = value.source.children.length == 0;
            });

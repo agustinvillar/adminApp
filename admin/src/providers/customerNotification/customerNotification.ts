@@ -20,16 +20,20 @@ export class CustomerNotificationProvider {
     ).valueChanges();
   }
 
-  notifyCustomerOrder(userId: string, status: Enums.orderStatus, cancelMotive?: string) {
+  notifyCustomerOrder(userId: string, status: Enums.orderStatus, cancelMotive?: string, estimatedTime?: any) {
     if ( status === Enums.orderStatus.Pendiente ) { return; }
     let extraMsg = "";
     let msg: string;
+    let estimated = '';
+    if(estimatedTime){
+      estimated = 'Tiempo Estimado: ' + estimatedTime;
+    }
     if(cancelMotive){
       extraMsg = cancelMotive.fontsize(3);
     }
     switch (status) {
       case Enums.orderStatus.Aceptado: {
-        msg= '¡Tu pedido ha sido aceptado!';
+        msg= '¡Tu pedido ha sido aceptado!' + estimated;
         break;
       }
       case Enums.orderStatus.Cancelado: {

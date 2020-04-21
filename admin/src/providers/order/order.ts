@@ -74,7 +74,11 @@ export class OrderProvider {
       try {
         let res = this.textByStatus(order, status);
         this.pushProvider.sendPush(res.title, res.text, userId);
-        this.customerNotificationProvider.notifyCustomerOrder(userId, status);
+        let estimated;
+        if(order.estimatedTimeTA){
+          estimated = order.estimatedTimeTA;
+        }
+        this.customerNotificationProvider.notifyCustomerOrder(userId, status, '', estimated);
       } catch (error) {
         if(error){
           this.generalProvider.getServerIncremental().then(time => {
@@ -131,7 +135,7 @@ export class OrderProvider {
     });
   }
 
-  updateEstimatedTime(order: Order, time: number, incremental){
+  updateEstimatedTime(order: Order, time: string, incremental){
     return this.afs.doc<Order>('orders/' + order.id).update({
       estimatedTimeTA: time,
       updatedAt: incremental
