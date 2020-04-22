@@ -111,22 +111,36 @@ export class ExtraPage {
 
   submit() {
     try {
-      this.customExtras = [...this.customExtrasTable, ...this.customExtrasTA];
+      this.customExtras = [...this.customExtrasTable.filter(e => this.emptyExtra(e)), ...this.customExtrasTA.filter(e => this.emptyExtra(e))];
       this.validate();
       this.saveChecked();
       this.restaurant.extras = [...this.storeExtras, ...this.customExtras];
       this.storeProvider.updateExtras(this.restaurant).then(() => {
         this.createAlertSucess();
       });
+      this.updateExtrasPage();
     } catch (error) {
       this.alert(error);
     }
+  }
+  updateExtrasPage() {
+    if (this.restaurant.extras !== undefined) {
+      this.customExtrasTable = [];
+      this.customExtrasTA = [];
+      this.customExtras.forEach((customExtra) => (
+        customExtra.type === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).push(customExtra)
+      );   
+    }
+  }
+
+  emptyExtra(extra: Extra) {
+    return extra.name !== undefined && extra.price !== undefined;
   }
 
   validate() {
     let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
     if (invalidNames.length > 0)
-    throw 'No todos los extras tienen un nombre válido.';
+      throw 'No todos los extras tienen un nombre válido.';
 
     let allExtrasOne = [...this.customExtras, ...this.extrasToShow];
     let repeatedNames = allExtrasOne.filter(e => this.nameOcurrences(e, allExtrasOne) > 1);
