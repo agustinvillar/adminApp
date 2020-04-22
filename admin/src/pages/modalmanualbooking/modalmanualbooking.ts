@@ -10,6 +10,9 @@ import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms'
 import { GeneralProvider } from '../../providers/API/general/general';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { SettingProvider } from '../../providers/setting/setting';
+import { ZERO_HOURS } from './../../providers/constants';
+import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
+import { TWENTY_FOUR } from './../../providers/constants';
 /**
  * Generated class for the ModalmanualbookingPage page.
  *
@@ -250,41 +253,45 @@ export class ModalmanualbookingPage {
   getHoursFromDataBase() {
     this.bookingHours = [];
     let momentEnd;
-    if (this.selectedDate == null) {
-      this.bookingListFlag = false;
-      this.hourText = "Seleccione un día para ver horarios";
-    } else {
+    if (this.selectedDate) {
       this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {
         let intervalsArray: any = intervals;
-        let day = moment(this.selectedDate).add(-1, "months").format('YYYY-MM-DD');
-        let today = moment().format('YYYY-MM-DD');
-        let thisHour = moment().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');
-        let evaluateTime;
-        let dayOFweek = moment(this.selectedDate).add(-1, "months").day();
+        let date = moment(this.selectedDate).add(-1, "months");
+        let dateOnly = date.format('YYYY-MM-DD');
+        let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
+        let hourStart = date.format('HH:mm');
+        let dayOFweek = date.day();
+        let dateEnd = moment(date).add(this.store.stay, 'minutes');
+        let hourEnd = dateEnd.format('HH:mm');
         let dayTomorrow = this.commonCodeProvider.getTomorrow(dayOFweek);
-        let interval = intervalsArray[dayOFweek];
-        let interval2 = intervalsArray[dayTomorrow];
-        if (interval2) {
-          interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval.day, interval2.day);
-        } else {
-          interval = interval.day;
-        }
+        let interval = intervalsArray[dayOFweek].day
+        let intervalTom = intervalsArray[dayTomorrow].day;
+        let flagTomorrowIsOk = false;
         if (interval) {
           for (let int of interval) {
-            if (day != today || int.hour >= thisHour) {
-              momentEnd = moment(day + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
-              if (this.storeProvider.getAvailableIntervals(interval, day, int.hour, momentEnd, this.store, this.customerNumber)) {
-                this.bookingHours.push(int.hour);
+            flagTomorrowIsOk = false;
+            hourStart = int.hour;
+            hourEnd = moment(dateOnly + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
+            if (this.commonCodeProvider.checkIfIneedToAddOneDay(dateOnly, hourStart, hourEnd)) {
+              if (intervalTom && interval[interval.length - 1].hour == TWENTY_THREE_FORTY_FIVE && intervalTom[0].hour == ZERO_HOURS) {
+                if (this.storeProvider.checkIfItFits(intervalTom, tomorroDateOnly, ZERO_HOURS, hourEnd, this.store, this.customerNumber, dayOFweek)) {
+                  flagTomorrowIsOk = hourEnd <= intervalTom[intervalTom.length-1].hour && TWENTY_THREE_FORTY_FIVE == interval[interval.length-1].hour;
+                  hourEnd = TWENTY_FOUR;
+                }
               }
+            }else{
+              flagTomorrowIsOk = hourEnd <= interval[interval.length-1].hour;
+            }
+            if (flagTomorrowIsOk && this.storeProvider.checkIfItFits(interval, tomorroDateOnly, hourStart, hourEnd, this.store, this.customerNumber, dayOFweek)) {
+              this.bookingHours.push(int.hour);
             }
           }
-          this.bookingListFlag = true;
+        }
+        if (this.bookingHours.length == 0) {
+          this.bookingListFlag = false;
+          this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
         }
       });
-    }
-    if (this.bookingHours.length == 0) {
-      this.bookingListFlag = false;
-      this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
     }
   }
 

@@ -732,18 +732,17 @@ export class StoreProvider {
   searchInIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty, pos) {
     let startInterval;
     //makes sure the algorithm found the time
-
     startInterval = false;
     let length = intervalsArray.length;
     let storeBookingGuestQty;
+    if (store.daysSchedule[pos].bookingGuestQty) {
+      storeBookingGuestQty = Number(store.daysSchedule[pos].bookingGuestQty);
+    } else {
+      storeBookingGuestQty = Number(store.bookingGuestQty);
+    }
     for (let i = 0; i < length; i++) {
       if ((intervalsArray[i].hour >= hourStart && intervalsArray[i].hour < hourEnd && hourEnd > hourStart) || (intervalsArray[i].hour >= hourStart && hourEnd < hourStart)) {
         startInterval = true;
-        if (store.daysSchedule[pos].bookingGuestQty) {
-          storeBookingGuestQty = Number(store.daysSchedule[pos].bookingGuestQty);
-        } else {
-          storeBookingGuestQty = Number(store.bookingGuestQty);
-        }
         if (intervalsArray[i].dateBooks && intervalsArray[i].dateBooks.length > 0) {
           if (!this.checkDatesOfDateBooks(storeBookingGuestQty, intervalsArray[i].dateBooks, dateToCheck, qty)) {
             return false;
@@ -811,9 +810,7 @@ export class StoreProvider {
           }
         } else {
           intervalsArray[i].dateBooks = [];
-          if (storeBookingGuestQty - qty >= 0) {
-            return true;
-          } else {
+          if (storeBookingGuestQty - qty < 0) {
             return false;
           }
         }
