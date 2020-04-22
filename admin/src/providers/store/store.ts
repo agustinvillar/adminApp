@@ -534,11 +534,11 @@ export class StoreProvider {
   }
   //NEW BOOKING MODULE 
 
-  updateIntervals(storeId, intervalsArray){
-    let intervals = {intervals:JSON.parse(JSON.stringify(intervalsArray))};
+  updateIntervals(storeId, intervalsArray) {
+    let intervals = { intervals: JSON.parse(JSON.stringify(intervalsArray)) };
     return this.afs.doc('intervals/' + storeId).set(intervals);
   }
-  getIntervalsOnce(storeId){
+  getIntervalsOnce(storeId) {
     let interval;
     const db = firebase.firestore();
     const doc = db.collection('intervals').doc(storeId);
@@ -569,7 +569,7 @@ export class StoreProvider {
   }
 
   createBookingTransaction(date, guestQuantity, store) {
-    
+
     const documentReference = this.afs.doc<Interval>('intervals/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -610,7 +610,7 @@ export class StoreProvider {
                 intervalsArray[dayTomorrow].day = JSON.parse(JSON.stringify(res2));
               }
               t.update(documentReference.ref, {
-                intervals:intervalsArray,
+                intervals: intervalsArray,
               });
             } else {
               throw "booked";
@@ -660,7 +660,7 @@ export class StoreProvider {
               intervalsArray[dayTomorrow].day = JSON.parse(JSON.stringify(res2));
             }
             t.update(documentReference.ref, {
-              intervals:intervalsArray,
+              intervals: intervalsArray,
             });
           }
         });
@@ -745,13 +745,13 @@ export class StoreProvider {
           storeBookingGuestQty = Number(store.bookingGuestQty);
         }
         if (intervalsArray[i].dateBooks && intervalsArray[i].dateBooks.length > 0) {
-          if (!this.checkDatesOfDateBooks(storeBookingGuestQty,intervalsArray[i].dateBooks, dateToCheck, qty)) {
+          if (!this.checkDatesOfDateBooks(storeBookingGuestQty, intervalsArray[i].dateBooks, dateToCheck, qty)) {
             return false;
           }
         } else {
           intervalsArray[i].dateBooks = [];
           if (storeBookingGuestQty - qty >= 0) {
-            intervalsArray[i].dateBooks.push({ date: dateToCheck, qty: storeBookingGuestQty - qty})
+            intervalsArray[i].dateBooks.push({ date: dateToCheck, qty: storeBookingGuestQty - qty })
           } else {
             return false;
           }
@@ -784,21 +784,6 @@ export class StoreProvider {
     return intervalsArray;
   }
 
-  getAvailableIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty) {
-    for (let int of intervalsArray) {
-      if (int.hour >= hourStart && int.hour < hourEnd) {
-        if (int.dateBooks && int.dateBooks.length > 0) {
-          if (!this.checkIfItFits(int.dateBooks, dateToCheck, qty, store)) {
-            return false;
-          }
-        }
-      } else if (int.hour >= hourEnd) {
-        return store.bookingGuestQty - qty > 0;
-      }
-    }
-    return  store.bookingGuestQty - qty > 0;
-  }
-
   beforeNow(dateToCheck: String, hourStart: String) {
     const now = moment();
     const currentDay = now.format('YYYY-MM-DD');
@@ -806,22 +791,39 @@ export class StoreProvider {
     return currentDay === dateToCheck && currentTime > hourStart ? true : false;
   }
 
-  checkIfItFits(date, dateToCheck, qty, store) {
+  checkIfItFits(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty, pos) {
+    let startInterval;
+    //makes sure the algorithm found the time
+    startInterval = false;
+    let length = intervalsArray.length;
     let storeBookingGuestQty;
-    let dayPos = moment(dateToCheck).day();
-    if (store.daysSchedule[dayPos].bookingGuestQty) {
-      storeBookingGuestQty = Number(store.daysSchedule[dayPos].bookingGuestQty);
+    if (store.daysSchedule[pos].bookingGuestQty) {
+      storeBookingGuestQty = Number(store.daysSchedule[pos].bookingGuestQty);
     } else {
       storeBookingGuestQty = Number(store.bookingGuestQty);
     }
-    for (let i = 0; i < date.length; i++) {
-      if (date[i].date == dateToCheck) {
-        return date[i].qty - qty >= 0;
-      } else if (date[i].date > dateToCheck) {
-        return storeBookingGuestQty - qty >= 0;
+    for (let i = 0; i < length; i++) {
+      if ((intervalsArray[i].hour >= hourStart && intervalsArray[i].hour < hourEnd && hourEnd > hourStart) || (intervalsArray[i].hour >= hourStart && hourEnd < hourStart)) {
+        startInterval = true;
+        if (intervalsArray[i].dateBooks && intervalsArray[i].dateBooks.length > 0) {
+          if (!this.checkDatesOfDateBooks(storeBookingGuestQty, intervalsArray[i].dateBooks, dateToCheck, qty)) {
+            return false;
+          }
+        } else {
+          intervalsArray[i].dateBooks = [];
+          if (storeBookingGuestQty - qty >= 0) {
+            return true;
+          } else {
+            return false;
+          }
+        }
+        //if the for loop continues but already checked all my hours and found them, return array
+      } else if (startInterval && intervalsArray[i].hour >= hourEnd && hourEnd > hourStart) {
+        return true;
       }
     }
-    return storeBookingGuestQty - qty >= 0;
+    //if the algorithm found the time once and the loop ended without toruble, it returns the arrray
+    return startInterval;
   }
 
   addToDateBooks(date, dateToCheck, store, qty) {
@@ -831,17 +833,17 @@ export class StoreProvider {
         return true;
       }
     }
-    date.push({ date: dateToCheck, qty: Number(store.daysSchedule[moment(dateToCheck).day()].bookingGuestQty)})
+    date.push({ date: dateToCheck, qty: Number(store.daysSchedule[moment(dateToCheck).day()].bookingGuestQty) })
     return true;
   }
 
   checkDatesOfDateBooks(storeBookingGuestQty, date, dateToCheck, qty) {
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
-        date[i].qty= date[i].qty - qty;
+        date[i].qty = date[i].qty - qty;
         return date[i].qty >= 0;
       } else if (date[i].date > dateToCheck) {
-        date.splice(i, 0, { date: dateToCheck, qty: Number(storeBookingGuestQty) - qty})
+        date.splice(i, 0, { date: dateToCheck, qty: Number(storeBookingGuestQty) - qty })
         return true;
       }
     }
