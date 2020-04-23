@@ -24,6 +24,7 @@ steps:
     npm install @ionic/app-scripts@latest --save-dev
     npm install
     npm install typescript@2.7.2 
-    npm run ionic:build
+    ionic cordova platform add browser
+    ionic cordova run browser
   displayName: 'npm install and config'
 
