@@ -20,5 +20,16 @@ steps:
     npm install -g @angular/cli
     npm install
     npm install typescript@2.7.2 
+  displayName: 'npm install and config'
+
+- script: |
+    ionic cordova platform add browser
+  displayName: 'install browser'
+
+- script: |
+    ionic cordova run browser
+  displayName: 'ionic build and browser'
+
+- script: |
     npm run ionic:build
-  displayName: 'npm install and build and run'
+  displayName: 'npm run ionic for deploy'
