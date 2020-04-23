@@ -6,7 +6,7 @@ import { Events, ModalController, Nav, DateTime } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
 import { LoadingController, Loading } from 'ionic-angular';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { InfoToFinances } from '../../models/InfoToFinances';
+import { InfoToFinances } from '../../models/infoToFinances';
 import { ModuleLoader } from 'ionic-angular/umd/util/module-loader';
 import { ToastProvider } from '../../providers/toast/toast';
 import { ReportProvider } from '../../providers/report/report';
