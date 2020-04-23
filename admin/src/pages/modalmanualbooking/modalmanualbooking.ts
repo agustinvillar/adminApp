@@ -256,6 +256,8 @@ export class ModalmanualbookingPage {
       this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {
         let intervalsArray: any = intervals;
         let date = moment(this.selectedDate.string, 'YYYY-MM-DD');
+        let today = moment().format('YYYY-MM-DD');
+        let thisHour = moment().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');	
         let dateOnly = date.format('YYYY-MM-DD');
         let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
         let hourStart = date.format('HH:mm');
@@ -268,27 +270,29 @@ export class ModalmanualbookingPage {
         let flagTomorrowIsOk = false;
         if (interval) {
           for (let int of interval) {
-            flagTomorrowIsOk = false;
-            hourStart = int.hour;
-            hourEnd = moment(dateOnly + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
-            if (this.commonCodeProvider.checkIfIneedToAddOneDay(dateOnly, hourStart, hourEnd)) {
-              if (intervalTom && interval[interval.length - 1].hour == TWENTY_THREE_FORTY_FIVE && intervalTom[0].hour == ZERO_HOURS) {
-                if (this.storeProvider.checkIfItFits(intervalTom, tomorroDateOnly, ZERO_HOURS, hourEnd, this.store, this.customerNumber, dayOFweek)) {
-                  flagTomorrowIsOk = hourEnd <= intervalTom[intervalTom.length-1].hour && TWENTY_THREE_FORTY_FIVE == interval[interval.length-1].hour;
-                  hourEnd = TWENTY_FOUR;
+            if (dateOnly != today || int.hour >= thisHour) {
+              flagTomorrowIsOk = false;
+              hourStart = int.hour;
+              hourEnd = moment(dateOnly + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
+              if (this.commonCodeProvider.checkIfIneedToAddOneDay(dateOnly, hourStart, hourEnd)) {
+                if (intervalTom && interval[interval.length - 1].hour == TWENTY_THREE_FORTY_FIVE && intervalTom[0].hour == ZERO_HOURS) {
+                  if (this.storeProvider.checkIfItFits(intervalTom, tomorroDateOnly, ZERO_HOURS, hourEnd, this.store, this.customerNumber, dayOFweek)) {
+                    flagTomorrowIsOk = hourEnd <= intervalTom[intervalTom.length - 1].hour && TWENTY_THREE_FORTY_FIVE == interval[interval.length - 1].hour;
+                    hourEnd = TWENTY_FOUR;
+                  }
                 }
+              } else {
+                flagTomorrowIsOk = hourEnd <= interval[interval.length - 1].hour;
               }
-            }else{
-              flagTomorrowIsOk = hourEnd <= interval[interval.length-1].hour;
-            }
-            if (flagTomorrowIsOk && this.storeProvider.checkIfItFits(interval, tomorroDateOnly, hourStart, hourEnd, this.store, this.customerNumber, dayOFweek)) {
-              this.bookingHours.push(int.hour);
+              if (flagTomorrowIsOk && this.storeProvider.checkIfItFits(interval, tomorroDateOnly, hourStart, hourEnd, this.store, this.customerNumber, dayOFweek)) {
+                this.bookingHours.push(int.hour);
+              }
             }
           }
-        }
-        if (this.bookingHours.length == 0) {
-          this.bookingListFlag = false;
-          this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
+          if (this.bookingHours.length == 0) {
+            this.bookingListFlag = false;
+            this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
+          }
         }
       });
     }
