@@ -21,21 +21,9 @@ steps:
     npm install -g @angular/cli
     npm install ionic@5.2.3
     npm install cordova@8.0.0
+    npm install @ionic/app-scripts@latest --save-dev
     npm install
     npm install typescript@2.7.2 
+    npm run ionic:build
   displayName: 'npm install and config'
 
-- script: |
-    cd admin
-    ionic cordova platform add browser
-  displayName: 'install browser'
-
-- script: |
-    cd admin
-    ionic cordova run browser
-  displayName: 'ionic build and browser'
-
-- script: |
-    cd admin
-    npm run ionic:build
-  displayName: 'npm run ionic for deploy'
