@@ -134,7 +134,7 @@ export class ExtraPage {
   }
 
   emptyExtra(extra: Extra) {
-    return extra.name !== undefined && extra.price !== undefined;
+    return extra.name !== undefined && extra.price !== undefined && extra.name !== "" && extra.price.toString() !== "";
   }
 
   validate() {
