@@ -19,5 +19,6 @@ steps:
     cd admin
     npm install -g @angular/cli
     npm install
+    npm install typescript@2.7.2 
     npm run ionic:build
   displayName: 'npm install and build and run'
