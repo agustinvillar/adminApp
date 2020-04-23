@@ -111,7 +111,7 @@ export class ExtraPage {
 
   submit() {
     try {
-      this.customExtras = [...this.customExtrasTable.filter(e => this.emptyExtra(e)), ...this.customExtrasTA.filter(e => this.emptyExtra(e))];
+      this.customExtras = [...this.customExtrasTable.filter(e => !this.emptyExtra(e)), ...this.customExtrasTA.filter(e => !this.emptyExtra(e))];
       this.validate();
       this.saveChecked();
       this.restaurant.extras = [...this.storeExtras, ...this.customExtras];
@@ -134,7 +134,8 @@ export class ExtraPage {
   }
 
   emptyExtra(extra: Extra) {
-    return extra.name !== undefined && extra.price !== undefined && extra.name !== "" && extra.price.toString() !== "";
+    return (extra.name == undefined && extra.price == undefined) || (extra.name == "" && extra.price == undefined) 
+      || (extra.name == undefined &&  extra.price.toString() == "") || (extra.name == "" && extra.price.toString() == "");
   }
 
   validate() {
