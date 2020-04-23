@@ -18,9 +18,9 @@ steps:
 
 - script: |
     cd admin
-    npm install -g @angular/cli
+    npm install -g @angular/cli@latest
     npm install ionic@5.2.3
-    npm install cordova@8.0.0
+    npm install cordova-lib@9.0.1
     npm install @ionic/app-scripts@latest --save-dev
     npm install
     npm install typescript@2.7.2 
