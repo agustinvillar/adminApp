@@ -23,7 +23,8 @@
   <ion-list>
       <ion-item *ngIf="booking.bookingState == 'aceptada' || booking.bookingState == 'creada' ">
           <div>
-            <span class="pull-left"><span ion-text >Probabilidad de asistencia</span></span>
+            <span *ngIf="!booking.manualBooking" class="pull-left"><span ion-text >Probabilidad de asistencia</span></span>
+            <span *ngIf="booking.manualBooking" class="pull-left"><span ion-text >Tipo de reserva</span></span>
             <span *ngIf="!percent && booking.manualBooking" ion-text class="pull-right" color="secondary" >Reserva manual</span>
             <span *ngIf="!percent && !booking.manualBooking" ion-text class="pull-right" color="secondary" >Primer reserva</span>
             <span *ngIf="percent && percent > 95" ion-text class="pull-right" color="asegurada" >Asegurada!</span>
