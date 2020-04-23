@@ -1,3 +1,4 @@
+
 # Node.js with Angular
 # Build a Node.js project that uses Angular.
 # Add steps that analyze code, save build artifacts, deploy, and more:
@@ -25,13 +26,16 @@ steps:
   displayName: 'npm install and config'
 
 - script: |
+    cd admin
     ionic cordova platform add browser
   displayName: 'install browser'
 
 - script: |
+    cd admin
     ionic cordova run browser
   displayName: 'ionic build and browser'
 
 - script: |
+    cd admin
     npm run ionic:build
   displayName: 'npm run ionic for deploy'
