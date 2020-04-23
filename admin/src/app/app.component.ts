@@ -105,7 +105,7 @@ export class MyApp {
     component: OrderPage
   };
   public pageSearch = {
-    title: 'Buscador',
+    title: 'Buscador de Actividad',
     icon: 'ios-home-outline',
     count: 0,
     component: SearchPage
