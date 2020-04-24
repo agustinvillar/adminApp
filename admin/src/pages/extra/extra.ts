@@ -157,7 +157,7 @@ export class ExtraPage {
   nameOcurrences(extra: Extra, list: Extra[]): number {
     let ret = 0;
     list.forEach(e => {
-      if(e.name == extra.name && e.type == extra.type) ret++;
+      if(e.name.trim() == extra.name.trim() && e.type == extra.type) ret++;
     });
     return ret;
   }
