@@ -50,7 +50,10 @@ import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/
 import { TableOpening } from '../models/tableOpening';
 import * as Enums from '../app/enums';
 import { Subscription } from 'rxjs';
+import { HttpHeaders } from '@angular/common/http';
+import { GeneralProvider } from '../providers/API/general/general';
 // end import pages
+
 
 @Component({
   templateUrl: 'app.html',
@@ -66,6 +69,7 @@ export class MyApp {
   name: string = 'Administracion';
   shownGroup = null;
   allBadges: number;
+  isSubscribed: boolean;
   mozoStore: any;
   databononac: string;
   bookNonAc: Array<Bookings>;
@@ -105,7 +109,7 @@ export class MyApp {
     component: OrderPage
   };
   public pageSearch = {
-    title: 'Buscador de Actividad',
+    title: 'Buscador',
     icon: 'ios-home-outline',
     count: 0,
     component: SearchPage
@@ -183,10 +187,10 @@ export class MyApp {
     public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider, public toastCtrl: ToastController,
     public menu: MenuController, public batchesProvider: BatchesProvider,
-    public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController
-  ) {
+    public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
+    public generalProvider: GeneralProvider) {
     platform.ready().then(() => {
-
+      generalProvider.initializePush();
       this.firstLoad = true;
       statusBar.styleDefault();
       this.settingsProvider.getConstantsOnce();
@@ -322,6 +326,10 @@ export class MyApp {
       });
     });
   }
+
+
+
+
 
   userLoginSubscribeNotificationsAndBadges() {
     this.events.subscribe("updateMyBadges", res => {
