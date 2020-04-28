@@ -7,8 +7,7 @@ import { Store } from "../../models/store";
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
-import firebase from 'firebase';
-import { Observable } from 'rxjs';
+import * as Enums from '../../app/enums';
 
  
 @Component({
@@ -27,7 +26,7 @@ export class ExtraPage {
   restaurant: Store;
   isChecked: boolean = false;
   pinMenu: boolean;
-  extraTab: 'Mesa' | 'TakeAway';
+  extraTab: Enums.extraTab;
   user: User;
 
   constructor(public extraProvider: ExtraProvider,
@@ -37,7 +36,7 @@ export class ExtraPage {
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });  
-    this.extraTab = 'Mesa';
+    this.extraTab = Enums.extraTab.Table;
     this.userProvider.getCurrent().subscribe(user =>{
       this.user = user;
     })
@@ -52,7 +51,7 @@ export class ExtraPage {
         extra.custom === true ? this.customExtras : this.storeExtras).push(extra)
       );  
       this.customExtras.forEach((customExtra) => (
-        customExtra.type === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).push(customExtra)
+        customExtra.type === Enums.extraTab.Table ? this.customExtrasTable : this.customExtrasTA).push(customExtra)
       );    
     }
 
@@ -128,14 +127,13 @@ export class ExtraPage {
       this.customExtrasTable = [];
       this.customExtrasTA = [];
       this.customExtras.forEach((customExtra) => (
-        customExtra.type === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).push(customExtra)
+        customExtra.type === Enums.extraTab.Table ? this.customExtrasTable : this.customExtrasTA).push(customExtra)
       );   
     }
   }
 
   emptyExtra(extra: Extra) {
-    return (extra.name == undefined && extra.price == undefined) || (extra.name == "" && extra.price == undefined) 
-      || (extra.name == undefined &&  extra.price.toString() == "") || (extra.name == "" && extra.price.toString() == "");
+    return extra.name == null && extra.price == null || (extra.name && extra.name.trim() == "" && extra.price == null);
   }
 
   validate() {
@@ -144,9 +142,9 @@ export class ExtraPage {
       throw 'No todos los extras tienen un nombre válido.';
 
     let allExtrasOne = [...this.customExtras, ...this.extrasToShow];
-    let repeatedNames = allExtrasOne.filter(e => this.nameOcurrences(e, allExtrasOne) > 1);
+    let repeatedNames = allExtrasOne.filter(e => this.numberOfOcurrencesOfNameInList(e, allExtrasOne) > 1);
     if (repeatedNames.length > 0)
-      throw 'No se puede ingresar mas de un extra con el mismo nombre';
+      throw 'No se puede ingresar más de un extra con el mismo nombre';
 
     let allExtras = [...this.extrasToShow.filter(e => { return e.checked }), ...this.customExtras];
     let invalidPrices = allExtras.filter(e => !this.validatePrice(e.price));
@@ -154,7 +152,7 @@ export class ExtraPage {
       throw invalidPrices.pop().name.toUpperCase() + ' no tiene un precio válido. Por favor ingrese un valor correcto.';
   }
 
-  nameOcurrences(extra: Extra, list: Extra[]): number {
+  numberOfOcurrencesOfNameInList(extra: Extra, list: Extra[]): number {
     let ret = 0;
     list.forEach(e => {
       if(e.name.trim() == extra.name.trim() && e.type == extra.type) ret++;
@@ -183,7 +181,7 @@ export class ExtraPage {
       showConfirmButton: false
     });
     let btn = document.getElementById("btnGiveOptionsAccept");
-    btn.addEventListener("click", (e: Event) => {
+    btn.addEventListener("click", () => {
       Swal.close();
     });
   }
@@ -220,10 +218,10 @@ export class ExtraPage {
       price: undefined,
       type: this.extraTab
     };
-    (this.extraTab === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).push(option);
+    (this.extraTab == Enums.extraTab.Table ? this.customExtrasTable : this.customExtrasTA).push(option);
   }
   removeOption(index) {   
-    (this.extraTab === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).splice(index, 1);
+    (this.extraTab == Enums.extraTab.Table ? this.customExtrasTable : this.customExtrasTA).splice(index, 1);
   }
 
   openMenu() {
