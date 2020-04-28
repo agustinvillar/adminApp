@@ -30,6 +30,7 @@ import { SettingProvider } from '../../providers/setting/setting';
 })
 export class OrderPage {
   orders: Array<Order>;
+  filteredOrderListPend: Array<Order>;
   filteredOrderListPrep: Array<Order>;
   filteredOrderListServ: Array<Order>;
   filteredOrderListCanc: Array<Order>;
@@ -79,7 +80,7 @@ export class OrderPage {
     });
 
     this.store = this.storeProvider.getCurrent();
-
+    this.filteredOrderListPend = new Array<Order>();
     this.filteredOrderListPron = new Array<Order>();
     this.filteredOrderListPrep = new Array<Order>();
     this.filteredOrderListServ = new Array<Order>();
@@ -309,6 +310,9 @@ export class OrderPage {
       case "Acept":
         this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
         break;
+        case "Pend":	
+        this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pendiente, inc, userId);	
+        break;
     }
     this.segmentChanged();
   }
@@ -495,6 +499,11 @@ export class OrderPage {
     }
   }
   generateSortedOrderListsTakeAway() {
+    this.filteredOrderListPend = this.orders.filter((order) => {
+      return (order.status == Enums.orderStatus.Pendiente && order.orderType == Enums.orderType.TakeAway);	
+    });	
+    this.orderByTakeAwayHour(this.filteredOrderListPend);
+
     this.filteredOrderListAcept = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Aceptado && order.orderType == Enums.orderType.TakeAway);
     })
