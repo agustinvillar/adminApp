@@ -283,7 +283,7 @@ export class MyApp {
                 Swal({
                   type: 'info',
                   title: 'Problema con Base de Datos',
-                  html: 'Error al conectarse con la base de datos. Intente mas tarde.' +
+                  html: 'Error al conectarse con la base de datos. Intente más tarde.' +
                     '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
                   showCancelButton: false,
                   showConfirmButton: false,
