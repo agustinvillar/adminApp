@@ -1,9 +1,19 @@
 <ion-header>
   <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title>Inicio</ion-title>
+    <ion-row>
+      <ion-col col-5 *ngIf="!pinMenu">
+        <ion-buttons left>
+          <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
+            <ion-icon name="menu">
+              <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
+            </ion-icon>
+          </button>
+        </ion-buttons>
+      </ion-col>
+      <ion-col col-5>
+        <ion-title text-left>Inicio</ion-title>
+      </ion-col>
+    </ion-row>
   </ion-navbar>
 </ion-header>
 
