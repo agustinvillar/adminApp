@@ -340,8 +340,6 @@ export class RestoActivityPage {
           if (order.status == Enums.orderStatus.Preparando) {
             this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, inc, order.userId, null, Enums.cancelSource.system);
           }
-        } else if (order.status == Enums.orderStatus.Pendiente) {
-          this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, inc, order.userId, null, Enums.cancelSource.pending);
         }
       }
     });
