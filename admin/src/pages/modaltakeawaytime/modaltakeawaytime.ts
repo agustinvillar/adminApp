@@ -71,12 +71,12 @@ export class ModaltakeawaytimePage {
         this.order.estimatedTimeTA = this.estimatedTime;
         this.viewCtrl.dismiss({estimated: this.estimatedTime, order: this.order});
         swal({
-          title: 'Tiempo agregado con Exito',
+          title: 'Pedido aceptado',
           type: "success",
         });
       },error=>{
         swal({
-          title: 'Ha ocurrido un error, contacte con Soporte',
+          title: 'Ha ocurrido un error, contacte con soporte',
           type: "error"
         });
       });
