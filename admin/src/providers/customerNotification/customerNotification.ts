@@ -19,9 +19,9 @@ export class CustomerNotificationProvider {
       'notificationUser', ref => ref.where('userId', '==', userId)
     ).valueChanges();
   }
+  
+  notifyCustomerOrder(userId: string, status: Enums.orderStatus, cancelMotive?: string) {
 
-  notifyCustomerOrder(userId: string, status: Enums.orderStatus, cancelMotive?: string, estimatedTime?: any) {
-    if ( status === Enums.orderStatus.Pendiente ) { return; }
     let extraMsg = "";
     let msg: string;
     let estimated = '';

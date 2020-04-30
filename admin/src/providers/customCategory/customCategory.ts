@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CustomCategory } from "../../models/CustomCategory";
+import { CustomCategory } from "../../models/customCategory";
 import { AngularFirestore } from "angularfire2/firestore";
 import { DEFAULT_ITEM_THUMB } from "../constants";
 import firebase from 'firebase';
