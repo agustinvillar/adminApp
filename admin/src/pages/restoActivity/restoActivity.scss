@@ -67,6 +67,7 @@ page-restoActivity {
     /* align vertical */
   }
 
+
   .selectedSquareBusyWaiter {
     border-radius: 25px;
     width: calc(100% - 5px);
@@ -156,22 +157,6 @@ page-restoActivity {
   .blink {
     /* NAME | TIME | ITERATION */
     animation: blinking 1s infinite;
-  }
-
-  @keyframes blinkingwithWaiter {
-    100% {
-      background-color: #a198d3;
-      border: 5px solid #9d9ac7;
-    }
-
-    50% {
-      background-color: #cac5e9;
-      border: 5px solid #c5c3e0;
-    }
-  }
-
-  .blink .isWaiter {
-    animation: blinkingwithWaiter 1s infinite;
   }
 
   .menuRight {

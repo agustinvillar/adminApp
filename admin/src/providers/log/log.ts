@@ -1,7 +1,7 @@
 import { GeneralProvider } from './../API/general/general';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from "angularfire2/firestore";
-import { ErrorLog } from '../../models/errorLog';
+import { ErrorLog } from '../../models/ErrorLog';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { API_URL } from '../constants';
 

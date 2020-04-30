@@ -54,7 +54,6 @@ export class TableMovementsProvider {
       ref => ref.where('storeId', '==', this.storeId)
         .where('closed', '==', false)).valueChanges().subscribe(res => {
           this.tableOpeningSubject.next(res);
-          
         });
   }
 

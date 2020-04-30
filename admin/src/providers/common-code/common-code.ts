@@ -17,8 +17,7 @@ export class CommonCodeProvider {
 
   allBadges: any;
   sundayArrayPosition = 0
-  saturdayArrayPosition = 6;
-  interval;
+  saturdayArrayPosition= 6;
 
   constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events) {
 
@@ -135,31 +134,31 @@ export class CommonCodeProvider {
   getDaysArrayPos(day) {
     let i;
     switch (day) {
-      case "Domingo": {
+      case "Lunes": {
         i = 0;
         break;
       }
-      case "Lunes": {
+      case "Martes": {
         i = 1;
         break;
       }
-      case "Martes": {
+      case "Miercoles": {
         i = 2;
         break;
       }
-      case "Miercoles": {
+      case "Jueves": {
         i = 3;
         break;
       }
-      case "Jueves": {
+      case "Viernes": {
         i = 4;
         break;
       }
-      case "Viernes": {
+      case "Sabado": {
         i = 5;
         break;
       }
-      case "Sabado": {
+      case "Domingo": {
         i = 6;
         break;
       }
@@ -208,13 +207,13 @@ export class CommonCodeProvider {
     for (let i = 0; i < restaurant.daysSchedule.length; i++) {
       day = restaurant.daysSchedule[i];
       tomorrow = restaurant.daysSchedule[this.getTomorrow(i)];
-
-      if (tomorrow.bookingMinTime) {
+      
+      if(tomorrow.bookingMinTime ){
         tomorrowBookMin = tomorrow.bookingMinTime;
-      } else {
-        if (tomorrow.open && tomorrow.open24Hours) {
+      }else{
+        if(tomorrow.open && tomorrow.open24Hours){
           tomorrowBookMin = '00:00';
-        }
+         }
       }
       if (day.open && !day.disableBookings) {
         if (day.bookingMinTime || day.bookingMaxTime) {
@@ -352,56 +351,27 @@ export class CommonCodeProvider {
     }
   }
 
-  getTomorrow(num) {
-    if (num == this.saturdayArrayPosition) {
+  getTomorrow(num){
+    if(num==this.saturdayArrayPosition){
       return this.sundayArrayPosition;
     }
-    return num + 1;
+    return num+1;
   }
 
-  getYesterday(num) {
-    if (num == this.sundayArrayPosition) {
+  getYesterday(num){
+    if(num==this.sundayArrayPosition){
       return this.saturdayArrayPosition;
     }
-    return num - 1;
+    return num-1;
   }
 
   checkIfIneedToAddOneDay(now, firstDate, secondDate) {
     let diff = moment(now + " " + firstDate, 'YYYY-MM-DD HH:mm').add(1, 'day').diff(moment(now + " " + secondDate, 'YYYY-MM-DD HH:mm'), 'hours');
     return secondDate < firstDate || diff > 24
   }
-
+  
   capitalize(string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
-  }
-
-  setTimeOut(callback, delay) {
-    var dateNow = Date.now,
-      requestAnimation = window.requestAnimationFrame,
-      start = dateNow(),
-      stop,
-      timeoutFunc = function() {
-        dateNow() - start < delay ? stop || requestAnimation(timeoutFunc) : callback()
-      };
-    requestAnimation(timeoutFunc);
-    return {
-      clear: function() { stop = 1 }
-    }
-  }
-
-  setInterval(callback, delay) {
-    var dateNow = Date.now,
-      requestAnimation = window.requestAnimationFrame,
-      start = dateNow(),
-      stop,
-      intervalFunc = function() {
-        dateNow() - start < delay || (start += delay, callback());
-        stop || requestAnimation(intervalFunc)
-      }
-    requestAnimation(intervalFunc);
-    return {
-      clear: function() { stop = 1 }
-    }
   }
 
 }

@@ -2,11 +2,12 @@ import { Component, ViewChild, ElementRef } from '@angular/core';
 import { Order } from "../../models/order";
 import moment from 'moment';
 import { Chart } from 'chart.js';
-import { Events, ModalController, Nav, DateTime, MenuController } from 'ionic-angular';
+import { Events, ModalController, Nav, DateTime } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
+import { LoadingProvider } from '../../providers/loading/loading';
 import { LoadingController, Loading } from 'ionic-angular';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { InfoToFinances } from '../../models/infoToFinances';
+import { InfoToFinances } from '../../models/InfoToFinances';
 import { ModuleLoader } from 'ionic-angular/umd/util/module-loader';
 import { ToastProvider } from '../../providers/toast/toast';
 import { ReportProvider } from '../../providers/report/report';
@@ -47,38 +48,35 @@ export class HomePage {
   total: number = 0;
   pinMenu: boolean;
   orders: Array<Order>
-  loading: Loading;
+  loader: Loading;
   infoToFinances: InfoToFinances;
   barChart: Chart;
   CharCreated = false;
 
-  allBadges: any;
-
   constructor(public reportProvider: ReportProvider, private modalCtrl: ModalController,
     public events: Events, private nav: Nav, public userProvider: UserProvider,
-    private generalProvider: GeneralProvider, private loadingCtrl: LoadingController, public menu: MenuController) {
+    private generalProvider: GeneralProvider, private loading: LoadingProvider, private loadingCtrl: LoadingController) {
     this.getFinanceDataGraphics();
     this.init();
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
+
   }
   ngOnInit() {
     this.reportProvider.getReport().subscribe(res => {
       let report: any = res;
       this.orders = report.orders;
+
     });
   }
 
   getFinanceDataGraphics() {
-    this.loading = this.loadingCtrl.create({
+    this.loader = this.loadingCtrl.create({
       content: 'Cargando..'
     })
-    this.loading.present();
+    this.loader.present();
 
     this.generalProvider.getFinanceDataGraphics().then(payments => {
       this.infoToFinances = payments as InfoToFinances;
@@ -104,7 +102,7 @@ export class HomePage {
     }).catch(ex => {
       console.log(ex);
     })
-    this.loading.dismiss();
+    this.loader.dismiss();
   }
 
 
@@ -257,10 +255,6 @@ export class HomePage {
   clean() {
     this.barChartLabels = [];
     this.barChartData = [];
-  }
-
-  openMenu() {
-    this.menu.open();
   }
 
 }

@@ -13,7 +13,7 @@ import { BlacklistedCustomer } from '../../models/blacklistedCustomer';
   templateUrl: 'blacklistModal.html',
 })
 export class BlacklistModal {
-  loading: Loading;
+  loader: Loading;
   store: Store;
   newPhone: String;
   newEmail: String;
@@ -49,13 +49,13 @@ export class BlacklistModal {
   }
 
   showLoader() {
-    this.loading = this.loadingCtrl.create({
+    this.loader = this.loadingCtrl.create({
       content: 'Cargando..'
     })
-    this.loading.present();
+    this.loader.present();
   }
   hideLoader() {
-    this.loading.dismiss();
+    this.loader.dismiss();
   }
 
   initBlacklistStore() {
