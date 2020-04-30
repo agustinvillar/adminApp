@@ -109,12 +109,12 @@
         <ion-card-content>
           <ion-item
             *ngIf='this.timeForm.controls[day.name+"disableBookings"] && !this.timeForm.controls[day.name+"disableBookings"].value'>
-            <ion-label stacked>Reservas habilitadas para el {{day.name}} </ion-label>
+            <ion-label stacked>Deshabilitar Reservas para este dia</ion-label>
             <ion-toggle [formControlName]='day.name+"disableBookings"'></ion-toggle>
           </ion-item>
           <ion-item
             *ngIf='this.timeForm.controls[day.name+"disableBookings"] && this.timeForm.controls[day.name+"disableBookings"].value'>
-            <ion-label stacked>Reservas deshabilitadas para el {{day.name}}</ion-label>
+            <ion-label stacked>Habilitar Reservas para este dia</ion-label>
             <ion-toggle [formControlName]='day.name+"disableBookings"'></ion-toggle>
           </ion-item>
           <ion-item

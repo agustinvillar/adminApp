@@ -36,6 +36,7 @@ export class ReportProvider {
           const today = this.getTotalDays(orders);
           const thisMonth = this.getTotalMonth(orders);
           const thisYear = this.getTotalYear(orders);
+          const pendiente = this.getTotalPendientes(orders);
           const preparando = this.getTotalPreparando(orders);
           const servido = this.getTotalServido(orders);
           const cancelado = this.getTotalCancelado(orders);
@@ -46,6 +47,7 @@ export class ReportProvider {
             today: today,
             thisMonth: thisMonth,
             thisYear: thisYear,
+            pendiente: pendiente,
             preparando: preparando,
             servido: servido,
             averange: averange,
@@ -72,6 +74,9 @@ export class ReportProvider {
   }
   getTotalPreparando(orders: Order[]) {
     return orders.filter(orden => orden.status == 'preparando').length;
+  }
+  getTotalPendientes(orders: Order[]) {
+    return orders.filter(orden => orden.status == 'pendiente').length;
   }
   getTotalYear(orders: Order[]) {
     return this.sumOrders(orders.filter(orden => orden.status == 'servido'));

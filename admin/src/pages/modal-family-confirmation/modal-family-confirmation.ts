@@ -32,7 +32,7 @@ export class ModalFamilyConfirmationPage {
   selectedWaiter: any;
   subscription: Subscription;
   orderTotal: number = 0;
-  loading: Loading;
+  loader: Loading;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     private storeProvider: StoreProvider, private userProvider: UserProvider,
@@ -75,14 +75,15 @@ export class ModalFamilyConfirmationPage {
   }
 
   dismiss() {
-    this.loading = this.loadingCtrl.create({
+    this.loader = this.loadingCtrl.create({
       content: 'Confirmando Pago ...',
     });
+    this.loader.present();
     let batch = firebase.firestore().batch();
     if (this.tableOpening.confirmationCash) {
       if (this.tableOpening.confirmationCash) {
         if (this.tableOpening.cashPaymentConfirmed) {
-          this.loading.present();
+          this.loader.present();
           this.generalProvider.getServerIncremental().then(incre => {
             this.generalProvider.getServerTime().then(time => {
               this.paymentProvider.confirmPayWithCash(this.tableOpening.id).then(suc => {
@@ -90,18 +91,18 @@ export class ModalFamilyConfirmationPage {
                   this.tableMovementProvider.setTableOpeningCashConfirmed(this.tableOpening, batch);
                   batch.commit().then(res => {
                     this.tableMovementProvider.removeCurrentFamilyFromUser(this.tableOpening.userId);
-                    this.loading.dismiss();
+                    this.loader.dismiss();
                     this.viewCtrl.dismiss({ to: this.tableOpening });
 
                   })
                 }, err => {
-                  this.loading.dismiss();
+                  this.loader.dismiss();
                   this.showErrorSwal("Error", "No se pudo liberar la mesa.", "error");
                   return;
                 });
               }, err => {
                 this.showErrorSwal('Error', err, 'error');
-                this.loading.dismiss();
+                this.loader.dismiss();
                 this.viewCtrl.dismiss();
               });
             });

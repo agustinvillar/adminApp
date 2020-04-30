@@ -144,7 +144,6 @@ export class CategoryAdminPage {
       btn3.addEventListener("click", () => {
         Swal.close();
       });
-      return;
     }
 
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('category-thumb')).files[0]]) {
