@@ -13,7 +13,7 @@ export class TablepopoverPage {
   tables: Array<Table>;
   table: Table;
   pinMenu: boolean;
-  loader: Loading;
+  loading: Loading;
 
   constructor(public navParams: NavParams, public viewCtrl: ViewController,
     public storeProvider: StoreProvider, public events: Events, public userProvider: UserProvider,
@@ -26,15 +26,15 @@ export class TablepopoverPage {
   }
 
   deleteTable() {
-    this.loader = this.loadingCtrl.create({
+    this.loading = this.loadingCtrl.create({
       content: 'Eliminando mesa...',
       duration: 2000,
     });
-    this.loader.present();
+    this.loading.present();
     this.storeProvider.removeTable(this.table).then(res => {
       this.tables = this.storeProvider.getTables();
       this.viewCtrl.dismiss();
-      this.loader.dismiss();
+      this.loading.dismiss();
     })
 
   }

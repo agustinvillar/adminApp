@@ -26,7 +26,7 @@ export class PendingTablesPage {
   public pendingTables: Array<TableOpeningFamily>;
   pinMenu: boolean;
   allBadges: any;
-  loader: Loading;
+  loading: Loading;
 
   constructor(public navCtrl: NavController,
     public storeProvider: StoreProvider, public tableMovementsProvider: TableMovementsProvider,
@@ -40,10 +40,10 @@ export class PendingTablesPage {
       this.pinMenu = value;
     });
     this.store = this.storeProvider.getCurrent();
-    this.loader = this.loadingCtrl.create({
+    this.loading = this.loadingCtrl.create({
       content: 'cargando mesas...',
     });
-    this.loader.present();
+    this.loading.present();
     this.filterTheCorrectPendings();
 
   }
@@ -52,7 +52,7 @@ export class PendingTablesPage {
     let flag = false;
     let tableOpenings: Array<TableOpening> = new Array<TableOpening>();
     this.pendingTables = this.store.pendingFamilies;
-    this.loader.dismiss();
+    this.loading.dismiss();
   }
 
   async viewMovement(movement: TableOpeningFamily) {

@@ -19,12 +19,12 @@ export class ModalBookingPage {
   manualBooking: boolean;
   store: Store;
   percent: number;
-  loader: Loading;
-  
+  loading: Loading;
+
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public bookingProvider: BookingProvider, public storeProvider: StoreProvider,
-    public generalProvider: GeneralProvider,public loadingCtrl: LoadingController) {
+    public generalProvider: GeneralProvider, public loadingCtrl: LoadingController) {
     this.booking = navParams.get('booking');
     this.percent = navParams.get('percent');
     this.manualBooking = this.booking.manualBooking;
@@ -42,12 +42,33 @@ export class ModalBookingPage {
   confirmBooking() {
     this.dismiss();
     if (this.bookingTable != null) {
-    if(this.bookingTable <= 0){
+      if (this.bookingTable <= 0) {
+        Swal({
+          type: 'info',
+          title: 'Error',
+          html: 'Para poder aceptar la reserva se debe asignar una mesa correcta' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn3 = document.getElementById("btnGiveOptionsAccept");
+        btn3.addEventListener("click", (e: Event) => {
+          Swal.close();
+        });
+      }
+      else {
+        this.generalProvider.getServerIncremental().then(time => {
+          this.bookingProvider.confirmBooking(this.booking.id, this.bookingTable, time);
+          this.dismiss();
+        });
+      }
+    }
+    else {
       Swal({
         type: 'info',
         title: 'Error',
-        html: 'Para poder aceptar la reserva se debe asignar una mesa correcta' + 
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+        html: 'Para aceptar la reserva debe asignar una mesa' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
         showCancelButton: false,
         showConfirmButton: false,
       });
@@ -55,27 +76,6 @@ export class ModalBookingPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
-    }
-    else{
-      this.generalProvider.getServerIncremental().then(time => {
-        this.bookingProvider.confirmBooking(this.booking.id, this.bookingTable, time);
-        this.dismiss();
-      });
-    }
-  }
-  else{
-      Swal({
-        type: 'info',
-        title: 'Error',
-        html: 'Para aceptar la reserva debe asignar una mesa' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn3 = document.getElementById("btnGiveOptionsAccept");
-    btn3.addEventListener("click", (e: Event) => {
-      Swal.close();
-    });
     }
   }
 
@@ -105,33 +105,20 @@ export class ModalBookingPage {
       });
       let btn2 = document.getElementById("btnGiveOptionsCancel");
       btn2.addEventListener("click", (e: Event) => {
-      let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss');
-      let a = moment(this.booking.bookingDate,'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(this.booking.bookingHour, 'HH:mm:ss').format('HH:mm:ss');
-      let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
-      let dif = moment(ahour).diff(timenow, 'hours');
-      if(dif > 24){
-        this.loader = this.loadingCtrl.create({
+        this.loading = this.loadingCtrl.create({
           content: 'Cancelando reserva...',
         });
-        this.loader.present();
-        this.storeProvider.cancelBookingTransaction(date,booking.guestQuantity).then( res=> {
+        this.loading.present();
+        this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity).then(res => {
           booking.bookingState = status;
-          this.bookingProvider.cancelBooking(booking,{reason:'El restaurante la canceló manualmente'}).then( res=>{
-            this.loader.dismiss();
+          this.bookingProvider.cancelBooking(booking, { reason: 'El restaurante la canceló manualmente' }).then(res => {
+            this.loading.dismiss();
             this.viewCtrl.dismiss();
           });
-        }, err=>{
-          this.loader.dismiss();
+        }, err => {
+          this.loading.dismiss();
         })
         Swal.close();
-      }
-      else{
-        Swal({
-          title: 'No puede cancelar una reserva que se encuentre a menos de 24 horas de la misma',
-          type: 'error',
-          showCloseButton: true,
-        });
-      }
       });
     });
   }
@@ -144,29 +131,13 @@ export class ModalBookingPage {
 
   // cancel order
   cancel() {
-      let date = moment(this.booking.bookingDate);
-      let day = date.date();
-      let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss');
-      let a = moment(this.booking.bookingDate,'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(this.booking.bookingHour, 'HH:mm:ss').format('HH:mm:ss');
-      let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
-      let dif = moment(ahour).diff(timenow, 'hours');
-      let month = date.month() + 1;
-      if(this.booking.bookingState == "aceptada"){
-        if(dif > 24){
-          this.cancelBooking(this.booking);
-          Swal.close();  
-        }
-        else{
-          Swal({
-            title: 'No puede cancelar una reserva que se encuentre a menos de 24 horas de la misma',
-            type: 'error',
-            showCloseButton: true,
-          });
-        }
-      }
-      else{
-        this.cancelBooking(this.booking);
-        Swal.close();  
-      }
+    if (this.booking.bookingState == Enums.bookingStatus.Aceptada) {
+      this.cancelBooking(this.booking);
+      Swal.close();
     }
+    else {
+      this.cancelBooking(this.booking);
+      Swal.close();
+    }
+  }
 }
