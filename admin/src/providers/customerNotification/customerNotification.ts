@@ -19,16 +19,21 @@ export class CustomerNotificationProvider {
       'notificationUser', ref => ref.where('userId', '==', userId)
     ).valueChanges();
   }
-
+  
   notifyCustomerOrder(userId: string, status: Enums.orderStatus, cancelMotive?: string) {
+
     let extraMsg = "";
     let msg: string;
+    let estimated = '';
+    if(estimatedTime){
+      estimated = ('Tiempo Estimado: ' + estimatedTime).fontsize(3);
+    }
     if(cancelMotive){
       extraMsg = cancelMotive.fontsize(3);
     }
     switch (status) {
       case Enums.orderStatus.Aceptado: {
-        msg= '¡Tu pedido ha sido aceptado!';
+        msg= '¡Tu pedido ha sido aceptado!' + estimated;
         break;
       }
       case Enums.orderStatus.Cancelado: {
