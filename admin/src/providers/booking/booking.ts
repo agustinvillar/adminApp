@@ -178,6 +178,7 @@ export class BookingProvider {
           store.tables[tableNumChange - 1].isBusy = true;
           store.tables[tableNumChange - 1].hasMovement = true;
           store.tables[tableNumChange - 1].hasWaiter = store.tables[tableNumOriginal - 1].hasWaiter;
+          store.tables[tableNumChange - 1].mailWaiter = store.tables[tableNumOriginal - 1].mailWaiter;
           store.tables[tableNumOriginal - 1].isBusy = false;
           store.tables[tableNumOriginal - 1].hasMovement = false;
           store.tables[tableNumOriginal - 1].hasWaiter = false;

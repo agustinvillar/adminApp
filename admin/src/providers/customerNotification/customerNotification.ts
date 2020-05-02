@@ -21,7 +21,6 @@ export class CustomerNotificationProvider {
   }
 
   notifyCustomerOrder(userId: string, status: Enums.orderStatus, cancelMotive?: string) {
-    if ( status === Enums.orderStatus.Pendiente ) { return; }
     let extraMsg = "";
     let msg: string;
     if(cancelMotive){

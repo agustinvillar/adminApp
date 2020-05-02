@@ -239,40 +239,21 @@
               <ion-input [disabled]="!isSuper" type="text" formControlName="speciality"></ion-input>
             </ion-item>
             <ion-item>
-              <ion-label style="color:rgb(0, 0, 0);" floating>Público Objetivo</ion-label>
-              <ion-select formControlName="publicInPlace" multiple="false" okText="Ok" cancelText="Cancelar">
-                <ion-option>+15</ion-option>
-                <ion-option>+20</ion-option>
-                <ion-option>+30</ion-option>
-                <ion-option>+40</ion-option>
-                <ion-option>+50</ion-option>
+              <ion-label floating>Público Objetivo</ion-label>
+              <ion-select [disabled]="!isSuper" formControlName="publicInPlace" [(ngModel)]="restaurant.publicInPlace" multiple="false" okText="Ok" cancelText="Cancelar">
+                <ion-option *ngFor="let public of publicInPlace"> {{ public }} </ion-option>
               </ion-select>
             </ion-item>
             <ion-item>
-              <ion-label style="color:rgb(0, 0, 0);" floating>Ambiente</ion-label>
-              <ion-select formControlName="moodInPlace" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
-                <ion-option>Familiar</ion-option>
-                <ion-option>Ejecutivo</ion-option>
-                <ion-option>After Office</ion-option>
-                <ion-option>Almuerzos</ion-option>
-                <ion-option>Take Away</ion-option>
-                <ion-option>Nocturno Distendido</ion-option>
-                <ion-option>Nocturno Discoteca</ion-option>
-                <ion-option>Parejas</ion-option>
-                <ion-option>Encuentros</ion-option>
+              <ion-label floating>Ambiente</ion-label>
+              <ion-select [disabled]="!isSuper" formControlName="moodInPlace" [(ngModel)]="restaurant.moodInPlace" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
+                <ion-option *ngFor="let mood of moodInPlace"> {{ mood }} </ion-option>
               </ion-select>
             </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" floating>Servicios Brindados</ion-label>
-              <ion-select formControlName="services" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
-                <ion-option>Wi-Fi</ion-option>
-                <ion-option>Baño Embarazadas</ion-option>
-                <ion-option>Baño Discapacitados</ion-option>
-                <ion-option>Entrada Discapacitados</ion-option>
-                <ion-option>Segundo Piso</ion-option>
-                <ion-option>Terraza</ion-option>
-                <ion-option>Aire Libre</ion-option>
-                <ion-option>Parking</ion-option>
+              <ion-select formControlName="services" [(ngModel)]="restaurant.services" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
+                <ion-option *ngFor="let serv of servicesProvided"> {{ serv }} </ion-option>
               </ion-select>
             </ion-item>
           </ion-card-content>
@@ -314,8 +295,8 @@
             <ion-card-header>
               <ion-card-title>
                 <ion-icon name="ios-calendar" color="primary" style="font-size: 30px;"></ion-icon>
-                Reservas  <ion-icon *ngIf="!settingsForm.controls.disableBookings.value" style="color:rgb(76, 97, 97);" name="information-circle"></ion-icon>
-                          <ion-icon *ngIf="settingsForm.controls.disableBookings.value" (click)="informationBtn('Reservas', 'Por defecto el sistema permitirá a los usuarios efectuar reservas para los horarios y días especificados previamente en la sección Horarios. También usará los cupos genéricos especificados en esta sección. Si desea configurar un horario o cupos diferentes para días dados de la semana, por favor especifiquelo usando el boton de ajustar horarios. Tenga en cuenta que los días de apertura están determinados por la sección de horarios y no se puede aceptar reservas en un día marcado como cerrado.')" 
+                Reservas  <ion-icon *ngIf="settingsForm.controls.disableBookings.value" style="color:rgb(76, 97, 97);" name="information-circle"></ion-icon>
+                          <ion-icon *ngIf="!settingsForm.controls.disableBookings.value" (click)="informationBtn('Reservas', 'Por defecto el sistema permitirá a los usuarios efectuar reservas para los horarios y días especificados previamente en la sección Horarios. También usará los cupos genéricos especificados en esta sección. Si desea configurar un horario o cupos diferentes para días dados de la semana, por favor especifiquelo usando el boton de ajustar horarios. Tenga en cuenta que los días de apertura están determinados por la sección de horarios y no se puede aceptar reservas en un día marcado como cerrado.')" 
                           color="black" name="information-circle"></ion-icon>
               </ion-card-title>
             </ion-card-header>

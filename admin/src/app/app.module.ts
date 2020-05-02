@@ -114,6 +114,7 @@ import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
 import { CategoryPopOverPage } from '../pages/category-pop-over/category-pop-over';
 import { ItemPopOverPage } from '../pages/item-pop-over/item-pop-over';
 import { ModalPaymentsinfoPage } from '../pages/modal-paymentsinfo/modal-paymentsinfo';
+import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
 
 
 /* export const firebaseConfig = {
@@ -185,6 +186,7 @@ export const firebaseConfig = {
     CategoryPopOverPage,
     ItemPopOverPage,
     ModalPaymentsinfoPage,
+    ConnectionLostPage 
     /* import pages */
   ],
   imports: [
@@ -269,6 +271,7 @@ export const firebaseConfig = {
     CategoryPopOverPage,
     ItemPopOverPage,
     ModalPaymentsinfoPage,
+    ConnectionLostPage 
     /* import pages */
   ],
   providers: [
