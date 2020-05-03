@@ -55,3 +55,8 @@ export enum typeOfRestaurant {
   allButBook = 'allButBook',
   onlyTo = 'onlyTo',
 }
+
+export enum extraTab{
+  Table = 'Mesa',
+  TakeAway = 'TakeAway'
+}
