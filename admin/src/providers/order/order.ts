@@ -74,7 +74,11 @@ export class OrderProvider {
       try {
         let res = this.textByStatus(order, status);
         this.pushProvider.sendPush(res.title, res.text, userId);
-        this.customerNotificationProvider.notifyCustomerOrder(userId, status);
+        let estimated = '';
+        if(order.estimatedTimeTA){
+          estimated = order.estimatedTimeTA;
+        }
+        this.customerNotificationProvider.notifyCustomerOrder(userId, status, '', estimated);
       } catch (error) {
         if(error){
           this.generalProvider.getServerIncremental().then(time => {
@@ -96,6 +100,7 @@ export class OrderProvider {
       }
     });
   }
+
 
   updateStatusCancel(order: Order, status: Enums.orderStatus, incremental, userId: string, cancelMotive: string, cancelSource: Enums.cancelSource) {
     return this.afs.doc<Order>('orders/' + order.id).update({
@@ -127,6 +132,13 @@ export class OrderProvider {
           });
         }
       }
+    });
+  }
+
+  updateEstimatedTime(order: Order, time: string, incremental){
+    return this.afs.doc<Order>('orders/' + order.id).update({
+      estimatedTimeTA: time,
+      updatedAt: incremental
     });
   }
 

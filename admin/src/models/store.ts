@@ -2,7 +2,7 @@
 import { Table } from "./table";
 import { Extra } from "./extra";
 import { CategoryStore } from "./categoryStore";
-import { StoreFeedback } from "./StoreFeedback";
+import { StoreFeedback } from "./storeFeedback";
 import { CustomDate } from "./customDate";
 import { TableOpeningFamily } from "./tableOpeningFamily";
 import { Promotions } from "./promotions";

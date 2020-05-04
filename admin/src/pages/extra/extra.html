@@ -41,7 +41,7 @@
               <ion-grid item-content style="padding: 0px" style="text-align:left;" *ngFor="let extra of filteredExtrasToShow, let i = index">
                 <ion-row>
                   <ion-col style="max-width:6%;" item-left>
-                    <ion-checkbox [(ngModel)]="extra.checked"></ion-checkbox>
+                    <ion-checkbox [disabled]="!user.isSuperUser" [(ngModel)]="extra.checked"></ion-checkbox>
                   </ion-col>
                   <ion-col item-left class="extraName">{{extra.name}}</ion-col>
                   <ion-col item-left>
