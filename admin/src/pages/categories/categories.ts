@@ -55,9 +55,10 @@ export class CategoriesPage {
           cat.itemCount = count;
           cat.itemActiveCount = activeItems.length;
           if (cat.itemCount == 0) {
-            storeProvider.removeCategory(cat);
-            this.categoryStore = storeProvider.getCategories();
-            storeProvider.setStoreEditing(false);
+            storeProvider.removeCategory(cat).then(res=>{
+              this.categoryStore = storeProvider.getCategories();
+              storeProvider.setStoreEditing(false);
+            });
           }
         });
       }

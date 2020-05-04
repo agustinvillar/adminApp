@@ -141,7 +141,7 @@ export class ItemDetailPage {
     });
   }
 
-  subscribeIfNecesary(categoryId){
+  subscribeIfNecesary(categoryId) {
     this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res => {
       let categories = this.storeProvider.getCategories();
       let exists = categories.filter(cat => {
@@ -359,7 +359,7 @@ export class ItemDetailPage {
     this.setCategoryValues();
     this.setCategoryToItem();
     this.storeProvider.addItem(this.categoryStore, this.item).then(() => {
-      this.categoryProvider.getCategoryById(this.categoryStore.categoryId).then(cat =>{
+      this.categoryProvider.getCategoryById(this.categoryStore.categoryId).then(cat => {
         let cate: any = cat;
         this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId, cate, this.categoryStore.storeId);
       });
@@ -505,8 +505,9 @@ export class ItemDetailPage {
         });
         category.itemCount = items.length;
         category.itemActiveCount = activeItems.length;
-        this.storeProvider.updateCategoryStore(store.id, category);
-        this.storeProvider.setStoreEditing(false);
+        this.storeProvider.updateCategoryStore(store.id, category).then(res => {
+          this.storeProvider.setStoreEditing(false);
+        });
       });
     })
   }
@@ -516,8 +517,8 @@ export class ItemDetailPage {
   }
 
   ionViewWillLeave() {
-    if(this.subjectSubscription){
-      this.subjectSubscription  .unsubscribe();
+    if (this.subjectSubscription) {
+      this.subjectSubscription.unsubscribe();
     }
   }
 }
