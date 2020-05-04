@@ -239,40 +239,21 @@
               <ion-input [disabled]="!isSuper" type="text" formControlName="speciality"></ion-input>
             </ion-item>
             <ion-item>
-              <ion-label style="color:rgb(0, 0, 0);" floating>Público Objetivo</ion-label>
-              <ion-select formControlName="publicInPlace" multiple="false" okText="Ok" cancelText="Cancelar">
-                <ion-option>+15</ion-option>
-                <ion-option>+20</ion-option>
-                <ion-option>+30</ion-option>
-                <ion-option>+40</ion-option>
-                <ion-option>+50</ion-option>
+              <ion-label floating>Público Objetivo</ion-label>
+              <ion-select [disabled]="!isSuper" formControlName="publicInPlace" [(ngModel)]="restaurant.publicInPlace" multiple="false" okText="Ok" cancelText="Cancelar">
+                <ion-option *ngFor="let public of publicInPlace"> {{ public }} </ion-option>
               </ion-select>
             </ion-item>
             <ion-item>
-              <ion-label style="color:rgb(0, 0, 0);" floating>Ambiente</ion-label>
-              <ion-select formControlName="moodInPlace" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
-                <ion-option>Familiar</ion-option>
-                <ion-option>Ejecutivo</ion-option>
-                <ion-option>After Office</ion-option>
-                <ion-option>Almuerzos</ion-option>
-                <ion-option>Take Away</ion-option>
-                <ion-option>Nocturno Distendido</ion-option>
-                <ion-option>Nocturno Discoteca</ion-option>
-                <ion-option>Parejas</ion-option>
-                <ion-option>Encuentros</ion-option>
+              <ion-label floating>Ambiente</ion-label>
+              <ion-select [disabled]="!isSuper" formControlName="moodInPlace" [(ngModel)]="restaurant.moodInPlace" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
+                <ion-option *ngFor="let mood of moodInPlace"> {{ mood }} </ion-option>
               </ion-select>
             </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" floating>Servicios Brindados</ion-label>
-              <ion-select formControlName="services" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
-                <ion-option>Wi-Fi</ion-option>
-                <ion-option>Baño Embarazadas</ion-option>
-                <ion-option>Baño Discapacitados</ion-option>
-                <ion-option>Entrada Discapacitados</ion-option>
-                <ion-option>Segundo Piso</ion-option>
-                <ion-option>Terraza</ion-option>
-                <ion-option>Aire Libre</ion-option>
-                <ion-option>Parking</ion-option>
+              <ion-select formControlName="services" [(ngModel)]="restaurant.services" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
+                <ion-option *ngFor="let serv of servicesProvided"> {{ serv }} </ion-option>
               </ion-select>
             </ion-item>
           </ion-card-content>
