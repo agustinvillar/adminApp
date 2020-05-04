@@ -90,7 +90,7 @@ export class BookingProvider {
   updateStayConfirmed(bookingId: string) {
     return this.afs.doc<Bookings>('bookings/' + bookingId).update({
       bookingState:Enums.bookingStatus.asistida,
-      stayConfirmedByStore:true
+      stayConfirmed:true
     });
   }
 
