@@ -79,6 +79,31 @@ export class ModalBookingPage {
     }
   }
 
+  confirmStay(){
+    try{
+      this.bookingProvider.updateStayConfirmed(this.booking.id);
+      Swal({
+        type: 'success',
+        title: 'Exito!',
+        html: 'Asistencia Confirmada!',
+        showConfirmButton: false,
+        showCancelButton: false,
+        timer: 2000
+      });
+      this.viewCtrl.dismiss();
+    }
+    catch(err){
+      Swal({
+        type: 'error',
+        title: 'Error',
+        html: 'Ha ocurrido un error al confirmar la asistencia',
+        showConfirmButton: false,
+        showCancelButton: false,
+        timer: 2000
+      })
+    }
+  }
+
   cancelBooking(booking) {
     this.generalProvider.getServerTime().then(time => {
       let date = moment(booking.bookingDate);

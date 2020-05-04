@@ -86,6 +86,14 @@ export class BookingProvider {
   }
 
 
+
+  updateStayConfirmed(bookingId: string) {
+    return this.afs.doc<Bookings>('bookings/' + bookingId).update({
+      bookingState:Enums.bookingStatus.asistida,
+      stayConfirmedByStore:true
+    });
+  }
+
   addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval, name, phone, mail) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let orders = [];
