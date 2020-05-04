@@ -20,7 +20,7 @@ export class CustomerNotificationProvider {
     ).valueChanges();
   }
   
-  notifyCustomerOrder(userId: string, status: Enums.orderStatus, cancelMotive?: string) {
+  notifyCustomerOrder(userId: string, status: Enums.orderStatus, cancelMotive?: string, estimatedTime?) {
 
     let extraMsg = "";
     let msg: string;
