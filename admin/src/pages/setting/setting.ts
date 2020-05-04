@@ -39,7 +39,6 @@ export class SettingPage {
   restaurant: Store;
   prevResto: Store;
   isSuper: boolean;
-  notificationChange: boolean;
   settingsForm: FormGroup;
   currentClosedDays: string[];
   formerClosedDaysArray: number[];
@@ -139,13 +138,12 @@ export class SettingPage {
     if (this.restaurant.allowPrinting == false) {
       this.restaurant.printHostNumber = 0;
     }
-    if (!this.restaurant.allowNotifications) {
-      this.restaurant.allowNotifications = false;
-    }
+    // if (!this.restaurant.allowNotifications) {
+    //   this.restaurant.allowNotifications = false;
+    // }
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
       this.restaurant.stay = this.settingProvider.getConstantDefaultStay();
     }
-    this.notificationChange = this.restaurant.allowNotifications;
     this.settingsForm = formBuilder.group({
       city: new FormControl(this.restaurant.city, Validators.compose([Validators.required, this.cityValidator()])),
       name: new FormControl(this.restaurant.name, Validators.compose([Validators.required, this.emptyValidator()])),
@@ -170,7 +168,7 @@ export class SettingPage {
       isDiabetic: new FormControl(this.restaurant.isDiabetic),
       isHyperTense: new FormControl(this.restaurant.isHyperTense),
       publicInPlace: new FormControl(this.publicInPlace, Validators.compose([Validators.required])),
-      allowNotifications: new FormControl(this.restaurant.allowNotifications),
+      // allowNotifications: new FormControl(this.restaurant.allowNotifications),
       disableBookings: new FormControl(this.restaurant.disableBookings),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
       isClosed: new FormControl(this.restaurant.availability),
@@ -341,7 +339,7 @@ export class SettingPage {
       this.restaurant.isHyperTense = controls.isHyperTense.value;
       this.restaurant.neighborhood = controls.neighborhood.value;
       this.restaurant.publicInPlace = controls.publicInPlace.value;
-      this.restaurant.allowNotifications = controls.allowNotifications.value;
+      // this.restaurant.allowNotifications = controls.allowNotifications.value;
       this.restaurant.allowPrinting = controls.allowPrinting.value;
       this.restaurant.availability = controls.isClosed.value;
       this.restaurant.services = controls.services.value;
@@ -493,10 +491,7 @@ export class SettingPage {
           this.storeProvider.setStoreEditing(this.restaurant.id, false);
           Swal.close();
         });
-        
-        if (this.notificationChange != this.restaurant.allowNotifications) {
-          this.events.publish('notiAllowChange');
-        }
+      
         if (this.settingsForm.valid) {
           let loading = this.loadingCtrl.create({
             content: 'Actualizando restaurante, por favor no cierre esta ventana ...'
