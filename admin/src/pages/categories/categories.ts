@@ -57,6 +57,7 @@ export class CategoriesPage {
           if (cat.itemCount == 0) {
             storeProvider.removeCategory(cat);
             this.categoryStore = storeProvider.getCategories();
+            storeProvider.setStoreEditing(false);
           }
         });
       }
@@ -88,6 +89,7 @@ export class CategoriesPage {
               this.categoryProvider.getCategoryById(category.categoryId).then(cat =>{
                 let cate: any = cat;
                 this.categoryProvider.deleteStoreInCategory(category.categoryId, category.storeId, cate);
+                this.storeProvider.setStoreEditing(false);
               })
               this.categoryStore = this.storeProvider.getCategories();
             });

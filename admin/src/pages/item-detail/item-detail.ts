@@ -506,6 +506,7 @@ export class ItemDetailPage {
         category.itemCount = items.length;
         category.itemActiveCount = activeItems.length;
         this.storeProvider.updateCategoryStore(store.id, category);
+        this.storeProvider.setStoreEditing(false);
       });
     })
   }

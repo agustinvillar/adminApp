@@ -223,6 +223,7 @@ export class StoreProvider {
         return;
       }
     });
+    this.setStoreEditing(false);
     return this.updateCategoryStore(this.getCurrent().id, category);
   }
 
@@ -391,6 +392,7 @@ export class StoreProvider {
           });
           store.categoryStore.push(category);
           t.update(documentReference.ref, {
+            isEditing:true,
             categoryStore: store.categoryStore,
           });
         });
@@ -409,6 +411,7 @@ export class StoreProvider {
             return category.categoryId != cat.categoryId;
           });
           t.update(documentReference.ref, {
+            isEditing:true,
             categoryStore: store.categoryStore,
           });
         });
@@ -850,9 +853,9 @@ export class StoreProvider {
     return true;
   }
 
-  setStoreEditing(storeId: string, editing: boolean) {
+  setStoreEditing(editing: boolean) {
     return this.generalProvider.getServerIncremental().then(time => {
-      return this.afs.doc('stores/' + storeId).update({
+      return this.afs.doc('stores/' + this.currentStore.id).update({
         isEditing: editing,
         updatedAt: time,
       });

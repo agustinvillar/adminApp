@@ -463,7 +463,7 @@ export class SettingPage {
                 this.storeProvider.update(this.restaurant).then(res => {
                   this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
                   this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(finished => {
-                    this.storeProvider.setStoreEditing(this.restaurant.id, false);
+                    this.storeProvider.setStoreEditing(false);
                     loading.dismiss();
                     Swal({
                       title: 'Cambios Guardados!',
@@ -490,7 +490,7 @@ export class SettingPage {
       });
     } else {
         this.storeProvider.update(this.restaurant).then(res => {
-          this.storeProvider.setStoreEditing(this.restaurant.id, false);
+          this.storeProvider.setStoreEditing(false);
           Swal.close();
         });
         
@@ -514,7 +514,7 @@ export class SettingPage {
               showCancelButton: false,
               showConfirmButton: false,
             })
-            this.storeProvider.setStoreEditing(this.restaurant.id, false);
+            this.storeProvider.setStoreEditing(false);
           })
         }
     }
@@ -556,7 +556,7 @@ export class SettingPage {
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
         this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'El restuarante cambio sus horarios' }).then(finished => {
           loading.dismiss();
-          this.storeProvider.setStoreEditing(this.restaurant.id, false);
+          this.storeProvider.setStoreEditing(false);
           Swal({
             title: 'Cambios Guardados!',
             type: 'success',
