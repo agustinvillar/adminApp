@@ -46,7 +46,6 @@ import { CustomCategoryProvider } from '../providers/customCategory/customCatego
 import { TableProvider } from '../providers/table/table';
 import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
 import { BookingProvider } from '../providers/booking/booking';
-import { NotificationProvider } from '../providers/notification/notification';
 import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
 import { OrderProvider } from '../providers/order/order';
 import { ReportProvider } from '../providers/report/report';
@@ -288,7 +287,6 @@ export const firebaseConfig = {
     CustomCategoryProvider,
     TableProvider,
     TableMovementsProvider,
-    NotificationProvider,
     BookingProvider,
     OrderProvider,
     ReportProvider,

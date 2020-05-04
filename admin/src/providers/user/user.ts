@@ -10,7 +10,6 @@ import { AUTH_ERROR_NO_PERMISSION, DEFAULT_AVATAR, API_URL } from "../constants"
 import { ItemProvider } from "../item/item";
 import { OrderProvider } from "../order/order";
 import { BookingProvider } from "../booking/booking";
-import { NotificationProvider } from "../notification/notification";
 import { ReportProvider } from "../report/report";
 import { CategoryProvider } from "../category/category";
 import { NewCategoryProvider } from "../newCategory/newCategory";
@@ -59,7 +58,7 @@ export class UserProvider {
   constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, 
     public storeProvider: StoreProvider, public generalProvider:GeneralProvider,
     public itemProvider: ItemProvider, public orderProvider: OrderProvider,
-    public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
+    public reportProvider: ReportProvider,
     public categoryProvider: CategoryProvider, public tableProvider: TableProvider,
     public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
@@ -221,7 +220,6 @@ export class UserProvider {
           this.itemProvider.init(user.storeId);
           this.bookingProvider.init(user.storeId);
           this.orderProvider.init(user.storeId);
-          this.notiProvider.init(user.storeId);
           this.notificationBadgesProvider.init(user.storeId);
           this.reportProvider.init(user.storeId);
           this.storeProvider.init(user.storeId, user.isSuperUser);
@@ -249,7 +247,6 @@ export class UserProvider {
     this.itemProvider.init(storeId.id);
     this.bookingProvider.init(storeId.id);
     this.orderProvider.init(storeId.id);
-    this.notiProvider.init(storeId.id);
     this.reportProvider.init(storeId.id);
     this.notificationBadgesProvider.init(storeId.id);
     this.categoryProvider.init(storeId.id);

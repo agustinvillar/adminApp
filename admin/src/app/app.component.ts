@@ -9,7 +9,6 @@ import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION } from "../prov
 // import providers
 import { AngularFireAuth } from "angularfire2/auth/auth";
 
-import { NotificationProvider } from "../providers/notification/notification";
 import { UserProvider } from "../providers/user/user";
 import { StoreProvider } from "../providers/store/store";
 import { OrderProvider } from "../providers/order/order";
@@ -184,11 +183,10 @@ export class MyApp {
 
   constructor(platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public events: Events,
     public afAuth: AngularFireAuth, public userProvider: UserProvider,
-    public notificationProvider: NotificationProvider, public storeProvider: StoreProvider,
-    public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider,
-    public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
-    public settingsProvider: SettingProvider, public toastCtrl: ToastController,
-    public menu: MenuController, public batchesProvider: BatchesProvider,
+    public storeProvider: StoreProvider, public orderProvider: OrderProvider, 
+    public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider, 
+    public bookingProvider: BookingProvider, public settingsProvider: SettingProvider, 
+    public toastCtrl: ToastController, public menu: MenuController, public batchesProvider: BatchesProvider,
     public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
     public generalProvider: GeneralProvider, private app: App
   ) {
@@ -229,9 +227,6 @@ export class MyApp {
           //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
           this.userLoginSubscribeNotificationsAndBadges();
         });
-        events.subscribe('notiAllowChange', () => {
-          this.checkIfUserAllowsNotifications();
-        })
 
         // listen for auth change
         userProvider.authenticated.subscribe(user => {
@@ -313,7 +308,6 @@ export class MyApp {
                 });
                 let btn3 = document.getElementById("btnGiveOptionsAccept");
                 btn3.addEventListener("click", (e: Event) => {
-                  this.subNoti();
                   this.nav.setRoot(SettingPage);
                   this.userProvider.setNotFirstLogin(user);
                   Swal.close();
@@ -324,7 +318,6 @@ export class MyApp {
             }
             //subscribes normal user to notifications and initializes badges
           } else if (user === false) {
-            this.unSubNoti();
             this.nav.setRoot(LoginPage);
           }
         });
@@ -437,16 +430,6 @@ export class MyApp {
     })
   }
 
-  checkIfUserAllowsNotifications() {
-    this.storeProvider.get(this.user.storeId).take(1).subscribe(resto => {
-      this.resto = resto;
-      if (this.resto.allowNotifications) {
-        this.subNoti();
-      } else {
-        this.unSubNoti();
-      }
-    });
-  }
   toggleGroup(group) {
     if (this.isGroupShown(group)) {
       this.shownGroup = null;
@@ -476,65 +459,6 @@ export class MyApp {
     }
   }
 
-  // subscribe for notifications
-  subNoti() {
-    let isShowing = false;
-    let notiCount = 0;
-    let alert;
-    // subscribe to notifications
-    this.notiSubcriber = this.notificationProvider.all().subscribe(records => {
-      // Only listen for new notifcation
-
-      if (records.length > notiCount && !isShowing) {
-        isShowing = true;
-        // show the notifications
-        let timerCountDown = this.timerCount;
-        let countdown = setInterval(function() {
-          if (timerCountDown > 0) {
-            timerCountDown--;
-          } else {
-            clearInterval(countdown);
-            alert.dismiss();
-            isShowing = false;
-          }
-        }, 1000);
-        alert = Swal({
-          type: 'info',
-          title: 'Nueva Orden!',
-          html: 'Hay ordenes que han sido creadas' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Ver Orden' + '</button>' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen">' + 'Cerrar' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
-          allowOutsideClick: false,
-          allowEnterKey: false,
-          allowEscapeKey: false
-        });
-        let btn = document.getElementById("btnGiveOptionsAccept");
-        btn.addEventListener("click", (e: Event) => {
-          this.nav.setRoot(OrderPage)
-          this.notificationProvider.removeAll(records);
-          clearInterval(countdown);
-          isShowing = false;
-          Swal.close();
-        });
-        let btn2 = document.getElementById("btnGiveOptionsCancel");
-        btn2.addEventListener("click", (e: Event) => {
-          this.notificationProvider.removeAll(records);
-          clearInterval(countdown);
-          isShowing = false;
-        });
-      }
-
-      notiCount = records.length;
-    });
-  }
-
-  unSubNoti() {
-    if (this.notiSubcriber) {
-      this.notiSubcriber.unsubscribe();
-    }
-  }
 
   openPage(page) {
     // Reset the content nav to have just this page
