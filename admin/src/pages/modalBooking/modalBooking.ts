@@ -84,7 +84,7 @@ export class ModalBookingPage {
       Swal({
         type: 'question',
         title: "Confirmar asistencia",
-        html: "Esta seguro de que desea confirmar la asistencia a esta reserva?" +
+        html: "¿Está seguro de que desea confirmar la asistencia a ésta reserva?" +
           '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
           '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
         showCancelButton: false,
@@ -130,7 +130,7 @@ export class ModalBookingPage {
         potentialDebt += (150 * (booking.guestQuantity - 2));
       }
       let title = 'Cancelar Reserva';
-      let body = 'Seguro que desea cancelar la reserva?' +
+      let body = '¿Seguro que desea cancelar la reserva?' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar reserva' + '</button>' +
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'No cancelar' + '</button><br></div>';
       Swal({
