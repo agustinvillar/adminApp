@@ -20,7 +20,7 @@
     <ion-list class="list-form list-no-border">
       <ion-item >
         <ion-label>Seleccione Restaurante a Administrar</ion-label>
-        <ionic-selectable item-content [(ngModel)]="storeSelected" modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true" confirmButtonText="OK" [items]="storeList" itemValueField="id" itemTextField="name" groupValueField="store.id" groupTextField="store.name" [canSearch]="true" (onChange)="restoChange($event)">
+        <ionic-selectable item-content [(ngModel)]="storeSelected" modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true" confirmButtonText="OK" [items]="storeList" [searchFailText]="emptyRestoListText" itemValueField="id" itemTextField="name" groupValueField="store.id" groupTextField="store.name" [canSearch]="true" (onChange)="restoChange($event)">
             <ng-template ionicSelectableGroupTemplate let-group="group">
                 {{group.text}}
               </ng-template>

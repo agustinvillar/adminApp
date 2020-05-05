@@ -108,6 +108,7 @@ export class PromotionsdetailPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
+      return;
     }
 
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('promotion-thumb')).files[0]]) {
@@ -224,6 +225,7 @@ export class PromotionsdetailPage {
       weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
       weekStart: 1,
       to: new Date(this.nextMonth),
+      pickMode: 'range',
       defaultDate: null,
       daysConfig: this._daysConfig,
       title: "Elige el día",

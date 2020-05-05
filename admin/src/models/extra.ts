@@ -1,10 +1,12 @@
+import * as Enums from '../app/enums';
+
 export class Extra{
   custom?: boolean;
   checked: boolean;
   id?: string;
   name: string;
   price: number;
-  type?: 'Mesa' | 'TakeAway';
+  type?: Enums.extraTab;
 
   constructor() {
   }

@@ -37,6 +37,7 @@ export class ModalPaymentsinfoPage {
     this.generalProvider.getPaymentsList(paymentQty).then(ListOfPayments => {
       let paymentList = ListOfPayments as Array<Payment>
       this.payments = paymentList;
+      this.fereshListOfPayments();
     }).catch(ex => {
       console.log(ex);
     })
@@ -52,6 +53,8 @@ export class ModalPaymentsinfoPage {
       from:firstDayOfYear.toDate(),
       doneLabel: "Elegir",
       pickMode: 'range',
+      defaultScrollTo: new Date(),
+      to:new Date()
     };
     let myCalendar = this.modalCtrl.create(CalendarModal, {
       options: options

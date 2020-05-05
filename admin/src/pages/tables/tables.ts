@@ -22,7 +22,7 @@ export class TablesPage {
   pinMenu: boolean;
   allBadges: any;
   subjectSubscription:Subscription;
-  loader:Loading;
+  loading:Loading;
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public storeProvider: StoreProvider, public popoverCtrl: PopoverController,
@@ -69,13 +69,13 @@ export class TablesPage {
           text: 'Eliminar',
           role: 'destructive',
           handler: () => {
-            this.loader = this.loadingCtrl.create({
+            this.loading = this.loadingCtrl.create({
               content: 'Eliminando mesa...',
               duration: 2000,
             });
-            this.loader.present();
+            this.loading.present();
             this.storeProvider.removeTable(table).then(res=>{
-              this.loader.dismiss();
+              this.loading.dismiss();
             })
             this.tables = this.storeProvider.getTables();
           }
