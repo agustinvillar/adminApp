@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController, Loading, LoadingController } from 'ionic-angular';
+import { NavController, NavParams, ViewController, Loading, LoadingController, Events } from 'ionic-angular';
 import { Table } from '../../models/table';
 import { Store } from '../../models/store';
 import moment from 'moment';
@@ -15,12 +15,13 @@ import { TableOpening } from '../../models/tableOpening';
 import { OrderProvider } from '../../providers/order/order';
 import { orderStatus } from '../../app/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { ModalPage } from '../abstracts/modal';
 
 @Component({
   selector: 'page-modal-family-confirmation',
   templateUrl: 'modal-family-confirmation.html',
 })
-export class ModalFamilyConfirmationPage {
+export class ModalFamilyConfirmationPage extends ModalPage {
   table: Table;
   tableOpening: TableOpening;
   timeInTable = "01:25";
@@ -38,7 +39,8 @@ export class ModalFamilyConfirmationPage {
     private storeProvider: StoreProvider, private userProvider: UserProvider,
     public viewCtrl: ViewController, public tableMovementProvider: TableMovementsProvider,
     public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
-    public generalProvider: GeneralProvider, public loadingCtrl: LoadingController) {
+    public generalProvider: GeneralProvider, public loadingCtrl: LoadingController, public events: Events) {
+    super(viewCtrl, events)
     this.tableOpening = navParams.get('tableOpening');
     this.orderProvider.getOrdersForTable(this.tableOpening.id, this.tableOpening).then(res => {
       this.tableOpening = res;

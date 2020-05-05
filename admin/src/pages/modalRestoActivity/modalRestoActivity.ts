@@ -1,29 +1,24 @@
 import { Component, ViewChild } from '@angular/core';
-import { ViewController, NavParams, NavController, ToastController, Select, AlertController } from 'ionic-angular';
-import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
+import { ViewController, NavParams, Select, AlertController, Events } from 'ionic-angular';
 import * as moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Table } from '../../models/table';
 import { StoreProvider } from '../../providers/store/store';
-import { BookingProvider } from '../../providers/booking/booking';
 import { Store } from '../../models/store';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import Swal from 'sweetalert2'
 import { MoroseDebt } from '../../models/moroseDebt';
-import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingProvider } from '../../providers/setting/setting';
 import * as Enums from '../../app/enums';
 import { TableOpening } from '../../models/tableOpening';
-import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
-declare let swal: any;
+import { ModalPage } from '../abstracts/modal';
 
 @Component({
   selector: 'page-modalRestoActivity',
   templateUrl: 'modalRestoActivity.html',
 })
-export class ModalRestoActivityPage {
+export class ModalRestoActivityPage extends ModalPage {
   table: Table;
   tableOpeningFamily: TableOpeningFamily;
   timeInTable = "01:25";
@@ -40,7 +35,8 @@ export class ModalRestoActivityPage {
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider,
-    public settingsProvider: SettingProvider) {
+    public settingsProvider: SettingProvider, public events: Events) {
+    super(viewCtrl, events)
 
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
@@ -113,14 +109,14 @@ export class ModalRestoActivityPage {
       } else {
         Swal({
           title: "Error",
-          html:'Debe marcar al menos un usuario de la mesa como moroso',
+          html: 'Debe marcar al menos un usuario de la mesa como moroso',
           type: 'error',
           showConfirmButton: true,
         });
       }
       this.storeProvider.resolvePending(this.tableOpeningFamily);
       for (let mor of this.debts) {
-        this.userProvider.setAsMorosoeAndSetDebt(mor,this.store.name);
+        this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
       }
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -129,7 +125,7 @@ export class ModalRestoActivityPage {
     });
   }
 
-  calculateTotalToPay(overCharge, mov:TableOpening) {
+  calculateTotalToPay(overCharge, mov: TableOpening) {
     let ret = 0;
     for (let order of mov.orders) {
       if (order.status == Enums.orderStatus.Servido || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system)) {
