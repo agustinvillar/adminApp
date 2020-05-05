@@ -24,6 +24,7 @@ import { Order } from '../../models/order';
 import { Events } from 'ionic-angular';
 import { Neighbourhoods } from '../../models/neighbourhoods';
 import { Interval } from '../../models/interval';
+import { Extra } from '../../models/extra';
 
 /*
   Generated class for the StoreProvider provider.

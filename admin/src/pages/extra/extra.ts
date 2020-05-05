@@ -7,6 +7,7 @@ import { Store } from "../../models/store";
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
+import * as Enums from '../../app/enums';
 
  
 @Component({
@@ -25,7 +26,7 @@ export class ExtraPage {
   restaurant: Store;
   isChecked: boolean = false;
   pinMenu: boolean;
-  extraTab: 'Mesa' | 'TakeAway';
+  extraTab: Enums.extraTab;
   user: User;
 
   constructor(public extraProvider: ExtraProvider,
@@ -35,7 +36,7 @@ export class ExtraPage {
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });  
-    this.extraTab = 'Mesa';
+    this.extraTab = Enums.extraTab.Table;
     this.userProvider.getCurrent().subscribe(user =>{
       this.user = user;
     })
@@ -50,7 +51,7 @@ export class ExtraPage {
         extra.custom === true ? this.customExtras : this.storeExtras).push(extra)
       );  
       this.customExtras.forEach((customExtra) => (
-        customExtra.type === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).push(customExtra)
+        customExtra.type === Enums.extraTab.Table ? this.customExtrasTable : this.customExtrasTA).push(customExtra)
       );    
     }
 
@@ -109,25 +110,54 @@ export class ExtraPage {
 
   submit() {
     try {
-      this.customExtras = [...this.customExtrasTable, ...this.customExtrasTA];
+      this.customExtras = [...this.customExtrasTable.filter(e => !this.emptyExtra(e)), ...this.customExtrasTA.filter(e => !this.emptyExtra(e))];
       this.validate();
       this.saveChecked();
       this.restaurant.extras = [...this.storeExtras, ...this.customExtras];
       this.storeProvider.updateExtras(this.restaurant).then(() => {
         this.createAlertSucess();
       });
+      this.updateExtrasPage();
     } catch (error) {
       this.alert(error);
     }
   }
+  updateExtrasPage() {
+    if (this.restaurant.extras !== undefined) {
+      this.customExtrasTable = [];
+      this.customExtrasTA = [];
+      this.customExtras.forEach((customExtra) => (
+        customExtra.type === Enums.extraTab.Table ? this.customExtrasTable : this.customExtrasTA).push(customExtra)
+      );   
+    }
+  }
+
+  emptyExtra(extra: Extra) {
+    return extra.name == null && extra.price == null || (extra.name && extra.name.trim() == "" && extra.price == null);
+  }
 
   validate() {
     let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
+    if (invalidNames.length > 0)
+      throw 'No todos los extras tienen un nombre válido.';
+
+    let allExtrasOne = [...this.customExtras, ...this.extrasToShow];
+    let repeatedNames = allExtrasOne.filter(e => this.numberOfOcurrencesOfNameInList(e, allExtrasOne) > 1);
+    if (repeatedNames.length > 0)
+      throw 'No se puede ingresar más de un extra con el mismo nombre';
 
     let allExtras = [...this.extrasToShow.filter(e => { return e.checked }), ...this.customExtras];
     let invalidPrices = allExtras.filter(e => !this.validatePrice(e.price));
     if (invalidPrices.length > 0)
       throw invalidPrices.pop().name.toUpperCase() + ' no tiene un precio válido. Por favor ingrese un valor correcto.';
+  }
+
+  numberOfOcurrencesOfNameInList(extra: Extra, list: Extra[]): number {
+    let ret = 0;
+    list.forEach(e => {
+      if(e.name.trim() == extra.name.trim() && e.type == extra.type) ret++;
+    });
+    return ret;
   }
   validateName(name: string) {
     if (name === undefined) { return false }
@@ -151,7 +181,7 @@ export class ExtraPage {
       showConfirmButton: false
     });
     let btn = document.getElementById("btnGiveOptionsAccept");
-    btn.addEventListener("click", (e: Event) => {
+    btn.addEventListener("click", () => {
       Swal.close();
     });
   }
@@ -188,10 +218,10 @@ export class ExtraPage {
       price: undefined,
       type: this.extraTab
     };
-    (this.extraTab === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).push(option);
+    (this.extraTab == Enums.extraTab.Table ? this.customExtrasTable : this.customExtrasTA).push(option);
   }
   removeOption(index) {   
-    (this.extraTab === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).splice(index, 1);
+    (this.extraTab == Enums.extraTab.Table ? this.customExtrasTable : this.customExtrasTA).splice(index, 1);
   }
 
   openMenu() {
