@@ -99,6 +99,9 @@
 
   <!--buttons-->
   <button ion-button block color="preparando" *ngIf="booking.bookingState == 'creada'" (click)="confirmBooking()">ACEPTAR</button>
+  <button ion-button block color="aceptado" *ngIf="booking.bookingState == 'aceptada' && booking.stayConfirmed !== true"
+  (click)="confirmStay()">CONFIRMAR ASISTENCIA
+</button>
   <button ion-button block color="cancelado" *ngIf="booking.bookingState == 'creada' || booking.bookingState == 'aceptada'"
           (click)="cancel()">CANCELAR
   </button>
