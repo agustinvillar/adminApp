@@ -330,7 +330,7 @@ export class MyApp {
           }
         });
       }).catch(() => {
-        this.errorSwal('Error de conexión','Compruebe su conexión a internet y vuelva a cargar la página');
+        this.errorSwal('Error de conexión', 'Compruebe su conexión a internet y vuelva a cargar la página');
       })
     });
   }
@@ -365,7 +365,6 @@ export class MyApp {
       this.generalProvider.getServerTime().then(res => {
         if (!this.connected) {
           this.nav.setRoot(this.pageActivity.component);
-          // this.nav.push(this.pageBeforeConnectionLost.component, this.paramsBeforeConnectionLost.data);
           this.pinMenu(this.pinUpMenuState);
         }
         this.connected = true;
