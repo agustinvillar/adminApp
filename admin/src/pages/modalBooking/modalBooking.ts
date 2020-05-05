@@ -81,16 +81,32 @@ export class ModalBookingPage {
 
   confirmStay(){
     try{
-      this.bookingProvider.updateStayConfirmed(this.booking.id);
       Swal({
-        type: 'success',
-        title: 'Exito!',
-        html: 'Asistencia Confirmada!',
-        showConfirmButton: false,
+        type: 'question',
+        title: "Confirmar asistencia",
+        html: "Esta seguro de que desea confirmar la asistencia a esta reserva?" +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
         showCancelButton: false,
-        timer: 2000
+        showConfirmButton: false,
       });
-      this.viewCtrl.dismiss();
+      let btn = document.getElementById("btnGiveOptionsAccept");
+      btn.addEventListener("click", (e: Event) => {
+        this.bookingProvider.updateStayConfirmed(this.booking.id);
+        Swal({
+          type: 'success',
+          title: 'Éxito!',
+          html: 'Asistencia confirmada!',
+          showConfirmButton: false,
+          showCancelButton: false,
+          timer: 2000
+        });
+        this.viewCtrl.dismiss();
+      });
+      let btn2 = document.getElementById("btnGiveOptionsCancel");
+      btn2.addEventListener("click", (e: Event) =>{
+        Swal.close();
+      })
     }
     catch(err){
       Swal({
