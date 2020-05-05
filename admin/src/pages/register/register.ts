@@ -16,12 +16,13 @@ import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ErrorLog } from '../../models/errorlog';
 import * as Enums from '../../app/enums';
+import { PageTypeInterface } from '../interfaces/pageType';
 
 @Component({
   selector: 'page-register',
   templateUrl: 'register.html',
 })
-export class RegisterPage {
+export class RegisterPage implements PageTypeInterface{
   @ViewChild(Navbar) navBar: Navbar;
   storeName: string;
   email: string;
@@ -383,5 +384,9 @@ export class RegisterPage {
   // go to login page
   login() {
     this.nav.setRoot(LoginPage);
+  }
+
+  getType() {
+    return Enums.PageType.Page
   }
 }

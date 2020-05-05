@@ -12,13 +12,15 @@ import { UserProvider } from '../../providers/user/user';
 import { CategoryProvider } from '../../providers/category/category';
 import { Subscription } from 'rxjs';
 import { CategoryPopOverPage } from '../category-pop-over/category-pop-over';
+import { PageTypeInterface } from '../interfaces/pageType';
+import * as Enums from '../../app/enums';
 
  
 @Component({
   selector: 'page-categories',
   templateUrl: 'categories.html',
 })
-export class CategoriesPage {
+export class CategoriesPage implements PageTypeInterface{
   categories: Array<Category>;
   categoryStore: Array<CategoryStore>;
   categorys: Array<NewCategory>;
@@ -114,5 +116,9 @@ export class CategoriesPage {
 
   openMenu() {
     this.menu.open();
+  }
+
+  getType() {
+    return Enums.PageType.Page
   }
 }

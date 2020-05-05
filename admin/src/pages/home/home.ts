@@ -7,11 +7,10 @@ import { UserProvider } from '../../providers/user/user';
 import { LoadingController, Loading } from 'ionic-angular';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { InfoToFinances } from '../../models/infoToFinances';
-import { ModuleLoader } from 'ionic-angular/umd/util/module-loader';
-import { ToastProvider } from '../../providers/toast/toast';
 import { ReportProvider } from '../../providers/report/report';
-import { CssSelector, createUrlResolverWithoutPackagePrefix } from '@angular/compiler';
 import { ModalPaymentsinfoPage } from '../modal-paymentsinfo/modal-paymentsinfo';
+import { PageTypeInterface } from '../interfaces/pageType';
+import * as Enums from '../../app/enums';
 
 export enum GRAPH_TYPE {
   ORDERS, MONEY
@@ -21,7 +20,7 @@ export enum GRAPH_TYPE {
   selector: 'page-home',
   templateUrl: 'home.html',
 })
-export class HomePage {
+export class HomePage implements PageTypeInterface{
   @ViewChild("barCanvas") barCanvas: ElementRef;
 
   chartTitle: string;
@@ -262,5 +261,10 @@ export class HomePage {
   openMenu() {
     this.menu.open();
   }
+
+  getType() {
+    return Enums.PageType.Page
+  }
+
 
 }

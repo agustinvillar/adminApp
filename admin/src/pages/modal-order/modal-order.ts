@@ -5,14 +5,15 @@ import { Order } from "../../models/order";
 import { AngularFirestore } from 'angularfire2/firestore';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { TableOpening } from '../../models/tableOpening';
-import * as Enums from '../../app/enums';
 import { ModalPage } from '../abstracts/modal';
+import * as Enums from '../../app/enums';
+import { PageTypeInterface } from '../interfaces/pageType';
 
  @Component({
    selector: 'page-modal-order',
    templateUrl: 'modal-order.html',
  })
- export class ModalOrderPage extends ModalPage{
+ export class ModalOrderPage extends ModalPage implements PageTypeInterface{
    order: Order;
    takeAwayOpening: Array<TakeAwayOpening>;
    tableOpening: Array<TableOpening>;
@@ -59,5 +60,8 @@ import { ModalPage } from '../abstracts/modal';
       let total = 0;
       if (order.extras) { order.extras.forEach(extra => { total += Number(extra.price); }); }
       return total;
+    }
+    getType() {
+      return Enums.PageType.Modal
     }
    }

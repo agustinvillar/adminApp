@@ -19,12 +19,14 @@ import { ToastProvider } from '../../providers/toast/toast';
 import { CategoryProvider } from '../../providers/category/category';
 import { Category } from '../../models/category';
 import { Store } from '../../models/store';
+import { PageTypeInterface } from '../interfaces/pageType';
+import * as Enums from '../../app/enums';
 
 @Component({
   selector: 'page-item-detail',
   templateUrl: 'item-detail.html',
 })
-export class ItemDetailPage {
+export class ItemDetailPage implements PageTypeInterface{
   @ViewChild(Navbar) navBar: Navbar;
   isEditing = false;
   item: Item;
@@ -518,5 +520,8 @@ export class ItemDetailPage {
     if(this.subjectSubscription){
       this.subjectSubscription  .unsubscribe();
     }
+  }
+  getType() {
+    return Enums.PageType.Page
   }
 }

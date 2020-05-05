@@ -6,6 +6,8 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import swal from 'sweetalert2';
 import { FormGroup, FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ModalPage } from '../abstracts/modal';
+import * as Enums from '../../app/enums';
+import { PageTypeInterface } from '../interfaces/pageType';
 
 /**
  * Generated class for the ModaltakeawaytimePage page.
@@ -18,7 +20,7 @@ import { ModalPage } from '../abstracts/modal';
   selector: 'page-modaltakeawaytime',
   templateUrl: 'modaltakeawaytime.html',
 })
-export class ModaltakeawaytimePage extends ModalPage {
+export class ModaltakeawaytimePage extends ModalPage implements PageTypeInterface{
 
   estimatedTime: string;
   estimatedForm: FormGroup;
@@ -82,5 +84,9 @@ export class ModaltakeawaytimePage extends ModalPage {
         });
       });
     });
+  }
+
+  getType() {
+    return Enums.PageType.Modal
   }
 }

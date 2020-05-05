@@ -16,12 +16,14 @@ import { OrderProvider } from '../../providers/order/order';
 import { orderStatus } from '../../app/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ModalPage } from '../abstracts/modal';
+import { PageTypeInterface } from '../interfaces/pageType';
+import * as Enums from '../../app/enums';
 
 @Component({
   selector: 'page-modal-family-confirmation',
   templateUrl: 'modal-family-confirmation.html',
 })
-export class ModalFamilyConfirmationPage extends ModalPage {
+export class ModalFamilyConfirmationPage extends ModalPage implements PageTypeInterface {
   table: Table;
   tableOpening: TableOpening;
   timeInTable = "01:25";
@@ -123,6 +125,10 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       type: type,
       showConfirmButton: true,
     });
+  }
+
+  getType() {
+    return Enums.PageType.Modal
   }
 
 }

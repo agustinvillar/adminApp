@@ -4,13 +4,16 @@ import { StoreProvider } from '../../providers/store/store';
 import { CustomCategory } from '../../models/customCategory';
 import { UserProvider } from '../../providers/user/user';
 import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
+import { PageTypeInterface } from '../interfaces/pageType';
+import * as Enums from '../../app/enums';
+import { ModalPage } from '../abstracts/modal';
 
 
 @Component({
   selector: 'page-customCategoryPopOver',
   templateUrl: 'customCategoryPopOver.html',
 })
-export class CustomCategoryPopOverPage {
+export class CustomCategoryPopOverPage extends ModalPage implements PageTypeInterface{
   categories: Array<CustomCategory>;
   categoryId: any;
   pinMenu: boolean;
@@ -18,6 +21,7 @@ export class CustomCategoryPopOverPage {
   constructor(public navParams: NavParams, public viewCtrl: ViewController,
     public storeProvider: StoreProvider, public events: Events, public userProvider:UserProvider,
     public customCategoryProvider: CustomCategoryProvider) {
+      super(viewCtrl, events)
       this.pinMenu = this.userProvider.getPinUnPin();
     this.categoryId = this.navParams.get('categoryId')
     this.events.subscribe("pinUnPin", value => {
@@ -28,8 +32,11 @@ export class CustomCategoryPopOverPage {
 
   deleteTable() {
     this.customCategoryProvider.remove(this.categoryId);
-
-
     this.viewCtrl.dismiss();
   }
+
+  getType() {
+    return Enums.PageType.PopOver;
+  }
+
 }

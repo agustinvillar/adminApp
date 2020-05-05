@@ -4,6 +4,8 @@ import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 import { ItemProvider } from '../../providers/item/item';
 import { CategoryProvider } from '../../providers/category/category';
+import { PageTypeInterface } from '../interfaces/pageType';
+import * as Enums from '../../app/enums';
 
 /**
  * Generated class for the CategoryPopOverPage page.
@@ -16,7 +18,7 @@ import { CategoryProvider } from '../../providers/category/category';
   selector: 'page-category-pop-over',
   templateUrl: 'category-pop-over.html',
 })
-export class CategoryPopOverPage {
+export class CategoryPopOverPage implements PageTypeInterface{
   category: any;
   pinMenu: boolean;
 
@@ -46,4 +48,9 @@ export class CategoryPopOverPage {
     });
     this.viewCtrl.dismiss();
   }
+
+  getType() {
+    return Enums.PageType.Page
+  }
+
 }

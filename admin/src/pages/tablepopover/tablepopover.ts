@@ -3,13 +3,16 @@ import { NavParams, ViewController, Events, Loading, LoadingController } from 'i
 import { StoreProvider } from '../../providers/store/store';
 import { Table } from '../../models/table';
 import { UserProvider } from '../../providers/user/user';
+import { PageTypeInterface } from '../interfaces/pageType';
+import * as Enums from '../../app/enums';
+import { ModalPage } from '../abstracts/modal';
 
 
 @Component({
   selector: 'page-tablepopover',
   templateUrl: 'tablepopover.html',
 })
-export class TablepopoverPage {
+export class TablepopoverPage extends ModalPage implements PageTypeInterface {
   tables: Array<Table>;
   table: Table;
   pinMenu: boolean;
@@ -18,6 +21,7 @@ export class TablepopoverPage {
   constructor(public navParams: NavParams, public viewCtrl: ViewController,
     public storeProvider: StoreProvider, public events: Events, public userProvider: UserProvider,
     public loadingCtrl: LoadingController) {
+    super(viewCtrl, events)
     this.pinMenu = this.userProvider.getPinUnPin();
     this.table = this.navParams.get('tables')
     this.events.subscribe("pinUnPin", value => {
@@ -36,6 +40,9 @@ export class TablepopoverPage {
       this.viewCtrl.dismiss();
       this.loading.dismiss();
     })
+  }
 
+  getType() {
+    return Enums.PageType.PopOver
   }
 }

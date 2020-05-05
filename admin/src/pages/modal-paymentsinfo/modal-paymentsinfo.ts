@@ -10,12 +10,14 @@ import { filter } from 'rxjs/operator/filter';
 import { THIS_EXPR } from '@angular/compiler/src/output/output_ast';
 import { count } from 'rxjs/operator/count';
 import { ModalPage } from '../abstracts/modal';
+import { PageTypeInterface } from '../interfaces/pageType';
+import * as Enums from '../../app/enums';
 
 @Component({
   selector: 'page-modal-paymentsinfo',
   templateUrl: 'modal-paymentsinfo.html',
 })
-export class ModalPaymentsinfoPage extends ModalPage {
+export class ModalPaymentsinfoPage extends ModalPage implements PageTypeInterface {
 
   paymentQty = 45;
   filterPayments: Array<Payment>;
@@ -30,9 +32,9 @@ export class ModalPaymentsinfoPage extends ModalPage {
   status: string;
 
   constructor(public navCtrl: NavController, private storeProvider: StoreProvider, public navParams: NavParams, public generalProvider: GeneralProvider,
-    public modalCtrl: ModalController, public viewCtrl:ViewController, public events: Events) {
-      super(viewCtrl, events)
-      this.getPayments(this.paymentQty);
+    public modalCtrl: ModalController, public viewCtrl: ViewController, public events: Events) {
+    super(viewCtrl, events)
+    this.getPayments(this.paymentQty);
   }
 
   getPayments(paymentQty) {
@@ -44,19 +46,19 @@ export class ModalPaymentsinfoPage extends ModalPage {
       console.log(ex);
     })
   }
-  
+
 
   openCalendar() {
     let firstDayOfYear = moment().subtract(1, 'y');
     const options: CalendarModalOptions = {
       title: 'Selecione fechas',
-      monthFormat: 'MMM YYYY' ,
+      monthFormat: 'MMM YYYY',
       weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
-      from:firstDayOfYear.toDate(),
+      from: firstDayOfYear.toDate(),
       doneLabel: "Elegir",
       pickMode: 'range',
       defaultScrollTo: new Date(),
-      to:new Date()
+      to: new Date()
     };
     let myCalendar = this.modalCtrl.create(CalendarModal, {
       options: options
@@ -66,11 +68,11 @@ export class ModalPaymentsinfoPage extends ModalPage {
 
     myCalendar.onDidDismiss((date: any, type: string) => {
       if (date) {
-        this.desde =  moment(date.from.string)
+        this.desde = moment(date.from.string)
         this.hasta = moment(date.to.string);
         this.selectedDate = moment(date.from.string).format('DD/MM/YYYY');
         this.selectedDate2 = moment(date.to.string).format('DD/MM/YYYY');
-       
+
       }
     });
   }
@@ -83,22 +85,26 @@ export class ModalPaymentsinfoPage extends ModalPage {
   }
 
   fereshListOfPayments() {
-  
-    this.filterPayments = this.payments.slice(0,this.paymentQty);
-    if(this.status && this.status != '...'){
+
+    this.filterPayments = this.payments.slice(0, this.paymentQty);
+    if (this.status && this.status != '...') {
       this.filterPayments = this.filterPayments.filter(p => p.StatusFriendly.toUpperCase() == this.status.toUpperCase())
-      }
+    }
 
-    if(this.PaymentTypeFriendly && this.PaymentTypeFriendly != '...'){
-       this.filterPayments = this.filterPayments.filter(p => p.PaymentTypeFriendly.toUpperCase() == this.PaymentTypeFriendly.toUpperCase() )
-      }
-      
-     if(this.TypeOrder && this.TypeOrder != '...'){
-        this.filterPayments = this.filterPayments.filter(p => p.TypeFriendly.toUpperCase() == this.TypeOrder.toUpperCase() )
-      }
+    if (this.PaymentTypeFriendly && this.PaymentTypeFriendly != '...') {
+      this.filterPayments = this.filterPayments.filter(p => p.PaymentTypeFriendly.toUpperCase() == this.PaymentTypeFriendly.toUpperCase())
+    }
 
-      if(this.desde && this.hasta){
-        this.filterPayments = this.filterPayments.filter(p => moment(p.DateCreated, 'DD-MM-YYYY HH:mm') < this.hasta &&  moment(p.DateCreated, 'DD-MM-YYYY HH:mm') > this.desde)
-      }
+    if (this.TypeOrder && this.TypeOrder != '...') {
+      this.filterPayments = this.filterPayments.filter(p => p.TypeFriendly.toUpperCase() == this.TypeOrder.toUpperCase())
+    }
+
+    if (this.desde && this.hasta) {
+      this.filterPayments = this.filterPayments.filter(p => moment(p.DateCreated, 'DD-MM-YYYY HH:mm') < this.hasta && moment(p.DateCreated, 'DD-MM-YYYY HH:mm') > this.desde)
+    }
+  }
+
+  getType() {
+    return Enums.PageType.Modal
   }
 } 

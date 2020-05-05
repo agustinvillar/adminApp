@@ -9,12 +9,14 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
+import * as Enums from '../../app/enums';
+import { PageTypeInterface } from '../interfaces/pageType';
 
 @Component({
   selector: 'page-tablesDetail',
   templateUrl: 'tablesDetail.html',
 })
-export class TablesDetailPage {
+export class TablesDetailPage implements PageTypeInterface{
   table: Table;
   isEditing = false;
   defaultTable: Table = {
@@ -135,5 +137,8 @@ export class TablesDetailPage {
 
   public verifyRestoAvailability() {
     this.checkAvailability = this.table.isBusy;
+  }
+  getType() {
+    return Enums.PageType.Page
   }
 }

@@ -8,6 +8,8 @@ import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity
 import { OrderPage } from '../order/order';
 import { TableOpening } from '../../models/tableOpening';
 import { UserProvider } from '../../providers/user/user';
+import { PageTypeInterface } from '../interfaces/pageType';
+import * as Enums from '../../app/enums';
 
 /**
  * Generated class for the PreviewRestoModalPage page.
@@ -20,7 +22,7 @@ import { UserProvider } from '../../providers/user/user';
   selector: 'page-pendingTables',
   templateUrl: 'pendingTables.html',
 })
-export class PendingTablesPage {
+export class PendingTablesPage implements PageTypeInterface{
 
   public store: Store;
   public pendingTables: Array<TableOpeningFamily>;
@@ -69,5 +71,9 @@ export class PendingTablesPage {
 
   openMenu() {
     this.menu.open();
+  }
+
+  getType() {
+    return Enums.PageType.Page
   }
 }

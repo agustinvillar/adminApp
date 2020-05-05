@@ -8,13 +8,14 @@ import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import * as Enums from '../../app/enums';
+import { PageTypeInterface } from '../interfaces/pageType';
 
  
 @Component({
   selector: 'page-extras',
   templateUrl: 'extra.html',
 })
-export class ExtraPage {
+export class ExtraPage implements PageTypeInterface{
   extras: Array<Extra>;
   storeExtras: Array<Extra>;
   filteredStoreExtras: Array<Extra>;
@@ -227,5 +228,10 @@ export class ExtraPage {
   openMenu() {
     this.menu.open();
   }
+
+  getType() {
+    return Enums.PageType.Page
+  }
+
 
 }

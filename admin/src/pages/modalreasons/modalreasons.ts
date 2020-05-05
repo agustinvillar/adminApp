@@ -7,6 +7,8 @@ import moment from 'moment';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2'
 import { ModalPage } from '../abstracts/modal';
+import { PageTypeInterface } from '../interfaces/pageType';
+import * as Enums from '../../app/enums';
 
 /**
  * Generated class for the ModalreasonsPage page.
@@ -19,7 +21,7 @@ import { ModalPage } from '../abstracts/modal';
   selector: 'page-modalreasons',
   templateUrl: 'modalreasons.html',
 })
-export class ModalreasonsPage extends ModalPage{
+export class ModalreasonsPage extends ModalPage implements PageTypeInterface{
   reasonsForm: FormGroup;
   reasons: RestoCloseReasons;
   closeReasons: string;
@@ -77,5 +79,7 @@ export class ModalreasonsPage extends ModalPage{
     this.storeProvider.addStoreClose(this.reasons);
     this.dismissModal(this.reasons);
   }
-
+  getType() {
+    return Enums.PageType.Modal
+  }
 }

@@ -13,12 +13,14 @@ import { SettingProvider } from '../../providers/setting/setting';
 import * as Enums from '../../app/enums';
 import { TableOpening } from '../../models/tableOpening';
 import { ModalPage } from '../abstracts/modal';
+import { PageTypeInterface } from '../interfaces/pageType';
+
 
 @Component({
   selector: 'page-modalRestoActivity',
   templateUrl: 'modalRestoActivity.html',
 })
-export class ModalRestoActivityPage extends ModalPage {
+export class ModalRestoActivityPage extends ModalPage implements PageTypeInterface {
   table: Table;
   tableOpeningFamily: TableOpeningFamily;
   timeInTable = "01:25";
@@ -160,6 +162,10 @@ export class ModalRestoActivityPage extends ModalPage {
     btn2.addEventListener("click", (e: Event) => {
       Swal.close();
     });
+  }
+
+  getType() {
+    return Enums.PageType.Modal
   }
 
 }

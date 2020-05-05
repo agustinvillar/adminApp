@@ -22,6 +22,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
 import { ModaltakeawaytimePage } from '../modaltakeawaytime/modaltakeawaytime';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
+import { PageTypeInterface } from '../interfaces/pageType';
 
 
 
@@ -30,7 +31,7 @@ import { PushNotificationProvider } from '../../providers/pushNotifications/push
   templateUrl: 'order.html',
 
 })
-export class OrderPage {
+export class OrderPage implements PageTypeInterface {
   orders: Array<Order>;
   filteredOrderListPend: Array<Order>;
   filteredOrderListPrep: Array<Order>;
@@ -71,7 +72,7 @@ export class OrderPage {
     public generalProvider: GeneralProvider,
     public menu: MenuController, public userProvider: UserProvider,
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
-    public commonProvider: CommonCodeProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider, public commonCodeProvider:CommonCodeProvider,
+    public commonProvider: CommonCodeProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider, public commonCodeProvider: CommonCodeProvider,
     public pushNotificationProvider: PushNotificationProvider) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
     this.events.subscribe('badges', (allbadges) => {
@@ -197,17 +198,17 @@ export class OrderPage {
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "Acept") {
-          if(value.item.orderType == Enums.orderType.TakeAway){
-           let modal = this.modalCtrl.create(ModaltakeawaytimePage, {order: value.item});
-           modal.present();
-           modal.onDidDismiss((data)=>{
-            this.orderProvider.updateStatus(data.order, Enums.orderStatus.Aceptado, inc, userId);
-            this.emptyAcept = false;
-            this.emptyPrep = value.source.children.length == 0;
-           });
-           
+          if (value.item.orderType == Enums.orderType.TakeAway) {
+            let modal = this.modalCtrl.create(ModaltakeawaytimePage, { order: value.item });
+            modal.present();
+            modal.onDidDismiss((data) => {
+              this.orderProvider.updateStatus(data.order, Enums.orderStatus.Aceptado, inc, userId);
+              this.emptyAcept = false;
+              this.emptyPrep = value.source.children.length == 0;
+            });
+
           }
-          else{
+          else {
             this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
             this.emptyAcept = false;
             this.emptyPrep = value.source.children.length == 0;
@@ -226,7 +227,7 @@ export class OrderPage {
               let nowFormat = moment(now).format('YYYY-MM-DD');
               let firstopen = moment(nowFormat + " " + this.store.daysSchedule[todayday].firstOpen, 'YYYY-MM-DD HH:mm');
               let firstcloses = moment(nowFormat + " " + this.store.daysSchedule[todayday].firstCloses, 'YYYY-MM-DD HH:mm');
-              if (this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat,this.store.daysSchedule[todayday].firstOpen,this.store.daysSchedule[todayday].firstCloses)) {
+              if (this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat, this.store.daysSchedule[todayday].firstOpen, this.store.daysSchedule[todayday].firstCloses)) {
                 firstcloses.add(1, 'day');
               }
               if (now > firstopen && now < firstcloses) {
@@ -325,8 +326,8 @@ export class OrderPage {
       case "Acept":
         this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
         break;
-        case "Pend":	
-        this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pendiente, inc, userId);	
+      case "Pend":
+        this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pendiente, inc, userId);
         break;
     }
     this.segmentChanged();
@@ -398,19 +399,19 @@ export class OrderPage {
       if (this.orderType == Enums.orderType.Mesa) {
         this.taChange = false;
         document.documentElement.style
-        .setProperty('--orderColumnWidth', 33 + '%');
+          .setProperty('--orderColumnWidth', 33 + '%');
         this.generateSortedOrderListsResto();
       }
       if (this.orderType == Enums.orderType.TakeAway) {
         document.documentElement.style
-        .setProperty('--orderColumnWidth', 25 + '%');
+          .setProperty('--orderColumnWidth', 25 + '%');
         this.taChange = true;
         this.generateSortedOrderListsTakeAway();
       }
 
       if (this.orderType == Enums.orderType.Reserva) {
         document.documentElement.style
-        .setProperty('--orderColumnWidth', 33 + '%');
+          .setProperty('--orderColumnWidth', 33 + '%');
         this.taChange = false;
         this.generateSortedOrderListsBookings();
       }
@@ -455,7 +456,7 @@ export class OrderPage {
 
     if (element) {
       this.col1Height = 0;
-      if(this.orderType == Enums.orderType.TakeAway){
+      if (this.orderType == Enums.orderType.TakeAway) {
         this.col1Height = Number(window.getComputedStyle(element).height.split('px')[0]);
       }
       this.col2Height = Number(window.getComputedStyle(element2).height.split('px')[0]);
@@ -515,8 +516,8 @@ export class OrderPage {
   }
   generateSortedOrderListsTakeAway() {
     this.filteredOrderListPend = this.orders.filter((order) => {
-      return (order.status == Enums.orderStatus.Pendiente && order.orderType == Enums.orderType.TakeAway);	
-    });	
+      return (order.status == Enums.orderStatus.Pendiente && order.orderType == Enums.orderType.TakeAway);
+    });
     this.orderByTakeAwayHour(this.filteredOrderListPend);
 
     this.filteredOrderListAcept = this.orders.filter((order) => {
@@ -583,6 +584,8 @@ export class OrderPage {
   subscribeToTakeAway(storeId: string, status: string) {
     return this.orderProvider.subscribeToTakeAwayChanges(storeId, status);
   }
-
+  getType() {
+    return Enums.PageType.Page
+  }
 
 }

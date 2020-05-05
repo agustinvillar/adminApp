@@ -12,12 +12,14 @@ import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import moment from 'moment';
 import { ErrorLog } from '../../models/errorlog';
+import { PageTypeInterface } from '../interfaces/pageType';
+import * as Enums from '../../app/enums';
 
 @Component({
   selector: 'page-search',
   templateUrl: 'search.html',
 })
-export class SearchPage {
+export class SearchPage implements PageTypeInterface {
 
   fromHour: number;
   toHour: number;
@@ -40,11 +42,11 @@ export class SearchPage {
 
   constructor(public tableMovementsProvider: TableMovementsProvider,
     public events: Events, public modalCtrl: ModalController, public menu: MenuController,
-    public userProvider:UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
+    public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
     public storeProvider: StoreProvider) {
-      this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -72,7 +74,7 @@ export class SearchPage {
       this.toHour = this.fromHour + 1;
   }
   clean() {
-    this.init();    
+    this.init();
     this.dateFrom = undefined;
     this.dateTo = undefined;
     this.toHour = undefined;
@@ -118,9 +120,9 @@ export class SearchPage {
           this.dateTo.setHours(23, 59, 59, 999);
         }
       }
-                    
+
       this.tableMovementsProvider.getTableMovementsByDates(
-        moment(this.dateFrom).unix(), 
+        moment(this.dateFrom).unix(),
         moment(this.dateTo).unix()
       ).then(tables => {
         this.tablesCollectionFamily = tables;
@@ -152,7 +154,7 @@ export class SearchPage {
     modal.present();
   }
   async viewMovement(movement: TableOpeningFamily) {
-    this.tableMovementsProvider.getTableMovementsFromFamily(movement).then(family=>{
+    this.tableMovementsProvider.getTableMovementsFromFamily(movement).then(family => {
       let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: family });
       modal.onDidDismiss(data => {
         if (data != null)
@@ -162,7 +164,7 @@ export class SearchPage {
       modal.present();
     });
   }
-  
+
   alert(mensaje) {
     Swal({
       type: 'info',
@@ -184,7 +186,7 @@ export class SearchPage {
     this.maxDateTo = new Date();
   }
   changeUntil() {
-    if(!this.until) { this.dateTo = undefined; }
+    if (!this.until) { this.dateTo = undefined; }
   }
   dateFromChange(value) {
     if (value) {
@@ -227,5 +229,8 @@ export class SearchPage {
 
   openMenu() {
     this.menu.open();
+  }
+  getType() {
+    return Enums.PageType.Page
   }
 }

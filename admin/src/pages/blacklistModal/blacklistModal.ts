@@ -8,12 +8,14 @@ import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms'
 import { Events } from 'ionic-angular';
 import { BlacklistedCustomer } from '../../models/blacklistedCustomer';
 import { ModalPage } from '../abstracts/modal';
+import { PageTypeInterface } from '../interfaces/pageType';
+import * as Enums from '../../app/enums';
 
 @Component({
   selector: 'blacklist-modal',
   templateUrl: 'blacklistModal.html',
 })
-export class BlacklistModal extends ModalPage {
+export class BlacklistModal extends ModalPage implements PageTypeInterface {
   loading: Loading;
   store: Store;
   newPhone: String;
@@ -203,5 +205,9 @@ export class BlacklistModal extends ModalPage {
 
   dismiss() {
     this.viewCtrl.dismiss();
+  }
+
+  getType() {
+    return Enums.PageType.Modal;
   }
 }

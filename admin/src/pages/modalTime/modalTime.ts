@@ -6,6 +6,8 @@ import Swal from 'sweetalert2';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import moment from 'moment';
 import { ModalPage } from '../abstracts/modal';
+import * as Enums from '../../app/enums';
+import { PageTypeInterface } from '../interfaces/pageType';
 
 /**
  * Generated class for the ModalreasonsPage page.
@@ -18,7 +20,7 @@ import { ModalPage } from '../abstracts/modal';
   selector: 'page-modalTime',
   templateUrl: 'modalTime.html',
 })
-export class ModalTimePage extends ModalPage {
+export class ModalTimePage extends ModalPage implements PageTypeInterface {
   timeForm: FormGroup;
   restaurant: Store;
   type: number
@@ -242,5 +244,7 @@ export class ModalTimePage extends ModalPage {
       day.secondShift = false;
     }
   }
-
+  getType() {
+    return Enums.PageType.Modal
+  }
 }

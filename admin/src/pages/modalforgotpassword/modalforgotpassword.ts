@@ -7,13 +7,15 @@ import Swal from 'sweetalert2';
 import { LoginPage } from '../login/login';
 import { RegisterPage } from '../register/register';
 import { ModalPage } from '../abstracts/modal';
+import { PageTypeInterface } from '../interfaces/pageType';
+import * as Enums from '../../app/enums';
 
 
 @Component({
   selector: 'page-modalforgotpassword',
   templateUrl: 'modalforgotpassword.html',
 })
-export class ModalforgotpasswordPage extends ModalPage {
+export class ModalforgotpasswordPage extends ModalPage implements PageTypeInterface{
 
   email: string;
   newPassword: string;
@@ -126,5 +128,9 @@ export class ModalforgotpasswordPage extends ModalPage {
   wasTouched(name: string) {
     let frmControl: AbstractControl = this.loginForm.get(name);
     return frmControl.touched;
+  }
+
+  getType() {
+    return Enums.PageType.Modal
   }
 }

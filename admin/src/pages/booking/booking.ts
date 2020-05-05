@@ -9,13 +9,14 @@ import { ModalmanualbookingPage } from '../modalmanualbooking/modalmanualbooking
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
 import * as Enums from '../../app/enums';
+import { PageTypeInterface } from '../interfaces/pageType';
 
  
 @Component({
   selector: 'page-booking',
   templateUrl: 'booking.html',
 })
-export class BookingPage {
+export class BookingPage implements PageTypeInterface{
   bookings: Array<Bookings>;
   filteredBookings: Array<Bookings>;
   bookingStateTab: 'Confirmadas' | 'Canceladas';
@@ -161,6 +162,10 @@ export class BookingPage {
         break;
       }
     }
+  }
+
+  getType() {
+    return Enums.PageType.Page
   }
 
 }

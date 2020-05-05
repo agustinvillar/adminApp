@@ -9,12 +9,13 @@ import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import * as Enums from '../../app/enums';
 import { ModalPage } from '../abstracts/modal';
+import { PageTypeInterface } from '../interfaces/pageType';
 
 @Component({
   selector: 'page-modalBooking',
   templateUrl: 'modalBooking.html',
 })
-export class ModalBookingPage extends ModalPage{
+export class ModalBookingPage extends ModalPage implements PageTypeInterface{
   booking: Bookings;
   bookingTable: any;
   manualBooking: boolean;
@@ -142,5 +143,9 @@ export class ModalBookingPage extends ModalPage{
       this.cancelBooking(this.booking);
       Swal.close();
     }
+  }
+
+  getType() {
+    return Enums.PageType.Modal
   }
 }

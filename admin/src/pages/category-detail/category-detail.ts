@@ -8,19 +8,20 @@ import { Category } from "../../models/category";
 import { CategoryStore } from "../../models/categoryStore";
 import { StoreProvider } from "../../providers/store/store";
 import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
-import { FormBuilder } from '@angular/forms';
 import { Promotion } from '../../models/promotion';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { Subscription } from 'rxjs';
 import { ItemPopOverPage } from '../item-pop-over/item-pop-over';
+import * as Enums from '../../app/enums';
+import { PageTypeInterface } from '../interfaces/pageType';
 
 @Component({
   selector: 'page-category-detail',
   templateUrl: 'category-detail.html',
 })
-export class CategoryDetailPage {
+export class CategoryDetailPage implements PageTypeInterface{
   items: any;
   store: Store;
   category: Category;
@@ -219,4 +220,9 @@ export class CategoryDetailPage {
       ev: myEvent,
     })
   }
+
+  getType() {
+    return Enums.PageType.Page
+  }
+
 }

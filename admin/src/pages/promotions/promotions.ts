@@ -7,6 +7,8 @@ import { Store } from '../../models/store';
 import { Promotions } from '../../models/promotions';
 import moment from 'moment';
 import { UserProvider } from '../../providers/user/user';
+import { PageTypeInterface } from '../interfaces/pageType';
+import * as Enums from '../../app/enums';
 
 
 /**
@@ -20,7 +22,7 @@ import { UserProvider } from '../../providers/user/user';
   selector: 'page-promotions',
   templateUrl: 'promotions.html',
 })
-export class PromotionsPage {
+export class PromotionsPage implements PageTypeInterface {
   store: Store;
   promotions: Array<Promotions>
   allBadges: any;
@@ -29,27 +31,27 @@ export class PromotionsPage {
   constructor(public navCtrl: NavController, public navParams: NavParams, public promotionsProvider: PromotionsProvider,
     public storeProvider: StoreProvider, public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public events: Events, public menu: MenuController, public userProvider: UserProvider) {
-      this.events.subscribe('badges', (allbadges) => {
-        this.allBadges = allbadges;
-      });
-      this.pinMenu = this.userProvider.getPinUnPin();
-      this.events.subscribe("pinUnPin", value => {
-        this.pinMenu = value;
-      });
-      this.promotions = storeProvider.getPromotions();
-      for(let i = 0; i<this.promotions.length; i++){
-        if(moment(moment.now()).isAfter(this.promotions[i].dateTo)){
-          storeProvider.removePromotion(this.promotions[i]);
-        }
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
+    this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
+    this.promotions = storeProvider.getPromotions();
+    for (let i = 0; i < this.promotions.length; i++) {
+      if (moment(moment.now()).isAfter(this.promotions[i].dateTo)) {
+        storeProvider.removePromotion(this.promotions[i]);
       }
+    }
   }
 
-  viewProm(promotion){
-    this.nav.push(PromotionsdetailPage, {promotion: promotion});
+  viewProm(promotion) {
+    this.nav.push(PromotionsdetailPage, { promotion: promotion });
     this.promotions = this.storeProvider.getPromotions();
   }
-  addProm(){
-    this.nav.push(PromotionsdetailPage, {promotions: this.promotions});
+  addProm() {
+    this.nav.push(PromotionsdetailPage, { promotions: this.promotions });
     this.promotions = this.storeProvider.getPromotions();
 
   }
@@ -80,6 +82,10 @@ export class PromotionsPage {
   }
   chooseFile() {
     console.log("sube foto1");
-      document.getElementById('item-thumb').click();
-    }
+    document.getElementById('item-thumb').click();
+  }
+
+  getType() {
+    return Enums.PageType.Page
+  }
 }

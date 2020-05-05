@@ -26,14 +26,15 @@ import { IonicSelectableComponent } from 'ionic-selectable';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { CategoriesPage } from '../categories/categories';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
+import { PageTypeInterface } from '../interfaces/pageType';
 declare var google: any;
-
+import * as Enums from '../../app/enums';
 
 @Component({
   selector: 'page-setting',
   templateUrl: 'setting.html',
 })
-export class SettingPage {
+export class SettingPage implements PageTypeInterface {
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
   jsonData: any;
   restaurant: Store;
@@ -70,7 +71,7 @@ export class SettingPage {
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
     private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
     public modalCtrl: ModalController, public settingsProvider: SettingProvider) {
-    
+
     this.settingProvider.getServicesProvided().subscribe(ser => {
       this.servicesProvided = ser.Options;
     });
@@ -452,10 +453,10 @@ export class SettingPage {
         if (closeResto) {
           let modal = this.modalCtrl.create(ModalreasonsPage, { source: 'calendar' });
           modal.onDidDismiss(reasons => {
-            if(reasons){
-              if(impactTimeTable){
+            if (reasons) {
+              if (impactTimeTable) {
                 this.updateIntervalsAndCheckBookings()
-              }else{
+              } else {
                 let loading = this.loadingCtrl.create({
                   content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
                 });
@@ -480,7 +481,7 @@ export class SettingPage {
             }
           });
           modal.present();
-        }else {
+        } else {
           this.updateIntervalsAndCheckBookings();
         }
       });
@@ -489,38 +490,38 @@ export class SettingPage {
         Swal.close();
       });
     } else {
-        this.storeProvider.update(this.restaurant).then(res => {
-          this.storeProvider.setStoreEditing(this.restaurant.id, false);
-          Swal.close();
-        });
-        
-        if (this.notificationChange != this.restaurant.allowNotifications) {
-          this.events.publish('notiAllowChange');
-        }
-        if (this.settingsForm.valid) {
-          let loading = this.loadingCtrl.create({
-            content: 'Actualizando restaurante, por favor no cierre esta ventana ...'
-          });
-          loading.present();
+      this.storeProvider.update(this.restaurant).then(res => {
+        this.storeProvider.setStoreEditing(this.restaurant.id, false);
+        Swal.close();
+      });
 
-          this.storeProvider.update(this.restaurant).then(res => {
-            this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-            loading.dismiss();
-            Swal({
-              title: 'Cambios Guardados!',
-              type: 'success',
-              timer: 2000,
-              showCloseButton: false,
-              showCancelButton: false,
-              showConfirmButton: false,
-            })
-            this.storeProvider.setStoreEditing(this.restaurant.id, false);
+      if (this.notificationChange != this.restaurant.allowNotifications) {
+        this.events.publish('notiAllowChange');
+      }
+      if (this.settingsForm.valid) {
+        let loading = this.loadingCtrl.create({
+          content: 'Actualizando restaurante, por favor no cierre esta ventana ...'
+        });
+        loading.present();
+
+        this.storeProvider.update(this.restaurant).then(res => {
+          this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
+          loading.dismiss();
+          Swal({
+            title: 'Cambios Guardados!',
+            type: 'success',
+            timer: 2000,
+            showCloseButton: false,
+            showCancelButton: false,
+            showConfirmButton: false,
           })
-        }
+          this.storeProvider.setStoreEditing(this.restaurant.id, false);
+        })
+      }
     }
   }
 
-  updateIntervalsAndCheckBookings(){
+  updateIntervalsAndCheckBookings() {
     let loading = this.loadingCtrl.create({
       content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
     });
@@ -726,7 +727,7 @@ export class SettingPage {
     }
   }
 
-  informationBtn(title:string, info:string) {
+  informationBtn(title: string, info: string) {
     Swal({
       type: 'info',
       title: title,
@@ -762,5 +763,8 @@ export class SettingPage {
 
   createDishes() {
     this.nav.push(CategoriesPage);
+  }
+  getType() {
+    return Enums.PageType.Page
   }
 }

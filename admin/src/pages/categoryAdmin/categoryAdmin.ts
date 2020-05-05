@@ -14,6 +14,8 @@ import { Subscription } from 'rxjs';
 import { CategoriesAdminPage } from '../categoriesAdmin/categoriesAdmin';
 import { ToastProvider } from '../../providers/toast/toast';
 import { ItemProvider } from '../../providers/item/item';
+import * as Enums from '../../app/enums';
+import { PageTypeInterface } from '../interfaces/pageType';
 
 const LETTERS_OR_NUMBERS: RegExp = /^[a-zA-Z0-9 ]+$/;
 
@@ -21,7 +23,7 @@ const LETTERS_OR_NUMBERS: RegExp = /^[a-zA-Z0-9 ]+$/;
   selector: 'page-category-admin',
   templateUrl: 'categoryAdmin.html',
 })
-export class CategoryAdminPage {
+export class CategoryAdminPage implements PageTypeInterface {
   @ViewChild(Navbar) navBar: Navbar;
   categories: Array<NewCategory>;
   customCategory: CustomCategory;
@@ -207,4 +209,9 @@ export class CategoryAdminPage {
   ngOnDestroy() {
     this.catsSub.unsubscribe();
   }
+
+  getType() {
+    return Enums.PageType.Page
+  }
+
 }

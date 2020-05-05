@@ -11,6 +11,8 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { SettingProvider } from '../../providers/setting/setting';
 import { ModalPage } from '../abstracts/modal';
+import * as Enums from '../../app/enums';
+import { PageTypeInterface } from '../interfaces/pageType';
 /**
  * Generated class for the ModalmanualbookingPage page.
  *
@@ -22,7 +24,7 @@ import { ModalPage } from '../abstracts/modal';
   selector: 'page-modalmanualbooking',
   templateUrl: 'modalmanualbooking.html',
 })
-export class ModalmanualbookingPage extends ModalPage {
+export class ModalmanualbookingPage extends ModalPage implements PageTypeInterface {
 
   bookingHours: any;
   tableNumber: any;
@@ -441,6 +443,10 @@ export class ModalmanualbookingPage extends ModalPage {
 
   dismissModal() {
     this.viewCtrl.dismiss();
+  }
+
+  getType() {
+    return Enums.PageType.Modal
   }
 
 }

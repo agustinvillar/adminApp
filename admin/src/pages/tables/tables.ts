@@ -8,13 +8,15 @@ import { PopoverController } from 'ionic-angular';
 import { TablepopoverPage } from '../tablepopover/tablepopover';
 import { UserProvider } from '../../providers/user/user';
 import { Subscription } from 'rxjs';
+import { PageTypeInterface } from '../interfaces/pageType';
+import * as Enums from '../../app/enums';
 
  
 @Component({
   selector: 'page-tables',
   templateUrl: 'tables.html',
 })
-export class TablesPage {
+export class TablesPage implements PageTypeInterface{
   store: Store
   tables: Array<Table>;
   table: Table
@@ -100,6 +102,10 @@ export class TablesPage {
 
   openMenu() {
     this.menu.open();
+  }
+
+  getType() {
+    return Enums.PageType.Page
   }
 
 }

@@ -8,12 +8,14 @@ import { StoreProvider } from "../../providers/store/store";
 import { Store } from "../../models/store";
 import { Events } from 'ionic-angular';
 import Swal from 'sweetalert2';
+import * as Enums from '../../app/enums';
+import { PageTypeInterface } from '../interfaces/pageType';
 
 @Component({
   selector: 'page-superLogin',
   templateUrl: 'superLogin.html'
 })
-export class SuperLoginPage {
+export class SuperLoginPage implements PageTypeInterface {
   email: any;
   password: any;
   storeList: Array<Store>;
@@ -78,5 +80,8 @@ export class SuperLoginPage {
     value: any
   }) { }
 
+  getType() {
+    return Enums.PageType.Page
+  }
 
 }

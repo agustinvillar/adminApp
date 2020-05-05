@@ -12,12 +12,13 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import * as Enums from '../../app/enums';
+import { PageTypeInterface } from '../interfaces/pageType';
 
 @Component({
   selector: 'page-refunds',
   templateUrl: 'refunds.html',
 })
-export class RefundsPage {
+export class RefundsPage implements PageTypeInterface {
 
   payments: Payment[];
   from: Date;
@@ -29,12 +30,12 @@ export class RefundsPage {
   lastUpdated: string;
 
   constructor(private paymentProvider: PaymentProvider,
-    private loading: LoadingProvider, private menu: MenuController,public events:Events, public userProvider:UserProvider,
+    private loading: LoadingProvider, private menu: MenuController, public events: Events, public userProvider: UserProvider,
     public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider) {
-      this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
-      this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
@@ -42,7 +43,7 @@ export class RefundsPage {
     this.from = new Date();
     this.to = new Date();
   }
-  
+
   find() {
     this.loading.present('Cargando...');
     const from = moment(this.from).format("YYYYMMDD");
@@ -144,5 +145,7 @@ export class RefundsPage {
       });
     });
   }
-
+  getType() {
+    return Enums.PageType.Page
+  }
 }

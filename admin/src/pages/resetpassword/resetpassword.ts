@@ -5,13 +5,15 @@ import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LoginPage } from '../login/login';
+import { PageTypeInterface } from '../interfaces/pageType';
+import * as Enums from '../../app/enums';
 
 
 @Component({
   selector: 'page-resetpassword',
   templateUrl: 'resetpassword.html',
 })
-export class ResetpasswordPage {
+export class ResetpasswordPage implements PageTypeInterface{
 
   resetPasswordForm: FormGroup;
   currentPassword: string;
@@ -88,5 +90,9 @@ export class ResetpasswordPage {
   wasTouched(name : string){
     let frmControl: AbstractControl = this.resetPasswordForm.get(name);
     return frmControl.touched;
+  }
+
+  getType() {
+    return Enums.PageType.Page
   }
 }

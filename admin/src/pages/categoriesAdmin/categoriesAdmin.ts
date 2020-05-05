@@ -11,13 +11,15 @@ import { StoreProvider } from '../../providers/store/store';
 import { CategoryStore } from '../../models/categoryStore';
 import { CustomCategoryPopOverPage } from '../customCategoryPopOver/customCategoryPopOver';
 import { PopoverController } from 'ionic-angular';
+import * as Enums from '../../app/enums';
+import { PageTypeInterface } from '../interfaces/pageType';
 
 
 @Component({
   selector: 'page-categories-admin',
   templateUrl: 'categoriesAdmin.html',
 })
-export class CategoriesAdminPage {
+export class CategoriesAdminPage implements PageTypeInterface{
   pinMenu: boolean;
   customCategories: Array<CustomCategory>;
   catsSub: Subscription;
@@ -130,4 +132,9 @@ export class CategoriesAdminPage {
       ev: myEvent,
     })
   }
+  
+  getType() {
+    return Enums.PageType.Page
+  }
+
 }

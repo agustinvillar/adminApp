@@ -7,15 +7,14 @@ import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import Swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
-import { ComponentsModule } from '../../components/components.module';
-import { MyApp } from '../../app/app.component';
+import { PageTypeInterface } from '../interfaces/pageType';
 
 
 @Component({
   selector: 'page-waiters',
   templateUrl: 'waiters.html',
 })
-export class WaitersPage {
+export class WaitersPage implements PageTypeInterface {
   resto: Store;
   waiters: Array<User>;
   casheers: Array<User>;
@@ -86,5 +85,9 @@ export class WaitersPage {
 
   openMenu() {
     this.menu.open();
+  }
+  
+  getType() {
+    return Enums.PageType.Page
   }
 }

@@ -24,13 +24,15 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import * as Enums from '../../app/enums';
 import { LogProvider } from '../../providers/log/log';
+import { PageTypeInterface } from '../interfaces/pageType';
+
 
 @Component({
   selector: 'page-restoActivity',
   templateUrl: 'restoActivity.html',
 })
 
-export class RestoActivityPage {
+export class RestoActivityPage implements PageTypeInterface {
   orders: Array<Order>;
   tablesCollection: Array<TableOpening>;
   tablesCollectionFamily: Array<TableOpeningFamily>;
@@ -457,7 +459,7 @@ export class RestoActivityPage {
     if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
       return this.generalProvider.getServerIncremental().then(incremental => {
         let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
-        mov.sort(function (a, b) {
+        mov.sort(function(a, b) {
           if (a.openedAt < b.openedAt) { return 1; }
           if (a.openedAt > b.openedAt) { return -1; }
           return 0;
@@ -574,5 +576,9 @@ export class RestoActivityPage {
         movementRet = movement;
     })
     return movementRet;
+  }
+
+  getType() {
+    return Enums.PageType.Page
   }
 }

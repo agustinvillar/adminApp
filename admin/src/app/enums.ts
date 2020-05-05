@@ -60,3 +60,9 @@ export enum extraTab{
   Table = 'Mesa',
   TakeAway = 'TakeAway'
 }
+
+export enum PageType{
+  Page = 'Page',
+  Modal = 'Modal',
+  PopOver = 'popOver'
+}

@@ -4,12 +4,14 @@ import { UserProvider } from "../../providers/user/user";
 import { LoadingProvider } from "../../providers/loading/loading";
 import Swal from 'sweetalert2';
 import { ModalforgotpasswordPage } from '../modalforgotpassword/modalforgotpassword';
+import { PageTypeInterface } from '../interfaces/pageType';
+import * as Enums from '../../app/enums';
 
 @Component({
   selector: 'page-login',
   templateUrl: 'login.html'
 })
-export class LoginPage {
+export class LoginPage implements PageTypeInterface{
   email: any;
   password: any;
   pinMenu: boolean;
@@ -61,6 +63,8 @@ export class LoginPage {
       });
     });
   }
-
+  getType() {
+    return Enums.PageType.Page
+  }
 
 }

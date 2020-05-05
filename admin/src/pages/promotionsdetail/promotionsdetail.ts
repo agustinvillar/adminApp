@@ -11,13 +11,14 @@ import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import * as Enums from '../../app/enums';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
+import { PageTypeInterface } from '../interfaces/pageType';
 
 
 @Component({
   selector: 'page-promotionsdetail',
   templateUrl: 'promotionsdetail.html',
 })
-export class PromotionsdetailPage {
+export class PromotionsdetailPage implements PageTypeInterface{
   promotion: Promotions;
   _daysConfig: DayConfig[];
   isEditing = false;
@@ -257,5 +258,9 @@ export class PromotionsdetailPage {
   eraseDate() {
     this.promotion.dateTo = this.today;
     this.promotion.dateFrom = this.today;
+  }
+
+  getType() {
+    return Enums.PageType.Page
   }
 }
