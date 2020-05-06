@@ -13,6 +13,7 @@ import { SettingProvider } from '../../providers/setting/setting';
 import { ZERO_HOURS } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
+import { INTERVAL_MINUTES } from './../../providers/constants';
 /**
  * Generated class for the ModalmanualbookingPage page.
  *
@@ -257,42 +258,34 @@ export class ModalmanualbookingPage {
         let intervalsArray: any = intervals;
         let date = moment(this.selectedDate.string, 'YYYY-MM-DD');
         let today = moment().format('YYYY-MM-DD');
-        let thisHour = moment().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');	
+        let thisHour = moment().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');
         let dateOnly = date.format('YYYY-MM-DD');
-        let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
-        let hourStart = date.format('HH:mm');
+        let hourStart = date;
         let dayOFweek = date.day();
         let dateEnd = moment(date).add(this.store.stay, 'minutes');
-        let hourEnd = dateEnd.format('HH:mm');
+        let hourEnd = dateEnd;
         let dayTomorrow = this.commonCodeProvider.getTomorrow(dayOFweek);
         let interval = intervalsArray[dayOFweek].day
         let intervalTom = intervalsArray[dayTomorrow].day;
-        let flagTomorrowIsOk = false;
+        let intervalTodayOnly = this.commonCodeProvider.cloneArray(intervalsArray[dayOFweek].day);
+        let amountOfIntervals = this.store.stay / INTERVAL_MINUTES;
         if (interval) {
-          for (let int of interval) {
+          if (intervalTom) {
+            interval = this.storeProvider.checkIfIntrvalsContinueToNextDayAndConcatArray(interval, intervalTom, amountOfIntervals, today);
+          }
+          for (let int of intervalTodayOnly) {
             if (dateOnly != today || int.hour >= thisHour) {
-              flagTomorrowIsOk = false;
-              hourStart = int.hour;
-              hourEnd = moment(dateOnly + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes').format("HH:mm");
-              if (this.commonCodeProvider.checkIfIneedToAddOneDay(dateOnly, hourStart, hourEnd)) {
-                if (intervalTom && interval[interval.length - 1].hour == TWENTY_THREE_FORTY_FIVE && intervalTom[0].hour == ZERO_HOURS) {
-                  if (this.storeProvider.checkIfItFits(intervalTom, tomorroDateOnly, ZERO_HOURS, hourEnd, this.store, this.customerNumber, dayOFweek)) {
-                    flagTomorrowIsOk = hourEnd <= intervalTom[intervalTom.length - 1].hour && TWENTY_THREE_FORTY_FIVE == interval[interval.length - 1].hour;
-                    hourEnd = TWENTY_FOUR;
-                  }
-                }
-              } else {
-                flagTomorrowIsOk = hourEnd <= interval[interval.length - 1].hour;
-              }
-              if (flagTomorrowIsOk && this.storeProvider.checkIfItFits(interval, tomorroDateOnly, hourStart, hourEnd, this.store, this.customerNumber, dayOFweek)) {
+              hourStart = moment(dateOnly + " " + int.hour, 'YYYY-MM-DD HH:mm');
+              hourEnd = moment(dateOnly + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes');
+              if (this.storeProvider.checkIfItFits(interval, dateOnly, hourStart, hourEnd, this.store, this.customerNumber, dayOFweek, amountOfIntervals)) {
                 this.bookingHours.push(int.hour);
               }
             }
           }
-          if (this.bookingHours.length == 0) {
-            this.bookingListFlag = false;
-            this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
-          }
+        }
+        if (this.bookingHours.length == 0) {
+          this.bookingListFlag = false;
+          this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
         }
       });
     }

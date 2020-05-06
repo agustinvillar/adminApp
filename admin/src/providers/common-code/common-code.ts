@@ -6,6 +6,8 @@ import firebase from 'firebase';
 import { GeneralProvider } from '../API/general/general';
 import { DaySchedule } from '../../models/daySchedule';
 import { Events } from 'ionic-angular';
+import { INTERVAL_MINUTES } from './../../providers/constants';
+import { SIXTY_MINUTES } from './../../providers/constants';
 /*
   Generated class for the ChatProvider provider.
 
@@ -130,6 +132,24 @@ export class CommonCodeProvider {
       array1.push(item);
     }
     return array1;
+  }
+
+  concatIntervalArray(array1, array2, amountOfIntervals, today) {
+    let i = 0;
+    while (i < array2.length && i <= amountOfIntervals &&
+      (i == 0 || (moment(today + " " + array2[i].time, 'YYYY-MM-DD HH:mm').diff(moment(today + " " + array2[i - 1].time, 'YYYY-MM-DD HH:mm')) / SIXTY_MINUTES) == INTERVAL_MINUTES)) {
+      array1.push(array2[i]);
+      i++;
+    }
+    return array1;
+  }
+
+  cloneArray(array1){
+    let array2 = [];
+    array1.forEach( i =>{
+      array2.push(i);
+    })
+    return array2;
   }
 
   getDaysArrayPos(day) {
