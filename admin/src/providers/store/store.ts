@@ -800,9 +800,6 @@ export class StoreProvider {
   }
 
   checkIfItFits(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty, pos, amountOfIntervals) {
-    let startInterval;
-    //makes sure the algorithm found the time
-    startInterval = false;
     let timesLooped = 0;
     let length = intervalsArray.length;
     let storeBookingGuestQty;
@@ -816,7 +813,7 @@ export class StoreProvider {
     }
     for (let i = 0; i < length; i++) {
       momentChecking = moment(dateToCheck + " " + intervalsArray[i].hour);
-      if (momentChecking >= hourStart) {
+      if (momentChecking >= hourStart || timesLooped > 0) {
         if (intervalsArray[i + 1]) {
           momentCheckingNextInSequence = moment(dateToCheck + " " + intervalsArray[i].hour).add(15, 'minutes');
           momentCheckingNextInInterval = moment(dateToCheck + " " + intervalsArray[i + 1].hour);

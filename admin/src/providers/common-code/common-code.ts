@@ -137,7 +137,7 @@ export class CommonCodeProvider {
   concatIntervalArray(array1, array2, amountOfIntervals, today) {
     let i = 0;
     while (i < array2.length && i <= amountOfIntervals &&
-      (i == 0 || (moment(today + " " + array2[i].time, 'YYYY-MM-DD HH:mm').diff(moment(today + " " + array2[i - 1].time, 'YYYY-MM-DD HH:mm')) / SIXTY_MINUTES) == INTERVAL_MINUTES)) {
+      (i == 0 || (moment(today + " " + array2[i].hour, 'YYYY-MM-DD HH:mm').diff(moment(today + " " + array2[i - 1].hour, 'YYYY-MM-DD HH:mm'), 'minutes')) == INTERVAL_MINUTES)) {
       array1.push(array2[i]);
       i++;
     }
@@ -358,10 +358,10 @@ export class CommonCodeProvider {
             } else {
               prevDaySecondCloses = moment(now + ' ' + yesterday.secondCloses, 'YYYY-MM-DD HH:mm').subtract(1, 'day');
             }
-            if (firstOpen < prevDaySecondCloses) {
+            if (firstOpen <= prevDaySecondCloses) {
               throw 'El horario de apertura (' + firstOpen.format("HH:mm") + ') del ' + day.name + ' no debe ser menor ni igual al horario de cierre (' + prevDaySecondCloses.format("HH:mm") + ') del ' + yesterday.name;
             }
-          } else if (firstOpen < prevDayFirstCloses) {
+          } else if (firstOpen <= prevDayFirstCloses) {
             throw 'El horario de apertura (' + firstOpen.format("HH:mm") + ') del ' + day.name + ' no debe ser menor ni igual al horario de cierre (' + prevDayFirstCloses.format("HH:mm") + ') del ' + yesterday.name;
           }
         }
