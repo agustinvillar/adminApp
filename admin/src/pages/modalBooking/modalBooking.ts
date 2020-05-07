@@ -79,6 +79,47 @@ export class ModalBookingPage {
     }
   }
 
+  confirmStay(){
+    try{
+      Swal({
+        type: 'question',
+        title: "Confirmar asistencia",
+        html: "¿Está seguro de que desea confirmar la asistencia a ésta reserva?" +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+      let btn = document.getElementById("btnGiveOptionsAccept");
+      btn.addEventListener("click", (e: Event) => {
+        this.bookingProvider.updateStayConfirmed(this.booking.id);
+        Swal({
+          type: 'success',
+          title: 'Éxito!',
+          html: 'Asistencia confirmada!',
+          showConfirmButton: false,
+          showCancelButton: false,
+          timer: 2000
+        });
+        this.viewCtrl.dismiss();
+      });
+      let btn2 = document.getElementById("btnGiveOptionsCancel");
+      btn2.addEventListener("click", (e: Event) =>{
+        Swal.close();
+      })
+    }
+    catch(err){
+      Swal({
+        type: 'error',
+        title: 'Error',
+        html: 'Ha ocurrido un error al confirmar la asistencia',
+        showConfirmButton: false,
+        showCancelButton: false,
+        timer: 2000
+      })
+    }
+  }
+
   cancelBooking(booking) {
     this.generalProvider.getServerTime().then(time => {
       let date = moment(booking.bookingDate);
@@ -89,7 +130,7 @@ export class ModalBookingPage {
         potentialDebt += (150 * (booking.guestQuantity - 2));
       }
       let title = 'Cancelar Reserva';
-      let body = 'Seguro que desea cancelar la reserva?' +
+      let body = '¿Seguro que desea cancelar la reserva?' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar reserva' + '</button>' +
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'No cancelar' + '</button><br></div>';
       Swal({

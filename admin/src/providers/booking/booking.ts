@@ -86,6 +86,14 @@ export class BookingProvider {
   }
 
 
+
+  updateStayConfirmed(bookingId: string) {
+    return this.afs.doc<Bookings>('bookings/' + bookingId).update({
+      bookingState:Enums.bookingStatus.asistida,
+      stayConfirmed:true
+    });
+  }
+
   addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval, name, phone, mail) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let orders = [];
@@ -350,14 +358,11 @@ export class BookingProvider {
     } else {
       //setting my start time as the first open time. 
       startTime = moment(auxTime + " " + day.firstOpen, "YYYY-MM-DD HH:mm");
-      //setting my end time as my firt closes with the store stay subtracted. 
-      let withStoreStay = moment(auxTime + " " + day.firstCloses, "YYYY-MM-DD HH:mm").subtract(store.stay, 'minutes');
-      withStoreStay = moment(auxTime + " " + withStoreStay.format('HH:mm'), "YYYY-MM-DD HH:mm")
-      endTime = withStoreStay;
+      //setting my end time as my firt closes 
+      endTime = moment(auxTime + " " + day.firstCloses, "YYYY-MM-DD HH:mm");;
       //if there are custom dates. 
       if (day.bookingMaxTime && day.bookingMinTime) {
-        bookEndTime = moment(auxTime + " " + day.bookingMaxTime, "YYYY-MM-DD HH:mm").subtract(store.stay, 'minutes');
-        bookEndTime = moment(auxTime + " " +  bookEndTime.format('HH:mm'), "YYYY-MM-DD HH:mm");
+        bookEndTime = moment(auxTime + " " + day.bookingMaxTime, "YYYY-MM-DD HH:mm");
         bookStartTime = moment(auxTime + " " + day.bookingMinTime, "YYYY-MM-DD HH:mm");
         //I need to evaluate if custom dates are whithin a single shift, or across. 
         //if the custom times are greater than the first shift, or whithin the first shift I only need to generate the array for today once. 
@@ -372,15 +377,13 @@ export class BookingProvider {
           endTime = bookEndTime;
           acrossShifts = true;
         }
-        // if there arent custom dates but there is a second shift I need to generate the array for today twice, taking into account store stay time. 
+        // if there arent custom dates but there is a second shift I need to generate the array for today twice. 
       } else if (day.secondShift) {
         firstEndTime = endTime;
         secondStartTime = moment(auxTime + " " + day.secondOpen, "YYYY-MM-DD HH:mm");
-        endTime = moment(auxTime + " " + day.secondCloses, "YYYY-MM-DD HH:mm").subtract(store.stay, 'minutes');
-        endTime = moment(auxTime + " " +  endTime.format('HH:mm'), "YYYY-MM-DD HH:mm")
+        endTime = moment(auxTime + " " + day.secondCloses, "YYYY-MM-DD HH:mm");
         acrossShifts = true;
       }
-
       // Now that I have set all my times. I need to write the array and check if I need to also write next days array. 
       start = startTime.format('HH:mm');
       //if my times end on the next day then I need to generate the array for next day and limit todays endtime to midnight.

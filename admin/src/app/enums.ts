@@ -12,11 +12,12 @@ export enum orderType {
 }
 
 export enum bookingStatus {
-    Aceptada = 'aceptada', 
-    Cancelada = 'cancelada', 
-    Caducada = 'caducada', 
-    Eliminada = 'eliminada',
-    EliminadaAdm = 'eliminadaR'
+  Aceptada = 'aceptada',
+  Cancelada = 'cancelada',
+  Caducada = 'caducada',
+  Eliminada = 'eliminada',
+  EliminadaAdm = 'eliminadaR',
+  asistida = 'asistida'
 }
 
 export enum orderStatus {
@@ -35,23 +36,28 @@ export enum userType {
 }
 
 export enum cancelSource {
-    customer = 'cliente', 
-    restaurant = 'restaurante', 
-    system = 'sistema', 
-    pending = 'pendiente'
+  customer = 'cliente',
+  restaurant = 'restaurante',
+  system = 'sistema',
+  pending = 'pendiente'
 }
 
-export enum integrSoftware{
-    softRestaurant = 'SoftRestaurant',
-    delisoft = 'Delisoft',
-    icg = 'ICG',
-    none = ""
+export enum integrSoftware {
+  softRestaurant = 'SoftRestaurant',
+  delisoft = 'Delisoft',
+  icg = 'ICG',
+  none = ""
 }
 
-export enum typeOfRestaurant{
-    all = 'all',
-    onlyTa = 'onlyTa',
-    allButTa = 'allButTa',
-    allButBook = 'allButBook',
-    onlyTo = 'onlyTo',
+export enum typeOfRestaurant {
+  all = 'all',
+  onlyTa = 'onlyTa',
+  allButTa = 'allButTa',
+  allButBook = 'allButBook',
+  onlyTo = 'onlyTo',
+}
+
+export enum extraTab{
+  Table = 'Mesa',
+  TakeAway = 'TakeAway'
 }

@@ -20,6 +20,8 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import moment from 'moment';
 import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
+import { ModaltakeawaytimePage } from '../modaltakeawaytime/modaltakeawaytime';
+import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
 
 
 
@@ -69,7 +71,8 @@ export class OrderPage {
     public generalProvider: GeneralProvider,
     public menu: MenuController, public userProvider: UserProvider,
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
-    public commonProvider: CommonCodeProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider, public commonCodeProvider:CommonCodeProvider) {
+    public commonProvider: CommonCodeProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider, public commonCodeProvider:CommonCodeProvider,
+    public pushNotificationProvider: PushNotificationProvider) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
@@ -195,9 +198,21 @@ export class OrderPage {
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "Acept") {
-          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
-          this.emptyAcept = false;
-          this.emptyPrep = value.source.children.length == 0;
+          if(value.item.orderType == Enums.orderType.TakeAway){
+           let modal = this.modalCtrl.create(ModaltakeawaytimePage, {order: value.item});
+           modal.present();
+           modal.onDidDismiss((data)=>{
+            this.orderProvider.updateStatus(data.order, Enums.orderStatus.Aceptado, inc, userId);
+            this.emptyAcept = false;
+            this.emptyPrep = value.source.children.length == 0;
+           });
+           
+          }
+          else{
+            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
+            this.emptyAcept = false;
+            this.emptyPrep = value.source.children.length == 0;
+          }
         }
         if (value.target.id == "CancTA") {
           let today = moment(moment.now());
