@@ -285,7 +285,7 @@ export class ModalmanualbookingPage {
         }
         if (this.bookingHours.length == 0) {
           this.bookingListFlag = false;
-          this.hourText = "Lo sentimos, el restaurante no tiene horarios disponibles para el día seleccionado."
+          this.hourText = "No tienes más horarios disponibles para el día seleccionado."
         }
       });
     }
