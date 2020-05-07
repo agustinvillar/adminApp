@@ -20,6 +20,8 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import moment from 'moment';
 import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
+import { ModaltakeawaytimePage } from '../modaltakeawaytime/modaltakeawaytime';
+import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
 
 
 
@@ -69,7 +71,8 @@ export class OrderPage {
     public generalProvider: GeneralProvider,
     public menu: MenuController, public userProvider: UserProvider,
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
-    public commonProvider: CommonCodeProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider) {
+    public commonProvider: CommonCodeProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider, public commonCodeProvider:CommonCodeProvider,
+    public pushNotificationProvider: PushNotificationProvider) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
@@ -80,7 +83,6 @@ export class OrderPage {
     });
 
     this.store = this.storeProvider.getCurrent();
-
     this.filteredOrderListPend = new Array<Order>();
     this.filteredOrderListPron = new Array<Order>();
     this.filteredOrderListPrep = new Array<Order>();
@@ -195,13 +197,25 @@ export class OrderPage {
           this.emptyPrep = value.source.children.length == 0;
         }
         if (value.target.id == "Acept") {
-          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
-          this.emptyAcept = false;
-          this.emptyPrep = value.source.children.length == 0;
+          if(value.item.orderType == Enums.orderType.TakeAway){
+           let modal = this.modalCtrl.create(ModaltakeawaytimePage, {order: value.item});
+           modal.present();
+           modal.onDidDismiss((data)=>{
+            this.orderProvider.updateStatus(data.order, Enums.orderStatus.Aceptado, inc, userId);
+            this.emptyAcept = false;
+            this.emptyPrep = value.source.children.length == 0;
+           });
+           
+          }
+          else{
+            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
+            this.emptyAcept = false;
+            this.emptyPrep = value.source.children.length == 0;
+          }
         }
         if (value.target.id == "CancTA") {
           let today = moment(moment.now());
-          let todayday = this.commonProvider.getDayOfWeek(today.day());
+          let todayday = this.commonProvider.getYesterday(today.day());
           let now = moment(moment(), 'YYYY-MM-DD HH:mm');
           let startMoment;
           let orderDate = moment(value.item.madeAt, 'YYYY-MM-DD HH:mm');
@@ -212,7 +226,7 @@ export class OrderPage {
               let nowFormat = moment(now).format('YYYY-MM-DD');
               let firstopen = moment(nowFormat + " " + this.store.daysSchedule[todayday].firstOpen, 'YYYY-MM-DD HH:mm');
               let firstcloses = moment(nowFormat + " " + this.store.daysSchedule[todayday].firstCloses, 'YYYY-MM-DD HH:mm');
-              if (firstcloses < firstopen) {
+              if (this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat,this.store.daysSchedule[todayday].firstOpen,this.store.daysSchedule[todayday].firstCloses)) {
                 firstcloses.add(1, 'day');
               }
               if (now > firstopen && now < firstcloses) {
@@ -311,8 +325,8 @@ export class OrderPage {
       case "Acept":
         this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
         break;
-      case "Pend":
-        this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pendiente, inc, userId);
+        case "Pend":	
+        this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pendiente, inc, userId);	
         break;
     }
     this.segmentChanged();
@@ -383,15 +397,20 @@ export class OrderPage {
     if (this.orders) {
       if (this.orderType == Enums.orderType.Mesa) {
         this.taChange = false;
+        document.documentElement.style
+        .setProperty('--orderColumnWidth', 33 + '%');
         this.generateSortedOrderListsResto();
       }
-
       if (this.orderType == Enums.orderType.TakeAway) {
+        document.documentElement.style
+        .setProperty('--orderColumnWidth', 25 + '%');
         this.taChange = true;
         this.generateSortedOrderListsTakeAway();
       }
 
       if (this.orderType == Enums.orderType.Reserva) {
+        document.documentElement.style
+        .setProperty('--orderColumnWidth', 33 + '%');
         this.taChange = false;
         this.generateSortedOrderListsBookings();
       }
@@ -410,8 +429,6 @@ export class OrderPage {
   }
 
   checkHeights() {
-    document.documentElement.style
-      .setProperty('--height1', 0 + 'px');
     document.documentElement.style
       .setProperty('--height2', 0 + 'px');
     document.documentElement.style
@@ -436,11 +453,11 @@ export class OrderPage {
 
     var screeHeight = window.innerHeight - Number(window.getComputedStyle(orderHeader).height.split('px')[0]) - Number(window.getComputedStyle(stickyMenu).height.split('px')[0]);;
 
-
-
-
     if (element) {
-      this.col1Height = Number(window.getComputedStyle(element).height.split('px')[0]);
+      this.col1Height = 0;
+      if(this.orderType == Enums.orderType.TakeAway){
+        this.col1Height = Number(window.getComputedStyle(element).height.split('px')[0]);
+      }
       this.col2Height = Number(window.getComputedStyle(element2).height.split('px')[0]);
       this.col3Height = Number(window.getComputedStyle(element3).height.split('px')[0]);
       this.col4Height = Number(window.getComputedStyle(element4).height.split('px')[0]);
@@ -461,8 +478,6 @@ export class OrderPage {
       if (max <= 25) {
         res = '100vh';
         document.documentElement.style
-          .setProperty('--height1', res);
-        document.documentElement.style
           .setProperty('--height2', res);
         document.documentElement.style
           .setProperty('--height3', res);
@@ -476,8 +491,6 @@ export class OrderPage {
         if (this.col2Height != max) {
           res = Number(max - this.col2Height) + 'px';
         }
-        document.documentElement.style
-          .setProperty('--height1', res);
         document.documentElement.style
           .setProperty('--height2', res);
         res = 0;
@@ -502,21 +515,20 @@ export class OrderPage {
   }
   generateSortedOrderListsTakeAway() {
     this.filteredOrderListPend = this.orders.filter((order) => {
-      return (order.status == Enums.orderStatus.Pendiente && order.orderType == Enums.orderType.TakeAway);
-    });
+      return (order.status == Enums.orderStatus.Pendiente && order.orderType == Enums.orderType.TakeAway);	
+    });	
     this.orderByTakeAwayHour(this.filteredOrderListPend);
-    this.filteredOrderListPrep = this.orders.filter((order) => {
-      return (order.status == Enums.orderStatus.Aceptado && order.orderType == Enums.orderType.TakeAway);
-    });
-    this.orderByTakeAwayHour(this.filteredOrderListPrep);
-    this.filteredOrderListPron = this.orders.filter((order) => {
-      return (order.status == Enums.orderStatus.Pronto && order.orderType == Enums.orderType.TakeAway);
-    });
-    this.orderByTakeAwayHour(this.filteredOrderListPron);
+
     this.filteredOrderListAcept = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Aceptado && order.orderType == Enums.orderType.TakeAway);
     })
     this.orderByTakeAwayHour(this.filteredOrderListAcept);
+
+    this.filteredOrderListPron = this.orders.filter((order) => {
+      return (order.status == Enums.orderStatus.Pronto && order.orderType == Enums.orderType.TakeAway);
+    });
+    this.orderByTakeAwayHour(this.filteredOrderListPron);
+
     this.filteredOrderListCancTA = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Cancelado && order.orderType == Enums.orderType.TakeAway);
     });
@@ -524,14 +536,9 @@ export class OrderPage {
   }
 
   generateSortedOrderListsResto() {
-    this.filteredOrderListPend = this.orders.filter((order) => {
-      return (order.status == Enums.orderStatus.Pendiente && order.orderType == Enums.orderType.Mesa);
-    });
-
     this.filteredOrderListPrep = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Preparando && order.orderType == Enums.orderType.Mesa);
     });
-
     this.filteredOrderListServ = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Servido && order.orderType == Enums.orderType.Mesa);
     });
@@ -540,14 +547,9 @@ export class OrderPage {
     });
   }
   generateSortedOrderListsBookings() {
-    this.filteredOrderListPend = this.orders.filter((order) => {
-      return (order.status == Enums.orderStatus.Pendiente && order.orderType == Enums.orderType.Reserva);
-    });
-    this.orderByTakeAwayHour(this.filteredOrderListPend);
     this.filteredOrderListPrep = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Preparando && order.orderType == Enums.orderType.Reserva);
     });
-    this.orderByTakeAwayHour(this.filteredOrderListPrep);
     this.filteredOrderListServ = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Servido && order.orderType == Enums.orderType.Reserva);
     });

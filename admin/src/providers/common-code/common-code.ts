@@ -6,6 +6,8 @@ import firebase from 'firebase';
 import { GeneralProvider } from '../API/general/general';
 import { DaySchedule } from '../../models/daySchedule';
 import { Events } from 'ionic-angular';
+import { INTERVAL_MINUTES } from './../../providers/constants';
+import { SIXTY_MINUTES } from './../../providers/constants';
 /*
   Generated class for the ChatProvider provider.
 
@@ -16,6 +18,9 @@ import { Events } from 'ionic-angular';
 export class CommonCodeProvider {
 
   allBadges: any;
+  sundayArrayPosition = 0
+  saturdayArrayPosition = 6;
+  interval;
 
   constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events) {
 
@@ -38,7 +43,7 @@ export class CommonCodeProvider {
     return this.checkIfDateIsValid(store, time);
   }
 
-  setAllBadges(allbadges){
+  setAllBadges(allbadges) {
     this.allBadges = allbadges;
     this.events.publish('badges', this.allBadges)
   }
@@ -62,7 +67,7 @@ export class CommonCodeProvider {
     } else if (day.secondShift) {
       storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
       storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
-      if (day.firstCloses < day.firstOpen && now > storeOpen) {
+      if (this.checkIfIneedToAddOneDay(nowFormat, day.secondOpen, day.secondCloses) && now > storeOpen) {
         storeCloses.add(1, 'day');
       }
       openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -75,7 +80,7 @@ export class CommonCodeProvider {
     storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
     storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
     zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
-    if (day.firstCloses < day.firstOpen && now > storeOpen) {
+    if (this.checkIfIneedToAddOneDay(nowFormat, day.firstOpen, day.firstCloses) && now > storeOpen) {
       storeCloses.add(1, 'day');
     }
     openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -93,10 +98,10 @@ export class CommonCodeProvider {
     if (!store.availability) {
       return { text: 'Cerrado hoy', status: false };
     }
-    if (!store.daysSchedule || !store.daysSchedule[i - 1]) {
+    if (!store.daysSchedule || !store.daysSchedule[i]) {
       return { text: 'Sin horarios', status: false };
     }
-    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i - 1], date);
+    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i], date);
   }
 
   assignWaiter(pstore: Store, tableNum) {
@@ -129,34 +134,52 @@ export class CommonCodeProvider {
     return array1;
   }
 
+  concatIntervalArray(array1, array2, amountOfIntervals, today) {
+    let i = 0;
+    while (i < array2.length && i <= amountOfIntervals &&
+      (i == 0 || (moment(today + " " + array2[i].hour, 'YYYY-MM-DD HH:mm').diff(moment(today + " " + array2[i - 1].hour, 'YYYY-MM-DD HH:mm'), 'minutes')) == INTERVAL_MINUTES)) {
+      array1.push(array2[i]);
+      i++;
+    }
+    return array1;
+  }
+
+  cloneArray(array1){
+    let array2 = [];
+    array1.forEach( i =>{
+      array2.push(i);
+    })
+    return array2;
+  }
+
   getDaysArrayPos(day) {
     let i;
     switch (day) {
-      case "Lunes": {
+      case "Domingo": {
         i = 0;
         break;
       }
-      case "Martes": {
+      case "Lunes": {
         i = 1;
         break;
       }
-      case "Miercoles": {
+      case "Martes": {
         i = 2;
         break;
       }
-      case "Jueves": {
+      case "Miercoles": {
         i = 3;
         break;
       }
-      case "Viernes": {
+      case "Jueves": {
         i = 4;
         break;
       }
-      case "Sabado": {
+      case "Viernes": {
         i = 5;
         break;
       }
-      case "Domingo": {
+      case "Sabado": {
         i = 6;
         break;
       }
@@ -196,36 +219,46 @@ export class CommonCodeProvider {
     throw new Error("Tipo no soportado; no se puede realizar la copia.");
   }
 
-  validateBookingHours(restaurant:Store) {
+  validateBookingHours(restaurant: Store) {
     let day;
-    let bookTwo = restaurant.tableOfTwoQty && restaurant.tableOfTwoQty!=0;
-    let bookFour = restaurant.tableOfFourQty && restaurant.tableOfFourQty!=0;
+    let tomorrowPos;
+    let tomorrow;
+    let tomorrowBookMin;
+    let bookQty = restaurant.bookingGuestQty && restaurant.bookingGuestQty != 0;
     for (let i = 0; i < restaurant.daysSchedule.length; i++) {
       day = restaurant.daysSchedule[i];
+      tomorrow = restaurant.daysSchedule[this.getTomorrow(i)];
+
+      if (tomorrow.bookingMinTime) {
+        tomorrowBookMin = tomorrow.bookingMinTime;
+      } else {
+        if (tomorrow.open && tomorrow.open24Hours) {
+          tomorrowBookMin = '00:00';
+        }
+      }
       if (day.open && !day.disableBookings) {
         if (day.bookingMinTime || day.bookingMaxTime) {
           if (!day.bookingMinTime || !day.bookingMaxTime) {
             throw 'Debe completar todos los campos o dejarlos vacíos.';
           }
-          if(!bookTwo && !day.tableOfTwoQty && !bookFour && !day.tableOfFourQty){
-            throw 'Si deja los cupos de mesas genericos vacíos, debe especificarlos para el día '+day.name;
+          if (!bookQty && !day.bookingGuestQty) {
+            throw 'Si deja la cantidad genérica de cubiertos vacía, debe especificarla para el día ' + day.name;
           }
           let now = moment().format('YYYY-MM-DD');
           let valueMin = moment(now + ' ' + day.bookingMinTime, 'YYYY-MM-DD HH:mm');
           let valueMax = moment(now + ' ' + day.bookingMaxTime, 'YYYY-MM-DD HH:mm');
           let firstOpen = moment(now + ' ' + day.firstOpen, 'YYYY-MM-DD HH:mm');
           let firstCloses = moment(now + ' ' + day.firstCloses, 'YYYY-MM-DD HH:mm');
-
-          if (firstCloses < firstOpen) {
+          if (this.checkIfIneedToAddOneDay(now, day.firstOpen, day.firstCloses)) {
             firstCloses.add(1, 'days');
           }
-          if (valueMin > valueMax) {
+          if (this.checkIfIneedToAddOneDay(now, day.bookingMinTime, day.bookingMaxTime)) {
             valueMax.add(1, 'days');
           }
           if (!day.open24Hours && day.secondShift) {
             let secondOpen = moment(now + ' ' + day.secondOpen, 'YYYY-MM-DD HH:mm');
             let secondCloses = moment(now + ' ' + day.secondCloses, 'YYYY-MM-DD HH:mm');
-            if (secondCloses < secondOpen) {
+            if (this.checkIfIneedToAddOneDay(now, day.secondOpen, day.secondCloses)) {
               secondCloses.add(1, 'days');
             }
             if ((valueMin < firstOpen && valueMin < secondOpen) || (valueMax > secondCloses && valueMax > firstCloses)) {
@@ -242,8 +275,12 @@ export class CommonCodeProvider {
           if (!restaurant.stay) {
             throw 'Debe marcar una estadía promedio en mesa antes de poder definir horarios';
           }
-          if (Math.abs(moment(day.bookingMinTime, 'HH:mm').diff(moment(day.bookingMaxTime, 'HH:mm'), 'minutes')) < restaurant.stay) {
+          let diff = valueMin.diff(valueMax, 'minutes');
+          if (valueMax.diff(valueMin, 'minutes') < restaurant.stay) {
             throw 'La diferencia entre los horarios para el ' + day.name + ' tiene que ser mayor a la estadía promedio en mesa';
+          }
+          if (day.bookingMinTime > day.bookingMaxTime && (tomorrowBookMin && day.bookingMaxTime >= tomorrowBookMin)) {
+            throw 'El horario máximo de reserva para el ' + day.name + ' ' + day.bookingMaxTime + ' se superpone con el horario mínimo de reservas del ' + tomorrow.name + ' ' + tomorrowBookMin;
           }
         }
       }
@@ -286,7 +323,7 @@ export class CommonCodeProvider {
             if (!day.secondCloses) {
               throw 'El segundo horario de cierre del ' + day.name + ' no es válido';
             }
-            if(day.firstCloses > day.secondOpen){
+            if (day.firstCloses > day.secondOpen) {
               throw 'Su segundo horario del ' + day.name + ' corresponde al dia siguiente, por favor carguelo en el siguiente día';
             }
             if (day.secondCloses == day.secondOpen) {
@@ -294,8 +331,7 @@ export class CommonCodeProvider {
             }
             let secondOpen = moment(now + ' ' + day.secondOpen, 'YYYY-MM-DD HH:mm');
             let secondCloses = moment(now + ' ' + day.secondCloses, 'YYYY-MM-DD HH:mm');
-
-            if (secondOpen > secondCloses) {
+            if (this.checkIfIneedToAddOneDay(now, day.secondOpen, day.secondCloses)) {
               secondCloses.add(1, 'day');
             }
             if (secondOpen < firstCloses) {
@@ -303,16 +339,12 @@ export class CommonCodeProvider {
             }
           }
         }
-        if (i == 0) {
-          pos = 6;
-        } else {
-          pos = i - 1;
-        }
+        pos = this.getYesterday(i);
         if (day.open24Hours) {
           firstOpen = moment(now + ' ' + "00:00", 'YYYY-MM-DD HH:mm');
         }
         yesterday = restaurant.daysSchedule[pos];
-        if (yesterday.firstCloses) {
+        if (!yesterday.open24Hours && yesterday.open && yesterday.firstCloses) {
           let prevDayFirstCloses;
           if (yesterday.firstCloses < yesterday.firstOpen) {
             prevDayFirstCloses = moment(now + ' ' + yesterday.firstCloses, 'YYYY-MM-DD HH:mm');
@@ -326,10 +358,10 @@ export class CommonCodeProvider {
             } else {
               prevDaySecondCloses = moment(now + ' ' + yesterday.secondCloses, 'YYYY-MM-DD HH:mm').subtract(1, 'day');
             }
-            if (firstOpen < prevDaySecondCloses) {
+            if (firstOpen <= prevDaySecondCloses) {
               throw 'El horario de apertura (' + firstOpen.format("HH:mm") + ') del ' + day.name + ' no debe ser menor ni igual al horario de cierre (' + prevDaySecondCloses.format("HH:mm") + ') del ' + yesterday.name;
             }
-          } else if (firstOpen < prevDayFirstCloses) {
+          } else if (firstOpen <= prevDayFirstCloses) {
             throw 'El horario de apertura (' + firstOpen.format("HH:mm") + ') del ' + day.name + ' no debe ser menor ni igual al horario de cierre (' + prevDayFirstCloses.format("HH:mm") + ') del ' + yesterday.name;
           }
         }
@@ -340,18 +372,56 @@ export class CommonCodeProvider {
     }
   }
 
-  getDayOfWeek(num) {
-    if (num == 0) {
-      return 6;
+  getTomorrow(num) {
+    if (num == this.saturdayArrayPosition) {
+      return this.sundayArrayPosition;
     }
-    if (num == 7) {
-      return 0;
+    return num + 1;
+  }
+
+  getYesterday(num) {
+    if (num == this.sundayArrayPosition) {
+      return this.saturdayArrayPosition;
     }
     return num - 1;
   }
 
+  checkIfIneedToAddOneDay(now, firstDate, secondDate) {
+    let diff = moment(now + " " + firstDate, 'YYYY-MM-DD HH:mm').add(1, 'day').diff(moment(now + " " + secondDate, 'YYYY-MM-DD HH:mm'), 'hours');
+    return secondDate < firstDate || diff > 24
+  }
+
   capitalize(string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
+  }
+
+  setTimeOut(callback, delay) {
+    var dateNow = Date.now,
+      requestAnimation = window.requestAnimationFrame,
+      start = dateNow(),
+      stop,
+      timeoutFunc = function() {
+        dateNow() - start < delay ? stop || requestAnimation(timeoutFunc) : callback()
+      };
+    requestAnimation(timeoutFunc);
+    return {
+      clear: function() { stop = 1 }
+    }
+  }
+
+  setInterval(callback, delay) {
+    var dateNow = Date.now,
+      requestAnimation = window.requestAnimationFrame,
+      start = dateNow(),
+      stop,
+      intervalFunc = function() {
+        dateNow() - start < delay || (start += delay, callback());
+        stop || requestAnimation(intervalFunc)
+      }
+    requestAnimation(intervalFunc);
+    return {
+      clear: function() { stop = 1 }
+    }
   }
 
 }

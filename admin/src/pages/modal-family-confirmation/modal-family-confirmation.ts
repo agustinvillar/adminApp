@@ -32,7 +32,7 @@ export class ModalFamilyConfirmationPage {
   selectedWaiter: any;
   subscription: Subscription;
   orderTotal: number = 0;
-  loader: Loading;
+  loading: Loading;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     private storeProvider: StoreProvider, private userProvider: UserProvider,
@@ -75,34 +75,32 @@ export class ModalFamilyConfirmationPage {
   }
 
   dismiss() {
-    this.loader = this.loadingCtrl.create({
+    this.loading = this.loadingCtrl.create({
       content: 'Confirmando Pago ...',
     });
-    this.loader.present();
     let batch = firebase.firestore().batch();
     if (this.tableOpening.confirmationCash) {
       if (this.tableOpening.confirmationCash) {
         if (this.tableOpening.cashPaymentConfirmed) {
-          this.loader.present();
+          this.loading.present();
           this.generalProvider.getServerIncremental().then(incre => {
             this.generalProvider.getServerTime().then(time => {
               this.paymentProvider.confirmPayWithCash(this.tableOpening.id).then(suc => {
                 this.tableMovementProvider.updateTableFamilyWithTableOpening(this.tableOpening, this.store, incre, time).then(res => {
                   this.tableMovementProvider.setTableOpeningCashConfirmed(this.tableOpening, batch);
                   batch.commit().then(res => {
-                    this.tableMovementProvider.removeCurrentFamilyFromUser(this.tableOpening.userId);
-                    this.loader.dismiss();
+                    this.loading.dismiss();
                     this.viewCtrl.dismiss({ to: this.tableOpening });
 
                   })
                 }, err => {
-                  this.loader.dismiss();
+                  this.loading.dismiss();
                   this.showErrorSwal("Error", "No se pudo liberar la mesa.", "error");
                   return;
                 });
               }, err => {
                 this.showErrorSwal('Error', err, 'error');
-                this.loader.dismiss();
+                this.loading.dismiss();
                 this.viewCtrl.dismiss();
               });
             });

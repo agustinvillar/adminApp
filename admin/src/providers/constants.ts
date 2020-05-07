@@ -11,7 +11,11 @@ export let SECONDS_TO_CLOSE_NOTIFICATION = 15;
 export let MOROSE_PENALTY = 25;
 export let TAKEAWAY_CANCEL_LIMIT = 15;
 export let BOOKING_ORDER_CANCEL_LIMIT = 60;
-
+export let INTERVAL_MINUTES = 15;
+export const SIXTY_MINUTES = 60;
+export const ZERO_HOURS = '00:00';
+export const TWENTY_THREE_FORTY_FIVE = '23:45';
+export const TWENTY_FOUR = '24:00';
 //export const API_URL = 'https://francisgerman.club/';
 export const API_URL = 'https://testing.francisgerman.club/';
 

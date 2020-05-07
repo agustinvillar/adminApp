@@ -109,12 +109,12 @@
         <ion-card-content>
           <ion-item
             *ngIf='this.timeForm.controls[day.name+"disableBookings"] && !this.timeForm.controls[day.name+"disableBookings"].value'>
-            <ion-label stacked>Deshabilitar Reservas para este dia</ion-label>
+            <ion-label stacked>Reservas habilitadas para el {{day.name}} </ion-label>
             <ion-toggle [formControlName]='day.name+"disableBookings"'></ion-toggle>
           </ion-item>
           <ion-item
             *ngIf='this.timeForm.controls[day.name+"disableBookings"] && this.timeForm.controls[day.name+"disableBookings"].value'>
-            <ion-label stacked>Habilitar Reservas para este dia</ion-label>
+            <ion-label stacked>Reservas deshabilitadas para el {{day.name}}</ion-label>
             <ion-toggle [formControlName]='day.name+"disableBookings"'></ion-toggle>
           </ion-item>
           <ion-item
@@ -137,15 +137,9 @@
           </ion-item>
           <ion-item
             *ngIf='this.timeForm.controls[day.name+"disableBookings"] && !this.timeForm.controls[day.name+"disableBookings"].value'>
-            <ion-label stacked>Mesas de 2 disponibles para reservas</ion-label>
-            <ion-input [formControlName]='day.name+"tableOfTwoQty"' type="number"
-              oninput="this.value = Math.abs(this.value) || null" placeholder="Numero de mesas"></ion-input>
-          </ion-item>
-          <ion-item
-            *ngIf='this.timeForm.controls[day.name+"disableBookings"] && !this.timeForm.controls[day.name+"disableBookings"].value'>
-            <ion-label stacked>Mesas de 4 disponibles para reservas</ion-label>
-            <ion-input [formControlName]='day.name+"tableOfFourQty"' type="number"
-              oninput="this.value = Math.abs(this.value) || null" placeholder="Numero de mesas"></ion-input>
+            <ion-label stacked>Cantidad de cubiertos que desea reservar</ion-label>
+            <ion-input [formControlName]='day.name+"bookingGuestQty"' type="number"
+              oninput="this.value = Math.abs(this.value) || null" placeholder="Número de cubiertos"></ion-input>
           </ion-item>
         </ion-card-content>
       </div>
