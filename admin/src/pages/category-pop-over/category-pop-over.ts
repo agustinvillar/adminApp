@@ -42,6 +42,7 @@ export class CategoryPopOverPage {
         let cate: any = cat;
         this.categoryProvider.deleteStoreInCategory(this.category.categoryId, this.category.storeId, cate);
         loader.dismiss();
+        this.storeProvider.setStoreEditing(false);
       })
     });
     this.viewCtrl.dismiss();
