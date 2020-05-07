@@ -37,24 +37,25 @@
       </ion-segment>
 
     </div>
-      <ion-badge color="preparando" style="width:25%;">
+    <div *ngIf="!taChange" style="width:100%;  display: flex;" class="orderHeader">
+      <ion-badge color="preparando" style="width:33%;">
         Preparando
       </ion-badge>
-      <ion-badge color="servido" style="width:25%;">
+      <ion-badge color="servido" style="width:33%;">
         Servido
       </ion-badge>
-      <ion-badge color="cancelado" style="width:25%;">
+      <ion-badge color="cancelado" style="width:33%;">
         Cancelado
       </ion-badge>
     </div>
     <div *ngIf="taChange" style="width:100%;  display: flex;" class="orderHeader">
-      <ion-badge color="preparando" style="width:25%;">
+      <ion-badge color="preparando" style="width:33%;">
         Aceptado
       </ion-badge>
-      <ion-badge color="servido" style="width:25%;">
+      <ion-badge color="servido" style="width:33%;">
         Pronto
       </ion-badge>
-      <ion-badge color="cancelado" style="width:25%;">
+      <ion-badge color="cancelado" style="width:33%;">
         Cancelado
       </ion-badge>
     </div>
