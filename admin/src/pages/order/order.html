@@ -99,6 +99,13 @@
                     </span>
                   </div>
                 </ion-item>
+                <ion-item *ngIf="order.guestComment && order.guestComment != ''">
+                  <div>
+                    <span class="pull-left" ion-text style="display: block;word-wrap: break-word;white-space: normal; font-size: 1em;">
+                      Orden con Comentario!
+                    </span>
+                  </div>
+                </ion-item>
               </div>
               <div class="light-bg padding-xs">
                 <span class="pull-left">TOTAL</span>
