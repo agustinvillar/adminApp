@@ -25,6 +25,7 @@ export class CategoryDetailPage {
   store: Store;
   category: Category;
   categoryForm: any;
+  click = 0;
   isEditing = false;
   promotionForm = [];
   defaultCategory: Category = {
@@ -109,6 +110,7 @@ export class CategoryDetailPage {
     }
     this.storeProvider.setCurrent(this.store);
     this.storeProvider.updateCategoryStore(this.store.id, this.categoryStore).then(() => {
+      this.calculatePriceIfDiscount();
       this.nav.push(CategoriesPage);
     });
   }
@@ -175,14 +177,31 @@ export class CategoryDetailPage {
   }
 
   addPromotion() {
+    this.click = 1;
     this.categoryStore.promotions.push({
       name: '',
       discount: '0',
       activated: false
-    })
+    });
+
   }
   removePromotion(index) {
+    this.click = 0;
     this.categoryStore.promotions.splice(index, 1);
+  }
+
+  calculatePriceIfDiscount(){
+    for(let item of this.items){
+      if(this.categoryStore.promotions[0]){
+        if(this.categoryStore.promotions[0].activated){
+          item.priceWithDiscount = (item.price - ((Number(this.categoryStore.promotions[0].discount.replace('%', '')) * item.price) / 100));
+          this.itemProvider.updateWithoutTime(item.id, item);
+        }
+        else{
+          item.priceWithDiscount = item.price;
+        }
+      }
+    }
   }
 
   discountInput(input) {

@@ -159,7 +159,7 @@
       <ion-col col-lg-6 col-12>
         <ion-list class="list-no-border list-form">
           <ion-list-header>
-            Promociones
+            Promocion
           </ion-list-header>
           <ion-item *ngFor="let promotion of item.promotions, let i = index">
             <ion-grid no-padding>
@@ -185,7 +185,7 @@
             </ion-grid>
           </ion-item>
         </ion-list>
-        <button ion-button color="primary" (click)=addPromotion()>
+        <button *ngIf="click == 0" ion-button color="primary" (click)=addPromotion()>
           <ion-icon name="add" color="white"></ion-icon>
         </button>
       </ion-col>

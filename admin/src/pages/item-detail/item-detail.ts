@@ -38,6 +38,7 @@ export class ItemDetailPage {
   store: Store;
   currentNewCat: any;
   isFromCategoryCreated = false;
+  click = 0;
   totalCategories: Array<NewCategory>;
   pinMenu: boolean;
   catsSub: Subscription;
@@ -349,13 +350,12 @@ export class ItemDetailPage {
 
   calculatePriceIfDiscount(){
     if(this.item.promotions[0].activated){
-      return (Number(this.item.promotions[0].discount.replace('%', '')) * this.item.price) / 100
+      return (this.item.price - ((Number(this.item.promotions[0].discount.replace('%', '')) * this.item.price) / 100))
     }
     return this.item.price
   }
 
   createItem() {
-
     this.setCategoryToItem();
     this.item.priceWithDiscount = this.calculatePriceIfDiscount();
     this.itemProvider.add(this.item).then(() => {
@@ -446,15 +446,17 @@ export class ItemDetailPage {
   }
 
   addPromotion() {
+    this.click = 1;
     this.item.promotions.push({
       name: '',
       discount: '0',
       activated: false
-    })
+    });
   }
 
   removePromotion(index) {
     this.item.promotions.splice(index, 1);
+    this.click = 0;
   }
 
   // // add item variation

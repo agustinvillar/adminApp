@@ -60,7 +60,7 @@
       </ion-col>
     </ion-row>
   </ion-grid>
-  <div class="padding-xs">Promociones</div>
+  <div class="padding-xs">Promocion</div>
   <ion-row>
     <ion-col col-lg-6 col-12>
       <ion-list class="list-no-border list-form">
@@ -88,7 +88,7 @@
           </ion-grid>
         </ion-item>
       </ion-list>
-      <button ion-button color="primary" (click)="addPromotion()">
+      <button *ngIf="click==0" ion-button color="primary" (click)="addPromotion()">
         <ion-icon name="add" color="white"></ion-icon>
       </button>
     </ion-col>
