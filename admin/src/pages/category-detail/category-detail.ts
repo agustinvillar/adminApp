@@ -45,10 +45,10 @@ export class CategoryDetailPage {
     public itemProvider: ItemProvider,
     public storeProvider: StoreProvider, public events: Events,
     public userProvider: UserProvider, public popoverCtrl: PopoverController) {
-      this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
-      this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
@@ -67,12 +67,12 @@ export class CategoryDetailPage {
       this.category.storeId = this.store.id;
     }
 
-    this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res =>{
+    this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res => {
       let categories = storeProvider.getCategories();
-      let exists = categories.filter(cat =>{
+      let exists = categories.filter(cat => {
         return cat.categoryId == this.categoryStore.categoryId;
       })
-      if(exists.length==0){
+      if (exists.length == 0) {
         Swal({
           title: 'La categoria fue eliminada',
           text: 'Otro usuario ha borrado la categoria',
@@ -84,9 +84,9 @@ export class CategoryDetailPage {
         })
       }
     });
- 
+
     // set current editing category
-   
+
   }
 
   // handle form submit
@@ -145,7 +145,7 @@ export class CategoryDetailPage {
     this.nav.push(ItemDetailPage, { item: item });
   }
 
-  ionViewWillLeave(){
+  ionViewWillLeave() {
     this.subjectSubscription.unsubscribe();
   }
 
@@ -190,17 +190,15 @@ export class CategoryDetailPage {
     this.categoryStore.promotions.splice(index, 1);
   }
 
-  calculatePriceIfDiscount(){
-    for(let item of this.items){
-      if(this.categoryStore.promotions[0]){
-        if(this.categoryStore.promotions[0].activated){
-          item.priceWithDiscount = (item.price - ((Number(this.categoryStore.promotions[0].discount.replace('%', '')) * item.price) / 100));
-          this.itemProvider.updateWithoutTime(item.id, item);
-        }
-        else{
-          item.priceWithDiscount = item.price;
-        }
+  calculatePriceIfDiscount() {
+    for (let item of this.items) {
+      if (this.categoryStore.promotions[0] && this.categoryStore.promotions[0].activated) {
+        item.priceWithDiscount = (item.price - ((Number(this.categoryStore.promotions[0].discount.replace('%', '')) * item.price) / 100));
       }
+      else {
+        item.priceWithDiscount = item.price;
+      }
+      this.itemProvider.updateWithoutTime(item.id, item);
     }
   }
 
@@ -233,7 +231,7 @@ export class CategoryDetailPage {
     }
   }
   presentPopover(myEvent, item) {
-    let popover = this.popoverCtrl.create(ItemPopOverPage, { item:item});
+    let popover = this.popoverCtrl.create(ItemPopOverPage, { item: item });
     popover.present({
       ev: myEvent,
     })
