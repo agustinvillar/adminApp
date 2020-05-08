@@ -349,10 +349,12 @@ export class ItemDetailPage {
   }
 
   calculatePriceIfDiscount(){
-    if(this.item.promotions[0].activated){
-      return (this.item.price - ((Number(this.item.promotions[0].discount.replace('%', '')) * this.item.price) / 100))
+    if(this.item.promotions[0]){
+      if(this.item.promotions[0].activated){
+        return (this.item.price - ((Number(this.item.promotions[0].discount.replace('%', '')) * this.item.price) / 100))
+      }
     }
-    return this.item.price
+    return this.item.price;
   }
 
   createItem() {
