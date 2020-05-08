@@ -325,8 +325,8 @@ export class OrderPage {
         break;
       case "Acept":
         this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
-        break;
-      case "Pend":
+        break;        
+      case "Pend":	
         this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pendiente, inc, userId);
         break;
     }
@@ -398,15 +398,20 @@ export class OrderPage {
     if (this.orders) {
       if (this.orderType == Enums.orderType.Mesa) {
         this.taChange = false;
+        document.documentElement.style
+        .setProperty('--orderColumnWidth', 33 + '%');
         this.generateSortedOrderListsResto();
       }
-
       if (this.orderType == Enums.orderType.TakeAway) {
+        document.documentElement.style
+        .setProperty('--orderColumnWidth', 25 + '%');
         this.taChange = true;
         this.generateSortedOrderListsTakeAway();
       }
 
       if (this.orderType == Enums.orderType.Reserva) {
+        document.documentElement.style
+        .setProperty('--orderColumnWidth', 33 + '%');
         this.taChange = false;
         this.generateSortedOrderListsBookings();
       }
@@ -425,8 +430,6 @@ export class OrderPage {
   }
 
   checkHeights() {
-    document.documentElement.style
-      .setProperty('--height1', 0 + 'px');
     document.documentElement.style
       .setProperty('--height2', 0 + 'px');
     document.documentElement.style
@@ -451,11 +454,11 @@ export class OrderPage {
 
     var screeHeight = window.innerHeight - Number(window.getComputedStyle(orderHeader).height.split('px')[0]) - Number(window.getComputedStyle(stickyMenu).height.split('px')[0]);;
 
-
-
-
     if (element) {
-      this.col1Height = Number(window.getComputedStyle(element).height.split('px')[0]);
+      this.col1Height = 0;
+      if(this.orderType == Enums.orderType.TakeAway){
+        this.col1Height = Number(window.getComputedStyle(element).height.split('px')[0]);
+      }
       this.col2Height = Number(window.getComputedStyle(element2).height.split('px')[0]);
       this.col3Height = Number(window.getComputedStyle(element3).height.split('px')[0]);
       this.col4Height = Number(window.getComputedStyle(element4).height.split('px')[0]);
@@ -476,8 +479,6 @@ export class OrderPage {
       if (max <= 25) {
         res = '100vh';
         document.documentElement.style
-          .setProperty('--height1', res);
-        document.documentElement.style
           .setProperty('--height2', res);
         document.documentElement.style
           .setProperty('--height3', res);
@@ -491,8 +492,6 @@ export class OrderPage {
         if (this.col2Height != max) {
           res = Number(max - this.col2Height) + 'px';
         }
-        document.documentElement.style
-          .setProperty('--height1', res);
         document.documentElement.style
           .setProperty('--height2', res);
         res = 0;
@@ -539,10 +538,6 @@ export class OrderPage {
   }
 
   generateSortedOrderListsResto() {
-    this.filteredOrderListPend = this.orders.filter((order) => {
-      return (order.status == Enums.orderStatus.Pendiente && order.orderType == Enums.orderType.Mesa);
-    });
-
     this.filteredOrderListPrep = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Preparando && order.orderType == Enums.orderType.Mesa);
     });
@@ -555,10 +550,6 @@ export class OrderPage {
     });
   }
   generateSortedOrderListsBookings() {
-    this.filteredOrderListPend = this.orders.filter((order) => {
-      return (order.status == Enums.orderStatus.Pendiente && order.orderType == Enums.orderType.Reserva);
-    });
-    this.orderByTakeAwayHour(this.filteredOrderListPend);
     this.filteredOrderListPrep = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Preparando && order.orderType == Enums.orderType.Reserva);
     });
