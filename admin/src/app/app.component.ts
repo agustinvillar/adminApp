@@ -346,7 +346,7 @@ export class MyApp {
           let currentShift = this.commonProvider.getCurrentShift(store);
           let currentShiftBadges = this.orderProvider.getCurrentShiftBadges();
           if (currentShiftBadges && currentShift) {
-            this.notificationBadgesProvider.initShiftNotifications(currentShiftBadges, currentShift.open);
+            this.notificationBadgesProvider.initShiftNotifications(currentShiftBadges, currentShift.open.format('YYYY-MM-DD HH:mm'));
           }
         }
       });
