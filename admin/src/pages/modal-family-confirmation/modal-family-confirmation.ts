@@ -62,19 +62,19 @@ export class ModalFamilyConfirmationPage {
     this.loading.present();
     if (this.tableOpening.cashPaymentConfirmed) {
       this.paymentProvider.confirmPayWithCash(this.tableOpening.id).then(suc => {
-        this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening).then(res => {
-          this.tableMovementProvider.batchOfCloseTableOpeningCash(this.tableOpening, this.confirmationCash.id).then(() => {
-            this.loading.dismiss();
-            this.viewCtrl.dismiss();
+        let closed = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
+        if (closed) {
+          this.tableMovementProvider.transactionFreeTable(this.tableFamily).then(res => {
+            this.executeCloseTableTransaction(closed);
           }, err => {
-            //DO ROLLBACK
+            this.showErrorSwal('Error', 'Ha habido un problema al intentar liberar la mesa', "error");
+            this.loading.dismiss();
           });
-        }, err => {
-          this.showErrorSwal('Error', err, 'Ha habido un problema para confirmar el pago en efectivo por favor contáctese con soporte técnico');
-          this.loading.dismiss();
-        });
+        } else {
+          this.executeCloseTableTransaction(closed);
+        }
       }, err => {
-        this.showErrorSwal('Error', err, 'Ha habido un problema para procesar el pago en efectivo por favor contáctese con soporte técnico');
+        this.showErrorSwal('Error', 'Ha habido un problema para procesar el pago en efectivo por favor contáctese con soporte técnico', "error");
         this.loading.dismiss();
       });
     } else {
@@ -82,6 +82,22 @@ export class ModalFamilyConfirmationPage {
       this.showErrorSwal("Error", "Confirme los pagos en efectivo.", "error");
       return;
     }
+  }
+
+  executeCloseTableTransaction(closed) {
+    this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, closed).then(res => {
+      this.tableMovementProvider.batchOfCloseTableOpeningCash(this.tableOpening, this.confirmationCash.id).then(() => {
+        this.loading.dismiss();
+        this.viewCtrl.dismiss({confirmationId:this.confirmationCash.id});
+      }, err => {
+        //DO ROLLBACK
+        this.loading.dismiss();
+      });
+    }, err => {
+      //DO ROLLBACK IF CORRESPONDS
+      this.showErrorSwal('Error', 'Ha habido un problema para confirmar el pago en efectivo por favor contáctese con soporte técnico', "error");
+      this.loading.dismiss();
+    });
   }
 
   showErrorSwal(title, msg, type) {

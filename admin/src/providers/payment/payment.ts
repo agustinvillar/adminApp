@@ -12,28 +12,36 @@ import { AngularFirestore } from 'angularfire2/firestore';
 
 @Injectable()
 export class PaymentProvider {
+  public cashConfirmations:Array<CashConfirmation>;
   public cashConfirmationsSubject: BehaviorSubject<Array<CashConfirmation>> = new BehaviorSubject<Array<CashConfirmation>>([]);
 
   constructor(public afs: AngularFirestore, private http: HttpClient, private storeProvider: StoreProvider, private generalProvider: GeneralProvider) {
     this.allConfirmationCash().subscribe(res => {
+      this.cashConfirmations = res;
       this.cashConfirmationsSubject.next(res);
-    })
-  }
-
-  allConfirmationCash() {
-    return this.afs.collection<CashConfirmation>('cashConfirmations/').snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as CashConfirmation;
-        const id = a.payload.doc.id;
-        return { id, ...data };
-      });
     });
   }
 
-  deleteConfirmationCash(id){
+  allConfirmationCash() {
+    return this.afs.collection<CashConfirmation>('cashConfirmations',
+      ref => ref.where('pending', '==', true)).snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as CashConfirmation;
+          const id = a.payload.doc.id;
+          return { id, ...data };
+        });
+      });
+  }
+
+
+  deleteConfirmationCash(id) {
     this.afs.doc('cashConfirmations/' + id).delete();
   }
-  
+
+  getCashConfirmations(){
+    return this.cashConfirmations;
+  }
+
   getPaymentsByStore(from, to) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const storeId = this.storeProvider.getCurrent().id;

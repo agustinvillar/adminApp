@@ -230,7 +230,7 @@ export class TableMovementsProvider {
     let orderRef;
     let ordersToCancel;
     let flag = false;
-    for(let to of tOpeningFamily.tableOpenings){
+    for (let to of tOpeningFamily.tableOpenings) {
       ordersToCancel = this.cancelPendingOrders(to);
       if (ordersToCancel && ordersToCancel.length > 0) {
         for (let i = 0; i < ordersToCancel.length; i++) {
@@ -243,7 +243,7 @@ export class TableMovementsProvider {
         }
       }
     }
-    if(flag){
+    if (flag) {
       return batch;
     }
     return null;
@@ -263,63 +263,66 @@ export class TableMovementsProvider {
     return ordersToCancel;
   }
 
-  transactionCloseTableOpeningCash(family: TableOpeningFamily, tOpening: TableOpening) {
+  transactionCloseTableOpeningCash(family: TableOpeningFamily, tOpening: TableOpening, closed) {
     const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + family.id);
     // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc1 => {
+          let mom = moment();
+          let closedAt = mom.format("DD-MM-YYYY HH:mm");
+          let name;
+          let family = doc1.data();
+          tOpening.closed = true;
+          tOpening.closedAt = closedAt;
+          tOpening.confirmationCash = false;
+          tOpening.cashPaymentConfirmed = true;
+          let changeHost = family.hostUserId == tOpening.userId;
+          name = tOpening.userName ? this.commonCodeProvider.capitalize(tOpening.userName) : ' un usuario';
+          family.activityLog.push({
+            date: Date.now(),
+            message: mom.format('HH:mm') + ' ' + name + ' ha cerrado su mesa.',
+            type: "paidLeft"
+          });
+          for (let to of family.tableOpenings) {
+            if (to.id != tOpening.id && !to.closed && changeHost) {
+              family.hostUserId = to.userId;
+            }
+          }
+          if (closed) {
+            family.closedAt = closedAt;
+            family.closed = closed;
+          }
+          family.tableOpenings = family.tableOpenings.filter(to => {
+            return to.userId != tOpening.userId;
+          });
+          family.tableOpenings.push(tOpening);
+          // family.updatedAt = incre;
+          let data = JSON.parse(JSON.stringify(family));
+          return t.update(documentReference.ref, data);
+        });
+    })
+  }
+
+  evaluateIfClose(family, userId) {
+    let closed = true;
+    for (let to of family.tableOpenings) {
+      closed = closed && (to.userId == userId || to.closed) ;
+    }
+    return closed;
+  }
+
+  transactionFreeTable(family) {
     const storeReference = this.afs.doc<Store>('stores/' + family.storeId);
-
-    return this.generalProvider.getServerIncremental().then(incre => {
-      return this.generalProvider.getServerTime().then(time => {
-        return firebase.firestore().runTransaction(t => {
-          return t.get(documentReference.ref)
-            .then(doc => {
-              let closed = true;
-              let mom = moment(time, 'YYYY-MM-DD HH:mm');
-              let closedAt = mom.format("DD-MM-YYYY HH:mm");
-              let name;
-              let family = doc.data();
-              tOpening.closed = true;
-              tOpening.closedAt = closedAt;
-              tOpening.confirmationCash = false;
-              tOpening.cashPaymentConfirmed = true;
-              let changeHost = family.hostUserId == tOpening.userId;
-              name = tOpening.userName ? this.commonCodeProvider.capitalize(tOpening.userName) : ' un usuario';
-              family.activityLog.push({
-                date: Date.now(),
-                message: mom.format('HH:mm') + ' ' + name + ' ha cerrado su mesa.',
-                type: "paidLeft"
-              });
-              for (let to of family.tableOpenings) {
-                if (to.userId != tOpening.userId && !to.closed && changeHost) {
-                  family.hostUserId = to.userId;
-                }
-                closed = closed && to.closed;
-              }
-              if (closed) {
-                family.closedAt = closedAt;
-                family.closed = closed;
-              }
-              family.tableOpenings = family.tableOpenings.filter(to => {
-                return to.userId != tOpening.userId;
-              });
-              family.tableOpenings.push(tOpening);
-              family.updatedAt = incre;
-              let data = JSON.parse(JSON.stringify(family));
-
-              return t.get(storeReference.ref).then(doc => {
-                let storeT = doc.data();
-                storeT.tables[family.tableNumberId - 1].isBusy = false;
-                storeT.tables[family.tableNumberId - 1].hasMovement = false;
-                storeT.tables[family.tableNumberId - 1].hasWaiter = false;
-                return t.update(storeReference.ref, {
-                  tables: storeT.tables,
-                });
-              })
-                .then(t => {
-                  return t.update(documentReference.ref, data);
-                });
-            });
-        })
+    return firebase.firestore().runTransaction(t => {
+      return t.get(storeReference.ref).then(doc => {
+        let storeT = doc.data();
+        storeT.tables[family.tableNumberId - 1].isBusy = false;
+        storeT.tables[family.tableNumberId - 1].hasMovement = false;
+        storeT.tables[family.tableNumberId - 1].hasWaiter = false;
+        return t.update(storeReference.ref, {
+          tables: storeT.tables,
+        });
       });
     });
   }
@@ -338,7 +341,9 @@ export class TableMovementsProvider {
       }
     }
     let cashRef = this.afs.doc<CashConfirmation>('cashConfirmations/' + cashId);
-    batch.delete(cashRef.ref);
+    batch.update(cashRef.ref,{
+      pending:false,
+    })
     return batch.commit();
   }
 

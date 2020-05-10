@@ -362,6 +362,7 @@ export class MyApp {
 
   checkInternetConection() {
     this.commonProvider.setInterval(() => {
+      this.checkPendingcashConfirmation();
       this.generalProvider.getServerTime().then(res => {
         if (!this.connected) {
           this.nav.setRoot(this.pageBeforeConnectionLost.component);
@@ -382,22 +383,15 @@ export class MyApp {
   }
 
 
-  subscribeToMovements() {
-    this.paymentProvider.cashConfirmationsSubject.subscribe(res => {
-      if (res) {
-        this.confirmationCashOpenings = res;
-        if (!this.modalInProcess && this.confirmationCashOpenings.length > 0) {
-          this.openModal();
-          this.modal.onDidDismiss(() => {
-            this.modalInProcess = false;
-            if (!this.modalInProcess && this.confirmationCashOpenings.length > 0) {
-              this.openModal();
-            }
-          })
-          this.modalInProcess = true;
-        }
-      }
-    });
+  checkPendingcashConfirmation() {
+    this.confirmationCashOpenings = this.paymentProvider.getCashConfirmations();
+    if (!this.modalInProcess && this.confirmationCashOpenings.length > 0) {
+      this.openModal();
+      this.modalInProcess = true;
+      this.modal.onDidDismiss((data) => {
+        this.modalInProcess = false;
+      });
+    }
   }
 
   openModal() {
@@ -600,7 +594,6 @@ export class MyApp {
       case Enums.userType.admin:
         this.submenus.push(this.pageSubMenu);
         if (isResto) {
-          this.subscribeToMovements();
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
           if (hasBookings) {
@@ -633,7 +626,6 @@ export class MyApp {
         break;
       case Enums.userType.cahseer:
         if (isResto) {
-          this.subscribeToMovements();
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
           if (hasBookings) {
@@ -665,7 +657,6 @@ export class MyApp {
       default:
         this.submenus.push(this.pageSubMenu);
         if (isResto) {
-          this.subscribeToMovements();
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
           if (hasBookings) {
