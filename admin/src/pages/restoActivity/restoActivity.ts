@@ -292,55 +292,44 @@ export class RestoActivityPage {
         if (this.selectedMovement != null) {
           day = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm").format('YYYY-MM-DD HH:mm')
         }
-        this.tableMovementsProvider.tableBusyTransactionTrasaction(this.store, table.numberId, open).then(res => {
-          this.loading.dismiss();
-          let toast = this.toastCtrl.create({
-            message: 'Cambios Guardados!',
-            duration: 3000,
-            position: 'middle'
-          });
-          if (this.selectedMovement) {
-            for (let to of this.selectedMovement.tableOpenings) {
-              if (!this.selectedMovement.pending) {
-                this.payWithCash(to);
-              }
+
+        this.loading.dismiss();
+        let toast = this.toastCtrl.create({
+          message: 'Cambios Guardados!',
+          duration: 3000,
+          position: 'middle'
+        });
+        if (this.selectedMovement) {
+          for (let to of this.selectedMovement.tableOpenings) {
+            if (!this.selectedMovement.pending) {
+              this.payWithCash(to);
             }
-            this.tableMovementsProvider.closeTableOpeningTransaction(this.store, this.selectedMovement).then(res => {
-              let batch = this.tableMovementsProvider.batchCloseTableOpeningTransaction(this.selectedMovement)
-              if (batch) {
-                batch.commit().then(() => { }, err => {
-                  //DO ROLLBACK
-                })
-              }
-            }, err => {
-              Swal({
-                type: 'error',
-                title: 'No se pudo liberar la mesa',
-                html: '' +
-                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-                showCancelButton: false,
-                showConfirmButton: false,
-              });
-            });
           }
-          toast.present();
-          table.isBusy = false;
-          this.selectedMovement = null;
-        }, err => {
-          this.loading.dismiss();
-          Swal({
-            type: 'error',
-            title: 'No se pudo liberar la mesa',
-            html: '' +
-              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-            showCancelButton: false,
-            showConfirmButton: false,
+          this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement).then(res => {
+            let batch = this.tableMovementsProvider.batchCloseTableOpeningTransaction(this.selectedMovement)
+            if (batch) {
+              batch.commit().then(() => { }, err => {
+                //DO ROLLBACK
+              })
+            }
+          }, err => {
+            this.loading.dismiss();
+            Swal({
+              type: 'error',
+              title: 'No se pudo liberar la mesa',
+              html: '' +
+                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+              showCancelButton: false,
+              showConfirmButton: false,
+            });
           });
-          let btn3 = document.getElementById("btnGiveOptionsAccept");
-          btn3.addEventListener("click", (e: Event) => {
-            Swal.close();
+        } else {
+          this.tableMovementsProvider.tableBusyTransactionTrasaction(this.store, table.numberId, open).then(res => {
           });
-        })
+        }
+        toast.present();
+        table.isBusy = false;
+        this.selectedMovement = null;
       }
     });
   }
@@ -407,10 +396,18 @@ export class RestoActivityPage {
         }
       }
       if (flag) {
-        this.tableMovementsProvider.addPendingTable(this.selectedMovement);
+        this.tableMovementsProvider.addPendingTable(this.selectedMovement).then(res => {
+          this.tableMovementsProvider.flagTableAsPending(this.selectedMovement).then(res => {
+            this.loading.dismiss();
+          }, err => {
+            this.loading.dismiss();
+            //DO ROLLBACK HERE  
+          })
+        })
+      }else{
+        this.loading.dismiss();
+        this.openClose(false);
       }
-      this.loading.dismiss();
-      this.openClose(false);
     }
   }
 

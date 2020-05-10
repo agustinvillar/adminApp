@@ -192,7 +192,7 @@ export class TableMovementsProvider {
     });
   }
 
-  closeTableOpeningTransaction(store: Store, tableOpeningFamily: TableOpeningFamily) {
+  closeTableOpeningTransaction(tableOpeningFamily: TableOpeningFamily) {
     const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
     const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id)
     // running the transaction
@@ -307,7 +307,7 @@ export class TableMovementsProvider {
   evaluateIfClose(family, userId) {
     let closed = true;
     for (let to of family.tableOpenings) {
-      closed = closed && (to.userId == userId || to.closed) ;
+      closed = closed && (to.userId == userId || to.closed);
     }
     return closed;
   }
@@ -341,8 +341,8 @@ export class TableMovementsProvider {
       }
     }
     let cashRef = this.afs.doc<CashConfirmation>('cashConfirmations/' + cashId);
-    batch.update(cashRef.ref,{
-      pending:false,
+    batch.update(cashRef.ref, {
+      pending: false,
     })
     return batch.commit();
   }
@@ -356,9 +356,31 @@ export class TableMovementsProvider {
     });
   }
 
+  flagTableAsPending(tf: TableOpeningFamily) {
+    const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tf.id)
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(tFReference.ref)
+        .then(doc => {
+          let tableFamily = doc.data();
+          let closedAt = moment().format('YYYY-MM-DD HH:mm');
+          for (let to of tableFamily.tableOpenings) {
+            to.closed = true;
+            to.closedAt = closedAt;
+          }
+          return t.update(tFReference.ref, {
+            pending: true,
+            closedAt: closedAt,
+            closed: true,
+            tableOpenings: tableFamily.tableOpenings
+          });
+        });
+    });
+  }
+
+
   addPendingTable(tf: TableOpeningFamily) {
     const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
-    const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tf.id)
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
@@ -371,29 +393,15 @@ export class TableMovementsProvider {
           store.tables[tf.tableNumberId - 1].hasMovement = false;
           store.tables[tf.tableNumberId - 1].hasWaiter = false;
           store.pendingFamilies.push(tf);
-          t.get(tFReference.ref)
-            .then(doc => {
-              let tableFamily = doc.data();
-              let closedAt = moment().format('YYYY-MM-DD HH:mm');
-              for (let to of tableFamily.tableopenings) {
-                to.closed = true;
-                to.closedAt = closedAt;
-              }
-              return t.update(tFReference.ref, {
-                pending: true,
-                closedAt: closedAt,
-                closed: true,
-                tableOpenings: tableFamily.tableOpenings
-              });
-            }).then(t => {
-              return t.update(documentReference.ref, {
-                pendingFamilies: store.pendingFamilies,
-                tables: store.tables,
-              });
-            });
+          return t.update(documentReference.ref, {
+            pendingFamilies: store.pendingFamilies,
+            tables: store.tables,
+          });
         });
     });
   }
+
+
 
   resolvePending(pendingMov) {
     const documentReference = this.afs.doc<Store>('stores/' + pendingMov.storeId);
