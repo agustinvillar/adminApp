@@ -285,16 +285,18 @@ export class SettingPage {
       else if (controls.maxUsQty.value < 1)
         throw 'Debe ingresar un número de personas mayor a 0 para el Número Máximo de Usuarios para Reserva'
     }
-    if (!controls.paymentProvider.value) {
-      throw 'Debe especificar un procesador de Pagos'
-    } else if (controls.paymentProvider.value == 'GEO Pay' && !controls.merchantId.value) {
-      throw 'Debe ingresar el código de comercio registrado en GEO Pay'
-    }
+    // if (!controls.paymentProvider.value) {
+    //   throw 'Debe especificar un procesador de Pagos'
+    // } else if (controls.paymentProvider.value == 'GEO Pay' && !controls.merchantId.value) {
+    //   throw 'Debe ingresar el código de comercio registrado en GEO Pay'
+    // }
     if (this.settingsForm.valid) {
       this.restaurant.name = controls.name.value;
       this.restaurant.city = controls.city.value;
       this.restaurant.phone = controls.phone.value;
-      this.restaurant.paymentProvider = controls.paymentProvider.value;
+      if(controls.paymentProvider.value){
+        this.restaurant.paymentProvider = controls.paymentProvider.value;
+      }
       if (controls.merchantId.value) {
         this.restaurant.merchantId = controls.merchantId.value;
       }
