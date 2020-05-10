@@ -33,16 +33,6 @@ import * as Enums from '../../app/enums';
         this.tableOpening = res;
       })
        this.closed=false;
-       this.setClosedVariable();
-     }
-
-     setClosedVariable() {
-      if (this.order.tableOpeningId && this.order.orderType == Enums.orderType.Mesa) {
-        this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).then(res => {
-          let tOpening: any = res;
-          this.closed = tOpening.closed;
-        });
-      }
     }
 
      getCurrentTA(tableOpeningId){

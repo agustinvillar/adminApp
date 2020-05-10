@@ -6,102 +6,122 @@ import { Injectable } from "@angular/core";
 import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
 import { API_URL } from '../constants';
 import { Store } from '../../models/store';
+import { BehaviorSubject } from 'rxjs';
+import { CashConfirmation } from '../../models/cashConfirmation';
+import { AngularFirestore } from 'angularfire2/firestore';
 
 @Injectable()
 export class PaymentProvider {
+  public cashConfirmationsSubject: BehaviorSubject<Array<CashConfirmation>> = new BehaviorSubject<Array<CashConfirmation>>([]);
 
+  constructor(public afs: AngularFirestore, private http: HttpClient, private storeProvider: StoreProvider, private generalProvider: GeneralProvider) {
+    this.allConfirmationCash().subscribe(res => {
+      this.cashConfirmationsSubject.next(res);
+    })
+  }
 
-    constructor(private http: HttpClient, private storeProvider: StoreProvider, private generalProvider: GeneralProvider) {
-    }
+  allConfirmationCash() {
+    return this.afs.collection<CashConfirmation>('cashConfirmations/').snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as CashConfirmation;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
 
-    getPaymentsByStore(from, to) {
-        return this.generalProvider.getJsonWebToken().then(token => {
-            const storeId = this.storeProvider.getCurrent().id;
-            if (storeId) {
-                const url = API_URL + '/api/Payments/GetPaymentByStore';
-                const options = {
-                    headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
-                    params: { storeId: storeId, from: from, to: to }
-                };
-                return this.http.get<Payment[]>(url, options).toPromise();
-            }
-        });
-    }
-
-    refund(paymentId) {
-        return this.generalProvider.getJsonWebToken().then(token => {
-            const url = API_URL + '/api/Payments/Refund';
-            const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-            const body = { PaymentId: paymentId };
-            return this.http.post<any>(url, body, options).toPromise();
-        });
-    }
-
-    getPaymentItems(paymentId, tipo: 'TAKE_AWAY' | 'TABLE_OPENING') {
-        return this.generalProvider.getJsonWebToken().then(token => {
-            const url = API_URL + 'api/Payments/Info';
-            const type = (tipo == 'TAKE_AWAY' ? "1" : tipo == 'TABLE_OPENING' ? "2" : "3");
-            const options = {
-                headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
-                params: { paymentId: paymentId, tipo: type }
-            };
-            return this.http.get<any>(url, options).toPromise();
-        });
-    }
-
-    refundByOrder(orderId) {
-        return this.generalProvider.getJsonWebToken().then(token => {
-            const url = API_URL + '/api/Payments/RefundByOrder';
-            const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-            const body = { Id: orderId };
-            return this.http.post<any>(url, body, options).toPromise();
-        });
-    }
-
-    getBillingInfo(store: Store): Promise<BillingInfo> {
-        return this.generalProvider.getJsonWebToken().then(token => {
-            const url = API_URL + 'api/Store/BillingDetails';
-            const options = {
-                params: new HttpParams().append('storeId', store.id),
-                headers: new HttpHeaders().append('Authorization', token)
-                    .append('Content-Type', 'application/json')
-            };
-            return this.http.get<BillingInfo>(url, options).toPromise();
-        });
-    }
-
-    payWithCash(email, amount, storeId, tipo, propina) {
-        return this.generalProvider.getJsonWebToken().then(token => {
-            const url = API_URL + 'api/Payments/Cash';
-            const body = {
-                Email: email,
-                Amount: amount,
-                StoreId: storeId,
-                Tipo: tipo,
-                IsCreditCard: false,
-                Tip: propina
-            };
-            const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-            return this.http.post<any>(url, body, options).toPromise();
-        });
-    }
-
-    confirmPayWithCash(tableopeningId){
-        return this.generalProvider.getJsonWebToken().then(token => {
-          const url = API_URL + 'api/Payments/ConfirmCashPayment';
-          const body  = { TableOpeningId: tableopeningId};
-          const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-          return this.http.put(url, body, options).toPromise();
-        });
+  deleteConfirmationCash(id){
+    this.afs.doc('cashConfirmations/' + id).delete();
+  }
+  
+  getPaymentsByStore(from, to) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const storeId = this.storeProvider.getCurrent().id;
+      if (storeId) {
+        const url = API_URL + '/api/Payments/GetPaymentByStore';
+        const options = {
+          headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
+          params: { storeId: storeId, from: from, to: to }
+        };
+        return this.http.get<Payment[]>(url, options).toPromise();
       }
+    });
+  }
 
-    updateFirebaseIdPayment(firebaseId, paymentId) {
-        return this.generalProvider.getJsonWebToken().then(token => {
-            const url = API_URL + 'api/Payments/SetFirebaseId';
-            const body = { FirebaseId: firebaseId, PaymentId: paymentId };
-            const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-            return this.http.put<any>(url, body, options).toPromise();
-        });
-    }
+  refund(paymentId) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + '/api/Payments/Refund';
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      const body = { PaymentId: paymentId };
+      return this.http.post<any>(url, body, options).toPromise();
+    });
+  }
+
+  getPaymentItems(paymentId, tipo: 'TAKE_AWAY' | 'TABLE_OPENING') {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Payments/Info';
+      const type = (tipo == 'TAKE_AWAY' ? "1" : tipo == 'TABLE_OPENING' ? "2" : "3");
+      const options = {
+        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
+        params: { paymentId: paymentId, tipo: type }
+      };
+      return this.http.get<any>(url, options).toPromise();
+    });
+  }
+
+  refundByOrder(orderId) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + '/api/Payments/RefundByOrder';
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      const body = { Id: orderId };
+      return this.http.post<any>(url, body, options).toPromise();
+    });
+  }
+
+  getBillingInfo(store: Store): Promise<BillingInfo> {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Store/BillingDetails';
+      const options = {
+        params: new HttpParams().append('storeId', store.id),
+        headers: new HttpHeaders().append('Authorization', token)
+          .append('Content-Type', 'application/json')
+      };
+      return this.http.get<BillingInfo>(url, options).toPromise();
+    });
+  }
+
+  payWithCash(email, amount, storeId, tipo, propina) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Payments/Cash';
+      const body = {
+        Email: email,
+        Amount: amount,
+        StoreId: storeId,
+        Tipo: tipo,
+        IsCreditCard: false,
+        Tip: propina
+      };
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      return this.http.post<any>(url, body, options).toPromise();
+    });
+  }
+
+  confirmPayWithCash(tableopeningId) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Payments/ConfirmCashPayment';
+      const body = { TableOpeningId: tableopeningId };
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      return this.http.put(url, body, options).toPromise();
+    });
+  }
+
+  updateFirebaseIdPayment(firebaseId, paymentId) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Payments/SetFirebaseId';
+      const body = { FirebaseId: firebaseId, PaymentId: paymentId };
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      return this.http.put<any>(url, body, options).toPromise();
+    });
+  }
 
 }

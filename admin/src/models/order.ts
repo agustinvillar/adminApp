@@ -14,7 +14,7 @@ export class Order {
   createdAt?: number;
   orderType?: string;
   updatedAt?: number;
-  tableOpeningId?: string;
+  tableOpeningFamilyId?: string;
   estimatedTimeTA?: string;
   takeAwayHour?:string;
   items?: Array<CartItem>;
@@ -24,5 +24,7 @@ export class Order {
   printed?: boolean = false;
   cancelMotive?: string;
   extras?: Array<Extra>;
-  cancelSource?:Enums.cancelSource
+  cancelSource?:Enums.cancelSource;
+  paymentId?:string;
+
 }

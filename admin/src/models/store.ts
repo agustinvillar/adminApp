@@ -73,6 +73,7 @@ export class Store {
   takeAwayBeforeClose?: number;
   takeAwayMargin?: number;
   updatedAt?: number;
+  confirmationCashOpenings?:Array<any>;
 
   constructor() {
   }

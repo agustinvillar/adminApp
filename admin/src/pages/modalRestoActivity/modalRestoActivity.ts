@@ -40,7 +40,7 @@ export class ModalRestoActivityPage {
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider,
-    public settingsProvider: SettingProvider) {
+    public settingsProvider: SettingProvider, public tableMovementsProvider:TableMovementsProvider) {
 
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
@@ -92,8 +92,9 @@ export class ModalRestoActivityPage {
       Swal.close();
       this.debts = new Array<MoroseDebt>();
       let evaluate: boolean = false;
-      if (this.tableOpeningFamily.tableOpeningsDetails.length > 0) {
-        for (let mov of this.tableOpeningFamily.tableOpeningsDetails) {
+      if (this.tableOpeningFamily.tableOpenings.length > 0) {
+        for (let mov of this.tableOpeningFamily.tableOpenings) {
+          //DO CHANGES HERE
           evaluate = evaluate || mov.morose;
           if (mov.morose) {
             let morose = {
@@ -107,7 +108,6 @@ export class ModalRestoActivityPage {
         }
       }
       if (evaluate) {
-        this.tableOpeningFamily.morose = true;
         this.tableOpeningFamily.pending = false;
         this.dismiss();
       } else {
@@ -118,7 +118,7 @@ export class ModalRestoActivityPage {
           showConfirmButton: true,
         });
       }
-      this.storeProvider.resolvePending(this.tableOpeningFamily);
+      this.tableMovementsProvider.resolvePending(this.tableOpeningFamily);
       for (let mor of this.debts) {
         this.userProvider.setAsMorosoeAndSetDebt(mor,this.store.name);
       }
@@ -143,6 +143,7 @@ export class ModalRestoActivityPage {
 
   confirmOk() {
 
+    //DO CHANGES HERE
     Swal({
       type: 'info',
       title: 'Desea confirmar regularidad?',
@@ -155,9 +156,8 @@ export class ModalRestoActivityPage {
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", (e: Event) => {
       Swal.close();
-      this.tableOpeningFamily.morose = false;
       this.tableOpeningFamily.pending = false;
-      this.storeProvider.resolvePending(this.tableOpeningFamily);
+      this.tableMovementsProvider.resolvePending(this.tableOpeningFamily);
       this.dismiss();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");

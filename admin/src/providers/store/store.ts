@@ -40,10 +40,8 @@ export class StoreProvider {
   private storeId: string;
   private storesCollection: AngularFirestoreCollection<Store>;
   private currentStore: Store;
-  private neighbourhoodCollection: AngularFirestoreCollection<Neighbourhoods>;
   tableSubject: BehaviorSubject<Array<Table>> = new BehaviorSubject<Array<Table>>([]);
-  storeSubject: BehaviorSubject<Store> = new BehaviorSubject<Store>(null);;
-  private reasonsCollection: AngularFirestoreCollection<RestoCloseReasons>;
+  storeSubject: BehaviorSubject<Store> = new BehaviorSubject<Store>(null);
   stores: Observable<Store[]>;
   defaultcategoryStore: CategoryStore = {
     categoryId: '',
@@ -331,24 +329,6 @@ export class StoreProvider {
     });
   }
 
-  addPendingTable(store, tf) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          tf.pending = true;
-          if (!store.pendingFamilies) {
-            store.pendingFamilies = [];
-          }
-          store.pendingFamilies.push(tf);
-          t.update(documentReference.ref, {
-            pendingFamilies: store.pendingFamilies
-          });
-        });
-    });
-  }
   updateExtras(store) {
     return this.afs.doc('stores/' + store.id).update({
       extras: store.extras,
@@ -422,30 +402,6 @@ export class StoreProvider {
     return this.afs.doc('stores/' + store.id).update({
       categoryStore: store.categoryStore
     });
-  }
-
-  resolvePending(pendingMov) {
-    const documentReference = this.afs.doc<Store>('stores/' + pendingMov.storeId);
-    // running the transaction
-    firebase.firestore().runTransaction(t => {
-      // returning the transaction function
-      return t.get(documentReference.ref)
-        .then(doc => {
-          const store = doc.data();
-          let pendingFam = store.pendingFamilies.filter((fam) => {
-            return fam.id != pendingMov.id;
-          });
-          pendingFam.push(pendingMov);
-          t.update(documentReference.ref, {
-            pendingFamilies: pendingFam
-          });
-        });
-    }).then(res => {
-    },
-      err => {
-        console.error(err)
-      }
-    );
   }
 
   setStoreAvailability(available: boolean) {
@@ -554,23 +510,6 @@ export class StoreProvider {
     });
   }
 
-  tableBusyTransactionTrasaction(store, numberId, busy) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          store.tables[numberId - 1].isBusy = busy;
-          store.tables[numberId - 1].hasMovement = false;
-          store.tables[numberId - 1].hasWaiter = false;
-          t.update(documentReference.ref, {
-            updatedAt: Date.now(),
-            tables: store.tables,
-          });
-        });
-    });
-  }
 
   createBookingTransaction(date, guestQuantity, store) {
     const documentReference = this.afs.doc<Interval>('intervals/' + store.id);
@@ -674,22 +613,6 @@ export class StoreProvider {
           }
         });
     })
-  }
-
-  setTableStateTransaction(numberId, store: Store, incremental, isBusy) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          store.tables[numberId - 1].isBusy = isBusy;
-          t.update(documentReference.ref, {
-            updatedAt: incremental,
-            tables: store.tables,
-          });
-        });
-    });
   }
 
   randomise(min, max) {

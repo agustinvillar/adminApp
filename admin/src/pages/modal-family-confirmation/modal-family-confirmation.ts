@@ -1,20 +1,18 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, ViewController, Loading, LoadingController } from 'ionic-angular';
 import { Table } from '../../models/table';
-import { Store } from '../../models/store';
 import moment from 'moment';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
-import { User } from '../../models/user';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import Swal from 'sweetalert2'
 import * as firebase from 'firebase/app';
 import { PaymentProvider } from '../../providers/payment/payment';
-import { Subscription } from 'rxjs';
 import { TableOpening } from '../../models/tableOpening';
 import { OrderProvider } from '../../providers/order/order';
-import { orderStatus } from '../../app/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { CashConfirmation } from '../../models/cashConfirmation';
 
 @Component({
   selector: 'page-modal-family-confirmation',
@@ -23,41 +21,24 @@ import { GeneralProvider } from '../../providers/API/general/general';
 export class ModalFamilyConfirmationPage {
   table: Table;
   tableOpening: TableOpening;
+  tableFamily: TableOpeningFamily;
   timeInTable = "01:25";
-  tablesCollection: Array<TableOpening>;
-  selectedTable: number;
-  tables: Array<Table>;
-  store: Store;
-  user: User;
-  selectedWaiter: any;
-  subscription: Subscription;
   orderTotal: number = 0;
   loading: Loading;
+  confirmationCash: CashConfirmation;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     private storeProvider: StoreProvider, private userProvider: UserProvider,
     public viewCtrl: ViewController, public tableMovementProvider: TableMovementsProvider,
     public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
     public generalProvider: GeneralProvider, public loadingCtrl: LoadingController) {
-    this.tableOpening = navParams.get('tableOpening');
-    this.orderProvider.getOrdersForTable(this.tableOpening.id, this.tableOpening).then(res => {
-      this.tableOpening = res;
-      for (let order of this.tableOpening.orders) {
-        if (order.status != orderStatus.Cancelado) {
-          for (let item of order.items) {
-            this.orderTotal = this.orderTotal + item.price;
-          }
-        }
-      }
-    })
-
-    this.table = navParams.get('table');
-    this.selectedTable = this.tableOpening.tableNumber;
-    this.store = this.storeProvider.getCurrent();
-    this.userProvider.getCurrent().take(1).subscribe(usu => {
-      this.user = usu;
+    this.confirmationCash = navParams.get('toConfirm');
+    //DO CHANGES HERE
+    this.tableFamily = this.tableMovementProvider.getFamilyById(this.confirmationCash.tableOpeningFamilyId);
+    this.orderProvider.getFamilyOrders(this.tableFamily);
+    this.tableOpening = this.tableFamily.tableOpenings.find(to => {
+      return to.userId == this.confirmationCash.userId && !to.closed;
     });
-
     // Sets the Time in Table with how many hours passed since it opened
     var rightNow = moment(moment(), 'YYYY-MM-DD HH:mm');
     var endTime = rightNow;
@@ -70,46 +51,29 @@ export class ModalFamilyConfirmationPage {
     if (Number(differenceInMinutes) < 10) {
       differenceInMinutes = "0" + differenceInMinutes;
     }
-
     this.timeInTable = differenceInHours + ":" + differenceInMinutes;
   }
 
   dismiss() {
+    //DO CHANGES HERE
     this.loading = this.loadingCtrl.create({
       content: 'Confirmando Pago ...',
     });
-    let batch = firebase.firestore().batch();
-    if (this.tableOpening.confirmationCash) {
-      if (this.tableOpening.confirmationCash) {
-        if (this.tableOpening.cashPaymentConfirmed) {
-          this.loading.present();
-          this.generalProvider.getServerIncremental().then(incre => {
-            this.generalProvider.getServerTime().then(time => {
-              this.paymentProvider.confirmPayWithCash(this.tableOpening.id).then(suc => {
-                this.tableMovementProvider.updateTableFamilyWithTableOpening(this.tableOpening, this.store, incre, time).then(res => {
-                  this.tableMovementProvider.setTableOpeningCashConfirmed(this.tableOpening, batch);
-                  batch.commit().then(res => {
-                    this.loading.dismiss();
-                    this.viewCtrl.dismiss({ to: this.tableOpening });
-
-                  })
-                }, err => {
-                  this.loading.dismiss();
-                  this.showErrorSwal("Error", "No se pudo liberar la mesa.", "error");
-                  return;
-                });
-              }, err => {
-                this.showErrorSwal('Error', err, 'error');
-                this.loading.dismiss();
-                this.viewCtrl.dismiss();
-              });
-            });
-          });
-        } else {
-          this.showErrorSwal("Error", "Confirme los pagos en efectivo.", "error");
-          return;
-        }
-      }
+    this.loading.present();
+    if (this.tableOpening.cashPaymentConfirmed) {
+      this.paymentProvider.confirmPayWithCash(this.tableOpening.id).then(suc => {
+        this.tableMovementProvider.transactionCloseTableOpening(this.tableFamily, this.tableOpening, this.confirmationCash.id).then(res => {
+          this.loading.dismiss();
+          this.viewCtrl.dismiss();
+        });
+      }, err => {
+        this.showErrorSwal('Error', err, 'error');
+        this.loading.dismiss();
+      });
+    } else {
+      this.loading.dismiss();
+      this.showErrorSwal("Error", "Confirme los pagos en efectivo.", "error");
+      return;
     }
   }
 

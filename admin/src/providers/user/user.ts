@@ -73,6 +73,9 @@ export class UserProvider {
     this.logoutDotNet();
   }
 
+
+  
+
   // login by email and pw
   login(email, password) {
     return Observable.create(observer => {
