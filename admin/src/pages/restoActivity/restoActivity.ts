@@ -301,12 +301,27 @@ export class RestoActivityPage {
           });
           if (this.selectedMovement) {
             for (let to of this.selectedMovement.tableOpenings) {
-              this.cancelPendingOrdersPayWithCash(to);
               if (!this.selectedMovement.pending) {
                 this.payWithCash(to);
               }
-              this.tableMovementsProvider.closeTableOpeningTransaction(this.store, this.selectedMovement);
             }
+            this.tableMovementsProvider.closeTableOpeningTransaction(this.store, this.selectedMovement).then(res => {
+              let batch = this.tableMovementsProvider.batchCloseTableOpeningTransaction(this.selectedMovement)
+              if (batch) {
+                batch.commit().then(() => { }, err => {
+                  //DO ROLLBACK
+                })
+              }
+            }, err => {
+              Swal({
+                type: 'error',
+                title: 'No se pudo liberar la mesa',
+                html: '' +
+                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                showCancelButton: false,
+                showConfirmButton: false,
+              });
+            });
           }
           toast.present();
           table.isBusy = false;
@@ -326,20 +341,6 @@ export class RestoActivityPage {
             Swal.close();
           });
         })
-      }
-    });
-  }
-
-  cancelPendingOrdersPayWithCash(to: TableOpening) {
-    to.totalToPay = 0;
-    this.generalProvider.getServerIncremental().then(inc => {
-      for (let order of to.orders) {
-        if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
-          to.totalToPay += order.total;
-          if (order.status == Enums.orderStatus.Preparando) {
-            this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, inc, order.userId, null, Enums.cancelSource.system);
-          }
-        }
       }
     });
   }

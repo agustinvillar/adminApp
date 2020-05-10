@@ -62,12 +62,19 @@ export class ModalFamilyConfirmationPage {
     this.loading.present();
     if (this.tableOpening.cashPaymentConfirmed) {
       this.paymentProvider.confirmPayWithCash(this.tableOpening.id).then(suc => {
-        this.tableMovementProvider.transactionCloseTableOpening(this.tableFamily, this.tableOpening, this.confirmationCash.id).then(res => {
+        this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening).then(res => {
+          this.tableMovementProvider.batchOfCloseTableOpeningCash(this.tableOpening, this.confirmationCash.id).then(() => {
+            this.loading.dismiss();
+            this.viewCtrl.dismiss();
+          }, err => {
+            //DO ROLLBACK
+          });
+        }, err => {
+          this.showErrorSwal('Error', err, 'Ha habido un problema para confirmar el pago en efectivo por favor contáctese con soporte técnico');
           this.loading.dismiss();
-          this.viewCtrl.dismiss();
         });
       }, err => {
-        this.showErrorSwal('Error', err, 'error');
+        this.showErrorSwal('Error', err, 'Ha habido un problema para procesar el pago en efectivo por favor contáctese con soporte técnico');
         this.loading.dismiss();
       });
     } else {

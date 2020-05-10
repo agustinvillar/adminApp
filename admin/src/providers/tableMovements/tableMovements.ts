@@ -12,6 +12,8 @@ import { BehaviorSubject } from 'rxjs';
 import { SoundsProvider } from '../sounds/sounds';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { CashConfirmation } from '../../models/cashConfirmation';
+import * as Enums from '../../app/enums';
+import { Order } from '../../models/order';
 
 
 
@@ -165,7 +167,7 @@ export class TableMovementsProvider {
           });
         }).then(t => {
           const famReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + famId);
-          t.update(documentReference.ref, {
+          t.update(famReference.ref, {
             tableNumberId: tableNumChange,
           });
         });
@@ -223,9 +225,49 @@ export class TableMovementsProvider {
     });
   }
 
-  transactionCloseTableOpening(family: TableOpeningFamily, tOpening: TableOpening, cashId:string) {
+  batchCloseTableOpeningTransaction(tOpeningFamily) {
+    let batch = this.afs.firestore.batch();
+    let orderRef;
+    let ordersToCancel;
+    let flag = false;
+    for(let to of tOpeningFamily.tableOpenings){
+      ordersToCancel = this.cancelPendingOrders(to);
+      if (ordersToCancel && ordersToCancel.length > 0) {
+        for (let i = 0; i < ordersToCancel.length; i++) {
+          orderRef = this.afs.doc<Order>('orders/' + ordersToCancel[i].id)
+          flag = true;
+          batch.update(orderRef.ref, {
+            status: Enums.orderStatus.Cancelado,
+            cancelSource: Enums.cancelSource.pending
+          });
+        }
+      }
+    }
+    if(flag){
+      return batch;
+    }
+    return null;
+  }
+
+  cancelPendingOrders(to: TableOpening) {
+    to.totalToPay = 0;
+    let ordersToCancel = [];
+    for (let order of to.orders) {
+      if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
+        to.totalToPay += order.total;
+        if (order.status == Enums.orderStatus.Preparando) {
+          ordersToCancel.push(order);
+        }
+      }
+    }
+    return ordersToCancel;
+  }
+
+  transactionCloseTableOpeningCash(family: TableOpeningFamily, tOpening: TableOpening) {
     const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + family.id);
     // running the transaction
+    const storeReference = this.afs.doc<Store>('stores/' + family.storeId);
+
     return this.generalProvider.getServerIncremental().then(incre => {
       return this.generalProvider.getServerTime().then(time => {
         return firebase.firestore().runTransaction(t => {
@@ -263,7 +305,7 @@ export class TableMovementsProvider {
               family.tableOpenings.push(tOpening);
               family.updatedAt = incre;
               let data = JSON.parse(JSON.stringify(family));
-              const storeReference = this.afs.doc<Store>('stores/' + family.storeId);
+
               return t.get(storeReference.ref).then(doc => {
                 let storeT = doc.data();
                 storeT.tables[family.tableNumberId - 1].isBusy = false;
@@ -275,14 +317,29 @@ export class TableMovementsProvider {
               })
                 .then(t => {
                   return t.update(documentReference.ref, data);
-                }).then(t=>{
-                 let cashRef = this.afs.doc<CashConfirmation>('cashConfirmations/' + cashId);
-                 return t.delete(cashRef.ref);
-                })
+                });
             });
-        });
+        })
       });
     });
+  }
+
+  batchOfCloseTableOpeningCash(tOpening, cashId: string) {
+    let batch = this.afs.firestore.batch();
+    let orderRef;
+    let ordersToCancel = this.cancelPendingOrders(tOpening);
+    if (ordersToCancel && ordersToCancel.length > 0) {
+      for (let i = 0; i < ordersToCancel.length; i++) {
+        orderRef = this.afs.doc<Order>('orders/' + ordersToCancel[i].id)
+        batch.update(orderRef.ref, {
+          status: Enums.orderStatus.Cancelado,
+          cancelSource: Enums.cancelSource.pending
+        });
+      }
+    }
+    let cashRef = this.afs.doc<CashConfirmation>('cashConfirmations/' + cashId);
+    batch.delete(cashRef.ref);
+    return batch.commit();
   }
 
   // DO THIS NEXT TWO TOGETHER
@@ -292,27 +349,6 @@ export class TableMovementsProvider {
       cashPaymentConfirmed: true,
       confirmationCash: false
     });
-  }
-
-  setTableFree(storeId: string, tableNumber: number) {
-    const documentReference = this.afs.doc<Store>('stores/' + storeId);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          if (doc) {
-            let storeT = doc.data();
-            storeT.tables[tableNumber - 1].isBusy = false;
-            storeT.tables[tableNumber - 1].hasMovement = false;
-            storeT.tables[tableNumber - 1].hasWaiter = false;
-            t.update(documentReference.ref, {
-              tables: storeT.tables
-            });
-          } else {
-            t.update(documentReference.ref, {});
-          }
-        });
-    })
   }
 
   addPendingTable(tf: TableOpeningFamily) {
