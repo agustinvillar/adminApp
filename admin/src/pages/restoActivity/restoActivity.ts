@@ -197,7 +197,7 @@ export class RestoActivityPage {
         this.generalProvider.getServerIncremental().then(incremental => {
           let date = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm:ss");
           let tables = this.storeProvider.getTables();
-          this.tableMovementsProvider.changeTableTransaction(date, this.store, this.changeTableNum, this.selectedTable.numberId, this.selectedTable.id, incremental).then(res => {
+          this.tableMovementsProvider.changeTableTransaction(date, this.store, this.changeTableNum, this.selectedTable.numberId, this.selectedMovement.id, incremental).then(res => {
             //success
             this.changeTableHappyOutcome(tables, loader);
           }, err => {
