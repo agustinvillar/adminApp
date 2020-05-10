@@ -82,11 +82,11 @@ export class OrderProvider {
       });
   }
 
-  getFamilyOrders(family:TableOpeningFamily){
-    for(let to of family.tableOpenings){
-      to.orders = this.orders.filter( o =>{
-        return o.tableOpeningFamilyId == family.id && o.userId == to.userId;
-      })
+  getFamilyOrders(family: TableOpeningFamily) {
+    for (let to of family.tableOpenings) {
+      to.orders = this.orders.filter(o => {
+        return o.tableOpeningId == to.id;
+      });
     }
   }
 
