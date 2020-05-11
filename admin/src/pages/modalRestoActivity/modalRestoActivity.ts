@@ -17,6 +17,7 @@ import { SettingProvider } from '../../providers/setting/setting';
 import * as Enums from '../../app/enums';
 import { TableOpening } from '../../models/tableOpening';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
+import { PaymentProvider } from '../../providers/payment/payment';
 declare let swal: any;
 
 @Component({
@@ -35,19 +36,19 @@ export class ModalRestoActivityPage {
   selectedWaiter: any;
   fromPending: boolean;
   debts: Array<MoroseDebt>
-  pending:any;
+  pending: any;
 
   @ViewChild('mySelect') selectRef: Select;
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider,
-    public settingsProvider: SettingProvider, public tableMovementsProvider:TableMovementsProvider) {
+    public settingsProvider: SettingProvider, public tableMovementsProvider: TableMovementsProvider, public paymentProvider: PaymentProvider) {
 
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
-    this.pending =  navParams.get('pending');
-    if(this.fromPending){
+    this.pending = navParams.get('pending');
+    if (this.fromPending) {
       this.tableOpeningFamily = this.pending.family;
     }
     this.selectedTable = this.tableOpeningFamily.tableNumberId;
@@ -118,14 +119,14 @@ export class ModalRestoActivityPage {
       } else {
         Swal({
           title: "Error",
-          html:'Debe marcar al menos un usuario de la mesa como moroso',
+          html: 'Debe marcar al menos un usuario de la mesa como moroso',
           type: 'error',
           showConfirmButton: true,
         });
       }
       this.tableMovementsProvider.resolvePending(this.pending.id);
       for (let mor of this.debts) {
-        this.userProvider.setAsMorosoeAndSetDebt(mor,this.store.name);
+        this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
       }
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -134,7 +135,7 @@ export class ModalRestoActivityPage {
     });
   }
 
-  calculateTotalToPay(overCharge, mov:TableOpening) {
+  calculateTotalToPay(overCharge, mov: TableOpening) {
     let ret = 0;
     for (let order of mov.orders) {
       if (order.status == Enums.orderStatus.Servido || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system)) {
@@ -163,12 +164,24 @@ export class ModalRestoActivityPage {
       Swal.close();
       this.tableOpeningFamily.pending = false;
       this.tableMovementsProvider.resolvePending(this.pending.id);
+      for (let to of this.tableOpeningFamily.tableOpenings) {
+        if (!this.tableOpeningFamily.pending && to.orders && to.orders.length > 0) {
+          this.payWithCash(to);
+        }
+      }
       this.dismiss();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
       Swal.close();
     });
+  }
+
+  payWithCash(to: TableOpening) {
+    this.paymentProvider.payWithCash(this.user.email, to.totalToPay, this.store.id, 1, 0)
+      .then(paymentId => {
+        this.paymentProvider.updateFirebaseIdPayment(to.id, paymentId);
+      })
   }
 
 }
