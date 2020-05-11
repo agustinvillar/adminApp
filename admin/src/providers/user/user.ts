@@ -37,6 +37,7 @@ import { JsonWebToken } from '../../models/jwt';
 import { Storage } from '@ionic/storage';
 import swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 /*
  Generated class for the UserProvider provider.
 
@@ -394,6 +395,17 @@ export class UserProvider {
     });
   }
 
+  batchRemoveCurrentFamilyFromUsers(tableFamily:TableOpeningFamily) {
+    let batch = this.afs.firestore.batch();
+    let userRef;
+    for(let op of tableFamily.tableOpenings){
+      userRef = this.afs.doc<Customer>('customers/' + op.userId);
+      batch.update(userRef.ref,{
+        currentFamilyOpened: "",
+      })
+    }
+    return batch.commit();
+  }
   isSuperUser() {
     return this.currentUser.isSuperUser;
   }

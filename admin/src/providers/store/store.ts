@@ -468,6 +468,16 @@ export class StoreProvider {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
   }
 
+  getPendingTables(){
+    return this.afs.collection('pendingTables/'+this.storeId+'/pending/', ref=> ref.where('pending', '==', true)).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as any;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+
 
   /* 
   SCRIPT

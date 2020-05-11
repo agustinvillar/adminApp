@@ -35,6 +35,7 @@ export class ModalRestoActivityPage {
   selectedWaiter: any;
   fromPending: boolean;
   debts: Array<MoroseDebt>
+  pending:any;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -45,6 +46,10 @@ export class ModalRestoActivityPage {
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
+    this.pending =  navParams.get('pending');
+    if(this.fromPending){
+      this.tableOpeningFamily = this.pending.family;
+    }
     this.selectedTable = this.tableOpeningFamily.tableNumberId;
     this.store = this.storeProvider.getCurrent();
     this.userProvider.getCurrent().take(1).subscribe(usu => {
@@ -118,7 +123,7 @@ export class ModalRestoActivityPage {
           showConfirmButton: true,
         });
       }
-      this.tableMovementsProvider.resolvePending(this.tableOpeningFamily);
+      this.tableMovementsProvider.resolvePending(this.pending.id);
       for (let mor of this.debts) {
         this.userProvider.setAsMorosoeAndSetDebt(mor,this.store.name);
       }
@@ -157,7 +162,7 @@ export class ModalRestoActivityPage {
     btn.addEventListener("click", (e: Event) => {
       Swal.close();
       this.tableOpeningFamily.pending = false;
-      this.tableMovementsProvider.resolvePending(this.tableOpeningFamily);
+      this.tableMovementsProvider.resolvePending(this.pending.id);
       this.dismiss();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");

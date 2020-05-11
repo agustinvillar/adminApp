@@ -92,16 +92,9 @@ export class ModalFamilyConfirmationPage {
           this.viewCtrl.dismiss({confirmationId:this.confirmationCash.id});
         });
       }catch(err){
-         //ROLLBACK 
-        // this.tableMovementProvider.transactionFreeTable(this.tableFamily, true, this.tableMovementProvider.getRollBackHasWaiter());
-        // this.tableMovementProvider.rollBacktransactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, closed);
         this.loading.dismiss();
       }
     }, err => {
-      //ROLLBACK 
-      if(closed){
-        this.tableMovementProvider.transactionFreeTable(this.tableFamily, true, this.tableMovementProvider.getRollBackHasWaiter());
-      }
       this.showErrorSwal('Error', 'Ha habido un problema para confirmar el pago en efectivo por favor contáctese con soporte técnico', "error");
       this.loading.dismiss();
     });

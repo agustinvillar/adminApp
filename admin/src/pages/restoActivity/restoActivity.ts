@@ -319,19 +319,7 @@ export class RestoActivityPage {
               } catch (err) {
                 this.tableMovementsProvider.rollBackcloseTableOpeningTransaction(this.selectedMovement);
               }
-            }).catch( () => {
-              //DO ROLLBACK 
-              this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, true, this.tableMovementsProvider.getRollBackHasWaiter());
-              this.loading.dismiss();
-              Swal({
-                type: 'error',
-                title: 'No se pudo liberar la mesa',
-                html: '' +
-                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-                showCancelButton: false,
-                showConfirmButton: false,
-              });
-            })
+            });
           });
         } else {
           this.tableMovementsProvider.tableBusyTransactionTrasaction(this.store, table.numberId, open).then(res => {
@@ -408,11 +396,12 @@ export class RestoActivityPage {
       if (flag) {
         this.tableMovementsProvider.addPendingTable(this.selectedMovement).then(res => {
           this.tableMovementsProvider.flagTableAsPending(this.selectedMovement).then(res => {
-            this.loading.dismiss();
+            this.tableMovementsProvider.transactionFreeTable(this.selectedMovement,false,false).then(res=>{
+              this.userProvider.batchRemoveCurrentFamilyFromUsers(this.selectedMovement);
+              this.loading.dismiss();
+            })
           }, err => {
             this.loading.dismiss();
-            //ROLLBACK
-            this.tableMovementsProvider.rollBackAddPending(this.selectedMovement);
           })
         })
       } else {

@@ -151,9 +151,9 @@ export class TableMovementsProvider {
   //TRANSACTIONS 
 
   changeTableTransaction(date, store: Store, tableNumChange, tableNumOriginal, famId, incremental) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
+      const documentReference = this.afs.doc<Store>('stores/' + store.id);
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
@@ -180,9 +180,9 @@ export class TableMovementsProvider {
   }
 
   tableBusyTransactionTrasaction(store, numberId, busy) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
+      const documentReference = this.afs.doc<Store>('stores/' + store.id);
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
@@ -198,9 +198,9 @@ export class TableMovementsProvider {
   }
 
   closeTableOpeningTransaction(tableOpeningFamily: TableOpeningFamily) {
-    const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id)
     // running the transaction
     return firebase.firestore().runTransaction(t => {
+      const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id)
       return t.get(tFReference.ref)
         .then(doc => {
           let tableFamily = doc.data();
@@ -219,9 +219,9 @@ export class TableMovementsProvider {
   }
 
   rollBackcloseTableOpeningTransaction(tableOpeningFamily: TableOpeningFamily) {
-    const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id)
     // running the transaction
     return firebase.firestore().runTransaction(t => {
+      const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id)
       return t.get(tFReference.ref)
         .then(doc => {
           let tableFamily = doc.data();
@@ -278,9 +278,9 @@ export class TableMovementsProvider {
   }
 
   transactionCloseTableOpeningCash(family: TableOpeningFamily, tOpening: TableOpening, closed) {
-    const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + family.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
+      const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + family.id);
       return t.get(documentReference.ref)
         .then(doc1 => {
           let mom = moment();
@@ -318,42 +318,6 @@ export class TableMovementsProvider {
     })
   }
 
-  rollBacktransactionCloseTableOpeningCash(family: TableOpeningFamily, tOpening: TableOpening, closed) {
-    const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + family.id);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc1 => {
-          let mom = moment();
-          let closedAt = mom.format("DD-MM-YYYY HH:mm");
-          let name;
-          let family = doc1.data();
-          tOpening.closed = false;
-          tOpening.closedAt = '';
-          tOpening.confirmationCash = true;
-          tOpening.cashPaymentConfirmed = false;
-          let changeHost = family.hostUserId == tOpening.userId;
-          name = tOpening.userName ? this.commonCodeProvider.capitalize(tOpening.userName) : ' un usuario';
-          family.activityLog.push({
-            date: Date.now(),
-            message: mom.format('HH:mm') + ' ' + name + ' ha cerrado su mesa.',
-            type: "paidLeft"
-          });
-          if (closed) {
-            family.closedAt = '';
-            family.closed = false;
-          }
-          family.tableOpenings = family.tableOpenings.filter(to => {
-            return to.userId != tOpening.userId;
-          });
-          family.tableOpenings.push(tOpening);
-          // family.updatedAt = incre;
-          let data = JSON.parse(JSON.stringify(family));
-          return t.update(documentReference.ref, data);
-        });
-    })
-  }
-
 
   evaluateIfClose(family, userId) {
     let closed = true;
@@ -364,8 +328,8 @@ export class TableMovementsProvider {
   }
 
   transactionFreeTable(family, busy, hasWaiter) {
-    const storeReference = this.afs.doc<Store>('stores/' + family.storeId);
     return firebase.firestore().runTransaction(t => {
+      const storeReference = this.afs.doc<Store>('stores/' + family.storeId);
       return t.get(storeReference.ref).then(doc => {
         let storeT = doc.data();
         storeT.tables[family.tableNumberId - 1].isBusy = busy;
@@ -409,9 +373,9 @@ export class TableMovementsProvider {
   }
 
   flagTableAsPending(tf: TableOpeningFamily) {
-    const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tf.id)
     // running the transaction
     return firebase.firestore().runTransaction(t => {
+      const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tf.id)
       return t.get(tFReference.ref)
         .then(doc => {
           let tableFamily = doc.data();
@@ -432,67 +396,15 @@ export class TableMovementsProvider {
 
 
   addPendingTable(tf: TableOpeningFamily) {
-    const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          if (!store.pendingFamilies) {
-            store.pendingFamilies = [];
-          }
-          store.tables[tf.tableNumberId - 1].isBusy = false;
-          store.tables[tf.tableNumberId - 1].hasMovement = false;
-          this.rollBackHasWaiter = store.tables[tf.tableNumberId - 1].hasWaiter;
-          store.tables[tf.tableNumberId - 1].hasWaiter = false;
-          store.pendingFamilies.push(tf);
-          return t.update(documentReference.ref, {
-            pendingFamilies: store.pendingFamilies,
-            tables: store.tables,
-          });
-        });
-    });
+    return firebase.firestore().doc('pendingTables/' + this.storeId).collection('pending').add({
+      family: tf,
+      pending: true
+    })
   }
 
-  rollBackAddPending(tf: TableOpeningFamily) {
-    const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          if (!store.pendingFamilies) {
-            store.pendingFamilies = [];
-          }
-          store.tables[tf.tableNumberId - 1].isBusy = true;
-          store.tables[tf.tableNumberId - 1].hasMovement = true;
-          store.tables[tf.tableNumberId - 1].hasWaiter = this.rollBackHasWaiter;
-          store.pendingFamilies.push(tf);
-          return t.update(documentReference.ref, {
-            pendingFamilies: store.pendingFamilies,
-            tables: store.tables,
-          });
-        });
-    });
-  }
-
-
-
-  resolvePending(pendingMov) {
-    const documentReference = this.afs.doc<Store>('stores/' + pendingMov.storeId);
-    // running the transaction
-    firebase.firestore().runTransaction(t => {
-      // returning the transaction function
-      return t.get(documentReference.ref)
-        .then(doc => {
-          const store = doc.data();
-          let pendingFam = store.pendingFamilies.filter((fam) => {
-            return fam.id != pendingMov.id;
-          });
-          t.update(documentReference.ref, {
-            pendingFamilies: pendingFam
-          });
-        });
+  resolvePending(pendingMovId) {
+    return firebase.firestore().doc('pendingTables/' + this.storeId).collection('pending').doc(pendingMovId).update({
+      pending: false
     });
   }
 
