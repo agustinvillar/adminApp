@@ -33,7 +33,6 @@ export class ModalFamilyConfirmationPage {
     public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
     public generalProvider: GeneralProvider, public loadingCtrl: LoadingController) {
     this.confirmationCash = navParams.get('toConfirm');
-    //DO CHANGES HERE
     this.tableFamily = this.tableMovementProvider.getFamilyById(this.confirmationCash.tableOpeningFamilyId);
     this.orderProvider.getFamilyOrders(this.tableFamily);
     this.tableOpening = this.tableFamily.tableOpenings.find(to => {
@@ -55,7 +54,6 @@ export class ModalFamilyConfirmationPage {
   }
 
   dismiss() {
-    //DO CHANGES HERE
     this.loading = this.loadingCtrl.create({
       content: 'Confirmando Pago ...',
     });

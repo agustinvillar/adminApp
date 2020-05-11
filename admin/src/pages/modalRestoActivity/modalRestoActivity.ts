@@ -110,6 +110,8 @@ export class ModalRestoActivityPage {
               totalToPay: this.calculateTotalToPay(this.settingsProvider.getConstantMorosePenalty(), mov),
             };
             this.debts.push(morose);
+          }else if(!mov.paymentId && ((!mov.paymentId) || (mov.confirmationCash && !mov.cashPaymentConfirmed))){
+            this.payWithCash(mov);
           }
         }
       }
@@ -148,7 +150,6 @@ export class ModalRestoActivityPage {
   }
 
   confirmOk() {
-
     //DO CHANGES HERE
     Swal({
       type: 'info',
@@ -162,10 +163,11 @@ export class ModalRestoActivityPage {
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", (e: Event) => {
       Swal.close();
+      //DO CHANGES HERE
       this.tableOpeningFamily.pending = false;
       this.tableMovementsProvider.resolvePending(this.pending.id);
       for (let to of this.tableOpeningFamily.tableOpenings) {
-        if (!this.tableOpeningFamily.pending && to.orders && to.orders.length > 0) {
+        if(((!to.paymentId) || (to.confirmationCash && !to.cashPaymentConfirmed))){
           this.payWithCash(to);
         }
       }
@@ -180,7 +182,9 @@ export class ModalRestoActivityPage {
   payWithCash(to: TableOpening) {
     this.paymentProvider.payWithCash(this.user.email, to.totalToPay, this.store.id, 1, 0)
       .then(paymentId => {
-        this.paymentProvider.updateFirebaseIdPayment(to.id, paymentId);
+        this.paymentProvider.updateFirebaseIdPayment(to.id, paymentId).then(()=>{
+          this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
+        })
       })
   }
 

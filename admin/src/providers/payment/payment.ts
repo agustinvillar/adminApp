@@ -9,6 +9,9 @@ import { Store } from '../../models/store';
 import { BehaviorSubject } from 'rxjs';
 import { CashConfirmation } from '../../models/cashConfirmation';
 import { AngularFirestore } from 'angularfire2/firestore';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import firebase from 'firebase';
+import { TakeAwayOpening } from '../../models/takeAwayOpening';
 
 @Injectable()
 export class PaymentProvider {
@@ -106,6 +109,24 @@ export class PaymentProvider {
       const body = { FirebaseId: firebaseId, PaymentId: paymentId };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       return this.http.put<any>(url, body, options).toPromise();
+    });
+  }
+
+  updateFirebaseIdTableOpeningPayment(paymentId, tfId, toId) {
+    return firebase.firestore().runTransaction(t => {
+      const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tfId)
+      return t.get(tFReference.ref)
+        .then(doc => {
+          let tableFamily = doc.data();
+          for (let to of tableFamily.tableOpenings) {
+            if (to.id == toId) {
+              to.paymentId = paymentId;
+            }
+          }
+          return t.update(tFReference.ref, {
+            tableOpenings: tableFamily.tableOpenings
+          });
+        });
     });
   }
 

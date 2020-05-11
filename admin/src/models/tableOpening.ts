@@ -20,4 +20,5 @@ export class TableOpening {
   orders?: Array<Order>;
   tableNumber?: number;
   morose?:boolean;
+  paymentId?:string;
 }

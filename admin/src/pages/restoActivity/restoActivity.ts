@@ -301,7 +301,7 @@ export class RestoActivityPage {
         });
         if (this.selectedMovement) {
           for (let to of this.selectedMovement.tableOpenings) {
-            if (!this.selectedMovement.pending && to.orders && to.orders.length > 0) {
+            if (!this.selectedMovement.pending && to.orders && to.orders.length > 0 && !to.paymentId) {
               this.payWithCash(to);
             }
           }
@@ -363,7 +363,9 @@ export class RestoActivityPage {
   payWithCash(to: TableOpening) {
     this.paymentProvider.payWithCash(this.user.email, to.totalToPay, this.store.id, 1, 0)
       .then(paymentId => {
-        this.paymentProvider.updateFirebaseIdPayment(to.id, paymentId);
+        this.paymentProvider.updateFirebaseIdPayment(to.id, paymentId).then(()=>{
+          this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
+        })
       }).catch(e => {
         const error = {
           error: JSON.stringify(e),
