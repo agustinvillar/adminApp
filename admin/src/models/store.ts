@@ -77,7 +77,6 @@ export class Store {
   takeAwayBeforeClose?: number;
   takeAwayMargin?: number;
   updatedAt?: number;
-  confirmationCashOpenings?:Array<any>;
   merchantId? : string;
   paymentProvider? : PAYMENT_PROVIDER;
 

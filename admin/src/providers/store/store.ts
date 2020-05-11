@@ -67,8 +67,7 @@ export class StoreProvider {
   }
 
   allConfirmationCash() {
-    return this.afs.collection<CashConfirmation>('cashConfirmations',
-      ref => ref.where('pending', '==', true).where('storeId', '==', this.storeId)).snapshotChanges().map(actions => {
+      return this.afs.collection('cashConfirmations/'+this.storeId+'/cashConfirmations/', ref=> ref.where('pending', '==', true)).snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as CashConfirmation;
           const id = a.payload.doc.id;

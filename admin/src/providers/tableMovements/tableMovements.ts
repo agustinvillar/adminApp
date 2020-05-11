@@ -356,7 +356,7 @@ export class TableMovementsProvider {
         });
       }
     }
-    let cashRef = this.afs.doc<CashConfirmation>('cashConfirmations/' + cashId);
+    let cashRef = this.afs.doc<CashConfirmation>('cashConfirmations/'+this.storeId+'/cashConfirmations/' + cashId);
     batch.update(cashRef.ref, {
       pending: false,
     })
