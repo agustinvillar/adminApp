@@ -272,6 +272,7 @@ export class RestoActivityPage {
           table.isBusy = false;
           this.selectedMovement = null;
           table.isBusy = true;
+          this.loading.dismiss();
         }, err => {
           this.loading.dismiss();
           Swal({
