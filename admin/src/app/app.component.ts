@@ -377,8 +377,8 @@ export class MyApp {
 
 
   checkPendingcashConfirmation() {
-    this.confirmationCashOpenings = this.paymentProvider.getCashConfirmations();
-    if (!this.modalInProcess && this.confirmationCashOpenings.length > 0) {
+    this.confirmationCashOpenings = this.storeProvider.getCashConfirmations();
+    if (!this.modalInProcess && this.confirmationCashOpenings && this.confirmationCashOpenings.length > 0) {
       this.openModal();
       this.modalInProcess = true;
       this.modal.onDidDismiss((data) => {

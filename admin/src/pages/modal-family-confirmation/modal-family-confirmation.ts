@@ -64,7 +64,7 @@ export class ModalFamilyConfirmationPage {
       this.paymentProvider.confirmPayWithCash(this.tableOpening.id).then(suc => {
         let closed = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
         if (closed) {
-          this.tableMovementProvider.transactionFreeTable(this.tableFamily).then(res => {
+          this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
             this.executeCloseTableTransaction(closed);
           }, err => {
             this.showErrorSwal('Error', 'Ha habido un problema al intentar liberar la mesa', "error");
@@ -86,15 +86,22 @@ export class ModalFamilyConfirmationPage {
 
   executeCloseTableTransaction(closed) {
     this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, closed).then(res => {
-      this.tableMovementProvider.batchOfCloseTableOpeningCash(this.tableOpening, this.confirmationCash.id).then(() => {
+      try{
+        this.tableMovementProvider.batchOfCloseTableOpeningCash(this.tableOpening, this.confirmationCash.id).then(() => {
+          this.loading.dismiss();
+          this.viewCtrl.dismiss({confirmationId:this.confirmationCash.id});
+        });
+      }catch(err){
+         //ROLLBACK 
+        // this.tableMovementProvider.transactionFreeTable(this.tableFamily, true, this.tableMovementProvider.getRollBackHasWaiter());
+        // this.tableMovementProvider.rollBacktransactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, closed);
         this.loading.dismiss();
-        this.viewCtrl.dismiss({confirmationId:this.confirmationCash.id});
-      }, err => {
-        //DO ROLLBACK
-        this.loading.dismiss();
-      });
+      }
     }, err => {
-      //DO ROLLBACK IF CORRESPONDS
+      //ROLLBACK 
+      if(closed){
+        this.tableMovementProvider.transactionFreeTable(this.tableFamily, true, this.tableMovementProvider.getRollBackHasWaiter());
+      }
       this.showErrorSwal('Error', 'Ha habido un problema para confirmar el pago en efectivo por favor contáctese con soporte técnico', "error");
       this.loading.dismiss();
     });

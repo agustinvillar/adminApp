@@ -28,6 +28,7 @@ import { Extra } from '../../models/extra';
 import { ZERO_HOURS } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
+import { CashConfirmation } from '../../models/cashConfirmation';
 
 /*
   Generated class for the StoreProvider provider.
@@ -53,6 +54,8 @@ export class StoreProvider {
     thumbnail: ''
   }
   store: Store;
+  public cashConfirmations:Array<CashConfirmation>;
+  public cashConfirmationsSubject: BehaviorSubject<Array<CashConfirmation>> = new BehaviorSubject<Array<CashConfirmation>>([]);
 
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider,
     public events: Events, public bookingProvider: BookingProvider,
@@ -61,6 +64,21 @@ export class StoreProvider {
     this.storesCollection = afs.collection<Store>('stores');
     this.stores = this.storesCollection.valueChanges();
     this.store = this.getCurrent();
+  }
+
+  allConfirmationCash() {
+    return this.afs.collection<CashConfirmation>('cashConfirmations',
+      ref => ref.where('pending', '==', true).where('storeId', '==', this.storeId)).snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as CashConfirmation;
+          const id = a.payload.doc.id;
+          return { id, ...data };
+        });
+      });
+  }
+
+  getCashConfirmations(){
+    return this.cashConfirmations;
   }
 
   all() {
@@ -74,6 +92,7 @@ export class StoreProvider {
   }
 
   init(storeId, isSuperUser) {
+    this.storeId = storeId;
     this.afs.firestore.doc('stores/' + storeId).get().then(storeSnap => {
       if (!storeSnap.exists) {
         if (!isSuperUser) {
@@ -95,6 +114,10 @@ export class StoreProvider {
           }
         }
       })
+      this.allConfirmationCash().subscribe(res => {
+        this.cashConfirmations = res;
+        this.cashConfirmationsSubject.next(res);
+      });
     });
   }
 

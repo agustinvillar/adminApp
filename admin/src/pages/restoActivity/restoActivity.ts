@@ -269,8 +269,8 @@ export class RestoActivityPage {
     this.generalProvider.getServerIncremental().then(incremental => {
       if (open) {
         this.tableMovementsProvider.tableBusyTransactionTrasaction(this.store, table.numberId, open).then(res => {
-          this.loading.dismiss();
-          this.toast.present();
+          table.isBusy = false;
+          this.selectedMovement = null;
           table.isBusy = true;
         }, err => {
           this.loading.dismiss();
@@ -301,35 +301,45 @@ export class RestoActivityPage {
         });
         if (this.selectedMovement) {
           for (let to of this.selectedMovement.tableOpenings) {
-            if (!this.selectedMovement.pending) {
+            if (!this.selectedMovement.pending && to.orders && to.orders.length > 0) {
               this.payWithCash(to);
             }
           }
-          this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement).then(res => {
-            let batch = this.tableMovementsProvider.batchCloseTableOpeningTransaction(this.selectedMovement)
-            if (batch) {
-              batch.commit().then(() => { }, err => {
-                //DO ROLLBACK
-              })
-            }
-          }, err => {
-            this.loading.dismiss();
-            Swal({
-              type: 'error',
-              title: 'No se pudo liberar la mesa',
-              html: '' +
-                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-              showCancelButton: false,
-              showConfirmButton: false,
-            });
+          this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
+            this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement).then(res => {
+              try {
+                let batch = this.tableMovementsProvider.batchCloseTableOpeningTransaction(this.selectedMovement)
+                if (batch) {
+                  batch.commit().then(() => {
+                    toast.present();
+                    table.isBusy = false;
+                    this.selectedMovement = null;
+                  })
+                }
+              } catch (err) {
+                this.tableMovementsProvider.rollBackcloseTableOpeningTransaction(this.selectedMovement);
+              }
+            }).catch( () => {
+              //DO ROLLBACK 
+              this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, true, this.tableMovementsProvider.getRollBackHasWaiter());
+              this.loading.dismiss();
+              Swal({
+                type: 'error',
+                title: 'No se pudo liberar la mesa',
+                html: '' +
+                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                showCancelButton: false,
+                showConfirmButton: false,
+              });
+            })
           });
         } else {
           this.tableMovementsProvider.tableBusyTransactionTrasaction(this.store, table.numberId, open).then(res => {
+            toast.present();
+            table.isBusy = false;
+            this.selectedMovement = null;
           });
         }
-        toast.present();
-        table.isBusy = false;
-        this.selectedMovement = null;
       }
     });
   }
@@ -401,10 +411,11 @@ export class RestoActivityPage {
             this.loading.dismiss();
           }, err => {
             this.loading.dismiss();
-            //DO ROLLBACK HERE  
+            //ROLLBACK
+            this.tableMovementsProvider.rollBackAddPending(this.selectedMovement);
           })
         })
-      }else{
+      } else {
         this.loading.dismiss();
         this.openClose(false);
       }
@@ -479,7 +490,6 @@ export class RestoActivityPage {
             this.storeProvider.updateTableNotification(this.store, this.selectedTable.numberId, incremental);
           });
         }
-        this.selectedMovement = null;
         this.searchingData = false;
       }
     } else {

@@ -52,19 +52,19 @@ export class UserProvider {
   authenticated = new BehaviorSubject(null);
   secondaryApp: firebase.app.App;
   user: User
-  pinUnPin:boolean;
+  pinUnPin: boolean;
   store: Store;
-  typeOfRestaurant:Enums.typeOfRestaurant;
+  typeOfRestaurant: Enums.typeOfRestaurant;
 
-  constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, 
-    public storeProvider: StoreProvider, public generalProvider:GeneralProvider,
+  constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore,
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
     public itemProvider: ItemProvider, public orderProvider: OrderProvider,
     public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
     public categoryProvider: CategoryProvider, public tableProvider: TableProvider,
     public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
-    public soundsProvider:SoundsProvider, public events:Events, public logProvider: LogProvider, public pushProvider:PushNotificationProvider, 
-    private loading : LoadingProvider, private http : HttpClient, private storage : Storage, 
+    public soundsProvider: SoundsProvider, public events: Events, public logProvider: LogProvider, public pushProvider: PushNotificationProvider,
+    private loading: LoadingProvider, private http: HttpClient, private storage: Storage,
     public customCategoryProvider: CustomCategoryProvider) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
@@ -74,7 +74,7 @@ export class UserProvider {
   }
 
 
-  
+
 
   // login by email and pw
   login(email, password) {
@@ -128,7 +128,7 @@ export class UserProvider {
           isSuperUser: false,
           userType: type
         });
-        this.registerUserDotNet(name, password, email,type);
+        this.registerUserDotNet(name, password, email, type);
         return resolve();
       }).catch(e => {
         swal({
@@ -152,13 +152,13 @@ export class UserProvider {
       };
       const options = {
         headers: new HttpHeaders()
-        .append('Content-Type', 'application/json')
-        .append('Authorization', token)
+          .append('Content-Type', 'application/json')
+          .append('Authorization', token)
       };
       this.http.post<any>(url, body, options).subscribe();
     });
   }
-  getCurrentUser(){
+  getCurrentUser() {
     return this.currentUser;
   }
   add(uid: string, user: User) {
@@ -181,7 +181,7 @@ export class UserProvider {
   getCurrent() {
     return this.afs.doc<User>('admins/' + this.authUser.uid).valueChanges();
   }
-  
+
   setCurrent(user) {
     this.currentUser = user;
   }
@@ -198,9 +198,9 @@ export class UserProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let user = doc.data();
-          if( user.bookingAmount){
+          if (user.bookingAmount) {
             user.bookingAmount++;
-          }else{
+          } else {
             user.bookingAmount = 1;
           }
           t.update(documentReference.ref, {
@@ -234,7 +234,7 @@ export class UserProvider {
           this.tableProvider.init(user.storeId);
           this.tableProvider.init(user.storeId);
           this.tableMovementsProvider.init(user.storeId);
-          this.authenticated.next(user);          
+          this.authenticated.next(user);
         }
         else {
           this.authenticated.next(user);
@@ -260,13 +260,13 @@ export class UserProvider {
     this.customCategoryProvider.init(storeId.id);
     this.tableProvider.init(storeId.id);
     this.tableMovementsProvider.init(storeId.id);
-    this.storeProvider.init(storeId.id, true);    
+    this.storeProvider.init(storeId.id, true);
   }
 
   isEmailUsed(email) {
     return this.afAuth.auth.fetchSignInMethodsForEmail(email);
   }
-  
+
   getWaiters(storeId) {
     return this.afs.collection<User>('admins',
       ref => ref.where('storeId', '==', storeId).where('userType', '==', 'Mozo')).snapshotChanges().map(actions => {
@@ -298,10 +298,10 @@ export class UserProvider {
       });
   }
 
-  getCustomer(id){
+  getCustomer(id) {
     return this.afs.doc<Customer>('customers/' + id).valueChanges();
   }
-  getCustomerByPhoneOrEmail(phone, email){
+  getCustomerByPhoneOrEmail(phone, email) {
     let customer;
     let customers = [];
     let customers_ids = [];
@@ -328,54 +328,55 @@ export class UserProvider {
       });
     });
   }
-  updateCustomerBlacklist(customer: Customer){
+  updateCustomerBlacklist(customer: Customer) {
     return new Promise<any>((resolve, reject) => {
       resolve(this.afs.doc('customers/' + customer.id).update(
         { blacklistedInStores: customer.blacklistedInStores }
       ));
     });
   }
-  setOnOffSound(value){
+  setOnOffSound(value) {
     this.soundsProvider.turnOnOff(value);
     return this.afs.doc<User>('admins/' + this.authUser.uid).update({
       activeSound: value,
     });
   }
-  changeSound(value){
+  changeSound(value) {
     this.changeSound(value);
     return this.afs.doc<User>('admins/' + this.authUser.uid).update({
       chosenSound: value,
     });
   }
-  pinUnPinMenu(value){
+  pinUnPinMenu(value) {
     this.events.publish("pinUnPin", value);
     this.pinUnPin = value;
     return this.afs.doc<User>('admins/' + this.authUser.uid).update({
       pinMenu: value,
     });
   }
-  getPinUnPin(){
+  getPinUnPin() {
     return this.pinUnPin;
   }
-  setAsMorosoeAndSetDebt(debt:MoroseDebt, storeName:string){
+  setAsMorosoeAndSetDebt(debt: MoroseDebt, storeName: string) {
     const documentReference = this.afs.doc<Customer>('customers/' + debt.tableOp.userId);
     // running the transaction
-       firebase.firestore().runTransaction(t => {
-                      // returning the transaction function
-        return t.get(documentReference.ref)
-          .then(doc => {
-             const user= doc.data();
-            
-             t.update(documentReference.ref, {
-                morose:true,
-                debt:debt,
-              });
-           });
+    firebase.firestore().runTransaction(t => {
+      // returning the transaction function
+      return t.get(documentReference.ref)
+        .then(doc => {
+          const user = doc.data();
+
+          t.update(documentReference.ref, {
+            morose: true,
+            debt: debt,
+          });
+        });
     }).then(res => {
-      this.pushProvider.sendPush("Deuda generada!","El restaurante "+storeName+" ha marcado una mesa suya como abandonada. para poder seguir usando la aplicacion por favor salde su deuda", debt.tableOp.userId)
+      this.pushProvider.sendPush("Deuda generada!", "El restaurante " + storeName + " ha marcado una mesa suya como abandonada. para poder seguir usando la aplicacion por favor salde su deuda", debt.tableOp.userId)
     },
-    err => {
-    console.error(err)}
+      err => {
+        console.error(err)
+      }
     );
   }
 
@@ -392,15 +393,15 @@ export class UserProvider {
       });
     });
   }
-  
+
   isSuperUser() {
     return this.currentUser.isSuperUser;
   }
 
-  setTypeOfRestaurant(type:Enums.typeOfRestaurant){
+  setTypeOfRestaurant(type: Enums.typeOfRestaurant) {
     this.typeOfRestaurant = type;
   }
-  getTypeOfRestaurant(){
+  getTypeOfRestaurant() {
     return this.typeOfRestaurant;
   }
 }
