@@ -109,7 +109,6 @@ export class RestoActivityPage {
             this.selectedTable = filter[0];
             if (!this.selectedTable.hasMovement) {
               this.searchingData = false;
-              this.selectedMovement = null;
             }
           }
         }
