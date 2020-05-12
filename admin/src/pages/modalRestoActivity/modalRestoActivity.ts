@@ -98,6 +98,7 @@ export class ModalRestoActivityPage {
       Swal.close();
       this.debts = new Array<MoroseDebt>();
       let evaluate: boolean = false;
+      let cash = [];
       if (this.tableOpeningFamily.tableOpenings.length > 0) {
         for (let mov of this.tableOpeningFamily.tableOpenings) {
           //DO CHANGES HERE
@@ -110,13 +111,20 @@ export class ModalRestoActivityPage {
               totalToPay: this.calculateTotalToPay(this.settingsProvider.getConstantMorosePenalty(), mov),
             };
             this.debts.push(morose);
-          }else if(!mov.paymentId && ((!mov.paymentId) || (mov.confirmationCash && !mov.cashPaymentConfirmed))){
-            this.payWithCash(mov);
+          } else if (!mov.paymentId && ((!mov.paymentId) || (mov.confirmationCash && !mov.cashPaymentConfirmed))) {
+            cash.push(mov);
           }
         }
       }
       if (evaluate) {
         this.tableOpeningFamily.pending = false;
+        this.payWithCashArray(cash).then(()=>{
+          this.tableMovementsProvider.resolvePending(this.pending.id).then(res=>{
+            for (let mor of this.debts) {
+              this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
+            }
+          })
+        });
         this.dismiss();
       } else {
         Swal({
@@ -126,16 +134,13 @@ export class ModalRestoActivityPage {
           showConfirmButton: true,
         });
       }
-      this.tableMovementsProvider.resolvePending(this.pending.id);
-      for (let mor of this.debts) {
-        this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
-      }
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
       Swal.close();
     });
   }
+  
 
   calculateTotalToPay(overCharge, mov: TableOpening) {
     let ret = 0;
@@ -165,12 +170,16 @@ export class ModalRestoActivityPage {
       Swal.close();
       //DO CHANGES HERE
       this.tableOpeningFamily.pending = false;
-      this.tableMovementsProvider.resolvePending(this.pending.id);
+      let cash = [];
+      
       for (let to of this.tableOpeningFamily.tableOpenings) {
-        if(((!to.paymentId) || (to.confirmationCash && !to.cashPaymentConfirmed))){
-          this.payWithCash(to);
+        if (((!to.paymentId) || (to.confirmationCash && !to.cashPaymentConfirmed))) {
+          cash.push(to);
         }
       }
+      this.payWithCashArray(cash).then(()=>{
+        this.tableMovementsProvider.resolvePending(this.pending.id);
+      })
       this.dismiss();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -180,12 +189,28 @@ export class ModalRestoActivityPage {
   }
 
   payWithCash(to: TableOpening) {
-    this.paymentProvider.payWithCash(this.user.email, to.totalToPay, this.store.id, 1, 0)
+    return this.paymentProvider.payWithCash(to.userId, to.totalToPay, this.store.id, 1, 0)
       .then(paymentId => {
-        this.paymentProvider.updateFirebaseIdPayment(to.id, paymentId).then(()=>{
-          this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
+        return this.paymentProvider.updateFirebaseIdPayment(to.id, paymentId).then(() => {
+          return this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
         })
       })
   }
+
+  payWithCashArray(toOpenings) {
+    if (toOpenings.length == 0) {
+      return;
+    } else {
+      return this.payWithCash(toOpenings[0]).then(() => {
+        toOpenings = toOpenings.filter(a => {
+          return a.id != toOpenings[0];
+        });
+        this.payWithCashArray(toOpenings);
+      })
+    }
+  }
+
+
+
 
 }
