@@ -117,16 +117,16 @@
           <span class="pull-right">${{ tableOpening.culteryPricePerHead}}</span>
         </ion-item>
       </div>
-      <div *ngIf="tableOpening.propina">
-        <ion-item>
-          <h5 class="pull-left"><strong>Propina</strong></h5>
-          <span class="pull-right"><strong>${{ tableOpening.propina}}</strong></span>
-        </ion-item>
-      </div>
+    </div>
+    <div *ngIf="tableOpening.propina">
+      <ion-item>
+        <h5 class="pull-left"><strong>Propina</strong></h5>
+        <span class="pull-right"><strong>${{ tableOpening.propina}}</strong></span>
+      </ion-item>
     </div>
     <ion-item>
       <h5 class="pull-left"><strong>TOTAL</strong></h5>
-      <span class="pull-right"><strong>${{ orderTotal }}</strong></span>
+      <span class="pull-right"><strong>${{ tableOpening.totalToPay }}</strong></span>
     </ion-item>
   </ion-list>
   <button ion-button block outline color="primary" (click)="dismiss()">Confirmar</button>
