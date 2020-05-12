@@ -101,7 +101,6 @@ export class ModalRestoActivityPage {
       let cash = [];
       if (this.tableOpeningFamily.tableOpenings.length > 0) {
         for (let mov of this.tableOpeningFamily.tableOpenings) {
-          //DO CHANGES HERE
           evaluate = evaluate || mov.morose;
           if (mov.morose) {
             let morose = {
@@ -155,7 +154,6 @@ export class ModalRestoActivityPage {
   }
 
   confirmOk() {
-    //DO CHANGES HERE
     Swal({
       type: 'info',
       title: 'Desea confirmar regularidad?',
@@ -168,7 +166,6 @@ export class ModalRestoActivityPage {
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", (e: Event) => {
       Swal.close();
-      //DO CHANGES HERE
       this.tableOpeningFamily.pending = false;
       let cash = [];
       

@@ -381,7 +381,6 @@ export class RestoActivityPage {
   }
 
   sendToPending() {
-    //DO CHANGES HERE
     this.selectedMovement.pending = true;
     let flag = false;
     if (this.selectedMovement && this.selectedMovement.tableOpenings) {

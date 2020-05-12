@@ -152,16 +152,13 @@ export class SearchPage {
     modal.present();
   }
   async viewMovement(movement: TableOpeningFamily) {
-    //DO CHANGES HERE
-    // this.tableMovementsProvider.getTableMovementsFromFamily(movement).then(family=>{
-    //   let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: family });
-    //   modal.onDidDismiss(data => {
-    //     if (data != null)
-    //       if (data.goToOrders == true)
-    //         this.viewOrder(data.order);
-    //   });
-    //   modal.present();
-    // });
+    let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement });
+    modal.onDidDismiss(data => {
+      if (data != null)
+        if (data.goToOrders == true)
+          this.viewOrder(data.order);
+    });
+    modal.present();
   }
   
   alert(mensaje) {
