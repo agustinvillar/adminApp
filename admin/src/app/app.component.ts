@@ -336,11 +336,11 @@ export class MyApp {
   }
 
   userLoginSubscribeNotificationsAndBadges() {
-    this.events.subscribe("updateMyBadges", res => {
-      this.updateBadge(res);
-    });
     this.events.subscribe('GotStore', store => {
-      this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway);
+      this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway)
+      this.events.subscribe("updateMyBadges", res => {
+        this.updateBadge(res);
+      });
       this.orderProvider.ordersSubject.subscribe(res => {
         if (store.daysSchedule && store.daysSchedule.length > 0) {
           let currentShift = this.commonProvider.getCurrentShift(store);
