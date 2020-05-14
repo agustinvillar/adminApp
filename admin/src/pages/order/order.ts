@@ -173,20 +173,20 @@ export class OrderPage {
               let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
               let dif = moment(ahour).diff(timenow, 'minutes');
               if (dif > Number(this.settingsProvider.getConstantBookingCancelLimit())) {
-                this.cancelTableBookOrderRefactor(value, inc, userId).then(res => {
-                  if (!res.dismiss) {
+                this.cancelTableBookOrderRefactor(value, inc, userId).then(cancel => {
+                  if (!cancel.dismiss) {
                     this.paymentProvider.refundBooking(value.item.bookingId).then(res => {
-                      this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant);
+                      this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, cancel.value, Enums.cancelSource.restaurant);
                       this.emptyCanc = false;
                       this.emptyPrep = value.source.children.length == 0;
+                      loader.dismiss();
                     }).catch(error => {
                       this.revertOnSource(value, inc, userId);
                       loader.dismiss();
                       swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolución', 'warning');
                     });
                   }
-                })
-                loader.dismiss();
+                });
               }
               else {
                 swal({
