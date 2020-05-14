@@ -25,4 +25,5 @@ export class Order {
   cancelMotive?: string;
   extras?: Array<Extra>;
   cancelSource?:Enums.cancelSource
+  userName?:string;
 }
