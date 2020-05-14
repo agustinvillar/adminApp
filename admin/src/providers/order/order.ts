@@ -62,6 +62,28 @@ export class OrderProvider {
     });
   }
 
+  cancelBookingOrders(booking) {
+    let batch = firebase.firestore().batch();
+    let docRef;
+    let orders: any = [];
+    this.getOrdersForBooking(booking.id).then(res => {
+      orders = res;
+      let ordersToCancel = orders.filter(order => {
+        return order.bookingId == booking.id
+      });
+      if (ordersToCancel.length > 0) {
+        for (let order of ordersToCancel) {
+          docRef = this.afs.doc<Order>('orders/' + order.id);
+          batch.update(docRef.ref, {
+            status: Enums.orderStatus.Cancelado,
+            cancelSource: Enums.cancelSource.customer
+          });
+        }
+        return batch.commit();
+      }
+    });
+  }
+
   //GETS
   get(id: string) {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
@@ -80,6 +102,24 @@ export class OrderProvider {
           return { id, ...data };
         });
       });
+  }
+
+  getOrdersForBooking(bookId) {
+    let order;
+    let orders = [];
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('store.id', '==', this.storeId).where('bookingId', ">=", bookId);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          order = doc.data();
+          order.id = doc.id;
+          orders.push(order);
+        });
+        resolve(orders);
+      });
+    });
   }
 
   getFamilyOrders(family: TableOpeningFamily) {
@@ -232,4 +272,5 @@ export class OrderProvider {
         .where('status', '==', status))
       .valueChanges();
   }
+
 }

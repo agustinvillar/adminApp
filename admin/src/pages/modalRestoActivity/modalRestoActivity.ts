@@ -186,7 +186,7 @@ export class ModalRestoActivityPage {
   }
 
   payWithCash(to: TableOpening) {
-    return this.paymentProvider.payWithCash(to.userId, to.totalToPay, this.store.id, 1, 0)
+    return this.paymentProvider.payWithCash(to.totalToPay, this.store.id, 1, 0)
       .then(paymentId => {
         return this.paymentProvider.updateFirebaseIdPayment(to.id, paymentId).then(() => {
           return this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
@@ -200,7 +200,7 @@ export class ModalRestoActivityPage {
     } else {
       return this.payWithCash(toOpenings[0]).then(() => {
         toOpenings = toOpenings.filter(a => {
-          return a.id != toOpenings[0];
+          return a.id != toOpenings[0].id;
         });
         this.payWithCashArray(toOpenings);
       })

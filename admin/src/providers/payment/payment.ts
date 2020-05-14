@@ -45,6 +45,15 @@ export class PaymentProvider {
     });
   }
 
+  refundBooking(bookingRef: string){
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + '/api/Payments/RefundBooking';
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      const body = { Id: bookingRef };
+      return this.http.post<any>(url, body, options).toPromise();
+    });
+  }
+
   getPaymentItems(paymentId, tipo: 'TAKE_AWAY' | 'TABLE_OPENING') {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/Info';
@@ -78,11 +87,10 @@ export class PaymentProvider {
     });
   }
 
-  payWithCash(email, amount, storeId, tipo, propina) {
+  payWithCash(amount, storeId, tipo, propina) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/Cash';
       const body = {
-        Email: email,
         Amount: amount,
         StoreId: storeId,
         Tipo: tipo,

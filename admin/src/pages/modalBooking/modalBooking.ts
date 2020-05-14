@@ -8,6 +8,7 @@ import { StoreProvider } from '../../providers/store/store';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import * as Enums from '../../app/enums';
+import { PaymentProvider } from '../../providers/payment/payment';
 
 @Component({
   selector: 'page-modalBooking',
@@ -24,7 +25,8 @@ export class ModalBookingPage {
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public bookingProvider: BookingProvider, public storeProvider: StoreProvider,
-    public generalProvider: GeneralProvider, public loadingCtrl: LoadingController) {
+    public generalProvider: GeneralProvider, public loadingCtrl: LoadingController, 
+    public paymentProvider:PaymentProvider) {
     this.booking = navParams.get('booking');
     this.percent = navParams.get('percent');
     this.manualBooking = this.booking.manualBooking;
@@ -150,6 +152,7 @@ export class ModalBookingPage {
           content: 'Cancelando reserva...',
         });
         this.loading.present();
+        this.paymentProvider.refundBooking(booking.id).then(() => {
         this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity).then(res => {
           booking.bookingState = status;
           this.bookingProvider.cancelBooking(booking, { reason: 'El restaurante la canceló manualmente' }).then(res => {
@@ -161,6 +164,7 @@ export class ModalBookingPage {
         })
         Swal.close();
       });
+    });
     });
   }
 

@@ -20,6 +20,7 @@ export class Order {
   takeAwayHour?:string;
   items?: Array<CartItem>;
   isBooking?: boolean;
+  bookingId?:string;
   orderDate?:string;
   orderDateSimple?:string;
   printed?: boolean = false;

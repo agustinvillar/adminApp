@@ -48,21 +48,6 @@ export class ItemProvider {
     });
   }
 
-  getItemById(id, it: Item) {
-    let item;
-    const db = firebase.firestore();
-    const collection = db.collection('orders');
-    let query = collection.where('id', '==', id);
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
-        snapshot.forEach(doc => {
-          item = doc.data();
-          item.id = doc.id;
-        });
-        resolve(it);
-      });
-    });
-  }
 
   add(item: Item) {
     item.storeId = this.storeId;
