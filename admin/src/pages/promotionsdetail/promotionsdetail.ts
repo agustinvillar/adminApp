@@ -230,7 +230,7 @@ export class PromotionsdetailPage {
       daysConfig: this._daysConfig,
       title: "Elige el día",
       closeIcon: true,
-      doneLabel: "Reservar"
+      doneLabel: "Seleccionar"
     };
 
     let myCalendar = this.modalCtrl.create(CalendarModal, {
