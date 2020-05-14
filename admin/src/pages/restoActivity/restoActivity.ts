@@ -260,11 +260,7 @@ export class RestoActivityPage {
       content: loadCont,
     });
     this.loading.present();
-    let date = moment(moment(), 'YYYY-MM-DD HH:mm');
-    let day = date.date();
-    let month = date.month() + 1;
     let table = this.selectedTable;
-    let time = moment(date, "HH:mm").format('HH:mm');
     this.generalProvider.getServerIncremental().then(incremental => {
       if (open) {
         this.tableMovementsProvider.tableBusyTransactionTrasaction(this.store, table.numberId, open).then(res => {
@@ -300,8 +296,10 @@ export class RestoActivityPage {
           position: 'middle'
         });
         if (this.selectedMovement) {
+          this.orderProvider.getFamilyOrders(this.selectedMovement);
           for (let to of this.selectedMovement.tableOpenings) {
             if (!this.selectedMovement.pending && to.orders && to.orders.length > 0 && !to.paymentId) {
+              this.commonCodeProvider.calculateTotalToPay(to);
               this.payWithCash(to);
             }
           }
@@ -361,7 +359,7 @@ export class RestoActivityPage {
   }
 
   payWithCash(to: TableOpening) {
-    this.paymentProvider.payWithCash(this.user.email, to.totalToPay, this.store.id, 1, 0)
+    this.paymentProvider.payWithCash(to.totalToPay, this.store.id, 1, 0)
       .then(paymentId => {
         this.paymentProvider.updateFirebaseIdPayment(to.id, paymentId).then(()=>{
           this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);

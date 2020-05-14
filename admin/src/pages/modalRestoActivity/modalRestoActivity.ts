@@ -42,7 +42,8 @@ export class ModalRestoActivityPage {
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider,
-    public settingsProvider: SettingProvider, public tableMovementsProvider: TableMovementsProvider, public paymentProvider: PaymentProvider) {
+    public settingsProvider: SettingProvider, public tableMovementsProvider: TableMovementsProvider, 
+    public paymentProvider: PaymentProvider, public commonCodeProvider:CommonCodeProvider) {
 
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
@@ -111,6 +112,7 @@ export class ModalRestoActivityPage {
             };
             this.debts.push(morose);
           } else if (!mov.paymentId && ((!mov.paymentId) || (mov.confirmationCash && !mov.cashPaymentConfirmed))) {
+            this.commonCodeProvider.calculateTotalToPay(mov);
             cash.push(mov);
           }
         }
@@ -171,6 +173,7 @@ export class ModalRestoActivityPage {
       
       for (let to of this.tableOpeningFamily.tableOpenings) {
         if (((!to.paymentId) || (to.confirmationCash && !to.cashPaymentConfirmed))) {
+          this.commonCodeProvider.calculateTotalToPay(to);
           cash.push(to);
         }
       }

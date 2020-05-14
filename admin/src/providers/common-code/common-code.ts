@@ -8,6 +8,9 @@ import { DaySchedule } from '../../models/daySchedule';
 import { Events } from 'ionic-angular';
 import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR } from './../../providers/constants';
 import { SIXTY_MINUTES } from './../../providers/constants';
+import { TableOpening } from '../../models/tableOpening';
+import { Order } from '../../models/order';
+import * as Enums from '../../app/enums';
 /*
   Generated class for the ChatProvider provider.
 
@@ -492,6 +495,21 @@ export class CommonCodeProvider {
     if (!flag) {
       throw 'Debe marcar algun día como abierto';
     }
+  }
+
+  calculateTotalToPay(to:TableOpening) {
+    to.totalToPay = 0;
+   let ordersTaken = [];
+    for (let i = 0; i < to.orders.length; i++) {
+      if (to.orders[i].items.length > 0 && this.orderTaken(to.orders[i])) {
+        ordersTaken.push(to.orders[i]);
+        to.totalToPay += to.orders[i].items[0].subTotal;
+      }
+    }
+  }
+
+  orderTaken(order: Order) {
+    return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system);
   }
 
 
