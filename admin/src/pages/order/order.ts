@@ -22,6 +22,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
 import { ModaltakeawaytimePage } from '../modaltakeawaytime/modaltakeawaytime';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
+import { TAKEAWAY_CANCEL_GRACE } from '../../providers/constants';
 
 
 
@@ -71,7 +72,7 @@ export class OrderPage {
     public generalProvider: GeneralProvider,
     public menu: MenuController, public userProvider: UserProvider,
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
-    public commonProvider: CommonCodeProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider, public commonCodeProvider: CommonCodeProvider,
+    public bookingProvider: BookingProvider, public settingsProvider: SettingProvider, public commonProvider: CommonCodeProvider,
     public pushNotificationProvider: PushNotificationProvider) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
     this.events.subscribe('badges', (allbadges) => {
@@ -240,30 +241,14 @@ export class OrderPage {
           if (this.store.daysSchedule[todayday].open24Hours) {
             startMoment = now;
           } else {
-            if (this.store.daysSchedule[todayday].firstOpen) {
-              let nowFormat = moment(now).format('YYYY-MM-DD');
-              let firstopen = moment(nowFormat + " " + this.store.daysSchedule[todayday].firstOpen, 'YYYY-MM-DD HH:mm');
-              let firstcloses = moment(nowFormat + " " + this.store.daysSchedule[todayday].firstCloses, 'YYYY-MM-DD HH:mm');
-              if (this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat, this.store.daysSchedule[todayday].firstOpen, this.store.daysSchedule[todayday].firstCloses)) {
-                firstcloses.add(1, 'day');
-              }
-              if (now > firstopen && now < firstcloses) {
-                startMoment = now;
-              } else if (now < firstopen) {
-                startMoment = firstopen;
-              }
-              else if (now > firstcloses && this.store.daysSchedule[todayday].secondShift) {
-                let secondopen = moment(nowFormat + " " + this.store.daysSchedule[todayday].secondOpen, 'YYYY-MM-DD HH:mm');
-                let secondcloses = moment(nowFormat + " " + this.store.daysSchedule[todayday].secondCloses, 'YYYY-MM-DD HH:mm');
-                if (now > secondopen && now < secondcloses) {
-                  startMoment = secondopen;
-                } else {
-                  startMoment = now;
-                }
-              }
+            let shift = this.commonProvider.checkShift(this.store,today);
+            if(!shift.currentOpen || shift.currentOpen <= now && shift.currentCloses >= now){
+              startMoment = now;
+            }else if(shift.currentOpen){
+              startMoment = shift.currentOpen;
             }
           }
-          if (startMoment.diff(orderDate, 'minutes') < this.settingsProvider.getConstantTakeAwayLimit()) {
+          if (startMoment.diff(orderDate, 'minutes') < TAKEAWAY_CANCEL_GRACE || moment(value.item.orderDate, 'YYYY-MM-DD HH:mm').diff(today, 'minutes') > this.settingsProvider.getConstantTakeAwayLimit()) {
             swal({
               title: 'Ingrese motivo de cancelación',
               input: 'textarea',
@@ -293,7 +278,7 @@ export class OrderPage {
           } else {
             swal({
               title: 'Error',
-              html: 'No se puede cancelar un TakeAway pasados los ' + this.settingsProvider.getConstantTakeAwayLimit() + ' minutos luego de haber sido creado.',
+              html: 'El TakeAway solo puede ser cancelado antes de ' + this.settingsProvider.getConstantTakeAwayLimit() + ' minutos luego de haber sido creado o estando a más de ' + TAKEAWAY_CANCEL_GRACE + ' minutos de la hora del mismo ',
               type: 'error'
             });
             this.revertOnSource(value, inc, userId);
