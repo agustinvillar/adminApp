@@ -134,6 +134,18 @@
               <ion-input type="text" formControlName="softId"></ion-input>
             </ion-item>
             <ion-item *ngIf="isSuper">
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Procesador de Pagos</ion-label>
+              <ion-select formControlName="paymentProvider" multiple="false" okText="Ok" cancelText="Cancelar">
+                <ion-option value=0>Ninguno</ion-option>
+                <ion-option value=1>Mercado Pago</ion-option>
+                <ion-option value=2>GEO Pay</ion-option>
+              </ion-select>
+            </ion-item>
+            <ion-item *ngIf="isSuper && settingsForm.controls.paymentProvider.value == 2">
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Código de comercio de GEO Pay</ion-label>
+              <ion-input type="text" formControlName="merchantId"></ion-input>
+            </ion-item>
+            <ion-item *ngIf="isSuper">
               <ion-label style="color:rgb(0, 0, 0);"  stacked>Es Restaurante
                 <ion-icon (click)="informationBtn('Es Restaurante', 'Si se marca como restaurante, el mismo aparecerá para los usuarios visible en la opción de abrir mesa y se habilitarán opciones de crear mesas, y de aceptar reservas.')" 
                   name="information-circle"></ion-icon>

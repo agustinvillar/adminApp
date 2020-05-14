@@ -12,16 +12,21 @@ import { ModalPage } from '../abstracts/modal';
    selector: 'page-modal-order',
    templateUrl: 'modal-order.html',
  })
+
  export class ModalOrderPage extends ModalPage{
    order: Order;
    takeAwayOpening: Array<TakeAwayOpening>;
    tableOpening: Array<TableOpening>;
    closed: boolean;
+   userUsername: string;
 
    constructor(public viewCtrl: ViewController, public navParams: NavParams, public tableOpeningProvider: TableMovementsProvider,
     public afs: AngularFirestore, public events:Events) {
       super(viewCtrl, events)
        this.order = navParams.get('order');
+       this.userUsername = this.order.userName;
+       console.log(this.order);
+
        let subs = this.getCurrentTA(this.order.tableOpeningId).subscribe(res =>{
         subs.unsubscribe();
         this.takeAwayOpening = res;
