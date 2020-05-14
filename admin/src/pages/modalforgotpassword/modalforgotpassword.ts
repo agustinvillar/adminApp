@@ -72,22 +72,11 @@ export class ModalforgotpasswordPage extends ModalPage {
       }).catch(() => {
         Swal({
           title: 'Su correo no está registrado',
-          html: "¿Desea crear una cuenta nueva?" +
-            '<br><br><div class="swalButtonContainer"><button id="btnNewAccCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-            '<button id="btnNewAccOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Crear cuenta' + '</button><br></div>',
+          html: "Compruebe los datos e intente nuevamente",
           type: 'warning',
           showCancelButton: false,
-          showConfirmButton: false,
+          showConfirmButton: true,
         });
-
-
-        let btn = document.getElementById("btnNewAccOk");
-        btn.addEventListener("click", (e: Event) => {
-          Swal.close();
-          this.nav.setRoot(RegisterPage);
-        });
-        let btn2 = document.getElementById("btnNewAccCancel");
-        btn2.addEventListener("click", (e: Event) => Swal.close());
       });
     } else {
       Swal({
