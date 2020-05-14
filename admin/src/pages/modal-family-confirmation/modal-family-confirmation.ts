@@ -91,7 +91,6 @@ export class ModalFamilyConfirmationPage extends ModalPage {
                 this.tableMovementProvider.updateTableFamilyWithTableOpening(this.tableOpening, this.store, incre, time).then(res => {
                   this.tableMovementProvider.setTableOpeningCashConfirmed(this.tableOpening, batch);
                   batch.commit().then(res => {
-                    this.tableMovementProvider.removeCurrentFamilyFromUser(this.tableOpening.userId);
                     this.loading.dismiss();
                     this.viewCtrl.dismiss({ to: this.tableOpening });
 

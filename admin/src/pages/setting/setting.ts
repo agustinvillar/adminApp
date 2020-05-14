@@ -70,7 +70,7 @@ export class SettingPage {
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
     private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
     public modalCtrl: ModalController, public settingsProvider: SettingProvider) {
-    
+
     this.settingProvider.getServicesProvided().subscribe(ser => {
       this.servicesProvided = ser.Options;
     });
@@ -163,6 +163,8 @@ export class SettingPage {
       cutlery: new FormControl(this.restaurant.cutlery),
       softwareIntegration: new FormControl(this.restaurant.softName),
       softId: new FormControl(this.restaurant.softId),
+      paymentProvider: new FormControl(this.restaurant.paymentProvider),
+      merchantId: new FormControl(this.restaurant.merchantId),
       isResto: new FormControl(this.restaurant.isResto),
       isCeliac: new FormControl(this.restaurant.isCeliac),
       isTakeAway: new FormControl(this.restaurant.isTakeAway),
@@ -283,11 +285,21 @@ export class SettingPage {
       else if (controls.maxUsQty.value < 1)
         throw 'Debe ingresar un número de personas mayor a 0 para el Número Máximo de Usuarios para Reserva'
     }
+    // if (!controls.paymentProvider.value) {
+    //   throw 'Debe especificar un procesador de Pagos'
+    // } else if (controls.paymentProvider.value == 'GEO Pay' && !controls.merchantId.value) {
+    //   throw 'Debe ingresar el código de comercio registrado en GEO Pay'
+    // }
     if (this.settingsForm.valid) {
       this.restaurant.name = controls.name.value;
       this.restaurant.city = controls.city.value;
       this.restaurant.phone = controls.phone.value;
-
+      if(controls.paymentProvider.value){
+        this.restaurant.paymentProvider = controls.paymentProvider.value;
+      }
+      if (controls.merchantId.value) {
+        this.restaurant.merchantId = controls.merchantId.value;
+      }
       if (controls.softwareIntegration.value != "") {
         this.restaurant.softName = controls.softwareIntegration.value;
         if (controls.softwareIntegration.value == "Ninguno") {
@@ -452,10 +464,10 @@ export class SettingPage {
         if (closeResto) {
           let modal = this.modalCtrl.create(ModalreasonsPage, { source: 'calendar' });
           modal.onDidDismiss(reasons => {
-            if(reasons){
-              if(impactTimeTable){
+            if (reasons) {
+              if (impactTimeTable) {
                 this.updateIntervalsAndCheckBookings()
-              }else{
+              } else {
                 let loading = this.loadingCtrl.create({
                   content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
                 });
@@ -480,7 +492,7 @@ export class SettingPage {
             }
           });
           modal.present();
-        }else {
+        } else {
           this.updateIntervalsAndCheckBookings();
         }
       });
@@ -489,38 +501,38 @@ export class SettingPage {
         Swal.close();
       });
     } else {
-        this.storeProvider.update(this.restaurant).then(res => {
-          this.storeProvider.setStoreEditing(this.restaurant.id, false);
-          Swal.close();
-        });
-        
-        if (this.notificationChange != this.restaurant.allowNotifications) {
-          this.events.publish('notiAllowChange');
-        }
-        if (this.settingsForm.valid) {
-          let loading = this.loadingCtrl.create({
-            content: 'Actualizando restaurante, por favor no cierre esta ventana ...'
-          });
-          loading.present();
+      this.storeProvider.update(this.restaurant).then(res => {
+        this.storeProvider.setStoreEditing(this.restaurant.id, false);
+        Swal.close();
+      });
 
-          this.storeProvider.update(this.restaurant).then(res => {
-            this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-            loading.dismiss();
-            Swal({
-              title: 'Cambios Guardados!',
-              type: 'success',
-              timer: 2000,
-              showCloseButton: false,
-              showCancelButton: false,
-              showConfirmButton: false,
-            })
-            this.storeProvider.setStoreEditing(this.restaurant.id, false);
+      if (this.notificationChange != this.restaurant.allowNotifications) {
+        this.events.publish('notiAllowChange');
+      }
+      if (this.settingsForm.valid) {
+        let loading = this.loadingCtrl.create({
+          content: 'Actualizando restaurante, por favor no cierre esta ventana ...'
+        });
+        loading.present();
+
+        this.storeProvider.update(this.restaurant).then(res => {
+          this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
+          loading.dismiss();
+          Swal({
+            title: 'Cambios Guardados!',
+            type: 'success',
+            timer: 2000,
+            showCloseButton: false,
+            showCancelButton: false,
+            showConfirmButton: false,
           })
-        }
+          this.storeProvider.setStoreEditing(this.restaurant.id, false);
+        })
+      }
     }
   }
 
-  updateIntervalsAndCheckBookings(){
+  updateIntervalsAndCheckBookings() {
     let loading = this.loadingCtrl.create({
       content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
     });
@@ -726,7 +738,7 @@ export class SettingPage {
     }
   }
 
-  informationBtn(title:string, info:string) {
+  informationBtn(title: string, info: string) {
     Swal({
       type: 'info',
       title: title,

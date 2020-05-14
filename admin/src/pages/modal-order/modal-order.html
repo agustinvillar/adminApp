@@ -67,7 +67,7 @@
       <span ion-text class="pull-right" color="secondary">{{ order.takeAwayHour }}</span>
     </ion-item>
     <ion-item *ngIf="order.orderType !='TakeAway'">
-      <h6>Servir en Mesa</h6>
+      <h6>Servir a {{this.userUsername}} en Mesa</h6>
       <p *ngIf="!order.isBooking"> {{ order.address }} </p>
       <p *ngIf="order.isBooking"> Reserva </p>
     </ion-item>
