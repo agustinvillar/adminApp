@@ -1,14 +1,14 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ModalController, List, DateTime, Form } from 'ionic-angular';
+import { NavController, NavParams, ModalController } from 'ionic-angular';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { Payment } from '../../models/payment';
 import moment from 'moment';
-import { StoreProvider } from '../../providers/store/store';
-import { Store } from '../../models/store';
-import { DayConfig, CalendarModalOptions, CalendarModal, CalendarResult } from 'ion2-calendar';
-import { filter } from 'rxjs/operator/filter';
-import { THIS_EXPR } from '@angular/compiler/src/output/output_ast';
-import { count } from 'rxjs/operator/count';
+import { DayConfig, CalendarModalOptions, CalendarModal } from 'ion2-calendar';
+import Swal from 'sweetalert2';
+
+declare const require: any;
+const jsPDF = require('jspdf');
+require('jspdf-autotable');
 
 @Component({
   selector: 'page-modal-paymentsinfo',
@@ -28,8 +28,8 @@ export class ModalPaymentsinfoPage {
   hasta: any;
   status: string;
 
-  constructor(public navCtrl: NavController, private storeProvider: StoreProvider, public navParams: NavParams, public generalProvider: GeneralProvider,
-    private ModalCtrl: ModalController, public modalCtrl: ModalController) {
+  constructor(public navCtrl: NavController, public navParams: NavParams, public generalProvider: GeneralProvider,
+    public modalCtrl: ModalController) {
       this.getPayments(this.paymentQty);
   }
 
@@ -62,7 +62,7 @@ export class ModalPaymentsinfoPage {
 
     myCalendar.present();
 
-    myCalendar.onDidDismiss((date: any, type: string) => {
+    myCalendar.onDidDismiss((date: any) => {
       if (date) {
         this.desde =  moment(date.from.string)
         this.hasta = moment(date.to.string);
@@ -98,5 +98,66 @@ export class ModalPaymentsinfoPage {
       if(this.desde && this.hasta){
         this.filterPayments = this.filterPayments.filter(p => moment(p.DateCreated, 'DD-MM-YYYY HH:mm') < this.hasta &&  moment(p.DateCreated, 'DD-MM-YYYY HH:mm') > this.desde)
       }
+  }
+
+  generatePDF(){
+    if(this.filterPayments && this.filterPayments.length != 0){
+      var columns = [
+        {
+          title: "Precio",
+          dataKey: "price"
+        },
+        {
+          title: "Email de cliente",
+          dataKey: "email"
+        },
+        {
+          title: "Status",
+          dataKey: "status"
+        },
+        {
+          title: "Tipo de pago",
+          dataKey: "paymentType"
+        },
+        {
+          title: "Método de pago",
+          dataKey: "paymentMethod"
+        },
+        {
+          title: "Tipo de pedido",
+          dataKey: "orderType"
+        },
+        {
+          title: "Fecha",
+          dataKey: "date"
+        },
+      ];
+      var rows = [];
+      this.filterPayments.forEach(payment => {
+        rows.push({
+          "price": "$" + payment.TransactionAmount.toString(),
+          "email": payment.CustomerEmail,
+          "status": payment.StatusFriendly,
+          "paymentType" : payment.PaymentTypeFriendly,
+          "paymentMethod" : payment.PaymentMethod==null? "efectivo" : payment.PaymentMethod,
+          "orderType" : payment.TypeFriendly,
+          "date" : payment.DateCreated
+        });
+      });
+      
+      var doc = new jsPDF('p', 'pt');
+      doc.autoTable(columns, rows);
+
+      doc.save('ListaDePagos.pdf');
+    }else{
+      Swal({
+        title: 'No hay pagos para mostrar',
+        type: 'error',
+        timer: 2000,
+        showCloseButton: false,
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+    }
   }
 } 

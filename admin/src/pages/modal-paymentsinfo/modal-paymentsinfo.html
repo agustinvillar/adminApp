@@ -87,6 +87,7 @@
   </ion-col>
 
   <button ion-button color="primary" (click)="getPayments(paymentQty)">Traer Pagos</button>
+  <button style="width: 25%;" ion-button (click)="generatePDF()">Generar PDF</button>
 
 
   <ion-card *ngFor="let payment of filterPayments ">
