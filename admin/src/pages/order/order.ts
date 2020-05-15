@@ -278,7 +278,7 @@ export class OrderPage {
           } else {
             swal({
               title: 'Error',
-              html: 'El TakeAway solo puede ser cancelado antes de ' + this.settingsProvider.getConstantTakeAwayLimit() + ' minutos luego de haber sido creado o estando a más de ' + TAKEAWAY_CANCEL_GRACE + ' minutos de la hora del mismo ',
+              html: 'El TakeAway solo puede ser cancelado antes de ' + TAKEAWAY_CANCEL_GRACE + ' minutos luego de haber sido creado, o estando anetes de ' + this.settingsProvider.getConstantTakeAwayLimit() + ' minutos de la hora de retirada ',
               type: 'error'
             });
             this.revertOnSource(value, inc, userId);
