@@ -138,13 +138,16 @@ export class CommonCodeProvider {
     if (daySchedule.open) {
       if (daySchedule.open24Hours) {
         return { open: this.zeroMoment, closes: this.midnightMoment, secondOpen: null, secondCloses: null, currentOpen: moment().subtract(12, 'hours'), currentCloses: moment().add(12, 'hours') }
-      } else if (daySchedule.secondShift) {
+      } 
+      open = this.buildDateFromMoment(now, daySchedule.firstOpen);
+      closes = this.buildDateFromMoment(now, daySchedule.firstCloses);
+      if (daySchedule.secondShift) {
         secondOpen = this.buildDateFromMoment(now, daySchedule.secondOpen);
         secondCloses = this.addDayIfNeccesary(secondOpen, this.buildDateFromMoment(now, daySchedule.secondCloses));
-        if (now < secondCloses && secondOpen > now) {
+        if (now < secondCloses && secondOpen < now) {
           return { open: open, closes: closes, secondOpen: secondOpen, secondCloses: secondCloses, currentOpen: secondOpen, currentCloses: secondCloses }
         }
-        if (now < closes && open > now) {
+        if (now < closes && now > open) {
           return { open: open, closes: closes, secondOpen: secondOpen, secondCloses: secondCloses, currentOpen: open, currentCloses: closes }
         } else {
           return { open: open, closes: closes, secondOpen: secondOpen, secondCloses: secondCloses, currentOpen: null, currentCloses: null }
