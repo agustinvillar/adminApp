@@ -43,6 +43,7 @@ export class ItemDetailPage {
   totalCategories: Array<NewCategory>;
   pinMenu: boolean;
   catsSub: Subscription;
+  selectedCat: any;
   loading: Loading;
   onlyLetters: RegExp = /[a-zA-Z]+/;
   onlyNumbers: RegExp = /^[0-9]+$/;
@@ -80,7 +81,22 @@ export class ItemDetailPage {
       this.isEditing = true;
       this.item = navParams.get('item');
       this.itemFb = Object.assign({}, this.item);
-
+      this.categoryProvider.getAllCategorys().then(all=>{
+        let allcat: any = all;
+        this.customCategoryProvider.getAllCustomCategories().then(allcustom =>{
+          let allcatCustom: any = allcustom
+          this.totalCategories = [...allcatCustom, ...allcat];
+          this.totalCategories.sort(function(a, b) {
+            if (a.name > b.name) {
+              return 1;
+            }
+            if (a.name < b.name) {
+              return -1;
+            }
+            return 0;
+          });
+        })
+      });
       // need to set sizes and option as array
       // if (!this.item.sizes) {
       //   this.item.sizes = [];
@@ -107,22 +123,10 @@ export class ItemDetailPage {
         this.categoryStore = this.storeProvider.defaultcategoryStore;
         this.setAvailableCategories();
       }
-      if (!this.isFromCategoryCreated) {
-        this.totalCategories = navParams.get('categorys');
-        this.totalCategories.sort(function(a, b) {
-          if (a.name > b.name) {
-            return 1;
-          }
-          if (a.name < b.name) {
-            return -1;
-          }
-          return 0;
-        });
-      }
     }
-    if (this.isEditing || this.isFromCategoryCreated) {
-      this.itemForm.removeControl('category');
-    }
+    // if (this.isEditing || this.isFromCategoryCreated) {
+    //   this.itemForm.removeControl('category');
+    // }
   }
 
   setAvailableCategories() {
@@ -148,7 +152,7 @@ export class ItemDetailPage {
     this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res => {
       let categories = this.storeProvider.getCategories();
       let exists = categories.filter(cat => {
-        return cat.categoryId == categoryId;
+        return cat.id == categoryId;
       })
       if (exists.length == 0) {
         Swal({
@@ -244,6 +248,7 @@ export class ItemDetailPage {
       else
         throw 'Formulario inválido';
     } else {
+      this.selectedCat = controls.category.value;
       if (!this.validatePriceNoZero(controls.price.value)) {
         throw 'El precio debe ser un numero mayor a cero';
       }
@@ -325,6 +330,7 @@ export class ItemDetailPage {
   }
 
   updateItem() {
+    debugger;
     let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
     let a = moment(this.item.priceModifiedHour, 'YYYY-MM-DD HH:mm:ss a');
     let b = moment(timenow, 'YYYY-MM-DD HH:mm:ss a');
@@ -342,6 +348,8 @@ export class ItemDetailPage {
           this.confirmChangesAlert('¿Está seguro de que los cambios que ingreso son correctos?');
         }
       } else {
+        if(this.item.categoryFilters)
+        this.updateItemCategory();
         this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
           this.loading.dismiss();
           this.updateCategoryStoreItemCount();
@@ -350,12 +358,30 @@ export class ItemDetailPage {
       }
     }
     else{
+      this.updateItemCategory();
+      console.log('item id', this.item.id, 'item', this.item);
       this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
+        debugger;
+        if(!this.storeProvider.categoryExists(this.selectedCat)){
+          this.storeProvider.addCategoryStore(this.selectedCat);
+        }
+        this.categoryProvider.deleteStoreInCategory(this.selectedCat.id, this.item.storeId, this.selectedCat);
+        this.categoryProvider.updateStoreInCategory(this.selectedCat.id, this.selectedCat, this.item.storeId);
         this.loading.dismiss();
         this.updateCategoryStoreItemCount();
         this.showSuccessMsg('¡Plato actualizado!');
       });
     }
+  }
+
+  updateItemCategory(){
+    this.item.category = this.selectedCat.name;
+    this.item.categoryFilters[0].id = this.selectedCat.id;
+    this.item.categoryFilters[0].name = this.selectedCat.name;
+    this.item.categoryFilters[0].photo = this.selectedCat.photo;
+    this.item.categoryFilters[0].thumbnail = this.selectedCat.thumbnail;
+    this.item.categoryFilters[0].categoryId = this.selectedCat.id;
+    this.item.categoryId = this.selectedCat.id;
   }
 
   createItem() {
@@ -507,10 +533,12 @@ export class ItemDetailPage {
   updateCategoryStoreItemCount() {
     let store = this.storeProvider.getCurrent();
     let categories = store.categoryStore.filter(cat => {
-      return cat.categoryId == this.item.categoryId;
+      return cat.id == this.item.categoryId;
     });
+    console.log(categories);
     categories.forEach(category => {
-      let sub = this.itemProvider.findByCategory(category.categoryId, store.id).subscribe(items => {
+      console.log(category)
+      let sub = this.itemProvider.findByCategory(category.id, store.id).subscribe(items => {
         sub.unsubscribe();
         let activeItems = items.filter(item => {
           return item.isActive;

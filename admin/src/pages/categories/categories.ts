@@ -46,7 +46,7 @@ export class CategoriesPage {
       this.categoryStore = storeProvider.getCategories();
       for (let cat of this.categoryStore) {
         var count = 0;
-        itemProvider.findByCategoryOnce(cat.categoryId, cat.storeId).then(res => {
+        itemProvider.findByCategoryOnce(cat.id, cat.storeId).then(res => {
           let items:any = res;
           count = items.length;
           let activeItems = items.filter(function(item) {
@@ -84,10 +84,10 @@ export class CategoriesPage {
           handler: () => {
             // remove category
             this.storeProvider.removeCategory(category).then(() => {
-              this.itemProvider.removeByCategory(category.categoryId, category.storeId);
-              this.categoryProvider.getCategoryById(category.categoryId).then(cat =>{
+              this.itemProvider.removeByCategory(category.id, category.storeId);
+              this.categoryProvider.getCategoryById(category.id).then(cat =>{
                 let cate: any = cat;
-                this.categoryProvider.deleteStoreInCategory(category.categoryId, category.storeId, cate);
+                this.categoryProvider.deleteStoreInCategory(category.id, category.storeId, cate);
               })
               this.categoryStore = this.storeProvider.getCategories();
             });
