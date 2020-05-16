@@ -7,6 +7,7 @@ export class Extra{
   name: string;
   price: number;
   type?: Enums.extraTab;
+  description?: string;
 
   constructor() {
   }
