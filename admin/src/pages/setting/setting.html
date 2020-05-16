@@ -37,20 +37,9 @@
               </button>
               <ion-grid>
                 <ion-row>
-                  <!-- Portada -->
-                  <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant && isSuper">
-                    <img class="cat-thumb" src="{{ restaurant.photo }}" (click)="chooseFile()" alt="Foto">
-                    <form ngNoForm>
-                      <input id="file" name="file" type="file" (change)="upload()">
-                    </form>
-                  </ion-col>
-                  <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant && !isSuper">
-                    <img class="cat-thumb" src="{{ restaurant.photo }}" alt="Foto">
-                  </ion-col>
-                  <!-- Fin Portada -->
 
                   <!-- Logo -->
-                  <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant && isSuper">
+                  <ion-col class="col-thumb" *ngIf="restaurant && isSuper">
                     <img class="cat-thumb"
                       src="{{ restaurant && restaurant.logoImage ? restaurant.logoImage : './assets/img/default-thumbnail.jpg' }}"
                       (click)="chooseLogo()" alt="Logo">
@@ -58,7 +47,7 @@
                       <input id="logoFile" name="logoFile" type="file" (change)="uploadLogo()">
                     </form>
                   </ion-col>
-                  <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant && !isSuper">
+                  <ion-col  class="col-thumb" *ngIf="restaurant && !isSuper">
                     <img class="cat-thumb"
                       src="{{ restaurant && restaurant.logoImage ? restaurant.logoImage : './assets/img/default-thumbnail.jpg' }}"
                       alt="Logo">
@@ -222,14 +211,6 @@
               </ion-input>
             </ion-item>
             <br>
-            <br>
-            <ion-item *ngIf="isSuper">
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Porcentaje de Comisión
-                <ion-icon (click)="informationBtn('Porcentaje de Comisión', 'Porcentaje de comisión refiere al porcentaje sobre el total del pago que será tomado como comisión.')" 
-                  name="information-circle"></ion-icon>
-              </ion-label>
-              <ion-input type="number" formControlName="comissionPercentage" oninput="this.value = Math.abs(this.value)"></ion-input>
-            </ion-item>
           </ion-card-content>
         </ion-card>
       </ion-col>
