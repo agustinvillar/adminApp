@@ -20,6 +20,7 @@ import { CategoryProvider } from '../../providers/category/category';
 import { Category } from '../../models/category';
 import { Store } from '../../models/store';
 import { User } from '../../models/user';
+import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 
 @Component({
   selector: 'page-item-detail',
@@ -330,7 +331,6 @@ export class ItemDetailPage {
   }
 
   updateItem() {
-    debugger;
     let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
     let a = moment(this.item.priceModifiedHour, 'YYYY-MM-DD HH:mm:ss a');
     let b = moment(timenow, 'YYYY-MM-DD HH:mm:ss a');
@@ -359,9 +359,7 @@ export class ItemDetailPage {
     }
     else{
       this.updateItemCategory();
-      console.log('item id', this.item.id, 'item', this.item);
       this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
-        debugger;
         if(!this.storeProvider.categoryExists(this.selectedCat)){
           this.storeProvider.addCategoryStore(this.selectedCat);
         }
@@ -379,7 +377,7 @@ export class ItemDetailPage {
     this.item.categoryFilters[0].id = this.selectedCat.id;
     this.item.categoryFilters[0].name = this.selectedCat.name;
     this.item.categoryFilters[0].photo = this.selectedCat.photo;
-    this.item.categoryFilters[0].thumbnail = this.selectedCat.thumbnail;
+    this.item.categoryFilters[0].thumbnail = this.selectedCat.thumbnail ? this.selectedCat.thumbnail : DEFAULT_ITEM_THUMB;
     this.item.categoryFilters[0].categoryId = this.selectedCat.id;
     this.item.categoryId = this.selectedCat.id;
   }
@@ -535,9 +533,7 @@ export class ItemDetailPage {
     let categories = store.categoryStore.filter(cat => {
       return cat.id == this.item.categoryId;
     });
-    console.log(categories);
     categories.forEach(category => {
-      console.log(category)
       let sub = this.itemProvider.findByCategory(category.id, store.id).subscribe(items => {
         sub.unsubscribe();
         let activeItems = items.filter(item => {
