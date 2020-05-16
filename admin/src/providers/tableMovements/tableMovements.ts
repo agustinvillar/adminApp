@@ -351,7 +351,7 @@ export class TableMovementsProvider {
       for (let i = 0; i < ordersToCancel.length; i++) {
         orderRef = this.afs.doc<Order>('orders/' + ordersToCancel[i].id)
         batch.update(orderRef.ref, {
-          status: Enums.orderStatus.Cancelado,
+          status: Enums.orderStatus.Servido,
           cancelSource: Enums.cancelSource.pending
         });
       }
