@@ -19,6 +19,7 @@ import { ToastProvider } from '../../providers/toast/toast';
 import { CategoryProvider } from '../../providers/category/category';
 import { Category } from '../../models/category';
 import { Store } from '../../models/store';
+import { User } from '../../models/user';
 
 @Component({
   selector: 'page-item-detail',
@@ -36,6 +37,7 @@ export class ItemDetailPage {
   itemFb: Item;
   variationForm = [];
   store: Store;
+  user: User;
   currentNewCat: any;
   isFromCategoryCreated = false;
   totalCategories: Array<NewCategory>;
@@ -60,6 +62,7 @@ export class ItemDetailPage {
     });
 
     this.store = storeProvider.getCurrent();
+    this.user = userProvider.getCurrentUser();
 
 
     // define form validator
@@ -326,18 +329,27 @@ export class ItemDetailPage {
     let a = moment(this.item.priceModifiedHour, 'YYYY-MM-DD HH:mm:ss a');
     let b = moment(timenow, 'YYYY-MM-DD HH:mm:ss a');
     let timedif = moment.utc(a).diff(b, 'hours');
-    if (this.itemFb.price != this.item.price) {
-      if (this.item.priceModifiedHour) {
-        if (timedif < -3) {
-          this.confirmChangesAlert('¿Está seguro de que el precio ingresado es correcto?');
+    if(!this.user.isSuperUser){
+      if (this.itemFb.price != this.item.price) {
+        if (this.item.priceModifiedHour) {
+          if (timedif < -3) {
+            this.confirmChangesAlert('¿Está seguro de que el precio ingresado es correcto?');
+          } else {
+            this.item.price = this.itemFb.price;
+            throw ('Debe esperar al menos 3 horas antes de volver a editar el precio del plato');
+          }
         } else {
-          this.item.price = this.itemFb.price;
-          throw ('Debe esperar al menos 3 horas antes de volver a editar el precio del plato');
+          this.confirmChangesAlert('¿Está seguro de que los cambios que ingreso son correctos?');
         }
       } else {
-        this.confirmChangesAlert('¿Está seguro de que los cambios que ingreso son correctos?');
+        this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
+          this.loading.dismiss();
+          this.updateCategoryStoreItemCount();
+          this.showSuccessMsg('¡Plato actualizado!');
+        });
       }
-    } else {
+    }
+    else{
       this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
         this.loading.dismiss();
         this.updateCategoryStoreItemCount();
