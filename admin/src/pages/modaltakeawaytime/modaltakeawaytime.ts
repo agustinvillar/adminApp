@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
+import { NavController, NavParams, ViewController, Events } from 'ionic-angular';
 import { OrderProvider } from '../../providers/order/order';
 import { Order } from '../../models/order';
 import { GeneralProvider } from '../../providers/API/general/general';
 import swal from 'sweetalert2';
-import { ItemProvider } from '../../providers/item/item';
 import { FormGroup, FormBuilder, FormControl, Validators } from '@angular/forms';
+import { ModalPage } from '../abstracts/modal';
 
 /**
  * Generated class for the ModaltakeawaytimePage page.
@@ -18,40 +18,41 @@ import { FormGroup, FormBuilder, FormControl, Validators } from '@angular/forms'
   selector: 'page-modaltakeawaytime',
   templateUrl: 'modaltakeawaytime.html',
 })
-export class ModaltakeawaytimePage {
+export class ModaltakeawaytimePage extends ModalPage {
 
   estimatedTime: string;
   estimatedForm: FormGroup;
   order: Order;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public viewCtrl: ViewController, 
+  constructor(public navCtrl: NavController, public navParams: NavParams, public viewCtrl: ViewController,
     public orderProvider: OrderProvider, public generalProvider: GeneralProvider,
-    public formBuilder: FormBuilder) {
-      this.order = navParams.get('order');
-      this.estimatedForm = formBuilder.group({
-        estimated: new FormControl('', Validators.compose([Validators.required]))
-      })
+    public formBuilder: FormBuilder, public events: Events) {
+    super(viewCtrl, events)
+    this.order = navParams.get('order');
+    this.estimatedForm = formBuilder.group({
+      estimated: new FormControl('', Validators.compose([Validators.required]))
+    })
   }
 
-  dismiss(){
+  dismiss() {
     this.viewCtrl.dismiss();
   }
 
 
-  validateForm(){
+  validateForm() {
     let controls = this.estimatedForm.controls;
-    if(this.estimatedForm.valid){
+    if (this.estimatedForm.valid) {
       this.estimatedTime = controls.estimated.value;
     }
-    else if(!controls.estimated.valid)
+    else if (!controls.estimated.valid)
       throw 'Debe ingresar un tiempo estimado';
   }
 
-  setEstimatedTime(){
-    try{
+  setEstimatedTime() {
+    try {
       this.validateForm()
     }
-    catch(error){
+    catch (error) {
       swal({
         type: 'error',
         title: 'Error',
@@ -66,15 +67,15 @@ export class ModaltakeawaytimePage {
       });
       return;
     }
-    this.generalProvider.getServerIncremental().then(incremental=>{
-      this.orderProvider.updateEstimatedTime(this.order, this.estimatedTime, incremental).then(()=>{
+    this.generalProvider.getServerIncremental().then(incremental => {
+      this.orderProvider.updateEstimatedTime(this.order, this.estimatedTime, incremental).then(() => {
         this.order.estimatedTimeTA = this.estimatedTime;
-        this.viewCtrl.dismiss({estimated: this.estimatedTime, order: this.order});
+        this.viewCtrl.dismiss({ estimated: this.estimatedTime, order: this.order });
         swal({
           title: 'Pedido aceptado',
           type: "success",
         });
-      },error=>{
+      }, error => {
         swal({
           title: 'Ha ocurrido un error, contacte con soporte',
           type: "error"

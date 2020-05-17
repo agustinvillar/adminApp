@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, LoadingController, ModalController, ViewController, AlertController } from 'ionic-angular';
+import { NavController, NavParams, LoadingController, ModalController, ViewController, AlertController, Events } from 'ionic-angular';
 import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
 import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
@@ -10,6 +10,7 @@ import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms'
 import { GeneralProvider } from '../../providers/API/general/general';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { SettingProvider } from '../../providers/setting/setting';
+import { ModalPage } from '../abstracts/modal';
 import { ZERO_HOURS } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
@@ -25,7 +26,7 @@ import { INTERVAL_MINUTES } from './../../providers/constants';
   selector: 'page-modalmanualbooking',
   templateUrl: 'modalmanualbooking.html',
 })
-export class ModalmanualbookingPage {
+export class ModalmanualbookingPage extends ModalPage {
 
   bookingHours: any;
   tableNumber: any;
@@ -62,7 +63,8 @@ export class ModalmanualbookingPage {
     public storeProvider: StoreProvider, public viewCtrl: ViewController,
     public formBuilder: FormBuilder, private generalProvider: GeneralProvider,
     public alertCtrl: AlertController, private commonCodeProvider: CommonCodeProvider,
-    public settingsProvider: SettingProvider) {
+    public settingsProvider: SettingProvider, public events: Events) {
+    super(viewCtrl, events)
 
     this.store = storeProvider.getCurrent();
     let now = moment(moment(), 'YYYY-MM-DD HH:mm');

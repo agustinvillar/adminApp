@@ -91,6 +91,7 @@ export class MyApp {
   private tableSubjectSubscription: Subscription;
   private connected = true;
   private pageBeforeConnectionLost;
+  private paramsBeforeConnectionLost;
   private pinUpMenuState: boolean;
   public pageActivity = {
     title: 'Actividad del Lugar',
@@ -329,7 +330,7 @@ export class MyApp {
           }
         });
       }).catch(() => {
-        this.errorSwal('Error de conexión','Compruebe su conexión a internet y vuelva a cargar la página');
+        this.errorSwal('Error de conexión', 'Compruebe su conexión a internet y vuelva a cargar la página');
       })
     });
   }
@@ -363,7 +364,7 @@ export class MyApp {
     this.commonProvider.setInterval(() => {
       this.generalProvider.getServerTime().then(res => {
         if (!this.connected) {
-          this.nav.setRoot(this.pageBeforeConnectionLost.component);
+          this.nav.setRoot(this.pageActivity.component);
           this.pinMenu(this.pinUpMenuState);
         }
         this.connected = true;
@@ -372,8 +373,10 @@ export class MyApp {
           if (this.connected) {
             this.pinUpMenuState = this.userProvider.getPinUnPin();
             this.pageBeforeConnectionLost = this.app.getActiveNav().getActive();
-            this.pinMenu(false);
+            this.paramsBeforeConnectionLost = this.app.getActiveNav().getActive().getNavParams();
+            this.events.publish("CloseModal");
             this.nav.setRoot(ConnectionLostPage);
+            this.pinMenu(false);
           }
           this.connected = false;
         })
