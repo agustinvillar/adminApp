@@ -27,6 +27,7 @@ export class ModalPaymentsinfoPage {
   desde: any;
   hasta: any;
   status: string;
+  minimumpayments: number;
 
   constructor(public navCtrl: NavController, private storeProvider: StoreProvider, public navParams: NavParams, public generalProvider: GeneralProvider,
     private ModalCtrl: ModalController, public modalCtrl: ModalController) {
@@ -37,6 +38,7 @@ export class ModalPaymentsinfoPage {
     this.generalProvider.getPaymentsList(paymentQty).then(ListOfPayments => {
       let paymentList = ListOfPayments as Array<Payment>
       this.payments = paymentList;
+      this.minimumpayments < 100; 
     }).catch(ex => {
       console.log(ex);
     })
