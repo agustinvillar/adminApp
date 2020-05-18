@@ -348,27 +348,49 @@ export class ItemDetailPage {
           this.confirmChangesAlert('¿Está seguro de que los cambios que ingreso son correctos?');
         }
       } else {
-        if(this.item.categoryFilters)
-        this.updateItemCategory();
+        if(this.selectedCat && this.selectedCat == this.item.categoryFilters[0].name){
+          this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
+            this.loading.dismiss();
+            this.updateCategoryStoreItemCount();
+            this.showSuccessMsg('¡Plato actualizado!');
+          });
+        }
+        else{
+          this.updateItemCategory();
+          this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
+            if(!this.storeProvider.categoryExists(this.selectedCat)){
+              this.storeProvider.addCategoryStore(this.selectedCat);
+            }
+            this.categoryProvider.deleteStoreInCategory(this.selectedCat.id, this.item.storeId, this.selectedCat);
+            this.categoryProvider.updateStoreInCategory(this.selectedCat.id, this.selectedCat, this.item.storeId);
+            this.loading.dismiss();
+            this.updateCategoryStoreItemCount();
+            this.showSuccessMsg('¡Plato actualizado!');
+          });
+        }
+      }
+    }
+    else{
+      if(this.selectedCat && this.selectedCat == this.item.categoryFilters[0].name){
         this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
           this.loading.dismiss();
           this.updateCategoryStoreItemCount();
           this.showSuccessMsg('¡Plato actualizado!');
         });
       }
-    }
-    else{
-      this.updateItemCategory();
-      this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
-        if(!this.storeProvider.categoryExists(this.selectedCat)){
-          this.storeProvider.addCategoryStore(this.selectedCat);
-        }
-        this.categoryProvider.deleteStoreInCategory(this.selectedCat.id, this.item.storeId, this.selectedCat);
-        this.categoryProvider.updateStoreInCategory(this.selectedCat.id, this.selectedCat, this.item.storeId);
-        this.loading.dismiss();
-        this.updateCategoryStoreItemCount();
-        this.showSuccessMsg('¡Plato actualizado!');
-      });
+      else{
+        this.updateItemCategory();
+        this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
+          if(!this.storeProvider.categoryExists(this.selectedCat)){
+            this.storeProvider.addCategoryStore(this.selectedCat);
+          }
+          this.categoryProvider.deleteStoreInCategory(this.selectedCat.id, this.item.storeId, this.selectedCat);
+          this.categoryProvider.updateStoreInCategory(this.selectedCat.id, this.selectedCat, this.item.storeId);
+          this.loading.dismiss();
+          this.updateCategoryStoreItemCount();
+          this.showSuccessMsg('¡Plato actualizado!');
+        });
+      }
     }
   }
 
