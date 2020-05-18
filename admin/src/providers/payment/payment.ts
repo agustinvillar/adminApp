@@ -14,14 +14,14 @@ export class PaymentProvider {
     constructor(private http: HttpClient, private storeProvider: StoreProvider, private generalProvider: GeneralProvider) {
     }
 
-    getPaymentsByStore(from, to) {
+    getPaymentsByStore(from : Date, to : Date) {
         return this.generalProvider.getJsonWebToken().then(token => {
             const storeId = this.storeProvider.getCurrent().id;
             if (storeId) {
                 const url = API_URL + '/api/Payments/GetPaymentByStore';
                 const options = {
                     headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
-                    params: { storeId: storeId, from: from, to: to }
+                    params: { storeId: storeId, from: from.toISOString(), to: to.toISOString() }
                 };
                 return this.http.get<Payment[]>(url, options).toPromise();
             }

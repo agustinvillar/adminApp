@@ -1,3 +1,4 @@
+import { MethodEnum } from './../../models/payment';
 import { Component } from '@angular/core';
 import { IonicPage, NavController, NavParams, ModalController, List, DateTime, Form, ViewController, Events } from 'ionic-angular';
 import { GeneralProvider } from '../../providers/API/general/general';
@@ -16,7 +17,7 @@ import { ModalPage } from '../abstracts/modal';
   templateUrl: 'modal-paymentsinfo.html',
 })
 export class ModalPaymentsinfoPage extends ModalPage {
-
+  get paymentMethod() { return MethodEnum; }
   paymentQty = 45;
   filterPayments: Array<Payment>;
   _daysConfig: DayConfig[];
@@ -86,15 +87,15 @@ export class ModalPaymentsinfoPage extends ModalPage {
   
     this.filterPayments = this.payments.slice(0,this.paymentQty);
     if(this.status && this.status != '...'){
-      this.filterPayments = this.filterPayments.filter(p => p.StatusFriendly.toUpperCase() == this.status.toUpperCase())
+      this.filterPayments = this.filterPayments.filter(p => p.StatusName.toUpperCase() == this.status.toUpperCase())
       }
 
     if(this.PaymentTypeFriendly && this.PaymentTypeFriendly != '...'){
-       this.filterPayments = this.filterPayments.filter(p => p.PaymentTypeFriendly.toUpperCase() == this.PaymentTypeFriendly.toUpperCase() )
+       this.filterPayments = this.filterPayments.filter(p => p.MethodName.toUpperCase() == this.PaymentTypeFriendly.toUpperCase() )
       }
       
      if(this.TypeOrder && this.TypeOrder != '...'){
-        this.filterPayments = this.filterPayments.filter(p => p.TypeFriendly.toUpperCase() == this.TypeOrder.toUpperCase() )
+        this.filterPayments = this.filterPayments.filter(p => p.TypeName.toUpperCase() == this.TypeOrder.toUpperCase() )
       }
 
       if(this.desde && this.hasta){

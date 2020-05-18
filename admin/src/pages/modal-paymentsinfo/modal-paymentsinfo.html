@@ -101,19 +101,19 @@
           <ion-label color="primary">Email de cliente:</ion-label>{{payment.CustomerEmail}}
         </ion-col>
         <ion-col>
-          <ion-label color="primary">Status:</ion-label>{{payment.StatusFriendly}}
+          <ion-label color="primary">Status:</ion-label>{{payment.StatusName}}
         </ion-col>
         <ion-col>
-          <ion-label color="primary">Tipo de pago:</ion-label>{{payment.PaymentTypeFriendly}}
+          <ion-label color="primary">Tipo de pago:</ion-label>{{payment.TypeName}}
         </ion-col>
-        <ion-col *ngIf="payment.PaymentTypeFriendly == 'Efectivo'">
+        <ion-col *ngIf="payment.Method == paymentMethod.CASH">
           <ion-label color="primary">Método de pago:</ion-label>Efectivo
         </ion-col>
-        <ion-col *ngIf="payment.PaymentTypeFriendly != 'Efectivo'">
-          <ion-label color="primary">Método de pago:</ion-label>{{payment.PaymentMethod}}
+        <ion-col *ngIf="payment.Method != paymentMethod.CASH">
+          <ion-label color="primary">Método de pago:</ion-label>{{payment.MethodName}}
         </ion-col>
         <ion-col>
-          <ion-label color="primary">Tipo de pedido:</ion-label>{{payment.TypeFriendly}}
+          <ion-label color="primary">Tipo de pedido:</ion-label>{{payment.TypeName}}
         </ion-col>
         <ion-col>
           <ion-label color="primary">Fecha:</ion-label>{{payment.DateCreated}}
