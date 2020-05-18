@@ -350,6 +350,9 @@ export class ItemDetailPage {
       }
     }
     else{
+      if(!this.item.softId){
+        this.item.softId = this.item.id;
+      }
       this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
         this.loading.dismiss();
         this.updateCategoryStoreItemCount();
