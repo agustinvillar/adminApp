@@ -92,6 +92,7 @@ export class MyApp {
   private connected = true;
   private pageBeforeConnectionLost;
   private confirmationCashOpenings;
+  private paramsBeforeConnectionLost;
   private pinUpMenuState: boolean;
   public pageActivity = {
     title: 'Actividad del Lugar',
@@ -358,7 +359,7 @@ export class MyApp {
       this.checkPendingcashConfirmation();
       this.generalProvider.getServerTime().then(res => {
         if (!this.connected) {
-          this.nav.setRoot(this.pageBeforeConnectionLost.component);
+          this.nav.setRoot(this.pageActivity.component);
           this.pinMenu(this.pinUpMenuState);
         }
         this.connected = true;
@@ -367,8 +368,10 @@ export class MyApp {
           if (this.connected) {
             this.pinUpMenuState = this.userProvider.getPinUnPin();
             this.pageBeforeConnectionLost = this.app.getActiveNav().getActive();
-            this.pinMenu(false);
+            this.paramsBeforeConnectionLost = this.app.getActiveNav().getActive().getNavParams();
+            this.events.publish("CloseModal");
             this.nav.setRoot(ConnectionLostPage);
+            this.pinMenu(false);
           }
           this.connected = false;
         })

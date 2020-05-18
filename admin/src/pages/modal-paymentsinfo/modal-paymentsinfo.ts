@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ModalController, List, DateTime, Form } from 'ionic-angular';
+import { IonicPage, NavController, NavParams, ModalController, List, DateTime, Form, ViewController, Events } from 'ionic-angular';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { Payment } from '../../models/payment';
 import moment from 'moment';
@@ -9,12 +9,13 @@ import { DayConfig, CalendarModalOptions, CalendarModal, CalendarResult } from '
 import { filter } from 'rxjs/operator/filter';
 import { THIS_EXPR } from '@angular/compiler/src/output/output_ast';
 import { count } from 'rxjs/operator/count';
+import { ModalPage } from '../abstracts/modal';
 
 @Component({
   selector: 'page-modal-paymentsinfo',
   templateUrl: 'modal-paymentsinfo.html',
 })
-export class ModalPaymentsinfoPage {
+export class ModalPaymentsinfoPage extends ModalPage {
 
   paymentQty = 45;
   filterPayments: Array<Payment>;
@@ -29,7 +30,8 @@ export class ModalPaymentsinfoPage {
   status: string;
 
   constructor(public navCtrl: NavController, private storeProvider: StoreProvider, public navParams: NavParams, public generalProvider: GeneralProvider,
-    private ModalCtrl: ModalController, public modalCtrl: ModalController) {
+    public modalCtrl: ModalController, public viewCtrl:ViewController, public events: Events) {
+      super(viewCtrl, events)
       this.getPayments(this.paymentQty);
   }
 

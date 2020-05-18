@@ -28,5 +28,5 @@ export class Order {
   extras?: Array<Extra>;
   cancelSource?:Enums.cancelSource;
   paymentId?:string;
-
+  userName?:string;
 }

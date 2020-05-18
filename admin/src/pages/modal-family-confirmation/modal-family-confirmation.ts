@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController, Loading, LoadingController } from 'ionic-angular';
+import { NavController, NavParams, ViewController, Loading, LoadingController, Events } from 'ionic-angular';
 import { Table } from '../../models/table';
 import moment from 'moment';
 import { StoreProvider } from '../../providers/store/store';
@@ -13,12 +13,13 @@ import { OrderProvider } from '../../providers/order/order';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { CashConfirmation } from '../../models/cashConfirmation';
+import { ModalPage } from '../abstracts/modal';
 
 @Component({
   selector: 'page-modal-family-confirmation',
   templateUrl: 'modal-family-confirmation.html',
 })
-export class ModalFamilyConfirmationPage {
+export class ModalFamilyConfirmationPage extends ModalPage {
   table: Table;
   tableOpening: TableOpening;
   tableFamily: TableOpeningFamily;
@@ -31,7 +32,8 @@ export class ModalFamilyConfirmationPage {
     private storeProvider: StoreProvider, private userProvider: UserProvider,
     public viewCtrl: ViewController, public tableMovementProvider: TableMovementsProvider,
     public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
-    public generalProvider: GeneralProvider, public loadingCtrl: LoadingController) {
+    public generalProvider: GeneralProvider, public loadingCtrl: LoadingController, public events: Events) {
+    super(viewCtrl, events)
     this.confirmationCash = navParams.get('toConfirm');
     this.tableFamily = this.tableMovementProvider.getFamilyById(this.confirmationCash.tableOpeningFamilyId);
     this.orderProvider.getFamilyOrders(this.tableFamily);
