@@ -514,6 +514,19 @@ export class CommonCodeProvider {
   orderTaken(order: Order) {
     return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system);
   }
-
+  
+  cancelPendingOrders(to: TableOpening) {
+    to.totalToPay = 0;
+    let ordersToCancel = [];
+    for (let order of to.orders) {
+      if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
+        to.totalToPay += order.total;
+        if (order.status == Enums.orderStatus.Preparando) {
+          ordersToCancel.push(order);
+        }
+      }
+    }
+    return ordersToCancel;
+  }
 
 }

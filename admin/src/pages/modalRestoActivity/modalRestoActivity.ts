@@ -16,6 +16,8 @@ import { PaymentProvider } from '../../providers/payment/payment';
 import { ModalPage } from '../abstracts/modal';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { Order } from '../../models/order';
+import { AngularFirestore } from 'angularfire2/firestore';
 
 @Component({
   selector: 'page-modalRestoActivity',
@@ -41,7 +43,7 @@ export class ModalRestoActivityPage extends ModalPage {
     public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider,
     public settingsProvider: SettingProvider, public events: Events, 
     public tableMovementsProvider: TableMovementsProvider, 
-    public paymentProvider: PaymentProvider, public commonCodeProvider:CommonCodeProvider) {
+    public paymentProvider: PaymentProvider, public commonCodeProvider:CommonCodeProvider,public afs: AngularFirestore,) {
     super(viewCtrl, events)
 
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
@@ -119,6 +121,7 @@ export class ModalRestoActivityPage extends ModalPage {
       if (evaluate) {
         this.tableOpeningFamily.pending = false;
         this.payWithCashArray(cash).then(()=>{
+          this.batchOfCloseTableOpeningCash();
           this.tableMovementsProvider.resolvePending(this.pending.id).then(res=>{
             for (let mor of this.debts) {
               this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
@@ -154,6 +157,14 @@ export class ModalRestoActivityPage extends ModalPage {
     return ret * (1 + (overCharge / 100));
   }
 
+  batchOfCloseTableOpeningCash() {
+    let batch = this.afs.firestore.batch();
+    for(let to of  this.tableOpeningFamily.tableOpenings){
+      this.tableMovementsProvider.batchSendPendingToServed(batch, to)
+    }
+    return batch.commit();
+  }
+
   confirmOk() {
     Swal({
       type: 'info',
@@ -177,6 +188,7 @@ export class ModalRestoActivityPage extends ModalPage {
         }
       }
       this.payWithCashArray(cash).then(()=>{
+        this.batchOfCloseTableOpeningCash();
         this.tableMovementsProvider.resolvePending(this.pending.id);
       })
       this.dismiss();

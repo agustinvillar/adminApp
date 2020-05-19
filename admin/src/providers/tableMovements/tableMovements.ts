@@ -263,20 +263,6 @@ export class TableMovementsProvider {
     return null;
   }
 
-  cancelPendingOrders(to: TableOpening) {
-    to.totalToPay = 0;
-    let ordersToCancel = [];
-    for (let order of to.orders) {
-      if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
-        to.totalToPay += order.total;
-        if (order.status == Enums.orderStatus.Preparando) {
-          ordersToCancel.push(order);
-        }
-      }
-    }
-    return ordersToCancel;
-  }
-
   transactionCloseTableOpeningCash(family: TableOpeningFamily, tOpening: TableOpening, closed) {
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -345,8 +331,21 @@ export class TableMovementsProvider {
 
   batchOfCloseTableOpeningCash(tOpening, cashId: string) {
     let batch = this.afs.firestore.batch();
+    this.batchSendPendingToServed(batch,tOpening);
+    this.batchConfirmationCash(batch,cashId);
+    return batch.commit();
+  }
+
+  batchConfirmationCash(batch,cashId){
+    let cashRef = this.afs.doc<CashConfirmation>('cashConfirmations/'+this.storeId+'/cashConfirmations/' + cashId);
+    return batch.update(cashRef.ref, {
+      pending: false,
+    })
+  }
+
+  batchSendPendingToServed(batch, tOpening){
     let orderRef;
-    let ordersToCancel = this.cancelPendingOrders(tOpening);
+    let ordersToCancel =  this.commonCodeProvider.cancelPendingOrders(tOpening);
     if (ordersToCancel && ordersToCancel.length > 0) {
       for (let i = 0; i < ordersToCancel.length; i++) {
         orderRef = this.afs.doc<Order>('orders/' + ordersToCancel[i].id)
@@ -356,11 +355,7 @@ export class TableMovementsProvider {
         });
       }
     }
-    let cashRef = this.afs.doc<CashConfirmation>('cashConfirmations/'+this.storeId+'/cashConfirmations/' + cashId);
-    batch.update(cashRef.ref, {
-      pending: false,
-    })
-    return batch.commit();
+    return batch;
   }
 
   // DO THIS NEXT TWO TOGETHER
