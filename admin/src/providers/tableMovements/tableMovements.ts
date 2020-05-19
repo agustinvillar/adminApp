@@ -308,7 +308,7 @@ export class TableMovementsProvider {
             family.closed = closed;
           }
           family.tableOpenings = family.tableOpenings.filter(to => {
-            return to.userId != tOpening.userId;
+            return to.id != tOpening.id;
           });
           family.tableOpenings.push(tOpening);
           // family.updatedAt = incre;
