@@ -148,7 +148,7 @@ export class RestoActivityPage {
       this.totalFromTableOpening = info.TotalTableOpenings;
       this.totalFromTakeAway = info.TotalTakeAway;
       this.totalFromWaiterService = info.TotalTips;
-      this.totalToCloseDay = this.totalFromTableOpening + this.totalFromTakeAway;
+      this.totalToCloseDay = info.TotalDay;
       this.loadingTotals = false;
     }).catch(error => {
       this.logProvider.logErrors({
