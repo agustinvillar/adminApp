@@ -245,7 +245,7 @@ export class TableMovementsProvider {
     let ordersToCancel;
     let flag = false;
     for (let to of tOpeningFamily.tableOpenings) {
-      ordersToCancel = this.cancelPendingOrders(to);
+      ordersToCancel = this.commonCodeProvider.cancelPendingOrders(to);
       if (ordersToCancel && ordersToCancel.length > 0) {
         for (let i = 0; i < ordersToCancel.length; i++) {
           orderRef = this.afs.doc<Order>('orders/' + ordersToCancel[i].id)
@@ -345,7 +345,7 @@ export class TableMovementsProvider {
 
   batchSendPendingToServed(batch, tOpening){
     let orderRef;
-    let ordersToCancel =  this.commonCodeProvider.cancelPendingOrders(tOpening);
+    let ordersToCancel = this.commonCodeProvider.cancelPendingOrders(tOpening);
     if (ordersToCancel && ordersToCancel.length > 0) {
       for (let i = 0; i < ordersToCancel.length; i++) {
         orderRef = this.afs.doc<Order>('orders/' + ordersToCancel[i].id)
