@@ -156,133 +156,135 @@ export class OrderPage {
         let userId = value.item.userId;
         this.emptyPrep = false;
         this.filteredOrderListPrep.length;
-        if (value.target.id == "Prep") {
-          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Preparando, inc, userId);
-          this.emptyPrep = false;
-        }
-        if (value.target.id == "Serv") {
-          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId);
-          this.emptyServe = false;
-          this.emptyPrep = value.source.children.length == 0;
-        }
-        if (value.target.id == "Canc") {
-          if (value.item.orderType == Enums.orderType.Reserva) {
-            this.bookingProvider.getBookingById(value.item.bookingId).take(1).subscribe(book => {
-              let booking: any = book
-              let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss');
-              let a = moment(booking.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(booking.bookingHour, 'HH:mm:ss').format('HH:mm:ss');
-              let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
-              let dif = moment(ahour).diff(timenow, 'minutes');
-              if (dif > Number(this.settingsProvider.getConstantBookingCancelLimit())) {
-                this.cancelTableBookOrderRefactor(value, inc, userId).then(cancel => {
-                  if (!cancel.dismiss) {
-                    this.paymentProvider.refundBooking(value.item.bookingId).then(res => {
-                      this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, cancel.value, Enums.cancelSource.restaurant);
-                      this.emptyCanc = false;
-                      this.emptyPrep = value.source.children.length == 0;
-                      loader.dismiss();
-                    }).catch(error => {
-                      this.revertOnSource(value, inc, userId);
-                      loader.dismiss();
-                      swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolución', 'warning');
-                    });
-                  }
-                });
-              }
-              else {
-                swal({
-                  title: 'Error',
-                  html: 'Solo se puede cancelar la orden de una reserva hasta ' + this.settingsProvider.getConstantBookingCancelLimit() + ' minutos antes de la misma',
-                  type: 'error'
-                });
-                this.revertOnSource(value, inc, userId);
-                loader.dismiss();
-              }
-            });
-          } else {
-            this.cancelTableBookOrderRefactor(value, inc, userId).then(res => {
-              if (!res.dismiss) {
-                this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant);
-                this.emptyCanc = false;
-                this.emptyPrep = value.source.children.length == 0;
-              }
-            })
-            loader.dismiss();
+        if (value.target.id != value.source.id) {
+          if (value.target.id == "Prep") {
+            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Preparando, inc, userId);
+            this.emptyPrep = false;
           }
-        }
-        if (value.target.id == "Pron") {
-          this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId);
-          this.emptyPron = false;
-          this.emptyPrep = value.source.children.length == 0;
-        }
-        if (value.target.id == "Acept") {
-          if (value.item.orderType == Enums.orderType.TakeAway) {
-            let modal = this.modalCtrl.create(ModaltakeawaytimePage, { order: value.item });
-            modal.present();
-            modal.onDidDismiss((data) => {
-              this.orderProvider.updateStatus(data.order, Enums.orderStatus.Aceptado, inc, userId);
-              this.emptyAcept = false;
-              this.emptyPrep = value.source.children.length == 0;
-            });
-
-          }
-          else {
-            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
-            this.emptyAcept = false;
+          if (value.target.id == "Serv") {
+            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId);
+            this.emptyServe = false;
             this.emptyPrep = value.source.children.length == 0;
           }
-        }
-        if (value.target.id == "CancTA") {
-          let today = moment(moment.now());
-          let todayday = this.commonProvider.getYesterday(today.day());
-          let now = moment(moment(), 'YYYY-MM-DD HH:mm');
-          let startMoment;
-          let orderDate = moment(value.item.madeAt, 'YYYY-MM-DD HH:mm');
-          if (this.store.daysSchedule[todayday].open24Hours) {
-            startMoment = now;
-          } else {
-            let shift = this.commonProvider.checkShift(this.store,today);
-            if(!shift.currentOpen || shift.currentOpen <= now && shift.currentCloses >= now){
-              startMoment = now;
-            }else if(shift.currentOpen){
-              startMoment = shift.currentOpen;
-            }
-          }
-          if (startMoment.diff(orderDate, 'minutes') < TAKEAWAY_CANCEL_GRACE || moment(value.item.orderDate, 'YYYY-MM-DD HH:mm').diff(today, 'minutes') > this.settingsProvider.getConstantTakeAwayLimit()) {
-            swal({
-              title: 'Ingrese motivo de cancelación',
-              input: 'textarea',
-              allowEnterKey: false,
-              allowEscapeKey: false,
-              inputAttributes: {
-                maxLength: '100'
-              },
-              inputValidator: (value) => {
-                if (!value) {
-                  return 'Debe ingresar un motivo'
+          if (value.target.id == "Canc") {
+            if (value.item.orderType == Enums.orderType.Reserva) {
+              this.bookingProvider.getBookingById(value.item.bookingId).take(1).subscribe(book => {
+                let booking: any = book
+                let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss');
+                let a = moment(booking.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(booking.bookingHour, 'HH:mm:ss').format('HH:mm:ss');
+                let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
+                let dif = moment(ahour).diff(timenow, 'minutes');
+                if (dif > Number(this.settingsProvider.getConstantBookingCancelLimit())) {
+                  this.cancelTableBookOrderRefactor(value, inc, userId).then(cancel => {
+                    if (!cancel.dismiss) {
+                      this.paymentProvider.refundBooking(value.item.bookingId).then(res => {
+                        this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, cancel.value, Enums.cancelSource.restaurant);
+                        this.emptyCanc = false;
+                        this.emptyPrep = value.source.children.length == 0;
+                        loader.dismiss();
+                      }).catch(error => {
+                        this.revertOnSource(value, inc, userId);
+                        loader.dismiss();
+                        swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolución', 'warning');
+                      });
+                    }
+                  });
                 }
-              }
-            }).then(motive => {
-              if (!motive.dismiss) {
-                this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
-                  this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, motive.value, Enums.cancelSource.restaurant);
-                  this.emptyCancTA = false;
-                  this.emptyPrep = value.source.children.length == 0;
-                }).catch(error => {
+                else {
+                  swal({
+                    title: 'Error',
+                    html: 'Solo se puede cancelar la orden de una reserva hasta ' + this.settingsProvider.getConstantBookingCancelLimit() + ' minutos antes de la misma',
+                    type: 'error'
+                  });
                   this.revertOnSource(value, inc, userId);
                   loader.dismiss();
-                  swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolución', 'warning');
-                });
+                }
+              });
+            } else {
+              this.cancelTableBookOrderRefactor(value, inc, userId).then(res => {
+                if (!res.dismiss) {
+                  this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant);
+                  this.emptyCanc = false;
+                  this.emptyPrep = value.source.children.length == 0;
+                }
+              })
+              loader.dismiss();
+            }
+          }
+          if (value.target.id == "Pron") {
+            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId);
+            this.emptyPron = false;
+            this.emptyPrep = value.source.children.length == 0;
+          }
+          if (value.target.id == "Acept") {
+            if (value.item.orderType == Enums.orderType.TakeAway) {
+              let modal = this.modalCtrl.create(ModaltakeawaytimePage, { order: value.item });
+              modal.present();
+              modal.onDidDismiss((data) => {
+                this.orderProvider.updateStatus(data.order, Enums.orderStatus.Aceptado, inc, userId);
+                this.emptyAcept = false;
+                this.emptyPrep = value.source.children.length == 0;
+              });
+
+            }
+            else {
+              this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
+              this.emptyAcept = false;
+              this.emptyPrep = value.source.children.length == 0;
+            }
+          }
+          if (value.target.id == "CancTA") {
+            let today = moment(moment.now());
+            let todayday = this.commonProvider.getYesterday(today.day());
+            let now = moment(moment(), 'YYYY-MM-DD HH:mm');
+            let startMoment;
+            let orderDate = moment(value.item.madeAt, 'YYYY-MM-DD HH:mm');
+            if (this.store.daysSchedule[todayday].open24Hours) {
+              startMoment = now;
+            } else {
+              let shift = this.commonProvider.checkShift(this.store, today);
+              if (!shift.currentOpen || shift.currentOpen <= now && shift.currentCloses >= now) {
+                startMoment = now;
+              } else if (shift.currentOpen) {
+                startMoment = shift.currentOpen;
               }
-            })
-          } else {
-            swal({
-              title: 'Error',
-              html: 'El TakeAway solo puede ser cancelado antes de ' + TAKEAWAY_CANCEL_GRACE + ' minutos luego de haber sido creado, o estando anetes de ' + this.settingsProvider.getConstantTakeAwayLimit() + ' minutos de la hora de retirada ',
-              type: 'error'
-            });
-            this.revertOnSource(value, inc, userId);
-            loader.dismiss();
+            }
+            if (startMoment.diff(orderDate, 'minutes') < TAKEAWAY_CANCEL_GRACE || moment(value.item.orderDate, 'YYYY-MM-DD HH:mm').diff(today, 'minutes') > this.settingsProvider.getConstantTakeAwayLimit()) {
+              swal({
+                title: 'Ingrese motivo de cancelación',
+                input: 'textarea',
+                allowEnterKey: false,
+                allowEscapeKey: false,
+                inputAttributes: {
+                  maxLength: '100'
+                },
+                inputValidator: (value) => {
+                  if (!value) {
+                    return 'Debe ingresar un motivo'
+                  }
+                }
+              }).then(motive => {
+                if (!motive.dismiss) {
+                  this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
+                    this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, motive.value, Enums.cancelSource.restaurant);
+                    this.emptyCancTA = false;
+                    this.emptyPrep = value.source.children.length == 0;
+                  }).catch(error => {
+                    this.revertOnSource(value, inc, userId);
+                    loader.dismiss();
+                    swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolución', 'warning');
+                  });
+                }
+              })
+            } else {
+              swal({
+                title: 'Error',
+                html: 'El TakeAway solo puede ser cancelado antes de ' + TAKEAWAY_CANCEL_GRACE + ' minutos luego de haber sido creado, o estando anetes de ' + this.settingsProvider.getConstantTakeAwayLimit() + ' minutos de la hora de retirada ',
+                type: 'error'
+              });
+              this.revertOnSource(value, inc, userId);
+              loader.dismiss();
+            }
           }
         }
         loader.dismiss();
