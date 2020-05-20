@@ -1,3 +1,4 @@
+import { PaymentOrderType } from './../../app/enums';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component, ViewChild } from '@angular/core';
 import { NavController, ModalController, ToastController, Select, LoadingController, MenuController, Toast, Loading } from 'ionic-angular';
@@ -359,7 +360,7 @@ export class RestoActivityPage {
   }
 
   payWithCash(to: TableOpening) {
-    this.paymentProvider.payWithCash(to.totalToPay, this.store.id, 1, 0)
+    this.paymentProvider.payWithCash(to.userName,  to.totalToPay, this.store.id, PaymentOrderType.TABLE_OPENING, to.id)
       .then(paymentId => {
         this.paymentProvider.updateFirebaseIdPayment(to.id, paymentId).then(()=>{
           this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);

@@ -1,3 +1,4 @@
+import { PaymentOrderType } from './../../app/enums';
 import { Component, ViewChild } from '@angular/core';
 import { ViewController, NavParams, Select, AlertController, Events } from 'ionic-angular';
 import * as moment from 'moment';
@@ -200,7 +201,7 @@ export class ModalRestoActivityPage extends ModalPage {
   }
 
   payWithCash(to: TableOpening) {
-    return this.paymentProvider.payWithCash(to.totalToPay, this.store.id, 1, 0)
+    return this.paymentProvider.payWithCash(to.userName, to.totalToPay, this.store.id, PaymentOrderType.TABLE_OPENING, to.id)
       .then(paymentId => {
         return this.paymentProvider.updateFirebaseIdPayment(to.id, paymentId).then(() => {
           return this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
