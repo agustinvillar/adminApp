@@ -121,14 +121,23 @@ export class ModalRestoActivityPage extends ModalPage {
       }
       if (evaluate) {
         this.tableOpeningFamily.pending = false;
-        this.payWithCashArray(cash).then(()=>{
-          this.batchOfCloseTableOpeningCash();
+        if(cash.length>0){
+          this.payWithCashArray(cash).then(()=>{
+            this.batchOfCloseTableOpeningCash();
+            this.tableMovementsProvider.resolvePending(this.pending.id).then(res=>{
+              for (let mor of this.debts) {
+                this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
+              }
+            })
+          });
+        }else{
           this.tableMovementsProvider.resolvePending(this.pending.id).then(res=>{
             for (let mor of this.debts) {
               this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
             }
           })
-        });
+        }
+
         this.dismiss();
       } else {
         Swal({
@@ -188,10 +197,14 @@ export class ModalRestoActivityPage extends ModalPage {
           cash.push(to);
         }
       }
-      this.payWithCashArray(cash).then(()=>{
-        this.batchOfCloseTableOpeningCash();
+      if(cash.length>0){
+        this.payWithCashArray(cash).then(()=>{
+          this.batchOfCloseTableOpeningCash();
+          this.tableMovementsProvider.resolvePending(this.pending.id);
+        })
+      }else{
         this.tableMovementsProvider.resolvePending(this.pending.id);
-      })
+      }
       this.dismiss();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
