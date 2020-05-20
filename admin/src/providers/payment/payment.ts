@@ -12,6 +12,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import firebase from 'firebase';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
+import { PaymentOrderType } from '../../app/enums';
 
 @Injectable()
 export class PaymentProvider {
@@ -20,51 +21,23 @@ export class PaymentProvider {
 
   }
 
-
-
-  getPaymentsByStore(from, to) {
+  getPaymentsByStore(from: Date, to: Date) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const storeId = this.storeProvider.getCurrent().id;
       if (storeId) {
         const url = API_URL + '/api/Payments/GetPaymentByStore';
         const options = {
           headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
-          params: { storeId: storeId, from: from, to: to }
+          params: { storeId: storeId, from: from.toISOString(), to: to.toISOString() }
         };
         return this.http.get<Payment[]>(url, options).toPromise();
       }
     });
   }
 
-  refund(paymentId) {
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + '/api/Payments/Refund';
-      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      const body = { PaymentId: paymentId };
-      return this.http.post<any>(url, body, options).toPromise();
-    });
-  }
 
-  refundBooking(bookingRef: string){
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + '/api/Payments/RefundBooking';
-      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      const body = { Id: bookingRef };
-      return this.http.post<any>(url, body, options).toPromise();
-    });
-  }
 
-  getPaymentItems(paymentId, tipo: 'TAKE_AWAY' | 'TABLE_OPENING') {
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/Info';
-      const type = (tipo == 'TAKE_AWAY' ? "1" : tipo == 'TABLE_OPENING' ? "2" : "3");
-      const options = {
-        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
-        params: { paymentId: paymentId, tipo: type }
-      };
-      return this.http.get<any>(url, options).toPromise();
-    });
-  }
+
 
   refundByOrder(orderId) {
     return this.generalProvider.getJsonWebToken().then(token => {
@@ -87,18 +60,49 @@ export class PaymentProvider {
     });
   }
 
-  payWithCash(amount, storeId, tipo, propina) {
+  payWithCash(email: string, amount: number, storeId: string, tipo: PaymentOrderType, entityId: string, propina?: number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/Cash';
       const body = {
+        Email: email,
         Amount: amount,
         StoreId: storeId,
         Tipo: tipo,
-        IsCreditCard: false,
-        Tip: propina
+        Tip: propina ? propina : 0,
+        EntityId: entityId
       };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      return this.http.post(url, body, options).toPromise();
+    });
+  }
+
+  refund(paymentId) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + '/api/Payments/Refund';
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      const body = { PaymentId: paymentId };
       return this.http.post<any>(url, body, options).toPromise();
+    });
+  }
+
+  refundBooking(bookingRef: string) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + '/api/Payments/RefundBooking';
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      const body = { Id: bookingRef };
+      return this.http.post<any>(url, body, options).toPromise();
+    });
+  }
+
+  getPaymentItems(paymentId, tipo: 'TAKE_AWAY' | 'TABLE_OPENING') {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Payments/Info';
+      const type = (tipo == 'TAKE_AWAY' ? "1" : tipo == 'TABLE_OPENING' ? "2" : "3");
+      const options = {
+        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
+        params: { paymentId: paymentId, tipo: type }
+      };
+      return this.http.get<any>(url, options).toPromise();
     });
   }
 
