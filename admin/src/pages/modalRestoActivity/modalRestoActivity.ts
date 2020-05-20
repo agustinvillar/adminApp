@@ -137,7 +137,6 @@ export class ModalRestoActivityPage extends ModalPage {
             }
           })
         }
-
         this.dismiss();
       } else {
         Swal({
@@ -201,11 +200,12 @@ export class ModalRestoActivityPage extends ModalPage {
         this.payWithCashArray(cash).then(()=>{
           this.batchOfCloseTableOpeningCash();
           this.tableMovementsProvider.resolvePending(this.pending.id);
+          this.dismiss();
         })
       }else{
         this.tableMovementsProvider.resolvePending(this.pending.id);
+        this.dismiss();
       }
-      this.dismiss();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
