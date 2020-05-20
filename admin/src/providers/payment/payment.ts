@@ -12,6 +12,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import firebase from 'firebase';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
+import { PaymentOrderType } from '../../app/enums';
 
 @Injectable()
 export class PaymentProvider {
