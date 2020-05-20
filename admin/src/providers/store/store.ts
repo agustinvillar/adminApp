@@ -28,6 +28,7 @@ import { Extra } from '../../models/extra';
 import { ZERO_HOURS } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
+import { CashConfirmation } from '../../models/cashConfirmation';
 
 /*
   Generated class for the StoreProvider provider.
@@ -40,10 +41,8 @@ export class StoreProvider {
   private storeId: string;
   private storesCollection: AngularFirestoreCollection<Store>;
   private currentStore: Store;
-  private neighbourhoodCollection: AngularFirestoreCollection<Neighbourhoods>;
   tableSubject: BehaviorSubject<Array<Table>> = new BehaviorSubject<Array<Table>>([]);
-  storeSubject: BehaviorSubject<Store> = new BehaviorSubject<Store>(null);;
-  private reasonsCollection: AngularFirestoreCollection<RestoCloseReasons>;
+  storeSubject: BehaviorSubject<Store> = new BehaviorSubject<Store>(null);
   stores: Observable<Store[]>;
   defaultcategoryStore: CategoryStore = {
     categoryId: '',
@@ -55,6 +54,8 @@ export class StoreProvider {
     thumbnail: ''
   }
   store: Store;
+  public cashConfirmations:Array<CashConfirmation>;
+  public cashConfirmationsSubject: BehaviorSubject<Array<CashConfirmation>> = new BehaviorSubject<Array<CashConfirmation>>([]);
 
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider,
     public events: Events, public bookingProvider: BookingProvider,
@@ -63,6 +64,20 @@ export class StoreProvider {
     this.storesCollection = afs.collection<Store>('stores');
     this.stores = this.storesCollection.valueChanges();
     this.store = this.getCurrent();
+  }
+
+  allConfirmationCash() {
+      return this.afs.collection('cashConfirmations/'+this.storeId+'/cashConfirmations/', ref=> ref.where('pending', '==', true)).snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as CashConfirmation;
+          const id = a.payload.doc.id;
+          return { id, ...data };
+        });
+      });
+  }
+
+  getCashConfirmations(){
+    return this.cashConfirmations;
   }
 
   all() {
@@ -76,6 +91,7 @@ export class StoreProvider {
   }
 
   init(storeId, isSuperUser) {
+    this.storeId = storeId;
     this.afs.firestore.doc('stores/' + storeId).get().then(storeSnap => {
       if (!storeSnap.exists) {
         if (!isSuperUser) {
@@ -97,6 +113,10 @@ export class StoreProvider {
           }
         }
       })
+      this.allConfirmationCash().subscribe(res => {
+        this.cashConfirmations = res;
+        this.cashConfirmationsSubject.next(res);
+      });
     });
   }
 
@@ -331,24 +351,6 @@ export class StoreProvider {
     });
   }
 
-  addPendingTable(store, tf) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          tf.pending = true;
-          if (!store.pendingFamilies) {
-            store.pendingFamilies = [];
-          }
-          store.pendingFamilies.push(tf);
-          t.update(documentReference.ref, {
-            pendingFamilies: store.pendingFamilies
-          });
-        });
-    });
-  }
   updateExtras(store) {
     return this.afs.doc('stores/' + store.id).update({
       extras: store.extras,
@@ -424,30 +426,6 @@ export class StoreProvider {
     });
   }
 
-  resolvePending(pendingMov) {
-    const documentReference = this.afs.doc<Store>('stores/' + pendingMov.storeId);
-    // running the transaction
-    firebase.firestore().runTransaction(t => {
-      // returning the transaction function
-      return t.get(documentReference.ref)
-        .then(doc => {
-          const store = doc.data();
-          let pendingFam = store.pendingFamilies.filter((fam) => {
-            return fam.id != pendingMov.id;
-          });
-          pendingFam.push(pendingMov);
-          t.update(documentReference.ref, {
-            pendingFamilies: pendingFam
-          });
-        });
-    }).then(res => {
-    },
-      err => {
-        console.error(err)
-      }
-    );
-  }
-
   setStoreAvailability(available: boolean) {
     this.currentStore.hasAvailability = available
     return this.afs.doc('stores/' + this.currentStore.id).update(this.currentStore);
@@ -487,6 +465,16 @@ export class StoreProvider {
 
   get(id: string) {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
+  }
+
+  getPendingTables(){
+    return this.afs.collection('pendingTables/'+this.storeId+'/pending/', ref=> ref.where('pending', '==', true)).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as any;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
   }
 
 
@@ -554,23 +542,6 @@ export class StoreProvider {
     });
   }
 
-  tableBusyTransactionTrasaction(store, numberId, busy) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          store.tables[numberId - 1].isBusy = busy;
-          store.tables[numberId - 1].hasMovement = false;
-          store.tables[numberId - 1].hasWaiter = false;
-          t.update(documentReference.ref, {
-            updatedAt: Date.now(),
-            tables: store.tables,
-          });
-        });
-    });
-  }
 
   createBookingTransaction(date, guestQuantity, store) {
     const documentReference = this.afs.doc<Interval>('intervals/' + store.id);
@@ -674,22 +645,6 @@ export class StoreProvider {
           }
         });
     })
-  }
-
-  setTableStateTransaction(numberId, store: Store, incremental, isBusy) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          store.tables[numberId - 1].isBusy = isBusy;
-          t.update(documentReference.ref, {
-            updatedAt: incremental,
-            tables: store.tables,
-          });
-        });
-    });
   }
 
   randomise(min, max) {

@@ -6,8 +6,11 @@ import firebase from 'firebase';
 import { GeneralProvider } from '../API/general/general';
 import { DaySchedule } from '../../models/daySchedule';
 import { Events } from 'ionic-angular';
-import { INTERVAL_MINUTES } from './../../providers/constants';
+import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR } from './../../providers/constants';
 import { SIXTY_MINUTES } from './../../providers/constants';
+import { TableOpening } from '../../models/tableOpening';
+import { Order } from '../../models/order';
+import * as Enums from '../../app/enums';
 /*
   Generated class for the ChatProvider provider.
 
@@ -21,87 +24,11 @@ export class CommonCodeProvider {
   sundayArrayPosition = 0
   saturdayArrayPosition = 6;
   interval;
+  zeroMoment = this.buildDateFromMoment(moment(), ZERO_HOURS);
+  midnightMoment = this.buildDateFromMoment(moment(), TWENTY_FOUR);
 
   constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events) {
 
-  }
-
-  checkIfTodayIsClosedDayCalendar(store) {
-    let now = moment(moment(), 'YYYY-MM-DD HH:mm');
-    if (store.closedDays && store.closedDays.length != 0) {
-      for (let mom of store.closedDays) {
-        if (now.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")) {
-          return false;
-        }
-      }
-    }
-    return true;
-  }
-
-  storeIsOpen(store, time) {
-    time = moment(time, 'YYYY-MM-DD HH:mm');
-    return this.checkIfDateIsValid(store, time);
-  }
-
-  setAllBadges(allbadges) {
-    this.allBadges = allbadges;
-    this.events.publish('badges', this.allBadges)
-  }
-
-  checkIfDateIsWithinStoreTime(day: DaySchedule, date) {
-    let now = moment(date, 'YYYY-MM-DD');
-    let nowFormat = now.format('YYYY-MM-DD');
-    let nowFormatWithHour = now.format('YYYY-MM-DD HH:mm');
-    let storeOpen;
-    let storeCloses;
-    let openFormatted;
-    let closesFormatted;
-    let zeroHourFormatted;
-    let dayOpenStatusText;
-    if (day.firstOpen) {
-      dayOpenStatusText = day.firstOpen + "h a " + day.firstCloses + "h";
-    }
-    if (day.open24Hours) {
-      dayOpenStatusText = '24 Horas'
-      return { text: dayOpenStatusText, status: true };
-    } else if (day.secondShift) {
-      storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
-      storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
-      if (this.checkIfIneedToAddOneDay(nowFormat, day.secondOpen, day.secondCloses) && now > storeOpen) {
-        storeCloses.add(1, 'day');
-      }
-      openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
-      closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
-      dayOpenStatusText = day.firstOpen + "h a " + day.firstCloses + "h y de " + day.secondOpen + "h a " + day.secondCloses + "h";
-      if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
-        return { text: dayOpenStatusText, status: true };
-      }
-    }
-    storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
-    storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
-    zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
-    if (this.checkIfIneedToAddOneDay(nowFormat, day.firstOpen, day.firstCloses) && now > storeOpen) {
-      storeCloses.add(1, 'day');
-    }
-    openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
-    closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
-    if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
-      return { text: dayOpenStatusText, status: true };
-    } else if (nowFormatWithHour > zeroHourFormatted && nowFormatWithHour < closesFormatted) {
-      return { text: dayOpenStatusText, status: false };
-    }
-    return { text: dayOpenStatusText, status: false };
-  }
-
-  checkIfDateIsValid(store, date) {
-    let i = date.day();
-    if (!store.availability) {
-      return { text: 'Cerrado hoy', status: false };
-    }
-    if (!store.daysSchedule || !store.daysSchedule[i]) {
-      return { text: 'Sin horarios', status: false };
-    }
-    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i], date);
   }
 
   assignWaiter(pstore: Store, tableNum) {
@@ -127,6 +54,145 @@ export class CommonCodeProvider {
       });
   }
 
+  checkIfTodayIsClosedDayCalendar(store) {
+    let now = moment(moment(), 'YYYY-MM-DD HH:mm');
+    if (store.closedDays && store.closedDays.length != 0) {
+      for (let mom of store.closedDays) {
+        if (now.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  //Moment management
+
+  //moment builders
+
+  buildDate(yearMonthDay, hour) {
+    return moment(yearMonthDay + " " + hour, 'YYYY-MM-DD HH:mm');
+  }
+
+  buildDateFromMoment(yearMonthDay, hour) {
+    return moment(yearMonthDay.format('YYYY-MM-DD') + " " + hour, 'YYYY-MM-DD HH:mm');
+  }
+
+  buildDateFormatted(yearMonthDay, hour) {
+    return moment(yearMonthDay + " " + hour, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
+  }
+
+  buildDateFormattedFromMoment(yearMonthDay, hour) {
+    return moment(yearMonthDay.format('YYYY-MM-DD') + " " + hour, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
+  }
+
+  //moment formatters 
+
+  formatDateYYYYMMDD(date) {
+    return moment(date).format('YYYY-MM-DD HH:mm');
+  }
+
+  formatDateYYYYMMDDHHmm(date) {
+    return moment(date).format('YYYY-MM-DD HH:mm');
+  }
+
+  formatDateHmm(date) {
+    return moment(date).format('HH:mm');
+  }
+
+  addDayIfNeccesary(date1, date2) {
+    if (date2 < date1) {
+      return date2.add(1, 'days');
+    }
+    return date2;
+  }
+
+  buildTimeText(open, closes, secondOpen, secondCloses) {
+    let text = '24 Horas';
+    if (open != this.zeroMoment && closes != this.midnightMoment) {
+      this.formatDateHmm(open) + "h a "
+
+      if (closes.day() != open.day()) {
+        text += this.formatDateHmm(closes) + "del " + closes.date();
+      } else {
+        text += this.formatDateHmm(closes);
+      }
+      if (secondOpen) {
+        text += " y de " + this.formatDateHmm(secondOpen) + "h a "
+        if (secondCloses.day() != secondOpen.day()) {
+          text += this.formatDateHmm(secondCloses) + "del " + secondCloses.date();
+        } else {
+          text += this.formatDateHmm(secondCloses);
+        }
+      }
+    }
+    return text;
+  }
+
+  checkShift(store, now) {
+    let daySchedule = store.daysSchedule[now.day()];
+    let open = this.buildDateFromMoment(now, daySchedule.open);
+    let closes = this.addDayIfNeccesary(open, this.buildDateFromMoment(now, daySchedule.closes));
+    let secondOpen;
+    let secondCloses;
+    if (daySchedule.open) {
+      if (daySchedule.open24Hours) {
+        return { open: this.zeroMoment, closes: this.midnightMoment, secondOpen: null, secondCloses: null, currentOpen: moment().subtract(12, 'hours'), currentCloses: moment().add(12, 'hours') }
+      } 
+      open = this.buildDateFromMoment(now, daySchedule.firstOpen);
+      closes = this.buildDateFromMoment(now, daySchedule.firstCloses);
+      if (daySchedule.secondShift) {
+        secondOpen = this.buildDateFromMoment(now, daySchedule.secondOpen);
+        secondCloses = this.addDayIfNeccesary(secondOpen, this.buildDateFromMoment(now, daySchedule.secondCloses));
+        if (now < secondCloses && secondOpen < now) {
+          return { open: open, closes: closes, secondOpen: secondOpen, secondCloses: secondCloses, currentOpen: secondOpen, currentCloses: secondCloses }
+        }
+        if (now < closes && now > open) {
+          return { open: open, closes: closes, secondOpen: secondOpen, secondCloses: secondCloses, currentOpen: open, currentCloses: closes }
+        } else {
+          return { open: open, closes: closes, secondOpen: secondOpen, secondCloses: secondCloses, currentOpen: null, currentCloses: null }
+        }
+      }
+      if (now < closes && open > now) {
+        return { open: open, closes: closes, secondOpen: null, secondCloses: null, currentOpen: open, currentCloses: closes }
+      } else {
+        return { open: open, closes: closes, secondOpen: null, secondCloses: null, currentOpen: null, currentCloses: null }
+      }
+    } else {
+      return { open: null, closes: null, secondOpen: null, secondCloses: null, currentOpen: null, currentCloses: null }
+    }
+  }
+
+  getCurrentShift(store) {
+    let result = this.checkShift(store, moment());
+    let currentOpen = result.currentOpen;
+    let currentCloses = result.currentCloses;
+    let currentlyCloses = false;
+    if(currentOpen==null){
+      currentOpen = moment().subtract(12, 'hours');
+      currentCloses = moment().add(12, 'hours')
+      currentlyCloses = true;
+    }
+    return { open: currentOpen, closes:currentCloses, currentlyCloses:currentlyCloses };
+  }
+
+  checkIfDateIsWithinStoreTime(store, date) {
+    let result = this.checkShift(store, date);
+    let text = this.buildTimeText(result.open, result.closes, result.secondOpen, result.secondCloses);
+    return { text: text, status: result.currentOpen != null };
+  }
+
+  checkIfDateIsValid(store, date) {
+    let i = date.day();
+    if (!store.availability) {
+      return { text: 'Cerrado hoy', status: false };
+    }
+    if (!store.daysSchedule || !store.daysSchedule[i]) {
+      return { text: 'Sin horarios', status: false };
+    }
+    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i], date);
+  }
+
   concatArray(array1, array2) {
     for (let item of array2) {
       array1.push(item);
@@ -144,12 +210,53 @@ export class CommonCodeProvider {
     return array1;
   }
 
-  cloneArray(array1){
+  cloneArray(array1) {
     let array2 = [];
-    array1.forEach( i =>{
+    array1.forEach(i => {
       array2.push(i);
     })
     return array2;
+  }
+
+  checkIfIneedToAddOneDay(now, firstDate, secondDate) {
+    let diff = moment(now + " " + firstDate, 'YYYY-MM-DD HH:mm').add(1, 'day').diff(moment(now + " " + secondDate, 'YYYY-MM-DD HH:mm'), 'hours');
+    return secondDate < firstDate || diff > 24
+  }
+
+  capitalize(string) {
+    return string.charAt(0).toUpperCase() + string.slice(1);
+  }
+
+  deepCopy(obj) {
+    var copy;
+    // Handle the 3 simple types, and null or undefined
+    if (null == obj || "object" != typeof obj) return obj;
+
+    // Handle Date
+    if (obj instanceof Date) {
+      copy = new Date();
+      copy.setTime(obj.getTime());
+      return copy;
+    }
+
+    // Handle Array
+    if (obj instanceof Array) {
+      copy = [];
+      for (var i = 0, len = obj.length; i < len; i++) {
+        copy[i] = this.deepCopy(obj[i]);
+      }
+      return copy;
+    }
+
+    // Handle Object
+    if (obj instanceof Object) {
+      copy = {};
+      for (var attr in obj) {
+        if (obj.hasOwnProperty(attr)) copy[attr] = this.deepCopy(obj[attr]);
+      }
+      return copy;
+    }
+    throw new Error("Tipo no soportado; no se puede realizar la copia.");
   }
 
   getDaysArrayPos(day) {
@@ -187,36 +294,57 @@ export class CommonCodeProvider {
     return i;
   }
 
-  deepCopy(obj) {
-    var copy;
-    // Handle the 3 simple types, and null or undefined
-    if (null == obj || "object" != typeof obj) return obj;
-
-    // Handle Date
-    if (obj instanceof Date) {
-      copy = new Date();
-      copy.setTime(obj.getTime());
-      return copy;
+  getTomorrow(num) {
+    if (num == this.saturdayArrayPosition) {
+      return this.sundayArrayPosition;
     }
+    return num + 1;
+  }
 
-    // Handle Array
-    if (obj instanceof Array) {
-      copy = [];
-      for (var i = 0, len = obj.length; i < len; i++) {
-        copy[i] = this.deepCopy(obj[i]);
+  getYesterday(num) {
+    if (num == this.sundayArrayPosition) {
+      return this.saturdayArrayPosition;
+    }
+    return num - 1;
+  }
+
+  setTimeOut(callback, delay) {
+    var dateNow = Date.now,
+      requestAnimation = window.requestAnimationFrame,
+      start = dateNow(),
+      stop,
+      timeoutFunc = function() {
+        dateNow() - start < delay ? stop || requestAnimation(timeoutFunc) : callback()
+      };
+    requestAnimation(timeoutFunc);
+    return {
+      clear: function() { stop = 1 }
+    }
+  }
+
+  setInterval(callback, delay) {
+    var dateNow = Date.now,
+      requestAnimation = window.requestAnimationFrame,
+      start = dateNow(),
+      stop,
+      intervalFunc = function() {
+        dateNow() - start < delay || (start += delay, callback());
+        stop || requestAnimation(intervalFunc)
       }
-      return copy;
+    requestAnimation(intervalFunc);
+    return {
+      clear: function() { stop = 1 }
     }
+  }
 
-    // Handle Object
-    if (obj instanceof Object) {
-      copy = {};
-      for (var attr in obj) {
-        if (obj.hasOwnProperty(attr)) copy[attr] = this.deepCopy(obj[attr]);
-      }
-      return copy;
-    }
-    throw new Error("Tipo no soportado; no se puede realizar la copia.");
+  storeIsOpen(store, time) {
+    time = moment(time, 'YYYY-MM-DD HH:mm');
+    return this.checkIfDateIsValid(store, time);
+  }
+
+  setAllBadges(allbadges) {
+    this.allBadges = allbadges;
+    this.events.publish('badges', this.allBadges)
   }
 
   validateBookingHours(restaurant: Store) {
@@ -372,56 +500,33 @@ export class CommonCodeProvider {
     }
   }
 
-  getTomorrow(num) {
-    if (num == this.saturdayArrayPosition) {
-      return this.sundayArrayPosition;
-    }
-    return num + 1;
-  }
-
-  getYesterday(num) {
-    if (num == this.sundayArrayPosition) {
-      return this.saturdayArrayPosition;
-    }
-    return num - 1;
-  }
-
-  checkIfIneedToAddOneDay(now, firstDate, secondDate) {
-    let diff = moment(now + " " + firstDate, 'YYYY-MM-DD HH:mm').add(1, 'day').diff(moment(now + " " + secondDate, 'YYYY-MM-DD HH:mm'), 'hours');
-    return secondDate < firstDate || diff > 24
-  }
-
-  capitalize(string) {
-    return string.charAt(0).toUpperCase() + string.slice(1);
-  }
-
-  setTimeOut(callback, delay) {
-    var dateNow = Date.now,
-      requestAnimation = window.requestAnimationFrame,
-      start = dateNow(),
-      stop,
-      timeoutFunc = function() {
-        dateNow() - start < delay ? stop || requestAnimation(timeoutFunc) : callback()
-      };
-    requestAnimation(timeoutFunc);
-    return {
-      clear: function() { stop = 1 }
-    }
-  }
-
-  setInterval(callback, delay) {
-    var dateNow = Date.now,
-      requestAnimation = window.requestAnimationFrame,
-      start = dateNow(),
-      stop,
-      intervalFunc = function() {
-        dateNow() - start < delay || (start += delay, callback());
-        stop || requestAnimation(intervalFunc)
+  calculateTotalToPay(to:TableOpening) {
+    to.totalToPay = 0;
+   let ordersTaken = [];
+    for (let i = 0; i < to.orders.length; i++) {
+      if (to.orders[i].items.length > 0 && this.orderTaken(to.orders[i])) {
+        ordersTaken.push(to.orders[i]);
+        to.totalToPay += to.orders[i].items[0].subTotal;
       }
-    requestAnimation(intervalFunc);
-    return {
-      clear: function() { stop = 1 }
     }
+  }
+
+  orderTaken(order: Order) {
+    return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system);
+  }
+  
+  cancelPendingOrders(to: TableOpening) {
+    to.totalToPay = 0;
+    let ordersToCancel = [];
+    for (let order of to.orders) {
+      if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
+        to.totalToPay += order.total;
+        if (order.status == Enums.orderStatus.Preparando) {
+          ordersToCancel.push(order);
+        }
+      }
+    }
+    return ordersToCancel;
   }
 
 }
