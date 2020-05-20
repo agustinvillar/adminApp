@@ -53,6 +53,7 @@ import { Subscription } from 'rxjs';
 import { GeneralProvider } from '../providers/API/general/general';
 import { App } from 'ionic-angular';
 import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
+import { PaymentProvider } from '../providers/payment/payment';
 // end import pages
 
 @Component({
@@ -86,11 +87,11 @@ export class MyApp {
   public restaurant: Store;
   public timerCount = SECONDS_TO_CLOSE_NOTIFICATION;
   public pendingConfirmation: Array<TableOpening>;
-  public modalInProcess: boolean;
+  public modalInProcess: boolean = false;
   private modal: Modal;
-  private tableSubjectSubscription: Subscription;
   private connected = true;
   private pageBeforeConnectionLost;
+  private confirmationCashOpenings;
   private paramsBeforeConnectionLost;
   private pinUpMenuState: boolean;
   public pageActivity = {
@@ -191,7 +192,7 @@ export class MyApp {
     public settingsProvider: SettingProvider, public toastCtrl: ToastController,
     public menu: MenuController, public batchesProvider: BatchesProvider,
     public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
-    public generalProvider: GeneralProvider, private app: App
+    public generalProvider: GeneralProvider, private app: App, private paymentProvider: PaymentProvider
   ) {
     platform.ready().then(() => {
       this.generalProvider.getServerTime().then(res => {
@@ -336,32 +337,26 @@ export class MyApp {
   }
 
   userLoginSubscribeNotificationsAndBadges() {
-    this.events.subscribe("updateMyBadges", res => {
-      this.updateBadge(res);
-    });
     this.events.subscribe('GotStore', store => {
-      this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway);
+      this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway)
+      this.events.subscribe("updateMyBadges", res => {
+        this.updateBadge(res);
+      });
       this.orderProvider.ordersSubject.subscribe(res => {
         if (store.daysSchedule && store.daysSchedule.length > 0) {
-          let currentShift = this.orderProvider.getCurrentShift(store);
+          let currentShift = this.commonProvider.getCurrentShift(store);
           let currentShiftBadges = this.orderProvider.getCurrentShiftBadges();
           if (currentShiftBadges && currentShift) {
-            this.notificationBadgesProvider.initShiftNotifications(currentShiftBadges, currentShift.open);
+            this.notificationBadgesProvider.initShiftNotifications(currentShiftBadges, currentShift.open.format('YYYY-MM-DD HH:mm'));
           }
         }
       });
-    })
-
-
-    // this.notificationBadgesProvider.badgesSubject.subscribe(badges => {      
-    //   // this.pages[this.findIndexOfPage(OrderPage)].count = badges.orderTa + badges.orderTo + badges.orderBook;
-    //   // this.pages[this.findIndexOfPage(RestoActivityPage)].count = badges.tableActivity;
-    //   // this.pages[this.findIndexOfPage(BookingPage)].count = badges.bookConf + badges.bookCanc;
-    // });    
+    }) 
   }
 
   checkInternetConection() {
     this.commonProvider.setInterval(() => {
+      this.checkPendingcashConfirmation();
       this.generalProvider.getServerTime().then(res => {
         if (!this.connected) {
           this.nav.setRoot(this.pageActivity.component);
@@ -384,19 +379,20 @@ export class MyApp {
   }
 
 
-  subscribeToMovements() {
-    if (this.tableSubjectSubscription) {
-      this.tableSubjectSubscription.unsubscribe();
+  checkPendingcashConfirmation() {
+    this.confirmationCashOpenings = this.storeProvider.getCashConfirmations();
+    if (!this.modalInProcess && this.confirmationCashOpenings && this.confirmationCashOpenings.length > 0) {
+      this.openModal();
+      this.modalInProcess = true;
+      this.modal.onDidDismiss((data) => {
+        this.modalInProcess = false;
+      });
     }
-    this.tableSubjectSubscription = this.tableMovementsProvider.tableOpeningSubject.subscribe((tableOpeningsArray) => {
-      this.pendingConfirmation = tableOpeningsArray;
-      this.filterPendingConfirmation();
-      if (!this.modalInProcess && this.pendingConfirmation.length > 0) {
-        this.checkPendingConfirmation();
-      } else if (this.modalInProcess && this.pendingConfirmation.length == 0) {
-        this.modal.dismiss();
-      }
-    });
+  }
+
+  openModal() {
+    this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: this.confirmationCashOpenings[0] });
+    this.modal.present();
   }
 
 
@@ -587,41 +583,6 @@ export class MyApp {
     });
   }
 
-  checkPendingConfirmation() {
-    let i = 0;
-    let condition = true;
-    let to;
-    while (condition) {
-      to = this.pendingConfirmation[i];
-      if (to.confirmationCash) {
-        condition = false;
-        this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { tableOpening: to });
-        this.modal.onDidDismiss(data => {
-          if (data) {
-            this.pendingConfirmation = this.pendingConfirmation.filter(m => {
-              return m.id != data.to.id;
-            });
-          }
-          if (this.pendingConfirmation.length > 0) {
-            this.checkPendingConfirmation();
-          } else {
-            this.modalInProcess = false;
-          }
-        });
-        this.modal.present();
-        this.modalInProcess = true;
-      }
-      i++;
-      condition = condition && this.pendingConfirmation.length > i;
-    }
-  }
-
-  filterPendingConfirmation() {
-    this.pendingConfirmation = this.pendingConfirmation.filter(m => {
-      return m.confirmationCash && !m.cashPaymentConfirmed;
-    });
-  }
-
   pagesBuilder(type: Enums.userType, isResto: boolean, hasBookings: boolean, hastA: boolean) {
     this.pages = [];
     this.submenus = [];
@@ -629,7 +590,6 @@ export class MyApp {
       case Enums.userType.admin:
         this.submenus.push(this.pageSubMenu);
         if (isResto) {
-          this.subscribeToMovements();
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
           if (hasBookings) {
@@ -662,7 +622,6 @@ export class MyApp {
         break;
       case Enums.userType.cahseer:
         if (isResto) {
-          this.subscribeToMovements();
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
           if (hasBookings) {
@@ -694,7 +653,6 @@ export class MyApp {
       default:
         this.submenus.push(this.pageSubMenu);
         if (isResto) {
-          this.subscribeToMovements();
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
           if (hasBookings) {

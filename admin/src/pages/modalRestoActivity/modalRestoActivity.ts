@@ -12,7 +12,12 @@ import { MoroseDebt } from '../../models/moroseDebt';
 import { SettingProvider } from '../../providers/setting/setting';
 import * as Enums from '../../app/enums';
 import { TableOpening } from '../../models/tableOpening';
+import { PaymentProvider } from '../../providers/payment/payment';
 import { ModalPage } from '../abstracts/modal';
+import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { Order } from '../../models/order';
+import { AngularFirestore } from 'angularfire2/firestore';
 
 @Component({
   selector: 'page-modalRestoActivity',
@@ -30,17 +35,24 @@ export class ModalRestoActivityPage extends ModalPage {
   selectedWaiter: any;
   fromPending: boolean;
   debts: Array<MoroseDebt>
+  pending: any;
 
   @ViewChild('mySelect') selectRef: Select;
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider,
-    public settingsProvider: SettingProvider, public events: Events) {
+    public settingsProvider: SettingProvider, public events: Events, 
+    public tableMovementsProvider: TableMovementsProvider, 
+    public paymentProvider: PaymentProvider, public commonCodeProvider:CommonCodeProvider,public afs: AngularFirestore,) {
     super(viewCtrl, events)
 
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
+    this.pending = navParams.get('pending');
+    if (this.fromPending) {
+      this.tableOpeningFamily = this.pending.family;
+    }
     this.selectedTable = this.tableOpeningFamily.tableNumberId;
     this.store = this.storeProvider.getCurrent();
     this.userProvider.getCurrent().take(1).subscribe(usu => {
@@ -88,8 +100,9 @@ export class ModalRestoActivityPage extends ModalPage {
       Swal.close();
       this.debts = new Array<MoroseDebt>();
       let evaluate: boolean = false;
-      if (this.tableOpeningFamily.tableOpeningsDetails.length > 0) {
-        for (let mov of this.tableOpeningFamily.tableOpeningsDetails) {
+      let cash = [];
+      if (this.tableOpeningFamily.tableOpenings.length > 0) {
+        for (let mov of this.tableOpeningFamily.tableOpenings) {
           evaluate = evaluate || mov.morose;
           if (mov.morose) {
             let morose = {
@@ -99,12 +112,22 @@ export class ModalRestoActivityPage extends ModalPage {
               totalToPay: this.calculateTotalToPay(this.settingsProvider.getConstantMorosePenalty(), mov),
             };
             this.debts.push(morose);
+          } else if (!mov.paymentId && ((!mov.paymentId) || (mov.confirmationCash && !mov.cashPaymentConfirmed))) {
+            this.commonCodeProvider.calculateTotalToPay(mov);
+            cash.push(mov);
           }
         }
       }
       if (evaluate) {
-        this.tableOpeningFamily.morose = true;
         this.tableOpeningFamily.pending = false;
+        this.payWithCashArray(cash).then(()=>{
+          this.batchOfCloseTableOpeningCash();
+          this.tableMovementsProvider.resolvePending(this.pending.id).then(res=>{
+            for (let mor of this.debts) {
+              this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
+            }
+          })
+        });
         this.dismiss();
       } else {
         Swal({
@@ -114,16 +137,13 @@ export class ModalRestoActivityPage extends ModalPage {
           showConfirmButton: true,
         });
       }
-      this.storeProvider.resolvePending(this.tableOpeningFamily);
-      for (let mor of this.debts) {
-        this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
-      }
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
       Swal.close();
     });
   }
+  
 
   calculateTotalToPay(overCharge, mov: TableOpening) {
     let ret = 0;
@@ -137,8 +157,15 @@ export class ModalRestoActivityPage extends ModalPage {
     return ret * (1 + (overCharge / 100));
   }
 
-  confirmOk() {
+  batchOfCloseTableOpeningCash() {
+    let batch = this.afs.firestore.batch();
+    for(let to of  this.tableOpeningFamily.tableOpenings){
+      this.tableMovementsProvider.batchSendPendingToServed(batch, to)
+    }
+    return batch.commit();
+  }
 
+  confirmOk() {
     Swal({
       type: 'info',
       title: 'Desea confirmar regularidad?',
@@ -151,9 +178,19 @@ export class ModalRestoActivityPage extends ModalPage {
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", (e: Event) => {
       Swal.close();
-      this.tableOpeningFamily.morose = false;
       this.tableOpeningFamily.pending = false;
-      this.storeProvider.resolvePending(this.tableOpeningFamily);
+      let cash = [];
+      
+      for (let to of this.tableOpeningFamily.tableOpenings) {
+        if (((!to.paymentId) || (to.confirmationCash && !to.cashPaymentConfirmed))) {
+          this.commonCodeProvider.calculateTotalToPay(to);
+          cash.push(to);
+        }
+      }
+      this.payWithCashArray(cash).then(()=>{
+        this.batchOfCloseTableOpeningCash();
+        this.tableMovementsProvider.resolvePending(this.pending.id);
+      })
       this.dismiss();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -161,5 +198,30 @@ export class ModalRestoActivityPage extends ModalPage {
       Swal.close();
     });
   }
+
+  payWithCash(to: TableOpening) {
+    return this.paymentProvider.payWithCash(to.totalToPay, this.store.id, 1, 0)
+      .then(paymentId => {
+        return this.paymentProvider.updateFirebaseIdPayment(to.id, paymentId).then(() => {
+          return this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
+        })
+      })
+  }
+
+  payWithCashArray(toOpenings) {
+    if (toOpenings.length == 0) {
+      return;
+    } else {
+      return this.payWithCash(toOpenings[0]).then(() => {
+        toOpenings = toOpenings.filter(a => {
+          return a.id != toOpenings[0].id;
+        });
+        this.payWithCashArray(toOpenings);
+      })
+    }
+  }
+
+
+
 
 }
