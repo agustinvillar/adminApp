@@ -778,7 +778,7 @@ export class StoreProvider {
           momentCheckingNextInInterval = momentCheckingNextInInterval.format('YYYY-MM-DD HH:mm');
           momentCheckingNextInSequence = momentCheckingNextInSequence.format('YYYY-MM-DD HH:mm');
           if (momentCheckingNextInInterval == momentCheckingNextInSequence) {
-            if (!this.checkDatesOfDateBooks(storeBookingGuestQty, intervalsArray[i].dateBooks, dateToCheck, qty)) {
+            if (!this.checkDatesOfDateBooksNoAdd(storeBookingGuestQty, intervalsArray[i].dateBooks, dateToCheck, qty)) {
               return false;
             }
           } else {
@@ -819,6 +819,18 @@ export class StoreProvider {
       }
     }
     date.push({ date: dateToCheck, qty: Number(storeBookingGuestQty) - qty })
+    return true;
+  }
+
+  checkDatesOfDateBooksNoAdd(storeBookingGuestQty, date, dateToCheck, qty) {
+    for (let i = 0; i < date.length; i++) {
+      if (date[i].date == dateToCheck) {
+        date[i].qty = date[i].qty - qty;
+        return date[i].qty >= 0;
+      } else if (date[i].date > dateToCheck) {
+        return true;
+      }
+    }
     return true;
   }
 

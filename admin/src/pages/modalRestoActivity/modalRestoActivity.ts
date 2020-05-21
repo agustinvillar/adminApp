@@ -121,14 +121,22 @@ export class ModalRestoActivityPage extends ModalPage {
       }
       if (evaluate) {
         this.tableOpeningFamily.pending = false;
-        this.payWithCashArray(cash).then(()=>{
-          this.batchOfCloseTableOpeningCash();
+        if(cash.length>0){
+          this.payWithCashArray(cash).then(()=>{
+            this.batchOfCloseTableOpeningCash();
+            this.tableMovementsProvider.resolvePending(this.pending.id).then(res=>{
+              for (let mor of this.debts) {
+                this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
+              }
+            })
+          });
+        }else{
           this.tableMovementsProvider.resolvePending(this.pending.id).then(res=>{
             for (let mor of this.debts) {
               this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
             }
           })
-        });
+        }
         this.dismiss();
       } else {
         Swal({
@@ -188,11 +196,16 @@ export class ModalRestoActivityPage extends ModalPage {
           cash.push(to);
         }
       }
-      this.payWithCashArray(cash).then(()=>{
-        this.batchOfCloseTableOpeningCash();
+      if(cash.length>0){
+        this.payWithCashArray(cash).then(()=>{
+          this.batchOfCloseTableOpeningCash();
+          this.tableMovementsProvider.resolvePending(this.pending.id);
+          this.dismiss();
+        })
+      }else{
         this.tableMovementsProvider.resolvePending(this.pending.id);
-      })
-      this.dismiss();
+        this.dismiss();
+      }
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
@@ -203,9 +216,7 @@ export class ModalRestoActivityPage extends ModalPage {
   payWithCash(to: TableOpening) {
     return this.paymentProvider.payWithCash(to.userName, to.totalToPay, this.store.id, PaymentOrderType.TABLE_OPENING, to.id)
       .then(paymentId => {
-        return this.paymentProvider.updateFirebaseIdPayment(to.id, paymentId).then(() => {
-          return this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
-        })
+        return this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
       })
   }
 
