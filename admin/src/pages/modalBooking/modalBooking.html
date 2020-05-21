@@ -35,6 +35,14 @@
             <div class="clear"></div>
           </div>
         </ion-item>
+        <ion-item *ngIf="booking.userName && !manualBooking">
+          <span class="pull-left">Nombre del Usuario</span>
+          <span ion-text class="pull-right" color="secondary">{{ booking.userName }}</span>
+        </ion-item>
+        <ion-item *ngIf="booking.userEmail && !manualBooking">
+          <span class="pull-left">Email del Usuario</span>
+          <span ion-text class="pull-right" color="secondary">{{ booking.userEmail }}</span>
+        </ion-item>
     <ion-item>
       <div>
         <span class="pull-left"><span ion-text >Cantidad de Personas</span></span>
