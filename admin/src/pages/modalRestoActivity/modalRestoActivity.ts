@@ -123,7 +123,6 @@ export class ModalRestoActivityPage extends ModalPage {
         this.tableOpeningFamily.pending = false;
         if(cash.length>0){
           this.payWithCashArray(cash).then(()=>{
-            this.batchOfCloseTableOpeningCash();
             this.tableMovementsProvider.resolvePending(this.pending.id).then(res=>{
               for (let mor of this.debts) {
                 this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
@@ -166,14 +165,6 @@ export class ModalRestoActivityPage extends ModalPage {
     return ret * (1 + (overCharge / 100));
   }
 
-  batchOfCloseTableOpeningCash() {
-    let batch = this.afs.firestore.batch();
-    for(let to of  this.tableOpeningFamily.tableOpenings){
-      this.tableMovementsProvider.batchSendPendingToServed(batch, to)
-    }
-    return batch.commit();
-  }
-
   confirmOk() {
     Swal({
       type: 'info',
@@ -198,7 +189,6 @@ export class ModalRestoActivityPage extends ModalPage {
       }
       if(cash.length>0){
         this.payWithCashArray(cash).then(()=>{
-          this.batchOfCloseTableOpeningCash();
           this.tableMovementsProvider.resolvePending(this.pending.id);
           this.dismiss();
         })

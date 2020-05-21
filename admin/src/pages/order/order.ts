@@ -101,6 +101,9 @@ export class OrderPage {
 
     this.orderProvider.ordersSubject.subscribe(res => {
       this.orders = res;
+      this.orders = this.orders.filter(o=>{
+        return !o.closed;
+      });
       this.prepareFormat();
       if (this.orders) {
         this.segmentChanged();

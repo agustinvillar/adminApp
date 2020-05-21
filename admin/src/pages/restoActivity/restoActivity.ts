@@ -25,6 +25,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import * as Enums from '../../app/enums';
 import { LogProvider } from '../../providers/log/log';
+import { AngularFirestore } from 'angularfire2/firestore';
 
 @Component({
   selector: 'page-restoActivity',
@@ -70,7 +71,7 @@ export class RestoActivityPage {
 
   constructor(public nav: NavController, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController, public events: Events, public userProvider: UserProvider,
-    public storeProvider: StoreProvider,
+    public storeProvider: StoreProvider, public afs: AngularFirestore,
     public bookingProvider: BookingProvider,
     public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider,
     public orderProvider: OrderProvider,
@@ -307,14 +308,11 @@ export class RestoActivityPage {
           this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
             this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement).then(res => {
               try {
-                let batch = this.tableMovementsProvider.batchCloseTableOpeningTransaction(this.selectedMovement)
-                if (batch) {
-                  batch.commit().then(() => {
-                    toast.present();
-                    table.isBusy = false;
-                    this.selectedMovement = null;
-                  })
-                }
+                this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement).then(() => {
+                  toast.present();
+                  table.isBusy = false;
+                  this.selectedMovement = null;
+                })
               } catch (err) {
                 this.tableMovementsProvider.rollBackcloseTableOpeningTransaction(this.selectedMovement);
               }
@@ -397,6 +395,7 @@ export class RestoActivityPage {
         this.tableMovementsProvider.addPendingTable(this.selectedMovement).then(res => {
           this.tableMovementsProvider.flagTableAsPending(this.selectedMovement).then(res => {
             this.tableMovementsProvider.transactionFreeTable(this.selectedMovement,false,false).then(res=>{
+              this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement)
               this.userProvider.batchRemoveCurrentFamilyFromUsers(this.selectedMovement);
               this.loading.dismiss();
             })
