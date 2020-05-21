@@ -21,7 +21,9 @@ export class ModalBookingPage extends ModalPage{
   manualBooking: boolean;
   store: Store;
   percent: number;
+  today: any;
   loading: Loading;
+  bookingDate: string;
 
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
@@ -33,6 +35,10 @@ export class ModalBookingPage extends ModalPage{
     this.percent = navParams.get('percent');
     this.manualBooking = this.booking.manualBooking;
     this.store = this.storeProvider.getCurrent();
+    this.generalProvider.getServerTime().then(time=>{
+      this.today = moment(time, 'YYYY-MM-DD').format('YYYY-MM-DD');
+      this.bookingDate = moment(this.booking.bookingDate, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD');
+    })
   }
 
   // dismiss modal
