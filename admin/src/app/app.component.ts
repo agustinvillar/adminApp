@@ -391,8 +391,10 @@ export class MyApp {
   }
 
   openModal() {
-    this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: this.confirmationCashOpenings[0] });
-    this.modal.present();
+    if(this.tableMovementsProvider.getFamilyInitiated() && this.tableMovementsProvider.getFamilyInitiated().length>0){
+      this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: this.confirmationCashOpenings[0] });
+      this.modal.present();
+    }
   }
 
 
