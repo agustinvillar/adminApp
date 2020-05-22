@@ -500,17 +500,6 @@ export class CommonCodeProvider {
     }
   }
 
-  calculateTotalToPay(to:TableOpening) {
-    to.totalToPay = 0;
-   let ordersTaken = [];
-    for (let i = 0; i < to.orders.length; i++) {
-      if (to.orders[i].items.length > 0 && this.orderTaken(to.orders[i])) {
-        ordersTaken.push(to.orders[i]);
-        to.totalToPay += to.orders[i].items[0].subTotal;
-      }
-    }
-  }
-
   orderTaken(order: Order) {
     return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system);
   }
@@ -518,7 +507,6 @@ export class CommonCodeProvider {
   cancelPendingOrders(to: TableOpening) {
     for (let order of to.orders) {
       if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
-        to.totalToPay += order.total;
         if (order.status == Enums.orderStatus.Preparando) {
          order.status =  Enums.orderStatus.Servido;
          order.cancelSource = Enums.cancelSource.pending
