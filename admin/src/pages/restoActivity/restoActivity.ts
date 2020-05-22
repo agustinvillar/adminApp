@@ -60,7 +60,7 @@ export class RestoActivityPage {
   totalFromWaiterService: number = -1;
   totalToCloseDay: number = -1;
   loadingTotals: boolean = true;
-  loader: Loading;
+  loading: Loading;
   pinMenu: boolean;
   selectedByWaiter: boolean;
   selected: boolean;
@@ -116,6 +116,7 @@ export class RestoActivityPage {
         this.userProvider.getWaiters(this.store.id).subscribe(res => {
           this.waiters = res;
         });
+        this.getWaiters();
       }
     });
 
@@ -199,7 +200,6 @@ export class RestoActivityPage {
           this.tableMovementsProvider.changeTableTransaction(date, this.store, this.changeTableNum, this.selectedTable.numberId, this.selectedMovement.id, incremental).then(res => {
             //success
             this.changeTableHappyOutcome(tables, loader);
-            console.log("exito");
           }, err => {
             Swal({
               type: 'error',
@@ -221,7 +221,7 @@ export class RestoActivityPage {
   errorReserved(loader) {
     Swal({
       type: 'error',
-      title: 'Lo sentimos, el horario ya fue reservado o es muy proximo a otra reserva',
+      title: 'Lo sentimos, el horario ya fue reservado o es muy próximo a otra reserva',
       showConfirmButton: true,
     });
   }
@@ -257,7 +257,7 @@ export class RestoActivityPage {
     if (open) {
       loadCont = "Ocupando la mesa";
     }
-    this.loader = this.loadingCtrl.create({
+    this.loading = this.loadingCtrl.create({
       content: loadCont,
     });
     this.loading.present();
@@ -270,7 +270,7 @@ export class RestoActivityPage {
           table.isBusy = true;
           this.loading.dismiss();
         }, err => {
-          this.loader.dismiss();
+          this.loading.dismiss();
           Swal({
             type: 'error',
             title: 'No se pudo ocupar la mesa',
@@ -289,6 +289,7 @@ export class RestoActivityPage {
         if (this.selectedMovement != null) {
           day = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm").format('YYYY-MM-DD HH:mm')
         }
+
         this.loading.dismiss();
         let toast = this.toastCtrl.create({
           message: 'Cambios Guardados!',
@@ -325,7 +326,7 @@ export class RestoActivityPage {
             table.isBusy = false;
             this.selectedMovement = null;
           });
-        })
+        }
       }
     });
   }
@@ -349,10 +350,10 @@ export class RestoActivityPage {
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
-      this.loader = this.loadingCtrl.create({
+      this.loading = this.loadingCtrl.create({
         content: "Moviendo mesa a pendientes",
       });
-      this.loader.present();
+      this.loading.present();
       this.sendToPending();
       Swal.close();
     });
@@ -522,5 +523,25 @@ export class RestoActivityPage {
 
   openMenu() {
     this.menu.open();
+  }
+
+  getWaiters() {
+    if (this.storeTables) {
+      this.storeTables.forEach(table => {
+        if (table && table.hasMovement && table.hasWaiter) {
+          let mov = this.getTableMovementForTable(table.numberId);
+          table.myTable = mov && mov.waiter.email == this.user.email
+        }
+      });
+    }
+  }
+
+  getTableMovementForTable(numberId) {
+    let movementRet;
+    this.tablesCollectionFamily.forEach(movement => {
+      if (movement && movement.tableNumberId == numberId)
+        movementRet = movement;
+    })
+    return movementRet;
   }
 }

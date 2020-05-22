@@ -51,13 +51,13 @@ export class BlacklistModal extends ModalPage {
   }
 
   showLoader() {
-    this.loader = this.loadingCtrl.create({
+    this.loading = this.loadingCtrl.create({
       content: 'Cargando..'
     })
-    this.loader.present();
+    this.loading.present();
   }
   hideLoader() {
-    this.loader.dismiss();
+    this.loading.dismiss();
   }
 
   initBlacklistStore() {

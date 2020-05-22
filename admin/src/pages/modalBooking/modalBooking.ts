@@ -170,7 +170,8 @@ export class ModalBookingPage extends ModalPage{
           this.loader.dismiss();
         })
         Swal.close();
-      }
+      });
+    }
       else{
         Swal({
           title: 'No puede cancelar una reserva que se encuentre a menos de 24 horas de la misma',
@@ -178,10 +179,9 @@ export class ModalBookingPage extends ModalPage{
           showCloseButton: true,
         });
       }
-      });
     });
-    });
-  }
+  });
+}
 
   // change status to preparando
   eraseBooking() {

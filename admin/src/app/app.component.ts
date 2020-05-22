@@ -89,7 +89,6 @@ export class MyApp {
   public pendingConfirmation: Array<TableOpening>;
   public modalInProcess: boolean = false;
   private modal: Modal;
-  private tableSubjectSubscription: Subscription;
   private connected = true;
   private pageBeforeConnectionLost;
   private confirmationCashOpenings;
@@ -114,7 +113,7 @@ export class MyApp {
     component: OrderPage
   };
   public pageSearch = {
-    title: 'Buscador',
+    title: 'Buscador de Actividad',
     icon: 'ios-home-outline',
     count: 0,
     component: SearchPage
@@ -131,12 +130,6 @@ export class MyApp {
     count: 0,
     component: PendingTablesPage
   }
-  public pagesPromos = {
-    title: 'Promociones',
-    icon: 'ios-home-outline',
-    count: 0,
-    component: PromotionsPage
-  }
   public pageSettings = {
     title: 'Ajustes de Resto',
     icon: 'ios-home-outline',
@@ -149,6 +142,12 @@ export class MyApp {
     count: 0,
     component: RefundsPage
   };
+  public pagesSubPromos = {
+    title: 'Promociones',
+    icon: 'ios-home-outline',
+    count: 0,
+    component: PromotionsPage
+  }
   public pageSubMenu = {
     title: 'Platos',
     icon: 'ios-home-outline',
@@ -196,15 +195,48 @@ export class MyApp {
     public generalProvider: GeneralProvider, private app: App, private paymentProvider: PaymentProvider
   ) {
     platform.ready().then(() => {
+      this.generalProvider.getServerTime().then(res => {
+        this.firstLoad = true;
+        statusBar.styleDefault();
+        this.settingsProvider.getConstantsOnce();
+        // check auth on init
+        afAuth.authState.take(1).subscribe(authData => {
+          this.checkInternetConection();
+          // if user logged in
+          if (authData) {
+            userProvider.initProviders(authData);
+            this.events.subscribe("LogOut", res => {
+              Swal({
+                type: 'error',
+                title: "Error",
+                html: "El restaurante asociado a esta cuenta ya no existe" +
+                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                showCancelButton: false,
+                showConfirmButton: false,
+              });
+              let btn3 = document.getElementById("btnGiveOptionsAccept");
+              btn3.addEventListener("click", (e: Event) => {
+                Swal.close();
+                this.logout();
+              });
+            });
+          } else {
+            this.nav.setRoot(LoginPage);
+          }
+        });
+        events.subscribe('superName', (storeName) => {
+          this.superUs = storeName;
+        });
+        events.subscribe('superUserLogin', () => {
+          //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
+          this.userLoginSubscribeNotificationsAndBadges();
+        });
+        events.subscribe('notiAllowChange', () => {
+          this.checkIfUserAllowsNotifications();
+        })
 
-      this.firstLoad = true;
-      statusBar.styleDefault();
-      this.settingsProvider.getConstantsOnce();
-      // check auth on init
-      afAuth.authState.take(1).subscribe(authData => {
-        // if user logged in
-        if (authData) {
-          userProvider.initProviders(authData);
+        // listen for auth change
+        userProvider.authenticated.subscribe(user => {
           this.events.subscribe("LogOut", res => {
             Swal({
               type: 'error',
@@ -220,116 +252,83 @@ export class MyApp {
               this.logout();
             });
           });
-        } else {
-          this.nav.setRoot(LoginPage);
-        }
-      });
-      events.subscribe('superName', (storeName) => {
-        this.superUs = storeName;
-      });
-      events.subscribe('superUserLogin', () => {
-        //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
-        this.userLoginSubscribeNotificationsAndBadges();
-      });
-      events.subscribe('notiAllowChange', () => {
-        this.checkIfUserAllowsNotifications();
-      })
-
-      // listen for auth change
-      userProvider.authenticated.subscribe(user => {
-        this.events.subscribe("LogOut", res => {
-          Swal({
-            type: 'error',
-            title: "Error",
-            html: "El restaurante asociado a esta cuenta ya no existe" +
-              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-            showCancelButton: false,
-            showConfirmButton: false,
-          });
-          let btn3 = document.getElementById("btnGiveOptionsAccept");
-          btn3.addEventListener("click", (e: Event) => {
-            Swal.close();
+          if (user == AUTH_ERROR_NO_PERMISSION) {
+            Swal({
+              type: 'error',
+              title: 'Error',
+              html: 'No tiene permisos para ingresar. Contacte con un Administrador' +
+                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+              showCancelButton: false,
+              showConfirmButton: false,
+            });
+            let btn3 = document.getElementById("btnGiveOptionsAccept");
+            btn3.addEventListener("click", (e: Event) => {
+              Swal.close();
+            });
+            // logout
             this.logout();
-          });
-        });
-        if (user == AUTH_ERROR_NO_PERMISSION) {
-          Swal({
-            type: 'error',
-            title: 'Error',
-            html: 'No tiene permisos para ingresar. Contacte con un Administrador' +
-              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-            showCancelButton: false,
-            showConfirmButton: false,
-          });
-          let btn3 = document.getElementById("btnGiveOptionsAccept");
-          btn3.addEventListener("click", (e: Event) => {
-            Swal.close();
-          });
-          // logout
-          this.logout();
-        } else if (user) {
-          this.user = user;
-          this.userProvider.setCurrent(user);
-          setInterval(() => {
-            this.checkTakeAwayHours();
-            this.checkBookingHours();
-          }, 5000 * 60);
-          this.settingsProvider.adminStatus();
-          events.subscribe('restostatus', (restostatus) => {
-            if (restostatus == false) {
-              this.logout();
-              this.user = null;
-              this.restaurant = null;
-              this.resto = null;
-              this.nav.push(LoginPage);
-              Swal({
-                type: 'info',
-                title: 'Problema con Base de Datos',
-                html: 'Error al conectarse con la base de datos. Intente mas tarde.' +
-                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-                showCancelButton: false,
-                showConfirmButton: false,
-              });
-              let btn3 = document.getElementById("btnGiveOptionsAccept");
-              btn3.addEventListener("click", (e: Event) => {
-                Swal.close();
-              });
-            }
-          });
-          if (user.isSuperUser) {
-            this.pagesBuilder(Enums.userType.admin, true, true, true);
-            this.nav.setRoot(SuperLoginPage);
-          } else {
-            this.userLoginSubscribeNotificationsAndBadges();
-            if (user.firstLogin) {
-              Swal({
-                type: 'info',
-                title: 'Completar Registro',
-                html: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!' +
-                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-                showCancelButton: false,
-                showConfirmButton: false,
-                allowOutsideClick: false,
-                allowEnterKey: false,
-                allowEscapeKey: false
-              });
-              let btn3 = document.getElementById("btnGiveOptionsAccept");
-              btn3.addEventListener("click", (e: Event) => {
-                this.subNoti();
-                this.nav.setRoot(SettingPage);
-                this.userProvider.setNotFirstLogin(user);
-                Swal.close();
-              });
+          } else if (user) {
+            this.user = user;
+            this.userProvider.setCurrent(user);
+            setInterval(() => {
+              this.checkTakeAwayHours();
+              this.checkBookingHours();
+            }, 5000 * 60);
+            this.settingsProvider.adminStatus();
+            events.subscribe('restostatus', (restostatus) => {
+              if (restostatus == false) {
+                this.logout();
+                this.user = null;
+                this.restaurant = null;
+                this.resto = null;
+                this.nav.push(LoginPage);
+                Swal({
+                  type: 'info',
+                  title: 'Problema con Base de Datos',
+                  html: 'Error al conectarse con la base de datos. Intente más tarde.' +
+                    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                  showCancelButton: false,
+                  showConfirmButton: false,
+                });
+                let btn3 = document.getElementById("btnGiveOptionsAccept");
+                btn3.addEventListener("click", (e: Event) => {
+                  Swal.close();
+                });
+              }
+            });
+            if (user.isSuperUser) {
+              this.pagesBuilder(Enums.userType.admin, true, true, true);
+              this.nav.setRoot(SuperLoginPage);
             } else {
-              this.nav.setRoot(RestoActivityPage);
+              this.userLoginSubscribeNotificationsAndBadges();
+              if (user.firstLogin) {
+                Swal({
+                  type: 'info',
+                  title: 'Completar Registro',
+                  html: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!' +
+                    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                  showCancelButton: false,
+                  showConfirmButton: false,
+                  allowOutsideClick: false,
+                  allowEnterKey: false,
+                  allowEscapeKey: false
+                });
+                let btn3 = document.getElementById("btnGiveOptionsAccept");
+                btn3.addEventListener("click", (e: Event) => {
+                  this.subNoti();
+                  this.nav.setRoot(SettingPage);
+                  this.userProvider.setNotFirstLogin(user);
+                  Swal.close();
+                });
+              } else {
+                this.nav.setRoot(RestoActivityPage);
+              }
             }
+            //subscribes normal user to notifications and initializes badges
+          } else if (user === false) {
+            this.unSubNoti();
+            this.nav.setRoot(LoginPage);
           }
-          //subscribes normal user to notifications and initializes badges
-        } else if (user === false) {
-          this.unSubNoti();
-          this.nav.setRoot(LoginPage);
-        }
-      });
         });
       }).catch(() => {
         this.errorSwal('Error de conexión', 'Compruebe su conexión a internet y vuelva a cargar la página');
@@ -543,9 +542,9 @@ export class MyApp {
       this.notificationBadgesProvider.resetBadge('tableActivity');
       page.count = 0;
     }
-    if(page.component.name == 'OrderPage' || page.component.name == 'WaitersPage'){
-      this.nav.setRoot(page.component, {restoTypeFormat:this.orderPageNav});
-    }else{
+    if (page.component.name == 'OrderPage' || page.component.name == 'WaitersPage') {
+      this.nav.setRoot(page.component, { restoTypeFormat: this.orderPageNav });
+    } else {
       this.nav.setRoot(page.component);
     }
   }
@@ -594,7 +593,6 @@ export class MyApp {
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
           if (hasBookings) {
-            this.pages.push(this.pageBook);
             if (hastA) {
               this.orderPageNav = Enums.typeOfRestaurant.all;
             } else {
@@ -605,19 +603,21 @@ export class MyApp {
           } else {
             this.orderPageNav = Enums.typeOfRestaurant.onlyTo
           }
-          this.pages.push(this.pageMorose);
         } else {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
+        if (hasBookings)
+          this.pages.push(this.pageBook);
         this.pages.push(this.pageSearch);
-        this.pages.push(this.pageSettings);
-        this.pages.push(this.pagesPromos);
-        this.pages.push(this.pageRefunds);
         this.pages.push(this.pageFinances);
+        this.pages.push(this.pageRefunds);
+        if (isResto)
+          this.pages.push(this.pageMorose);
+        this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
-        //this.submenus.push(this.pageSubPromotions);
+        this.submenus.push(this.pagesSubPromos);
         this.submenus.push(this.pageSubUsers);
         break;
       case Enums.userType.cahseer:
@@ -656,7 +656,6 @@ export class MyApp {
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
           if (hasBookings) {
-            this.pages.push(this.pageBook);
             if (hastA) {
               this.orderPageNav = Enums.typeOfRestaurant.all;
             } else {
@@ -667,18 +666,21 @@ export class MyApp {
           } else {
             this.orderPageNav = Enums.typeOfRestaurant.onlyTo
           }
-          this.pages.push(this.pageMorose);
         } else {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
+        if (hasBookings)
+          this.pages.push(this.pageBook);
         this.pages.push(this.pageSearch);
-        this.pages.push(this.pageSettings);
-        this.pages.push(this.pageRefunds);
         this.pages.push(this.pageFinances);
+        this.pages.push(this.pageRefunds);
+        if (isResto)
+          this.pages.push(this.pageMorose);
+        this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
-        //this.submenus.push(this.pageSubPromotions);
+        this.submenus.push(this.pagesSubPromos);
         this.submenus.push(this.pageSubUsers);
         break;
     }
