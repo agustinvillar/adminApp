@@ -21,9 +21,8 @@ export class ModalBookingPage extends ModalPage{
   manualBooking: boolean;
   store: Store;
   percent: number;
-  today: any;
   loading: Loading;
-  bookingDate: string;
+  canConfirm: boolean = false;
 
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
@@ -36,8 +35,11 @@ export class ModalBookingPage extends ModalPage{
     this.manualBooking = this.booking.manualBooking;
     this.store = this.storeProvider.getCurrent();
     this.generalProvider.getServerTime().then(time=>{
-      this.today = moment(time, 'YYYY-MM-DD').format('YYYY-MM-DD');
-      this.bookingDate = moment(this.booking.bookingDate, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD');
+      let today = moment(time, 'YYYY-MM-DD HH:mm');
+      let bookingDate = moment(this.booking.bookingDate, 'YYYY-MM-DD HH:mm');
+      if(today.isAfter(bookingDate)){
+        this.canConfirm = true;
+      }
     })
   }
 
