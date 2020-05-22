@@ -36,23 +36,28 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     super(viewCtrl, events)
     this.confirmationCash = navParams.get('toConfirm');
     this.tableFamily = this.tableMovementProvider.getFamilyById(this.confirmationCash.tableOpeningFamilyId);
-    this.orderProvider.getFamilyOrders(this.tableFamily);
-    this.tableOpening = this.tableFamily.tableOpenings.find(to => {
-      return to.userId == this.confirmationCash.userId && !to.closed;
-    });
-    // Sets the Time in Table with how many hours passed since it opened
-    var rightNow = moment(moment(), 'YYYY-MM-DD HH:mm');
-    var endTime = rightNow;
-    if (this.tableOpening.closed) {
-      endTime = moment(this.tableOpening.closedAt, "DD-MM-YYYY HH:mm:ss");
+    if(this.tableFamily){
+      this.orderProvider.getFamilyOrders(this.tableFamily);
+      this.tableOpening = this.tableFamily.tableOpenings.find(to => {
+        return to.userId == this.confirmationCash.userId && !to.closed;
+      });
+      // Sets the Time in Table with how many hours passed since it opened
+      var rightNow = moment(moment(), 'YYYY-MM-DD HH:mm');
+      var endTime = rightNow;
+      if (this.tableOpening.closed) {
+        endTime = moment(this.tableOpening.closedAt, "DD-MM-YYYY HH:mm:ss");
+      }
+      var startedAt = moment(this.tableOpening.openedAt, "YYYY-MM-DD HH:mm:ss");
+      var differenceInHours = Math.floor((endTime.diff(startedAt, 'minutes', true) / 60));
+      var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
+      if (Number(differenceInMinutes) < 10) {
+        differenceInMinutes = "0" + differenceInMinutes;
+      }
+      this.timeInTable = differenceInHours + ":" + differenceInMinutes;
+    }else{
+      this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id);
+      this.dismiss();
     }
-    var startedAt = moment(this.tableOpening.openedAt, "YYYY-MM-DD HH:mm:ss");
-    var differenceInHours = Math.floor((endTime.diff(startedAt, 'minutes', true) / 60));
-    var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
-    if (Number(differenceInMinutes) < 10) {
-      differenceInMinutes = "0" + differenceInMinutes;
-    }
-    this.timeInTable = differenceInHours + ":" + differenceInMinutes;
   }
 
   dismiss() {
@@ -87,7 +92,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   executeCloseTableTransaction(closed) {
     this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, closed).then(res => {
       try{
-        this.tableMovementProvider.batchOfCloseTableOpeningCash(this.tableOpening, this.confirmationCash.id).then(() => {
+        this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id).then(() => {
           this.loading.dismiss();
           this.viewCtrl.dismiss({confirmationId:this.confirmationCash.id});
         });

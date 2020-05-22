@@ -239,30 +239,6 @@ export class TableMovementsProvider {
     });
   }
 
-  batchCloseTableOpeningTransaction(tOpeningFamily) {
-    let batch = this.afs.firestore.batch();
-    let orderRef;
-    let ordersToCancel;
-    let flag = false;
-    for (let to of tOpeningFamily.tableOpenings) {
-      ordersToCancel = this.commonCodeProvider.cancelPendingOrders(to);
-      if (ordersToCancel && ordersToCancel.length > 0) {
-        for (let i = 0; i < ordersToCancel.length; i++) {
-          orderRef = this.afs.doc<Order>('orders/' + ordersToCancel[i].id)
-          flag = true;
-          batch.update(orderRef.ref, {
-            status: Enums.orderStatus.Cancelado,
-            cancelSource: Enums.cancelSource.pending
-          });
-        }
-      }
-    }
-    if (flag) {
-      return batch;
-    }
-    return null;
-  }
-
   transactionCloseTableOpeningCash(family: TableOpeningFamily, tOpening: TableOpening, closed) {
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -336,23 +312,36 @@ export class TableMovementsProvider {
     return batch.commit();
   }
 
+  batchSendOrdersToServedFam(tableOpeningFamily){
+    let batch = this.afs.firestore.batch();
+    for(let to of tableOpeningFamily.tableOpenings){
+      this.batchSendPendingToServed(batch, to)
+    }
+    return batch.commit();
+  }
+
+  batchExecuteConfirmationCash(cashId: string) {
+    let batch = this.afs.firestore.batch();
+    this.batchConfirmationCash(batch,cashId);
+    return batch.commit();
+  }
+
   batchConfirmationCash(batch,cashId){
     let cashRef = this.afs.doc<CashConfirmation>('cashConfirmations/'+this.storeId+'/cashConfirmations/' + cashId);
     return batch.update(cashRef.ref, {
       pending: false,
-    })
+    });
   }
 
   batchSendPendingToServed(batch, tOpening){
     let orderRef;
-    let ordersToCancel = this.commonCodeProvider.cancelPendingOrders(tOpening);
-    if (ordersToCancel && ordersToCancel.length > 0) {
-      for (let i = 0; i < ordersToCancel.length; i++) {
-        orderRef = this.afs.doc<Order>('orders/' + ordersToCancel[i].id)
-        batch.update(orderRef.ref, {
-          status: Enums.orderStatus.Servido,
-          cancelSource: Enums.cancelSource.pending
-        });
+    this.commonCodeProvider.cancelPendingOrders(tOpening);
+    let order;
+    if (tOpening.orders && tOpening.orders.length > 0) {
+      for (let i = 0; i < tOpening.orders.length; i++) {
+        order = tOpening.orders[i];
+        orderRef = this.afs.doc<Order>('orders/' + order.id)
+        batch.update(orderRef.ref, order);
       }
     }
     return batch;

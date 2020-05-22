@@ -29,4 +29,5 @@ export class Order {
   cancelSource?:Enums.cancelSource;
   paymentId?:string;
   userName?:string;
+  closed?:boolean;
 }

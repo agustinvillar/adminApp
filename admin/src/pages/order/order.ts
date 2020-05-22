@@ -101,6 +101,10 @@ export class OrderPage {
 
     this.orderProvider.ordersSubject.subscribe(res => {
       this.orders = res;
+      debugger;
+      this.orders = this.orders.filter(o=>{
+        return !o.closed;
+      });
       this.prepareFormat();
       if (this.orders) {
         this.segmentChanged();
@@ -383,7 +387,6 @@ export class OrderPage {
   }
 
   segmentChanged() {
-    this.orders = this.orderProvider.getOrdersMemory();
     if (this.orders) {
       if (this.orderType == Enums.orderType.Mesa) {
         this.taChange = false;
