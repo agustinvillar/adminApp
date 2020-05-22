@@ -91,23 +91,23 @@
           <ion-label color="primary">Cliente:</ion-label>{{payment.CustomerEmail}}
         </ion-col>
         <ion-col>
-          <ion-label color="primary">Metodo de Pago:</ion-label>{{payment.PaymentTypeFriendly}}
+          <ion-label color="primary">Metodo de Pago:</ion-label>{{payment.MethodName}}
         </ion-col>
-        <ion-col *ngIf="payment.PaymentMethod">
-          <ion-label color="primary">Metodo de Pago:</ion-label><span
-            style="text-transform: uppercase;">{{payment.PaymentMethod}}</span>
+        <ion-col *ngIf="payment.Method !== paymentMethod.CASH">
+          <ion-label color="primary">Tarjeta:</ion-label><span
+            style="text-transform: uppercase;">{{payment.CardBrand}}</span>
         </ion-col>
         <ion-col>
-          <ion-label color="primary">Tipo:</ion-label>{{payment.TypeFriendly}}
+          <ion-label color="primary">Tipo:</ion-label>{{payment.TypeName}}
         </ion-col>
         <ion-col>
           <ion-label color="primary">Status:</ion-label><span
-            [ngClass]="payment.Status == 'APPROVED'  ? 'approved' : 'refunded'">{{payment.StatusFriendly}}</span>
+            [ngClass]="payment.Status == paymentStatus.APPROVED  ? 'approved' : 'refunded'">{{payment.StatusName}}</span>
         </ion-col>
         <ion-col>
           <ion-label color="primary">Fecha:</ion-label>{{payment.DateCreated}}
         </ion-col>
-        <ion-col *ngIf="payment.Status == 'APPROVED'"><button ion-button color="primary"
+        <ion-col *ngIf="payment.Status == paymentStatus.APPROVED"><button ion-button color="primary"
             (click)="refund(payment.PaymentId, payment.TransactionAmount, payment.EntityFirebaseId)">DEVOLUCIÓN</button>
         </ion-col>
         <ion-col>
