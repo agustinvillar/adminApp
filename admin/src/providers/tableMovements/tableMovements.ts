@@ -335,15 +335,13 @@ export class TableMovementsProvider {
 
   batchSendPendingToServed(batch, tOpening){
     let orderRef;
-    let ordersToCancel = this.commonCodeProvider.cancelPendingOrders(tOpening);
-    if (ordersToCancel && ordersToCancel.length > 0) {
-      for (let i = 0; i < ordersToCancel.length; i++) {
-        orderRef = this.afs.doc<Order>('orders/' + ordersToCancel[i].id)
-        batch.update(orderRef.ref, {
-          status: Enums.orderStatus.Servido,
-          closed:true,
-          cancelSource: Enums.cancelSource.pending
-        });
+    this.commonCodeProvider.cancelPendingOrders(tOpening);
+    let order;
+    if (tOpening.orders && tOpening.orders.length > 0) {
+      for (let i = 0; i < tOpening.orders.length; i++) {
+        order = tOpening.orders[i];
+        orderRef = this.afs.doc<Order>('orders/' + order.id)
+        batch.update(orderRef.ref, order);
       }
     }
     return batch;
