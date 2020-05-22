@@ -62,7 +62,6 @@ export class ModalRestoActivityPage extends ModalPage {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
     });
-   
     this.orderProvider.getOrdersByFamily(this.tableOpeningFamily).then(res => {
       let orders: any = res;
       this.sortOrdersIntoFamily(orders);
@@ -88,11 +87,6 @@ export class ModalRestoActivityPage extends ModalPage {
   // dismiss modal
   dismiss() {
     this.viewCtrl.dismiss();
-  }
-  goToOrders(order) {
-    let data = { 'goToOrders': true, 'order': order };
-
-    this.viewCtrl.dismiss(data);
   }
 
   sortOrdersIntoFamily(orders) {
