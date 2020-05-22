@@ -56,7 +56,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   }
 
   dismiss() {
-    this.loading = this.loadingCtrl.create({
+    this.loader = this.loadingCtrl.create({
       content: 'Confirmando Pago ...',
     });
     this.loading.present();

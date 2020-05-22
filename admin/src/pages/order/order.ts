@@ -84,6 +84,7 @@ export class OrderPage {
     });
 
     this.store = this.storeProvider.getCurrent();
+
     this.filteredOrderListPend = new Array<Order>();
     this.filteredOrderListPron = new Array<Order>();
     this.filteredOrderListPrep = new Array<Order>();
@@ -508,17 +509,18 @@ export class OrderPage {
       return (order.status == Enums.orderStatus.Pendiente && order.orderType == Enums.orderType.TakeAway);
     });
     this.orderByTakeAwayHour(this.filteredOrderListPend);
-
-    this.filteredOrderListAcept = this.orders.filter((order) => {
+    this.filteredOrderListPrep = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Aceptado && order.orderType == Enums.orderType.TakeAway);
-    })
-    this.orderByTakeAwayHour(this.filteredOrderListAcept);
-
+    });
+    this.orderByTakeAwayHour(this.filteredOrderListPrep);
     this.filteredOrderListPron = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Pronto && order.orderType == Enums.orderType.TakeAway);
     });
     this.orderByTakeAwayHour(this.filteredOrderListPron);
-
+    this.filteredOrderListAcept = this.orders.filter((order) => {
+      return (order.status == Enums.orderStatus.Aceptado && order.orderType == Enums.orderType.TakeAway);
+    })
+    this.orderByTakeAwayHour(this.filteredOrderListAcept);
     this.filteredOrderListCancTA = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Cancelado && order.orderType == Enums.orderType.TakeAway);
     });
@@ -529,6 +531,7 @@ export class OrderPage {
     this.filteredOrderListPrep = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Preparando && order.orderType == Enums.orderType.Mesa);
     });
+
     this.filteredOrderListServ = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Servido && order.orderType == Enums.orderType.Mesa);
     });
@@ -540,6 +543,7 @@ export class OrderPage {
     this.filteredOrderListPrep = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Preparando && order.orderType == Enums.orderType.Reserva);
     });
+    this.orderByTakeAwayHour(this.filteredOrderListPrep);
     this.filteredOrderListServ = this.orders.filter((order) => {
       return (order.status == Enums.orderStatus.Servido && order.orderType == Enums.orderType.Reserva);
     });

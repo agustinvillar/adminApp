@@ -108,7 +108,6 @@ export class PromotionsdetailPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
-      return;
     }
 
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('promotion-thumb')).files[0]]) {

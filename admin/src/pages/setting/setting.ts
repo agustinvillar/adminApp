@@ -51,9 +51,6 @@ export class SettingPage {
   store: Store;
   localLogo: string;
   localPhoto: string;
-  servicesProvided: string[];
-  moodInPlace: string[];
-  publicInPlace: string[];
   public uploader: FileUploader = new FileUploader({
     isHTML5: true
   });
@@ -70,7 +67,6 @@ export class SettingPage {
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
     private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
     public modalCtrl: ModalController, public settingsProvider: SettingProvider) {
-
     this.settingProvider.getServicesProvided().subscribe(ser => {
       this.servicesProvided = ser.Options;
     });
@@ -82,7 +78,6 @@ export class SettingPage {
     this.settingProvider.getPublicInPlace().subscribe(publ => {
       this.publicInPlace = publ.Options;
     });
-
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
@@ -154,7 +149,7 @@ export class SettingPage {
       description: new FormControl(this.restaurant.description, Validators.compose([Validators.required, this.emptyValidator()])),
       neighborhood: new FormControl(this.restaurant.neighborhood, Validators.compose([Validators.required, this.emptyValidator()])),
       phone: new FormControl(this.restaurant.phone, Validators.compose([Validators.required, this.numberValidator()])),
-      moodInPlace: new FormControl(this.moodInPlace, Validators.compose([Validators.required, this.emptyValidator()])),
+      moodInPlace: new FormControl(this.restaurant.moodInPlace, Validators.compose([Validators.required, this.emptyValidator()])),
       costPerPerson: new FormControl(this.restaurant.costPerPerson, Validators.compose([this.numberValidator()])),
       openTableMargin: new FormControl(this.restaurant.openTableMargin, Validators.compose([this.numberValidator()])),
       bookingGuestQty: new FormControl(this.restaurant.bookingGuestQty, Validators.compose([this.numberValidator()])),
@@ -168,10 +163,10 @@ export class SettingPage {
       isResto: new FormControl(this.restaurant.isResto),
       isCeliac: new FormControl(this.restaurant.isCeliac),
       isTakeAway: new FormControl(this.restaurant.isTakeAway),
-      services: new FormControl(this.servicesProvided),
+      services: new FormControl(this.restaurant.services),
       isDiabetic: new FormControl(this.restaurant.isDiabetic),
       isHyperTense: new FormControl(this.restaurant.isHyperTense),
-      publicInPlace: new FormControl(this.publicInPlace, Validators.compose([Validators.required])),
+      publicInPlace: new FormControl(this.restaurant.publicInPlace, Validators.compose([Validators.required])),
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       disableBookings: new FormControl(this.restaurant.disableBookings),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
@@ -476,7 +471,6 @@ export class SettingPage {
                   this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
                   this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(finished => {
                     this.storeProvider.setStoreEditing(this.restaurant.id, false);
-                    loading.dismiss();
                     Swal({
                       title: 'Cambios Guardados!',
                       type: 'success',
@@ -536,6 +530,7 @@ export class SettingPage {
     let loading = this.loadingCtrl.create({
       content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
     });
+    loading.present();
     loading.present();
     let day;
     let tomorrowPos;
@@ -649,7 +644,6 @@ export class SettingPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
-      return;
     }
 
     // This currently only grabs category 0, TODO refactor it to grab them all
@@ -684,7 +678,6 @@ export class SettingPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
-      return;
     }
 
     // This currently only grabs category 0, TODO refactor it to grab them all
@@ -741,8 +734,9 @@ export class SettingPage {
   informationBtn(title: string, info: string) {
     Swal({
       type: 'info',
-      title: title,
-      html: info + '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      title: 'Reservas',
+      html: 'Por defecto el sistema permitirá a los usuarios efectuar reservas para los horarios y días especificados previamente en la sección Horarios. También usará los cupos genéricos especificados en esta sección. Si desea configurar un horario o cupos diferentes para días dados de la semana, por favor especifiquelo usando el boton de ajustar horarios. Tenga en cuenta que los días de apertura están determinados por la sección de horarios y no se puede aceptar reservas en un día marcado como cerrado.' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,
     });

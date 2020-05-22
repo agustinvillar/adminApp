@@ -1,14 +1,14 @@
 
 export enum promotionStatus {
-  porAprobar = 'porAprobar',
-  Aceptada = 'Aceptado',
-  Rechazada = 'Rechazada'
+    porAprobar = 'porAprobar',
+    Aceptada = 'Aceptado',
+    Rechazada = 'Rechazada'
 }
-
+  
 export enum orderType {
-  TakeAway = "TakeAway",
-  Reserva = "Reserva",
-  Mesa = "Mesas"
+    TakeAway = "TakeAway",
+    Reserva = "Reserva",
+    Mesa = "Mesas"
 }
 
 export enum bookingStatus {
@@ -21,18 +21,18 @@ export enum bookingStatus {
 }
 
 export enum orderStatus {
-  Pendiente = 'pendiente',
-  Preparando = 'preparando',
-  Servido = 'servido',
-  Cancelado = 'cancelado',
-  Aceptado = 'aceptado',
-  Pronto = 'pronto'
+    Pendiente = 'pendiente', 
+    Preparando = 'preparando', 
+    Servido = 'servido', 
+    Cancelado = 'cancelado', 
+    Aceptado = 'aceptado', 
+    Pronto = 'pronto'
 }
 
-export enum userType {
-  cahseer = 'Cajero',
-  waiter = 'Mozo',
-  admin = 'admin'
+export enum userType { 
+    cahseer = 'Cajero',
+    waiter = 'Mozo',
+    admin = 'admin'
 }
 
 export enum cancelSource {

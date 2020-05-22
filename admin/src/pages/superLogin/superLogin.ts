@@ -16,55 +16,53 @@ import Swal from 'sweetalert2';
 export class SuperLoginPage {
   email: any;
   password: any;
-  storeList: Array<Store>;
+  storeList:  Array<Store>;
   storeSelected: string;
   storeName: string;
-  emptyRestoListText: string = "Cargando lista de restaurantes ...";
 
-  constructor(public nav: NavController, public events: Events,
-    public userProvider: UserProvider, public storeProvider: StoreProvider) {
-    storeProvider.all().subscribe(snapshot => {
-      this.emptyRestoListText = 'No se encontraron restaurantes';
-      this.storeList = snapshot;
-      this.storeList.sort(function(a, b) {
-        if (a.name > b.name) {
-          return 1;
-        }
-        if (a.name < b.name) {
-          return -1;
-        }
-        return 0;
-      });
-    });
-    events.subscribe('restostatus', (restostatus) => {
-      if (restostatus == false) {
-        this.userProvider.logout();
-        Swal({
-          type: 'info',
-          title: 'Problema con Base de Datos',
-          html: 'Error al conectarse con la base de datos. Intente mas tarde.' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
-        let btn3 = document.getElementById("btnGiveOptionsAccept");
-        btn3.addEventListener("click", (e: Event) => {
-          Swal.close();
-        });
-      }
-    });
+  constructor(public nav: NavController,public events: Events,
+              public userProvider: UserProvider, public storeProvider: StoreProvider) {
+                storeProvider.all().subscribe(snapshot => {
+                  this.storeList = snapshot;
+                  this.storeList.sort(function (a,b){
+                    if(a.name > b.name){
+                      return 1;
+                    }
+                    if(a.name < b.name){
+                      return -1;
+                    }
+                    return 0;
+                  });
+                });
+                events.subscribe('restostatus', (restostatus) =>{
+                  if(restostatus == false){
+                    this.userProvider.logout();
+                    Swal({
+                      type: 'info',
+                      title: 'Problema con Base de Datos' ,
+                      html: 'Error al conectarse con la base de datos. Intente mas tarde.'+
+                      '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+                      showCancelButton: false,
+                      showConfirmButton: false,
+                    });
+                    let btn3 = document.getElementById("btnGiveOptionsAccept");
+                    btn3.addEventListener("click", (e:Event) => {
+                      Swal.close();
+                    });
+                  }
+                });
   }
 
   // login and go to home page
   login() {
     console.log("store ", this.storeSelected);
     this.userProvider.initProvidersSuperUser(this.storeSelected);
-    for (let i = 0; i < this.storeList.length; i++) {
-      if (this.storeList[i].id == this.storeSelected) {
+    for(let i=0; i<this.storeList.length; i++){
+      if(this.storeList[i].id == this.storeSelected){
         this.storeName = this.storeList[i].name;
       }
     }
-    this.events.publish('superName', this.storeName);
+    this.events.publish('superName', this.storeName);  
     this.events.publish('superUserLogin');
     this.nav.setRoot(RestoActivityPage);
   }
@@ -76,7 +74,7 @@ export class SuperLoginPage {
   restoChange(event: {
     component: IonicSelectableComponent,
     value: any
-  }) { }
+  }){}
 
 
 }

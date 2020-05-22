@@ -7,7 +7,6 @@ export class Table {
   qrCode?: string;
   takeAwayMargin?: number;
   hasWaiter?:boolean;
-  myTable?:boolean;
   hasMovement?:boolean;
   notification?:boolean;
 
