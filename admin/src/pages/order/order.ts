@@ -307,12 +307,15 @@ export class OrderPage {
 
     this.events.subscribe("orderTaUpdate", res => {
       this.badgeTa = res;
+      this.allBadges = this.badgeTa + this.badgeTo + this.badgeBook;
     });
     this.events.subscribe("orderToUpdate", res => {
       this.badgeTo = res;
+      this.allBadges = this.badgeTa + this.badgeTo + this.badgeBook;
     });
     this.events.subscribe("orderBookUpdate", res => {
       this.badgeBook = res;
+      this.allBadges = this.badgeTa + this.badgeTo + this.badgeBook;
     });
     this.events.subscribe('SegmentsChangedFinished', res => {
       setTimeout(() => {
@@ -320,6 +323,8 @@ export class OrderPage {
       }, 0);
 
     })
+
+    this.resetBadge();
   }
 
   revertOnSource(value, inc, userId) {
@@ -387,11 +392,6 @@ export class OrderPage {
     if (this.orders) {
       if (this.orderType == Enums.orderType.Mesa) {
         this.taChange = false;
-        this.allBadges = this.allBadges - this.badgeTo;
-        this.notificationBadgesProvider.resetBadge('orderTo');
-        this.notificationBadgesProvider.update();
-        this.events.publish("update");
-        this.badgeTo = 0;
         document.documentElement.style
           .setProperty('--orderColumnWidth', 33 + '%');
         this.generateSortedOrderListsResto();
@@ -400,11 +400,6 @@ export class OrderPage {
         document.documentElement.style
           .setProperty('--orderColumnWidth', 25 + '%');
         this.taChange = true;
-        this.allBadges = this.allBadges - this.badgeTa;
-        this.events.subscribe
-        this.notificationBadgesProvider.resetBadge('orderTa');
-        this.notificationBadgesProvider.update();
-        this.badgeTa = 0;
         this.generateSortedOrderListsTakeAway();
       }
 
@@ -412,10 +407,6 @@ export class OrderPage {
         document.documentElement.style
           .setProperty('--orderColumnWidth', 33 + '%');
         this.taChange = false;
-        this.allBadges = this.allBadges - this.badgeBook;
-        this.notificationBadgesProvider.resetBadge('orderBook');
-        this.notificationBadgesProvider.update();
-        this.badgeBook = 0;
         this.generateSortedOrderListsBookings();
       }
     }

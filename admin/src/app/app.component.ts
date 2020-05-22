@@ -339,17 +339,9 @@ export class MyApp {
   userLoginSubscribeNotificationsAndBadges() {
     this.events.subscribe('GotStore', store => {
       this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway)
+      this.updateBadge(this.notificationBadgesProvider.getNotificationBadges());
       this.events.subscribe("updateMyBadges", res => {
         this.updateBadge(res);
-      });
-      this.orderProvider.ordersSubject.subscribe(res => {
-        if (store.daysSchedule && store.daysSchedule.length > 0) {
-          let currentShift = this.commonProvider.getCurrentShift(store);
-          let currentShiftBadges = this.orderProvider.getCurrentShiftBadges();
-          if (currentShiftBadges && currentShift) {
-            this.notificationBadgesProvider.initShiftNotifications(currentShiftBadges, currentShift.open.format('YYYY-MM-DD HH:mm'));
-          }
-        }
       });
     }) 
   }
