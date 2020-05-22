@@ -14,15 +14,19 @@ export class Order {
   createdAt?: number;
   orderType?: string;
   updatedAt?: number;
+  tableOpeningFamilyId?: string;
   tableOpeningId?: string;
   estimatedTimeTA?: string;
   takeAwayHour?:string;
   items?: Array<CartItem>;
   isBooking?: boolean;
+  bookingId?:string;
   orderDate?:string;
   orderDateSimple?:string;
   printed?: boolean = false;
   cancelMotive?: string;
   extras?: Array<Extra>;
-  cancelSource?:Enums.cancelSource
+  cancelSource?:Enums.cancelSource;
+  paymentId?:string;
+  userName?:string;
 }

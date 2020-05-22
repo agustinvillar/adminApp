@@ -61,3 +61,10 @@ export enum extraTab{
   Table = 'Mesa',
   TakeAway = 'TakeAway'
 }
+
+export enum PaymentOrderType {
+  TAKE_AWAY = 0,
+  TABLE_OPENING = 1,
+  DEUDA = 2,
+  BOOKING = 3
+}

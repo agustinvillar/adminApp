@@ -9,6 +9,10 @@ import { Promotions } from "./promotions";
 import { BlacklistedCustomer } from "./blacklistedCustomer";
 import { DaySchedule } from "./daySchedule";
 
+export enum PAYMENT_PROVIDER {
+  NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
+}
+
 export class Store {
   id?: string;
   address: string;
@@ -73,6 +77,8 @@ export class Store {
   takeAwayBeforeClose?: number;
   takeAwayMargin?: number;
   updatedAt?: number;
+  merchantId? : string;
+  paymentProvider? : PAYMENT_PROVIDER;
 
   constructor() {
   }

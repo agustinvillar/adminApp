@@ -1,6 +1,6 @@
 import { ErrorLog } from './../../models/errorlog';
 import { LoadingProvider } from './../../providers/loading/loading';
-import { Payment } from './../../models/payment';
+import { Payment, StatusEnum, MethodEnum } from './../../models/payment';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
 import { MenuController, Events } from 'ionic-angular';
@@ -18,7 +18,8 @@ import * as Enums from '../../app/enums';
   templateUrl: 'refunds.html',
 })
 export class RefundsPage {
-
+  get paymentStatus() { return StatusEnum; }
+  get paymentMethod() { return MethodEnum; }
   payments: Payment[];
   from: Date;
   to: Date;
@@ -45,9 +46,7 @@ export class RefundsPage {
   
   find() {
     this.loading.present('Cargando...');
-    const from = moment(this.from).format("YYYYMMDD");
-    const to = moment(this.to).format("YYYYMMDD");
-    this.paymentProvider.getPaymentsByStore(from, to).then(payments => {
+    this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
       this.payments = payments;
       this.loading.dismiss();
       this.lastUpdated = moment().format('DD/MM/YYYY HH:mm');
@@ -119,9 +118,7 @@ export class RefundsPage {
       this.paymentProvider.refund(paymentId).then(response => {
         this.loading.dismiss();
         this.storeProvider.updateTakeAwayStatus(entityFirebaseId, Enums.orderStatus.Cancelado);
-        const from = moment(this.from).format("YYYYMMDD");
-        const to = moment(this.to).format("YYYYMMDD");
-        this.paymentProvider.getPaymentsByStore(from, to).then(payments => {
+        this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
           Swal({ title: 'La devolucion se ha generado correctamente.', type: 'success', showConfirmButton: true });
           this.payments = payments;
         }).catch(error => { throw error; });

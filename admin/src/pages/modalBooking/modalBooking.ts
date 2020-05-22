@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ViewController, NavParams, Loading, LoadingController } from 'ionic-angular';
+import { ViewController, NavParams, Loading, LoadingController, Events } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
 import moment from 'moment';
@@ -8,12 +8,14 @@ import { StoreProvider } from '../../providers/store/store';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import * as Enums from '../../app/enums';
+import { PaymentProvider } from '../../providers/payment/payment';
+import { ModalPage } from '../abstracts/modal';
 
 @Component({
   selector: 'page-modalBooking',
   templateUrl: 'modalBooking.html',
 })
-export class ModalBookingPage {
+export class ModalBookingPage extends ModalPage{
   booking: Bookings;
   bookingTable: any;
   manualBooking: boolean;
@@ -24,7 +26,9 @@ export class ModalBookingPage {
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public bookingProvider: BookingProvider, public storeProvider: StoreProvider,
-    public generalProvider: GeneralProvider,public loadingCtrl: LoadingController) {
+    public generalProvider: GeneralProvider, public loadingCtrl: LoadingController,
+    public events:Events, public paymentProvider:PaymentProvider) {
+      super(viewCtrl, events)
     this.booking = navParams.get('booking');
     this.percent = navParams.get('percent');
     this.manualBooking = this.booking.manualBooking;
@@ -154,8 +158,9 @@ export class ModalBookingPage {
         this.loader = this.loadingCtrl.create({
           content: 'Cancelando reserva...',
         });
-        this.loader.present();
-        this.storeProvider.cancelBookingTransaction(date,booking.guestQuantity).then( res=> {
+        this.loading.present();
+        this.paymentProvider.refundBooking(booking.id).then(() => {
+        this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity).then(res => {
           booking.bookingState = status;
           this.bookingProvider.cancelBooking(booking,{reason:'El restaurante la canceló manualmente'}).then( res=>{
             this.loader.dismiss();
@@ -174,6 +179,7 @@ export class ModalBookingPage {
         });
       }
       });
+    });
     });
   }
 

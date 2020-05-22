@@ -23,7 +23,7 @@ import { UserProvider } from '../../providers/user/user';
 export class PendingTablesPage {
 
   public store: Store;
-  public pendingTables: Array<TableOpeningFamily>;
+  public pendingTables;
   pinMenu: boolean;
   allBadges: any;
   loader: Loading;
@@ -32,10 +32,10 @@ export class PendingTablesPage {
     public storeProvider: StoreProvider, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController, public events: Events, public menu: MenuController, public loadingCtrl: LoadingController,
     public userProvider: UserProvider) {
-      this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
-      this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
@@ -45,18 +45,17 @@ export class PendingTablesPage {
     });
     this.loader.present();
     this.filterTheCorrectPendings();
-
   }
 
   async filterTheCorrectPendings() {
-    let flag = false;
-    let tableOpenings: Array<TableOpening> = new Array<TableOpening>();
-    this.pendingTables = this.store.pendingFamilies;
-    this.loader.dismiss();
+    this.storeProvider.getPendingTables().subscribe(res => {
+      this.pendingTables = res;
+    })
+    this.loading.dismiss();
   }
 
   async viewMovement(movement: TableOpeningFamily) {
-    let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement, fromPending: true });
+    let modal = this.modalCtrl.create(ModalRestoActivityPage, { pending: movement, fromPending: true });
     modal.onDidDismiss(data => {
       if (data != null) {
         if (data.goToOrders == true) {
