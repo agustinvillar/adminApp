@@ -18,4 +18,5 @@ export class TakeAwayOpening {
   userName:string;
   discountAmmount?: number;
   storeLogoImage?: string;
+  paymentId?:string;
 }

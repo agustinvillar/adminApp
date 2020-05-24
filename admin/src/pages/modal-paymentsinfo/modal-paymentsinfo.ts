@@ -1,9 +1,12 @@
+import { MethodEnum } from './../../models/payment';
 import { Component } from '@angular/core';
-import { NavController, NavParams, ModalController } from 'ionic-angular';
+import { NavController, NavParams, ModalController, List, DateTime, Form, ViewController, Events } from 'ionic-angular';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { Payment } from '../../models/payment';
 import moment from 'moment';
+import { StoreProvider } from '../../providers/store/store';
 import { DayConfig, CalendarModalOptions, CalendarModal } from 'ion2-calendar';
+import { ModalPage } from '../abstracts/modal';
 import Swal from 'sweetalert2';
 
 declare const require: any;
@@ -14,8 +17,8 @@ require('jspdf-autotable');
   selector: 'page-modal-paymentsinfo',
   templateUrl: 'modal-paymentsinfo.html',
 })
-export class ModalPaymentsinfoPage {
-
+export class ModalPaymentsinfoPage extends ModalPage {
+  get paymentMethod() { return MethodEnum; }
   paymentQty = 45;
   filterPayments: Array<Payment>;
   _daysConfig: DayConfig[];
@@ -28,8 +31,9 @@ export class ModalPaymentsinfoPage {
   hasta: any;
   status: string;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public generalProvider: GeneralProvider,
-    public modalCtrl: ModalController) {
+  constructor(public navCtrl: NavController, private storeProvider: StoreProvider, public navParams: NavParams, public generalProvider: GeneralProvider,
+    public modalCtrl: ModalController, public viewCtrl:ViewController, public events: Events) {
+      super(viewCtrl, events)
       this.getPayments(this.paymentQty);
   }
 
@@ -84,15 +88,15 @@ export class ModalPaymentsinfoPage {
   
     this.filterPayments = this.payments.slice(0,this.paymentQty);
     if(this.status && this.status != '...'){
-      this.filterPayments = this.filterPayments.filter(p => p.StatusFriendly.toUpperCase() == this.status.toUpperCase())
+      this.filterPayments = this.filterPayments.filter(p => p.StatusName.toUpperCase() == this.status.toUpperCase())
       }
 
     if(this.PaymentTypeFriendly && this.PaymentTypeFriendly != '...'){
-       this.filterPayments = this.filterPayments.filter(p => p.PaymentTypeFriendly.toUpperCase() == this.PaymentTypeFriendly.toUpperCase() )
+       this.filterPayments = this.filterPayments.filter(p => p.MethodName.toUpperCase() == this.PaymentTypeFriendly.toUpperCase() )
       }
       
      if(this.TypeOrder && this.TypeOrder != '...'){
-        this.filterPayments = this.filterPayments.filter(p => p.TypeFriendly.toUpperCase() == this.TypeOrder.toUpperCase() )
+        this.filterPayments = this.filterPayments.filter(p => p.TypeName.toUpperCase() == this.TypeOrder.toUpperCase() )
       }
 
       if(this.desde && this.hasta){
@@ -116,10 +120,6 @@ export class ModalPaymentsinfoPage {
           dataKey: "status"
         },
         {
-          title: "Tipo de pago",
-          dataKey: "paymentType"
-        },
-        {
           title: "Método de pago",
           dataKey: "paymentMethod"
         },
@@ -137,10 +137,9 @@ export class ModalPaymentsinfoPage {
         rows.push({
           "price": "$" + payment.TransactionAmount.toString(),
           "email": payment.CustomerEmail,
-          "status": payment.StatusFriendly,
-          "paymentType" : payment.PaymentTypeFriendly,
-          "paymentMethod" : payment.PaymentMethod==null? "efectivo" : payment.PaymentMethod,
-          "orderType" : payment.TypeFriendly,
+          "status": payment.StatusName,
+          "paymentMethod" : payment.MethodName==null? "efectivo" : payment.MethodName,
+          "orderType" : payment.TypeName,
           "date" : payment.DateCreated
         });
       });

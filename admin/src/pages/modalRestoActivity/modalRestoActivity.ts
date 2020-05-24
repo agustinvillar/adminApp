@@ -1,29 +1,30 @@
+import { PaymentOrderType } from './../../app/enums';
 import { Component, ViewChild } from '@angular/core';
-import { ViewController, NavParams, NavController, ToastController, Select, AlertController } from 'ionic-angular';
-import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
+import { ViewController, NavParams, Select, AlertController, Events } from 'ionic-angular';
 import * as moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Table } from '../../models/table';
 import { StoreProvider } from '../../providers/store/store';
-import { BookingProvider } from '../../providers/booking/booking';
 import { Store } from '../../models/store';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import Swal from 'sweetalert2'
 import { MoroseDebt } from '../../models/moroseDebt';
-import { GeneralProvider } from '../../providers/API/general/general';
 import { SettingProvider } from '../../providers/setting/setting';
 import * as Enums from '../../app/enums';
 import { TableOpening } from '../../models/tableOpening';
-import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
-declare let swal: any;
+import { PaymentProvider } from '../../providers/payment/payment';
+import { ModalPage } from '../abstracts/modal';
+import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { Order } from '../../models/order';
+import { AngularFirestore } from 'angularfire2/firestore';
 
 @Component({
   selector: 'page-modalRestoActivity',
   templateUrl: 'modalRestoActivity.html',
 })
-export class ModalRestoActivityPage {
+export class ModalRestoActivityPage extends ModalPage {
   table: Table;
   tableOpeningFamily: TableOpeningFamily;
   timeInTable = "01:25";
@@ -35,16 +36,24 @@ export class ModalRestoActivityPage {
   selectedWaiter: any;
   fromPending: boolean;
   debts: Array<MoroseDebt>
+  pending: any;
 
   @ViewChild('mySelect') selectRef: Select;
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider,
-    public settingsProvider: SettingProvider) {
+    public settingsProvider: SettingProvider, public events: Events, 
+    public tableMovementsProvider: TableMovementsProvider, 
+    public paymentProvider: PaymentProvider, public commonCodeProvider:CommonCodeProvider,public afs: AngularFirestore,) {
+    super(viewCtrl, events)
 
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
+    this.pending = navParams.get('pending');
+    if (this.fromPending) {
+      this.tableOpeningFamily = this.pending.family;
+    }
     this.selectedTable = this.tableOpeningFamily.tableNumberId;
     this.store = this.storeProvider.getCurrent();
     this.userProvider.getCurrent().take(1).subscribe(usu => {
@@ -92,8 +101,9 @@ export class ModalRestoActivityPage {
       Swal.close();
       this.debts = new Array<MoroseDebt>();
       let evaluate: boolean = false;
-      if (this.tableOpeningFamily.tableOpeningsDetails.length > 0) {
-        for (let mov of this.tableOpeningFamily.tableOpeningsDetails) {
+      let cash = [];
+      if (this.tableOpeningFamily.tableOpenings.length > 0) {
+        for (let mov of this.tableOpeningFamily.tableOpenings) {
           evaluate = evaluate || mov.morose;
           if (mov.morose) {
             let morose = {
@@ -103,24 +113,37 @@ export class ModalRestoActivityPage {
               totalToPay: this.calculateTotalToPay(this.settingsProvider.getConstantMorosePenalty(), mov),
             };
             this.debts.push(morose);
+          } else if (!mov.paymentId && ((!mov.paymentId) || (mov.confirmationCash && !mov.cashPaymentConfirmed))) {
+            this.commonCodeProvider.calculateTotalToPay(mov);
+            cash.push(mov);
           }
         }
       }
       if (evaluate) {
-        this.tableOpeningFamily.morose = true;
         this.tableOpeningFamily.pending = false;
+        if(cash.length>0){
+          this.payWithCashArray(cash).then(()=>{
+            this.tableMovementsProvider.resolvePending(this.pending.id).then(res=>{
+              for (let mor of this.debts) {
+                this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
+              }
+            })
+          });
+        }else{
+          this.tableMovementsProvider.resolvePending(this.pending.id).then(res=>{
+            for (let mor of this.debts) {
+              this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
+            }
+          })
+        }
         this.dismiss();
       } else {
         Swal({
           title: "Error",
-          html:'Debe marcar al menos un usuario de la mesa como moroso',
+          html: 'Debe marcar al menos un usuario de la mesa como moroso',
           type: 'error',
           showConfirmButton: true,
         });
-      }
-      this.storeProvider.resolvePending(this.tableOpeningFamily);
-      for (let mor of this.debts) {
-        this.userProvider.setAsMorosoeAndSetDebt(mor,this.store.name);
       }
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -128,8 +151,9 @@ export class ModalRestoActivityPage {
       Swal.close();
     });
   }
+  
 
-  calculateTotalToPay(overCharge, mov:TableOpening) {
+  calculateTotalToPay(overCharge, mov: TableOpening) {
     let ret = 0;
     for (let order of mov.orders) {
       if (order.status == Enums.orderStatus.Servido || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system)) {
@@ -142,7 +166,6 @@ export class ModalRestoActivityPage {
   }
 
   confirmOk() {
-
     Swal({
       type: 'info',
       title: 'Desea confirmar regularidad?',
@@ -155,15 +178,52 @@ export class ModalRestoActivityPage {
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", (e: Event) => {
       Swal.close();
-      this.tableOpeningFamily.morose = false;
       this.tableOpeningFamily.pending = false;
-      this.storeProvider.resolvePending(this.tableOpeningFamily);
-      this.dismiss();
+      let cash = [];
+      
+      for (let to of this.tableOpeningFamily.tableOpenings) {
+        if (((!to.paymentId) || (to.confirmationCash && !to.cashPaymentConfirmed))) {
+          this.commonCodeProvider.calculateTotalToPay(to);
+          cash.push(to);
+        }
+      }
+      if(cash.length>0){
+        this.payWithCashArray(cash).then(()=>{
+          this.tableMovementsProvider.resolvePending(this.pending.id);
+          this.dismiss();
+        })
+      }else{
+        this.tableMovementsProvider.resolvePending(this.pending.id);
+        this.dismiss();
+      }
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
       Swal.close();
     });
   }
+
+  payWithCash(to: TableOpening) {
+    return this.paymentProvider.payWithCash(to.userName, to.totalToPay, this.store.id, PaymentOrderType.TABLE_OPENING, to.id)
+      .then(paymentId => {
+        return this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
+      })
+  }
+
+  payWithCashArray(toOpenings) {
+    if (toOpenings.length == 0) {
+      return;
+    } else {
+      return this.payWithCash(toOpenings[0]).then(() => {
+        toOpenings = toOpenings.filter(a => {
+          return a.id != toOpenings[0].id;
+        });
+        this.payWithCashArray(toOpenings);
+      })
+    }
+  }
+
+
+
 
 }
