@@ -55,6 +55,7 @@ export class CategoryDetailPage {
     if (navParams.get('category')) {
       this.isEditing = true;
       this.categoryStore = navParams.get('category');
+      debugger;
       itemProvider.findByCategory(this.categoryStore.categoryId, this.store.id).subscribe(items => {
         this.items = items;
       });

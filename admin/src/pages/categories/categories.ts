@@ -61,8 +61,8 @@ export class CategoriesPage {
         });
       }
     });
-  
   }
+  
   viewCat(cat) {
     this.nav.push(CategoryDetailPage, { category: cat });
     this.categoryStore = this.storeProvider.getCategories();

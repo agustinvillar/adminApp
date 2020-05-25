@@ -370,10 +370,15 @@ export class ItemDetailPage {
   }
 
   setCategoryValues() {
+    debugger;
     let catAux: any = this.item.category;
     this.categoryStore = catAux;
     this.categoryStore.categoryId = catAux.id;
     this.categoryStore.thumbnail = catAux.photo;
+    let cat = this.totalCategories.filter(cat=>{
+      return cat.id == catAux.id;
+    });
+    this.categoryStore.fileName  = cat[0].fileName;
     if (catAux.group && catAux.group === this.myCategoriesTitle) { this.categoryStore.customCategory = true; }
   }
 
@@ -518,5 +523,6 @@ export class ItemDetailPage {
     if(this.subjectSubscription){
       this.subjectSubscription  .unsubscribe();
     }
+    if (this.catsSub) { this.catsSub.unsubscribe(); }
   }
 }
