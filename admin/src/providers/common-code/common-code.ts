@@ -109,7 +109,7 @@ export class CommonCodeProvider {
 
   buildTimeText(open, closes, secondOpen, secondCloses) {
     let text = '24 Horas';
-    if (open != this.zeroMoment && closes != this.midnightMoment) {
+    if (open && open != this.zeroMoment && closes && closes != this.midnightMoment) {
       this.formatDateHmm(open) + "h a "
 
       if (closes.day() != open.day()) {
@@ -183,14 +183,14 @@ export class CommonCodeProvider {
   }
 
   checkIfDateIsValid(store, date) {
-    let i = date.day();
+    let i = moment(date).day();
     if (!store.availability) {
       return { text: 'Cerrado hoy', status: false };
     }
     if (!store.daysSchedule || !store.daysSchedule[i]) {
       return { text: 'Sin horarios', status: false };
     }
-    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i], date);
+    return this.checkIfDateIsWithinStoreTime(store, date);
   }
 
   concatArray(array1, array2) {
@@ -500,17 +500,6 @@ export class CommonCodeProvider {
     }
   }
 
-  calculateTotalToPay(to:TableOpening) {
-    to.totalToPay = 0;
-   let ordersTaken = [];
-    for (let i = 0; i < to.orders.length; i++) {
-      if (to.orders[i].items.length > 0 && this.orderTaken(to.orders[i])) {
-        ordersTaken.push(to.orders[i]);
-        to.totalToPay += to.orders[i].items[0].subTotal;
-      }
-    }
-  }
-
   orderTaken(order: Order) {
     return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system);
   }
@@ -518,7 +507,6 @@ export class CommonCodeProvider {
   cancelPendingOrders(to: TableOpening) {
     for (let order of to.orders) {
       if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
-        to.totalToPay += order.total;
         if (order.status == Enums.orderStatus.Preparando) {
          order.status =  Enums.orderStatus.Servido;
          order.cancelSource = Enums.cancelSource.pending

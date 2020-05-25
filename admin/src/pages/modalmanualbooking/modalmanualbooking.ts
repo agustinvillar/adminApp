@@ -254,6 +254,7 @@ export class ModalmanualbookingPage extends ModalPage {
   }
 
   getHoursFromDataBase() {
+    this.bookingListFlag = true;
     this.bookingHours = [];
     if (this.selectedDate) {
       this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {

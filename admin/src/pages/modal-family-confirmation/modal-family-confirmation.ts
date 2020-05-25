@@ -71,6 +71,10 @@ export class ModalFamilyConfirmationPage extends ModalPage {
         if (closed) {
           this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
             this.executeCloseTableTransaction(closed);
+            this.userProvider.getCustomer(this.tableOpening.userId).take(1).subscribe(cus=>{
+              let customer:any = cus;
+              this.paymentProvider.add(customer, this.tableOpening, "", null, Number(this.tableOpening.paymentId));
+            });
           }, err => {
             this.showErrorSwal('Error', 'Ha habido un problema al intentar liberar la mesa', "error");
             this.loading.dismiss();
