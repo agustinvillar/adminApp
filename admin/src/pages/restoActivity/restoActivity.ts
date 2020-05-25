@@ -95,7 +95,7 @@ export class RestoActivityPage {
     this.userProvider.authenticated.subscribe(res => {
       this.user = res;
     });
-
+    this.tablesCollectionFamily = this.tableMovementsProvider.getFamilyInitiated();
     this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
         this.store = store;
@@ -530,7 +530,7 @@ export class RestoActivityPage {
       this.storeTables.forEach(table => {
         if (table && table.hasMovement && table.hasWaiter) {
           let mov = this.getTableMovementForTable(table.numberId);
-          table.myTable = mov && mov.waiter.email == this.user.email
+          table.myTable = mov && mov.waiter && mov.waiter.email == this.user.email
         }
       });
     }
