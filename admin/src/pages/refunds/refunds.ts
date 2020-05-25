@@ -71,7 +71,6 @@ export class RefundsPage {
     this.loading.present('Cargando...');
     let items = [];
       this.paymentProvider.getPaymentItemsFirebase(paymentId).then(res => {
-        debugger;
         let orders:any  = res;
         if(orders){
           orders.orders?this.orders=orders.orders:this.orders=[];
@@ -95,7 +94,6 @@ export class RefundsPage {
         });
         this.loading.dismiss();
       }).catch(err=>{
-        debugger;
         Swal({
           type: 'error',
           title: 'No se pudo cargar los datos del pago',
