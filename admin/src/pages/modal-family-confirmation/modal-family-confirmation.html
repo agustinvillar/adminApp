@@ -30,8 +30,9 @@
 
   <div class="pull-right" text-right>
     <p class="text-1xPrimary">{{ tableOpening.openedAt }}</p>
-    <!--             <p class="text-1xPrimary">{{ tableOpeningFamily.guestQuantity }}</p> -->
     <p class="text-1xPrimary">{{ timeInTable }} hrs</p>
+    <p *ngIf="tableFamily.waiter" class="text-1xPrimary">{{ tableFamily.waiter.name }}</p>
+    <p *ngIf="!tableFamily.waiter" class="text-1xPrimary">No asignado</p>
   </div>
 
   <div class="clear"></div>
