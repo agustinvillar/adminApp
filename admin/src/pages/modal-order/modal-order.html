@@ -71,13 +71,9 @@
       <p *ngIf="!order.isBooking"> {{ order.address }} </p>
       <p *ngIf="order.isBooking"> Reserva </p>
     </ion-item>
-    <ion-item *ngFor="let tAO of takeAwayOpening">
+    <ion-item *ngIf="order.guestComment && order.guestComment != ''">
       <h6>Comentarios del Usuario</h6>
-      <p> {{ tAO.observations }} </p>
-    </ion-item>
-    <ion-item *ngFor="let TO of tableOpening">
-      <h6>Comentarios del Usuario</h6>
-      <p> {{ TO.bookingObservations }} </p>
+      <p> {{ order.guestComment }} </p>
     </ion-item>
   </ion-list>
 </ion-content>
