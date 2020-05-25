@@ -301,7 +301,6 @@ export class RestoActivityPage {
           this.orderProvider.getFamilyOrders(this.selectedMovement);
           for (let to of this.selectedMovement.tableOpenings) {
             if (!this.selectedMovement.pending && to.orders && to.orders.length > 0 && !to.paymentId) {
-              this.commonCodeProvider.calculateTotalToPay(to);
               this.payWithCash(to);
             }
           }
@@ -360,9 +359,11 @@ export class RestoActivityPage {
   payWithCash(to: TableOpening) {
     this.paymentProvider.payWithCash(to.userName,  to.totalToPay, this.store.id, PaymentOrderType.TABLE_OPENING, to.id)
       .then(paymentId => {
-        this.paymentProvider.updateFirebaseIdPayment(to.id, paymentId).then(()=>{
           this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
-        })
+          this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
+            let customer: any = cus;
+            this.paymentProvider.add(customer, to, "", null, Number(paymentId));
+          });
       }).catch(e => {
         const error = {
           error: JSON.stringify(e),

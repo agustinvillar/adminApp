@@ -101,7 +101,6 @@ export class OrderPage {
 
     this.orderProvider.ordersSubject.subscribe(res => {
       this.orders = res;
-      debugger;
       this.orders = this.orders.filter(o=>{
         return !o.closed;
       });

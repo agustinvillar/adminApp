@@ -130,6 +130,24 @@ export class OrderProvider {
     }
   }
 
+  getOrdersByFamily(family:TableOpeningFamily){
+    let order;
+    let orders = [];
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('store.id', '==', this.storeId).where('tableOpeningFamilyId', ">=", family.id);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          order = doc.data();
+          order.id = doc.id;
+          orders.push(order);
+        });
+        resolve(orders);
+      });
+    });
+  }
+
   getCurrentShiftBadges() {
     if (this.orders) {
       return {

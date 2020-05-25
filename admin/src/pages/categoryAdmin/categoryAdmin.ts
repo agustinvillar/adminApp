@@ -112,7 +112,9 @@ export class CategoryAdminPage {
 
   updateItems(categoryStore: CategoryStore) {
     let store = this.storeProvider.getCurrent();
+    debugger;
     let sub = this.itemProvider.findByCategory(categoryStore.categoryId, store.id).subscribe(items => {
+      debugger;
       sub.unsubscribe();
       items.forEach(item => {
         item.category = categoryStore.name;

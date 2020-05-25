@@ -35,7 +35,7 @@ export class ItemProvider {
 
   init(storeId) {
     this.storeId = storeId;
-    this.itemCollection = this.afs.collection<Item>('items', ref => ref.where('storeId', '==', storeId));
+    this.itemCollection = this.afs.collection<Item>('itemStore/'+this.storeId+'/items/');
   }
 
   all() {
@@ -60,17 +60,17 @@ export class ItemProvider {
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
     item.priceModifiedHour = priceModifiedHour
-    return this.afs.doc('items/' + id).update(item);
+    return this.afs.doc('itemStore/'+this.storeId+'/items/' + id).update(item);
   }
 
   updateWithoutTime(id, item: Item) {
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
-    return this.afs.doc('items/' + id).update(item);
+    return this.afs.doc('itemStore/'+this.storeId+'/items/' + id).update(item);
   }
 
   updateCategory(id, item: Item) {
-    return this.afs.doc('items/' + id).update(item);
+    return this.afs.doc('itemStore/'+this.storeId+'/items/' + id).update(item);
   }
 
   // set first image as thumbnail
@@ -83,7 +83,7 @@ export class ItemProvider {
   }
 
   remove(id) {
-    return this.afs.doc('items/' + id).delete();
+    return this.afs.doc('itemStore/'+this.storeId+'/items/' + id).delete();
   }
 
   // get default data for item
@@ -102,8 +102,8 @@ export class ItemProvider {
   }
 
   findByCategory(catId, storeId) {
-    return this.afs.collection<Item>('items', ref => ref.where('categoryId', '==', catId)
-      .where('storeId', '==', storeId))
+    debugger;
+    return this.afs.collection<Item>('itemStore/'+this.storeId+'/items/', ref => ref.where('categoryId', '==', catId))
       .snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as Item;
@@ -116,9 +116,8 @@ export class ItemProvider {
   findByCategoryOnce(catId, storeId) {
     let items = [];
     const db = firebase.firestore();
-    const collection = db.collection('items');
+    const collection = db.collection('itemStore/'+this.storeId+'/items/');
     let query = collection.where('categoryId', '==', catId)
-      .where('storeId', '==', storeId)
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
@@ -132,10 +131,9 @@ export class ItemProvider {
   }
 
   findByCustomCategory(catId, storeId) {
-    return this.afs.collection<Item>('items', ref =>
+    return this.afs.collection<Item>('itemStore/'+this.storeId+'/items/', ref =>
       ref.where('categoryId', '==', catId)
-        .where('customCategory', '==', true)
-        .where('storeId', '==', storeId))
+        .where('customCategory', '==', true))
       .snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as Item;

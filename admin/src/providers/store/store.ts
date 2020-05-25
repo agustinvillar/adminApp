@@ -51,7 +51,8 @@ export class StoreProvider {
     name: '',
     promotions: [],
     storeId: '',
-    thumbnail: ''
+    thumbnail: '',
+    fileName: ''
   }
   store: Store;
   public cashConfirmations:Array<CashConfirmation>;
