@@ -1,16 +1,17 @@
 import { MethodEnum } from './../../models/payment';
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ModalController, List, DateTime, Form, ViewController, Events } from 'ionic-angular';
+import { NavController, NavParams, ModalController, List, DateTime, Form, ViewController, Events } from 'ionic-angular';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { Payment } from '../../models/payment';
 import moment from 'moment';
 import { StoreProvider } from '../../providers/store/store';
-import { Store } from '../../models/store';
-import { DayConfig, CalendarModalOptions, CalendarModal, CalendarResult } from 'ion2-calendar';
-import { filter } from 'rxjs/operator/filter';
-import { THIS_EXPR } from '@angular/compiler/src/output/output_ast';
-import { count } from 'rxjs/operator/count';
+import { DayConfig, CalendarModalOptions, CalendarModal } from 'ion2-calendar';
 import { ModalPage } from '../abstracts/modal';
+import Swal from 'sweetalert2';
+
+declare const require: any;
+const jsPDF = require('jspdf');
+require('jspdf-autotable');
 
 @Component({
   selector: 'page-modal-paymentsinfo',
@@ -65,7 +66,7 @@ export class ModalPaymentsinfoPage extends ModalPage {
 
     myCalendar.present();
 
-    myCalendar.onDidDismiss((date: any, type: string) => {
+    myCalendar.onDidDismiss((date: any) => {
       if (date) {
         this.desde =  moment(date.from.string)
         this.hasta = moment(date.to.string);
@@ -101,5 +102,61 @@ export class ModalPaymentsinfoPage extends ModalPage {
       if(this.desde && this.hasta){
         this.filterPayments = this.filterPayments.filter(p => moment(p.DateCreated, 'DD-MM-YYYY HH:mm') < this.hasta &&  moment(p.DateCreated, 'DD-MM-YYYY HH:mm') > this.desde)
       }
+  }
+
+  generatePDF(){
+    if(this.filterPayments && this.filterPayments.length != 0){
+      var columns = [
+        {
+          title: "Precio",
+          dataKey: "price"
+        },
+        {
+          title: "Email de cliente",
+          dataKey: "email"
+        },
+        {
+          title: "Status",
+          dataKey: "status"
+        },
+        {
+          title: "Método de pago",
+          dataKey: "paymentMethod"
+        },
+        {
+          title: "Tipo de pedido",
+          dataKey: "orderType"
+        },
+        {
+          title: "Fecha",
+          dataKey: "date"
+        },
+      ];
+      var rows = [];
+      this.filterPayments.forEach(payment => {
+        rows.push({
+          "price": "$" + payment.TransactionAmount.toString(),
+          "email": payment.CustomerEmail,
+          "status": payment.StatusName,
+          "paymentMethod" : payment.MethodName==null? "efectivo" : payment.MethodName,
+          "orderType" : payment.TypeName,
+          "date" : payment.DateCreated
+        });
+      });
+      
+      var doc = new jsPDF('p', 'pt');
+      doc.autoTable(columns, rows);
+
+      doc.save('ListaDePagos.pdf');
+    }else{
+      Swal({
+        title: 'No hay pagos para mostrar',
+        type: 'error',
+        timer: 2000,
+        showCloseButton: false,
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+    }
   }
 } 
