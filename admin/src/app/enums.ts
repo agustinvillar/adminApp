@@ -68,3 +68,8 @@ export enum PaymentOrderType {
   DEUDA = 2,
   BOOKING = 3
 }
+
+export enum PaymentType {
+  TAKE_AWAY = 'takeAway',
+  TABLE_OPENING = 'tableOpening',
+}

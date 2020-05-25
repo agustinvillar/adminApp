@@ -28,6 +28,7 @@ export class RefundsPage {
   allBadges: any;
   hasError: boolean;
   lastUpdated: string;
+  orders:any;
 
   constructor(private paymentProvider: PaymentProvider,
     private loading: LoadingProvider, private menu: MenuController,public events:Events, public userProvider:UserProvider,
@@ -68,35 +69,41 @@ export class RefundsPage {
 
   showItems(paymentId, type) {
     this.loading.present('Cargando...');
-    this.paymentProvider.getPaymentItems(paymentId, type).then(items => {
-      let html = '<table class="items-table"><tr><th>Nombre</th><th>Precio</th></tr>';
-      for (const item of items)
-        html += `<tr>
-                      <td>${item.Name}</td>
-                      <td>$${item.Price} ${item.Quantity == 1 ? '' : 'X'} ${item.Quantity == 1 ? '' : item.Quantity}</td>
-                 </tr>`
-      html += '</table>';
-      Swal({
-        html: html,
-        title: 'Detalle',
-        confirmButtonClass: 'swal-ok'
-      });
-      this.loading.dismiss();
-    }).catch(e => {
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        userId: this.store.id,
-        page: "RefundsPage",
-        function: "showItems L76",
-        module: "adminApp"
-      }
-      this.logProvider.addError(error);
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
-      this.loading.dismiss();
-    });
+    let items = [];
+      this.paymentProvider.getPaymentItemsFirebase(paymentId).then(res => {
+        debugger;
+        let orders:any  = res;
+        if(orders){
+          orders.orders?this.orders=orders.orders:this.orders=[];
+        }
+        this.orders.forEach(order => {
+          order.items.forEach(item => {
+            items.push(item);
+          });
+        });
+        let html = '<table class="items-table"><tr><th>Nombre</th><th>Precio</th></tr>';
+        for (const item of items)
+          html += `<tr>
+                        <td>${item.name}</td>
+                        <td>$${item.subTotal} ${item.quantity == 1 ? '' : 'X'} ${item.quantity == 1 ? '' : item.quantity}</td>
+                   </tr>`
+        html += '</table>';
+        Swal({
+          html: html,
+          title: 'Detalle',
+          confirmButtonClass: 'swal-ok'
+        });
+        this.loading.dismiss();
+      }).catch(err=>{
+        debugger;
+        Swal({
+          type: 'error',
+          title: 'No se pudo cargar los datos del pago',
+          confirmButtonClass: 'swal-ok'
+        });
+        this.loading.dismiss();
+      })
   }
-
   openMenu() {
     this.menu.open();
   }
