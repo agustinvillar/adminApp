@@ -125,9 +125,6 @@ export class ItemDetailPage {
         this.setAvailableCategories();
       }
     }
-    // if (this.isEditing || this.isFromCategoryCreated) {
-    //   this.itemForm.removeControl('category');
-    // }
   }
 
   setAvailableCategories() {
@@ -345,7 +342,7 @@ export class ItemDetailPage {
             throw ('Debe esperar al menos 3 horas antes de volver a editar el precio del plato');
           }
         } else {
-          this.confirmChangesAlert('¿Está seguro de que los cambios que ingreso son correctos?');
+          this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?');
         }
       } else {
         if(this.selectedCat && this.selectedCat == this.item.categoryFilters[0].name){

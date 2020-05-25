@@ -86,7 +86,7 @@ export class CategoryProvider {
   }
 
   deleteStoreInCategory(id, storeId, category: Category){
-    if(category.storesWithCat == undefined) {return;}
+    if(category.storesWithCat == undefined || category.storesWithCat == null) {return;}
    category.storesWithCat = category.storesWithCat.filter(store =>{
       return store != storeId
     });
