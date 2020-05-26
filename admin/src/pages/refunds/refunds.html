@@ -65,6 +65,7 @@
   </ion-row>
 
   <ion-row *ngIf="this.payments && this.payments.length == 0" text-center>
+    <input type="range" min="-100">
     <ion-col>
       <ion-icon name="ios-sad-outline" style="font-size: 50px;" color="secondary"></ion-icon>
       <ion-label style="font-size: 18px;">No se han encontrado pagos.</ion-label>
