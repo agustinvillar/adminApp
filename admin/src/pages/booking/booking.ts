@@ -58,6 +58,7 @@ export class BookingPage {
       this.bookings = books;
       this.filterBookings();
     });
+    this.resetBadge();
   }
 
   // show order modal

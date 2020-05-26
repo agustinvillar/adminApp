@@ -310,12 +310,15 @@ export class OrderPage {
 
     this.events.subscribe("orderTaUpdate", res => {
       this.badgeTa = res;
+      this.allBadges = this.badgeTa + this.badgeTo + this.badgeBook;
     });
     this.events.subscribe("orderToUpdate", res => {
       this.badgeTo = res;
+      this.allBadges = this.badgeTa + this.badgeTo + this.badgeBook;
     });
     this.events.subscribe("orderBookUpdate", res => {
       this.badgeBook = res;
+      this.allBadges = this.badgeTa + this.badgeTo + this.badgeBook;
     });
     this.events.subscribe('SegmentsChangedFinished', res => {
       setTimeout(() => {
@@ -323,6 +326,8 @@ export class OrderPage {
       }, 0);
 
     })
+
+    this.resetBadge();
   }
 
   revertOnSource(value, inc, userId) {
