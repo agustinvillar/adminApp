@@ -94,11 +94,21 @@
             </ion-item>
             <ion-item *ngIf="neighborhoods">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Barrio</ion-label>
-              <ionic-selectable [disabledItems]="disabledNeighbourhoods" item-content formControlName="neighborhood" [(ngModel)]="restaurant.neighborhood" 
-              modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true" 
-              confirmButtonText="OK" [items]="neighborhoods" [canSearch]="true" itemTextField="name"
-              itemValueField="id" [hasVirtualScroll]="true" [virtualScrollHeaderFn]="getGroupText"
-              (onOpen)="neighbourHoodsChange($event)" [disabledItems]="disabledNeighbourhoods">
+              <ionic-selectable 
+                item-content 
+                formControlName="neighborhood"
+                [(ngModel)]="restaurant.neighborhood" 
+                [items]="neighborhoods"
+                [hasConfirmButton]="true" 
+                [canSearch]="true" 
+                confirmButtonText="OK" 
+                modalCssClass="searchRestoModal" 
+                headerColor="primary" 
+                itemTextField="name"
+                itemValueField="id">
+                [disabledItems]="disabledNeighbourhoods"
+                [hasVirtualScroll]="true" 
+                [virtualScrollHeaderFn]="getGroupText"
               </ionic-selectable>
             </ion-item>
             <ion-item>
