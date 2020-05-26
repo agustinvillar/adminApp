@@ -21,6 +21,7 @@ export class Store {
   availability?:boolean;
   blacklist?:Array<BlacklistedCustomer>;
   bookingGuestQty?:number;
+  maxUsQty?: number;
   categoryStore?: Array<CategoryStore>;
   city?: string;
   closes?: string;
@@ -51,7 +52,6 @@ export class Store {
   lat: number;
   logoImage?:string;
   long: number;
-  maxUsQty?: number;
   moodInPlace?: string;
   name: string;
   neighborhood?: any;
