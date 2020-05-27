@@ -74,8 +74,8 @@ export class CategoryDetailPage {
       })
       if (exists.length == 0) {
         Swal({
-          title: 'La categoria fue eliminada',
-          text: 'Otro usuario ha borrado la categoria',
+          title: 'La categoría fue eliminada',
+          text: 'Otro usuario ha borrado la categoría',
           type: 'info',
           showConfirmButton: true,
           onClose: () => {
