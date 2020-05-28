@@ -75,8 +75,8 @@ export class CategoryDetailPage {
       })
       if(exists.length==0){
         Swal({
-          title: 'La categoria fue eliminada',
-          text: 'Otro usuario ha borrado la categoria',
+          title: 'Categoría eliminada',
+          text: 'Otro usuario ha borrado la categoría.',
           type: 'info',
           showConfirmButton: true,
           onClose: () => {
@@ -85,8 +85,6 @@ export class CategoryDetailPage {
         })
       }
     });
- 
-    // set current editing category
    
   }
 
@@ -160,13 +158,12 @@ export class CategoryDetailPage {
   // show options
   showOptions(item) {
     let actionSheet = this.actionSheetCtrl.create({
-      title: 'Action',
+      title: 'Acción',
       buttons: [
         {
           text: 'Eliminar',
           role: 'destructive',
           handler: () => {
-            // remove item
             this.itemProvider.remove(item.id);
             this.categoryStore.itemCount--;
             if (this.categoryStore.itemCount == 0) {
@@ -208,16 +205,16 @@ export class CategoryDetailPage {
   }
   validate() {
     if (!this.categoryStore.name)
-      throw "Porfavor, ingrese un nombre de categoria";
+      throw "Por favor, ingrese un nombre de categoría";
 
     let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
 
     for (let i = 0; i < this.categoryStore.promotions.length; i++) {
       const promo = this.categoryStore.promotions[i];
       if (promo.name.trim().length == 0)
-        throw `Nombre de promoción no es correcta ${promo.name}`;
+        throw `Nombre de promoción no es correcta: ${promo.name}`;
       if (!regexNumber.test(promo.discount + ''))
-        throw `Promoción tiene descuento incorrecto`;
+        throw `Promoción tiene un descuento no valido.`;
 
       //Pass all validations
       promo.name = promo.name.trim();

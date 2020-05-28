@@ -29,13 +29,13 @@
     </ion-segment >
   </div>
   <div padding>
-    <label color="primary">Tiempo de Espera Promedio</label> <button ion-button round outline color="primary" (click)="viewManualBooking(booking)">Crear Reserva Manual</button>
+    <label color="primary">Tiempo de espera promedio</label> <button ion-button round outline color="primary" (click)="viewManualBooking(booking)">Crear reserva manual</button>
     <hr style="background-color: grey">
     <ion-grid>
       <ion-row>
         <ion-col col-6 col-sm-4 col-md-3 col-lg-3 *ngFor="let booking of filteredBookings" (click)="viewBooking(booking)"
         (press)="showOptions(booking)">
-          <div class="card" *ngIf="booking.bookingState != 'eliminadaR'">
+          <div class="card" *ngIf="booking.bookingState != 'eliminada'">
             <div class="padding-xs">
               <ion-badge color="{{ booking.bookingState }}" style="color: white;">
                   {{ booking.bookingState }}

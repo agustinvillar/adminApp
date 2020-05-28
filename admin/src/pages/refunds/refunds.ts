@@ -46,7 +46,7 @@ export class RefundsPage {
   }
   
   find() {
-    this.loading.present('Cargando...');
+    this.loading.present('Cargando ...');
     this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
       this.payments = payments;
       this.loading.dismiss();
@@ -68,7 +68,7 @@ export class RefundsPage {
   }
 
   showItems(paymentId, type) {
-    this.loading.present('Cargando...');
+    this.loading.present('Cargando ...');
     let items = [];
       this.paymentProvider.getPaymentItemsFirebase(paymentId).then(res => {
         let orders:any  = res;
@@ -109,7 +109,7 @@ export class RefundsPage {
   refund(paymentId, amount, entityFirebaseId) {
     Swal({
       title: 'Devolución $' + amount,
-      html: '<p>¿Confirma devolucion?</p><div class="swalButtonContainer"><button id="btnCancelRefund" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
+      html: '<p>¿Confirma devolución?</p><div class="swalButtonContainer"><button id="btnCancelRefund" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
         '<button id="btnConfirmRefund" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Confirmar Devolución' + '</button><br></div>',
       showCancelButton: false,
       showConfirmButton: false,
@@ -121,13 +121,13 @@ export class RefundsPage {
     });
     let btnConfirm = document.getElementById("btnConfirmRefund");
     btnConfirm.addEventListener('click', () => {
-      this.loading.present('Devolucion en proceso...');
+      this.loading.present('Devolucion en proceso ...');
       Swal.close();
       this.paymentProvider.refund(paymentId).then(response => {
         this.loading.dismiss();
         this.storeProvider.updateTakeAwayStatus(entityFirebaseId, Enums.orderStatus.Cancelado);
         this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
-          Swal({ title: 'La devolucion se ha generado correctamente.', type: 'success', showConfirmButton: true });
+          Swal({ title: 'La devolución se ha generado correctamente.', type: 'success', showConfirmButton: true });
           this.payments = payments;
         }).catch(error => { throw error; });
       }).catch(e => {
@@ -142,7 +142,7 @@ export class RefundsPage {
         this.logProvider.logErrors(error);
         this.logProvider.sendErrorViaEmail(error);
         this.loading.dismiss();
-        Swal({ title: 'No se ha generado la devolucion.', type: 'warning', showConfirmButton: true });
+        Swal({ title: 'No se ha generado la devolución.', type: 'warning', showConfirmButton: true });
       });
     });
   }

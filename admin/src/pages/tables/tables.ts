@@ -63,14 +63,14 @@ export class TablesPage {
   showOptions(table) {
     this.table = Object.assign({}, table);
     let actionSheet = this.actionSheetCtrl.create({
-      title: 'Accion',
+      title: 'Acción',
       buttons: [
         {
           text: 'Eliminar',
           role: 'destructive',
           handler: () => {
             this.loading = this.loadingCtrl.create({
-              content: 'Eliminando mesa...',
+              content: 'Eliminando mesa ...',
               duration: 2000,
             });
             this.loading.present();
@@ -83,7 +83,6 @@ export class TablesPage {
           text: 'Cancelar',
           role: 'cancel',
           handler: () => {
-            console.log('Cancel clicked');
           }
         }
       ]
