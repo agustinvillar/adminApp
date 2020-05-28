@@ -138,7 +138,7 @@ export class CommonCodeProvider {
     if (daySchedule.open) {
       if (daySchedule.open24Hours) {
         return { open: this.zeroMoment, closes: this.midnightMoment, secondOpen: null, secondCloses: null, currentOpen: moment().subtract(12, 'hours'), currentCloses: moment().add(12, 'hours') }
-      } 
+      }
       open = this.buildDateFromMoment(now, daySchedule.firstOpen);
       closes = this.buildDateFromMoment(now, daySchedule.firstCloses);
       if (daySchedule.secondShift) {
@@ -168,12 +168,12 @@ export class CommonCodeProvider {
     let currentOpen = result.currentOpen;
     let currentCloses = result.currentCloses;
     let currentlyCloses = false;
-    if(currentOpen==null){
+    if (currentOpen == null) {
       currentOpen = moment().subtract(12, 'hours');
       currentCloses = moment().add(12, 'hours')
       currentlyCloses = true;
     }
-    return { open: currentOpen, closes:currentCloses, currentlyCloses:currentlyCloses };
+    return { open: currentOpen, closes: currentCloses, currentlyCloses: currentlyCloses };
   }
 
   checkIfDateIsWithinStoreTime(store, date) {
@@ -195,7 +195,7 @@ export class CommonCodeProvider {
 
   concatArray(array1, array2) {
     for (let item of array2) {
-      array1.push(item);
+      array1.push(JSON.parse(JSON.stringify(item)));
     }
     return array1;
   }
@@ -213,14 +213,13 @@ export class CommonCodeProvider {
   cloneArray(array1) {
     let array2 = [];
     array1.forEach(i => {
-      array2.push(i);
+      array2.push(JSON.parse(JSON.stringify(i)));
     })
     return array2;
   }
 
-  checkIfIneedToAddOneDay(now, firstDate, secondDate) {
-    let diff = moment(now + " " + firstDate, 'YYYY-MM-DD HH:mm').add(1, 'day').diff(moment(now + " " + secondDate, 'YYYY-MM-DD HH:mm'), 'hours');
-    return secondDate < firstDate || diff > 24
+  checkIfIneedToAddOneDay(open,closes) {
+    return open > closes;
   }
 
   capitalize(string) {
@@ -292,6 +291,32 @@ export class CommonCodeProvider {
       }
     }
     return i;
+  }
+
+  getInvertedDaysArrayPos(day) {
+    switch (day) {
+      case 0: {
+        return "Domingo";
+      }
+      case 1: {
+        return "Lunes";
+      }
+      case 2: {
+        return "Martes";
+      }
+      case 3: {
+        return "Miercoles";
+      }
+      case 4: {
+        return "Jueves";
+      }
+      case 5: {
+        return "Viernes";
+      }
+      case 6: {
+        return "Sabado";
+      }
+    }
   }
 
   getTomorrow(num) {
@@ -377,16 +402,16 @@ export class CommonCodeProvider {
           let valueMax = moment(now + ' ' + day.bookingMaxTime, 'YYYY-MM-DD HH:mm');
           let firstOpen = moment(now + ' ' + day.firstOpen, 'YYYY-MM-DD HH:mm');
           let firstCloses = moment(now + ' ' + day.firstCloses, 'YYYY-MM-DD HH:mm');
-          if (this.checkIfIneedToAddOneDay(now, day.firstOpen, day.firstCloses)) {
+          if (this.checkIfIneedToAddOneDay(day.firstOpen, day.firstCloses)) {
             firstCloses.add(1, 'days');
           }
-          if (this.checkIfIneedToAddOneDay(now, day.bookingMinTime, day.bookingMaxTime)) {
+          if (this.checkIfIneedToAddOneDay(day.bookingMinTime, day.bookingMaxTime)) {
             valueMax.add(1, 'days');
           }
           if (!day.open24Hours && day.secondShift) {
             let secondOpen = moment(now + ' ' + day.secondOpen, 'YYYY-MM-DD HH:mm');
             let secondCloses = moment(now + ' ' + day.secondCloses, 'YYYY-MM-DD HH:mm');
-            if (this.checkIfIneedToAddOneDay(now, day.secondOpen, day.secondCloses)) {
+            if (this.checkIfIneedToAddOneDay(day.secondOpen, day.secondCloses)) {
               secondCloses.add(1, 'days');
             }
             if ((valueMin < firstOpen && valueMin < secondOpen) || (valueMax > secondCloses && valueMax > firstCloses)) {
@@ -459,7 +484,7 @@ export class CommonCodeProvider {
             }
             let secondOpen = moment(now + ' ' + day.secondOpen, 'YYYY-MM-DD HH:mm');
             let secondCloses = moment(now + ' ' + day.secondCloses, 'YYYY-MM-DD HH:mm');
-            if (this.checkIfIneedToAddOneDay(now, day.secondOpen, day.secondCloses)) {
+            if (this.checkIfIneedToAddOneDay(day.secondOpen, day.secondCloses)) {
               secondCloses.add(1, 'day');
             }
             if (secondOpen < firstCloses) {
@@ -503,13 +528,13 @@ export class CommonCodeProvider {
   orderTaken(order: Order) {
     return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system);
   }
-  
+
   cancelPendingOrders(to: TableOpening) {
     for (let order of to.orders) {
       if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
         if (order.status == Enums.orderStatus.Preparando) {
-         order.status =  Enums.orderStatus.Servido;
-         order.cancelSource = Enums.cancelSource.pending
+          order.status = Enums.orderStatus.Servido;
+          order.cancelSource = Enums.cancelSource.pending
         }
       }
       order.closed = true;
