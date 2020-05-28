@@ -12,6 +12,8 @@ import { UserProvider } from '../../providers/user/user';
 import { CategoryProvider } from '../../providers/category/category';
 import { Subscription } from 'rxjs';
 import { CategoryPopOverPage } from '../category-pop-over/category-pop-over';
+import moment from 'moment';
+import { LogProvider } from '../../providers/log/log';
 
  
 @Component({
@@ -30,7 +32,8 @@ export class CategoriesPage {
     public newCategoryProvider: NewCategoryProvider,
     public itemProvider: ItemProvider,
     public storeProvider: StoreProvider, public menu: MenuController, public events:Events,
-    public userProvider:UserProvider, public categoryProvider: CategoryProvider, public popoverCtrl: PopoverController) {
+    public userProvider:UserProvider, public categoryProvider: CategoryProvider, public popoverCtrl: PopoverController,
+    public logProvider:LogProvider) {
       this.events.subscribe('badges', (allbadges)=>{
         this.allBadges = allbadges;
       });
@@ -56,6 +59,15 @@ export class CategoriesPage {
           cat.itemActiveCount = activeItems.length;
           if (cat.itemCount == 0) {
             storeProvider.removeCategory(cat);
+            this.logProvider.addError({
+              newStore:this.storeProvider.getCurrent(),
+              categoryRemoved:cat,
+              storeId:this.storeProvider.getCurrent().id,
+              userMail:this.userProvider.getCurrentUser().email,
+              timeStamp:new Date(),
+              page:'categories constructor',
+              time:moment().format('YYYY-MM-DD HH:mm'),
+            });
             this.categoryStore = storeProvider.getCategories();
           }
         });
@@ -84,6 +96,15 @@ export class CategoriesPage {
           handler: () => {
             // remove category
             this.storeProvider.removeCategory(category).then(() => {
+              this.logProvider.addError({
+                newStore:this.storeProvider.getCurrent(),
+                categoryRemoved:category,
+                storeId:this.storeProvider.getCurrent().id,
+                userMail:this.userProvider.getCurrentUser().email,
+                timeStamp:new Date(),
+                page:'categories eliminar',
+                time:moment().format('YYYY-MM-DD HH:mm'),
+              });
               this.itemProvider.removeByCategory(category.categoryId, category.storeId);
               this.categoryProvider.getCategoryById(category.categoryId).then(cat =>{
                 let cate: any = cat;
@@ -97,7 +118,6 @@ export class CategoriesPage {
           text: 'Cancelar',
           role: 'cancel',
           handler: () => {
-            console.log('Cancel clicked');
           }
         }
       ]

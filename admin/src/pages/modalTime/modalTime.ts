@@ -37,7 +37,7 @@ export class ModalTimePage extends ModalPage {
     this.type = this.navParams.get("type");
     if (!this.restaurant.daysSchedule || this.restaurant.daysSchedule.length != 7) {
       if (this.restaurant.daysSchedule && this.restaurant.daysSchedule.length != 7) {
-        this.errorSwal("Hubo un error en los dias de la semana, se han generado nuevamente. por favor vuelva a ingresar los horarios");
+        this.errorSwal("Hubo un error en los días de la semana, se han generado nuevamente. Por favor, vuelva a ingresar los horarios");
       }
       this.generateNewSchedule();
     }
@@ -199,7 +199,7 @@ export class ModalTimePage extends ModalPage {
       open24Hours: false,
     }
     this.restaurant.daysSchedule[3] = {
-      name: 'Miercoles',
+      name: 'Miércoles',
       open: false,
       open24Hours: false,
     }
@@ -214,7 +214,7 @@ export class ModalTimePage extends ModalPage {
       open24Hours: false,
     }
     this.restaurant.daysSchedule[6] = {
-      name: 'Sabado',
+      name: 'Sábado',
       open: false,
       open24Hours: false,
     }
@@ -223,7 +223,7 @@ export class ModalTimePage extends ModalPage {
   generateTimeArray(start, end, book) {
     let arrayToReturn = [];
     if (book) {
-      arrayToReturn.push("(Dejar Vacio)")
+      arrayToReturn.push("(Dejar Vacío)")
     }
     let now = moment(moment(), 'YYYY-MM-DD').format('YYYY-MM-DD');
     let momentEnd = moment(now + " " + end, 'YYYY-MM-DD HH:mm');

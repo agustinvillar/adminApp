@@ -15,7 +15,7 @@
         <ion-icon name="md-checkmark"></ion-icon>
       </button>
     </ion-buttons>
-    <ion-title>{{ isEditing ? 'Detalle de Plato' : 'Agregar Plato'}}</ion-title>
+    <ion-title>{{ isEditing ? 'Detalle de plato' : 'Agregar plato'}}</ion-title>
   </ion-navbar>
 
 </ion-header>
@@ -39,7 +39,7 @@
         <form [formGroup]="itemForm">
           <ion-list class="list-no-border list-form">
             <ion-item *ngIf="!isEditing && !isFromCategoryCreated">
-              <ion-label>Categoría de Plato</ion-label>
+              <ion-label>Categoría de plato</ion-label>
               <!-- <ion-select formControlName="category" [(ngModel)]="item.category" multiple="false" okText="Ok"
                 cancelText="Cancelar">
                 <ion-option *ngFor="let cat of totalCategories" [value]="cat.name">
@@ -64,7 +64,7 @@
               <ion-label *ngIf="!item.isActive" color="medium">Inactivo</ion-label>
             </ion-item>
             <ion-item>
-              <ion-input type="text" formControlName="name" [(ngModel)]="item.name" placeholder="Nombre para Mostrar">
+              <ion-input type="text" formControlName="name" [(ngModel)]="item.name" placeholder="Nombre para mostrar">
               </ion-input>
             </ion-item>
             <ion-item>
@@ -75,7 +75,7 @@
               <ion-input type="text" formControlName="price" [(ngModel)]="item.price" placeholder="Precio"></ion-input>
             </ion-item>
             <ion-item *ngIf="store.softIntegrated && store.softName && store.softName != none && store.softId">
-              <ion-input type="text" formControlName="softId" [(ngModel)]="item.softId" placeholder="Identificador Externo"></ion-input>
+              <ion-input type="text" formControlName="softId" [(ngModel)]="item.softId" placeholder="Identificador externo"></ion-input>
             </ion-item>
           </ion-list>
         </form>
@@ -94,7 +94,7 @@
               <ion-row>
                 <ion-col col-5>
                   <ion-item>
-                    <ion-input type="text" [(ngModel)]="option.title" placeholder="Titulo"></ion-input>
+                    <ion-input type="text" [(ngModel)]="option.title" placeholder="Título"></ion-input>
                   </ion-item>
                 </ion-col>
                 <ion-col col-2>
@@ -111,11 +111,11 @@
             </ion-item>
             <ion-item *ngIf="option.selectMultiple">
               <ion-input type="number" [(ngModel)]="option.selectMinQty"
-                placeholder="Cantidad minima de items seleccionables"></ion-input>
+                placeholder="Cantidad mínima de ítems seleccionables"></ion-input>
             </ion-item>
             <ion-item *ngIf="option.selectMultiple">
               <ion-input type="number" [(ngModel)]="option.selectMaxQty"
-                placeholder="Cantidad máxima de items seleccionables"></ion-input>
+                placeholder="Cantidad máxima de ítems seleccionables"></ion-input>
             </ion-item>
             <ion-item>
               <ion-toggle [(ngModel)]="option.optionalSelect" ></ion-toggle>
@@ -148,7 +148,7 @@
               </ion-grid>
             </ion-item>
             <button ion-button no-margin color="primary" (click)="addSubOption(i)">
-              Agregar opcion
+              Agregar opción
             </button>
           </div>
         </ion-list>

@@ -154,9 +154,6 @@ export class SearchPage {
   async viewMovement(movement: TableOpeningFamily) {
     let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement });
     modal.onDidDismiss(data => {
-      if (data != null)
-        if (data.goToOrders == true)
-          this.viewOrder(data.order);
     });
     modal.present();
   }

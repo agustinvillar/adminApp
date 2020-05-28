@@ -28,6 +28,7 @@ export class RefundsPage {
   allBadges: any;
   hasError: boolean;
   lastUpdated: string;
+  orders:any;
 
   constructor(private paymentProvider: PaymentProvider,
     private loading: LoadingProvider, private menu: MenuController,public events:Events, public userProvider:UserProvider,
@@ -45,7 +46,7 @@ export class RefundsPage {
   }
   
   find() {
-    this.loading.present('Cargando...');
+    this.loading.present('Cargando ...');
     this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
       this.payments = payments;
       this.loading.dismiss();
@@ -67,36 +68,40 @@ export class RefundsPage {
   }
 
   showItems(paymentId, type) {
-    this.loading.present('Cargando...');
-    this.paymentProvider.getPaymentItems(paymentId, type).then(items => {
-      let html = '<table class="items-table"><tr><th>Nombre</th><th>Precio</th></tr>';
-      for (const item of items)
-        html += `<tr>
-                      <td>${item.Name}</td>
-                      <td>$${item.Price} ${item.Quantity == 1 ? '' : 'X'} ${item.Quantity == 1 ? '' : item.Quantity}</td>
-                 </tr>`
-      html += '</table>';
-      Swal({
-        html: html,
-        title: 'Detalle',
-        confirmButtonClass: 'swal-ok'
-      });
-      this.loading.dismiss();
-    }).catch(e => {
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        userId: this.store.id,
-        page: "RefundsPage",
-        function: "showItems L76",
-        module: "adminApp"
-      }
-      this.logProvider.addError(error);
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
-      this.loading.dismiss();
-    });
+    this.loading.present('Cargando ...');
+    let items = [];
+      this.paymentProvider.getPaymentItemsFirebase(paymentId).then(res => {
+        let orders:any  = res;
+        if(orders){
+          orders.orders?this.orders=orders.orders:this.orders=[];
+        }
+        this.orders.forEach(order => {
+          order.items.forEach(item => {
+            items.push(item);
+          });
+        });
+        let html = '<table class="items-table"><tr><th>Nombre</th><th>Precio</th></tr>';
+        for (const item of items)
+          html += `<tr>
+                        <td>${item.name}</td>
+                        <td>$${item.subTotal} ${item.quantity == 1 ? '' : 'X'} ${item.quantity == 1 ? '' : item.quantity}</td>
+                   </tr>`
+        html += '</table>';
+        Swal({
+          html: html,
+          title: 'Detalle',
+          confirmButtonClass: 'swal-ok'
+        });
+        this.loading.dismiss();
+      }).catch(err=>{
+        Swal({
+          type: 'error',
+          title: 'No se pudo cargar los datos del pago',
+          confirmButtonClass: 'swal-ok'
+        });
+        this.loading.dismiss();
+      })
   }
-
   openMenu() {
     this.menu.open();
   }
@@ -104,7 +109,7 @@ export class RefundsPage {
   refund(paymentId, amount, entityFirebaseId) {
     Swal({
       title: 'Devolución $' + amount,
-      html: '<p>¿Confirma devolucion?</p><div class="swalButtonContainer"><button id="btnCancelRefund" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
+      html: '<p>¿Confirma devolución?</p><div class="swalButtonContainer"><button id="btnCancelRefund" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
         '<button id="btnConfirmRefund" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Confirmar Devolución' + '</button><br></div>',
       showCancelButton: false,
       showConfirmButton: false,
@@ -116,13 +121,13 @@ export class RefundsPage {
     });
     let btnConfirm = document.getElementById("btnConfirmRefund");
     btnConfirm.addEventListener('click', () => {
-      this.loading.present('Devolucion en proceso...');
+      this.loading.present('Devolucion en proceso ...');
       Swal.close();
       this.paymentProvider.refund(paymentId).then(response => {
         this.loading.dismiss();
         this.storeProvider.updateTakeAwayStatus(entityFirebaseId, Enums.orderStatus.Cancelado);
         this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
-          Swal({ title: 'La devolucion se ha generado correctamente.', type: 'success', showConfirmButton: true });
+          Swal({ title: 'La devolución se ha generado correctamente.', type: 'success', showConfirmButton: true });
           this.payments = payments;
         }).catch(error => { throw error; });
       }).catch(e => {
@@ -137,7 +142,7 @@ export class RefundsPage {
         this.logProvider.logErrors(error);
         this.logProvider.sendErrorViaEmail(error);
         this.loading.dismiss();
-        Swal({ title: 'No se ha generado la devolucion.', type: 'warning', showConfirmButton: true });
+        Swal({ title: 'No se ha generado la devolución.', type: 'warning', showConfirmButton: true });
       });
     });
   }

@@ -22,6 +22,7 @@ export class ModalBookingPage extends ModalPage{
   store: Store;
   percent: number;
   loading: Loading;
+  canConfirm: boolean = false;
 
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
@@ -33,6 +34,13 @@ export class ModalBookingPage extends ModalPage{
     this.percent = navParams.get('percent');
     this.manualBooking = this.booking.manualBooking;
     this.store = this.storeProvider.getCurrent();
+    this.generalProvider.getServerTime().then(time=>{
+      let today = moment(time, 'YYYY-MM-DD HH:mm');
+      let bookingDate = moment(this.booking.bookingDate, 'YYYY-MM-DD HH:mm');
+      if(today.isAfter(bookingDate)){
+        this.canConfirm = true;
+      }
+    })
   }
 
   // dismiss modal
@@ -151,13 +159,13 @@ export class ModalBookingPage extends ModalPage{
       let btn2 = document.getElementById("btnGiveOptionsCancel");
       btn2.addEventListener("click", (e: Event) => {
         this.loading = this.loadingCtrl.create({
-          content: 'Cancelando reserva...',
+          content: 'Cancelando reserva ...',
         });
         this.loading.present();
         this.paymentProvider.refundBooking(booking.id).then(() => {
         this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity).then(res => {
           booking.bookingState = status;
-          this.bookingProvider.cancelBooking(booking, { reason: 'El restaurante la canceló manualmente' }).then(res => {
+          this.bookingProvider.cancelBooking(booking, { reason: 'El restaurante la canceló manualmente.' }).then(res => {
             this.loading.dismiss();
             this.viewCtrl.dismiss();
           });

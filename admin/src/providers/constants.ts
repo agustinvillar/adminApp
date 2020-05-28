@@ -6,7 +6,7 @@ export let DEFAULT_STORE_LOGO = './assets/img/Menoo_Logo-Final_color-3.png';
 export let ORDER_STATUS_DELIVERING = 'delivering';
 export let ORDER_STATUS_servido = 'servido';
 export let ORDER_STATUS_cancelado = 'cancelado';
-export let AUTH_ERROR_NO_PERMISSION = 'Sin permiso. Consulta al admin';
+export let AUTH_ERROR_NO_PERMISSION = 'Sin permiso. Consulta al administrador.';
 export let SECONDS_TO_CLOSE_NOTIFICATION = 15;
 export let MOROSE_PENALTY = 25;
 export let TAKEAWAY_CANCEL_LIMIT = 30;
@@ -17,6 +17,7 @@ export const SIXTY_MINUTES = 60;
 export const ZERO_HOURS = '00:00';
 export const TWENTY_THREE_FORTY_FIVE = '23:45';
 export const TWENTY_FOUR = '24:00';
+export const MIN_COST_PER_PERSON = 100;
 //export const API_URL = 'https://francisgerman.club/';
 export const API_URL = 'https://testing.francisgerman.club/';
 

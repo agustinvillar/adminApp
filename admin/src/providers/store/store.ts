@@ -29,6 +29,7 @@ import { ZERO_HOURS } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 import { CashConfirmation } from '../../models/cashConfirmation';
+import { User } from '../../models/user';
 
 /*
   Generated class for the StoreProvider provider.
@@ -54,6 +55,7 @@ export class StoreProvider {
     thumbnail: ''
   }
   store: Store;
+  user:User;
   public cashConfirmations:Array<CashConfirmation>;
   public cashConfirmationsSubject: BehaviorSubject<Array<CashConfirmation>> = new BehaviorSubject<Array<CashConfirmation>>([]);
 
@@ -90,8 +92,9 @@ export class StoreProvider {
     });
   }
 
-  init(storeId, isSuperUser) {
+  init(storeId, isSuperUser, user) {
     this.storeId = storeId;
+    this.user = user;
     this.afs.firestore.doc('stores/' + storeId).get().then(storeSnap => {
       if (!storeSnap.exists) {
         if (!isSuperUser) {
@@ -125,6 +128,14 @@ export class StoreProvider {
       let removeIndex = this.currentStore.photos.map(function(photo) { return photo; })
         .indexOf(photo);
       this.currentStore.photos.splice(removeIndex, 1);
+      this.logProvider.addError({
+        newStore: this.currentStore,
+        storeId:this.getCurrent().id,
+        userMail:this.user.email,
+        timeStamp:new Date(),
+        page:'storepROVIDER removePhoto',
+        time:moment().format('YYYY-MM-DD HH:mm'),
+      });
       return this.update(this.currentStore);
     })
   }
@@ -174,6 +185,15 @@ export class StoreProvider {
     let store = this.currentStore;
     categoryStore.storeId = store.id;
     store.categoryStore.push(categoryStore);
+    this.logProvider.addError({
+      newStore: store,
+      storeId:this.getCurrent().id,
+      categoryStore:categoryStore,
+      userMail:this.user.email,
+      timeStamp:new Date(),
+      page:'storepROVIDER addCategoryStore',
+      time:moment().format('YYYY-MM-DD HH:mm'),
+    });
     return this.afs.doc('stores/' + store.id).update({
       categoryStore: store.categoryStore,
     })
@@ -229,6 +249,14 @@ export class StoreProvider {
       this.currentStore.updatedAt = time;
       this.currentStore.promotions.push(promotion);
       this.currentStore.hasActivePromotions = true;
+      this.logProvider.addError({
+        newStore: this.currentStore,
+        storeId:this.getCurrent().id,
+        userMail:this.user.email,
+        timeStamp:new Date(),
+        page:'storepROVIDER updatePromotion',
+        time:moment().format('YYYY-MM-DD HH:mm'),
+      });
       return this.update(this.currentStore);
     });
   }
@@ -304,6 +332,14 @@ export class StoreProvider {
           .indexOf(promotion.id);
         this.currentStore.promotions.splice(removeIndex, 1);
         this.currentStore.hasActivePromotions = false;
+        this.logProvider.addError({
+          newStore: this.currentStore,
+          storeId:this.getCurrent().id,
+          userMail:this.user.email,
+          timeStamp:new Date(),
+          page:'storepROVIDER removePromotion',
+          time:moment().format('YYYY-MM-DD HH:mm'),
+        });
         return this.update(this.currentStore);
       }
       else {
@@ -311,6 +347,14 @@ export class StoreProvider {
         let removeIndex = this.currentStore.promotions.map(function(promotion) { return promotion.id; })
           .indexOf(promotion.id);
         this.currentStore.promotions.splice(removeIndex, 1);
+        this.logProvider.addError({
+          newStore: this.currentStore,
+          storeId:this.getCurrent().id,
+          userMail:this.user.email,
+          timeStamp:new Date(),
+          page:'storepROVIDER removePromotion',
+          time:moment().format('YYYY-MM-DD HH:mm'),
+        });
         return this.update(this.currentStore);
       }
     });
@@ -322,6 +366,14 @@ export class StoreProvider {
       this.currentStore.tables = this.currentStore.tables.filter(obj => obj.numberId !== table.numberId);
       this.currentStore.tables.push(table);
       this.currentStore.tables.sort((n1, n2) => n1.numberId - n2.numberId);
+      this.logProvider.addError({
+        newStore: this.currentStore,
+        storeId:this.getCurrent().id,
+        userMail:this.user.email,
+        timeStamp:new Date(),
+        page:'storepROVIDER updateTable',
+        time:moment().format('YYYY-MM-DD HH:mm'),
+      });
       return this.update(this.currentStore);
     });
   }
@@ -331,6 +383,14 @@ export class StoreProvider {
       this.currentStore.updatedAt = time;
       this.currentStore.promotions = this.currentStore.promotions.filter(obj => obj.id !== promotion.id);
       this.currentStore.promotions.push(promotion);
+      this.logProvider.addError({
+        newStore: this.currentStore,
+        storeId:this.getCurrent().id,
+        userMail:this.user.email,
+        timeStamp:new Date(),
+        page:'storepROVIDER updatePromotion',
+        time:moment().format('YYYY-MM-DD HH:mm'),
+      });
       return this.update(this.currentStore);
     });
   }
@@ -348,10 +408,26 @@ export class StoreProvider {
         }
         resolve(this.afs.doc('stores/' + store.id).update(store));
       });
+      this.logProvider.addError({
+        newStore:store,
+        storeId:store.id,
+        userMail:this.user.email,
+        timeStamp:new Date(),
+        page:'storeProvider',
+        time:moment().format('YYYY-MM-DD HH:mm'),
+      });
     });
   }
 
   updateExtras(store) {
+    this.logProvider.addError({
+      newStore: this.currentStore,
+      storeId:this.getCurrent().id,
+      userMail:this.user.email,
+      timeStamp:new Date(),
+      page:'storepROVIDER updateExtras',
+      time:moment().format('YYYY-MM-DD HH:mm'),
+    });
     return this.afs.doc('stores/' + store.id).update({
       extras: store.extras,
     });
@@ -362,6 +438,14 @@ export class StoreProvider {
     return new Promise<any>((resolve, reject) => {
       this.generalProvider.getServerIncremental().then(time => {
         store.updatedAt = time;
+        this.logProvider.addError({
+          newStore: this.currentStore,
+          storeId:this.getCurrent().id,
+          userMail:this.user.email,
+          timeStamp:new Date(),
+          page:'storepROVIDER updateBlacklist',
+          time:moment().format('YYYY-MM-DD HH:mm'),
+        });
         resolve(this.afs.doc('stores/' + store.id).update(store));
       });
     });
@@ -395,6 +479,15 @@ export class StoreProvider {
             return category.categoryId != cat.categoryId;
           });
           store.categoryStore.push(category);
+          this.logProvider.addError({
+            newStore:store,
+            storeId:this.getCurrent().id,
+            updateCategoryStore:store.categoryStore,
+            userMail:this.user.email,
+            timeStamp:new Date(),
+            page:'storepROVIDER updateCategory',
+            time:moment().format('YYYY-MM-DD HH:mm'),
+          });
           t.update(documentReference.ref, {
             categoryStore: store.categoryStore,
           });
@@ -413,6 +506,15 @@ export class StoreProvider {
           store.categoryStore = store.categoryStore.filter(cat => {
             return category.categoryId != cat.categoryId;
           });
+          this.logProvider.addError({
+            newStore:store,
+            storeId:this.getCurrent().id,
+            updateCategoryStore:store.categoryStore,
+            userMail:this.user.email,
+            timeStamp:new Date(),
+            page:'storepROVIDER removeCategoryStore',
+            time:moment().format('YYYY-MM-DD HH:mm'),
+          });
           t.update(documentReference.ref, {
             categoryStore: store.categoryStore,
           });
@@ -421,6 +523,14 @@ export class StoreProvider {
   }
 
   updateCategoryStoreAll(store: Store) {
+    this.logProvider.addError({
+      newStore:this.getCurrent(),
+      storeId:this.getCurrent().id,
+      userMail:this.user.email,
+      timeStamp:new Date(),
+      page:'storepROVIDER updatecategoryStoreAll',
+      time:moment().format('YYYY-MM-DD HH:mm'),
+    });
     return this.afs.doc('stores/' + store.id).update({
       categoryStore: store.categoryStore
     });
@@ -428,6 +538,14 @@ export class StoreProvider {
 
   setStoreAvailability(available: boolean) {
     this.currentStore.hasAvailability = available
+    this.logProvider.addError({
+      newStore: this.currentStore,
+      storeId:this.getCurrent().id,
+      userMail:this.user.email,
+      timeStamp:new Date(),
+      page:'storepROVIDER setStoreAvailability',
+      time:moment().format('YYYY-MM-DD HH:mm'),
+    });
     return this.afs.doc('stores/' + this.currentStore.id).update(this.currentStore);
   }
 
@@ -571,7 +689,7 @@ export class StoreProvider {
             intervalTom = intervalTom.day;
           }
           if (this.checkIfItFits(intervalToCheck, dateOnly, date, dateEnd, store, guestQuantity, dayOFweek, amountOfIntervals)) {
-            if (this.commonCodeProvider.checkIfIneedToAddOneDay(dateOnly, hourStart, hourEnd)) {
+            if (this.commonCodeProvider.checkIfIneedToAddOneDay(hourStart,hourEnd)) {
               if (intervalTom && interval[interval.length - 1].hour == TWENTY_THREE_FORTY_FIVE && intervalTom[0].hour == ZERO_HOURS) {
                 res2 = this.searchInIntervals(intervalTom, tomorroDateOnly, ZERO_HOURS, hourEnd, store, guestQuantity, dayOFweek)
                 hourEnd = TWENTY_FOUR;

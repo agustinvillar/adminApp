@@ -41,7 +41,7 @@ export class PendingTablesPage {
     });
     this.store = this.storeProvider.getCurrent();
     this.loading = this.loadingCtrl.create({
-      content: 'cargando mesas...',
+      content: 'Cargando mesas ...',
     });
     this.loading.present();
     this.filterTheCorrectPendings();

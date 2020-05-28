@@ -381,7 +381,7 @@ export class TableMovementsProvider {
 
   addPendingTable(tf: TableOpeningFamily) {
     return firebase.firestore().doc('pendingTables/' + this.storeId).collection('pending').add({
-      family: tf,
+      family: this.getFamilyById(tf.id),
       pending: true
     })
   }

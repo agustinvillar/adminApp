@@ -21,9 +21,9 @@
 <ion-content padding>
 
   <div class="pull-left" text-left>
-    <p>Apertura de Mesa</p>
+    <p>Apertura de mesa</p>
     <!--             <p >Cantidad de Personas</p> -->
-    <p>Tiempo en Mesa</p>
+    <p>Tiempo en mesa</p>
 
     <p>Mozo</p>
   </div>
@@ -41,13 +41,13 @@
   <h5 style="font-size: 1.1em; color: primary;">Pedidos</h5>
   <ion-list>
     <div *ngFor="let tableOpening of tableOpeningFamily.tableOpenings; let i = index">
-      <div *ngIf="tableOpening.orders.length>0 && ((!tableOpening.paymentId) || (tableOpening.confirmationCash && !tableOpening.cashPaymentConfirmed))">
+      <div *ngIf="!fromPending || tableOpening.orders.length>0 && ((!tableOpening.paymentId) || (tableOpening.confirmationCash && !tableOpening.cashPaymentConfirmed))">
         <ion-item>
           <ion-checkbox *ngIf="fromPending" [(ngModel)]="tableOpening.morose"></ion-checkbox>
           <ion-label style="color: primary;">{{tableOpening.userName}}:</ion-label>
         </ion-item>
         <div *ngFor="let order of tableOpening.orders">
-          <ion-item (click)="goToOrders(order)">
+          <ion-item>
             <div>
               <span class="pull-left" *ngIf="order.items.length > 0"><span ion-text
                   color="primary">{{ order.items[0].name }} </span>x {{ order.items[0].quantity }} unidades
@@ -93,7 +93,7 @@
         </div>
         <div *ngIf="tableOpening.propina">
           <ion-item>
-            <h5 class="pull-left"><strong>Propina</strong></h5>
+            <h5 class="pull-left"><strong>Servicio</strong></h5>
             <span class="pull-right"><strong>${{ tableOpening.propina}}</strong></span>
           </ion-item>
         </div>
@@ -112,7 +112,7 @@
       <span class="pull-right"><strong>${{ tableOpeningFamily.totalToPay}}</strong></span>
     </ion-item>
   </ion-list>
-  <button *ngIf="fromPending" ion-button block outline color="primary" (click)="confirmDebt()">Marcar Morosa</button>
+  <button *ngIf="fromPending" ion-button block outline color="primary" (click)="confirmDebt()">Marcar como morosa</button>
   <button *ngIf="fromPending" ion-button block outline color="primary" (click)="confirmOk()">Confirmar
     regularidad</button>
 

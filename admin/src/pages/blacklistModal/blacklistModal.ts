@@ -8,6 +8,8 @@ import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms'
 import { Events } from 'ionic-angular';
 import { BlacklistedCustomer } from '../../models/blacklistedCustomer';
 import { ModalPage } from '../abstracts/modal';
+import { LogProvider } from '../../providers/log/log';
+import moment from 'moment';
 
 @Component({
   selector: 'blacklist-modal',
@@ -23,7 +25,7 @@ export class BlacklistModal extends ModalPage {
   constructor(
     public viewCtrl: ViewController, public storeProvider: StoreProvider,
     public userProvider: UserProvider, public formBuilder: FormBuilder, public events: Events,
-    public loadingCtrl: LoadingController
+    public loadingCtrl: LoadingController, public logProvider:LogProvider
   ) {
     super(viewCtrl, events)
     this.store = this.storeProvider.getCurrent();
@@ -122,6 +124,14 @@ export class BlacklistModal extends ModalPage {
         email: this.newEmail
       });
       await this.storeProvider.updateBlacklist(blacklist);
+      this.logProvider.addError({
+        newStore:this.store,
+        storeId:this.store.id,
+        userMail:this.userProvider.getCurrentUser().email,
+        timeStamp:new Date(),
+        page:'blackListModal 132',
+        time:moment().format('YYYY-MM-DD HH:mm'),
+      });
     } catch (error) {
       throw (error);
     }
@@ -131,7 +141,7 @@ export class BlacklistModal extends ModalPage {
     Swal({
       type: 'info',
       title: 'Alerta',
-      html: '¿Seguro que quiere quitar al cliente de la lista?' +
+      html: '¿Seguro que quieres quitar al cliente de la lista?' +
         '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
         '<br><div class="swalButtonContainer"><button id="btnCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Cancelar' + '</button>',
       showCancelButton: false,
@@ -170,6 +180,14 @@ export class BlacklistModal extends ModalPage {
         return blacklistCustomer.phone !== phone;
       });
       await this.storeProvider.updateBlacklist(blacklist);
+      this.logProvider.addError({
+        newStore:this.store,
+        storeId:this.store.id,
+        userMail:this.userProvider.getCurrentUser().email,
+        timeStamp:new Date(),
+        page:'blackListModal 188',
+        time:moment().format('YYYY-MM-DD HH:mm'),
+      });
       this.hideLoader();
     } catch (error) {
       this.displayErrorMsg(error);

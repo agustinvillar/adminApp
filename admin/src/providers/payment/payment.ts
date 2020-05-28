@@ -13,6 +13,11 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import firebase from 'firebase';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { PaymentOrderType } from '../../app/enums';
+import { User } from '../../models/user';
+import { TableOpening } from '../../models/tableOpening';
+import { PaymentForEmail } from '../API/model/PaymentForEmail';
+import moment from 'moment';
+import * as Enums from '../../app/enums';
 
 @Injectable()
 export class PaymentProvider {
@@ -106,6 +111,26 @@ export class PaymentProvider {
     });
   }
 
+
+  getPaymentItemsFirebase(paymentId) {
+    let payment;
+    const db = firebase.firestore();
+    const collection = db.collection('payments');
+    const query = collection.where('paymentId', '==', paymentId);
+    return new Promise((resolve, reject) => {
+      return query.get().then(snapshot => {
+          snapshot.forEach(doc => {
+            payment = doc.data();
+            payment.id = doc.id;
+          })
+          !payment?reject():
+          payment && payment.type == Enums.PaymentType.TABLE_OPENING ? resolve(payment.tableOpening) : resolve(payment.taOpening);
+      }).catch(err => {
+        return reject(err);
+      })
+    })
+  }
+
   confirmPayWithCash(tableopeningId) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/ConfirmCashPayment';
@@ -139,6 +164,50 @@ export class PaymentProvider {
             tableOpenings: tableFamily.tableOpenings
           });
         });
+    });
+  }
+
+  add(user: User, tableOpening: TableOpening, rut: string, debt: number, paymentId: number) {
+    this.generalProvider.getServerTime().then(time => {
+      let now = moment(time, 'YYYY-MM-DD HH:mm');
+      let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+      let topening = JSON.parse(JSON.stringify(tableOpening));
+
+      this.getPaymentInfo(paymentId).then(pay => {
+        let payment: any = {
+          userId: tableOpening.userId,
+          user: user,
+          tableOpening: topening,
+          mailSended: false,
+          status: "Confirmed",
+          totalToPay: tableOpening.totalToPay,
+          paymentDate: createdAt,
+          rut: rut,
+          type: "tableOpening",
+          payMethod: pay.CardBrand,
+          paymentType: pay.PaymentMethod,
+          paymentId: paymentId,
+        };
+        if (pay.Card) {
+          payment.expirationMonth = pay.Card.ExpirationMonth
+          payment.expirationYear = pay.Card.ExpirationYear
+          payment.firstSixDigits = pay.Card.FirstSixDigits
+          payment.lastFourDigits = pay.Card.LastFourDigits
+        }
+        this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
+      }).catch(e => {
+      });
+    });
+  }
+
+  getPaymentInfo(paymentId: number) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Payments/GetPaymentInfoForEmail';
+      const options = {
+        params: new HttpParams().append('paymentId', paymentId + ''),
+        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token)
+      }
+      return this.http.get<PaymentForEmail>(url, options).toPromise();
     });
   }
 

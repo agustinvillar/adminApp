@@ -47,7 +47,7 @@ export class ItemDetailPage {
   onlyLetters: RegExp = /[a-zA-Z]+/;
   onlyNumbers: RegExp = /^[0-9]+$/;
 
-  myCategoriesTitle = 'Mis Categorías';
+  myCategoriesTitle = 'Mis categorías';
   menooCategoriesTitle = 'Categorías Menoo';
   subjectSubscription: Subscription;
 
@@ -249,7 +249,7 @@ export class ItemDetailPage {
       }
       this.item.options.forEach((opt, i, array) => {
         if (!opt.title) {
-          throw `Debe ingresar un titulo para la opción`;
+          throw `Debe ingresar un título para la opción`;
         }
         opt.options.forEach((op, j, array) => {
           if (!op.name && !op.price) {
@@ -306,7 +306,7 @@ export class ItemDetailPage {
 
   submit() {
     this.loading = this.loadingCtrl.create({
-      content: 'guardando cambios...',
+      content: 'guardando cambios ...',
     });
     this.loading.present();
     try {
@@ -521,8 +521,17 @@ export class ItemDetailPage {
         category.itemCount = items.length;
         category.itemActiveCount = activeItems.length;
         this.storeProvider.updateCategoryStore(store.id, category);
+        this.logProvider.addError({
+          newStore:store,
+          storeId:store.id,
+          updatesCategoryStore:store.categoryStore,
+          userMail:this.userProvider.getCurrentUser().email,
+          timeStamp:new Date(),
+          page:'item-detail',
+          time:moment().format('YYYY-MM-DD HH:mm'),
+        });
       });
-    })
+    });
   }
 
   ngOnDestroy() {

@@ -132,7 +132,7 @@ export class ModalmanualbookingPage extends ModalPage {
 
   openCalendar() {
     let loading = this.loadingCtrl.create({
-      content: 'Cargando...'
+      content: 'Cargando ...'
     });
     loading.present();
 
@@ -254,6 +254,7 @@ export class ModalmanualbookingPage extends ModalPage {
   }
 
   getHoursFromDataBase() {
+    this.bookingListFlag = true;
     this.bookingHours = [];
     if (this.selectedDate) {
       this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {
@@ -315,7 +316,7 @@ export class ModalmanualbookingPage extends ModalPage {
     if (this.selectedDate == null) {
       let alert = this.alertCtrl.create({
         title: 'Día',
-        message: 'Elija un día por favor',
+        message: 'Selecciona un día por favor',
         buttons: ['OK']
       });
       return alert.present();
@@ -323,7 +324,7 @@ export class ModalmanualbookingPage extends ModalPage {
     if (this.selectedHour == null || this.selectedHour == '') {
       let alert = this.alertCtrl.create({
         title: 'Hora',
-        message: 'Elija un horario por favor',
+        message: 'Selecciona un horario por favor',
         buttons: ['OK']
       });
       return alert.present();
@@ -383,7 +384,7 @@ export class ModalmanualbookingPage extends ModalPage {
 
   createBooking(date, guestQuantity, store) {
     let loading = this.loadingCtrl.create({
-      content: 'Creando reserva...'
+      content: 'Creando reserva ...'
     });
     loading.present();
     this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
@@ -412,7 +413,7 @@ export class ModalmanualbookingPage extends ModalPage {
       loading.dismiss();
       Swal({
         type: 'error',
-        title: 'La hora no esta disponible para esa cantidad de personas',
+        title: 'La hora no está disponible para esa cantidad de personas',
         showConfirmButton: false,
         timer: 1200
       });
@@ -435,7 +436,7 @@ export class ModalmanualbookingPage extends ModalPage {
 
   recalculateAvailableBookings() {
     let loading = this.loadingCtrl.create({
-      content: 'Cargando Horarios...'
+      content: 'Cargando Horarios ...'
     });
     this.getHoursFromDataBase();
     loading.present();

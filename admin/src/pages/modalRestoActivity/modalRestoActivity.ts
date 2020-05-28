@@ -19,6 +19,8 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { Order } from '../../models/order';
 import { AngularFirestore } from 'angularfire2/firestore';
+import { OrderProvider } from '../../providers/order/order';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 @Component({
   selector: 'page-modalRestoActivity',
@@ -42,11 +44,12 @@ export class ModalRestoActivityPage extends ModalPage {
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider,
-    public settingsProvider: SettingProvider, public events: Events, 
-    public tableMovementsProvider: TableMovementsProvider, 
-    public paymentProvider: PaymentProvider, public commonCodeProvider:CommonCodeProvider,public afs: AngularFirestore,) {
+    public settingsProvider: SettingProvider, public events: Events,
+    public tableMovementsProvider: TableMovementsProvider,
+    public paymentProvider: PaymentProvider, public commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore,
+    public orderProvider: OrderProvider, public loadingProvider: LoadingProvider) {
     super(viewCtrl, events)
-
+    this.loadingProvider.present("cargando...");
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
@@ -59,6 +62,11 @@ export class ModalRestoActivityPage extends ModalPage {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
     });
+    this.orderProvider.getOrdersByFamily(this.tableOpeningFamily).then(res => {
+      let orders: any = res;
+      this.sortOrdersIntoFamily(orders);
+      this.loadingProvider.dismiss();
+    })
 
     // Sets the Time in Table with how many hours passed since it opened
     var rightNow = moment(moment(), 'YYYY-MM-DD HH:mm');
@@ -80,17 +88,20 @@ export class ModalRestoActivityPage extends ModalPage {
   dismiss() {
     this.viewCtrl.dismiss();
   }
-  goToOrders(order) {
-    let data = { 'goToOrders': true, 'order': order };
 
-    this.viewCtrl.dismiss(data);
+  sortOrdersIntoFamily(orders) {
+    for (let to of this.tableOpeningFamily.tableOpenings) {
+      to.orders = orders.filter(o => {
+        return o.tableOpeningId == to.id;
+      });
+    }
   }
 
   confirmDebt() {
     Swal({
       type: 'info',
-      title: 'Desea confirmar la mesa como morosa?',
-      html: 'Si Prosigue se le generara una deuda al usuario.' +
+      title: '¿Desea confirmar la mesa como morosa?',
+      html: 'Al confirmar morosidad se le generará una deuda al cliente.' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Confirmar' + '</button><br></div>',
       showCancelButton: false,
@@ -114,23 +125,22 @@ export class ModalRestoActivityPage extends ModalPage {
             };
             this.debts.push(morose);
           } else if (!mov.paymentId && ((!mov.paymentId) || (mov.confirmationCash && !mov.cashPaymentConfirmed))) {
-            this.commonCodeProvider.calculateTotalToPay(mov);
             cash.push(mov);
           }
         }
       }
       if (evaluate) {
         this.tableOpeningFamily.pending = false;
-        if(cash.length>0){
-          this.payWithCashArray(cash).then(()=>{
-            this.tableMovementsProvider.resolvePending(this.pending.id).then(res=>{
+        if (cash.length > 0) {
+          this.payWithCashArray(cash).then(() => {
+            this.tableMovementsProvider.resolvePending(this.pending.id).then(res => {
               for (let mor of this.debts) {
                 this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
               }
             })
           });
-        }else{
-          this.tableMovementsProvider.resolvePending(this.pending.id).then(res=>{
+        } else {
+          this.tableMovementsProvider.resolvePending(this.pending.id).then(res => {
             for (let mor of this.debts) {
               this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
             }
@@ -151,7 +161,7 @@ export class ModalRestoActivityPage extends ModalPage {
       Swal.close();
     });
   }
-  
+
 
   calculateTotalToPay(overCharge, mov: TableOpening) {
     let ret = 0;
@@ -168,8 +178,8 @@ export class ModalRestoActivityPage extends ModalPage {
   confirmOk() {
     Swal({
       type: 'info',
-      title: 'Desea confirmar regularidad?',
-      html: 'Si Prosigue no se generara deuda y la mesa sera marcada como regular.' +
+      title: '¿Desea confirmar regularidad?',
+      html: 'Si confirma regularidad no se generará deuda y la mesa será marcada como regular.' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Confirmar' + '</button><br></div>',
       showCancelButton: false,
@@ -180,19 +190,18 @@ export class ModalRestoActivityPage extends ModalPage {
       Swal.close();
       this.tableOpeningFamily.pending = false;
       let cash = [];
-      
+
       for (let to of this.tableOpeningFamily.tableOpenings) {
         if (((!to.paymentId) || (to.confirmationCash && !to.cashPaymentConfirmed))) {
-          this.commonCodeProvider.calculateTotalToPay(to);
           cash.push(to);
         }
       }
-      if(cash.length>0){
-        this.payWithCashArray(cash).then(()=>{
+      if (cash.length > 0) {
+        this.payWithCashArray(cash).then(() => {
           this.tableMovementsProvider.resolvePending(this.pending.id);
           this.dismiss();
         })
-      }else{
+      } else {
         this.tableMovementsProvider.resolvePending(this.pending.id);
         this.dismiss();
       }
@@ -206,7 +215,11 @@ export class ModalRestoActivityPage extends ModalPage {
   payWithCash(to: TableOpening) {
     return this.paymentProvider.payWithCash(to.userName, to.totalToPay, this.store.id, PaymentOrderType.TABLE_OPENING, to.id)
       .then(paymentId => {
-        return this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
+        this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
+        this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
+          let customer: any = cus;
+          this.paymentProvider.add(customer, to, "", null, Number(paymentId));
+        });
       })
   }
 
