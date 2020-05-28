@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController, ToastController } from 'ionic-angular';
+import {  NavParams, ViewController, Events } from 'ionic-angular';
 import { FormGroup, FormBuilder, FormControl, Validators } from '@angular/forms';
 import { StoreProvider } from '../../providers/store/store';
 import { RestoCloseReasons } from '../../models/restoCloseReasons';
 import moment from 'moment';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2'
+import { ModalPage } from '../abstracts/modal';
 
 /**
  * Generated class for the ModalreasonsPage page.
@@ -18,7 +19,7 @@ import Swal from 'sweetalert2'
   selector: 'page-modalreasons',
   templateUrl: 'modalreasons.html',
 })
-export class ModalreasonsPage {
+export class ModalreasonsPage extends ModalPage{
   reasonsForm: FormGroup;
   reasons: RestoCloseReasons;
   closeReasons: string;
@@ -27,7 +28,8 @@ export class ModalreasonsPage {
   source:string;
 
   constructor(public navParams: NavParams, public formBuilder: FormBuilder, public viewCtrl: ViewController,
-    public storeProvider: StoreProvider) {
+    public storeProvider: StoreProvider, public events:Events) {
+      super(viewCtrl, events)
     this.source = this.navParams.get("source");
     this.reasonsForm = formBuilder.group({
       closeReasons: new FormControl('', Validators.compose([Validators.required])),
@@ -44,7 +46,7 @@ export class ModalreasonsPage {
     else if(!controls.closeReasons.valid)
       throw 'Ingrese un motivo';
     else if(!controls.reasonDescription.valid)
-      throw 'Ingrese una descripcion del motivo';
+      throw 'Ingrese una descripción del motivo';
   }
 
   dismissModal(reasons){

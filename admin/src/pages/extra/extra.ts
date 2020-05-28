@@ -8,6 +8,8 @@ import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import * as Enums from '../../app/enums';
+import { LogProvider } from '../../providers/log/log';
+import moment from 'moment';
 
  
 @Component({
@@ -31,7 +33,7 @@ export class ExtraPage {
 
   constructor(public extraProvider: ExtraProvider,
     public storeProvider: StoreProvider,
-    public menu: MenuController, public events: Events, public userProvider:UserProvider) {
+    public menu: MenuController, public events: Events, public userProvider:UserProvider, public logProvider:LogProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -116,6 +118,14 @@ export class ExtraPage {
       this.restaurant.extras = [...this.storeExtras, ...this.customExtras];
       this.storeProvider.updateExtras(this.restaurant).then(() => {
         this.createAlertSucess();
+      });
+      this.logProvider.addError({
+        newStore:this.restaurant,
+        storeId:this.restaurant.id,
+        userMail:this.userProvider.getCurrentUser().email,
+        timeStamp:new Date(),
+        page:'extras.ts',
+        time:moment().format('YYYY-MM-DD HH:mm'),
       });
       this.updateExtrasPage();
     } catch (error) {

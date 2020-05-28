@@ -4,6 +4,9 @@ import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { PopoverController, ViewController } from 'ionic-angular';
+import { LogProvider } from '../../providers/log/log';
+import { UserProvider } from '../../providers/user/user';
+import moment from 'moment';
 @Component({
   selector: 'app-multi-file-upload',
   templateUrl: 'multi-file-upload.html'
@@ -15,7 +18,8 @@ export class MultiFileUploadComponent {
   public store: Store;
   public counter: number = 0;
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
-  constructor(private storeProvider: StoreProvider, public popoverCtrl: PopoverController, public viewCtrl: ViewController) { 
+  constructor(private storeProvider: StoreProvider, public popoverCtrl: PopoverController, 
+    public viewCtrl: ViewController, public logProvider:LogProvider, public userProvider:UserProvider) { 
     this.store = storeProvider.getCurrent()
     this.photoArray = [];
     if (!this.store.photos) { this.store.photos = []; }
@@ -85,6 +89,14 @@ export class MultiFileUploadComponent {
             checked: false,
           })
           this.storeProvider.updatePhotos(this.store)
+          this.logProvider.addError({
+            newStore:this.store,
+            storeId:this.store.id,
+            userMail:this.userProvider.getCurrentUser().email,
+            timeStamp:new Date(),
+            page:'multi-file-upload',
+            time:moment().format('YYYY-MM-DD HH:mm'),
+          });
         })
         Swal({
           title:'Subida con exito!',

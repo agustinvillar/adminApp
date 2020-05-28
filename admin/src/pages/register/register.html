@@ -38,13 +38,13 @@
     <ion-list class="list-form list-no-border" [formGroup]="registerForm">
 
       <ion-item>
-        <ion-label *ngIf="!userType && !userToEdit" stacked>Nombre de Restaurante</ion-label>
+        <ion-label *ngIf="!userType && !userToEdit" stacked>Nombre de restaurante</ion-label>
         <ion-label *ngIf="userType || userToEdit" stacked>Nombre</ion-label>
         <ion-input type="text" formControlName="name"></ion-input>
       </ion-item>
       <ion-label class="msgError" *ngIf="!isControlOk('name', 'required') && wasTouched('name')">Nombre es requerido</ion-label>
-      <ion-label class="msgError" *ngIf="!isControlOk('name', 'minlength') && wasTouched('name')">Minimo 5 letras</ion-label>
-      <ion-label class="msgError" *ngIf="!isControlOk('name', 'maxlength') && wasTouched('name')">Maximo 50 letras</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('name', 'minlength') && wasTouched('name')">Mínimo 5 letras</ion-label>
+      <ion-label class="msgError" *ngIf="!isControlOk('name', 'maxlength') && wasTouched('name')">Máximo 50 letras</ion-label>
       <ion-label class="msgError" *ngIf="!isControlOk('name', 'pattern') && wasTouched('name')">Ingrese un nombre válido</ion-label>
 
       <ion-item *ngIf="!userToEdit">

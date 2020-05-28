@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, LoadingController, ModalController, ViewController, AlertController } from 'ionic-angular';
+import { NavController, NavParams, LoadingController, ModalController, ViewController, AlertController, Events } from 'ionic-angular';
 import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
 import { CalendarModal, CalendarModalOptions, DayConfig, CalendarResult } from "ion2-calendar";
@@ -10,6 +10,7 @@ import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms'
 import { GeneralProvider } from '../../providers/API/general/general';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { SettingProvider } from '../../providers/setting/setting';
+import { ModalPage } from '../abstracts/modal';
 import { ZERO_HOURS } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
@@ -25,7 +26,7 @@ import { INTERVAL_MINUTES } from './../../providers/constants';
   selector: 'page-modalmanualbooking',
   templateUrl: 'modalmanualbooking.html',
 })
-export class ModalmanualbookingPage {
+export class ModalmanualbookingPage extends ModalPage {
 
   bookingHours: any;
   tableNumber: any;
@@ -62,7 +63,8 @@ export class ModalmanualbookingPage {
     public storeProvider: StoreProvider, public viewCtrl: ViewController,
     public formBuilder: FormBuilder, private generalProvider: GeneralProvider,
     public alertCtrl: AlertController, private commonCodeProvider: CommonCodeProvider,
-    public settingsProvider: SettingProvider) {
+    public settingsProvider: SettingProvider, public events: Events) {
+    super(viewCtrl, events)
 
     this.store = storeProvider.getCurrent();
     let now = moment(moment(), 'YYYY-MM-DD HH:mm');
@@ -130,7 +132,7 @@ export class ModalmanualbookingPage {
 
   openCalendar() {
     let loading = this.loadingCtrl.create({
-      content: 'Cargando...'
+      content: 'Cargando ...'
     });
     loading.present();
 
@@ -252,6 +254,7 @@ export class ModalmanualbookingPage {
   }
 
   getHoursFromDataBase() {
+    this.bookingListFlag = true;
     this.bookingHours = [];
     if (this.selectedDate) {
       this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {
@@ -313,7 +316,7 @@ export class ModalmanualbookingPage {
     if (this.selectedDate == null) {
       let alert = this.alertCtrl.create({
         title: 'Día',
-        message: 'Elija un día por favor',
+        message: 'Selecciona un día por favor',
         buttons: ['OK']
       });
       return alert.present();
@@ -321,7 +324,7 @@ export class ModalmanualbookingPage {
     if (this.selectedHour == null || this.selectedHour == '') {
       let alert = this.alertCtrl.create({
         title: 'Hora',
-        message: 'Elija un horario por favor',
+        message: 'Selecciona un horario por favor',
         buttons: ['OK']
       });
       return alert.present();
@@ -381,7 +384,7 @@ export class ModalmanualbookingPage {
 
   createBooking(date, guestQuantity, store) {
     let loading = this.loadingCtrl.create({
-      content: 'Creando reserva...'
+      content: 'Creando reserva ...'
     });
     loading.present();
     this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
@@ -410,7 +413,7 @@ export class ModalmanualbookingPage {
       loading.dismiss();
       Swal({
         type: 'error',
-        title: 'La hora no esta disponible para esa cantidad de personas',
+        title: 'La hora no está disponible para esa cantidad de personas',
         showConfirmButton: false,
         timer: 1200
       });
@@ -433,7 +436,7 @@ export class ModalmanualbookingPage {
 
   recalculateAvailableBookings() {
     let loading = this.loadingCtrl.create({
-      content: 'Cargando Horarios...'
+      content: 'Cargando Horarios ...'
     });
     this.getHoursFromDataBase();
     loading.present();

@@ -27,7 +27,7 @@ export class TablepopoverPage {
 
   deleteTable() {
     this.loading = this.loadingCtrl.create({
-      content: 'Eliminando mesa...',
+      content: 'Eliminando mesa ...',
       duration: 2000,
     });
     this.loading.present();
