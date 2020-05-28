@@ -134,7 +134,7 @@ export class CategoryAdminPage {
     if (!supported.some(t => t == file.type.trim().toLowerCase())) {
       Swal({
         type: 'info',
-        title: 'Problema con Imagen',
+        title: 'Problema con imagen',
         html: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG' +
           '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
         showCancelButton: false,

@@ -11,7 +11,7 @@
         </ion-buttons>
        </ion-col>
        <ion-col col-5>
-        <ion-title text-left>Administración de Mozos</ion-title>
+        <ion-title text-left>Administración de usuarios</ion-title>
        </ion-col>
       </ion-row> 
     </ion-navbar>
@@ -25,8 +25,7 @@
   <br>
   <br>
   <h5 color="dark">Listado</h5>
-  <ion-label class="title" *ngIf="!this.waiters || this.waiters.length == 0">No
-    hay resultados.
+  <ion-label class="title" *ngIf="!this.waiters || this.waiters.length == 0">No hay resultados.
   </ion-label>
   <ion-segment [(ngModel)]="userTypeList">
     <ion-segment-button value="Mozo" *ngIf="restoType!='onlyTa'">

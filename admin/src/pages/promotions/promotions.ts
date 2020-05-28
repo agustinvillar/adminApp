@@ -58,7 +58,7 @@ export class PromotionsPage {
   }
   showOptions(promotion) {
     let actionSheet = this.actionSheetCtrl.create({
-      title: 'Accion',
+      title: 'Acción',
       buttons: [
         {
           text: 'Eliminar',
@@ -71,7 +71,6 @@ export class PromotionsPage {
           text: 'Cancelar',
           role: 'cancel',
           handler: () => {
-            console.log('Cancel clicked');
           }
         }
       ]
@@ -79,7 +78,6 @@ export class PromotionsPage {
     actionSheet.present();
   }
   chooseFile() {
-    console.log("sube foto1");
       document.getElementById('item-thumb').click();
     }
 }

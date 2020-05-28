@@ -284,7 +284,7 @@ export class SettingPage {
       if (!controls.maxUsQty.value)
         throw 'Ingrese un número máximo de usuarios para reserva'
       else if (controls.maxUsQty.value < 1)
-        throw 'Debe ingresar un número de personas mayor a 0 para el Número Máximo de Usuarios para Reserva'
+        throw 'Debe ingresar un número de personas mayor a 0 para el número máximo de usuarios para reserva'
     }
     // if (!controls.paymentProvider.value) {
     //   throw 'Debe especificar un procesador de Pagos'
@@ -567,7 +567,7 @@ export class SettingPage {
     this.storeProvider.update(this.restaurant).then(res => {
       this.storeProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(suc => {
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-        this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'El restuarante cambio sus horarios' }).then(finished => {
+        this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'El restuarante cambió sus horarios' }).then(finished => {
           loading.dismiss();
           this.storeProvider.setStoreEditing(this.restaurant.id, false);
           Swal({
@@ -607,10 +607,10 @@ export class SettingPage {
     if (controls.isResto.value && !controls.disableBookings.value) {
       for (let day of this.restaurant.daysSchedule) {
         if (day.open && !controls.bookingGuestQty.value && !day.bookingGuestQty && !day.disableBookings) {
-          throw "No especificó una cantidad de cubiertos para reservar para el dia " + day.name + " puede solucionarlo llenando el campo para dicho día, o especificando una cantidad generica que se usará cuando no haya cantidad especifica";
+          throw "No especificó una cantidad de cubiertos para reservar para el día " + day.name + ". Puede solucionarlo llenando el campo para dicho día, o especificando una cantidad genérica que se usará cuando no haya cantidad específica";
         }
         if (day.open && day.bookingGuestQty && day.bookingGuestQty == 0 && !day.disableBookings) {
-          throw "No puede dejar en 0 la cantidad de cubiertos para el dia " + day.name + " si no desea reservar mesas para ese día, por favor marque el boton de deshabilitar la reserva en dicho día";
+          throw "No puede dejar en 0 la cantidad de cubiertos para el día " + day.name + ". Si no desea reservar mesas para ese día, por favor marque el boton de deshabilitar la reserva en dicho día";
         }
       }
       this.commonCodeProvider.validateBookingHours(this.restaurant);

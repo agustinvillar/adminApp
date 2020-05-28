@@ -11,7 +11,7 @@
         </ion-buttons>
        </ion-col>
        <ion-col col-5>
-        <ion-title text-left>Buscar Actividad</ion-title>
+        <ion-title text-left>Historial de actividad</ion-title>
        </ion-col>
       </ion-row> 
     </ion-navbar>
@@ -23,7 +23,7 @@
       <ion-card>
 
         <ion-card-header>
-          <ion-label>Búsqueda Actividad de Mesa</ion-label>
+          <ion-label>Búsqueda de actividad en mesas</ion-label>
         </ion-card-header>
 
         <ion-card-content>
@@ -112,7 +112,7 @@
                 <span class="pull-right price" ion-text color="white" style="font-size: 1.1em;">
                   Total $ {{ movement.totalToPay }}
                 </span>
-                <div *ngIf="movement.waiterNeeded" class="ratingNew round">A la espera de Mozo</div>
+                <div *ngIf="movement.waiterNeeded" class="ratingNew round">A la espera de mozo</div>
               </div>
             </div>
 
@@ -127,7 +127,7 @@
                   Abierta {{ movement.openedAt }} &bull;
                   <div class="pull-right" text-right *ngIf="movement.waiterNeeded" class="ratingNew round"> A la
                     espera
-                    de Mozo</div>
+                    de mozo</div>
                 </span>
               </div>
 

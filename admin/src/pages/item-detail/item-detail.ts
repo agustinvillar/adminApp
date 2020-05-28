@@ -45,7 +45,7 @@ export class ItemDetailPage {
   onlyLetters: RegExp = /[a-zA-Z]+/;
   onlyNumbers: RegExp = /^[0-9]+$/;
 
-  myCategoriesTitle = 'Mis Categorías';
+  myCategoriesTitle = 'Mis categorías';
   menooCategoriesTitle = 'Categorías Menoo';
   subjectSubscription: Subscription;
 
@@ -246,7 +246,7 @@ export class ItemDetailPage {
       }
       this.item.options.forEach((opt, i, array) => {
         if (!opt.title) {
-          throw `Debe ingresar un titulo para la opción`;
+          throw `Debe ingresar un título para la opción`;
         }
         opt.options.forEach((op, j, array) => {
           if (!op.name && !op.price) {
@@ -303,7 +303,7 @@ export class ItemDetailPage {
 
   submit() {
     this.loading = this.loadingCtrl.create({
-      content: 'guardando cambios...',
+      content: 'guardando cambios ...',
     });
     this.loading.present();
     try {
@@ -335,7 +335,7 @@ export class ItemDetailPage {
           throw ('Debe esperar al menos 3 horas antes de volver a editar el precio del plato');
         }
       } else {
-        this.confirmChangesAlert('¿Está seguro de que los cambios que ingreso son correctos?');
+        this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?');
       }
     } else {
       this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {

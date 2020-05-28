@@ -188,7 +188,7 @@ export class OrderPage {
                       }).catch(error => {
                         this.revertOnSource(value, inc, userId);
                         loader.dismiss();
-                        swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolución', 'warning');
+                        swal('Error', 'No se puede cancelar, hubo un problema al procesar la devolución', 'warning');
                       });
                     }
                   });
@@ -196,7 +196,7 @@ export class OrderPage {
                 else {
                   swal({
                     title: 'Error',
-                    html: 'Solo se puede cancelar la orden de una reserva hasta ' + this.settingsProvider.getConstantBookingCancelLimit() + ' minutos antes de la misma',
+                    html: 'Solo se puede cancelar la órden de una reserva hasta ' + this.settingsProvider.getConstantBookingCancelLimit() + ' minutos antes de la misma',
                     type: 'error'
                   });
                   this.revertOnSource(value, inc, userId);
@@ -282,7 +282,7 @@ export class OrderPage {
             } else {
               swal({
                 title: 'Error',
-                html: 'El TakeAway solo puede ser cancelado antes de ' + TAKEAWAY_CANCEL_GRACE + ' minutos luego de haber sido creado, o estando anetes de ' + this.settingsProvider.getConstantTakeAwayLimit() + ' minutos de la hora de retirada ',
+                html: 'El TakeAway solo puede ser cancelado antes de ' + TAKEAWAY_CANCEL_GRACE + ' minutos luego de haber sido creado, y antes de ' + this.settingsProvider.getConstantTakeAwayLimit() + ' minutos de la hora de retiro. ',
                 type: 'error'
               });
               this.revertOnSource(value, inc, userId);

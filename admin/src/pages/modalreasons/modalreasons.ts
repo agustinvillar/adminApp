@@ -46,7 +46,7 @@ export class ModalreasonsPage extends ModalPage{
     else if(!controls.closeReasons.valid)
       throw 'Ingrese un motivo';
     else if(!controls.reasonDescription.valid)
-      throw 'Ingrese una descripcion del motivo';
+      throw 'Ingrese una descripción del motivo';
   }
 
   dismissModal(reasons){

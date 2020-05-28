@@ -100,8 +100,8 @@ export class ModalRestoActivityPage extends ModalPage {
   confirmDebt() {
     Swal({
       type: 'info',
-      title: 'Desea confirmar la mesa como morosa?',
-      html: 'Si Prosigue se le generara una deuda al usuario.' +
+      title: '¿Desea confirmar la mesa como morosa?',
+      html: 'Al confirmar morosidad se le generará una deuda al cliente.' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Confirmar' + '</button><br></div>',
       showCancelButton: false,
@@ -178,8 +178,8 @@ export class ModalRestoActivityPage extends ModalPage {
   confirmOk() {
     Swal({
       type: 'info',
-      title: 'Desea confirmar regularidad?',
-      html: 'Si Prosigue no se generara deuda y la mesa sera marcada como regular.' +
+      title: '¿Desea confirmar regularidad?',
+      html: 'Si confirma regularidad no se generará deuda y la mesa será marcada como regular.' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Confirmar' + '</button><br></div>',
       showCancelButton: false,

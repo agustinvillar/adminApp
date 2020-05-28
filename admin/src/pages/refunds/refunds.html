@@ -47,7 +47,7 @@
 
     <ion-row *ngIf="this.lastUpdated && this.lastUpdated.length >0">
       <ion-col>
-        <ion-label>Ultima actualización: {{this.lastUpdated}}
+        <ion-label>Última actualización: {{this.lastUpdated}}
           <ion-icon name="md-refresh-circle" (click)="this.find()" color="primary"
             style="margin-left: 10px;font-size: 30px;">
           </ion-icon>
@@ -91,7 +91,7 @@
           <ion-label color="primary">Cliente:</ion-label>{{payment.CustomerEmail}}
         </ion-col>
         <ion-col>
-          <ion-label color="primary">Metodo de Pago:</ion-label>{{payment.MethodName}}
+          <ion-label color="primary">Método de pago:</ion-label>{{payment.MethodName}}
         </ion-col>
         <ion-col *ngIf="payment.Method !== paymentMethod.CASH">
           <ion-label color="primary">Tarjeta:</ion-label><span
@@ -101,7 +101,7 @@
           <ion-label color="primary">Tipo:</ion-label>{{payment.TypeName}}
         </ion-col>
         <ion-col>
-          <ion-label color="primary">Status:</ion-label><span
+          <ion-label color="primary">Estado:</ion-label><span
             [ngClass]="payment.Status == paymentStatus.APPROVED  ? 'approved' : 'refunded'">{{payment.StatusName}}</span>
         </ion-col>
         <ion-col>

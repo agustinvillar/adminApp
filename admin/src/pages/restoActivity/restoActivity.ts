@@ -187,7 +187,7 @@ export class RestoActivityPage {
       Swal({
         type: 'info',
         title: 'Mover mesa',
-        html: '¿Estás seguro de cambiar el numero de mesa?' +
+        html: '¿Estás seguro de cambiar el número de mesa?' +
           '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
           '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Cancelar' + '</button>',
         showCancelButton: false,
@@ -222,7 +222,7 @@ export class RestoActivityPage {
   errorReserved(loader) {
     Swal({
       type: 'error',
-      title: 'Lo sentimos, el horario ya fue reservado o es muy próximo a otra reserva',
+      title: 'Lo sentimos, el horario ya está reservado o es muy próximo a otra reserva',
       showConfirmButton: true,
     });
   }
@@ -241,7 +241,7 @@ export class RestoActivityPage {
     this.tableMovementsProvider.sendWaiter(this.selectedMovement);
     Swal({
       type: 'info',
-      title: 'Mesa Atendida',
+      title: 'Mesa atendida',
       html: 'Mozo enviado a mesa' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
       showCancelButton: false,
@@ -293,7 +293,7 @@ export class RestoActivityPage {
 
         this.loading.dismiss();
         let toast = this.toastCtrl.create({
-          message: 'Cambios Guardados!',
+          message: 'Cambios guardados!',
           duration: 3000,
           position: 'middle'
         });
@@ -331,10 +331,10 @@ export class RestoActivityPage {
   closeTable() {
     Swal({
       type: 'warning',
-      title: 'Desea Cerrar la mesa',
-      html: 'La mesa le aparecera cerrada al usuario y no podra abonar por la app si tiene pagos pendientes. Declare si se efectuara el pago en efectivo o si la mesa fue abandonada para luego poder evaluar una irregularidad en la pestania mesas pendientes' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Mesa Abandonada' + '</button>' +
-        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Paga en efectivo/No hubo consumo' + '</button><br></div>',
+      title: '¿Desea cerrar la mesa?',
+      html: 'La mesa le aparecerá cerrada al usuario y no podrá abonar por la app si tiene pagos pendientes. Confirme si se efectuará el pago en efectivo o si la mesa fue abandonada, pudiendo luego aplicar la multa correspondiente.' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Mesa abandonada' + '</button>' +
+        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Paga en efectivo' + '</button><br></div>',
 
       showCancelButton: false,
       showConfirmButton: false,

@@ -129,13 +129,13 @@ export class PromotionsdetailPage {
     }
     else{
     if (!this.promotionForm.controls.title.valid)
-      throw 'Ingrese un titulo para la Promocion';
+      throw 'Ingrese un título para la promoción';
     else if (!this.promotionForm.controls.description.valid)
-      throw 'Ingrese una descripcion para la Promocion';
+      throw 'Ingrese una descripción para la promoción';
     else if (!this.promotionForm.controls.platforms.valid)
-      throw 'Ingrese plataformas para la Promocion';
+      throw 'Ingrese plataformas para la promoción';
     else if (!this.promotionForm.controls.discount.valid)
-      throw 'Ingrese un descuento para la Promocion';
+      throw 'Ingrese un monto de descuento para la promoción';
     }
   }
   submit() {
@@ -145,7 +145,7 @@ export class PromotionsdetailPage {
       if (this.promotion.thumbnail == 'assets/img/default-thumbnail.jpg') {
         Swal({
           type: 'info',
-          title: 'Imágen',
+          title: 'Imagen',
           html: 'Seleccione una imagen' +
             '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
           showCancelButton: false,
