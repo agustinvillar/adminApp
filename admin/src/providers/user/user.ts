@@ -83,6 +83,7 @@ export class UserProvider {
       this.authenticateInDotNet(email, password).then(token => {
         this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
           this.initProviders(authData);
+          this.currentUser = authData;
           observer.next();
         }).catch(e => {
           this.storage.remove('token');
@@ -228,7 +229,7 @@ export class UserProvider {
           this.notiProvider.init(user.storeId);
           this.notificationBadgesProvider.init(user.storeId);
           this.reportProvider.init(user.storeId);
-          this.storeProvider.init(user.storeId, user.isSuperUser);
+          this.storeProvider.init(user.storeId, user.isSuperUser, user);
           this.categoryProvider.init(user.storeId);
           this.newCategoryProvider.init(user.storeId);
           this.customCategoryProvider.init(user.storeId);
@@ -261,7 +262,7 @@ export class UserProvider {
     this.customCategoryProvider.init(storeId.id);
     this.tableProvider.init(storeId.id);
     this.tableMovementsProvider.init(storeId.id);
-    this.storeProvider.init(storeId.id, true);
+    this.storeProvider.init(storeId.id, true, this.currentUser);
   }
 
   isEmailUsed(email) {

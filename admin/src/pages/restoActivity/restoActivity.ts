@@ -458,6 +458,14 @@ export class RestoActivityPage {
         if (this.selectedTable && this.selectedTable.notification) {
           return this.generalProvider.getServerIncremental().then(incremental => {
             this.storeProvider.updateTableNotification(this.store, this.selectedMovement.tableNumberId, incremental);
+            this.logProvider.addError({
+              newStore:this.store,
+              storeId:this.store.id,
+              userMail:this.userProvider.getCurrentUser().email,
+              timeStamp:new Date(),
+              page:'restoactivity 466',
+              time:moment().format('YYYY-MM-DD HH:mm'),
+            });
           });
         }
         this.changeTableNum = this.selectedMovement.tableNumberId;
@@ -477,6 +485,14 @@ export class RestoActivityPage {
         if (this.selectedTable && this.selectedTable.notification) {
           return this.generalProvider.getServerIncremental().then(incremental => {
             this.storeProvider.updateTableNotification(this.store, this.selectedTable.numberId, incremental);
+            this.logProvider.addError({
+              newStore:this.store,
+              storeId:this.store.id,
+              userMail:this.userProvider.getCurrentUser().email,
+              timeStamp:new Date(),
+              page:'restoactivity 493',
+              time:moment().format('YYYY-MM-DD HH:mm'),
+            });
           });
         }
         this.searchingData = false;

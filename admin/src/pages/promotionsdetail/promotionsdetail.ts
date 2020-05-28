@@ -11,6 +11,7 @@ import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import * as Enums from '../../app/enums';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
+import { LogProvider } from '../../providers/log/log';
 
 
 @Component({
@@ -47,7 +48,7 @@ export class PromotionsdetailPage {
 
   constructor(public navParams: NavParams,
     public nav: NavController, public formBuilder: FormBuilder, public storeProvider: StoreProvider,
-    public modalCtrl: ModalController, public events: Events,
+    public modalCtrl: ModalController, public events: Events, public logProvider:LogProvider,
     public userProvider: UserProvider) {
       this.events.subscribe('badges', (allbadges)=>{
         this.allBadges = allbadges;
@@ -158,6 +159,14 @@ export class PromotionsdetailPage {
       }
       else {
         this.storeProvider.updatePromotion(this.promotion);
+        this.logProvider.addError({
+          newStore:this.storeProvider.getCurrent(),
+          storeId:this.storeProvider.getCurrent().id,
+          userMail:this.userProvider.getCurrentUser().email,
+          timeStamp:new Date(),
+          page:'promotionsdetail',
+          time:moment().format('YYYY-MM-DD HH:mm'),
+        });
         this.nav.pop()
         this.storeProvider.getPromotions();
       }

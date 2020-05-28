@@ -506,8 +506,17 @@ export class ItemDetailPage {
         category.itemCount = items.length;
         category.itemActiveCount = activeItems.length;
         this.storeProvider.updateCategoryStore(store.id, category);
+        this.logProvider.addError({
+          newStore:store,
+          storeId:store.id,
+          updatesCategoryStore:store.categoryStore,
+          userMail:this.userProvider.getCurrentUser().email,
+          timeStamp:new Date(),
+          page:'item-detail',
+          time:moment().format('YYYY-MM-DD HH:mm'),
+        });
       });
-    })
+    });
   }
 
   ngOnDestroy() {

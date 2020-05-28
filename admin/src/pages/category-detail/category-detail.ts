@@ -15,6 +15,8 @@ import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { Subscription } from 'rxjs';
 import { ItemPopOverPage } from '../item-pop-over/item-pop-over';
+import { LogProvider } from '../../providers/log/log';
+import moment from 'moment';
 
 @Component({
   selector: 'page-category-detail',
@@ -43,7 +45,7 @@ export class CategoryDetailPage {
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
     public itemProvider: ItemProvider,
     public storeProvider: StoreProvider, public events: Events,
-    public userProvider: UserProvider, public popoverCtrl: PopoverController) {
+    public userProvider: UserProvider, public popoverCtrl: PopoverController, public logProvider:LogProvider) {
       this.events.subscribe('badges', (allbadges)=>{
         this.allBadges = allbadges;
       });
@@ -110,6 +112,14 @@ export class CategoryDetailPage {
     this.storeProvider.setCurrent(this.store);
     this.storeProvider.updateCategoryStore(this.store.id, this.categoryStore).then(() => {
       this.nav.push(CategoriesPage);
+    });
+    this.logProvider.addError({
+      newStore:this.store,
+      storeId:this.store.id,
+      userMail:this.userProvider.getCurrentUser().email,
+      timeStamp:new Date(),
+      page:'category-detail',
+      time:moment().format('YYYY-MM-DD HH:mm'),
     });
   }
 
