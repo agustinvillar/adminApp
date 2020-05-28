@@ -285,6 +285,8 @@ export class SettingPage {
         throw 'Ingrese un número máximo de usuarios para reserva'
       else if (controls.maxUsQty.value < 1)
         throw 'Debe ingresar un número de personas mayor a 0 para el número máximo de usuarios para reserva'
+      else if (controls.bookingGuestQty.valid && controls.bookingGuestQty.value != 0 && Number(controls.bookingGuestQty.value) < controls.maxUsQty.value)
+        throw 'La cantidad máxima de personas por reserva no puede ser mayor al número de cubiertos para reservar';
     }
     // if (!controls.paymentProvider.value) {
     //   throw 'Debe especificar un procesador de Pagos'
