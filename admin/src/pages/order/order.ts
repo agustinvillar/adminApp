@@ -104,7 +104,6 @@ export class OrderPage {
       this.orders = this.orders.filter(o=>{
         return !o.closed;
       });
-      this.prepareFormat();
       if (this.orders) {
         this.segmentChanged();
       }
