@@ -4,6 +4,7 @@ import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { PopoverController, ViewController } from 'ionic-angular';
+import firebase from 'firebase';
 @Component({
   selector: 'app-multi-file-upload',
   templateUrl: 'multi-file-upload.html'
@@ -69,36 +70,28 @@ export class MultiFileUploadComponent {
   }
 
   upload(){
-    for(let i=0; i< this.uploader.queue.length; i++){
-      const toBase64 = file => new Promise((resolve, reject) =>{
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = error => reject(error);
-      });
-      if(this.uploader.queue[i].file.type == "image/jpeg" || this.uploader.queue[i].file.type == "image/png"){
-        toBase64(this.uploader.queue[i].file.rawFile).then(res =>{
-          let ph: any = res;
-          this.store.photos.push(ph)
+    this.uploader.queue.forEach(element => {
+      let storageRef = firebase.storage().ref();
+
+      if(element.file.type == "image/jpeg" || element.file.type == "image/png"){
+        let path = '/images/' + new Date().getTime() + '-' + element.file.name;
+        let iRef = storageRef.child(path);
+        iRef.put(element._file).then((snapshot) => {
+          this.store.photos.push(snapshot.downloadURL)
           this.photoArray.push({
-            photoUrl: ph,
+            photoUrl: snapshot.downloadURL,
             checked: false,
           })
           this.storeProvider.updatePhotos(this.store)
-        })
-        Swal({
-          title:'Subida con exito!',
-          type: 'success'
         });
-      }
-      else{
+      } else {
         Swal({
           title:'Eror al subir imagenes',
           titleText:'Asegurese de que el formato de la imagen es adecuado, solo se pueden subir archivos JPG o PNG',
           type: 'error'
         });
       }
-    }
+    });
     this.uploader.queue = [];
   }
 }
