@@ -41,7 +41,7 @@ export class LoginPage {
       });
     }
 
-    this.loadingProvider.present('Ingresando...');
+    this.loadingProvider.present('Ingresando ...');
 
     this.userProvider.login(this.email, this.password).subscribe(authData => {
       this.loadingProvider.dismiss();
@@ -50,7 +50,7 @@ export class LoginPage {
       Swal({
         type: 'info',
         title: 'Error',
-        html: "El correo electrónico y la contraseña que ingresaste no coiniciden con nuestros registros. Por favor,  revisa e inténtalo de nuevo." +
+        html: "El correo electrónico y la contraseña que ingresaste no coiniciden con nuestros registros. Por favor, revisa e inténtalo de nuevo." +
           '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
         showCancelButton: false,
         showConfirmButton: false,

@@ -141,7 +141,7 @@ export class BlacklistModal extends ModalPage {
     Swal({
       type: 'info',
       title: 'Alerta',
-      html: '¿Seguro que quiere quitar al cliente de la lista?' +
+      html: '¿Seguro que quieres quitar al cliente de la lista?' +
         '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
         '<br><div class="swalButtonContainer"><button id="btnCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Cancelar' + '</button>',
       showCancelButton: false,

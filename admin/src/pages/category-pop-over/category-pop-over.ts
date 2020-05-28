@@ -36,7 +36,7 @@ export class CategoryPopOverPage {
 
   deleteCategory() {
     let loader = this.loadingCtrl.create({
-      content: 'Borrando categoria...',
+      content: 'Borrando categoría ...',
     });
    loader.present();
     this.storeProvider.removeCategory(this.category).then(() => {

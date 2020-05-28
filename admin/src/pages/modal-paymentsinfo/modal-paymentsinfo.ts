@@ -43,7 +43,6 @@ export class ModalPaymentsinfoPage extends ModalPage {
       this.payments = paymentList;
       this.fereshListOfPayments();
     }).catch(ex => {
-      console.log(ex);
     })
   }
   
@@ -116,7 +115,7 @@ export class ModalPaymentsinfoPage extends ModalPage {
           dataKey: "email"
         },
         {
-          title: "Status",
+          title: "Estado",
           dataKey: "status"
         },
         {

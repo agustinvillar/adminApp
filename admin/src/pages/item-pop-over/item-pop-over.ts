@@ -31,7 +31,7 @@ export class ItemPopOverPage {
 
   deleteItem() {
     let loader = this.loadingCtrl.create({
-      content: 'Borrando item...',
+      content: 'Borrando ítem ...',
     });
     loader.present();
     this.itemProvider.remove(this.item.id);
