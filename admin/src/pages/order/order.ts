@@ -346,6 +346,7 @@ export class OrderPage {
       input: 'textarea',
       allowEnterKey: false,
       allowEscapeKey: false,
+      allowOutsideClick: false,
       inputAttributes: {
         maxLength: '100'
       },
