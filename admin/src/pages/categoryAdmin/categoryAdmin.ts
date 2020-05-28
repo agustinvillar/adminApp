@@ -14,6 +14,8 @@ import { Subscription } from 'rxjs';
 import { CategoriesAdminPage } from '../categoriesAdmin/categoriesAdmin';
 import { ToastProvider } from '../../providers/toast/toast';
 import { ItemProvider } from '../../providers/item/item';
+import { LogProvider } from '../../providers/log/log';
+import moment from 'moment';
 
 const LETTERS_OR_NUMBERS: RegExp = /^[a-zA-Z0-9 ]+$/;
 
@@ -33,7 +35,7 @@ export class CategoryAdminPage {
   constructor(public navParams: NavParams, public formBuilder: FormBuilder, public nav: NavController,
     public newCategoryProvider: NewCategoryProvider, public userProvider:UserProvider, public toastProvider: ToastProvider,
     public customCategoryProvider: CustomCategoryProvider, public menu: MenuController, public storeProvider: StoreProvider, 
-    public itemProvider: ItemProvider, public events: Events) {
+    public itemProvider: ItemProvider, public events: Events, public logProvider:LogProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -106,6 +108,15 @@ export class CategoryAdminPage {
       categoryStore.thumbnail = this.customCategory.photo;
       categoryStore.systemCategories = this.customCategory.systemCategories;
       this.updateItems(categoryStore);
+      this.logProvider.addError({
+        newStore:this.storeProvider.getCurrent(),
+        storeId:this.storeProvider.getCurrent().id,
+        updatesCategoryStore:categoryStore,
+        userMail:this.userProvider.getCurrentUser().email,
+        timeStamp:new Date(),
+        page:'categoryAdmin',
+        time:moment().format('YYYY-MM-DD HH:mm'),
+      });
       return this.storeProvider.updateCustomCategoryStore(categoryStore);
     }
   }
