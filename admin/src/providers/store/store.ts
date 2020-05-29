@@ -775,7 +775,7 @@ export class StoreProvider {
 
   checkIfBookingsAreStillValid(resto, reasons) {
     return new Promise<any>((resolve, reject) => {
-      this.bookingProvider.getAllFutureBookings(resto.id).then(res => {
+      this.bookingProvider.getAllFutureBookings(resto.id).then(async res => {
         let bookings: any = res;
         let book;
         let bookDate;
@@ -783,15 +783,11 @@ export class StoreProvider {
         if (!bookings || length == 0) {
           resolve();
         }
-        for (let i = 0; i < length; i++) {
-          book = bookings[i];
+        for (let book of bookings) {
           bookDate = moment(book.bookingDate, 'YYYY-MM-DD HH:mm');
-          this.evaluateSpecificBooking(bookDate, book, resto, reasons).then(res => {
-            if (i == length - 1) {
-              resolve();
-            }
-          });
+          await this.evaluateSpecificBooking(bookDate, book, resto, reasons);
         }
+        resolve();
       });
     });
   }
@@ -803,7 +799,7 @@ export class StoreProvider {
       let today = moment(moment(), 'YYYY-MM-DD').format('YYYY-MM-DD');
       let evaluateIsClosedDay = today == bookDateSimple && !resto.availability;
       if (!evaluateIsClosedDay) {
-        this.createBookingTransaction(date, book.guestQuantity, this.currentStore).then(res => {
+        return this.createBookingTransaction(date, book.guestQuantity, this.currentStore).then(res => {
           resolve();
         }, err => {
           resolve(this.bookingProvider.cancelBooking(book, reasons));
@@ -813,6 +809,8 @@ export class StoreProvider {
       }
     });
   }
+
+  
 
   searchInIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty, pos) {
     let startInterval;
