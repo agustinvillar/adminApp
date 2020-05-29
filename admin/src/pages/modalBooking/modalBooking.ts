@@ -169,7 +169,7 @@ export class ModalBookingPage extends ModalPage{
       this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity).then(res => {
         booking.bookingState = status;
         this.orderProvider.cancelBookingOrders(booking);
-        this.bookingProvider.cancelBooking(booking, { reason: 'El restaurante la canceló manualmente.' }).then(res => {
+        this.bookingProvider.cancelBooking(booking, { reason: 'el restaurante la canceló manualmente.' }).then(res => {
           this.loading.dismiss();
           this.viewCtrl.dismiss();
         });

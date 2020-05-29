@@ -569,7 +569,7 @@ export class SettingPage {
     this.storeProvider.update(this.restaurant).then(res => {
       this.storeProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(suc => {
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-        this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'El restuarante cambió sus horarios' }).then(finished => {
+        this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'el restuarante cambió sus horarios' }).then(finished => {
           loading.dismiss();
           this.storeProvider.setStoreEditing(this.restaurant.id, false);
           Swal({
