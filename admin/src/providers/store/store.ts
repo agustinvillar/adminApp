@@ -946,8 +946,7 @@ export class StoreProvider {
   checkDatesOfDateBooksNoAdd(storeBookingGuestQty, date, dateToCheck, qty) {
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
-        date[i].qty = date[i].qty - qty;
-        return date[i].qty >= 0;
+        return (date[i].qty - qty) >= 0;
       } else if (date[i].date > dateToCheck) {
         return true;
       }
