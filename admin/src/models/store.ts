@@ -9,6 +9,10 @@ import { Promotions } from "./promotions";
 import { BlacklistedCustomer } from "./blacklistedCustomer";
 import { DaySchedule } from "./daySchedule";
 
+export enum PAYMENT_PROVIDER {
+  NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
+}
+
 export class Store {
   id?: string;
   address: string;
@@ -17,6 +21,7 @@ export class Store {
   availability?:boolean;
   blacklist?:Array<BlacklistedCustomer>;
   bookingGuestQty?:number;
+  maxUsQty?: number;
   categoryStore?: Array<CategoryStore>;
   city?: string;
   closes?: string;
@@ -47,7 +52,6 @@ export class Store {
   lat: number;
   logoImage?:string;
   long: number;
-  maxUsQty?: number;
   moodInPlace?: string;
   name: string;
   neighborhood?: any;
@@ -73,6 +77,8 @@ export class Store {
   takeAwayBeforeClose?: number;
   takeAwayMargin?: number;
   updatedAt?: number;
+  merchantId? : string;
+  paymentProvider? : PAYMENT_PROVIDER;
 
   constructor() {
   }

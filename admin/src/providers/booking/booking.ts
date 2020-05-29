@@ -176,28 +176,6 @@ export class BookingProvider {
     return this.afs.doc<Customer>('customers/' + id).valueChanges();
   }
 
-  changeTableTransaction(date, store: Store, tableNumChange, tableNumOriginal, incremental) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          store.tables[tableNumChange - 1].isBusy = true;
-          store.tables[tableNumChange - 1].hasMovement = true;
-          store.tables[tableNumChange - 1].hasWaiter = store.tables[tableNumOriginal - 1].hasWaiter;
-          store.tables[tableNumChange - 1].mailWaiter = store.tables[tableNumOriginal - 1].mailWaiter;
-          store.tables[tableNumOriginal - 1].isBusy = false;
-          store.tables[tableNumOriginal - 1].hasMovement = false;
-          store.tables[tableNumOriginal - 1].hasWaiter = false;
-          t.update(documentReference.ref, {
-            updatedAt: incremental,
-            tables: store.tables,
-          });
-        });
-    });
-  }
-
   storeIsOpen(store) {
     let time = moment();
     this.dayOpenStatusText = false;
@@ -222,7 +200,7 @@ export class BookingProvider {
     } else if (day.secondShift) {
       storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
       storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
-      if ((this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat,day.secondOpen, day.secondCloses)) && now > storeOpen) {
+      if ((this.commonCodeProvider.checkIfIneedToAddOneDay(day.secondOpen, day.secondCloses)) && now > storeOpen) {
         storeCloses.add(1, 'day');
       }
       openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -236,7 +214,7 @@ export class BookingProvider {
     storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
     storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
     zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
-    if (this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat,day.firstOpen, day.firstCloses) && now > storeOpen) {
+    if (this.commonCodeProvider.checkIfIneedToAddOneDay(day.firstOpen, day.firstCloses) && now > storeOpen) {
       storeCloses.add(1, 'day');
     }
     openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -388,12 +366,8 @@ export class BookingProvider {
       // Now that I have set all my times. I need to write the array and check if I need to also write next days array. 
       start = startTime.format('HH:mm');
       //if my times end on the next day then I need to generate the array for next day and limit todays endtime to midnight.
-      let endUpdated = moment(endTime.format("YYYY-MM-DD HH:mm"))
-      let startUpdated = moment(startTime.format("YYYY-MM-DD HH:mm"))
-
-      let diff = startUpdated.add(1, 'day').diff(endUpdated, 'hours');
-      end = endUpdated.format('HH:mm');
-      if (diff > 24 || end == "00:00") {
+      end = endTime.format('HH:mm');
+      if ( startTime > endTime || acrossShifts && secondStartTime > endTime || end == "00:00") {
         nextDayArray = this.generateIntervalsArray("00:00", end, nextDayArray);
         end = '23:45';
       }

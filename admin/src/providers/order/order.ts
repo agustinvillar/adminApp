@@ -13,6 +13,7 @@ import { GeneralProvider } from '../API/general/general';
 import { LogProvider } from '../log/log';
 import { ErrorLog } from '../../models/errorlog';
 import { CommonCodeProvider } from '../common-code/common-code';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 /*
  Generated class for the OrderProvider provider.
@@ -26,12 +27,13 @@ export class OrderProvider {
   private storeId: string;
   private orders: Array<Order>;
   private store: Store;
+  private currentlyClosed;
   private orderSubscription: Subscription;
   public ordersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject<Array<Order>>([]);
 
   constructor(public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,
     public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider, public logProvider: LogProvider,
-    public commonCodeProvider:CommonCodeProvider) {
+    public commonCodeProvider: CommonCodeProvider) {
 
   }
 
@@ -50,14 +52,50 @@ export class OrderProvider {
     });
   }
 
+  all() {
+    return this.orderCollection.snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Order;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+
+  cancelBookingOrders(booking) {
+    let batch = firebase.firestore().batch();
+    let docRef;
+    let orders: any = [];
+    this.getOrdersForBooking(booking.id).then(res => {
+      orders = res;
+      let ordersToCancel = orders.filter(order => {
+        return order.bookingId == booking.id
+      });
+      if (ordersToCancel.length > 0) {
+        for (let order of ordersToCancel) {
+          docRef = this.afs.doc<Order>('orders/' + order.id);
+          batch.update(docRef.ref, {
+            status: Enums.orderStatus.Cancelado,
+            cancelSource: Enums.cancelSource.customer
+          });
+        }
+        return batch.commit();
+      }
+    });
+  }
+
+  //GETS
   get(id: string) {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
   }
 
   getOrdersForDate(store: Store) {
-    let shift = this.getCurrentShift(store);
+    let shift = this.commonCodeProvider.getCurrentShift(store);
+    this.currentlyClosed = shift.currentlyCloses;
+    let open = shift.open.format('YYYY-MM-DD HH:mm');
+    let closes = shift.closes.format('YYYY-MM-DD HH:mm');
     return this.afs.collection<Order>('orders',
-      ref => ref.where('store.id', '==', this.storeId).where('orderDate', ">=", shift.open).where('orderDate', "<", shift.closes).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
+      ref => ref.where('store.id', '==', this.storeId).where('orderDate', ">=", open).where('orderDate', "<", closes).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as Order;
           const id = a.payload.doc.id;
@@ -66,79 +104,47 @@ export class OrderProvider {
       });
   }
 
-  updateStatus(order: Order, status: Enums.orderStatus, incremental, userId: string) {
-    return this.afs.doc<Order>('orders/' + order.id).update({
-      status: status,
-      updatedAt: incremental,
-    }).then(() => {
-      try {
-        let res = this.textByStatus(order, status);
-        this.pushProvider.sendPush(res.title, res.text, userId);
-        let estimated = '';
-        if(order.estimatedTimeTA){
-          estimated = order.estimatedTimeTA;
-        }
-        this.customerNotificationProvider.notifyCustomerOrder(userId, status, '', estimated);
-      } catch (error) {
-        if(error){
-          this.generalProvider.getServerIncremental().then(time => {
-            let errors: ErrorLog = {
-              error: error,
-              date: time,
-              userId: this.store.id,
-              page: "SearchPage",
-              function: "search L130",
-              module: "adminApp"
-            }
-            this.logProvider.addError(
-              errors
-            )
-            this.logProvider.logErrors(errors);
-            this.logProvider.sendErrorViaEmail(errors);
-          });
-        }
-      }
+  getOrdersForBooking(bookId) {
+    let order;
+    let orders = [];
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('store.id', '==', this.storeId).where('bookingId', ">=", bookId);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          order = doc.data();
+          order.id = doc.id;
+          orders.push(order);
+        });
+        resolve(orders);
+      });
     });
   }
 
-
-  updateStatusCancel(order: Order, status: Enums.orderStatus, incremental, userId: string, cancelMotive: string, cancelSource: Enums.cancelSource) {
-    return this.afs.doc<Order>('orders/' + order.id).update({
-      status: status,
-      updatedAt: incremental,
-      cancelMotive: cancelMotive,
-      cancelSource: cancelSource,
-    }).then(() => {
-      if (cancelMotive != null) {
-        try {
-          let res = this.textByStatus(order, status);
-          this.pushProvider.sendPush(res.title, res.text, userId);
-          this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
-        } catch (error) {
-          this.generalProvider.getServerIncremental().then(time => {
-            let errors: ErrorLog = {
-              error: error,
-              date: time,
-              userId: this.store.id,
-              page: "SearchPage",
-              function: "search L130",
-              module: "adminApp"
-            }
-            this.logProvider.addError(
-              errors
-            )
-            this.logProvider.logErrors(errors);
-            this.logProvider.sendErrorViaEmail(errors);
-          });
-        }
-      }
-    });
+  getFamilyOrders(family: TableOpeningFamily) {
+    for (let to of family.tableOpenings) {
+      to.orders = this.orders.filter(o => {
+        return o.tableOpeningId == to.id;
+      });
+    }
   }
 
-  updateEstimatedTime(order: Order, time: string, incremental){
-    return this.afs.doc<Order>('orders/' + order.id).update({
-      estimatedTimeTA: time,
-      updatedAt: incremental
+  getOrdersByFamily(family:TableOpeningFamily){
+    let order;
+    let orders = [];
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('store.id', '==', this.storeId).where('tableOpeningFamilyId', ">=", family.id);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          order = doc.data();
+          order.id = doc.id;
+          orders.push(order);
+        });
+        resolve(orders);
+      });
     });
   }
 
@@ -153,82 +159,15 @@ export class OrderProvider {
     return { 'bookings': 0, 'tables': 0, 'takeAway': 0 }
   }
 
-  getCurrentShift(store) {
-    let now = moment();
-    let dayPos = now.day();
-    let day = store.daysSchedule[dayPos];
-    let nowFormat = now.format('YYYY-MM-DD');
-    let nowFormatWithHour = now.format('YYYY-MM-DD HH:mm');
-    let storeOpen;
-    let storeCloses;
-    let openFormatted = moment(nowFormat + " 00:00").format('YYYY-MM-DD HH:mm');
-    let closesFormatted = moment(nowFormat + " 24:00").format('YYYY-MM-DD HH:mm');
-    let zeroHourFormatted;
-    if (day.open24Hours) {
-      return { open: openFormatted, closes: closesFormatted }
-    } else if (day.secondShift) {
-      storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
-      storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
-      if (this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat,day.secondOpen, day.secondCloses) && now > storeOpen) {
-        storeCloses.add(1, 'day');
-      }
-      openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
-      closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
-      if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
-        return { open: openFormatted, closes: closesFormatted }
-      }
-    }
-    storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
-    storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
-    zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
-    if (this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat,day.firstOpen, day.firstCloses) && now > storeOpen) {
-      storeCloses.add(1, 'day');
-    }
-    openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
-    closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
-    if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
-      return { open: openFormatted, closes: closesFormatted }
-    } else if (nowFormatWithHour > zeroHourFormatted && nowFormatWithHour < closesFormatted) {
-      return { open: zeroHourFormatted, closes: closesFormatted }
-    }
-    return { open: now.format('YYYY-MM-DD HH:mm'), closes: now.add(1, 'day').format('YYYY-MM-DD HH:mm') }
-  }
-
   getOrdersMemory() {
     return this.orders;
   }
 
-  all() {
-    return this.orderCollection.snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as Order;
-        const id = a.payload.doc.id;
-        return { id, ...data };
-      });
-    });
-  }
   ngOnDestroy() {
     this.orderSubscription.unsubscribe();
   }
 
-  getOrdersForTable(tableOpeningId: string, to: TableOpening) {
-    let order;
-    const db = firebase.firestore();
-    const collection = db.collection('orders');
-    let query = collection.where('tableOpeningId', '==', tableOpeningId);
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
-        snapshot.forEach(doc => {
-          order = doc.data();
-          order.id = doc.id;
-          to.orders.push(order);
-        });
-        resolve(to);
-      });
-    });
-  }
-
-  textByStatus(order: Order, status: Enums.orderStatus, cancelMotive?) {
+  textByStatus(order: Order, status: Enums.orderStatus, cancelMotive?: string) {
     let text;
     let qty;
     let moreItems;
@@ -268,6 +207,82 @@ export class OrderProvider {
     throw "No hay items"
   }
 
+
+  updateStatus(order: Order, status: Enums.orderStatus, incremental, userId: string) {
+    return this.afs.doc<Order>('orders/' + order.id).update({
+      status: status,
+      updatedAt: incremental,
+    }).then(() => {
+      try {
+        let res = this.textByStatus(order, status);
+        this.pushProvider.sendPush(res.title, res.text, userId);
+        let estimated = '';
+        if (order.estimatedTimeTA) {
+          estimated = order.estimatedTimeTA;
+        }
+        this.customerNotificationProvider.notifyCustomerOrder(userId, status, '', estimated);
+      } catch (error) {
+        if (error) {
+          this.generalProvider.getServerIncremental().then(time => {
+            let errors: ErrorLog = {
+              error: error,
+              date: time,
+              userId: this.store.id,
+              page: "SearchPage",
+              function: "search L130",
+              module: "adminApp"
+            }
+            this.logProvider.addError(
+              errors
+            )
+            this.logProvider.logErrors(errors);
+            this.logProvider.sendErrorViaEmail(errors);
+          });
+        }
+      }
+    });
+  }
+
+  updateStatusCancel(order: Order, status: Enums.orderStatus, incremental, userId: string, cancelMotive: string, cancelSource: Enums.cancelSource) {
+    return this.afs.doc<Order>('orders/' + order.id).update({
+      status: status,
+      updatedAt: incremental,
+      cancelMotive: cancelMotive,
+      cancelSource: cancelSource,
+    }).then(() => {
+      if (cancelMotive != null) {
+        try {
+          let res = this.textByStatus(order, status);
+          this.pushProvider.sendPush(res.title, res.text, userId);
+          this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
+        } catch (error) {
+          this.generalProvider.getServerIncremental().then(time => {
+            let errors: ErrorLog = {
+              error: error,
+              date: time,
+              userId: this.store.id,
+              page: "SearchPage",
+              function: "search L130",
+              module: "adminApp"
+            }
+            this.logProvider.addError(
+              errors
+            )
+            this.logProvider.logErrors(errors);
+            this.logProvider.sendErrorViaEmail(errors);
+          });
+        }
+      }
+    });
+  }
+
+  updateEstimatedTime(order: Order, time: string, incremental) {
+    return this.afs.doc<Order>('orders/' + order.id).update({
+      estimatedTimeTA: time,
+      updatedAt: incremental
+    });
+  }
+
   subscribeToTakeAwayChanges(storeId: string, status: string) {
     return this.afs.collection<Order>("orders",
       ref => ref.where('store.id', '==', storeId)
@@ -275,4 +290,5 @@ export class OrderProvider {
         .where('status', '==', status))
       .valueChanges();
   }
+
 }

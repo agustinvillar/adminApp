@@ -17,7 +17,7 @@
         </ion-buttons>
       </ion-col>
       <ion-col col-5>
-        <ion-title text-left>Actividad de Restaurante</ion-title>
+        <ion-title text-left>Actividad de restaurante</ion-title>
       </ion-col>
     </ion-row>
   </ion-navbar>
@@ -27,7 +27,7 @@
 <ion-content padding>
 
   <div class="square-container" *ngIf="store && tablesCollectionFamily">
-    <div *ngIf="closedDay">
+    <div>
       <div [attr.id]="i" class="square" (click)="selectTable(table)" *ngFor="let table of storeTables, let i = index">
         <!-- Table is not selected -->
         <!-- busy but no movement -->
@@ -147,29 +147,16 @@
         </div>
       </div>
     </div>
-    <div *ngIf="!closedDay">
-      <div [attr.id]="i" class="square" *ngFor="let table of store.tables, let i = index">
-        <!-- Table is not selected -->
-        <!-- busy but no movement -->
-        <div class="content greyed">
-          &nbsp;&nbsp;&nbsp;&nbsp;{{table.numberId}}
-          <div style="font-size: 0.5em; width: 2em; height: 1em; margin-top: 4.7em; margin-left: 0.1em;">
-            <ion-icon name="restaurant"></ion-icon> {{table.capacity}}
-          </div>
-        </div>
-      </div>
-    </div>
-
   </div>
   <div class="menuRight">
-    <div *ngIf="closedDay && !searchingData">
+    <div *ngIf="!searchingData">
       <div class="menuRightTop" *ngIf="selectedTable && selectedMovement && selectedTable.hasMovement">
 
         <div class="menuRightTopContent">
           <div class="detailsLeft" text-left>
-            <p>Apertura de Mesa</p>
+            <p>Apertura de mesa</p>
             <!--             <p >Cantidad de Personas</p> -->
-            <p>Tiempo en Mesa</p>
+            <p>Tiempo en mesa</p>
 
             <p>Mozo</p>
           </div>
@@ -246,45 +233,45 @@
         <ion-row>
           <ion-col>
             <h2 text-center style="margin:20px 0px;color:#f14c13" *ngIf="this.loadingTotals">
-              <ion-spinner></ion-spinner>Cargando Actividad del Día...
+              <ion-spinner></ion-spinner>Cargando actividad del día ...
             </h2>
-            <h2 text-center style="margin:20px 0px;color:#f14c13" *ngIf="!this.loadingTotals">Actividad del Día</h2>
+            <h2 text-center style="margin:20px 0px;color:#f14c13" *ngIf="!this.loadingTotals">Actividad del día</h2>
           </ion-col>
         </ion-row>
 
         <ion-row>
           <ion-col col-12>
             <ion-card>
-              <ion-item text-center *ngIf="this.numberTableOpening == -1">Cargando...</ion-item>
+              <ion-item text-center *ngIf="this.numberTableOpening == -1">Cargando ...</ion-item>
               <ion-item text-center *ngIf="this.numberTableOpening != -1">
                 <ion-icon name="ios-restaurant-outline" color="primary" class="customIcon"></ion-icon>
                 <span class="counter">{{numberTableOpening}}</span>
                 Consumos en
-                Mesas
+                mesas
               </ion-item>
             </ion-card>
           </ion-col>
 
           <ion-col col-12>
             <ion-card>
-              <ion-item text-center *ngIf="this.numberTakeAway == -1">Cargando...</ion-item>
+              <ion-item text-center *ngIf="this.numberTakeAway == -1">Cargando ...</ion-item>
               <ion-item text-center *ngIf="this.numberTakeAway != -1">
                 <ion-icon name="ios-car-outline" color="primary" class="customIcon"></ion-icon>
                 <span class="counter">{{numberTakeAway}}</span>Take
                 Away
-                Realizados
+                realizados
               </ion-item>
             </ion-card>
           </ion-col>
 
           <ion-col col-12>
             <ion-card>
-              <ion-item text-center *ngIf="this.numberBooking == -1">Cargando...</ion-item>
+              <ion-item text-center *ngIf="this.numberBooking == -1">Cargando ...</ion-item>
               <ion-item text-center *ngIf="this.numberBooking != -1">
                 <ion-icon name="ios-book-outline" color="primary" class="customIcon"></ion-icon>
                 <span class="counter">{{numberBooking}}</span>
                 Reservas
-                Realizadas
+                realizadas
               </ion-item>
             </ion-card>
           </ion-col>
@@ -299,16 +286,16 @@
         <ion-row>
           <ion-col col-6>
             <ion-card>
-              <ion-item text-center *ngIf="this.totalFromTableOpening == -1">Cargando...</ion-item>
+              <ion-item text-center *ngIf="this.totalFromTableOpening == -1">Cargando ...</ion-item>
               <ion-item text-center *ngIf="this.totalFromTableOpening != -1">
-                <ion-icon name="logo-usd" color="primary"></ion-icon> {{totalFromTableOpening}} - Consumo Mesas
+                <ion-icon name="logo-usd" color="primary"></ion-icon> {{totalFromTableOpening}} - Consumo mesas
               </ion-item>
             </ion-card>
           </ion-col>
 
           <ion-col col-6>
             <ion-card>
-              <ion-item text-center *ngIf="this.totalFromTakeAway == -1">Cargando...</ion-item>
+              <ion-item text-center *ngIf="this.totalFromTakeAway == -1">Cargando ...</ion-item>
               <ion-item text-center *ngIf="this.totalFromTakeAway != -1">
                 <ion-icon name="logo-usd" color="primary"></ion-icon> {{totalFromTakeAway}} - Take Away
               </ion-item>
@@ -317,22 +304,22 @@
 
           <ion-col col-6>
             <ion-card>
-              <ion-item text-center *ngIf="this.totalFromWaiterService == -1">Cargando...</ion-item>
+              <ion-item text-center *ngIf="this.totalFromWaiterService == -1">Cargando ...</ion-item>
               <ion-item text-center *ngIf="this.totalFromWaiterService != -1">
-                <ion-icon name="logo-usd" color="primary"></ion-icon> {{totalFromWaiterService}} - Propina
+                <ion-icon name="logo-usd" color="primary"></ion-icon> {{totalFromWaiterService}} - Servicios
               </ion-item>
             </ion-card>
           </ion-col>
 
           <ion-col col-6>
             <ion-card>
-              <ion-item text-center *ngIf="this.totalToCloseDay == -1">Cargando...</ion-item>
+              <ion-item text-center *ngIf="this.totalToCloseDay == -1">Cargando ...</ion-item>
               <ion-item text-center *ngIf="this.totalToCloseDay != -1">
-                <ion-icon name="logo-usd" color="primary"></ion-icon> {{totalToCloseDay}} - Total Día
+                <ion-icon name="logo-usd" color="primary"></ion-icon> {{totalToCloseDay}} - Total diario
               </ion-item>
             </ion-card>
           </ion-col>
-          
+
         </ion-row>
       </ion-grid>
       <!-- FIN ACTIVIDAD DEL DIA -->
@@ -340,7 +327,7 @@
 
       <div class="menuRightMid" *ngIf="selectedMovement && selectedTable && selectedTable.hasMovement">
         <div class="menuRightDetails"
-          *ngIf="selectedMovement.tableOpeningsDetails && selectedMovement.tableOpeningsDetails.length>0 && selectedOrderArray && selectedOrderArray.length>0">
+          *ngIf="selectedMovement.tableOpenings && selectedMovement.tableOpenings.length>0 && selectedOrderArray && selectedOrderArray.length>0">
 
           <ion-item>
             <div *ngFor="let order of selectedOrderArray; let j = index">
@@ -362,9 +349,9 @@
             </div>
             <div *ngIf="(selectedOrderArray && selectedOrderArray.length>4)" (click)="viewMovement()">
               <span ion-text color="primary" *ngIf="(selectedOrderArray.length -4) > 1"> ... ver
-                {{selectedOrderArray.length  -4}} ordenes mas </span>
+                {{selectedOrderArray.length  -4}} órdenes más </span>
               <span ion-text color="primary" *ngIf="selectedOrderArray.length-4==1"> ... ver
-                {{selectedOrderArray.length  -4}} orden mas</span>
+                {{selectedOrderArray.length  -4}} órden más</span>
             </div>
             <!-- <ion-item>
                       <span class="pull-left">Fecha Creación</span>
@@ -377,16 +364,10 @@
           </ion-item>
 
         </div>
-        <div *ngIf="!loadingOrders && (!selectedOrderArray || selectedOrderArray.length==0)
+        <div *ngIf=" (!selectedOrderArray || selectedOrderArray.length==0)
             ">
           <ion-item>
-            <span ion-text color="primary">No hay ordenes aun</span>
-          </ion-item>
-        </div>
-        <div
-          *ngIf="(!selectedMovement.tableOpeningsDetails || selectedMovement.tableOpeningsDetails.length == 0 || !selectedOrderArray || selectedOrderArray.length==0) && loadingOrders ">
-          <ion-item>
-            <span ion-text color="primary">Buscando ordenes...</span>
+            <span ion-text color="primary">No hay órdenes aún</span>
           </ion-item>
         </div>
         <div class="menuRightLog" *ngIf="selectedMovement.activityLog && selectedMovement.activityLog.length>0">
@@ -407,23 +388,24 @@
               </div>
             </div>
             <ion-item *ngIf="selectedMovement.activityLog.length>3" (click)="viewLog()">
-              <span ion-text color="primary"> ... ver mas actividad </span>
+              <span ion-text color="primary"> ... ver más actividad </span>
             </ion-item>
           </div>
         </div>
 
         <div class="menuRightLog" *ngIf="!selectedMovement.activityLog || selectedMovement.activityLog.length==0 ">
           <ion-item>
-            <span ion-text color="primary">No hay actividad aun</span>
+            <span ion-text color="primary">No hay actividad aún</span>
           </ion-item>
         </div>
-        <button *ngIf="!selectedMovement.closed && selectedMovement.waiter && user.type != 'Mozo'" ion-button block outline color="primary"
-          (click)="sendWaiter()">Enviar
-          Mozo</button>
-        <button *ngIf="!selectedMovement.closed && user && user.type == 'Mozo' && selectedMovement.mozo == null && selectedByWaiter != true"
+        <button *ngIf="!selectedMovement.closed && selectedMovement.waiter && user.type != 'Mozo'" ion-button block
+          outline color="primary" (click)="sendWaiter()">Enviar
+          mozo</button>
+        <button
+          *ngIf="!selectedMovement.closed && user && user.type == 'Mozo' && selectedMovement.mozo == null && selectedByWaiter != true"
           ion-button block outline color="primary" (click)="takeTable()">Tomar mesa</button>
-        <button *ngIf="!selectedMovement.closed && waiters && waiters.length>0 && user && user.type != 'Mozo'" ion-button block outline color="primary"
-          (click)="assignTable()">Asignar mesa a</button>
+        <button *ngIf="!selectedMovement.closed && waiters && waiters.length>0 && user && user.type != 'Mozo'"
+          ion-button block outline color="primary" (click)="assignTable()">Asignar mesa a</button>
         <div [hidden]="true">
           <ion-select class="pull-right text-1xPrimary" [(ngModel)]="selectedWaiter" multiple="false" okText="Ok"
             cancelText="Cancelar" (ionChange)='changeWaiter()' #mySelect>
@@ -435,11 +417,11 @@
         <!-- <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary">Generar Factura</button>
                 <button *ngIf="selectedMovement.closed" ion-button block outline color="primary">Reimprimir Factura</button> -->
         <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary" (click)="closeTable()">Cerrar
-          Mesa</button>
+          mesa</button>
 
         <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary" (click)="hide()">Cambiar
-          Usuario
-          de Mesa</button>
+          usuario
+          de mesa</button>
         <div id="hidethis" style="display: none">
           <ion-item *ngIf="!selectedMovement.closed && freeTables">
             <ion-label style="color:black">Mesa Nro:{{selectedTable.numberId}}</ion-label>
@@ -448,7 +430,7 @@
             </ion-select>
           </ion-item>
           <ion-item>
-            <button ion-button block outline color="primary" (click)="changeTable()">Guardar Mesa</button>
+            <button ion-button block outline color="primary" (click)="changeTable()">Guardar mesa</button>
           </ion-item>
         </div>
       </div>
@@ -456,11 +438,8 @@
 
       </div>
     </div>
-    <div *ngIf="!closedDay">
-      <h2>El resto esta cerrado!</h2>
-    </div>
     <div class="searchingTable" *ngIf="searchingData && selectedTable && selectedTable.hasMovement">
-      <h2>Actualizando...</h2>
+      <h2>Actualizando ...</h2>
       <ion-spinner name="crescent"></ion-spinner>
     </div>
   </div>

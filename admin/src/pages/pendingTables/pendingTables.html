@@ -11,7 +11,7 @@
         </ion-buttons>
        </ion-col>
        <ion-col col-5>
-        <ion-title text-left>Revisar Mesas</ion-title>
+        <ion-title text-left>Revisar mesas</ion-title>
        </ion-col>
       </ion-row> 
     </ion-navbar>
@@ -23,15 +23,15 @@
             <ion-item  *ngIf="movement.pending" style="background-color:#d02c39;" (click)="viewMovement(movement)">
               <div >
                 <div class="pull-left">
-                  <h3 style ="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement.tableNumberId }} &bull; </h3>
+                  <h3 style ="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement.family.tableNumberId }} &bull; </h3>
                   <span  color="tunned-gray" style ="padding-left: 5px; font-style: italic; left:0;font-size: 0.9em;">
-                    Se abrió {{ movement.openedAt }}
+                    Se abrió {{ movement.family.openedAt }}
                   </span>
                 </div>
           
                 <div class="pull-right" text-right>
                   <span class="pull-right price" ion-text color="white" style ="font-size: 1.1em;">
-                    Total $ {{ movement.totalToPay }}
+                    Total $ {{ movement.family.totalToPay }}
                   </span>
                 </div>
               </div>

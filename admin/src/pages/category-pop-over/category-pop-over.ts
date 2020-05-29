@@ -4,6 +4,8 @@ import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 import { ItemProvider } from '../../providers/item/item';
 import { CategoryProvider } from '../../providers/category/category';
+import moment from 'moment';
+import { LogProvider } from '../../providers/log/log';
 
 /**
  * Generated class for the CategoryPopOverPage page.
@@ -22,7 +24,8 @@ export class CategoryPopOverPage {
 
   constructor(public navParams: NavParams, public viewCtrl: ViewController,
     public storeProvider: StoreProvider, public events: Events, public userProvider: UserProvider,
-    public itemProvider:ItemProvider, public categoryProvider:CategoryProvider,public loadingCtrl: LoadingController) {
+    public itemProvider:ItemProvider, public categoryProvider:CategoryProvider,public loadingCtrl: LoadingController,
+    public logProvider:LogProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.category = this.navParams.get('category')
     this.events.subscribe("pinUnPin", value => {
@@ -33,10 +36,19 @@ export class CategoryPopOverPage {
 
   deleteCategory() {
     let loader = this.loadingCtrl.create({
-      content: 'Borrando categoria...',
+      content: 'Borrando categoría ...',
     });
    loader.present();
     this.storeProvider.removeCategory(this.category).then(() => {
+      this.logProvider.addError({
+        newStore:this.storeProvider.getCurrent(),
+        categoryRemoved:this.category,
+        storeId:this.storeProvider.getCurrent().id,
+        userMail:this.userProvider.getCurrentUser().email,
+        timeStamp:new Date(),
+        page:'category-pop-over deletecategory',
+        time:moment().format('YYYY-MM-DD HH:mm'),
+      });
       this.itemProvider.removeByCategory(this.category.categoryId, this.category.storeId);
       this.categoryProvider.getCategoryById(this.category.categoryId).then(cat => {
         let cate: any = cat;
