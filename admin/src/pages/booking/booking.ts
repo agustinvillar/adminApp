@@ -102,7 +102,14 @@ export class BookingPage {
           {
             text: 'Borrar Reserva',
             role: 'destructive',
-            handler: () => { this.bookingProvider.deleteBooking(booking.id); }
+            handler: () => { 
+              this.loading.present("Cancelando reserva");
+              this.bookingProvider.deleteBooking(booking.id).then(res=>{
+                this.loading.dismiss();
+              },err=>{
+                this.loading.dismiss();
+              })
+            }
           },
           {
             text: 'Cancelar',

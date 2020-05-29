@@ -167,7 +167,7 @@ export class BookingProvider {
         updatedAt: time,
       });
     }).then(() => {
-      this.pushProvider.sendPush("Su reserva en " + book.store.name + " ha sido cancelada", "Su reserva para el " + moment(book.bookingDate).format('DD-MM-YYYY HH:mm') + " ha sido cancelada, el motivo es: " + reasons.reason, book.userId);
+      this.pushProvider.sendPush("Su reserva en " + book.store.name + " ha sido cancelada", "Su reserva para el " + moment(book.bookingDate).format('DD-MM-YYYY HH:mm') + " ha sido cancelada. Motivo: " + reasons.reason, book.userId);
       this.customerNotificationProvider.notifyCustomerBooking(book.userId);
     });
   }
