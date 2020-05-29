@@ -220,21 +220,24 @@ export class OrderPage {
             this.emptyPrep = value.source.children.length == 0;
           }
           if (value.target.id == "Acept") {
-            if (value.item.orderType == Enums.orderType.TakeAway) {
-              let modal = this.modalCtrl.create(ModaltakeawaytimePage, { order: value.item });
-              modal.present();
-              modal.onDidDismiss((data) => {
-                this.orderProvider.updateStatus(data.order, Enums.orderStatus.Aceptado, inc, userId);
-                this.emptyAcept = false;
-                this.emptyPrep = value.source.children.length == 0;
-              });
+            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
+            this.emptyAcept = false;
+            this.emptyPrep = value.source.children.length == 0;
+            // if (value.item.orderType == Enums.orderType.TakeAway) {
+              // let modal = this.modalCtrl.create(ModaltakeawaytimePage, { order: value.item });
+              // modal.present();
+              // modal.onDidDismiss((data) => {
+              //   this.orderProvider.updateStatus(data.order, Enums.orderStatus.Aceptado, inc, userId);
+              //   this.emptyAcept = false;
+              //   this.emptyPrep = value.source.children.length == 0;
+              // });
 
-            }
-            else {
-              this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
-              this.emptyAcept = false;
-              this.emptyPrep = value.source.children.length == 0;
-            }
+            // }
+            // else {
+            //   this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
+            //   this.emptyAcept = false;
+            //   this.emptyPrep = value.source.children.length == 0;
+            // }
           }
           if (value.target.id == "CancTA") {
             let today = moment(moment.now());
