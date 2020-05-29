@@ -10,6 +10,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import * as Enums from '../../app/enums';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { ModalPage } from '../abstracts/modal';
+import { OrderProvider } from '../../providers/order/order';
 
 @Component({
   selector: 'page-modalBooking',
@@ -28,7 +29,7 @@ export class ModalBookingPage extends ModalPage{
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public bookingProvider: BookingProvider, public storeProvider: StoreProvider,
     public generalProvider: GeneralProvider, public loadingCtrl: LoadingController,
-    public events:Events, public paymentProvider:PaymentProvider) {
+    public events:Events, public paymentProvider:PaymentProvider, public orderProvider:OrderProvider) {
       super(viewCtrl, events)
     this.booking = navParams.get('booking');
     this.percent = navParams.get('percent');
@@ -167,6 +168,7 @@ export class ModalBookingPage extends ModalPage{
       // });
       this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity).then(res => {
         booking.bookingState = status;
+        this.orderProvider.cancelBookingOrders(booking);
         this.bookingProvider.cancelBooking(booking, { reason: 'El restaurante la canceló manualmente.' }).then(res => {
           this.loading.dismiss();
           this.viewCtrl.dismiss();
