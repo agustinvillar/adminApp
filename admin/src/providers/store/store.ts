@@ -25,7 +25,7 @@ import { Events } from 'ionic-angular';
 import { Neighbourhoods } from '../../models/neighbourhoods';
 import { Interval } from '../../models/interval';
 import { Extra } from '../../models/extra';
-import { ZERO_HOURS } from './../../providers/constants';
+import { ZERO_HOURS, INTERVAL_MINUTES } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 import { CashConfirmation } from '../../models/cashConfirmation';
@@ -416,7 +416,9 @@ export class StoreProvider {
         page:'storeProvider',
         time:moment().format('YYYY-MM-DD HH:mm'),
       });
-    });
+    }).catch(err=>{
+      throw err;
+    })
   }
 
   updateExtras(store) {
@@ -679,7 +681,7 @@ export class StoreProvider {
           let intervalTom = intervalsArray[dayTomorrow];
           let intervalToCheck = this.commonCodeProvider.cloneArray(intervalsArray[dayOFweek].day);
           let res2;
-          let amountOfIntervals = store.stay / 15;
+          let amountOfIntervals = store.stay / INTERVAL_MINUTES;
           if (interval) {
             interval = interval.day
           } else {
@@ -687,9 +689,10 @@ export class StoreProvider {
           }
           if (intervalTom) {
             intervalTom = intervalTom.day;
+            intervalToCheck = this.commonCodeProvider.concatIntervalArray(intervalToCheck,intervalTom,amountOfIntervals,dateOnly);
           }
           if (this.checkIfItFits(intervalToCheck, dateOnly, date, dateEnd, store, guestQuantity, dayOFweek, amountOfIntervals)) {
-            if (this.commonCodeProvider.checkIfIneedToAddOneDay(hourStart,hourEnd)) {
+            if (this.commonCodeProvider.checkIfIneedToAddOneDay(hourStart, hourEnd)) {
               if (intervalTom && interval[interval.length - 1].hour == TWENTY_THREE_FORTY_FIVE && intervalTom[0].hour == ZERO_HOURS) {
                 res2 = this.searchInIntervals(intervalTom, tomorroDateOnly, ZERO_HOURS, hourEnd, store, guestQuantity, dayOFweek)
                 hourEnd = TWENTY_FOUR;

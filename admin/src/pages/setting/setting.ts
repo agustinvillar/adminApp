@@ -487,6 +487,8 @@ export class SettingPage {
                       showConfirmButton: false,
                     });
                   });
+                },err =>{
+                  console.log(err);
                 })
               }
               Swal.close();
