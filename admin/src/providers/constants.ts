@@ -18,6 +18,6 @@ export const ZERO_HOURS = '00:00';
 export const TWENTY_THREE_FORTY_FIVE = '23:45';
 export const TWENTY_FOUR = '24:00';
 export const MIN_COST_PER_PERSON = 100;
-export const API_URL = 'https://francisgerman.club/';
-//export const API_URL = 'https://testing.francisgerman.club/';
+//export const API_URL = 'https://francisgerman.club/';
+export const API_URL = 'https://testing.francisgerman.club/';
 
