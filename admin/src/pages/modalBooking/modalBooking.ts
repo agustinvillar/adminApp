@@ -163,13 +163,15 @@ export class ModalBookingPage extends ModalPage{
           content: 'Cancelando reserva ...',
         });
         this.loading.present();
-      //   this.paymentProvider.refundBooking(booking.id).then(() => {
-
-      // });
-      this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity).then(res => {
-        booking.bookingState = status;
-        this.orderProvider.cancelBookingOrders(booking);
-        this.bookingProvider.cancelBooking(booking, { reason: 'el restaurante la canceló manualmente.' }).then(res => {
+        this.paymentProvider.refundBooking(booking.id).then(() => {
+        this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity).then(res => {
+          booking.bookingState = status;
+          this.orderProvider.cancelBookingOrders(booking);
+          this.bookingProvider.cancelBooking(booking, { reason: 'El restaurante la canceló manualmente.' }).then(res => {
+            this.loading.dismiss();
+            this.viewCtrl.dismiss();
+          });
+        }, err => {
           this.loading.dismiss();
           this.viewCtrl.dismiss();
         });
