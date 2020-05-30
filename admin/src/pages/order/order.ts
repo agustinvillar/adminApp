@@ -22,7 +22,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
 import { ModaltakeawaytimePage } from '../modaltakeawaytime/modaltakeawaytime';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
-import { TAKEAWAY_CANCEL_GRACE } from '../../providers/constants';
+import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_SERV_TIME } from '../../providers/constants';
 
 
 
@@ -164,9 +164,9 @@ export class OrderPage {
             this.emptyPrep = false;
           }
           if (value.target.id == "Serv") {
-            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId);
-            this.emptyServe = false;
-            this.emptyPrep = value.source.children.length == 0;
+              this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId);
+              this.emptyServe = false;
+              this.emptyPrep = value.source.children.length == 0;
           }
           if (value.target.id == "Canc") {
             if (value.item.orderType == Enums.orderType.Reserva) {
@@ -215,9 +215,25 @@ export class OrderPage {
             }
           }
           if (value.target.id == "Pron") {
-            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId);
-            this.emptyPron = false;
-            this.emptyPrep = value.source.children.length == 0;
+            this.generalProvider.getServerTime().then(time =>{
+              let now = moment(time, 'YYYY-MM-DD HH:mm');
+              let taTime = moment(value.item.orderDate, 'YYYY-MM-DD HH:mm')
+              if(taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME){
+                this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId);
+                this.emptyPron = false;
+                this.emptyPrep = value.source.children.length == 0;
+              }
+              else{
+                this.orderProvider.updateStatus(value.item, value.item.status, inc, userId);
+                this.emptyPron = false;
+                this.emptyPrep = value.source.children.length == 0;
+                swal({
+                  title: 'Error al actualizar orden',
+                  html: 'Para poder pasar la orden a servido, se debe estar a 15 minutos o menos de la hora de retiro',
+                  type: 'error'
+                })
+              }
+            })
           }
           if (value.target.id == "Acept") {
             this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
