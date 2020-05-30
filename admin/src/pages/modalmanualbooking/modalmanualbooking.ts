@@ -302,9 +302,12 @@ export class ModalmanualbookingPage extends ModalPage {
   }
 
   increment() {
-    this.customerNumber++;
+    if(this.customerNumber<this.store.maxUsQty){
+      this.customerNumber++;
+    }
     this.recalculateAvailableBookings();
   }
+  
   checkBeforeSaveBooking() {
     try {
       this.validateForm();

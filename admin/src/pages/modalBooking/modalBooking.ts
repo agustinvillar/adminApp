@@ -173,9 +173,12 @@ export class ModalBookingPage extends ModalPage{
           });
         }, err => {
           this.loading.dismiss();
-        })
-        Swal.close();
-      });
+          this.viewCtrl.dismiss();
+        });
+      }, err => {
+        this.loading.dismiss();
+      })
+      Swal.close();
     });
     });
   }
