@@ -80,15 +80,22 @@ export class BookingPage {
           }
         }
         let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking, percent: user.bookingShowUpPercent});
+        modal.onDidDismiss(data => {
+          this.filterBookings();
+        });
         modal.present().then(() => {
           this.loading.dismiss();
         });
       });
     }
+
   }
 
   viewManualBooking(booking){
     let modal2 = this.modalCtrl.create(ModalmanualbookingPage, {booking: booking}, {cssClass: 'custom-modal', enableBackdropDismiss: true});
+    modal2.onDidDismiss(data => {
+      this.filterBookings();
+    });
     modal2.present();
   }
 
