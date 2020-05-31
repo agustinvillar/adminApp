@@ -20,9 +20,9 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import moment from 'moment';
 import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
-import { ModaltakeawaytimePage } from '../modaltakeawaytime/modaltakeawaytime';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
 import { TAKEAWAY_CANCEL_GRACE } from '../../providers/constants';
+import { ThrowStmt } from '@angular/compiler';
 
 
 
@@ -98,6 +98,7 @@ export class OrderPage {
     this.emptyAcept = this.filteredOrderListAcept.length == 0;
     this.emptyCancTA = this.filteredOrderListCancTA.length == 0;
     this.order = this.navParams.get('order');
+    this.orderType = "Mesas";
 
     this.orderProvider.ordersSubject.subscribe(res => {
       this.orders = res;
