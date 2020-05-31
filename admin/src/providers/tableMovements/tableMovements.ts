@@ -72,9 +72,9 @@ export class TableMovementsProvider {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].subTotal;
       }
     }
-    tableOpening.culteryPrice = this.storeProvider.getCurrent().culteryPrice;
+    tableOpening.culteryPrice = Number(this.storeProvider.getCurrent().culteryPrice);
     if (tableOpening.culteryPrice) {
-      totalToPay += tableOpening.culteryPrice;
+      totalToPay +=tableOpening.culteryPrice;
     }
     if (tableOpening.promotionalCode) {
       let discountAmmount = 0;
