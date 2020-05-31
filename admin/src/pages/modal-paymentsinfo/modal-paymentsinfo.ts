@@ -101,6 +101,22 @@ export class ModalPaymentsinfoPage extends ModalPage {
       if(this.desde && this.hasta){
         this.filterPayments = this.filterPayments.filter(p => moment(p.DateCreated, 'DD-MM-YYYY HH:mm') < this.hasta &&  moment(p.DateCreated, 'DD-MM-YYYY HH:mm') > this.desde)
       }
+
+      this.orderListOfPayments();
+  }
+
+  orderListOfPayments() {
+    this.filterPayments = this.filterPayments.sort(function (a, b) {
+      if (a.DateCreated < b.DateCreated) {
+        return 1;
+      }
+      ;
+      if (a.DateCreated > b.DateCreated) {
+        return -1;
+      }
+      ;
+      return 0;
+    });
   }
 
   generatePDF(){
