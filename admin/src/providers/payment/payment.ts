@@ -39,11 +39,7 @@ export class PaymentProvider {
       }
     });
   }
-
-
-
-
-
+  
   refundByOrder(orderId) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + '/api/Payments/RefundByOrder';

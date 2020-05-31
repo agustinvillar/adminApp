@@ -18,6 +18,7 @@ export class TableOpeningFamily {
     activeGuestQuantity?: number;
     shareTableQr?:string;
     totalToPay?:number;
+    totalToPayWithPropina?:number;
     tableNumberId?:number;
     tableCapacity?:number;
     waiterNeeded?:boolean;
@@ -29,7 +30,6 @@ export class TableOpeningFamily {
     tableOpenings?:Array<TableOpening>;
     activityLog?:Array<ActivityLog>;
     confirmationReceipt?:boolean;
-    culteryPricePerHead?:number;
     receiptNumber?:string;
     selectedByWaiter?: boolean;
 }
