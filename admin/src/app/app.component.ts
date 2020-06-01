@@ -4,7 +4,7 @@ import { Component } from '@angular/core';
 import { Platform, ToastController, MenuController, ModalController, LoadingController, Modal } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
-import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION } from "../providers/constants";
+import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION, DEPLOY_VERSION } from "../providers/constants";
 
 // import providers
 import { AngularFireAuth } from "angularfire2/auth/auth";
@@ -67,6 +67,7 @@ export class MyApp {
   public firstLoad: boolean;
   public rootPage: any;
   public nav: any;
+  public deployVersion: string;
   name: string = 'Administración';
   shownGroup = null;
   allBadges: number;
@@ -268,6 +269,7 @@ export class MyApp {
             // logout
             this.logout();
           } else if (user) {
+            this.deployVersion = DEPLOY_VERSION;
             this.user = user;
             this.userProvider.setCurrent(user);
             setInterval(() => {
@@ -342,15 +344,8 @@ export class MyApp {
       this.events.subscribe("updateMyBadges", res => {
         this.updateBadge(res);
       });
-      this.orderProvider.ordersSubject.subscribe(res => {
-        if (store.daysSchedule && store.daysSchedule.length > 0) {
-          let currentShift = this.commonProvider.getCurrentShift(store);
-          let currentShiftBadges = this.orderProvider.getCurrentShiftBadges();
-          if (currentShiftBadges && currentShift) {
-            this.notificationBadgesProvider.initShiftNotifications(currentShiftBadges, currentShift.open.format('YYYY-MM-DD HH:mm'));
-          }
-        }
-      });
+      //set unread notifications on login
+      this.updateBadge(this.notificationBadgesProvider.getNotificationBadges());
     }) 
   }
 

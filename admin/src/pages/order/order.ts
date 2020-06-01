@@ -179,7 +179,7 @@ export class OrderPage {
                 if (dif > Number(this.settingsProvider.getConstantBookingCancelLimit())) {
                   this.cancelTableBookOrderRefactor(value, inc, userId).then(cancel => {
                     if (!cancel.dismiss) {
-                      this.paymentProvider.refundBooking(value.item.bookingId).then(res => {
+                      this.paymentProvider.refundByOrder(value.item.id).then(res => {
                         this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, cancel.value, Enums.cancelSource.restaurant);
                         this.emptyCanc = false;
                         this.emptyPrep = value.source.children.length == 0;
@@ -219,21 +219,9 @@ export class OrderPage {
             this.emptyPrep = value.source.children.length == 0;
           }
           if (value.target.id == "Acept") {
-            if (value.item.orderType == Enums.orderType.TakeAway) {
-              let modal = this.modalCtrl.create(ModaltakeawaytimePage, { order: value.item });
-              modal.present();
-              modal.onDidDismiss((data) => {
-                this.orderProvider.updateStatus(data.order, Enums.orderStatus.Aceptado, inc, userId);
-                this.emptyAcept = false;
-                this.emptyPrep = value.source.children.length == 0;
-              });
-
-            }
-            else {
-              this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
-              this.emptyAcept = false;
-              this.emptyPrep = value.source.children.length == 0;
-            }
+            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
+            this.emptyAcept = false;
+            this.emptyPrep = value.source.children.length == 0;
           }
           if (value.target.id == "CancTA") {
             let today = moment(moment.now());
@@ -267,7 +255,7 @@ export class OrderPage {
                 }
               }).then(motive => {
                 if (!motive.dismiss) {
-                  this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
+                  this.paymentProvider.refundByOrder(value.item.id).then(res => {
                     this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, motive.value, Enums.cancelSource.restaurant);
                     this.emptyCancTA = false;
                     this.emptyPrep = value.source.children.length == 0;
@@ -309,12 +297,15 @@ export class OrderPage {
 
     this.events.subscribe("orderTaUpdate", res => {
       this.badgeTa = res;
+      this.allBadges = this.badgeTa + this.badgeTo + this.badgeBook;
     });
     this.events.subscribe("orderToUpdate", res => {
       this.badgeTo = res;
+      this.allBadges = this.badgeTa + this.badgeTo + this.badgeBook;
     });
     this.events.subscribe("orderBookUpdate", res => {
       this.badgeBook = res;
+      this.allBadges = this.badgeTa + this.badgeTo + this.badgeBook;
     });
     this.events.subscribe('SegmentsChangedFinished', res => {
       setTimeout(() => {
@@ -322,6 +313,8 @@ export class OrderPage {
       }, 0);
 
     })
+    this.notificationBadgesProvider.resetBadge('orderTo');
+    this.badgeTo = 0;
   }
 
   revertOnSource(value, inc, userId) {
