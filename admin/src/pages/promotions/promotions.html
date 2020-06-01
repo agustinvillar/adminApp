@@ -32,6 +32,10 @@
                    [ngStyle]="{'background-image': 'url(' + prom.thumbnail + ')'}" (click)="viewProm(prom)"
                    (press)="showOptions(prom)">
             <div class="bg">
+              <button style="float: right;" ion-button icon-only clear tappable
+              (click)="presentPopover($event, prom);$event.stopPropagation()">
+              <ion-icon name="more"></ion-icon>
+            </button>
               <div class="align-bottom">
                 <h6 ion-text  color="white">{{ prom.title }}</h6>
               </div>
