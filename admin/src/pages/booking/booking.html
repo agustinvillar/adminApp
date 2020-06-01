@@ -41,15 +41,14 @@
                 {{ booking.orders.length  }}
               </ion-badge>
 
-              <h3>#{{ booking.bookingNumber }}</h3>
+              <div style="font-size: 1.5em">#{{ booking.bookingNumber }}</div>
 
               <ion-badge *ngIf="booking.bookingState != 'aceptada'" color="{{ booking.bookingState }}" style="color: white;">
                 <h4>{{ booking.bookingState }}</h4>
               </ion-badge>
               <h4 ion-text color="primary">Mesa Para {{ booking.guestQuantity }}</h4>
-              
-              <h4 *ngIf="booking.userName != null && booking.userName != ''">Cliente: {{booking.userName}}</h4>
-            </div>
+              <div style="font-size: 0.8em" *ngIf="booking.userName != null && booking.userName != ''">Cliente: {{booking.userName}}</div>
+              </div>
               <div class="light-bg padding-xs">
                 <span class="pull-left">Fecha</span>
                 <strong class="pull-right">{{ booking.bookingDate | date:'d-M-y' }} {{ booking.bookingHour }}</strong>
