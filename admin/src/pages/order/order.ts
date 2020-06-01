@@ -98,7 +98,7 @@ export class OrderPage {
     this.emptyAcept = this.filteredOrderListAcept.length == 0;
     this.emptyCancTA = this.filteredOrderListCancTA.length == 0;
     this.order = this.navParams.get('order');
-
+    this.orderType = Enums.orderType.Mesa;
     this.orderProvider.ordersSubject.subscribe(res => {
       this.orders = res;
       this.orders = this.orders.filter(o=>{
