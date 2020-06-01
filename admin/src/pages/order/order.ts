@@ -179,17 +179,16 @@ export class OrderPage {
                 if (dif > Number(this.settingsProvider.getConstantBookingCancelLimit())) {
                   this.cancelTableBookOrderRefactor(value, inc, userId).then(cancel => {
                     if (!cancel.dismiss) {
-                      // this.paymentProvider.refundBooking(value.item.bookingId).then(res => {
-
-                      // }).catch(error => {
-                      //   this.revertOnSource(value, inc, userId);
-                      //   loader.dismiss();
-                      //   swal('Error', 'No se puede cancelar, hubo un problema al procesar la devolución', 'warning');
-                      // });
-                      this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, cancel.value, Enums.cancelSource.restaurant);
-                      this.emptyCanc = false;
-                      this.emptyPrep = value.source.children.length == 0;
-                      loader.dismiss();
+                      this.paymentProvider.refundByOrder(value.item.id).then(res => {
+                        this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, cancel.value, Enums.cancelSource.restaurant);
+                        this.emptyCanc = false;
+                        this.emptyPrep = value.source.children.length == 0;
+                        loader.dismiss();
+                      }).catch(error => {
+                        this.revertOnSource(value, inc, userId);
+                        loader.dismiss();
+                        swal('Error', 'No se puede cancelar, hubo un problema al procesar la devolución', 'warning');
+                      });
                     }
                   });
                 }
@@ -239,21 +238,6 @@ export class OrderPage {
             this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
             this.emptyAcept = false;
             this.emptyPrep = value.source.children.length == 0;
-            // if (value.item.orderType == Enums.orderType.TakeAway) {
-              // let modal = this.modalCtrl.create(ModaltakeawaytimePage, { order: value.item });
-              // modal.present();
-              // modal.onDidDismiss((data) => {
-              //   this.orderProvider.updateStatus(data.order, Enums.orderStatus.Aceptado, inc, userId);
-              //   this.emptyAcept = false;
-              //   this.emptyPrep = value.source.children.length == 0;
-              // });
-
-            // }
-            // else {
-            //   this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
-            //   this.emptyAcept = false;
-            //   this.emptyPrep = value.source.children.length == 0;
-            // }
           }
           if (value.target.id == "CancTA") {
             let today = moment(moment.now());
@@ -287,7 +271,7 @@ export class OrderPage {
                 }
               }).then(motive => {
                 if (!motive.dismiss) {
-                  this.paymentProvider.refundByOrder(value.item.tableOpeningId).then(res => {
+                  this.paymentProvider.refundByOrder(value.item.id).then(res => {
                     this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, motive.value, Enums.cancelSource.restaurant);
                     this.emptyCancTA = false;
                     this.emptyPrep = value.source.children.length == 0;
