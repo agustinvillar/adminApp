@@ -218,7 +218,7 @@ export class OrderPage {
               let now = moment(time, 'YYYY-MM-DD HH:mm');
               let taTime = moment(value.item.orderDate, 'YYYY-MM-DD HH:mm')
               if(taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME){
-                this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId);
+                value.item.status = value.item.status;
                 this.emptyPron = false;
                 this.emptyPrep = value.source.children.length == 0;
               }
