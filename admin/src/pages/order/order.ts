@@ -227,8 +227,8 @@ export class OrderPage {
                 this.emptyPron = false;
                 this.emptyPrep = value.source.children.length == 0;
                 swal({
-                  title: 'Error al actualizar orden',
-                  html: 'Para poder pasar la orden a servido, se debe estar a 15 minutos o menos de la hora de retiro',
+                  title: 'Error al actualizar órden',
+                  html: 'Para poder pasar la órden a servido, se debe estar a 15 minutos o menos de la hora de retiro',
                   type: 'error'
                 })
               }
