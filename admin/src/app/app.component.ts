@@ -465,10 +465,10 @@ export class MyApp {
 
   updateBadge(x) {
     if (x) {
-      this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
-      this.pages[this.findIndexOfPage(RestoActivityPage)].count = x.tableActivity;
-      this.pages[this.findIndexOfPage(BookingPage)].count = x.bookConf + x.bookCanc;
-      this.allBadges = this.pages[this.findIndexOfPage(OrderPage)].count + this.pages[this.findIndexOfPage(RestoActivityPage)].count + this.pages[this.findIndexOfPage(BookingPage)].count;
+      if(this.pages[this.findIndexOfPage(OrderPage)])this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
+      if(this.pages[this.findIndexOfPage(RestoActivityPage)])this.pages[this.findIndexOfPage(RestoActivityPage)].count = x.tableActivity;
+      if(this.pages[this.findIndexOfPage(BookingPage)])this.pages[this.findIndexOfPage(BookingPage)].count = x.bookConf + x.bookCanc;
+      this.allBadges = x.orderTa + x.orderTo + x.orderBook;
       this.commonProvider.setAllBadges(this.allBadges);
     }
   }
