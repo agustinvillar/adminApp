@@ -104,9 +104,13 @@
         </div>
       </div>
     </div>
-    <ion-item>
+    <ion-item *ngIf="fromPending">
       <h5 class="pull-left"><strong>TOTAL</strong></h5>
       <span class="pull-right"><strong>${{totalToPay}}</strong></span>
+    </ion-item>
+    <ion-item *ngIf="!fromPending">
+      <h5 class="pull-left"><strong>TOTAL</strong></h5>
+      <span class="pull-right"><strong>${{tableOpeningFamily.totalToPayWithPropina}}</strong></span>
     </ion-item>
   </ion-list>
   <button *ngIf="fromPending" ion-button block outline color="primary" (click)="confirmDebt()">Marcar como
