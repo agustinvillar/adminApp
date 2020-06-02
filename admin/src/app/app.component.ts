@@ -510,14 +510,12 @@ export class MyApp {
         btn.addEventListener("click", (e: Event) => {
           this.nav.setRoot(OrderPage)
           this.notificationProvider.removeAll(records);
-          clearInterval(countdown);
           isShowing = false;
           Swal.close();
         });
         let btn2 = document.getElementById("btnGiveOptionsCancel");
         btn2.addEventListener("click", (e: Event) => {
           this.notificationProvider.removeAll(records);
-          clearInterval(countdown);
           isShowing = false;
         });
       }
