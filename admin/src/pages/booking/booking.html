@@ -46,9 +46,6 @@
               <ion-badge *ngIf="booking.bookingState != 'aceptada'" color="{{ booking.bookingState }}" style="color: white;">
                 {{ booking.bookingState }}
               </ion-badge>
-              <h4 *ngIf="booking.bookingState == 'cancelada'">
-                el {{ booking.updatedAt }}
-              </h4>
               <h4 ion-text color="primary">Mesa Para {{ booking.guestQuantity }}</h4>
               <div style="font-size: 0.8em">Cliente: {{booking.userName}}</div>
               </div>

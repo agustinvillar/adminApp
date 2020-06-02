@@ -83,6 +83,10 @@
       <span class="pull-left">Fecha creación</span>
       <span ion-text class="pull-right" color="secondary">{{ booking.createdAt }}</span>
     </ion-item>
+    <ion-item *ngIf="booking.bookingState == 'cancelada'">
+      <span class="pull-left">Fecha cancelación</span>
+      <span ion-text class="pull-right" color="secondary">{{ booking.cancellationDate }}</span>
+    </ion-item>
     <ion-item *ngIf="booking.bookingState == 'creada'">
       <span color="secondary" *ngIf="booking.bookingState == 'aceptada' ||
       booking.bookingState == 'cancelada'">{{ booking.createdAt}}</span>

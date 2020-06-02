@@ -165,6 +165,7 @@ export class BookingProvider {
       return this.afs.doc('bookings/' + book.id).update({
         bookingState: Enums.bookingStatus.Cancelada,
         updatedAt: time,
+        cancellationDate: moment().format("DD-MM-YYYY HH:mm").toString()
       });
     }).then(() => {
       this.pushProvider.sendPush("Su reserva en " + book.store.name + " ha sido cancelada", "Su reserva para el " + moment(book.bookingDate).format('DD-MM-YYYY HH:mm') + " ha sido cancelada. Motivo: " + reasons.reason, book.userId);
