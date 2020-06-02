@@ -193,7 +193,8 @@ export class MyApp {
     public settingsProvider: SettingProvider, public toastCtrl: ToastController,
     public menu: MenuController, public batchesProvider: BatchesProvider,
     public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
-    public generalProvider: GeneralProvider, private app: App, private paymentProvider: PaymentProvider
+    public generalProvider: GeneralProvider, private app: App, private paymentProvider: PaymentProvider,
+    public commonCodeProvider:CommonCodeProvider
   ) {
     platform.ready().then(() => {
       this.generalProvider.getServerTime().then(res => {
@@ -485,11 +486,10 @@ export class MyApp {
         isShowing = true;
         // show the notifications
         let timerCountDown = this.timerCount;
-        let countdown = setInterval(function() {
+        this.commonCodeProvider.setInterval(function() {
           if (timerCountDown > 0) {
             timerCountDown--;
           } else {
-            clearInterval(countdown);
             alert.dismiss();
             isShowing = false;
           }
