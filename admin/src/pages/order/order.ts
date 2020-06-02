@@ -150,7 +150,7 @@ export class OrderPage {
     this.subscription = this.dragulaService.dropModel().subscribe((value) => {
       this.resetBadge();
       loader = this.loadingCtrl.create({
-        content: 'Moviendo orden...',
+        content: 'Moviendo órden ...',
       });
       loader.present();
       this.generalProvider.getServerIncremental().then(inc => {
@@ -202,6 +202,30 @@ export class OrderPage {
                   loader.dismiss();
                 }
               });
+            }
+            else if(value.item.orderType == Enums.orderType.Mesa){
+                this.generalProvider.getServerTime().then(time=>{
+                let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
+                let orderTime = moment(value.item.orderDate,'YYYY-MM-DD HH:mm');
+                if(timeNow.diff(orderTime, 'minutes') > 10){
+                  loader.dismiss();
+                  swal({
+                    title: 'Error',
+                    html: 'No se puede cancelar una órden de mesa luego de 10 minutos',
+                    type: 'error'
+                  });
+                }
+                else{
+                  this.cancelTableBookOrderRefactor(value, inc, userId).then(res => {
+                    if (!res.dismiss) {
+                      this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant);
+                      this.emptyCanc = false;
+                      this.emptyPrep = value.source.children.length == 0;
+                    }
+                  });
+                  loader.dismiss();
+                }
+              })
             } else {
               this.cancelTableBookOrderRefactor(value, inc, userId).then(res => {
                 if (!res.dismiss) {
@@ -209,7 +233,7 @@ export class OrderPage {
                   this.emptyCanc = false;
                   this.emptyPrep = value.source.children.length == 0;
                 }
-              })
+              });
               loader.dismiss();
             }
           }
