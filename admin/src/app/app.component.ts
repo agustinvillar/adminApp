@@ -273,7 +273,7 @@ export class MyApp {
             this.deployVersion = DEPLOY_VERSION;
             this.user = user;
             this.userProvider.setCurrent(user);
-            setInterval(() => {
+            this.commonCodeProvider.setInterval(() => {
               this.checkTakeAwayHours();
               this.checkBookingHours();
             }, 5000 * 60);
