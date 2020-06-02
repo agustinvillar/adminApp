@@ -29,7 +29,7 @@
     </ion-segment >
   </div>
   <div padding>
-    <label color="primary">Tiempo de espera promedio</label> <button ion-button round outline color="primary" (click)="viewManualBooking(booking)">Crear reserva manual</button>
+    <button ion-button round outline color="primary" (click)="viewManualBooking(booking)">Crear reserva manual</button>
     <hr style="background-color: grey">
     <ion-grid>
       <ion-row>
@@ -44,10 +44,13 @@
               <div style="font-size: 1.5em">#{{ booking.bookingNumber }}</div>
 
               <ion-badge *ngIf="booking.bookingState != 'aceptada'" color="{{ booking.bookingState }}" style="color: white;">
-                <h4>{{ booking.bookingState }}</h4>
+                {{ booking.bookingState }}
               </ion-badge>
+              <h4 *ngIf="booking.bookingState == 'cancelada'">
+                el {{ booking.updatedAt }}
+              </h4>
               <h4 ion-text color="primary">Mesa Para {{ booking.guestQuantity }}</h4>
-              <div style="font-size: 0.8em" *ngIf="booking.userName != null && booking.userName != ''">Cliente: {{booking.userName}}</div>
+              <div style="font-size: 0.8em">Cliente: {{booking.userName}}</div>
               </div>
               <div class="light-bg padding-xs">
                 <span class="pull-left">Fecha</span>
