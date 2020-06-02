@@ -273,6 +273,7 @@ export class MyApp {
             this.deployVersion = DEPLOY_VERSION;
             this.user = user;
             this.userProvider.setCurrent(user);
+             //DO CLEAR 
             this.commonCodeProvider.setInterval(() => {
               this.checkTakeAwayHours();
               this.checkBookingHours();
@@ -486,10 +487,12 @@ export class MyApp {
         isShowing = true;
         // show the notifications
         let timerCountDown = this.timerCount;
-        this.commonCodeProvider.setInterval(function() {
+         //DO CLEAR 
+        let interval = this.commonCodeProvider.setInterval(function() {
           if (timerCountDown > 0) {
             timerCountDown--;
           } else {
+            interval.clear();
             alert.dismiss();
             isShowing = false;
           }
@@ -510,12 +513,14 @@ export class MyApp {
         btn.addEventListener("click", (e: Event) => {
           this.nav.setRoot(OrderPage)
           this.notificationProvider.removeAll(records);
+          interval.clear();
           isShowing = false;
           Swal.close();
         });
         let btn2 = document.getElementById("btnGiveOptionsCancel");
         btn2.addEventListener("click", (e: Event) => {
           this.notificationProvider.removeAll(records);
+          interval.clear();
           isShowing = false;
         });
       }
