@@ -150,7 +150,7 @@ export class OrderPage {
     this.subscription = this.dragulaService.dropModel().subscribe((value) => {
       this.resetBadge();
       loader = this.loadingCtrl.create({
-        content: 'Moviendo orden...',
+        content: 'Moviendo órden ...',
       });
       loader.present();
       this.generalProvider.getServerIncremental().then(inc => {
@@ -211,7 +211,7 @@ export class OrderPage {
                   loader.dismiss();
                   swal({
                     title: 'Error',
-                    html: 'No se puede cancelar una orden en mesa luego de pasado 10 minutos',
+                    html: 'No se puede cancelar una órden de mesa luego de 10 minutos',
                     type: 'error'
                   });
                 }
