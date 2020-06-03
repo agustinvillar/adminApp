@@ -168,7 +168,7 @@ export class MyApp {
     component: CategoriesAdminPage
   };
   public pageSubExtras = {
-    title: 'Admin. Extras',
+    title: 'Extras',
     icon: 'ios-home-outline',
     count: 0,
     component: ExtraPage
