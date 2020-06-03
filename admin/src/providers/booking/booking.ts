@@ -167,7 +167,7 @@ export class BookingProvider {
         updatedAt: time,
       });
     }).then(() => {
-      this.pushProvider.sendPush("Su reserva en " + book.store.name + " ha sido cancelada", "Su reserva para el " + moment(book.bookingDate).format('DD-MM-YYYY HH:mm') + " ha sido cancelada, el motivo es: " + reasons.reason, book.userId);
+      this.pushProvider.sendPush("Su reserva en " + book.store.name + " ha sido cancelada", "Su reserva para el " + moment(book.bookingDate).format('DD-MM-YYYY HH:mm') + " ha sido cancelada. Motivo: " + reasons.reason, book.userId);
       this.customerNotificationProvider.notifyCustomerBooking(book.userId);
     });
   }
@@ -200,7 +200,7 @@ export class BookingProvider {
     } else if (day.secondShift) {
       storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
       storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
-      if ((this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat,day.secondOpen, day.secondCloses)) && now > storeOpen) {
+      if ((this.commonCodeProvider.checkIfIneedToAddOneDay(day.secondOpen, day.secondCloses)) && now > storeOpen) {
         storeCloses.add(1, 'day');
       }
       openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -214,7 +214,7 @@ export class BookingProvider {
     storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
     storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
     zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
-    if (this.commonCodeProvider.checkIfIneedToAddOneDay(nowFormat,day.firstOpen, day.firstCloses) && now > storeOpen) {
+    if (this.commonCodeProvider.checkIfIneedToAddOneDay(day.firstOpen, day.firstCloses) && now > storeOpen) {
       storeCloses.add(1, 'day');
     }
     openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
@@ -366,12 +366,8 @@ export class BookingProvider {
       // Now that I have set all my times. I need to write the array and check if I need to also write next days array. 
       start = startTime.format('HH:mm');
       //if my times end on the next day then I need to generate the array for next day and limit todays endtime to midnight.
-      let endUpdated = moment(endTime.format("YYYY-MM-DD HH:mm"))
-      let startUpdated = moment(startTime.format("YYYY-MM-DD HH:mm"))
-
-      let diff = startUpdated.add(1, 'day').diff(endUpdated, 'hours');
-      end = endUpdated.format('HH:mm');
-      if (diff > 24 || end == "00:00") {
+      end = endTime.format('HH:mm');
+      if ( startTime > endTime || acrossShifts && secondStartTime > endTime || end == "00:00") {
         nextDayArray = this.generateIntervalsArray("00:00", end, nextDayArray);
         end = '23:45';
       }

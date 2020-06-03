@@ -135,7 +135,7 @@ export class OrderProvider {
     let orders = [];
     const db = firebase.firestore();
     const collection = db.collection('orders');
-    let query = collection.where('store.id', '==', this.storeId).where('tableOpeningFamilyId', ">=", family.id);
+    let query = collection.where('store.id', '==', this.storeId).where('tableOpeningFamilyId', "==", family.id);
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
@@ -150,10 +150,11 @@ export class OrderProvider {
 
   getCurrentShiftBadges() {
     if (this.orders) {
+      let availableOrders = this.orders.filter(order => { return !order.closed });
       return {
-        'bookings': this.orders.filter(order => { return (order.orderType === Enums.orderType.Reserva); }).length,
-        'tables': this.orders.filter(order => { return (order.orderType === Enums.orderType.Mesa); }).length,
-        'takeAway': this.orders.filter(order => { return (order.orderType === Enums.orderType.TakeAway); }).length
+        'bookings': availableOrders.filter(order => { return (order.orderType === Enums.orderType.Reserva); }).length,
+        'tables': availableOrders.filter(order => { return (order.orderType === Enums.orderType.Mesa); }).length,
+        'takeAway': availableOrders.filter(order => { return (order.orderType === Enums.orderType.TakeAway); }).length
       }
     }
     return { 'bookings': 0, 'tables': 0, 'takeAway': 0 }
@@ -200,7 +201,7 @@ export class OrderProvider {
         }
       } else if (status == Enums.orderStatus.Servido) {
         title = "Su orden fue servida"
-        text += " Esperamos que disfrute su comida!";
+        text += " fue servida. Esperamos que disfrute su comida!";
       }
       return { title: title, text: text };
     }

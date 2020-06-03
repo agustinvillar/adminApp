@@ -76,7 +76,7 @@ export class HomePage {
 
   getFinanceDataGraphics() {
     this.loading = this.loadingCtrl.create({
-      content: 'Cargando..'
+      content: 'Cargando ...'
     })
     this.loading.present();
 

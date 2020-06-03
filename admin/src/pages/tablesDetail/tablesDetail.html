@@ -10,8 +10,8 @@
     <button ion-button menuToggle>
       <ion-icon name="menu"></ion-icon>
     </button>
-    <ion-title *ngIf="isEditing">Edición Mesas</ion-title>
-    <ion-title *ngIf="!isEditing">Crear Mesa</ion-title>
+    <ion-title *ngIf="isEditing">Edición de mesas</ion-title>
+    <ion-title *ngIf="!isEditing">Crear mesa</ion-title>
     <ion-buttons end>
       <button ion-button (click)="submit()">
         <ion-icon name="md-checkmark">
@@ -30,11 +30,11 @@
       <ion-col col-12 col-lg-6>
         <ion-list class="list-no-border list-form" [formGroup]="tablesDetailForm">
           <ion-item>
-            <ion-label stacked>Número de Mesa</ion-label>
-            <ion-input disabled="true" type="number" formControlName="tableNumber" placeholder="Numero"></ion-input>
+            <ion-label stacked>Número de mesa</ion-label>
+            <ion-input disabled="true" type="number" formControlName="tableNumber" placeholder="Número"></ion-input>
           </ion-item>
           <ion-item>
-            <ion-label stacked>Capacidad de Mesa</ion-label>
+            <ion-label stacked>Capacidad de mesa</ion-label>
             <ion-input type="text" formControlName="tableCapacity" placeholder="Capacidad"></ion-input>
           </ion-item>
           <!-- <ion-item>

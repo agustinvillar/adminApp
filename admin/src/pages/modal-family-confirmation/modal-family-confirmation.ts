@@ -76,14 +76,14 @@ export class ModalFamilyConfirmationPage extends ModalPage {
               this.paymentProvider.add(customer, this.tableOpening, "", null, Number(this.tableOpening.paymentId));
             });
           }, err => {
-            this.showErrorSwal('Error', 'Ha habido un problema al intentar liberar la mesa', "error");
+            this.showErrorSwal('Error', 'Hubo un problema al intentar liberar la mesa', "error");
             this.loading.dismiss();
           });
         } else {
           this.executeCloseTableTransaction(closed);
         }
       }, err => {
-        this.showErrorSwal('Error', 'Ha habido un problema para procesar el pago en efectivo por favor contáctese con soporte técnico', "error");
+        this.showErrorSwal('Error', 'Hubo un problema para procesar el pago en efectivo. Por favor contáctese con soporte técnico', "error");
         this.loading.dismiss();
       });
     } else {
@@ -104,7 +104,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
         this.loading.dismiss();
       }
     }, err => {
-      this.showErrorSwal('Error', 'Ha habido un problema para confirmar el pago en efectivo por favor contáctese con soporte técnico', "error");
+      this.showErrorSwal('Error', 'Hubo un problema para confirmar el pago en efectivo. Por favor contáctese con soporte técnico', "error");
       this.loading.dismiss();
     });
   }

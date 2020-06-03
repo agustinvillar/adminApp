@@ -4,7 +4,7 @@ import { Component } from '@angular/core';
 import { Platform, ToastController, MenuController, ModalController, LoadingController, Modal } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
-import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION } from "../providers/constants";
+import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION, DEPLOY_VERSION } from "../providers/constants";
 
 // import providers
 import { AngularFireAuth } from "angularfire2/auth/auth";
@@ -67,7 +67,8 @@ export class MyApp {
   public firstLoad: boolean;
   public rootPage: any;
   public nav: any;
-  name: string = 'Administracion';
+  public deployVersion: string;
+  name: string = 'Administración';
   shownGroup = null;
   allBadges: number;
   mozoStore: any;
@@ -101,19 +102,19 @@ export class MyApp {
     component: RestoActivityPage
   };
   public pageBook = {
-    title: 'Admin. Reservas',
+    title: 'Reservas',
     icon: 'ios-home-outline',
     count: 0,
     component: BookingPage
   };
   public pageOrder = {
-    title: 'Ordenes',
+    title: 'Órdenes',
     icon: 'ios-home-outline',
     count: 0,
     component: OrderPage
   };
   public pageSearch = {
-    title: 'Buscador de Actividad',
+    title: 'Histórico de Mesas',
     icon: 'ios-home-outline',
     count: 0,
     component: SearchPage
@@ -131,7 +132,7 @@ export class MyApp {
     component: PendingTablesPage
   }
   public pageSettings = {
-    title: 'Ajustes de Resto',
+    title: 'Ajustes del Lugar',
     icon: 'ios-home-outline',
     count: 0,
     component: SettingPage
@@ -173,7 +174,7 @@ export class MyApp {
     component: ExtraPage
   };
   public pageSubUsers = {
-    title: 'Gestor de Usuarios',
+    title: 'Gestión de Usuarios',
     icon: 'ios-home-outline',
     count: 0,
     component: WaitersPage
@@ -209,7 +210,7 @@ export class MyApp {
               Swal({
                 type: 'error',
                 title: "Error",
-                html: "El restaurante asociado a esta cuenta ya no existe" +
+                html: "El restaurante asociado a ésta cuenta ya no existe." +
                   '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
                 showCancelButton: false,
                 showConfirmButton: false,
@@ -241,7 +242,7 @@ export class MyApp {
             Swal({
               type: 'error',
               title: "Error",
-              html: "El restaurante asociado a esta cuenta ya no existe" +
+              html: "El restaurante asociado a ésta cuenta ya no existe." +
                 '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
               showCancelButton: false,
               showConfirmButton: false,
@@ -256,7 +257,7 @@ export class MyApp {
             Swal({
               type: 'error',
               title: 'Error',
-              html: 'No tiene permisos para ingresar. Contacte con un Administrador' +
+              html: 'No tiene permisos para ingresar. Contacte con un administrador.' +
                 '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
               showCancelButton: false,
               showConfirmButton: false,
@@ -268,6 +269,7 @@ export class MyApp {
             // logout
             this.logout();
           } else if (user) {
+            this.deployVersion = DEPLOY_VERSION;
             this.user = user;
             this.userProvider.setCurrent(user);
             setInterval(() => {
@@ -284,7 +286,7 @@ export class MyApp {
                 this.nav.push(LoginPage);
                 Swal({
                   type: 'info',
-                  title: 'Problema con Base de Datos',
+                  title: 'Problema de conexión',
                   html: 'Error al conectarse con la base de datos. Intente más tarde.' +
                     '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
                   showCancelButton: false,
@@ -304,7 +306,7 @@ export class MyApp {
               if (user.firstLogin) {
                 Swal({
                   type: 'info',
-                  title: 'Completar Registro',
+                  title: 'Completar registro',
                   html: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!' +
                     '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
                   showCancelButton: false,
@@ -342,15 +344,8 @@ export class MyApp {
       this.events.subscribe("updateMyBadges", res => {
         this.updateBadge(res);
       });
-      this.orderProvider.ordersSubject.subscribe(res => {
-        if (store.daysSchedule && store.daysSchedule.length > 0) {
-          let currentShift = this.commonProvider.getCurrentShift(store);
-          let currentShiftBadges = this.orderProvider.getCurrentShiftBadges();
-          if (currentShiftBadges && currentShift) {
-            this.notificationBadgesProvider.initShiftNotifications(currentShiftBadges, currentShift.open.format('YYYY-MM-DD HH:mm'));
-          }
-        }
-      });
+      //set unread notifications on login
+      this.updateBadge(this.notificationBadgesProvider.getNotificationBadges());
     }) 
   }
 
@@ -412,7 +407,7 @@ export class MyApp {
         let dif = ahour.diff(timenow, 'hours');
         if (dif <= 1 && dif >= 0) {
           tanumber = tanumber + 1;
-          this.data = 'Tiene' + ' ' + tanumber + ' ' + 'TakeAway/s cercano/s ';
+          this.data = 'Tiene' + ' ' + tanumber + ' ' + 'take away/s cercano/s ';
         }
       }
     })
@@ -432,7 +427,7 @@ export class MyApp {
         let dif = ahour.diff(timenow, 'hours');
         if (dif <= 1 && dif >= 0) {
           bonumber = bonumber + 1
-          this.databo = 'Tiene ' + bonumber + ' ' + 'Reserva/s cercana/s  ';
+          this.databo = 'Tiene ' + bonumber + ' ' + 'reserva/s cercana/s  ';
         }
       }
     })
@@ -501,9 +496,9 @@ export class MyApp {
         }, 1000);
         alert = Swal({
           type: 'info',
-          title: 'Nueva Orden!',
-          html: 'Hay ordenes que han sido creadas' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Ver Orden' + '</button>' +
+          title: 'Nueva Órden!',
+          html: 'Hay órdenes que han sido creadas' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Ver órden' + '</button>' +
             '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen">' + 'Cerrar' + '</button>',
           showCancelButton: false,
           showConfirmButton: false,
@@ -554,7 +549,7 @@ export class MyApp {
   // logout
   logout() {
     let loader = this.loadingCtrl.create({
-      content: 'cerrando sesion...',
+      content: 'Cerrando sesión ...',
     });
     loader.present();
     this.userProvider.logout().then(after => {

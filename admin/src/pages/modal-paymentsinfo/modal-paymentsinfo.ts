@@ -1,10 +1,9 @@
 import { MethodEnum } from './../../models/payment';
 import { Component } from '@angular/core';
-import { NavController, NavParams, ModalController, List, DateTime, Form, ViewController, Events } from 'ionic-angular';
+import { NavController, NavParams, ModalController, ViewController, Events } from 'ionic-angular';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { Payment } from '../../models/payment';
 import moment from 'moment';
-import { StoreProvider } from '../../providers/store/store';
 import { DayConfig, CalendarModalOptions, CalendarModal } from 'ion2-calendar';
 import { ModalPage } from '../abstracts/modal';
 import Swal from 'sweetalert2';
@@ -19,7 +18,7 @@ require('jspdf-autotable');
 })
 export class ModalPaymentsinfoPage extends ModalPage {
   get paymentMethod() { return MethodEnum; }
-  paymentQty = 45;
+  paymentQty = -1;
   filterPayments: Array<Payment>;
   _daysConfig: DayConfig[];
   PaymentTypeFriendly: string;
@@ -30,8 +29,9 @@ export class ModalPaymentsinfoPage extends ModalPage {
   desde: any;
   hasta: any;
   status: string;
+  all = "Todo";
 
-  constructor(public navCtrl: NavController, private storeProvider: StoreProvider, public navParams: NavParams, public generalProvider: GeneralProvider,
+  constructor(public navCtrl: NavController, public navParams: NavParams, public generalProvider: GeneralProvider,
     public modalCtrl: ModalController, public viewCtrl:ViewController, public events: Events) {
       super(viewCtrl, events)
       this.getPayments(this.paymentQty);
@@ -43,7 +43,6 @@ export class ModalPaymentsinfoPage extends ModalPage {
       this.payments = paymentList;
       this.fereshListOfPayments();
     }).catch(ex => {
-      console.log(ex);
     })
   }
   
@@ -102,6 +101,22 @@ export class ModalPaymentsinfoPage extends ModalPage {
       if(this.desde && this.hasta){
         this.filterPayments = this.filterPayments.filter(p => moment(p.DateCreated, 'DD-MM-YYYY HH:mm') < this.hasta &&  moment(p.DateCreated, 'DD-MM-YYYY HH:mm') > this.desde)
       }
+
+      this.orderListOfPayments();
+  }
+
+  orderListOfPayments() {
+    this.filterPayments = this.filterPayments.sort(function (a, b) {
+      if (a.DateCreated < b.DateCreated) {
+        return 1;
+      }
+      ;
+      if (a.DateCreated > b.DateCreated) {
+        return -1;
+      }
+      ;
+      return 0;
+    });
   }
 
   generatePDF(){
@@ -116,7 +131,7 @@ export class ModalPaymentsinfoPage extends ModalPage {
           dataKey: "email"
         },
         {
-          title: "Status",
+          title: "Estado",
           dataKey: "status"
         },
         {

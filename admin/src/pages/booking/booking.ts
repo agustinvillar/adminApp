@@ -80,15 +80,22 @@ export class BookingPage {
           }
         }
         let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking, percent: user.bookingShowUpPercent});
+        modal.onDidDismiss(data => {
+          this.filterBookings();
+        });
         modal.present().then(() => {
           this.loading.dismiss();
         });
       });
     }
+
   }
 
   viewManualBooking(booking){
     let modal2 = this.modalCtrl.create(ModalmanualbookingPage, {booking: booking}, {cssClass: 'custom-modal', enableBackdropDismiss: true});
+    modal2.onDidDismiss(data => {
+      this.filterBookings();
+    });
     modal2.present();
   }
 
@@ -102,7 +109,14 @@ export class BookingPage {
           {
             text: 'Borrar Reserva',
             role: 'destructive',
-            handler: () => { this.bookingProvider.deleteBooking(booking.id); }
+            handler: () => { 
+              this.loading.present("Cancelando reserva");
+              this.bookingProvider.deleteBooking(booking.id).then(res=>{
+                this.loading.dismiss();
+              },err=>{
+                this.loading.dismiss();
+              })
+            }
           },
           {
             text: 'Cancelar',

@@ -66,8 +66,8 @@ export class WaitersPage {
   delete(waiter: User) {
     Swal({
       type: 'info',
-      title: 'Eliminar Usuario',
-      html: '¿Seguro de que quiere eliminar este usuario?' +
+      title: 'Eliminar usuario',
+      html: '¿Seguro de que quiere eliminar éste usuario?' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Eliminar' + '</button>' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Cancelar' + '</button>',
       showCancelButton: false,

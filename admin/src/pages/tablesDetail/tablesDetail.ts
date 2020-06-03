@@ -74,15 +74,15 @@ export class TablesDetailPage {
       this.table.capacity = parseInt(this.tablesDetailForm.controls.tableCapacity.value);
     }
     else if (this.tablesDetailForm.controls.tableNumber.hasError('tableExists'))
-      throw 'Número de mesa ya existe';
+      throw 'Número de mesa ya existe.';
     else if (this.tablesDetailForm.controls.tableNumber.hasError('pattern'))
-      throw 'Número de mesa debe ser un número';
+      throw 'Número de mesa incorrecto.';
     else if (this.tablesDetailForm.controls.tableNumber.hasError('required'))
-      throw 'Número de mesa es requerida';
+      throw 'Número de mesa es requerida.';
     else if (this.tablesDetailForm.controls.tableCapacity.hasError('pattern'))
-      throw 'Capacidad debe ser un número';
+      throw 'Capacidad debe ser un número.';
     else if (this.tablesDetailForm.controls.tableCapacity.hasError('required'))
-      throw 'Capacidad es requerida';
+      throw 'Capacidad es requerida.';
   }
   tableHasActivity(tableNumber) {
     if (this.tablesCollectionFamily)
@@ -123,7 +123,7 @@ export class TablesDetailPage {
         }
       } else {
         let loading = this.loadingCtrl.create({
-          content: 'Actualizando restaurante por favor no cierre esta ventana ...',
+          content: 'Actualizando restaurante, por favor no cierre esta ventana ...',
           duration: 2000,
         });
         this.storeProvider.addTable(this.table);

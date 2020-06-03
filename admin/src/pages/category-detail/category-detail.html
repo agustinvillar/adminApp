@@ -12,10 +12,10 @@
         <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
       </ion-icon>
     </button>
-    <ion-title>Detalle Categoría</ion-title>
+    <ion-title>Detalle de categoría</ion-title>
     <ion-buttons end>
       <button ion-button (click)="submit()">
-        <ion-icon name="md-checkmark"></ion-icon>
+        <ion-icon name="md-checkmark"></ion-icon> Guardar
       </button>
     </ion-buttons>
   </ion-navbar>
@@ -31,7 +31,7 @@
         <div class="bg">
           <div class="align-bottom">
             <h6 ion-text color="white">{{ categoryStore.name }}</h6>
-            <span ion-text color="white">{{ categoryStore.itemCount }} items</span>
+            <span ion-text color="white">{{ categoryStore.itemCount }} ítems</span>
           </div>
         </div>
       </ion-col>
