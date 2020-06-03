@@ -41,7 +41,7 @@ export class BookingPage {
     this.bookings = this.bookingProvider.getAllBooks();    
     this.bookingStateTab = 'Confirmadas';
     this.filterBookings();
-    
+
     let noti = this.notificationBadgesProvider.getNotificationBadges();
     this.badgeConf = noti.bookConf;
     this.badgeCanc = noti.bookCanc;
@@ -149,6 +149,7 @@ export class BookingPage {
   }
 
   filterBookings() {
+
     switch (this.bookingStateTab) {
       case 'Confirmadas': {
         this.filteredBookings = this.bookings.filter(booking => {
@@ -158,6 +159,7 @@ export class BookingPage {
           if (a.bookingDate > b.bookingDate) { return 1 };
           return 0;
         });
+        this.getUsernames();
         break;
       }
       case 'Canceladas': {
@@ -172,9 +174,26 @@ export class BookingPage {
           if (a.updatedAt > b.updatedAt) { return 1 };
           return 0;
         });
+        this.getUsernames();
         break;
       }
     }
+  }
+
+  private getUsernames() {
+    this.filteredBookings.forEach(b => {
+      if (!b.userName || b.userName == "") {
+        this.userProvider.getCustomer(b.userId).take(1).subscribe(cus => {
+          b.userName = cus.name;
+        });
+      }
+    });
+  }
+
+  getUsername(booking: Bookings){
+    this.userProvider.getCustomer(booking.userId).take(1).subscribe(cus => {
+      booking.userName = cus.name;
+    });
   }
 
 }
