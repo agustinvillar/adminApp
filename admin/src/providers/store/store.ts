@@ -257,7 +257,11 @@ export class StoreProvider {
         page:'storepROVIDER updatePromotion',
         time:moment().format('YYYY-MM-DD HH:mm'),
       });
-      return this.update(this.currentStore);
+      return this.afs.doc('stores/' + this.currentStore.id).update({
+        updatedAt:time,
+        promotions:this.currentStore.promotions,
+        hasActivePromotions:this.currentStore.hasActivePromotions,
+      })
     });
   }
 
@@ -340,7 +344,11 @@ export class StoreProvider {
           page:'storepROVIDER removePromotion',
           time:moment().format('YYYY-MM-DD HH:mm'),
         });
-        return this.update(this.currentStore);
+        return this.afs.doc('stores/' + this.currentStore.id).update({
+          updatedAt:time,
+          promotions:this.currentStore.promotions,
+          hasActivePromotions:this.currentStore.hasActivePromotions,
+        })
       }
       else {
         this.currentStore.updatedAt = time;
@@ -355,7 +363,11 @@ export class StoreProvider {
           page:'storepROVIDER removePromotion',
           time:moment().format('YYYY-MM-DD HH:mm'),
         });
-        return this.update(this.currentStore);
+        return this.afs.doc('stores/' + this.currentStore.id).update({
+          updatedAt:time,
+          promotions:this.currentStore.promotions,
+          hasActivePromotions:this.currentStore.hasActivePromotions,
+        })
       }
     });
   }
@@ -381,7 +393,7 @@ export class StoreProvider {
   updatePromotion(promotion: Promotions) {
     return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;
-      this.currentStore.promotions = this.currentStore.promotions.filter(obj => obj.id !== promotion.id);
+      this.currentStore.promotions = this.currentStore.promotions.filter(obj => { return obj.id !== promotion.id});
       this.currentStore.promotions.push(promotion);
       this.logProvider.addError({
         newStore: this.currentStore,
@@ -391,7 +403,10 @@ export class StoreProvider {
         page:'storepROVIDER updatePromotion',
         time:moment().format('YYYY-MM-DD HH:mm'),
       });
-      return this.update(this.currentStore);
+      return this.afs.doc('stores/' + this.currentStore.id).update({
+        updatedAt:time,
+        promotions:this.currentStore.promotions,
+      })
     });
   }
 
