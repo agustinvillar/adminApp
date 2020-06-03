@@ -84,7 +84,7 @@ export class RefundsPage {
       for (const item of items) {
         html += `<tr>
                         <td>${item.name}</td>
-                        <td> ${item.quantity == 1 ? item.subTotal : item.subTotal / item.quantity} ${item.quantity == 1 ? '' : 'X'} ${item.quantity == 1 ? '' : item.quantity}</td>
+                        <td> ${item.subTotal} ${item.quantity == 1 ? '' : 'X'} ${item.quantity == 1 ? '' : item.quantity}</td>
                    </tr>`
       }
       if (tOpening.propina) {
