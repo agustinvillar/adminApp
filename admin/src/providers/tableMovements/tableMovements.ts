@@ -89,7 +89,7 @@ export class TableMovementsProvider {
       }
     }
     if(tableOpening.tipAmount){
-      tableOpening.propina = Number(((tableOpening.tipAmount) / 100).toFixed(2));
+      tableOpening.propina = Number(tableOpening.tipAmount);
       tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.tipAmount;
     }else if(tableOpening.tipPercentage){
       tableOpening.propina =  Number((tableOpening.totalToPay * (tableOpening.tipPercentage/100)).toFixed(2));
