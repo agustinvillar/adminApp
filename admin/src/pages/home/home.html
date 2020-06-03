@@ -22,7 +22,7 @@
 
     <ion-col>
       <ion-item>
-        <ion-label>Datos</ion-label>
+        <ion-label>Filtrar por</ion-label>
         <ion-select [(ngModel)]="typeGraph" (ionChange)='refreshChart()'>
           <ion-option value='quantity'>Órdenes</ion-option>
           <ion-option value='money' selected>Ingresos</ion-option>
@@ -30,7 +30,7 @@
       </ion-item>
 
       <ion-item>
-        <ion-label>Tipo</ion-label>
+        <ion-label>Tipo de gráfica</ion-label>
         <ion-select [(ngModel)]="barChartType" (ionChange)='refreshChart()'>
           <ion-option value='bar' selected>Barras</ion-option>
           <ion-option value='line'>Líneas</ion-option>
@@ -42,7 +42,7 @@
 
     <ion-col>
       <ion-item>
-        <ion-label>Escala</ion-label>
+        <ion-label>Período</ion-label>
         <ion-select [(ngModel)]="scalesGraph" (ionChange)='refreshChart()'>
           <ion-option value='year' selected >Año</ion-option>
           <ion-option value='month'>Mes</ion-option>
@@ -68,15 +68,15 @@
         <span class="report-numb">${{ total }}</span>
       </ion-col>
       <ion-col class="year" col-6 col-sm-6 col-md-6 col-lg-3>
-        <span class="report-label">EL AÑO</span>
+        <span class="report-label">ANUAL</span>
         <span class="report-numb">${{ thisYear }}</span>
       </ion-col>
       <ion-col class="month" col-6 col-sm-6 col-md-6 col-lg-3>
-        <span class="report-label">EL MES</span>
+        <span class="report-label">MENSUAL</span>
         <span class="report-numb">${{ thisMonth }}</span>
       </ion-col>
       <ion-col class="today" col-6 col-sm-6 col-md-6 col-lg-3>
-        <span class="report-label">EL DÍA</span>
+        <span class="report-label">DEL DÍA</span>
         <span class="report-numb">${{ today }}</span>
       </ion-col>
     </ion-row>
