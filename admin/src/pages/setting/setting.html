@@ -36,20 +36,6 @@
                 <ion-icon color="primary" name="image" style="margin-left: 5% !important;"></ion-icon>
               </button>
               <ion-grid>
-                <ion-row>
-                  <!-- Portada -->
-                  <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant && isSuper">
-                    <img class="cat-thumb" src="{{ restaurant.photo }}" (click)="chooseFile()" alt="Foto">
-                    <form ngNoForm>
-                      <input id="file" name="file" type="file" (change)="upload()">
-                    </form>
-                  </ion-col>
-                  <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant && !isSuper">
-                    <img class="cat-thumb" src="{{ restaurant.photo }}" alt="Foto">
-                  </ion-col>
-                  <!-- Fin Portada -->
-
-                  <!-- Logo -->
                   <ion-col col-12 col-lg-6 class="col-thumb" *ngIf="restaurant && isSuper">
                     <img class="cat-thumb"
                       src="{{ restaurant && restaurant.logoImage ? restaurant.logoImage : './assets/img/default-thumbnail.jpg' }}"
@@ -63,8 +49,6 @@
                       src="{{ restaurant && restaurant.logoImage ? restaurant.logoImage : './assets/img/default-thumbnail.jpg' }}"
                       alt="Logo">
                   </ion-col>
-                  <!-- Fin Logo -->
-                </ion-row>
               </ion-grid>
             </ion-list>
 
