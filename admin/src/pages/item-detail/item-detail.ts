@@ -458,7 +458,8 @@ export class ItemDetailPage {
   addSubOption(index) {
     this.item.options[index].options.push({
       name: undefined,
-      price: undefined
+      price: undefined,
+      softId: undefined,
     });
   }
   // remove variation from list
