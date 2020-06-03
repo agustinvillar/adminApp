@@ -359,13 +359,10 @@ export class ItemDetailPage {
     this.setCategoryValues();
     this.setCategoryToItem();
     this.storeProvider.addItem(this.categoryStore, this.item).then(() => {
-      this.categoryProvider.getCategoryById(this.categoryStore.categoryId).then(cat =>{
-        let cate: any = cat;
-        this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId, cate, this.categoryStore.storeId);
-      });
-      this.updateCategoryStoreItemCount();
-      this.loading.dismiss();
-      this.showSuccessMsg('¡Plato creado!');
+    this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId, this.categoryStore, this.categoryStore.storeId);
+    this.updateCategoryStoreItemCount();
+    this.loading.dismiss();
+    this.showSuccessMsg('¡Plato creado!');
     })
   }
 
