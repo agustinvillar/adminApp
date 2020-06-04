@@ -165,7 +165,8 @@ export class BookingPage {
       case 'Canceladas': {
         const canceledStates: Array<string> = [
           Enums.bookingStatus.Cancelada, 
-          Enums.bookingStatus.Caducada
+          Enums.bookingStatus.Caducada,
+          Enums.bookingStatus.Eliminada
         ];
         this.filteredBookings = this.bookings.filter(booking => {
           return (canceledStates.find(x => x === booking.bookingState));
