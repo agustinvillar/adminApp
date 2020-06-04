@@ -20,6 +20,9 @@
       
       <ion-content padding>
             <div *ngFor="let activity of activityLog.slice().reverse(); let i = index">
+                    <div *ngIf="activity.type=='openingObservation'"  class="logOpeningObservation">
+                        {{activity.message}}
+                    </div>
                     <div *ngIf="activity.type=='newOrder'"  class="logNewOrder">
                         {{activity.message}}
                     </div>
