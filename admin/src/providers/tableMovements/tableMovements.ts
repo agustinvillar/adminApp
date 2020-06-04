@@ -74,7 +74,7 @@ export class TableMovementsProvider {
     }
     tableOpening.culteryPrice = Number(this.storeProvider.getCurrent().culteryPrice);
     if (tableOpening.culteryPrice) {
-      totalToPay +=tableOpening.culteryPrice;
+      totalToPay += tableOpening.culteryPrice;
     }
     if (tableOpening.promotionalCode) {
       let discountAmmount = 0;
@@ -88,11 +88,11 @@ export class TableMovementsProvider {
         totalToPay = 0;
       }
     }
-    if(tableOpening.tipAmount){
+    if (tableOpening.tipAmount) {
       tableOpening.propina = Number(tableOpening.tipAmount);
       tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.tipAmount;
-    }else if(tableOpening.tipPercentage){
-      tableOpening.propina =  Number((tableOpening.totalToPay * (tableOpening.tipPercentage/100)).toFixed(2));
+    } else if (tableOpening.tipPercentage) {
+      tableOpening.propina = Number((tableOpening.totalToPay * (tableOpening.tipPercentage / 100)).toFixed(2));
       tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.propina;
     }
     tableOpening.totalToPay = totalToPay;
@@ -104,7 +104,7 @@ export class TableMovementsProvider {
     let totalToPayWithPropina = 0;
     for (let tableOpening of family.tableOpenings) {
       totalToPay += this.calculateTotalToPay(tableOpening);
-      tableOpening.propina?totalToPayWithPropina += tableOpening.totalToPayWithPropina:totalToPayWithPropina+=tableOpening.totalToPay;
+      tableOpening.propina ? totalToPayWithPropina += tableOpening.totalToPayWithPropina : totalToPayWithPropina += tableOpening.totalToPay;
     }
     family.totalToPayWithPropina = totalToPayWithPropina;
     family.totalToPay = totalToPay;
@@ -174,7 +174,7 @@ export class TableMovementsProvider {
     });
   }
 
-  
+
 
   /* 
   SCRIPT init openedAtNumber
@@ -254,7 +254,7 @@ export class TableMovementsProvider {
       const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id)
       return t.get(tFReference.ref)
         .then(doc => {
-          let tableFamily:any = doc.data();
+          let tableFamily: any = doc.data();
           let closedAt = moment().format('YYYY-MM-DD HH:mm');
           for (let to of tableOpeningFamily.tableOpenings) {
             to.closed = true;
@@ -265,10 +265,10 @@ export class TableMovementsProvider {
             closedAt: closedAt,
             closed: true,
             tableOpenings: tableOpeningFamily.tableOpenings,
-            totalToPay:tableOpeningFamily.totalToPay,
-            totalToPayWithPropina:tableOpeningFamily.totalToPayWithPropina,
+            totalToPay: tableOpeningFamily.totalToPay,
+            totalToPayWithPropina: tableOpeningFamily.totalToPayWithPropina,
           });
-      });
+        });
     });
   }
 
@@ -334,6 +334,29 @@ export class TableMovementsProvider {
     })
   }
 
+  transactionRejectCash(tableOpening, tableOpeningFamily, confirmationCash) {
+    return firebase.firestore().runTransaction(t => {
+      const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id);
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let family = doc.data();
+          family.tableOpenings = family.tableOpenings.filter(to => {
+            return to.id != tableOpening.id;
+          });
+          tableOpening.confirmationCash = false;
+          tableOpening.cashPaymentConfirmed = false;
+          family.tableOpenings.push(tableOpening);
+
+          return t.update(documentReference.ref, {
+            tableOpenings: family.tableOpenings,
+          })
+        }).then(t => {
+          let confirmReference = this.afs.collection('cashConfirmations/' + tableOpeningFamily.storeId + '/cashConfirmations/').doc(confirmationCash.id);
+          return t.delete(confirmReference.ref);
+        })
+    });
+  }
+
 
   evaluateIfClose(family, userId) {
     let closed = true;
@@ -361,33 +384,32 @@ export class TableMovementsProvider {
 
   batchOfCloseTableOpeningCash(tOpening, cashId: string) {
     let batch = this.afs.firestore.batch();
-    this.batchSendPendingToServed(batch,tOpening);
-    this.batchConfirmationCash(batch,cashId);
+    this.batchSendPendingToServed(batch, tOpening);
+    this.batchConfirmationCash(batch, cashId);
     return batch.commit();
   }
 
-  batchSendOrdersToServedFam(tableOpeningFamily){
+  batchSendOrdersToServedFam(tableOpeningFamily) {
     let batch = this.afs.firestore.batch();
-    for(let to of tableOpeningFamily.tableOpenings){
+    for (let to of tableOpeningFamily.tableOpenings) {
       this.batchSendPendingToServed(batch, to)
     }
     return batch.commit();
   }
 
-  batchExecuteConfirmationCash(cashId: string) {
+  batchExecuteConfirmationCash(cashId: string, tableOpening: TableOpening) {
     let batch = this.afs.firestore.batch();
-    this.batchConfirmationCash(batch,cashId);
+    this.batchConfirmationCash(batch, cashId);
+    this.batchSendPendingToServed(batch, tableOpening);
     return batch.commit();
   }
 
-  batchConfirmationCash(batch,cashId){
-    let cashRef = this.afs.doc<CashConfirmation>('cashConfirmations/'+this.storeId+'/cashConfirmations/' + cashId);
-    return batch.update(cashRef.ref, {
-      pending: false,
-    });
+  batchConfirmationCash(batch, cashId) {
+    let cashRef = this.afs.doc<CashConfirmation>('cashConfirmations/' + this.storeId + '/cashConfirmations/' + cashId);
+    return batch.delete(cashRef.ref);
   }
 
-  batchSendPendingToServed(batch, tOpening){
+  batchSendPendingToServed(batch, tOpening) {
     let orderRef;
     this.commonCodeProvider.cancelPendingOrders(tOpening);
     let order;
@@ -416,7 +438,7 @@ export class TableMovementsProvider {
       const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tf.id)
       return t.get(tFReference.ref)
         .then(doc => {
-          let tableFamily:any = doc.data();
+          let tableFamily: any = doc.data();
           let closedAt = moment().format('YYYY-MM-DD HH:mm');
           for (let to of tableFamily.tableOpenings) {
             to.closed = true;
@@ -428,8 +450,8 @@ export class TableMovementsProvider {
             closedAt: closedAt,
             closed: true,
             tableOpenings: tf.tableOpenings,
-            totalToPay:tf.totalToPay,
-            totalToPayWithPropina:tf.totalToPayWithPropina,
+            totalToPay: tf.totalToPay,
+            totalToPayWithPropina: tf.totalToPayWithPropina,
           });
         });
     });

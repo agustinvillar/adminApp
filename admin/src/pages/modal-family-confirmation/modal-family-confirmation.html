@@ -86,5 +86,7 @@
     </ion-item>
   </ion-list>
   <button ion-button block outline color="primary" (click)="dismiss()">Confirmar</button>
+  <button ion-button block outline color="primary" (click)="rejectPayment()">Rechazar</button>
+  <button *ngIf="canSendToPending" ion-button block outline color="primary" (click)="sendToPending()">Mandar a mesas pendientes</button>
 
 </ion-content>

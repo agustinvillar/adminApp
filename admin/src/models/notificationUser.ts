@@ -5,6 +5,7 @@ export class NotificationUser {
   msg: string;
   redirectTo?: string;
   type?: SweetAlertType;
+  from?:string;
 
   constructor() {
   }
