@@ -561,8 +561,8 @@ export class StoreProvider {
   }
 
   updateCategoryStoreAll(store: Store) {
-    if(this.currentStore.services == undefined){
-      this.currentStore.services = [];
+    if(store.services == undefined){
+      store.services = [];
     }
     this.logProvider.addError({
       newStore: store,
