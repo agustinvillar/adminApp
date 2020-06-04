@@ -146,8 +146,12 @@ export class ModalTimePage extends ModalPage {
   }
 
   toggleTime(day) {
-    let i = this.commonCodeProvider.getDaysArrayPos(day);
-    this.restaurant.daysSchedule[i].open = !this.restaurant.daysSchedule[i].open;
+    if(this.restaurant.daysSchedule){
+      let i = this.commonCodeProvider.getDaysArrayPos(day);
+      if(this.restaurant.daysSchedule[i]){
+        this.restaurant.daysSchedule[i].open = !this.restaurant.daysSchedule[i].open;
+      }
+    }
   }
 
 
