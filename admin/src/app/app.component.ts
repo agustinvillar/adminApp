@@ -126,7 +126,7 @@ export class MyApp {
     component: HomePage
   };
   public pageMorose = {
-    title: 'Mesas Morosas',
+    title: 'Deudas',
     icon: 'ios-home-outline',
     count: 0,
     component: PendingTablesPage
