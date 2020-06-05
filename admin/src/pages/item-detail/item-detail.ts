@@ -19,6 +19,7 @@ import { ToastProvider } from '../../providers/toast/toast';
 import { CategoryProvider } from '../../providers/category/category';
 import { Category } from '../../models/category';
 import { Store } from '../../models/store';
+import * as Enums from '../../app/enums';
 
 @Component({
   selector: 'page-item-detail',
@@ -258,6 +259,9 @@ export class ItemDetailPage {
           } else {
             op.price = 0;
           }
+          if(op.softId==undefined){
+            throw `Debe ingresar un id de softRestaurant para la opción ${op.name}`;
+          }
         });
         if (opt.options.length == 0) {
           throw `Debe tener al menos una opción`;
@@ -456,7 +460,7 @@ export class ItemDetailPage {
     this.item.options[index].options.push({
       name: undefined,
       price: undefined,
-      softId: undefined,
+      softId: this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT?undefined:'',
     });
   }
   // remove variation from list

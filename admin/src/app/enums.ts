@@ -78,3 +78,11 @@ export enum PaymentMethod {
   TARJETA = 'TARJETA', 
   EFECTIVO = 'EFECTIVO' 
 }
+
+export enum SoftwareIntegration {
+  NINGUNO = 'Ninguno',
+  SOFT_RESTAURANT = 'Soft Restaurant',
+  DELISOFT = 'Delisoft',
+  ICG = 'ICG',
+  OTRO = 'Otro',
+}
