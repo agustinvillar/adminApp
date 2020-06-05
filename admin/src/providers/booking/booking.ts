@@ -547,4 +547,18 @@ export class BookingProvider {
     })
   }
 
+  setBookingAsMorose(bookingId: string){
+      return this.afs.doc<Bookings>('bookings/' + bookingId).update({
+        debt:true,
+        stayConfirmed:false
+      });
+    }
+
+  setBookingRegular(bookingId: string){
+    return this.afs.doc<Bookings>('bookings/' + bookingId).update({
+      debt:false,
+      stayConfirmed:true
+    });
+  }
+
 }

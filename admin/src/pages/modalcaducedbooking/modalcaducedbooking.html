@@ -1,0 +1,51 @@
+<!--
+  Generated template for the ModalcaducedbookingPage page.
+
+  See http://ionicframework.com/docs/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header>
+
+  <ion-navbar color="primary">
+    <ion-title>Reserva Caducada</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+  <div class="pull-right" text-right>
+    <p class="text-1xPrimary">{{ booking.bookingDate }}</p>
+    <!--             <p class="text-1xPrimary">{{ tableOpeningFamily.guestQuantity }}</p> -->
+  </div>
+
+  <div class="clear"></div>
+  <h5 style="font-size: 1.1em; color: primary;">Informacion</h5>
+  <ion-list>
+    <div>
+      <ion-item>
+        <h5 class="pull-left">Nombre de Usuario: </h5>
+        <span class="pull-right"><strong>{{booking.userName}}</strong></span>
+      </ion-item>
+      <ion-item>
+        <h5 class="pull-left">Email del Usuario: </h5>
+        <span class="pull-right"><strong>{{booking.userEmail}}</strong></span>
+      </ion-item>
+      <ion-item *ngIf="booking.orders.length > 0 && booking.orders">
+        <h5 class="pull-left"><strong>TOTAL</strong></h5>
+        <span class="pull-right"><strong>${{total}}</strong></span>
+      </ion-item>
+      <ion-item *ngIf="booking.orders.length == 0">
+        <h5 class="pull-right">RESERVA SIN ORDENES PREVIAS</h5>
+      </ion-item>
+    </div>
+  </ion-list>
+  <button *ngIf="!booking.debt" ion-button block outline color="primary" (click)="confirmDebt(booking)">Confirmar deuda</button>
+  <button *ngIf="!booking.debt" ion-button block outline color="primary" (click)="confirmOk(booking)">Confirmar
+    regularidad</button>
+</ion-content>

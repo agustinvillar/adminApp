@@ -10,6 +10,7 @@ import { TableOpening } from '../../models/tableOpening';
 import { UserProvider } from '../../providers/user/user';
 import { BookingProvider } from '../../providers/booking/booking';
 import { Bookings } from '../../models/bookings';
+import { ModalcaducedbookingPage } from '../modalcaducedbooking/modalcaducedbooking';
 
 /**
  * Generated class for the PreviewRestoModalPage page.
@@ -63,7 +64,6 @@ export class PendingTablesPage {
 
   async filterCaducedBookings(){
     this.bookingProvider.getCaducedBookings().then(res =>{
-      console.log(res);
       this.caducedBookings = res;
     })
     this.loading.dismiss();
@@ -95,6 +95,11 @@ export class PendingTablesPage {
         }
       }
     });
+    modal.present();
+  }
+
+  viewCaducedBooking(booking: Bookings){
+    let modal = this.modalCtrl.create(ModalcaducedbookingPage, { book: booking, total: this.getCaducedBookingTotal(booking) });
     modal.present();
   }
 
