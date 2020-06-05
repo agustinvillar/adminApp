@@ -70,21 +70,22 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     });
     this.loading.present();
     if (this.tableOpening.cashPaymentConfirmed) {
-      this.paymentProvider.payWithCash(this.tableOpening.userName, this.tableOpening.totalToPayWithPropina, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING, this.tableOpening.id).then(suc => {
+      this.paymentProvider.payWithCash(this.tableOpening.userName, this.tableOpening.totalToPayWithPropina, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING, this.tableOpening.id).then(paymentId => {
+        debugger;
         let closed = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
         if (closed) {
           this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
-            this.executeCloseTableTransaction(closed);
+            this.executeCloseTableTransaction(closed,paymentId);
             this.userProvider.getCustomer(this.tableOpening.userId).take(1).subscribe(cus => {
               let customer: any = cus;
-              this.paymentProvider.add(customer, this.tableOpening, "", null, Number(this.tableOpening.paymentId));
+              this.paymentProvider.add(customer, this.tableOpening, "", null, Number(paymentId));
             });
           }, err => {
             this.showErrorSwal('Error', 'Hubo un problema al intentar liberar la mesa', "error");
             this.loading.dismiss();
           });
         } else {
-          this.executeCloseTableTransaction(closed);
+          this.executeCloseTableTransaction(closed,paymentId);
         }
       }, err => {
         this.showErrorSwal('Error', 'Hubo un problema para procesar el pago en efectivo. Por favor contáctese con soporte técnico', "error");
@@ -137,8 +138,8 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     }
   }
 
-  executeCloseTableTransaction(closed) {
-    this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, closed).then(res => {
+  executeCloseTableTransaction(closed,paymentId) {
+    this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening,paymentId, closed).then(res => {
       try {
         this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id, this.tableOpening).then(() => {
           this.loading.dismiss();

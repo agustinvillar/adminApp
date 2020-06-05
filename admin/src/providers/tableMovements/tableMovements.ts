@@ -72,9 +72,11 @@ export class TableMovementsProvider {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
     }
-    tableOpening.culteryPrice = Number(this.storeProvider.getCurrent().culteryPrice);
-    if (tableOpening.culteryPrice) {
-      totalToPay += tableOpening.culteryPrice;
+    if (this.storeProvider.getCurrent().cutlery) {
+      tableOpening.culteryPrice = Number(this.storeProvider.getCurrent().culteryPrice);
+      if (tableOpening.culteryPrice) {
+        totalToPay += tableOpening.culteryPrice;
+      }
     }
     if (tableOpening.promotionalCode) {
       let discountAmmount = 0;
@@ -293,7 +295,7 @@ export class TableMovementsProvider {
     });
   }
 
-  transactionCloseTableOpeningCash(family: TableOpeningFamily, tOpening: TableOpening, closed) {
+  transactionCloseTableOpeningCash(family: TableOpeningFamily, tOpening: TableOpening, paymentId, closed) {
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + family.id);
@@ -307,6 +309,8 @@ export class TableMovementsProvider {
           tOpening.closedAt = closedAt;
           tOpening.confirmationCash = false;
           tOpening.cashPaymentConfirmed = true;
+          tOpening.payMethod = Enums.PaymentMethod.EFECTIVO;
+          tOpening.paymentId = paymentId;
           let changeHost = family.hostUserId == tOpening.userId;
           name = tOpening.userName ? this.commonCodeProvider.capitalize(tOpening.userName) : ' un usuario';
           family.activityLog.push({
@@ -314,14 +318,15 @@ export class TableMovementsProvider {
             message: mom.format('HH:mm') + ' ' + name + ' ha cerrado su mesa.',
             type: "paidLeft"
           });
-          for (let to of family.tableOpenings) {
-            if (to.id != tOpening.id && !to.closed && changeHost) {
-              family.hostUserId = to.userId;
-            }
-          }
           if (closed) {
             family.closedAt = closedAt;
             family.closed = closed;
+          }else{
+            for (let to of family.tableOpenings) {
+              if (to.id != tOpening.id && !to.closed && changeHost) {
+                family.hostUserId = to.userId;
+              }
+            }
           }
           family.tableOpenings = family.tableOpenings.filter(to => {
             return to.id != tOpening.id;

@@ -73,3 +73,8 @@ export enum PaymentType {
   TAKE_AWAY = 'takeAway',
   TABLE_OPENING = 'tableOpening',
 }
+
+export enum PaymentMethod {
+  TARJETA = 'TARJETA', 
+  EFECTIVO = 'EFECTIVO' 
+}
