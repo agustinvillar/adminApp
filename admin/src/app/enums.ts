@@ -73,3 +73,16 @@ export enum PaymentType {
   TAKE_AWAY = 'takeAway',
   TABLE_OPENING = 'tableOpening',
 }
+
+export enum PaymentMethod {
+  TARJETA = 'TARJETA', 
+  EFECTIVO = 'EFECTIVO' 
+}
+
+export enum SoftwareIntegration {
+  NINGUNO = 'Ninguno',
+  SOFT_RESTAURANT = 'Soft Restaurant',
+  DELISOFT = 'Delisoft',
+  ICG = 'ICG',
+  OTRO = 'Otro',
+}

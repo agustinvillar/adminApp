@@ -219,6 +219,7 @@ export class ModalRestoActivityPage extends ModalPage {
   payWithCash(to: TableOpening) {
     return this.paymentProvider.payWithCash(to.userName, to.totalToPay, this.store.id, PaymentOrderType.TABLE_OPENING, to.id)
       .then(paymentId => {
+        this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily,to,paymentId, true);
         this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
         this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
           let customer: any = cus;
