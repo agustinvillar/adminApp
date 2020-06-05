@@ -26,8 +26,8 @@ export class ModalPaymentsinfoPage extends ModalPage {
   TypeOrder: string;
   selectedDate: string;
   selectedDate2: string;
-  desde: any;
-  hasta: any;
+  desde: moment.Moment;
+  hasta: moment.Moment;
   status: string;
   all = "Todo";
 
@@ -99,7 +99,8 @@ export class ModalPaymentsinfoPage extends ModalPage {
       }
 
       if(this.desde && this.hasta){
-        this.filterPayments = this.filterPayments.filter(p => moment(p.DateCreated, 'DD-MM-YYYY HH:mm') < this.hasta &&  moment(p.DateCreated, 'DD-MM-YYYY HH:mm') > this.desde)
+        this.filterPayments = this.filterPayments.filter(p => moment(p.DateCreated, 'DD-MM-YYYY') <= this.hasta 
+                                                          &&  moment(p.DateCreated, 'DD-MM-YYYY') >= this.desde)
       }
 
       this.orderListOfPayments();

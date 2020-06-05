@@ -39,6 +39,7 @@ export class ModalRestoActivityPage extends ModalPage {
   fromPending: boolean;
   debts: Array<MoroseDebt>
   pending: any;
+  totalToPay: number;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -56,6 +57,9 @@ export class ModalRestoActivityPage extends ModalPage {
     this.pending = navParams.get('pending');
     if (this.fromPending) {
       this.tableOpeningFamily = this.pending.family;
+      this.totalToPay = this.tableOpeningFamily.totalToPay;
+    } else {
+      this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
     }
     this.selectedTable = this.tableOpeningFamily.tableNumberId;
     this.store = this.storeProvider.getCurrent();
@@ -121,7 +125,7 @@ export class ModalRestoActivityPage extends ModalPage {
               tableFam: this.tableOpeningFamily.id,
               tableOp: mov,
               overCharge: this.settingsProvider.getConstantMorosePenalty(),
-              totalToPay: this.calculateTotalToPay(this.settingsProvider.getConstantMorosePenalty(), mov),
+              totalToPay: this.calculateTotalToPay(mov),
             };
             this.debts.push(morose);
           } else if (!mov.paymentId && ((!mov.paymentId) || (mov.confirmationCash && !mov.cashPaymentConfirmed))) {
@@ -163,16 +167,16 @@ export class ModalRestoActivityPage extends ModalPage {
   }
 
 
-  calculateTotalToPay(overCharge, mov: TableOpening) {
+  calculateTotalToPay(mov: TableOpening) {
     let ret = 0;
     for (let order of mov.orders) {
-      if (order.status == Enums.orderStatus.Servido || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system)) {
+      if (order.status == Enums.orderStatus.Preparando || order.status == Enums.orderStatus.Servido || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system)) {
         for (let it of order.items) {
           ret += it.price;
         }
       }
     }
-    return ret * (1 + (overCharge / 100));
+    return ret;
   }
 
   confirmOk() {
@@ -227,12 +231,20 @@ export class ModalRestoActivityPage extends ModalPage {
     if (toOpenings.length == 0) {
       return;
     } else {
-      return this.payWithCash(toOpenings[0]).then(() => {
+      let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0]);
+      if (pay > 0) {
+        return this.payWithCash(toOpenings[0]).then(() => {
+          toOpenings = toOpenings.filter(a => {
+            return a.id != toOpenings[0].id;
+          });
+          this.payWithCashArray(toOpenings);
+        })
+      } else {
         toOpenings = toOpenings.filter(a => {
           return a.id != toOpenings[0].id;
         });
         this.payWithCashArray(toOpenings);
-      })
+      }
     }
   }
 

@@ -288,7 +288,7 @@
             <ion-card>
               <ion-item text-center *ngIf="this.totalFromTableOpening == -1">Cargando ...</ion-item>
               <ion-item text-center *ngIf="this.totalFromTableOpening != -1">
-                <ion-icon name="logo-usd" color="primary"></ion-icon> {{totalFromTableOpening}} - Consumo mesas
+                <ion-icon name="logo-usd" color="primary"></ion-icon> {{totalFromTableOpening}} - Consumo en mesas
               </ion-item>
             </ion-card>
           </ion-col>
@@ -343,7 +343,7 @@
                 </ion-badge>
                 <ion-badge *ngIf="order.status == 'cancelado'" color="cancelado">{{ order.status.toUpperCase() }}
                 </ion-badge>
-                <span class="pull-right" *ngIf="order.items.length > 0">${{ order.items[0].subTotal }}</span>
+                <span class="pull-right" *ngIf="order.items.length > 0">${{ order.items[0].total }}</span>
                 <div class="clear"></div>
               </div>
             </div>
@@ -405,7 +405,7 @@
           *ngIf="!selectedMovement.closed && user && user.type == 'Mozo' && selectedMovement.mozo == null && selectedByWaiter != true"
           ion-button block outline color="primary" (click)="takeTable()">Tomar mesa</button>
         <button *ngIf="!selectedMovement.closed && waiters && waiters.length>0 && user && user.type != 'Mozo'"
-          ion-button block outline color="primary" (click)="assignTable()">Asignar mesa a</button>
+          ion-button block outline color="primary" (click)="assignTable()">Asignar mozo</button>
         <div [hidden]="true">
           <ion-select class="pull-right text-1xPrimary" [(ngModel)]="selectedWaiter" multiple="false" okText="Ok"
             cancelText="Cancelar" (ionChange)='changeWaiter()' #mySelect>

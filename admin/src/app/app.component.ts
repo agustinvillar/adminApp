@@ -168,7 +168,7 @@ export class MyApp {
     component: CategoriesAdminPage
   };
   public pageSubExtras = {
-    title: 'Admin. Extras',
+    title: 'Extras',
     icon: 'ios-home-outline',
     count: 0,
     component: ExtraPage
@@ -193,7 +193,8 @@ export class MyApp {
     public settingsProvider: SettingProvider, public toastCtrl: ToastController,
     public menu: MenuController, public batchesProvider: BatchesProvider,
     public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
-    public generalProvider: GeneralProvider, private app: App, private paymentProvider: PaymentProvider
+    public generalProvider: GeneralProvider, private app: App, private paymentProvider: PaymentProvider,
+    public commonCodeProvider:CommonCodeProvider
   ) {
     platform.ready().then(() => {
       this.generalProvider.getServerTime().then(res => {
@@ -272,7 +273,8 @@ export class MyApp {
             this.deployVersion = DEPLOY_VERSION;
             this.user = user;
             this.userProvider.setCurrent(user);
-            setInterval(() => {
+             //DO CLEAR 
+            this.commonCodeProvider.setInterval(() => {
               this.checkTakeAwayHours();
               this.checkBookingHours();
             }, 5000 * 60);
@@ -464,10 +466,10 @@ export class MyApp {
 
   updateBadge(x) {
     if (x) {
-      this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
-      this.pages[this.findIndexOfPage(RestoActivityPage)].count = x.tableActivity;
-      this.pages[this.findIndexOfPage(BookingPage)].count = x.bookConf + x.bookCanc;
-      this.allBadges = this.pages[this.findIndexOfPage(OrderPage)].count + this.pages[this.findIndexOfPage(RestoActivityPage)].count + this.pages[this.findIndexOfPage(BookingPage)].count;
+      if(this.pages[this.findIndexOfPage(OrderPage)])this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
+      if(this.pages[this.findIndexOfPage(RestoActivityPage)])this.pages[this.findIndexOfPage(RestoActivityPage)].count = x.tableActivity;
+      if(this.pages[this.findIndexOfPage(BookingPage)])this.pages[this.findIndexOfPage(BookingPage)].count = x.bookConf + x.bookCanc;
+      this.allBadges = x.orderTa + x.orderTo + x.orderBook;
       this.commonProvider.setAllBadges(this.allBadges);
     }
   }
@@ -485,11 +487,12 @@ export class MyApp {
         isShowing = true;
         // show the notifications
         let timerCountDown = this.timerCount;
-        let countdown = setInterval(function() {
+         //DO CLEAR 
+        let interval = this.commonCodeProvider.setInterval(function() {
           if (timerCountDown > 0) {
             timerCountDown--;
           } else {
-            clearInterval(countdown);
+            interval.clear();
             alert.dismiss();
             isShowing = false;
           }
@@ -510,14 +513,14 @@ export class MyApp {
         btn.addEventListener("click", (e: Event) => {
           this.nav.setRoot(OrderPage)
           this.notificationProvider.removeAll(records);
-          clearInterval(countdown);
+          interval.clear();
           isShowing = false;
           Swal.close();
         });
         let btn2 = document.getElementById("btnGiveOptionsCancel");
         btn2.addEventListener("click", (e: Event) => {
           this.notificationProvider.removeAll(records);
-          clearInterval(countdown);
+          interval.clear();
           isShowing = false;
         });
       }

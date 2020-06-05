@@ -135,7 +135,7 @@ export class OrderProvider {
     let orders = [];
     const db = firebase.firestore();
     const collection = db.collection('orders');
-    let query = collection.where('store.id', '==', this.storeId).where('tableOpeningFamilyId', ">=", family.id);
+    let query = collection.where('store.id', '==', this.storeId).where('tableOpeningFamilyId', "==", family.id);
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {

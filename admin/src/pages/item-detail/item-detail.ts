@@ -371,13 +371,10 @@ export class ItemDetailPage {
     this.setCategoryValues();
     this.setCategoryToItem();
     this.storeProvider.addItem(this.categoryStore, this.item).then(() => {
-      this.categoryProvider.getCategoryById(this.categoryStore.categoryId).then(cat =>{
-        let cate: any = cat;
-        this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId, cate, this.categoryStore.storeId);
-      });
-      this.updateCategoryStoreItemCount();
-      this.loading.dismiss();
-      this.showSuccessMsg('¡Plato creado!');
+    this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId, this.categoryStore, this.categoryStore.storeId);
+    this.updateCategoryStoreItemCount();
+    this.loading.dismiss();
+    this.showSuccessMsg('¡Plato creado!');
     })
   }
 
@@ -473,7 +470,8 @@ export class ItemDetailPage {
   addSubOption(index) {
     this.item.options[index].options.push({
       name: undefined,
-      price: undefined
+      price: undefined,
+      softId: undefined,
     });
   }
   // remove variation from list

@@ -97,6 +97,7 @@
         se tomarán por defecto el horario de apertura y cierre</ion-label>
     </ion-item>
     <ion-card *ngFor="let day of restaurant.daysSchedule; let i=index">
+    <div *ngIf="day">
       <div *ngIf="day.open">
         <ion-card-header>
           <ion-card-title>
@@ -141,6 +142,7 @@
           </ion-item>
         </ion-card-content>
       </div>
+    </div>
     </ion-card>
   </div>
 </ion-content>

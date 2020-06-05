@@ -106,13 +106,9 @@ export class CategoriesPage {
                 time:moment().format('YYYY-MM-DD HH:mm'),
               });
               this.itemProvider.removeByCategory(category.categoryId, category.storeId);
-              this.categoryProvider.getCategoryById(category.categoryId).then(cat =>{
-                let cate: any = cat;
-                this.categoryProvider.deleteStoreInCategory(category.categoryId, category.storeId, cate);
-              })
+              this.categoryProvider.deleteStoreInCategory(category.categoryId, category.storeId, category);
               this.categoryStore = this.storeProvider.getCategories();
             });
-
           }
         }, {
           text: 'Cancelar',
