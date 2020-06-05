@@ -8,11 +8,6 @@
 
   <ion-navbar color="primary">
     <ion-title>Mesa {{ tableOpening.tableNumber }}</ion-title>
-    <ion-buttons end>
-      <button ion-button (click)="dismiss()">
-        <ion-icon name="close"></ion-icon>
-      </button>
-    </ion-buttons>
   </ion-navbar>
 
 </ion-header>
@@ -40,10 +35,6 @@
   <ion-list>
     <ion-item *ngIf="tableOpening.orders && tableOpening.orders.length>0">
       <ion-label style="color: primary;">{{tableOpening.userName}}:</ion-label>
-    </ion-item>
-    <ion-item>
-      <ion-label style="color: primary;">Confirmar pago en efectivo:</ion-label>
-      <ion-toggle [(ngModel)]="tableOpening.cashPaymentConfirmed"></ion-toggle>
     </ion-item>
     <div *ngFor="let order of tableOpening.orders">
       <ion-item (click)="goToOrders(order)">
@@ -85,7 +76,7 @@
       <span *ngIf="tableOpening.propina" class="pull-right"><strong>${{ tableOpening.totalToPayWithPropina }}</strong></span>
     </ion-item>
   </ion-list>
-  <button ion-button block outline color="primary" (click)="dismiss()">Confirmar</button>
+  <button ion-button block outline color="primary" (click)="confirmPayment()">Confirmar</button>
   <button ion-button block outline color="primary" (click)="rejectPayment()">Rechazar</button>
   <button *ngIf="canSendToPending" ion-button block outline color="primary" (click)="sendToPending()">Mandar a mesas pendientes</button>
 

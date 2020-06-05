@@ -65,80 +65,85 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   }
 
   dismiss() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Confirmando Pago ...',
-    });
-    this.loading.present();
-    if (this.tableOpening.cashPaymentConfirmed) {
+    if(this.loading) this.loading.dismiss();
+    this.viewCtrl.dismiss();
+  }
+
+  confirmPayment(){
+    this.showConfirmationSwal('con la confirmación del pago', ()=>{
+      this.loading = this.loadingCtrl.create({
+        content: 'Confirmando Pago ...',
+      });
+      this.tableOpening.cashPaymentConfirmed = true;
+      this.loading.present();
       this.paymentProvider.payWithCash(this.tableOpening.userName, this.tableOpening.totalToPayWithPropina, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING, this.tableOpening.id).then(paymentId => {
         let closed = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
         if (closed) {
           this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
-            this.executeCloseTableTransaction(closed,paymentId);
+            this.executeCloseTableTransaction(closed, paymentId);
             this.userProvider.getCustomer(this.tableOpening.userId).take(1).subscribe(cus => {
               let customer: any = cus;
               this.paymentProvider.add(customer, this.tableOpening, "", null, Number(paymentId));
+              this.dismiss();
             });
           }, err => {
             this.showErrorSwal('Error', 'Hubo un problema al intentar liberar la mesa', "error");
             this.loading.dismiss();
           });
         } else {
-          this.executeCloseTableTransaction(closed,paymentId);
+          this.executeCloseTableTransaction(closed, paymentId);
         }
       }, err => {
         this.showErrorSwal('Error', 'Hubo un problema para procesar el pago en efectivo. Por favor contáctese con soporte técnico', "error");
         this.loading.dismiss();
       });
-    } else {
-      this.loading.dismiss();
-      this.showErrorSwal("Error", "Confirme los pagos en efectivo.", "error");
-      return;
-    }
+    });
   }
 
   rejectPayment() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Rechazando Pago ...',
-    });
-    this.loading.present();
-    this.tableMovementProvider.transactionRejectCash(this.tableOpening, this.tableFamily, this.confirmationCash).then(res => {
-      this.customerNotificationProvider.notifyCashConfirmationFailed(this.tableOpening.userId);
-      this.loading.dismiss();
-      this.viewCtrl.dismiss();
-    }, err => {
-      this.loading.dismiss();
-      this.viewCtrl.dismiss();
+  
+    this.showConfirmationSwal('con el rechazo del pago', ()=>{
+      this.loading = this.loadingCtrl.create({
+        content: 'Rechazando Pago ...',
+      });
+      this.loading.present();
+      this.tableMovementProvider.transactionRejectCash(this.tableOpening, this.tableFamily, this.confirmationCash).then(res => {
+        this.customerNotificationProvider.notifyCashConfirmationFailed(this.tableOpening.userId);
+        this.dismiss();
+      }, err => {
+        this.loading.dismiss();
+      });
     });
   }
 
   sendToPending() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Mandando a mesas pendientes ...',
-    });
-    this.loading.present();
-    this.tableFamily.pending = true;
-    let flag = false;
-    if (this.tableFamily && this.tableFamily.tableOpenings) {
-      this.tableMovementProvider.addPendingTable(this.tableFamily).then(res => {
-        this.tableMovementProvider.flagTableAsPending(this.tableFamily).then(res => {
-          this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
-            this.tableMovementProvider.batchSendOrdersToServedFam(this.tableFamily)
-            this.userProvider.batchRemoveCurrentFamilyFromUsers(this.tableFamily);
-            this.tableMovementProvider.transactionRejectCash(this.tableOpening, this.tableFamily, this.confirmationCash).then(res => {
-              this.loading.dismiss();
-              this.viewCtrl.dismiss();
-            });
-          });
-        }, err => {
-          this.loading.dismiss();
-        })
+    this.showConfirmationSwal('y mandar la mesa a pendiente', ()=>{
+      this.loading = this.loadingCtrl.create({
+        content: 'Mandando a mesas pendientes ...',
       });
-    }
+      this.loading.present();
+      this.tableFamily.pending = true;
+      let flag = false;
+      if (this.tableFamily && this.tableFamily.tableOpenings) {
+        this.tableMovementProvider.addPendingTable(this.tableFamily).then(res => {
+          this.tableMovementProvider.flagTableAsPending(this.tableFamily).then(res => {
+            this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
+              this.tableMovementProvider.batchSendOrdersToServedFam(this.tableFamily)
+              this.userProvider.batchRemoveCurrentFamilyFromUsers(this.tableFamily);
+              this.tableMovementProvider.transactionRejectCash(this.tableOpening, this.tableFamily, this.confirmationCash).then(res => {
+                this.dismiss();
+              });
+            });
+          }, err => {
+            this.loading.dismiss();
+          })
+        });
+      }
+    })
   }
 
-  executeCloseTableTransaction(closed,paymentId) {
-    this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening,paymentId, closed).then(res => {
+  executeCloseTableTransaction(closed, paymentId) {
+    this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, paymentId, closed).then(res => {
       try {
         this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id, this.tableOpening).then(() => {
           this.loading.dismiss();
@@ -160,6 +165,24 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       type: type,
       showConfirmButton: true,
     });
+  }
+
+  showConfirmationSwal(title, callback) {
+    Swal({
+      title: '¿Seguro que desea proseguir ' + title + '?',
+      type: 'question',
+      html: '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+        '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Proseguir' + '</button><br></div>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnCashConfirmationOk");
+    btn.addEventListener("click", (e: Event) => {
+      Swal.close();
+      callback();
+    });
+    let btn2 = document.getElementById("btnCashConfirmationCancel");
+    btn2.addEventListener("click", (e: Event) => Swal.close());
   }
 
 }
