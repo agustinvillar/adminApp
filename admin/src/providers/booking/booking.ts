@@ -529,4 +529,36 @@ export class BookingProvider {
     return false;
   }
 
+  getCaducedBookings(){
+    let booking;
+    let bok = [];
+    const db = firebase.firestore();
+    const collection = db.collection('bookings');
+    let query = collection.where('store.id', '==', this.storeId).where('bookingState', '==', Enums.bookingStatus.Caducada);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          booking = doc.data();
+          booking.id = doc.id;
+          bok.push(booking);
+        });
+        resolve(bok);
+      })
+    })
+  }
+
+  setBookingAsMorose(bookingId: string){
+      return this.afs.doc<Bookings>('bookings/' + bookingId).update({
+        debt:true,
+        stayConfirmed:false
+      });
+    }
+
+  setBookingRegular(bookingId: string){
+    return this.afs.doc<Bookings>('bookings/' + bookingId).update({
+      debt:false,
+      stayConfirmed:true
+    });
+  }
+
 }
