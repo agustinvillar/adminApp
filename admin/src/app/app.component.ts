@@ -95,6 +95,7 @@ export class MyApp {
   private confirmationCashOpenings;
   private paramsBeforeConnectionLost;
   private pinUpMenuState: boolean;
+  private homePage:any;
   public pageActivity = {
     title: 'Actividad del Lugar',
     icon: 'ios-home-outline',
@@ -232,6 +233,7 @@ export class MyApp {
         events.subscribe('superUserLogin', () => {
           //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
           this.userLoginSubscribeNotificationsAndBadges();
+            this.nav.setRoot(this.homePage.component);
         });
         events.subscribe('notiAllowChange', () => {
           this.checkIfUserAllowsNotifications();
@@ -303,30 +305,9 @@ export class MyApp {
             if (user.isSuperUser) {
               this.pagesBuilder(Enums.userType.admin, true, true, true);
               this.nav.setRoot(SuperLoginPage);
-            } else {
-              this.userLoginSubscribeNotificationsAndBadges();
-              if (user.firstLogin) {
-                Swal({
-                  type: 'info',
-                  title: 'Completar registro',
-                  html: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!' +
-                    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-                  showCancelButton: false,
-                  showConfirmButton: false,
-                  allowOutsideClick: false,
-                  allowEnterKey: false,
-                  allowEscapeKey: false
-                });
-                let btn3 = document.getElementById("btnGiveOptionsAccept");
-                btn3.addEventListener("click", (e: Event) => {
-                  this.subNoti();
-                  this.nav.setRoot(SettingPage);
-                  this.userProvider.setNotFirstLogin(user);
-                  Swal.close();
-                });
-              } else {
-                this.nav.setRoot(RestoActivityPage);
-              }
+            }else{
+                this.userLoginSubscribeNotificationsAndBadges();
+                this.nav.setRoot(this.homePage.component);
             }
             //subscribes normal user to notifications and initializes badges
           } else if (user === false) {
@@ -683,6 +664,16 @@ export class MyApp {
         this.submenus.push(this.pagesSubPromos);
         this.submenus.push(this.pageSubUsers);
         break;
+    }
+    switch(this.orderPageNav){
+      case Enums.typeOfRestaurant.onlyTa:{
+        this.homePage = this.pageOrder;
+        break;
+      }
+      default:{
+        this.homePage = this.pageActivity;
+        break;
+      }
     }
     this.userProvider.setTypeOfRestaurant(this.orderPageNav);
   }
