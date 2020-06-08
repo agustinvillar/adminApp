@@ -70,7 +70,7 @@ export class ItemDetailPage {
       price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
       category: new FormControl('', Validators.compose([Validators.required])),
       isActive: new FormControl('', Validators.compose([Validators.required])),
-      softId: new FormControl('')
+      softId: new FormControl('', Validators.compose([Validators.nullValidator])),
     });
 
     // set current editing item
@@ -259,7 +259,7 @@ export class ItemDetailPage {
           } else {
             op.price = 0;
           }
-          if(op.softId==undefined){
+          if((this.store.softIntegrated || this.store.softName) && op.softId==undefined){
             throw `Debe ingresar un id de softRestaurant para la opción ${op.name}`;
           }
         });
