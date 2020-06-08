@@ -386,6 +386,9 @@
               <div *ngIf="i<3 && activity.type=='waiter'" class="logWaiter">
                 {{activity.message}}
               </div>
+              <div *ngIf="i<3 && activity.type=='openingObservation'"  class="logOpeningObservation">
+                {{activity.message}}
+              </div>
             </div>
             <ion-item *ngIf="selectedMovement.activityLog.length>3" (click)="viewLog()">
               <span ion-text color="primary"> ... ver más actividad </span>
