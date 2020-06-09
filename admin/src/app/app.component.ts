@@ -4,7 +4,7 @@ import { Component } from '@angular/core';
 import { Platform, ToastController, MenuController, ModalController, LoadingController, Modal } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
-import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION, DEPLOY_VERSION } from "../providers/constants";
+import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION, DEPLOY_VERSION, ADMIN_PAGES } from "../providers/constants";
 
 // import providers
 import { AngularFireAuth } from "angularfire2/auth/auth";
@@ -96,86 +96,86 @@ export class MyApp {
   private paramsBeforeConnectionLost;
   private pinUpMenuState: boolean;
   public pageActivity = {
-    title: 'Actividad del Lugar',
-    icon: 'ios-home-outline',
+    title: ADMIN_PAGES.PLACE_ACTIVITY_PAGE,
+    icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: RestoActivityPage
   };
   public pageBook = {
-    title: 'Reservas',
-    icon: 'ios-home-outline',
+    title: ADMIN_PAGES.BOOKINGS_PAGE,
+    icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: BookingPage
   };
   public pageOrder = {
-    title: 'Órdenes',
-    icon: 'ios-home-outline',
+    title: ADMIN_PAGES.ORDER_PAGE,
+    icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: OrderPage
   };
   public pageSearch = {
-    title: 'Histórico de Mesas',
-    icon: 'ios-home-outline',
+    title: ADMIN_PAGES.SEARCH_TABLE_HIST_PAGE,
+    icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: SearchPage
   };
   public pageFinances = {
-    title: 'Finanzas',
-    icon: 'ios-home-outline',
+    title: ADMIN_PAGES.FINANCES_PAGE,
+    icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: HomePage
   };
   public pageMorose = {
-    title: 'Mesas Morosas',
-    icon: 'ios-home-outline',
+    title: ADMIN_PAGES.MOROSE_PAGE,
+    icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: PendingTablesPage
   }
   public pageSettings = {
-    title: 'Ajustes del Lugar',
-    icon: 'ios-home-outline',
+    title: ADMIN_PAGES.SETTINGS_PAGE,
+    icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: SettingPage
   };
   public pageRefunds = {
-    title: 'Devoluciones',
-    icon: 'ios-home-outline',
+    title: ADMIN_PAGES.REFUNDS_PAGE,
+    icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: RefundsPage
   };
   public pagesSubPromos = {
-    title: 'Promociones',
-    icon: 'ios-home-outline',
+    title: ADMIN_PAGES.PROMOS_PAGE,
+    icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: PromotionsPage
   }
   public pageSubMenu = {
-    title: 'Platos',
-    icon: 'ios-home-outline',
+    title: ADMIN_PAGES.CATEGORIES_PAGE,
+    icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: CategoriesPage
   }
   public pageSubTables = {
-    title: 'Mesas',
-    icon: 'ios-home-outline',
+    title: ADMIN_PAGES.TABLES_PAGE,
+    icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: TablesPage
   }
   public pageSubCategories = {
-    title: 'Categorías',
-    icon: 'ios-home-outline',
+    title: ADMIN_PAGES.CATEGORIES_ADMIN_PAGE,
+    icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: CategoriesAdminPage
   };
   public pageSubExtras = {
-    title: 'Extras',
-    icon: 'ios-home-outline',
+    title: ADMIN_PAGES.EXTRA_PAGE,
+    icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: ExtraPage
   };
   public pageSubUsers = {
-    title: 'Gestión de Usuarios',
-    icon: 'ios-home-outline',
+    title: ADMIN_PAGES.WAITERS_PAGE,
+    icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: WaitersPage
   };
@@ -542,7 +542,7 @@ export class MyApp {
       this.notificationBadgesProvider.resetBadge('tableActivity');
       page.count = 0;
     }
-    if (page.component.name == 'OrderPage' || page.component.name == 'WaitersPage') {
+    if (page.component.name == ADMIN_PAGES.ORDER_PAGE || page.component.name == ADMIN_PAGES.WAITERS_PAGE) {
       this.nav.setRoot(page.component, { restoTypeFormat: this.orderPageNav });
     } else {
       this.nav.setRoot(page.component);
