@@ -14,10 +14,11 @@
     <ion-col>
       <ion-item>
         <ion-label>Cantidad</ion-label>
-        <ion-select [(ngModel)]="paymentQty" >
+        <ion-select [(ngModel)]="paymentQty">
           <ion-option >15</ion-option>
           <ion-option>30</ion-option>
-          <ion-option selected>45</ion-option>
+          <ion-option>45</ion-option>
+          <ion-option selected value=-1>Todos</ion-option>
         </ion-select>
       </ion-item>
     </ion-col>
@@ -86,7 +87,7 @@
 
   </ion-col>
 
-  <button ion-button color="primary" (click)="getPayments(paymentQty)">Traer pagos</button>
+  <button ion-button color="primary" (click)="getPayments(paymentQty)">Mostrar pagos</button>
   <button style="width: 25%;" ion-button (click)="generatePDF()">Generar PDF</button>
 
 

@@ -86,13 +86,14 @@ export class CategoryProvider {
   }
 
   deleteStoreInCategory(id, storeId, category: Category){
-    if(category.storesWithCat == undefined || category.storesWithCat == null) {return;}
-   category.storesWithCat = category.storesWithCat.filter(store =>{
-      return store != storeId
-    });
-    return this.afs.doc('category/' + id).update({
-      storesWithCat: category.storesWithCat,
-    });
+    if(category.storesWithCat){
+      category.storesWithCat = category.storesWithCat.filter(store =>{
+        return store != storeId
+      });
+      return this.afs.doc('category/' + id).update({
+        storesWithCat: category.storesWithCat,
+      });
+    }
   }
 
   remove(id) {

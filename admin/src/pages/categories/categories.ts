@@ -112,7 +112,6 @@ export class CategoriesPage {
               })
               this.categoryStore = this.storeProvider.getCategories();
             });
-
           }
         }, {
           text: 'Cancelar',

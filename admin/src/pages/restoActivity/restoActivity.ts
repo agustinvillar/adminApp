@@ -123,6 +123,7 @@ export class RestoActivityPage {
 
     this.orderProvider.ordersSubject.subscribe(orders => {
       this.orders = orders;
+      this.getFamilyOrders();
     });
 
     this.tableMovementsProvider.tableSubject.subscribe((tableOpeningFamilyArray) => {
@@ -301,7 +302,10 @@ export class RestoActivityPage {
           this.orderProvider.getFamilyOrders(this.selectedMovement);
           for (let to of this.selectedMovement.tableOpenings) {
             if (!this.selectedMovement.pending && to.orders && to.orders.length > 0 && !to.paymentId) {
-              this.payWithCash(to);
+              let pay = this.tableMovementsProvider.calculateTotalToPay(to);
+              if(pay>0){
+                this.payWithCash(to);
+              }
             }
           }
           this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
@@ -503,9 +507,12 @@ export class RestoActivityPage {
   }
 
   getFamilyOrders() {
-    this.selectedOrderArray = this.orders.filter(o => {
-      return o.tableOpeningFamilyId == this.selectedMovement.id;
-    });
+    if(this.selectedMovement){
+      this.selectedOrderArray = this.orders.filter(o => {
+        return o.tableOpeningFamilyId == this.selectedMovement.id;
+      });
+      this.orderProvider.getFamilyOrders(this.selectedMovement);
+    }
   }
 
   async viewMovement() {

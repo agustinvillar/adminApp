@@ -28,15 +28,15 @@ export class RefundsPage {
   allBadges: any;
   hasError: boolean;
   lastUpdated: string;
-  orders:any;
+  orders: any;
 
   constructor(private paymentProvider: PaymentProvider,
-    private loading: LoadingProvider, private menu: MenuController,public events:Events, public userProvider:UserProvider,
+    private loading: LoadingProvider, private menu: MenuController, public events: Events, public userProvider: UserProvider,
     public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider) {
-      this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
-      this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
@@ -44,7 +44,7 @@ export class RefundsPage {
     this.from = new Date();
     this.to = new Date();
   }
-  
+
   find() {
     this.loading.present('Cargando ...');
     this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
@@ -70,37 +70,44 @@ export class RefundsPage {
   showItems(paymentId, type) {
     this.loading.present('Cargando ...');
     let items = [];
-      this.paymentProvider.getPaymentItemsFirebase(paymentId).then(res => {
-        let orders:any  = res;
-        if(orders){
-          orders.orders?this.orders=orders.orders:this.orders=[];
-        }
-        this.orders.forEach(order => {
-          order.items.forEach(item => {
-            items.push(item);
-          });
+    this.paymentProvider.getPaymentItemsFirebase(paymentId).then(res => {
+      let tOpening: any = res;
+      if (tOpening) {
+        tOpening.orders ? this.orders = tOpening.orders : this.orders = [];
+      }
+      this.orders.forEach(order => {
+        order.items.forEach(item => {
+          items.push(item);
         });
-        let html = '<table class="items-table"><tr><th>Nombre</th><th>Precio</th></tr>';
-        for (const item of items)
-          html += `<tr>
+      });
+      let html = '<table class="items-table"><tr><th>Nombre</th><th>Precio</th></tr>';
+      for (const item of items) {
+        html += `<tr>
                         <td>${item.name}</td>
-                        <td>$${item.subTotal} ${item.quantity == 1 ? '' : 'X'} ${item.quantity == 1 ? '' : item.quantity}</td>
+                        <td> ${item.subTotal} ${item.quantity == 1 ? '' : 'X'} ${item.quantity == 1 ? '' : item.quantity}</td>
                    </tr>`
-        html += '</table>';
-        Swal({
-          html: html,
-          title: 'Detalle',
-          confirmButtonClass: 'swal-ok'
-        });
-        this.loading.dismiss();
-      }).catch(err=>{
-        Swal({
-          type: 'error',
-          title: 'No se pudo cargar los datos del pago',
-          confirmButtonClass: 'swal-ok'
-        });
-        this.loading.dismiss();
-      })
+      }
+      if (tOpening.propina) {
+        html += `<tr>
+        <td>Servicio:</td>
+        <td> ${tOpening.propina}</td>
+       </tr>`
+      }
+      html += '</table>';
+      Swal({
+        html: html,
+        title: 'Detalle',
+        confirmButtonClass: 'swal-ok'
+      });
+      this.loading.dismiss();
+    }).catch(err => {
+      Swal({
+        type: 'error',
+        title: 'No se pudo cargar los datos del pago',
+        confirmButtonClass: 'swal-ok'
+      });
+      this.loading.dismiss();
+    })
   }
   openMenu() {
     this.menu.open();
