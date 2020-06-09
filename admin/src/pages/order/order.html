@@ -87,7 +87,7 @@
                     <h4 ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
                   </ion-col>
                 </ion-row>
-                <ion-row *ngIf="order.orderType!='TakeAway'">
+                <ion-row>
                     <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
                 </ion-row>
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
@@ -155,7 +155,7 @@
                     <h4 ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
                   </ion-col>
                 </ion-row>
-                <ion-row *ngIf="order.orderType!='TakeAway'">
+                <ion-row>
                     <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
                 </ion-row>
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
@@ -220,7 +220,7 @@
                     <h4 ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
                   </ion-col>
                 </ion-row>
-                <ion-row *ngIf="order.orderType!='TakeAway'">
+                <ion-row>
                     <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
                 </ion-row>
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
@@ -290,7 +290,7 @@
                     <h4 ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
                   </ion-col>
                 </ion-row>
-                <ion-row *ngIf="order.orderType!='TakeAway'">
+                <ion-row>
                     <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
                 </ion-row>
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
@@ -358,7 +358,7 @@
                     <h4 ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
                   </ion-col>
                 </ion-row>
-                <ion-row *ngIf="order.orderType!='TakeAway'">
+                <ion-row>
                     <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
                 </ion-row>
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
@@ -429,7 +429,7 @@
                   </ion-col>
                 </ion-row>
                 <ion-row>
-                  <ion-col *ngIf="order.orderType!='TakeAway'">
+                  <ion-col>
                     <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
                   </ion-col>
                 </ion-row>
@@ -499,7 +499,7 @@
                       <h4 ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
                     </ion-col>
                   </ion-row>
-                  <ion-row *ngIf="order.orderType!='TakeAway'">
+                  <ion-row>
                       <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
                   </ion-row>
                   <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
