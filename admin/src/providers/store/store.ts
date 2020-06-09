@@ -212,7 +212,7 @@ export class StoreProvider {
   getCustomCategoryById(categoryId: string) {
     let category: CategoryStore;
     this.currentStore.categoryStore.forEach(cat => {
-      if (cat.categoryId == categoryId && cat.customCategory) { category = cat; }
+      if (cat.id == categoryId && cat.customCategory) { category = cat; }
     });
     return category;
   }
@@ -272,13 +272,13 @@ export class StoreProvider {
 
   categoryExists(category: CategoryStore) {
     return this.currentStore.categoryStore.find(
-      e => e.categoryId === category.categoryId && e.customCategory == category.customCategory
+      e => e.categoryId === category.id && e.customCategory == category.customCategory
     );
   }
 
   updateCustomCategoryStore(category: CategoryStore) {
     this.currentStore.categoryStore.forEach(cat => {
-      if (cat.categoryId === category.categoryId && cat.customCategory) {
+      if (cat.id === category.id && cat.customCategory) {
         cat = category;
         return;
       }
@@ -508,7 +508,7 @@ export class StoreProvider {
         .then(doc => {
           const store = doc.data();
           store.categoryStore = store.categoryStore.filter(cat => {
-            return category.categoryId != cat.categoryId;
+            return category.id != cat.id;
           });
           store.categoryStore.push(category);
           if(store.services == undefined){
@@ -539,7 +539,7 @@ export class StoreProvider {
         .then(doc => {
           const store = doc.data();
           store.categoryStore = store.categoryStore.filter(cat => {
-            return category.categoryId != cat.categoryId;
+            return category.id != cat.id;
           });
           if(store.services == undefined){
             store.services = [];
