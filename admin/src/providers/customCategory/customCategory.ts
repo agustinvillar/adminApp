@@ -42,6 +42,24 @@ export class CustomCategoryProvider {
       });
   }
 
+  getAllCustomCategories(){
+    let customCategories = [];
+    let ccat;
+    const db = firebase.firestore();
+    const collection = db.collection('customCategories');
+    let query = collection.orderBy('name');
+    return new Promise ((resolve, reject) =>{
+      query.get().then(snapshot =>{
+        snapshot.forEach(doc =>{
+          ccat = doc.data()
+          ccat.id = doc.id;
+          customCategories.push(ccat)
+        });
+        resolve(customCategories);
+      })
+    })
+  }
+
   add(category: CustomCategory) {
     category.storeId = this.storeId;
     return firebase.firestore().collection('customCategories').add(category);
