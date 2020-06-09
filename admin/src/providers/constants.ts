@@ -1,4 +1,4 @@
-export const DEPLOY_VERSION = '1.0.1'
+export const DEPLOY_VERSION = '1.0.7'
 export let DEFAULT_AVATAR = 'https://i.imgur.com/NvB4Mhc.png';
 // export let DEFAULT_CAT_THUMB = 'assets/imgs/default-thumbnail.jpg';
 export let DEFAULT_ITEM_THUMB = 'assets/img/default-thumbnail.jpg';
@@ -11,6 +11,7 @@ export let AUTH_ERROR_NO_PERMISSION = 'Sin permiso. Consulta al administrador.';
 export let SECONDS_TO_CLOSE_NOTIFICATION = 15;
 export let MOROSE_PENALTY = 25;
 export let TAKEAWAY_CANCEL_LIMIT = 30;
+export let TAKEAWAY_SERV_TIME = 15;
 export let TAKEAWAY_CANCEL_GRACE= 15;
 export let BOOKING_ORDER_CANCEL_LIMIT = 60;
 export let INTERVAL_MINUTES = 15;

@@ -34,6 +34,24 @@ export class CategoryProvider {
   add(category: Category) {
     return this.categoryCollection.add(category);
   }
+
+  getAllCategorys(){
+    let categories = [];
+    let cat;
+    const db = firebase.firestore();
+    const collection = db.collection('category');
+    let query = collection.orderBy('name');
+    return new Promise ((resolve, reject) =>{
+      query.get().then(snapshot =>{
+        snapshot.forEach(doc =>{
+          cat = doc.data()
+          cat.id = doc.id;
+          categories.push(cat)
+        });
+        resolve(categories);
+      })
+    })
+  }
   
   getCategoryById(catId){
     let cat;
@@ -68,12 +86,14 @@ export class CategoryProvider {
   }
 
   deleteStoreInCategory(id, storeId, category: Category){
-   category.storesWithCat = category.storesWithCat.filter(store =>{
-      return store != storeId
-    });
-    return this.afs.doc('category/' + id).update({
-      storesWithCat: category.storesWithCat,
-    });
+    if(category.storesWithCat){
+      category.storesWithCat = category.storesWithCat.filter(store =>{
+        return store != storeId
+      });
+      return this.afs.doc('category/' + id).update({
+        storesWithCat: category.storesWithCat,
+      });
+    }
   }
 
   remove(id) {

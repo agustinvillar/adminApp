@@ -128,6 +128,9 @@ export class StoreProvider {
       let removeIndex = this.currentStore.photos.map(function(photo) { return photo; })
         .indexOf(photo);
       this.currentStore.photos.splice(removeIndex, 1);
+      if(this.currentStore.services == undefined){
+        this.currentStore.services = [];
+      }
       this.logProvider.addError({
         newStore: this.currentStore,
         storeId:this.getCurrent().id,
@@ -185,6 +188,9 @@ export class StoreProvider {
     let store = this.currentStore;
     categoryStore.storeId = store.id;
     store.categoryStore.push(categoryStore);
+    if(this.currentStore.services == undefined){
+      store.services = [];
+    }
     this.logProvider.addError({
       newStore: store,
       storeId:this.getCurrent().id,
@@ -206,7 +212,7 @@ export class StoreProvider {
   getCustomCategoryById(categoryId: string) {
     let category: CategoryStore;
     this.currentStore.categoryStore.forEach(cat => {
-      if (cat.categoryId == categoryId && cat.customCategory) { category = cat; }
+      if (cat.id == categoryId && cat.customCategory) { category = cat; }
     });
     return category;
   }
@@ -249,6 +255,9 @@ export class StoreProvider {
       this.currentStore.updatedAt = time;
       this.currentStore.promotions.push(promotion);
       this.currentStore.hasActivePromotions = true;
+      if(this.currentStore.services == undefined){
+        this.currentStore.services = [];
+      }
       this.logProvider.addError({
         newStore: this.currentStore,
         storeId:this.getCurrent().id,
@@ -263,13 +272,13 @@ export class StoreProvider {
 
   categoryExists(category: CategoryStore) {
     return this.currentStore.categoryStore.find(
-      e => e.categoryId === category.categoryId && e.customCategory == category.customCategory
+      e => e.categoryId === category.id && e.customCategory == category.customCategory
     );
   }
 
   updateCustomCategoryStore(category: CategoryStore) {
     this.currentStore.categoryStore.forEach(cat => {
-      if (cat.categoryId === category.categoryId && cat.customCategory) {
+      if (cat.id === category.id && cat.customCategory) {
         cat = category;
         return;
       }
@@ -332,6 +341,9 @@ export class StoreProvider {
           .indexOf(promotion.id);
         this.currentStore.promotions.splice(removeIndex, 1);
         this.currentStore.hasActivePromotions = false;
+        if(this.currentStore.services == undefined){
+          this.currentStore.services = [];
+        }
         this.logProvider.addError({
           newStore: this.currentStore,
           storeId:this.getCurrent().id,
@@ -347,6 +359,9 @@ export class StoreProvider {
         let removeIndex = this.currentStore.promotions.map(function(promotion) { return promotion.id; })
           .indexOf(promotion.id);
         this.currentStore.promotions.splice(removeIndex, 1);
+        if(this.currentStore.services == undefined){
+          this.currentStore.services = [];
+        }
         this.logProvider.addError({
           newStore: this.currentStore,
           storeId:this.getCurrent().id,
@@ -366,6 +381,9 @@ export class StoreProvider {
       this.currentStore.tables = this.currentStore.tables.filter(obj => obj.numberId !== table.numberId);
       this.currentStore.tables.push(table);
       this.currentStore.tables.sort((n1, n2) => n1.numberId - n2.numberId);
+      if(this.currentStore.services == undefined){
+        this.currentStore.services = [];
+      }
       this.logProvider.addError({
         newStore: this.currentStore,
         storeId:this.getCurrent().id,
@@ -383,6 +401,9 @@ export class StoreProvider {
       this.currentStore.updatedAt = time;
       this.currentStore.promotions = this.currentStore.promotions.filter(obj => obj.id !== promotion.id);
       this.currentStore.promotions.push(promotion);
+      if(this.currentStore.services == undefined){
+        this.currentStore.services = [];
+      }
       this.logProvider.addError({
         newStore: this.currentStore,
         storeId:this.getCurrent().id,
@@ -408,6 +429,9 @@ export class StoreProvider {
         }
         resolve(this.afs.doc('stores/' + store.id).update(store));
       });
+      if(store.services == undefined){
+        store.services = [];
+      }
       this.logProvider.addError({
         newStore:store,
         storeId:store.id,
@@ -422,6 +446,9 @@ export class StoreProvider {
   }
 
   updateExtras(store) {
+    if(this.currentStore.services == undefined){
+      this.currentStore.services = [];
+    }
     this.logProvider.addError({
       newStore: this.currentStore,
       storeId:this.getCurrent().id,
@@ -440,6 +467,9 @@ export class StoreProvider {
     return new Promise<any>((resolve, reject) => {
       this.generalProvider.getServerIncremental().then(time => {
         store.updatedAt = time;
+        if(this.currentStore.services == undefined){
+          this.currentStore.services = [];
+        }
         this.logProvider.addError({
           newStore: this.currentStore,
           storeId:this.getCurrent().id,
@@ -478,9 +508,12 @@ export class StoreProvider {
         .then(doc => {
           const store = doc.data();
           store.categoryStore = store.categoryStore.filter(cat => {
-            return category.categoryId != cat.categoryId;
+            return category.id != cat.id;
           });
           store.categoryStore.push(category);
+          if(store.services == undefined){
+            store.services = [];
+          }
           this.logProvider.addError({
             newStore:store,
             storeId:this.getCurrent().id,
@@ -506,8 +539,11 @@ export class StoreProvider {
         .then(doc => {
           const store = doc.data();
           store.categoryStore = store.categoryStore.filter(cat => {
-            return category.categoryId != cat.categoryId;
+            return category.id != cat.id;
           });
+          if(store.services == undefined){
+            store.services = [];
+          }
           this.logProvider.addError({
             newStore:store,
             storeId:this.getCurrent().id,
@@ -525,9 +561,12 @@ export class StoreProvider {
   }
 
   updateCategoryStoreAll(store: Store) {
+    if(store.services == undefined){
+      store.services = [];
+    }
     this.logProvider.addError({
-      newStore:this.getCurrent(),
-      storeId:this.getCurrent().id,
+      newStore: store,
+      storeId: store.id,
       userMail:this.user.email,
       timeStamp:new Date(),
       page:'storepROVIDER updatecategoryStoreAll',
@@ -540,6 +579,9 @@ export class StoreProvider {
 
   setStoreAvailability(available: boolean) {
     this.currentStore.hasAvailability = available
+    if(this.currentStore.services == undefined){
+      this.currentStore.services = [];
+    }
     this.logProvider.addError({
       newStore: this.currentStore,
       storeId:this.getCurrent().id,

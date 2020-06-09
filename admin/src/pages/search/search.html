@@ -1,7 +1,7 @@
 <ion-header color="primary">
-    <ion-navbar color="primary">
-      <ion-row>
-       <ion-col col-5  *ngIf="!pinMenu">
+  <ion-navbar color="primary">
+    <ion-row>
+      <ion-col col-5 *ngIf="!pinMenu">
         <ion-buttons left>
           <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
             <ion-icon name="menu">
@@ -9,12 +9,12 @@
             </ion-icon>
           </button>
         </ion-buttons>
-       </ion-col>
-       <ion-col col-5>
+      </ion-col>
+      <ion-col col-5>
         <ion-title text-left>Historial de mesas</ion-title>
-       </ion-col>
-      </ion-row> 
-    </ion-navbar>
+      </ion-col>
+    </ion-row>
+  </ion-navbar>
 </ion-header>
 
 <ion-content padding>
@@ -27,7 +27,8 @@
         </ion-card-header>
 
         <ion-card-content>
-          <mat-form-field *ngIf="until == false || until == undefined" class="example-full-width" (click)="picker.open()">
+          <mat-form-field *ngIf="until == false || until == undefined" class="example-full-width"
+            (click)="picker.open()">
             <input matInput [matDatepicker]="picker" placeholder="Fecha" [(ngModel)]="dateFrom" [min]='minDateFrom'
               [max]='maxDateFrom' (dateChange)='dateFromChange($event.value);' disabled>
             <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
@@ -35,11 +36,11 @@
           </mat-form-field>
 
           <mat-form-field *ngIf="until" class="example-full-width" (click)="picker.open()">
-              <input matInput [matDatepicker]="picker" placeholder="Fecha desde" [(ngModel)]="dateFrom" [min]='minDateFrom'
-                [max]='maxDateFrom' (dateChange)='dateFromChange($event.value);' disabled>
-              <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-              <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
-            </mat-form-field>
+            <input matInput [matDatepicker]="picker" placeholder="Fecha desde" [(ngModel)]="dateFrom"
+              [min]='minDateFrom' [max]='maxDateFrom' (dateChange)='dateFromChange($event.value);' disabled>
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
+          </mat-form-field>
 
           <mat-form-field class="example-full-width" *ngIf='until' (click)="picker2.open()">
             <input matInput [matDatepicker]="picker2" placeholder="Fecha hasta" [(ngModel)]="dateTo" [min]='minDateTo'
@@ -76,7 +77,7 @@
         </ion-item>
 
         <ion-item>
-          <mat-slide-toggle [(ngModel)]="hour" color='primary'>Buscar por hora</mat-slide-toggle>
+          <mat-slide-toggle [(ngModel)]="hour" color='primary'>Filtrar por hora</mat-slide-toggle>
         </ion-item>
 
         <ion-item>
@@ -110,7 +111,7 @@
 
               <div class="pull-right" text-right>
                 <span class="pull-right price" ion-text color="white" style="font-size: 1.1em;">
-                  Total $ {{ movement.totalToPay }}
+                  Total $ {{ movement.totalToPayWithPropina }}
                 </span>
                 <div *ngIf="movement.waiterNeeded" class="ratingNew round">A la espera de mozo</div>
               </div>
@@ -132,8 +133,9 @@
               </div>
 
               <div class="pull-right" text-right>
-                <span class="pull-right price" ion-text color="white" style="font-size: 1.1em;">
-                  Total $ {{ movement.totalToPay }}
+                <span class="pull-right price" ion-text color="white"
+                  style="font-size: 1.1em;">
+                  Total $ {{ movement.totalToPayWithPropina }}
                 </span>
               </div>
             </div>
