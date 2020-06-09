@@ -97,85 +97,85 @@ export class MyApp {
   private pinUpMenuState: boolean;
   private homePage: any;
   public pageActivity = {
-    title: ADMIN_PAGES.PLACE_ACTIVITY_PAGE,
+    title: 'Actividad del Lugar',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: RestoActivityPage
   };
   public pageBook = {
-    title: ADMIN_PAGES.BOOKINGS_PAGE,
+    title: 'Reservas',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: BookingPage
   };
   public pageOrder = {
-    title: ADMIN_PAGES.ORDER_PAGE,
+    title: 'Órdenes',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: OrderPage
   };
   public pageSearch = {
-    title: ADMIN_PAGES.SEARCH_TABLE_HIST_PAGE,
+    title: 'Histórico de Mesas',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: SearchPage
   };
   public pageFinances = {
-    title: ADMIN_PAGES.FINANCES_PAGE,
+    title: 'Finanzas',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: HomePage
   };
   public pageMorose = {
-    title: ADMIN_PAGES.MOROSE_PAGE,
+    title: 'Mesas Morosas',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: PendingTablesPage
   }
   public pageSettings = {
-    title: ADMIN_PAGES.SETTINGS_PAGE,
+    title: 'Ajustes del Lugar',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: SettingPage
   };
   public pageRefunds = {
-    title: ADMIN_PAGES.REFUNDS_PAGE,
+    title: 'Devoluciones',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: RefundsPage
   };
   public pagesSubPromos = {
-    title: ADMIN_PAGES.PROMOS_PAGE,
+    title: 'Promociones',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: PromotionsPage
   }
   public pageSubMenu = {
-    title: ADMIN_PAGES.CATEGORIES_PAGE,
+    title: 'Platos',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: CategoriesPage
   }
   public pageSubTables = {
-    title: ADMIN_PAGES.TABLES_PAGE,
+    title: 'Mesas',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: TablesPage
   }
   public pageSubCategories = {
-    title: ADMIN_PAGES.CATEGORIES_ADMIN_PAGE,
+    title: 'Categorías',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: CategoriesAdminPage
   };
   public pageSubExtras = {
-    title: ADMIN_PAGES.EXTRA_PAGE,
+    title: 'Extras',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: ExtraPage
   };
   public pageSubUsers = {
-    title: ADMIN_PAGES.WAITERS_PAGE,
+    title: 'Gestión de Usuarios',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: WaitersPage
