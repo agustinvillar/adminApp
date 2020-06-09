@@ -265,7 +265,7 @@ export class ItemDetailPage {
           } else {
             op.price = 0;
           }
-          if((this.store.softIntegrated || this.store.softName) && op.softId==undefined){
+          if(this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT && (!op.softId || op.softId == "")){
             throw `Debe ingresar un id de softRestaurant para la opción ${op.name}`;
           }
         });
