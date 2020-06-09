@@ -135,7 +135,7 @@ export class OrderProvider {
     let orders = [];
     const db = firebase.firestore();
     const collection = db.collection('orders');
-    let query = collection.where('store.id', '==', this.storeId).where('tableOpeningFamilyId', ">=", family.id);
+    let query = collection.where('store.id', '==', this.storeId).where('tableOpeningFamilyId', "==", family.id);
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
@@ -150,10 +150,11 @@ export class OrderProvider {
 
   getCurrentShiftBadges() {
     if (this.orders) {
+      let availableOrders = this.orders.filter(order => { return !order.closed });
       return {
-        'bookings': this.orders.filter(order => { return (order.orderType === Enums.orderType.Reserva); }).length,
-        'tables': this.orders.filter(order => { return (order.orderType === Enums.orderType.Mesa); }).length,
-        'takeAway': this.orders.filter(order => { return (order.orderType === Enums.orderType.TakeAway); }).length
+        'bookings': availableOrders.filter(order => { return (order.orderType === Enums.orderType.Reserva); }).length,
+        'tables': availableOrders.filter(order => { return (order.orderType === Enums.orderType.Mesa); }).length,
+        'takeAway': availableOrders.filter(order => { return (order.orderType === Enums.orderType.TakeAway); }).length
       }
     }
     return { 'bookings': 0, 'tables': 0, 'takeAway': 0 }
@@ -174,7 +175,7 @@ export class OrderProvider {
     let title;
     if (order.items && order.items.length > 0) {
       qty = order.items[0].quantity;
-      text = "Su orden de ";
+      text = "Su órden de ";
       moreItems = order.items.length;
       if (qty > 1) {
         text += qty + "x "
@@ -184,23 +185,23 @@ export class OrderProvider {
         text += " y " + moreItems + " items más";
       }
       if (status == Enums.orderStatus.Aceptado) {
-        title = "Orden aceptada!"
+        title = "órden aceptada!"
         text += " ha sido aceptada por el restaurante";
       } else if (status == Enums.orderStatus.Preparando) {
-        title = "Orden en preparación!"
+        title = "órden en preparación!"
         text += " está siendo preparada por el restaurante";
       } else if (status == Enums.orderStatus.Pronto) {
         title = "Take Away listo para retirar!"
         text += " está pronta!";
       } else if (status == Enums.orderStatus.Cancelado) {
-        title = "Su orden fue cancelada"
+        title = "Su órden fue cancelada"
         text += " fue cancelada por el restaurante.";
         if (cancelMotive) {
           text += " El motivo es: " + cancelMotive;
         }
       } else if (status == Enums.orderStatus.Servido) {
-        title = "Su orden fue servida"
-        text += " Esperamos que disfrute su comida!";
+        title = "Su órden fue servida"
+        text += " fue servida. Esperamos que disfrute su comida!";
       }
       return { title: title, text: text };
     }

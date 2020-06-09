@@ -65,6 +65,53 @@ export class TableMovementsProvider {
     });
   }
 
+  calculateTotalToPay(tableOpening: TableOpening) {
+    let totalToPay = 0;
+    for (let i = 0; i < tableOpening.orders.length; i++) {
+      if (tableOpening.orders[i].items.length > 0 && this.orderTaken(tableOpening.orders[i])) {
+        totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
+      }
+    }
+    if (this.storeProvider.getCurrent().cutlery) {
+      tableOpening.culteryPrice = Number(this.storeProvider.getCurrent().culteryPrice);
+      if (tableOpening.culteryPrice) {
+        totalToPay += tableOpening.culteryPrice;
+      }
+    }
+    if (tableOpening.promotionalCode) {
+      let discountAmmount = 0;
+      if (tableOpening.promotionalCode.discountNumber) {
+        discountAmmount = tableOpening.promotionalCode.discountNumber;
+      } else if (tableOpening.promotionalCode.discountPercent) {
+        discountAmmount = totalToPay * (tableOpening.promotionalCode.discountPercent / 100);
+      }
+      totalToPay = totalToPay - discountAmmount;
+      if (totalToPay < 0) {
+        totalToPay = 0;
+      }
+    }
+    if (tableOpening.tipAmount) {
+      tableOpening.propina = Number(tableOpening.tipAmount);
+      tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.tipAmount;
+    } else if (tableOpening.tipPercentage) {
+      tableOpening.propina = Number((tableOpening.totalToPay * (tableOpening.tipPercentage / 100)).toFixed(2));
+      tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.propina;
+    }
+    tableOpening.totalToPay = totalToPay;
+    return totalToPay;
+  }
+
+  calculateTotalToPayFamily(family: TableOpeningFamily) {
+    let totalToPay = 0;
+    let totalToPayWithPropina = 0;
+    for (let tableOpening of family.tableOpenings) {
+      totalToPay += this.calculateTotalToPay(tableOpening);
+      tableOpening.propina ? totalToPayWithPropina += tableOpening.totalToPayWithPropina : totalToPayWithPropina += tableOpening.totalToPay;
+    }
+    family.totalToPayWithPropina = totalToPayWithPropina;
+    family.totalToPay = totalToPay;
+  }
+
   filterPendingConfirmation() {
     return this.tableOpeningFamilyArray.filter(f => {
       return f.tableOpenings.filter(m => {
@@ -109,6 +156,10 @@ export class TableMovementsProvider {
     return this.rollBackHasWaiter;
   }
 
+  orderTaken(order: Order) {
+    return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando;
+  }
+
   //SETS
 
   setTableFamilyReceipt(tableOpeningFam: TableOpeningFamily, batch) {
@@ -124,6 +175,8 @@ export class TableMovementsProvider {
       waiterNeeded: false,
     });
   }
+
+
 
   /* 
   SCRIPT init openedAtNumber
@@ -203,16 +256,19 @@ export class TableMovementsProvider {
       const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id)
       return t.get(tFReference.ref)
         .then(doc => {
-          let tableFamily = doc.data();
+          let tableFamily: any = doc.data();
           let closedAt = moment().format('YYYY-MM-DD HH:mm');
-          for (let to of tableFamily.tableOpenings) {
+          for (let to of tableOpeningFamily.tableOpenings) {
             to.closed = true;
             to.closedAt = closedAt;
           }
+          this.calculateTotalToPayFamily(tableOpeningFamily);
           return t.update(tFReference.ref, {
             closedAt: closedAt,
             closed: true,
-            tableOpenings: tableFamily.tableOpenings
+            tableOpenings: tableOpeningFamily.tableOpenings,
+            totalToPay: tableOpeningFamily.totalToPay,
+            totalToPayWithPropina: tableOpeningFamily.totalToPayWithPropina,
           });
         });
     });
@@ -226,7 +282,7 @@ export class TableMovementsProvider {
         .then(doc => {
           let tableFamily = doc.data();
           let closedAt = moment().format('YYYY-MM-DD HH:mm');
-          for (let to of tableFamily.tableopenings) {
+          for (let to of tableOpeningFamily.tableOpenings) {
             to.closed = false;
             to.closedAt = '';
           }
@@ -239,7 +295,7 @@ export class TableMovementsProvider {
     });
   }
 
-  transactionCloseTableOpeningCash(family: TableOpeningFamily, tOpening: TableOpening, closed) {
+  transactionCloseTableOpeningCash(family: TableOpeningFamily, tOpening: TableOpening, paymentId, closed) {
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + family.id);
@@ -253,6 +309,8 @@ export class TableMovementsProvider {
           tOpening.closedAt = closedAt;
           tOpening.confirmationCash = false;
           tOpening.cashPaymentConfirmed = true;
+          tOpening.payMethod = Enums.PaymentMethod.EFECTIVO;
+          tOpening.paymentId = paymentId;
           let changeHost = family.hostUserId == tOpening.userId;
           name = tOpening.userName ? this.commonCodeProvider.capitalize(tOpening.userName) : ' un usuario';
           family.activityLog.push({
@@ -260,14 +318,15 @@ export class TableMovementsProvider {
             message: mom.format('HH:mm') + ' ' + name + ' ha cerrado su mesa.',
             type: "paidLeft"
           });
-          for (let to of family.tableOpenings) {
-            if (to.id != tOpening.id && !to.closed && changeHost) {
-              family.hostUserId = to.userId;
-            }
-          }
           if (closed) {
             family.closedAt = closedAt;
             family.closed = closed;
+          }else{
+            for (let to of family.tableOpenings) {
+              if (to.id != tOpening.id && !to.closed && changeHost) {
+                family.hostUserId = to.userId;
+              }
+            }
           }
           family.tableOpenings = family.tableOpenings.filter(to => {
             return to.id != tOpening.id;
@@ -278,6 +337,29 @@ export class TableMovementsProvider {
           return t.update(documentReference.ref, data);
         });
     })
+  }
+
+  transactionRejectCash(tableOpening, tableOpeningFamily, confirmationCash) {
+    return firebase.firestore().runTransaction(t => {
+      const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id);
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let family = doc.data();
+          family.tableOpenings = family.tableOpenings.filter(to => {
+            return to.id != tableOpening.id;
+          });
+          tableOpening.confirmationCash = false;
+          tableOpening.cashPaymentConfirmed = false;
+          family.tableOpenings.push(tableOpening);
+
+          return t.update(documentReference.ref, {
+            tableOpenings: family.tableOpenings,
+          })
+        }).then(t => {
+          let confirmReference = this.afs.collection('cashConfirmations/' + tableOpeningFamily.storeId + '/cashConfirmations/').doc(confirmationCash.id);
+          return t.delete(confirmReference.ref);
+        })
+    });
   }
 
 
@@ -307,33 +389,32 @@ export class TableMovementsProvider {
 
   batchOfCloseTableOpeningCash(tOpening, cashId: string) {
     let batch = this.afs.firestore.batch();
-    this.batchSendPendingToServed(batch,tOpening);
-    this.batchConfirmationCash(batch,cashId);
+    this.batchSendPendingToServed(batch, tOpening);
+    this.batchConfirmationCash(batch, cashId);
     return batch.commit();
   }
 
-  batchSendOrdersToServedFam(tableOpeningFamily){
+  batchSendOrdersToServedFam(tableOpeningFamily) {
     let batch = this.afs.firestore.batch();
-    for(let to of tableOpeningFamily.tableOpenings){
+    for (let to of tableOpeningFamily.tableOpenings) {
       this.batchSendPendingToServed(batch, to)
     }
     return batch.commit();
   }
 
-  batchExecuteConfirmationCash(cashId: string) {
+  batchExecuteConfirmationCash(cashId: string, tableOpening: TableOpening) {
     let batch = this.afs.firestore.batch();
-    this.batchConfirmationCash(batch,cashId);
+    this.batchConfirmationCash(batch, cashId);
+    this.batchSendPendingToServed(batch, tableOpening);
     return batch.commit();
   }
 
-  batchConfirmationCash(batch,cashId){
-    let cashRef = this.afs.doc<CashConfirmation>('cashConfirmations/'+this.storeId+'/cashConfirmations/' + cashId);
-    return batch.update(cashRef.ref, {
-      pending: false,
-    });
+  batchConfirmationCash(batch, cashId) {
+    let cashRef = this.afs.doc<CashConfirmation>('cashConfirmations/' + this.storeId + '/cashConfirmations/' + cashId);
+    return batch.delete(cashRef.ref);
   }
 
-  batchSendPendingToServed(batch, tOpening){
+  batchSendPendingToServed(batch, tOpening) {
     let orderRef;
     this.commonCodeProvider.cancelPendingOrders(tOpening);
     let order;
@@ -362,17 +443,20 @@ export class TableMovementsProvider {
       const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tf.id)
       return t.get(tFReference.ref)
         .then(doc => {
-          let tableFamily = doc.data();
+          let tableFamily: any = doc.data();
           let closedAt = moment().format('YYYY-MM-DD HH:mm');
           for (let to of tableFamily.tableOpenings) {
             to.closed = true;
             to.closedAt = closedAt;
           }
+          this.calculateTotalToPayFamily(tf);
           return t.update(tFReference.ref, {
             pending: true,
             closedAt: closedAt,
             closed: true,
-            tableOpenings: tableFamily.tableOpenings
+            tableOpenings: tf.tableOpenings,
+            totalToPay: tf.totalToPay,
+            totalToPayWithPropina: tf.totalToPayWithPropina,
           });
         });
     });

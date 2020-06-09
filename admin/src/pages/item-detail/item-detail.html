@@ -144,6 +144,11 @@
                       <ion-icon name="close" color="white"></ion-icon>
                     </button>
                   </ion-col>
+                  <ion-col col-6>
+                    <ion-item *ngIf="option.optionalSelect && (store.softIntegrated && store.softName && store.softName != none && store.softId)">
+                      <ion-input type="text" [(ngModel)]="opt.softId" placeholder="softId"></ion-input>
+                    </ion-item>
+                  </ion-col>
                 </ion-row>
               </ion-grid>
             </ion-item>

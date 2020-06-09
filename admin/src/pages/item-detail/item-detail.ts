@@ -20,6 +20,7 @@ import { CategoryProvider } from '../../providers/category/category';
 import { Category } from '../../models/category';
 import { Store } from '../../models/store';
 import { User } from '../../models/user';
+import * as Enums from '../../app/enums';
 
 @Component({
   selector: 'page-item-detail',
@@ -72,7 +73,7 @@ export class ItemDetailPage {
       price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
       category: new FormControl('', Validators.compose([Validators.required])),
       isActive: new FormControl('', Validators.compose([Validators.required])),
-      softId: new FormControl('')
+      softId: new FormControl('', Validators.compose([Validators.nullValidator])),
     });
 
     // set current editing item
@@ -261,6 +262,9 @@ export class ItemDetailPage {
           } else {
             op.price = 0;
           }
+          if((this.store.softIntegrated || this.store.softName) && op.softId==undefined){
+            throw `Debe ingresar un id de softRestaurant para la opción ${op.name}`;
+          }
         });
         if (opt.options.length == 0) {
           throw `Debe tener al menos una opción`;
@@ -374,13 +378,10 @@ export class ItemDetailPage {
     this.setCategoryValues();
     this.setCategoryToItem();
     this.storeProvider.addItem(this.categoryStore, this.item).then(() => {
-      this.categoryProvider.getCategoryById(this.categoryStore.categoryId).then(cat =>{
-        let cate: any = cat;
-        this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId, cate, this.categoryStore.storeId);
-      });
-      this.updateCategoryStoreItemCount();
-      this.loading.dismiss();
-      this.showSuccessMsg('¡Plato creado!');
+    this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId, this.categoryStore, this.categoryStore.storeId);
+    this.updateCategoryStoreItemCount();
+    this.loading.dismiss();
+    this.showSuccessMsg('¡Plato creado!');
     })
   }
 
@@ -473,7 +474,8 @@ export class ItemDetailPage {
   addSubOption(index) {
     this.item.options[index].options.push({
       name: undefined,
-      price: undefined
+      price: undefined,
+      softId: this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT?undefined:'',
     });
   }
   // remove variation from list

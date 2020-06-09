@@ -285,6 +285,8 @@ export class SettingPage {
         throw 'Ingrese un número máximo de usuarios para reserva'
       else if (controls.maxUsQty.value < 1)
         throw 'Debe ingresar un número de personas mayor a 0 para el número máximo de usuarios para reserva'
+      else if (controls.bookingGuestQty.valid && controls.bookingGuestQty.value != 0 && Number(controls.bookingGuestQty.value) < controls.maxUsQty.value)
+        throw 'La cantidad máxima de personas por reserva no puede ser mayor al número de cubiertos para reservar';
     }
     // if (!controls.paymentProvider.value) {
     //   throw 'Debe especificar un procesador de Pagos'
@@ -487,6 +489,8 @@ export class SettingPage {
                       showConfirmButton: false,
                     });
                   });
+                },err =>{
+                  console.log(err);
                 })
               }
               Swal.close();
@@ -567,7 +571,7 @@ export class SettingPage {
     this.storeProvider.update(this.restaurant).then(res => {
       this.storeProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(suc => {
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-        this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'El restuarante cambió sus horarios' }).then(finished => {
+        this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'el restuarante cambió sus horarios' }).then(finished => {
           loading.dismiss();
           this.storeProvider.setStoreEditing(this.restaurant.id, false);
           Swal({
