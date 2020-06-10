@@ -153,9 +153,10 @@ export class OrderProvider {
   }
 
   getBookingdOrders() {
-    let currentDateMinusFour = moment().subtract(FOUR_HOURS, 'hours').format('YYYY-MM-DD HH:mm');
+    let currentDateMinusTwelve = moment().subtract(TWELVE_NUMBER, 'hours').format('YYYY-MM-DD HH:mm');
+    let currentDatePlusTwelve = moment().add(TWELVE_NUMBER, 'hours').format('YYYY-MM-DD HH:mm');
     return this.afs.collection<Order>('orders',
-      ref => ref.where('store.id', '==', this.storeId).where('orderType', "==", Enums.orderType.Reserva).where('orderDate', ">=", currentDateMinusFour).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
+      ref => ref.where('store.id', '==', this.storeId).where('orderType', "==", Enums.orderType.Reserva).where('orderDate', ">=", currentDateMinusTwelve).where('orderDate', "<", currentDatePlusTwelve).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as Order;
           const id = a.payload.doc.id;
