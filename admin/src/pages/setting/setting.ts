@@ -48,6 +48,8 @@ export class SettingPage {
   pinMenu: boolean;
   comPer: any;
   allBadges: any;
+  textMood: string = '';
+  textServices: string = '';
   uploadForm: FormGroup;
   store: Store;
   localLogo: string;
@@ -121,6 +123,12 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
+    if(this.restaurant.moodInPlace){
+      this.textMood = this.restaurant.moodInPlace.toString();
+    }
+    if(this.restaurant.services){
+      this.textServices = this.restaurant.services.toString();
+    }
     this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
     events.subscribe('StoreUpdated', (store) => {
       this.restaurant = store;
@@ -775,6 +783,15 @@ export class SettingPage {
       modal.present();
     } catch (err) {
     }
+  }
+  getMood(){
+    this.textMood = this.restaurant.moodInPlace.toString();
+    return this.textMood;
+  }
+
+  getServices(){
+    this.textServices = this.restaurant.services.toString();
+    return this.textServices;
   }
 
   createDishes() {

@@ -255,13 +255,13 @@
             </ion-item>
             <ion-item>
               <ion-label floating>Ambiente</ion-label>
-              <ion-select [disabled]="!isSuper" formControlName="moodInPlace" [(ngModel)]="restaurant.moodInPlace" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
+              <ion-select [disabled]="!isSuper" (ionChange)="getMood()" selectedText="{{(getMood() | slice:0:40) + (getMood().length > 40 ? '...' : '')}}" formControlName="moodInPlace" [(ngModel)]="restaurant.moodInPlace" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
                 <ion-option *ngFor="let mood of moodInPlace"> {{ mood }} </ion-option>
               </ion-select>
             </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" floating>Servicios brindados</ion-label>
-              <ion-select formControlName="services" [(ngModel)]="restaurant.services" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
+              <ion-select formControlName="services" (ionChange)="getServices()" selectedText="{{(getServices() | slice:0:40) + (getServices().length > 40 ? '...' : '')}}" [(ngModel)]="restaurant.services" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
                 <ion-option *ngFor="let serv of servicesProvided"> {{ serv }} </ion-option>
               </ion-select>
             </ion-item>
