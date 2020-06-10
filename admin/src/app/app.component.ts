@@ -54,6 +54,7 @@ import { GeneralProvider } from '../providers/API/general/general';
 import { App } from 'ionic-angular';
 import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
 import { PaymentProvider } from '../providers/payment/payment';
+import { IntervalsProvider } from '../providers/intervals/intervals';
 // end import pages
 
 @Component({
@@ -195,9 +196,10 @@ export class MyApp {
     public menu: MenuController, public batchesProvider: BatchesProvider,
     public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
     public generalProvider: GeneralProvider, private app: App, private paymentProvider: PaymentProvider,
-    public commonCodeProvider: CommonCodeProvider
+    public commonCodeProvider: CommonCodeProvider, public intervalsProvider:IntervalsProvider
   ) {
     platform.ready().then(() => {
+      this.intervalsProvider.init();
       this.generalProvider.getServerTime().then(res => {
         this.firstLoad = true;
         statusBar.styleDefault();
@@ -307,7 +309,7 @@ export class MyApp {
               this.nav.setRoot(SuperLoginPage);
             } else {
               this.userLoginSubscribeNotificationsAndBadges();
-              this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
+              // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
             }
             //subscribes normal user to notifications and initializes badges
           } else if (user === false) {
