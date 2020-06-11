@@ -18,7 +18,6 @@ import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
 import * as moment from 'moment';
 import { ModalLogPage } from '../modalLog/modalLog';
-import { timeout } from 'rxjs/operators';
 import Swal from 'sweetalert2'
 import { OrderProvider } from '../../providers/order/order';
 import { GeneralProvider } from '../../providers/API/general/general';
