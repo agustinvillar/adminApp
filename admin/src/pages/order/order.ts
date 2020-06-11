@@ -102,6 +102,7 @@ export class OrderPage {
 
     this.order = this.navParams.get('order');
     this.typeOfRestaurant == Enums.typeOfRestaurant.onlyTa ? this.orderType = Enums.orderType.TakeAway : this.orderType = Enums.orderType.Mesa;
+    this.segmentChanged();
     this.startSubjectSubscriptions();
     this.closed = false;
     if (this.order) {
