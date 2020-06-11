@@ -42,7 +42,7 @@ export class BookingProvider {
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public generalProvider: GeneralProvider,
     public customerNotificationProvider: CustomerNotificationProvider, public pushProvider: PushNotificationProvider,
-    public commonCodeProvider:CommonCodeProvider) {
+    public commonCodeProvider: CommonCodeProvider) {
   }
 
   // find orders by userId, sort by created time
@@ -89,8 +89,8 @@ export class BookingProvider {
 
   updateStayConfirmed(bookingId: string) {
     return this.afs.doc<Bookings>('bookings/' + bookingId).update({
-      bookingState:Enums.bookingStatus.asistida,
-      stayConfirmed:true
+      bookingState: Enums.bookingStatus.asistida,
+      stayConfirmed: true
     });
   }
 
@@ -368,7 +368,7 @@ export class BookingProvider {
       start = startTime.format('HH:mm');
       //if my times end on the next day then I need to generate the array for next day and limit todays endtime to midnight.
       end = endTime.format('HH:mm');
-      if ( startTime > endTime || acrossShifts && secondStartTime > endTime || end == "00:00") {
+      if (startTime > endTime || acrossShifts && secondStartTime > endTime || end == "00:00") {
         nextDayArray = this.generateIntervalsArray("00:00", end, nextDayArray);
         end = '23:45';
       }
@@ -495,21 +495,25 @@ export class BookingProvider {
 
   checkChangesInSchedules(old, resto) {
     let result = false;
-    if (old.daysSchedule && resto.daysSchedule) {
-      if ((resto.stay != old.stay || resto.bookingGuestQty != old.bookingGuestQty)) {
-        return true;
-      }
-      for (let i = 0; i < resto.daysSchedule.length; i++) {
-        if (resto.daysSchedule[i]) {
-          if (old.daysSchedule[i]) {
-            result = result || this.checkChangedIntervals(old.daysSchedule[i], resto.daysSchedule[i]);
-          } else {
-            return true;
-          }
-        } else if (old.daysSchedule[i]) {
+    if (old.daysSchedule) {
+      if (resto.daysSchedule) {
+        if ((resto.stay != old.stay || resto.bookingGuestQty != old.bookingGuestQty)) {
           return true;
         }
+        for (let i = 0; i < resto.daysSchedule.length; i++) {
+          if (resto.daysSchedule[i]) {
+            if (old.daysSchedule[i]) {
+              result = result || this.checkChangedIntervals(old.daysSchedule[i], resto.daysSchedule[i]);
+            } else {
+              return true;
+            }
+          } else if (old.daysSchedule[i]) {
+            return true;
+          }
+        }
       }
+    } else {
+      return true;
     }
     return result;
   }
@@ -525,7 +529,7 @@ export class BookingProvider {
   }
 
   isRestoClosed(prevResto: Store, restaurant: Store) {
-    if(prevResto.availability && !restaurant.availability) return true;
+    if (prevResto.availability && !restaurant.availability) return true;
     return false;
   }
 

@@ -21,7 +21,7 @@ export const TWENTY_THREE_FORTY_FIVE = '23:45';
 export const TWENTY_FOUR = '24:00';
 export const MIN_COST_PER_PERSON = 100;
 // admin pages
-export let ADMIN_PAGES = {PLACE_ACTIVITY_PAGE: 'Actividad del Lugar', BOOKINGS_PAGE: 'Reservas', ORDER_PAGE: 'Órdenes', SEARCH_TABLE_HIST_PAGE: 'Histórico de Mesas', FINANCES_PAGE: 'Finanzas', MOROSE_PAGE: 'Mesas Morosas', SETTINGS_PAGE: 'Ajustes del Lugar', REFUNDS_PAGE: 'Devoluciones', PROMOS_PAGE: 'Promociones', CATEGORIES_PAGE: 'Platos', TABLES_PAGE: 'Mesas', CATEGORIES_ADMIN_PAGE: 'Categorías', EXTRA_PAGE: 'Admin. Extras', WAITERS_PAGE: 'Gestión de Usuarios', PAGE_ICON: 'ios-home-outline'}
+export let ADMIN_PAGES = {PLACE_ACTIVITY_PAGE: 'RestoActivityPage', BOOKINGS_PAGE: 'BookingPage', ORDER_PAGE: 'OrderPage', SEARCH_TABLE_HIST_PAGE: 'SearchPage', FINANCES_PAGE: 'HomePage', MOROSE_PAGE: 'PendingTablesPage', SETTINGS_PAGE: 'SettingPage', REFUNDS_PAGE: 'RefundsPage', PROMOS_PAGE: 'PromotionsPage', CATEGORIES_PAGE: 'CategoriesPage', TABLES_PAGE: 'TablesPage', CATEGORIES_ADMIN_PAGE: 'CategoriesAdminPage', EXTRA_PAGE: 'ExtraPage', WAITERS_PAGE: 'WaitersPage', PAGE_ICON: 'ios-home-outline'}
 //export const API_URL = 'https://menooservices.xyz/';
 export const API_URL = 'https://testing.menooservices.xyz/';
 

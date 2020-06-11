@@ -95,86 +95,87 @@ export class MyApp {
   private confirmationCashOpenings;
   private paramsBeforeConnectionLost;
   private pinUpMenuState: boolean;
+  private homePage: any;
   public pageActivity = {
-    title: ADMIN_PAGES.PLACE_ACTIVITY_PAGE,
+    title: 'Actividad del Lugar',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: RestoActivityPage
   };
   public pageBook = {
-    title: ADMIN_PAGES.BOOKINGS_PAGE,
+    title: 'Reservas',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: BookingPage
   };
   public pageOrder = {
-    title: ADMIN_PAGES.ORDER_PAGE,
+    title: 'Órdenes',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: OrderPage
   };
   public pageSearch = {
-    title: ADMIN_PAGES.SEARCH_TABLE_HIST_PAGE,
+    title: 'Histórico de Mesas',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: SearchPage
   };
   public pageFinances = {
-    title: ADMIN_PAGES.FINANCES_PAGE,
+    title: 'Finanzas',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: HomePage
   };
   public pageMorose = {
-    title: ADMIN_PAGES.MOROSE_PAGE,
+    title: 'Mesas Morosas',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: PendingTablesPage
   }
   public pageSettings = {
-    title: ADMIN_PAGES.SETTINGS_PAGE,
+    title: 'Ajustes del Lugar',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: SettingPage
   };
   public pageRefunds = {
-    title: ADMIN_PAGES.REFUNDS_PAGE,
+    title: 'Devoluciones',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: RefundsPage
   };
   public pagesSubPromos = {
-    title: ADMIN_PAGES.PROMOS_PAGE,
+    title: 'Promociones',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: PromotionsPage
   }
   public pageSubMenu = {
-    title: ADMIN_PAGES.CATEGORIES_PAGE,
+    title: 'Platos',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: CategoriesPage
   }
   public pageSubTables = {
-    title: ADMIN_PAGES.TABLES_PAGE,
+    title: 'Mesas',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: TablesPage
   }
   public pageSubCategories = {
-    title: ADMIN_PAGES.CATEGORIES_ADMIN_PAGE,
+    title: 'Categorías',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: CategoriesAdminPage
   };
   public pageSubExtras = {
-    title: ADMIN_PAGES.EXTRA_PAGE,
+    title: 'Extras',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: ExtraPage
   };
   public pageSubUsers = {
-    title: ADMIN_PAGES.WAITERS_PAGE,
+    title: 'Gestión de Usuarios',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: WaitersPage
@@ -194,7 +195,7 @@ export class MyApp {
     public menu: MenuController, public batchesProvider: BatchesProvider,
     public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
     public generalProvider: GeneralProvider, private app: App, private paymentProvider: PaymentProvider,
-    public commonCodeProvider:CommonCodeProvider
+    public commonCodeProvider: CommonCodeProvider
   ) {
     platform.ready().then(() => {
       this.generalProvider.getServerTime().then(res => {
@@ -232,6 +233,7 @@ export class MyApp {
         events.subscribe('superUserLogin', () => {
           //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
           this.userLoginSubscribeNotificationsAndBadges();
+
         });
         events.subscribe('notiAllowChange', () => {
           this.checkIfUserAllowsNotifications();
@@ -273,7 +275,7 @@ export class MyApp {
             this.deployVersion = DEPLOY_VERSION;
             this.user = user;
             this.userProvider.setCurrent(user);
-             //DO CLEAR 
+            //DO CLEAR 
             this.commonCodeProvider.setInterval(() => {
               this.checkTakeAwayHours();
               this.checkBookingHours();
@@ -305,28 +307,7 @@ export class MyApp {
               this.nav.setRoot(SuperLoginPage);
             } else {
               this.userLoginSubscribeNotificationsAndBadges();
-              if (user.firstLogin) {
-                Swal({
-                  type: 'info',
-                  title: 'Completar registro',
-                  html: 'Nuevo usuario!? Tomate unos minutos para completar los datos del restaurante!' +
-                    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-                  showCancelButton: false,
-                  showConfirmButton: false,
-                  allowOutsideClick: false,
-                  allowEnterKey: false,
-                  allowEscapeKey: false
-                });
-                let btn3 = document.getElementById("btnGiveOptionsAccept");
-                btn3.addEventListener("click", (e: Event) => {
-                  this.subNoti();
-                  this.nav.setRoot(SettingPage);
-                  this.userProvider.setNotFirstLogin(user);
-                  Swal.close();
-                });
-              } else {
-                this.nav.setRoot(RestoActivityPage);
-              }
+              this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
             }
             //subscribes normal user to notifications and initializes badges
           } else if (user === false) {
@@ -343,12 +324,15 @@ export class MyApp {
   userLoginSubscribeNotificationsAndBadges() {
     this.events.subscribe('GotStore', store => {
       this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway)
+      if (this.firstLoad)
+        this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
+      this.firstLoad = false;
       this.events.subscribe("updateMyBadges", res => {
         this.updateBadge(res);
       });
       //set unread notifications on login
       this.updateBadge(this.notificationBadgesProvider.getNotificationBadges());
-    }) 
+    })
   }
 
   checkInternetConection() {
@@ -356,7 +340,7 @@ export class MyApp {
       this.checkPendingcashConfirmation();
       this.generalProvider.getServerTime().then(res => {
         if (!this.connected) {
-          this.nav.setRoot(this.pageActivity.component);
+          this.nav.setRoot(this.homePage.component);
           this.pinMenu(this.pinUpMenuState);
         }
         this.connected = true;
@@ -388,7 +372,7 @@ export class MyApp {
   }
 
   openModal() {
-    if(this.tableMovementsProvider.getFamilyInitiated() && this.tableMovementsProvider.getFamilyInitiated().length>0){
+    if (this.tableMovementsProvider.getFamilyInitiated() && this.tableMovementsProvider.getFamilyInitiated().length > 0) {
       this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: this.confirmationCashOpenings[0] });
       this.modal.present();
     }
@@ -466,9 +450,9 @@ export class MyApp {
 
   updateBadge(x) {
     if (x) {
-      if(this.pages[this.findIndexOfPage(OrderPage)])this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
-      if(this.pages[this.findIndexOfPage(RestoActivityPage)])this.pages[this.findIndexOfPage(RestoActivityPage)].count = x.tableActivity;
-      if(this.pages[this.findIndexOfPage(BookingPage)])this.pages[this.findIndexOfPage(BookingPage)].count = x.bookConf + x.bookCanc;
+      if (this.pages[this.findIndexOfPage(OrderPage)]) this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
+      if (this.pages[this.findIndexOfPage(RestoActivityPage)]) this.pages[this.findIndexOfPage(RestoActivityPage)].count = x.tableActivity;
+      if (this.pages[this.findIndexOfPage(BookingPage)]) this.pages[this.findIndexOfPage(BookingPage)].count = x.bookConf + x.bookCanc;
       this.allBadges = x.orderTa + x.orderTo + x.orderBook;
       this.commonProvider.setAllBadges(this.allBadges);
     }
@@ -487,7 +471,7 @@ export class MyApp {
         isShowing = true;
         // show the notifications
         let timerCountDown = this.timerCount;
-         //DO CLEAR 
+        //DO CLEAR 
         let interval = this.commonCodeProvider.setInterval(function() {
           if (timerCountDown > 0) {
             timerCountDown--;
@@ -592,7 +576,9 @@ export class MyApp {
         if (isResto) {
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
+          this.pages.push(this.pageOrder);
           if (hasBookings) {
+            this.pages.push(this.pageBook);
             if (hastA) {
               this.orderPageNav = Enums.typeOfRestaurant.all;
             } else {
@@ -603,13 +589,11 @@ export class MyApp {
           } else {
             this.orderPageNav = Enums.typeOfRestaurant.onlyTo
           }
+          this.pages.push(this.pageSearch);
         } else {
+          this.pages.push(this.pageOrder);
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
-        this.pages.push(this.pageOrder);
-        if (hasBookings)
-          this.pages.push(this.pageBook);
-        this.pages.push(this.pageSearch);
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
         if (isResto)
@@ -655,7 +639,9 @@ export class MyApp {
         if (isResto) {
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
+          this.pages.push(this.pageOrder);
           if (hasBookings) {
+            this.pages.push(this.pageBook);
             if (hastA) {
               this.orderPageNav = Enums.typeOfRestaurant.all;
             } else {
@@ -666,13 +652,11 @@ export class MyApp {
           } else {
             this.orderPageNav = Enums.typeOfRestaurant.onlyTo
           }
+          this.pages.push(this.pageSearch);
         } else {
+          this.pages.push(this.pageOrder);
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
-        this.pages.push(this.pageOrder);
-        if (hasBookings)
-          this.pages.push(this.pageBook);
-        this.pages.push(this.pageSearch);
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
         if (isResto)
@@ -683,6 +667,16 @@ export class MyApp {
         this.submenus.push(this.pagesSubPromos);
         this.submenus.push(this.pageSubUsers);
         break;
+    }
+    switch (this.orderPageNav) {
+      case Enums.typeOfRestaurant.onlyTa: {
+        this.homePage = this.pageOrder;
+        break;
+      }
+      default: {
+        this.homePage = this.pageActivity;
+        break;
+      }
     }
     this.userProvider.setTypeOfRestaurant(this.orderPageNav);
   }
