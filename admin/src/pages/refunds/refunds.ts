@@ -84,13 +84,19 @@ export class RefundsPage {
       for (const item of items) {
         html += `<tr>
                         <td>${item.name}</td>
-                        <td> ${item.subTotal} ${item.quantity == 1 ? '' : 'X'} ${item.quantity == 1 ? '' : item.quantity}</td>
+                        <td>$ ${item.subTotal} ${item.quantity == 1 ? '' : 'X'} ${item.quantity == 1 ? '' : item.quantity}</td>
                    </tr>`
       }
       if (tOpening.propina) {
         html += `<tr>
         <td>Servicio:</td>
-        <td> ${tOpening.propina}</td>
+        <td>$ ${tOpening.propina}</td>
+       </tr>`
+      }
+      if(tOpening.culteryPrice){
+        html += `<tr>
+        <td>Cubiertos:</td>
+        <td>$ ${tOpening.culteryPrice}</td>
        </tr>`
       }
       html += '</table>';

@@ -6,6 +6,7 @@ export class TableOpening {
   userId?: string;
   storeId?: string;
   userName?: string;
+  userEmail?: string;
   openedAt?: string;
   closedAt?: string;
   closed?: boolean;
