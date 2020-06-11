@@ -52,10 +52,10 @@
                 groupValueField="group" groupTextField="group">
               </ionic-selectable>
             </ion-item>
-            <ion-item *ngIf="(isEditing || isFromCategoryCreated) && item.category.name == undefined">
+            <ion-item *ngIf="(isEditing || isFromCategoryCreated) && item.category && item.category.name == undefined">
               <h2>{{item.category}}</h2>
             </ion-item>
-            <ion-item *ngIf="(isEditing || isFromCategoryCreated) && item.category.name">
+            <ion-item *ngIf="(isEditing || isFromCategoryCreated) && item.category && item.category.name">
               <h2>{{item.category.name}}</h2>
             </ion-item>
             <ion-item>

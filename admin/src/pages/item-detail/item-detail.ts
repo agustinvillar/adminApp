@@ -349,7 +349,7 @@ export class ItemDetailPage {
           this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?');
         }
       } else {
-        if(this.selectedCat && this.selectedCat == this.item.categoryFilters[0].name){
+        if(this.selectedCat && this.selectedCat == this.item.category){
           this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
             this.loading.dismiss();
             this.updateCategoryStoreItemCount();
@@ -372,7 +372,7 @@ export class ItemDetailPage {
       }
     }
     else{
-      if(this.selectedCat && this.selectedCat == this.item.categoryFilters[0].name){
+      if(this.selectedCat && this.selectedCat == this.item.category){
         this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
           this.loading.dismiss();
           this.updateCategoryStoreItemCount();
