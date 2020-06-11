@@ -116,6 +116,7 @@ import { ItemPopOverPage } from '../pages/item-pop-over/item-pop-over';
 import { ModalPaymentsinfoPage } from '../pages/modal-paymentsinfo/modal-paymentsinfo';
 import { ModaltakeawaytimePage } from '../pages/modaltakeawaytime/modaltakeawaytime';
 import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
+import { IntervalsProvider } from '../providers/intervals/intervals';
 
 
 /* export const firebaseConfig = {
@@ -312,6 +313,7 @@ export const firebaseConfig = {
     LogProvider,
     BatchesProvider,
     PushNotificationProvider,
+    IntervalsProvider,
     /* import services */
   ]
 })

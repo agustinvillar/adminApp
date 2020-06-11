@@ -120,7 +120,7 @@ export class RestoActivityPage {
       }
     });
 
-    this.orderProvider.ordersSubject.subscribe(orders => {
+    this.orderProvider.tableOrdersSubject.subscribe(orders => {
       this.orders = orders;
       this.getFamilyOrders();
     });

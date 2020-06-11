@@ -30,4 +30,5 @@ export class Order {
   paymentId?:string;
   userName?:string;
   closed?:boolean;
+  timerToCancel?:number;
 }
