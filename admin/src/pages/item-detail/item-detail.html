@@ -38,8 +38,8 @@
       <ion-col col-12 col-lg-6>
         <form [formGroup]="itemForm">
           <ion-list class="list-no-border list-form">
-            <ion-item *ngIf="!isEditing && !isFromCategoryCreated">
-              <ion-label>Categoría de plato</ion-label>
+            <ion-item>
+              <ion-label>Categoría de Plato</ion-label>
               <!-- <ion-select formControlName="category" [(ngModel)]="item.category" multiple="false" okText="Ok"
                 cancelText="Cancelar">
                 <ion-option *ngFor="let cat of totalCategories" [value]="cat.name">
@@ -145,7 +145,7 @@
                     </button>
                   </ion-col>
                   <ion-col col-6>
-                    <ion-item *ngIf="option.optionalSelect && (store.softIntegrated && store.softName && store.softName != none && store.softName == 'Soft Restaurant' && store.softId)">
+                    <ion-item *ngIf="option.optionalSelect && (store.softIntegrated && store.softName && store.softName != none && store.softId)">
                       <ion-input type="text" [(ngModel)]="opt.softId" placeholder="softId"></ion-input>
                     </ion-item>
                   </ion-col>

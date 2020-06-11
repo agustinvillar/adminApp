@@ -1,4 +1,4 @@
-export const DEPLOY_VERSION = '1.0.1'
+export const DEPLOY_VERSION = '1.0.7'
 export let DEFAULT_AVATAR = 'https://i.imgur.com/NvB4Mhc.png';
 // export let DEFAULT_CAT_THUMB = 'assets/imgs/default-thumbnail.jpg';
 export let DEFAULT_ITEM_THUMB = 'assets/img/default-thumbnail.jpg';
@@ -20,6 +20,8 @@ export const ZERO_HOURS = '00:00';
 export const TWENTY_THREE_FORTY_FIVE = '23:45';
 export const TWENTY_FOUR = '24:00';
 export const MIN_COST_PER_PERSON = 100;
+// admin pages
+export let ADMIN_PAGES = {PLACE_ACTIVITY_PAGE: 'Actividad del Lugar', BOOKINGS_PAGE: 'Reservas', ORDER_PAGE: 'Órdenes', SEARCH_TABLE_HIST_PAGE: 'Histórico de Mesas', FINANCES_PAGE: 'Finanzas', MOROSE_PAGE: 'Mesas Morosas', SETTINGS_PAGE: 'Ajustes del Lugar', REFUNDS_PAGE: 'Devoluciones', PROMOS_PAGE: 'Promociones', CATEGORIES_PAGE: 'Platos', TABLES_PAGE: 'Mesas', CATEGORIES_ADMIN_PAGE: 'Categorías', EXTRA_PAGE: 'Admin. Extras', WAITERS_PAGE: 'Gestión de Usuarios', PAGE_ICON: 'ios-home-outline'}
 //export const API_URL = 'https://menooservices.xyz/';
 export const API_URL = 'https://testing.menooservices.xyz/';
 
