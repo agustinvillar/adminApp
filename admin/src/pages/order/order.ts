@@ -344,7 +344,8 @@ export class OrderPage {
         accepts: (el, target, source, sibling) => {
           // To avoid dragging from right to left container
           return (source.id != "CancTo" && source.id != "CancBook" && source.id != "CancTA"
-            && source.id != "ServTo" && source.id != "ServBook"
+            && (source.id != "ServTo" || source.id == "ServTo" && target.id == "CancTo") 
+            && source.id != "ServBook"
             && !(source.id == "Pron" && target.id == "Acept")
             && !(source.id == "Pron" && target.id == "CancTA")
             && !(source.id == "PrepTo" && this.emptyTOPrep)
