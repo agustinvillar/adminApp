@@ -140,15 +140,18 @@ export class OrderPage {
         return !o.closed;
       });
       this.generateSortedOrderListsResto();
+      this.segmentChanged();
     });
     this.takeAwaySubscription = this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
       this.takeAwayOrders = res;
       this.generateSortedOrderListsTakeAway();
       this.addTimerToTa();
+      this.segmentChanged();
     });
     this.bookingSubscription = this.orderProvider.bookingOrdersSubject.subscribe(res => {
       this.bookingOrders = res;
       this.generateSortedOrderListsBookings();
+      this.segmentChanged();
     });
     this.events.subscribe('IntervalOneMinute', () => {
       this.addTimerToTa();
@@ -326,6 +329,7 @@ export class OrderPage {
             }
           }
         }
+        this.segmentChanged();
         loader.dismiss();
       });
     });
@@ -374,7 +378,7 @@ export class OrderPage {
 
   revertOnSource(value, inc, userId) {
     switch (value.source.id) {
-      case "Prep":
+      case "PrepTo" || "PrepBook":
         this.orderProvider.updateStatus(value.item, Enums.orderStatus.Preparando, inc, userId);
         break;
       case "Acept":
