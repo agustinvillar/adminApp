@@ -18,3 +18,8 @@ page-setting {
 .blackText {
   color:rgb(0, 0, 0);
  }
+
+ .idResto{
+  -webkit-user-select: text;
+  user-select: text;
+ }
