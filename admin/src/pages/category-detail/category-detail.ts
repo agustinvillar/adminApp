@@ -57,8 +57,12 @@ export class CategoryDetailPage {
     if (navParams.get('category')) {
       this.isEditing = true;
       this.categoryStore = navParams.get('category');
-      itemProvider.findByCategory(this.categoryStore.id, this.store.id).subscribe(items => {
+      let catId;
+
+      this.categoryStore.id?catId = this.categoryStore.id:catId = this.categoryStore.categoryId;
+      itemProvider.findByCategory(catId, this.store.id).subscribe(items => {
         this.items = items;
+
       });
       if (this.categoryStore && !this.categoryStore.promotions) {
         this.categoryStore.promotions = [];
@@ -85,7 +89,10 @@ export class CategoryDetailPage {
         })
       }
     });
-   
+  }
+
+  loadImages(){
+    
   }
 
   // handle form submit
