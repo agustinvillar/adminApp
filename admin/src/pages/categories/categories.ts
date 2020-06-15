@@ -49,28 +49,32 @@ export class CategoriesPage {
       this.categoryStore = storeProvider.getCategories();
       for (let cat of this.categoryStore) {
         var count = 0;
-        itemProvider.findByCategoryOnce(cat.id, cat.storeId).then(res => {
-          let items:any = res;
-          count = items.length;
-          let activeItems = items.filter(function(item) {
-            return item.isActive;
-          });
-          cat.itemCount = count;
-          cat.itemActiveCount = activeItems.length;
-          if (cat.itemCount == 0) {
-            storeProvider.removeCategory(cat);
-            this.logProvider.addError({
-              newStore:this.storeProvider.getCurrent(),
-              categoryRemoved:cat,
-              storeId:this.storeProvider.getCurrent().id,
-              userMail:this.userProvider.getCurrentUser().email,
-              timeStamp:new Date(),
-              page:'categories constructor',
-              time:moment().format('YYYY-MM-DD HH:mm'),
+        let catId;
+        cat.id?catId=cat.id:catId=cat.categoryId;
+        if(catId){
+          itemProvider.findByCategoryOnce(catId, cat.storeId).then(res => {
+            let items:any = res;
+            count = items.length;
+            let activeItems = items.filter(function(item) {
+              return item.isActive;
             });
-            this.categoryStore = storeProvider.getCategories();
-          }
-        });
+            cat.itemCount = count;
+            cat.itemActiveCount = activeItems.length;
+            if (cat.itemCount == 0) {
+              storeProvider.removeCategory(cat);
+              this.logProvider.addError({
+                newStore:this.storeProvider.getCurrent(),
+                categoryRemoved:cat,
+                storeId:this.storeProvider.getCurrent().id,
+                userMail:this.userProvider.getCurrentUser().email,
+                timeStamp:new Date(),
+                page:'categories constructor',
+                time:moment().format('YYYY-MM-DD HH:mm'),
+              });
+              this.categoryStore = storeProvider.getCategories();
+            }
+          });
+        }
       }
     });
   
