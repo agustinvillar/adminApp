@@ -51,6 +51,7 @@
               </ion-badge>
               <h4 ion-text color="primary">Mesa Para {{ booking.guestQuantity }}</h4>
               <div style="font-size: 0.8em">Cliente: {{booking.userName}}</div>
+              <div style="font-size: 0.8em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;" *ngIf="booking.bookingObservations && booking.bookingObservations != ''" class="observation">Obs: {{booking.bookingObservations}}</div>
               </div>
               <div class="light-bg padding-xs">
                 <span class="pull-left">Fecha</span>
