@@ -44,7 +44,7 @@
   <ion-grid>
     <ion-row>
       <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let item of items"
-        [ngStyle]="{'background-image': 'url(' + item.thumbnail + ')'}" (click)="viewItem(item)"
+        [ngStyle]="{'background-image': 'url(' + (item.thumbnail && item.thumbnail!='assets/img/default-thumbnail.jpg'?item.thumbnail:categoryStore.thumbnail )+ ')'}" (click)="viewItem(item)"
         (press)="showOptions(item)">
         <div class="bg">
           <button style="float: right;" ion-button icon-only clear tappable

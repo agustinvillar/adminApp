@@ -27,6 +27,7 @@ export class CategoriesPage {
   pinMenu:boolean;
   allBadges: any;
   subscription: Subscription;
+  categoriesSubscription:Subscription
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public newCategoryProvider: NewCategoryProvider,
@@ -45,7 +46,7 @@ export class CategoriesPage {
      this.categorys = cats;
     });
     this.categoryStore = storeProvider.getCategories();
-    this.storeProvider.storeSubject.subscribe(res =>{
+    this.subscription = this.storeProvider.storeSubject.subscribe(res =>{
       this.categoryStore = storeProvider.getCategories();
       for (let cat of this.categoryStore) {
         var count = 0;
@@ -133,6 +134,10 @@ export class CategoriesPage {
     popover.present({
       ev: myEvent,
     })
+  }
+
+  ionViewWillLeave(){
+    if(this.subscription) this.subscription.unsubscribe();
   }
 
   openMenu() {
