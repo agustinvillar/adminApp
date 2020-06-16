@@ -7,14 +7,14 @@
 <ion-header>
 
   <ion-navbar color="primary">
-    <ion-title>Mesa {{ tableOpening.tableNumber }}</ion-title>
+    <ion-title *ngIf="tableFamily && tableOpening">Mesa {{ tableOpening.tableNumber }}</ion-title>
   </ion-navbar>
 
 </ion-header>
 
 
 <ion-content padding>
-
+<div *ngIf="tableFamily && tableOpening">
   <div class="pull-left" text-left>
     <p>Apertura de mesa</p>
     <!--             <p >Cantidad de Personas</p> -->
@@ -79,5 +79,5 @@
   <button ion-button block outline color="primary" (click)="confirmPayment()">Confirmar</button>
   <button ion-button block outline color="primary" (click)="rejectPayment()">Rechazar</button>
   <button *ngIf="canSendToPending" ion-button block outline color="primary" (click)="sendToPending()">Mandar a mesas pendientes</button>
-
+</div>
 </ion-content>
