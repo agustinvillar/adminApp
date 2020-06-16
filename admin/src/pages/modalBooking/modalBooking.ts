@@ -11,6 +11,7 @@ import * as Enums from '../../app/enums';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { ModalPage } from '../abstracts/modal';
 import { OrderProvider } from '../../providers/order/order';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 @Component({
   selector: 'page-modalBooking',
@@ -29,7 +30,8 @@ export class ModalBookingPage extends ModalPage{
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public bookingProvider: BookingProvider, public storeProvider: StoreProvider,
     public generalProvider: GeneralProvider, public loadingCtrl: LoadingController,
-    public events:Events, public paymentProvider:PaymentProvider, public orderProvider:OrderProvider) {
+    public events:Events, public paymentProvider:PaymentProvider, public orderProvider:OrderProvider,
+    private loadingProvider: LoadingProvider) {
       super(viewCtrl, events)
     this.booking = navParams.get('booking');
     this.percent = navParams.get('percent');
@@ -54,8 +56,10 @@ export class ModalBookingPage extends ModalPage{
   // change status to preparando
   confirmBooking() {
     this.dismiss();
+    this.loadingProvider.present('cargando...');
     if (this.bookingTable != null) {
       if (this.bookingTable <= 0) {
+        this.loadingProvider.dismiss();
         Swal({
           type: 'info',
           title: 'Error',
@@ -72,11 +76,13 @@ export class ModalBookingPage extends ModalPage{
       else {
         this.generalProvider.getServerIncremental().then(time => {
           this.bookingProvider.confirmBooking(this.booking.id, this.bookingTable, time);
+          this.loadingProvider.dismiss();
           this.dismiss();
         });
       }
     }
     else {
+      this.loadingProvider.dismiss();
       Swal({
         type: 'info',
         title: 'Error',
@@ -93,7 +99,9 @@ export class ModalBookingPage extends ModalPage{
   }
 
   confirmStay(){
+    this.loadingProvider.present('cargando...')
     try{
+      this.loadingProvider.dismiss();
       Swal({
         type: 'question',
         title: "Confirmar asistencia",
@@ -122,6 +130,7 @@ export class ModalBookingPage extends ModalPage{
       })
     }
     catch(err){
+      this.loadingProvider.dismiss();
       Swal({
         type: 'error',
         title: 'Error',
@@ -134,6 +143,7 @@ export class ModalBookingPage extends ModalPage{
   }
 
   cancelBooking(booking) {
+    this.loadingProvider.present('cargando...');
     this.generalProvider.getServerTime().then(time => {
       let date = moment(booking.bookingDate);
       let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -146,6 +156,7 @@ export class ModalBookingPage extends ModalPage{
       let body = '¿Seguro que desea cancelar la reserva?' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar reserva' + '</button>' +
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'No cancelar' + '</button><br></div>';
+        this.loadingProvider.dismiss();
       Swal({
         type: 'warning',
         title: title,
