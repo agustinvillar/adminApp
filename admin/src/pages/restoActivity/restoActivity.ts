@@ -475,9 +475,9 @@ export class RestoActivityPage {
         var rightNow = moment(moment(), 'YYYY-MM-DD HH:mm');
         var endTime = rightNow;
         if (this.selectedMovement.closed) {
-          endTime = moment(this.selectedMovement.closedAt, "DD-MM-YYYY HH:mm:ss");
+          endTime = moment(this.selectedMovement.closedAt, "YYYY-MM-DD HH:mm");
         }
-        var startedAt = moment(this.selectedMovement.openedAt, "YYYY-MM-DD HH:mm:ss");
+        var startedAt = moment(this.selectedMovement.openedAt, "YYYY-MM-DD HH:mm");
         var differenceInHours = Math.floor((endTime.diff(startedAt, 'minutes', true) / 60));
         var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
         if (Number(differenceInMinutes) < 10) {

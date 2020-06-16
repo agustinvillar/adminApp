@@ -49,9 +49,9 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       var rightNow = moment(moment(), 'YYYY-MM-DD HH:mm');
       var endTime = rightNow;
       if (this.tableOpening.closed) {
-        endTime = moment(this.tableOpening.closedAt, "DD-MM-YYYY HH:mm:ss");
+        endTime = moment(this.tableOpening.closedAt, "YYYY-MM-DD HH:mm");
       }
-      var startedAt = moment(this.tableOpening.openedAt, "YYYY-MM-DD HH:mm:ss");
+      var startedAt = moment(this.tableOpening.openedAt, "YYYY-MM-DD HH:mm");
       var differenceInHours = Math.floor((endTime.diff(startedAt, 'minutes', true) / 60));
       var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
       if (Number(differenceInMinutes) < 10) {

@@ -76,9 +76,9 @@ export class ModalRestoActivityPage extends ModalPage {
     var rightNow = moment(moment(), 'YYYY-MM-DD HH:mm');
     var endTime = rightNow;
     if (this.tableOpeningFamily.closed) {
-      endTime = moment(this.tableOpeningFamily.closedAt, "DD-MM-YYYY HH:mm:ss");
+      endTime = moment(this.tableOpeningFamily.closedAt, "YYYY-MM-DD HH:mm");
     }
-    var startedAt = moment(this.tableOpeningFamily.openedAt, "YYYY-MM-DD HH:mm:ss");
+    var startedAt = moment(this.tableOpeningFamily.openedAt, "YYYY-MM-DD HH:mm");
     var differenceInHours = Math.floor((endTime.diff(startedAt, 'minutes', true) / 60));
     var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
     if (Number(differenceInMinutes) < 10) {
