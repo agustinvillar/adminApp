@@ -90,6 +90,7 @@ export class TableMovementsProvider {
         totalToPay = 0;
       }
     }
+    tableOpening.totalToPayWithPropina = totalToPay;
     if (tableOpening.tipAmount) {
       tableOpening.propina = Number(tableOpening.tipAmount);
       tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.tipAmount;
@@ -412,6 +413,12 @@ export class TableMovementsProvider {
   batchConfirmationCash(batch, cashId) {
     let cashRef = this.afs.doc<CashConfirmation>('cashConfirmations/' + this.storeId + '/cashConfirmations/' + cashId);
     return batch.delete(cashRef.ref);
+  }
+
+  deleteBrokenConfirmation(cashId){
+    let batch = this.afs.firestore.batch();
+    this.batchConfirmationCash(batch, cashId);
+    return batch.commit();
   }
 
   batchSendPendingToServed(batch, tOpening) {

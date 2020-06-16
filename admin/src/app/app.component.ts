@@ -363,24 +363,33 @@ export class MyApp {
 
 
   checkPendingcashConfirmation() {
-    this.confirmationCashOpenings = this.storeProvider.getCashConfirmations();
+    this.confirmationCashOpenings = this.storeProvider.getCashConfirmations();;
     if (!this.modalInProcess && this.confirmationCashOpenings && this.confirmationCashOpenings.length > 0) {
       this.openModal();
       this.modalInProcess = true;
-      this.modal.onDidDismiss((data) => {
+      if(this.modal){
+        this.modal.onDidDismiss((data) => {
+          this.modalInProcess = false;
+        });
+      }else{
         this.modalInProcess = false;
-      });
+      }
     }
   }
 
   openModal() {
-    if (this.tableMovementsProvider.getFamilyInitiated() && this.tableMovementsProvider.getFamilyInitiated().length > 0) {
-      this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: this.confirmationCashOpenings[0] });
-      this.modal.present();
+    let conf = this.confirmationCashOpenings[0];
+    let tableFamily = this.tableMovementsProvider.getFamilyById(conf.tableOpeningFamilyId)
+    if(tableFamily){
+      if (this.tableMovementsProvider.getFamilyInitiated() && this.tableMovementsProvider.getFamilyInitiated().length > 0) {
+        this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: conf});
+        this.modal.present();
+      }
+    }else{
+      this.tableMovementsProvider.deleteBrokenConfirmation(conf.id);
     }
   }
-
-
+  
   checkTakeAwayHours() {
     this.takeAway = [];
     this.bookingProvider.getAllFutureTakeAways(this.user.storeId, this.takeAway).then(res => {

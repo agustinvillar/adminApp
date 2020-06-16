@@ -59,7 +59,6 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       }
       this.timeInTable = differenceInHours + ":" + differenceInMinutes;
     } else {
-      this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id, this.tableOpening);
       this.dismiss();
     }
   }
