@@ -76,9 +76,11 @@ export class RefundsPage {
         tOpening.orders ? this.orders = tOpening.orders : this.orders = [];
       }
       this.orders.forEach(order => {
-        order.items.forEach(item => {
-          items.push(item);
-        });
+        if(order.status != Enums.orderStatus.Cancelado){
+          order.items.forEach(item => {
+            items.push(item);
+          });
+        }
       });
       let html = '<table class="items-table"><tr><th>Nombre</th><th>Precio</th></tr>';
       for (const item of items) {
