@@ -49,6 +49,7 @@ export class OrderPage {
   emptyBookPrep: boolean = true;
   emptyTAAcept: boolean;
   emptyTAPron: boolean;
+  emptyServTo: boolean;
   order: Order;
   orderType: string;
   orderStatus: Enums.orderStatus;
@@ -116,11 +117,11 @@ export class OrderPage {
     if (this.orderType == Enums.orderType.Mesa) {
       document.documentElement.style
         .setProperty('--orderColumnWidth', 33 + '%');
-    }else
-    if (this.orderType == Enums.orderType.TakeAway) {
-      document.documentElement.style
-        .setProperty('--orderColumnWidth', 25 + '%');
-    }MediaElementAudioSourceNode
+    } else
+      if (this.orderType == Enums.orderType.TakeAway) {
+        document.documentElement.style
+          .setProperty('--orderColumnWidth', 25 + '%');
+      } MediaElementAudioSourceNode
     if (this.orderType == Enums.orderType.Reserva) {
       document.documentElement.style
         .setProperty('--orderColumnWidth', 33 + '%');
@@ -129,6 +130,7 @@ export class OrderPage {
     this.emptyTAAcept = this.orderTAListAcept.length == 0;
     this.emptyTAPron = this.orderTAListPron.length == 0;
     this.emptyTOPrep = this.orderTOListPrep.length == 0;
+    this.emptyServTo = this.orderTOListServ.length == 0;
     this.events.publish('SegmentsChangedFinished');
   }
 
@@ -203,26 +205,36 @@ export class OrderPage {
             this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId);
           }
           if (value.target.id == "CancTo") {
-            this.generalProvider.getServerTime().then(time => {
-              let timeNow = moment(time, 'YYYY-MM-DD HH:mm');
-              let orderTime = moment(value.item.orderDate, 'YYYY-MM-DD HH:mm');
-              if (timeNow.diff(orderTime, 'minutes') > 10) {
-                loader.dismiss();
-                swal({
-                  title: 'Error',
-                  html: 'No se puede cancelar una órden de mesa luego de 10 minutos',
-                  type: 'error'
-                });
-              }
-              else {
+            if (value.source.id == 'ServTo') {
+              swal({
+                type: 'warning',
+                title: 'cancelar orden',
+                html: '¿Seguro de que desea cancelar la orden?' +
+                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar Orden' + '</button>' +
+                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Volver' + '</button>',
+                showCancelButton: false,
+                showConfirmButton: false,
+              });
+              let btn = document.getElementById("btnGiveOptionsAccept");
+              btn.addEventListener("click", (e: Event) => {
                 this.cancelTableBookOrderRefactor().then(res => {
                   if (!res.dismiss) {
                     this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant);
                   }
                 });
-                loader.dismiss();
-              }
-            })
+              });
+              let btn2 = document.getElementById("btnGiveOptionsCancel");
+              btn2.addEventListener("click", (e: Event) => {
+                swal.close();
+              })
+            } else {
+              this.cancelTableBookOrderRefactor().then(res => {
+                if (!res.dismiss) {
+                  this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant);
+                }
+              });
+            }
+            loader.dismiss();
           }
           if (value.target.id == "CancBook") {
             this.bookingProvider.getBookingById(value.item.bookingId).take(1).subscribe(book => {
@@ -262,14 +274,15 @@ export class OrderPage {
               let taTime = moment(value.item.orderDate, 'YYYY-MM-DD HH:mm')
               if (taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME) {
                 value.item.status = value.item.status;
+                this.orderProvider.updateStatus(value.item, value.item.status, inc, userId);
               }
               else {
-                this.orderProvider.updateStatus(value.item, value.item.status, inc, userId);
                 swal({
                   title: 'Error al actualizar órden',
                   html: 'Para poder pasar la órden a servido, se debe estar a 15 minutos o menos de la hora de retiro',
                   type: 'error'
-                })
+                });
+                value.target= value.source;
               }
             })
           }
@@ -344,7 +357,7 @@ export class OrderPage {
         accepts: (el, target, source, sibling) => {
           // To avoid dragging from right to left container
           return (source.id != "CancTo" && source.id != "CancBook" && source.id != "CancTA"
-            && (source.id != "ServTo" || source.id == "ServTo" && target.id == "CancTo") 
+            && (source.id != "ServTo" || (source.id == "ServTo" && target.id == "CancTo" && !this.emptyServTo))
             && source.id != "ServBook"
             && !(source.id == "Pron" && target.id == "Acept")
             && !(source.id == "Pron" && target.id == "CancTA")
