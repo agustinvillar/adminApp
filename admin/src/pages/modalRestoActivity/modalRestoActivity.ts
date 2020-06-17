@@ -59,6 +59,10 @@ export class ModalRestoActivityPage extends ModalPage {
       this.tableOpeningFamily = this.pending.family;
       this.totalToPay = this.tableOpeningFamily.totalToPay;
     } else {
+      if(!this.tableOpeningFamily.closed){
+        this.tableMovementsProvider.calculateTotalToPayFamily(this.tableOpeningFamily);
+        this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
+      }
       this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
     }
     this.selectedTable = this.tableOpeningFamily.tableNumberId;
