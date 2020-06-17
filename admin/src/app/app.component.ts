@@ -326,9 +326,10 @@ export class MyApp {
   userLoginSubscribeNotificationsAndBadges() {
     this.events.subscribe('GotStore', store => {
       this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway)
-      if (this.firstLoad)
+      if (this.firstLoad){
         this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
-      this.firstLoad = false;
+        this.firstLoad = false;
+      }
       this.events.subscribe("updateMyBadges", res => {
         this.updateBadge(res);
       });
@@ -389,7 +390,7 @@ export class MyApp {
       this.tableMovementsProvider.deleteBrokenConfirmation(conf.id);
     }
   }
-  
+
   checkTakeAwayHours() {
     this.takeAway = [];
     this.bookingProvider.getAllFutureTakeAways(this.user.storeId, this.takeAway).then(res => {
@@ -550,6 +551,7 @@ export class MyApp {
       content: 'Cerrando sesión ...',
     });
     loader.present();
+    this.firstLoad = true;
     this.userProvider.logout().then(after => {
       window.location.reload();
     })
