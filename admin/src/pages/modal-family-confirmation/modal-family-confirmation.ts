@@ -80,11 +80,6 @@ export class ModalFamilyConfirmationPage extends ModalPage {
         if (closed) {
           this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
             this.executeCloseTableTransaction(closed, paymentId);
-            this.userProvider.getCustomer(this.tableOpening.userId).take(1).subscribe(cus => {
-              let customer: any = cus;
-              this.paymentProvider.add(customer, this.tableOpening, "", null, Number(paymentId));
-              this.dismiss();
-            });
           }, err => {
             this.showErrorSwal('Error', 'Hubo un problema al intentar liberar la mesa', "error");
             this.loading.dismiss();
@@ -145,8 +140,12 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, paymentId, closed).then(res => {
       try {
         this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id, this.tableOpening).then(() => {
-          this.loading.dismiss();
-          this.viewCtrl.dismiss({ confirmationId: this.confirmationCash.id });
+          this.userProvider.getCustomer(this.tableOpening.userId).take(1).subscribe(cus => {
+            let customer: any = cus;
+            this.paymentProvider.add(customer, this.tableOpening, "", null, Number(paymentId));
+            this.loading.dismiss();
+            this.viewCtrl.dismiss({ confirmationId: this.confirmationCash.id });
+          });
         });
       } catch (err) {
         this.loading.dismiss();
