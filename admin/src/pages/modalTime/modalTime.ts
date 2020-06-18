@@ -140,14 +140,12 @@ export class ModalTimePage extends ModalPage {
   }
 
 
-  toogleSecondTime(day) {
-    let i = this.commonCodeProvider.getDaysArrayPos(day)
+  toogleSecondTime(i) {
     this.restaurant.daysSchedule[i].secondShift = !this.restaurant.daysSchedule[i].secondShift;
   }
 
-  toggleTime(day) {
+  toggleTime(i) {
     if(this.restaurant.daysSchedule){
-      let i = this.commonCodeProvider.getDaysArrayPos(day);
       if(this.restaurant.daysSchedule[i]){
         this.restaurant.daysSchedule[i].open = !this.restaurant.daysSchedule[i].open;
       }
