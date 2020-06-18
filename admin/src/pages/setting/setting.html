@@ -210,12 +210,12 @@
                 oninput="this.value = Math.abs(this.value)" placeholder="Costo por cubiertos"></ion-input>
               <ion-toggle formControlName="cutlery" (ionChange)="toogleCutlery()"></ion-toggle>
             </ion-item> 
-            <ion-item *ngIf="settingsForm.controls.isResto.value">
+            <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Costo por persona
                 <ion-icon (click)="informationBtn('Costo por persona', 'El costo por persona se refiere al costo promedio de comer en el restaurante, por persona.')" 
                 name="information-circle"></ion-icon>
               </ion-label>
-              <ion-input type="number" formControlName="costPerPerson" [disabled]="!settingsForm.controls.isResto.value" oninput="this.value = Math.abs(this.value)">
+              <ion-input type="number" formControlName="costPerPerson" oninput="this.value = Math.abs(this.value)">
               </ion-input>
             </ion-item>
             <br>
