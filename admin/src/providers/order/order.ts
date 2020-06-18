@@ -268,36 +268,39 @@ export class OrderProvider {
   }
 
 
-  updateStatus(order: Order, status: Enums.orderStatus, incremental, userId: string) {
+  updateStatus(order: Order, status: Enums.orderStatus, incremental, userId: string,
+    notify: boolean) {
     return this.afs.doc<Order>('orders/' + order.id).update({
       status: status,
       updatedAt: incremental,
     }).then(() => {
-      try {
-        let res = this.textByStatus(order, status);
-        this.pushProvider.sendPush(res.title, res.text, userId);
-        let estimated = '';
-        if (order.estimatedTimeTA) {
-          estimated = order.estimatedTimeTA;
-        }
-        this.customerNotificationProvider.notifyCustomerOrder(userId, status, '', estimated);
-      } catch (error) {
-        if (error) {
-          this.generalProvider.getServerIncremental().then(time => {
-            let errors: ErrorLog = {
-              error: error,
-              date: time,
-              userId: this.store.id,
-              page: "SearchPage",
-              function: "search L130",
-              module: "adminApp"
-            }
-            this.logProvider.addError(
-              errors
-            )
-            this.logProvider.logErrors(errors);
-            this.logProvider.sendErrorViaEmail(errors);
-          });
+      if (notify) {
+        try {
+          let res = this.textByStatus(order, status);
+          this.pushProvider.sendPush(res.title, res.text, userId);
+          let estimated = '';
+          if (order.estimatedTimeTA) {
+            estimated = order.estimatedTimeTA;
+          }
+          this.customerNotificationProvider.notifyCustomerOrder(userId, status, '', estimated);
+        } catch (error) {
+          if (error) {
+            this.generalProvider.getServerIncremental().then(time => {
+              let errors: ErrorLog = {
+                error: error,
+                date: time,
+                userId: this.store.id,
+                page: "SearchPage",
+                function: "search L130",
+                module: "adminApp"
+              }
+              this.logProvider.addError(
+                errors
+              )
+              this.logProvider.logErrors(errors);
+              this.logProvider.sendErrorViaEmail(errors);
+            });
+          }
         }
       }
     });

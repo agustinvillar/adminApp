@@ -21,7 +21,7 @@ import moment from 'moment';
 import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
-import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_SERV_TIME } from '../../providers/constants';
+import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_SERV_TIME, BOOKING_ORDER_SERVE_LIMIT } from '../../providers/constants';
 const TEN = 10;
 
 
@@ -199,10 +199,10 @@ export class OrderPage {
         let userId = value.item.userId;
         if (value.target.id != value.source.id) {
           if (value.target.id == "PrepTo" || value.target.id == "PrepBook") {
-            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Preparando, inc, userId);
+            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Preparando, inc, userId, true);
           }
-          if (value.target.id == "ServTo" || value.target.id == "ServBook") {
-            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId);
+          if (value.target.id == "ServTo") {
+            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId, true);
           }
           if (value.target.id == "CancTo") {
             if (value.source.id == 'ServTo') {
@@ -236,35 +236,49 @@ export class OrderPage {
             }
             loader.dismiss();
           }
-          if (value.target.id == "CancBook") {
+          if (value.target.id == "CancBook" || value.target.id == "ServBook") {
             this.bookingProvider.getBookingById(value.item.bookingId).take(1).subscribe(book => {
               let booking: any = book
               let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss');
               let a = moment(booking.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(booking.bookingHour, 'HH:mm:ss').format('HH:mm:ss');
               let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
               let dif = moment(ahour).diff(timenow, 'minutes');
-              if (dif > Number(this.settingsProvider.getConstantBookingCancelLimit())) {
-                this.cancelTableBookOrderRefactor().then(cancel => {
-                  if (!cancel.dismiss) {
-                    this.paymentProvider.refundByOrder(value.item.id).then(res => {
-                      this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, cancel.value, Enums.cancelSource.restaurant);
-                      loader.dismiss();
-                    }).catch(error => {
-                      this.revertOnSource(value, inc, userId);
-                      loader.dismiss();
-                      swal('Error', 'No se puede cancelar, hubo un problema al procesar la devolución', 'warning');
-                    });
-                  }
-                });
-              }
-              else {
-                swal({
-                  title: 'Error',
-                  html: 'Solo se puede cancelar la órden de una reserva hasta ' + this.settingsProvider.getConstantBookingCancelLimit() + ' minutos antes de la misma',
-                  type: 'error'
-                });
-                this.revertOnSource(value, inc, userId);
-                loader.dismiss();
+              if (value.target.id == "CancBook") {
+                if (dif > Number(this.settingsProvider.getConstantBookingCancelLimit())) {
+                  this.cancelTableBookOrderRefactor().then(cancel => {
+                    if (!cancel.dismiss) {
+                      this.paymentProvider.refundByOrder(value.item.id).then(res => {
+                        this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, cancel.value, Enums.cancelSource.restaurant);
+                        loader.dismiss();
+                      }).catch(error => {
+                        this.revertOnSource(value, inc, userId);
+                        loader.dismiss();
+                        swal('Error', 'No se puede cancelar, hubo un problema al procesar la devolución', 'warning');
+                      });
+                    }
+                  });
+                }
+                else {
+                  swal({
+                    title: 'Error',
+                    html: 'Solo se puede cancelar la órden de una reserva hasta ' + this.settingsProvider.getConstantBookingCancelLimit() + ' minutos antes de la misma',
+                    type: 'error'
+                  });
+                  this.revertOnSource(value, inc, userId);
+                  loader.dismiss();
+                }
+              } else if (value.target.id == "ServBook") {
+                if (dif <= BOOKING_ORDER_SERVE_LIMIT) {
+                  this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId, true);
+                } else {
+                  swal({
+                    title: 'Error',
+                    html: 'No puede servir la órden de una reserva hasta ' + BOOKING_ORDER_SERVE_LIMIT + ' minutos antes de la misma',
+                    type: 'error'
+                  });
+                  this.revertOnSource(value, inc, userId);
+                  loader.dismiss();
+                }
               }
             });
           }
@@ -273,8 +287,7 @@ export class OrderPage {
               let now = moment(time, 'YYYY-MM-DD HH:mm');
               let taTime = moment(value.item.orderDate, 'YYYY-MM-DD HH:mm')
               if (taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME) {
-                value.item.status = value.item.status;
-                this.orderProvider.updateStatus(value.item, value.item.status, inc, userId);
+                this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId, true);
               }
               else {
                 swal({
@@ -282,12 +295,12 @@ export class OrderPage {
                   html: 'Para poder pasar la órden a servido, se debe estar a 15 minutos o menos de la hora de retiro',
                   type: 'error'
                 });
-                value.target= value.source;
+                this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false);
               }
             })
           }
           if (value.target.id == "Acept") {
-            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
+            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId, true);
           }
           if (value.target.id == "CancTA") {
             let today = moment(moment.now());
@@ -366,6 +379,9 @@ export class OrderPage {
             && !(source.id == "Pron" && this.emptyTAPron)
             && !(source.id == "Acept" && this.emptyTAAcept));
         }
+        // moves: (el, container, handle) =>{
+
+        // }
       });
     }
 
@@ -392,14 +408,17 @@ export class OrderPage {
 
   revertOnSource(value, inc, userId) {
     switch (value.source.id) {
-      case "PrepTo" || "PrepBook":
-        this.orderProvider.updateStatus(value.item, Enums.orderStatus.Preparando, inc, userId);
+      case "PrepTo":
+        this.orderProvider.updateStatus(value.item, Enums.orderStatus.Preparando, inc, userId, false);
         break;
+      case "PrepBook":
+        this.orderProvider.updateStatus(value.item, Enums.orderStatus.Preparando, inc, userId, false);
+        break
       case "Acept":
-        this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId);
+        this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId, false);
         break;
       case "Pend":
-        this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pendiente, inc, userId);
+        this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pendiente, inc, userId, false);
         break;
     }
     this.segmentChanged();
