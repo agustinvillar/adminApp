@@ -336,7 +336,7 @@
             </ion-item>
           </ion-card-content>
         </ion-card>
-        <ion-card *ngIf="settingsForm.controls.isResto.value && settingsForm.controls.disableBookings.value">
+        <ion-card *ngIf="settingsForm.controls.isResto.value && !settingsForm.controls.disableBookings.value">
           <ion-card-header>
             <ion-card-title>
               <ion-icon name="ios-close-circle" style="font-size: 30px;"></ion-icon>
