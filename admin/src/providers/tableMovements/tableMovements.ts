@@ -243,6 +243,7 @@ export class TableMovementsProvider {
           store.tables[numberId - 1].isBusy = busy;
           store.tables[numberId - 1].hasMovement = false;
           store.tables[numberId - 1].hasWaiter = false;
+          store.tables[numberId - 1].notification = false;
           t.update(documentReference.ref, {
             updatedAt: Date.now(),
             tables: store.tables,
