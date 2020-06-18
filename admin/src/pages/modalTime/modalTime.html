@@ -27,15 +27,15 @@
       <ion-card-content>
         <ion-item *ngIf='this.timeForm.controls[day.name+"Open"] && this.timeForm.controls[day.name+"Open"].value'>
           <ion-label stacked>Abierto</ion-label>
-          <ion-toggle [formControlName]='day.name+"Open"' (ionChange)="toggleTime(day.name);"></ion-toggle>
+          <ion-toggle [formControlName]='day.name+"Open"' (ionChange)="toggleTime(i);"></ion-toggle>
         </ion-item>
         <ion-item *ngIf='this.timeForm.controls[day.name+"Open"] && !this.timeForm.controls[day.name+"Open"].value'>
           <ion-label stacked>Cerrado</ion-label>
-          <ion-toggle [formControlName]='day.name+"Open"' (ionChange)="toggleTime(day.name);"></ion-toggle>
+          <ion-toggle [formControlName]='day.name+"Open"' (ionChange)="toggleTime(i);"></ion-toggle>
         </ion-item>
         <ion-item *ngIf='this.timeForm.controls[day.name+"Open"] && this.timeForm.controls[day.name+"Open"].value'>
           <ion-label stacked>24 Horas</ion-label>
-          <ion-toggle [formControlName]='day.name+"Open24Hours"' (ionChange)="toggleTime(day.name);"></ion-toggle>
+          <ion-toggle [formControlName]='day.name+"Open24Hours"' (ionChange)="toggleTime(i);"></ion-toggle>
         </ion-item>
         <ion-item
           *ngIf='this.timeForm.controls[day.name+"Open"] && this.timeForm.controls[day.name+"Open"].value && (!this.timeForm.controls[day.name+"Open24Hours"] || (this.timeForm.controls[day.name+"Open24Hours"] && !this.timeForm.controls[day.name+"Open24Hours"].value))'>
@@ -57,12 +57,12 @@
         </ion-item>
         <ion-item
           *ngIf='this.timeForm.controls[day.name+"Open"]  && this.timeForm.controls[day.name+"Open"].value && !day.secondShift && (!this.timeForm.controls[day.name+"Open24Hours"] || (this.timeForm.controls[day.name+"Open24Hours"] && !this.timeForm.controls[day.name+"Open24Hours"].value))'>
-          <button ion-button rounded (click)="toogleSecondTime(day.name);">Agregar segundo
+          <button ion-button rounded (click)="toogleSecondTime(i);">Agregar segundo
             horario</button>
         </ion-item>
         <ion-item
           *ngIf='this.timeForm.controls[day.name+"Open"]  && this.timeForm.controls[day.name+"Open"] .value && day.secondShift && (!this.timeForm.controls[day.name+"Open24Hours"] || (this.timeForm.controls[day.name+"Open24Hours"] && !this.timeForm.controls[day.name+"Open24Hours"].value))'>
-          <button ion-button (click)="toogleSecondTime(day.name);">Quitar
+          <button ion-button (click)="toogleSecondTime(i);">Quitar
             segundo horario</button>
         </ion-item>
         <ion-item
