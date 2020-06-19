@@ -163,7 +163,7 @@ export class SettingPage {
       description: new FormControl(this.restaurant.description, Validators.compose([Validators.required, this.emptyValidator()])),
       neighborhood: new FormControl(this.restaurant.neighborhood, Validators.compose([Validators.required, this.emptyValidator()])),
       phone: new FormControl(this.restaurant.phone, Validators.compose([Validators.required, this.numberValidator()])),
-      moodInPlace: new FormControl(this.moodInPlace, Validators.compose([Validators.required, this.emptyValidator()])),
+      moodInPlace: new FormControl(this.moodInPlace),
       costPerPerson: new FormControl(this.restaurant.costPerPerson, Validators.compose([this.numberValidator(), Validators.min(MIN_COST_PER_PERSON)])),
       openTableMargin: new FormControl(this.restaurant.openTableMargin, Validators.compose([this.numberValidator()])),
       bookingGuestQty: new FormControl(this.restaurant.bookingGuestQty, Validators.compose([this.numberValidator()])),
@@ -395,8 +395,6 @@ export class SettingPage {
       throw 'Precio de cubiertos no es válido';
     else if (!controls.publicInPlace.valid)
       throw 'Publico Objetivo no es válido';
-    else if (!controls.moodInPlace.valid)
-      throw 'Ambiente no es válido';
     else if (!controls.openTableMargin.valid)
       throw 'Margen de Apertura de Mesa no es válida';
     else if (!controls.services.valid)
