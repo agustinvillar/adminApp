@@ -260,7 +260,7 @@
               </ion-select>
             </ion-item>
             <ion-item>
-              <ion-label style="color:rgb(0, 0, 0);" floating>Servicios brindados</ion-label>
+              <ion-label floating>Servicios brindados</ion-label>
               <ion-select formControlName="services" (ionChange)="getServices()" selectedText="{{(getServices() | slice:0:40) + (getServices().length > 40 ? '...' : '')}}" [(ngModel)]="restaurant.services" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
                 <ion-option *ngFor="let serv of servicesProvided"> {{ serv }} </ion-option>
               </ion-select>
