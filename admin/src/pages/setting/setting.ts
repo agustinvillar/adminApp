@@ -786,12 +786,12 @@ export class SettingPage {
     }
   }
   getMood(){
-    this.textMood = this.restaurant.moodInPlace.toString();
+    this.restaurant.moodInPlace?this.textMood = this.restaurant.moodInPlace.toString():this.textMood ="";
     return this.textMood;
   }
 
   getServices(){
-    this.textServices = this.restaurant.services.toString();
+    this.restaurant.services?this.textServices = this.restaurant.services.toString():this.textServices="";
     return this.textServices;
   }
 
