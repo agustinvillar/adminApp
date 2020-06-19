@@ -25,6 +25,7 @@ import { NotificationBadgesProvider } from '../../providers/notificationBadges/n
 import * as Enums from '../../app/enums';
 import { LogProvider } from '../../providers/log/log';
 import { AngularFirestore } from 'angularfire2/firestore';
+import { CAN_SWITCH_TABLE } from '../../providers/constants';
 
 @Component({
   selector: 'page-restoActivity',
@@ -65,6 +66,7 @@ export class RestoActivityPage {
   selectedByWaiter: boolean;
   selected: boolean;
   toast: Toast;
+  canSwitchTables: boolean = CAN_SWITCH_TABLE;
 
   @ViewChild('mySelect') selectRef: Select;
 

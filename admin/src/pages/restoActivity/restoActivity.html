@@ -422,7 +422,7 @@
         <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary" (click)="closeTable()">Cerrar
           mesa</button>
 
-        <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary" (click)="hide()">Cambiar
+        <button *ngIf="canSwitchTables && !selectedMovement.closed" ion-button block outline color="primary" (click)="hide()">Cambiar
           usuario
           de mesa</button>
         <div id="hidethis" style="display: none">
