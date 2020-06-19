@@ -26,7 +26,7 @@ export class LoginPage {
   }
   // login and go to home page
   login() {
-    if (!this.email || !this.password) {
+    if (!this.email || this.email == "" || this.password == "" || !this.password) {
       Swal({
         type: 'info',
         title: 'Error',
@@ -39,28 +39,26 @@ export class LoginPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
+    } else {
+      this.loadingProvider.present('Ingresando ...');
+
+      this.userProvider.login(this.email, this.password).subscribe(authData => {
+        this.loadingProvider.dismiss();
+      }, error => {
+        this.loadingProvider.dismiss();
+        Swal({
+          type: 'info',
+          title: 'Error',
+          html: "El correo electrónico y la contraseña que ingresaste no coiniciden con nuestros registros. Por favor, revisa e inténtalo de nuevo." +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn3 = document.getElementById("btnGiveOptionsAccept");
+        btn3.addEventListener("click", (e: Event) => {
+          Swal.close();
+        });
+      });
     }
-
-    this.loadingProvider.present('Ingresando ...');
-
-    this.userProvider.login(this.email, this.password).subscribe(authData => {
-      this.loadingProvider.dismiss();
-    }, error => {
-      this.loadingProvider.dismiss();
-      Swal({
-        type: 'info',
-        title: 'Error',
-        html: "El correo electrónico y la contraseña que ingresaste no coiniciden con nuestros registros. Por favor, revisa e inténtalo de nuevo." +
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
-      let btn3 = document.getElementById("btnGiveOptionsAccept");
-      btn3.addEventListener("click", (e: Event) => {
-        Swal.close();
-      });
-    });
   }
-
-
 }
