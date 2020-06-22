@@ -63,7 +63,6 @@ export class CategoryDetailPage {
       this.categoryStore.id?catId = this.categoryStore.id:catId = this.categoryStore.categoryId;
       itemProvider.findByCategory(catId, this.store.id).subscribe(items => {
         this.items = items;
-
       });
       if (this.categoryStore && !this.categoryStore.promotions) {
         this.categoryStore.promotions = [];

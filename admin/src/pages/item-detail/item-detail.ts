@@ -378,8 +378,6 @@ export class ItemDetailPage {
         this.updateCategoryStoreItemCount();
         this.showSuccessMsg('¡Plato actualizado!');
       });
-    }
-    else{
       if(this.selectedCat && this.selectedCat == this.item.category){
         this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
           this.loading.dismiss();
