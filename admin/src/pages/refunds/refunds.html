@@ -67,14 +67,14 @@
   <ion-row *ngIf="this.payments && this.payments.length == 0" text-center>
     <ion-col>
       <img src="../assets/img/unavailabe_image.svg"/>
-      <ion-label style="font-size: 18px; color: orangered; text-align: center; font-weight: bold;">No se han encontrado pagos.</ion-label>
+      <div class="error-not-found">No se han encontrado pagos.</div>
     </ion-col>
   </ion-row>
 
   <ion-row *ngIf="this.hasError" text-center>
     <ion-col>
       <img src="../assets/img/unavailabe_image.svg"/>
-      <ion-label style="font-size: 18px; color: orangered; text-align: center; font-weight: bold;">Ha ocurrido un error.</ion-label>
+      <div class="error-not-found">Ha ocurrido un error.</div>
     </ion-col>
   </ion-row>
 
