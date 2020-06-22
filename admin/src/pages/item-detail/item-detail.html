@@ -38,8 +38,8 @@
       <ion-col col-12 col-lg-6>
         <form [formGroup]="itemForm">
           <ion-list class="list-no-border list-form">
-            <ion-item *ngIf="!isEditing && !isFromCategoryCreated">
-              <ion-label>Categoría de plato</ion-label>
+            <ion-item>
+              <ion-label>Categoría de Plato</ion-label>
               <!-- <ion-select formControlName="category" [(ngModel)]="item.category" multiple="false" okText="Ok"
                 cancelText="Cancelar">
                 <ion-option *ngFor="let cat of totalCategories" [value]="cat.name">
@@ -52,10 +52,10 @@
                 groupValueField="group" groupTextField="group">
               </ionic-selectable>
             </ion-item>
-            <ion-item *ngIf="(isEditing || isFromCategoryCreated) && item.category.name == undefined">
+            <ion-item *ngIf="(isEditing || isFromCategoryCreated) && item.category && item.category.name == undefined">
               <h2>{{item.category}}</h2>
             </ion-item>
-            <ion-item *ngIf="(isEditing || isFromCategoryCreated) && item.category.name">
+            <ion-item *ngIf="(isEditing || isFromCategoryCreated) && item.category && item.category.name">
               <h2>{{item.category.name}}</h2>
             </ion-item>
             <ion-item>
@@ -119,8 +119,8 @@
             </ion-item>
             <ion-item>
               <ion-toggle [(ngModel)]="option.optionalSelect" ></ion-toggle>
-              <ion-label *ngIf="option.optionalSelect">Opcional activada</ion-label>
-              <ion-label *ngIf="!option.optionalSelect">Opcional desactivada</ion-label>
+              <ion-label *ngIf="option.optionalSelect">es opcional</ion-label>
+              <ion-label *ngIf="!option.optionalSelect">es obligatorio</ion-label>
             </ion-item>
             <ion-item *ngFor="let opt of option.options, let j = index">
               <ion-grid no-padding>
@@ -145,7 +145,7 @@
                     </button>
                   </ion-col>
                   <ion-col col-6>
-                    <ion-item *ngIf="option.optionalSelect && (store.softIntegrated && store.softName && store.softName != none && store.softName == 'Soft Restaurant' && store.softId)">
+                    <ion-item *ngIf="(store.softIntegrated && store.softName && store.softName != none && store.softId)">
                       <ion-input type="text" [(ngModel)]="opt.softId" placeholder="softId"></ion-input>
                     </ion-item>
                   </ion-col>

@@ -52,6 +52,13 @@ page-order {
     padding: 5px;
     flex-grow: 1;
   }
+  .timerToCancel{
+    width:100%!important;
+    padding: 5px;
+    background-color: red;
+    z-index: 5;
+    font-size: 1vw!important;
+  }
 
   #dragTemplate2 {
     height: var(--height2);

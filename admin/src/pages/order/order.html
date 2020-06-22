@@ -37,7 +37,7 @@
       </ion-segment>
 
     </div>
-    <div *ngIf="!taChange" style="width:100%;  display: flex;" class="orderHeader">
+    <div *ngIf="orderType != 'TakeAway'" style="width:100%;  display: flex;" class="orderHeader">
       <ion-badge color="preparando" style="width:33%;">
         Preparando
       </ion-badge>
@@ -48,7 +48,7 @@
         Cancelado
       </ion-badge>
     </div>
-    <div *ngIf="taChange" style="width:100%;  display: flex;" class="orderHeader">
+    <div *ngIf="orderType == 'TakeAway'" style="width:100%;  display: flex;" class="orderHeader">
       <ion-badge color="pendiente" style="width: 25%;">
         Pendiente
       </ion-badge>
@@ -65,21 +65,19 @@
     <br>
   </div>
   <div>
-    <div id="orderColumnNone" class="orderColumn" >
-      <div *ngIf="taChange">
-        <ion-list id="Pend" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListPend">
-          <ion-card *ngFor="let order of filteredOrderListPend" (click)="viewOrder(order)">
+    <div id="orderColumnNone" class="orderColumn">
+      <div *ngIf="orderType == 'TakeAway'">
+        <ion-list id="Pend" [dragula]='"dragAndDropLists"' [dragulaModel]="orderTAListPend">
+          <ion-card *ngFor="let order of orderTAListPend" (click)="viewOrder(order)">
             <div class="cardDiv">
               <div class="padding-xs">
+                <ion-badge *ngIf="order.timerToCancel && order.timerToCancel>0" class='timerToCancel' style="width:33%;">
+                  CADUCA EN {{ order.timerToCancel }}
+                  <span *ngIf="order.timerToCancel>1">MINUTOS</span>
+                  <span *ngIf="order.timerToCancel==1">MINUTO</span>
+                </ion-badge>
                 <h1 ion-text style="font-size: 1.2em" color="primary">#{{ order.orderNumber }}</h1>
                 <ion-row>
-                  <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='Mesas'">
-                    <h4 ion-text color="primary" style="float:left;">Mesa:
-                    {{ order.address }}</h4>
-                  </ion-col>
-                  <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='Reserva'">
-                    <h4 ion-text color="primary" style="float:left;">Hora de llegada</h4>
-                  </ion-col>
                   <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='TakeAway'">
                     <h4 ion-text color="primary" style="float:left;">Hora de retiro</h4>
                   </ion-col>
@@ -87,8 +85,8 @@
                     <h4 ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
                   </ion-col>
                 </ion-row>
-                <ion-row *ngIf="order.orderType!='TakeAway'">
-                    <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
+                <ion-row>
+                  <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
                 </ion-row>
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
                   <div>
@@ -106,7 +104,8 @@
                   </div>
                   <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
                     <div>
-                      <span class="pull-left" ion-text color="primary" style="display: contents;word-wrap: break-word;white-space: normal; font-size: 1em;">
+                      <span class="pull-left" ion-text color="primary"
+                        style="display: contents;word-wrap: break-word;white-space: normal; font-size: 1em;">
                         *{{ item.guestComment }}
                       </span>
                     </div>
@@ -132,31 +131,23 @@
       </div>
     </div>
     <div id="orderColumnNtwo" class="orderColumn">
-      <div *ngIf="taChange == false">
-        <ion-list id="Prep" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListPrep">
-
-          <ion-card *ngFor="let order of filteredOrderListPrep" (click)="viewOrder(order)">
+      <div *ngIf="orderType == 'Mesas'">
+        <ion-list id="PrepTo" [dragula]='"dragAndDropLists"' [dragulaModel]="orderTOListPrep">
+          <ion-card *ngFor="let order of orderTOListPrep" (click)="viewOrder(order)">
             <div class="cardDiv">
               <div class="padding-xs">
-
                 <h1 ion-text style="font-size: 1.2em" color="primary">#{{ order.orderNumber }}</h1>
                 <ion-row>
                   <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='Mesas'">
                     <h4 ion-text color="primary" style="float:left;">Mesa:
-                    {{ order.address }}</h4>
-                  </ion-col>
-                  <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='Reserva'">
-                    <h4 ion-text color="primary" style="float:left;">Hora de llegada</h4>
-                  </ion-col>
-                  <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='TakeAway'">
-                    <h4 ion-text color="primary" style="float:left;">Hora de retiro</h4>
+                      {{ order.address }}</h4>
                   </ion-col>
                   <ion-col style="padding: 5px 5px 0px 5px;">
                     <h4 ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
                   </ion-col>
                 </ion-row>
-                <ion-row *ngIf="order.orderType!='TakeAway'">
-                    <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
+                <ion-row>
+                  <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
                 </ion-row>
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
                   <div>
@@ -174,7 +165,8 @@
                   </div>
                   <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
                     <div>
-                      <span class="pull-left" ion-text color="primary" style="display: contents;word-wrap: break-word;white-space: normal; font-size: 1em;">
+                      <span class="pull-left" ion-text color="primary"
+                        style="display: contents;word-wrap: break-word;white-space: normal; font-size: 1em;">
                         *{{ item.guestComment }}
                       </span>
                     </div>
@@ -198,30 +190,24 @@
           </ion-card>
         </ion-list>
       </div>
-      <div *ngIf="taChange">
-        <ion-list id="Acept" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListAcept">
-          <ion-card *ngFor="let order of filteredOrderListAcept" (click)="viewOrder(order)">
+      <div *ngIf="orderType == 'Reserva'">
+        <ion-list id="PrepBook" [dragula]='"dragAndDropLists"' [dragulaModel]="orderBookListPrep">
+
+          <ion-card *ngFor="let order of orderBookListPrep" (click)="viewOrder(order)">
             <div class="cardDiv">
               <div class="padding-xs">
 
                 <h1 ion-text style="font-size: 1.2em" color="primary">#{{ order.orderNumber }}</h1>
                 <ion-row>
-                  <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='Mesas'">
-                    <h4 ion-text color="primary" style="float:left;">Mesa:
-                    {{ order.address }}</h4>
-                  </ion-col>
                   <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='Reserva'">
                     <h4 ion-text color="primary" style="float:left;">Hora de llegada</h4>
-                  </ion-col>
-                  <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='TakeAway'">
-                    <h4 ion-text color="primary" style="float:left;">Hora de retiro</h4>
                   </ion-col>
                   <ion-col style="padding: 5px 5px 0px 5px;">
                     <h4 ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
                   </ion-col>
                 </ion-row>
-                <ion-row *ngIf="order.orderType!='TakeAway'">
-                    <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
+                <ion-row>
+                  <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
                 </ion-row>
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
                   <div>
@@ -239,7 +225,67 @@
                   </div>
                   <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
                     <div>
-                      <span class="pull-left" ion-text color="primary" style="display: contents;word-wrap: break-word;white-space: normal; font-size: 1em;">
+                      <span class="pull-left" ion-text color="primary"
+                        style="display: contents;word-wrap: break-word;white-space: normal; font-size: 1em;">
+                        *{{ item.guestComment }}
+                      </span>
+                    </div>
+                  </div>
+                </ion-item>
+                <ion-item *ngFor="let extra of order.extras">
+                  <div>
+                    <span class="pull-left" ion-text color="primary"
+                      style="display: block;word-wrap: break-word;white-space: normal; font-size: 1em;">
+                      {{ extra.name }}
+                    </span>
+                  </div>
+                </ion-item>
+              </div>
+              <div class="light-bg padding-xs">
+                <span class="pull-left">TOTAL</span>
+                <strong class="pull-right">${{ order.total }}</strong>
+                <div class="clear"></div>
+              </div>
+            </div>
+          </ion-card>
+        </ion-list>
+      </div>
+      <div *ngIf="orderType == 'TakeAway'">
+        <ion-list id="Acept" [dragula]='"dragAndDropLists"' [dragulaModel]="orderTAListAcept">
+          <ion-card *ngFor="let order of orderTAListAcept" (click)="viewOrder(order)">
+            <div class="cardDiv">
+              <div class="padding-xs">
+
+                <h1 ion-text style="font-size: 1.2em" color="primary">#{{ order.orderNumber }}</h1>
+                <ion-row>
+                  <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='TakeAway'">
+                    <h4 ion-text color="primary" style="float:left;">Hora de retiro</h4>
+                  </ion-col>
+                  <ion-col style="padding: 5px 5px 0px 5px;">
+                    <h4 ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
+                  </ion-col>
+                </ion-row>
+                <ion-row>
+                  <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
+                </ion-row>
+                <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
+                  <div>
+                    <span class="pull-left" ion-text color="primary"
+                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name }}
+                      x {{ item.quantity }}</span>
+                    <div class="clear"></div>
+                  </div>
+                  <div>
+                    <span class="text-sm" *ngFor="let option of item.options, let i = index">
+                      <span class="text-sm" *ngFor="let opt of option.options, let j = index">
+                        <span ion-text color="light-dark">{{ opt.name }}</span>
+                      </span>
+                    </span>
+                  </div>
+                  <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
+                    <div>
+                      <span class="pull-left" ion-text color="primary"
+                        style="display: contents;word-wrap: break-word;white-space: normal; font-size: 1em;">
                         *{{ item.guestComment }}
                       </span>
                     </div>
@@ -268,9 +314,9 @@
       </div>
     </div>
     <div id="orderColumnNthree" class="orderColumn">
-      <div *ngIf="taChange == false">
-        <ion-list id="Serv" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListServ">
-          <ion-card *ngFor="let order of filteredOrderListServ" (click)="viewOrder(order)">
+      <div *ngIf="orderType == 'Mesas'">
+        <ion-list id="ServTo" [dragula]='"dragAndDropLists"' [dragulaModel]="orderTOListServ">
+          <ion-card *ngFor="let order of orderTOListServ" (click)="viewOrder(order)">
             <div class="cardDiv">
               <div class="padding-xs">
 
@@ -278,20 +324,14 @@
                 <ion-row>
                   <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='Mesas'">
                     <h4 ion-text color="primary" style="float:left;">Mesa:
-                    {{ order.address }}</h4>
-                  </ion-col>
-                  <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='Reserva'">
-                    <h4 ion-text color="primary" style="float:left;">Hora de llegada</h4>
-                  </ion-col>
-                  <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='TakeAway'">
-                    <h4 ion-text color="primary" style="float:left;">Hora de retiro</h4>
+                      {{ order.address }}</h4>
                   </ion-col>
                   <ion-col style="padding: 5px 5px 0px 5px;">
                     <h4 ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
                   </ion-col>
                 </ion-row>
-                <ion-row *ngIf="order.orderType!='TakeAway'">
-                    <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
+                <ion-row>
+                  <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
                 </ion-row>
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
                   <div>
@@ -309,7 +349,8 @@
                   </div>
                   <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
                     <div>
-                      <span class="pull-left" ion-text color="primary" style="display: contents;word-wrap: break-word;white-space: normal; font-size: 1em;">
+                      <span class="pull-left" ion-text color="primary"
+                        style="display: contents;word-wrap: break-word;white-space: normal; font-size: 1em;">
                         *{{ item.guestComment }}
                       </span>
                     </div>
@@ -336,30 +377,23 @@
           </ion-card>
         </ion-list>
       </div>
-      <div *ngIf="taChange">
-        <ion-list id="Pron" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListPron">
-          <ion-card *ngFor="let order of filteredOrderListPron" (click)="viewOrder(order)">
+      <div *ngIf="orderType == 'Reserva'">
+        <ion-list id="ServBook" [dragula]='"dragAndDropLists"' [dragulaModel]="orderBookListServ">
+          <ion-card *ngFor="let order of orderBookListServ" (click)="viewOrder(order)">
             <div class="cardDiv">
               <div class="padding-xs">
 
                 <h1 ion-text style="font-size: 1.2em" color="primary">#{{ order.orderNumber }}</h1>
                 <ion-row>
-                  <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='Mesas'">
-                    <h4 ion-text color="primary" style="float:left;">Mesa:
-                    {{ order.address }}</h4>
-                  </ion-col>
                   <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='Reserva'">
                     <h4 ion-text color="primary" style="float:left;">Hora de llegada</h4>
-                  </ion-col>
-                  <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='TakeAway'">
-                    <h4 ion-text color="primary" style="float:left;">Hora de retiro</h4>
                   </ion-col>
                   <ion-col style="padding: 5px 5px 0px 5px;">
                     <h4 ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
                   </ion-col>
                 </ion-row>
-                <ion-row *ngIf="order.orderType!='TakeAway'">
-                    <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
+                <ion-row>
+                  <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
                 </ion-row>
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
                   <div>
@@ -377,7 +411,70 @@
                   </div>
                   <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
                     <div>
-                      <span class="pull-left" ion-text color="primary" style="display: contents;word-wrap: break-word;white-space: normal; font-size: 1em;">
+                      <span class="pull-left" ion-text color="primary"
+                        style="display: contents;word-wrap: break-word;white-space: normal; font-size: 1em;">
+                        *{{ item.guestComment }}
+                      </span>
+                    </div>
+                  </div>
+                </ion-item>
+                <ion-item *ngFor="let extra of order.extras">
+                  <div>
+                    <span class="pull-left" ion-text color="primary"
+                      style="display: block;word-wrap: break-word;white-space: normal; font-size: 1em;">
+                      {{ extra.name }}
+                    </span>
+                  </div>
+                </ion-item>
+              </div>
+              <div class="light-bg padding-xs">
+                <span class="pull-left">TOTAL</span>
+                <strong class="pull-right">${{ order.total }}</strong>
+                <div class="clear"></div>
+              </div>
+            </div>
+          </ion-card>
+          <ion-card id="dragTemplate3">
+            <ion-label style="color:darkslategrey; text-align: center;"></ion-label>
+          </ion-card>
+        </ion-list>
+      </div>
+      <div *ngIf="orderType == 'TakeAway'">
+        <ion-list id="Pron" [dragula]='"dragAndDropLists"' [dragulaModel]="orderTAListPron">
+          <ion-card *ngFor="let order of orderTAListPron" (click)="viewOrder(order)">
+            <div class="cardDiv">
+              <div class="padding-xs">
+
+                <h1 ion-text style="font-size: 1.2em" color="primary">#{{ order.orderNumber }}</h1>
+                <ion-row>
+                  <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='TakeAway'">
+                    <h4 ion-text color="primary" style="float:left;">Hora de retiro</h4>
+                  </ion-col>
+                  <ion-col style="padding: 5px 5px 0px 5px;">
+                    <h4 ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
+                  </ion-col>
+                </ion-row>
+                <ion-row>
+                  <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
+                </ion-row>
+                <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
+                  <div>
+                    <span class="pull-left" ion-text color="primary"
+                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name }}
+                      x {{ item.quantity }}</span>
+                    <div class="clear"></div>
+                  </div>
+                  <div>
+                    <span class="text-sm" *ngFor="let option of item.options, let i = index">
+                      <span class="text-sm" *ngFor="let opt of option.options, let j = index">
+                        <span ion-text color="light-dark">{{ opt.name }}</span>
+                      </span>
+                    </span>
+                  </div>
+                  <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
+                    <div>
+                      <span class="pull-left" ion-text color="primary"
+                        style="display: contents;word-wrap: break-word;white-space: normal; font-size: 1em;">
                         *{{ item.guestComment }}
                       </span>
                     </div>
@@ -406,31 +503,25 @@
       </div>
     </div>
     <div id="orderColumnNfour" class="orderColumn">
-      <div *ngIf="taChange == false">
-        <ion-list id="Canc" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListCanc">
-          <ion-card *ngFor="let order of filteredOrderListCanc" (click)="viewOrder(order)">
+      <div *ngIf="orderType == 'Mesas'">
+        <ion-list id="CancTo" [dragula]='"dragAndDropLists"' [dragulaModel]="orderTOListCanc">
+          <ion-card *ngFor="let order of orderTOListCanc" (click)="viewOrder(order)">
             <div class="cardDiv">
               <div class="padding-xs">
-
                 <h1 ion-text style="font-size: 1.2em" color="primary">#{{ order.orderNumber }}</h1>
                 <ion-row>
                   <ion-col *ngIf="order.orderType=='Mesas'">
                     <h4 ion-text color="primary" style="float:left;">Mesa:
-                    {{ order.address }}</h4>
-                  </ion-col>
-                  <ion-col *ngIf="order.orderType=='Reserva'">
-                    <h4 ion-text color="primary" style="float:left;">Hora de llegada</h4>
-                  </ion-col>
-                  <ion-col *ngIf="order.orderType=='TakeAway'">
-                    <h4 ion-text color="primary" style="float:left;">Hora de retiro</h4>
+                      {{ order.address }}</h4>
                   </ion-col>
                   <ion-col>
                     <h4 ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
                   </ion-col>
                 </ion-row>
                 <ion-row>
-                  <ion-col *ngIf="order.orderType!='TakeAway'">
-                    <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
+                  <ion-col>
+                    <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}
+                    </div>
                   </ion-col>
                 </ion-row>
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
@@ -449,7 +540,8 @@
                   </div>
                   <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
                     <div>
-                      <span class="pull-left" ion-text color="primary" style="display: contents;word-wrap: break-word;white-space: normal; font-size: 1em;">
+                      <span class="pull-left" ion-text color="primary"
+                        style="display: contents;word-wrap: break-word;white-space: normal; font-size: 1em;">
                         *{{ item.guestComment }}
                       </span>
                     </div>
@@ -476,22 +568,80 @@
           </ion-card>
         </ion-list>
       </div>
-      <div *ngIf="taChange">
+      <div *ngIf="orderType == 'Reserva'">
+        <ion-list id="CancBook" [dragula]='"dragAndDropLists"' [dragulaModel]="orderBookListCanc">
+          <ion-card *ngFor="let order of orderBookListCanc" (click)="viewOrder(order)">
+            <div class="cardDiv">
+              <div class="padding-xs">
+
+                <h1 ion-text style="font-size: 1.2em" color="primary">#{{ order.orderNumber }}</h1>
+                <ion-row>
+                  <ion-col *ngIf="order.orderType=='Reserva'">
+                    <h4 ion-text color="primary" style="float:left;">Hora de llegada</h4>
+                  </ion-col>
+                  <ion-col>
+                    <h4 ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
+                  </ion-col>
+                </ion-row>
+                <ion-row>
+                  <ion-col>
+                    <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}
+                    </div>
+                  </ion-col>
+                </ion-row>
+                <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
+                  <div>
+                    <span class="pull-left" ion-text color="primary"
+                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name }}
+                      x {{ item.quantity }}</span>
+                    <div class="clear"></div>
+                  </div>
+                  <div>
+                    <span class="text-sm" *ngFor="let option of item.options, let i = index">
+                      <span class="text-sm" *ngFor="let opt of option.options, let j = index">
+                        <span ion-text color="light-dark">{{ opt.name }}</span>
+                      </span>
+                    </span>
+                  </div>
+                  <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
+                    <div>
+                      <span class="pull-left" ion-text color="primary"
+                        style="display: contents;word-wrap: break-word;white-space: normal; font-size: 1em;">
+                        *{{ item.guestComment }}
+                      </span>
+                    </div>
+                  </div>
+                </ion-item>
+                <ion-item *ngFor="let extra of order.extras">
+                  <div>
+                    <span class="pull-left" ion-text color="primary"
+                      style="display: block;word-wrap: break-word;white-space: normal; font-size: 1em;">
+                      {{ extra.name }}
+                    </span>
+                  </div>
+                </ion-item>
+              </div>
+              <div class="light-bg padding-xs">
+                <span class="pull-left">TOTAL</span>
+                <strong class="pull-right">${{ order.total }}</strong>
+                <div class="clear"></div>
+              </div>
+            </div>
+          </ion-card>
+          <ion-card id="dragTemplate5">
+            <ion-label style="color:darkslategrey; text-align: center;"></ion-label>
+          </ion-card>
+        </ion-list>
+      </div>
+      <div *ngIf="orderType == 'TakeAway'">
         <div>
-          <ion-list id="CancTA" [dragula]='"dragAndDropLists"' [dragulaModel]="filteredOrderListCancTA">
-            <ion-card *ngFor="let order of filteredOrderListCancTA" (click)="viewOrder(order)">
+          <ion-list id="CancTA" [dragula]='"dragAndDropLists"' [dragulaModel]="orderTAListCanc">
+            <ion-card *ngFor="let order of orderTAListCanc" (click)="viewOrder(order)">
               <div class="cardDiv">
                 <div class="padding-xs">
 
                   <h1 ion-text style="font-size: 1.2em" color="primary">#{{ order.orderNumber }}</h1>
                   <ion-row>
-                    <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='Mesas'">
-                      <h4 ion-text color="primary" style="float:left;">Mesa:
-                      {{ order.address }}</h4>
-                    </ion-col>
-                    <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='Reserva'">
-                      <h4 ion-text color="primary" style="float:left;">Hora de llegada</h4>
-                    </ion-col>
                     <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='TakeAway'">
                       <h4 ion-text color="primary" style="float:left;">Hora de retiro</h4>
                     </ion-col>
@@ -499,8 +649,9 @@
                       <h4 ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
                     </ion-col>
                   </ion-row>
-                  <ion-row *ngIf="order.orderType!='TakeAway'">
-                      <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
+                  <ion-row>
+                    <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}
+                    </div>
                   </ion-row>
                   <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
                     <div>
@@ -518,7 +669,8 @@
                     </div>
                     <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
                       <div>
-                        <span class="pull-left" ion-text color="primary" style="display: contents;word-wrap: break-word;white-space: normal; font-size: 1em;">
+                        <span class="pull-left" ion-text color="primary"
+                          style="display: contents;word-wrap: break-word;white-space: normal; font-size: 1em;">
                           *{{ item.guestComment }}
                         </span>
                       </div>

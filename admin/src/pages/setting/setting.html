@@ -69,6 +69,9 @@
           </ion-card-header>
           <ion-card-content>
             <ion-item>
+            <ion-label *ngIf="restaurant" style="color:rgb(0, 0, 0);" stacked>Id de restaurante: {{restaurant.id}}</ion-label>
+          </ion-item>
+            <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Nombre de restaurante</ion-label>
               <ion-input [disabled]="!isSuper" type="text" formControlName="name"></ion-input>
             </ion-item>
@@ -207,12 +210,12 @@
                 oninput="this.value = Math.abs(this.value)" placeholder="Costo por cubiertos"></ion-input>
               <ion-toggle formControlName="cutlery" (ionChange)="toogleCutlery()"></ion-toggle>
             </ion-item> 
-            <ion-item *ngIf="settingsForm.controls.isResto.value">
+            <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Costo por persona
                 <ion-icon (click)="informationBtn('Costo por persona', 'El costo por persona se refiere al costo promedio de comer en el restaurante, por persona.')" 
                 name="information-circle"></ion-icon>
               </ion-label>
-              <ion-input type="number" formControlName="costPerPerson" [disabled]="!settingsForm.controls.isResto.value" oninput="this.value = Math.abs(this.value)">
+              <ion-input type="number" formControlName="costPerPerson" oninput="this.value = Math.abs(this.value)">
               </ion-input>
             </ion-item>
             <br>
@@ -237,7 +240,7 @@
           </ion-card-header>
           <ion-card-content>
             <ion-item>
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Descripción de restaurate</ion-label>
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Descripción de restaurante</ion-label>
               <ion-textarea [disabled]="!isSuper" type="text" formControlName="description"></ion-textarea>
             </ion-item>
             <ion-item>
@@ -252,13 +255,13 @@
             </ion-item>
             <ion-item>
               <ion-label floating>Ambiente</ion-label>
-              <ion-select [disabled]="!isSuper" formControlName="moodInPlace" [(ngModel)]="restaurant.moodInPlace" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
+              <ion-select [disabled]="!isSuper" (ionChange)="getMood()" selectedText="{{(getMood() | slice:0:40) + (getMood().length > 40 ? '...' : '')}}" formControlName="moodInPlace" [(ngModel)]="restaurant.moodInPlace" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
                 <ion-option *ngFor="let mood of moodInPlace"> {{ mood }} </ion-option>
               </ion-select>
             </ion-item>
             <ion-item>
-              <ion-label style="color:rgb(0, 0, 0);" floating>Servicios brindados</ion-label>
-              <ion-select formControlName="services" [(ngModel)]="restaurant.services" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
+              <ion-label floating>Servicios brindados</ion-label>
+              <ion-select formControlName="services" (ionChange)="getServices()" selectedText="{{(getServices() | slice:0:40) + (getServices().length > 40 ? '...' : '')}}" [(ngModel)]="restaurant.services" class="ionSelectMultiple" multiple="true" okText="Ok" cancelText="Cancelar">
                 <ion-option *ngFor="let serv of servicesProvided"> {{ serv }} </ion-option>
               </ion-select>
             </ion-item>
@@ -333,7 +336,7 @@
             </ion-item>
           </ion-card-content>
         </ion-card>
-        <ion-card *ngIf="settingsForm.controls.isResto.value && settingsForm.controls.disableBookings.value">
+        <ion-card *ngIf="settingsForm.controls.isResto.value && !settingsForm.controls.disableBookings.value">
           <ion-card-header>
             <ion-card-title>
               <ion-icon name="ios-close-circle" style="font-size: 30px;"></ion-icon>

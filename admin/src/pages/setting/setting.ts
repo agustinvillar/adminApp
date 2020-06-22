@@ -48,6 +48,8 @@ export class SettingPage {
   pinMenu: boolean;
   comPer: any;
   allBadges: any;
+  textMood: string = '';
+  textServices: string = '';
   uploadForm: FormGroup;
   store: Store;
   localLogo: string;
@@ -121,6 +123,12 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
+    if(this.restaurant.moodInPlace){
+      this.textMood = this.restaurant.moodInPlace.toString();
+    }
+    if(this.restaurant.services){
+      this.textServices = this.restaurant.services.toString();
+    }
     this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
     events.subscribe('StoreUpdated', (store) => {
       this.restaurant = store;
@@ -155,7 +163,7 @@ export class SettingPage {
       description: new FormControl(this.restaurant.description, Validators.compose([Validators.required, this.emptyValidator()])),
       neighborhood: new FormControl(this.restaurant.neighborhood, Validators.compose([Validators.required, this.emptyValidator()])),
       phone: new FormControl(this.restaurant.phone, Validators.compose([Validators.required, this.numberValidator()])),
-      moodInPlace: new FormControl(this.moodInPlace, Validators.compose([Validators.required, this.emptyValidator()])),
+      moodInPlace: new FormControl(this.moodInPlace),
       costPerPerson: new FormControl(this.restaurant.costPerPerson, Validators.compose([this.numberValidator(), Validators.min(MIN_COST_PER_PERSON)])),
       openTableMargin: new FormControl(this.restaurant.openTableMargin, Validators.compose([this.numberValidator()])),
       bookingGuestQty: new FormControl(this.restaurant.bookingGuestQty, Validators.compose([this.numberValidator()])),
@@ -343,6 +351,7 @@ export class SettingPage {
       if (this.restaurant.isTakeAway) {
         this.restaurant.takeAwayMargin = controls.takeAwayMargin.value;
         this.restaurant.takeAwayBeforeClose = controls.takeAwayBeforeClose.value;
+        this.restaurant.costPerPerson = controls.costPerPerson.value;
       } else {
         this.restaurant.takeAwayMargin = null;
         this.restaurant.takeAwayBeforeClose = null;
@@ -386,8 +395,6 @@ export class SettingPage {
       throw 'Precio de cubiertos no es válido';
     else if (!controls.publicInPlace.valid)
       throw 'Publico Objetivo no es válido';
-    else if (!controls.moodInPlace.valid)
-      throw 'Ambiente no es válido';
     else if (!controls.openTableMargin.valid)
       throw 'Margen de Apertura de Mesa no es válida';
     else if (!controls.services.valid)
@@ -775,6 +782,15 @@ export class SettingPage {
       modal.present();
     } catch (err) {
     }
+  }
+  getMood(){
+    this.restaurant.moodInPlace?this.textMood = this.restaurant.moodInPlace.toString():this.textMood ="";
+    return this.textMood;
+  }
+
+  getServices(){
+    this.restaurant.services?this.textServices = this.restaurant.services.toString():this.textServices="";
+    return this.textServices;
   }
 
   createDishes() {

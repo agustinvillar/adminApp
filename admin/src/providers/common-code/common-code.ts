@@ -258,67 +258,6 @@ export class CommonCodeProvider {
     throw new Error("Tipo no soportado; no se puede realizar la copia.");
   }
 
-  getDaysArrayPos(day) {
-    let i;
-    switch (day) {
-      case "Domingo": {
-        i = 0;
-        break;
-      }
-      case "Lunes": {
-        i = 1;
-        break;
-      }
-      case "Martes": {
-        i = 2;
-        break;
-      }
-      case "Miercoles": {
-        i = 3;
-        break;
-      }
-      case "Jueves": {
-        i = 4;
-        break;
-      }
-      case "Viernes": {
-        i = 5;
-        break;
-      }
-      case "Sabado": {
-        i = 6;
-        break;
-      }
-    }
-    return i;
-  }
-
-  getInvertedDaysArrayPos(day) {
-    switch (day) {
-      case 0: {
-        return "Domingo";
-      }
-      case 1: {
-        return "Lunes";
-      }
-      case 2: {
-        return "Martes";
-      }
-      case 3: {
-        return "Miercoles";
-      }
-      case 4: {
-        return "Jueves";
-      }
-      case 5: {
-        return "Viernes";
-      }
-      case 6: {
-        return "Sabado";
-      }
-    }
-  }
-
   getTomorrow(num) {
     if (num == this.saturdayArrayPosition) {
       return this.sundayArrayPosition;

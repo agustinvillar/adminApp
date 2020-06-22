@@ -59,6 +59,10 @@ export class ModalRestoActivityPage extends ModalPage {
       this.tableOpeningFamily = this.pending.family;
       this.totalToPay = this.tableOpeningFamily.totalToPay;
     } else {
+      if(!this.tableOpeningFamily.closed){
+        this.tableMovementsProvider.calculateTotalToPayFamily(this.tableOpeningFamily);
+        this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
+      }
       this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
     }
     this.selectedTable = this.tableOpeningFamily.tableNumberId;
@@ -217,8 +221,9 @@ export class ModalRestoActivityPage extends ModalPage {
   }
 
   payWithCash(to: TableOpening) {
-    return this.paymentProvider.payWithCash(to.userName, to.totalToPay, this.store.id, PaymentOrderType.TABLE_OPENING, to.id)
+    return this.paymentProvider.payWithCash(to.userEmail, to.totalToPayWithPropina, this.store.id, PaymentOrderType.TABLE_OPENING, to.id)
       .then(paymentId => {
+        this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily,to,paymentId, true);
         this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
         this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
           let customer: any = cus;

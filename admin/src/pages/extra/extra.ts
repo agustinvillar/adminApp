@@ -176,7 +176,7 @@ export class ExtraPage {
     return pattern.test(name)
   }
   validatePrice(price: number) {
-    return (price !== undefined && price > 0);
+    return (price !== undefined && (price > 0 || price == 0));
   }
   
   createAlertSucess() {

@@ -58,8 +58,12 @@ export class CategoryDetailPage {
     if (navParams.get('category')) {
       this.isEditing = true;
       this.categoryStore = navParams.get('category');
-      itemProvider.findByCategory(this.categoryStore.categoryId, this.store.id).subscribe(items => {
+      let catId;
+
+      this.categoryStore.id?catId = this.categoryStore.id:catId = this.categoryStore.categoryId;
+      itemProvider.findByCategory(catId, this.store.id).subscribe(items => {
         this.items = items;
+
       });
       if (this.categoryStore && !this.categoryStore.promotions) {
         this.categoryStore.promotions = [];
@@ -71,8 +75,8 @@ export class CategoryDetailPage {
 
     this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res => {
       let categories = storeProvider.getCategories();
-      let exists = categories.filter(cat => {
-        return cat.categoryId == this.categoryStore.categoryId;
+      let exists = categories.filter(cat =>{
+        return cat.id == this.categoryStore.id;
       })
       if (exists.length == 0) {
         Swal({

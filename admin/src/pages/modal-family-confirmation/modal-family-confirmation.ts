@@ -14,6 +14,8 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { CashConfirmation } from '../../models/cashConfirmation';
 import { ModalPage } from '../abstracts/modal';
+import { PaymentOrderType } from '../../app/enums';
+import { CustomerNotificationProvider } from '../../providers/customerNotification/customerNotification';
 
 @Component({
   selector: 'page-modal-family-confirmation',
@@ -27,20 +29,22 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   orderTotal: number = 0;
   loading: Loading;
   confirmationCash: CashConfirmation;
-
+  canSendToPending: boolean;
   constructor(public navCtrl: NavController, public navParams: NavParams,
     private storeProvider: StoreProvider, private userProvider: UserProvider,
     public viewCtrl: ViewController, public tableMovementProvider: TableMovementsProvider,
     public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
-    public generalProvider: GeneralProvider, public loadingCtrl: LoadingController, public events: Events) {
+    public generalProvider: GeneralProvider, public loadingCtrl: LoadingController, public events: Events,
+    public customerNotificationProvider: CustomerNotificationProvider) {
     super(viewCtrl, events)
     this.confirmationCash = navParams.get('toConfirm');
     this.tableFamily = this.tableMovementProvider.getFamilyById(this.confirmationCash.tableOpeningFamilyId);
-    if(this.tableFamily){
+    if (this.tableFamily) {
       this.orderProvider.getFamilyOrders(this.tableFamily);
       this.tableOpening = this.tableFamily.tableOpenings.find(to => {
         return to.userId == this.confirmationCash.userId && !to.closed;
       });
+      this.canSendToPending = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
       // Sets the Time in Table with how many hours passed since it opened
       var rightNow = moment(moment(), 'YYYY-MM-DD HH:mm');
       var endTime = rightNow;
@@ -54,53 +58,96 @@ export class ModalFamilyConfirmationPage extends ModalPage {
         differenceInMinutes = "0" + differenceInMinutes;
       }
       this.timeInTable = differenceInHours + ":" + differenceInMinutes;
-    }else{
-      this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id);
+    } else {
       this.dismiss();
     }
   }
 
   dismiss() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Confirmando Pago ...',
-    });
-    this.loading.present();
-    if (this.tableOpening.cashPaymentConfirmed) {
-      this.paymentProvider.confirmPayWithCash(this.tableOpening.id).then(suc => {
+    if(this.loading) this.loading.dismiss();
+    this.viewCtrl.dismiss();
+  }
+
+  confirmPayment(){
+    this.showConfirmationSwal('con la confirmación del pago', ()=>{
+      this.loading = this.loadingCtrl.create({
+        content: 'Confirmando Pago ...',
+      });
+      this.tableOpening.cashPaymentConfirmed = true;
+      this.loading.present();
+      this.paymentProvider.payWithCash(this.tableOpening.userEmail, this.tableOpening.totalToPayWithPropina, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING, this.tableOpening.id).then(paymentId => {
         let closed = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
         if (closed) {
           this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
-            this.executeCloseTableTransaction(closed);
-            this.userProvider.getCustomer(this.tableOpening.userId).take(1).subscribe(cus=>{
-              let customer:any = cus;
-              this.paymentProvider.add(customer, this.tableOpening, "", null, Number(this.tableOpening.paymentId));
-            });
+            this.executeCloseTableTransaction(closed, paymentId);
           }, err => {
             this.showErrorSwal('Error', 'Hubo un problema al intentar liberar la mesa', "error");
             this.loading.dismiss();
           });
         } else {
-          this.executeCloseTableTransaction(closed);
+          this.executeCloseTableTransaction(closed, paymentId);
         }
       }, err => {
         this.showErrorSwal('Error', 'Hubo un problema para procesar el pago en efectivo. Por favor contáctese con soporte técnico', "error");
         this.loading.dismiss();
       });
-    } else {
-      this.loading.dismiss();
-      this.showErrorSwal("Error", "Confirme los pagos en efectivo.", "error");
-      return;
-    }
+    });
   }
 
-  executeCloseTableTransaction(closed) {
-    this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, closed).then(res => {
-      try{
-        this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id).then(() => {
-          this.loading.dismiss();
-          this.viewCtrl.dismiss({confirmationId:this.confirmationCash.id});
+  rejectPayment() {
+  
+    this.showConfirmationSwal('con el rechazo del pago', ()=>{
+      this.loading = this.loadingCtrl.create({
+        content: 'Rechazando Pago ...',
+      });
+      this.loading.present();
+      this.tableMovementProvider.transactionRejectCash(this.tableOpening, this.tableFamily, this.confirmationCash).then(res => {
+        this.customerNotificationProvider.notifyCashConfirmationFailed(this.tableOpening.userId);
+        this.dismiss();
+      }, err => {
+        this.loading.dismiss();
+      });
+    });
+  }
+
+  sendToPending() {
+    this.showConfirmationSwal('y mandar la mesa a pendiente', ()=>{
+      this.loading = this.loadingCtrl.create({
+        content: 'Mandando a mesas pendientes ...',
+      });
+      this.loading.present();
+      this.tableFamily.pending = true;
+      let flag = false;
+      if (this.tableFamily && this.tableFamily.tableOpenings) {
+        this.tableMovementProvider.addPendingTable(this.tableFamily).then(res => {
+          this.tableMovementProvider.flagTableAsPending(this.tableFamily).then(res => {
+            this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
+              this.tableMovementProvider.batchSendOrdersToServedFam(this.tableFamily)
+              this.userProvider.batchRemoveCurrentFamilyFromUsers(this.tableFamily);
+              this.tableMovementProvider.transactionRejectCash(this.tableOpening, this.tableFamily, this.confirmationCash).then(res => {
+                this.dismiss();
+              });
+            });
+          }, err => {
+            this.loading.dismiss();
+          })
         });
-      }catch(err){
+      }
+    })
+  }
+
+  executeCloseTableTransaction(closed, paymentId) {
+    this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, paymentId, closed).then(res => {
+      try {
+        this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id, this.tableOpening).then(() => {
+          this.userProvider.getCustomer(this.tableOpening.userId).take(1).subscribe(cus => {
+            let customer: any = cus;
+            this.paymentProvider.add(customer, this.tableOpening, "", null, Number(paymentId));
+            this.loading.dismiss();
+            this.viewCtrl.dismiss({ confirmationId: this.confirmationCash.id });
+          });
+        });
+      } catch (err) {
         this.loading.dismiss();
       }
     }, err => {
@@ -116,6 +163,24 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       type: type,
       showConfirmButton: true,
     });
+  }
+
+  showConfirmationSwal(title, callback) {
+    Swal({
+      title: '¿Seguro que desea proseguir ' + title + '?',
+      type: 'question',
+      html: '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+        '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Proseguir' + '</button><br></div>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnCashConfirmationOk");
+    btn.addEventListener("click", (e: Event) => {
+      Swal.close();
+      callback();
+    });
+    let btn2 = document.getElementById("btnCashConfirmationCancel");
+    btn2.addEventListener("click", (e: Event) => Swal.close());
   }
 
 }

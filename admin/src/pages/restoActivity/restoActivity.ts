@@ -18,7 +18,6 @@ import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
 import * as moment from 'moment';
 import { ModalLogPage } from '../modalLog/modalLog';
-import { timeout } from 'rxjs/operators';
 import Swal from 'sweetalert2'
 import { OrderProvider } from '../../providers/order/order';
 import { GeneralProvider } from '../../providers/API/general/general';
@@ -26,6 +25,7 @@ import { NotificationBadgesProvider } from '../../providers/notificationBadges/n
 import * as Enums from '../../app/enums';
 import { LogProvider } from '../../providers/log/log';
 import { AngularFirestore } from 'angularfire2/firestore';
+import { CAN_SWITCH_TABLE } from '../../providers/constants';
 
 @Component({
   selector: 'page-restoActivity',
@@ -66,6 +66,7 @@ export class RestoActivityPage {
   selectedByWaiter: boolean;
   selected: boolean;
   toast: Toast;
+  canSwitchTables: boolean = CAN_SWITCH_TABLE;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -121,7 +122,7 @@ export class RestoActivityPage {
       }
     });
 
-    this.orderProvider.ordersSubject.subscribe(orders => {
+    this.orderProvider.tableOrdersSubject.subscribe(orders => {
       this.orders = orders;
       this.getFamilyOrders();
     });
@@ -361,7 +362,7 @@ export class RestoActivityPage {
   }
 
   payWithCash(to: TableOpening) {
-    this.paymentProvider.payWithCash(to.userName,  to.totalToPay, this.store.id, PaymentOrderType.TABLE_OPENING, to.id)
+    this.paymentProvider.payWithCash(to.userEmail,  to.totalToPayWithPropina, this.store.id, PaymentOrderType.TABLE_OPENING, to.id)
       .then(paymentId => {
           this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
           this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {

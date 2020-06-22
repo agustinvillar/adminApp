@@ -57,7 +57,6 @@ export class SuperLoginPage {
 
   // login and go to home page
   login() {
-    console.log("store ", this.storeSelected);
     this.userProvider.initProvidersSuperUser(this.storeSelected);
     for (let i = 0; i < this.storeList.length; i++) {
       if (this.storeList[i].id == this.storeSelected) {
@@ -66,7 +65,6 @@ export class SuperLoginPage {
     }
     this.events.publish('superName', this.storeName);
     this.events.publish('superUserLogin');
-    this.nav.setRoot(RestoActivityPage);
   }
 
   register() {

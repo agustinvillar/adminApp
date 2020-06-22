@@ -1,4 +1,4 @@
-export const DEPLOY_VERSION = '1.0.1'
+export const DEPLOY_VERSION = '1.0.7'
 export let DEFAULT_AVATAR = 'https://i.imgur.com/NvB4Mhc.png';
 // export let DEFAULT_CAT_THUMB = 'assets/imgs/default-thumbnail.jpg';
 export let DEFAULT_ITEM_THUMB = 'assets/img/default-thumbnail.jpg';
@@ -14,12 +14,18 @@ export let TAKEAWAY_CANCEL_LIMIT = 30;
 export let TAKEAWAY_SERV_TIME = 15;
 export let TAKEAWAY_CANCEL_GRACE= 15;
 export let BOOKING_ORDER_CANCEL_LIMIT = 60;
+export let BOOKING_ORDER_SERVE_LIMIT = 15
 export let INTERVAL_MINUTES = 15;
 export const SIXTY_MINUTES = 60;
 export const ZERO_HOURS = '00:00';
 export const TWENTY_THREE_FORTY_FIVE = '23:45';
 export const TWENTY_FOUR = '24:00';
+export const TWENTY_FOUR_NUMBER= 24;
+export const TWELVE_NUMBER= 12;
 export const MIN_COST_PER_PERSON = 100;
-//export const API_URL = 'https://menooservices.xyz/';
-export const API_URL = 'https://testing.menooservices.xyz/';
+export const CAN_SWITCH_TABLE = false;
+// admin pages
+export let ADMIN_PAGES = {PLACE_ACTIVITY_PAGE: 'RestoActivityPage', BOOKINGS_PAGE: 'BookingPage', ORDER_PAGE: 'OrderPage', SEARCH_TABLE_HIST_PAGE: 'SearchPage', FINANCES_PAGE: 'HomePage', MOROSE_PAGE: 'PendingTablesPage', SETTINGS_PAGE: 'SettingPage', REFUNDS_PAGE: 'RefundsPage', PROMOS_PAGE: 'PromotionsPage', CATEGORIES_PAGE: 'CategoriesPage', TABLES_PAGE: 'TablesPage', CATEGORIES_ADMIN_PAGE: 'CategoriesAdminPage', EXTRA_PAGE: 'ExtraPage', WAITERS_PAGE: 'WaitersPage', PAGE_ICON: 'ios-home-outline'}
+//export const API_URL = 'https://menooservices.com/';
+export const API_URL = 'https://testing.menooservices.com/';
 
