@@ -149,6 +149,20 @@
     </div>
   </div>
   <div class="menuRight">
+    <div class="outlineColorBox">
+      <div class="contentColorBox">
+        <div class="foo notBusy"></div> - Libre
+      </div>
+      <div class="contentColorBox">
+        <div class="foo busy"></div> - Ocupada
+      </div>
+      <div class="contentColorBox">
+        <div class="foo noWaiter"></div> - Abierta con mozo asignado
+      </div>
+      <div class="contentColorBox">
+        <div class="foo withWaiter"></div> - Abierta sin mozo asignado
+      </div>
+    </div>
     <div *ngIf="!searchingData">
       <div class="menuRightTop" *ngIf="selectedTable && selectedMovement && selectedTable.hasMovement">
 
@@ -196,20 +210,6 @@
           <p> -desocuparla</p>
           <p> -asignar mozo</p>
           <p> -adjuntarla a otra mesa</p>
-          <div class="outlineColorBox">
-            <div class="contentColorBox">
-              <div class="foo notBusy"></div> - Libre
-            </div>
-            <div class="contentColorBox">
-              <div class="foo busy"></div> - Ocupada
-            </div>
-            <div class="contentColorBox">
-              <div class="foo noWaiter"></div> - Abierta con mozo asignado
-            </div>
-            <div class="contentColorBox">
-              <div class="foo withWaiter"></div> - Abierta sin mozo asignado
-            </div>
-          </div>
         </div>
         <div class="menuRightBot">
 
