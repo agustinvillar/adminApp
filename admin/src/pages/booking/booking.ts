@@ -18,9 +18,10 @@ import * as Enums from '../../app/enums';
 export class BookingPage {
   bookings: Array<Bookings>;
   filteredBookings: Array<Bookings>;
-  bookingStateTab: 'Confirmadas' | 'Canceladas';
+  bookingStateTab: 'Confirmadas' | 'Canceladas' | 'Asistidas';
   badgeConf: number = 0;
   badgeCanc: number = 0;
+  badgeAsist: number = 0;
   tableCollectionFamily: Array<TableOpeningFamily>;
   pinMenu:boolean;
   allBadges: any;
@@ -45,6 +46,7 @@ export class BookingPage {
     let noti = this.notificationBadgesProvider.getNotificationBadges();
     this.badgeConf = noti.bookConf;
     this.badgeCanc = noti.bookCanc;
+    this.badgeAsist = noti.bookAsist;
   }
   
   ngOnInit() {
@@ -54,6 +56,9 @@ export class BookingPage {
     this.events.subscribe("bookCancUpdate", res => {
       this.badgeCanc = res;
     });
+    this.events.subscribe("bookAsistUpdate", res =>{
+      this.badgeAsist = res;
+    })
     this.bookingProvider.bookingsSubject.subscribe(books=>{
       this.bookings = books;
       this.filterBookings();
@@ -145,6 +150,11 @@ export class BookingPage {
         this.badgeCanc = 0;
         break;
       }
+      case "Asistidas": {
+        this.notificationBadgesProvider.resetBadge('bookAsist');
+        this.badgeAsist = 0;
+        break;
+      }
     }
   }
 
@@ -173,6 +183,17 @@ export class BookingPage {
         }).sort(function(a, b) {
           if (a.updatedAt < b.updatedAt) { return -1 };
           if (a.updatedAt > b.updatedAt) { return 1 };
+          return 0;
+        });
+        this.getUsernames();
+        break;
+      }
+      case 'Asistidas': {
+        this.filteredBookings = this.bookings.filter(booking =>{
+          return (booking.bookingState === Enums.bookingStatus.asistida);
+        }).sort(function (a,b){
+          if(a.bookingDate < b.bookingDate) {return -1};
+          if(a.bookingDate > b.bookingDate) {return 1};
           return 0;
         });
         this.getUsernames();

@@ -22,7 +22,8 @@ export class NotificationBadgesProvider {
     orderTo: 0,
     orderBook: 0,
     bookConf: 0,
-    bookCanc: 0
+    bookCanc: 0,
+    bookAsist: 0
   }
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider:SoundsProvider) {
@@ -49,7 +50,10 @@ export class NotificationBadgesProvider {
                 this.events.publish("bookConfUpdate", res.bookConf);
               } else if(res.bookCanc != this.notificationBadges.bookCanc) {
                 this.events.publish("bookCancUpdate", res.bookCanc);
+              } else if(res.bookAsist != this.notificationBadges.bookAsist){
+                this.events.publish("bookAsistUpdate", res.bookAsist);
               }
+                
           }
           this.notificationBadges = res;
       }
