@@ -85,8 +85,10 @@ export class ItemDetailPage {
       this.itemFb = Object.assign({}, this.item);
       this.categoryProvider.getAllCategorys().then(all=>{
         let allcat: any = all;
-        this.customCategoryProvider.getAllCustomCategories().then(allcustom =>{
-          let allcatCustom: any = allcustom
+        this.customCategoryProvider.getAllCustomCategories().then((allcustom: any) =>{
+          let allcatCustom: any = allcustom.filter(custom =>{
+            return custom.storeId == this.store.id;
+          })
           this.totalCategories = [...allcatCustom, ...allcat];
           this.totalCategories.sort(function(a, b) {
             if (a.name > b.name) {
