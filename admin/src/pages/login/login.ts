@@ -26,20 +26,7 @@ export class LoginPage {
   }
   // login and go to home page
   login() {
-    if (!this.email || this.email == "" || this.password == "" || !this.password) {
-      Swal({
-        type: 'info',
-        title: 'Error',
-        html: 'Por favor ingresa usuario y contraseña' +
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
-      let btn3 = document.getElementById("btnGiveOptionsAccept");
-      btn3.addEventListener("click", (e: Event) => {
-        Swal.close();
-      });
-    } else {
+    if(this.formIsValid()) {
       this.loadingProvider.present('Ingresando ...');
 
       this.userProvider.login(this.email, this.password).subscribe(authData => {
@@ -61,4 +48,34 @@ export class LoginPage {
       });
     }
   }
+
+  formIsValid(): boolean{
+    if((!this.email || this.email == "") && (this.password == "" || !this.password)) {
+      this.showErrorMessage('Por favor ingresa usuario y contraseña');
+      return false;
+    }else if(!this.email || this.email == ""){
+      this.showErrorMessage('El email no puede ser vacío');
+      return false;
+    } else if(this.password == "" || !this.password){
+      this.showErrorMessage('La contraseña no puede ser vacía');
+      return false;
+    }
+    return true;
+  }
+
+  showErrorMessage(message: string){
+    Swal({
+      type: 'info',
+      title: 'Error',
+      html: message +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
+  }
+
 }
