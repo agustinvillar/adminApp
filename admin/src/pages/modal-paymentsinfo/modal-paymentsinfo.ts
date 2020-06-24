@@ -137,11 +137,11 @@ export class ModalPaymentsinfoPage extends ModalPage {
           dataKey: "status"
         },
         {
-          title: "Método de pago",
+          title: "Tipo de pago",
           dataKey: "paymentMethod"
         },
         {
-          title: "Tipo de pedido",
+          title: "Tipo de consumo",
           dataKey: "orderType"
         },
         {

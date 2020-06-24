@@ -55,7 +55,7 @@
 
     <ion-col>
       <ion-item>
-        <ion-label>Tipo de órden</ion-label>
+        <ion-label>Tipo de consumo</ion-label>
         <ion-select [(ngModel)]="TypeOrder" >
           <ion-option>Take Away</ion-option>
           <ion-option>Consumo en mesa</ion-option>
@@ -105,17 +105,14 @@
         <ion-col>
           <ion-label color="primary">Estado:</ion-label>{{payment.StatusName}}
         </ion-col>
-        <ion-col>
-          <ion-label color="primary">Tipo de pago:</ion-label>{{payment.TypeName}}
-        </ion-col>
         <ion-col *ngIf="payment.Method == paymentMethod.CASH">
-          <ion-label color="primary">Método de pago:</ion-label>Efectivo
+          <ion-label color="primary">Tipo de pago:</ion-label>Efectivo
         </ion-col>
         <ion-col *ngIf="payment.Method != paymentMethod.CASH">
-          <ion-label color="primary">Método de pago:</ion-label>{{payment.MethodName}}
+          <ion-label color="primary">Tipo de pago:</ion-label>{{payment.MethodName}}
         </ion-col>
         <ion-col>
-          <ion-label color="primary">Tipo de pedido:</ion-label>{{payment.TypeName}}
+          <ion-label color="primary">Tipo de consumo:</ion-label>{{payment.TypeName}}
         </ion-col>
         <ion-col>
           <ion-label color="primary">Fecha:</ion-label>{{payment.DateCreated}}
