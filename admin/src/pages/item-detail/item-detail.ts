@@ -49,10 +49,12 @@ export class ItemDetailPage {
   loading: Loading;
   onlyLetters: RegExp = /[a-zA-Z]+/;
   onlyNumbers: RegExp = /^[0-9]+$/;
+  items: Array<Item>;
 
   myCategoriesTitle = 'Mis categorías';
   menooCategoriesTitle = 'Categorías Menoo';
   subjectSubscription: Subscription;
+  itemSubscription: Subscription;
 
   constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
@@ -63,11 +65,8 @@ export class ItemDetailPage {
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
-
     this.store = storeProvider.getCurrent();
     this.user = userProvider.getCurrentUser();
-
-
     // define form validator
     this.itemForm = formBuilder.group({
       name: new FormControl('', Validators.compose([Validators.required])),
@@ -83,9 +82,9 @@ export class ItemDetailPage {
       this.isEditing = true;
       this.item = navParams.get('item');
       this.itemFb = Object.assign({}, this.item);
-      this.categoryProvider.getAllCategorys().then(all=>{
+      this.categoryProvider.getAllCategorys().then(all => {
         let allcat: any = all;
-        this.customCategoryProvider.getAllCustomCategories().then(allcustom =>{
+        this.customCategoryProvider.getAllCustomCategories().then(allcustom => {
           let allcatCustom: any = allcustom
           this.totalCategories = [...allcatCustom, ...allcat];
           this.totalCategories.sort(function(a, b) {
@@ -99,10 +98,6 @@ export class ItemDetailPage {
           });
         })
       });
-      // need to set sizes and option as array
-      // if (!this.item.sizes) {
-      //   this.item.sizes = [];
-      // }
       if (!this.item.promotions) {
         this.item.promotions = [];
       }
@@ -113,6 +108,10 @@ export class ItemDetailPage {
         this.item.isActive = true;
       }
       this.subscribeIfNecesary(this.item.categoryId)
+      // this.itemSubscription = this.itemProvider.itemSubject.subscribe(res => {
+      //   this.items = res;
+      //   this.updateCategoryStoreItemCount(res);
+      // });
     } else {
       this.item = itemProvider.createNewDefaultItem();
       if (navParams.get('category')) {
@@ -147,7 +146,7 @@ export class ItemDetailPage {
     });
   }
 
-  subscribeIfNecesary(categoryId){
+  subscribeIfNecesary(categoryId) {
     this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res => {
       let categories = this.storeProvider.getCategories();
       let exists = categories.filter(cat => {
@@ -265,7 +264,7 @@ export class ItemDetailPage {
           } else {
             op.price = 0;
           }
-          if(this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT && (!op.softId || op.softId == "")){
+          if (this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT && (!op.softId || op.softId == "")) {
             throw `Debe ingresar un id de softRestaurant para la opción ${op.name}`;
           }
         });
@@ -316,6 +315,7 @@ export class ItemDetailPage {
       content: 'guardando cambios ...',
     });
     this.loading.present();
+    debugger;
     try {
       this.validateForm();
       if (this.isEditing)
@@ -336,7 +336,7 @@ export class ItemDetailPage {
     let a = moment(this.item.priceModifiedHour, 'YYYY-MM-DD HH:mm:ss a');
     let b = moment(timenow, 'YYYY-MM-DD HH:mm:ss a');
     let timedif = moment.utc(a).diff(b, 'hours');
-    if(!this.user.isSuperUser){
+    if (!this.user.isSuperUser) {
       if (this.itemFb.price != this.item.price) {
         if (this.item.priceModifiedHour) {
           if (timedif < -3) {
@@ -349,53 +349,44 @@ export class ItemDetailPage {
           this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?');
         }
       } else {
-        if(this.selectedCat && this.selectedCat == this.item.category){
-          this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
-            this.loading.dismiss();
-            this.updateCategoryStoreItemCount();
-            this.showSuccessMsg('¡Plato actualizado!');
-          });
-        }
-        else{
-          this.updateItemCategory();
-          this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
-            if(!this.storeProvider.categoryExists(this.selectedCat)){
-              this.storeProvider.addCategoryStore(this.selectedCat);
-            }
-            this.categoryProvider.deleteStoreInCategory(this.selectedCat.id, this.item.storeId, this.selectedCat);
-            this.categoryProvider.updateStoreInCategory(this.selectedCat.id, this.selectedCat, this.item.storeId);
-            this.loading.dismiss();
-            this.updateCategoryStoreItemCount();
-            this.showSuccessMsg('¡Plato actualizado!');
-          });
-        }
+        this.evaluateCategoryAndUpdateAccordingly();
       }
     }
-    else{
-      if(this.selectedCat && this.selectedCat == this.item.category){
-        this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
-          this.loading.dismiss();
-          this.updateCategoryStoreItemCount();
-          this.showSuccessMsg('¡Plato actualizado!');
-        });
-      }
-      else{
-        this.updateItemCategory();
-        this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
-          if(!this.storeProvider.categoryExists(this.selectedCat)){
-            this.storeProvider.addCategoryStore(this.selectedCat);
-          }
-          this.categoryProvider.deleteStoreInCategory(this.selectedCat.id, this.item.storeId, this.selectedCat);
-          this.categoryProvider.updateStoreInCategory(this.selectedCat.id, this.selectedCat, this.item.storeId);
-          this.loading.dismiss();
-          this.updateCategoryStoreItemCount();
-          this.showSuccessMsg('¡Plato actualizado!');
-        });
-      }
+    else {
+      this.evaluateCategoryAndUpdateAccordingly();
     }
   }
 
-  updateItemCategory(){
+  evaluateCategoryAndUpdateAccordingly() {
+    if (this.selectedCat && this.selectedCat.id == this.item.categoryId) {
+      this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
+        this.loading.dismiss();
+        this.showSuccessMsg('¡Plato actualizado!');
+      });
+    }
+    else {
+      let catToChange = this.store.categoryStore.find(cat => {
+        return cat.id == this.item.categoryId;
+      });
+      catToChange.itemCount--;
+      debugger;
+      this.storeProvider.updateCategoryStore(catToChange);
+      if (catToChange.itemCount <= 0 ) this.categoryProvider.deleteStoreInCategory(this.item.categoryId, this.item.storeId);
+      this.updateItemCategory();
+      this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
+        debugger;
+        if (!this.storeProvider.categoryExists(this.selectedCat)) {
+          debugger;
+          this.storeProvider.addCategoryStore(this.selectedCat);
+        }
+        this.categoryProvider.updateStoreInCategory(this.selectedCat.id, this.selectedCat);
+        this.loading.dismiss();
+        this.showSuccessMsg('¡Plato actualizado!');
+      });
+    }
+  }
+
+  updateItemCategory() {
     this.item.category = this.selectedCat.name;
     this.item.categoryFilters[0].id = this.selectedCat.id;
     this.item.categoryFilters[0].name = this.selectedCat.name;
@@ -406,27 +397,27 @@ export class ItemDetailPage {
   }
 
   createItem() {
+    debugger;
     this.setCategoryToItem();
     this.itemProvider.add(this.item).then(() => {
-      this.updateCategoryStoreItemCount();
       this.loading.dismiss();
       this.showSuccessMsg('¡Plato creado!');
     });
   }
 
   createItemAndCategory() {
+    debugger;
     this.setCategoryValues();
     this.setCategoryToItem();
     this.storeProvider.addItem(this.categoryStore, this.item).then(() => {
-    this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId, this.categoryStore, this.categoryStore.storeId);
-    this.updateCategoryStoreItemCount();
-    this.loading.dismiss();
-    this.showSuccessMsg('¡Plato creado!');
+      this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId, this.categoryStore);
+      this.loading.dismiss();
+      this.showSuccessMsg('¡Plato creado!');
     })
   }
 
   setCategoryValues() {
-    let catAux: any = this.item.category;
+    let catAux: any = this.selectedCat;
     this.categoryStore = catAux;
     this.categoryStore.categoryId = catAux.id;
     this.categoryStore.thumbnail = catAux.photo;
@@ -457,7 +448,6 @@ export class ItemDetailPage {
     btn.addEventListener("click", () => {
       this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
       this.itemProvider.update(this.item.id, this.item, this.priceModifiedHour).then(() => {
-        this.updateCategoryStoreItemCount();
         this.loading.dismiss();
         this.showSuccessMsg('¡Plato actualizado!');
       });
@@ -511,11 +501,12 @@ export class ItemDetailPage {
       selectMultiple: false,
     });
   }
+
   addSubOption(index) {
     this.item.options[index].options.push({
       name: undefined,
       price: undefined,
-      softId: this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT?undefined:'',
+      softId: this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT ? undefined : '',
     });
   }
   // remove variation from list
@@ -538,7 +529,6 @@ export class ItemDetailPage {
 
   discountInput(input) {
     let porcentajes: RegExpExecArray = new RegExp(/[1-9][0-9]?(\.[0-9]{1,2})?/).exec(input);
-
     if (!porcentajes)
       return "";
     let porcentaje: string = porcentajes.length > 0 && Number(porcentajes[0]) <= 100 && Number(porcentajes[0]) > 0 ? porcentajes[0] + "%" : "";
@@ -549,40 +539,14 @@ export class ItemDetailPage {
     return porcentaje;
   }
 
-  updateCategoryStoreItemCount() {
-    let store = this.storeProvider.getCurrent();
-    let categories = store.categoryStore.filter(cat => {
-      return cat.id == this.item.categoryId;
-    });
-    categories.forEach(category => {
-      let sub = this.itemProvider.findByCategory(category.id, store.id).subscribe(items => {
-        sub.unsubscribe();
-        let activeItems = items.filter(item => {
-          return item.isActive;
-        });
-        category.itemCount = items.length;
-        category.itemActiveCount = activeItems.length;
-        this.storeProvider.updateCategoryStore(store.id, category);
-        this.logProvider.addError({
-          newStore:store,
-          storeId:store.id,
-          updatesCategoryStore:store.categoryStore,
-          userMail:this.userProvider.getCurrentUser().email,
-          timeStamp:new Date(),
-          page:'item-detail',
-          time:moment().format('YYYY-MM-DD HH:mm'),
-        });
-      });
-    });
-  }
-
   ngOnDestroy() {
     if (this.catsSub) { this.catsSub.unsubscribe(); }
   }
 
   ionViewWillLeave() {
-    if(this.subjectSubscription){
-      this.subjectSubscription  .unsubscribe();
+    if (this.itemSubscription) this.itemSubscription.unsubscribe();
+    if (this.subjectSubscription) {
+      this.subjectSubscription.unsubscribe();
     }
   }
 }

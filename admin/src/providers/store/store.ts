@@ -48,7 +48,6 @@ export class StoreProvider {
   defaultcategoryStore: CategoryStore = {
     categoryId: '',
     itemCount: 0,
-    itemActiveCount: 0,
     name: '',
     promotions: [],
     storeId: '',
@@ -187,6 +186,7 @@ export class StoreProvider {
   addCategoryStore(categoryStore: CategoryStore) {
     let store = this.currentStore;
     categoryStore.storeId = store.id;
+    categoryStore.itemCount = 1;
     store.categoryStore.push(categoryStore);
     if(this.currentStore.services == undefined){
       store.services = [];
@@ -287,7 +287,7 @@ export class StoreProvider {
         return;
       }
     });
-    return this.updateCategoryStore(this.getCurrent().id, category);
+    return this.updateCategoryStore(category);
   }
 
   addItem(category: CategoryStore, item: Item) {
@@ -514,8 +514,8 @@ export class StoreProvider {
     });
   }
 
-  updateCategoryStore(storeId: string, category: CategoryStore) {
-    const documentReference = this.afs.doc<Store>('stores/' + storeId);
+  updateCategoryStore(category: CategoryStore) {
+    const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       // returning the transaction function
@@ -523,9 +523,9 @@ export class StoreProvider {
         .then(doc => {
           const store = doc.data();
           store.categoryStore = store.categoryStore.filter(cat => {
-            return category.id != cat.id;
+            return category.id != cat.id && cat.itemCount>0;
           });
-          store.categoryStore.push(category);
+          if(category.itemCount>0) store.categoryStore.push(category);
           if(store.services == undefined){
             store.services = [];
           }
@@ -655,52 +655,6 @@ export class StoreProvider {
   }
 
 
-  /* 
-  SCRIPT
-  UPDATE 'isActive = true' a todos los items
-  UPDATE 'itemActiveCount = itemCount' a todas las categoryStore de todas las stores
-  */
-  isActiveBatchUpdate() {
-    console.log('--------- START BATCH UPDATE isActive ------------')
-
-    console.log('--------- START items update ------------')
-    firebase.firestore().collection('items').get().then(resp => {
-      let batch = this.afs.firestore.batch();
-
-      resp.docs.forEach(userDocRef => {
-        batch.update(userDocRef.ref, { 'isActive': true });
-      })
-      batch.commit().catch(err => console.error(err));
-
-    })
-    console.log('--------- END items update ------------')
-
-    console.log('--------- START categoryStores update ------------')
-    firebase.firestore().collection('stores').get().then(resp => {
-      let batch = this.afs.firestore.batch();
-
-      resp.docs.forEach(userDocRef => {
-        if (userDocRef.data().categoryStore !== undefined) {
-          let store;
-          let storeId = userDocRef.data().id;
-          this.get(storeId).take(1).subscribe(st => {
-            store = st;
-            if (store !== null) {
-              store.categoryStore.forEach(category => {
-                if (Object.prototype.toString.call(category) === '[object Object]') {
-                  category.itemActiveCount = category.itemCount;
-                }
-              })
-              this.updateCategoryStoreAll(store);
-            }
-          });
-        }
-      })
-    })
-    console.log('--------- END categoryStores update ------------')
-
-    console.log('--------- END BATCH UPDATE isActive ------------')
-  }
   //NEW BOOKING MODULE 
 
   updateIntervals(storeId, intervalsArray) {

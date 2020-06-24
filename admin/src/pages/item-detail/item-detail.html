@@ -40,13 +40,7 @@
           <ion-list class="list-no-border list-form">
             <ion-item>
               <ion-label>Categoría de Plato</ion-label>
-              <!-- <ion-select formControlName="category" [(ngModel)]="item.category" multiple="false" okText="Ok"
-                cancelText="Cancelar">
-                <ion-option *ngFor="let cat of totalCategories" [value]="cat.name">
-                  {{ cat.name }}
-                </ion-option>
-              </ion-select> -->
-              <ionic-selectable item-content formControlName="category" [(ngModel)]="item.category"
+              <ionic-selectable item-content formControlName="category" [(ngModel)]="selectedCat"
                 modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true" confirmButtonText="OK"
                 [items]="totalCategories" [canSearch]="true" itemTextField="name" itemValueField="id"
                 groupValueField="group" groupTextField="group">
