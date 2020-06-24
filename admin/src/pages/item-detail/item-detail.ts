@@ -31,6 +31,7 @@ export class ItemDetailPage {
   @ViewChild(Navbar) navBar: Navbar;
   isEditing = false;
   item: Item;
+  hideProm: boolean = true;
   categoryStore: CategoryStore;
   priceModifiedHour: string;
   itemForm: FormGroup;
@@ -83,6 +84,9 @@ export class ItemDetailPage {
     if (navParams.get('item')) {
       this.isEditing = true;
       this.item = navParams.get('item');
+      if(this.item.promotions && this.item.promotions.name){
+        this.hideProm = false;
+      }
       this.itemFb = Object.assign({}, this.item);
       this.categoryProvider.getAllCategorys().then(all=>{
         let allcat: any = all;
@@ -104,9 +108,6 @@ export class ItemDetailPage {
       // if (!this.item.sizes) {
       //   this.item.sizes = [];
       // }
-      if (!this.item.promotions) {
-        this.item.promotions = [];
-      }
       if (!this.item.options) {
         this.item.options = [];
       }
@@ -274,15 +275,17 @@ export class ItemDetailPage {
           throw `Debe tener al menos una opción`;
         }
       });
-      this.item.promotions.forEach(function(promo, i, array) {
-        this.validatePromo(promo);
-      }.bind(this));
+      if(this.item.promotions){
+        this.validatePromo(this.item.promotions);
+      }
     }
   }
   validateName(name: string) {
-    name = name.trim();
-    let pattern: RegExp = /^[a-zA-Z0-9,.!? ]*$/;
-    return pattern.test(name)
+    if(name){
+      name = name.trim();
+      let pattern: RegExp = /^[a-zA-Z0-9,.!? ]*$/;
+      return pattern.test(name)
+    }
   }
   validatePrice(price: number) {
     try {
@@ -303,13 +306,15 @@ export class ItemDetailPage {
   }
 
   validatePromo(promo: Promotion) {
-    let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
-    if (promo.name.trim().length == 0)
-      throw `Nombre de promoción no es correcta ${promo.name}`;
-    if (!regexNumber.test(promo.discount + ''))
-      throw `Promoción tiene descuento incorrecto`;
-    //Pass all validations
-    promo.name = promo.name.trim();
+    if(promo && promo.name && promo.discount){
+      let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
+        if (promo.name.trim().length == 0)
+        throw `Nombre de promoción no es correcta ${promo.name}`;
+      if (!regexNumber.test(promo.discount + ''))
+        throw `Promoción tiene descuento incorrecto`;
+      //Pass all validations
+      promo.name = promo.name.trim();
+    }
   }
 
   submit() {
@@ -412,9 +417,9 @@ export class ItemDetailPage {
   }
 
   calculatePriceIfDiscount(){
-    if(this.item.promotions[0]){
-      if(this.item.promotions[0].activated){
-        return (this.item.price - ((Number(this.item.promotions[0].discount.replace('%', '')) * this.item.price) / 100))
+    if(this.item.promotions){
+      if(this.item.promotions.activated){
+        return (this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100))
       }
     }
     return this.item.price;
@@ -431,6 +436,13 @@ export class ItemDetailPage {
   }
 
   createItemAndCategory() {
+    if (!this.item.promotions.name) {
+      this.item.promotions = {
+        name: '',
+        discount: '0',
+        activated: false
+      };
+    }
     this.setCategoryValues();
     this.setCategoryToItem();
     this.storeProvider.addItem(this.categoryStore, this.item).then(() => {
@@ -508,17 +520,23 @@ export class ItemDetailPage {
   }
 
   addPromotion() {
+    this.hideProm = false;
     this.click = 1;
-    this.item.promotions.push({
+    this.item.promotions = {
       name: '',
       discount: '0',
-      activated: false
-    });
+      activated: false,
+    }
   }
 
-  removePromotion(index) {
-    this.item.promotions.splice(index, 1);
+  removePromotion() {
     this.click = 0;
+    this.item.promotions = {
+      name: '',
+      discount: '0',
+      activated: false,
+    }
+    this.hideProm = true;
   }
 
   // // add item variation

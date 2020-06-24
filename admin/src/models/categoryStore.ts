@@ -9,7 +9,7 @@ export class CategoryStore {
   thumbnail?: string;
   itemCount?: number;
   itemActiveCount?: number;
-  promotions: Array<Promotion>;
+  promotions: Promotion;
   customCategory?: boolean;
   systemCategories?: Array<NewCategory>;
   constructor() {

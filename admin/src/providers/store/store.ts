@@ -50,7 +50,11 @@ export class StoreProvider {
     itemCount: 0,
     itemActiveCount: 0,
     name: '',
-    promotions: [],
+    promotions: {
+      name:'',
+      discount: '0',
+      activated: false
+    },
     storeId: '',
     thumbnail: ''
   }

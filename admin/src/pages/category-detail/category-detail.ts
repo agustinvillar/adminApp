@@ -17,6 +17,7 @@ import { Subscription } from 'rxjs';
 import { ItemPopOverPage } from '../item-pop-over/item-pop-over';
 import { LogProvider } from '../../providers/log/log';
 import moment from 'moment';
+import { Promotions } from '../../models/promotions';
 
 @Component({
   selector: 'page-category-detail',
@@ -35,11 +36,16 @@ export class CategoryDetailPage {
     name: '',
     thumbnail: DEFAULT_ITEM_THUMB,
     itemCount: 0,
-    promotions: new Array<Promotion>()
+    promotions: {
+      name: '',
+      discount: '0',
+      activated: false
+    }
   };
   categoryStore: CategoryStore;
   allBadges: any;
   pinMenu: boolean;
+  hideProm: boolean = true;
   subjectSubscription: Subscription;
 
 
@@ -58,6 +64,9 @@ export class CategoryDetailPage {
     if (navParams.get('category')) {
       this.isEditing = true;
       this.categoryStore = navParams.get('category');
+      if(this.categoryStore.promotions && this.categoryStore.promotions.name){
+        this.hideProm = false;
+      }
       let catId;
 
       this.categoryStore.id?catId = this.categoryStore.id:catId = this.categoryStore.categoryId;
@@ -65,7 +74,11 @@ export class CategoryDetailPage {
         this.items = items;
       });
       if (this.categoryStore && !this.categoryStore.promotions) {
-        this.categoryStore.promotions = [];
+        this.categoryStore.promotions = {
+          name: '',
+          discount: '0',
+          activated: false
+        }
       }
     } else {
       this.category = this.defaultCategory;
@@ -186,23 +199,29 @@ export class CategoryDetailPage {
   }
 
   addPromotion() {
+    this.hideProm = false;
     this.click = 1;
-    this.categoryStore.promotions.push({
+    this.categoryStore.promotions = {
       name: '',
       discount: '0',
       activated: false
-    });
+    };
 
   }
-  removePromotion(index) {
+  removePromotion() {
     this.click = 0;
-    this.categoryStore.promotions.splice(index, 1);
+    this.categoryStore.promotions = {
+      name: '',
+      discount: '0',
+      activated: false,
+    }
+    this.hideProm = true;
   }
 
   calculatePriceIfDiscount() {
     for (let item of this.items) {
-      if (this.categoryStore.promotions[0] && this.categoryStore.promotions[0].activated) {
-        item.priceWithDiscount = (item.price - ((Number(this.categoryStore.promotions[0].discount.replace('%', '')) * item.price) / 100));
+      if (this.categoryStore.promotions && this.categoryStore.promotions.activated) {
+        item.priceWithDiscount = (item.price - ((Number(this.categoryStore.promotions.discount.replace('%', '')) * item.price) / 100));
       }
       else {
         item.priceWithDiscount = item.price;
@@ -227,17 +246,16 @@ export class CategoryDetailPage {
       throw "Por favor, ingrese un nombre de categoría";
 
     let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
-
-    for (let i = 0; i < this.categoryStore.promotions.length; i++) {
-      const promo = this.categoryStore.promotions[i];
-      if (promo.name.trim().length == 0)
+      const promo = this.categoryStore.promotions;
+      if(!this.hideProm){
+        if (promo.name.trim().length == 0)
         throw `Nombre de promoción no es correcta: ${promo.name}`;
       if (!regexNumber.test(promo.discount + ''))
         throw `Promoción tiene un descuento no valido.`;
 
       //Pass all validations
       promo.name = promo.name.trim();
-    }
+      }
   }
   presentPopover(myEvent, item) {
     let popover = this.popoverCtrl.create(ItemPopOverPage, { item: item });

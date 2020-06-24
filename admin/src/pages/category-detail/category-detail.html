@@ -63,24 +63,24 @@
   <div class="padding-xs">Promoción</div>
   <ion-row>
     <ion-col col-lg-6 col-12>
-      <ion-list class="list-no-border list-form">
-        <ion-item *ngFor="let promotion of categoryStore.promotions, let i = index">
+      <ion-list *ngIf="!hideProm" class="list-no-border list-form">
+        <ion-item>
           <ion-grid no-padding>
             <ion-row>
               <ion-col col-5>
                 <ion-item>
-                  <ion-input type="text" [(ngModel)]="promotion.name" placeholder="Nombre"></ion-input>
+                  <ion-input type="text" [(ngModel)]="categoryStore.promotions.name" placeholder="Nombre"></ion-input>
                 </ion-item>
               </ion-col>
               <ion-col col-5>
                 <ion-item>
-                  <ion-input type="text" name="percent" placeholder="% Descuento" [(ngModel)]="promotion.discount"
-                    (ionBlur)='promotion.discount = this.discountInput($event.value)'></ion-input>
-                  <ion-toggle [(ngModel)]="promotion.activated"></ion-toggle>
+                  <ion-input type="text" name="percent" placeholder="% Descuento" [(ngModel)]="categoryStore.promotions.discount"
+                    (ionBlur)='categoryStore.promotions.discount = this.discountInput($event.value)'></ion-input>
+                  <ion-toggle [(ngModel)]="categoryStore.promotions.activated"></ion-toggle>
                 </ion-item>
               </ion-col>
               <ion-col col-2>
-                <button ion-button no-margin color="danger" (click)="removePromotion(i)">
+                <button ion-button no-margin color="danger" (click)="removePromotion()">
                   <ion-icon name="close" color="white"></ion-icon>
                 </button>
               </ion-col>
@@ -88,7 +88,7 @@
           </ion-grid>
         </ion-item>
       </ion-list>
-      <button *ngIf="click==0" ion-button color="primary" (click)="addPromotion()">
+      <button *ngIf="hideProm" ion-button color="primary" (click)="addPromotion()">
         <ion-icon name="add" color="white"></ion-icon>
       </button>
     </ion-col>

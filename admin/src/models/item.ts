@@ -21,7 +21,7 @@ export class Item {
   thumbnail: string;
   softId?: string;
   images: Array<Image>;
-  promotions: Array<Promotion>;
+  promotions: Promotion;
   isActive: boolean;
   options?:Array<ItemVariable>;
   constructor() {
