@@ -45,34 +45,44 @@ export class ModalforgotpasswordPage extends ModalPage {
       return alert.present();
     }
     if (this.email) {
-      this.userProvider.isEmailUsed(this.email).then(() => {
-        Swal({
-          title: '¿Solicitar cambio de contraseña?',
-          type: 'question',
-          html: '<br><br><div class="swalButtonContainer"><button id="btnforgotPasswordCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-            '<button id="btnforgotPasswordOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ok' + '</button><br></div>',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
-        let btn = document.getElementById("btnforgotPasswordOk");
-        btn.addEventListener("click", (e: Event) => {
-          Swal.close();
-          this.generalProvider.resetPassword(this.email, this.newPassword)
+      this.userProvider.isEmailUsed(this.email).then((res) => {
+        if(res.length > 0){
           Swal({
-            type: 'success',
-            title: 'Por favor revise su correo.',
+            title: '¿Solicitar cambio de contraseña?',
+            type: 'question',
+            html: '<br><br><div class="swalButtonContainer"><button id="btnforgotPasswordCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+              '<button id="btnforgotPasswordOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Ok' + '</button><br></div>',
+            showCancelButton: false,
             showConfirmButton: false,
-            timer: 1200
           });
-          this.nav.setRoot(LoginPage);
-        });
-        let btn2 = document.getElementById("btnforgotPasswordCancel");
-        btn2.addEventListener("click", (e: Event) => Swal.close());
-
+          let btn = document.getElementById("btnforgotPasswordOk");
+          btn.addEventListener("click", (e: Event) => {
+            Swal.close();
+            this.generalProvider.resetPassword(this.email, this.newPassword)
+            Swal({
+              type: 'success',
+              title: 'Por favor revise su correo.',
+              showConfirmButton: false,
+              timer: 1200
+            });
+            this.nav.setRoot(LoginPage);
+          });
+          let btn2 = document.getElementById("btnforgotPasswordCancel");
+          btn2.addEventListener("click", (e: Event) => Swal.close());
+        }
+        else{
+          Swal({
+            title: 'Su correo no está registrado',
+            html: "Compruebe los datos e intente nuevamente",
+            type: 'warning',
+            showCancelButton: false,
+            showConfirmButton: true,
+          });
+        }
       }).catch(() => {
         Swal({
-          title: 'Su correo no está registrado',
-          html: "Compruebe los datos e intente nuevamente",
+          title: 'Error',
+          html: "Ha ocurrido un error al solicitar el cambio, intente de nuevo mas tarde",
           type: 'warning',
           showCancelButton: false,
           showConfirmButton: true,
