@@ -39,6 +39,7 @@ export class ItemDetailPage {
   itemFb: Item;
   variationForm = [];
   store: Store;
+  itemCategory: string;
   user: User;
   currentNewCat: any;
   isFromCategoryCreated = false;
@@ -82,6 +83,7 @@ export class ItemDetailPage {
     if (navParams.get('item')) {
       this.isEditing = true;
       this.item = navParams.get('item');
+      this.itemCategory = this.item.category;
       this.itemFb = Object.assign({}, this.item);
       this.categoryProvider.getAllCategorys().then(all=>{
         let allcat: any = all;
@@ -351,7 +353,7 @@ export class ItemDetailPage {
           this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?');
         }
       } else {
-        if(this.selectedCat && this.selectedCat == this.item.category){
+        if(this.selectedCat && this.selectedCat == this.itemCategory){
           this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
             this.loading.dismiss();
             this.updateCategoryStoreItemCount();
@@ -374,7 +376,7 @@ export class ItemDetailPage {
       }
     }
     else{
-      if(this.selectedCat && this.selectedCat == this.item.category){
+      if(this.selectedCat && this.selectedCat == this.itemCategory){
         this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
           this.loading.dismiss();
           this.updateCategoryStoreItemCount();
