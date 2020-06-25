@@ -83,6 +83,7 @@ export class CategoryProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           const category = doc.data();
+          if(!category) throw 'error';
           if (category.storesWithCat == undefined) {
             category.storesWithCat = [];
           } else {
@@ -106,6 +107,7 @@ export class CategoryProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           const cat = doc.data();
+          if(!cat) throw 'error'
           cat.storesWithCat = cat.storesWithCat.filter(store => {
             return store != storeId
           })

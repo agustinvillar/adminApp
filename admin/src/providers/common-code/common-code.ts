@@ -218,7 +218,11 @@ export class CommonCodeProvider {
     return array2;
   }
 
-  checkIfIneedToAddOneDay(open,closes) {
+  cloneObject(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  checkIfIneedToAddOneDay(open, closes) {
     return open > closes;
   }
 
