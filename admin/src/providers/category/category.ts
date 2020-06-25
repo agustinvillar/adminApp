@@ -75,7 +75,7 @@ export class CategoryProvider {
     return this.afs.doc('categories/' + id).update(category);
   }
 
-  updateStoreInCategory(id, storeId) {
+  updateStoreInCategory(id) {
     const documentReference = this.afs.doc<Category>('category/' + id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -87,10 +87,10 @@ export class CategoryProvider {
             category.storesWithCat = [];
           } else {
             category.storesWithCat = category.storesWithCat.filter(store => {
-              return store != storeId
+              return store != id;
             })
           }
-          category.storesWithCat.push(storeId);
+          category.storesWithCat.push(id);
           t.update(documentReference.ref, {
             storesWithCat: category.storesWithCat,
           });

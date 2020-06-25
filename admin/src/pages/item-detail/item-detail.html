@@ -40,7 +40,7 @@
           <ion-list class="list-no-border list-form">
             <ion-item>
               <ion-label>Categoría de Plato</ion-label>
-              <ionic-selectable item-content formControlName="category" [(ngModel)]="selectedCat"
+              <ionic-selectable *ngIf="!isFromCategoryCreated" item-content formControlName="category" [(ngModel)]="selectedCat" 
                 modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true" confirmButtonText="OK"
                 [items]="totalCategories" [canSearch]="true" itemTextField="name" itemValueField="id"
                 groupValueField="group" groupTextField="group">

@@ -55,8 +55,9 @@ export class ItemDetailPage {
   menooCategoriesTitle = 'Categorías Menoo';
   subjectSubscription: Subscription;
   itemSubscription: Subscription;
+  amDeleting: boolean = false;
 
-  constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
+  constructor(public nav: NavController, public navParams: NavParams, public navCtrl: NavController, public formBuilder: FormBuilder,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
     public events: Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
     public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController) {
@@ -108,15 +109,13 @@ export class ItemDetailPage {
         this.item.isActive = true;
       }
       this.subscribeIfNecesary(this.item.categoryId)
-      // this.itemSubscription = this.itemProvider.itemSubject.subscribe(res => {
-      //   this.items = res;
-      //   this.updateCategoryStoreItemCount(res);
-      // });
     } else {
       this.item = itemProvider.createNewDefaultItem();
       if (navParams.get('category')) {
         this.categoryStore = navParams.get('category');
         this.isFromCategoryCreated = true;
+        this.selectedCat = this.categoryStore;
+        this.itemForm.controls.category.setValue( this.categoryStore);
         this.item.category = this.categoryStore.name;
         this.subscribeIfNecesary(this.categoryStore.categoryId)
       }
@@ -152,7 +151,7 @@ export class ItemDetailPage {
       let exists = categories.filter(cat => {
         return cat.id == categoryId;
       })
-      if (exists.length == 0) {
+      if (exists.length == 0 && !this.amDeleting) {
         Swal({
           title: 'La categoría fue eliminada',
           text: 'Otro usuario ha borrado la categoría',
@@ -315,7 +314,6 @@ export class ItemDetailPage {
       content: 'guardando cambios ...',
     });
     this.loading.present();
-    debugger;
     try {
       this.validateForm();
       if (this.isEditing)
@@ -369,19 +367,20 @@ export class ItemDetailPage {
         return cat.id == this.item.categoryId;
       });
       catToChange.itemCount--;
-      debugger;
-      this.storeProvider.updateCategoryStore(catToChange);
-      if (catToChange.itemCount <= 0 ) this.categoryProvider.deleteStoreInCategory(this.item.categoryId, this.item.storeId);
-      this.updateItemCategory();
-      this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
-        debugger;
-        if (!this.storeProvider.categoryExists(this.selectedCat)) {
-          debugger;
-          this.storeProvider.addCategoryStore(this.selectedCat);
-        }
-        this.categoryProvider.updateStoreInCategory(this.selectedCat.id, this.selectedCat);
-        this.loading.dismiss();
-        this.showSuccessMsg('¡Plato actualizado!');
+      if (catToChange.itemCount <= 0) {
+        this.amDeleting = true;
+        this.categoryProvider.deleteStoreInCategory(this.item.categoryId, this.item.storeId);
+      }
+      this.storeProvider.updateCategoryStore(catToChange).then(res => {
+        this.updateItemCategory();
+        this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
+          if (!this.storeProvider.categoryExists(this.selectedCat)) {
+            this.storeProvider.addCategoryStore(this.selectedCat);
+          }
+          this.categoryProvider.updateStoreInCategory(this.selectedCat.id);
+          this.loading.dismiss();
+          this.showSuccessMsg('¡Plato actualizado!');
+        });
       });
     }
   }
@@ -397,7 +396,6 @@ export class ItemDetailPage {
   }
 
   createItem() {
-    debugger;
     this.setCategoryToItem();
     this.itemProvider.add(this.item).then(() => {
       this.loading.dismiss();
@@ -406,11 +404,10 @@ export class ItemDetailPage {
   }
 
   createItemAndCategory() {
-    debugger;
     this.setCategoryValues();
     this.setCategoryToItem();
     this.storeProvider.addItem(this.categoryStore, this.item).then(() => {
-      this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId, this.categoryStore);
+      this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId);
       this.loading.dismiss();
       this.showSuccessMsg('¡Plato creado!');
     })
@@ -462,7 +459,11 @@ export class ItemDetailPage {
 
   showSuccessMsg(msg: string) {
     this.toastProvider.show(msg);
-    this.nav.pop();
+    if (this.amDeleting) {
+      this.navCtrl.remove(this.navCtrl.getActive().index - 1, 2);
+    } else {
+      this.nav.pop();
+    }
   }
 
   showErrorMsg(error: string) {
@@ -548,5 +549,8 @@ export class ItemDetailPage {
     if (this.subjectSubscription) {
       this.subjectSubscription.unsubscribe();
     }
+  }
+  ionViewWillEnter() {
+    this.amDeleting = false;
   }
 }

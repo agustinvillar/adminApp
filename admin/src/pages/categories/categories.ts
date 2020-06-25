@@ -46,12 +46,7 @@ export class CategoriesPage {
     newCategoryProvider.all().subscribe(cats => {
       this.categorys = cats;
     });
-    this.categoryStore = storeProvider.getCategories();
-    this.subscription = this.storeProvider.storeSubject.subscribe(res => {
-      debugger;
-      this.categoryStore = res.categoryStore;
-      this.checkCategories();
-    });
+    this.checkCategories();
     this.itemSubscription = this.itemProvider.itemSubject.subscribe(res => {
       this.checkCategories();
     });
@@ -131,6 +126,13 @@ export class CategoriesPage {
     popover.present({
       ev: myEvent,
     })
+  }
+
+  ionViewWillEnter(){
+    this.subscription = this.storeProvider.storeSubject.subscribe(res => {
+      this.categoryStore = res.categoryStore;
+      this.checkCategories();
+    });
   }
 
   ionViewWillLeave() {
