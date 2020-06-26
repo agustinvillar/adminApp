@@ -22,6 +22,7 @@ import { Store } from '../../models/store';
 import { User } from '../../models/user';
 import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import * as Enums from '../../app/enums';
+import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
 
 @Component({
   selector: 'page-item-detail',
@@ -60,7 +61,8 @@ export class ItemDetailPage {
   constructor(public nav: NavController, public navParams: NavParams, public navCtrl: NavController, public formBuilder: FormBuilder,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
     public events: Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
-    public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController) {
+    public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController,
+    public newCategoryProvider: NewCategoryProvider,) {
 
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -82,23 +84,8 @@ export class ItemDetailPage {
     if (navParams.get('item')) {
       this.isEditing = true;
       this.item = navParams.get('item');
+      this.setAvailableCategories();
       this.itemFb = Object.assign({}, this.item);
-      this.categoryProvider.getAllCategorys().then(all => {
-        let allcat: any = all;
-        this.customCategoryProvider.getAllCustomCategories().then(allcustom => {
-          let allcatCustom: any = allcustom
-          this.totalCategories = [...allcatCustom, ...allcat];
-          this.totalCategories.sort(function(a, b) {
-            if (a.name > b.name) {
-              return 1;
-            }
-            if (a.name < b.name) {
-              return -1;
-            }
-            return 0;
-          });
-        })
-      });
       if (!this.item.promotions) {
         this.item.promotions = [];
       }
@@ -108,6 +95,7 @@ export class ItemDetailPage {
       if (this.item.isActive === undefined) {
         this.item.isActive = true;
       }
+      
       this.subscribeIfNecesary(this.item.categoryId)
     } else {
       this.item = itemProvider.createNewDefaultItem();
@@ -115,7 +103,7 @@ export class ItemDetailPage {
         this.categoryStore = navParams.get('category');
         this.isFromCategoryCreated = true;
         this.selectedCat = this.categoryStore;
-        this.itemForm.controls.category.setValue( this.categoryStore);
+        this.itemForm.controls.category.setValue(this.categoryStore);
         this.item.category = this.categoryStore.name;
         this.subscribeIfNecesary(this.categoryStore.categoryId)
       }
@@ -127,22 +115,31 @@ export class ItemDetailPage {
   }
 
   setAvailableCategories() {
-    let systemCategories = this.navParams.get('categorys');
-    this.catsSub = this.customCategoryProvider.all().subscribe(cats => {
-      if (cats.length === 0) {
-        this.totalCategories = systemCategories;
-      } else {
-        let customCategories: any = cats;
-        customCategories.map(customCat => {
-          customCat.group = this.myCategoriesTitle;
-          customCat.customCategory = true;
-        });
-        systemCategories.map(systemCat => {
-          systemCat.group = this.menooCategoriesTitle;
-        });
-        this.totalCategories = [...customCategories, ...systemCategories];
-      }
-    });
+    this.newCategoryProvider.getAll().then(res=>{
+      let aux:any = res;
+      let systemCategories = aux;
+      this.catsSub = this.customCategoryProvider.all().subscribe(cats => {
+        if (cats.length === 0) {
+          this.totalCategories = systemCategories;
+        } else {
+          let customCategories: any = cats;
+          customCategories.map(customCat => {
+            customCat.group = this.myCategoriesTitle;
+            customCat.customCategdory = true;
+          });
+          systemCategories.map(systemCat => {
+            systemCat.group = this.menooCategoriesTitle;
+          });
+          this.totalCategories = [...customCategories, ...systemCategories];
+          if (this.navParams.get('item')) {
+            this.selectedCat = this.totalCategories.find(cat => {
+              return cat.id == this.item.categoryId;
+            })
+            this.itemForm.controls.category.setValue(this.selectedCat);
+          }
+        }
+      });
+    })
   }
 
   subscribeIfNecesary(categoryId) {

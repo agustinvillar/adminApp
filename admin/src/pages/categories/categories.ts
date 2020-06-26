@@ -43,7 +43,7 @@ export class CategoriesPage {
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
-    newCategoryProvider.all().subscribe(cats => {
+    this.categoriesSubscription = this.newCategoryProvider.all().subscribe(cats => {
       this.categorys = cats;
     });
     this.checkCategories();
@@ -128,7 +128,7 @@ export class CategoriesPage {
     })
   }
 
-  ionViewWillEnter(){
+  ionViewWillEnter() {
     this.subscription = this.storeProvider.storeSubject.subscribe(res => {
       this.categoryStore = res.categoryStore;
       this.checkCategories();
@@ -137,6 +137,7 @@ export class CategoriesPage {
 
   ionViewWillLeave() {
     if (this.itemSubscription) this.itemSubscription.unsubscribe();
+    if (this.categoriesSubscription) this.categoriesSubscription.unsubscribe();
     if (this.subscription) this.subscription.unsubscribe();
   }
 
