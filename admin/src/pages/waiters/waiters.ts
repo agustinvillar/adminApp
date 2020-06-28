@@ -1,3 +1,4 @@
+import { LoadingProvider } from './../../providers/loading/loading';
 import { RegisterPage } from './../register/register';
 import { Component } from '@angular/core';
 import { NavController, MenuController, Events, NavParams } from 'ionic-angular';
@@ -7,8 +8,6 @@ import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import Swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
-import { ComponentsModule } from '../../components/components.module';
-import { MyApp } from '../../app/app.component';
 
 
 @Component({
@@ -75,7 +74,9 @@ export class WaitersPage {
     });
     let btn = document.getElementById("btnGiveOptionsAccept");
     btn.addEventListener("click", (e: Event) => {
-      this.userProvider.delete(waiter);
+      this.userProvider.deleteUser(waiter.email).then(() => {
+        this.userProvider.delete(waiter);
+      });
       Swal.close();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
