@@ -66,15 +66,15 @@
 
   <ion-row *ngIf="this.payments && this.payments.length == 0" text-center>
     <ion-col>
-      <ion-icon name="ios-sad-outline" style="font-size: 50px;" color="secondary"></ion-icon>
-      <ion-label style="font-size: 18px;">No se han encontrado pagos.</ion-label>
+      <img src="../assets/img/unavailabe_image.svg"/>
+      <div class="error-not-found">No se han encontrado pagos.</div>
     </ion-col>
   </ion-row>
 
   <ion-row *ngIf="this.hasError" text-center>
     <ion-col>
-      <ion-icon name="ios-sad-outline" style="font-size: 50px;" color="secondary"></ion-icon>
-      <ion-label style="font-size: 18px;">Ha ocurrido un error.</ion-label>
+      <img src="../assets/img/unavailabe_image.svg"/>
+      <div class="error-not-found">Ha ocurrido un error.</div>
     </ion-col>
   </ion-row>
 

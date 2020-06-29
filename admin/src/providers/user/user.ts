@@ -1,5 +1,5 @@
 import { LoadingProvider } from './../loading/loading';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 import { AngularFireAuth } from 'angularfire2/auth';
@@ -119,19 +119,29 @@ export class UserProvider {
 
   registerUser(name, email, password, store, photo, type) {
     if (!photo) { photo = DEFAULT_AVATAR; }
-    return new Promise((resolve, reject) => {
-      this.secondaryApp.auth().createUserWithEmailAndPassword(email, password).then(authData => {
-        this.add(authData.uid, {
-          email: authData.email,
-          name: name,
-          photoUrl: photo,
-          storeId: store.id,
-          firstLogin: false,
-          isSuperUser: false,
-          userType: type
+    return new Promise<any>((resolve, reject) => {
+      this.registerUserDotNet(name, password, email, type).then(() => {
+        this.secondaryApp.auth().createUserWithEmailAndPassword(email, password).then(authData => {
+          this.add(authData.uid, {
+            email: authData.email,
+            name: name,
+            photoUrl: photo,
+            storeId: store.id,
+            firstLogin: false,
+            isSuperUser: false,
+            userType: type
+          });
+          return resolve();
+        }).catch(e => {
+          swal({
+            type: 'error',
+            html: '<p>El mail ingresado ya está en uso o ha ocurrido un problema en el registro.</p>',
+            showConfirmButton: true,
+            title: 'Registro Incorrecto'
+          });
+          this.loading.dismiss();
+          return resolve();
         });
-        this.registerUserDotNet(name, password, email, type);
-        return resolve();
       }).catch(e => {
         swal({
           type: 'error',
@@ -140,11 +150,12 @@ export class UserProvider {
           title: 'Registro Incorrecto'
         });
         this.loading.dismiss();
-      });
+        return resolve();
+      });;
     });
   }
   registerUserDotNet(name, password, email, userType: 'Admin' | 'Mozo' | 'Cajero') {
-    this.generalProvider.getJsonWebToken().then(token => {
+    return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Login/CreateUser';
       const body = {
         UserName: name,
@@ -157,7 +168,7 @@ export class UserProvider {
           .append('Content-Type', 'application/json')
           .append('Authorization', token)
       };
-      this.http.post<any>(url, body, options).subscribe();
+      return this.http.post<any>(url, body, options).toPromise();
     });
   }
   getCurrentUser() {
@@ -396,12 +407,12 @@ export class UserProvider {
     });
   }
 
-  batchRemoveCurrentFamilyFromUsers(tableFamily:TableOpeningFamily) {
+  batchRemoveCurrentFamilyFromUsers(tableFamily: TableOpeningFamily) {
     let batch = this.afs.firestore.batch();
     let userRef;
-    for(let op of tableFamily.tableOpenings){
+    for (let op of tableFamily.tableOpenings) {
       userRef = this.afs.doc<Customer>('customers/' + op.userId);
-      batch.update(userRef.ref,{
+      batch.update(userRef.ref, {
         currentFamilyOpened: "",
       })
     }
@@ -416,5 +427,16 @@ export class UserProvider {
   }
   getTypeOfRestaurant() {
     return this.typeOfRestaurant;
+  }
+
+  deleteUser(email: string) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const options = {
+        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
+        params: new HttpParams().append('email', email)
+      };
+      const url = API_URL + 'api/Login/DeleteUser';
+      return this.http.delete<any>(url, options).toPromise();
+    });
   }
 }
