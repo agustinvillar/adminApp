@@ -50,7 +50,7 @@ export class CategoryPopOverPage {
         time:moment().format('YYYY-MM-DD HH:mm'),
       });
       this.itemProvider.removeByCategory(this.category.categoryId, this.category.storeId);
-        this.categoryProvider.deleteStoreInCategory(this.category.categoryId, this.category.storeId, this.category);
+        this.categoryProvider.deleteStoreInCategory(this.category.categoryId, this.category.storeId);
         loader.dismiss();
     });
     this.viewCtrl.dismiss();

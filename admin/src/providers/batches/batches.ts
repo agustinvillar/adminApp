@@ -17,26 +17,4 @@ export class BatchesProvider {
 
   }
 
-
-  updateCategorysWithAllStores(){
-    console.log('--------- START BATCH UPDATE updateCategorysWithStores ------------')
-    firebase.firestore().collection('stores').get().then(resp =>{
-      resp.docs.forEach(storeDocRef =>{
-       if(storeDocRef.data().categoryStore !== undefined) {
-         let categorys = storeDocRef.data().categoryStore;
-         for(let category of categorys){
-           if(category){
-            this.categoryProvider.getCategoryById(category.categoryId).then(cat =>{
-              if(cat){
-                let cate: any = cat;
-                this.categoryProvider.updateStoreInCategory(cate.id, cate, category.storeId);
-              }
-            });
-           }
-         }
-       }
-      });
-    });
-    console.log('--------- END BATCH UPDATE updateCategorysWithStores ------------')
-  }
 }

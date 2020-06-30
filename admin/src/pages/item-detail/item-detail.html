@@ -40,13 +40,7 @@
           <ion-list class="list-no-border list-form">
             <ion-item>
               <ion-label>Categoría de Plato</ion-label>
-              <!-- <ion-select formControlName="category" [(ngModel)]="item.category" multiple="false" okText="Ok"
-                cancelText="Cancelar">
-                <ion-option *ngFor="let cat of totalCategories" [value]="cat.name">
-                  {{ cat.name }}
-                </ion-option>
-              </ion-select> -->
-              <ionic-selectable item-content formControlName="category" [(ngModel)]="item.category"
+              <ionic-selectable *ngIf="!isFromCategoryCreated" item-content formControlName="category" [(ngModel)]="selectedCat" 
                 modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true" confirmButtonText="OK"
                 [items]="totalCategories" [canSearch]="true" itemTextField="name" itemValueField="id"
                 groupValueField="group" groupTextField="group">
@@ -166,19 +160,19 @@
           <ion-list-header>
             Promociones
           </ion-list-header>
-          <ion-item *ngFor="let promotion of item.promotions, let i = index">
+          <ion-item>
             <ion-grid no-padding>
               <ion-row>
                 <ion-col col-5>
                   <ion-item>
-                    <ion-input type="text" spellcheck=“true” [(ngModel)]="promotion.name" placeholder="Nombre"></ion-input>
+                    <ion-input type="text" spellcheck=“true” [(ngModel)]="item.promotions.name" placeholder="Nombre"></ion-input>
                   </ion-item>
                 </ion-col>
                 <ion-col col-5>
                   <ion-item>
-                    <ion-input type="text" name="percent" placeholder="% Descuento" [(ngModel)]="promotion.discount"
-                      (ionBlur)='promotion.discount = this.discountInput($event.value)'></ion-input>
-                    <ion-toggle [(ngModel)]="promotion.activated"></ion-toggle>
+                    <ion-input type="text" name="percent" placeholder="% Descuento" [(ngModel)]="item.promotions.discount"
+                      (ionBlur)='item.promotions.discount = this.discountInput($event.value)'></ion-input>
+                    <ion-toggle [(ngModel)]="item.promotions.activated"></ion-toggle>
                   </ion-item>
                 </ion-col>
                 <ion-col col-2>

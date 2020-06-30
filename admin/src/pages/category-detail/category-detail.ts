@@ -58,11 +58,9 @@ export class CategoryDetailPage {
       this.isEditing = true;
       this.categoryStore = navParams.get('category');
       let catId;
-
       this.categoryStore.id?catId = this.categoryStore.id:catId = this.categoryStore.categoryId;
       itemProvider.findByCategory(catId, this.store.id).subscribe(items => {
         this.items = items;
-
       });
       if (this.categoryStore && !this.categoryStore.promotions) {
         this.categoryStore.promotions = [];
@@ -115,7 +113,7 @@ export class CategoryDetailPage {
       return;
     }
     this.storeProvider.setCurrent(this.store);
-    this.storeProvider.updateCategoryStore(this.store.id, this.categoryStore).then(() => {
+    this.storeProvider.updateCategoryStore(this.categoryStore).then(() => {
       this.nav.push(CategoriesPage);
     });
     this.logProvider.addError({

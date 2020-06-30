@@ -8,7 +8,6 @@ export class CategoryStore {
   name: string;
   thumbnail?: string;
   itemCount?: number;
-  itemActiveCount?: number;
   promotions: Array<Promotion>;
   customCategory?: boolean;
   systemCategories?: Array<NewCategory>;
