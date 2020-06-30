@@ -73,7 +73,7 @@
           </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Nombre de restaurante</ion-label>
-              <ion-input [disabled]="!isSuper" type="text" formControlName="name"></ion-input>
+              <ion-input spellcheck=“true” [disabled]="!isSuper" type="text" formControlName="name"></ion-input>
             </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Dirección</ion-label>
@@ -100,7 +100,7 @@
             </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Ciudad</ion-label>
-              <ion-input [disabled]="!isSuper" type="text" formControlName="city"></ion-input>
+              <ion-input spellcheck=“true” [disabled]="!isSuper" type="text" formControlName="city"></ion-input>
             </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Teléfono</ion-label>
@@ -241,11 +241,11 @@
           <ion-card-content>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Descripción de restaurante</ion-label>
-              <ion-textarea [disabled]="!isSuper" type="text" formControlName="description"></ion-textarea>
+              <ion-textarea spellcheck=“true” maxlength="150" [disabled]="!isSuper" type="text" formControlName="description"></ion-textarea>
             </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Especialidad de restaurante</ion-label>
-              <ion-input [disabled]="!isSuper" type="text" formControlName="speciality"></ion-input>
+              <ion-input spellcheck=“true” [disabled]="!isSuper" type="text" formControlName="speciality"></ion-input>
             </ion-item>
             <ion-item>
               <ion-label floating>Público objetivo</ion-label>

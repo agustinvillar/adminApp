@@ -64,11 +64,11 @@
               <ion-label *ngIf="!item.isActive" color="medium">Inactivo</ion-label>
             </ion-item>
             <ion-item>
-              <ion-input type="text" formControlName="name" [(ngModel)]="item.name" placeholder="Nombre para mostrar">
+              <ion-input type="text" spellcheck=“true” formControlName="name" [(ngModel)]="item.name" placeholder="Nombre para mostrar">
               </ion-input>
             </ion-item>
             <ion-item>
-              <ion-textarea type="text" formControlName="description" [(ngModel)]="item.description"
+              <ion-textarea spellcheck=“true” type="text" formControlName="description" [(ngModel)]="item.description"
                 placeholder="Descripción"></ion-textarea>
             </ion-item>
             <ion-item>
@@ -94,7 +94,7 @@
               <ion-row>
                 <ion-col col-5>
                   <ion-item>
-                    <ion-input type="text" [(ngModel)]="option.title" placeholder="Título"></ion-input>
+                    <ion-input type="text" spellcheck=“true” [(ngModel)]="option.title" placeholder="Título"></ion-input>
                   </ion-item>
                 </ion-col>
                 <ion-col col-2>
@@ -127,7 +127,7 @@
                 <ion-row>
                   <ion-col col-5>
                     <ion-item>
-                      <ion-input type="text" [(ngModel)]="opt.name" placeholder="Nombre"></ion-input>
+                      <ion-input type="text" spellcheck=“true” [(ngModel)]="opt.name" placeholder="Nombre"></ion-input>
                     </ion-item>
                   </ion-col>
                   <ion-col col-5>
@@ -171,7 +171,7 @@
               <ion-row>
                 <ion-col col-5>
                   <ion-item>
-                    <ion-input type="text" [(ngModel)]="promotion.name" placeholder="Nombre"></ion-input>
+                    <ion-input type="text" spellcheck=“true” [(ngModel)]="promotion.name" placeholder="Nombre"></ion-input>
                   </ion-item>
                 </ion-col>
                 <ion-col col-5>
