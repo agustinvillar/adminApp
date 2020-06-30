@@ -79,7 +79,6 @@ export class ItemDetailPage {
       isActive: new FormControl('', Validators.compose([Validators.required])),
       softId: new FormControl('', Validators.compose([Validators.nullValidator])),
     });
-
     // set current editing item
     if (navParams.get('item')) {
       this.isEditing = true;
@@ -95,7 +94,6 @@ export class ItemDetailPage {
       if (this.item.isActive === undefined) {
         this.item.isActive = true;
       }
-      
       this.subscribeIfNecesary(this.item.categoryId)
     } else {
       this.item = itemProvider.createNewDefaultItem();
@@ -105,7 +103,7 @@ export class ItemDetailPage {
         this.selectedCat = this.categoryStore;
         this.itemForm.controls.category.setValue(this.categoryStore);
         this.item.category = this.categoryStore.name;
-        this.subscribeIfNecesary(this.categoryStore.categoryId)
+        this.categoryStore.id?this.subscribeIfNecesary(this.categoryStore.id):this.subscribeIfNecesary(this.categoryStore.categoryId);
       }
       else {
         this.categoryStore = this.storeProvider.defaultcategoryStore;
@@ -133,7 +131,7 @@ export class ItemDetailPage {
           this.totalCategories = [...customCategories, ...systemCategories];
           if (this.navParams.get('item')) {
             this.selectedCat = this.totalCategories.find(cat => {
-              return cat.id == this.item.categoryId;
+              return cat.id? cat.id == this.item.categoryId:cat.categoryId == this.item.categoryId;
             })
             this.itemForm.controls.category.setValue(this.selectedCat);
           }
@@ -146,7 +144,7 @@ export class ItemDetailPage {
     this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res => {
       let categories = this.storeProvider.getCategories();
       let exists = categories.filter(cat => {
-        return cat.id == categoryId;
+        return cat.id? cat.id == categoryId:cat.categoryId == categoryId;
       })
       if (exists.length == 0 && !this.amDeleting) {
         Swal({
