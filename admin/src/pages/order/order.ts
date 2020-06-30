@@ -369,7 +369,9 @@ export class OrderPage {
         revertOnSpill: true,
         accepts: (el, target, source, sibling) => {
           // To avoid dragging from right to left container
-          return (source.id != "CancTo" && source.id != "CancBook" && source.id != "CancTA"
+          return (
+            (el.id != 'dragTemplate2' &&  el.id != 'dragTemplate3' &&  el.id != 'dragTemplate4') && 
+            (source.id != "CancTo" && source.id != "CancBook" && source.id != "CancTA"
             && (source.id != "ServTo" || (source.id == "ServTo" && target.id == "CancTo" && !this.emptyServTo))
             && source.id != "ServBook"
             && !(source.id == "Pron" && target.id == "Acept")
@@ -377,7 +379,7 @@ export class OrderPage {
             && !(source.id == "PrepTo" && this.emptyTOPrep)
             && !(source.id == "PrepBook" && this.emptyBookPrep)
             && !(source.id == "Pron" && this.emptyTAPron)
-            && !(source.id == "Acept" && this.emptyTAAcept));
+            && !(source.id == "Acept" && this.emptyTAAcept)));
         }
         // moves: (el, container, handle) =>{
 
