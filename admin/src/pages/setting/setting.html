@@ -219,14 +219,6 @@
               </ion-input>
             </ion-item>
             <br>
-            <br>
-            <ion-item *ngIf="isSuper">
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Porcentaje de comisión
-                <ion-icon (click)="informationBtn('Porcentaje de comisión', 'Porcentaje de comisión refiere al porcentaje sobre el total del pago que será tomado como comisión.')" 
-                  name="information-circle"></ion-icon>
-              </ion-label>
-              <ion-input type="number" formControlName="comissionPercentage" oninput="this.value = Math.abs(this.value)"></ion-input>
-            </ion-item>
           </ion-card-content>
         </ion-card>
       </ion-col>
