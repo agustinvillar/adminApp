@@ -129,12 +129,12 @@ export class ItemDetailPage {
             systemCat.group = this.menooCategoriesTitle;
           });
           this.totalCategories = [...customCategories, ...systemCategories];
-          if (this.navParams.get('item')) {
-            this.selectedCat = this.totalCategories.find(cat => {
-              return cat.id? cat.id == this.item.categoryId:cat.categoryId == this.item.categoryId;
-            })
-            this.itemForm.controls.category.setValue(this.selectedCat);
-          }
+        }
+        if (this.navParams.get('item')) {
+          this.selectedCat = this.totalCategories.find(cat => {
+            return cat.id? cat.id == this.item.categoryId:cat.categoryId == this.item.categoryId;
+          })
+          this.itemForm.controls.category.setValue(this.selectedCat);
         }
       });
     })
