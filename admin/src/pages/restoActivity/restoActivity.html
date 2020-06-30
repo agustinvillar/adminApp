@@ -149,18 +149,20 @@
     </div>
   </div>
   <div class="menuRight">
-    <div class="outlineColorBox">
-      <div class="contentColorBox">
-        <div class="foo notBusy"></div> - Libre
-      </div>
-      <div class="contentColorBox">
-        <div class="foo busy"></div> - Ocupada
-      </div>
-      <div class="contentColorBox">
-        <div class="foo noWaiter"></div> - Abierta con mozo asignado
-      </div>
-      <div class="contentColorBox">
-        <div class="foo withWaiter"></div> - Abierta sin mozo asignado
+    <div *ngIf="!selectedTable">
+      <div class="outlineColorBox">
+        <div class="contentColorBox">
+          <div class="foo notBusy"></div> - Libre
+        </div>
+        <div class="contentColorBox">
+          <div class="foo busy"></div> - Ocupada
+        </div>
+        <div class="contentColorBox">
+          <div class="foo noWaiter"></div> - Abierta con mozo asignado
+        </div>
+        <div class="contentColorBox">
+          <div class="foo withWaiter"></div> - Abierta sin mozo asignado
+        </div>
       </div>
     </div>
     <div *ngIf="!searchingData">
@@ -386,7 +388,7 @@
               <div *ngIf="i<3 && activity.type=='waiter'" class="logWaiter">
                 {{activity.message}}
               </div>
-              <div *ngIf="i<3 && activity.type=='openingObservation'"  class="logOpeningObservation">
+              <div *ngIf="i<3 && activity.type=='openingObservation'" class="logOpeningObservation">
                 {{activity.message}}
               </div>
             </div>
@@ -422,7 +424,8 @@
         <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary" (click)="closeTable()">Cerrar
           mesa</button>
 
-        <button *ngIf="canSwitchTables && !selectedMovement.closed" ion-button block outline color="primary" (click)="hide()">Cambiar
+        <button *ngIf="canSwitchTables && !selectedMovement.closed" ion-button block outline color="primary"
+          (click)="hide()">Cambiar
           usuario
           de mesa</button>
         <div id="hidethis" style="display: none">
