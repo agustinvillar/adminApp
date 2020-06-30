@@ -267,7 +267,7 @@ export class RestoActivityPage {
     let table = this.selectedTable;
     this.generalProvider.getServerIncremental().then(incremental => {
       if (open) {
-        this.tableMovementsProvider.tableBusyTransactionTrasaction(this.store, table.numberId, open).then(res => {
+        this.tableMovementsProvider.transactionFreeTableByNumber(this.selectedTable.numberId,true,false).then(res => {
           table.isBusy = false;
           this.selectedMovement = null;
           table.isBusy = true;
@@ -323,7 +323,7 @@ export class RestoActivityPage {
             });
           });
         } else {
-          this.tableMovementsProvider.tableBusyTransactionTrasaction(this.store, table.numberId, open).then(res => {
+          this.tableMovementsProvider.transactionFreeTableByNumber(this.selectedTable.numberId,false,false).then(res => {
             toast.present();
             table.isBusy = false;
             this.selectedMovement = null;
@@ -487,6 +487,7 @@ export class RestoActivityPage {
         }
         this.timeInTable = differenceInHours + ":" + differenceInMinutes;
       } else {
+        this.selectedMovement = null;
         if (this.selectedTable && this.selectedTable.notification) {
           return this.generalProvider.getServerIncremental().then(incremental => {
             this.storeProvider.updateTableNotification(this.store, this.selectedTable.numberId, incremental);

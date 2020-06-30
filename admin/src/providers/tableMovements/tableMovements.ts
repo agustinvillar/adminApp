@@ -233,25 +233,6 @@ export class TableMovementsProvider {
     });
   }
 
-  tableBusyTransactionTrasaction(store, numberId, busy) {
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      const documentReference = this.afs.doc<Store>('stores/' + store.id);
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          store.tables[numberId - 1].isBusy = busy;
-          store.tables[numberId - 1].hasMovement = false;
-          store.tables[numberId - 1].hasWaiter = false;
-          store.tables[numberId - 1].notification = false;
-          t.update(documentReference.ref, {
-            updatedAt: Date.now(),
-            tables: store.tables,
-          });
-        });
-    });
-  }
-
   closeTableOpeningTransaction(tableOpeningFamily: TableOpeningFamily) {
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -382,6 +363,22 @@ export class TableMovementsProvider {
         storeT.tables[family.tableNumberId - 1].hasMovement = busy;
         this.rollBackHasWaiter = storeT.tables[family.tableNumberId - 1].hasWaiter;
         storeT.tables[family.tableNumberId - 1].hasWaiter = hasWaiter;
+        return t.update(storeReference.ref, {
+          tables: storeT.tables,
+        });
+      });
+    });
+  }
+
+
+  transactionFreeTableByNumber(numberId, busy, hasMovement) {
+    return firebase.firestore().runTransaction(t => {
+      const storeReference = this.afs.doc<Store>('stores/' + this.storeId);
+      return t.get(storeReference.ref).then(doc => {
+        let storeT = doc.data();
+        storeT.tables[numberId - 1].isBusy = busy;
+        storeT.tables[numberId - 1].hasMovement = hasMovement;
+        storeT.tables[numberId - 1].hasWaiter = false;
         return t.update(storeReference.ref, {
           tables: storeT.tables,
         });
