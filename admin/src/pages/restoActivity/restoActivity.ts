@@ -267,7 +267,7 @@ export class RestoActivityPage {
     let table = this.selectedTable;
     this.generalProvider.getServerIncremental().then(incremental => {
       if (open) {
-        this.tableMovementsProvider.transactionFreeTableByNumber(this.selectedTable.numberId,false,false).then(res => {
+        this.tableMovementsProvider.transactionFreeTableByNumber(this.selectedTable.numberId,true,false).then(res => {
           table.isBusy = false;
           this.selectedMovement = null;
           table.isBusy = true;

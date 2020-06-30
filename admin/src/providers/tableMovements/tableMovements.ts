@@ -371,14 +371,14 @@ export class TableMovementsProvider {
   }
 
 
-  transactionFreeTableByNumber(numberId, busy, hasWaiter) {
+  transactionFreeTableByNumber(numberId, busy, hasMovement) {
     return firebase.firestore().runTransaction(t => {
       const storeReference = this.afs.doc<Store>('stores/' + this.storeId);
       return t.get(storeReference.ref).then(doc => {
         let storeT = doc.data();
         storeT.tables[numberId - 1].isBusy = busy;
-        storeT.tables[numberId - 1].hasMovement = busy;
-        storeT.tables[numberId - 1].hasWaiter = hasWaiter;
+        storeT.tables[numberId - 1].hasMovement = hasMovement;
+        storeT.tables[numberId - 1].hasWaiter = false;
         return t.update(storeReference.ref, {
           tables: storeT.tables,
         });
