@@ -1,7 +1,7 @@
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, LoadingController, MenuController } from 'ionic-angular';
+import { NavController, ModalController, LoadingController, MenuController, NavParams } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { BookingProvider } from '../../providers/booking/booking';
@@ -27,6 +27,11 @@ import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { CategoriesPage } from '../categories/categories';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
 import { MIN_COST_PER_PERSON } from '../../providers/constants';
+import { CustomCategory } from '../../models/customCategory';
+import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
+import { NewCategory } from '../../models/newCategory';
+import { Subscription } from 'rxjs';
+import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
 declare var google: any;
 
 
@@ -65,14 +70,18 @@ export class SettingPage {
   neighborhoods: Neighbourhoods[];
   intervalsArray: any;
   sundayArrayPosition: number = 6;
+  categories: Array<NewCategory>;
+  catsSub: Subscription;
+  categorySelected: any;
+  myCategoriesTitle = 'Mis categorías';
+  menooCategoriesTitle = 'Categorías Menoo';
 
-  constructor(public nav: NavController,
+  constructor(public navParams: NavParams, public newCategoryProvider: NewCategoryProvider, public nav: NavController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
     public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
-    public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
-    private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
-    public modalCtrl: ModalController, public settingsProvider: SettingProvider) {
+    public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController, public menu: MenuController, public logProvider: LogProvider,
+    public modalCtrl: ModalController, public customCategoryProvider: CustomCategoryProvider, public settingsProvider: SettingProvider) {
 
     this.settingProvider.getServicesProvided().subscribe(ser => {
       this.servicesProvided = ser.Options;
@@ -187,10 +196,33 @@ export class SettingPage {
       isClosed: new FormControl(this.restaurant.availability),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
-      maxUsQty: new FormControl(this.restaurant.maxUsQty)
+      maxUsQty: new FormControl(this.restaurant.maxUsQty),
+      systemCategories: new FormControl('', Validators.compose([Validators.required]))
     });
     this.toggleCutlery();
+    this.setAvailableCategories();
   }
+
+  setAvailableCategories() {
+    this.catsSub = this.newCategoryProvider.all().subscribe(categories => {
+    let systemCategories: any = categories;
+    this.catsSub = this.customCategoryProvider.all().subscribe(cats => {
+      if (cats.length === 0) {
+        this.categories = systemCategories;
+      } else {
+        let customCategories: any = cats;
+        customCategories.map(customCat => {
+          customCat.group = this.myCategoriesTitle;
+          customCat.customCategory = true;
+        });
+        systemCategories.map(systemCat => {
+          systemCat.group = this.menooCategoriesTitle;
+        });
+      }
+    });
+  });
+  }
+
   ionViewWillEnter() {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
       this.restaurant.stay = 15;
@@ -359,7 +391,17 @@ export class SettingPage {
       this.restaurant.address = controls.address.value;
       this.restaurant.isCeliac = controls.isCeliac.value;
       this.restaurant.isDiabetic = controls.isDiabetic.value;
-      this.restaurant.speciality = controls.speciality.value;
+      if(this.categorySelected && this.categorySelected.length > 0){
+        let aux: any = [];
+        this.categorySelected.forEach(cat => {
+          if(cat.name)
+            aux.push(cat.name);
+          else 
+            aux.push(cat);
+        });
+        this.restaurant.speciality = aux;
+      }
+
       this.restaurant.description = controls.description.value;
       this.restaurant.moodInPlace = controls.moodInPlace.value;
       this.restaurant.isHyperTense = controls.isHyperTense.value;
@@ -410,7 +452,7 @@ export class SettingPage {
     let controls = this.settingsForm.controls;
     resto.isTakeAway = controls.isTakeAway.value;
     resto.disableBookings = controls.disableBookings.value;
-    resto.speciality = controls.speciality.value;
+    resto.speciality = this.categorySelected;
     resto.name = controls.name.value;
     resto.address = controls.address.value;
     resto.city = controls.city.value;
@@ -795,5 +837,9 @@ export class SettingPage {
 
   createDishes() {
     this.nav.push(CategoriesPage);
+  }
+
+  ngOnDestroy() {
+    this.catsSub.unsubscribe();
   }
 }
