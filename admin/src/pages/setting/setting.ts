@@ -218,6 +218,7 @@ export class SettingPage {
         systemCategories.map(systemCat => {
           systemCat.group = this.menooCategoriesTitle;
         });
+        this.categories = [...customCategories, ...systemCategories];
       }
     });
   });
