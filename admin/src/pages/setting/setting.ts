@@ -153,6 +153,7 @@ export class SettingPage {
       else {
         this.restaurant.photo = this.localPhoto;
       }
+      this.restaurant.speciality = "";
     });
     if (this.restaurant.allowPrinting == false) {
       this.restaurant.printHostNumber = 0;
@@ -427,6 +428,8 @@ export class SettingPage {
       throw 'Teléfono no es válido';
     else if (!controls.speciality.valid)
       throw 'Especialidades no son válidas';
+    else if (this.restaurant.speciality && (this.restaurant.speciality.length == 0 || this.restaurant.speciality == ""))
+      throw 'Se debe seleccionar al menos una especialidad';
     else if (!controls.costPerPerson.valid)
       throw 'Precio por persona no es válido, debe ser un número mayor a ' + MIN_COST_PER_PERSON;
 
