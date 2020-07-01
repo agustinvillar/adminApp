@@ -169,7 +169,6 @@ export class SettingPage {
       city: new FormControl(this.restaurant.city, Validators.compose([Validators.required, this.cityValidator()])),
       name: new FormControl(this.restaurant.name, Validators.compose([Validators.required, this.emptyValidator()])),
       address: new FormControl(this.restaurant.address, Validators.compose([Validators.required, this.emptyValidator()])),
-      speciality: new FormControl(this.restaurant.speciality, Validators.compose([Validators.required, this.emptyValidator()])),
       description: new FormControl(this.restaurant.description, Validators.compose([Validators.required, this.emptyValidator()])),
       neighborhood: new FormControl(this.restaurant.neighborhood, Validators.compose([Validators.required, this.emptyValidator()])),
       phone: new FormControl(this.restaurant.phone, Validators.compose([Validators.required, this.numberValidator()])),
@@ -426,9 +425,7 @@ export class SettingPage {
       throw 'Ciudad no es válida';
     else if (!controls.phone.valid)
       throw 'Teléfono no es válido';
-    else if (!controls.speciality.valid)
-      throw 'Especialidades no son válidas';
-    else if (this.restaurant.speciality && (this.restaurant.speciality.length == 0 || this.restaurant.speciality == ""))
+    else if (!this.restaurant.speciality || this.restaurant.speciality.length == 0 || this.restaurant.speciality == "")
       throw 'Se debe seleccionar al menos una especialidad';
     else if (!controls.costPerPerson.valid)
       throw 'Precio por persona no es válido, debe ser un número mayor a ' + MIN_COST_PER_PERSON;
