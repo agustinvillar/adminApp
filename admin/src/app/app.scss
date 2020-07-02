@@ -92,6 +92,39 @@
   position: relative;
 }
 
+.green-light{
+  position:relative; 
+  left: 80%;
+  flex: 1;
+  padding: 12px;
+  border-radius: 25px;
+  border: 1px solid #c5c2c2;
+  background-color: #79AA00;
+  display: inline-block;
+}
+
+.yellow-light{
+  position:relative; 
+  left: 80%;
+  flex: 1;
+  padding: 12px;
+  border-radius: 25px;
+  border: 1px solid #c5c2c2;
+  background-color: #EF9701;
+  display: inline-block;
+}
+
+.red-light{
+  position:relative; 
+  left: 80%;
+  flex: 1;
+  padding: 12px;
+  border-radius: 25px;
+  border: 1px solid #c5c2c2;
+  background-color: #A1002A;
+  display: inline-block;
+}
+
 .clear {
   clear: both;
 }

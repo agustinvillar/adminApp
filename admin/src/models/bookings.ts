@@ -21,4 +21,5 @@ export class Bookings {
   printed?: boolean;
   store: Store;
   orders: Array<Order>;
+  lightStatus?: string;
 }
