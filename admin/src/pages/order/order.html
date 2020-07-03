@@ -69,7 +69,7 @@
       <div *ngIf="orderType == 'TakeAway'">
         <ion-list id="Pend" [dragula]='"dragAndDropLists"' [dragulaModel]="orderTAListPend">
           <ion-card *ngFor="let order of orderTAListPend" (click)="viewOrder(order)">
-            <div class="cardDiv">
+            <div *ngIf="order.paymentId" class="cardDiv">
               <div class="padding-xs">
                 <ion-badge *ngIf="order.timerToCancel && order.timerToCancel>0" class='timerToCancel' style="width:33%;">
                   CADUCA EN {{ order.timerToCancel }}
@@ -253,7 +253,7 @@
       <div *ngIf="orderType == 'TakeAway'">
         <ion-list id="Acept" [dragula]='"dragAndDropLists"' [dragulaModel]="orderTAListAcept">
           <ion-card *ngFor="let order of orderTAListAcept" (click)="viewOrder(order)">
-            <div class="cardDiv">
+            <div *ngIf="order.paymentId" class="cardDiv">
               <div class="padding-xs">
 
                 <h1 ion-text style="font-size: 1.2em" color="primary">#{{ order.orderNumber }}</h1>
@@ -442,7 +442,7 @@
       <div *ngIf="orderType == 'TakeAway'">
         <ion-list id="Pron" [dragula]='"dragAndDropLists"' [dragulaModel]="orderTAListPron">
           <ion-card *ngFor="let order of orderTAListPron" (click)="viewOrder(order)">
-            <div class="cardDiv">
+            <div  *ngIf="order.paymentId" class="cardDiv">
               <div class="padding-xs">
 
                 <h1 ion-text style="font-size: 1.2em" color="primary">#{{ order.orderNumber }}</h1>
@@ -637,9 +637,8 @@
         <div>
           <ion-list id="CancTA" [dragula]='"dragAndDropLists"' [dragulaModel]="orderTAListCanc">
             <ion-card *ngFor="let order of orderTAListCanc" (click)="viewOrder(order)">
-              <div class="cardDiv">
+              <div  *ngIf="order.paymentId" class="cardDiv">
                 <div class="padding-xs">
-
                   <h1 ion-text style="font-size: 1.2em" color="primary">#{{ order.orderNumber }}</h1>
                   <ion-row>
                     <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='TakeAway'">
