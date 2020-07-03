@@ -27,7 +27,7 @@
         <form *ngIf="customCategory" [formGroup]="categoryForm">
           <ion-list class="list-no-border list-form">
             <ion-item>
-              <ion-input spellcheck=“true” type="text" formControlName="name" [(ngModel)]="customCategory.name" placeholder="Nombre"></ion-input>
+              <ion-input spellcheck=“true” maxlength="40" type="text" formControlName="name" [(ngModel)]="customCategory.name" placeholder="Nombre"></ion-input>
             </ion-item>          
             <ion-item>
               <ion-label>Categoría principal para asociar</ion-label>
