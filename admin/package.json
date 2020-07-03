@@ -7,7 +7,8 @@
     "clean": "ionic-app-scripts clean",
     "build": "ionic-app-scripts build --prod",
     "ionic:build": "ionic-app-scripts build",
-    "ionic:serve": "ionic-app-scripts serve"
+    "ionic:serve": "ionic-app-scripts serve",
+    "test": "mocha ./src/test/default.test.spec.ts --single-run"
   },
   "dependencies": {
     "@angular/animations": "5.2.11",
@@ -39,6 +40,7 @@
     "angularfire2": "^5.0.0-rc.6",
     "autoprefixer": "^7.1.6",
     "brmasker-ionic-3": "^1.6.3",
+    "chai": "^4.2.0",
     "chart.js": "^2.6.0",
     "cordova-android": "6.2.3",
     "cordova-browser": "5.0.4",
