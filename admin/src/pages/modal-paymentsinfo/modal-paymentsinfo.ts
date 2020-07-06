@@ -86,7 +86,7 @@ export class ModalPaymentsinfoPage extends ModalPage {
 
   fereshListOfPayments() {
 
-    this.filterPayments = this.payments.slice(0, this.paymentQty);
+    this.filterPayments = this.payments;
     if (this.status && this.status != 'Todo') {
       this.filterPayments = this.filterPayments.filter(p => p.StatusName.toUpperCase() == this.status.toUpperCase())
     }
