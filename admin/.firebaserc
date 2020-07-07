@@ -1,5 +1,17 @@
 {
   "projects": {
     "default": "comemosyaadmin"
+  },
+  "targets": {
+    "comemosyaadmin": {
+      "hosting": {
+        "admin": [
+          "comemosyaadmin"
+        ],
+        "testadmin": [
+          "testingadminmenoo"
+        ]
+      }
+    }
   }
 }
