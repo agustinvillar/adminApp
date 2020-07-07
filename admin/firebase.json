@@ -1,5 +1,7 @@
 {
   "hosting": {
+    //"target": "admin",
+    "target": "testadmin", 
     "public": "www",
     "ignore": [
       "firebase.json",
