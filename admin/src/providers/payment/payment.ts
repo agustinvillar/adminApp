@@ -6,18 +6,15 @@ import { Injectable } from "@angular/core";
 import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
 import { API_URL } from '../constants';
 import { Store } from '../../models/store';
-import { BehaviorSubject } from 'rxjs';
-import { CashConfirmation } from '../../models/cashConfirmation';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import firebase from 'firebase';
-import { TakeAwayOpening } from '../../models/takeAwayOpening';
-import { PaymentOrderType } from '../../app/enums';
-import { User } from '../../models/user';
 import { TableOpening } from '../../models/tableOpening';
 import { PaymentForEmail } from '../API/model/PaymentForEmail';
 import moment from 'moment';
 import * as Enums from '../../app/enums';
+import { PaymentOrderType } from '../../app/enums';
+import { User } from '../../models/user';
 
 @Injectable()
 export class PaymentProvider {
@@ -127,24 +124,6 @@ export class PaymentProvider {
     })
   }
 
-  confirmPayWithCash(tableopeningId) {
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/ConfirmCashPayment';
-      const body = { TableOpeningId: tableopeningId };
-      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      return this.http.put(url, body, options).toPromise();
-    });
-  }
-
-  updateFirebaseIdPayment(firebaseId, paymentId) {
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/SetFirebaseId';
-      const body = { FirebaseId: firebaseId, PaymentId: paymentId };
-      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      return this.http.put<any>(url, body, options).toPromise();
-    });
-  }
-
   updateFirebaseIdTableOpeningPayment(paymentId, tfId, toId) {
     return firebase.firestore().runTransaction(t => {
       const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tfId)
@@ -197,6 +176,17 @@ export class PaymentProvider {
   }
 
   getPaymentInfo(paymentId: number) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Payments/GetPaymentInfoForEmail';
+      const options = {
+        params: new HttpParams().append('paymentId', paymentId + ''),
+        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token)
+      }
+      return this.http.get<PaymentForEmail>(url, options).toPromise();
+    });
+  }
+
+  confirmPayment(paymentId: number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/GetPaymentInfoForEmail';
       const options = {
