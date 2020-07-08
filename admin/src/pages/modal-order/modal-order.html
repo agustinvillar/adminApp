@@ -59,25 +59,21 @@
       <span ion-text class="pull-right">{{ order.madeAt }}</span>
     </ion-item>
     <ion-item *ngIf="order.isBooking">
-      <span class="pull-left">Hora de Reserva</span>
+      <span class="pull-left">Hora de reserva</span>
       <span ion-text class="pull-right" color="secondary">{{ order.takeAwayHour }}</span>
     </ion-item>
     <ion-item *ngIf="(order.orderType == 'TakeAway') && (!order.isBooking)">
-      <span class="pull-left">Hora de Retiro</span>
+      <span class="pull-left">Hora de retiro</span>
       <span ion-text class="pull-right" color="secondary">{{ order.takeAwayHour }}</span>
     </ion-item>
     <ion-item *ngIf="order.orderType !='TakeAway'">
-      <h6>Servir en Mesa</h6>
+      <h6>Servir a {{this.userUsername}} en mesa</h6>
       <p *ngIf="!order.isBooking"> {{ order.address }} </p>
       <p *ngIf="order.isBooking"> Reserva </p>
     </ion-item>
-    <ion-item *ngFor="let tAO of takeAwayOpening">
-      <h6>Comentarios del Usuario</h6>
-      <p> {{ tAO.observations }} </p>
-    </ion-item>
-    <ion-item *ngFor="let TO of tableOpening">
-      <h6>Comentarios del Usuario</h6>
-      <p> {{ TO.bookingObservations }} </p>
+    <ion-item *ngIf="order.guestComment && order.guestComment != ''">
+      <h6>Comentarios del usuario</h6>
+      <p> {{ order.guestComment }} </p>
     </ion-item>
   </ion-list>
 </ion-content>

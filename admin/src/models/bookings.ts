@@ -13,6 +13,8 @@ export class Bookings {
   bookingState?: string;
   createdAt?: string;
   updatedAt?: number;
+  cancellationDate?: string;
+  stayConfirmed?: boolean;
   userPhone?: string;
   userName?: string;
   manualBooking?: boolean;

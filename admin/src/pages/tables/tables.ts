@@ -22,7 +22,7 @@ export class TablesPage {
   pinMenu: boolean;
   allBadges: any;
   subjectSubscription:Subscription;
-  loader:Loading;
+  loading:Loading;
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public storeProvider: StoreProvider, public popoverCtrl: PopoverController,
@@ -63,19 +63,19 @@ export class TablesPage {
   showOptions(table) {
     this.table = Object.assign({}, table);
     let actionSheet = this.actionSheetCtrl.create({
-      title: 'Accion',
+      title: 'Acción',
       buttons: [
         {
           text: 'Eliminar',
           role: 'destructive',
           handler: () => {
-            this.loader = this.loadingCtrl.create({
-              content: 'Eliminando mesa...',
+            this.loading = this.loadingCtrl.create({
+              content: 'Eliminando mesa ...',
               duration: 2000,
             });
-            this.loader.present();
+            this.loading.present();
             this.storeProvider.removeTable(table).then(res=>{
-              this.loader.dismiss();
+              this.loading.dismiss();
             })
             this.tables = this.storeProvider.getTables();
           }
@@ -83,7 +83,6 @@ export class TablesPage {
           text: 'Cancelar',
           role: 'cancel',
           handler: () => {
-            console.log('Cancel clicked');
           }
         }
       ]

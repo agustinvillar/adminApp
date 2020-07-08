@@ -1,10 +1,10 @@
 :root {
-  --height1: 100vh;
   --height2: 100vh;
   --height3: 100vh;
   --height4: 100vh;
   --height5: 100vh;
   --height6: 100vh;
+  --orderColumnWidth:33%;
 }
 
 
@@ -52,9 +52,12 @@ page-order {
     padding: 5px;
     flex-grow: 1;
   }
-
-  #dragTemplate1 {
-    height: var(--height1);
+  .timerToCancel{
+    width:100%!important;
+    padding: 5px;
+    background-color: red;
+    z-index: 5;
+    font-size: 1vw!important;
   }
 
   #dragTemplate2 {
@@ -78,7 +81,7 @@ page-order {
   }
 
   .orderColumn {
-    width: 25%;
+    width: var(--orderColumnWidth);
     float: left;
   }
 }

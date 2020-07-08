@@ -1,46 +1,41 @@
 import { Component } from '@angular/core';
-import { ViewController, NavParams } from 'ionic-angular';
+import { ViewController, NavParams, Events } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
 import { AngularFirestore } from 'angularfire2/firestore';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { TableOpening } from '../../models/tableOpening';
 import * as Enums from '../../app/enums';
+import { ModalPage } from '../abstracts/modal';
 
  @Component({
    selector: 'page-modal-order',
    templateUrl: 'modal-order.html',
  })
- export class ModalOrderPage {
+
+ export class ModalOrderPage extends ModalPage{
    order: Order;
    takeAwayOpening: Array<TakeAwayOpening>;
    tableOpening: Array<TableOpening>;
    closed: boolean;
+   userUsername: string;
 
    constructor(public viewCtrl: ViewController, public navParams: NavParams, public tableOpeningProvider: TableMovementsProvider,
-    public afs: AngularFirestore) {
+    public afs: AngularFirestore, public events:Events) {
+      super(viewCtrl, events)
        this.order = navParams.get('order');
+       this.userUsername = this.order.userName;
        console.log(this.order);
+
        let subs = this.getCurrentTA(this.order.tableOpeningId).subscribe(res =>{
         subs.unsubscribe();
         this.takeAwayOpening = res;
-        console.log('ta', this.takeAwayOpening);
       });
       let subs2 = this.getCurrentTableOpening(this.order.tableOpeningId).subscribe(res =>{
         subs2.unsubscribe();
         this.tableOpening = res;
       })
        this.closed=false;
-       this.setClosedVariable();
-     }
-
-     setClosedVariable() {
-      if (this.order.tableOpeningId && this.order.orderType == Enums.orderType.Mesa) {
-        this.tableOpeningProvider.getIfTableOpeningFromOrder(this.order.tableOpeningId).then(res => {
-          let tOpening: any = res;
-          this.closed = tOpening.closed;
-        });
-      }
     }
 
      getCurrentTA(tableOpeningId){

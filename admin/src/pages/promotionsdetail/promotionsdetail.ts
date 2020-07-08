@@ -12,6 +12,7 @@ import * as Enums from '../../app/enums';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
+import { LogProvider } from '../../providers/log/log';
 
 
 @Component({
@@ -49,7 +50,7 @@ export class PromotionsdetailPage {
 
   constructor(public navParams: NavParams,
     public nav: NavController, public formBuilder: FormBuilder, public storeProvider: StoreProvider,
-    public modalCtrl: ModalController, public events: Events,
+    public modalCtrl: ModalController, public events: Events, public logProvider:LogProvider,
     public userProvider: UserProvider, public pushNotificationProvider: PushNotificationProvider) {
       this.events.subscribe('badges', (allbadges)=>{
         this.allBadges = allbadges;
@@ -112,6 +113,7 @@ export class PromotionsdetailPage {
       btn3.addEventListener("click", (e: Event) => {
         Swal.close();
       });
+      return;
     }
 
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('promotion-thumb')).files[0]]) {
@@ -133,13 +135,13 @@ export class PromotionsdetailPage {
     }
     else{
     if (!this.promotionForm.controls.title.valid)
-      throw 'Ingrese un titulo para la Promocion';
+      throw 'Ingrese un título para la promoción';
     else if (!this.promotionForm.controls.description.valid)
-      throw 'Ingrese una descripcion para la Promocion';
+      throw 'Ingrese una descripción para la promoción';
     else if (!this.promotionForm.controls.platforms.valid)
-      throw 'Ingrese plataformas para la Promocion';
+      throw 'Ingrese plataformas para la promoción';
     else if (!this.promotionForm.controls.discount.valid)
-      throw 'Ingrese un descuento para la Promocion';
+      throw 'Ingrese un monto de descuento para la promoción';
     }
   }
   submit() {
@@ -149,7 +151,7 @@ export class PromotionsdetailPage {
       if (this.promotion.thumbnail == 'assets/img/default-thumbnail.jpg') {
         Swal({
           type: 'info',
-          title: 'Imágen',
+          title: 'Imagen',
           html: 'Seleccione una imagen' +
             '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
           showCancelButton: false,
@@ -162,6 +164,14 @@ export class PromotionsdetailPage {
       }
       else {
         this.storeProvider.updatePromotion(this.promotion);
+        this.logProvider.addError({
+          newStore:this.storeProvider.getCurrent(),
+          storeId:this.storeProvider.getCurrent().id,
+          userMail:this.userProvider.getCurrentUser().email,
+          timeStamp:new Date(),
+          page:'promotionsdetail',
+          time:moment().format('YYYY-MM-DD HH:mm'),
+        });
         this.nav.pop()
         this.storeProvider.getPromotions();
       }
@@ -234,7 +244,7 @@ export class PromotionsdetailPage {
       daysConfig: this._daysConfig,
       title: "Elige el día",
       closeIcon: true,
-      doneLabel: "Reservar"
+      doneLabel: "Seleccionar"
     };
 
     let myCalendar = this.modalCtrl.create(CalendarModal, {

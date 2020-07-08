@@ -29,9 +29,6 @@ export class CategoriesAdminPage {
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });  
-    this.catsSub = this.customCategoryProvider.all().subscribe(cats => {
-      this.customCategories = cats;
-    });
   }
 
   viewCat(customCategory) {
@@ -121,7 +118,16 @@ export class CategoriesAdminPage {
   }
 
   ngOnDestroy() {
-    this.catsSub.unsubscribe();
+    if(this.catsSub) this.catsSub.unsubscribe();
+  }
+  ionViewWillLeave(){
+    if(this.catsSub) this.catsSub.unsubscribe();
+  }
+
+  ionViewWillEnter(){
+    this.catsSub = this.customCategoryProvider.all().subscribe(cats => {
+      this.customCategories = cats;
+    });
   }
 
   presentPopover(myEvent, category) {

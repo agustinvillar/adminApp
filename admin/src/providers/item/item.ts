@@ -3,6 +3,7 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { Item } from "../../models/item";
 import { DEFAULT_ITEM_THUMB } from "../constants";
 import firebase from 'firebase';
+import { BehaviorSubject } from 'rxjs';
 
 /*
  Generated class for the ItemProvider provider.
@@ -27,6 +28,8 @@ export class ItemProvider {
     promotions: [],
     isActive: true
   };
+  public itemSubject:BehaviorSubject<Array<Item>> = new BehaviorSubject<Array<Item>>([]);
+  public allItems:Array<Item>;
   public currentItem: Item;
 
   constructor(public afs: AngularFirestore) {
@@ -36,6 +39,10 @@ export class ItemProvider {
   init(storeId) {
     this.storeId = storeId;
     this.itemCollection = this.afs.collection<Item>('items', ref => ref.where('storeId', '==', storeId));
+    this.all().subscribe(res=>{
+      this.allItems = res;
+      this.itemSubject.next(res);
+    });
   }
 
   all() {
@@ -48,29 +55,15 @@ export class ItemProvider {
     });
   }
 
-  getItemById(id, it: Item) {
-    let item;
-    const db = firebase.firestore();
-    const collection = db.collection('orders');
-    let query = collection.where('id', '==', id);
-    return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
-        snapshot.forEach(doc => {
-          item = doc.data();
-          item.id = doc.id;
-        });
-        resolve(it);
-      });
-    });
-  }
-
   add(item: Item) {
     item.storeId = this.storeId;
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
     return this.itemCollection.add(item);
   }
-
+  getAllItems(){
+    return this.allItems;
+  }
   update(id, item: Item, priceModifiedHour) {
     item = this.convertPrice(item);
     item = this.setThumbnail(item);

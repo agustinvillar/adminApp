@@ -1,4 +1,3 @@
-import { TableOpeningRef } from "./tableOpeningRef";
 import { TableOpening } from "./tableOpening";
 import { ActivityLog } from "./activityLog";
 
@@ -8,23 +7,28 @@ export class TableOpeningFamily {
     id?:string;
     storeId?: string;
     closed?:boolean;
-    createdAt?:number;
-    openedAt?: string;
-    closedAt?: string;
-    totalToPay?:number;
-    tableNumberId?:number;
-    waiterNeeded?:boolean;
-    updatedAt:number;
-    tableOpenings?:Array<TableOpeningRef>;
-    tableOpeningsDetails?:Array<TableOpening>;
-    waiter:User;
-    newUser?:boolean;
     hostUserId?:string;
-    activeGuestQuantity?:number;
-    activityLog?:Array<ActivityLog>;
+    bookingId?: string;
+    bookingObservations?:string
+    updatedAt?:number;
+    openedAt?: string;
+    openedAtNumber?:number;
+    closedAt?: string;
+    guestQuantity?: number;
+    activeGuestQuantity?: number;
+    shareTableQr?:string;
+    totalToPay?:number;
+    totalToPayWithPropina?:number;
+    tableNumberId?:number;
+    tableCapacity?:number;
+    waiterNeeded?:boolean;
+    waiter:User;
+    qrCode?:string;
     pending?:boolean;
-    morose?:boolean;
-    confirmationCash?:boolean;
+    shortCode?:string;
+    newUser?:boolean;
+    tableOpenings?:Array<TableOpening>;
+    activityLog?:Array<ActivityLog>;
     confirmationReceipt?:boolean;
     receiptNumber?:string;
     selectedByWaiter?: boolean;

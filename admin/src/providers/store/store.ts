@@ -23,6 +23,13 @@ import { CommonCodeProvider } from '../common-code/common-code';
 import { Order } from '../../models/order';
 import { Events } from 'ionic-angular';
 import { Neighbourhoods } from '../../models/neighbourhoods';
+import { Interval } from '../../models/interval';
+import { Extra } from '../../models/extra';
+import { ZERO_HOURS, INTERVAL_MINUTES } from './../../providers/constants';
+import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
+import { TWENTY_FOUR } from './../../providers/constants';
+import { CashConfirmation } from '../../models/cashConfirmation';
+import { User } from '../../models/user';
 
 /*
   Generated class for the StoreProvider provider.
@@ -35,21 +42,21 @@ export class StoreProvider {
   private storeId: string;
   private storesCollection: AngularFirestoreCollection<Store>;
   private currentStore: Store;
-  private neighbourhoodCollection: AngularFirestoreCollection<Neighbourhoods>;
   tableSubject: BehaviorSubject<Array<Table>> = new BehaviorSubject<Array<Table>>([]);
-  storeSubject: BehaviorSubject<Store> = new BehaviorSubject<Store>(null);;
-  private reasonsCollection: AngularFirestoreCollection<RestoCloseReasons>;
+  storeSubject: BehaviorSubject<Store> = new BehaviorSubject<Store>(null);
   stores: Observable<Store[]>;
   defaultcategoryStore: CategoryStore = {
     categoryId: '',
     itemCount: 0,
-    itemActiveCount: 0,
     name: '',
     promotions: [],
     storeId: '',
     thumbnail: ''
   }
   store: Store;
+  user: User;
+  public cashConfirmations: Array<CashConfirmation>;
+  public cashConfirmationsSubject: BehaviorSubject<Array<CashConfirmation>> = new BehaviorSubject<Array<CashConfirmation>>([]);
 
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider,
     public events: Events, public bookingProvider: BookingProvider,
@@ -58,6 +65,20 @@ export class StoreProvider {
     this.storesCollection = afs.collection<Store>('stores');
     this.stores = this.storesCollection.valueChanges();
     this.store = this.getCurrent();
+  }
+
+  allConfirmationCash() {
+    return this.afs.collection('cashConfirmations/' + this.storeId + '/cashConfirmations/', ref => ref.where('pending', '==', true)).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as CashConfirmation;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+
+  getCashConfirmations() {
+    return this.cashConfirmations;
   }
 
   all() {
@@ -70,7 +91,9 @@ export class StoreProvider {
     });
   }
 
-  init(storeId, isSuperUser) {
+  init(storeId, isSuperUser, user) {
+    this.storeId = storeId;
+    this.user = user;
     this.afs.firestore.doc('stores/' + storeId).get().then(storeSnap => {
       if (!storeSnap.exists) {
         if (!isSuperUser) {
@@ -92,6 +115,10 @@ export class StoreProvider {
           }
         }
       })
+      this.allConfirmationCash().subscribe(res => {
+        this.cashConfirmations = res;
+        this.cashConfirmationsSubject.next(res);
+      });
     });
   }
 
@@ -100,6 +127,17 @@ export class StoreProvider {
       let removeIndex = this.currentStore.photos.map(function(photo) { return photo; })
         .indexOf(photo);
       this.currentStore.photos.splice(removeIndex, 1);
+      if (this.currentStore.services == undefined) {
+        this.currentStore.services = [];
+      }
+      this.logProvider.addError({
+        newStore: this.currentStore,
+        storeId: this.getCurrent().id,
+        userMail: this.user.email,
+        timeStamp: new Date(),
+        page: 'storepROVIDER removePhoto',
+        time: moment().format('YYYY-MM-DD HH:mm'),
+      });
       return this.update(this.currentStore);
     })
   }
@@ -146,12 +184,33 @@ export class StoreProvider {
   }
 
   addCategoryStore(categoryStore: CategoryStore) {
-    let store = this.currentStore;
-    categoryStore.storeId = store.id;
-    store.categoryStore.push(categoryStore);
-    return this.afs.doc('stores/' + store.id).update({
-      categoryStore: store.categoryStore,
-    })
+    const documentReference = this.afs.doc<Store>('stores/' + this.currentStore.id);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let store = doc.data();
+          categoryStore.storeId = store.id;
+          categoryStore.itemCount = 1;
+          categoryStore.categoryId = categoryStore.id;
+          store.categoryStore.push(categoryStore);
+          if (this.currentStore.services == undefined) {
+            store.services = [];
+          }
+          this.logProvider.addError({
+            newStore: store,
+            storeId: this.getCurrent().id,
+            categoryStore: categoryStore,
+            userMail: this.user.email,
+            timeStamp: new Date(),
+            page: 'storepROVIDER addCategoryStore',
+            time: moment().format('YYYY-MM-DD HH:mm'),
+          });
+          t.update(documentReference.ref, {
+            categoryStore: store.categoryStore,
+          });
+        });
+    });
   }
 
   getCategories() {
@@ -161,7 +220,7 @@ export class StoreProvider {
   getCustomCategoryById(categoryId: string) {
     let category: CategoryStore;
     this.currentStore.categoryStore.forEach(cat => {
-      if (cat.categoryId == categoryId && cat.customCategory) { category = cat; }
+      if (cat.id == categoryId && cat.customCategory) { category = cat; }
     });
     return category;
   }
@@ -204,24 +263,39 @@ export class StoreProvider {
       this.currentStore.updatedAt = time;
       this.currentStore.promotions.push(promotion);
       this.currentStore.hasActivePromotions = true;
-      return this.update(this.currentStore);
+      if (this.currentStore.services == undefined) {
+        this.currentStore.services = [];
+      }
+      this.logProvider.addError({
+        newStore: this.currentStore,
+        storeId: this.getCurrent().id,
+        userMail: this.user.email,
+        timeStamp: new Date(),
+        page: 'storepROVIDER updatePromotion',
+        time: moment().format('YYYY-MM-DD HH:mm'),
+      });
+      return this.afs.doc('stores/' + this.currentStore.id).update({
+        updatedAt: time,
+        promotions: this.currentStore.promotions,
+        hasActivePromotions: this.currentStore.hasActivePromotions,
+      })
     });
   }
 
   categoryExists(category: CategoryStore) {
     return this.currentStore.categoryStore.find(
-      e => e.categoryId === category.categoryId && e.customCategory == category.customCategory
+      e => e.categoryId === category.id
     );
   }
 
   updateCustomCategoryStore(category: CategoryStore) {
     this.currentStore.categoryStore.forEach(cat => {
-      if (cat.categoryId === category.categoryId && cat.customCategory) {
+      if (cat.id === category.id && cat.customCategory) {
         cat = category;
         return;
       }
     });
-    return this.updateCategoryStore(this.getCurrent().id, category);
+    return this.updateCategoryStore(category);
   }
 
   addItem(category: CategoryStore, item: Item) {
@@ -279,14 +353,44 @@ export class StoreProvider {
           .indexOf(promotion.id);
         this.currentStore.promotions.splice(removeIndex, 1);
         this.currentStore.hasActivePromotions = false;
-        return this.update(this.currentStore);
+        if (this.currentStore.services == undefined) {
+          this.currentStore.services = [];
+        }
+        this.logProvider.addError({
+          newStore: this.currentStore,
+          storeId: this.getCurrent().id,
+          userMail: this.user.email,
+          timeStamp: new Date(),
+          page: 'storepROVIDER removePromotion',
+          time: moment().format('YYYY-MM-DD HH:mm'),
+        });
+        return this.afs.doc('stores/' + this.currentStore.id).update({
+          updatedAt: time,
+          promotions: this.currentStore.promotions,
+          hasActivePromotions: this.currentStore.hasActivePromotions,
+        })
       }
       else {
         this.currentStore.updatedAt = time;
         let removeIndex = this.currentStore.promotions.map(function(promotion) { return promotion.id; })
           .indexOf(promotion.id);
         this.currentStore.promotions.splice(removeIndex, 1);
-        return this.update(this.currentStore);
+        if (this.currentStore.services == undefined) {
+          this.currentStore.services = [];
+        }
+        this.logProvider.addError({
+          newStore: this.currentStore,
+          storeId: this.getCurrent().id,
+          userMail: this.user.email,
+          timeStamp: new Date(),
+          page: 'storepROVIDER removePromotion',
+          time: moment().format('YYYY-MM-DD HH:mm'),
+        });
+        return this.afs.doc('stores/' + this.currentStore.id).update({
+          updatedAt: time,
+          promotions: this.currentStore.promotions,
+          hasActivePromotions: this.currentStore.hasActivePromotions,
+        })
       }
     });
   }
@@ -297,6 +401,17 @@ export class StoreProvider {
       this.currentStore.tables = this.currentStore.tables.filter(obj => obj.numberId !== table.numberId);
       this.currentStore.tables.push(table);
       this.currentStore.tables.sort((n1, n2) => n1.numberId - n2.numberId);
+      if (this.currentStore.services == undefined) {
+        this.currentStore.services = [];
+      }
+      this.logProvider.addError({
+        newStore: this.currentStore,
+        storeId: this.getCurrent().id,
+        userMail: this.user.email,
+        timeStamp: new Date(),
+        page: 'storepROVIDER updateTable',
+        time: moment().format('YYYY-MM-DD HH:mm'),
+      });
       return this.update(this.currentStore);
     });
   }
@@ -304,9 +419,23 @@ export class StoreProvider {
   updatePromotion(promotion: Promotions) {
     return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;
-      this.currentStore.promotions = this.currentStore.promotions.filter(obj => obj.id !== promotion.id);
+      this.currentStore.promotions = this.currentStore.promotions.filter(obj => { return obj.id !== promotion.id });
       this.currentStore.promotions.push(promotion);
-      return this.update(this.currentStore);
+      if (this.currentStore.services == undefined) {
+        this.currentStore.services = [];
+      }
+      this.logProvider.addError({
+        newStore: this.currentStore,
+        storeId: this.getCurrent().id,
+        userMail: this.user.email,
+        timeStamp: new Date(),
+        page: 'storepROVIDER updatePromotion',
+        time: moment().format('YYYY-MM-DD HH:mm'),
+      });
+      return this.afs.doc('stores/' + this.currentStore.id).update({
+        updatedAt: time,
+        promotions: this.currentStore.promotions,
+      })
     });
   }
 
@@ -321,36 +450,36 @@ export class StoreProvider {
         if (store.daysSchedule) {
           store.daysSchedule = JSON.parse(JSON.stringify(store.daysSchedule));
         }
-        if (store.intervalsArray) {
-          store.intervalsArray = JSON.parse(JSON.stringify(store.intervalsArray));
-        }
-        let show = store;
-        let id = store.id;
-        let show2 = store.customDates;
         resolve(this.afs.doc('stores/' + store.id).update(store));
       });
-    });
+      if (store.services == undefined) {
+        store.services = [];
+      }
+      this.logProvider.addError({
+        newStore: store,
+        storeId: store.id,
+        userMail: this.user.email,
+        timeStamp: new Date(),
+        page: 'storeProvider',
+        time: moment().format('YYYY-MM-DD HH:mm'),
+      });
+    }).catch(err => {
+      throw err;
+    })
   }
 
-  addPendingTable(store, tf) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          tf.pending = true;
-          if (!store.pendingFamilies) {
-            store.pendingFamilies = [];
-          }
-          store.pendingFamilies.push(tf);
-          t.update(documentReference.ref, {
-            pendingFamilies: store.pendingFamilies
-          });
-        });
-    });
-  }
   updateExtras(store) {
+    if (this.currentStore.services == undefined) {
+      this.currentStore.services = [];
+    }
+    this.logProvider.addError({
+      newStore: this.currentStore,
+      storeId: this.getCurrent().id,
+      userMail: this.user.email,
+      timeStamp: new Date(),
+      page: 'storepROVIDER updateExtras',
+      time: moment().format('YYYY-MM-DD HH:mm'),
+    });
     return this.afs.doc('stores/' + store.id).update({
       extras: store.extras,
     });
@@ -361,6 +490,17 @@ export class StoreProvider {
     return new Promise<any>((resolve, reject) => {
       this.generalProvider.getServerIncremental().then(time => {
         store.updatedAt = time;
+        if (this.currentStore.services == undefined) {
+          this.currentStore.services = [];
+        }
+        this.logProvider.addError({
+          newStore: this.currentStore,
+          storeId: this.getCurrent().id,
+          userMail: this.user.email,
+          timeStamp: new Date(),
+          page: 'storepROVIDER updateBlacklist',
+          time: moment().format('YYYY-MM-DD HH:mm'),
+        });
         resolve(this.afs.doc('stores/' + store.id).update(store));
       });
     });
@@ -382,8 +522,8 @@ export class StoreProvider {
     });
   }
 
-  updateCategoryStore(storeId: string, category: CategoryStore) {
-    const documentReference = this.afs.doc<Store>('stores/' + storeId);
+  updateCategoryStore(category: CategoryStore) {
+    const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       // returning the transaction function
@@ -391,9 +531,21 @@ export class StoreProvider {
         .then(doc => {
           const store = doc.data();
           store.categoryStore = store.categoryStore.filter(cat => {
-            return category.categoryId != cat.categoryId;
+            return category.id != cat.id && cat.itemCount > 0;
           });
-          store.categoryStore.push(category);
+          if (category.itemCount > 0) store.categoryStore.push(category);
+          if (store.services == undefined) {
+            store.services = [];
+          }
+          this.logProvider.addError({
+            newStore: store,
+            storeId: this.getCurrent().id,
+            updateCategoryStore: store.categoryStore,
+            userMail: this.user.email,
+            timeStamp: new Date(),
+            page: 'storepROVIDER updateCategory',
+            time: moment().format('YYYY-MM-DD HH:mm'),
+          });
           t.update(documentReference.ref, {
             categoryStore: store.categoryStore,
           });
@@ -410,7 +562,19 @@ export class StoreProvider {
         .then(doc => {
           const store = doc.data();
           store.categoryStore = store.categoryStore.filter(cat => {
-            return category.categoryId != cat.categoryId;
+            return category.id != cat.id;
+          });
+          if (store.services == undefined) {
+            store.services = [];
+          }
+          this.logProvider.addError({
+            newStore: store,
+            storeId: this.getCurrent().id,
+            updateCategoryStore: store.categoryStore,
+            userMail: this.user.email,
+            timeStamp: new Date(),
+            page: 'storepROVIDER removeCategoryStore',
+            time: moment().format('YYYY-MM-DD HH:mm'),
           });
           t.update(documentReference.ref, {
             categoryStore: store.categoryStore,
@@ -420,37 +584,35 @@ export class StoreProvider {
   }
 
   updateCategoryStoreAll(store: Store) {
+    if (store.services == undefined) {
+      store.services = [];
+    }
+    this.logProvider.addError({
+      newStore: store,
+      storeId: store.id,
+      userMail: this.user.email,
+      timeStamp: new Date(),
+      page: 'storepROVIDER updatecategoryStoreAll',
+      time: moment().format('YYYY-MM-DD HH:mm'),
+    });
     return this.afs.doc('stores/' + store.id).update({
       categoryStore: store.categoryStore
     });
   }
 
-  resolvePending(pendingMov) {
-    const documentReference = this.afs.doc<Store>('stores/' + pendingMov.storeId);
-    // running the transaction
-    firebase.firestore().runTransaction(t => {
-      // returning the transaction function
-      return t.get(documentReference.ref)
-        .then(doc => {
-          const store = doc.data();
-          let pendingFam = store.pendingFamilies.filter((fam) => {
-            return fam.id != pendingMov.id;
-          });
-          pendingFam.push(pendingMov);
-          t.update(documentReference.ref, {
-            pendingFamilies: pendingFam
-          });
-        });
-    }).then(res => {
-    },
-      err => {
-        console.error(err)
-      }
-    );
-  }
-
   setStoreAvailability(available: boolean) {
     this.currentStore.hasAvailability = available
+    if (this.currentStore.services == undefined) {
+      this.currentStore.services = [];
+    }
+    this.logProvider.addError({
+      newStore: this.currentStore,
+      storeId: this.getCurrent().id,
+      userMail: this.user.email,
+      timeStamp: new Date(),
+      page: 'storepROVIDER setStoreAvailability',
+      time: moment().format('YYYY-MM-DD HH:mm'),
+    });
     return this.afs.doc('stores/' + this.currentStore.id).update(this.currentStore);
   }
 
@@ -490,116 +652,87 @@ export class StoreProvider {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
   }
 
-
-  /* 
-  SCRIPT
-  UPDATE 'isActive = true' a todos los items
-  UPDATE 'itemActiveCount = itemCount' a todas las categoryStore de todas las stores
-  */
-  isActiveBatchUpdate() {
-    console.log('--------- START BATCH UPDATE isActive ------------')
-
-    console.log('--------- START items update ------------')
-    firebase.firestore().collection('items').get().then(resp => {
-      let batch = this.afs.firestore.batch();
-
-      resp.docs.forEach(userDocRef => {
-        batch.update(userDocRef.ref, { 'isActive': true });
-      })
-      batch.commit().catch(err => console.error(err));
-
-    })
-    console.log('--------- END items update ------------')
-
-    console.log('--------- START categoryStores update ------------')
-    firebase.firestore().collection('stores').get().then(resp => {
-      let batch = this.afs.firestore.batch();
-
-      resp.docs.forEach(userDocRef => {
-        if (userDocRef.data().categoryStore !== undefined) {
-          let store;
-          let storeId = userDocRef.data().id;
-          this.get(storeId).take(1).subscribe(st => {
-            store = st;
-            if (store !== null) {
-              store.categoryStore.forEach(category => {
-                if (Object.prototype.toString.call(category) === '[object Object]') {
-                  category.itemActiveCount = category.itemCount;
-                }
-              })
-              this.updateCategoryStoreAll(store);
-            }
-          });
-        }
-      })
-    })
-    console.log('--------- END categoryStores update ------------')
-
-    console.log('--------- END BATCH UPDATE isActive ------------')
-  }
-  //NEW BOOKING MODULE 
-  tableBusyTransactionTrasaction(store, numberId, busy) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          store.tables[numberId - 1].isBusy = busy;
-          store.tables[numberId - 1].hasMovement = false;
-          store.tables[numberId - 1].hasWaiter = false;
-          t.update(documentReference.ref, {
-            updatedAt: Date.now(),
-            tables: store.tables,
-          });
-        });
+  getPendingTables() {
+    return this.afs.collection('pendingTables/' + this.storeId + '/pending/', ref => ref.where('pending', '==', true)).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as any;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
     });
   }
 
-  createBookingTransaction(date, guestQuantity, storeId) {
-    const documentReference = this.afs.doc<Store>('stores/' + storeId);
+
+  //NEW BOOKING MODULE 
+
+  updateIntervals(storeId, intervalsArray) {
+    let intervals = { intervals: JSON.parse(JSON.stringify(intervalsArray)) };
+    return this.afs.doc('intervals/' + storeId).set(intervals);
+  }
+  getIntervalsOnce(storeId) {
+    let interval;
+    const db = firebase.firestore();
+    const doc = db.collection('intervals').doc(storeId);
+    return new Promise((resolve, reject) => {
+      doc.get().then(doc => {
+        interval = doc.data().intervals;
+        resolve(interval);
+      });
+    });
+  }
+
+
+  createBookingTransaction(date, guestQuantity, store) {
+    const documentReference = this.afs.doc<Interval>('intervals/' + store.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
-          let store = doc.data();
-          let dateOnly = date.format('YYYY-MM-DD');
+          let intervalsArray = doc.data().intervals;
+          let dateOnly = moment(date).format('YYYY-MM-DD');
           let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
-          let hourStart = date.format('HH:mm');
-          let dayOFweek = date.day();
-          dayOFweek = this.commonCodeProvider.getDayOfWeek(dayOFweek);
+          let hourStart = moment(date).format('HH:mm');
+          let dayOFweek = moment(date).day();
           let dateEnd = moment(date).add(store.stay, 'minutes');
           let hourEnd = dateEnd.format('HH:mm');
-          let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek + 1);
-          let interval = store.intervalsArray[dayOFweek]
-          let intervalTom = store.intervalsArray[dayTomorrow];
+          let dayTomorrow = this.commonCodeProvider.getTomorrow(dayOFweek);
+          let interval = intervalsArray[dayOFweek]
+          let intervalTom = intervalsArray[dayTomorrow];
+          let intervalToCheck;
           let res2;
+          let amountOfIntervals = store.stay / INTERVAL_MINUTES;
           if (interval) {
-            interval = interval.day
+            interval = this.commonCodeProvider.cloneArray(interval.day);
+            intervalToCheck = this.commonCodeProvider.cloneArray(intervalsArray[dayOFweek].day);
           } else {
             throw "booked";
           }
           if (intervalTom) {
-            intervalTom = intervalTom.day;
+            intervalTom = this.commonCodeProvider.cloneArray(intervalTom.day);
+            intervalToCheck = this.commonCodeProvider.concatIntervalArray(intervalToCheck, intervalTom, amountOfIntervals, dateOnly);
           }
-          if (hourEnd < hourStart) {
-            if (intervalTom && interval[interval.length - 1].hour == "23:45" && intervalTom[0].hour == "00:00") {
-              res2 = this.searchInIntervals(intervalTom, tomorroDateOnly, '00:00', hourEnd, store, guestQuantity, dayOFweek)
-              hourEnd = '24:00';
-            } else {
-              throw "booked";
-            }
-          }
-          if (interval) {
-            let res = this.searchInIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity, dayOFweek);
-            if (res) {
-              store.intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res));
-              if (res2) {
-                store.intervalsArray[dayTomorrow].day = JSON.parse(JSON.stringify(res2));
+          if (this.checkIfItFits(intervalToCheck, dateOnly, date, dateEnd, store, guestQuantity, dayOFweek, amountOfIntervals)) {
+            if (this.commonCodeProvider.checkIfIneedToAddOneDay(hourStart, hourEnd)) {
+              if (intervalTom && interval[interval.length - 1].hour == TWENTY_THREE_FORTY_FIVE && intervalTom[0].hour == ZERO_HOURS) {
+                res2 = this.searchInIntervals(intervalTom, tomorroDateOnly, ZERO_HOURS, hourEnd, store, guestQuantity, dayOFweek)
+                hourEnd = TWENTY_FOUR;
+              } else {
+                throw "booked";
               }
-              t.update(documentReference.ref, {
-                intervalsArray: store.intervalsArray,
-              });
+            }
+            if (interval) {
+              let res = this.searchInIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity, dayOFweek);
+              if (res) {
+                intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res));
+                if (res2) {
+                  intervalsArray[dayTomorrow].day = JSON.parse(JSON.stringify(res2));
+                }
+                t.update(documentReference.ref, {
+                  intervals: intervalsArray,
+                });
+              } else {
+                throw "booked";
+              }
             } else {
               throw "booked";
             }
@@ -610,23 +743,22 @@ export class StoreProvider {
     })
   }
 
-  cancelBookingTransaction(date, guestQuantity, storeId) {
-    const documentReference = this.afs.doc<Store>('stores/' + storeId);
+  cancelBookingTransaction(date, guestQuantity) {
+    const documentReference = this.afs.doc<Interval>('intervals/' + this.currentStore.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
-          let store = doc.data();
+          let intervalsArray = doc.data().intervals;
           let dateOnly = date.format('YYYY-MM-DD');
           let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
           let hourStart = date.format('HH:mm');
           let dayOFweek = date.day();
-          dayOFweek = this.commonCodeProvider.getDayOfWeek(dayOFweek);
-          let dateEnd = moment(date).add(store.stay, 'minutes');
+          let dateEnd = moment(date).add(this.currentStore.stay, 'minutes');
           let hourEnd = dateEnd.format('HH:mm');
-          let dayTomorrow = this.commonCodeProvider.getDayOfWeek(dayOFweek + 1);
-          let interval = store.intervalsArray[dayOFweek]
-          let intervalTom = store.intervalsArray[dayTomorrow];
+          let dayTomorrow = this.commonCodeProvider.getTomorrow(dayOFweek);
+          let interval = intervalsArray[dayOFweek]
+          let intervalTom = intervalsArray[dayTomorrow];
           let res2;
           if (interval) {
             interval = interval.day
@@ -638,38 +770,22 @@ export class StoreProvider {
           }
           if (hourEnd < hourStart) {
             if (intervalTom && interval[interval.length - 1].hour == "23:45" && intervalTom[0].hour == "00:00") {
-              res2 = this.getCancelIntervals(intervalTom, tomorroDateOnly, '00:00', hourEnd, store, guestQuantity)
+              res2 = this.getCancelIntervals(intervalTom, tomorroDateOnly, '00:00', hourEnd, this.currentStore, guestQuantity)
               hourEnd = '24:00';
             }
           }
           if (interval) {
-            let res = this.getCancelIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity);
-            store.intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res));
+            let res = this.getCancelIntervals(interval, dateOnly, hourStart, hourEnd, this.currentStore, guestQuantity);
+            intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res));
             if (res2) {
-              store.intervalsArray[dayTomorrow].day = JSON.parse(JSON.stringify(res2));
+              intervalsArray[dayTomorrow].day = JSON.parse(JSON.stringify(res2));
             }
             t.update(documentReference.ref, {
-              intervalsArray: store.intervalsArray,
+              intervals: intervalsArray,
             });
           }
         });
     })
-  }
-
-  setTableStateTransaction(numberId, store: Store, incremental, isBusy) {
-    const documentReference = this.afs.doc<Store>('stores/' + store.id);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          store.tables[numberId - 1].isBusy = isBusy;
-          t.update(documentReference.ref, {
-            updatedAt: incremental,
-            tables: store.tables,
-          });
-        });
-    });
   }
 
   randomise(min, max) {
@@ -678,7 +794,7 @@ export class StoreProvider {
 
   checkIfBookingsAreStillValid(resto, reasons) {
     return new Promise<any>((resolve, reject) => {
-      this.bookingProvider.getAllFutureBookings(resto.id).then(res => {
+      this.bookingProvider.getAllFutureBookings(resto.id).then(async res => {
         let bookings: any = res;
         let book;
         let bookDate;
@@ -686,16 +802,11 @@ export class StoreProvider {
         if (!bookings || length == 0) {
           resolve();
         }
-        for (let i = 0; i < length; i++) {
-          book = bookings[i];
+        for (let book of bookings) {
           bookDate = moment(book.bookingDate, 'YYYY-MM-DD HH:mm');
-          this.evaluateSpecificBooking(bookDate, book, resto, reasons).then(res => {
-            if (i == length - 1) {
-              resolve();
-            }
-          });
+          await this.evaluateSpecificBooking(bookDate, book, resto, reasons);
         }
-
+        resolve();
       });
     });
   }
@@ -707,7 +818,7 @@ export class StoreProvider {
       let today = moment(moment(), 'YYYY-MM-DD').format('YYYY-MM-DD');
       let evaluateIsClosedDay = today == bookDateSimple && !resto.availability;
       if (!evaluateIsClosedDay) {
-        this.createBookingTransaction(date, book.guestQuantity, book.store.id).then(res => {
+        return this.createBookingTransaction(date, book.guestQuantity, this.currentStore).then(res => {
           resolve();
         }, err => {
           resolve(this.bookingProvider.cancelBooking(book, reasons));
@@ -718,47 +829,30 @@ export class StoreProvider {
     });
   }
 
+
+
   searchInIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty, pos) {
     let startInterval;
     //makes sure the algorithm found the time
-
     startInterval = false;
     let length = intervalsArray.length;
-    let qtyTwo = 0;
-    let qtyFour = 0;
-    let storeTableOfTwo;
-    let storeTableOfFour;
+    let storeBookingGuestQty;
+    if (store.daysSchedule[pos].bookingGuestQty) {
+      storeBookingGuestQty = Number(store.daysSchedule[pos].bookingGuestQty);
+    } else {
+      storeBookingGuestQty = Number(store.bookingGuestQty);
+    }
     for (let i = 0; i < length; i++) {
       if ((intervalsArray[i].hour >= hourStart && intervalsArray[i].hour < hourEnd && hourEnd > hourStart) || (intervalsArray[i].hour >= hourStart && hourEnd < hourStart)) {
         startInterval = true;
-        if (qty > 2) {
-          if (qty == 3) {
-            qtyFour = 1;
-          } else {
-            qtyFour = qty / 4;
-            qtyTwo = qty % 4;
-          }
-        } else {
-          qtyTwo = 1;
-        }
-        if (store.daysSchedule[pos].tableOfTwoQty) {
-          storeTableOfTwo = Number(store.daysSchedule[pos].tableOfTwoQty);
-        } else {
-          storeTableOfTwo = Number(store.tableOfTwoQty);
-        }
-        if (store.daysSchedule[pos].tableOfFourQty) {
-          storeTableOfFour = Number(store.daysSchedule[pos].tableOfFourQty);
-        } else {
-          storeTableOfFour = Number(store.tableOfFourQty);
-        }
         if (intervalsArray[i].dateBooks && intervalsArray[i].dateBooks.length > 0) {
-          if (!this.checkDatesOfDateBooks(storeTableOfTwo, storeTableOfFour, intervalsArray[i].dateBooks, dateToCheck, qtyTwo, qtyFour)) {
+          if (!this.checkDatesOfDateBooks(storeBookingGuestQty, intervalsArray[i].dateBooks, dateToCheck, qty)) {
             return false;
           }
         } else {
           intervalsArray[i].dateBooks = [];
-          if (storeTableOfTwo - qtyTwo >= 0 && storeTableOfFour - qtyFour >= 0) {
-            intervalsArray[i].dateBooks.push({ date: dateToCheck, qtyTwo: storeTableOfTwo - qtyTwo, qtyFour: storeTableOfFour - qtyFour })
+          if (storeBookingGuestQty - qty >= 0) {
+            intervalsArray[i].dateBooks.push({ date: dateToCheck, qty: storeBookingGuestQty - qty })
           } else {
             return false;
           }
@@ -777,24 +871,10 @@ export class StoreProvider {
   }
 
   getCancelIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty) {
-    let qtyTwo;
-    let qtyFour;
-    qtyTwo = 0;
-    qtyFour = 0;
-    if (qty > 2) {
-      if (qty == 3) {
-        qtyFour = 1;
-      } else {
-        qtyFour = qty / 4;
-        qtyTwo = qty % 4;
-      }
-    } else {
-      qtyTwo = 1;
-    }
     for (let int of intervalsArray) {
       if (int.hour >= hourStart && int.hour < hourEnd) {
         if (int.dateBooks && int.dateBooks.length > 0) {
-          this.addToDateBooks(int.dateBooks, dateToCheck, store, qtyTwo, qtyFour);
+          this.addToDateBooks(int.dateBooks, dateToCheck, store, qty);
         } else {
           int.dateBooks = [];
         }
@@ -805,23 +885,6 @@ export class StoreProvider {
     return intervalsArray;
   }
 
-  getAvailableIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty) {
-    if (Number(store.bookingQty) - qty >= 0) {
-      for (let int of intervalsArray) {
-        if (int.hour >= hourStart && int.hour < hourEnd) {
-          if (int.dateBook && int.dateBooks.length > 0) {
-            if (!this.checkIfItFits(int.dateBook, dateToCheck, qty, store)) {
-              return false;
-            }
-          }
-        } else if (int.hour >= hourEnd) {
-          return true;
-        }
-      }
-    }
-    return true;
-  }
-
   beforeNow(dateToCheck: String, hourStart: String) {
     const now = moment();
     const currentDay = now.format('YYYY-MM-DD');
@@ -829,72 +892,82 @@ export class StoreProvider {
     return currentDay === dateToCheck && currentTime > hourStart ? true : false;
   }
 
-  checkIfItFits(date, dateToCheck, qty, store) {
-    let storeTableOfTwo;
-    let storeTableOfFour;
-    let dayPos = moment(dateToCheck).day() - 1;
-    let qtyTwo = 0;
-    let qtyFour = 0;
-    if (qty > 2) {
-      if (qty == 3) {
-        qtyFour = 1;
-      } else {
-        qtyFour = qty / 4;
-        qtyTwo = qty % 4;
-      }
+  checkIfItFits(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty, pos, amountOfIntervals) {
+    let timesLooped = 0;
+    let length = intervalsArray.length;
+    let storeBookingGuestQty;
+    let momentChecking;
+    let momentCheckingNextInInterval;
+    let momentCheckingNextInSequence;
+    if (store.daysSchedule[pos].bookingGuestQty) {
+      storeBookingGuestQty = Number(store.daysSchedule[pos].bookingGuestQty);
     } else {
-      qtyTwo = 1;
+      storeBookingGuestQty = Number(store.bookingGuestQty);
     }
+    for (let i = 0; i < length; i++) {
+      momentChecking = moment(dateToCheck + " " + intervalsArray[i].hour);
+      if (momentChecking >= hourStart || timesLooped > 0) {
+        if (intervalsArray[i + 1]) {
+          momentCheckingNextInSequence = moment(dateToCheck + " " + intervalsArray[i].hour).add(15, 'minutes');
+          momentCheckingNextInInterval = moment(dateToCheck + " " + intervalsArray[i + 1].hour);
+          if (momentCheckingNextInInterval < momentChecking) {
+            momentCheckingNextInInterval.add(1, 'days');
+          }
+          momentCheckingNextInInterval = momentCheckingNextInInterval.format('YYYY-MM-DD HH:mm');
+          momentCheckingNextInSequence = momentCheckingNextInSequence.format('YYYY-MM-DD HH:mm');
+          if (momentCheckingNextInInterval == momentCheckingNextInSequence) {
+            if (!this.checkDatesOfDateBooksNoAdd(storeBookingGuestQty, intervalsArray[i].dateBooks, dateToCheck, qty)) {
+              return false;
+            }
+          } else {
+            return false;
+          }
+          timesLooped++;
+          if (timesLooped > 0 && timesLooped >= amountOfIntervals) {
+            return true;
+          }
+        } else if (timesLooped > 0 && timesLooped < amountOfIntervals) {
+          return false;
+        }
+      }
+    }
+    //if the algorithm found the time once and the loop ended without toruble, it returns the arrray
+    return timesLooped >= amountOfIntervals;
+  }
+
+  addToDateBooks(date, dateToCheck, store, qty) {
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
-        if (store.daysSchedule[dayPos].tableOfTwoQty) {
-          storeTableOfTwo = Number(store.daysSchedule[dayPos].tableOfTwoQty);
-        } else {
-          storeTableOfTwo = Number(store.tableOfTwoQty);
-        }
-        if (store.daysSchedule[dayPos].tableOfFourQty) {
-          storeTableOfFour = Number(store.daysSchedule[dayPos].tableOfFourQty);
-        } else {
-          storeTableOfFour = Number(store.tableOfFourQty);
-        }
-        return storeTableOfTwo - qtyTwo >= 0 && storeTableOfFour - qtyFour >= 0;
-      } else if (date[i].date > dateToCheck) {
+        date[i].qty = date[i].qty + Number(qty);
         return true;
       }
     }
+    date.push({ date: dateToCheck, qty: Number(store.daysSchedule[moment(dateToCheck).day()].bookingGuestQty) })
     return true;
   }
 
-
-  addToDateBooks(date, dateToCheck, store, qtyTwo, qtyFour) {
-    let i = (moment(dateToCheck).day() - 1);
+  checkDatesOfDateBooks(storeBookingGuestQty, date, dateToCheck, qty) {
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
-        date[i].qtyTwo = date[i].qtyTwo + qtyTwo;
-        date[i].qtyFour = date[i].qtyFour + qtyFour;
-        return true;
+        date[i].qty = date[i].qty - qty;
+        return date[i].qty >= 0;
       } else if (date[i].date > dateToCheck) {
-        date.splice(i, 0, { date: dateToCheck, qtyTwo: Number(store.daysSchedule[i].tableOfTwoQty) - qtyTwo, qtyFour: Number(store.daysSchedule[i].tableOfFourQty) - qtyFour })
+        date.splice(i, 0, { date: dateToCheck, qty: Number(storeBookingGuestQty) - qty })
         return true;
       }
     }
-    date.push({ date: dateToCheck, qtyTwo: Number(store.daysSchedule[i].tableOfTwoQty) - qtyTwo, qtyFour: Number(store.daysSchedule[i].tableOfFourQty) - qtyFour })
+    date.push({ date: dateToCheck, qty: Number(storeBookingGuestQty) - qty })
     return true;
   }
 
-  checkDatesOfDateBooks(storeTableOfTwo, storeTableOfFour, date, dateToCheck, qtyTwo, qtyFour) {
-    let i = (moment(dateToCheck).day() - 1);
+  checkDatesOfDateBooksNoAdd(storeBookingGuestQty, date, dateToCheck, qty) {
     for (let i = 0; i < date.length; i++) {
       if (date[i].date == dateToCheck) {
-        date[i].qtyTwo = date[i].qtyTwo - qtyTwo;
-        date[i].qtyFour = date[i].qtyFour - qtyFour;
-        return date[i].qtyTwo >= 0 && date[i].qtyFour >= 0;
+        return (date[i].qty - qty) >= 0;
       } else if (date[i].date > dateToCheck) {
-        date.splice(i, 0, { date: dateToCheck, qtyTwo: Number(storeTableOfTwo) - qtyTwo, qtyFour: Number(storeTableOfFour) - qtyFour })
         return true;
       }
     }
-    date.push({ date: dateToCheck, qtyTwo: Number(storeTableOfTwo) - qtyTwo, qtyFour: Number(storeTableOfFour) - qtyFour })
     return true;
   }
 
@@ -910,7 +983,7 @@ export class StoreProvider {
     let closedDaysArray = new Array<Number>();
     if (store.daysSchedule && store.daysSchedule != "") {
       for (let i = 0; i < store.daysSchedule.length; i++) {
-        this.evaluateAndPush(store.daysSchedule[i], closedDaysArray, i);
+        this.evaluateAndPush(store.daysSchedule[this.commonCodeProvider.getTomorrow(i)], closedDaysArray, i);
       }
     }
     return closedDaysArray;
@@ -1060,17 +1133,18 @@ export class StoreProvider {
     return _daysConfig;
   }
 
-  checkIfIntrvalsContinueToNextDayAndConcatArray(intervalsToday, intervalsTomorrow) {
+  checkIfIntrvalsContinueToNextDayAndConcatArray(intervalsToday, intervalsTomorrow, amountOfIntervals, today) {
     let todayLength = intervalsToday.length;
     let lastToday = intervalsToday[todayLength - 1].hour;
     if (intervalsTomorrow && intervalsTomorrow.length > 0) {
       let firstTomorrow = intervalsTomorrow[0].hour;
-      if (lastToday >= '23:45' && firstTomorrow == "OO:00") {
-        return this.commonCodeProvider.concatArray(intervalsToday, intervalsTomorrow);
+      if (lastToday >= TWENTY_THREE_FORTY_FIVE && firstTomorrow == ZERO_HOURS) {
+        return this.commonCodeProvider.concatIntervalArray(intervalsToday, intervalsTomorrow, amountOfIntervals, today);
       }
     }
     return intervalsToday;
   }
+
   updateTakeAwayStatus(takeAwayOpeningId: string, status: Enums.orderStatus) {
     this.afs.collection<Order>('orders').ref.where('tableOpeningId', '==', takeAwayOpeningId).get().then(ordersSnapshot => {
       for (const orderSnapshot of ordersSnapshot.docs) {

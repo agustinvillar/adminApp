@@ -1,57 +1,88 @@
 
 export enum promotionStatus {
-    porAprobar = 'porAprobar',
-    Aceptada = 'Aceptado',
-    Rechazada = 'Rechazada'
+  porAprobar = 'porAprobar',
+  Aceptada = 'Aceptado',
+  Rechazada = 'Rechazada'
 }
-  
+
 export enum orderType {
-    TakeAway = "TakeAway",
-    Reserva = "Reserva",
-    Mesa = "Mesas"
+  TakeAway = "TakeAway",
+  Reserva = "Reserva",
+  Mesa = "Mesas"
 }
 
 export enum bookingStatus {
-    Aceptada = 'aceptada', 
-    Cancelada = 'cancelada', 
-    Caducada = 'caducada', 
-    Eliminada = 'eliminada',
-    EliminadaAdm = 'eliminadaR'
+  Aceptada = 'aceptada',
+  Cancelada = 'cancelada',
+  Caducada = 'caducada',
+  Eliminada = 'eliminada',
+  EliminadaAdm = 'eliminadaR',
+  asistida = 'asistida'
 }
 
 export enum orderStatus {
-    Pendiente = 'pendiente', 
-    Preparando = 'preparando', 
-    Servido = 'servido', 
-    Cancelado = 'cancelado', 
-    Aceptado = 'aceptado', 
-    Pronto = 'pronto'
+  Pendiente = 'pendiente',
+  Preparando = 'preparando',
+  Servido = 'servido',
+  Cancelado = 'cancelado',
+  Aceptado = 'aceptado',
+  Pronto = 'pronto'
 }
 
-export enum userType { 
-    cahseer = 'Cajero',
-    waiter = 'Mozo',
-    admin = 'admin'
+export enum userType {
+  cahseer = 'Cajero',
+  waiter = 'Mozo',
+  admin = 'admin'
 }
 
 export enum cancelSource {
-    customer = 'cliente', 
-    restaurant = 'restaurante', 
-    system = 'sistema', 
-    pending = 'pendiente'
+  customer = 'cliente',
+  restaurant = 'restaurante',
+  system = 'sistema',
+  pending = 'pendiente'
 }
 
-export enum integrSoftware{
-    softRestaurant = 'SoftRestaurant',
-    delisoft = 'Delisoft',
-    icg = 'ICG',
-    none = ""
+export enum integrSoftware {
+  softRestaurant = 'SoftRestaurant',
+  delisoft = 'Delisoft',
+  icg = 'ICG',
+  none = ""
 }
 
-export enum typeOfRestaurant{
-    all = 'all',
-    onlyTa = 'onlyTa',
-    allButTa = 'allButTa',
-    allButBook = 'allButBook',
-    onlyTo = 'onlyTo',
+export enum typeOfRestaurant {
+  all = 'all',
+  onlyTa = 'onlyTa',
+  allButTa = 'allButTa',
+  allButBook = 'allButBook',
+  onlyTo = 'onlyTo',
+}
+
+export enum extraTab{
+  Table = 'Mesa',
+  TakeAway = 'TakeAway'
+}
+
+export enum PaymentOrderType {
+  TAKE_AWAY = 0,
+  TABLE_OPENING = 1,
+  DEUDA = 2,
+  BOOKING = 3
+}
+
+export enum PaymentType {
+  TAKE_AWAY = 'takeAway',
+  TABLE_OPENING = 'tableOpening',
+}
+
+export enum PaymentMethod {
+  TARJETA = 'TARJETA', 
+  EFECTIVO = 'EFECTIVO' 
+}
+
+export enum SoftwareIntegration {
+  NINGUNO = 'Ninguno',
+  SOFT_RESTAURANT = 'Soft Restaurant',
+  DELISOFT = 'Delisoft',
+  ICG = 'ICG',
+  OTRO = 'Otro',
 }

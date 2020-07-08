@@ -18,9 +18,10 @@ import * as Enums from '../../app/enums';
 export class BookingPage {
   bookings: Array<Bookings>;
   filteredBookings: Array<Bookings>;
-  bookingStateTab: 'Confirmadas' | 'Canceladas';
+  bookingStateTab: 'Confirmadas' | 'Canceladas' | 'Asistidas';
   badgeConf: number = 0;
   badgeCanc: number = 0;
+  badgeAsist: number = 0;
   tableCollectionFamily: Array<TableOpeningFamily>;
   pinMenu:boolean;
   allBadges: any;
@@ -41,10 +42,11 @@ export class BookingPage {
     this.bookings = this.bookingProvider.getAllBooks();    
     this.bookingStateTab = 'Confirmadas';
     this.filterBookings();
-    
+
     let noti = this.notificationBadgesProvider.getNotificationBadges();
     this.badgeConf = noti.bookConf;
     this.badgeCanc = noti.bookCanc;
+    this.badgeAsist = noti.bookAsist;
   }
   
   ngOnInit() {
@@ -54,6 +56,9 @@ export class BookingPage {
     this.events.subscribe("bookCancUpdate", res => {
       this.badgeCanc = res;
     });
+    this.events.subscribe("bookAsistUpdate", res =>{
+      this.badgeAsist = res;
+    })
     this.bookingProvider.bookingsSubject.subscribe(books=>{
       this.bookings = books;
       this.filterBookings();
@@ -80,15 +85,22 @@ export class BookingPage {
           }
         }
         let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking, percent: user.bookingShowUpPercent});
+        modal.onDidDismiss(data => {
+          this.filterBookings();
+        });
         modal.present().then(() => {
           this.loading.dismiss();
         });
       });
     }
+
   }
 
   viewManualBooking(booking){
     let modal2 = this.modalCtrl.create(ModalmanualbookingPage, {booking: booking}, {cssClass: 'custom-modal', enableBackdropDismiss: true});
+    modal2.onDidDismiss(data => {
+      this.filterBookings();
+    });
     modal2.present();
   }
 
@@ -102,7 +114,14 @@ export class BookingPage {
           {
             text: 'Borrar Reserva',
             role: 'destructive',
-            handler: () => { this.bookingProvider.deleteBooking(booking.id); }
+            handler: () => { 
+              this.loading.present("Cancelando reserva");
+              this.bookingProvider.deleteBooking(booking.id).then(res=>{
+                this.loading.dismiss();
+              },err=>{
+                this.loading.dismiss();
+              })
+            }
           },
           {
             text: 'Cancelar',
@@ -131,10 +150,16 @@ export class BookingPage {
         this.badgeCanc = 0;
         break;
       }
+      case "Asistidas": {
+        this.notificationBadgesProvider.resetBadge('bookAsist');
+        this.badgeAsist = 0;
+        break;
+      }
     }
   }
 
   filterBookings() {
+
     switch (this.bookingStateTab) {
       case 'Confirmadas': {
         this.filteredBookings = this.bookings.filter(booking => {
@@ -144,12 +169,14 @@ export class BookingPage {
           if (a.bookingDate > b.bookingDate) { return 1 };
           return 0;
         });
+        this.getUsernames();
         break;
       }
       case 'Canceladas': {
         const canceledStates: Array<string> = [
           Enums.bookingStatus.Cancelada, 
-          Enums.bookingStatus.Caducada
+          Enums.bookingStatus.Caducada,
+          Enums.bookingStatus.Eliminada
         ];
         this.filteredBookings = this.bookings.filter(booking => {
           return (canceledStates.find(x => x === booking.bookingState));
@@ -158,9 +185,37 @@ export class BookingPage {
           if (a.updatedAt > b.updatedAt) { return 1 };
           return 0;
         });
+        this.getUsernames();
+        break;
+      }
+      case 'Asistidas': {
+        this.filteredBookings = this.bookings.filter(booking =>{
+          return (booking.bookingState === Enums.bookingStatus.asistida);
+        }).sort(function (a,b){
+          if(a.bookingDate < b.bookingDate) {return -1};
+          if(a.bookingDate > b.bookingDate) {return 1};
+          return 0;
+        });
+        this.getUsernames();
         break;
       }
     }
+  }
+
+  private getUsernames() {
+    this.filteredBookings.forEach(b => {
+      if (!b.userName || b.userName == "") {
+        this.userProvider.getCustomer(b.userId).take(1).subscribe(cus => {
+          b.userName = cus.name;
+        });
+      }
+    });
+  }
+
+  getUsername(booking: Bookings){
+    this.userProvider.getCustomer(booking.userId).take(1).subscribe(cus => {
+      booking.userName = cus.name;
+    });
   }
 
 }

@@ -5,6 +5,7 @@ export class NotificationBadges {
     tableActivity?:number;
     bookConf?:number;
     bookCanc?:number;
+    bookAsist?:number;
   
     constructor() {
     }

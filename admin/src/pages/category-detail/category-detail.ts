@@ -15,6 +15,8 @@ import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { Subscription } from 'rxjs';
 import { ItemPopOverPage } from '../item-pop-over/item-pop-over';
+import { LogProvider } from '../../providers/log/log';
+import moment from 'moment';
 
 @Component({
   selector: 'page-category-detail',
@@ -43,7 +45,7 @@ export class CategoryDetailPage {
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
     public itemProvider: ItemProvider,
     public storeProvider: StoreProvider, public events: Events,
-    public userProvider: UserProvider, public popoverCtrl: PopoverController) {
+    public userProvider: UserProvider, public popoverCtrl: PopoverController, public logProvider:LogProvider) {
       this.events.subscribe('badges', (allbadges)=>{
         this.allBadges = allbadges;
       });
@@ -55,7 +57,9 @@ export class CategoryDetailPage {
     if (navParams.get('category')) {
       this.isEditing = true;
       this.categoryStore = navParams.get('category');
-      itemProvider.findByCategory(this.categoryStore.categoryId, this.store.id).subscribe(items => {
+      let catId;
+      this.categoryStore.id?catId = this.categoryStore.id:catId = this.categoryStore.categoryId;
+      itemProvider.findByCategory(catId, this.store.id).subscribe(items => {
         this.items = items;
       });
       if (this.categoryStore && !this.categoryStore.promotions) {
@@ -69,12 +73,12 @@ export class CategoryDetailPage {
     this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res =>{
       let categories = storeProvider.getCategories();
       let exists = categories.filter(cat =>{
-        return cat.categoryId == this.categoryStore.categoryId;
+        return cat.id == this.categoryStore.id;
       })
       if(exists.length==0){
         Swal({
-          title: 'La categoria fue eliminada',
-          text: 'Otro usuario ha borrado la categoria',
+          title: 'Categoría eliminada',
+          text: 'Otro usuario ha borrado la categoría.',
           type: 'info',
           showConfirmButton: true,
           onClose: () => {
@@ -83,9 +87,10 @@ export class CategoryDetailPage {
         })
       }
     });
- 
-    // set current editing category
-   
+  }
+
+  loadImages(){
+    
   }
 
   // handle form submit
@@ -108,8 +113,16 @@ export class CategoryDetailPage {
       return;
     }
     this.storeProvider.setCurrent(this.store);
-    this.storeProvider.updateCategoryStore(this.store.id, this.categoryStore).then(() => {
+    this.storeProvider.updateCategoryStore(this.categoryStore).then(() => {
       this.nav.push(CategoriesPage);
+    });
+    this.logProvider.addError({
+      newStore:this.store,
+      storeId:this.store.id,
+      userMail:this.userProvider.getCurrentUser().email,
+      timeStamp:new Date(),
+      page:'category-detail',
+      time:moment().format('YYYY-MM-DD HH:mm'),
     });
   }
 
@@ -150,13 +163,12 @@ export class CategoryDetailPage {
   // show options
   showOptions(item) {
     let actionSheet = this.actionSheetCtrl.create({
-      title: 'Action',
+      title: 'Acción',
       buttons: [
         {
           text: 'Eliminar',
           role: 'destructive',
           handler: () => {
-            // remove item
             this.itemProvider.remove(item.id);
             this.categoryStore.itemCount--;
             if (this.categoryStore.itemCount == 0) {
@@ -198,16 +210,16 @@ export class CategoryDetailPage {
   }
   validate() {
     if (!this.categoryStore.name)
-      throw "Porfavor, ingrese un nombre de categoria";
+      throw "Por favor, ingrese un nombre de categoría";
 
     let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
 
     for (let i = 0; i < this.categoryStore.promotions.length; i++) {
       const promo = this.categoryStore.promotions[i];
       if (promo.name.trim().length == 0)
-        throw `Nombre de promoción no es correcta ${promo.name}`;
+        throw `Nombre de promoción no es correcta: ${promo.name}`;
       if (!regexNumber.test(promo.discount + ''))
-        throw `Promoción tiene descuento incorrecto`;
+        throw `Promoción tiene un descuento no valido.`;
 
       //Pass all validations
       promo.name = promo.name.trim();

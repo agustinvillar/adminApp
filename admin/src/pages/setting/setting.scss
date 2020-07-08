@@ -7,10 +7,24 @@ page-setting {
   .list-form .item.ng-invalid {
     border: none;
   }
-  .item-input ion-label{
-    pointer-events:all!important;
-   }
-   .ionSelectMultiple{
-     width:250px;
-   }
+
+  .item-input ion-label {
+    pointer-events: all !important;
+  }
+
+  .blackText {
+    color: rgb(0, 0, 0);
+  }
+
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    margin: 0;
+  }
+}
+
+.blackText {
+  color: rgb(0, 0, 0);
 }

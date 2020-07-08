@@ -6,6 +6,11 @@ import firebase from 'firebase';
 import { GeneralProvider } from '../API/general/general';
 import { DaySchedule } from '../../models/daySchedule';
 import { Events } from 'ionic-angular';
+import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR } from './../../providers/constants';
+import { SIXTY_MINUTES } from './../../providers/constants';
+import { TableOpening } from '../../models/tableOpening';
+import { Order } from '../../models/order';
+import * as Enums from '../../app/enums';
 /*
   Generated class for the ChatProvider provider.
 
@@ -16,87 +21,14 @@ import { Events } from 'ionic-angular';
 export class CommonCodeProvider {
 
   allBadges: any;
+  sundayArrayPosition = 0
+  saturdayArrayPosition = 6;
+  interval;
+  zeroMoment = this.buildDateFromMoment(moment(), ZERO_HOURS);
+  midnightMoment = this.buildDateFromMoment(moment(), TWENTY_FOUR);
 
   constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events) {
 
-  }
-
-  checkIfTodayIsClosedDayCalendar(store) {
-    let now = moment(moment(), 'YYYY-MM-DD HH:mm');
-    if (store.closedDays && store.closedDays.length != 0) {
-      for (let mom of store.closedDays) {
-        if (now.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")) {
-          return false;
-        }
-      }
-    }
-    return true;
-  }
-
-  storeIsOpen(store, time) {
-    time = moment(time, 'YYYY-MM-DD HH:mm');
-    return this.checkIfDateIsValid(store, time);
-  }
-
-  setAllBadges(allbadges){
-    this.allBadges = allbadges;
-    this.events.publish('badges', this.allBadges)
-  }
-
-  checkIfDateIsWithinStoreTime(day: DaySchedule, date) {
-    let now = moment(date, 'YYYY-MM-DD');
-    let nowFormat = now.format('YYYY-MM-DD');
-    let nowFormatWithHour = now.format('YYYY-MM-DD HH:mm');
-    let storeOpen;
-    let storeCloses;
-    let openFormatted;
-    let closesFormatted;
-    let zeroHourFormatted;
-    let dayOpenStatusText;
-    if (day.firstOpen) {
-      dayOpenStatusText = day.firstOpen + "h a " + day.firstCloses + "h";
-    }
-    if (day.open24Hours) {
-      dayOpenStatusText = '24 Horas'
-      return { text: dayOpenStatusText, status: true };
-    } else if (day.secondShift) {
-      storeOpen = moment(nowFormat + " " + day.secondOpen, 'YYYY-MM-DD HH:mm');
-      storeCloses = moment(nowFormat + " " + day.secondCloses, 'YYYY-MM-DD HH:mm');
-      if (day.firstCloses < day.firstOpen && now > storeOpen) {
-        storeCloses.add(1, 'day');
-      }
-      openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
-      closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
-      dayOpenStatusText = day.firstOpen + "h a " + day.firstCloses + "h y de " + day.secondOpen + "h a " + day.secondCloses + "h";
-      if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
-        return { text: dayOpenStatusText, status: true };
-      }
-    }
-    storeOpen = moment(nowFormat + " " + day.firstOpen, 'YYYY-MM-DD HH:mm');
-    storeCloses = moment(nowFormat + " " + day.firstCloses, 'YYYY-MM-DD HH:mm');
-    zeroHourFormatted = moment(nowFormat + " " + '00:00', 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
-    if (day.firstCloses < day.firstOpen && now > storeOpen) {
-      storeCloses.add(1, 'day');
-    }
-    openFormatted = storeOpen.format('YYYY-MM-DD HH:mm');
-    closesFormatted = storeCloses.format('YYYY-MM-DD HH:mm');
-    if (nowFormatWithHour > openFormatted && nowFormatWithHour < closesFormatted) {
-      return { text: dayOpenStatusText, status: true };
-    } else if (nowFormatWithHour > zeroHourFormatted && nowFormatWithHour < closesFormatted) {
-      return { text: dayOpenStatusText, status: false };
-    }
-    return { text: dayOpenStatusText, status: false };
-  }
-
-  checkIfDateIsValid(store, date) {
-    let i = date.day();
-    if (!store.availability) {
-      return { text: 'Cerrado hoy', status: false };
-    }
-    if (!store.daysSchedule || !store.daysSchedule[i - 1]) {
-      return { text: 'Sin horarios', status: false };
-    }
-    return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i - 1], date);
   }
 
   assignWaiter(pstore: Store, tableNum) {
@@ -122,46 +54,180 @@ export class CommonCodeProvider {
       });
   }
 
+  checkIfTodayIsClosedDayCalendar(store) {
+    let now = moment(moment(), 'YYYY-MM-DD HH:mm');
+    if (store.closedDays && store.closedDays.length != 0) {
+      for (let mom of store.closedDays) {
+        if (now.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  //Moment management
+
+  //moment builders
+
+  buildDate(yearMonthDay, hour) {
+    return moment(yearMonthDay + " " + hour, 'YYYY-MM-DD HH:mm');
+  }
+
+  buildDateFromMoment(yearMonthDay, hour) {
+    return moment(yearMonthDay.format('YYYY-MM-DD') + " " + hour, 'YYYY-MM-DD HH:mm');
+  }
+
+  buildDateFormatted(yearMonthDay, hour) {
+    return moment(yearMonthDay + " " + hour, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
+  }
+
+  buildDateFormattedFromMoment(yearMonthDay, hour) {
+    return moment(yearMonthDay.format('YYYY-MM-DD') + " " + hour, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
+  }
+
+  //moment formatters 
+
+  formatDateYYYYMMDD(date) {
+    return moment(date).format('YYYY-MM-DD HH:mm');
+  }
+
+  formatDateYYYYMMDDHHmm(date) {
+    return moment(date).format('YYYY-MM-DD HH:mm');
+  }
+
+  formatDateHmm(date) {
+    return moment(date).format('HH:mm');
+  }
+
+  addDayIfNeccesary(date1, date2) {
+    if (date2 < date1) {
+      return date2.add(1, 'days');
+    }
+    return date2;
+  }
+
+  buildTimeText(open, closes, secondOpen, secondCloses) {
+    let text = '24 Horas';
+    if (open && open != this.zeroMoment && closes && closes != this.midnightMoment) {
+      this.formatDateHmm(open) + "h a "
+
+      if (closes.day() != open.day()) {
+        text += this.formatDateHmm(closes) + "del " + closes.date();
+      } else {
+        text += this.formatDateHmm(closes);
+      }
+      if (secondOpen) {
+        text += " y de " + this.formatDateHmm(secondOpen) + "h a "
+        if (secondCloses.day() != secondOpen.day()) {
+          text += this.formatDateHmm(secondCloses) + "del " + secondCloses.date();
+        } else {
+          text += this.formatDateHmm(secondCloses);
+        }
+      }
+    }
+    return text;
+  }
+
+  checkShift(store, now) {
+    let daySchedule = store.daysSchedule[now.day()];
+    let open = this.buildDateFromMoment(now, daySchedule.open);
+    let closes = this.addDayIfNeccesary(open, this.buildDateFromMoment(now, daySchedule.closes));
+    let secondOpen;
+    let secondCloses;
+    if (daySchedule.open) {
+      if (daySchedule.open24Hours) {
+        return { open: this.zeroMoment, closes: this.midnightMoment, secondOpen: null, secondCloses: null, currentOpen: moment().subtract(12, 'hours'), currentCloses: moment().add(12, 'hours') }
+      }
+      open = this.buildDateFromMoment(now, daySchedule.firstOpen);
+      closes = this.buildDateFromMoment(now, daySchedule.firstCloses);
+      if (daySchedule.secondShift) {
+        secondOpen = this.buildDateFromMoment(now, daySchedule.secondOpen);
+        secondCloses = this.addDayIfNeccesary(secondOpen, this.buildDateFromMoment(now, daySchedule.secondCloses));
+        if (now < secondCloses && secondOpen < now) {
+          return { open: open, closes: closes, secondOpen: secondOpen, secondCloses: secondCloses, currentOpen: secondOpen, currentCloses: secondCloses }
+        }
+        if (now < closes && now > open) {
+          return { open: open, closes: closes, secondOpen: secondOpen, secondCloses: secondCloses, currentOpen: open, currentCloses: closes }
+        } else {
+          return { open: open, closes: closes, secondOpen: secondOpen, secondCloses: secondCloses, currentOpen: null, currentCloses: null }
+        }
+      }
+      if (now < closes && open > now) {
+        return { open: open, closes: closes, secondOpen: null, secondCloses: null, currentOpen: open, currentCloses: closes }
+      } else {
+        return { open: open, closes: closes, secondOpen: null, secondCloses: null, currentOpen: null, currentCloses: null }
+      }
+    } else {
+      return { open: null, closes: null, secondOpen: null, secondCloses: null, currentOpen: null, currentCloses: null }
+    }
+  }
+
+  getCurrentShift(store) {
+    let result = this.checkShift(store, moment());
+    let currentOpen = result.currentOpen;
+    let currentCloses = result.currentCloses;
+    let currentlyCloses = false;
+    if (currentOpen == null) {
+      currentOpen = moment().subtract(12, 'hours');
+      currentCloses = moment().add(12, 'hours')
+      currentlyCloses = true;
+    }
+    return { open: currentOpen, closes: currentCloses, currentlyCloses: currentlyCloses };
+  }
+
+  checkIfDateIsWithinStoreTime(store, date) {
+    let result = this.checkShift(store, date);
+    let text = this.buildTimeText(result.open, result.closes, result.secondOpen, result.secondCloses);
+    return { text: text, status: result.currentOpen != null };
+  }
+
+  checkIfDateIsValid(store, date) {
+    let i = moment(date).day();
+    if (!store.availability) {
+      return { text: 'Cerrado hoy', status: false };
+    }
+    if (!store.daysSchedule || !store.daysSchedule[i]) {
+      return { text: 'Sin horarios', status: false };
+    }
+    return this.checkIfDateIsWithinStoreTime(store, date);
+  }
+
   concatArray(array1, array2) {
     for (let item of array2) {
-      array1.push(item);
+      array1.push(JSON.parse(JSON.stringify(item)));
     }
     return array1;
   }
 
-  getDaysArrayPos(day) {
-    let i;
-    switch (day) {
-      case "Lunes": {
-        i = 0;
-        break;
-      }
-      case "Martes": {
-        i = 1;
-        break;
-      }
-      case "Miercoles": {
-        i = 2;
-        break;
-      }
-      case "Jueves": {
-        i = 3;
-        break;
-      }
-      case "Viernes": {
-        i = 4;
-        break;
-      }
-      case "Sabado": {
-        i = 5;
-        break;
-      }
-      case "Domingo": {
-        i = 6;
-        break;
-      }
+  concatIntervalArray(array1, array2, amountOfIntervals, today) {
+    let i = 0;
+    while (i < array2.length && i <= amountOfIntervals &&
+      (i == 0 || (moment(today + " " + array2[i].hour, 'YYYY-MM-DD HH:mm').diff(moment(today + " " + array2[i - 1].hour, 'YYYY-MM-DD HH:mm'), 'minutes')) == INTERVAL_MINUTES)) {
+      array1.push(array2[i]);
+      i++;
     }
-    return i;
+    return array1;
+  }
+
+  cloneArray(array1) {
+    let array2 = [];
+    array1.forEach(i => {
+      array2.push(JSON.parse(JSON.stringify(i)));
+    })
+    return array2;
+  }
+
+  cloneObject(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  checkIfIneedToAddOneDay(open, closes) {
+    return open > closes;
+  }
+
+  capitalize(string) {
+    return string.charAt(0).toUpperCase() + string.slice(1);
   }
 
   deepCopy(obj) {
@@ -196,36 +262,99 @@ export class CommonCodeProvider {
     throw new Error("Tipo no soportado; no se puede realizar la copia.");
   }
 
-  validateBookingHours(restaurant:Store) {
+  getTomorrow(num) {
+    if (num == this.saturdayArrayPosition) {
+      return this.sundayArrayPosition;
+    }
+    return num + 1;
+  }
+
+  getYesterday(num) {
+    if (num == this.sundayArrayPosition) {
+      return this.saturdayArrayPosition;
+    }
+    return num - 1;
+  }
+
+  setTimeOut(callback, delay) {
+    var dateNow = Date.now,
+      requestAnimation = window.requestAnimationFrame,
+      start = dateNow(),
+      stop,
+      timeoutFunc = function() {
+        dateNow() - start < delay ? stop || requestAnimation(timeoutFunc) : callback()
+      };
+    requestAnimation(timeoutFunc);
+    return {
+      clear: function() { stop = 1 }
+    }
+  }
+
+  setInterval(callback, delay) {
+    var dateNow = Date.now,
+      requestAnimation = window.requestAnimationFrame,
+      start = dateNow(),
+      stop,
+      intervalFunc = function() {
+        dateNow() - start < delay || (start += delay, callback());
+        stop || requestAnimation(intervalFunc)
+      }
+    requestAnimation(intervalFunc);
+    return {
+      clear: function() { stop = 1 }
+    }
+  }
+
+  storeIsOpen(store, time) {
+    time = moment(time, 'YYYY-MM-DD HH:mm');
+    return this.checkIfDateIsValid(store, time);
+  }
+
+  setAllBadges(allbadges) {
+    this.allBadges = allbadges;
+    this.events.publish('badges', this.allBadges)
+  }
+
+  validateBookingHours(restaurant: Store) {
     let day;
-    let bookTwo = restaurant.tableOfTwoQty && restaurant.tableOfTwoQty!=0;
-    let bookFour = restaurant.tableOfFourQty && restaurant.tableOfFourQty!=0;
+    let tomorrowPos;
+    let tomorrow;
+    let tomorrowBookMin;
+    let bookQty = restaurant.bookingGuestQty && restaurant.bookingGuestQty != 0;
     for (let i = 0; i < restaurant.daysSchedule.length; i++) {
       day = restaurant.daysSchedule[i];
+      tomorrow = restaurant.daysSchedule[this.getTomorrow(i)];
+
+      if (tomorrow.bookingMinTime) {
+        tomorrowBookMin = tomorrow.bookingMinTime;
+      } else {
+        if (tomorrow.open && tomorrow.open24Hours) {
+          tomorrowBookMin = '00:00';
+        }
+      }
       if (day.open && !day.disableBookings) {
         if (day.bookingMinTime || day.bookingMaxTime) {
           if (!day.bookingMinTime || !day.bookingMaxTime) {
             throw 'Debe completar todos los campos o dejarlos vacíos.';
           }
-          if(!bookTwo && !day.tableOfTwoQty && !bookFour && !day.tableOfFourQty){
-            throw 'Si deja los cupos de mesas genericos vacíos, debe especificarlos para el día '+day.name;
+          if (!bookQty && !day.bookingGuestQty) {
+            throw 'Si deja la cantidad genérica de cubiertos vacía, debe especificarla para el día ' + day.name;
           }
           let now = moment().format('YYYY-MM-DD');
           let valueMin = moment(now + ' ' + day.bookingMinTime, 'YYYY-MM-DD HH:mm');
           let valueMax = moment(now + ' ' + day.bookingMaxTime, 'YYYY-MM-DD HH:mm');
           let firstOpen = moment(now + ' ' + day.firstOpen, 'YYYY-MM-DD HH:mm');
           let firstCloses = moment(now + ' ' + day.firstCloses, 'YYYY-MM-DD HH:mm');
-
-          if (firstCloses < firstOpen) {
+          if (this.checkIfIneedToAddOneDay(day.firstOpen, day.firstCloses)) {
             firstCloses.add(1, 'days');
           }
-          if (valueMin > valueMax) {
+          if (this.checkIfIneedToAddOneDay(day.bookingMinTime, day.bookingMaxTime)) {
             valueMax.add(1, 'days');
           }
           if (!day.open24Hours && day.secondShift) {
             let secondOpen = moment(now + ' ' + day.secondOpen, 'YYYY-MM-DD HH:mm');
             let secondCloses = moment(now + ' ' + day.secondCloses, 'YYYY-MM-DD HH:mm');
-            if (secondCloses < secondOpen) {
+            if (this.checkIfIneedToAddOneDay(day.secondOpen, day.secondCloses)) {
               secondCloses.add(1, 'days');
             }
             if ((valueMin < firstOpen && valueMin < secondOpen) || (valueMax > secondCloses && valueMax > firstCloses)) {
@@ -242,8 +371,12 @@ export class CommonCodeProvider {
           if (!restaurant.stay) {
             throw 'Debe marcar una estadía promedio en mesa antes de poder definir horarios';
           }
-          if (Math.abs(moment(day.bookingMinTime, 'HH:mm').diff(moment(day.bookingMaxTime, 'HH:mm'), 'minutes')) < restaurant.stay) {
+          let diff = valueMin.diff(valueMax, 'minutes');
+          if (valueMax.diff(valueMin, 'minutes') < restaurant.stay) {
             throw 'La diferencia entre los horarios para el ' + day.name + ' tiene que ser mayor a la estadía promedio en mesa';
+          }
+          if (day.bookingMinTime > day.bookingMaxTime && (tomorrowBookMin && day.bookingMaxTime >= tomorrowBookMin)) {
+            throw 'El horario máximo de reserva para el ' + day.name + ' ' + day.bookingMaxTime + ' se superpone con el horario mínimo de reservas del ' + tomorrow.name + ' ' + tomorrowBookMin;
           }
         }
       }
@@ -286,7 +419,7 @@ export class CommonCodeProvider {
             if (!day.secondCloses) {
               throw 'El segundo horario de cierre del ' + day.name + ' no es válido';
             }
-            if(day.firstCloses > day.secondOpen){
+            if (day.firstCloses > day.secondOpen) {
               throw 'Su segundo horario del ' + day.name + ' corresponde al dia siguiente, por favor carguelo en el siguiente día';
             }
             if (day.secondCloses == day.secondOpen) {
@@ -294,8 +427,7 @@ export class CommonCodeProvider {
             }
             let secondOpen = moment(now + ' ' + day.secondOpen, 'YYYY-MM-DD HH:mm');
             let secondCloses = moment(now + ' ' + day.secondCloses, 'YYYY-MM-DD HH:mm');
-
-            if (secondOpen > secondCloses) {
+            if (this.checkIfIneedToAddOneDay(day.secondOpen, day.secondCloses)) {
               secondCloses.add(1, 'day');
             }
             if (secondOpen < firstCloses) {
@@ -303,16 +435,12 @@ export class CommonCodeProvider {
             }
           }
         }
-        if (i == 0) {
-          pos = 6;
-        } else {
-          pos = i - 1;
-        }
+        pos = this.getYesterday(i);
         if (day.open24Hours) {
           firstOpen = moment(now + ' ' + "00:00", 'YYYY-MM-DD HH:mm');
         }
         yesterday = restaurant.daysSchedule[pos];
-        if (yesterday.firstCloses) {
+        if (!yesterday.open24Hours && yesterday.open && yesterday.firstCloses) {
           let prevDayFirstCloses;
           if (yesterday.firstCloses < yesterday.firstOpen) {
             prevDayFirstCloses = moment(now + ' ' + yesterday.firstCloses, 'YYYY-MM-DD HH:mm');
@@ -326,10 +454,10 @@ export class CommonCodeProvider {
             } else {
               prevDaySecondCloses = moment(now + ' ' + yesterday.secondCloses, 'YYYY-MM-DD HH:mm').subtract(1, 'day');
             }
-            if (firstOpen < prevDaySecondCloses) {
+            if (firstOpen <= prevDaySecondCloses) {
               throw 'El horario de apertura (' + firstOpen.format("HH:mm") + ') del ' + day.name + ' no debe ser menor ni igual al horario de cierre (' + prevDaySecondCloses.format("HH:mm") + ') del ' + yesterday.name;
             }
-          } else if (firstOpen < prevDayFirstCloses) {
+          } else if (firstOpen <= prevDayFirstCloses) {
             throw 'El horario de apertura (' + firstOpen.format("HH:mm") + ') del ' + day.name + ' no debe ser menor ni igual al horario de cierre (' + prevDayFirstCloses.format("HH:mm") + ') del ' + yesterday.name;
           }
         }
@@ -340,18 +468,20 @@ export class CommonCodeProvider {
     }
   }
 
-  getDayOfWeek(num) {
-    if (num == 0) {
-      return 6;
-    }
-    if (num == 7) {
-      return 0;
-    }
-    return num - 1;
+  orderTaken(order: Order) {
+    return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system);
   }
 
-  capitalize(string) {
-    return string.charAt(0).toUpperCase() + string.slice(1);
+  cancelPendingOrders(to: TableOpening) {
+    for (let order of to.orders) {
+      if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
+        if (order.status == Enums.orderStatus.Preparando) {
+          order.status = Enums.orderStatus.Servido;
+          order.cancelSource = Enums.cancelSource.pending
+        }
+      }
+      order.closed = true;
+    }
   }
 
 }

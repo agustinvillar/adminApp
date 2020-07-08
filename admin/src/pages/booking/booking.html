@@ -19,17 +19,20 @@
 
 <ion-content>
   <div class="bookingMenuSticky">
-    <ion-segment [(ngModel)]="bookingStateTab" (ionChange)="filterBookings($event); resetBadge()">
+    <ion-segment [(ngModel)]="bookingStateTab" (ionChange)="filterBookings($event)" (click)="resetBadge()">
       <ion-segment-button value="Confirmadas">
         Confirmadas <ion-badge danger item-right *ngIf="badgeConf>0">{{ badgeConf }}</ion-badge>
       </ion-segment-button>
       <ion-segment-button value="Canceladas">
         Canceladas <ion-badge danger item-right *ngIf="badgeCanc>0">{{ badgeCanc }}</ion-badge>
       </ion-segment-button>
+      <ion-segment-button value="Asistidas">
+        Asistidas <ion-badge danger item-right *ngIf="badgeCanc>0">{{ badgeCanc }}</ion-badge>
+      </ion-segment-button>
     </ion-segment >
   </div>
   <div padding>
-    <label color="primary">Tiempo de Espera Promedio</label> <button ion-button round outline color="primary" (click)="viewManualBooking(booking)">Crear Reserva Manual</button>
+    <button ion-button round outline color="primary" (click)="viewManualBooking(booking)">Crear reserva manual</button>
     <hr style="background-color: grey">
     <ion-grid>
       <ion-row>
@@ -37,13 +40,22 @@
         (press)="showOptions(booking)">
           <div class="card" *ngIf="booking.bookingState != 'eliminadaR'">
             <div class="padding-xs">
-              <ion-badge color="{{ booking.bookingState }}" style="color: white;">
-                  {{ booking.bookingState }}
-              </ion-badge>
               <ion-badge *ngIf="booking.orders && booking.orders.length > 0" color="orangered" style="color: white; float: right;">
                 {{ booking.orders.length  }}
               </ion-badge>
-              <h4 ion-text color="primary">Mesa Para {{ booking.guestQuantity }}</h4></div>
+
+              <div style="font-size: 1.5em">#{{ booking.bookingNumber }}</div>
+
+              <ion-badge *ngIf="booking.bookingState != 'aceptada' && booking.bookingState != 'eliminadaR'" color="{{ booking.bookingState }}" style="color: white;">
+                {{ booking.bookingState }}
+              </ion-badge>
+              <ion-badge *ngIf="booking.bookingState == 'eliminadaR'" color="{{ booking.bookingState }}" style="color: white;">
+                {{ booking.bookingState }}
+              </ion-badge>
+              <h4 ion-text color="primary">Mesa Para {{ booking.guestQuantity }}</h4>
+              <div style="font-size: 0.8em">Cliente: {{booking.userName}}</div>
+              <div style="font-size: 0.8em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;" *ngIf="booking.bookingObservations && booking.bookingObservations != ''" class="observation">Obs: {{booking.bookingObservations}}</div>
+              </div>
               <div class="light-bg padding-xs">
                 <span class="pull-left">Fecha</span>
                 <strong class="pull-right">{{ booking.bookingDate | date:'d-M-y' }} {{ booking.bookingHour }}</strong>

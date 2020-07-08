@@ -7,7 +7,7 @@
     <button ion-button class="pull-right" text-right (click)="dismissModal()">
       <ion-icon name="close"></ion-icon>
     </button>
-    <ion-title>Alta de Reserva</ion-title>
+    <ion-title>Alta de reserva</ion-title>
   </ion-navbar>
 
 </ion-header>
@@ -35,12 +35,6 @@
           <div class="clear"></div>
         </div>
 
-        <div margin-top>
-          <ion-badge *ngIf="isOpen" color="favorite" >ABIERTO AHORA</ion-badge>
-          <ion-badge *ngIf="isOpen == false" color="red" >CERRADO AHORA</ion-badge>
-          {{openText}}
-        </div>
-
     </div>
   </div>
   </div>
@@ -53,7 +47,6 @@
 
             <ion-item>
 
-              
                 <ion-label class = "text-1xPrimary" style="margin-left: 8px;" >Fecha</ion-label>
                 <ion-label *ngIf=" displayedDate!=''" class = "text-1xPrimary" >{{displayedDate}}</ion-label>
                 <ion-label  class = "text-1xPrimary" style="right:0px; text-align:right; margin-right: 8px" (click)="openCalendar()" >Elegir día</ion-label>
@@ -64,7 +57,7 @@
 
               <div class="pull-left">
 
-                <span class = "text-1xPrimary" style="margin-left: 8px;">Mesa Para</span>
+                <span class = "text-1xPrimary" style="margin-left: 8px;">Mesa para</span>
                 <h6 class = "text-08Gray" style="margin-left: 8px;">{{ customerNumber }} personas</h6>
               </div>
               <div class="pull-right" text-right>
@@ -74,23 +67,23 @@
             </ion-item>
             <br>
             <div class="pull-left">
-              <span class="text-1xPrimary" style="margin-left: 8px;">Ingrese nombre del Cliente</span>
-              <ion-input placeholder="Nombre de Cliente" formControlName="userName" required></ion-input>
+              <span class="text-1xPrimary" style="margin-left: 8px;">Ingrese nombre de cliente</span>
+              <ion-input placeholder="Nombre de cliente" formControlName="userName" required></ion-input>
             </div>
             <br>
             <br>
             <br>
             <br>
             <div class="pull-left">
-              <span class="text-1xPrimary" style="margin-left: 8px;">Ingrese Numero de Telefono de Cliente</span>
-              <ion-input type="tel" maxlength="9" placeholder="Tel." formControlName="userPhone" required></ion-input>
+              <span class="text-1xPrimary" style="margin-left: 8px;">Ingrese número de télefono de cliente</span>
+              <ion-input type="tel" maxlength="9" placeholder="Teléfono" formControlName="userPhone" required></ion-input>
             </div>
             <br>
             <br>
             <br>
             <br>
             <div class="pull-left">
-              <span class="text-1xPrimary" style="margin-left: 8px;">Ingrese E-Mail del Cliente</span>
+              <span class="text-1xPrimary" style="margin-left: 8px;">Ingrese email del cliente</span>
               <ion-input type="tel" placeholder="usuario@dominio.com" formControlName="userEmail"></ion-input>
             </div>
             <ion-item *ngIf="bookingListFlag">
@@ -119,13 +112,13 @@
 
 <ion-footer class="cart-footer" padding>
     <div  class="pull-left">
-      <h4 class = "text-1xPrimary">Mesa Para {{ customerNumber }} personas</h4>
+      <h4 class = "text-1xPrimary">Mesa para {{ customerNumber }} personas</h4>
       <h4 class = "text-1xPrimary"*ngIf = "selectedHour" >{{ displayedDate }}, {{ selectedHour }} hrs</h4>
       <h4 class = "text-1xPrimary" *ngIf = "!selectedHour">{{ displayedDate }}</h4>
     </div>
     <div  class="pull-right" style ="width: 10em;">
       <button ion-button block outline (click)="checkBeforeSaveBooking()" color="primary">
-        ¡CREAR RESERVA!
+        CREAR RESERVA
       </button>
     </div>
 </ion-footer>
