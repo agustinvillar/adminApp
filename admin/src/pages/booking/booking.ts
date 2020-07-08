@@ -52,17 +52,19 @@ export class BookingPage {
     this.badgeConf = noti.bookConf;
     this.badgeCanc = noti.bookCanc;
     this.badgeAsist = noti.bookAsist;
+
+    this.refreshLightStatus();
   }
   
   ionViewDidEnter() {
     this.events.subscribe('IntervalOneMinute', () => {
-      this.timer();
+      this.refreshLightStatus();
     })
   }
 
   ionViewWillLeave() {
     this.events.unsubscribe('IntervalOneMinute', () => { 
-      this.timer();
+      this.refreshLightStatus();
     })
   }
 
@@ -242,15 +244,15 @@ export class BookingPage {
     this.greenBookings();
   }
 
-  timer() {
-    let now = moment();
-    let orderAceptLimit = moment(moment(now.subtract(5, 'minutes')).add(5, 'minutes').format('YYYY-MM-DD HH:mm'));
-    let diff = orderAceptLimit.diff(now, 'minutes');
-    if (diff >= 0) {
-      this.timerToRefresh = diff;
-      this.refreshLightStatus();
-    }
-  }
+  // timer() {
+  //   let now = moment();
+  //   let orderAceptLimit = moment(moment(now.subtract(5, 'minutes')).add(5, 'minutes').format('YYYY-MM-DD HH:mm'));
+  //   let diff = orderAceptLimit.diff(now, 'minutes');
+  //   if (diff >= 0) {
+  //     this.timerToRefresh = diff;
+  //     this.refreshLightStatus();
+  //   }
+  // }
 
   redBookings(){
     let i = 0;

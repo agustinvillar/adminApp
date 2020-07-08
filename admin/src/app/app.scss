@@ -99,7 +99,7 @@
   padding: 12px;
   border-radius: 25px;
   border: 1px solid #c5c2c2;
-  background-color: #79AA00;
+  background-color: #75B749;
   display: inline-block;
 }
 
@@ -123,6 +123,32 @@
   border: 1px solid #c5c2c2;
   background-color: #f53d3d;
   display: inline-block;
+}
+
+
+.green-nav{
+  color: #75B749;
+  background-color: #75B749;
+  border-radius: 10px 10px 10px 10px;
+  padding: 1.5%;
+  width: 100%;
+  height: 60%;
+}
+
+.yellow-nav{
+  background-color: #EF9701;
+  border-radius: 10px 10px 10px 10px;
+  padding: 1.5%;
+  width: 100%;
+  height: 60%;
+}
+
+.red-nav{
+  background-color: #f53d3d;
+  border-radius: 10px 10px 10px 10px;
+  padding: 1.5%;
+  width: 100%;
+  height: 60%;
 }
 
 .clear {
