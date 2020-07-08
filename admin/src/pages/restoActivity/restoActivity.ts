@@ -267,7 +267,7 @@ export class RestoActivityPage {
     let table = this.selectedTable;
     this.generalProvider.getServerIncremental().then(incremental => {
       if (open) {
-        this.tableMovementsProvider.transactionFreeTableByNumber(this.selectedTable.numberId,true,false).then(res => {
+        this.tableMovementsProvider.transactionFreeTableByNumber(this.selectedTable.numberId, true, false).then(res => {
           table.isBusy = false;
           this.selectedMovement = null;
           table.isBusy = true;
@@ -304,7 +304,7 @@ export class RestoActivityPage {
           for (let to of this.selectedMovement.tableOpenings) {
             if (!this.selectedMovement.pending && to.orders && to.orders.length > 0 && !to.paymentId) {
               let pay = this.tableMovementsProvider.calculateTotalToPay(to);
-              if(pay>0){
+              if (pay > 0) {
                 this.payWithCash(to);
               }
             }
@@ -323,7 +323,7 @@ export class RestoActivityPage {
             });
           });
         } else {
-          this.tableMovementsProvider.transactionFreeTableByNumber(this.selectedTable.numberId,false,false).then(res => {
+          this.tableMovementsProvider.transactionFreeTableByNumber(this.selectedTable.numberId, false, false).then(res => {
             toast.present();
             table.isBusy = false;
             this.selectedMovement = null;
@@ -362,13 +362,13 @@ export class RestoActivityPage {
   }
 
   payWithCash(to: TableOpening) {
-    this.paymentProvider.payWithCash(to.userEmail,  to.totalToPayWithPropina, this.store.id, PaymentOrderType.TABLE_OPENING, to.id)
+    this.paymentProvider.payWithCash(to.userEmail, to.totalToPayWithPropina, this.store.id, PaymentOrderType.TABLE_OPENING, to.id)
       .then(paymentId => {
-          this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
-          this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
-            let customer: any = cus;
-            this.paymentProvider.add(customer, to, "", null, Number(paymentId));
-          });
+        this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
+        this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
+          let customer: any = cus;
+          this.paymentProvider.add(customer, to, "", null, Number(paymentId));
+        });
       }).catch(e => {
         const error = {
           error: JSON.stringify(e),
@@ -398,9 +398,9 @@ export class RestoActivityPage {
         }
       }
       if (flag) {
-        this.tableMovementsProvider.addPendingTable(this.selectedMovement).then(res => {
-          this.tableMovementsProvider.flagTableAsPending(this.selectedMovement).then(res => {
-            this.tableMovementsProvider.transactionFreeTable(this.selectedMovement,false,false).then(res=>{
+        this.tableMovementsProvider.flagTableAsPending(this.selectedMovement).then(res => {
+          this.tableMovementsProvider.addPendingTable(this.selectedMovement).then(res => {
+            this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
               this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement)
               this.userProvider.batchRemoveCurrentFamilyFromUsers(this.selectedMovement);
               this.loading.dismiss();
@@ -464,12 +464,12 @@ export class RestoActivityPage {
           return this.generalProvider.getServerIncremental().then(incremental => {
             this.storeProvider.updateTableNotification(this.store, this.selectedMovement.tableNumberId, incremental);
             this.logProvider.addError({
-              newStore:this.store,
-              storeId:this.store.id,
-              userMail:this.userProvider.getCurrentUser().email,
-              timeStamp:new Date(),
-              page:'restoactivity 466',
-              time:moment().format('YYYY-MM-DD HH:mm'),
+              newStore: this.store,
+              storeId: this.store.id,
+              userMail: this.userProvider.getCurrentUser().email,
+              timeStamp: new Date(),
+              page: 'restoactivity 466',
+              time: moment().format('YYYY-MM-DD HH:mm'),
             });
           });
         }
@@ -492,12 +492,12 @@ export class RestoActivityPage {
           return this.generalProvider.getServerIncremental().then(incremental => {
             this.storeProvider.updateTableNotification(this.store, this.selectedTable.numberId, incremental);
             this.logProvider.addError({
-              newStore:this.store,
-              storeId:this.store.id,
-              userMail:this.userProvider.getCurrentUser().email,
-              timeStamp:new Date(),
-              page:'restoactivity 493',
-              time:moment().format('YYYY-MM-DD HH:mm'),
+              newStore: this.store,
+              storeId: this.store.id,
+              userMail: this.userProvider.getCurrentUser().email,
+              timeStamp: new Date(),
+              page: 'restoactivity 493',
+              time: moment().format('YYYY-MM-DD HH:mm'),
             });
           });
         }
@@ -509,7 +509,7 @@ export class RestoActivityPage {
   }
 
   getFamilyOrders() {
-    if(this.selectedMovement){
+    if (this.selectedMovement) {
       this.selectedOrderArray = this.orders.filter(o => {
         return o.tableOpeningFamilyId == this.selectedMovement.id;
       });
