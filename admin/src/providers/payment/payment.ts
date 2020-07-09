@@ -36,7 +36,7 @@ export class PaymentProvider {
       }
     });
   }
-  
+
   refundByOrder(orderId) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + '/api/Payments/RefundByOrder';
@@ -112,11 +112,11 @@ export class PaymentProvider {
     const query = collection.where('paymentId', '==', paymentId);
     return new Promise((resolve, reject) => {
       return query.get().then(snapshot => {
-          snapshot.forEach(doc => {
-            payment = doc.data();
-            payment.id = doc.id;
-          })
-          !payment?reject():
+        snapshot.forEach(doc => {
+          payment = doc.data();
+          payment.id = doc.id;
+        })
+        !payment ? reject() :
           payment && payment.type == Enums.PaymentType.TABLE_OPENING ? resolve(payment.tableOpening) : resolve(payment.taOpening);
       }).catch(err => {
         return reject(err);
@@ -186,14 +186,12 @@ export class PaymentProvider {
     });
   }
 
-  confirmPayment(paymentId: number) {
+  confirmPayment(id: string) {
     return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/GetPaymentInfoForEmail';
-      const options = {
-        params: new HttpParams().append('paymentId', paymentId + ''),
-        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token)
-      }
-      return this.http.get<PaymentForEmail>(url, options).toPromise();
+      const url = API_URL + 'api/GeoPay/ConfirmPayment';
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      const body = { EntityId: id };
+      return this.http.post<any>(url, options).toPromise();
     });
   }
 
