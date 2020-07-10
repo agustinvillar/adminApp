@@ -214,6 +214,7 @@ export class OrderPage {
                   '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Volver' + '</button>',
                 showCancelButton: false,
                 showConfirmButton: false,
+                allowOutsideClick: false,
               });
               let btn = document.getElementById("btnGiveOptionsAccept");
               btn.addEventListener("click", (e: Event) => {
