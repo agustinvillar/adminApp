@@ -191,7 +191,7 @@ export class PaymentProvider {
       const url = API_URL + 'api/GeoPay/ConfirmPayment';
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       const body = { EntityId: id };
-      return this.http.post<any>(url, options).toPromise();
+      return this.http.post<any>(url, body, options).toPromise();
     });
   }
 
