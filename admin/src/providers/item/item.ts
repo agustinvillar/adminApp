@@ -70,8 +70,8 @@ export class ItemProvider {
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
     let ref = this.afs.collection<Item>('items').ref.doc();
-    return this.afs.doc('pendingItems/' + ref).set({
-      newItem: Item,
+    return this.afs.doc('pendingItems/' + ref.id).set({
+      newItem: item,
       storeId: this.storeId,
       timeStamp: moment().format('YYYY-MM-DD HH:mm'),
       userId: user.id,
@@ -99,7 +99,6 @@ export class ItemProvider {
   updatePending(id, item: Item, user: User) {
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
-    debugger;
     this.afs.doc('pendingItems/' + id).set({
       newItem: item,
       storeId: this.storeId,

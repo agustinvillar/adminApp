@@ -562,7 +562,7 @@ export class StoreProvider {
         .then(doc => {
           const store = doc.data();
           store.categoryStore = store.categoryStore.filter(cat => {
-            return category.id != cat.id && cat.itemCount > 0;
+            return ((category.id && category.id != cat.id) || category.categoryId != cat.id) && cat.itemCount > 0;
           });
           category.pendingItems ? category.pendingItems++ : category.pendingItems = 1;
           store.categoryStore.push(category);
@@ -577,7 +577,7 @@ export class StoreProvider {
   }
 
   removeCategory(category: CategoryStore) {
-    const documentReference = this.afs.doc<Store>('stores/' + category.storeId);
+    const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       // returning the transaction function

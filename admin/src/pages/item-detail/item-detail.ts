@@ -430,7 +430,7 @@ export class ItemDetailPage {
   }
 
   setCategoryToItem() {
-    this.item.categoryId = this.categoryStore.categoryId;
+    this.categoryStore.categoryId ? this.item.categoryId = this.categoryStore.categoryId : this.item.categoryId = this.categoryStore.id;
     this.item.category = this.categoryStore.name;
     if (this.categoryStore.customCategory) {
       this.item.customCategory = this.categoryStore.customCategory;
