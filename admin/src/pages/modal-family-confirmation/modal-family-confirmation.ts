@@ -102,7 +102,13 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       });
       this.loading.present();
       this.tableMovementProvider.transactionRejectCash(this.tableOpening, this.tableFamily, this.confirmationCash).then(res => {
-        this.customerNotificationProvider.notifyCashConfirmationFailed(this.tableOpening.userId);
+        if(this.tableOpening.payWithPOS){
+          this.customerNotificationProvider.notifyPOSConfirmationFailed(this.tableOpening.userId);
+        }
+        else{
+          this.customerNotificationProvider.notifyCashConfirmationFailed(this.tableOpening.userId);
+        }
+
         this.dismiss();
       }, err => {
         this.loading.dismiss();

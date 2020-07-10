@@ -28,6 +28,7 @@
     <p class="text-1xPrimary">{{ timeInTable }} hrs</p>
     <p *ngIf="tableFamily.waiter" class="text-1xPrimary">{{ tableFamily.waiter.name }}</p>
     <p *ngIf="!tableFamily.waiter" class="text-1xPrimary">No asignado</p>
+    <p *ngIf="tableOpening.payWithPOS" class="text-1xPrimary">Usuario solicita pago con POS</p>
   </div>
 
   <div class="clear"></div>
