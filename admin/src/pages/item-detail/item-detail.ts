@@ -361,7 +361,7 @@ export class ItemDetailPage {
       catToChange.itemCount--;
       if (catToChange.itemCount <= 0) {
         this.amDeleting = true;
-        this.categoryProvider.deleteStoreInCategory(this.item.categoryId, this.item.storeId);
+        this.categoryProvider.deleteStoreInCategory(this.item.categoryId);
       }
       this.storeProvider.updateCategoryStore(catToChange).then(res => {
         this.updateItemCategory();

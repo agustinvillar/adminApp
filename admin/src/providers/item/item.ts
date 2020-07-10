@@ -7,6 +7,7 @@ import { BehaviorSubject } from 'rxjs';
 import moment from 'moment';
 import { User } from '../../models/user';
 import * as Enums from "../../app/enums";
+import { PendingItem } from '../../models/pendingItem';
 
 /*
  Generated class for the ItemProvider provider.
@@ -64,7 +65,7 @@ export class ItemProvider {
     item = this.setThumbnail(item);
     return this.itemCollection.add(item);
   }
-  
+
   addPending(item: Item, user: User, type: Enums.itemAction) {
     item.storeId = this.storeId;
     item = this.convertPrice(item);
@@ -128,6 +129,9 @@ export class ItemProvider {
   remove(id) {
     return this.afs.doc('items/' + id).delete();
   }
+  removePending(id) {
+    return this.afs.doc('pendingItems/' + id).delete();
+  }
 
   // get default data for item
   setDefaultItem(item: Item) {
@@ -136,17 +140,33 @@ export class ItemProvider {
     return this.currentItem;
   }
 
-  removeByCategory(catId, storeId) {
-    this.findByCategory(catId, storeId).take(1).subscribe(items => {
+  removeByCategory(catId) {
+    this.findByCategory(catId).take(1).subscribe(items => {
       items.forEach(item => {
         this.remove(item.id);
       })
     });
   }
 
-  findByCategory(catId, storeId) {
+  removeCategoryPending(catId) {
+    return this.afs.collection('pendingItems', ref =>
+      ref.where('storeId', '==', this.storeId)).snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as PendingItem;
+          const id = a.payload.doc.id;
+          return { id, ...data };
+        });
+      }).take(1).subscribe(res => {
+        let items: any = res;
+        items.forEach(item => {
+          if (item.newItem.categoryId == catId) this.removePending(item.id);
+        })
+      });
+  }
+
+  findByCategory(catId) {
     return this.afs.collection<Item>('items', ref => ref.where('categoryId', '==', catId)
-      .where('storeId', '==', storeId))
+      .where('storeId', '==', this.storeId))
       .snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as Item;
