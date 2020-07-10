@@ -30,6 +30,7 @@ import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 import { CashConfirmation } from '../../models/cashConfirmation';
 import { User } from '../../models/user';
+import { POSConfirmations } from '../../models/posconfirmations';
 
 /*
   Generated class for the StoreProvider provider.
@@ -56,7 +57,9 @@ export class StoreProvider {
   store: Store;
   user: User;
   public cashConfirmations: Array<CashConfirmation>;
+  public POSConfirmations: Array<POSConfirmations>;
   public cashConfirmationsSubject: BehaviorSubject<Array<CashConfirmation>> = new BehaviorSubject<Array<CashConfirmation>>([]);
+  public POSConfirmationsSubject: BehaviorSubject<Array<POSConfirmations>> = new BehaviorSubject<Array<POSConfirmations>>([]);
 
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider,
     public events: Events, public bookingProvider: BookingProvider,
@@ -77,8 +80,22 @@ export class StoreProvider {
     });
   }
 
+  allConfirmationPOS(){
+    return this.afs.collection('posConfirmations/' + this.storeId + '/posConfirmations/', ref => ref.where('pending', '==', true)).snapshotChanges().map(actions =>{
+      return actions.map(a =>{
+        const data = a.payload.doc.data() as POSConfirmations;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      })
+    })
+  }
+
   getCashConfirmations() {
     return this.cashConfirmations;
+  }
+
+  getPOSConfirmations(){
+    return this.POSConfirmations;
   }
 
   all() {
@@ -119,6 +136,10 @@ export class StoreProvider {
         this.cashConfirmations = res;
         this.cashConfirmationsSubject.next(res);
       });
+      this.allConfirmationPOS().subscribe(res =>{
+        this.POSConfirmations = res;
+        this.POSConfirmationsSubject.next(res);
+      })
     });
   }
 

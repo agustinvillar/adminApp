@@ -94,6 +94,7 @@ export class MyApp {
   private connected = true;
   private pageBeforeConnectionLost;
   private confirmationCashOpenings;
+  private confirmationPOSOpenings;
   private paramsBeforeConnectionLost;
   private pinUpMenuState: boolean;
   private homePage: any;
@@ -363,7 +364,8 @@ export class MyApp {
 
 
   checkPendingcashConfirmation() {
-    this.confirmationCashOpenings = this.storeProvider.getCashConfirmations();;
+    this.confirmationCashOpenings = this.storeProvider.getCashConfirmations();
+    this.confirmationPOSOpenings = this.storeProvider.getPOSConfirmations();
     if (!this.modalInProcess && this.confirmationCashOpenings && this.confirmationCashOpenings.length > 0) {
       this.openModal();
       this.modalInProcess = true;
@@ -375,19 +377,43 @@ export class MyApp {
         this.modalInProcess = false;
       }
     }
+    else if(!this.modalInProcess && this.confirmationPOSOpenings && this.confirmationPOSOpenings.length > 0){
+      this.openModal();
+      this.modalInProcess = true;
+      if(this.modal){
+        this.modal.onDidDismiss((data)=>{
+          this.modalInProcess = false;
+        });
+      } else{
+        this.modalInProcess = false;
+      }
+    }
   }
 
   openModal() {
-    let conf = this.confirmationCashOpenings[0];
-    let tableFamily = this.tableMovementsProvider.getFamilyById(conf.tableOpeningFamilyId)
-    if(tableFamily){
-      if (this.tableMovementsProvider.getFamilyInitiated() && this.tableMovementsProvider.getFamilyInitiated().length > 0) {
-        this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: conf});
-        this.modal.present();
+    if(this.confirmationCashOpenings && this.confirmationCashOpenings.length > 0){
+      let conf = this.confirmationCashOpenings[0];
+      let tableFamily = this.tableMovementsProvider.getFamilyById(conf.tableOpeningFamilyId)
+      if(tableFamily){
+        if (this.tableMovementsProvider.getFamilyInitiated() && this.tableMovementsProvider.getFamilyInitiated().length > 0) {
+          this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: conf});
+          this.modal.present();
+        }
+      }else{
+        this.tableMovementsProvider.deleteBrokenConfirmation(conf.id);
       }
-    }else{
-      this.tableMovementsProvider.deleteBrokenConfirmation(conf.id);
     }
+    else if(this.confirmationPOSOpenings && this.confirmationPOSOpenings.length > 0){
+      let conf = this.confirmationPOSOpenings[0];
+      let tableFamily = this.tableMovementsProvider.getFamilyById(conf.tableOpeningFamilyId);
+      if(tableFamily){
+        if(this.tableMovementsProvider.getFamilyInitiated() && this.tableMovementsProvider.getFamilyInitiated().length > 0) {
+          this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: conf});
+          this.modal.present();
+        }
+      }
+    }
+
   }
   
   checkTakeAwayHours() {
