@@ -32,6 +32,11 @@
             <h6 ion-text color="white">{{ cat.name }}</h6>
             <span ion-text color="white">{{ cat.itemCount }} ítems</span>
           </div>
+          <div class="align-top">
+              <ion-badge color="primary" style="width:33%;"
+                *ngIf="cat.pendingItems && cat.pendingItems>0">{{cat.pendingItems}}
+                pendientes </ion-badge>
+            </div>
         </div>
       </ion-col>
     </ion-row>

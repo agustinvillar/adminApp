@@ -86,3 +86,9 @@ export enum SoftwareIntegration {
   ICG = 'ICG',
   OTRO = 'Otro',
 }
+
+export enum itemAction {
+  CREATE_NEW_CATEGORY= 'CreacionConCate',
+  CREATE = 'Creacion',
+  UPDATE = 'Edicion',
+}

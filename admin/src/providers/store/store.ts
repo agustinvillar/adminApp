@@ -553,6 +553,29 @@ export class StoreProvider {
     })
   }
 
+  updateCategoryPending(category: CategoryStore) {
+    const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      // returning the transaction function
+      return t.get(documentReference.ref)
+        .then(doc => {
+          const store = doc.data();
+          store.categoryStore = store.categoryStore.filter(cat => {
+            return category.id != cat.id && cat.itemCount > 0;
+          });
+          category.pendingItems ? category.pendingItems++ : category.pendingItems = 1;
+          store.categoryStore.push(category);
+          if (store.services == undefined) {
+            store.services = [];
+          }
+          t.update(documentReference.ref, {
+            categoryStore: store.categoryStore,
+          });
+        });
+    })
+  }
+
   removeCategory(category: CategoryStore) {
     const documentReference = this.afs.doc<Store>('stores/' + category.storeId);
     // running the transaction
