@@ -27,7 +27,6 @@ export class BookingPage {
   tableCollectionFamily: Array<TableOpeningFamily>;
   pinMenu:boolean;
   allBadges: any;
-  lightStates: 'Red' | 'Yellow' | 'Green';
   timerToRefresh: number;
 
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
@@ -272,7 +271,7 @@ export class BookingPage {
 
 
       if (difDays == 0 && difMins <= 30){
-        b.lightStatus = 'Red';
+        b.lightStatus = Enums.ReservationLightStatus.RED;
       }
     })
   }
@@ -294,7 +293,7 @@ export class BookingPage {
 
 
       if (difDays == 0 && difMins > 30){
-        b.lightStatus = 'Yellow';
+        b.lightStatus = Enums.ReservationLightStatus.YELLOW;
       }
     })
   }
@@ -311,7 +310,7 @@ export class BookingPage {
 
 
       if (difDays > 0){
-        b.lightStatus = 'Green';
+        b.lightStatus = Enums.ReservationLightStatus.GREEN;
       }
     })
   }
