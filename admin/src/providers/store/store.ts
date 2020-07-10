@@ -138,7 +138,7 @@ export class StoreProvider {
         page: 'storepROVIDER removePhoto',
         time: moment().format('YYYY-MM-DD HH:mm'),
       });
-      return this.update(this.currentStore);
+      return this.updatePhotos(this.currentStore);
     })
   }
   updatePhotos(store) {
