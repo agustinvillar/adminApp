@@ -204,6 +204,7 @@ export class CategoryAdminPage {
           + '</div>'
         ,
         showCancelButton: false,
+        allowOutsideClick: false,
         showConfirmButton: false,
       });
       let btn = document.getElementById("btnGiveOptionsAccept");

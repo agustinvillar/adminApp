@@ -109,6 +109,7 @@ export class ModalBookingPage extends ModalPage{
           '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
           '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
         showCancelButton: false,
+        allowOutsideClick: false,
         showConfirmButton: false,
       });
       let btn = document.getElementById("btnGiveOptionsAccept");
