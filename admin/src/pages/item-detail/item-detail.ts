@@ -344,7 +344,7 @@ export class ItemDetailPage {
     let catToChange = this.store.categoryStore.find(cat => {
       return cat.id == this.item.categoryId;
     });
-    if(catToChange) this.storeProvider.updateCategoryPending(catToChange);
+    if (catToChange) this.storeProvider.updateCategoryPending(catToChange);
   }
 
   evaluateCategoryAndUpdateAccordingly() {
@@ -444,11 +444,13 @@ export class ItemDetailPage {
     Swal({
       title: msg,
       html:
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,
+      allowOutsideClick: false
     });
+
     let btn = document.getElementById("btnGiveOptionsAccept");
     btn.addEventListener("click", () => {
       this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
