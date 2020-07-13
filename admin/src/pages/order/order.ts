@@ -214,6 +214,7 @@ export class OrderPage {
                   '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Volver' + '</button>',
                 showCancelButton: false,
                 showConfirmButton: false,
+                allowOutsideClick: false,
               });
               let btn = document.getElementById("btnGiveOptionsAccept");
               btn.addEventListener("click", (e: Event) => {
@@ -226,6 +227,7 @@ export class OrderPage {
               let btn2 = document.getElementById("btnGiveOptionsCancel");
               btn2.addEventListener("click", (e: Event) => {
                 swal.close();
+                this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId, false);
               })
             } else {
               this.cancelTableBookOrderRefactor().then(res => {
