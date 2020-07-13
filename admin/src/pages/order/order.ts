@@ -226,6 +226,7 @@ export class OrderPage {
               let btn2 = document.getElementById("btnGiveOptionsCancel");
               btn2.addEventListener("click", (e: Event) => {
                 swal.close();
+                this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId, false);
               })
             } else {
               this.cancelTableBookOrderRefactor().then(res => {
