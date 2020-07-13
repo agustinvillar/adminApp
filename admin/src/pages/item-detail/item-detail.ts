@@ -344,7 +344,7 @@ export class ItemDetailPage {
     let catToChange = this.store.categoryStore.find(cat => {
       return cat.id == this.item.categoryId;
     });
-    this.storeProvider.updateCategoryPending(catToChange);
+    if(catToChange) this.storeProvider.updateCategoryPending(catToChange);
   }
 
   evaluateCategoryAndUpdateAccordingly() {

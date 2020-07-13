@@ -562,7 +562,7 @@ export class StoreProvider {
         .then(doc => {
           const store = doc.data();
           store.categoryStore = store.categoryStore.filter(cat => {
-            return ((category.id && category.id != cat.id) || category.categoryId != cat.id) && cat.itemCount > 0;
+            return !((category.id && category.id == cat.id) || category.categoryId == cat.id) && cat.itemCount > 0;
           });
           category.pendingItems ? category.pendingItems++ : category.pendingItems = 1;
           store.categoryStore.push(category);
