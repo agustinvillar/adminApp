@@ -328,6 +328,7 @@ export class ItemDetailPage {
   updateItem() {
     if (!this.user.isSuperUser) {
       this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?', () => {
+        this.updateItemCategory();
         this.itemProvider.updatePending(this.item.id, this.item, this.user).then(() => {
           this.addPendingItemCountToCategory();
           this.loading.dismiss();
