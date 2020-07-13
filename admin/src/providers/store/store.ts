@@ -30,6 +30,7 @@ import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 import { CashConfirmation } from '../../models/cashConfirmation';
 import { User } from '../../models/user';
+import { CreditConfirmations } from '../../models/creditConfirmations';
 
 /*
   Generated class for the StoreProvider provider.
@@ -57,6 +58,8 @@ export class StoreProvider {
   user: User;
   public cashConfirmations: Array<CashConfirmation>;
   public cashConfirmationsSubject: BehaviorSubject<Array<CashConfirmation>> = new BehaviorSubject<Array<CashConfirmation>>([]);
+  public creditConfirmations: Array<CreditConfirmations>;
+  public creditConfirmationsSubject: BehaviorSubject<Array<CreditConfirmations>> = new BehaviorSubject<Array<CreditConfirmations>>([]);
 
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider,
     public events: Events, public bookingProvider: BookingProvider,
@@ -77,8 +80,16 @@ export class StoreProvider {
     });
   }
 
+  allCreditConfirmations(){
+    return this.afs.collection('creditCardConfirmations/' + this.storeId + '/creditCardConfirmations').snapshotChanges()
+  }
+
   getCashConfirmations() {
     return this.cashConfirmations;
+  }
+
+  getCreditConfirmations(){
+    return this.creditConfirmations;
   }
 
   all() {
