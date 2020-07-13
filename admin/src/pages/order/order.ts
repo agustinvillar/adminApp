@@ -370,8 +370,9 @@ export class OrderPage {
         accepts: (el, target, source, sibling) => {
           // To avoid dragging from right to left container
           return (
-            (el.id != 'dragTemplate2' &&  el.id != 'dragTemplate3' &&  el.id != 'dragTemplate4') && 
-            (source.id != "CancTo" && source.id != "CancBook" && source.id != "CancTA"
+            source.id != target.id 
+            && (el.id != 'dragTemplate2' &&  el.id != 'dragTemplate3' &&  el.id != 'dragTemplate4')  
+            && (source.id != "CancTo" && source.id != "CancBook" && source.id != "CancTA"
             && (source.id != "ServTo" || (source.id == "ServTo" && target.id == "CancTo" && !this.emptyServTo))
             && source.id != "ServBook"
             && !(source.id == "Pron" && target.id == "Acept")
