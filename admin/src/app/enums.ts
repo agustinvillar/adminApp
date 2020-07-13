@@ -86,3 +86,9 @@ export enum SoftwareIntegration {
   ICG = 'ICG',
   OTRO = 'Otro',
 }
+
+export enum ReservationLightStatus{
+  GREEN = 'Green',
+  YELLOW = 'Yellow',
+  RED = 'RED'
+}

@@ -9,6 +9,8 @@ import { ModalmanualbookingPage } from '../modalmanualbooking/modalmanualbooking
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { UserProvider } from '../../providers/user/user';
 import * as Enums from '../../app/enums';
+import moment from 'moment';
+import { GeneralProvider } from '../../providers/API/general/general';
 
  
 @Component({
@@ -25,6 +27,7 @@ export class BookingPage {
   tableCollectionFamily: Array<TableOpeningFamily>;
   pinMenu:boolean;
   allBadges: any;
+  timerToRefresh: number;
 
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
     public actionSheetCtrl: ActionSheetController,
@@ -43,12 +46,27 @@ export class BookingPage {
     this.bookingStateTab = 'Confirmadas';
     this.filterBookings();
 
+
     let noti = this.notificationBadgesProvider.getNotificationBadges();
     this.badgeConf = noti.bookConf;
     this.badgeCanc = noti.bookCanc;
     this.badgeAsist = noti.bookAsist;
+
+    this.refreshLightStatus();
   }
   
+  ionViewDidEnter() {
+    this.events.subscribe('IntervalOneMinute', () => {
+      this.refreshLightStatus();
+    })
+  }
+
+  ionViewWillLeave() {
+    this.events.unsubscribe('IntervalOneMinute', () => { 
+      this.refreshLightStatus();
+    })
+  }
+
   ngOnInit() {
     this.events.subscribe("bookConfUpdate", res => {
       this.badgeConf = res;
@@ -218,4 +236,82 @@ export class BookingPage {
     });
   }
 
+
+  refreshLightStatus(){    
+    this.redBookings();
+    this.yellowBookings();
+    this.greenBookings();
+  }
+
+  // timer() {
+  //   let now = moment();
+  //   let orderAceptLimit = moment(moment(now.subtract(5, 'minutes')).add(5, 'minutes').format('YYYY-MM-DD HH:mm'));
+  //   let diff = orderAceptLimit.diff(now, 'minutes');
+  //   if (diff >= 0) {
+  //     this.timerToRefresh = diff;
+  //     this.refreshLightStatus();
+  //   }
+  // }
+
+  redBookings(){
+    let i = 0;
+    this.filteredBookings.forEach(b => {
+      let nowDateString = moment(moment.now()).format('YYYY-MM-DD');
+      let startDate = moment(nowDateString, 'YYYY-MM-DD');
+      let nowTimeString = moment(moment.now()).format('HH:mm');
+      let startTime = moment(nowTimeString, 'HH:mm');
+
+      let bookingDateString = moment(b.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
+      let finalDate = moment(bookingDateString, 'YYYY-MM-DD');
+      let bookingHourString = moment(b.bookingHour, 'HH:mm').format('HH:mm');
+      let finalHour = moment(bookingHourString, 'HH:mm');
+      
+      let difDays = moment.duration(moment(finalDate, 'YYYY-MM-DD').diff(moment(startDate, 'YYYY-MM-DD'))).asDays();
+      let difMins = moment.duration(moment(finalHour, 'HH:mm').diff(moment(startTime, 'HH:mm'))).asMinutes();
+
+
+      if (difDays == 0 && difMins <= 30){
+        b.lightStatus = Enums.ReservationLightStatus.RED;
+      }
+    })
+  }
+
+  yellowBookings(){
+    this.filteredBookings.forEach(b => {
+      let nowDateString = moment(moment.now()).format('YYYY-MM-DD');
+      let startDate = moment(nowDateString, 'YYYY-MM-DD');
+      let nowTimeString = moment(moment.now()).format('HH:mm');
+      let startTime = moment(nowTimeString, 'HH:mm');
+
+      let bookingDateString = moment(b.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
+      let finalDate = moment(bookingDateString, 'YYYY-MM-DD');
+      let bookingHourString = moment(b.bookingHour, 'hh:mm').format('HH:mm');
+      let finalHour = moment(bookingHourString, 'HH:mm');
+      
+      let difDays = moment.duration(moment(finalDate, 'YYYY-MM-DD').diff(moment(startDate, 'YYYY-MM-DD'))).asDays();
+      let difMins = moment.duration(moment(finalHour, 'HH:mm').diff(moment(startTime, 'HH:mm'))).asMinutes();
+
+
+      if (difDays == 0 && difMins > 30){
+        b.lightStatus = Enums.ReservationLightStatus.YELLOW;
+      }
+    })
+  }
+
+  greenBookings(){
+    this.filteredBookings.forEach(b => {
+      let nowDateString = moment(moment.now()).format('YYYY-MM-DD');
+      let startDate = moment(nowDateString, 'YYYY-MM-DD');
+
+      let bookingDateString = moment(b.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
+      let finalDate = moment(bookingDateString, 'YYYY-MM-DD');
+      
+      let difDays = moment.duration(moment(finalDate, 'YYYY-MM-DD').diff(moment(startDate, 'YYYY-MM-DD'))).asDays();
+
+
+      if (difDays > 0){
+        b.lightStatus = Enums.ReservationLightStatus.GREEN;
+      }
+    })
+  }
 }
