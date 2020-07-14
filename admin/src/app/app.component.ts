@@ -383,7 +383,6 @@ export class MyApp {
     this.closedTables = this.storeProvider.getClosedTables();
     if(this.closedTables && this.closedTables.length > 0){
       for(let closed of this.closedTables){
-        console.log(closed);
         if(!closed.dismissed){
           this.showClosedTableNot(closed);
         }

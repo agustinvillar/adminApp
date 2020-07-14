@@ -31,7 +31,6 @@ import { TWENTY_FOUR } from './../../providers/constants';
 import { CashConfirmation } from '../../models/cashConfirmation';
 import { User } from '../../models/user';
 import { ClosedTables } from '../../models/closedTables';
-import { map } from 'rxjs/operators';
 
 /*
   Generated class for the StoreProvider provider.
