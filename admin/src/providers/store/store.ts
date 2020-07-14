@@ -30,6 +30,7 @@ import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 import { CashConfirmation } from '../../models/cashConfirmation';
 import { User } from '../../models/user';
+import { ClosedTables } from '../../models/closedTables';
 
 /*
   Generated class for the StoreProvider provider.
@@ -57,6 +58,8 @@ export class StoreProvider {
   user: User;
   public cashConfirmations: Array<CashConfirmation>;
   public cashConfirmationsSubject: BehaviorSubject<Array<CashConfirmation>> = new BehaviorSubject<Array<CashConfirmation>>([]);
+  public closedTables: Array<ClosedTables>;
+  public closedTablesSubject: BehaviorSubject<Array<ClosedTables>> = new BehaviorSubject<Array<ClosedTables>>([]);
 
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider,
     public events: Events, public bookingProvider: BookingProvider,
@@ -77,8 +80,35 @@ export class StoreProvider {
     });
   }
 
+  allClosedTables(){
+    return this.afs.collection('closeTableConfirmations/', ref => ref.where('storeId', '==', this.storeId)).snapshotChanges().map(actions =>{
+      return actions.map(a =>{
+        const data = a.payload.doc.data() as ClosedTables;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+
+  updateClosedTable(tableId){
+    let doc = this.afs.collection('closeTableConfirmations/', ref => ref.where('tableId', '==', tableId));
+    doc.snapshotChanges().
+      map(actions => actions.map(a=>{
+        const data = a.payload.doc.data();
+        const id = a.payload.doc.id;
+        console.log('idddd', id);
+        return { id, ...data };
+    })).subscribe(data=>{
+      this.afs.doc(`closeTableConfirmations/${data[0].id}`).update({dismissed: true});
+    })
+  }
+
   getCashConfirmations() {
     return this.cashConfirmations;
+  }
+
+  getClosedTables(){
+    return this.closedTables;
   }
 
   all() {
@@ -119,6 +149,10 @@ export class StoreProvider {
         this.cashConfirmations = res;
         this.cashConfirmationsSubject.next(res);
       });
+      this.allClosedTables().subscribe(res =>{
+        this.closedTables = res;
+        this.closedTablesSubject.next(res);
+      })
     });
   }
 
