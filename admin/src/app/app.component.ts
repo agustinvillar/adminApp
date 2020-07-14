@@ -94,6 +94,7 @@ export class MyApp {
   private connected = true;
   private pageBeforeConnectionLost;
   private confirmationCashOpenings;
+  private closedTables;
   private paramsBeforeConnectionLost;
   private pinUpMenuState: boolean;
   private homePage: any;
@@ -340,6 +341,7 @@ export class MyApp {
   checkInternetConection() {
     this.commonProvider.setInterval(() => {
       this.checkPendingcashConfirmation();
+      this.checkNewClosedTables();
       this.generalProvider.getServerTime().then(res => {
         if (!this.connected) {
           this.nav.setRoot(this.homePage.component);
@@ -363,7 +365,7 @@ export class MyApp {
 
 
   checkPendingcashConfirmation() {
-    this.confirmationCashOpenings = this.storeProvider.getCashConfirmations();;
+    this.confirmationCashOpenings = this.storeProvider.getCashConfirmations();
     if (!this.modalInProcess && this.confirmationCashOpenings && this.confirmationCashOpenings.length > 0) {
       this.openModal();
       this.modalInProcess = true;
@@ -373,6 +375,18 @@ export class MyApp {
         });
       }else{
         this.modalInProcess = false;
+      }
+    }
+  }
+
+  checkNewClosedTables(){
+    this.closedTables = this.storeProvider.getClosedTables();
+    if(this.closedTables && this.closedTables.length > 0){
+      for(let closed of this.closedTables){
+        console.log(closed);
+        if(!closed.dismissed){
+          this.showClosedTableNot(closed);
+        }
       }
     }
   }
@@ -388,6 +402,17 @@ export class MyApp {
     }else{
       this.tableMovementsProvider.deleteBrokenConfirmation(conf.id);
     }
+  }
+
+  showClosedTableNot(closedTable){
+    Swal({
+      position:'top-end',
+      title:'Mesa Cerrada',
+      text: 'Numero de mesa: ' + closedTable.tableNumber + '\n Usuario: ' + closedTable.userName,
+      type: 'info',
+      toast: true
+    })
+    this.storeProvider.updateClosedTable(closedTable.tableId);
   }
   
   checkTakeAwayHours() {
