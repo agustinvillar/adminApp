@@ -11,6 +11,7 @@ import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import * as Enums from '../../app/enums';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
+import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
 import { LogProvider } from '../../providers/log/log';
 
 
@@ -23,6 +24,7 @@ export class PromotionsdetailPage {
   _daysConfig: DayConfig[];
   isEditing = false;
   displayedDate: any;
+  sendNotification: boolean = true;
   selectedDate: any;
   selectedDate2: any;
   moment: any = moment();
@@ -49,7 +51,7 @@ export class PromotionsdetailPage {
   constructor(public navParams: NavParams,
     public nav: NavController, public formBuilder: FormBuilder, public storeProvider: StoreProvider,
     public modalCtrl: ModalController, public events: Events, public logProvider:LogProvider,
-    public userProvider: UserProvider) {
+    public userProvider: UserProvider, public pushNotificationProvider: PushNotificationProvider) {
       this.events.subscribe('badges', (allbadges)=>{
         this.allBadges = allbadges;
       });
@@ -72,6 +74,7 @@ export class PromotionsdetailPage {
       this.promotions = navParams.get('promotions');
       this.promotion = this.defaultPromotion;
       this.promotion.storeId = this.storeProvider.getCurrent().id;
+      this.promotion.sendNotification = false;
     }
     this.store = this.storeProvider.getCurrent();
     this.displayedDate = this.today;
@@ -82,6 +85,7 @@ export class PromotionsdetailPage {
       platforms: new FormControl(''),
       active: new FormControl(''),
       discount: new FormControl('', Validators.compose([Validators.required])),
+      sendNotification: new FormControl(''),
     });
   }
 
@@ -127,6 +131,7 @@ export class PromotionsdetailPage {
       this.promotion.platforms = this.promotionForm.controls.platforms.value;
       this.promotion.active = this.promotionForm.controls.active.value;
       this.promotion.discount = this.promotionForm.controls.discount.value;
+      this.promotion.sendNotification = this.sendNotification;
     }
     else{
     if (!this.promotionForm.controls.title.valid)

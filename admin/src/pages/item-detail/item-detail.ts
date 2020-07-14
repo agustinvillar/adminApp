@@ -391,8 +391,17 @@ export class ItemDetailPage {
     this.item.categoryId = this.selectedCat.id;
   }
 
+  calculatePriceIfDiscount(){
+    if(this.item.promotions[0].activated){
+      return (Number(this.item.promotions[0].discount.replace('%', '')) * this.item.price) / 100
+    }
+    return this.item.price
+  }
+
   createItem() {
+
     this.setCategoryToItem();
+    this.item.priceWithDiscount = this.calculatePriceIfDiscount();
     this.itemProvider.add(this.item).then(() => {
       this.loading.dismiss();
       this.showSuccessMsg('¡Plato creado!');
@@ -440,6 +449,7 @@ export class ItemDetailPage {
     let btn = document.getElementById("btnGiveOptionsAccept");
     btn.addEventListener("click", () => {
       this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
+      this.item.priceWithDiscount = this.calculatePriceIfDiscount();
       this.itemProvider.update(this.item.id, this.item, this.priceModifiedHour).then(() => {
         this.loading.dismiss();
         this.showSuccessMsg('¡Plato actualizado!');
@@ -480,7 +490,7 @@ export class ItemDetailPage {
   addPromotion() {
     this.item.promotions.push({
       name: '',
-      discount: 0,
+      discount: '0',
       activated: false
     })
   }

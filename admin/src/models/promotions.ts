@@ -4,7 +4,7 @@ export class Promotions{
     id?: number;
     storeId:string;
     status?: string;
-    discount?: number;
+    discount?: string;
     title?: string;
     active?: boolean;
     dateFrom?: string;
@@ -12,5 +12,7 @@ export class Promotions{
     description?: string;
     platforms?: string;
     images?: Array<Image>;
+    pushSended?: boolean;
+    sendNotification?: boolean;
     thumbnail?: string;
 }
