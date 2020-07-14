@@ -176,6 +176,7 @@ export class ItemDetailPage {
         ,
         showCancelButton: false,
         showConfirmButton: false,
+        allowOutsideClick: false
       });
 
       let btn = document.getElementById("btnGiveOptionsAccept");

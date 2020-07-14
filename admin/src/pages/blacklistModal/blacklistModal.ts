@@ -145,6 +145,7 @@ export class BlacklistModal extends ModalPage {
         '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
         '<br><div class="swalButtonContainer"><button id="btnCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Cancelar' + '</button>',
       showCancelButton: false,
+      allowOutsideClick: false,
       showConfirmButton: false
     });
     document.getElementById("btnAccept").addEventListener("click", () => {
