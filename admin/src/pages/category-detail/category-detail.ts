@@ -17,6 +17,7 @@ import { Subscription } from 'rxjs';
 import { ItemPopOverPage } from '../item-pop-over/item-pop-over';
 import { LogProvider } from '../../providers/log/log';
 import moment from 'moment';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 @Component({
   selector: 'page-category-detail',
@@ -45,7 +46,8 @@ export class CategoryDetailPage {
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
     public itemProvider: ItemProvider,
     public storeProvider: StoreProvider, public events: Events,
-    public userProvider: UserProvider, public popoverCtrl: PopoverController, public logProvider:LogProvider) {
+    public userProvider: UserProvider, public popoverCtrl: PopoverController, public logProvider:LogProvider, 
+    public generalProvider:GeneralProvider) {
       this.events.subscribe('badges', (allbadges)=>{
         this.allBadges = allbadges;
       });
@@ -122,7 +124,7 @@ export class CategoryDetailPage {
       userMail:this.userProvider.getCurrentUser().email,
       timeStamp:new Date(),
       page:'category-detail',
-      time:moment().format('YYYY-MM-DD HH:mm'),
+      time:this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
     });
   }
 

@@ -114,7 +114,7 @@ export class HomePage {
     let data = [];
 
     if (scale == 'Day') {
-      for (let i = 0; i < moment().daysInMonth(); i++)
+      for (let i = 0; i < this.generalProvider.getCalculatedTime().daysInMonth(); i++)
         data[i] = 0;
       if (DataSet != null || DataSet != undefined) {
         for (let i = 0; i < DataSet.length; i++) {
@@ -123,10 +123,10 @@ export class HomePage {
           data[idx-1] = DataSet[i][type];
         }
       }
-      let year = moment().year();
-      let month = moment().month() + 1;
+      let year = this.generalProvider.getCalculatedTime().year();
+      let month =this.generalProvider.getCalculatedTime().month() + 1;
 
-      for (let i = 1; i <= moment().daysInMonth(); i++)
+      for (let i = 1; i <= this.generalProvider.getCalculatedTime().daysInMonth(); i++)
         label.push(year + "-" + month + "-" + i)
 
       this.barChartLabels = label;
@@ -166,7 +166,7 @@ export class HomePage {
 
       for (let i = 0; i < 24; i++) {
         let labelsplit = label[i].split('-');
-        label[i] = moment().year() + "-" + labelsplit[1] + "-" + labelsplit[2];  //(1, 0, "baz")
+        label[i] = this.generalProvider.getCalculatedTime().year() + "-" + labelsplit[1] + "-" + labelsplit[2];  //(1, 0, "baz")
       }
 
 
@@ -220,7 +220,7 @@ export class HomePage {
   refreshChart() {
     this.CharCreated = true;
     this.getFinanceDataGraphics();
-    var localLocale = moment(moment(), 'YYYY-MM-DD HH:mm');
+    var localLocale = this.generalProvider.getCalculatedTime();
     moment.locale('es');
     localLocale.locale(false);
 

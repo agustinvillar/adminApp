@@ -21,6 +21,7 @@ import { Order } from '../../models/order';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { OrderProvider } from '../../providers/order/order';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 @Component({
   selector: 'page-modalRestoActivity',
@@ -48,7 +49,7 @@ export class ModalRestoActivityPage extends ModalPage {
     public settingsProvider: SettingProvider, public events: Events,
     public tableMovementsProvider: TableMovementsProvider,
     public paymentProvider: PaymentProvider, public commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore,
-    public orderProvider: OrderProvider, public loadingProvider: LoadingProvider) {
+    public orderProvider: OrderProvider, public loadingProvider: LoadingProvider, public generalProvider:GeneralProvider) {
     super(viewCtrl, events)
     this.loadingProvider.present("cargando...");
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
@@ -77,7 +78,7 @@ export class ModalRestoActivityPage extends ModalPage {
     })
 
     // Sets the Time in Table with how many hours passed since it opened
-    var rightNow = moment(moment(), 'YYYY-MM-DD HH:mm');
+    var rightNow = this.generalProvider.getCalculatedTime();
     var endTime = rightNow;
     if (this.tableOpeningFamily.closed) {
       endTime = moment(this.tableOpeningFamily.closedAt, "DD-MM-YYYY HH:mm:ss");

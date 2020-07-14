@@ -1,6 +1,6 @@
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component } from '@angular/core';
-import { ModalController,ActionSheetController, Events, MenuController } from 'ionic-angular';
+import { ModalController, ActionSheetController, Events, MenuController } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
@@ -12,7 +12,7 @@ import * as Enums from '../../app/enums';
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
 
- 
+
 @Component({
   selector: 'page-booking',
   templateUrl: 'booking.html',
@@ -25,24 +25,24 @@ export class BookingPage {
   badgeCanc: number = 0;
   badgeAsist: number = 0;
   tableCollectionFamily: Array<TableOpeningFamily>;
-  pinMenu:boolean;
+  pinMenu: boolean;
   allBadges: any;
   timerToRefresh: number;
 
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
     public actionSheetCtrl: ActionSheetController,
-    public events: Events, public userProvider:UserProvider,
+    public events: Events, public userProvider: UserProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController,
-    private loading : LoadingProvider) {
-      this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
+    private loading: LoadingProvider, public generalProvider: GeneralProvider) {
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
     // get data from firebase
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
-    this.bookings = this.bookingProvider.getAllBooks();    
+    this.bookings = this.bookingProvider.getAllBooks();
     this.bookingStateTab = 'Confirmadas';
     this.filterBookings();
 
@@ -54,7 +54,7 @@ export class BookingPage {
 
     this.refreshLightStatus();
   }
-  
+
   ionViewDidEnter() {
     this.events.subscribe('IntervalOneMinute', () => {
       this.refreshLightStatus();
@@ -62,7 +62,7 @@ export class BookingPage {
   }
 
   ionViewWillLeave() {
-    this.events.unsubscribe('IntervalOneMinute', () => { 
+    this.events.unsubscribe('IntervalOneMinute', () => {
       this.refreshLightStatus();
     })
   }
@@ -74,10 +74,10 @@ export class BookingPage {
     this.events.subscribe("bookCancUpdate", res => {
       this.badgeCanc = res;
     });
-    this.events.subscribe("bookAsistUpdate", res =>{
+    this.events.subscribe("bookAsistUpdate", res => {
       this.badgeAsist = res;
     })
-    this.bookingProvider.bookingsSubject.subscribe(books=>{
+    this.bookingProvider.bookingsSubject.subscribe(books => {
       this.bookings = books;
       this.filterBookings();
     });
@@ -87,22 +87,22 @@ export class BookingPage {
   viewBooking(booking) {
     this.loading.present("Cargando Reserva...");
     this.resetBadge();
-    if(booking.manualBooking){
-      let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking});
+    if (booking.manualBooking) {
+      let modal = this.modalCtrl.create(ModalBookingPage, { booking: booking });
       modal.present().then(() => {
         this.loading.dismiss();
       });
     }
-    else{
+    else {
       this.userProvider.getCustomer(booking.userId).take(1).subscribe(user => {
-        if(user.bookingAmount >1) {
-          if(user.bookingNotAssisted) {
-            user.bookingShowUpPercent =  100 -(user.bookingNotAssisted * 100 /user.bookingAmount);
-          }else{
+        if (user.bookingAmount > 1) {
+          if (user.bookingNotAssisted) {
+            user.bookingShowUpPercent = 100 - (user.bookingNotAssisted * 100 / user.bookingAmount);
+          } else {
             user.bookingShowUpPercent = 100;
           }
         }
-        let modal = this.modalCtrl.create(ModalBookingPage, {booking: booking, percent: user.bookingShowUpPercent});
+        let modal = this.modalCtrl.create(ModalBookingPage, { booking: booking, percent: user.bookingShowUpPercent });
         modal.onDidDismiss(data => {
           this.filterBookings();
         });
@@ -114,8 +114,8 @@ export class BookingPage {
 
   }
 
-  viewManualBooking(booking){
-    let modal2 = this.modalCtrl.create(ModalmanualbookingPage, {booking: booking}, {cssClass: 'custom-modal', enableBackdropDismiss: true});
+  viewManualBooking(booking) {
+    let modal2 = this.modalCtrl.create(ModalmanualbookingPage, { booking: booking }, { cssClass: 'custom-modal', enableBackdropDismiss: true });
     modal2.onDidDismiss(data => {
       this.filterBookings();
     });
@@ -132,11 +132,11 @@ export class BookingPage {
           {
             text: 'Borrar Reserva',
             role: 'destructive',
-            handler: () => { 
+            handler: () => {
               this.loading.present("Cancelando reserva");
-              this.bookingProvider.deleteBooking(booking.id).then(res=>{
+              this.bookingProvider.deleteBooking(booking.id).then(res => {
                 this.loading.dismiss();
-              },err=>{
+              }, err => {
                 this.loading.dismiss();
               })
             }
@@ -152,7 +152,7 @@ export class BookingPage {
     }
   }
 
-  openMenu(){
+  openMenu() {
     this.menu.open();
   }
 
@@ -184,7 +184,7 @@ export class BookingPage {
           return (booking.bookingState === Enums.bookingStatus.Aceptada);
         }).sort(function(a, b) {
           if (a.bookingDate < b.bookingDate) { return -1 };
-          if (a.bookingDate > b.bookingDate) { return 1 };
+          if (a.bookingDate > b.bookingDate) { return 1 };
           return 0;
         });
         this.getUsernames();
@@ -192,7 +192,7 @@ export class BookingPage {
       }
       case 'Canceladas': {
         const canceledStates: Array<string> = [
-          Enums.bookingStatus.Cancelada, 
+          Enums.bookingStatus.Cancelada,
           Enums.bookingStatus.Caducada,
           Enums.bookingStatus.Eliminada
         ];
@@ -200,18 +200,18 @@ export class BookingPage {
           return (canceledStates.find(x => x === booking.bookingState));
         }).sort(function(a, b) {
           if (a.updatedAt < b.updatedAt) { return -1 };
-          if (a.updatedAt > b.updatedAt) { return 1 };
+          if (a.updatedAt > b.updatedAt) { return 1 };
           return 0;
         });
         this.getUsernames();
         break;
       }
       case 'Asistidas': {
-        this.filteredBookings = this.bookings.filter(booking =>{
+        this.filteredBookings = this.bookings.filter(booking => {
           return (booking.bookingState === Enums.bookingStatus.asistida);
-        }).sort(function (a,b){
-          if(a.bookingDate < b.bookingDate) {return -1};
-          if(a.bookingDate > b.bookingDate) {return 1};
+        }).sort(function(a, b) {
+          if (a.bookingDate < b.bookingDate) { return -1 };
+          if (a.bookingDate > b.bookingDate) { return 1 };
           return 0;
         });
         this.getUsernames();
@@ -230,86 +230,76 @@ export class BookingPage {
     });
   }
 
-  getUsername(booking: Bookings){
+  getUsername(booking: Bookings) {
     this.userProvider.getCustomer(booking.userId).take(1).subscribe(cus => {
       booking.userName = cus.name;
     });
   }
 
 
-  refreshLightStatus(){    
+  refreshLightStatus() {
     this.redBookings();
     this.yellowBookings();
     this.greenBookings();
   }
 
-  // timer() {
-  //   let now = moment();
-  //   let orderAceptLimit = moment(moment(now.subtract(5, 'minutes')).add(5, 'minutes').format('YYYY-MM-DD HH:mm'));
-  //   let diff = orderAceptLimit.diff(now, 'minutes');
-  //   if (diff >= 0) {
-  //     this.timerToRefresh = diff;
-  //     this.refreshLightStatus();
-  //   }
-  // }
-
-  redBookings(){
+  redBookings() {
     let i = 0;
     this.filteredBookings.forEach(b => {
-      let nowDateString = moment(moment.now()).format('YYYY-MM-DD');
+      let nowDateString = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
       let startDate = moment(nowDateString, 'YYYY-MM-DD');
-      let nowTimeString = moment(moment.now()).format('HH:mm');
+      let nowTimeString = this.generalProvider.getCalculatedTime().format('HH:mm');
       let startTime = moment(nowTimeString, 'HH:mm');
 
       let bookingDateString = moment(b.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
       let finalDate = moment(bookingDateString, 'YYYY-MM-DD');
       let bookingHourString = moment(b.bookingHour, 'HH:mm').format('HH:mm');
       let finalHour = moment(bookingHourString, 'HH:mm');
-      
+
       let difDays = moment.duration(moment(finalDate, 'YYYY-MM-DD').diff(moment(startDate, 'YYYY-MM-DD'))).asDays();
       let difMins = moment.duration(moment(finalHour, 'HH:mm').diff(moment(startTime, 'HH:mm'))).asMinutes();
 
 
-      if (difDays == 0 && difMins <= 30){
+      if (difDays == 0 && difMins <= 30) {
         b.lightStatus = Enums.ReservationLightStatus.RED;
       }
     })
   }
 
-  yellowBookings(){
+  yellowBookings() {
     this.filteredBookings.forEach(b => {
-      let nowDateString = moment(moment.now()).format('YYYY-MM-DD');
+      let nowDateString = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
       let startDate = moment(nowDateString, 'YYYY-MM-DD');
-      let nowTimeString = moment(moment.now()).format('HH:mm');
+      let nowTimeString = this.generalProvider.getCalculatedTime().format('HH:mm');
       let startTime = moment(nowTimeString, 'HH:mm');
 
       let bookingDateString = moment(b.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
       let finalDate = moment(bookingDateString, 'YYYY-MM-DD');
       let bookingHourString = moment(b.bookingHour, 'hh:mm').format('HH:mm');
       let finalHour = moment(bookingHourString, 'HH:mm');
-      
+
       let difDays = moment.duration(moment(finalDate, 'YYYY-MM-DD').diff(moment(startDate, 'YYYY-MM-DD'))).asDays();
       let difMins = moment.duration(moment(finalHour, 'HH:mm').diff(moment(startTime, 'HH:mm'))).asMinutes();
 
 
-      if (difDays == 0 && difMins > 30){
+      if (difDays == 0 && difMins > 30) {
         b.lightStatus = Enums.ReservationLightStatus.YELLOW;
       }
     })
   }
 
-  greenBookings(){
+  greenBookings() {
     this.filteredBookings.forEach(b => {
-      let nowDateString = moment(moment.now()).format('YYYY-MM-DD');
+      let nowDateString = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
       let startDate = moment(nowDateString, 'YYYY-MM-DD');
 
       let bookingDateString = moment(b.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
       let finalDate = moment(bookingDateString, 'YYYY-MM-DD');
-      
+
       let difDays = moment.duration(moment(finalDate, 'YYYY-MM-DD').diff(moment(startDate, 'YYYY-MM-DD'))).asDays();
 
 
-      if (difDays > 0){
+      if (difDays > 0) {
         b.lightStatus = Enums.ReservationLightStatus.GREEN;
       }
     })

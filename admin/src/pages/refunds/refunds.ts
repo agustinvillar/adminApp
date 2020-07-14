@@ -50,7 +50,7 @@ export class RefundsPage {
     this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
       this.payments = payments;
       this.loading.dismiss();
-      this.lastUpdated = moment().format('DD/MM/YYYY HH:mm');
+      this.lastUpdated = this.generalProvider.getCalculatedTime().format('DD/MM/YYYY HH:mm');
     }).catch(e => {
       this.loading.dismiss();
       this.hasError = true;

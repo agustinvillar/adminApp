@@ -7,6 +7,7 @@ import { Store } from '../../models/store';
 import { Promotions } from '../../models/promotions';
 import moment from 'moment';
 import { UserProvider } from '../../providers/user/user';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 
 /**
@@ -28,7 +29,7 @@ export class PromotionsPage {
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public promotionsProvider: PromotionsProvider,
     public storeProvider: StoreProvider, public nav: NavController, public actionSheetCtrl: ActionSheetController,
-    public events: Events, public menu: MenuController, public userProvider: UserProvider) {
+    public events: Events, public menu: MenuController, public userProvider: UserProvider, public generalProvider:GeneralProvider) {
       this.events.subscribe('badges', (allbadges) => {
         this.allBadges = allbadges;
       });
@@ -38,7 +39,7 @@ export class PromotionsPage {
       });
       this.promotions = storeProvider.getPromotions();
       for(let i = 0; i<this.promotions.length; i++){
-        if(moment(moment.now()).isAfter(this.promotions[i].dateTo)){
+        if( this.generalProvider.getCalculatedTime().isAfter(this.promotions[i].dateTo)){
           storeProvider.removePromotion(this.promotions[i]);
         }
       }
