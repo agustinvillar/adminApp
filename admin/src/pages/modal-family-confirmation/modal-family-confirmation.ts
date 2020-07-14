@@ -178,6 +178,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       html: '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
         '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Proseguir' + '</button><br></div>',
       showCancelButton: false,
+      allowOutsideClick: false,
       showConfirmButton: false,
     });
     let btn = document.getElementById("btnCashConfirmationOk");
