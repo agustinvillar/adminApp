@@ -565,9 +565,9 @@ export class StoreProvider {
         .then(doc => {
           const store = doc.data();
           store.categoryStore = store.categoryStore.filter(cat => {
-            return category.id != cat.id && cat.itemCount > 0;
+            return !(category.id == cat.id || category.categoryId == cat.id) && cat.itemCount > 0;
           });
-          if (category.itemCount > 0) store.categoryStore.push(category);
+           store.categoryStore.push(category);
           if (store.services == undefined) {
             store.services = [];
           }
