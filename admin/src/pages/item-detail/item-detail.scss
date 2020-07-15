@@ -40,4 +40,26 @@ page-item-detail {
   .optionItem{
     margin-top: 20px;
   }
+
+  .blockOverlay {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    z-index: 20;
+    top: 0;
+    left: 0;
+  }
+  .ItemBlocked{
+    text-align: center;
+    margin-top:20%;
+    color:white;
+  }
+  .ItemBlocked button{
+    margin-left:40%;
+    width:20%;
+  }
+  .ItemBlocked h1{
+    -webkit-text-stroke: 0.5px red; /* width and color */
+  }
 }

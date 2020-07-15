@@ -23,6 +23,7 @@ import { User } from '../../models/user';
 import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import * as Enums from '../../app/enums';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
+import { ITEM_EDITING_SUCCESS_MSG } from '../../providers/errors';
 
 @Component({
   selector: 'page-item-detail',
@@ -62,7 +63,7 @@ export class ItemDetailPage {
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
     public events: Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
     public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController,
-    public newCategoryProvider: NewCategoryProvider,) {
+    public newCategoryProvider: NewCategoryProvider, ) {
 
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -103,7 +104,7 @@ export class ItemDetailPage {
         this.selectedCat = this.categoryStore;
         this.itemForm.controls.category.setValue(this.categoryStore);
         this.item.category = this.categoryStore.name;
-        this.categoryStore.id?this.subscribeIfNecesary(this.categoryStore.id):this.subscribeIfNecesary(this.categoryStore.categoryId);
+        this.categoryStore.id ? this.subscribeIfNecesary(this.categoryStore.id) : this.subscribeIfNecesary(this.categoryStore.categoryId);
       }
       else {
         this.categoryStore = this.storeProvider.defaultcategoryStore;
@@ -113,8 +114,8 @@ export class ItemDetailPage {
   }
 
   setAvailableCategories() {
-    this.newCategoryProvider.getAll().then(res=>{
-      let aux:any = res;
+    this.newCategoryProvider.getAll().then(res => {
+      let aux: any = res;
       let systemCategories = aux;
       this.catsSub = this.customCategoryProvider.all().subscribe(cats => {
         if (cats.length === 0) {
@@ -132,7 +133,7 @@ export class ItemDetailPage {
         }
         if (this.navParams.get('item')) {
           this.selectedCat = this.totalCategories.find(cat => {
-            return cat.id? cat.id == this.item.categoryId:cat.categoryId == this.item.categoryId;
+            return cat.id ? cat.id == this.item.categoryId : cat.categoryId == this.item.categoryId;
           })
           this.itemForm.controls.category.setValue(this.selectedCat);
         }
@@ -144,7 +145,7 @@ export class ItemDetailPage {
     this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res => {
       let categories = this.storeProvider.getCategories();
       let exists = categories.filter(cat => {
-        return cat.id? cat.id == categoryId:cat.categoryId == categoryId;
+        return cat.id ? cat.id == categoryId : cat.categoryId == categoryId;
       })
       if (exists.length == 0 && !this.amDeleting) {
         Swal({
@@ -326,29 +327,26 @@ export class ItemDetailPage {
   }
 
   updateItem() {
-    let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
-    let a = moment(this.item.priceModifiedHour, 'YYYY-MM-DD HH:mm:ss a');
-    let b = moment(timenow, 'YYYY-MM-DD HH:mm:ss a');
-    let timedif = moment.utc(a).diff(b, 'hours');
     if (!this.user.isSuperUser) {
-      if (this.itemFb.price != this.item.price) {
-        if (this.item.priceModifiedHour) {
-          if (timedif < -3) {
-            this.confirmChangesAlert('¿Está seguro de que el precio ingresado es correcto?');
-          } else {
-            this.item.price = this.itemFb.price;
-            throw ('Debe esperar al menos 3 horas antes de volver a editar el precio del plato');
-          }
-        } else {
-          this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?');
-        }
-      } else {
-        this.evaluateCategoryAndUpdateAccordingly();
-      }
+      this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?', () => {
+        this.updateItemCategory();
+        this.itemProvider.updatePending(this.item.id, this.item, this.user).then(() => {
+          this.addPendingItemCountToCategory();
+          this.loading.dismiss();
+          this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
+        });
+      });
     }
     else {
       this.evaluateCategoryAndUpdateAccordingly();
     }
+  }
+
+  addPendingItemCountToCategory() {
+    let catToChange = this.store.categoryStore.find(cat => {
+      return cat.id == this.item.categoryId;
+    });
+    if (catToChange) this.storeProvider.updateCategoryPending(catToChange);
   }
 
   evaluateCategoryAndUpdateAccordingly() {
@@ -365,7 +363,7 @@ export class ItemDetailPage {
       catToChange.itemCount--;
       if (catToChange.itemCount <= 0) {
         this.amDeleting = true;
-        this.categoryProvider.deleteStoreInCategory(this.item.categoryId, this.item.storeId);
+        this.categoryProvider.deleteStoreInCategory(this.item.categoryId);
       }
       this.storeProvider.updateCategoryStore(catToChange).then(res => {
         this.updateItemCategory();
@@ -393,20 +391,36 @@ export class ItemDetailPage {
 
   createItem() {
     this.setCategoryToItem();
-    this.itemProvider.add(this.item).then(() => {
-      this.loading.dismiss();
-      this.showSuccessMsg('¡Plato creado!');
-    });
+    if (!this.user.isSuperUser) {
+      this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE).then(res => {
+        this.addPendingItemCountToCategory();
+        this.loading.dismiss();
+        this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
+      })
+    } else {
+      this.itemProvider.add(this.item).then(() => {
+        this.loading.dismiss();
+        this.showSuccessMsg('¡Plato creado!');
+      });
+    }
   }
 
   createItemAndCategory() {
     this.setCategoryValues();
     this.setCategoryToItem();
-    this.storeProvider.addItem(this.categoryStore, this.item).then(() => {
-      this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId);
-      this.loading.dismiss();
-      this.showSuccessMsg('¡Plato creado!');
-    })
+    if (!this.user.isSuperUser) {
+      this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE_NEW_CATEGORY).then(res => {
+        this.addPendingItemCountToCategory();
+        this.loading.dismiss();
+        this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
+      })
+    } else {
+      this.storeProvider.addItem(this.categoryStore, this.item).then(() => {
+        this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId);
+        this.loading.dismiss();
+        this.showSuccessMsg('¡Plato creado!');
+      });
+    }
   }
 
   setCategoryValues() {
@@ -418,7 +432,7 @@ export class ItemDetailPage {
   }
 
   setCategoryToItem() {
-    this.item.categoryId = this.categoryStore.categoryId;
+    this.categoryStore.categoryId ? this.item.categoryId = this.categoryStore.categoryId : this.item.categoryId = this.categoryStore.id;
     this.item.category = this.categoryStore.name;
     if (this.categoryStore.customCategory) {
       this.item.customCategory = this.categoryStore.customCategory;
@@ -428,22 +442,21 @@ export class ItemDetailPage {
     }
   }
 
-  confirmChangesAlert(msg: string) {
+  confirmChangesAlert(msg: string, callback) {
     Swal({
       title: msg,
       html:
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,
+      allowOutsideClick: false
     });
+
     let btn = document.getElementById("btnGiveOptionsAccept");
     btn.addEventListener("click", () => {
       this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
-      this.itemProvider.update(this.item.id, this.item, this.priceModifiedHour).then(() => {
-        this.loading.dismiss();
-        this.showSuccessMsg('¡Plato actualizado!');
-      });
+      callback();
       Swal.close();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -548,5 +561,9 @@ export class ItemDetailPage {
   }
   ionViewWillEnter() {
     this.amDeleting = false;
+  }
+
+  goBack() {
+    this.nav.pop();
   }
 }

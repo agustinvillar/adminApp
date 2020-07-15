@@ -11,6 +11,7 @@ export class CategoryStore {
   promotions: Array<Promotion>;
   customCategory?: boolean;
   systemCategories?: Array<NewCategory>;
+  pendingItems?:number;
   constructor() {
   }
 }

@@ -102,10 +102,10 @@ export class CategoriesPage {
                 page: 'categories eliminar',
                 time: moment().format('YYYY-MM-DD HH:mm'),
               });
-              this.itemProvider.removeByCategory(category.id, category.storeId);
-              this.categoryProvider.getCategoryById(category.id).then(cat => {
+              this.itemProvider.removeByCategory(category.id?category.id:category.categoryId);
+              this.categoryProvider.getCategoryById(category.id?category.id:category.categoryId).then(cat => {
                 let cate: any = cat;
-                this.categoryProvider.deleteStoreInCategory(category.id, category.storeId);
+                this.categoryProvider.deleteStoreInCategory(category.id?category.id:category.categoryId);
               })
               this.categoryStore = this.storeProvider.getCategories();
             });
