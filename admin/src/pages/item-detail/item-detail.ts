@@ -95,6 +95,11 @@ export class ItemDetailPage {
       if (this.item.isActive === undefined) {
         this.item.isActive = true;
       }
+      for(let opt of this.item.options){
+        if(opt.active === undefined){
+          opt.active = true;
+        }
+      }
       this.subscribeIfNecesary(this.item.categoryId)
     } else {
       this.item = itemProvider.createNewDefaultItem();
