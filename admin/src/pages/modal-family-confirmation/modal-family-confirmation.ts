@@ -75,7 +75,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       });
       this.tableOpening.cashPaymentConfirmed = true;
       this.loading.present();
-      this.paymentProvider.payWithCash(this.tableOpening.userEmail, this.tableOpening.totalToPayWithPropina, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING, this.tableOpening.id).then(paymentId => {
+      this.paymentProvider.payWithCash(this.tableOpening.userEmail, this.tableOpening.totalToPayWithPropina, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING, this.tableOpening.id, this.tableOpening.tipAmount).then(paymentId => {
         let closed = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
         if (closed) {
           this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
