@@ -56,11 +56,6 @@
               <h2>{{item.category.name}}</h2>
             </ion-item>
             <ion-item>
-              <ion-toggle item-start formControlName="isActive" [(ngModel)]="item.isActive"></ion-toggle>
-              <ion-label *ngIf="item.isActive" color="primary">Activo</ion-label>
-              <ion-label *ngIf="!item.isActive" color="medium">Inactivo</ion-label>
-            </ion-item>
-            <ion-item>
               <ion-input type="text" maxlength="100" spellcheck=“true” formControlName="name" [(ngModel)]="item.name" placeholder="Nombre para mostrar">
               </ion-input>
             </ion-item>

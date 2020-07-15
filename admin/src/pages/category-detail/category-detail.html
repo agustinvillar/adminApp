@@ -52,12 +52,11 @@
         [ngStyle]="{'background-image': 'url(' + (item.thumbnail && item.thumbnail!='assets/img/default-thumbnail.jpg'?item.thumbnail:categoryStore.thumbnail )+ ')'}"
         (click)="viewItem(item)" (press)="showOptions(item)">
         <div class="bg">
-          <button style="float: right;" ion-button icon-only clear tappable
-            (click)="presentPopover($event, item);$event.stopPropagation()">
-            <ion-icon name="more"></ion-icon>
-          </button>
+          <div style ="position:absolute; top:0px; right:0px; " (click)="presentPopover($event, item);$event.stopPropagation()">
+              <ion-badge color="light" >opciones</ion-badge>
+          </div>
           <div class="align-bottom">
-            <ion-badge *ngIf="item.isActive === false" id="notifications-badge" color="light">Inactivo</ion-badge>
+            <ion-badge *ngIf="item.isActive === false" color="light">Inactivo</ion-badge>
             <ion-badge *ngIf="item.pendingAproval" color="primary" style="width:33%;"> Pendiente</ion-badge>
             <h6 ion-text color="white">{{ item.name }}</h6>
             <span ion-text color="white" class="pull-right">${{ item.price }}</span>
