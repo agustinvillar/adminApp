@@ -39,20 +39,21 @@ export class CategoryPopOverPage {
     let loader = this.loadingCtrl.create({
       content: 'Borrando categoría ...',
     });
-   loader.present();
+    loader.present();
     this.storeProvider.removeCategory(this.category).then(() => {
       this.logProvider.addError({
-        newStore:this.storeProvider.getCurrent(),
-        categoryRemoved:this.category,
-        storeId:this.storeProvider.getCurrent().id,
-        userMail:this.userProvider.getCurrentUser().email,
-        timeStamp:new Date(),
-        page:'category-pop-over deletecategory',
-        time:this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+        newStore: this.storeProvider.getCurrent(),
+        categoryRemoved: this.category,
+        storeId: this.storeProvider.getCurrent().id,
+        userMail: this.userProvider.getCurrentUser().email,
+        timeStamp: new Date(),
+        page: 'category-pop-over deletecategory',
+        time: moment().format('YYYY-MM-DD HH:mm'),
       });
-      this.itemProvider.removeByCategory(this.category.categoryId, this.category.storeId);
-        this.categoryProvider.deleteStoreInCategory(this.category.categoryId, this.category.storeId);
-        loader.dismiss();
+      this.itemProvider.removeByCategory(this.category.categoryId?this.category.categoryId:this.category.id);
+      this.itemProvider.removeCategoryPending(this.category.categoryId?this.category.categoryId:this.category.id);
+      this.categoryProvider.deleteStoreInCategory(this.category.categoryId?this.category.categoryId:this.category.id);
+      loader.dismiss();
     });
     this.viewCtrl.dismiss();
   }

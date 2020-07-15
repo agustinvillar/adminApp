@@ -61,7 +61,7 @@ export class CategoryDetailPage {
       this.categoryStore = navParams.get('category');
       let catId;
       this.categoryStore.id?catId = this.categoryStore.id:catId = this.categoryStore.categoryId;
-      itemProvider.findByCategory(catId, this.store.id).subscribe(items => {
+      itemProvider.findByCategory(catId).subscribe(items => {
         this.items = items;
       });
       if (this.categoryStore && !this.categoryStore.promotions) {

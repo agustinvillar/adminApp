@@ -99,7 +99,7 @@ export class CategoryProvider {
     })
   }
 
-  deleteStoreInCategory(id, storeId) {
+  deleteStoreInCategory(id) {
     const documentReference = this.afs.doc<Category>('category/' + id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -109,7 +109,7 @@ export class CategoryProvider {
           const cat = doc.data();
           if(!cat) throw 'error'
           cat.storesWithCat = cat.storesWithCat.filter(store => {
-            return store != storeId
+            return store != this.storeId
           })
           t.update(documentReference.ref, {
             storesWithCat: cat.storesWithCat,
