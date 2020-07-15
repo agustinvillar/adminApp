@@ -77,7 +77,6 @@ export class ItemDetailPage {
       description: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
       price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
       category: new FormControl('', Validators.compose([Validators.required])),
-      isActive: new FormControl('', Validators.compose([Validators.required])),
       softId: new FormControl('', Validators.compose([Validators.nullValidator])),
     });
     // set current editing item
@@ -358,19 +357,16 @@ export class ItemDetailPage {
     }
     else {
       let catToChange = this.store.categoryStore.find(cat => {
-        return cat.id == this.item.categoryId;
+        return cat.id == this.item.categoryId || cat.categoryId == this.item.categoryId;
       });
       catToChange.itemCount--;
       if (catToChange.itemCount <= 0) {
         this.amDeleting = true;
-        this.categoryProvider.deleteStoreInCategory(this.item.categoryId);
       }
       this.storeProvider.updateCategoryStore(catToChange).then(res => {
         this.updateItemCategory();
         this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
-          if (!this.storeProvider.categoryExists(this.selectedCat)) {
-            this.storeProvider.addCategoryStore(this.selectedCat);
-          }
+          this.storeProvider.updateCategoryStore(this.selectedCat)
           this.categoryProvider.updateStoreInCategory(this.selectedCat.id);
           this.loading.dismiss();
           this.showSuccessMsg('¡Plato actualizado!');

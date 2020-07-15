@@ -91,6 +91,12 @@ export class ItemProvider {
     return this.afs.doc('items/' + id).update(item);
   }
 
+  updateActive(id, active) {
+    return this.afs.doc('items/' + id).update({
+      isActive: active,
+    });
+  }
+
   updateWithoutTime(id, item: Item) {
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
