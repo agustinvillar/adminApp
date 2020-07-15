@@ -128,8 +128,8 @@ export class OrderProvider {
   }
 
   getOrdersForDate() {
-    let currentDateMinusTwelve = moment().subtract(TWELVE_NUMBER, 'hours').format('YYYY-MM-DD HH:mm');
-    let currentDatePlusTwelve = moment().add(TWELVE_NUMBER, 'hours').format('YYYY-MM-DD HH:mm');
+    let currentDateMinusTwelve =  this.generalProvider.getCalculatedTime().subtract(TWELVE_NUMBER, 'hours').format('YYYY-MM-DD HH:mm');
+    let currentDatePlusTwelve =  this.generalProvider.getCalculatedTime().add(TWELVE_NUMBER, 'hours').format('YYYY-MM-DD HH:mm');
     return this.afs.collection<Order>('orders',
       ref => ref.where('store.id', '==', this.storeId).where('orderType', "==", Enums.orderType.Mesa).where('orderDate', ">=", currentDateMinusTwelve).where('orderDate', "<", currentDatePlusTwelve).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
         return actions.map(a => {
@@ -141,7 +141,7 @@ export class OrderProvider {
   }
 
   getTakeAwaydOrders() {
-    let currentDateMinusFour = moment().subtract(FOUR_HOURS, 'hours').format('YYYY-MM-DD HH:mm');
+    let currentDateMinusFour = this.generalProvider.getCalculatedTime().subtract(FOUR_HOURS, 'hours').format('YYYY-MM-DD HH:mm');
     return this.afs.collection<Order>('orders',
       ref => ref.where('store.id', '==', this.storeId).where('orderType', "==", Enums.orderType.TakeAway).where('orderDate', ">=", currentDateMinusFour).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
         return actions.map(a => {
@@ -153,8 +153,8 @@ export class OrderProvider {
   }
 
   getBookingdOrders() {
-    let currentDateMinusTwelve = moment().subtract(TWELVE_NUMBER, 'hours').format('YYYY-MM-DD HH:mm');
-    let currentDatePlusTwelve = moment().add(TWELVE_NUMBER, 'hours').format('YYYY-MM-DD HH:mm');
+    let currentDateMinusTwelve =  this.generalProvider.getCalculatedTime().subtract(TWELVE_NUMBER, 'hours').format('YYYY-MM-DD HH:mm');
+    let currentDatePlusTwelve = this.generalProvider.getCalculatedTime().add(TWELVE_NUMBER, 'hours').format('YYYY-MM-DD HH:mm');
     return this.afs.collection<Order>('orders',
       ref => ref.where('store.id', '==', this.storeId).where('orderType', "==", Enums.orderType.Reserva).where('orderDate', ">=", currentDateMinusTwelve).where('orderDate', "<", currentDatePlusTwelve).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
         return actions.map(a => {

@@ -19,18 +19,14 @@ export class GeneralProvider {
   private serverTime: string;
   store: any;
 
-  constructor(private http: HttpClient, public events: Events, private storage: Storage) {
+  constructor(private http: HttpClient, public events: Events, private storage: Storage ) {
     this.events.subscribe("StoreUpdated", (store) =>{
       this.store = store;
     })
-    this.getServerTime().then(time => {
-      this.serverTime = time;
-      interval(1000 * 60).subscribe(x => {
-        this.getServerTime().then(time => {
-          this.serverTime = time;
-        });
-      });
-    });
+  }
+
+  setServerTime(time){
+    this.serverTime = time;
   }
 
   getCalculatedTime() {
@@ -82,7 +78,7 @@ export class GeneralProvider {
 
           let isExpired = true;
           if (jwt && jwt.Expires)
-            isExpired = moment(jwt.DateExpires).diff(moment(), 'seconds') <= 10
+            isExpired = moment(jwt.DateExpires).diff( this.getCalculatedTime(), 'seconds') <= 10
 
           if (isExpired) {
             const url = API_URL + 'api/Login/RefreshToken';

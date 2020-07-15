@@ -170,7 +170,7 @@ export class StoreProvider {
         userMail: this.user.email,
         timeStamp: new Date(),
         page: 'storepROVIDER removePhoto',
-        time: moment().format('YYYY-MM-DD HH:mm'),
+        time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
       });
       return this.updatePhotos(this.currentStore);
     })
@@ -211,7 +211,7 @@ export class StoreProvider {
   }
 
   addStoreClose(restoCloseReasons: RestoCloseReasons) {
-    restoCloseReasons.id = moment.now().toString();
+    restoCloseReasons.id =  this.generalProvider.getCalculatedTime().toString();
     restoCloseReasons.storeId = this.currentStore.id;
     restoCloseReasons.storeName = this.currentStore.name;
     return this.afs.doc('StoreManualClosing/' + restoCloseReasons.id).set(restoCloseReasons);
@@ -238,7 +238,7 @@ export class StoreProvider {
             userMail: this.user.email,
             timeStamp: new Date(),
             page: 'storepROVIDER addCategoryStore',
-            time: moment().format('YYYY-MM-DD HH:mm'),
+            time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
           });
           t.update(documentReference.ref, {
             categoryStore: store.categoryStore,
@@ -306,7 +306,7 @@ export class StoreProvider {
         userMail: this.user.email,
         timeStamp: new Date(),
         page: 'storepROVIDER updatePromotion',
-        time: moment().format('YYYY-MM-DD HH:mm'),
+        time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
       });
       return this.afs.doc('stores/' + this.currentStore.id).update({
         updatedAt: time,
@@ -396,7 +396,7 @@ export class StoreProvider {
           userMail: this.user.email,
           timeStamp: new Date(),
           page: 'storepROVIDER removePromotion',
-          time: moment().format('YYYY-MM-DD HH:mm'),
+          time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
         });
         return this.afs.doc('stores/' + this.currentStore.id).update({
           updatedAt: time,
@@ -418,7 +418,7 @@ export class StoreProvider {
           userMail: this.user.email,
           timeStamp: new Date(),
           page: 'storepROVIDER removePromotion',
-          time: moment().format('YYYY-MM-DD HH:mm'),
+          time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
         });
         return this.afs.doc('stores/' + this.currentStore.id).update({
           updatedAt: time,
@@ -444,7 +444,7 @@ export class StoreProvider {
         userMail: this.user.email,
         timeStamp: new Date(),
         page: 'storepROVIDER updateTable',
-        time: moment().format('YYYY-MM-DD HH:mm'),
+        time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
       });
       return this.update(this.currentStore);
     });
@@ -464,7 +464,7 @@ export class StoreProvider {
         userMail: this.user.email,
         timeStamp: new Date(),
         page: 'storepROVIDER updatePromotion',
-        time: moment().format('YYYY-MM-DD HH:mm'),
+        time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
       });
       return this.afs.doc('stores/' + this.currentStore.id).update({
         updatedAt: time,
@@ -495,7 +495,7 @@ export class StoreProvider {
         userMail: this.user.email,
         timeStamp: new Date(),
         page: 'storeProvider',
-        time: moment().format('YYYY-MM-DD HH:mm'),
+        time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
       });
     }).catch(err => {
       throw err;
@@ -512,7 +512,7 @@ export class StoreProvider {
       userMail: this.user.email,
       timeStamp: new Date(),
       page: 'storepROVIDER updateExtras',
-      time: moment().format('YYYY-MM-DD HH:mm'),
+      time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
     });
     return this.afs.doc('stores/' + store.id).update({
       extras: store.extras,
@@ -533,7 +533,7 @@ export class StoreProvider {
           userMail: this.user.email,
           timeStamp: new Date(),
           page: 'storepROVIDER updateBlacklist',
-          time: moment().format('YYYY-MM-DD HH:mm'),
+          time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
         });
         resolve(this.afs.doc('stores/' + store.id).update(store));
       });
@@ -578,7 +578,7 @@ export class StoreProvider {
             userMail: this.user.email,
             timeStamp: new Date(),
             page: 'storepROVIDER updateCategory',
-            time: moment().format('YYYY-MM-DD HH:mm'),
+            time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
           });
           t.update(documentReference.ref, {
             categoryStore: store.categoryStore,
@@ -631,7 +631,7 @@ export class StoreProvider {
             userMail: this.user.email,
             timeStamp: new Date(),
             page: 'storepROVIDER removeCategoryStore',
-            time: moment().format('YYYY-MM-DD HH:mm'),
+            time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
           });
           t.update(documentReference.ref, {
             categoryStore: store.categoryStore,
@@ -650,7 +650,7 @@ export class StoreProvider {
       userMail: this.user.email,
       timeStamp: new Date(),
       page: 'storepROVIDER updatecategoryStoreAll',
-      time: moment().format('YYYY-MM-DD HH:mm'),
+      time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
     });
     return this.afs.doc('stores/' + store.id).update({
       categoryStore: store.categoryStore
@@ -668,7 +668,7 @@ export class StoreProvider {
       userMail: this.user.email,
       timeStamp: new Date(),
       page: 'storepROVIDER setStoreAvailability',
-      time: moment().format('YYYY-MM-DD HH:mm'),
+      time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
     });
     return this.afs.doc('stores/' + this.currentStore.id).update(this.currentStore);
   }
@@ -872,7 +872,7 @@ export class StoreProvider {
     return new Promise<any>((resolve, reject) => {
       let date = moment(book.bookingDate);
       let bookDateSimple = moment(book.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
-      let today = moment(moment(), 'YYYY-MM-DD').format('YYYY-MM-DD');
+      let today =  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
       let evaluateIsClosedDay = today == bookDateSimple && !resto.availability;
       if (!evaluateIsClosedDay) {
         return this.createBookingTransaction(date, book.guestQuantity, this.currentStore).then(res => {
@@ -943,7 +943,7 @@ export class StoreProvider {
   }
 
   beforeNow(dateToCheck: String, hourStart: String) {
-    const now = moment();
+    const now =  this.generalProvider.getCalculatedTime()
     const currentDay = now.format('YYYY-MM-DD');
     const currentTime = now.format('HH:mm');
     return currentDay === dateToCheck && currentTime > hourStart ? true : false;
@@ -1114,7 +1114,7 @@ export class StoreProvider {
   }
 
   calculateOpenDaysForShowingCalendar(store: Store) {
-    let today = moment();
+    let today =  this.generalProvider.getCalculatedTime();
     let todayNum = today.date();
     let daysLength = today.daysInMonth();
     let currentYear = today.year();
@@ -1137,7 +1137,7 @@ export class StoreProvider {
     let flag = true;
     if (!store.availability) {
       _daysConfig.push({
-        date: new Date(moment().format()),
+        date: new Date( this.generalProvider.getCalculatedTime().format()),
         disable: true
       })
     }

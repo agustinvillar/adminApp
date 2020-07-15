@@ -343,6 +343,7 @@ export class MyApp {
       this.checkPendingcashConfirmation();
       this.checkNewClosedTables();
       this.generalProvider.getServerTime().then(res => {
+        this.generalProvider.setServerTime(res);
         if (!this.connected) {
           this.nav.setRoot(this.homePage.component);
           this.pinMenu(this.pinUpMenuState);
@@ -423,7 +424,7 @@ export class MyApp {
       let tanumber = 0;
       this.data = '';
       for (let i = 0; i < this.takeAway.length; i++) {
-        let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss');
+        let timenow =this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm:ss');
         let a = moment(this.takeAway[i].createdAt, 'DD-MM-YYYY HH:mm:ss').format('YYYY-MM-DD HH:mm:ss');
         let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss');
         let dif = ahour.diff(timenow, 'hours');
@@ -443,7 +444,7 @@ export class MyApp {
       let bonumber = 0;
       this.databo = '';
       for (let i = 0; i < this.booking.length; i++) {
-        let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss');
+        let timenow =this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm:ss');
         let a = moment(this.booking[i].bookingDate, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm:ss');
         let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss');
         let dif = ahour.diff(timenow, 'hours');

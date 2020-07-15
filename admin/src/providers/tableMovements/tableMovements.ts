@@ -36,7 +36,7 @@ export class TableMovementsProvider {
   // find orders by userId, sort by created time
   init(storeId) {
     this.storeId = storeId;
-    let now = moment();
+    let now = this.generalProvider.getCalculatedTime();
     this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
       ref => ref.where('storeId', '==', this.storeId)
         .where('closed', '==', false)).valueChanges().subscribe(res => {
@@ -240,7 +240,7 @@ export class TableMovementsProvider {
       return t.get(tFReference.ref)
         .then(doc => {
           let tableFamily: any = doc.data();
-          let closedAt = moment().format('YYYY-MM-DD HH:mm');
+          let closedAt =  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
           for (let to of tableOpeningFamily.tableOpenings) {
             to.closed = true;
             to.closedAt = closedAt;
@@ -264,7 +264,7 @@ export class TableMovementsProvider {
       return t.get(tFReference.ref)
         .then(doc => {
           let tableFamily = doc.data();
-          let closedAt = moment().format('YYYY-MM-DD HH:mm');
+          let closedAt =  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
           for (let to of tableOpeningFamily.tableOpenings) {
             to.closed = false;
             to.closedAt = '';
@@ -284,7 +284,7 @@ export class TableMovementsProvider {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + family.id);
       return t.get(documentReference.ref)
         .then(doc1 => {
-          let mom = moment();
+          let mom =  this.generalProvider.getCalculatedTime();
           let closedAt = mom.format("DD-MM-YYYY HH:mm");
           let name;
           let family = doc1.data();
@@ -449,7 +449,7 @@ export class TableMovementsProvider {
       return t.get(tFReference.ref)
         .then(doc => {
           let tableFamily: any = doc.data();
-          let closedAt = moment().format('YYYY-MM-DD HH:mm');
+          let closedAt =  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
           for (let to of tableFamily.tableOpenings) {
             to.closed = true;
             to.closedAt = closedAt;

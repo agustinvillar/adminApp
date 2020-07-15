@@ -469,12 +469,12 @@ export class RestoActivityPage {
               userMail: this.userProvider.getCurrentUser().email,
               timeStamp: new Date(),
               page: 'restoactivity 466',
-              time: moment().format('YYYY-MM-DD HH:mm'),
+              time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
             });
           });
         }
         this.changeTableNum = this.selectedMovement.tableNumberId;
-        var rightNow = moment(moment(), 'YYYY-MM-DD HH:mm');
+        var rightNow = this.generalProvider.getCalculatedTime();
         var endTime = rightNow;
         if (this.selectedMovement.closed) {
           endTime = moment(this.selectedMovement.closedAt, "DD-MM-YYYY HH:mm:ss");
@@ -497,7 +497,7 @@ export class RestoActivityPage {
               userMail: this.userProvider.getCurrentUser().email,
               timeStamp: new Date(),
               page: 'restoactivity 493',
-              time: moment().format('YYYY-MM-DD HH:mm'),
+              time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
             });
           });
         }

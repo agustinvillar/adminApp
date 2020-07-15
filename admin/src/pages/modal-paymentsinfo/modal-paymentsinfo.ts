@@ -49,7 +49,7 @@ export class ModalPaymentsinfoPage extends ModalPage {
 
 
   openCalendar() {
-    let firstDayOfYear = moment().subtract(1, 'y');
+    let firstDayOfYear =  this.generalProvider.getCalculatedTime().subtract(1, 'y');
     const options: CalendarModalOptions = {
       title: 'Selecione fechas',
       monthFormat: 'MMM YYYY',

@@ -8,6 +8,7 @@ import firebase from 'firebase';
 import { LogProvider } from '../../providers/log/log';
 import { UserProvider } from '../../providers/user/user';
 import moment from 'moment';
+import { GeneralProvider } from '../../providers/API/general/general';
 @Component({
   selector: 'app-multi-file-upload',
   templateUrl: 'multi-file-upload.html'
@@ -20,7 +21,8 @@ export class MultiFileUploadComponent {
   public counter: number = 0;
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
   constructor(private storeProvider: StoreProvider, public popoverCtrl: PopoverController, 
-    public viewCtrl: ViewController, public logProvider:LogProvider, public userProvider:UserProvider) { 
+    public viewCtrl: ViewController, public logProvider:LogProvider, public userProvider:UserProvider, 
+    private generalProvider:GeneralProvider) { 
     this.store = storeProvider.getCurrent()
     this.photoArray = [];
     if (!this.store.photos) { this.store.photos = []; }
@@ -93,7 +95,7 @@ export class MultiFileUploadComponent {
             userMail:this.userProvider.getCurrentUser().email,
             timeStamp:new Date(),
             page:'multi-file-upload',
-            time:moment().format('YYYY-MM-DD HH:mm'),
+            time:this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
           });
         })
         Swal({

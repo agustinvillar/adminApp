@@ -6,6 +6,7 @@ import { ItemProvider } from '../../providers/item/item';
 import { CategoryProvider } from '../../providers/category/category';
 import moment from 'moment';
 import { LogProvider } from '../../providers/log/log';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 /**
  * Generated class for the CategoryPopOverPage page.
@@ -24,8 +25,8 @@ export class CategoryPopOverPage {
 
   constructor(public navParams: NavParams, public viewCtrl: ViewController,
     public storeProvider: StoreProvider, public events: Events, public userProvider: UserProvider,
-    public itemProvider: ItemProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController,
-    public logProvider: LogProvider) {
+    public itemProvider:ItemProvider, public categoryProvider:CategoryProvider,public loadingCtrl: LoadingController,
+    public logProvider:LogProvider, public generalProvider:GeneralProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.category = this.navParams.get('category')
     this.events.subscribe("pinUnPin", value => {

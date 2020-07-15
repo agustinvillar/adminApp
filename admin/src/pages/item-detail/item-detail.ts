@@ -23,6 +23,7 @@ import { User } from '../../models/user';
 import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import * as Enums from '../../app/enums';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
+import { GeneralProvider } from '../../providers/API/general/general';
 import { ITEM_EDITING_SUCCESS_MSG } from '../../providers/errors';
 
 @Component({
@@ -63,7 +64,7 @@ export class ItemDetailPage {
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
     public events: Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
     public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController,
-    public newCategoryProvider: NewCategoryProvider, ) {
+    public newCategoryProvider: NewCategoryProvider, public generalProvider:GeneralProvider) {
 
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -451,7 +452,7 @@ export class ItemDetailPage {
 
     let btn = document.getElementById("btnGiveOptionsAccept");
     btn.addEventListener("click", () => {
-      this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
+      this.priceModifiedHour =  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm:s a');
       callback();
       Swal.close();
     });
