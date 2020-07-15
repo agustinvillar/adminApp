@@ -53,7 +53,7 @@
         (click)="viewItem(item)" (press)="showOptions(item)">
         <div class="bg">
           <div style ="position:absolute; top:0px; right:0px; " (click)="presentPopover($event, item);$event.stopPropagation()">
-              <ion-badge color="light" >opciones</ion-badge>
+              <ion-badge color="light" >opciones  <ion-icon name="ios-arrow-down"></ion-icon></ion-badge>
           </div>
           <div class="align-bottom">
             <ion-badge *ngIf="item.isActive === false" color="light">Inactivo</ion-badge>
