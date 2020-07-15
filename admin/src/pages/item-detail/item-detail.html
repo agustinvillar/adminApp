@@ -89,6 +89,9 @@
                   <ion-item>
                     <ion-input type="text" spellcheck=“true” [(ngModel)]="option.title" placeholder="Título">
                     </ion-input>
+                    <ion-toggle item-start [(ngModel)]="option.active"></ion-toggle>
+                    <ion-label style="margin-right: 1em;" *ngIf="option.active" color="primary">Activo</ion-label>
+                    <ion-label style="margin-right: 1em;" *ngIf="!option.active" color="medium">Inactivo</ion-label>
                   </ion-item>
                 </ion-col>
                 <ion-col col-2>
