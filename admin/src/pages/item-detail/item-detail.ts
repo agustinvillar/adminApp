@@ -273,7 +273,7 @@ export class ItemDetailPage {
             }
           }
         }
-        if (activeOptions.length < opt.selectMinQty && opt.active) {
+        if (activeOptions.length < opt.selectMinQty && opt.active && opt.selectMultiple) {
           throw `La cantidad de opciones agregadas y activas debe ser igual o mayor a la cantidad minima de opciones permitidas`
         }
         opt.options.forEach((op, j, array) => {
