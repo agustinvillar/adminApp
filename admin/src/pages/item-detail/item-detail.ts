@@ -273,7 +273,7 @@ export class ItemDetailPage {
             }
           }
         }
-        if (activeOptions.length < opt.selectMinQty && opt.active) {
+        if (activeOptions.length < opt.selectMinQty && opt.active && opt.selectMultiple) {
           throw `La cantidad de opciones agregadas y activas debe ser igual o mayor a la cantidad minima de opciones permitidas`
         }
         opt.options.forEach((op, j, array) => {
@@ -293,7 +293,7 @@ export class ItemDetailPage {
         if (opt.options.length == 0) {
           throw `Debe tener al menos una opción`;
         }
-        if (!this.optionActiveHasOpts && opt.active) {
+        if (!this.optionActiveHasOpts && opt.active && opt.selectMultiple) {
           throw `Al activar una opcion, se debe activar al menos una seleccion para continuar`
         }
       });
