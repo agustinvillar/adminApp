@@ -65,7 +65,7 @@ export class ItemDetailPage {
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
     public events: Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
     public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController,
-    public newCategoryProvider: NewCategoryProvider, public generalProvider:GeneralProvider) {
+    public newCategoryProvider: NewCategoryProvider, public generalProvider: GeneralProvider) {
 
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -96,12 +96,12 @@ export class ItemDetailPage {
       if (this.item.isActive === undefined) {
         this.item.isActive = true;
       }
-      for(let opt of this.item.options){
-        if(opt.active === undefined){
+      for (let opt of this.item.options) {
+        if (opt.active === undefined) {
           opt.active = true;
         }
-        for(let op of opt.options){
-          if(op.active === undefined){
+        for (let op of opt.options) {
+          if (op.active === undefined) {
             op.active = true;
           }
         }
@@ -259,21 +259,26 @@ export class ItemDetailPage {
       }
       this.item.options.forEach((opt, i, array) => {
         let activeOptions = [];
-        if (opt.options.length < opt.selectMinQty) {
+        if (opt.selectMultiple && opt.selectMinQty && opt.options.length < opt.selectMinQty) {
           throw `La cantidad de opciones agregadas debe ser igual a la cantidad minima seleccionada`
         }
         if (!opt.title) {
           throw `Debe ingresar un título para la opción`;
         }
+        debugger;
+        this.optionActiveHasOpts = false;
         for (let op of opt.options) {
           if (opt.active) {
-            if (op.active && opt.options.length >= opt.selectMinQty) {
+            if (op.active) {
               this.optionActiveHasOpts = true;
               activeOptions.push(op);
             }
           }
         }
-        if (activeOptions.length < opt.selectMinQty && opt.active && opt.selectMultiple) {
+        if (opt.selectMinQty) opt.selectMinQty = Math.abs(opt.selectMinQty);
+        if (opt.selectMaxQty) opt.selectMaxQty = Math.abs(opt.selectMaxQty);
+
+        if (opt.selectMultiple && opt.selectMinQty && activeOptions.length < opt.selectMinQty && opt.active) {
           throw `La cantidad de opciones agregadas y activas debe ser igual o mayor a la cantidad minima de opciones permitidas`
         }
         opt.options.forEach((op, j, array) => {
@@ -297,21 +302,21 @@ export class ItemDetailPage {
           throw `Al activar una opcion, se debe activar al menos una seleccion para continuar`
         }
       });
-      this.item.promotions.forEach(function (promo, i, array) {
+      this.item.promotions.forEach(function(promo, i, array) {
         this.validatePromo(promo);
       }.bind(this));
     }
   }
 
-  disableOptionals(){
-    for(let opt of this.item.options){
-      if(opt.active){
-        for(let op of opt.options){
+  disableOptionals() {
+    for (let opt of this.item.options) {
+      if (opt.active) {
+        for (let op of opt.options) {
           op.active = true;
         }
       }
-      else{
-        for(let op of opt.options){
+      else {
+        for (let op of opt.options) {
           op.active = false;
         }
       }
@@ -497,7 +502,7 @@ export class ItemDetailPage {
 
     let btn = document.getElementById("btnGiveOptionsAccept");
     btn.addEventListener("click", () => {
-      this.priceModifiedHour =  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm:s a');
+      this.priceModifiedHour = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm:s a');
       callback();
       Swal.close();
     });
@@ -551,6 +556,7 @@ export class ItemDetailPage {
       options: [],
       optionalSelect: true,
       selectMultiple: false,
+      active: true,
     });
   }
 
@@ -558,6 +564,7 @@ export class ItemDetailPage {
     this.item.options[index].options.push({
       name: undefined,
       price: undefined,
+      active: true,
       softId: this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT ? undefined : '',
     });
   }
