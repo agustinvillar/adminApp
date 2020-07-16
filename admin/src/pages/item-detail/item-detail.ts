@@ -42,6 +42,7 @@ export class ItemDetailPage {
   itemFb: Item;
   variationForm = [];
   store: Store;
+  optionActiveHasOpts: boolean = false;
   user: User;
   currentNewCat: any;
   isFromCategoryCreated = false;
@@ -98,6 +99,11 @@ export class ItemDetailPage {
       for(let opt of this.item.options){
         if(opt.active === undefined){
           opt.active = true;
+        }
+        for(let op of opt.options){
+          if(op.active === undefined){
+            op.active = true;
+          }
         }
       }
       this.subscribeIfNecesary(this.item.categoryId)
@@ -252,12 +258,27 @@ export class ItemDetailPage {
         throw 'El precio debe ser un numero mayor a cero';
       }
       this.item.options.forEach((opt, i, array) => {
+        let activeOptions = [];
+        if (opt.options.length < opt.selectMinQty) {
+          throw `La cantidad de opciones agregadas debe ser igual a la cantidad minima seleccionada`
+        }
         if (!opt.title) {
           throw `Debe ingresar un título para la opción`;
         }
+        for (let op of opt.options) {
+          if (opt.active) {
+            if (op.active && opt.options.length >= opt.selectMinQty) {
+              this.optionActiveHasOpts = true;
+              activeOptions.push(op);
+            }
+          }
+        }
+        if (activeOptions.length < opt.selectMinQty && opt.active) {
+          throw `La cantidad de opciones agregadas y activas debe ser igual o mayor a la cantidad minima de opciones permitidas`
+        }
         opt.options.forEach((op, j, array) => {
           if (!op.name && !op.price) {
-            this.removeSubOption(i, j);
+            throw `Debe ingresar un nombre y un precio para la opcion`
           }
           else if (opt.optionalSelect) {
             if (!this.validatePrice(Number(op.price)))
@@ -272,12 +293,31 @@ export class ItemDetailPage {
         if (opt.options.length == 0) {
           throw `Debe tener al menos una opción`;
         }
+        if (!this.optionActiveHasOpts && opt.active) {
+          throw `Al activar una opcion, se debe activar al menos una seleccion para continuar`
+        }
       });
-      this.item.promotions.forEach(function(promo, i, array) {
+      this.item.promotions.forEach(function (promo, i, array) {
         this.validatePromo(promo);
       }.bind(this));
     }
   }
+
+  disableOptionals(){
+    for(let opt of this.item.options){
+      if(opt.active){
+        for(let op of opt.options){
+          op.active = true;
+        }
+      }
+      else{
+        for(let op of opt.options){
+          op.active = false;
+        }
+      }
+    }
+  }
+
   validateName(name: string) {
     name = name.trim();
     let pattern: RegExp = /^[a-zA-Z0-9,.!? ]*$/;

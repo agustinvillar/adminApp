@@ -62,4 +62,14 @@ page-item-detail {
   .ItemBlocked h1{
     -webkit-text-stroke: 0.5px red; /* width and color */
   }
+  .extraTitle{
+    display: inline-block !important;
+  }
+  .removeOptCol{
+    display: inline !important;
+    .itemButtons{
+      margin-left: 4.6em !important;
+      margin-top: -4.6em !important;
+    }
+  }
 }

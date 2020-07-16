@@ -86,15 +86,15 @@
             <ion-grid no-padding>
               <ion-row>
                 <ion-col col-5>
-                  <ion-item>
+                  <ion-item class="extraTitle">
                     <ion-input type="text" spellcheck=“true” [(ngModel)]="option.title" placeholder="Título">
                     </ion-input>
-                    <ion-toggle item-start [(ngModel)]="option.active"></ion-toggle>
-                    <ion-label style="margin-right: 1em;" *ngIf="option.active" color="primary">Activo</ion-label>
-                    <ion-label style="margin-right: 1em;" *ngIf="!option.active" color="medium">Inactivo</ion-label>
+                    <ion-toggle [(ngModel)]="option.active" (ionChange)="disableOptionals()"></ion-toggle>
                   </ion-item>
                 </ion-col>
-                <ion-col col-2>
+                <ion-col col-2 class="removeOptCol">
+                  <ion-label *ngIf="option.active" color="primary">Activo</ion-label>
+                  <ion-label *ngIf="!option.active" color="medium">Inactivo</ion-label>
                   <button class="itemButtons" ion-button no-margin color="danger" (click)="removeOption(i)">
                     <ion-icon name="close" color="white"></ion-icon>
                   </button>
@@ -124,15 +124,17 @@
                 <ion-row>
                   <ion-col col-5>
                     <ion-item>
-                      <ion-input type="text" spellcheck=“true” [(ngModel)]="opt.name" placeholder="Nombre"></ion-input>
+                      <ion-input [disabled]="!opt.active" type="text" spellcheck=“true” [(ngModel)]="opt.name" placeholder="Nombre"></ion-input>
                     </ion-item>
                   </ion-col>
                   <ion-col col-5>
                     <ion-item *ngIf="option.optionalSelect">
-                      <ion-input type="number" [(ngModel)]="opt.price" placeholder="Precio"></ion-input>
+                      <ion-input [disabled]="!opt.active" type="number" [(ngModel)]="opt.price" placeholder="Precio"></ion-input>
+                      <ion-toggle [(ngModel)]="opt.active"></ion-toggle>
                     </ion-item>
                     <ion-item *ngIf="!option.optionalSelect">
                       <ion-input type="number" [disabled]="true" placeholder="Precio deshabilitado"></ion-input>
+                      <ion-toggle [(ngModel)]="opt.active"></ion-toggle>
                     </ion-item>
                   </ion-col>
                   <ion-col col-2>
