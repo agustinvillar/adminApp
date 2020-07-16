@@ -303,14 +303,20 @@ export class RestoActivityPage {
           this.orderProvider.getFamilyOrders(this.selectedMovement);
           for (let to of this.selectedMovement.tableOpenings) {
             if (!this.selectedMovement.pending && to.orders && to.orders.length > 0 && !to.paymentId) {
-              let pay = this.tableMovementsProvider.calculateTotalToPay(to);
+              let book;
+              debugger;
+              if (this.selectedMovement.bookingId) book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
+              let pay = this.tableMovementsProvider.calculateTotalToPay(to, book && book.cutleryPriceCharged && book.userId == to.userId);
               if (pay > 0) {
                 this.payWithCash(to);
               }
             }
           }
           this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
-            this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement).then(res => {
+            debugger;
+            let book;
+            if (this.selectedMovement.bookingId)  book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
+            this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement, book).then(res => {
               try {
                 this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement).then(() => {
                   toast.present();
@@ -355,6 +361,7 @@ export class RestoActivityPage {
       this.loading = this.loadingCtrl.create({
         content: "Moviendo mesa a pendientes",
       });
+      debugger;
       this.loading.present();
       this.sendToPending();
       Swal.close();
@@ -398,7 +405,10 @@ export class RestoActivityPage {
         }
       }
       if (flag) {
-        this.tableMovementsProvider.flagTableAsPending(this.selectedMovement).then(res => {
+        let book;
+        debugger;
+        if (this.selectedMovement.bookingId)  book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
+        this.tableMovementsProvider.flagTableAsPending(this.selectedMovement, book).then(res => {
           this.tableMovementsProvider.addPendingTable(this.selectedMovement).then(res => {
             this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
               this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement)
@@ -469,7 +479,7 @@ export class RestoActivityPage {
               userMail: this.userProvider.getCurrentUser().email,
               timeStamp: new Date(),
               page: 'restoactivity 466',
-              time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+              time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
             });
           });
         }
@@ -497,7 +507,7 @@ export class RestoActivityPage {
               userMail: this.userProvider.getCurrentUser().email,
               timeStamp: new Date(),
               page: 'restoactivity 493',
-              time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+              time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
             });
           });
         }
