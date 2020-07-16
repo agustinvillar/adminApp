@@ -293,7 +293,7 @@ export class ItemDetailPage {
         if (opt.options.length == 0) {
           throw `Debe tener al menos una opción`;
         }
-        if (!this.optionActiveHasOpts && opt.active && opt.selectMultiple) {
+        if (!this.optionActiveHasOpts && opt.active) {
           throw `Al activar una opcion, se debe activar al menos una seleccion para continuar`
         }
       });
