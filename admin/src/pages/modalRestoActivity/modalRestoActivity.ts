@@ -43,7 +43,7 @@ export class ModalRestoActivityPage extends ModalPage {
   debts: Array<MoroseDebt>
   pending: any;
   totalToPay: number;
-  booking:Bookings;
+  booking: Bookings;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -52,27 +52,32 @@ export class ModalRestoActivityPage extends ModalPage {
     public settingsProvider: SettingProvider, public events: Events,
     public tableMovementsProvider: TableMovementsProvider,
     public paymentProvider: PaymentProvider, public commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore,
-    public orderProvider: OrderProvider, public loadingProvider: LoadingProvider, public generalProvider:GeneralProvider, 
-    public bookingProvider:BookingProvider) {
+    public orderProvider: OrderProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
+    public bookingProvider: BookingProvider) {
     super(viewCtrl, events)
     this.loadingProvider.present("cargando...");
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
     this.pending = navParams.get('pending');
-    if(this.tableOpeningFamily.bookingId){
-      this.booking = this.bookingProvider.getBookingByIdMemory(this.tableOpeningFamily.bookingId);
-    }
+
     if (this.fromPending) {
       this.tableOpeningFamily = this.pending.family;
       this.totalToPay = this.tableOpeningFamily.totalToPay;
+      if (this.tableOpeningFamily.bookingId) {
+        this.booking = this.bookingProvider.getBookingByIdMemory(this.tableOpeningFamily.bookingId);
+      }
     } else {
-      if(!this.tableOpeningFamily.closed){
+      if (this.tableOpeningFamily.bookingId) {
+        this.booking = this.bookingProvider.getBookingByIdMemory(this.tableOpeningFamily.bookingId);
+      }
+      if (!this.tableOpeningFamily.closed) {
         this.tableMovementsProvider.calculateTotalToPayFamily(this.tableOpeningFamily, this.booking);
         this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
       }
       this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
     }
+
     this.selectedTable = this.tableOpeningFamily.tableNumberId;
     this.store = this.storeProvider.getCurrent();
     this.userProvider.getCurrent().take(1).subscribe(usu => {
@@ -230,7 +235,7 @@ export class ModalRestoActivityPage extends ModalPage {
   payWithCash(to: TableOpening) {
     return this.paymentProvider.payWithCash(to.userEmail, to.totalToPayWithPropina, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.tipAmount)
       .then(paymentId => {
-        this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily,to,paymentId, true);
+        this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true);
         this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
         this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
           let customer: any = cus;
@@ -243,7 +248,7 @@ export class ModalRestoActivityPage extends ModalPage {
     if (toOpenings.length == 0) {
       return;
     } else {
-      let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0],this.booking && this.booking.cutleryPriceCharged && this.booking.userId == toOpenings[0].userId);
+      let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0], this.booking && this.booking.cutleryPriceCharged && this.booking.userId == toOpenings[0].userId);
       if (pay > 0) {
         return this.payWithCash(toOpenings[0]).then(() => {
           toOpenings = toOpenings.filter(a => {

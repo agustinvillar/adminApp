@@ -128,7 +128,6 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       if (this.tableFamily && this.tableFamily.tableOpenings) {
         this.tableMovementProvider.addPendingTable(this.tableFamily).then(res => {
           let book;
-          debugger;
           if (this.tableFamily.bookingId)  book = this.bookingProvider.getBookingByIdMemory(this.tableFamily.bookingId);
           this.tableMovementProvider.flagTableAsPending(this.tableFamily, book).then(res => {
             this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {

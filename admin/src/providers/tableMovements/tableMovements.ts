@@ -67,7 +67,6 @@ export class TableMovementsProvider {
 
   calculateTotalToPay(tableOpening: TableOpening, culteryAlreadyCharged?) {
     let totalToPay = 0;
-    debugger;
     for (let i = 0; i < tableOpening.orders.length; i++) {
       if (tableOpening.orders[i].items.length > 0 && this.orderTaken(tableOpening.orders[i])) {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
@@ -248,7 +247,6 @@ export class TableMovementsProvider {
             to.closed = true;
             to.closedAt = closedAt;
           }
-          debugger;
           this.calculateTotalToPayFamily(tableOpeningFamily, book);
           return t.update(tFReference.ref, {
             closedAt: closedAt,
