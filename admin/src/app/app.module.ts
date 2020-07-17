@@ -117,6 +117,7 @@ import { ModalPaymentsinfoPage } from '../pages/modal-paymentsinfo/modal-payment
 import { ModaltakeawaytimePage } from '../pages/modaltakeawaytime/modaltakeawaytime';
 import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
 import { IntervalsProvider } from '../providers/intervals/intervals';
+import { PrintProvider } from '../providers/print/print';
 
 
  /*export const firebaseConfig = {
@@ -314,6 +315,7 @@ export const firebaseConfig = {
     BatchesProvider,
     PushNotificationProvider,
     IntervalsProvider,
+    PrintProvider
     /* import services */
   ]
 })

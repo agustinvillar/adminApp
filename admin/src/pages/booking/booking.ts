@@ -11,6 +11,7 @@ import { UserProvider } from '../../providers/user/user';
 import * as Enums from '../../app/enums';
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { PrintProvider } from '../../providers/print/print';
 
  
 @Component({
@@ -33,7 +34,7 @@ export class BookingPage {
     public actionSheetCtrl: ActionSheetController,
     public events: Events, public userProvider:UserProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController,
-    private loading : LoadingProvider) {
+    private loading : LoadingProvider, public printProvider: PrintProvider) {
       this.events.subscribe('badges', (allbadges)=>{
         this.allBadges = allbadges;
       });
@@ -53,6 +54,10 @@ export class BookingPage {
     this.badgeAsist = noti.bookAsist;
 
     this.refreshLightStatus();
+
+
+    this.printProvider.startListen('tWeqaEG1oFDyjjqM6syn');
+    this.printProvider.print();
   }
   
   ionViewDidEnter() {
