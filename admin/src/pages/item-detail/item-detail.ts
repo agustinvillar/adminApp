@@ -265,7 +265,6 @@ export class ItemDetailPage {
         if (!opt.title) {
           throw `Debe ingresar un título para la opción`;
         }
-        debugger;
         this.optionActiveHasOpts = false;
         for (let op of opt.options) {
           if (opt.active) {
