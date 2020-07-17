@@ -25,6 +25,7 @@ import * as Enums from '../../app/enums';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ITEM_EDITING_SUCCESS_MSG } from '../../providers/errors';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 @Component({
   selector: 'page-item-detail',
@@ -60,12 +61,14 @@ export class ItemDetailPage {
   subjectSubscription: Subscription;
   itemSubscription: Subscription;
   amDeleting: boolean = false;
+  prevItem: Item;
 
   constructor(public nav: NavController, public navParams: NavParams, public navCtrl: NavController, public formBuilder: FormBuilder,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
     public events: Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
     public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController,
-    public newCategoryProvider: NewCategoryProvider, public generalProvider: GeneralProvider) {
+    public newCategoryProvider: NewCategoryProvider, public generalProvider: GeneralProvider,
+    public commonCodeProvider: CommonCodeProvider) {
 
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -85,6 +88,7 @@ export class ItemDetailPage {
     if (navParams.get('item')) {
       this.isEditing = true;
       this.item = navParams.get('item');
+      this.prevItem = this.commonCodeProvider.cloneObject(this.item);
       this.setAvailableCategories();
       this.itemFb = Object.assign({}, this.item);
       if (!this.item.promotions) {
@@ -376,7 +380,7 @@ export class ItemDetailPage {
   }
 
   updateItem() {
-    if (!this.user.isSuperUser) {
+    if (!this.user.isSuperUser && !this.isSame()) {
       this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?', () => {
         this.updateItemCategory();
         this.itemProvider.updatePending(this.item.id, this.item, this.user).then(() => {
@@ -386,8 +390,11 @@ export class ItemDetailPage {
         });
       });
     }
-    else {
+    else if(this.user.isSuperUser || !this.optionsAreSame()){
       this.evaluateCategoryAndUpdateAccordingly();
+    }else{
+      this.loading.dismiss();
+      this.nav.pop();
     }
   }
 
@@ -613,5 +620,63 @@ export class ItemDetailPage {
 
   goBack() {
     this.nav.pop();
+  }
+
+  isSame() {
+    let baseItem = this.item.name == this.prevItem.name
+      && this.item.thumbnail == this.prevItem.thumbnail
+      && this.item.description == this.prevItem.description
+      && this.item.price == this.prevItem.price
+      && this.item.options.length == this.prevItem.options.length
+    return baseItem ? this.isOptionsSame() : false;
+  }
+
+  isOptionsSame() {
+    let isSame = true;
+    let option;
+    let prevOption;
+    let opt;
+    let prevOpt;
+    for (let i = 0; i < this.item.options.length; i++) {
+      option = this.item.options[i];
+      prevOption = this.prevItem.options[i];
+      isSame = isSame && option && prevOption && option.title == prevOption.title
+        && option.optionalSelect == prevOption.optionalSelect
+        && option.selectMultiple == prevOption.selectMultiple
+        && option.selectMaxQty == prevOption.selectMaxQty
+        && option.selectMinQty == prevOption.selectMinQty
+      if (isSame) {
+        for (let j = 0; j < option.options; j++) {
+          opt = option.options[j];
+          prevOpt = prevOption[j];
+          isSame = isSame && opt && prevOpt && opt.name == prevOpt.name
+            && (!option.optionalSelect || opt.price == prevOpt.price)
+        }
+      } else {
+        return isSame;
+      }
+    }
+    return isSame;
+  }
+
+  optionsAreSame() {
+    let option;
+    let prevOption;
+    let opt;
+    let prevOpt;
+    for (let i = 0; i < this.item.options.length; i++) {
+      option = this.item.options[i];
+      prevOption = this.prevItem.options[i];
+      if (option && prevOption && option.active == prevOption.active) {
+        for (let j = 0; j < option.options.length; j++) {
+          opt = option.options[j];
+          prevOpt = prevOption.options[j];
+          if (opt.active != prevOpt.active) return false;
+        }
+      } else {
+        return false;
+      }
+    }
+    return true;
   }
 }
