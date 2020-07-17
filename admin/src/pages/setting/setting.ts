@@ -488,7 +488,7 @@ export class SettingPage {
                     this.storeProvider.setStoreEditing(this.restaurant.id, false);
                     loading.dismiss();
                     Swal({
-                      title: 'Cambios Guardados!',
+                      title: '¡Cambios Guardados!',
                       type: 'success',
                       timer: 2000,
                       showCloseButton: false,
@@ -531,7 +531,7 @@ export class SettingPage {
           this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
           loading.dismiss();
           Swal({
-            title: 'Cambios Guardados!',
+            title: '¡Cambios Guardados!',
             type: 'success',
             timer: 2000,
             showCloseButton: false,
@@ -582,7 +582,7 @@ export class SettingPage {
           loading.dismiss();
           this.storeProvider.setStoreEditing(this.restaurant.id, false);
           Swal({
-            title: 'Cambios Guardados!',
+            title: '¡Cambios Guardados!',
             type: 'success',
             timer: 2000,
             showCloseButton: false,

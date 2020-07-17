@@ -83,7 +83,7 @@ export class RestoActivityPage {
       this.allBadges = allbadges;
     });
     this.toast = this.toastCtrl.create({
-      message: 'Cambios Guardados!',
+      message: '¡Cambios Guardados!',
       duration: 3000,
       position: 'middle'
     });
@@ -295,7 +295,7 @@ export class RestoActivityPage {
 
         this.loading.dismiss();
         let toast = this.toastCtrl.create({
-          message: 'Cambios guardados!',
+          message: '¡Cambios guardados!',
           duration: 3000,
           position: 'middle'
         });
