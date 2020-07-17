@@ -57,7 +57,7 @@ export class BookingPage {
 
 
     this.printProvider.startListen('tWeqaEG1oFDyjjqM6syn');
-    this.printProvider.print();
+    //this.printProvider.print();
   }
 
   ionViewDidEnter() {

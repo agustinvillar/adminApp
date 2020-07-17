@@ -18,34 +18,44 @@ export class PrintProvider {
     private user: User;
 
 
-    constructor(public afs: AngularFirestore, public ) { }
+    constructor(public afs: AngularFirestore) { }
 
     startListen(storeId) {
         this.bookingsListen(storeId);
         this.tableOpeningFamilyListen(storeId);
         this.orderFamilyListen(storeId);
         this.tableOpeningListen(storeId);
-        console.log('escucha');
     }
 
 
     tableOpeningFamilyListen(storeId) {
-        this.afs.collection<TableOpeningFamily>('tableOpeningFamily', ref => ref.where('storeId', '==', storeId)).snapshotChanges();
+        this.afs.collection<TableOpeningFamily>('tableOpeningFamily', ref => ref.where('storeId', '==', storeId))
+        .snapshotChanges().subscribe(doc=>{
+            doc[0].payload.doc.data();
+        });
     }
 
     bookingsListen(storeId) {
         //When a booking is created
-        let query = this.afs.collection<Bookings>('bookings').ref.where('storeId', '==', storeId)
-        query.get().then(querySnapshot => {
-            this.bookingsCallBackAccepted(querySnapshot);
-        })        
-    }
-
-    bookingsCallBackAccepted(querySnapshot: QuerySnapshot) {
-        var documents = querySnapshot.docs;
-        documents.forEach(element => {
-
+        this.afs.collection<Bookings>('bookings').snapshotChanges()
+        .subscribe(docs=>{
+            console.log('1111', docs);
+            docs.forEach(element => {
+                console.log('elements of docs', element);
+            });
+            // docs.forEach(element => {
+            //     console.log(element.payload.doc.data());
+            // });querySnapshot
         });
+    
+        this.afs.collection<Bookings>('bookings', ref => ref.where('storeId', '==', storeId)).snapshotChanges().subscribe(
+            docs => {
+                console.log(docs);
+                docs.forEach(element => {
+                    console.log(element.payload.doc.data());    
+                });
+            }
+        )    
     }
 
     orderFamilyListen(storeId) {
