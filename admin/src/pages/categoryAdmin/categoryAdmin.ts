@@ -17,6 +17,7 @@ import { ItemProvider } from '../../providers/item/item';
 import { LogProvider } from '../../providers/log/log';
 import moment from 'moment';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 const LETTERS_OR_NUMBERS: RegExp = /^[a-zA-Z0-9 ]+$/;
 
@@ -37,7 +38,8 @@ export class CategoryAdminPage {
   constructor(public navParams: NavParams, public formBuilder: FormBuilder, public nav: NavController,
     public newCategoryProvider: NewCategoryProvider, public userProvider: UserProvider, public toastProvider: ToastProvider,
     public customCategoryProvider: CustomCategoryProvider, public menu: MenuController, public storeProvider: StoreProvider,
-    public itemProvider: ItemProvider, public events: Events, public logProvider: LogProvider, public commonCodeProvider: CommonCodeProvider) {
+    public itemProvider: ItemProvider, public events: Events, public logProvider: LogProvider, public commonCodeProvider: CommonCodeProvider,
+    public generalProvider:GeneralProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -118,7 +120,7 @@ export class CategoryAdminPage {
         userMail: this.userProvider.getCurrentUser().email,
         timeStamp: new Date(),
         page: 'categoryAdmin',
-        time: moment().format('YYYY-MM-DD HH:mm'),
+        time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
       });
       return this.storeProvider.updateCustomCategoryStore(categoryStore);
     }
@@ -126,7 +128,7 @@ export class CategoryAdminPage {
 
   updateItems(categoryStore: CategoryStore) {
     let store = this.storeProvider.getCurrent();
-    let sub = this.itemProvider.findByCategory(categoryStore.categoryId, store.id).subscribe(items => {
+    let sub = this.itemProvider.findByCategory(categoryStore.categoryId).subscribe(items => {
       sub.unsubscribe();
       items.forEach(item => {
         item.category = categoryStore.name;

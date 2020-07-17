@@ -14,6 +14,7 @@ import { Subscription } from 'rxjs';
 import { CategoryPopOverPage } from '../category-pop-over/category-pop-over';
 import moment from 'moment';
 import { LogProvider } from '../../providers/log/log';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 
 @Component({
@@ -35,7 +36,7 @@ export class CategoriesPage {
     public itemProvider: ItemProvider,
     public storeProvider: StoreProvider, public menu: MenuController, public events: Events,
     public userProvider: UserProvider, public categoryProvider: CategoryProvider, public popoverCtrl: PopoverController,
-    public logProvider: LogProvider) {
+    public logProvider: LogProvider, public generalProvider:GeneralProvider) {
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
@@ -100,12 +101,12 @@ export class CategoriesPage {
                 userMail: this.userProvider.getCurrentUser().email,
                 timeStamp: new Date(),
                 page: 'categories eliminar',
-                time: moment().format('YYYY-MM-DD HH:mm'),
+                time:this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
               });
-              this.itemProvider.removeByCategory(category.id, category.storeId);
-              this.categoryProvider.getCategoryById(category.id).then(cat => {
+              this.itemProvider.removeByCategory(category.id?category.id:category.categoryId);
+              this.categoryProvider.getCategoryById(category.id?category.id:category.categoryId).then(cat => {
                 let cate: any = cat;
-                this.categoryProvider.deleteStoreInCategory(category.id, category.storeId);
+                this.categoryProvider.deleteStoreInCategory(category.id?category.id:category.categoryId);
               })
               this.categoryStore = this.storeProvider.getCategories();
             });

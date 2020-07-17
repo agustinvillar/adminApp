@@ -163,7 +163,7 @@ export class OrderPage {
   addTimerToTa() {
     if (this.orderTAListPend && this.orderTAListPend.length > 0) {
       this.orderTAListPend.forEach(taOrder => {
-        let now = moment();
+        let now =  this.generalProvider.getCalculatedTime();
         let orderAceptLimit = moment(moment(taOrder.madeAt).add(TEN, 'minutes').format('YYYY-MM-DD HH:mm'));
         let diff = orderAceptLimit.diff(now, 'minutes');
         if (diff >= 0) {
@@ -241,7 +241,7 @@ export class OrderPage {
           if (value.target.id == "CancBook" || value.target.id == "ServBook") {
             this.bookingProvider.getBookingById(value.item.bookingId).take(1).subscribe(book => {
               let booking: any = book
-              let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss');
+              let timenow = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm:ss');
               let a = moment(booking.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(booking.bookingHour, 'HH:mm:ss').format('HH:mm:ss');
               let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
               let dif = moment(ahour).diff(timenow, 'minutes');
@@ -305,9 +305,9 @@ export class OrderPage {
             this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId, true);
           }
           if (value.target.id == "CancTA") {
-            let today = moment(moment.now());
+            let today = this.generalProvider.getCalculatedTime();
             let todayday = this.commonProvider.getYesterday(today.day());
-            let now = moment(moment(), 'YYYY-MM-DD HH:mm');
+            let now = this.generalProvider.getCalculatedTime();
             let startMoment;
             let orderDate = moment(value.item.madeAt, 'YYYY-MM-DD HH:mm');
             if (this.store.daysSchedule[todayday].open24Hours) {

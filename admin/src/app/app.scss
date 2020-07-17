@@ -162,6 +162,11 @@
   bottom: 0;
   width: 100%;
 }
+.align-top {
+  position: absolute;
+  top: 0;
+  width:100%;
+}
 
 .border-bottom {
   border-bottom: 1px solid color($colors, border-color);

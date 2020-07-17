@@ -23,6 +23,8 @@ import { User } from '../../models/user';
 import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import * as Enums from '../../app/enums';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { ITEM_EDITING_SUCCESS_MSG } from '../../providers/errors';
 
 @Component({
   selector: 'page-item-detail',
@@ -40,6 +42,7 @@ export class ItemDetailPage {
   itemFb: Item;
   variationForm = [];
   store: Store;
+  optionActiveHasOpts: boolean = false;
   user: User;
   currentNewCat: any;
   isFromCategoryCreated = false;
@@ -62,7 +65,7 @@ export class ItemDetailPage {
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
     public events: Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
     public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController,
-    public newCategoryProvider: NewCategoryProvider,) {
+    public newCategoryProvider: NewCategoryProvider, public generalProvider: GeneralProvider) {
 
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -76,7 +79,6 @@ export class ItemDetailPage {
       description: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
       price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
       category: new FormControl('', Validators.compose([Validators.required])),
-      isActive: new FormControl('', Validators.compose([Validators.required])),
       softId: new FormControl('', Validators.compose([Validators.nullValidator])),
     });
     // set current editing item
@@ -94,6 +96,16 @@ export class ItemDetailPage {
       if (this.item.isActive === undefined) {
         this.item.isActive = true;
       }
+      for (let opt of this.item.options) {
+        if (opt.active === undefined) {
+          opt.active = true;
+        }
+        for (let op of opt.options) {
+          if (op.active === undefined) {
+            op.active = true;
+          }
+        }
+      }
       this.subscribeIfNecesary(this.item.categoryId)
     } else {
       this.item = itemProvider.createNewDefaultItem();
@@ -103,7 +115,7 @@ export class ItemDetailPage {
         this.selectedCat = this.categoryStore;
         this.itemForm.controls.category.setValue(this.categoryStore);
         this.item.category = this.categoryStore.name;
-        this.categoryStore.id?this.subscribeIfNecesary(this.categoryStore.id):this.subscribeIfNecesary(this.categoryStore.categoryId);
+        this.categoryStore.id ? this.subscribeIfNecesary(this.categoryStore.id) : this.subscribeIfNecesary(this.categoryStore.categoryId);
       }
       else {
         this.categoryStore = this.storeProvider.defaultcategoryStore;
@@ -113,8 +125,8 @@ export class ItemDetailPage {
   }
 
   setAvailableCategories() {
-    this.newCategoryProvider.getAll().then(res=>{
-      let aux:any = res;
+    this.newCategoryProvider.getAll().then(res => {
+      let aux: any = res;
       let systemCategories = aux;
       this.catsSub = this.customCategoryProvider.all().subscribe(cats => {
         if (cats.length === 0) {
@@ -132,7 +144,7 @@ export class ItemDetailPage {
         }
         if (this.navParams.get('item')) {
           this.selectedCat = this.totalCategories.find(cat => {
-            return cat.id? cat.id == this.item.categoryId:cat.categoryId == this.item.categoryId;
+            return cat.id ? cat.id == this.item.categoryId : cat.categoryId == this.item.categoryId;
           })
           this.itemForm.controls.category.setValue(this.selectedCat);
         }
@@ -144,7 +156,7 @@ export class ItemDetailPage {
     this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res => {
       let categories = this.storeProvider.getCategories();
       let exists = categories.filter(cat => {
-        return cat.id? cat.id == categoryId:cat.categoryId == categoryId;
+        return cat.id ? cat.id == categoryId : cat.categoryId == categoryId;
       })
       if (exists.length == 0 && !this.amDeleting) {
         Swal({
@@ -246,12 +258,31 @@ export class ItemDetailPage {
         throw 'El precio debe ser un numero mayor a cero';
       }
       this.item.options.forEach((opt, i, array) => {
+        let activeOptions = [];
+        if (opt.selectMultiple && opt.selectMinQty && opt.options.length < opt.selectMinQty) {
+          throw `La cantidad de opciones agregadas debe ser igual a la cantidad minima seleccionada`
+        }
         if (!opt.title) {
           throw `Debe ingresar un título para la opción`;
         }
+        this.optionActiveHasOpts = false;
+        for (let op of opt.options) {
+          if (opt.active) {
+            if (op.active) {
+              this.optionActiveHasOpts = true;
+              activeOptions.push(op);
+            }
+          }
+        }
+        if (opt.selectMinQty) opt.selectMinQty = Math.abs(opt.selectMinQty);
+        if (opt.selectMaxQty) opt.selectMaxQty = Math.abs(opt.selectMaxQty);
+
+        if (opt.selectMultiple && opt.selectMinQty && activeOptions.length < opt.selectMinQty && opt.active) {
+          throw `La cantidad de opciones agregadas y activas debe ser igual o mayor a la cantidad minima de opciones permitidas`
+        }
         opt.options.forEach((op, j, array) => {
           if (!op.name && !op.price) {
-            this.removeSubOption(i, j);
+            throw `Debe ingresar un nombre y un precio para la opcion`
           }
           else if (opt.optionalSelect) {
             if (!this.validatePrice(Number(op.price)))
@@ -266,12 +297,31 @@ export class ItemDetailPage {
         if (opt.options.length == 0) {
           throw `Debe tener al menos una opción`;
         }
+        if (!this.optionActiveHasOpts && opt.active) {
+          throw `Al activar una opcion, se debe activar al menos una seleccion para continuar`
+        }
       });
       this.item.promotions.forEach(function(promo, i, array) {
         this.validatePromo(promo);
       }.bind(this));
     }
   }
+
+  disableOptionals() {
+    for (let opt of this.item.options) {
+      if (opt.active) {
+        for (let op of opt.options) {
+          op.active = true;
+        }
+      }
+      else {
+        for (let op of opt.options) {
+          op.active = false;
+        }
+      }
+    }
+  }
+
   validateName(name: string) {
     name = name.trim();
     let pattern: RegExp = /^[a-zA-Z0-9,.!? ]*$/;
@@ -326,29 +376,26 @@ export class ItemDetailPage {
   }
 
   updateItem() {
-    let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
-    let a = moment(this.item.priceModifiedHour, 'YYYY-MM-DD HH:mm:ss a');
-    let b = moment(timenow, 'YYYY-MM-DD HH:mm:ss a');
-    let timedif = moment.utc(a).diff(b, 'hours');
     if (!this.user.isSuperUser) {
-      if (this.itemFb.price != this.item.price) {
-        if (this.item.priceModifiedHour) {
-          if (timedif < -3) {
-            this.confirmChangesAlert('¿Está seguro de que el precio ingresado es correcto?');
-          } else {
-            this.item.price = this.itemFb.price;
-            throw ('Debe esperar al menos 3 horas antes de volver a editar el precio del plato');
-          }
-        } else {
-          this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?');
-        }
-      } else {
-        this.evaluateCategoryAndUpdateAccordingly();
-      }
+      this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?', () => {
+        this.updateItemCategory();
+        this.itemProvider.updatePending(this.item.id, this.item, this.user).then(() => {
+          this.addPendingItemCountToCategory();
+          this.loading.dismiss();
+          this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
+        });
+      });
     }
     else {
       this.evaluateCategoryAndUpdateAccordingly();
     }
+  }
+
+  addPendingItemCountToCategory() {
+    let catToChange = this.store.categoryStore.find(cat => {
+      return cat.id == this.item.categoryId;
+    });
+    if (catToChange) this.storeProvider.updateCategoryPending(catToChange);
   }
 
   evaluateCategoryAndUpdateAccordingly() {
@@ -360,19 +407,16 @@ export class ItemDetailPage {
     }
     else {
       let catToChange = this.store.categoryStore.find(cat => {
-        return cat.id == this.item.categoryId;
+        return cat.id == this.item.categoryId || cat.categoryId == this.item.categoryId;
       });
       catToChange.itemCount--;
       if (catToChange.itemCount <= 0) {
         this.amDeleting = true;
-        this.categoryProvider.deleteStoreInCategory(this.item.categoryId, this.item.storeId);
       }
       this.storeProvider.updateCategoryStore(catToChange).then(res => {
         this.updateItemCategory();
         this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
-          if (!this.storeProvider.categoryExists(this.selectedCat)) {
-            this.storeProvider.addCategoryStore(this.selectedCat);
-          }
+          this.storeProvider.updateCategoryStore(this.selectedCat)
           this.categoryProvider.updateStoreInCategory(this.selectedCat.id);
           this.loading.dismiss();
           this.showSuccessMsg('¡Plato actualizado!');
@@ -393,20 +437,36 @@ export class ItemDetailPage {
 
   createItem() {
     this.setCategoryToItem();
-    this.itemProvider.add(this.item).then(() => {
-      this.loading.dismiss();
-      this.showSuccessMsg('¡Plato creado!');
-    });
+    if (!this.user.isSuperUser) {
+      this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE).then(res => {
+        this.addPendingItemCountToCategory();
+        this.loading.dismiss();
+        this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
+      })
+    } else {
+      this.itemProvider.add(this.item).then(() => {
+        this.loading.dismiss();
+        this.showSuccessMsg('¡Plato creado!');
+      });
+    }
   }
 
   createItemAndCategory() {
     this.setCategoryValues();
     this.setCategoryToItem();
-    this.storeProvider.addItem(this.categoryStore, this.item).then(() => {
-      this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId);
-      this.loading.dismiss();
-      this.showSuccessMsg('¡Plato creado!');
-    })
+    if (!this.user.isSuperUser) {
+      this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE_NEW_CATEGORY).then(res => {
+        this.addPendingItemCountToCategory();
+        this.loading.dismiss();
+        this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
+      })
+    } else {
+      this.storeProvider.addItem(this.categoryStore, this.item).then(() => {
+        this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId);
+        this.loading.dismiss();
+        this.showSuccessMsg('¡Plato creado!');
+      });
+    }
   }
 
   setCategoryValues() {
@@ -418,7 +478,7 @@ export class ItemDetailPage {
   }
 
   setCategoryToItem() {
-    this.item.categoryId = this.categoryStore.categoryId;
+    this.categoryStore.categoryId ? this.item.categoryId = this.categoryStore.categoryId : this.item.categoryId = this.categoryStore.id;
     this.item.category = this.categoryStore.name;
     if (this.categoryStore.customCategory) {
       this.item.customCategory = this.categoryStore.customCategory;
@@ -428,22 +488,21 @@ export class ItemDetailPage {
     }
   }
 
-  confirmChangesAlert(msg: string) {
+  confirmChangesAlert(msg: string, callback) {
     Swal({
       title: msg,
       html:
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,
+      allowOutsideClick: false
     });
+
     let btn = document.getElementById("btnGiveOptionsAccept");
     btn.addEventListener("click", () => {
-      this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
-      this.itemProvider.update(this.item.id, this.item, this.priceModifiedHour).then(() => {
-        this.loading.dismiss();
-        this.showSuccessMsg('¡Plato actualizado!');
-      });
+      this.priceModifiedHour = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm:s a');
+      callback();
       Swal.close();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -496,6 +555,7 @@ export class ItemDetailPage {
       options: [],
       optionalSelect: true,
       selectMultiple: false,
+      active: true,
     });
   }
 
@@ -503,6 +563,7 @@ export class ItemDetailPage {
     this.item.options[index].options.push({
       name: undefined,
       price: undefined,
+      active: true,
       softId: this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT ? undefined : '',
     });
   }
@@ -548,5 +609,9 @@ export class ItemDetailPage {
   }
   ionViewWillEnter() {
     this.amDeleting = false;
+  }
+
+  goBack() {
+    this.nav.pop();
   }
 }

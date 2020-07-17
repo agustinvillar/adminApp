@@ -172,6 +172,7 @@ export class UserProvider {
     });
   }
   getCurrentUser() {
+    this.currentUser.id = this.authUser.uid;
     return this.currentUser;
   }
   add(uid: string, user: User) {

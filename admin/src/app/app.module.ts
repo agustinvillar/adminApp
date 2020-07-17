@@ -118,6 +118,7 @@ import { ModaltakeawaytimePage } from '../pages/modaltakeawaytime/modaltakeawayt
 import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
 import { IntervalsProvider } from '../providers/intervals/intervals';
 import { PrintProvider } from '../providers/print/print';
+import { PromotionPopOverPage } from '../pages/promotion-pop-over/promotionPopOver';
 
 
  /*export const firebaseConfig = {
@@ -172,6 +173,7 @@ export const firebaseConfig = {
     SettingPage,
     ExtraPage,
     PromotionsPage,
+    PromotionPopOverPage,
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     ModaltakeawaytimePage,
@@ -190,7 +192,7 @@ export const firebaseConfig = {
     CategoryPopOverPage,
     ItemPopOverPage,
     ModalPaymentsinfoPage,
-    ConnectionLostPage 
+    ConnectionLostPage
     /* import pages */
   ],
   imports: [
@@ -265,6 +267,7 @@ export const firebaseConfig = {
     WaitersPage,
     PromotionsPage,
     PromotionsdetailPage,
+    PromotionPopOverPage,
     ModalLogPage,
     SearchPage,
     WaitersPage,

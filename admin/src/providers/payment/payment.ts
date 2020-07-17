@@ -166,7 +166,7 @@ export class PaymentProvider {
   add(user: User, tableOpening: TableOpening, rut: string, debt: number, paymentId: number) {
     this.generalProvider.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+      let createdAt = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD HH:mm");
       let topening = JSON.parse(JSON.stringify(tableOpening));
 
       this.getPaymentInfo(paymentId).then(pay => {

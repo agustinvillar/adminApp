@@ -362,7 +362,7 @@ export class RestoActivityPage {
   }
 
   payWithCash(to: TableOpening) {
-    this.paymentProvider.payWithCash(to.userEmail, to.totalToPayWithPropina, this.store.id, PaymentOrderType.TABLE_OPENING, to.id)
+    this.paymentProvider.payWithCash(to.userEmail, to.totalToPayWithPropina, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.tipAmount)
       .then(paymentId => {
         this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
         this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
@@ -469,12 +469,12 @@ export class RestoActivityPage {
               userMail: this.userProvider.getCurrentUser().email,
               timeStamp: new Date(),
               page: 'restoactivity 466',
-              time: moment().format('YYYY-MM-DD HH:mm'),
+              time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
             });
           });
         }
         this.changeTableNum = this.selectedMovement.tableNumberId;
-        var rightNow = moment(moment(), 'YYYY-MM-DD HH:mm');
+        var rightNow = this.generalProvider.getCalculatedTime();
         var endTime = rightNow;
         if (this.selectedMovement.closed) {
           endTime = moment(this.selectedMovement.closedAt, "DD-MM-YYYY HH:mm:ss");
@@ -497,7 +497,7 @@ export class RestoActivityPage {
               userMail: this.userProvider.getCurrentUser().email,
               timeStamp: new Date(),
               page: 'restoactivity 493',
-              time: moment().format('YYYY-MM-DD HH:mm'),
+              time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
             });
           });
         }

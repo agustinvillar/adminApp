@@ -23,6 +23,7 @@ export class Item {
   promotions: Array<Promotion>;
   isActive: boolean;
   options?:Array<ItemVariable>;
+  pendingAproval?:boolean;
   constructor() {
   }
 }

@@ -46,7 +46,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       });
       this.canSendToPending = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
       // Sets the Time in Table with how many hours passed since it opened
-      var rightNow = moment(moment(), 'YYYY-MM-DD HH:mm');
+      var rightNow = this.generalProvider.getCalculatedTime();
       var endTime = rightNow;
       if (this.tableOpening.closed) {
         endTime = moment(this.tableOpening.closedAt, "DD-MM-YYYY HH:mm:ss");
@@ -75,7 +75,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       });
       this.tableOpening.cashPaymentConfirmed = true;
       this.loading.present();
-      this.paymentProvider.payWithCash(this.tableOpening.userEmail, this.tableOpening.totalToPayWithPropina, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING, this.tableOpening.id).then(paymentId => {
+      this.paymentProvider.payWithCash(this.tableOpening.userEmail, this.tableOpening.totalToPayWithPropina, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING, this.tableOpening.id, this.tableOpening.tipAmount).then(paymentId => {
         let closed = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
         if (closed) {
           this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {

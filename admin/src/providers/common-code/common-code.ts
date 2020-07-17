@@ -55,7 +55,7 @@ export class CommonCodeProvider {
   }
 
   checkIfTodayIsClosedDayCalendar(store) {
-    let now = moment(moment(), 'YYYY-MM-DD HH:mm');
+    let now = this.generalProvider.getCalculatedTime();
     if (store.closedDays && store.closedDays.length != 0) {
       for (let mom of store.closedDays) {
         if (now.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")) {
@@ -137,7 +137,7 @@ export class CommonCodeProvider {
     let secondCloses;
     if (daySchedule.open) {
       if (daySchedule.open24Hours) {
-        return { open: this.zeroMoment, closes: this.midnightMoment, secondOpen: null, secondCloses: null, currentOpen: moment().subtract(12, 'hours'), currentCloses: moment().add(12, 'hours') }
+        return { open: this.zeroMoment, closes: this.midnightMoment, secondOpen: null, secondCloses: null, currentOpen:  this.generalProvider.getCalculatedTime().subtract(12, 'hours'), currentCloses:  this.generalProvider.getCalculatedTime().add(12, 'hours') }
       }
       open = this.buildDateFromMoment(now, daySchedule.firstOpen);
       closes = this.buildDateFromMoment(now, daySchedule.firstCloses);
@@ -164,13 +164,13 @@ export class CommonCodeProvider {
   }
 
   getCurrentShift(store) {
-    let result = this.checkShift(store, moment());
+    let result = this.checkShift(store,  this.generalProvider.getCalculatedTime());
     let currentOpen = result.currentOpen;
     let currentCloses = result.currentCloses;
     let currentlyCloses = false;
     if (currentOpen == null) {
-      currentOpen = moment().subtract(12, 'hours');
-      currentCloses = moment().add(12, 'hours')
+      currentOpen =  this.generalProvider.getCalculatedTime().subtract(12, 'hours');
+      currentCloses =  this.generalProvider.getCalculatedTime().add(12, 'hours')
       currentlyCloses = true;
     }
     return { open: currentOpen, closes: currentCloses, currentlyCloses: currentlyCloses };
@@ -306,7 +306,6 @@ export class CommonCodeProvider {
   }
 
   storeIsOpen(store, time) {
-    time = moment(time, 'YYYY-MM-DD HH:mm');
     return this.checkIfDateIsValid(store, time);
   }
 
@@ -340,7 +339,7 @@ export class CommonCodeProvider {
           if (!bookQty && !day.bookingGuestQty) {
             throw 'Si deja la cantidad genérica de cubiertos vacía, debe especificarla para el día ' + day.name;
           }
-          let now = moment().format('YYYY-MM-DD');
+          let now =  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
           let valueMin = moment(now + ' ' + day.bookingMinTime, 'YYYY-MM-DD HH:mm');
           let valueMax = moment(now + ' ' + day.bookingMaxTime, 'YYYY-MM-DD HH:mm');
           let firstOpen = moment(now + ' ' + day.firstOpen, 'YYYY-MM-DD HH:mm');
@@ -389,7 +388,7 @@ export class CommonCodeProvider {
     let pos;
     let yesterday;
     let firstOpen;
-    let now = moment().format('YYYY-MM-DD');
+    let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
     for (let i = 0; i < restaurant.daysSchedule.length; i++) {
       day = restaurant.daysSchedule[i];
       if (day.open) {
