@@ -313,7 +313,7 @@ export class OrderPage {
               this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId, true);
             }).catch(() => {
               swal({
-                title: 'Error al confirmar órden',
+                title: 'Error al confirmar orden',
                 html: 'No se ha podido confirmar el pago del cliente.',
                 type: 'error'
               });
