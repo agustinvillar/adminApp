@@ -8,9 +8,11 @@ import { NavController, NavParams, Events, LoadingController, ViewController } f
 })
 export class ModalViewQRPage {
     qrCode?:string;
+    fromMarket?:boolean;
 
   constructor(public nav: NavController, public navParams: NavParams,public viewCtrl: ViewController) {
     this.qrCode = this.navParams.get('qr');
+    this.fromMarket = this.navParams.get('market');
   }
 
   dismiss(){

@@ -101,7 +101,7 @@ export class SettingPage {
         return 0;
       });
     });
-    this.storeProvider.marketSubject.subscribe(res=>{
+    this.storeProvider.marketSubject.subscribe(res => {
       debugger;
       this.markets = res;
     });
@@ -130,10 +130,10 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
-    if(this.restaurant.moodInPlace){
+    if (this.restaurant.moodInPlace) {
       this.textMood = this.restaurant.moodInPlace.toString();
     }
-    if(this.restaurant.services){
+    if (this.restaurant.services) {
       this.textServices = this.restaurant.services.toString();
     }
     this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
@@ -198,7 +198,7 @@ export class SettingPage {
       comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
       maxUsQty: new FormControl(this.restaurant.maxUsQty)
     });
-    this.settingsForm.controls.market.setValue({id:this.restaurant.market.id, name:this.restaurant.market.marketName});
+    this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
     this.toggleCutlery();
   }
   ionViewWillEnter() {
@@ -306,7 +306,7 @@ export class SettingPage {
       else if (controls.bookingGuestQty.valid && controls.bookingGuestQty.value != 0 && Number(controls.bookingGuestQty.value) < controls.maxUsQty.value)
         throw 'La cantidad máxima de personas por reserva no puede ser mayor al número de cubiertos para reservar';
     }
-    if(controls.isMarket.value && !controls.market.value){
+    if (controls.isMarket.value && !controls.market.value) {
       throw 'Seleccione un mercado'
     }
     // if (!controls.paymentProvider.value) {
@@ -318,7 +318,7 @@ export class SettingPage {
       this.restaurant.name = controls.name.value;
       this.restaurant.city = controls.city.value;
       this.restaurant.phone = controls.phone.value;
-      if(controls.paymentProvider.value){
+      if (controls.paymentProvider.value) {
         this.restaurant.paymentProvider = controls.paymentProvider.value;
       }
       if (controls.merchantId.value) {
@@ -370,14 +370,14 @@ export class SettingPage {
         this.restaurant.takeAwayMargin = null;
         this.restaurant.takeAwayBeforeClose = null;
       }
-      if(controls.isMarket.value && controls.market.value){
+      if (controls.isMarket.value && controls.market.value) {
         debugger;
-        this.restaurant.market = this.markets.find(mark=>{
+        this.restaurant.market = this.markets.find(mark => {
           return controls.market.value.id == mark.id;
         })
         debugger;
         let formerName = this.restaurant.name.split(' (');
-        this.restaurant.name = formerName[0] +' ('+this.restaurant.market.marketName+')';
+        this.restaurant.name = formerName[0] + ' (' + this.restaurant.market.marketName + ')';
       }
       this.restaurant.address = controls.address.value;
       this.restaurant.isCeliac = controls.isCeliac.value;
@@ -519,7 +519,7 @@ export class SettingPage {
                       showConfirmButton: false,
                     });
                   });
-                },err =>{
+                }, err => {
                   console.log(err);
                 })
               }
@@ -806,13 +806,13 @@ export class SettingPage {
     } catch (err) {
     }
   }
-  getMood(){
-    this.restaurant.moodInPlace?this.textMood = this.restaurant.moodInPlace.toString():this.textMood ="";
+  getMood() {
+    this.restaurant.moodInPlace ? this.textMood = this.restaurant.moodInPlace.toString() : this.textMood = "";
     return this.textMood;
   }
 
-  getServices(){
-    this.restaurant.services?this.textServices = this.restaurant.services.toString():this.textServices="";
+  getServices() {
+    this.restaurant.services ? this.textServices = this.restaurant.services.toString() : this.textServices = "";
     return this.textServices;
   }
 
@@ -820,13 +820,19 @@ export class SettingPage {
     this.nav.push(CategoriesPage);
   }
 
-  showQr(){
-   if(this.restaurant.takeAwayQR){
-    this.modalController.create(ModalViewQRPage, {qr:this.restaurant.takeAwayQR}).present();
-   }else{
-    this.storeProvider.generateTakeAwayQR().then(res=>{
-      this.modalController.create(ModalViewQRPage, {qr:this.storeProvider.getCurrent().takeAwayMargin}).present();
-    });
-   }
+  showQr() {
+    if (this.restaurant.takeAwayQR) {
+      this.modalController.create(ModalViewQRPage, { qr: this.restaurant.takeAwayQR }).present();
+    } else {
+      this.storeProvider.generateTakeAwayQR().then(res => {
+        this.modalController.create(ModalViewQRPage, { qr: this.storeProvider.getCurrent().takeAwayMargin }).present();
+      });
+    }
+  }
+
+  showMarketQr() {
+    if (this.settingsForm.controls.isMarket.value && this.settingsForm.controls.market.value) {
+      this.modalController.create(ModalViewQRPage, { qr: this.settingsForm.controls.market.value.marketCode, market: true }).present();
+    }
   }
 }

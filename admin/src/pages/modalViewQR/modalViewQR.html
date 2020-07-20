@@ -13,7 +13,8 @@
       <button ion-button class="pull-right" text-right (click)="dismiss()">
         <ion-icon name="close"></ion-icon>
       </button>
-      <ion-title>QR de Take Away</ion-title>
+      <ion-title *ngIf="!fromMarket">QR de Take Away</ion-title>
+      <ion-title *ngIf="fromMarket">QR de Mercado</ion-title>
     </ion-navbar>
   
   </ion-header>

@@ -160,6 +160,16 @@
                 groupValueField="group" groupTextField="group">
               </ionic-selectable>
             </ion-item>
+            <ion-item *ngIf="settingsForm.controls.isMarket.value && markets && markets.length>0">
+              <ion-label style="color:rgb(0, 0, 0);" stacked>QR de Mercado
+                <ion-icon
+                  (click)="informationBtn('Tiene Take Away', 'Si se marca la opción tiene take away, creamos un código QR identificativo para su restaurante por el cual un persona en su local puede pedir sin restricción de tiempo a través de Menoo.')"
+                  name="information-circle"></ion-icon>
+              </ion-label>
+            </ion-item>
+            <ion-item *ngIf="settingsForm.controls.isMarket.value && markets && markets.length>0">
+              <button ion-button block color="primary" (click)="showMarketQr()">Ver codigo QR</button>
+            </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Tiene Take Away
                 <ion-icon
@@ -170,7 +180,8 @@
             </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>QR de Take Away
-                <ion-icon (click)="informationBtn('Tiene Take Away', 'Si se marca la opción tiene take away, creamos un código QR identificativo para su restaurante por el cual un persona en su local puede pedir sin restricción de tiempo a través de Menoo.')" 
+                <ion-icon
+                  (click)="informationBtn('Tiene Take Away', 'Si se marca la opción tiene take away, creamos un código QR identificativo para su restaurante por el cual un persona en su local puede pedir sin restricción de tiempo a través de Menoo.')"
                   name="information-circle"></ion-icon>
               </ion-label>
             </ion-item>
