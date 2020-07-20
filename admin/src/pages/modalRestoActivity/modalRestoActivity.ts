@@ -61,23 +61,19 @@ export class ModalRestoActivityPage extends ModalPage {
     this.fromPending = navParams.get('fromPending');
     this.pending = navParams.get('pending');
 
+    if (this.tableOpeningFamily.bookingId) {
+      this.booking = this.bookingProvider.getBookingByIdMemory(this.tableOpeningFamily.bookingId);
+    }
     if (this.fromPending) {
       this.tableOpeningFamily = this.pending.family;
       this.totalToPay = this.tableOpeningFamily.totalToPay;
-      if (this.tableOpeningFamily.bookingId) {
-        this.booking = this.bookingProvider.getBookingByIdMemory(this.tableOpeningFamily.bookingId);
-      }
     } else {
-      if (this.tableOpeningFamily.bookingId) {
-        this.booking = this.bookingProvider.getBookingByIdMemory(this.tableOpeningFamily.bookingId);
-      }
       if (!this.tableOpeningFamily.closed) {
         this.tableMovementsProvider.calculateTotalToPayFamily(this.tableOpeningFamily, this.booking);
         this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
       }
       this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
     }
-
 
     this.selectedTable = this.tableOpeningFamily.tableNumberId;
     this.store = this.storeProvider.getCurrent();
