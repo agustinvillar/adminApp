@@ -41,6 +41,7 @@ export class CategoryDetailPage {
   allBadges: any;
   pinMenu: boolean;
   subjectSubscription: Subscription;
+  imageToShow: string = DEFAULT_ITEM_THUMB;
 
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
@@ -72,6 +73,9 @@ export class CategoryDetailPage {
       this.category.storeId = this.store.id;
     }
 
+    if (this.categoryStore.thumbnail && this.categoryStore.thumbnail.length > 1) 
+    this.imageToShow = this.categoryStore.thumbnail;
+
     this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res =>{
       let categories = storeProvider.getCategories();
       let exists = categories.filter(cat =>{
@@ -90,12 +94,7 @@ export class CategoryDetailPage {
       }
     });
   }
-
-  loadImages(){
-    
-  }
-
-  // handle form submit
+  
   submit() {
     try {
       this.validate();
