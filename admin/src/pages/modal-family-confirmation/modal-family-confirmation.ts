@@ -1,3 +1,4 @@
+import { SettingProvider } from './../../providers/setting/setting';
 import { Component } from '@angular/core';
 import { NavController, NavParams, ViewController, Loading, LoadingController, Events } from 'ionic-angular';
 import { Table } from '../../models/table';
@@ -30,13 +31,15 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   loading: Loading;
   confirmationCash: CashConfirmation;
   canSendToPending: boolean;
+  surcharge : number;
   constructor(public navCtrl: NavController, public navParams: NavParams,
     private storeProvider: StoreProvider, private userProvider: UserProvider,
     public viewCtrl: ViewController, public tableMovementProvider: TableMovementsProvider,
     public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
     public generalProvider: GeneralProvider, public loadingCtrl: LoadingController, public events: Events,
-    public customerNotificationProvider: CustomerNotificationProvider) {
+    public customerNotificationProvider: CustomerNotificationProvider, private settingsProvider : SettingProvider) {
     super(viewCtrl, events)
+    this.surcharge = this.settingsProvider.getSurcharge();
     this.confirmationCash = navParams.get('toConfirm');
     this.tableFamily = this.tableMovementProvider.getFamilyById(this.confirmationCash.tableOpeningFamilyId);
     if (this.tableFamily) {

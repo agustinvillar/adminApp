@@ -26,7 +26,7 @@ export class SettingProvider {
   private takeAwayCancelTime: number = TAKEAWAY_CANCEL_LIMIT;
   private bookingCancelTime: number = BOOKING_ORDER_CANCEL_LIMIT;
   private bookingTimeLimitFromNow:number;
-
+  private surcharge : number;
   constructor(public afs: AngularFirestore, public events: Events) {
   }
 
@@ -45,6 +45,9 @@ export class SettingProvider {
         }
         if(res.bookingTimeLimitFromNow){
           this.bookingTimeLimitFromNow = res.bookingTimeLimitFromNow;
+        }
+        if(res.surcharge){
+          this.surcharge = res.surcharge;
         }
       }
     });
@@ -68,6 +71,10 @@ export class SettingProvider {
 
   getConstantBookingCancelLimit() {
     return this.bookingCancelTime;
+  }
+
+  getSurcharge(){
+    return this.surcharge;
   }
   
   adminStatus() {

@@ -5,7 +5,7 @@ export class Constants {
   defaultStay: number;
   takeAwayCancelLimit: number;
   bookingCancelLimit: number;
-
+  surcharge : number;
   constructor() {
   }
 }
