@@ -65,7 +65,7 @@
           <span class="pull-right">${{ tableOpening.culteryPrice}}</span>
         </ion-item>
       </div>
-      <div>
+      <div *ngIf="this.surchargeEnabled">
         <ion-item>
           <h5 class="pull-left">Costo Menoo</h5>
           <span class="pull-right">${{ this.surcharge }}</span>

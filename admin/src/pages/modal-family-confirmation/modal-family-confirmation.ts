@@ -23,6 +23,7 @@ import { CustomerNotificationProvider } from '../../providers/customerNotificati
   templateUrl: 'modal-family-confirmation.html',
 })
 export class ModalFamilyConfirmationPage extends ModalPage {
+
   table: Table;
   tableOpening: TableOpening;
   tableFamily: TableOpeningFamily;
@@ -31,15 +32,16 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   loading: Loading;
   confirmationCash: CashConfirmation;
   canSendToPending: boolean;
-  surcharge : number;
-  constructor(public navCtrl: NavController, public navParams: NavParams,
-    private storeProvider: StoreProvider, private userProvider: UserProvider,
-    public viewCtrl: ViewController, public tableMovementProvider: TableMovementsProvider,
-    public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
-    public generalProvider: GeneralProvider, public loadingCtrl: LoadingController, public events: Events,
-    public customerNotificationProvider: CustomerNotificationProvider, private settingsProvider : SettingProvider) {
+  surcharge: number;
+  surchargeEnabled: boolean;
+
+  constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
+    public viewCtrl: ViewController, public tableMovementProvider: TableMovementsProvider, public paymentProvider: PaymentProvider,
+    public orderProvider: OrderProvider, public generalProvider: GeneralProvider, public loadingCtrl: LoadingController,
+    public events: Events, public customerNotificationProvider: CustomerNotificationProvider, public settingsProvider: SettingProvider) {
     super(viewCtrl, events)
     this.surcharge = this.settingsProvider.getSurcharge();
+    this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.confirmationCash = navParams.get('toConfirm');
     this.tableFamily = this.tableMovementProvider.getFamilyById(this.confirmationCash.tableOpeningFamilyId);
     if (this.tableFamily) {
@@ -67,7 +69,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   }
 
   dismiss() {
-    if(this.loading) this.loading.dismiss();
+    if (this.loading) this.loading.dismiss();
     this.viewCtrl.dismiss();
   }
 
@@ -99,17 +101,17 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   }
 
   rejectPayment() {
-  
-    this.showConfirmationSwal('con el rechazo del pago', ()=>{
+
+    this.showConfirmationSwal('con el rechazo del pago', () => {
       this.loading = this.loadingCtrl.create({
         content: 'Rechazando Pago ...',
       });
       this.loading.present();
       this.tableMovementProvider.transactionRejectCash(this.tableOpening, this.tableFamily, this.confirmationCash).then(res => {
-        if(this.tableOpening.payWithPOS){
+        if (this.tableOpening.payWithPOS) {
           this.customerNotificationProvider.notifyPOSConfirmationFailed(this.tableOpening.userId);
         }
-        else{
+        else {
           this.customerNotificationProvider.notifyCashConfirmationFailed(this.tableOpening.userId);
         }
 
@@ -121,7 +123,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   }
 
   sendToPending() {
-    this.showConfirmationSwal('y mandar la mesa a pendiente', ()=>{
+    this.showConfirmationSwal('y mandar la mesa a pendiente', () => {
       this.loading = this.loadingCtrl.create({
         content: 'Mandando a mesas pendientes ...',
       });
