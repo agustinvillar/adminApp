@@ -31,6 +31,7 @@ import { TWENTY_FOUR } from './../../providers/constants';
 import { CashConfirmation } from '../../models/cashConfirmation';
 import { User } from '../../models/user';
 import { ClosedTables } from '../../models/closedTables';
+import { Market } from '../../models/market';
 
 /*
   Generated class for the StoreProvider provider.
@@ -60,6 +61,7 @@ export class StoreProvider {
   public cashConfirmationsSubject: BehaviorSubject<Array<CashConfirmation>> = new BehaviorSubject<Array<CashConfirmation>>([]);
   public closedTables: Array<ClosedTables>;
   public closedTablesSubject: BehaviorSubject<Array<ClosedTables>> = new BehaviorSubject<Array<ClosedTables>>([]);
+  public marketSubject: BehaviorSubject<Array<Market>> = new BehaviorSubject<Array<Market>>([]);
 
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider,
     public events: Events, public bookingProvider: BookingProvider,
@@ -68,7 +70,11 @@ export class StoreProvider {
     this.storesCollection = afs.collection<Store>('stores');
     this.stores = this.storesCollection.valueChanges();
     this.store = this.getCurrent();
+    this.allMarkets().subscribe(res => {
+      this.marketSubject.next(res);
+    })
   }
+  
 
   allConfirmationCash() {
     return this.afs.collection('cashConfirmations/' + this.storeId + '/cashConfirmations/', ref => ref.where('pending', '==', true)).snapshotChanges().map(actions => {
@@ -84,6 +90,16 @@ export class StoreProvider {
     return this.afs.collection('closeTableConfirmations/', ref => ref.where('storeId', '==', this.storeId)).snapshotChanges().map(actions =>{
       return actions.map(a =>{
         const data = a.payload.doc.data() as ClosedTables;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+
+  allMarkets() {
+    return this.afs.collection<Market>('markets/').snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Market;
         const id = a.payload.doc.id;
         return { id, ...data };
       });

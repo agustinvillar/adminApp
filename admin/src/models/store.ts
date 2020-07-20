@@ -8,6 +8,7 @@ import { TableOpeningFamily } from "./tableOpeningFamily";
 import { Promotions } from "./promotions";
 import { BlacklistedCustomer } from "./blacklistedCustomer";
 import { DaySchedule } from "./daySchedule";
+import { Market } from "./market";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -79,6 +80,8 @@ export class Store {
   updatedAt?: number;
   merchantId? : string;
   paymentProvider? : PAYMENT_PROVIDER;
+  isMarket?:boolean;
+  market?:Market;
 
   constructor() {
   }
