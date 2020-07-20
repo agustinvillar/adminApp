@@ -301,10 +301,10 @@ export class RestoActivityPage {
         });
         if (this.selectedMovement) {
           this.orderProvider.getFamilyOrders(this.selectedMovement);
+          let book;
+          if (this.selectedMovement.bookingId) book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
           for (let to of this.selectedMovement.tableOpenings) {
             if (!this.selectedMovement.pending && to.orders && to.orders.length > 0 && !to.paymentId) {
-              let book;
-              if (this.selectedMovement.bookingId) book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
               let pay = this.tableMovementsProvider.calculateTotalToPay(to, book && book.cutleryPriceCharged && book.userId == to.userId);
               if (pay > 0) {
                 this.payWithCash(to);
@@ -312,8 +312,6 @@ export class RestoActivityPage {
             }
           }
           this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
-            let book;
-            if (this.selectedMovement.bookingId)  book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
             this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement, book).then(res => {
               try {
                 this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement).then(() => {

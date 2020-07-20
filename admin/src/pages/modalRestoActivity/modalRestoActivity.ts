@@ -78,6 +78,7 @@ export class ModalRestoActivityPage extends ModalPage {
       this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
     }
 
+
     this.selectedTable = this.tableOpeningFamily.tableNumberId;
     this.store = this.storeProvider.getCurrent();
     this.userProvider.getCurrent().take(1).subscribe(usu => {
