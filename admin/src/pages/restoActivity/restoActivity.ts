@@ -1,3 +1,4 @@
+import { SettingProvider } from './../../providers/setting/setting';
 import { PaymentOrderType } from './../../app/enums';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component, ViewChild } from '@angular/core';
@@ -67,6 +68,7 @@ export class RestoActivityPage {
   selected: boolean;
   toast: Toast;
   canSwitchTables: boolean = CAN_SWITCH_TABLE;
+  surcharge : number;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -78,7 +80,7 @@ export class RestoActivityPage {
     public orderProvider: OrderProvider,
     public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
     public menu: MenuController, public notificationBadgesProvider: NotificationBadgesProvider,
-    private paymentProvider: PaymentProvider, public logProvider: LogProvider) {
+    private paymentProvider: PaymentProvider, public logProvider: LogProvider, private settingProvider : SettingProvider) {
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
@@ -87,7 +89,7 @@ export class RestoActivityPage {
       duration: 3000,
       position: 'middle'
     });
-
+    this.surcharge = this.settingProvider.getSurcharge();
     this.selectedTable = null;
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -362,7 +364,8 @@ export class RestoActivityPage {
   }
 
   payWithCash(to: TableOpening) {
-    this.paymentProvider.payWithCash(to.userEmail, to.totalToPayWithPropina, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.tipAmount)
+    const total = to.totalToPayWithPropina + this.surcharge;
+    this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.tipAmount)
       .then(paymentId => {
         this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
         this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {

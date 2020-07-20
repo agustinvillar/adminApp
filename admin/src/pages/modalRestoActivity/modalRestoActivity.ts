@@ -41,6 +41,7 @@ export class ModalRestoActivityPage extends ModalPage {
   debts: Array<MoroseDebt>
   pending: any;
   totalToPay: number;
+  surcharge : number;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -52,6 +53,7 @@ export class ModalRestoActivityPage extends ModalPage {
     public orderProvider: OrderProvider, public loadingProvider: LoadingProvider, public generalProvider:GeneralProvider) {
     super(viewCtrl, events)
     this.loadingProvider.present("cargando...");
+    this.surcharge = this.settingsProvider.getSurcharge();
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
@@ -222,9 +224,10 @@ export class ModalRestoActivityPage extends ModalPage {
   }
 
   payWithCash(to: TableOpening) {
-    return this.paymentProvider.payWithCash(to.userEmail, to.totalToPayWithPropina, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.tipAmount)
+    const total = to.totalToPayWithPropina + this.surcharge;
+    return this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.tipAmount)
       .then(paymentId => {
-        this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily,to,paymentId, true);
+        this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true);
         this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
         this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
           let customer: any = cus;

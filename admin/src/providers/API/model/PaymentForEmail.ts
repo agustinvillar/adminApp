@@ -4,7 +4,8 @@ export class PaymentForEmail {
     Status: string;
     CardBrand: string;
     Card: PaymentForEmailCard;
-    PaymentMethod : string;
+    PaymentMethod: string;
+    Surcharge: number;
 }
 export class PaymentForEmailCard {
     ExpirationMonth: string;

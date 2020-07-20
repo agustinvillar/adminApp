@@ -176,13 +176,14 @@ export class PaymentProvider {
           tableOpening: topening,
           mailSended: false,
           status: "Confirmed",
-          totalToPay: tableOpening.totalToPay,
+          totalToPay: pay.Amount,
           paymentDate: createdAt,
           rut: rut,
           type: "tableOpening",
           payMethod: pay.CardBrand,
           paymentType: pay.PaymentMethod,
           paymentId: paymentId,
+          surcharge : pay.Surcharge
         };
         if (pay.Card) {
           payment.expirationMonth = pay.Card.ExpirationMonth
