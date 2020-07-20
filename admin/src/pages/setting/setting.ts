@@ -28,6 +28,7 @@ import { CategoriesPage } from '../categories/categories';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
 import { MIN_COST_PER_PERSON } from '../../providers/constants';
 import { Market } from '../../models/market';
+import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
 declare var google: any;
 
 
@@ -817,5 +818,15 @@ export class SettingPage {
 
   createDishes() {
     this.nav.push(CategoriesPage);
+  }
+
+  showQr(){
+   if(this.restaurant.takeAwayQR){
+    this.modalController.create(ModalViewQRPage, {qr:this.restaurant.takeAwayQR}).present();
+   }else{
+    this.storeProvider.generateTakeAwayQR().then(res=>{
+      this.modalController.create(ModalViewQRPage, {qr:this.storeProvider.getCurrent().takeAwayMargin}).present();
+    });
+   }
   }
 }

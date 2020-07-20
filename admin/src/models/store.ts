@@ -82,6 +82,7 @@ export class Store {
   paymentProvider? : PAYMENT_PROVIDER;
   isMarket?:boolean;
   market?:Market;
+  takeAwayQR?:string;
 
   constructor() {
   }

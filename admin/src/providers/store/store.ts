@@ -704,6 +704,14 @@ export class StoreProvider {
     this.events.publish("StoreUpdated", store);
   }
 
+  generateTakeAwayQR() {
+    let stringCode =  Date.now()+'';
+    this.currentStore.takeAwayQR = stringCode;
+    return this.afs.doc('stores/' + this.currentStore.id).update({
+      takeAwayQR: stringCode
+    });
+  }
+
   getCurrent() {
     return this.currentStore;
   }
