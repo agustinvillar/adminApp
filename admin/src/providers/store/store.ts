@@ -25,7 +25,7 @@ import { Events } from 'ionic-angular';
 import { Neighbourhoods } from '../../models/neighbourhoods';
 import { Interval } from '../../models/interval';
 import { Extra } from '../../models/extra';
-import { ZERO_HOURS, INTERVAL_MINUTES } from './../../providers/constants';
+import { ZERO_HOURS, INTERVAL_MINUTES, QR_ACTION_OPEN_TABLE, MENOO_DOWNLOAD_URL, QR_ACTION_TAKE_AWAY_ON_DEMAND } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 import { CashConfirmation } from '../../models/cashConfirmation';
@@ -294,7 +294,7 @@ export class StoreProvider {
   addTable(table: Table) {
     return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;
-      table.qrCode = "https://www.menoo.com.uy/download.html?" + btoa(this.currentStore.id + "_" + table.numberId + "_" + false);
+      table.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE+"-"+ btoa(this.currentStore.id + "_" + table.numberId);
       this.currentStore.tables.push(table);
       this.currentStore.tables.sort((n1, n2) => n1.numberId - n2.numberId);
       return this.updateTables(this.currentStore);
@@ -706,9 +706,9 @@ export class StoreProvider {
 
   generateTakeAwayQR() {
     let stringCode =  Date.now()+'';
-    this.currentStore.takeAwayQR = stringCode;
     return this.afs.doc('stores/' + this.currentStore.id).update({
-      takeAwayQR: stringCode
+      takeAwayQR:  MENOO_DOWNLOAD_URL + QR_ACTION_TAKE_AWAY_ON_DEMAND + "-" +stringCode,
+      takeAwayCode:stringCode
     });
   }
 

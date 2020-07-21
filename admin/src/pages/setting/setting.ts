@@ -102,7 +102,6 @@ export class SettingPage {
       });
     });
     this.storeProvider.marketSubject.subscribe(res => {
-      debugger;
       this.markets = res;
     });
     userProvider.authenticated.subscribe(user => {
@@ -198,7 +197,7 @@ export class SettingPage {
       comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
       maxUsQty: new FormControl(this.restaurant.maxUsQty)
     });
-    this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
+    if(this.restaurant.market)this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
     this.toggleCutlery();
   }
   ionViewWillEnter() {
@@ -362,7 +361,7 @@ export class SettingPage {
         this.restaurant.bookingGuestQty = null;
       }
       this.restaurant.isTakeAway = controls.isTakeAway.value;
-      if (this.restaurant.isMarket || this.restaurant.isTakeAway) {
+      if (this.restaurant.isTakeAway) {
         this.restaurant.takeAwayMargin = controls.takeAwayMargin.value;
         this.restaurant.takeAwayBeforeClose = controls.takeAwayBeforeClose.value;
         this.restaurant.costPerPerson = controls.costPerPerson.value;
@@ -371,13 +370,9 @@ export class SettingPage {
         this.restaurant.takeAwayBeforeClose = null;
       }
       if (controls.isMarket.value && controls.market.value) {
-        debugger;
         this.restaurant.market = this.markets.find(mark => {
           return controls.market.value.id == mark.id;
         })
-        debugger;
-        let formerName = this.restaurant.name.split(' (');
-        this.restaurant.name = formerName[0] + ' (' + this.restaurant.market.marketName + ')';
       }
       this.restaurant.address = controls.address.value;
       this.restaurant.isCeliac = controls.isCeliac.value;
@@ -825,14 +820,14 @@ export class SettingPage {
       this.modalController.create(ModalViewQRPage, { qr: this.restaurant.takeAwayQR }).present();
     } else {
       this.storeProvider.generateTakeAwayQR().then(res => {
-        this.modalController.create(ModalViewQRPage, { qr: this.storeProvider.getCurrent().takeAwayMargin }).present();
+        this.modalController.create(ModalViewQRPage, { qr: this.storeProvider.getCurrent().takeAwayQR }).present();
       });
     }
   }
 
   showMarketQr() {
     if (this.settingsForm.controls.isMarket.value && this.settingsForm.controls.market.value) {
-      this.modalController.create(ModalViewQRPage, { qr: this.settingsForm.controls.market.value.marketCode, market: true }).present();
+      this.modalController.create(ModalViewQRPage, { qr: this.settingsForm.controls.market.value.marketQRCode, market: true }).present();
     }
   }
 }
