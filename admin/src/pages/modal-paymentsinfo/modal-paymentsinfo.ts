@@ -42,6 +42,7 @@ export class ModalPaymentsinfoPage extends ModalPage {
       let paymentList = ListOfPayments as Array<Payment>
       this.payments = paymentList;
       this.fereshListOfPayments();
+      console.log(paymentList.length);
     }).catch(ex => {
     })
   }
@@ -109,11 +110,13 @@ export class ModalPaymentsinfoPage extends ModalPage {
 
   orderListOfPayments() {
     this.filterPayments = this.filterPayments.sort(function (a, b) {
-      if (a.DateCreated < b.DateCreated) {
+      let dateCreatedA = moment(a.DateCreated, 'DD/MM/YYYY HH:mm');
+      let dateCreatedB = moment(b.DateCreated, 'DD/MM/YYYY HH:mm'); 
+      if (dateCreatedA < dateCreatedB) {
         return 1;
       }
       ;
-      if (a.DateCreated > b.DateCreated) {
+      if (dateCreatedA > dateCreatedB) {
         return -1;
       }
       ;
