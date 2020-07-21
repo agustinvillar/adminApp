@@ -29,6 +29,14 @@ export class SettingProvider {
   private surcharge: number;
   private surchargeEnabled: boolean;
   constructor(public afs: AngularFirestore, public events: Events) {
+    this.listenConstants();
+  }
+
+  listenConstants() {
+    this.afs.collection('settings').doc<Constants>('constants').valueChanges().subscribe(res => {
+      this.surcharge = res.surcharge;
+      this.surchargeEnabled = res.surchargeEnabled;
+    });
   }
 
   getConstantsOnce() {
@@ -46,12 +54,6 @@ export class SettingProvider {
         }
         if (res.bookingTimeLimitFromNow) {
           this.bookingTimeLimitFromNow = res.bookingTimeLimitFromNow;
-        }
-        if (res.surcharge) {
-          this.surcharge = res.surcharge;
-        }
-        if (res.surchargeEnabled) {
-          this.surchargeEnabled = res.surchargeEnabled;
         }
       }
     });
