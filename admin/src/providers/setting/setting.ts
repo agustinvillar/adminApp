@@ -78,11 +78,11 @@ export class SettingProvider {
   }
 
   getSurcharge() {
-    if (!this.surchargeEnabled)
-      return 0;
+    if (this.surchargeEnabled == undefined) return 0;
+    if (this.surchargeEnabled == false) return 0;
     return this.surcharge;
   }
-
+  
   getSurchargeEnabled() {
     return this.surchargeEnabled;
   }
