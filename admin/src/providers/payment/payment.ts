@@ -39,7 +39,7 @@ export class PaymentProvider {
       }
     });
   }
-  
+
   refundByOrder(orderId) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + '/api/Payments/RefundByOrder';
@@ -113,14 +113,17 @@ export class PaymentProvider {
     const db = firebase.firestore();
     const collection = db.collection('payments');
     const query = collection.where('paymentId', '==', paymentId);
-    return new Promise((resolve, reject) => {
+    return new Promise<any>((resolve, reject) => {
       return query.get().then(snapshot => {
-          snapshot.forEach(doc => {
-            payment = doc.data();
-            payment.id = doc.id;
-          })
-          !payment?reject():
-          payment && payment.type == Enums.PaymentType.TABLE_OPENING ? resolve(payment.tableOpening) : resolve(payment.taOpening);
+        snapshot.forEach(doc => {
+          payment = doc.data();
+          payment.id = doc.id;
+        })
+        !payment ? reject() :
+          resolve({
+            payment: payment,
+            entity: payment.type == Enums.PaymentType.TABLE_OPENING ? payment.tableOpening : payment.taOpening
+          });
       }).catch(err => {
         return reject(err);
       })
@@ -183,7 +186,7 @@ export class PaymentProvider {
           payMethod: pay.CardBrand,
           paymentType: pay.PaymentMethod,
           paymentId: paymentId,
-          surcharge : pay.Surcharge
+          surcharge: pay.Surcharge
         };
         if (pay.Card) {
           payment.expirationMonth = pay.Card.ExpirationMonth

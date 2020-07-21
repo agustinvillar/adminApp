@@ -71,12 +71,13 @@ export class RefundsPage {
     this.loading.present('Cargando ...');
     let items = [];
     this.paymentProvider.getPaymentItemsFirebase(paymentId).then(res => {
-      let tOpening: any = res;
+      const payment = res.payment;
+      const tOpening: any = res.entity;
       if (tOpening) {
         tOpening.orders ? this.orders = tOpening.orders : this.orders = [];
       }
       this.orders.forEach(order => {
-        if(order.status != Enums.orderStatus.Cancelado){
+        if (order.status != Enums.orderStatus.Cancelado) {
           order.items.forEach(item => {
             items.push(item);
           });
@@ -95,10 +96,16 @@ export class RefundsPage {
         <td>$ ${tOpening.propina}</td>
        </tr>`
       }
-      if(tOpening.culteryPrice){
+      if (tOpening.culteryPrice) {
         html += `<tr>
         <td>Cubiertos:</td>
         <td>$ ${tOpening.culteryPrice}</td>
+       </tr>`
+      }
+      if (payment.surcharge && payment.surcharge > 0) {
+        html += `<tr>
+        <td>Costo Menoo:</td>
+        <td>$ ${payment.surcharge}</td>
        </tr>`
       }
       html += '</table>';
