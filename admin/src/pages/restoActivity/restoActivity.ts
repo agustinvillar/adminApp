@@ -144,9 +144,7 @@ export class RestoActivityPage {
 
   getNewMessages(){
     this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
-      m.forEach(()=>{
-        this.messageBadge = this.messageBadge + 1
-      })
+      this.messageBadge = m.length;
     })
   }
   getActivity() {

@@ -22,6 +22,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
 import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_SERV_TIME, BOOKING_ORDER_SERVE_LIMIT } from '../../providers/constants';
+import { ModalmessagesPage } from '../modalmessages/modalmessages';
 const TEN = 10;
 
 
@@ -56,6 +57,7 @@ export class OrderPage {
   closed: boolean;
   dragulaGroup: Group;
   cancelMotive: string;
+  messageBadge: number = 0;
   badgeTa: number = 0;
   badgeTo: number = 0;
   badgeBook: number = 0;
@@ -90,6 +92,7 @@ export class OrderPage {
     });
 
     this.store = this.storeProvider.getCurrent();
+    this.getNewMessages();
     this.orderTAListPend = new Array<Order>();
     this.orderTOListPrep = new Array<Order>();
     this.orderBookListPrep = new Array<Order>();
@@ -650,6 +653,21 @@ export class OrderPage {
   openMenu() {
     this.menu.open();
   }
+  getNewMessages(){
+    this.commonProvider.getNewMessages(this.store.id).subscribe(m=>{
+      this.messageBadge = m.length;
+    })
+  }
 
+  showMessages(){
+    this.messageBadge = 0;
+    this.commonProvider.getNewMessages(this.store.id).subscribe(m=>{
+      m.forEach(mess=>{
+        this.commonProvider.updateMessageRead(mess);
+      })
+    })
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
+    modalMessages.present();
+  }
 
 }

@@ -21,7 +21,7 @@
         <ion-buttons class="mailIcon">
           <button ion-button icon-only (click)="showMessages()" tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
             <ion-icon name="mail">
-              <ion-badge *ngIf="messageBadge && messageBadge > 0" color="warning">{{ messageBadge }}</ion-badge>
+              <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
             </ion-icon>
           </button>
         </ion-buttons>

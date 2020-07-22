@@ -27,6 +27,7 @@ import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { CategoriesPage } from '../categories/categories';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
 import { MIN_COST_PER_PERSON } from '../../providers/constants';
+import { ModalmessagesPage } from '../modalmessages/modalmessages';
 declare var google: any;
 
 
@@ -51,6 +52,7 @@ export class SettingPage {
   textMood: string = '';
   textServices: string = '';
   uploadForm: FormGroup;
+  messageBadge: number = 0;
   store: Store;
   localLogo: string;
   localPhoto: string;
@@ -123,6 +125,7 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
+    this.getNewMessages();
     if(this.restaurant.moodInPlace){
       this.textMood = this.restaurant.moodInPlace.toString();
     }
@@ -795,5 +798,21 @@ export class SettingPage {
 
   createDishes() {
     this.nav.push(CategoriesPage);
+  }
+  getNewMessages(){
+    this.commonCodeProvider.getNewMessages(this.restaurant.id).subscribe(m=>{
+      m.forEach(()=>{
+        this.messageBadge = this.messageBadge + 1
+      })
+    })
+  }
+
+  showMessages(){
+    this.messageBadge = 0;
+    this.commonCodeProvider.getNewMessages(this.restaurant.id).subscribe(m=>{
+      this.messageBadge = m.length;
+    })
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.restaurant.id})
+    modalMessages.present();
   }
 }

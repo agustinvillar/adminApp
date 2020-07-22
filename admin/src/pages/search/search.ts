@@ -12,6 +12,8 @@ import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import moment from 'moment';
 import { ErrorLog } from '../../models/errorlog';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { ModalmessagesPage } from '../modalmessages/modalmessages';
 
 @Component({
   selector: 'page-search',
@@ -30,6 +32,7 @@ export class SearchPage {
   hasResults: boolean;
   minDateFrom: Date;
   maxDateFrom: Date;
+  messageBadge: number = 0;
   minDateTo: Date;
   maxDateTo: Date;
   fromHours: any;
@@ -41,7 +44,7 @@ export class SearchPage {
   constructor(public tableMovementsProvider: TableMovementsProvider,
     public events: Events, public modalCtrl: ModalController, public menu: MenuController,
     public userProvider:UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
-    public storeProvider: StoreProvider) {
+    public storeProvider: StoreProvider, private commonCodeProvider: CommonCodeProvider) {
       this.events.subscribe('badges', (allbadges)=>{
         this.allBadges = allbadges;
       });
@@ -50,6 +53,7 @@ export class SearchPage {
       this.pinMenu = value;
     });
     this.store = this.storeProvider.getCurrent();
+    this.getNewMessages();
     this.init();
   }
 
@@ -222,5 +226,22 @@ export class SearchPage {
 
   openMenu() {
     this.menu.open();
+  }
+
+  getNewMessages(){
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+      this.messageBadge = m.length;
+    })
+  }
+
+  showMessages(){
+    this.messageBadge = 0;
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+      m.forEach(mess=>{
+        this.commonCodeProvider.updateMessageRead(mess);
+      })
+    })
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
+    modalMessages.present();
   }
 }
