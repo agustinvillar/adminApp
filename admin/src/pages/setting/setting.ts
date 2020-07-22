@@ -182,7 +182,7 @@ export class SettingPage {
       isHyperTense: new FormControl(this.restaurant.isHyperTense),
       publicInPlace: new FormControl(this.publicInPlace, Validators.compose([Validators.required])),
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
-      disableBookings: new FormControl(this.restaurant.disableBookings),
+      allowBookings: new FormControl(!this.restaurant.disableBookings),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
       isClosed: new FormControl(this.restaurant.availability),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
@@ -288,7 +288,7 @@ export class SettingPage {
       throw 'Ingrese costo por persona.';
     if (controls.isResto.value && (controls.cutlery.value) && !controls.cutleryPrice.value)
       throw 'Ingrese costo por cubiertos.';
-    if (controls.isResto.value && !controls.disableBookings.value) {
+    if (controls.isResto.value && !controls.allowBookings.value) {
       if (!controls.maxUsQty.value)
         throw 'Ingrese un número máximo de usuarios para reserva'
       else if (controls.maxUsQty.value < 1)
@@ -325,7 +325,7 @@ export class SettingPage {
         this.restaurant.softIntegrated = false;
       }
       this.restaurant.isResto = controls.isResto.value;
-      this.restaurant.disableBookings = controls.disableBookings.value;
+      this.restaurant.disableBookings = !controls.allowBookings.value;
       if (!this.restaurant.disableBookings) {
         this.restaurant.bookingGuestQty = controls.bookingGuestQty.value;
         this.restaurant.maxUsQty = controls.maxUsQty.value;
@@ -409,7 +409,7 @@ export class SettingPage {
     let resto = this.restaurant;
     let controls = this.settingsForm.controls;
     resto.isTakeAway = controls.isTakeAway.value;
-    resto.disableBookings = controls.disableBookings.value;
+    resto.disableBookings = !controls.allowBookings.value;
     resto.speciality = controls.speciality.value;
     resto.name = controls.name.value;
     resto.address = controls.address.value;
@@ -615,7 +615,7 @@ export class SettingPage {
     if (!this.restaurant.daysSchedule) {
       throw "Debe elegir al menos un día de apertura para el restaurante.";
     }
-    if (controls.isResto.value && !controls.disableBookings.value) {
+    if (controls.isResto.value && controls.allowBookings.value) {
       for (let day of this.restaurant.daysSchedule) {
         if (day.open && !controls.bookingGuestQty.value && !day.bookingGuestQty && !day.disableBookings) {
           throw "No especificó una cantidad de cubiertos para reservar para el día " + day.name + ". Puede solucionarlo llenando el campo para dicho día, o especificando una cantidad genérica que se usará cuando no haya cantidad específica";
