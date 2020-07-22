@@ -1,3 +1,4 @@
+import { PaymentProvider } from './../../providers/payment/payment';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Component } from '@angular/core';
 import { Events, ModalController, MenuController } from 'ionic-angular';
@@ -12,6 +13,8 @@ import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import moment from 'moment';
 import { ErrorLog } from '../../models/errorlog';
+import { Payment } from '../../models/payment';
+import { PaymentFirebase } from '../../models/paymentFirebase';
 
 @Component({
   selector: 'page-search',
@@ -37,14 +40,18 @@ export class SearchPage {
   toHours: any;
   pinMenu: boolean;
   store: Store;
+  payments: PaymentFirebase[];
 
   constructor(public tableMovementsProvider: TableMovementsProvider,
     public events: Events, public modalCtrl: ModalController, public menu: MenuController,
-    public userProvider:UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
-    public storeProvider: StoreProvider) {
-      this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
+    public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
+    public storeProvider: StoreProvider, private paymentProvider: PaymentProvider) {
+    this.paymentProvider.getAll().then(payments => {
+      this.payments = payments;
+    });
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -72,7 +79,7 @@ export class SearchPage {
       this.toHour = this.fromHour + 1;
   }
   clean() {
-    this.init();    
+    this.init();
     this.dateFrom = undefined;
     this.dateTo = undefined;
     this.toHour = undefined;
@@ -118,18 +125,33 @@ export class SearchPage {
           this.dateTo.setHours(23, 59, 59, 999);
         }
       }
-                    
+
       this.tableMovementsProvider.getTableMovementsByDates(
-        moment(this.dateFrom).unix(), 
+        moment(this.dateFrom).unix(),
         moment(this.dateTo).unix()
       ).then(tables => {
         this.tablesCollectionFamily = tables;
         this.waiting = false;
-
-        if (this.tablesCollectionFamily.length == 0)
+        if (this.tablesCollectionFamily.length == 0) {
           this.hasResults = false;
-        else
+        }
+        else {
           this.hasResults = true;
+          this.tablesCollectionFamily.forEach(t => {
+            const payments = this.payments.filter(p => p.paymentId == Number(t.tableOpenings[0].paymentId));
+            if (payments.length == 1) {
+              const payment = payments[0];
+              t.totalToPay = payment.totalToPay;
+              t.totalToPayWithPropina = payment.totalToPay;
+              if (payment.discount) {
+                t.tableOpenings[0].discountAmmount = payment.discount;
+              }
+              if (payment.surcharge && payment.surcharge > 0) {
+                t.tableOpenings[0].surcharge = payment.surcharge;
+              }
+            }
+          });
+        }
       });
 
     } catch (e) {
@@ -157,7 +179,7 @@ export class SearchPage {
     });
     modal.present();
   }
-  
+
   alert(mensaje) {
     Swal({
       type: 'info',
@@ -179,7 +201,7 @@ export class SearchPage {
     this.maxDateTo = new Date();
   }
   changeUntil() {
-    if(!this.until) { this.dateTo = undefined; }
+    if (!this.until) { this.dateTo = undefined; }
   }
   dateFromChange(value) {
     if (value) {

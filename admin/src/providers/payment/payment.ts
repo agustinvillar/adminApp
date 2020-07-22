@@ -8,7 +8,7 @@ import { API_URL } from '../constants';
 import { Store } from '../../models/store';
 import { BehaviorSubject } from 'rxjs';
 import { CashConfirmation } from '../../models/cashConfirmation';
-import { AngularFirestore } from 'angularfire2/firestore';
+import { AngularFirestore, AngularFirestoreCollection } from 'angularfire2/firestore';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import firebase from 'firebase';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
@@ -18,12 +18,40 @@ import { TableOpening } from '../../models/tableOpening';
 import { PaymentForEmail } from '../API/model/PaymentForEmail';
 import moment from 'moment';
 import * as Enums from '../../app/enums';
+import { PaymentFirebase } from '../../models/paymentFirebase';
 
 @Injectable()
 export class PaymentProvider {
 
-  constructor(public afs: AngularFirestore, private http: HttpClient, private storeProvider: StoreProvider, private generalProvider: GeneralProvider) {
+  paymentCollection: AngularFirestoreCollection<PaymentFirebase>;
+  payments: PaymentFirebase[];
 
+  constructor(public afs: AngularFirestore, private http: HttpClient, private storeProvider: StoreProvider, private generalProvider: GeneralProvider) {
+  }
+
+  all() {
+    return this.paymentCollection.snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as PaymentFirebase;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+
+  getAll() {
+    return new Promise<PaymentFirebase[]>((resolve) => {
+      if (!this.payments) {
+        this.paymentCollection = this.afs.collection<PaymentFirebase>('payments',
+          ref => ref.where('tableOpening.storeId', '==', this.storeProvider.getCurrent().id).orderBy('paymentDate', 'desc'));
+        this.all().subscribe((payments: Array<PaymentFirebase>) => {
+          this.payments = payments;
+          return resolve(this.payments)
+        });
+      } else {
+        return resolve(this.payments);
+      }
+    })
   }
 
   getPaymentsByStore(from: Date, to: Date) {
