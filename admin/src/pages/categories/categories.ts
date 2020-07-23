@@ -12,6 +12,7 @@ import { UserProvider } from '../../providers/user/user';
 import { CategoryProvider } from '../../providers/category/category';
 import { Subscription } from 'rxjs';
 import { CategoryPopOverPage } from '../category-pop-over/category-pop-over';
+import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
 import moment from 'moment';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
@@ -30,6 +31,7 @@ export class CategoriesPage {
   subscription: Subscription;
   categoriesSubscription: Subscription
   itemSubscription: Subscription;
+  imageToShow: string = DEFAULT_ITEM_THUMB;
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public newCategoryProvider: NewCategoryProvider,
@@ -52,7 +54,7 @@ export class CategoriesPage {
       this.checkCategories();
     });
   }
-
+  
   checkCategories() {
     this.categoryStore = this.storeProvider.getCategories();
     for (let cat of this.categoryStore) {
