@@ -184,7 +184,6 @@ export class SettingPage {
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       allowBookings: new FormControl(!this.restaurant.disableBookings),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
-      isClosed: new FormControl(this.restaurant.availability),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
       maxUsQty: new FormControl(this.restaurant.maxUsQty)
@@ -367,7 +366,6 @@ export class SettingPage {
       this.restaurant.publicInPlace = controls.publicInPlace.value;
       this.restaurant.allowNotifications = controls.allowNotifications.value;
       this.restaurant.allowPrinting = controls.allowPrinting.value;
-      this.restaurant.availability = controls.isClosed.value;
       this.restaurant.services = controls.services.value;
       this.restaurant.printHostNumber = controls.printHostNumber.value;
       this.restaurant.softId = controls.softId.value;
@@ -457,8 +455,7 @@ export class SettingPage {
       return;
     }
     let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevResto, this.restaurant);
-    let closeResto = this.bookingProvider.isRestoClosed(this.prevResto, this.restaurant);
-    if (impactTimeTable || closeResto) {
+    if (impactTimeTable) {
       Swal({
         type: 'info',
         title: 'Atencion!',
@@ -471,42 +468,7 @@ export class SettingPage {
       let btn = document.getElementById("btnGiveOptionsOk");
       btn.addEventListener("click", (e: Event) => {
         Swal.close();
-        if (closeResto) {
-          let modal = this.modalCtrl.create(ModalreasonsPage, { source: 'calendar' });
-          modal.onDidDismiss(reasons => {
-            if (reasons) {
-              if (impactTimeTable) {
-                this.updateIntervalsAndCheckBookings()
-              } else {
-                let loading = this.loadingCtrl.create({
-                  content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
-                });
-                loading.present();
-                this.storeProvider.update(this.restaurant).then(res => {
-                  this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-                  this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(finished => {
-                    this.storeProvider.setStoreEditing(this.restaurant.id, false);
-                    loading.dismiss();
-                    Swal({
-                      title: '¡Cambios Guardados!',
-                      type: 'success',
-                      timer: 2000,
-                      showCloseButton: false,
-                      showCancelButton: false,
-                      showConfirmButton: false,
-                    });
-                  });
-                },err =>{
-                  console.log(err);
-                })
-              }
-              Swal.close();
-            }
-          });
-          modal.present();
-        } else {
-          this.updateIntervalsAndCheckBookings();
-        }
+        this.updateIntervalsAndCheckBookings();
       });
       let btn2 = document.getElementById("btnGiveOptionsCancel");
       btn2.addEventListener("click", (e: Event) => {
@@ -795,5 +757,48 @@ export class SettingPage {
 
   createDishes() {
     this.nav.push(CategoriesPage);
+  }
+
+  openCloseResto(){
+    this.restaurant.availability = !this.restaurant.availability;
+    let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevResto, this.restaurant);
+    let closeResto = this.bookingProvider.isRestoClosed(this.prevResto, this.restaurant);
+    if(closeResto){
+      let modal = this.modalCtrl.create(ModalreasonsPage, { source: 'calendar' });
+      modal.onDidDismiss(reasons => {
+        if (reasons) {
+          if (impactTimeTable) {
+            this.updateIntervalsAndCheckBookings()
+          } else {
+            let loading = this.loadingCtrl.create({
+              content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
+            });
+            loading.present();
+            this.storeProvider.update(this.restaurant).then(res => {
+              this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
+              this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(finished => {
+                this.storeProvider.setStoreEditing(this.restaurant.id, false);
+                loading.dismiss();
+                Swal({
+                  title: '¡Cambios Guardados!',
+                  type: 'success',
+                  timer: 2000,
+                  showCloseButton: false,
+                  showCancelButton: false,
+                  showConfirmButton: false,
+                });
+              });
+            },err =>{
+              console.log(err);
+            })
+          }
+          Swal.close();
+        }
+      });
+      modal.present();
+    }else{
+      this.restaurant.availability = true;
+      this.updateIntervalsAndCheckBookings();
+    }
   }
 }
