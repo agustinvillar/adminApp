@@ -69,7 +69,16 @@ export class CategoryDetailPage {
       itemProvider.findByCategory(catId).subscribe(items => {
         this.items = items;
         this.itemsFiltered = this.items;
-        this.applySelectedType();
+        this.items.sort((a, b) => {
+          if (a.name > b.name) {
+            return 1;
+          }
+          if (a.name < b.name) {
+            return -1;
+          }
+          return 0;
+        });
+        this.searchByWord();
       });
       if (this.categoryStore && !this.categoryStore.promotions) {
         this.categoryStore.promotions = [];
@@ -100,7 +109,6 @@ export class CategoryDetailPage {
       }
     });
   }
-
   submit() {
     try {
       this.validate();
@@ -259,10 +267,6 @@ export class CategoryDetailPage {
   }
 
   triggerInput(e: any) {
-    this.searchByWord();
-  }
-
-  applySelectedType(){
     this.searchByWord();
   }
 
