@@ -6,10 +6,15 @@ export class PaymentForEmail {
     Card: PaymentForEmailCard;
     PaymentMethod: string;
     Surcharge: number;
+    Discounts: Discount[];
 }
 export class PaymentForEmailCard {
     ExpirationMonth: string;
     ExpirationYear: string;
     FirstSixDigits: string;
     LastFourDigits: string;
+}
+export class Discount {
+    Name: string;
+    Amount: number;
 }

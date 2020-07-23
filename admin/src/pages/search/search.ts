@@ -14,7 +14,6 @@ import { Store } from '../../models/store';
 import moment from 'moment';
 import { ErrorLog } from '../../models/errorlog';
 import { Payment } from '../../models/payment';
-import { PaymentFirebase } from '../../models/paymentFirebase';
 
 @Component({
   selector: 'page-search',
@@ -40,7 +39,7 @@ export class SearchPage {
   toHours: any;
   pinMenu: boolean;
   store: Store;
-  payments: PaymentFirebase[];
+  payments: Payment[];
 
   constructor(public tableMovementsProvider: TableMovementsProvider,
     public events: Events, public modalCtrl: ModalController, public menu: MenuController,
@@ -143,8 +142,12 @@ export class SearchPage {
               const payment = payments[0];
               t.totalToPay = payment.totalToPay;
               t.totalToPayWithPropina = payment.totalToPay;
-              if (payment.discount) {
-                t.tableOpenings[0].discountAmmount = payment.discount;
+              if (payment.discounts && payment.discounts.length > 0) {
+                let discountAmount = 0;
+                for (const discount of payment.discounts) {
+                  discountAmount += discount.amount;
+                }
+                t.tableOpenings[0].discountAmmount = discountAmount;
               }
               if (payment.surcharge && payment.surcharge > 0) {
                 t.tableOpenings[0].surcharge = payment.surcharge;

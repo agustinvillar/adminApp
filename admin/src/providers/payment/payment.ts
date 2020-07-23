@@ -1,30 +1,27 @@
+import { Payment } from './../../models/payment';
 import { GeneralProvider } from './../API/general/general';
 import { BillingInfo } from './../../models/billingInfo';
-import { Payment } from './../../models/payment';
 import { StoreProvider } from './../store/store';
 import { Injectable } from "@angular/core";
 import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
 import { API_URL } from '../constants';
 import { Store } from '../../models/store';
-import { BehaviorSubject } from 'rxjs';
-import { CashConfirmation } from '../../models/cashConfirmation';
 import { AngularFirestore, AngularFirestoreCollection } from 'angularfire2/firestore';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import firebase from 'firebase';
-import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { PaymentOrderType } from '../../app/enums';
 import { User } from '../../models/user';
 import { TableOpening } from '../../models/tableOpening';
 import { PaymentForEmail } from '../API/model/PaymentForEmail';
 import moment from 'moment';
 import * as Enums from '../../app/enums';
-import { PaymentFirebase } from '../../models/paymentFirebase';
+import { PaymentDto } from '../API/model/PaymentDto';
 
 @Injectable()
 export class PaymentProvider {
 
-  paymentCollection: AngularFirestoreCollection<PaymentFirebase>;
-  payments: PaymentFirebase[];
+  paymentCollection: AngularFirestoreCollection<Payment>;
+  payments: Payment[];
 
   constructor(public afs: AngularFirestore, private http: HttpClient, private storeProvider: StoreProvider, private generalProvider: GeneralProvider) {
   }
@@ -32,7 +29,7 @@ export class PaymentProvider {
   all() {
     return this.paymentCollection.snapshotChanges().map(actions => {
       return actions.map(a => {
-        const data = a.payload.doc.data() as PaymentFirebase;
+        const data = a.payload.doc.data() as Payment;
         const id = a.payload.doc.id;
         return { id, ...data };
       });
@@ -40,11 +37,11 @@ export class PaymentProvider {
   }
 
   getAll() {
-    return new Promise<PaymentFirebase[]>((resolve) => {
+    return new Promise<Payment[]>((resolve) => {
       if (!this.payments) {
-        this.paymentCollection = this.afs.collection<PaymentFirebase>('payments',
+        this.paymentCollection = this.afs.collection<Payment>('payments',
           ref => ref.where('tableOpening.storeId', '==', this.storeProvider.getCurrent().id).orderBy('paymentDate', 'desc'));
-        this.all().subscribe((payments: Array<PaymentFirebase>) => {
+        this.all().subscribe((payments: Array<Payment>) => {
           this.payments = payments;
           return resolve(this.payments)
         });
@@ -63,7 +60,7 @@ export class PaymentProvider {
           headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
           params: { storeId: storeId, from: from.toISOString(), to: to.toISOString() }
         };
-        return this.http.get<Payment[]>(url, options).toPromise();
+        return this.http.get<PaymentDto[]>(url, options).toPromise();
       }
     });
   }
@@ -141,7 +138,7 @@ export class PaymentProvider {
     const db = firebase.firestore();
     const collection = db.collection('payments');
     const query = collection.where('paymentId', '==', paymentId);
-    return new Promise<any>((resolve, reject) => {
+    return new Promise<{ payment: Payment, entity: any }>((resolve, reject) => {
       return query.get().then(snapshot => {
         snapshot.forEach(doc => {
           payment = doc.data();
@@ -197,11 +194,11 @@ export class PaymentProvider {
   add(user: User, tableOpening: TableOpening, rut: string, debt: number, paymentId: number) {
     this.generalProvider.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let createdAt = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD HH:mm");
+      let createdAt = this.generalProvider.getCalculatedTime().toDate().valueOf();
       let topening = JSON.parse(JSON.stringify(tableOpening));
 
       this.getPaymentInfo(paymentId).then(pay => {
-        let payment: any = {
+        let payment: Payment = {
           userId: tableOpening.userId,
           user: user,
           tableOpening: topening,
@@ -214,7 +211,10 @@ export class PaymentProvider {
           payMethod: pay.CardBrand,
           paymentType: pay.PaymentMethod,
           paymentId: paymentId,
-          surcharge: pay.Surcharge
+          surcharge: pay.Surcharge,
+          discounts: pay.Discounts.map(d => {
+            return { amount: d.Amount, name: d.Name }
+          })
         };
         if (pay.Card) {
           payment.expirationMonth = pay.Card.ExpirationMonth

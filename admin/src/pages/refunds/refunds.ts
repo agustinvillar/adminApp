@@ -1,6 +1,6 @@
 import { ErrorLog } from './../../models/errorlog';
 import { LoadingProvider } from './../../providers/loading/loading';
-import { Payment, StatusEnum, MethodEnum } from './../../models/payment';
+import { PaymentDto, StatusEnum, MethodEnum } from '../../providers/API/model/PaymentDto';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
 import { MenuController, Events } from 'ionic-angular';
@@ -20,7 +20,7 @@ import * as Enums from '../../app/enums';
 export class RefundsPage {
   get paymentStatus() { return StatusEnum; }
   get paymentMethod() { return MethodEnum; }
-  payments: Payment[];
+  payments: PaymentDto[];
   from: Date;
   to: Date;
   pinMenu: boolean;
@@ -107,6 +107,14 @@ export class RefundsPage {
         <td>Costo Menoo:</td>
         <td>$ ${payment.surcharge}</td>
        </tr>`
+      }
+      if(payment.discounts){
+        for (const discount of payment.discounts) {
+          html += `<tr>
+          <td>${discount.name}:</td>
+          <td>-$${discount.amount}</td>
+          </tr>`
+        }
       }
       html += '</table>';
       Swal({
