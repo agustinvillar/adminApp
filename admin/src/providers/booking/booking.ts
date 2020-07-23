@@ -85,8 +85,12 @@ export class BookingProvider {
     return this.afs.doc<Bookings>('bookings/' + bookid).valueChanges();
   }
 
-
-
+  getBookingByIdMemory(bookid) {
+    return this.bookings.find(book => {
+      return book.id == bookid;
+    })
+  }
+  
   updateStayConfirmed(bookingId: string) {
     return this.afs.doc<Bookings>('bookings/' + bookingId).update({
       bookingState: Enums.bookingStatus.asistida,
@@ -101,7 +105,7 @@ export class BookingProvider {
     let tableCapacity = 0;
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
     let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
-    let createdAt =  this.generalProvider.getCalculatedTime().format("DD-MM-YYYY HH:mm");
+    let createdAt = this.generalProvider.getCalculatedTime().format("DD-MM-YYYY HH:mm");
     if (this.tableBook) {
       tableNumber = this.tableBook.numberId;
       tableCapacity = this.tableBook.capacity;
@@ -165,7 +169,7 @@ export class BookingProvider {
       return this.afs.doc('bookings/' + book.id).update({
         bookingState: Enums.bookingStatus.Cancelada,
         updatedAt: time,
-        cancellationDate:  this.generalProvider.getCalculatedTime().format("DD-MM-YYYY HH:mm").toString()
+        cancellationDate: this.generalProvider.getCalculatedTime().format("DD-MM-YYYY HH:mm").toString()
       });
     }).then(() => {
       this.pushProvider.sendPush("Su reserva en " + book.store.name + " ha sido cancelada", "Su reserva para el " + moment(book.bookingDate).format('DD-MM-YYYY HH:mm') + " ha sido cancelada. Motivo: " + reasons.reason, book.userId);
@@ -403,7 +407,7 @@ export class BookingProvider {
     return intervalArray;
   }
   getAllFutureBookingsForStore(storeId) {
-    let now =  this.generalProvider.getCalculatedTime();
+    let now = this.generalProvider.getCalculatedTime();
     return this.afs.collection<Bookings>('bookings',
       ref => ref.where('store.id', '==', storeId).where('bookingState', '==', Enums.bookingStatus.Aceptada).where('bookingDate', '>', now.format("YYYY-MM-DD")).orderBy('bookingDate', 'desc')).snapshotChanges().map(actions => {
         return actions.map(a => {
