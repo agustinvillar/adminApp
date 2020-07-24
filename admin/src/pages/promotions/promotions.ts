@@ -9,6 +9,7 @@ import moment from 'moment';
 import { UserProvider } from '../../providers/user/user';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { PromotionPopOverPage } from '../promotion-pop-over/promotionPopOver';
+import { Subscription } from 'rxjs';
 
 
 /**
@@ -27,32 +28,33 @@ export class PromotionsPage {
   promotions: Array<Promotions>
   allBadges: any;
   pinMenu: boolean;
+  subscription:Subscription;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public promotionsProvider: PromotionsProvider,
     public storeProvider: StoreProvider, public nav: NavController, public actionSheetCtrl: ActionSheetController,
-    public events: Events, public menu: MenuController, public userProvider: UserProvider, public generalProvider:GeneralProvider,
+    public events: Events, public menu: MenuController, public userProvider: UserProvider, public generalProvider: GeneralProvider,
     public popoverCtrl: PopoverController) {
-      this.events.subscribe('badges', (allbadges) => {
-        this.allBadges = allbadges;
-      });
-      this.pinMenu = this.userProvider.getPinUnPin();
-      this.events.subscribe("pinUnPin", value => {
-        this.pinMenu = value;
-      });
-      this.promotions = storeProvider.getPromotions();
-      for(let i = 0; i<this.promotions.length; i++){
-        if( this.generalProvider.getCalculatedTime().isAfter(this.promotions[i].dateTo)){
-          storeProvider.removePromotion(this.promotions[i]);
-        }
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
+    this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
+    this.promotions = storeProvider.getPromotions();
+    for (let i = 0; i < this.promotions.length; i++) {
+      if (this.generalProvider.getCalculatedTime().isAfter(this.promotions[i].dateTo)) {
+        storeProvider.removePromotion(this.promotions[i]);
       }
+    }
   }
 
-  viewProm(promotion){
-    this.nav.push(PromotionsdetailPage, {promotion: promotion});
+  viewProm(promotion) {
+    this.nav.push(PromotionsdetailPage, { promotion: promotion });
     this.promotions = this.storeProvider.getPromotions();
   }
-  addProm(){
-    this.nav.push(PromotionsdetailPage, {promotions: this.promotions});
+  addProm() {
+    this.nav.push(PromotionsdetailPage, { promotions: this.promotions });
     this.promotions = this.storeProvider.getPromotions();
 
   }
@@ -81,12 +83,26 @@ export class PromotionsPage {
     actionSheet.present();
   }
   chooseFile() {
-      document.getElementById('item-thumb').click();
+    document.getElementById('item-thumb').click();
   }
   presentPopover(myEvent, promotion) {
     let popover = this.popoverCtrl.create(PromotionPopOverPage, { promotion: promotion });
     popover.present({
       ev: myEvent,
     })
+  }
+
+  ionViewWillEnter() {
+    this.subscription = this.storeProvider.storeSubject.subscribe(res => {
+      this.promotions = this.storeProvider.getPromotions();
+      for (let i = 0; i < this.promotions.length; i++) {
+        if (this.generalProvider.getCalculatedTime().isAfter(this.promotions[i].dateTo)) {
+          this.storeProvider.removePromotion(this.promotions[i]);
+        }
+      }
+    });
+  }
+  ionViewDidLeave() {
+    if (this.subscription) this.subscription.unsubscribe();
   }
 }
