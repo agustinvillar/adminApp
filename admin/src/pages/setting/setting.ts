@@ -801,16 +801,16 @@ export class SettingPage {
   }
   getNewMessages(){
     this.commonCodeProvider.getNewMessages(this.restaurant.id).subscribe(m=>{
-      m.forEach(()=>{
-        this.messageBadge = this.messageBadge + 1
-      })
+      this.messageBadge = m.length;
     })
   }
 
   showMessages(){
     this.messageBadge = 0;
     this.commonCodeProvider.getNewMessages(this.restaurant.id).subscribe(m=>{
-      this.messageBadge = m.length;
+      m.forEach(mess=>{
+        this.commonCodeProvider.updateMessageRead(mess)
+      })
     })
     let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.restaurant.id})
     modalMessages.present();
