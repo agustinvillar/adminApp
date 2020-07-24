@@ -258,6 +258,9 @@ export class ItemDetailPage {
         throw 'Formulario inválido';
     } else {
       this.item.recommended = controls.recommended.value;
+      if(this.item.recommended && (this.item.thumbnail == DEFAULT_ITEM_THUMB || !this.item.thumbnail)){
+        throw 'Debe ingresar una foto para el plato si quiere recomendar el mismo!';
+      }
       this.selectedCat = controls.category.value;
       if (!this.validatePriceNoZero(controls.price.value)) {
         throw 'El precio debe ser un numero mayor a cero';
