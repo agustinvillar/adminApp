@@ -227,7 +227,8 @@ export class ItemProvider {
       images: [],
       promotions: [],
       options: [],
-      isActive: true
+      isActive: true,
+      recommended: false
     };
     return defaultItem;
   }
