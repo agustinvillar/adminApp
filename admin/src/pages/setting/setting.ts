@@ -768,7 +768,7 @@ export class SettingPage {
     if (closeResto) {
       let modal = this.modalCtrl.create(ModalreasonsPage, { source: 'calendar' });
       modal.onDidDismiss(reasons => {
-        if (reasons) {
+        if (reasons && reasons != "") {
           if (impactTimeTable) {
             this.updateIntervalsAndCheckBookings()
           } else {
@@ -794,13 +794,14 @@ export class SettingPage {
             },err =>{
               console.log(err);
             })
-          }
+          } 
           Swal.close();
+        } else {
+          this.restaurant.availability = !this.restaurant.availability;
         }
       });
       modal.present();
     } else{
-      this.restaurant.availability = true;
       this.updateIntervalsAndCheckBookings();
     }
   }
