@@ -11,6 +11,7 @@ import { SIXTY_MINUTES } from './../../providers/constants';
 import { TableOpening } from '../../models/tableOpening';
 import { Order } from '../../models/order';
 import * as Enums from '../../app/enums';
+import { MenooMessages } from '../../models/menooMessages';
 /*
   Generated class for the ChatProvider provider.
 
@@ -313,6 +314,23 @@ export class CommonCodeProvider {
     this.allBadges = allbadges;
     this.events.publish('badges', this.allBadges)
   }
+  
+  getNewMessages(storeId){
+    return this.afs.collection<MenooMessages>('MenooMessages', ref=> ref.where('storeId', '==', storeId).where('read', '==', false))
+    .snapshotChanges().map(actions =>{
+      return actions.map(a =>{
+        const data = a.payload.doc.data() as MenooMessages
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      })
+    })
+  }
+
+  updateMessageRead(message){
+    return this.afs.doc<MenooMessages>('MenooMessages/' + message.id).update({
+      read: true
+    })
+  }
 
   validateBookingHours(restaurant: Store) {
     let day;
@@ -481,6 +499,24 @@ export class CommonCodeProvider {
       }
       order.closed = true;
     }
+  }
+
+  getMessagesByStore(storeId){
+    let mes;
+    let messages = [];
+    const db = firebase.firestore();
+    const collection = db.collection('MenooMessages');
+    let query = collection.where('storeId', '==', storeId);
+    return new Promise((resolve, reject)=>{
+      query.get().then(snapshot =>{
+        snapshot.forEach(doc=>{
+          mes = doc.data()
+          mes.id = doc.id;
+          messages.push(mes);
+        });
+        resolve(messages);
+      });
+    });
   }
 
 }

@@ -80,6 +80,7 @@ export class ItemDetailPage {
       price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
       category: new FormControl('', Validators.compose([Validators.required])),
       softId: new FormControl('', Validators.compose([Validators.nullValidator])),
+      recommended: new FormControl('')
     });
     // set current editing item
     if (navParams.get('item')) {
@@ -95,6 +96,9 @@ export class ItemDetailPage {
       }
       if (this.item.isActive === undefined) {
         this.item.isActive = true;
+      }
+      if (this.item.recommended === undefined){
+        this.item.recommended = false;
       }
       for (let opt of this.item.options) {
         if (opt.active === undefined) {
@@ -253,6 +257,10 @@ export class ItemDetailPage {
       else
         throw 'Formulario inválido';
     } else {
+      this.item.recommended = controls.recommended.value;
+      if(this.item.recommended && (this.item.thumbnail == DEFAULT_ITEM_THUMB || !this.item.thumbnail)){
+        throw 'Debe ingresar una foto para el plato si quiere recomendar el mismo!';
+      }
       this.selectedCat = controls.category.value;
       if (!this.validatePriceNoZero(controls.price.value)) {
         throw 'El precio debe ser un numero mayor a cero';
