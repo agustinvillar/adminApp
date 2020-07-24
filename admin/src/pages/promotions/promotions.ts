@@ -11,6 +11,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { PromotionPopOverPage } from '../promotion-pop-over/promotionPopOver';
 import { ModalmessagesPage } from '../modalmessages/modalmessages';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { Subscription } from 'rxjs';
 
 
 /**
@@ -30,33 +31,34 @@ export class PromotionsPage {
   allBadges: any;
   pinMenu: boolean;
   messageBadge: number = 0;
+  subscription:Subscription;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public promotionsProvider: PromotionsProvider,
     public storeProvider: StoreProvider, public nav: NavController, public actionSheetCtrl: ActionSheetController,
-    public events: Events, public menu: MenuController, public userProvider: UserProvider, public generalProvider:GeneralProvider,
+    public events: Events, public menu: MenuController, public userProvider: UserProvider, public generalProvider: GeneralProvider,
     public popoverCtrl: PopoverController, private modalCtrl: ModalController, private commonCodeProvider: CommonCodeProvider) {
-      this.events.subscribe('badges', (allbadges) => {
-        this.allBadges = allbadges;
-      });
-      this.store = storeProvider.getCurrent();
-      this.pinMenu = this.userProvider.getPinUnPin();
-      this.events.subscribe("pinUnPin", value => {
-        this.pinMenu = value;
-      });
-      this.promotions = storeProvider.getPromotions();
-      for(let i = 0; i<this.promotions.length; i++){
-        if( this.generalProvider.getCalculatedTime().isAfter(this.promotions[i].dateTo)){
-          storeProvider.removePromotion(this.promotions[i]);
-        }
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
+    this.store = storeProvider.getCurrent();
+    this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
+    this.promotions = storeProvider.getPromotions();
+    for (let i = 0; i < this.promotions.length; i++) {
+      if (this.generalProvider.getCalculatedTime().isAfter(this.promotions[i].dateTo)) {
+        storeProvider.removePromotion(this.promotions[i]);
       }
+    }
   }
 
-  viewProm(promotion){
-    this.nav.push(PromotionsdetailPage, {promotion: promotion});
+  viewProm(promotion) {
+    this.nav.push(PromotionsdetailPage, { promotion: promotion });
     this.promotions = this.storeProvider.getPromotions();
   }
-  addProm(){
-    this.nav.push(PromotionsdetailPage, {promotions: this.promotions});
+  addProm() {
+    this.nav.push(PromotionsdetailPage, { promotions: this.promotions });
     this.promotions = this.storeProvider.getPromotions();
 
   }
@@ -85,7 +87,7 @@ export class PromotionsPage {
     actionSheet.present();
   }
   chooseFile() {
-      document.getElementById('item-thumb').click();
+    document.getElementById('item-thumb').click();
   }
   presentPopover(myEvent, promotion) {
     let popover = this.popoverCtrl.create(PromotionPopOverPage, { promotion: promotion });
@@ -109,5 +111,19 @@ export class PromotionsPage {
     })
     let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
     modalMessages.present();
+  }
+  
+  ionViewWillEnter() {
+    this.subscription = this.storeProvider.storeSubject.subscribe(res => {
+      this.promotions = this.storeProvider.getPromotions();
+      for (let i = 0; i < this.promotions.length; i++) {
+        if (this.generalProvider.getCalculatedTime().isAfter(this.promotions[i].dateTo)) {
+          this.storeProvider.removePromotion(this.promotions[i]);
+        }
+      }
+    });
+  }
+  ionViewDidLeave() {
+    if (this.subscription) this.subscription.unsubscribe();
   }
 }

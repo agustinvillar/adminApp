@@ -292,7 +292,16 @@ export class OrderPage {
               let now = moment(time, 'YYYY-MM-DD HH:mm');
               let taTime = moment(value.item.orderDate, 'YYYY-MM-DD HH:mm')
               if (taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME) {
-                this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId, true);
+                this.paymentProvider.confirmPayment(value.item.id).then(paymentId => {
+                  this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId, true);
+                }).catch(() => {
+                  swal({
+                    title: 'Error al confirmar órden',
+                    html: 'No se ha podido confirmar el pago del cliente.',
+                    type: 'error'
+                  });
+                  this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false);
+                });
               }
               else {
                 swal({
@@ -305,7 +314,16 @@ export class OrderPage {
             })
           }
           if (value.target.id == "Acept") {
-            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId, true);
+            this.paymentProvider.confirmPayment(value.item.id).then(token => {
+              this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId, true);
+            }).catch(() => {
+              swal({
+                title: 'Error al confirmar orden',
+                html: 'No se ha podido confirmar el pago del cliente.',
+                type: 'error'
+              });
+              this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false);
+            });
           }
           if (value.target.id == "CancTA") {
             let today = this.generalProvider.getCalculatedTime();

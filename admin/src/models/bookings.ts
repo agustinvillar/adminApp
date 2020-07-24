@@ -23,4 +23,5 @@ export class Bookings {
   store: Store;
   orders: Array<Order>;
   lightStatus?: ReservationLightStatus;
+  cutleryPriceCharged?:boolean;
 }

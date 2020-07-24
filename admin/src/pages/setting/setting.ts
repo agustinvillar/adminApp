@@ -485,6 +485,7 @@ export class SettingPage {
                   content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
                 });
                 loading.present();
+                this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
                 this.storeProvider.update(this.restaurant).then(res => {
                   this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
                   this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(finished => {
@@ -516,6 +517,7 @@ export class SettingPage {
         Swal.close();
       });
     } else {
+      this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
       this.storeProvider.update(this.restaurant).then(res => {
         this.storeProvider.setStoreEditing(this.restaurant.id, false);
         Swal.close();
@@ -529,7 +531,7 @@ export class SettingPage {
           content: 'Actualizando restaurante, por favor no cierre esta ventana ...'
         });
         loading.present();
-
+        this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name)
         this.storeProvider.update(this.restaurant).then(res => {
           this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
           loading.dismiss();
@@ -578,6 +580,7 @@ export class SettingPage {
         this.intervalsArray[i] = { day: Object.assign([], res.today) };
       }
     }
+    this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
     this.storeProvider.update(this.restaurant).then(res => {
       this.storeProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(suc => {
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
