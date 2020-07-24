@@ -205,6 +205,7 @@ export class MyApp {
         this.generalProvider.setServerTime(res);
         this.firstLoad = true;
         statusBar.styleDefault();
+        this.generalProvider.setServerTime(res);
         this.settingsProvider.getConstantsOnce();
         // check auth on init
         afAuth.authState.take(1).subscribe(authData => {

@@ -22,6 +22,8 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { OrderProvider } from '../../providers/order/order';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { BookingProvider } from '../../providers/booking/booking';
+import { Bookings } from '../../models/bookings';
 
 @Component({
   selector: 'page-modalRestoActivity',
@@ -42,6 +44,7 @@ export class ModalRestoActivityPage extends ModalPage {
   pending: any;
   totalToPay: number;
   surcharge : number;
+  booking: Bookings;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -50,7 +53,8 @@ export class ModalRestoActivityPage extends ModalPage {
     public settingsProvider: SettingProvider, public events: Events,
     public tableMovementsProvider: TableMovementsProvider,
     public paymentProvider: PaymentProvider, public commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore,
-    public orderProvider: OrderProvider, public loadingProvider: LoadingProvider, public generalProvider:GeneralProvider) {
+    public orderProvider: OrderProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
+    public bookingProvider: BookingProvider) {
     super(viewCtrl, events)
     this.loadingProvider.present("cargando...");
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -58,16 +62,21 @@ export class ModalRestoActivityPage extends ModalPage {
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
     this.pending = navParams.get('pending');
+
+    if (this.tableOpeningFamily.bookingId) {
+      this.booking = this.bookingProvider.getBookingByIdMemory(this.tableOpeningFamily.bookingId);
+    }
     if (this.fromPending) {
       this.tableOpeningFamily = this.pending.family;
       this.totalToPay = this.tableOpeningFamily.totalToPay;
     } else {
-      if(!this.tableOpeningFamily.closed){
-        this.tableMovementsProvider.calculateTotalToPayFamily(this.tableOpeningFamily);
+      if (!this.tableOpeningFamily.closed) {
+        this.tableMovementsProvider.calculateTotalToPayFamily(this.tableOpeningFamily, this.booking);
         this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
       }
       this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
     }
+
     this.selectedTable = this.tableOpeningFamily.tableNumberId;
     this.store = this.storeProvider.getCurrent();
     this.userProvider.getCurrent().take(1).subscribe(usu => {
@@ -77,8 +86,7 @@ export class ModalRestoActivityPage extends ModalPage {
       let orders: any = res;
       this.sortOrdersIntoFamily(orders);
       this.loadingProvider.dismiss();
-    })
-
+    });
     // Sets the Time in Table with how many hours passed since it opened
     var rightNow = this.generalProvider.getCalculatedTime();
     var endTime = rightNow;
@@ -240,7 +248,7 @@ export class ModalRestoActivityPage extends ModalPage {
     if (toOpenings.length == 0) {
       return;
     } else {
-      let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0]);
+      let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0], this.booking && this.booking.cutleryPriceCharged && this.booking.userId == toOpenings[0].userId);
       if (pay > 0) {
         return this.payWithCash(toOpenings[0]).then(() => {
           toOpenings = toOpenings.filter(a => {
@@ -256,6 +264,8 @@ export class ModalRestoActivityPage extends ModalPage {
       }
     }
   }
+
+
 
 
 

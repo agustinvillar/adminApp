@@ -184,6 +184,17 @@ export class UserProvider {
     return this.afs.doc<User>('admins/' + user.id).update(user);
   }
 
+  updateAdminName(restoId: string, newName: string){
+    return this.afs.collection('admins/', ref=> ref.where('storeId', '==', restoId)).snapshotChanges()
+    .subscribe(actions =>{
+      actions.forEach(action =>{
+        this.afs.doc('admins/' + action.payload.doc.id).update({
+          storeName: newName
+        })
+      })
+    })
+  }
+
   resetUser() {
     return this.afs.doc<User>('admins/' + this.authUser.uid).update(this.currentUser);
   }

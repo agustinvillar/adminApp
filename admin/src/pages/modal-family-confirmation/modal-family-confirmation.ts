@@ -17,6 +17,7 @@ import { CashConfirmation } from '../../models/cashConfirmation';
 import { ModalPage } from '../abstracts/modal';
 import { PaymentOrderType } from '../../app/enums';
 import { CustomerNotificationProvider } from '../../providers/customerNotification/customerNotification';
+import { BookingProvider } from '../../providers/booking/booking';
 
 @Component({
   selector: 'page-modal-family-confirmation',
@@ -38,7 +39,8 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public viewCtrl: ViewController, public tableMovementProvider: TableMovementsProvider, public paymentProvider: PaymentProvider,
     public orderProvider: OrderProvider, public generalProvider: GeneralProvider, public loadingCtrl: LoadingController,
-    public events: Events, public customerNotificationProvider: CustomerNotificationProvider, public settingsProvider: SettingProvider) {
+    public events: Events, public customerNotificationProvider: CustomerNotificationProvider, public settingsProvider: SettingProvider,
+    public bookingProvider: BookingProvider) {
     super(viewCtrl, events)
     this.surcharge = this.settingsProvider.getSurcharge();
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
@@ -132,7 +134,9 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       let flag = false;
       if (this.tableFamily && this.tableFamily.tableOpenings) {
         this.tableMovementProvider.addPendingTable(this.tableFamily).then(res => {
-          this.tableMovementProvider.flagTableAsPending(this.tableFamily).then(res => {
+          let book;
+          if (this.tableFamily.bookingId)  book = this.bookingProvider.getBookingByIdMemory(this.tableFamily.bookingId);
+          this.tableMovementProvider.flagTableAsPending(this.tableFamily, book).then(res => {
             this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
               this.tableMovementProvider.batchSendOrdersToServedFam(this.tableFamily)
               this.userProvider.batchRemoveCurrentFamilyFromUsers(this.tableFamily);
