@@ -807,6 +807,7 @@ export class SettingPage {
     } else{
       this.updateIntervalsAndCheckBookings();
     }
+  }
   getNewMessages(){
     this.commonCodeProvider.getNewMessages(this.restaurant.id).subscribe(m=>{
       this.messageBadge = m.length;
