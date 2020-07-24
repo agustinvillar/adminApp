@@ -16,6 +16,7 @@ import { CashConfirmation } from '../../models/cashConfirmation';
 import { ModalPage } from '../abstracts/modal';
 import { PaymentOrderType } from '../../app/enums';
 import { CustomerNotificationProvider } from '../../providers/customerNotification/customerNotification';
+import { BookingProvider } from '../../providers/booking/booking';
 
 @Component({
   selector: 'page-modal-family-confirmation',
@@ -35,7 +36,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     public viewCtrl: ViewController, public tableMovementProvider: TableMovementsProvider,
     public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
     public generalProvider: GeneralProvider, public loadingCtrl: LoadingController, public events: Events,
-    public customerNotificationProvider: CustomerNotificationProvider) {
+    public customerNotificationProvider: CustomerNotificationProvider, public bookingProvider: BookingProvider) {
     super(viewCtrl, events)
     this.confirmationCash = navParams.get('toConfirm');
     this.tableFamily = this.tableMovementProvider.getFamilyById(this.confirmationCash.tableOpeningFamilyId);
@@ -64,12 +65,12 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   }
 
   dismiss() {
-    if(this.loading) this.loading.dismiss();
+    if (this.loading) this.loading.dismiss();
     this.viewCtrl.dismiss();
   }
 
-  confirmPayment(){
-    this.showConfirmationSwal('con la confirmación del pago', ()=>{
+  confirmPayment() {
+    this.showConfirmationSwal('con la confirmación del pago', () => {
       this.loading = this.loadingCtrl.create({
         content: 'Confirmando Pago ...',
       });
@@ -95,17 +96,17 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   }
 
   rejectPayment() {
-  
-    this.showConfirmationSwal('con el rechazo del pago', ()=>{
+
+    this.showConfirmationSwal('con el rechazo del pago', () => {
       this.loading = this.loadingCtrl.create({
         content: 'Rechazando Pago ...',
       });
       this.loading.present();
       this.tableMovementProvider.transactionRejectCash(this.tableOpening, this.tableFamily, this.confirmationCash).then(res => {
-        if(this.tableOpening.payWithPOS){
+        if (this.tableOpening.payWithPOS) {
           this.customerNotificationProvider.notifyPOSConfirmationFailed(this.tableOpening.userId);
         }
-        else{
+        else {
           this.customerNotificationProvider.notifyCashConfirmationFailed(this.tableOpening.userId);
         }
 
@@ -117,7 +118,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   }
 
   sendToPending() {
-    this.showConfirmationSwal('y mandar la mesa a pendiente', ()=>{
+    this.showConfirmationSwal('y mandar la mesa a pendiente', () => {
       this.loading = this.loadingCtrl.create({
         content: 'Mandando a mesas pendientes ...',
       });
@@ -126,7 +127,9 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       let flag = false;
       if (this.tableFamily && this.tableFamily.tableOpenings) {
         this.tableMovementProvider.addPendingTable(this.tableFamily).then(res => {
-          this.tableMovementProvider.flagTableAsPending(this.tableFamily).then(res => {
+          let book;
+          if (this.tableFamily.bookingId)  book = this.bookingProvider.getBookingByIdMemory(this.tableFamily.bookingId);
+          this.tableMovementProvider.flagTableAsPending(this.tableFamily, book).then(res => {
             this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
               this.tableMovementProvider.batchSendOrdersToServedFam(this.tableFamily)
               this.userProvider.batchRemoveCurrentFamilyFromUsers(this.tableFamily);
