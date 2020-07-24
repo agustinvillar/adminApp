@@ -12,6 +12,10 @@ import { ToastProvider } from '../../providers/toast/toast';
 import { ReportProvider } from '../../providers/report/report';
 import { CssSelector, createUrlResolverWithoutPackagePrefix } from '@angular/compiler';
 import { ModalPaymentsinfoPage } from '../modal-paymentsinfo/modal-paymentsinfo';
+import { ModalmessagesPage } from '../modalmessages/modalmessages';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { Store } from '../../models/store';
+import { StoreProvider } from '../../providers/store/store';
 
 export enum GRAPH_TYPE {
   ORDERS, MONEY
@@ -51,12 +55,15 @@ export class HomePage {
   infoToFinances: InfoToFinances;
   barChart: Chart;
   CharCreated = false;
+  messageBadge: number = 0;
+  store: Store;
 
   allBadges: any;
 
   constructor(public reportProvider: ReportProvider, private modalCtrl: ModalController,
     public events: Events, private nav: Nav, public userProvider: UserProvider,
-    private generalProvider: GeneralProvider, private loadingCtrl: LoadingController, public menu: MenuController) {
+    private generalProvider: GeneralProvider, private loadingCtrl: LoadingController, public menu: MenuController,
+    private commonCodeProvider: CommonCodeProvider, private storeProvider: StoreProvider) {
     this.getFinanceDataGraphics();
     this.init();
     this.events.subscribe('badges', (allbadges) => {
@@ -66,6 +73,8 @@ export class HomePage {
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
+    this.store = storeProvider.getCurrent();
+    this.getNewMessages();
   }
   ngOnInit() {
     this.reportProvider.getReport().subscribe(res => {
@@ -261,6 +270,23 @@ export class HomePage {
 
   openMenu() {
     this.menu.open();
+  }
+
+  getNewMessages(){
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+      this.messageBadge = m.length;
+    })
+  }
+
+  showMessages(){
+    this.messageBadge = 0;
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+      m.forEach(mess=>{
+        this.commonCodeProvider.updateMessageRead(mess);
+      })
+    })
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
+    modalMessages.present();
   }
 
 }
