@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ActionSheetController, Events, MenuController, PopoverController } from 'ionic-angular';
+import { IonicPage, NavController, NavParams, ActionSheetController, Events, MenuController, PopoverController, ModalController } from 'ionic-angular';
 import { PromotionsProvider } from '../../providers/promotions/promotions';
 import { StoreProvider } from '../../providers/store/store';
 import { PromotionsdetailPage } from '../promotionsdetail/promotionsdetail';
@@ -9,6 +9,8 @@ import moment from 'moment';
 import { UserProvider } from '../../providers/user/user';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { PromotionPopOverPage } from '../promotion-pop-over/promotionPopOver';
+import { ModalmessagesPage } from '../modalmessages/modalmessages';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { Subscription } from 'rxjs';
 
 
@@ -28,15 +30,17 @@ export class PromotionsPage {
   promotions: Array<Promotions>
   allBadges: any;
   pinMenu: boolean;
+  messageBadge: number = 0;
   subscription:Subscription;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public promotionsProvider: PromotionsProvider,
     public storeProvider: StoreProvider, public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public events: Events, public menu: MenuController, public userProvider: UserProvider, public generalProvider: GeneralProvider,
-    public popoverCtrl: PopoverController) {
+    public popoverCtrl: PopoverController, private modalCtrl: ModalController, private commonCodeProvider: CommonCodeProvider) {
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
+    this.store = storeProvider.getCurrent();
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -92,6 +96,23 @@ export class PromotionsPage {
     })
   }
 
+  getNewMessages(){
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+      this.messageBadge = m.length;
+    })
+  }
+
+  showMessages(){
+    this.messageBadge = 0;
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+      m.forEach(mess=>{
+        this.commonCodeProvider.updateMessageRead(mess);
+      })
+    })
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
+    modalMessages.present();
+  }
+  
   ionViewWillEnter() {
     this.subscription = this.storeProvider.storeSubject.subscribe(res => {
       this.promotions = this.storeProvider.getPromotions();

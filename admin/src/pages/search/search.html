@@ -12,6 +12,13 @@
       </ion-col>
       <ion-col col-5>
         <ion-title text-left>Historial de mesas</ion-title>
+        <ion-buttons class="mailIcon" [style.margin-left]="pinMenu ? '230%' : '130%'">
+          <button ion-button icon-only (click)="showMessages()" tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
+            <ion-icon name="mail">
+              <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
+            </ion-icon>
+          </button>
+        </ion-buttons>
       </ion-col>
     </ion-row>
   </ion-navbar>

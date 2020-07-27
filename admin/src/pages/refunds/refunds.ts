@@ -3,7 +3,7 @@ import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentDto, StatusEnum, MethodEnum } from '../../providers/API/model/PaymentDto';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
-import { MenuController, Events } from 'ionic-angular';
+import { MenuController, Events, ModalController } from 'ionic-angular';
 import Swal from 'sweetalert2'
 import moment from 'moment';
 import { UserProvider } from '../../providers/user/user';
@@ -12,6 +12,8 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import * as Enums from '../../app/enums';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { ModalmessagesPage } from '../modalmessages/modalmessages';
 
 @Component({
   selector: 'page-refunds',
@@ -26,13 +28,15 @@ export class RefundsPage {
   pinMenu: boolean;
   store: Store;
   allBadges: any;
+  messageBadge: number = 0;
   hasError: boolean;
   lastUpdated: string;
   orders: any;
 
   constructor(private paymentProvider: PaymentProvider,
     private loading: LoadingProvider, private menu: MenuController, public events: Events, public userProvider: UserProvider,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider) {
+    public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider,
+    private commonCodeProvider: CommonCodeProvider, private modalCtrl: ModalController) {
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
@@ -41,6 +45,7 @@ export class RefundsPage {
       this.pinMenu = value;
     });
     this.store = storeProvider.getCurrent();
+    this.getNewMessages();
     this.from = new Date();
     this.to = new Date();
   }
@@ -175,6 +180,23 @@ export class RefundsPage {
         Swal({ title: 'No se ha generado la devolución.', type: 'warning', showConfirmButton: true });
       });
     });
+  }
+
+  getNewMessages(){
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+      this.messageBadge = m.length;
+    })
+  }
+
+  showMessages(){
+    this.messageBadge = 0;
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+      m.forEach(mess=>{
+        this.commonCodeProvider.updateMessageRead(mess);
+      })
+    })
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
+    modalMessages.present();
   }
 
 }

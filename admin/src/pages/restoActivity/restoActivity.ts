@@ -27,6 +27,7 @@ import * as Enums from '../../app/enums';
 import { LogProvider } from '../../providers/log/log';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { CAN_SWITCH_TABLE } from '../../providers/constants';
+import { ModalmessagesPage } from '../modalmessages/modalmessages';
 
 @Component({
   selector: 'page-restoActivity',
@@ -46,6 +47,7 @@ export class RestoActivityPage {
   selectedWaiter: any;
   changeTableNum: number;
   freeTables: Array<Table> = null;
+  messageBadge: number = 0;
   changedTable: boolean = false;
   timeInTable: string;
   resValue: number;
@@ -104,6 +106,7 @@ export class RestoActivityPage {
         this.store = store;
         this.getActivity();
         this.convertToStoreTables();
+        this.getNewMessages();
         this.firstInit = true;
         this.freeTables = this.storeProvider.getFreeTables();
         if (this.selectedTable) {
@@ -141,6 +144,11 @@ export class RestoActivityPage {
     // TODO report by most sale item
   }
 
+  getNewMessages(){
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+      this.messageBadge = m.length;
+    })
+  }
   getActivity() {
     this.paymentProvider.getBillingInfo(this.store).then(info => {
       this.numberTableOpening = info.CountTableOpening;
@@ -575,5 +583,16 @@ export class RestoActivityPage {
         movementRet = movement;
     })
     return movementRet;
+  }
+
+  showMessages(){
+    this.messageBadge = 0;
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+      m.forEach(mess=>{
+        this.commonCodeProvider.updateMessageRead(mess);
+      })
+    })
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
+    modalMessages.present();
   }
 }

@@ -11,6 +11,10 @@ import { UserProvider } from '../../providers/user/user';
 import * as Enums from '../../app/enums';
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { Store } from '../../models/store';
+import { StoreProvider } from '../../providers/store/store';
+import { ModalmessagesPage } from '../modalmessages/modalmessages';
 
 
 @Component({
@@ -23,20 +27,25 @@ export class BookingPage {
   bookingStateTab: 'Confirmadas' | 'Canceladas' | 'Asistidas';
   badgeConf: number = 0;
   badgeCanc: number = 0;
+  store: Store;
   badgeAsist: number = 0;
   tableCollectionFamily: Array<TableOpeningFamily>;
   pinMenu: boolean;
   allBadges: any;
   timerToRefresh: number;
+  messageBadge: number = 0;
 
   constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
     public actionSheetCtrl: ActionSheetController,
     public events: Events, public userProvider: UserProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController,
-    private loading: LoadingProvider, public generalProvider: GeneralProvider) {
+    private loading: LoadingProvider, public generalProvider: GeneralProvider,
+    private commonCodeProvider: CommonCodeProvider, private storeProvider: StoreProvider) {
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
+    this.store = this.storeProvider.getCurrent();
+    this.getNewMessages();
     // get data from firebase
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -303,5 +312,22 @@ export class BookingPage {
         b.lightStatus = Enums.ReservationLightStatus.GREEN;
       }
     })
+  }
+
+  getNewMessages(){
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+      this.messageBadge = m.length;
+    })
+  }
+
+  showMessages(){
+    this.messageBadge = 0;
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+      m.forEach(mess=>{
+        this.commonCodeProvider.updateMessageRead(mess);
+      })
+    })
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
+    modalMessages.present();
   }
 }

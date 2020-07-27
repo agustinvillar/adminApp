@@ -1,0 +1,31 @@
+<!--
+  Generated template for the ModalmessagesPage page.
+
+  See http://ionicframework.com/docs/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header>
+
+  <ion-navbar color="primary">
+    <ion-title>Mensajes Menoo</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+  <ion-list>
+    <ion-card text-wrap class="message" *ngFor="let mes of storeMessages">
+      <div class="mesDiv">
+        <ion-label>{{ mes.sendTime }}</ion-label>
+        <ion-label class="mesTitle"> Título: {{ mes.title }}</ion-label>
+        <ion-label class="mess">{{ mes.message }}</ion-label>
+      </div>
+    </ion-card>
+  </ion-list>
+</ion-content>
