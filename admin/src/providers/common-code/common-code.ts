@@ -154,7 +154,7 @@ export class CommonCodeProvider {
           return { open: open, closes: closes, secondOpen: secondOpen, secondCloses: secondCloses, currentOpen: null, currentCloses: null }
         }
       }
-      if (now < closes && open > now) {
+      if (now < closes && now > open) {
         return { open: open, closes: closes, secondOpen: null, secondCloses: null, currentOpen: open, currentCloses: closes }
       } else {
         return { open: open, closes: closes, secondOpen: null, secondCloses: null, currentOpen: null, currentCloses: null }
