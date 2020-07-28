@@ -61,9 +61,6 @@ export class ModalRestoActivityPage extends ModalPage {
     this.fromPending = navParams.get('fromPending');
     this.pending = navParams.get('pending');
 
-    if (this.tableOpeningFamily.bookingId) {
-      this.booking = this.bookingProvider.getBookingByIdMemory(this.tableOpeningFamily.bookingId);
-    }
     if (this.fromPending) {
       this.tableOpeningFamily = this.pending.family;
       this.totalToPay = this.tableOpeningFamily.totalToPay;
@@ -74,7 +71,9 @@ export class ModalRestoActivityPage extends ModalPage {
       }
       this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
     }
-
+    if (this.tableOpeningFamily.bookingId) {
+      this.booking = this.bookingProvider.getBookingByIdMemory(this.tableOpeningFamily.bookingId);
+    }
     this.selectedTable = this.tableOpeningFamily.tableNumberId;
     this.store = this.storeProvider.getCurrent();
     this.userProvider.getCurrent().take(1).subscribe(usu => {
