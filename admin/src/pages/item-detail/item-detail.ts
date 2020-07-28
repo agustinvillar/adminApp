@@ -414,7 +414,6 @@ export class ItemDetailPage {
   }
 
   evaluateCategoryAndUpdateAccordingly() {
-    debugger;
     if (this.selectedCat && this.selectedCat.id == this.item.categoryId) {
       this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
         this.loading.dismiss();
