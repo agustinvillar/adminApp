@@ -397,7 +397,7 @@ export class UserProvider {
           });
         });
     }).then(res => {
-      this.pushProvider.sendPush("Deuda generada!", "El restaurante " + storeName + " ha marcado una mesa suya como abandonada. para poder seguir usando la aplicacion por favor salde su deuda", debt.tableOp.userId)
+      this.pushProvider.sendPush("Deuda generada!", "El restaurante " + storeName + " ha marcado una mesa suya como abandonada. Por favor salde su deuda para poder seguir usando la aplicación", debt.tableOp.userId)
     },
       err => {
         console.error(err)
