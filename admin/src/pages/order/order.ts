@@ -81,7 +81,7 @@ export class OrderPage {
     public menu: MenuController, public userProvider: UserProvider,
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
     public bookingProvider: BookingProvider, public settingsProvider: SettingProvider, public commonProvider: CommonCodeProvider,
-    public pushNotificationProvider: PushNotificationProvider) {
+    public pushNotificationProvider: PushNotificationProvider, public commonCodeProvider: CommonCodeProvider) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
@@ -165,14 +165,29 @@ export class OrderPage {
 
   addTimerToTa() {
     if (this.orderTAListPend && this.orderTAListPend.length > 0) {
+      let wasOpen;
+      let result;
+      let now = this.generalProvider.getCalculatedTime();
       this.orderTAListPend.forEach(taOrder => {
-        let now =  this.generalProvider.getCalculatedTime();
-        let orderAceptLimit = moment(moment(taOrder.madeAt).add(TEN, 'minutes').format('YYYY-MM-DD HH:mm'));
-        let diff = orderAceptLimit.diff(now, 'minutes');
-        if (diff >= 0) {
-          taOrder.timerToCancel = diff;
+        result = this.commonCodeProvider.checkShift(this.store, moment(taOrder.madeAt));
+        if (!result.currentOpen) {
+          if (result.open && result.open > now) {
+            this.addTimerToCancel(taOrder, result.open);
+          } else if (result.secondOpen && result.secondOpen > now) {
+            this.addTimerToCancel(taOrder, result.secondOpen);
+          }
+        } else {
+          this.addTimerToCancel(taOrder, taOrder.madeAt);
         }
       });
+    }
+  }
+
+  addTimerToCancel(taOrder, time) {
+    let orderAceptLimit = moment(moment(time).add(TEN, 'minutes').format('YYYY-MM-DD HH:mm'));
+    let diff = orderAceptLimit.diff(this.generalProvider.getCalculatedTime(), 'minutes');
+    if (diff >= 0) {
+      taOrder.timerToCancel = diff;
     }
   }
 
@@ -393,17 +408,17 @@ export class OrderPage {
         accepts: (el, target, source, sibling) => {
           // To avoid dragging from right to left container
           return (
-            source.id != target.id 
-            && (el.id != 'dragTemplate2' &&  el.id != 'dragTemplate3' &&  el.id != 'dragTemplate4')  
+            source.id != target.id
+            && (el.id != 'dragTemplate2' && el.id != 'dragTemplate3' && el.id != 'dragTemplate4')
             && (source.id != "CancTo" && source.id != "CancBook" && source.id != "CancTA"
-            && (source.id != "ServTo" || (source.id == "ServTo" && target.id == "CancTo" && !this.emptyServTo))
-            && source.id != "ServBook"
-            && !(source.id == "Pron" && target.id == "Acept")
-            && !(source.id == "Pron" && target.id == "CancTA")
-            && !(source.id == "PrepTo" && this.emptyTOPrep)
-            && !(source.id == "PrepBook" && this.emptyBookPrep)
-            && !(source.id == "Pron" && this.emptyTAPron)
-            && !(source.id == "Acept" && this.emptyTAAcept)));
+              && (source.id != "ServTo" || (source.id == "ServTo" && target.id == "CancTo" && !this.emptyServTo))
+              && source.id != "ServBook"
+              && !(source.id == "Pron" && target.id == "Acept")
+              && !(source.id == "Pron" && target.id == "CancTA")
+              && !(source.id == "PrepTo" && this.emptyTOPrep)
+              && !(source.id == "PrepBook" && this.emptyBookPrep)
+              && !(source.id == "Pron" && this.emptyTAPron)
+              && !(source.id == "Acept" && this.emptyTAAcept)));
         }
         // moves: (el, container, handle) =>{
 
@@ -671,20 +686,20 @@ export class OrderPage {
   openMenu() {
     this.menu.open();
   }
-  getNewMessages(){
-    this.commonProvider.getNewMessages(this.store.id).subscribe(m=>{
+  getNewMessages() {
+    this.commonProvider.getNewMessages(this.store.id).subscribe(m => {
       this.messageBadge = m.length;
     })
   }
 
-  showMessages(){
+  showMessages() {
     this.messageBadge = 0;
-    this.commonProvider.getNewMessages(this.store.id).subscribe(m=>{
-      m.forEach(mess=>{
+    this.commonProvider.getNewMessages(this.store.id).subscribe(m => {
+      m.forEach(mess => {
         this.commonProvider.updateMessageRead(mess);
       })
     })
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, { storeId: this.store.id })
     modalMessages.present();
   }
 
