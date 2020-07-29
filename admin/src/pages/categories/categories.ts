@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ActionSheetController, MenuController, Events, PopoverController } from 'ionic-angular';
+import { NavController, ActionSheetController, MenuController, Events, PopoverController, ModalController } from 'ionic-angular';
 import { CategoryDetailPage } from "../category-detail/category-detail";
 import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
 import { ItemDetailPage } from "../item-detail/item-detail";
@@ -12,9 +12,13 @@ import { UserProvider } from '../../providers/user/user';
 import { CategoryProvider } from '../../providers/category/category';
 import { Subscription } from 'rxjs';
 import { CategoryPopOverPage } from '../category-pop-over/category-pop-over';
+import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
 import moment from 'moment';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { Store } from '../../models/store';
+import { ModalmessagesPage } from '../modalmessages/modalmessages';
 
 
 @Component({
@@ -27,16 +31,22 @@ export class CategoriesPage {
   categorys: Array<NewCategory>;
   pinMenu: boolean;
   allBadges: any;
+  store: Store;
+  messageBadge: number = 0;
   subscription: Subscription;
   categoriesSubscription: Subscription
   itemSubscription: Subscription;
+  imageToShow: string = DEFAULT_ITEM_THUMB;
 
   constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public newCategoryProvider: NewCategoryProvider,
     public itemProvider: ItemProvider,
     public storeProvider: StoreProvider, public menu: MenuController, public events: Events,
     public userProvider: UserProvider, public categoryProvider: CategoryProvider, public popoverCtrl: PopoverController,
-    public logProvider: LogProvider, public generalProvider:GeneralProvider) {
+    public logProvider: LogProvider, public generalProvider:GeneralProvider, private commonCodeProvider: CommonCodeProvider,
+    private modalCtrl: ModalController) {
+      this.store = storeProvider.getCurrent();
+      this.getNewMessages();
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
@@ -52,7 +62,7 @@ export class CategoriesPage {
       this.checkCategories();
     });
   }
-
+  
   checkCategories() {
     this.categoryStore = this.storeProvider.getCategories();
     for (let cat of this.categoryStore) {
@@ -144,5 +154,22 @@ export class CategoriesPage {
 
   openMenu() {
     this.menu.open();
+  }
+
+  getNewMessages(){
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+      this.messageBadge = m.length;
+    })
+  }
+
+  showMessages(){
+    this.messageBadge = 0;
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+      m.forEach(mess=>{
+        this.commonCodeProvider.updateMessageRead(mess);
+      })
+    })
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
+    modalMessages.present();
   }
 }

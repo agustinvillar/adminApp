@@ -6,18 +6,15 @@ import { Injectable } from "@angular/core";
 import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
 import { API_URL } from '../constants';
 import { Store } from '../../models/store';
-import { BehaviorSubject } from 'rxjs';
-import { CashConfirmation } from '../../models/cashConfirmation';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import firebase from 'firebase';
-import { TakeAwayOpening } from '../../models/takeAwayOpening';
-import { PaymentOrderType } from '../../app/enums';
-import { User } from '../../models/user';
 import { TableOpening } from '../../models/tableOpening';
 import { PaymentForEmail } from '../API/model/PaymentForEmail';
 import moment from 'moment';
 import * as Enums from '../../app/enums';
+import { PaymentOrderType } from '../../app/enums';
+import { User } from '../../models/user';
 
 @Injectable()
 export class PaymentProvider {
@@ -39,7 +36,7 @@ export class PaymentProvider {
       }
     });
   }
-  
+
   refundByOrder(orderId) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + '/api/Payments/RefundByOrder';
@@ -115,34 +112,16 @@ export class PaymentProvider {
     const query = collection.where('paymentId', '==', paymentId);
     return new Promise((resolve, reject) => {
       return query.get().then(snapshot => {
-          snapshot.forEach(doc => {
-            payment = doc.data();
-            payment.id = doc.id;
-          })
-          !payment?reject():
+        snapshot.forEach(doc => {
+          payment = doc.data();
+          payment.id = doc.id;
+        })
+        !payment ? reject() :
           payment && payment.type == Enums.PaymentType.TABLE_OPENING ? resolve(payment.tableOpening) : resolve(payment.taOpening);
       }).catch(err => {
         return reject(err);
       })
     })
-  }
-
-  confirmPayWithCash(tableopeningId) {
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/ConfirmCashPayment';
-      const body = { TableOpeningId: tableopeningId };
-      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      return this.http.put(url, body, options).toPromise();
-    });
-  }
-
-  updateFirebaseIdPayment(firebaseId, paymentId) {
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/SetFirebaseId';
-      const body = { FirebaseId: firebaseId, PaymentId: paymentId };
-      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      return this.http.put<any>(url, body, options).toPromise();
-    });
   }
 
   updateFirebaseIdTableOpeningPayment(paymentId, tfId, toId) {
@@ -204,6 +183,15 @@ export class PaymentProvider {
         headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token)
       }
       return this.http.get<PaymentForEmail>(url, options).toPromise();
+    });
+  }
+
+  confirmPayment(id: string) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/GeoPay/ConfirmPayment';
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      const body = { EntityId: id };
+      return this.http.post<any>(url, body, options).toPromise();
     });
   }
 

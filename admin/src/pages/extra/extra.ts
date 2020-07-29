@@ -148,9 +148,8 @@ export class ExtraPage {
   }
 
   validate() {
-    let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
-    if (invalidNames.length > 0)
-      throw 'No todos los extras tienen un nombre válido.';
+     let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
+     if (invalidNames.length > 0) throw 'No todos los extras tienen un nombre válido.';
 
     let allExtrasOne = [...this.customExtras, ...this.extrasToShow];
     let repeatedNames = allExtrasOne.filter(e => this.numberOfOcurrencesOfNameInList(e, allExtrasOne) > 1);
@@ -173,7 +172,7 @@ export class ExtraPage {
   validateName(name: string) {
     if (name === undefined) { return false }
     name = name.trim();
-    let pattern: RegExp = /^[a-zA-Z0-9 ]+$/;
+    let pattern: RegExp = /^[a-zA-Z0-9áéíóú]*$/;
     return pattern.test(name)
   }
   validatePrice(price: number) {

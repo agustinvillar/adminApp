@@ -26,6 +26,7 @@ import * as Enums from '../../app/enums';
 import { LogProvider } from '../../providers/log/log';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { CAN_SWITCH_TABLE } from '../../providers/constants';
+import { ModalmessagesPage } from '../modalmessages/modalmessages';
 
 @Component({
   selector: 'page-restoActivity',
@@ -45,6 +46,7 @@ export class RestoActivityPage {
   selectedWaiter: any;
   changeTableNum: number;
   freeTables: Array<Table> = null;
+  messageBadge: number = 0;
   changedTable: boolean = false;
   timeInTable: string;
   resValue: number;
@@ -83,7 +85,7 @@ export class RestoActivityPage {
       this.allBadges = allbadges;
     });
     this.toast = this.toastCtrl.create({
-      message: 'Cambios Guardados!',
+      message: '¡Cambios Guardados!',
       duration: 3000,
       position: 'middle'
     });
@@ -102,6 +104,7 @@ export class RestoActivityPage {
         this.store = store;
         this.getActivity();
         this.convertToStoreTables();
+        this.getNewMessages();
         this.firstInit = true;
         this.freeTables = this.storeProvider.getFreeTables();
         if (this.selectedTable) {
@@ -139,6 +142,11 @@ export class RestoActivityPage {
     // TODO report by most sale item
   }
 
+  getNewMessages(){
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+      this.messageBadge = m.length;
+    })
+  }
   getActivity() {
     this.paymentProvider.getBillingInfo(this.store).then(info => {
       this.numberTableOpening = info.CountTableOpening;
@@ -295,22 +303,24 @@ export class RestoActivityPage {
 
         this.loading.dismiss();
         let toast = this.toastCtrl.create({
-          message: 'Cambios guardados!',
+          message: '¡Cambios guardados!',
           duration: 3000,
           position: 'middle'
         });
         if (this.selectedMovement) {
           this.orderProvider.getFamilyOrders(this.selectedMovement);
+          let book;
+          if (this.selectedMovement.bookingId) book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
           for (let to of this.selectedMovement.tableOpenings) {
             if (!this.selectedMovement.pending && to.orders && to.orders.length > 0 && !to.paymentId) {
-              let pay = this.tableMovementsProvider.calculateTotalToPay(to);
+              let pay = this.tableMovementsProvider.calculateTotalToPay(to, book && book.cutleryPriceCharged && book.userId == to.userId);
               if (pay > 0) {
                 this.payWithCash(to);
               }
             }
           }
           this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
-            this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement).then(res => {
+            this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement, book).then(res => {
               try {
                 this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement).then(() => {
                   toast.present();
@@ -398,7 +408,9 @@ export class RestoActivityPage {
         }
       }
       if (flag) {
-        this.tableMovementsProvider.flagTableAsPending(this.selectedMovement).then(res => {
+        let book;
+        if (this.selectedMovement.bookingId)  book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
+        this.tableMovementsProvider.flagTableAsPending(this.selectedMovement, book).then(res => {
           this.tableMovementsProvider.addPendingTable(this.selectedMovement).then(res => {
             this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
               this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement)
@@ -469,7 +481,7 @@ export class RestoActivityPage {
               userMail: this.userProvider.getCurrentUser().email,
               timeStamp: new Date(),
               page: 'restoactivity 466',
-              time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+              time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
             });
           });
         }
@@ -497,7 +509,7 @@ export class RestoActivityPage {
               userMail: this.userProvider.getCurrentUser().email,
               timeStamp: new Date(),
               page: 'restoactivity 493',
-              time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+              time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
             });
           });
         }
@@ -568,5 +580,16 @@ export class RestoActivityPage {
         movementRet = movement;
     })
     return movementRet;
+  }
+
+  showMessages(){
+    this.messageBadge = 0;
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+      m.forEach(mess=>{
+        this.commonCodeProvider.updateMessageRead(mess);
+      })
+    })
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
+    modalMessages.present();
   }
 }

@@ -129,12 +129,12 @@ export class ModalTimePage extends ModalPage {
         if (this.timeForm.controls[day.name + "bookingMinTime"].value != this.timeBookArray[0]) {
           day.bookingMinTime = this.timeForm.controls[day.name + "bookingMinTime"].value;
         } else {
-          day.bookingMinTime = undefined;
+          day.bookingMinTime = null;
         }
         if (this.timeForm.controls[day.name + "bookingMaxTime"].value != this.timeBookArray[0]) {
           day.bookingMaxTime = this.timeForm.controls[day.name + "bookingMaxTime"].value;
         } else {
-          day.bookingMaxTime = undefined;
+          day.bookingMaxTime = null;
         }
       }
     }
