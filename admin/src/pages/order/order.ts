@@ -160,6 +160,8 @@ export class OrderPage {
     });
     this.events.subscribe('IntervalOneMinute', () => {
       this.addTimerToTa();
+      this.segmentChanged();
+      this.generateSortedOrderListsTakeAway();
     })
   }
 
@@ -191,11 +193,12 @@ export class OrderPage {
     }
   }
 
-  ionViewWillLeave() {
+  ionViewDidLeave() {
     if (this.tableSubscription) this.tableSubscription.unsubscribe();
     if (this.takeAwaySubscription) this.takeAwaySubscription.unsubscribe();
     if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
     if (this.subscription) this.subscription.unsubscribe();
+    this.events.unsubscribe('IntervalOneMinute');
   }
 
   init() {
@@ -611,12 +614,18 @@ export class OrderPage {
         return (order.status == Enums.orderStatus.Aceptado && order.orderType == Enums.orderType.TakeAway);
       })
       this.orderByTakeAwayHour(this.orderTAListAcept);
-
-      this.orderTAListPron = this.takeAwayOrders.filter((order) => {
-        return (order.status == Enums.orderStatus.Pronto && order.orderType == Enums.orderType.TakeAway);
+      let now = this.generalProvider.getCalculatedTime();
+      let auxList = this.takeAwayOrders.filter((order) => {
+        return (order.status == Enums.orderStatus.Pronto && order.orderType == Enums.orderType.TakeAway && now.diff(moment(order.orderDate), 'minutes') < 30);
       });
-      this.orderByTakeAwayHour(this.orderTAListPron);
 
+      auxList.sort((function(a, b) {
+        return now.diff(moment(a.orderDate), 'minutes') > now.diff(moment(b.orderDate), 'minutes') ? -1 : 1;
+      }));
+      auxList.sort((function(a, b) {
+        return now.diff(moment(a.orderDate), 'minutes') <= 0 && now.diff(moment(b.orderDate), 'minutes') > 0 ? -1 : 1;
+      }));
+      this.orderTAListPron = auxList;
       this.orderTAListCanc = this.takeAwayOrders.filter((order) => {
         return (order.status == Enums.orderStatus.Cancelado && order.orderType == Enums.orderType.TakeAway);
       });
