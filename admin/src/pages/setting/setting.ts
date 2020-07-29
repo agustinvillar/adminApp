@@ -189,7 +189,8 @@ export class SettingPage {
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
-      maxUsQty: new FormControl(this.restaurant.maxUsQty)
+      maxUsQty: new FormControl(this.restaurant.maxUsQty),
+      isIMMQualified: new FormControl(this.restaurant.IMMAuthorization==true?true:false)
     });
     this.toggleCutlery();
   }
@@ -350,6 +351,7 @@ export class SettingPage {
         this.restaurant.bookingGuestQty = null;
       }
       this.restaurant.isTakeAway = controls.isTakeAway.value;
+      this.restaurant.IMMAuthorization = controls.isIMMQualified.value;
       if (this.restaurant.isTakeAway) {
         this.restaurant.takeAwayMargin = controls.takeAwayMargin.value;
         this.restaurant.takeAwayBeforeClose = controls.takeAwayBeforeClose.value;
