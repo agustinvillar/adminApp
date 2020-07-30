@@ -62,6 +62,7 @@ export class ItemDetailPage {
   itemSubscription: Subscription;
   amDeleting: boolean = false;
   prevItem: Item;
+  priceTA: number;
 
   constructor(public nav: NavController, public navParams: NavParams, public navCtrl: NavController, public formBuilder: FormBuilder,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
@@ -76,15 +77,7 @@ export class ItemDetailPage {
     });
     this.store = storeProvider.getCurrent();
     this.user = userProvider.getCurrentUser();
-    // define form validator
-    this.itemForm = formBuilder.group({
-      name: new FormControl('', Validators.compose([Validators.required])),
-      description: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
-      price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
-      category: new FormControl('', Validators.compose([Validators.required])),
-      softId: new FormControl('', Validators.compose([Validators.nullValidator])),
-      recommended: new FormControl('')
-    });
+    
     // set current editing item
     if (navParams.get('item')) {
       this.isEditing = true;
@@ -100,6 +93,9 @@ export class ItemDetailPage {
       }
       if (this.item.isActive === undefined) {
         this.item.isActive = true;
+      }
+      if(this.item.priceTA === undefined) {
+        this.item.priceTA = this.item.price;
       }
       if (this.item.recommended === undefined){
         this.item.recommended = false;
@@ -130,6 +126,16 @@ export class ItemDetailPage {
         this.setAvailableCategories();
       }
     }
+    // define form validator
+    this.itemForm = formBuilder.group({
+      name: new FormControl('', Validators.compose([Validators.required])),
+      description: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
+      price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
+      priceTA: new FormControl(this.item.priceTA>0?this.item.priceTA:this.item.price, Validators.compose([Validators.pattern(this.onlyNumbers)])),
+      category: new FormControl('', Validators.compose([Validators.required])),
+      softId: new FormControl('', Validators.compose([Validators.nullValidator])),
+      recommended: new FormControl('')
+    });
   }
 
   setAvailableCategories() {
@@ -256,11 +262,16 @@ export class ItemDetailPage {
         throw 'Descripción no es válida';
       else if (!controls.price.valid)
         throw 'Precio es incorrecto';
+      else if (!controls.priceTA.valid)
+        throw 'Precio de take away es incorrecto';
       else if (!controls.category.valid)
         throw 'Ingrese una categoría';
       else
         throw 'Formulario inválido';
     } else {
+      if(!this.priceTA || this.priceTA <= 0)
+        this.priceTA = this.item.price;
+      this.item.priceTA = this.priceTA;
       this.item.recommended = controls.recommended.value;
       if(this.item.recommended && (this.item.thumbnail == DEFAULT_ITEM_THUMB || !this.item.thumbnail)){
         throw 'Debe ingresar una foto para el plato si quiere recomendar el mismo!';
