@@ -28,8 +28,7 @@
   <ion-grid>
     <ion-row>
       <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let cat of categoryStore"
-        [ngStyle]="{'background-image': 'url(' + cat.photo + ')'}" (click)="viewCat(cat)"
-        (press)="showOptions(cat)">
+        [ngStyle]="{'background-image': 'url(' + cat.photo + ')'}" (click)="viewCat(cat)">
         <div class="bg">
           <div class="align-top">
             <ion-badge color="primary" style="width:33%;" *ngIf="cat.pendingItems && cat.pendingItems>0">
