@@ -1,69 +1,51 @@
 import { Injectable } from '@angular/core';
-import { Bookings } from '../../models/bookings';
-import { AngularFirestore } from 'angularfire2/firestore';
-import { User } from '../../models/user';
-import { TableOpening } from '../../models/tableOpening';
-import { OrderFamily } from '../../models/orderFamily';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { CDK_CONNECTED_OVERLAY_SCROLL_STRATEGY_PROVIDER } from '@angular/cdk/overlay/typings/overlay-directives';
-import { QuerySnapshot } from '@firebase/firestore-types';
+import { AngularFirestore, AngularFirestoreCollection } from 'angularfire2/firestore';
+import { Print } from '../../models/print';
+import { Store } from '../../models/store';
+import { StoreProvider } from '../store/store';
+import { Subscription } from 'rxjs';
+import { GeneralProvider } from '../API/general/general';
 declare var JSPM: any;
 declare var html2canvas: any;
 
 @Injectable()
 export class PrintProvider {
-    private title: string;
-    private text: string;
-    private booking: Bookings;
-    private user: User;
+    readonly RETRY_DELAY = 60000;
 
+    printCollection: AngularFirestoreCollection<Print>;
+    printItems: Array<Print> = [];
+    store: Store;
+    printSubscription: Subscription;
 
-    constructor(public afs: AngularFirestore) { }
+    constructor(
+        public afs: AngularFirestore, public storeProvider: StoreProvider, public generalProvider: GeneralProvider
+    ) { }
 
-    startListen(storeId) {
-        this.bookingsListen(storeId);
-        this.tableOpeningFamilyListen(storeId);
-        this.orderFamilyListen(storeId);
-        this.tableOpeningListen(storeId);
+    init() { 
+        this.store = this.storeProvider.getCurrent();
+        this.printCollection = this.afs.collection<Print>(
+            'print', 
+            ref => ref.where('storeId', '==', this.store.id)
+                .where('printed', '==', false)
+        );
+        this.subscribeToPrint();
     }
 
-
-    tableOpeningFamilyListen(storeId) {
-        this.afs.collection<TableOpeningFamily>('tableOpeningFamily', ref => ref.where('storeId', '==', storeId))
-        .snapshotChanges().subscribe(doc=>{
-            doc[0].payload.doc.data();
-        });
-    }
-
-    bookingsListen(storeId) {
-        //When a booking is created
-        this.afs.collection<Bookings>('bookings').snapshotChanges()
-        .subscribe(docs=>{
-            console.log('1111', docs);
-            docs.forEach(element => {
-                console.log('elements of docs', element);
+    subscribeToPrint() {
+        this.printSubscription = this.printCollection.snapshotChanges().map(actions => {
+            return actions.map(a => {
+                const data = a.payload.doc.data() as Print;
+                const id = a.payload.doc.id;
+                return { id, ...data };
             });
-            // docs.forEach(element => {
-            //     console.log(element.payload.doc.data());
-            // });querySnapshot
-        });
-    
-        this.afs.collection<Bookings>('bookings', ref => ref.where('storeId', '==', storeId)).snapshotChanges().subscribe(
-            docs => {
-                console.log(docs);
-                docs.forEach(element => {
-                    console.log(element.payload.doc.data());    
-                });
+        }).subscribe(docs => {
+            this.printItems = docs;
+
+            if (this.printItems.length > 0) {
+                this.printSubscription.unsubscribe();
+                this.print();
             }
-        )    
-    }
-
-    orderFamilyListen(storeId) {
-        return this.afs.collection<OrderFamily>('orderFamily', ref => ref.where('storeId', '==', storeId)).snapshotChanges();
-    }
-
-    tableOpeningListen(storeId) {
-        return this.afs.collection<TableOpening>('tableOpenings', ref => ref.where('storeId', '==', storeId)).snapshotChanges();
+        });
     }
 
     jspmWSStatus() {
@@ -81,41 +63,48 @@ export class PrintProvider {
         }
     }
 
-    print() {
-        if (this.jspmWSStatus()) {
-            var cpj = new JSPM.ClientPrintJob();
-            cpj.clientPrinter = new JSPM.DefaultPrinter();
-            //Set content to print... 
-            var image = "assets/img/Menoo_Logo-Final_5.png";
-            var myImageFile = new JSPM.PrintFile(image, JSPM.FileSourceType.URL, 'myFileToPrint.png', 1);
-            //var text = "texto";
-            //var myTextFile = new JSPM.PrintFile(text, JSPM.FileSourceType.Text, 'myFileToPrint.txt', 1);
-            //add file to print job
-            cpj.files.push(myImageFile/*, myTextFile*/);
-
-            //Send print job to printer!
-            cpj.sendToClient();
+    async print() {
+        if (this.jspmWSStatus()) {      
+            for (let index = 0; index < this.printItems.length; index++) {
+                let ticket = this.printItems[index];
+                if (!ticket.printed) {
+                    var cpj = new JSPM.ClientPrintJob();
+                    cpj.clientPrinter = new JSPM.DefaultPrinter();
+                    //Set content to print... 
+                    var image = "assets/img/Menoo_Logo-Final_5.png";
+                    var myImageFile = new JSPM.PrintFile(image, JSPM.FileSourceType.URL, 'myFileToPrint.png', 1);
+                    //var text = "texto";
+                    //var myTextFile = new JSPM.PrintFile(text, JSPM.FileSourceType.Text, 'myFileToPrint.txt', 1);
+                    //add file to print job
+                    cpj.files.push(myImageFile/*, myTextFile*/);
+        
+                    //Send print job to printer!
+                    cpj.sendToClient();
+                    
+                    ticket.printed = true;
+                    ticket.printedAt = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
+                    await this.updateTicket(ticket);
+                }
+            }
+            this.subscribeToPrint();
+        } else {
+            this.retryWithDelay();
         }
+        
     }
 
-    
+    retryWithDelay() {
+        setTimeout(() => {
+            this.subscribeToPrint();
+        }, this.RETRY_DELAY);
+    }
 
+    updateTicket(ticket) {
+        return this.afs.doc('print/' + ticket.id).update(ticket);
+    }
 
+    ionViewDidLeave() {
+        this.printSubscription.unsubscribe();
+    }
 }
 
-    // printBooking(thisBooking: Bookings){
-    //     if(thisBooking.bookingState == "cancelada"){
-    //         this.title = "Reserva cancelada";
-    //         this.text = "Nro: " + thisBooking.bookingNumber + "\n" +
-    //         "Fecha: " + thisBooking.bookingDate + "\n" +
-    //         "Cliente: " + thisBooking.userName;
-    //     }
-    //     else {
-    //         this.title = "Nueva reserva";
-    //         this.text = "Nro: " + thisBooking.bookingNumber + "\n" +
-    //         "Cantidad de personas: " + thisBooking.guestQuantity + "\n" +
-    //         "Fecha: " + thisBooking.bookingDate + "\n" +
-    //         "Cliente: " + thisBooking.userName + "\n" +
-    //         "Comentarios: " + thisBooking.bookingObservations;
-    //     }
-    // }

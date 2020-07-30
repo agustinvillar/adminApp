@@ -20,7 +20,6 @@ import { BookingProvider } from "../providers/booking/booking";
 import { HomePage } from '../pages/home/home';
 import { CategoriesPage } from '../pages/categories/categories';
 import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
-import { CategoryAdminPage } from '../pages/categoryAdmin/categoryAdmin';
 import { TablesPage } from '../pages/tables/tables';
 import { OrderPage } from '../pages/order/order';
 import { BookingPage } from '../pages/booking/booking';
@@ -34,7 +33,6 @@ import { BehaviorSubject } from "rxjs/BehaviorSubject";
 import { Events } from 'ionic-angular';
 import { Store } from '../models/store';
 import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
-import { SplashScreen } from '@ionic-native/splash-screen';
 import { SettingProvider } from '../providers/setting/setting';
 import Swal from 'sweetalert2'
 import { WaitersPage } from '../pages/waiters/waiters';
@@ -49,12 +47,12 @@ import { CommonCodeProvider } from '../providers/common-code/common-code';
 import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
 import { TableOpening } from '../models/tableOpening';
 import * as Enums from '../app/enums';
-import { Subscription } from 'rxjs';
 import { GeneralProvider } from '../providers/API/general/general';
 import { App } from 'ionic-angular';
 import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
 import { PaymentProvider } from '../providers/payment/payment';
 import { IntervalsProvider } from '../providers/intervals/intervals';
+import { PrintProvider } from '../providers/print/print';
 // end import pages
 
 @Component({
@@ -183,21 +181,20 @@ export class MyApp {
     component: WaitersPage
   };
 
-  //public store: Store;
   public pages = [];
   private orderPageNav: Enums.typeOfRestaurant;
 
 
-  constructor(platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public events: Events,
-    public afAuth: AngularFireAuth, public userProvider: UserProvider,
+  constructor(
+    platform: Platform, statusBar: StatusBar, public events: Events, public afAuth: AngularFireAuth, 
     public notificationProvider: NotificationProvider, public storeProvider: StoreProvider,
     public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider,
     public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider, public toastCtrl: ToastController,
-    public menu: MenuController, public batchesProvider: BatchesProvider,
+    public menu: MenuController, public batchesProvider: BatchesProvider, public userProvider: UserProvider,
     public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
-    public generalProvider: GeneralProvider, private app: App, private paymentProvider: PaymentProvider,
-    public commonCodeProvider: CommonCodeProvider, public intervalsProvider: IntervalsProvider
+    public generalProvider: GeneralProvider, private app: App, public commonCodeProvider: CommonCodeProvider, 
+    public intervalsProvider: IntervalsProvider, public printProvider: PrintProvider
   ) {
     platform.ready().then(() => {
       this.intervalsProvider.init();
@@ -285,7 +282,7 @@ export class MyApp {
               this.checkTakeAwayHours();
               this.checkBookingHours();
             }, 5000 * 60);
-            this.settingsProvider.adminStatus();
+            this.settingsProvider.adminStatus();          
             events.subscribe('restostatus', (restostatus) => {
               if (restostatus == false) {
                 this.logout();
@@ -313,7 +310,7 @@ export class MyApp {
             } else {
               this.userLoginSubscribeNotificationsAndBadges();
               // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
-            }
+            }            
             //subscribes normal user to notifications and initializes badges
           } else if (user === false) {
             this.unSubNoti();
@@ -337,6 +334,7 @@ export class MyApp {
       });
       //set unread notifications on login
       this.updateBadge(this.notificationBadgesProvider.getNotificationBadges());
+      this.printProvider.init();
     })
   }
 
