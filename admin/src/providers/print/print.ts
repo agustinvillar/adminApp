@@ -5,6 +5,7 @@ import { Store } from '../../models/store';
 import { StoreProvider } from '../store/store';
 import { Subscription } from 'rxjs';
 import { GeneralProvider } from '../API/general/general';
+import { Events } from 'ionic-angular';
 declare var JSPM: any;
 declare var html2canvas: any;
 
@@ -16,19 +17,39 @@ export class PrintProvider {
     printItems: Array<Print> = [];
     store: Store;
     printSubscription: Subscription;
+    isPrinting: boolean = false;
 
     constructor(
-        public afs: AngularFirestore, public storeProvider: StoreProvider, public generalProvider: GeneralProvider
+        public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events,
+        public generalProvider: GeneralProvider
     ) { }
 
     init() { 
-        this.store = this.storeProvider.getCurrent();
+        this.store = this.storeProvider.getCurrent();        
+
         this.printCollection = this.afs.collection<Print>(
             'print', 
             ref => ref.where('storeId', '==', this.store.id)
                 .where('printed', '==', false)
         );
-        this.subscribeToPrint();
+        this.checkPrinting();
+
+        this.events.subscribe('StoreUpdated', store => {
+            this.store = store;
+            this.checkPrinting();
+        });
+    }
+
+    checkPrinting() {
+        if (this.store.allowPrinting) { 
+            if (!this.printSubscription && !this.isPrinting) { this.subscribeToPrint(); }            
+        } else {
+            this.unsubscribeToPrint();
+        }
+    }
+
+    unsubscribeToPrint() {
+        if (this.printSubscription) { this.printSubscription.unsubscribe(); }
     }
 
     subscribeToPrint() {
@@ -42,7 +63,7 @@ export class PrintProvider {
             this.printItems = docs;
 
             if (this.printItems.length > 0) {
-                this.printSubscription.unsubscribe();
+                this.unsubscribeToPrint();
                 this.print();
             }
         });
@@ -64,7 +85,8 @@ export class PrintProvider {
     }
 
     async print() {
-        if (this.jspmWSStatus()) {      
+        if (this.jspmWSStatus()) {   
+            this.isPrinting = true;
             for (let index = 0; index < this.printItems.length; index++) {
                 let ticket = this.printItems[index];
                 if (!ticket.printed) {
@@ -86,7 +108,8 @@ export class PrintProvider {
                     await this.updateTicket(ticket);
                 }
             }
-            this.subscribeToPrint();
+            this.isPrinting = false;
+            this.checkPrinting();
         } else {
             this.retryWithDelay();
         }
@@ -94,9 +117,7 @@ export class PrintProvider {
     }
 
     retryWithDelay() {
-        setTimeout(() => {
-            this.subscribeToPrint();
-        }, this.RETRY_DELAY);
+        setTimeout(() => { this.checkPrinting(); }, this.RETRY_DELAY);
     }
 
     updateTicket(ticket) {
@@ -104,7 +125,7 @@ export class PrintProvider {
     }
 
     ionViewDidLeave() {
-        this.printSubscription.unsubscribe();
+        this.unsubscribeToPrint();
     }
 }
 
