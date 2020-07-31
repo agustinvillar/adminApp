@@ -648,6 +648,7 @@ export class ItemDetailPage {
       && this.item.thumbnail == this.prevItem.thumbnail
       && this.item.description == this.prevItem.description
       && this.item.price == this.prevItem.price
+      && this.item.priceTA == this.prevItem.priceTA
       && this.item.options.length == this.prevItem.options.length
       && this.selectedCat.id == this.prevItem.categoryId
       && (this.prevItem.recommended == undefined && !this.item.recommended) || this.item.recommended == this.prevItem.recommended
