@@ -42,7 +42,9 @@ export class PrintProvider {
 
     checkPrinting() {
         if (this.store.allowPrinting) { 
-            if (!this.printSubscription && !this.isPrinting) { this.subscribeToPrint(); }            
+            if (!this.isPrinting && (!this.printSubscription || this.printSubscription.closed)) { 
+                this.subscribeToPrint(); 
+            }            
         } else {
             this.unsubscribeToPrint();
         }
