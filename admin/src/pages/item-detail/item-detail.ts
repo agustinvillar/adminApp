@@ -77,6 +77,17 @@ export class ItemDetailPage {
     });
     this.store = storeProvider.getCurrent();
     this.user = userProvider.getCurrentUser();
+
+    // define form validator
+    this.itemForm = formBuilder.group({
+      name: new FormControl('', Validators.compose([Validators.required])),
+      description: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
+      price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
+      priceTA: new FormControl('', Validators.compose([Validators.pattern(this.onlyNumbers)])),
+      category: new FormControl('', Validators.compose([Validators.required])),
+      softId: new FormControl('', Validators.compose([Validators.nullValidator])),
+      recommended: new FormControl('')
+    });
     
     // set current editing item
     if (navParams.get('item')) {
@@ -110,6 +121,7 @@ export class ItemDetailPage {
           }
         }
       }
+      this.itemForm.controls.priceTA.setValue(this.item.priceTA>0?this.item.priceTA:this.item.price);
       this.subscribeIfNecesary(this.item.categoryId)
     } else {
       this.item = itemProvider.createNewDefaultItem();
@@ -126,16 +138,6 @@ export class ItemDetailPage {
         this.setAvailableCategories();
       }
     }
-    // define form validator
-    this.itemForm = formBuilder.group({
-      name: new FormControl('', Validators.compose([Validators.required])),
-      description: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
-      price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
-      priceTA: new FormControl(this.item.priceTA>0?this.item.priceTA:this.item.price, Validators.compose([Validators.pattern(this.onlyNumbers)])),
-      category: new FormControl('', Validators.compose([Validators.required])),
-      softId: new FormControl('', Validators.compose([Validators.nullValidator])),
-      recommended: new FormControl('')
-    });
   }
 
   setAvailableCategories() {
@@ -149,7 +151,7 @@ export class ItemDetailPage {
           let customCategories: any = cats;
           customCategories.map(customCat => {
             customCat.group = this.myCategoriesTitle;
-            customCat.customCategdory = true;
+            customCat.customCategory = true;
           });
           systemCategories.map(systemCat => {
             systemCat.group = this.menooCategoriesTitle;
