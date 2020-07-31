@@ -59,7 +59,6 @@ export class OrderProvider {
 
       this.processOrders();
       this.getTakeAwayForStore().subscribe(ta =>{
-        console.log(ta);
         if(!ta[0].alertShowed){
           swal({
             toast: true,
