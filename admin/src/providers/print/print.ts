@@ -5,13 +5,13 @@ import { Store } from '../../models/store';
 import { StoreProvider } from '../store/store';
 import { Subscription } from 'rxjs';
 import { GeneralProvider } from '../API/general/general';
-import { Events } from 'ionic-angular';
+import { Events, ModalController } from 'ionic-angular';
+import { ModalPrint } from '../../pages/modalPrint/modalPrint';
 declare var JSPM: any;
-declare var html2canvas: any;
 
 @Injectable()
-export class PrintProvider {
-    readonly RETRY_DELAY = 60000;
+export class PrintProvider {        
+    readonly RETRY_DELAY = 30000; //30 seconds
 
     printCollection: AngularFirestoreCollection<Print>;
     printItems: Array<Print> = [];
@@ -21,7 +21,7 @@ export class PrintProvider {
 
     constructor(
         public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events,
-        public generalProvider: GeneralProvider
+        public generalProvider: GeneralProvider, public modalCtrl: ModalController
     ) { }
 
     init() { 
@@ -32,8 +32,7 @@ export class PrintProvider {
             ref => ref.where('storeId', '==', this.store.id)
                 .where('printed', '==', false)
         );
-        this.checkPrinting();
-
+        this.checkPrinting();        
         this.events.subscribe('StoreUpdated', store => {
             this.store = store;
             this.checkPrinting();
@@ -54,7 +53,7 @@ export class PrintProvider {
         if (this.printSubscription) { this.printSubscription.unsubscribe(); }
     }
 
-    subscribeToPrint() {
+    subscribeToPrint() {                    
         this.printSubscription = this.printCollection.snapshotChanges().map(actions => {
             return actions.map(a => {
                 const data = a.payload.doc.data() as Print;
@@ -94,16 +93,22 @@ export class PrintProvider {
                 if (!ticket.printed) {
                     var cpj = new JSPM.ClientPrintJob();
                     cpj.clientPrinter = new JSPM.DefaultPrinter();
-                    //Set content to print... 
-                    var image = "assets/img/Menoo_Logo-Final_5.png";
-                    var myImageFile = new JSPM.PrintFile(image, JSPM.FileSourceType.URL, 'myFileToPrint.png', 1);
-                    //var text = "texto";
-                    //var myTextFile = new JSPM.PrintFile(text, JSPM.FileSourceType.Text, 'myFileToPrint.txt', 1);
-                    //add file to print job
-                    cpj.files.push(myImageFile/*, myTextFile*/);
-        
-                    //Send print job to printer!
-                    cpj.sendToClient();
+
+                    let printModal = this.modalCtrl.create(
+                        ModalPrint, 
+                        { ticket: ticket }, 
+                        { cssClass: 'hidden-modal' }
+                    );
+                    printModal.present();
+
+                    printModal.onDidDismiss(data => {
+                        //Set content to print... 
+                        var myImageFile = new JSPM.PrintFile(data.ticketImg, JSPM.FileSourceType.URL, 'ticket.png', 1);
+                        //add file to print job
+                        cpj.files.push(myImageFile/*, myTextFile*/);        
+                        //Send print job to printer!
+                        cpj.sendToClient();                        
+                    });
                     
                     ticket.printed = true;
                     ticket.printedAt = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');

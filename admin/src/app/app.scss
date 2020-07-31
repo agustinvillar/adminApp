@@ -489,3 +489,8 @@ ion-modal ion-backdrop {
   color: orangered;
   text-align: center; 
 }
+
+.hidden-modal {
+  overflow: hidden; 
+  height: 0;
+}
