@@ -17,6 +17,7 @@ export class PrintProvider {
     printItems: Array<Print> = [];
     store: Store;
     printSubscription: Subscription;
+    storeSubscription: Subscription;
     isPrinting: boolean = false;
 
     constructor(
@@ -25,16 +26,15 @@ export class PrintProvider {
     ) { }
 
     init() { 
-        this.store = this.storeProvider.getCurrent();        
-
+        this.store = this.storeProvider.getCurrent();
         this.printCollection = this.afs.collection<Print>(
             'print', 
             ref => ref.where('storeId', '==', this.store.id)
                 .where('printed', '==', false)
         );
-        this.checkPrinting();        
-        this.events.subscribe('StoreUpdated', store => {
-            this.store = store;
+
+        this.storeSubscription = this.storeProvider.getStoreSubject().subscribe(store => {
+            if (store) this.store = store;
             this.checkPrinting();
         });
     }
@@ -65,28 +65,26 @@ export class PrintProvider {
 
             if (this.printItems.length > 0) {
                 this.unsubscribeToPrint();
-                this.print();
+                this.print();            
             }
         });
     }
 
-    jspmWSStatus() {
+    async jspmWSStart() {
         JSPM.JSPrintManager.auto_reconnect = true;
-        JSPM.JSPrintManager.start();
-        if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Open)
-            return true;
-        else if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed) {
-            alert('JSPrintManager (JSPM) is not installed or not running! Download JSPM Client App from https://neodynamic.com/downloads/jspm');
-            return false;
-        }
-        else if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Blocked) {
-            alert('JSPM has blocked this website!');
-            return false;
-        }
+        await JSPM.JSPrintManager.start();
+
+        if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
+            throw('JSPrintManager (JSPM) is not installed or not running! Download JSPM Client App from https://neodynamic.com/downloads/jspm');
+        else if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Blocked)
+            throw('JSPM has blocked this website!');
+        else if (JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open)
+            throw('JSPM error');
     }
 
     async print() {
-        if (this.jspmWSStatus()) {   
+        try {
+            await this.jspmWSStart();
             this.isPrinting = true;
             for (let index = 0; index < this.printItems.length; index++) {
                 let ticket = this.printItems[index];
@@ -94,6 +92,7 @@ export class PrintProvider {
                     var cpj = new JSPM.ClientPrintJob();
                     cpj.clientPrinter = new JSPM.DefaultPrinter();
 
+                    //convert html to image
                     let printModal = this.modalCtrl.create(
                         ModalPrint, 
                         { ticket: ticket }, 
@@ -101,13 +100,16 @@ export class PrintProvider {
                     );
                     printModal.present();
 
-                    printModal.onDidDismiss(data => {
-                        //Set content to print... 
-                        var myImageFile = new JSPM.PrintFile(data.ticketImg, JSPM.FileSourceType.URL, 'ticket.png', 1);
-                        //add file to print job
-                        cpj.files.push(myImageFile/*, myTextFile*/);        
-                        //Send print job to printer!
-                        cpj.sendToClient();                        
+                    await new Promise((resolve) => {
+                        printModal.onDidDismiss(data => {
+                            //Set content to print... 
+                            var myImageFile = new JSPM.PrintFile(data.ticketImg, JSPM.FileSourceType.URL, 'ticket.png', 1);
+                            //add file to print job
+                            cpj.files.push(myImageFile);        
+                            //Send print job to printer!
+                            cpj.sendToClient();        
+                            resolve();
+                        });
                     });
                     
                     ticket.printed = true;
@@ -117,14 +119,18 @@ export class PrintProvider {
             }
             this.isPrinting = false;
             this.checkPrinting();
-        } else {
+        } catch(error) {
+            console.log('Print error: ', error);
+            this.isPrinting = false;
             this.retryWithDelay();
-        }
-        
+        }               
     }
 
     retryWithDelay() {
-        setTimeout(() => { this.checkPrinting(); }, this.RETRY_DELAY);
+        setTimeout(() => { 
+            this.unsubscribeToPrint();
+            this.checkPrinting(); 
+        }, this.RETRY_DELAY);
     }
 
     updateTicket(ticket) {
@@ -133,6 +139,7 @@ export class PrintProvider {
 
     ionViewDidLeave() {
         this.unsubscribeToPrint();
+        if (this.storeSubscription) { this.storeSubscription.unsubscribe() };
     }
 }
 

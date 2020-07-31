@@ -156,6 +156,10 @@ export class StoreProvider {
     });
   }
 
+  getStoreSubject() {
+    return this.storeSubject;
+  }
+
   removePhoto(photo) {
     return this.generalProvider.getServerIncremental().then(time => {
       let removeIndex = this.currentStore.photos.map(function(photo) { return photo; })
