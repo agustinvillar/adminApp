@@ -636,8 +636,8 @@ export class ItemDetailPage {
       && this.item.description == this.prevItem.description
       && this.item.price == this.prevItem.price
       && this.item.options.length == this.prevItem.options.length
-      && this.selectedCat.id == this.prevItem.categoryId
-      && (this.prevItem.recommended == undefined && !this.item.recommended) || this.item.recommended == this.prevItem.recommended
+      && this.selectedCat.id == this.item.categoryId
+      && ((this.prevItem.recommended == undefined && !this.item.recommended) || this.item.recommended == this.prevItem.recommended)
     return baseItem ? this.isOptionsSame() : false;
   }
 
