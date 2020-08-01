@@ -104,17 +104,15 @@ export class PrintProvider {
                         printModal.onDidDismiss(data => {
                             //Set content to print... 
                             var myImageFile = new JSPM.PrintFile(data.ticketImg, JSPM.FileSourceType.URL, 'ticket.png', 1);
-                            //add file to print job
-                            cpj.files.push(myImageFile);        
                             //Send print job to printer!
+                            cpj.files.push(myImageFile);        
                             cpj.sendToClient();        
                             resolve();
                         });
                     });
-                    
-                    ticket.printed = true;
-                    ticket.printedAt = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
-                    await this.updateTicket(ticket);
+
+                    //update ticket
+                    await this.markAsPrinted(ticket);
                 }
             }
             this.isPrinting = false;
@@ -133,7 +131,9 @@ export class PrintProvider {
         }, this.RETRY_DELAY);
     }
 
-    updateTicket(ticket) {
+    markAsPrinted(ticket) {                    
+        ticket.printed = true;
+        ticket.printedAt = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
         return this.afs.doc('print/' + ticket.id).update(ticket);
     }
 
