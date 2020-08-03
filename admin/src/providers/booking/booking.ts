@@ -239,14 +239,14 @@ export class BookingProvider {
     if (store.closedDays && store.closedDays.length != 0) {
       for (let mom of store.closedDays) {
         if (date.format("YYYY-MM-DD") == moment(mom.day).format("YYYY-MM-DD")) {
-          this.dayOpenStatusText = 'El restaurante esta errado por hoy';
+          this.dayOpenStatusText = 'El restaurante está cerrado por hoy';
           return false;
         }
       }
     }
     let i = date.day();
     if (!store.daysSchedule || !store.daysSchedule[i]) {
-      this.dayOpenStatusText = 'El restaurante esta errado por hoy';
+      this.dayOpenStatusText = 'El restaurante está cerrado por hoy';
       return false;
     }
     return this.checkIfDateIsWithinStoreTime(store.daysSchedule[i], date);

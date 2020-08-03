@@ -234,37 +234,37 @@ export class OrderProvider {
     let title;
     if (order.items && order.items.length > 0) {
       qty = order.items[0].quantity;
-      text = "Su órden de ";
+      text = "Su orden de ";
       moreItems = order.items.length;
       if (qty > 1) {
         text += qty + "x "
       }
       text += order.items[0].name;
       if (moreItems > 1) {
-        text += " y " + moreItems + " items más";
+        text += " y " + moreItems + " ítems más";
       }
       if (status == Enums.orderStatus.Aceptado) {
-        title = "órden aceptada!"
+        title = "Orden aceptada!"
         text += " ha sido aceptada por el restaurante";
       } else if (status == Enums.orderStatus.Preparando) {
-        title = "órden en preparación!"
+        title = "Tu orden se está preparando!"
         text += " está siendo preparada por el restaurante";
       } else if (status == Enums.orderStatus.Pronto) {
         title = "Take Away listo para retirar!"
         text += " está pronta!";
       } else if (status == Enums.orderStatus.Cancelado) {
-        title = "Su órden fue cancelada"
-        text += " fue cancelada por el restaurante.";
+        title = "Su orden fue cancelada"
+        text += " fue cancelada por el restaurante";
         if (cancelMotive) {
-          text += " El motivo es: " + cancelMotive;
+          text += " Motivo:" + cancelMotive;
         }
       } else if (status == Enums.orderStatus.Servido) {
-        title = "Su órden fue servida"
+        title = "Su orden fue servida"
         text += " fue servida. Esperamos que disfrute su comida!";
       }
       return { title: title, text: text };
     }
-    throw "No hay items"
+    throw "No hay ítems"
   }
 
 
