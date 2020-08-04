@@ -25,9 +25,18 @@ export class SettingProvider {
   private defaultStay: number;
   private takeAwayCancelTime: number = TAKEAWAY_CANCEL_LIMIT;
   private bookingCancelTime: number = BOOKING_ORDER_CANCEL_LIMIT;
-  private bookingTimeLimitFromNow:number;
-
+  private bookingTimeLimitFromNow: number;
+  private surcharge: number;
+  private surchargeEnabled: boolean;
   constructor(public afs: AngularFirestore, public events: Events) {
+    this.listenConstants();
+  }
+
+  listenConstants() {
+    this.afs.collection('settings').doc<Constants>('constants').valueChanges().subscribe(res => {
+      this.surcharge = res.surcharge;
+      this.surchargeEnabled = res.surchargeEnabled;
+    });
   }
 
   getConstantsOnce() {
@@ -43,14 +52,14 @@ export class SettingProvider {
         if (res.bookingCancelLimit) {
           this.bookingCancelTime = res.bookingCancelLimit;
         }
-        if(res.bookingTimeLimitFromNow){
+        if (res.bookingTimeLimitFromNow) {
           this.bookingTimeLimitFromNow = res.bookingTimeLimitFromNow;
         }
       }
     });
   }
 
-  getConstantBookingTimeLimit(){
+  getConstantBookingTimeLimit() {
     return this.bookingTimeLimitFromNow;
   }
 
@@ -61,7 +70,7 @@ export class SettingProvider {
   getConstantDefaultStay() {
     return this.defaultStay;
   }
-  
+
   getConstantTakeAwayLimit() {
     return this.takeAwayCancelTime;
   }
@@ -69,7 +78,17 @@ export class SettingProvider {
   getConstantBookingCancelLimit() {
     return this.bookingCancelTime;
   }
+
+  getSurcharge() {
+    if (this.surchargeEnabled == undefined) return 0;
+    if (this.surchargeEnabled == false) return 0;
+    return this.surcharge;
+  }
   
+  getSurchargeEnabled() {
+    return this.surchargeEnabled;
+  }
+
   adminStatus() {
     this.adminStatus2().subscribe(doc => {
       let adminstatus = doc.statusAdminResto;
@@ -85,13 +104,13 @@ export class SettingProvider {
     return this.afs.collection('settings').doc<TypeOfUser>('typesOfRestoUsers').valueChanges();
   }
 
-  getServicesProvided(){
+  getServicesProvided() {
     return this.afs.collection('settings').doc<ServicesProvided>('ServicesProvided').valueChanges();
   }
-  getMoodInPlace(){
+  getMoodInPlace() {
     return this.afs.collection('settings').doc<MoodInPlace>('Ambience').valueChanges();
   }
-  getPublicInPlace(){
+  getPublicInPlace() {
     return this.afs.collection('settings').doc<PublicInPlace>('TargetAudience').valueChanges();
   }
 
