@@ -96,5 +96,5 @@ export enum itemAction {
 export enum ReservationLightStatus {
   GREEN = 'Green',
   YELLOW = 'Yellow',
-  RED = 'RED'
+  RED = 'Red'
 }
