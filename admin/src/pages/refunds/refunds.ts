@@ -97,7 +97,7 @@ export class RefundsPage {
       }
       if (tOpening.propina) {
         html += `<tr>
-        <td>Servicio:</td>
+        <td>Propina:</td>
         <td>$ ${tOpening.propina}</td>
        </tr>`
       }
@@ -109,7 +109,7 @@ export class RefundsPage {
       }
       if (payment.surcharge && payment.surcharge > 0) {
         html += `<tr>
-        <td>Costo Menoo:</td>
+        <td>Adicional por servicio:</td>
         <td>$ ${payment.surcharge}</td>
        </tr>`
       }
