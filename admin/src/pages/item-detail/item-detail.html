@@ -50,22 +50,23 @@
               </ionic-selectable>
             </ion-item>
             <ion-item *ngIf="(isEditing || isFromCategoryCreated) && item.category && item.category.name == undefined">
-              <h2>{{item.category}}</h2>
+              <ion-label float-left>Categoría Actual: {{item.category}}</ion-label>
             </ion-item>
             <ion-item *ngIf="(isEditing || isFromCategoryCreated) && item.category && item.category.name">
-              <h2>{{item.category.name}}</h2>
+              <ion-label float-left >Categoría Actual: {{item.category.name}}</ion-label>
             </ion-item>
             <ion-item padding item-right>
               <ion-label>Marcar como Plato Destacado</ion-label>
               <ion-checkbox formControlName="recommended" [(ngModel)]="item.recommended" checked="false"></ion-checkbox>
             </ion-item>
             <ion-item>
-              <ion-input type="text" maxlength="100" spellcheck=“true” formControlName="name" [(ngModel)]="item.name" placeholder="Nombre para mostrar">
+              <ion-input type="text" maxlength="100" spellcheck=“true” formControlName="name" [(ngModel)]="item.name"
+                placeholder="Nombre para mostrar">
               </ion-input>
             </ion-item>
             <ion-item>
-              <ion-textarea spellcheck=“true” maxlength="250" type="text" formControlName="description" [(ngModel)]="item.description"
-                placeholder="Descripción"></ion-textarea>
+              <ion-textarea spellcheck=“true” maxlength="250" type="text" formControlName="description"
+                [(ngModel)]="item.description" placeholder="Descripción"></ion-textarea>
             </ion-item>
             <ion-item>
               <ion-input type="text" formControlName="price" [(ngModel)]="item.price" placeholder="Precio"></ion-input>
@@ -131,12 +132,14 @@
                 <ion-row>
                   <ion-col col-5>
                     <ion-item>
-                      <ion-input [disabled]="!opt.active" type="text" spellcheck=“true” [(ngModel)]="opt.name" placeholder="Nombre"></ion-input>
+                      <ion-input [disabled]="!opt.active" type="text" spellcheck=“true” [(ngModel)]="opt.name"
+                        placeholder="Nombre"></ion-input>
                     </ion-item>
                   </ion-col>
                   <ion-col col-5>
                     <ion-item *ngIf="option.optionalSelect">
-                      <ion-input [disabled]="!opt.active" type="number" [(ngModel)]="opt.price" placeholder="Precio"></ion-input>
+                      <ion-input [disabled]="!opt.active" type="number" [(ngModel)]="opt.price" placeholder="Precio">
+                      </ion-input>
                       <ion-toggle [(ngModel)]="opt.active"></ion-toggle>
                     </ion-item>
                     <ion-item *ngIf="!option.optionalSelect">
