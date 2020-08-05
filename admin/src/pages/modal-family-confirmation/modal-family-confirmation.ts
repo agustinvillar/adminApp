@@ -1,3 +1,4 @@
+import { SettingProvider } from './../../providers/setting/setting';
 import { Component } from '@angular/core';
 import { NavController, NavParams, ViewController, Loading, LoadingController, Events } from 'ionic-angular';
 import { Table } from '../../models/table';
@@ -23,6 +24,7 @@ import { BookingProvider } from '../../providers/booking/booking';
   templateUrl: 'modal-family-confirmation.html',
 })
 export class ModalFamilyConfirmationPage extends ModalPage {
+
   table: Table;
   tableOpening: TableOpening;
   tableFamily: TableOpeningFamily;
@@ -31,13 +33,17 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   loading: Loading;
   confirmationCash: CashConfirmation;
   canSendToPending: boolean;
-  constructor(public navCtrl: NavController, public navParams: NavParams,
-    private storeProvider: StoreProvider, private userProvider: UserProvider,
-    public viewCtrl: ViewController, public tableMovementProvider: TableMovementsProvider,
-    public paymentProvider: PaymentProvider, public orderProvider: OrderProvider,
-    public generalProvider: GeneralProvider, public loadingCtrl: LoadingController, public events: Events,
-    public customerNotificationProvider: CustomerNotificationProvider, public bookingProvider: BookingProvider) {
+  surcharge: number;
+  surchargeEnabled: boolean;
+
+  constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
+    public viewCtrl: ViewController, public tableMovementProvider: TableMovementsProvider, public paymentProvider: PaymentProvider,
+    public orderProvider: OrderProvider, public generalProvider: GeneralProvider, public loadingCtrl: LoadingController,
+    public events: Events, public customerNotificationProvider: CustomerNotificationProvider, public settingsProvider: SettingProvider,
+    public bookingProvider: BookingProvider) {
     super(viewCtrl, events)
+    this.surcharge = this.settingsProvider.getSurcharge();
+    this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.confirmationCash = navParams.get('toConfirm');
     this.tableFamily = this.tableMovementProvider.getFamilyById(this.confirmationCash.tableOpeningFamilyId);
     if (this.tableFamily) {
@@ -76,8 +82,9 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       });
       this.tableOpening.cashPaymentConfirmed = true;
       this.loading.present();
-      this.paymentProvider.payWithCash(this.tableOpening.userEmail, this.tableOpening.totalToPayWithPropina, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING, this.tableOpening.id, this.tableOpening.tipAmount).then(paymentId => {
-        let closed = this.tableOpening.payingForAll || this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
+      const total = this.tableOpening.totalToPayWithPropina + this.surcharge;
+      this.paymentProvider.payWithCash(this.tableOpening.userEmail, total, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING, this.tableOpening.id, this.tableOpening.propina).then(paymentId => {
+      let closed = this.tableOpening.payingForAll || this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
         if (closed) {
           this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
             this.executeCloseTableTransaction(closed, paymentId);
