@@ -306,11 +306,14 @@ export class TableMovementsProvider {
           if (closed) {
             family.closedAt = closedAt;
             family.closed = closed;
-          } else {
-            for (let to of family.tableOpenings) {
-              if (to.id != tOpening.id && !to.closed && changeHost) {
-                family.hostUserId = to.userId;
-              }
+          }
+          for (let to of family.tableOpenings) {
+            if (tOpening.payingForAll && !to.closed) {
+              to.closed = true;
+              to.closedAt = closedAt;
+              to.paymentId = paymentId;
+            } else if (!closed && to.id != tOpening.id && !to.closed && changeHost) {
+              family.hostUserId = to.userId;
             }
           }
           family.tableOpenings = family.tableOpenings.filter(to => {
@@ -456,7 +459,7 @@ export class TableMovementsProvider {
             to.closed = true;
             to.closedAt = closedAt;
           }
-          this.calculateTotalToPayFamily(tf,book);
+          this.calculateTotalToPayFamily(tf, book);
           return t.update(tFReference.ref, {
             pending: true,
             closedAt: closedAt,

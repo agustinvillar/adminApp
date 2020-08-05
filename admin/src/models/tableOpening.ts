@@ -28,4 +28,8 @@ export class TableOpening {
   promotionalCode?:OfferCupon;
   tipAmount?:number;
   tipPercentage?:number;
+  paidByOther?:boolean;
+  payingForAll?:boolean;
+  culteryPriceAmount?:number;
+  cutleryPriceTotal?:number;
 }

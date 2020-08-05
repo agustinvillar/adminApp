@@ -368,6 +368,7 @@ export class MyApp {
 
 
   checkPendingcashConfirmation() {
+    debugger;
     this.confirmationCashOpenings = this.storeProvider.getCashConfirmations();
     if (!this.modalInProcess && this.confirmationCashOpenings && this.confirmationCashOpenings.length > 0) {
       this.openModal();
@@ -394,6 +395,7 @@ export class MyApp {
   }
 
   openModal() {
+    debugger;
     let conf = this.confirmationCashOpenings[0];
     let tableFamily = this.tableMovementsProvider.getFamilyById(conf.tableOpeningFamilyId)
     if (tableFamily) {
@@ -536,14 +538,14 @@ export class MyApp {
         btn.addEventListener("click", (e: Event) => {
           this.nav.setRoot(OrderPage)
           this.notificationProvider.removeAll(records);
-          interval.clear();
+          clearInterval(interval);
           isShowing = false;
           Swal.close();
         });
         let btn2 = document.getElementById("btnGiveOptionsCancel");
         btn2.addEventListener("click", (e: Event) => {
           this.notificationProvider.removeAll(records);
-          interval.clear();
+          clearInterval(interval);
           isShowing = false;
         });
       }
