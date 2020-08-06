@@ -35,7 +35,7 @@
     <h5 style="font-size: 1.1em; color: primary;">Pedidos</h5>
     <ion-list>
       <div *ngFor="let tableOp of tableFamily.tableOpenings">
-        <div *ngIf="tableOpening.payingForAll && !tableOp.closed && (tableOp.paidByOther || tableOp.payingForAll)">
+        <div *ngIf="!tableOp.closed && (tableOp.id == tableOpening.id || ( tableOpening.payingForAll && tableOp.paidByOther))">
           <ion-item *ngIf="tableOp.orders && tableOp.orders.length>0">
             <ion-label style="color: primary;">{{tableOp.userName}}:</ion-label>
           </ion-item>
