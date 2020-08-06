@@ -655,6 +655,7 @@ export class ItemDetailPage {
         && option.selectMultiple == prevOption.selectMultiple
         && option.selectMaxQty == prevOption.selectMaxQty
         && option.selectMinQty == prevOption.selectMinQty
+        && option.description == prevOption.description
       if (isSame) {
         for (let j = 0; j < option.options; j++) {
           opt = option.options[j];

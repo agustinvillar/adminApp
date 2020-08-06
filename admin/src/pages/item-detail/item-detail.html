@@ -104,6 +104,12 @@
                     <ion-icon name="close" color="white"></ion-icon>
                   </button>
                 </ion-col>
+                <ion-row>
+                  <ion-item>
+                    <ion-textarea spellcheck=“true” maxlength="250" type="text"
+                      [(ngModel)]="option.description" placeholder="Descripción del extra"></ion-textarea>
+                  </ion-item>
+                </ion-row>
               </ion-row>
             </ion-grid>
             <ion-item>
