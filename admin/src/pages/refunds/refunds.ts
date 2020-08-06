@@ -14,6 +14,8 @@ import { Store } from '../../models/store';
 import * as Enums from '../../app/enums';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { ModalmessagesPage } from '../modalmessages/modalmessages';
+import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
+import { OrderProvider } from '../../providers/order/order';
 
 @Component({
   selector: 'page-refunds',
@@ -36,7 +38,8 @@ export class RefundsPage {
   constructor(private paymentProvider: PaymentProvider,
     private loading: LoadingProvider, private menu: MenuController, public events: Events, public userProvider: UserProvider,
     public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider,
-    private commonCodeProvider: CommonCodeProvider, private modalCtrl: ModalController) {
+    private commonCodeProvider: CommonCodeProvider, private modalCtrl: ModalController,
+    public tableMovementsProvider: TableMovementsProvider, public orderProvider: OrderProvider) {
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
@@ -74,60 +77,43 @@ export class RefundsPage {
 
   showItems(paymentId, type) {
     this.loading.present('Cargando ...');
-    let items = [];
     this.paymentProvider.getPaymentItemsFirebase(paymentId).then(res => {
       const payment = res.payment;
       const tOpening: any = res.entity;
-      if (tOpening) {
-        tOpening.orders ? this.orders = tOpening.orders : this.orders = [];
-      }
-      this.orders.forEach(order => {
-        if (order.status != Enums.orderStatus.Cancelado) {
-          order.items.forEach(item => {
-            items.push(item);
+      if (payment.type == Enums.PaymentType.TABLE_OPENING) {
+        this.tableMovementsProvider.getTableMovementsByDates(
+          (moment(payment.paymentDate).subtract(1,'months')).unix(),
+          moment(payment.paymentDate).unix()
+        ).then(res => {
+          let fams: any = res;
+          fams = fams.filter(fam => {
+            return fam.tableOpenings.filter(to => {
+              return Number(to.paymentId) == paymentId;
+            })
           });
-        }
-      });
-      let html = '<table class="items-table"><tr><th>Nombre</th><th>Precio</th></tr>';
-      for (const item of items) {
-        html += `<tr>
-                        <td>${item.name}</td>
-                        <td>$ ${item.subTotal} ${item.quantity == 1 ? '' : 'X'} ${item.quantity == 1 ? '' : item.quantity}</td>
-                   </tr>`
-      }
-      if (tOpening.propina) {
-        html += `<tr>
-        <td>Propina:</td>
-        <td>$ ${tOpening.propina}</td>
-       </tr>`
-      }
-      if (tOpening.culteryPrice) {
-        html += `<tr>
-        <td>Cubiertos:</td>
-        <td>$ ${tOpening.culteryPrice}</td>
-       </tr>`
-      }
-      if (payment.surcharge && payment.surcharge > 0) {
-        html += `<tr>
-        <td>Adicional por servicio:</td>
-        <td>$ ${payment.surcharge}</td>
-       </tr>`
-      }
-      if(payment.discounts){
-        for (const discount of payment.discounts) {
-          html += `<tr>
-          <td>${discount.name}:</td>
-          <td>-$${discount.amount}</td>
-          </tr>`
+          let family = fams[0];
+          if(family){
+            this.orderProvider.getOrdersByFamily(family).then(res => {
+              let aux: any = res;
+              this.orders = [];
+              this.orderProvider.sortOrdersIntoFamilyOpenings(family, aux);
+              family.tableOpenings.forEach(to => {
+                if (Number(to.paymentId) == paymentId) {
+                  this.commonCodeProvider.concatArray(this.orders, to.orders);
+                }
+              });
+              this.createDetailToShow(tOpening, payment);
+            });
+          }else{
+            throw 'family not found';
+          }
+        });
+      } else {
+        if (tOpening) {
+          tOpening.orders ? this.orders = tOpening.orders : this.orders = [];
+          this.createDetailToShow(tOpening, payment);
         }
       }
-      html += '</table>';
-      Swal({
-        html: html,
-        title: 'Detalle',
-        confirmButtonClass: 'swal-ok'
-      });
-      this.loading.dismiss();
     }).catch(err => {
       Swal({
         type: 'error',
@@ -137,6 +123,66 @@ export class RefundsPage {
       this.loading.dismiss();
     })
   }
+
+  createDetailToShow(tOpening, payment) {
+    let items = [];
+    this.orders.forEach(order => {
+      if (order.status != Enums.orderStatus.Cancelado) {
+        order.items.forEach(item => {
+          items.push(item);
+        });
+      }
+    });
+    let html = '<table class="items-table"><tr><th>Nombre</th><th>Precio</th></tr>';
+    for (const item of items) {
+      html += `<tr>
+                      <td>${item.name}</td>
+                      <td>$ ${item.subTotal} ${item.quantity == 1 ? '' : 'X'} ${item.quantity == 1 ? '' : item.quantity}</td>
+                 </tr>`
+    }
+    if (tOpening.propina) {
+      html += `<tr>
+      <td>Propina:</td>
+      <td>$ ${tOpening.propina}</td>
+     </tr>`
+    }
+    if (tOpening.culteryPrice && tOpening.culteryPrice > 0) {
+      html += `<tr>
+      <td>Cubiertos:</td>
+      <td>$ ${tOpening.culteryPrice}</td>
+     </tr>`
+    }
+    if (tOpening.payingForAll && tOpening.cutleryPriceTotal && tOpening.cutleryPriceTotal > 0) {
+      html += `<tr>
+      <td>Cubiertos x${tOpening.culteryPriceAmount}:</td>
+      <td>$ ${tOpening.cutleryPriceTotal}</td>
+     </tr>`
+    }
+    if (payment.surcharge && payment.surcharge > 0) {
+      html += `<tr>
+      <td>Adicional por servicio:</td>
+      <td>$ ${payment.surcharge}</td>
+     </tr>`
+    }
+    if (payment.discounts) {
+      for (const discount of payment.discounts) {
+        html += `<tr>
+        <td>${discount.name}:</td>
+        <td>-$${discount.amount}</td>
+        </tr>`
+      }
+    }
+    html += '</table>';
+    Swal({
+      html: html,
+      title: 'Detalle',
+      confirmButtonClass: 'swal-ok'
+    });
+    this.loading.dismiss();
+  }
+
+
+
   openMenu() {
     this.menu.open();
   }
@@ -182,20 +228,20 @@ export class RefundsPage {
     });
   }
 
-  getNewMessages(){
-    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+  getNewMessages() {
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m => {
       this.messageBadge = m.length;
     })
   }
 
-  showMessages(){
+  showMessages() {
     this.messageBadge = 0;
-    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
-      m.forEach(mess=>{
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m => {
+      m.forEach(mess => {
         this.commonCodeProvider.updateMessageRead(mess);
       })
     })
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, { storeId: this.store.id })
     modalMessages.present();
   }
 

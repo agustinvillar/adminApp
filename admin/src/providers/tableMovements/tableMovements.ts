@@ -179,8 +179,6 @@ export class TableMovementsProvider {
     });
   }
 
-
-
   /* 
   SCRIPT init openedAtNumber
   */
@@ -312,6 +310,7 @@ export class TableMovementsProvider {
               to.closed = true;
               to.closedAt = closedAt;
               to.paymentId = paymentId;
+              to.paidByOther = to.id != tOpening.id;
             } else if (!closed && to.id != tOpening.id && !to.closed && changeHost) {
               family.hostUserId = to.userId;
             }

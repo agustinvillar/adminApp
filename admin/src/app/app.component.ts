@@ -368,7 +368,6 @@ export class MyApp {
 
 
   checkPendingcashConfirmation() {
-    debugger;
     this.confirmationCashOpenings = this.storeProvider.getCashConfirmations();
     if (!this.modalInProcess && this.confirmationCashOpenings && this.confirmationCashOpenings.length > 0) {
       this.openModal();
@@ -395,7 +394,6 @@ export class MyApp {
   }
 
   openModal() {
-    debugger;
     let conf = this.confirmationCashOpenings[0];
     let tableFamily = this.tableMovementsProvider.getFamilyById(conf.tableOpeningFamilyId)
     if (tableFamily) {

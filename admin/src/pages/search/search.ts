@@ -154,7 +154,9 @@ export class SearchPage {
                 t.tableOpenings[0].discountAmmount = discountAmount;
               }
               if (payment.surcharge && payment.surcharge > 0) {
-                t.tableOpenings[0].surcharge = payment.surcharge;
+                t.tableOpenings.forEach(to => {
+                  if (payment.paymentId == Number(to.paymentId) && !to.paidByOther) to.surcharge = payment.surcharge
+                })
               }
             }
           });
