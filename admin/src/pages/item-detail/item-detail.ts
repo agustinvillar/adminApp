@@ -107,6 +107,9 @@ export class ItemDetailPage {
       }
       if(this.item.priceTA === undefined) {
         this.item.priceTA = this.item.price;
+        this.priceTA = this.item.priceTA;
+      }else{
+        this.priceTA = this.item.priceTA;
       }
       if (this.item.recommended === undefined){
         this.item.recommended = false;
