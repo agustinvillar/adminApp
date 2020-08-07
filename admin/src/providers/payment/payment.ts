@@ -16,6 +16,7 @@ import * as Enums from '../../app/enums';
 import { PaymentOrderType } from '../../app/enums';
 import { User } from '../../models/user';
 import { PaymentDto } from '../API/model/PaymentDto';
+import { Order } from '../../models/order';
 
 @Injectable()
 export class PaymentProvider {
@@ -173,10 +174,14 @@ export class PaymentProvider {
     });
   }
 
-  add(user: User, tableOpening: TableOpening, rut: string, debt: number, paymentId: number) {
+  add(user: User, tableOpening: TableOpening, rut: string, debt: number, paymentId: number, paidAll?:Array<Order>) {
     this.generalProvider.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
+      
       let createdAt = this.generalProvider.getCalculatedTime().toDate().valueOf();
+      if(paidAll){
+        tableOpening.orders = paidAll;
+      }
       let topening = JSON.parse(JSON.stringify(tableOpening));
 
       this.getPaymentInfo(paymentId).then(pay => {

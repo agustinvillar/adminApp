@@ -18,6 +18,8 @@ import { ModalPage } from '../abstracts/modal';
 import { PaymentOrderType } from '../../app/enums';
 import { CustomerNotificationProvider } from '../../providers/customerNotification/customerNotification';
 import { BookingProvider } from '../../providers/booking/booking';
+import { Order } from '../../models/order';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 @Component({
   selector: 'page-modal-family-confirmation',
@@ -35,12 +37,13 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   canSendToPending: boolean;
   surcharge: number;
   surchargeEnabled: boolean;
+  ordersToPayAll:Array<Order>;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public viewCtrl: ViewController, public tableMovementProvider: TableMovementsProvider, public paymentProvider: PaymentProvider,
     public orderProvider: OrderProvider, public generalProvider: GeneralProvider, public loadingCtrl: LoadingController,
     public events: Events, public customerNotificationProvider: CustomerNotificationProvider, public settingsProvider: SettingProvider,
-    public bookingProvider: BookingProvider) {
+    public bookingProvider: BookingProvider, public commonCodeProvider:CommonCodeProvider) {
     super(viewCtrl, events)
     this.surcharge = this.settingsProvider.getSurcharge();
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
@@ -52,6 +55,14 @@ export class ModalFamilyConfirmationPage extends ModalPage {
         return to.userId == this.confirmationCash.userId && !to.closed;
       });
       this.canSendToPending = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
+      if(this.tableOpening.payingForAll){
+        this.ordersToPayAll = [];
+        this.tableFamily.tableOpenings.forEach(to => {
+          if (!to.closed && to.orders) {
+            this.commonCodeProvider.concatArray(this.ordersToPayAll, to.orders);
+          }
+        });
+      }
       // Sets the Time in Table with how many hours passed since it opened
       var rightNow = this.generalProvider.getCalculatedTime();
       var endTime = rightNow;
@@ -155,10 +166,10 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   executeCloseTableTransaction(closed, paymentId) {
     this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, paymentId, closed).then(res => {
       try {
-        this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id, this.tableOpening).then(() => {
+        this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id, this.tableOpening.payingForAll?this.ordersToPayAll:this.tableOpening.orders).then(() => {
           this.userProvider.getCustomer(this.tableOpening.userId).take(1).subscribe(cus => {
             let customer: any = cus;
-            this.paymentProvider.add(customer, this.tableOpening, "", null, Number(paymentId));
+            this.paymentProvider.add(customer, this.tableOpening, "", null, Number(paymentId), this.ordersToPayAll);
             this.loading.dismiss();
             this.viewCtrl.dismiss({ confirmationId: this.confirmationCash.id });
           });

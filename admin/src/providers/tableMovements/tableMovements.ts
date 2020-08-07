@@ -390,25 +390,18 @@ export class TableMovementsProvider {
     });
   }
 
-  batchOfCloseTableOpeningCash(tOpening, cashId: string) {
-    let batch = this.afs.firestore.batch();
-    this.batchSendPendingToServed(batch, tOpening);
-    this.batchConfirmationCash(batch, cashId);
-    return batch.commit();
-  }
-
   batchSendOrdersToServedFam(tableOpeningFamily) {
     let batch = this.afs.firestore.batch();
     for (let to of tableOpeningFamily.tableOpenings) {
-      this.batchSendPendingToServed(batch, to)
+      this.batchSendPendingToServed(batch, to.orders)
     }
     return batch.commit();
   }
 
-  batchExecuteConfirmationCash(cashId: string, tableOpening: TableOpening) {
+  batchExecuteConfirmationCash(cashId: string, orders) {
     let batch = this.afs.firestore.batch();
     this.batchConfirmationCash(batch, cashId);
-    this.batchSendPendingToServed(batch, tableOpening);
+    this.batchSendPendingToServed(batch, orders);
     return batch.commit();
   }
 
@@ -423,13 +416,13 @@ export class TableMovementsProvider {
     return batch.commit();
   }
 
-  batchSendPendingToServed(batch, tOpening) {
+  batchSendPendingToServed(batch, orders) {
     let orderRef;
-    this.commonCodeProvider.cancelPendingOrders(tOpening);
+    this.commonCodeProvider.cancelPendingOrders(orders);
     let order;
-    if (tOpening.orders && tOpening.orders.length > 0) {
-      for (let i = 0; i < tOpening.orders.length; i++) {
-        order = tOpening.orders[i];
+    if (orders && orders.length > 0) {
+      for (let i = 0; i < orders.length; i++) {
+        order = orders[i];
         orderRef = this.afs.doc<Order>('orders/' + order.id)
         batch.update(orderRef.ref, order);
       }

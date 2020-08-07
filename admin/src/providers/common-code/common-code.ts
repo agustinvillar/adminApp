@@ -474,8 +474,8 @@ export class CommonCodeProvider {
     return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system);
   }
 
-  cancelPendingOrders(to: TableOpening) {
-    for (let order of to.orders) {
+  cancelPendingOrders(orders) {
+    for (let order of orders) {
       if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
         if (order.status == Enums.orderStatus.Preparando) {
           order.status = Enums.orderStatus.Servido;

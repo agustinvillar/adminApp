@@ -80,40 +80,8 @@ export class RefundsPage {
     this.paymentProvider.getPaymentItemsFirebase(paymentId).then(res => {
       const payment = res.payment;
       const tOpening: any = res.entity;
-      if (payment.type == Enums.PaymentType.TABLE_OPENING) {
-        this.tableMovementsProvider.getTableMovementsByDates(
-          (moment(payment.paymentDate).subtract(1,'months')).unix(),
-          moment(payment.paymentDate).unix()
-        ).then(res => {
-          let fams: any = res;
-          fams = fams.filter(fam => {
-            return fam.tableOpenings.filter(to => {
-              return Number(to.paymentId) == paymentId;
-            })
-          });
-          let family = fams[0];
-          if(family){
-            this.orderProvider.getOrdersByFamily(family).then(res => {
-              let aux: any = res;
-              this.orders = [];
-              this.orderProvider.sortOrdersIntoFamilyOpenings(family, aux);
-              family.tableOpenings.forEach(to => {
-                if (Number(to.paymentId) == paymentId) {
-                  this.commonCodeProvider.concatArray(this.orders, to.orders);
-                }
-              });
-              this.createDetailToShow(tOpening, payment);
-            });
-          }else{
-            throw 'family not found';
-          }
-        });
-      } else {
-        if (tOpening) {
-          tOpening.orders ? this.orders = tOpening.orders : this.orders = [];
-          this.createDetailToShow(tOpening, payment);
-        }
-      }
+      tOpening.orders ? this.orders = tOpening.orders : this.orders = [];
+      this.createDetailToShow(tOpening, payment);
     }).catch(err => {
       Swal({
         type: 'error',
