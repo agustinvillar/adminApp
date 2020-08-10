@@ -36,6 +36,7 @@
               pendientes </ion-badge>
           </div>
           <div class="align-bottom">
+            <ion-badge *ngIf="cat.isActive === false" color="light">Inactivo</ion-badge>
             <h6 ion-text color="white">{{ cat.name }}</h6>
             <span ion-text color="white">{{ cat.itemCount }} ítems</span>
           </div>

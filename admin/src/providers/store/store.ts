@@ -1223,4 +1223,24 @@ export class StoreProvider {
     });
   }
 
+  updateActive(category: CategoryStore, active) {
+    const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      // returning the transaction function
+      return t.get(documentReference.ref)
+        .then(doc => {
+          const store = doc.data();
+          store.id = doc.id;
+          store.categoryStore = store.categoryStore.filter(cat => {
+            return !(category.id == cat.id || category.categoryId == cat.id);
+          });
+          category.isActive = active;
+          store.categoryStore.push(category);
+          t.update(documentReference.ref, {
+            categoryStore: store.categoryStore,
+          });
+        });
+    })
+  }
 }
