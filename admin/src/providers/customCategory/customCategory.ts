@@ -73,4 +73,10 @@ export class CustomCategoryProvider {
   remove(id) {
     return this.afs.doc('customCategories/' + id).delete();
   }
+
+  updateActive(id, active) {
+    return this.afs.doc('customCategories/' + id).update({
+      isActive: active,
+    });
+  }
 }
