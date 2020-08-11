@@ -288,12 +288,6 @@ export class TableMovementsProvider {
           let closedAt = mom.format("DD-MM-YYYY HH:mm");
           let name;
           let family = doc1.data();
-          tOpening.closed = true;
-          tOpening.closedAt = closedAt;
-          tOpening.confirmationCash = false;
-          tOpening.cashPaymentConfirmed = true;
-          tOpening.payMethod = Enums.PaymentMethod.EFECTIVO;
-          tOpening.paymentId = paymentId;
           let changeHost = family.hostUserId == tOpening.userId;
           name = tOpening.userName ? this.commonCodeProvider.capitalize(tOpening.userName) : ' un usuario';
           family.activityLog.push({
@@ -306,6 +300,12 @@ export class TableMovementsProvider {
             family.closed = closed;
           }
           for (let to of family.tableOpenings) {
+            tOpening.closed = true;
+            tOpening.closedAt = closedAt;
+            tOpening.confirmationCash = false;
+            tOpening.cashPaymentConfirmed = true;
+            tOpening.payMethod = Enums.PaymentMethod.EFECTIVO;
+            tOpening.paymentId = paymentId;
             if (tOpening.payingForAll && !to.closed) {
               to.closed = true;
               to.closedAt = closedAt;
@@ -315,11 +315,6 @@ export class TableMovementsProvider {
               family.hostUserId = to.userId;
             }
           }
-          family.tableOpenings = family.tableOpenings.filter(to => {
-            return to.id != tOpening.id;
-          });
-          family.tableOpenings.push(tOpening);
-          // family.updatedAt = incre;
           let data = JSON.parse(JSON.stringify(family));
           return t.update(documentReference.ref, data);
         });
