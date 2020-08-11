@@ -35,20 +35,22 @@ export class CustomCategoryPopOverPage {
 
   deactivate(){
     this.customCategoryProvider.updateActive(this.category.id, false);
-    this.itemProvider.findByCustomCategory(this.category.id, this.store.id).subscribe(categories => {
+    let sub = this.itemProvider.findByCustomCategory(this.category.id, this.store.id).subscribe(categories => {
       categories.forEach(cat => {
         this.itemProvider.updateActive(cat.id, false);
       });
+      sub.unsubscribe();
     });
     this.viewCtrl.dismiss();
   }
 
   activate(){
     this.customCategoryProvider.updateActive(this.category.id, true);
-    this.itemProvider.findByCustomCategory(this.category.id, this.store.id).subscribe(categories => {
+    let sub = this.itemProvider.findByCustomCategory(this.category.id, this.store.id).subscribe(categories => {
       categories.forEach(cat => {
         this.itemProvider.updateActive(cat.id, true);
       });
+      sub.unsubscribe();
     });
     this.viewCtrl.dismiss();
   }

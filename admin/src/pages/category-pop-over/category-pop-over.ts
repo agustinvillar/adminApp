@@ -98,20 +98,22 @@ export class CategoryPopOverPage {
 
   deactivate(){
     this.storeProvider.updateActive(this.category, false);
-    this.itemProvider.findByCustomCategory(this.category.id, this.store.id).subscribe(items => {
+    let sub = this.itemProvider.findByCategory(this.category.id).subscribe(items => {
       items.forEach(it => {
         this.itemProvider.updateActive(it.id, false);
       });
+      sub.unsubscribe();
     });
     this.viewCtrl.dismiss();
   }
 
   activate(){
     this.storeProvider.updateActive(this.category, true);
-    this.itemProvider.findByCustomCategory(this.category.id, this.store.id).subscribe(items => {
+    let sub = this.itemProvider.findByCategory(this.category.id).subscribe(items => {
       items.forEach(it => {
         this.itemProvider.updateActive(it.id, true);
       });
+      sub.unsubscribe();
     });
     this.viewCtrl.dismiss();
   }
