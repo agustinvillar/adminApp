@@ -276,7 +276,7 @@ export class ItemDetailPage {
     } else {
       if(!this.priceTA || this.priceTA <= 0)
         this.priceTA = this.item.price;
-      this.item.priceTA = this.priceTA;
+      this.item.priceTA = Number(this.priceTA);
       this.item.recommended = controls.recommended.value;
       if(this.item.recommended && (this.item.thumbnail == DEFAULT_ITEM_THUMB || !this.item.thumbnail)){
         throw 'Debe ingresar una foto para el plato si quiere recomendar el mismo!';
