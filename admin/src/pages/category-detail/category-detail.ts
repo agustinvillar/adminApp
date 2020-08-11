@@ -31,7 +31,7 @@ export class CategoryDetailPage {
   categoryForm: any;
   isEditing = false;
   promotionForm = [];
-  pepeSubscription;
+  pendingSubscription;
   defaultCategory: Category = {
     storeId: '',
     name: '',
@@ -65,15 +65,6 @@ export class CategoryDetailPage {
     if (navParams.get('category')) {
       this.isEditing = true;
       this.categoryStore = navParams.get('category');
-      this.pepeSubscription = this.storeProvider.storeSubject.subscribe(st=>{
-          this.store = st;
-          this.categoryStore = navParams.get('category');
-          for(let cat of this.store.categoryStore){
-            if(cat.id == this.categoryStore.id){
-              this.categoryStore.pendingItems = cat.pendingItems;
-            }
-          }
-        })
       let catId;
       this.categoryStore.id ? catId = this.categoryStore.id : catId = this.categoryStore.categoryId;
       itemProvider.findByCategory(catId).subscribe(items => {
@@ -121,9 +112,23 @@ export class CategoryDetailPage {
   }
 
   ionViewDidLeave(){
-    if(this.pepeSubscription){
-      this.pepeSubscription.unsubscribe();
+    if(this.pendingSubscription){
+      this.pendingSubscription.unsubscribe();
     }
+  }
+
+  subscribeToPending(){
+    this.pendingSubscription = this.storeProvider.storeSubject.subscribe(st=>{
+      for(let cat of st.categoryStore){
+        if(cat.id == this.categoryStore.id){
+          this.categoryStore.pendingItems = cat.pendingItems;
+        }
+      }
+    })
+  }
+
+  ionViewDidEnter(){
+    this.subscribeToPending();
   }
   submit() {
     try {
