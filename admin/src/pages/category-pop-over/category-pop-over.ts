@@ -21,6 +21,7 @@ import Swal from 'sweetalert2';
 })
 export class CategoryPopOverPage {
   category: any;
+  store: any;
   pinMenu: boolean;
 
   constructor(public navParams: NavParams, public viewCtrl: ViewController,
@@ -29,7 +30,8 @@ export class CategoryPopOverPage {
     public logProvider: LogProvider, public generalProvider: GeneralProvider,
     public alertCtrl: AlertController) {
     this.pinMenu = this.userProvider.getPinUnPin();
-    this.category = this.navParams.get('category')
+    this.category = this.navParams.get('category');
+    this.store = this.navParams.get('store');
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
@@ -92,5 +94,27 @@ export class CategoryPopOverPage {
     btn.addEventListener("click", () => {
       Swal.close();
     });
+  }
+
+  deactivate(){
+    this.storeProvider.updateActive(this.category, false);
+    let sub = this.itemProvider.findByCategory(this.category.id).subscribe(items => {
+      items.forEach(it => {
+        this.itemProvider.updateActive(it.id, false);
+      });
+      sub.unsubscribe();
+    });
+    this.viewCtrl.dismiss();
+  }
+
+  activate(){
+    this.storeProvider.updateActive(this.category, true);
+    let sub = this.itemProvider.findByCategory(this.category.id).subscribe(items => {
+      items.forEach(it => {
+        this.itemProvider.updateActive(it.id, true);
+      });
+      sub.unsubscribe();
+    });
+    this.viewCtrl.dismiss();
   }
 }

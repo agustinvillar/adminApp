@@ -8,6 +8,7 @@ export class Category {
   thumbnail?: string;
   itemCount?: number;
   promotions: Array<Promotion>;
+  isActive?: boolean;
 
   constructor() {
   }
