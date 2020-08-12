@@ -114,7 +114,7 @@ export class RefundsPage {
       <td>$ ${tOpening.propina}</td>
      </tr>`
     }
-    if (tOpening.culteryPrice && tOpening.culteryPrice > 0) {
+    if (tOpening.culteryPrice && tOpening.culteryPrice > 0 && (!tOpening.cutleryPriceTotal || tOpening.cutleryPriceTotal == 0))  {
       html += `<tr>
       <td>Cubiertos:</td>
       <td>$ ${tOpening.culteryPrice}</td>
