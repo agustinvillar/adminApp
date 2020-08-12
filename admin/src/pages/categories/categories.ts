@@ -133,7 +133,7 @@ export class CategoriesPage {
   }
 
   presentPopover(myEvent, category) {
-    let popover = this.popoverCtrl.create(CategoryPopOverPage, { category: category });
+    let popover = this.popoverCtrl.create(CategoryPopOverPage, { category: category, store: this.store });
     popover.present({
       ev: myEvent,
     })
