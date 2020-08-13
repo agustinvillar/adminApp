@@ -707,7 +707,6 @@ export class StoreProvider {
 
   generateTakeAwayQR() {
     return this.returnCode(4, 0).then(res=>{
-      debugger;
       return this.afs.doc('stores/' + this.currentStore.id).update({
         takeAwayQR:  MENOO_DOWNLOAD_URL + QR_ACTION_TAKE_AWAY_ON_DEMAND + "-" +res,
         takeAwayCode:res
