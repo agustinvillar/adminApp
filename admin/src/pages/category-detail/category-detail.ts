@@ -31,6 +31,7 @@ export class CategoryDetailPage {
   categoryForm: any;
   isEditing = false;
   promotionForm = [];
+  pendingSubscription;
   defaultCategory: Category = {
     storeId: '',
     name: '',
@@ -108,6 +109,26 @@ export class CategoryDetailPage {
         })
       }
     });
+  }
+
+  ionViewDidLeave(){
+    if(this.pendingSubscription){
+      this.pendingSubscription.unsubscribe();
+    }
+  }
+
+  subscribeToPending(){
+    this.pendingSubscription = this.storeProvider.storeSubject.subscribe(st=>{
+      for(let cat of st.categoryStore){
+        if(cat.id == this.categoryStore.id){
+          this.categoryStore.pendingItems = cat.pendingItems;
+        }
+      }
+    })
+  }
+
+  ionViewDidEnter(){
+    this.subscribeToPending();
   }
   submit() {
     try {
