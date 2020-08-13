@@ -31,6 +31,8 @@ export const QR_ACTION_TAKE_AWAY_ON_DEMAND = 3;
 export const QR_ACTION_MARKET_PLACE = 4;
 export const QR_ACTION_BOOKING = 5;
 
+export const ALPHA_NUMERIC_ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
 export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';
 // admin pages
 

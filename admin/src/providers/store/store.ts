@@ -25,13 +25,14 @@ import { Events } from 'ionic-angular';
 import { Neighbourhoods } from '../../models/neighbourhoods';
 import { Interval } from '../../models/interval';
 import { Extra } from '../../models/extra';
-import { ZERO_HOURS, INTERVAL_MINUTES, QR_ACTION_OPEN_TABLE, MENOO_DOWNLOAD_URL, QR_ACTION_TAKE_AWAY_ON_DEMAND } from './../../providers/constants';
+import { ZERO_HOURS, INTERVAL_MINUTES, QR_ACTION_OPEN_TABLE, MENOO_DOWNLOAD_URL, QR_ACTION_TAKE_AWAY_ON_DEMAND, ALPHA_NUMERIC_ALPHABET } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 import { CashConfirmation } from '../../models/cashConfirmation';
 import { User } from '../../models/user';
 import { ClosedTables } from '../../models/closedTables';
 import { Market } from '../../models/market';
+import { SettingProvider } from '../setting/setting';
 
 /*
   Generated class for the StoreProvider provider.
@@ -66,7 +67,7 @@ export class StoreProvider {
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider,
     public events: Events, public bookingProvider: BookingProvider,
     public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider,
-    public logProvider: LogProvider) {
+    public logProvider: LogProvider, public settingsProvider:SettingProvider) {
     this.storesCollection = afs.collection<Store>('stores');
     this.stores = this.storesCollection.valueChanges();
     this.store = this.getCurrent();
@@ -705,10 +706,32 @@ export class StoreProvider {
   }
 
   generateTakeAwayQR() {
-    let stringCode =  Date.now()+'';
-    return this.afs.doc('stores/' + this.currentStore.id).update({
-      takeAwayQR:  MENOO_DOWNLOAD_URL + QR_ACTION_TAKE_AWAY_ON_DEMAND + "-" +stringCode,
-      takeAwayCode:stringCode
+    return this.returnCode(4, 0).then(res=>{
+      debugger;
+      return this.afs.doc('stores/' + this.currentStore.id).update({
+        takeAwayQR:  MENOO_DOWNLOAD_URL + QR_ACTION_TAKE_AWAY_ON_DEMAND + "-" +res,
+        takeAwayCode:res
+      });
+    },err=>{
+      throw "cant create qr code"
+    })
+  }
+
+  returnCode(length, stack) {
+    let code: any = this.commonCodeProvider.randomString(length, ALPHA_NUMERIC_ALPHABET);
+    return new Promise((resolve, reject) => {
+      return this.settingsProvider.saveNewAlphaNumericCode(code).then(res => {
+        resolve(code);
+      }, err => {
+        if (stack > 10) {
+          length++;
+        }
+        if (stack > 20) {
+          reject();
+        } else {
+          resolve(this.returnCode(length, stack + 1));
+        }
+      });
     });
   }
 
