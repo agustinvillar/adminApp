@@ -198,7 +198,7 @@ export class SettingPage {
       comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
       maxUsQty: new FormControl(this.restaurant.maxUsQty)
     });
-    if(this.restaurant.market)this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
+    if(this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
     this.toggleCutlery();
   }
   ionViewWillEnter() {
@@ -830,7 +830,10 @@ export class SettingPage {
 
   showMarketQr() {
     if (this.settingsForm.controls.isMarket.value && this.settingsForm.controls.market.value) {
-      this.modalController.create(ModalViewQRPage, { qr: this.settingsForm.controls.market.value.marketQRCode, market: true }).present();
+      let market = this.restaurant.market = this.markets.find(mark => {
+        return  this.settingsForm.controls.market.value.id == mark.id;
+      });
+      this.modalController.create(ModalViewQRPage, { qr: market.marketQRCode, market: true }).present();
     }
   }
 }
