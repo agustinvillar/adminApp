@@ -121,7 +121,7 @@ export class CategoryDetailPage {
     this.pendingSubscription = this.storeProvider.storeSubject.subscribe(st=>{
       for(let cat of st.categoryStore){
         if(cat.id == this.categoryStore.id){
-          this.categoryStore.pendingItems = cat.pendingItems;
+          cat.pendingItems? this.categoryStore.pendingItems = cat.pendingItems:  this.categoryStore.pendingItems=0;
         }
       }
     })
