@@ -300,12 +300,14 @@ export class TableMovementsProvider {
             family.closed = closed;
           }
           for (let to of family.tableOpenings) {
-            tOpening.closed = true;
-            tOpening.closedAt = closedAt;
-            tOpening.confirmationCash = false;
-            tOpening.cashPaymentConfirmed = true;
-            tOpening.payMethod = Enums.PaymentMethod.EFECTIVO;
-            tOpening.paymentId = paymentId;
+            if(to.id == tOpening.id){
+              to.closed = true;
+              to.closedAt = closedAt;
+              to.confirmationCash = false;
+              to.cashPaymentConfirmed = true;
+              to.payMethod = Enums.PaymentMethod.EFECTIVO;
+              to.paymentId = paymentId;
+            }
             if (tOpening.payingForAll && !to.closed) {
               to.closed = true;
               to.closedAt = closedAt;
