@@ -157,7 +157,7 @@ export class CategoryDetailPage {
     }
     this.storeProvider.setCurrent(this.store);
     this.storeProvider.updateCategoryStore(this.categoryStore).then(() => {
-      this.nav.push(CategoriesPage);
+      this.nav.pop();
     });
     this.loading.dismiss();
     this.showSuccessMsg('Categoría guardada con éxito');
