@@ -174,46 +174,51 @@ export class PaymentProvider {
     });
   }
 
-  add(user: User, tableOpening: TableOpening, rut: string, debt: number, paymentId: number, paidAll?:Array<Order>) {
+  add(user: User, tableOpening: TableOpening, rut: string, debt: number, paymentId: number, paidAll?: Array<Order>) {
     this.generalProvider.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
-      
+
       let createdAt = this.generalProvider.getCalculatedTime().toDate().valueOf();
-      if(paidAll){
+      if (paidAll) {
         tableOpening.orders = paidAll;
       }
       let topening = JSON.parse(JSON.stringify(tableOpening));
-
-      this.getPaymentInfo(paymentId).then(pay => {
-        let payment: Payment = {
-          userId: tableOpening.userId,
-          user: user,
-          tableOpening: topening,
-          mailSended: false,
-          status: "Confirmed",
-          totalToPay: pay.Amount,
-          paymentDate: createdAt,
-          rut: rut,
-          type: "tableOpening",
-          payMethod: pay.CardBrand,
-          paymentType: pay.PaymentMethod,
-          paymentId: paymentId,
-          surcharge: pay.Surcharge,
-          discounts: pay.Discounts.map(d => {
-            return { amount: d.Amount, name: d.Name }
-          })
-        };
-        if (pay.Card) {
-          payment.expirationMonth = pay.Card.ExpirationMonth
-          payment.expirationYear = pay.Card.ExpirationYear
-          payment.firstSixDigits = pay.Card.FirstSixDigits
-          payment.lastFourDigits = pay.Card.LastFourDigits
-        }
-        this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
-      }).catch(e => {
+      this.getPaymentItemsFirebase(paymentId).then(res => {
+        
+      }, err => {
+        this.getPaymentInfo(paymentId).then(pay => {
+          let payment: Payment = {
+            userId: tableOpening.userId,
+            user: user,
+            tableOpening: topening,
+            mailSended: false,
+            status: "Confirmed",
+            totalToPay: pay.Amount,
+            paymentDate: createdAt,
+            rut: rut,
+            type: "tableOpening",
+            payMethod: pay.CardBrand,
+            paymentType: pay.PaymentMethod,
+            paymentId: paymentId,
+            surcharge: pay.Surcharge,
+            discounts: pay.Discounts.map(d => {
+              return { amount: d.Amount, name: d.Name }
+            })
+          };
+          if (pay.Card) {
+            payment.expirationMonth = pay.Card.ExpirationMonth
+            payment.expirationYear = pay.Card.ExpirationYear
+            payment.firstSixDigits = pay.Card.FirstSixDigits
+            payment.lastFourDigits = pay.Card.LastFourDigits
+          }
+          this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
+        }).catch(e => {
+        });
       });
     });
   }
+
+
 
   getPaymentInfo(paymentId: number) {
     return this.generalProvider.getJsonWebToken().then(token => {
