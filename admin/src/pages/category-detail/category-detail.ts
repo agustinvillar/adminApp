@@ -1,6 +1,6 @@
 import { CategoriesPage } from './../categories/categories';
 import { Component } from '@angular/core';
-import { NavController, NavParams, ActionSheetController, Events, PopoverController, Searchbar } from 'ionic-angular';
+import { NavController, NavParams, ActionSheetController, Events, PopoverController, Searchbar, LoadingController } from 'ionic-angular';
 import { ItemDetailPage } from "../item-detail/item-detail";
 import * as firebase from 'firebase';
 import { ItemProvider } from "../../providers/item/item";
@@ -19,6 +19,7 @@ import { LogProvider } from '../../providers/log/log';
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { IonicSelectableComponent } from 'ionic-selectable';
+import { ToastProvider } from '../../providers/toast/toast';
 
 @Component({
   selector: 'page-category-detail',
@@ -31,6 +32,7 @@ export class CategoryDetailPage {
   categoryForm: any;
   isEditing = false;
   promotionForm = [];
+  loading;
   pendingSubscription;
   defaultCategory: Category = {
     storeId: '',
@@ -52,7 +54,7 @@ export class CategoryDetailPage {
     public itemProvider: ItemProvider,
     public storeProvider: StoreProvider, public events: Events,
     public userProvider: UserProvider, public popoverCtrl: PopoverController, public logProvider: LogProvider,
-    public generalProvider: GeneralProvider) {
+    public generalProvider: GeneralProvider, private loadingCtrl: LoadingController, private toastProvider: ToastProvider) {
     this.searchTerm = "";
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
@@ -131,9 +133,14 @@ export class CategoryDetailPage {
     this.subscribeToPending();
   }
   submit() {
+    this.loading = this.loadingCtrl.create({
+      content: 'guardando cambios ...',
+    });
+    this.loading.present();
     try {
       this.validate();
     } catch (error) {
+      this.loading.dismiss();
       Swal({
         type: 'info',
         title: 'Error',
@@ -150,8 +157,10 @@ export class CategoryDetailPage {
     }
     this.storeProvider.setCurrent(this.store);
     this.storeProvider.updateCategoryStore(this.categoryStore).then(() => {
-      this.nav.push(CategoriesPage);
+      this.nav.pop();
     });
+    this.loading.dismiss();
+    this.showSuccessMsg('Categoría guardada con éxito');
     this.logProvider.addError({
       newStore: this.store,
       storeId: this.store.id,
@@ -167,6 +176,9 @@ export class CategoryDetailPage {
     document.getElementById('file').click();
   }
 
+  showSuccessMsg(msg: string) {
+    this.toastProvider.show(msg);
+  }
   // upload thumb for category
   upload() {
     // Create a root reference

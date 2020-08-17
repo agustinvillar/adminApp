@@ -674,11 +674,11 @@ export class ItemDetailPage {
         && option.selectMinQty == prevOption.selectMinQty
         && option.description == prevOption.description
       if (isSame) {
-        for (let j = 0; j < option.options; j++) {
+        for (let j = 0; j < option.options.length && isSame; j++) {
           opt = option.options[j];
-          prevOpt = prevOption[j];
+          prevOpt = prevOption.options[j];
           isSame = isSame && opt && prevOpt && opt.name == prevOpt.name
-            && (!option.optionalSelect || opt.price == prevOpt.price)
+            && opt.description == prevOpt.description && (!option.optionalSelect || opt.price == prevOpt.price)
         }
       } else {
         return isSame;
