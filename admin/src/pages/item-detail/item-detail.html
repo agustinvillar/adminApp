@@ -142,7 +142,7 @@
                         placeholder="Nombre"></ion-input>
                     </ion-item>
                   </ion-col>
-                  <ion-col col-5>
+                  <ion-col col-5> 
                     <ion-item *ngIf="option.optionalSelect">
                       <ion-input [disabled]="!opt.active" type="number" [(ngModel)]="opt.price" placeholder="Precio">
                       </ion-input>
@@ -164,6 +164,12 @@
                       <ion-input type="text" [(ngModel)]="opt.softId" placeholder="softId"></ion-input>
                     </ion-item>
                   </ion-col>
+                </ion-row>
+                <ion-row>
+                  <ion-item>
+                    <ion-textarea spellcheck=“true” maxlength="150" type="text"
+                      [(ngModel)]="opt.description" placeholder="Descripción de la opción"></ion-textarea>
+                  </ion-item>
                 </ion-row>
               </ion-grid>
             </ion-item>
