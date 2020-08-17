@@ -43,10 +43,11 @@ export class CategoryDetailPage {
     itemCount: 0,
     promotions: {
       name: '',
-      discount: '0',
-      activated: false
+      activated: false,
+      discount: '0%'
     }
-  };
+
+  }
   categoryStore: CategoryStore;
   allBadges: any;
   pinMenu: boolean;
@@ -93,7 +94,7 @@ export class CategoryDetailPage {
         });
         this.searchByWord();
       });
-      if (this.categoryStore && !this.categoryStore.promotions) {
+      if (this.categoryStore.promotions && !this.categoryStore.promotions.name) {
         this.categoryStore.promotions = {
           name: '',
           discount: '0',
