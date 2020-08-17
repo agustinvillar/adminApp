@@ -154,7 +154,7 @@
             <ion-item *ngIf="isSuper  && markets && markets.length>0">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Es mercado
                 <ion-icon
-                  (click)="informationBtn('Mercado ', 'Si se marca como percetenciente a un mercado o plaza de comidas, el mismo aparecerá para los usuarios visible en la opción de Take Away.')"
+                  (click)="informationBtn('Mercado ', 'Si se une a un mercado su local se verá en la lista de restaurantes del mercado, permitiendole al usuario pedir por la app escaneando el código QR del mercado.')"
                   name="information-circle"></ion-icon>
               </ion-label>
               <ion-toggle formControlName="isMarket"></ion-toggle>
@@ -170,7 +170,7 @@
             <ion-item *ngIf="settingsForm.controls.isMarket.value && markets && markets.length>0">
               <ion-label style="color:rgb(0, 0, 0);" stacked>QR de Mercado
                 <ion-icon 
-                  (click)="informationBtn('Tiene Take Away', 'Si se marca la opción tiene take away, creamos un código QR identificativo para su restaurante por el cual un persona en su local puede pedir sin restricción de tiempo a través de Menoo.')"
+                  (click)="informationBtn('Tiene Take Away', 'Código QR perteneciente al mercado por el cual los usuarios puede acceder al mismo.')"
                   name="information-circle"></ion-icon>
               </ion-label>
             </ion-item>
@@ -192,7 +192,7 @@
                   name="information-circle"></ion-icon>
               </ion-label>
             </ion-item>
-            <ion-item>
+            <ion-item *ngIf="settingsForm.controls.isTakeAway.value">
               <button ion-button block color="primary" (click)="showQr()">Ver codigo QR</button>
             </ion-item>
             <ion-item *ngIf="settingsForm.controls.isTakeAway.value">

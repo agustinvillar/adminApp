@@ -292,7 +292,7 @@ export class SettingPage {
 
   validateForm() {
     let controls = this.settingsForm.controls;
-    if ((controls.isMarket.value || controls.isTakeAway.value) && !controls.takeAwayMargin.value)
+    if (controls.isTakeAway.value && !controls.takeAwayMargin.value)
       throw 'Ingrese tiempo mínimo para preparar un Take Away.';
     if (controls.isResto.value && (!controls.openTableMargin.value || controls.openTableMargin.value == 0))
       throw 'Ingrese tiempo mínimo para abrir una mesa.';
