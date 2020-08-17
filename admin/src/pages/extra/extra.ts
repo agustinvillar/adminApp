@@ -10,6 +10,7 @@ import { User } from '../../models/user';
 import * as Enums from '../../app/enums';
 import { LogProvider } from '../../providers/log/log';
 import moment from 'moment';
+import { GeneralProvider } from '../../providers/API/general/general';
 
  
 @Component({
@@ -33,7 +34,7 @@ export class ExtraPage {
 
   constructor(public extraProvider: ExtraProvider,
     public storeProvider: StoreProvider,
-    public menu: MenuController, public events: Events, public userProvider:UserProvider, public logProvider:LogProvider) {
+    public menu: MenuController, public events: Events, public userProvider:UserProvider, public logProvider:LogProvider, public generalProvider:GeneralProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -125,7 +126,7 @@ export class ExtraPage {
         userMail:this.userProvider.getCurrentUser().email,
         timeStamp:new Date(),
         page:'extras.ts',
-        time:moment().format('YYYY-MM-DD HH:mm'),
+        time:this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
       });
       this.updateExtrasPage();
     } catch (error) {
@@ -147,9 +148,8 @@ export class ExtraPage {
   }
 
   validate() {
-    let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
-    if (invalidNames.length > 0)
-      throw 'No todos los extras tienen un nombre válido.';
+     let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
+     if (invalidNames.length > 0) throw 'No todos los extras tienen un nombre válido.';
 
     let allExtrasOne = [...this.customExtras, ...this.extrasToShow];
     let repeatedNames = allExtrasOne.filter(e => this.numberOfOcurrencesOfNameInList(e, allExtrasOne) > 1);
@@ -172,7 +172,7 @@ export class ExtraPage {
   validateName(name: string) {
     if (name === undefined) { return false }
     name = name.trim();
-    let pattern: RegExp = /^[a-zA-Z0-9 ]+$/;
+    let pattern: RegExp = /^[a-zA-Z0-9áéíóú]*$/;
     return pattern.test(name)
   }
   validatePrice(price: number) {

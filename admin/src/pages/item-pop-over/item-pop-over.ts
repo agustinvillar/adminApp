@@ -51,4 +51,14 @@ export class ItemPopOverPage {
     loader.dismiss();
     this.viewCtrl.dismiss();
   }
+
+  deactivate(){
+    this.itemProvider.updateActive(this.item.id, false);
+    this.viewCtrl.dismiss();
+  }
+
+  activate(){
+    this.itemProvider.updateActive(this.item.id, true);
+    this.viewCtrl.dismiss();
+  }
 }

@@ -10,6 +10,7 @@ import { BlacklistedCustomer } from '../../models/blacklistedCustomer';
 import { ModalPage } from '../abstracts/modal';
 import { LogProvider } from '../../providers/log/log';
 import moment from 'moment';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 @Component({
   selector: 'blacklist-modal',
@@ -25,7 +26,7 @@ export class BlacklistModal extends ModalPage {
   constructor(
     public viewCtrl: ViewController, public storeProvider: StoreProvider,
     public userProvider: UserProvider, public formBuilder: FormBuilder, public events: Events,
-    public loadingCtrl: LoadingController, public logProvider:LogProvider
+    public loadingCtrl: LoadingController, public logProvider:LogProvider, public generalProvider:GeneralProvider
   ) {
     super(viewCtrl, events)
     this.store = this.storeProvider.getCurrent();
@@ -130,7 +131,7 @@ export class BlacklistModal extends ModalPage {
         userMail:this.userProvider.getCurrentUser().email,
         timeStamp:new Date(),
         page:'blackListModal 132',
-        time:moment().format('YYYY-MM-DD HH:mm'),
+        time:this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
       });
     } catch (error) {
       throw (error);
@@ -145,6 +146,7 @@ export class BlacklistModal extends ModalPage {
         '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
         '<br><div class="swalButtonContainer"><button id="btnCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Cancelar' + '</button>',
       showCancelButton: false,
+      allowOutsideClick: false,
       showConfirmButton: false
     });
     document.getElementById("btnAccept").addEventListener("click", () => {
@@ -186,7 +188,7 @@ export class BlacklistModal extends ModalPage {
         userMail:this.userProvider.getCurrentUser().email,
         timeStamp:new Date(),
         page:'blackListModal 188',
-        time:moment().format('YYYY-MM-DD HH:mm'),
+        time:this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
       });
       this.hideLoader();
     } catch (error) {

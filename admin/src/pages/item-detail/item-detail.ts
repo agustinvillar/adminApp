@@ -22,6 +22,10 @@ import { Store } from '../../models/store';
 import { User } from '../../models/user';
 import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import * as Enums from '../../app/enums';
+import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { ITEM_EDITING_SUCCESS_MSG } from '../../providers/errors';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 @Component({
   selector: 'page-item-detail',
@@ -40,6 +44,7 @@ export class ItemDetailPage {
   itemFb: Item;
   variationForm = [];
   store: Store;
+  optionActiveHasOpts: boolean = false;
   user: User;
   currentNewCat: any;
   isFromCategoryCreated = false;
@@ -51,35 +56,41 @@ export class ItemDetailPage {
   loading: Loading;
   onlyLetters: RegExp = /[a-zA-Z]+/;
   onlyNumbers: RegExp = /^[0-9]+$/;
+  items: Array<Item>;
 
   myCategoriesTitle = 'Mis categorías';
   menooCategoriesTitle = 'Categorías Menoo';
   subjectSubscription: Subscription;
+  itemSubscription: Subscription;
+  amDeleting: boolean = false;
+  prevItem: Item;
+  priceTA: number;
 
-  constructor(public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder,
+  constructor(public nav: NavController, public navParams: NavParams, public navCtrl: NavController, public formBuilder: FormBuilder,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
     public events: Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
-    public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController) {
+    public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController,
+    public newCategoryProvider: NewCategoryProvider, public generalProvider: GeneralProvider,
+    public commonCodeProvider: CommonCodeProvider) {
 
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
-
     this.store = storeProvider.getCurrent();
     this.user = userProvider.getCurrentUser();
-
 
     // define form validator
     this.itemForm = formBuilder.group({
       name: new FormControl('', Validators.compose([Validators.required])),
       description: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
       price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
+      priceTA: new FormControl('', Validators.compose([Validators.pattern(this.onlyNumbers)])),
       category: new FormControl('', Validators.compose([Validators.required])),
-      isActive: new FormControl('', Validators.compose([Validators.required])),
       softId: new FormControl('', Validators.compose([Validators.nullValidator])),
+      recommended: new FormControl('')
     });
-
+    
     // set current editing item
     if (navParams.get('item')) {
       this.isEditing = true;
@@ -108,20 +119,50 @@ export class ItemDetailPage {
       // if (!this.item.sizes) {
       //   this.item.sizes = [];
       // }
+      this.prevItem = this.commonCodeProvider.cloneObject(this.item);
+      this.setAvailableCategories();
+      this.itemFb = Object.assign({}, this.item);
+      if (!this.item.promotions) {
+        this.item.promotions.activated = false;
+        this.item.promotions.name = '';
+        this.item.promotions.discount = '0%'
+      }
       if (!this.item.options) {
         this.item.options = [];
       }
       if (this.item.isActive === undefined) {
         this.item.isActive = true;
       }
+      if(this.item.priceTA === undefined) {
+        this.item.priceTA = this.item.price;
+        this.priceTA = this.item.priceTA;
+      }else{
+        this.priceTA = this.item.priceTA;
+      }
+      if (this.item.recommended === undefined){
+        this.item.recommended = false;
+      }
+      for (let opt of this.item.options) {
+        if (opt.active === undefined) {
+          opt.active = true;
+        }
+        for (let op of opt.options) {
+          if (op.active === undefined) {
+            op.active = true;
+          }
+        }
+      }
+      this.itemForm.controls.priceTA.setValue(this.item.priceTA>0?this.item.priceTA:this.item.price);
       this.subscribeIfNecesary(this.item.categoryId)
     } else {
       this.item = itemProvider.createNewDefaultItem();
       if (navParams.get('category')) {
         this.categoryStore = navParams.get('category');
         this.isFromCategoryCreated = true;
+        this.selectedCat = this.categoryStore;
+        this.itemForm.controls.category.setValue(this.categoryStore);
         this.item.category = this.categoryStore.name;
-        this.subscribeIfNecesary(this.categoryStore.categoryId)
+        this.categoryStore.id ? this.subscribeIfNecesary(this.categoryStore.id) : this.subscribeIfNecesary(this.categoryStore.categoryId);
       }
       else {
         this.categoryStore = this.storeProvider.defaultcategoryStore;
@@ -131,31 +172,40 @@ export class ItemDetailPage {
   }
 
   setAvailableCategories() {
-    let systemCategories = this.navParams.get('categorys');
-    this.catsSub = this.customCategoryProvider.all().subscribe(cats => {
-      if (cats.length === 0) {
-        this.totalCategories = systemCategories;
-      } else {
-        let customCategories: any = cats;
-        customCategories.map(customCat => {
-          customCat.group = this.myCategoriesTitle;
-          customCat.customCategory = true;
-        });
-        systemCategories.map(systemCat => {
-          systemCat.group = this.menooCategoriesTitle;
-        });
-        this.totalCategories = [...customCategories, ...systemCategories];
-      }
+    this.newCategoryProvider.getAll().then(res => {
+      let aux: any = res;
+      let systemCategories = aux;
+      this.catsSub = this.customCategoryProvider.all().subscribe(cats => {
+        if (cats.length === 0) {
+          this.totalCategories = systemCategories;
+        } else {
+          let customCategories: any = cats;
+          customCategories.map(customCat => {
+            customCat.group = this.myCategoriesTitle;
+            customCat.customCategory = true;
+          });
+          systemCategories.map(systemCat => {
+            systemCat.group = this.menooCategoriesTitle;
+          });
+          this.totalCategories = [...customCategories, ...systemCategories];
+        }
+        if (this.navParams.get('item')) {
+          this.selectedCat = this.totalCategories.find(cat => {
+            return cat.id ? cat.id == this.item.categoryId : cat.categoryId == this.item.categoryId;
+          })
+          this.itemForm.controls.category.setValue(this.selectedCat);
+        }
+      });
     });
   }
 
-  subscribeIfNecesary(categoryId){
+  subscribeIfNecesary(categoryId) {
     this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res => {
       let categories = this.storeProvider.getCategories();
       let exists = categories.filter(cat => {
-        return cat.id == categoryId;
+        return cat.id ? cat.id == categoryId : cat.categoryId == categoryId;
       })
-      if (exists.length == 0) {
+      if (exists.length == 0 && !this.amDeleting) {
         Swal({
           title: 'La categoría fue eliminada',
           text: 'Otro usuario ha borrado la categoría',
@@ -185,6 +235,7 @@ export class ItemDetailPage {
         ,
         showCancelButton: false,
         showConfirmButton: false,
+        allowOutsideClick: false
       });
 
       let btn = document.getElementById("btnGiveOptionsAccept");
@@ -244,22 +295,50 @@ export class ItemDetailPage {
         throw 'Descripción no es válida';
       else if (!controls.price.valid)
         throw 'Precio es incorrecto';
+      else if (!controls.priceTA.valid)
+        throw 'Precio de take away es incorrecto';
       else if (!controls.category.valid)
         throw 'Ingrese una categoría';
       else
         throw 'Formulario inválido';
     } else {
+      if(!this.priceTA || this.priceTA <= 0)
+        this.priceTA = this.item.price;
+      this.item.priceTA = Number(this.priceTA);
+      this.item.recommended = controls.recommended.value;
+      if(this.item.recommended && (this.item.thumbnail == DEFAULT_ITEM_THUMB || !this.item.thumbnail)){
+        throw 'Debe ingresar una foto para el plato si quiere recomendar el mismo!';
+      }
       this.selectedCat = controls.category.value;
       if (!this.validatePriceNoZero(controls.price.value)) {
         throw 'El precio debe ser un numero mayor a cero';
       }
       this.item.options.forEach((opt, i, array) => {
+        let activeOptions = [];
+        if (opt.selectMultiple && opt.selectMinQty && opt.options.length < opt.selectMinQty) {
+          throw `La cantidad de opciones agregadas debe ser igual a la cantidad minima seleccionada`
+        }
         if (!opt.title) {
           throw `Debe ingresar un título para la opción`;
         }
+        this.optionActiveHasOpts = false;
+        for (let op of opt.options) {
+          if (opt.active) {
+            if (op.active) {
+              this.optionActiveHasOpts = true;
+              activeOptions.push(op);
+            }
+          }
+        }
+        if (opt.selectMinQty) opt.selectMinQty = Math.abs(opt.selectMinQty);
+        if (opt.selectMaxQty) opt.selectMaxQty = Math.abs(opt.selectMaxQty);
+
+        if (opt.selectMultiple && opt.selectMinQty && activeOptions.length < opt.selectMinQty && opt.active) {
+          throw `La cantidad de opciones agregadas y activas debe ser igual o mayor a la cantidad minima de opciones permitidas`
+        }
         opt.options.forEach((op, j, array) => {
           if (!op.name && !op.price) {
-            this.removeSubOption(i, j);
+            throw `Debe ingresar un nombre y un precio para la opcion`
           }
           else if (opt.optionalSelect) {
             if (!this.validatePrice(Number(op.price)))
@@ -267,12 +346,15 @@ export class ItemDetailPage {
           } else {
             op.price = 0;
           }
-          if(this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT && (!op.softId || op.softId == "")){
+          if (this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT && (!op.softId || op.softId == "")) {
             throw `Debe ingresar un id de softRestaurant para la opción ${op.name}`;
           }
         });
         if (opt.options.length == 0) {
           throw `Debe tener al menos una opción`;
+        }
+        if (!this.optionActiveHasOpts && opt.active) {
+          throw `Al activar una opcion, se debe activar al menos una seleccion para continuar`
         }
       });
       if(this.item.promotions){
@@ -280,6 +362,22 @@ export class ItemDetailPage {
       }
     }
   }
+
+  disableOptionals() {
+    for (let opt of this.item.options) {
+      if (opt.active) {
+        for (let op of opt.options) {
+          op.active = true;
+        }
+      }
+      else {
+        for (let op of opt.options) {
+          op.active = false;
+        }
+      }
+    }
+  }
+
   validateName(name: string) {
     if(name){
       name = name.trim();
@@ -338,75 +436,59 @@ export class ItemDetailPage {
   }
 
   updateItem() {
-    let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
-    let a = moment(this.item.priceModifiedHour, 'YYYY-MM-DD HH:mm:ss a');
-    let b = moment(timenow, 'YYYY-MM-DD HH:mm:ss a');
-    let timedif = moment.utc(a).diff(b, 'hours');
-    if(!this.user.isSuperUser){
-      if (this.itemFb.price != this.item.price) {
-        if (this.item.priceModifiedHour) {
-          if (timedif < -3) {
-            this.confirmChangesAlert('¿Está seguro de que el precio ingresado es correcto?');
-          } else {
-            this.item.price = this.itemFb.price;
-            throw ('Debe esperar al menos 3 horas antes de volver a editar el precio del plato');
-          }
-        } else {
-          this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?');
-        }
-      } else {
-        if(this.selectedCat && this.selectedCat == this.item.category){
-          this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
-            this.loading.dismiss();
-            this.updateCategoryStoreItemCount();
-            this.showSuccessMsg('¡Plato actualizado!');
-          });
-        }
-        else{
-          this.updateItemCategory();
-          this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
-            if(!this.storeProvider.categoryExists(this.selectedCat)){
-              this.storeProvider.addCategoryStore(this.selectedCat);
-            }
-            this.categoryProvider.deleteStoreInCategory(this.selectedCat.id, this.item.storeId, this.selectedCat);
-            this.categoryProvider.updateStoreInCategory(this.selectedCat.id, this.selectedCat, this.item.storeId);
-            this.loading.dismiss();
-            this.updateCategoryStoreItemCount();
-            this.showSuccessMsg('¡Plato actualizado!');
-          });
-        }
-      }
-    } else {
-      this.item.priceWithDiscount = this.calculatePriceIfDiscount();
-      this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
-        this.loading.dismiss();
-        this.updateCategoryStoreItemCount();
-        this.showSuccessMsg('¡Plato actualizado!');
-      });
-      if(this.selectedCat && this.selectedCat == this.item.category){
-        this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
-          this.loading.dismiss();
-          this.updateCategoryStoreItemCount();
-          this.showSuccessMsg('¡Plato actualizado!');
-        });
-      }
-      else{
+    if (!this.user.isSuperUser && !this.isSame()) {
+      this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?', () => {
         this.updateItemCategory();
-        this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
-          if(!this.storeProvider.categoryExists(this.selectedCat)){
-            this.storeProvider.addCategoryStore(this.selectedCat);
-          }
-          this.categoryProvider.deleteStoreInCategory(this.selectedCat.id, this.item.storeId, this.selectedCat);
-          this.categoryProvider.updateStoreInCategory(this.selectedCat.id, this.selectedCat, this.item.storeId);
+        this.itemProvider.updatePending(this.item.id, this.item, this.user).then(() => {
+          this.addPendingItemCountToCategory();
           this.loading.dismiss();
-          this.updateCategoryStoreItemCount();
-          this.showSuccessMsg('¡Plato actualizado!');
+          this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
         });
-      }
+      });
+    }
+    else if(this.user.isSuperUser || !this.optionsAreSame()){
+      this.evaluateCategoryAndUpdateAccordingly();
+    }else{
+      this.loading.dismiss();
+      this.nav.pop();
     }
   }
 
-  updateItemCategory(){
+  addPendingItemCountToCategory() {
+    let catToChange = this.store.categoryStore.find(cat => {
+      return cat.id == this.item.categoryId;
+    });
+    if (catToChange) this.storeProvider.updateCategoryPending(catToChange);
+  }
+
+  evaluateCategoryAndUpdateAccordingly() {
+    if (this.selectedCat && this.selectedCat.id == this.item.categoryId) {
+      this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
+        this.loading.dismiss();
+        this.showSuccessMsg('¡Plato actualizado!');
+      });
+    }
+    else {
+      let catToChange = this.store.categoryStore.find(cat => {
+        return cat.id == this.item.categoryId || cat.categoryId == this.item.categoryId;
+      });
+      catToChange.itemCount--;
+      if (catToChange.itemCount <= 0) {
+        this.amDeleting = true;
+      }
+      this.storeProvider.updateCategoryStore(catToChange).then(res => {
+        this.updateItemCategory();
+        this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
+          this.storeProvider.updateCategoryStore(this.selectedCat)
+          this.categoryProvider.updateStoreInCategory(this.selectedCat.id);
+          this.loading.dismiss();
+          this.showSuccessMsg('¡Plato actualizado!');
+        });
+      });
+    }
+  }
+
+  updateItemCategory() {
     this.item.category = this.selectedCat.name;
     this.item.categoryFilters[0].id = this.selectedCat.id;
     this.item.categoryFilters[0].name = this.selectedCat.name;
@@ -434,12 +516,18 @@ export class ItemDetailPage {
       };
     }
     this.setCategoryToItem();
-    this.item.priceWithDiscount = this.calculatePriceIfDiscount();
-    this.itemProvider.add(this.item).then(() => {
-      this.updateCategoryStoreItemCount();
-      this.loading.dismiss();
-      this.showSuccessMsg('¡Plato creado!');
-    });
+    if (!this.user.isSuperUser) {
+      this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE).then(res => {
+        this.addPendingItemCountToCategory();
+        this.loading.dismiss();
+        this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
+      })
+    } else {
+      this.itemProvider.add(this.item).then(() => {
+        this.loading.dismiss();
+        this.showSuccessMsg('¡Plato creado!');
+      });
+    }
   }
 
   createItemAndCategory() {
@@ -453,16 +541,23 @@ export class ItemDetailPage {
     this.item.priceWithDiscount = this.calculatePriceIfDiscount();
     this.setCategoryValues();
     this.setCategoryToItem();
-    this.storeProvider.addItem(this.categoryStore, this.item).then(() => {
-    this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId, this.categoryStore, this.categoryStore.storeId);
-    this.updateCategoryStoreItemCount();
-    this.loading.dismiss();
-    this.showSuccessMsg('¡Plato creado!');
-    })
+    if (!this.user.isSuperUser) {
+      this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE_NEW_CATEGORY).then(res => {
+        this.addPendingItemCountToCategory();
+        this.loading.dismiss();
+        this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
+      })
+    } else {
+      this.storeProvider.addItem(this.categoryStore, this.item).then(() => {
+        this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId);
+        this.loading.dismiss();
+        this.showSuccessMsg('¡Plato creado!');
+      });
+    }
   }
 
   setCategoryValues() {
-    let catAux: any = this.item.category;
+    let catAux: any = this.selectedCat;
     this.categoryStore = catAux;
     this.categoryStore.categoryId = catAux.id;
     this.categoryStore.thumbnail = catAux.photo;
@@ -470,7 +565,7 @@ export class ItemDetailPage {
   }
 
   setCategoryToItem() {
-    this.item.categoryId = this.categoryStore.categoryId;
+    this.categoryStore.categoryId ? this.item.categoryId = this.categoryStore.categoryId : this.item.categoryId = this.categoryStore.id;
     this.item.category = this.categoryStore.name;
     if (this.categoryStore.customCategory) {
       this.item.customCategory = this.categoryStore.customCategory;
@@ -480,24 +575,21 @@ export class ItemDetailPage {
     }
   }
 
-  confirmChangesAlert(msg: string) {
+  confirmChangesAlert(msg: string, callback) {
     Swal({
       title: msg,
       html:
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
       showCancelButton: false,
       showConfirmButton: false,
+      allowOutsideClick: false
     });
+
     let btn = document.getElementById("btnGiveOptionsAccept");
     btn.addEventListener("click", () => {
-      this.priceModifiedHour = moment(moment.now()).format('YYYY-MM-DD HH:mm:s a');
-      this.item.priceWithDiscount = this.calculatePriceIfDiscount();
-      this.itemProvider.update(this.item.id, this.item, this.priceModifiedHour).then(() => {
-        this.updateCategoryStoreItemCount();
-        this.loading.dismiss();
-        this.showSuccessMsg('¡Plato actualizado!');
-      });
+      this.priceModifiedHour = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm:s a');
+      callback();
       Swal.close();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -509,7 +601,11 @@ export class ItemDetailPage {
 
   showSuccessMsg(msg: string) {
     this.toastProvider.show(msg);
-    this.nav.pop();
+    if (this.amDeleting) {
+      this.navCtrl.remove(this.navCtrl.getActive().index - 1, 2);
+    } else {
+      this.nav.pop();
+    }
   }
 
   showErrorMsg(error: string) {
@@ -554,13 +650,16 @@ export class ItemDetailPage {
       options: [],
       optionalSelect: true,
       selectMultiple: false,
+      active: true,
     });
   }
+
   addSubOption(index) {
     this.item.options[index].options.push({
       name: undefined,
       price: undefined,
-      softId: this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT?undefined:'',
+      active: true,
+      softId: this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT ? undefined : '',
     });
   }
   // remove variation from list
@@ -583,7 +682,6 @@ export class ItemDetailPage {
 
   discountInput(input) {
     let porcentajes: RegExpExecArray = new RegExp(/[1-9][0-9]?(\.[0-9]{1,2})?/).exec(input);
-
     if (!porcentajes)
       return "";
     let porcentaje: string = porcentajes.length > 0 && Number(porcentajes[0]) <= 100 && Number(porcentajes[0]) > 0 ? porcentajes[0] + "%" : "";
@@ -594,40 +692,83 @@ export class ItemDetailPage {
     return porcentaje;
   }
 
-  updateCategoryStoreItemCount() {
-    let store = this.storeProvider.getCurrent();
-    let categories = store.categoryStore.filter(cat => {
-      return cat.id == this.item.categoryId;
-    });
-    categories.forEach(category => {
-      let sub = this.itemProvider.findByCategory(category.id, store.id).subscribe(items => {
-        sub.unsubscribe();
-        let activeItems = items.filter(item => {
-          return item.isActive;
-        });
-        category.itemCount = items.length;
-        category.itemActiveCount = activeItems.length;
-        this.storeProvider.updateCategoryStore(store.id, category);
-        this.logProvider.addError({
-          newStore:store,
-          storeId:store.id,
-          updatesCategoryStore:store.categoryStore,
-          userMail:this.userProvider.getCurrentUser().email,
-          timeStamp:new Date(),
-          page:'item-detail',
-          time:moment().format('YYYY-MM-DD HH:mm'),
-        });
-      });
-    });
-  }
-
   ngOnDestroy() {
     if (this.catsSub) { this.catsSub.unsubscribe(); }
   }
 
   ionViewWillLeave() {
-    if(this.subjectSubscription){
-      this.subjectSubscription  .unsubscribe();
+    if (this.itemSubscription) this.itemSubscription.unsubscribe();
+    if (this.subjectSubscription) {
+      this.subjectSubscription.unsubscribe();
     }
+  }
+  ionViewWillEnter() {
+    this.amDeleting = false;
+  }
+
+  goBack() {
+    this.nav.pop();
+  }
+
+  isSame() {
+    let baseItem = this.item.name == this.prevItem.name
+      && this.item.thumbnail == this.prevItem.thumbnail
+      && this.item.description == this.prevItem.description
+      && this.item.price == this.prevItem.price
+      && this.item.priceTA == this.prevItem.priceTA
+      && this.item.options.length == this.prevItem.options.length
+      && this.selectedCat.id == this.item.categoryId
+      && ((this.prevItem.recommended == undefined && !this.item.recommended) || this.item.recommended == this.prevItem.recommended)
+    return baseItem ? this.isOptionsSame() : false;
+  }
+
+  isOptionsSame() {
+    let isSame = true;
+    let option;
+    let prevOption;
+    let opt;
+    let prevOpt;
+    for (let i = 0; i < this.item.options.length; i++) {
+      option = this.item.options[i];
+      prevOption = this.prevItem.options[i];
+      isSame = isSame && option && prevOption && option.title == prevOption.title
+        && option.optionalSelect == prevOption.optionalSelect
+        && option.selectMultiple == prevOption.selectMultiple
+        && option.selectMaxQty == prevOption.selectMaxQty
+        && option.selectMinQty == prevOption.selectMinQty
+        && option.description == prevOption.description
+      if (isSame) {
+        for (let j = 0; j < option.options.length && isSame; j++) {
+          opt = option.options[j];
+          prevOpt = prevOption.options[j];
+          isSame = isSame && opt && prevOpt && opt.name == prevOpt.name
+            && opt.description == prevOpt.description && (!option.optionalSelect || opt.price == prevOpt.price)
+        }
+      } else {
+        return isSame;
+      }
+    }
+    return isSame;
+  }
+
+  optionsAreSame() {
+    let option;
+    let prevOption;
+    let opt;
+    let prevOpt;
+    for (let i = 0; i < this.item.options.length; i++) {
+      option = this.item.options[i];
+      prevOption = this.prevItem.options[i];
+      if (option && prevOption && option.active == prevOption.active) {
+        for (let j = 0; j < option.options.length; j++) {
+          opt = option.options[j];
+          prevOpt = prevOption.options[j];
+          if (opt.active != prevOpt.active) return false;
+        }
+      } else {
+        return false;
+      }
+    }
+    return true;
   }
 }

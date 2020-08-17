@@ -5,17 +5,18 @@
   Ionic pages and navigation.
 -->
 <ion-header>
-
-  <ion-navbar color="{{ booking.bookingState }}">
-    <ion-title>#{{ booking.bookingNumber }}</ion-title>
+  <ion-navbar>
+    <ion-title *ngIf="booking.lightStatus == 'Green'" class="green-nav">#{{ booking.bookingNumber }}</ion-title>
+    <ion-title *ngIf="booking.lightStatus == 'Yellow'" class="yellow-nav">#{{ booking.bookingNumber }}</ion-title>
+    <ion-title *ngIf="booking.lightStatus == 'Red'" class="red-nav">#{{ booking.bookingNumber }}</ion-title>
     <ion-buttons end>
       <button ion-button (click)="dismiss()">
         <ion-icon name="close"></ion-icon>
       </button>
     </ion-buttons>
   </ion-navbar>
-
 </ion-header>
+
 
 
 <ion-content padding>

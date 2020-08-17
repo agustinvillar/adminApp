@@ -18,6 +18,7 @@ export class Order {
   tableOpeningId?: string;
   estimatedTimeTA?: string;
   takeAwayHour?:string;
+  alertShowed?: boolean;
   items?: Array<CartItem>;
   isBooking?: boolean;
   bookingId?:string;

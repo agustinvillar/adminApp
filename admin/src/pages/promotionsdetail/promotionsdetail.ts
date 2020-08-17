@@ -12,6 +12,7 @@ import * as Enums from '../../app/enums';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 
 @Component({
@@ -26,7 +27,7 @@ export class PromotionsdetailPage {
   selectedDate: any;
   selectedDate2: any;
   moment: any = moment();
-  today: string = moment(moment.now()).format('DD [de] MMM [de] YYYY');
+  today: string = this.generalProvider.getCalculatedTime().format('DD [de] MMM [de] YYYY');
   nextMonth: string;
   defaultPromotion: Promotions = {
     storeId: '',
@@ -49,7 +50,7 @@ export class PromotionsdetailPage {
   constructor(public navParams: NavParams,
     public nav: NavController, public formBuilder: FormBuilder, public storeProvider: StoreProvider,
     public modalCtrl: ModalController, public events: Events, public logProvider:LogProvider,
-    public userProvider: UserProvider) {
+    public userProvider: UserProvider, public generalProvider:GeneralProvider) {
       this.events.subscribe('badges', (allbadges)=>{
         this.allBadges = allbadges;
       });
@@ -61,7 +62,7 @@ export class PromotionsdetailPage {
       this.isEditing = true;
       this.promotion = navParams.get('promotion');
       this.promotions = null;
-      let today = moment(moment(), 'YYYY-MM-DD HH:mm');
+      let today = this.generalProvider.getCalculatedTime();
       let currentYear = today.year();
       let currentMonth = today.month() + 1;
       let nextMonth = currentMonth + 1;
@@ -150,7 +151,7 @@ export class PromotionsdetailPage {
           userMail:this.userProvider.getCurrentUser().email,
           timeStamp:new Date(),
           page:'promotionsdetail',
-          time:moment().format('YYYY-MM-DD HH:mm'),
+          time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
         });
         this.nav.pop()
         this.storeProvider.getPromotions();
@@ -192,7 +193,7 @@ export class PromotionsdetailPage {
   }
   openCalendar() {
     this._daysConfig = this.storeProvider.calculateOpenDaysForShowingCalendar(this.store);
-    let today = moment();
+    let today =  this.generalProvider.getCalculatedTime();
     let currentYear = today.year();
     let currentMonth = today.month() + 1;
     let nextMonth = currentMonth + 1;
@@ -223,7 +224,7 @@ export class PromotionsdetailPage {
         this.promotion.dateFrom = this.selectedDate;
         this.promotion.dateTo = this.selectedDate2;
       } else {
-        this.today = moment(moment.now()).format('DD [de] MMM [de] YYYY');
+        this.today = this.generalProvider.getCalculatedTime().format('DD [de] MMM [de] YYYY');
         this.selectedDate = this.today;
         this.promotion.dateFrom = this.today;
         this.displayedDate = this.today;

@@ -12,19 +12,22 @@
     </button>
     <ion-buttons end>
       <button ion-button (click)="submit()">
-        <ion-icon name="md-checkmark"></ion-icon>
+        <ion-icon name="md-checkmark"></ion-icon>GUARDAR
       </button>
     </ion-buttons>
     <ion-title>{{ isEditing ? 'Detalle de plato' : 'Agregar plato'}}</ion-title>
   </ion-navbar>
 
 </ion-header>
-
-
+<div class="blockOverlay" padding [hidden]="!item.pendingAproval">
+  <div class="ItemBlocked">
+    <h1>El plato esta siendo evaluado por el equipo de Menoo.</h1>
+    <button class="itemButtons" ion-button no-margin color="danger" full (click)="goBack()">Volver</button>
+  </div>
+</div>
 <ion-content padding>
   <ion-grid>
     <ion-row>
-
       <ion-col col-12 col-lg-6 class="col-thumb" (click)="chooseFile()">
         <img class="item-thumb" src="{{ item.thumbnail }}" alt="Thumbnail">
         <div class="middle">
@@ -40,42 +43,40 @@
           <ion-list class="list-no-border list-form">
             <ion-item>
               <ion-label>Categoría de Plato</ion-label>
-              <!-- <ion-select formControlName="category" [(ngModel)]="item.category" multiple="false" okText="Ok"
-                cancelText="Cancelar">
-                <ion-option *ngFor="let cat of totalCategories" [value]="cat.name">
-                  {{ cat.name }}
-                </ion-option>
-              </ion-select> -->
-              <ionic-selectable item-content formControlName="category" [(ngModel)]="item.category"
-                modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true" confirmButtonText="OK"
-                [items]="totalCategories" [canSearch]="true" itemTextField="name" itemValueField="id"
-                groupValueField="group" groupTextField="group">
+              <ionic-selectable *ngIf="!isFromCategoryCreated" item-content formControlName="category"
+                [(ngModel)]="selectedCat" modalCssClass="searchRestoModal" headerColor="primary"
+                [hasConfirmButton]="true" confirmButtonText="OK" [items]="totalCategories" [canSearch]="true"
+                itemTextField="name" itemValueField="id" groupValueField="group" groupTextField="group">
               </ionic-selectable>
             </ion-item>
             <ion-item *ngIf="(isEditing || isFromCategoryCreated) && item.category && item.category.name == undefined">
-              <h2>{{item.category}}</h2>
+              <ion-label float-left>Categoría Actual: {{item.category}}</ion-label>
             </ion-item>
             <ion-item *ngIf="(isEditing || isFromCategoryCreated) && item.category && item.category.name">
-              <h2>{{item.category.name}}</h2>
+              <ion-label float-left >Categoría Actual: {{item.category.name}}</ion-label>
+            </ion-item>
+            <ion-item padding item-right>
+              <ion-label>Marcar como Plato Destacado</ion-label>
+              <ion-checkbox formControlName="recommended" [(ngModel)]="item.recommended" checked="false"></ion-checkbox>
             </ion-item>
             <ion-item>
-              <ion-toggle item-start formControlName="isActive" [(ngModel)]="item.isActive"></ion-toggle>
-              <ion-label *ngIf="item.isActive" color="primary">Activo</ion-label>
-              <ion-label *ngIf="!item.isActive" color="medium">Inactivo</ion-label>
-            </ion-item>
-            <ion-item>
-              <ion-input type="text" formControlName="name" [(ngModel)]="item.name" placeholder="Nombre para mostrar">
+              <ion-input type="text" maxlength="100" spellcheck=“true” formControlName="name" [(ngModel)]="item.name"
+                placeholder="Nombre para mostrar">
               </ion-input>
             </ion-item>
             <ion-item>
-              <ion-textarea type="text" formControlName="description" [(ngModel)]="item.description"
-                placeholder="Descripción"></ion-textarea>
+              <ion-textarea spellcheck=“true” maxlength="250" type="text" formControlName="description"
+                [(ngModel)]="item.description" placeholder="Descripción"></ion-textarea>
             </ion-item>
             <ion-item>
               <ion-input type="text" formControlName="price" [(ngModel)]="item.price" placeholder="Precio"></ion-input>
             </ion-item>
+            <ion-item>
+              <ion-input type="text" formControlName="priceTA" [(ngModel)]="priceTA" placeholder="Precio take away (opcional)"></ion-input>
+            </ion-item>
             <ion-item *ngIf="store.softIntegrated && store.softName && store.softName != none && store.softId">
-              <ion-input type="text" formControlName="softId" [(ngModel)]="item.softId" placeholder="Identificador externo"></ion-input>
+              <ion-input type="text" formControlName="softId" [(ngModel)]="item.softId"
+                placeholder="Identificador externo"></ion-input>
             </ion-item>
           </ion-list>
         </form>
@@ -93,15 +94,25 @@
             <ion-grid no-padding>
               <ion-row>
                 <ion-col col-5>
-                  <ion-item>
-                    <ion-input type="text" [(ngModel)]="option.title" placeholder="Título"></ion-input>
+                  <ion-item class="extraTitle">
+                    <ion-input type="text" spellcheck=“true” [(ngModel)]="option.title" placeholder="Título">
+                    </ion-input>
+                    <ion-toggle [(ngModel)]="option.active" (ionChange)="disableOptionals()"></ion-toggle>
                   </ion-item>
                 </ion-col>
-                <ion-col col-2>
-                  <button lass="itemButtons" ion-button no-margin color="danger" (click)="removeOption(i)">
+                <ion-col col-2 class="removeOptCol">
+                  <ion-label *ngIf="option.active" color="primary">Activo</ion-label>
+                  <ion-label *ngIf="!option.active" color="medium">Inactivo</ion-label>
+                  <button class="itemButtons" ion-button no-margin color="danger" (click)="removeOption(i)">
                     <ion-icon name="close" color="white"></ion-icon>
                   </button>
                 </ion-col>
+                <ion-row>
+                  <ion-item>
+                    <ion-textarea spellcheck=“true” maxlength="250" type="text"
+                      [(ngModel)]="option.description" placeholder="Descripción del extra"></ion-textarea>
+                  </ion-item>
+                </ion-row>
               </ion-row>
             </ion-grid>
             <ion-item>
@@ -118,7 +129,7 @@
                 placeholder="Cantidad máxima de ítems seleccionables"></ion-input>
             </ion-item>
             <ion-item>
-              <ion-toggle [(ngModel)]="option.optionalSelect" ></ion-toggle>
+              <ion-toggle [(ngModel)]="option.optionalSelect"></ion-toggle>
               <ion-label *ngIf="option.optionalSelect">es opcional</ion-label>
               <ion-label *ngIf="!option.optionalSelect">es obligatorio</ion-label>
             </ion-item>
@@ -127,16 +138,19 @@
                 <ion-row>
                   <ion-col col-5>
                     <ion-item>
-                      <ion-input type="text" [(ngModel)]="opt.name" placeholder="Nombre"></ion-input>
+                      <ion-input [disabled]="!opt.active" type="text" spellcheck=“true” [(ngModel)]="opt.name"
+                        placeholder="Nombre"></ion-input>
                     </ion-item>
                   </ion-col>
-                  <ion-col col-5>
+                  <ion-col col-5> 
                     <ion-item *ngIf="option.optionalSelect">
-                      <ion-input type="number" [(ngModel)]="opt.price" placeholder="Precio"></ion-input>
+                      <ion-input [disabled]="!opt.active" type="number" [(ngModel)]="opt.price" placeholder="Precio">
+                      </ion-input>
+                      <ion-toggle [(ngModel)]="opt.active"></ion-toggle>
                     </ion-item>
                     <ion-item *ngIf="!option.optionalSelect">
-                      <ion-input type="number" [disabled]="true"
-                        placeholder="Precio deshabilitado"></ion-input>
+                      <ion-input type="number" [disabled]="true" placeholder="Precio deshabilitado"></ion-input>
+                      <ion-toggle [(ngModel)]="opt.active"></ion-toggle>
                     </ion-item>
                   </ion-col>
                   <ion-col col-2>
@@ -145,10 +159,17 @@
                     </button>
                   </ion-col>
                   <ion-col col-6>
-                    <ion-item *ngIf="(store.softIntegrated && store.softName && store.softName != none && store.softId)">
+                    <ion-item
+                      *ngIf="(store.softIntegrated && store.softName && store.softName != none && store.softId)">
                       <ion-input type="text" [(ngModel)]="opt.softId" placeholder="softId"></ion-input>
                     </ion-item>
                   </ion-col>
+                </ion-row>
+                <ion-row>
+                  <ion-item>
+                    <ion-textarea spellcheck=“true” maxlength="150" type="text"
+                      [(ngModel)]="opt.description" placeholder="Descripción de la opción"></ion-textarea>
+                  </ion-item>
                 </ion-row>
               </ion-grid>
             </ion-item>
@@ -166,17 +187,19 @@
           <ion-list-header>
             Promoción
           </ion-list-header>
-          <ion-item *ngIf="!hideProm">
+          <ion-item>
             <ion-grid no-padding>
               <ion-row>
                 <ion-col col-5>
                   <ion-item>
-                    <ion-input type="text" [(ngModel)]="item.promotions.name" placeholder="Nombre"></ion-input>
+                    <ion-input type="text" spellcheck=“true” [(ngModel)]="item.promotions.name" placeholder="Nombre">
+                    </ion-input>
                   </ion-item>
                 </ion-col>
                 <ion-col col-5>
                   <ion-item>
-                    <ion-input type="text" name="percent" placeholder="% Descuento" [(ngModel)]="item.promotions.discount"
+                    <ion-input type="text" name="percent" placeholder="% Descuento"
+                      [(ngModel)]="item.promotions.discount"
                       (ionBlur)='item.promotions.discount = this.discountInput($event.value)'></ion-input>
                     <ion-toggle [(ngModel)]="item.promotions.activated"></ion-toggle>
                   </ion-item>

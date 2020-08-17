@@ -117,17 +117,19 @@ import { ModalPaymentsinfoPage } from '../pages/modal-paymentsinfo/modal-payment
 import { ModaltakeawaytimePage } from '../pages/modaltakeawaytime/modaltakeawaytime';
 import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
 import { IntervalsProvider } from '../providers/intervals/intervals';
+import { PromotionPopOverPage } from '../pages/promotion-pop-over/promotionPopOver';
+import { ModalmessagesPage } from '../pages/modalmessages/modalmessages';
 
 
-/* export const firebaseConfig = {
+ /*export const firebaseConfig = {
   apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
   authDomain: "comemosya.firebaseapp.com",
   databaseURL: "https://comemosya.firebaseio.com",
   projectId: "comemosya",
   storageBucket: "comemosya.appspot.com",
   messagingSenderId: "713407117701"
-};
- */
+};*/
+ 
 export const firebaseConfig = {
   apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
   authDomain: "menootest-9fa5a.firebaseapp.com",
@@ -159,6 +161,7 @@ export const firebaseConfig = {
     OrderPage,
     HomePage,
     CategoryDetailPage,
+    ModalmessagesPage,
     ModalOrderPage,
     TablepopoverPage,
     CustomCategoryPopOverPage,
@@ -171,6 +174,7 @@ export const firebaseConfig = {
     SettingPage,
     ExtraPage,
     PromotionsPage,
+    PromotionPopOverPage,
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     ModaltakeawaytimePage,
@@ -189,7 +193,7 @@ export const firebaseConfig = {
     CategoryPopOverPage,
     ItemPopOverPage,
     ModalPaymentsinfoPage,
-    ConnectionLostPage 
+    ConnectionLostPage
     /* import pages */
   ],
   imports: [
@@ -246,6 +250,7 @@ export const firebaseConfig = {
     OrderPage,
     ModalreasonsPage,
     PromotionsPage,
+    ModalmessagesPage,
     TablepopoverPage,
     CustomCategoryPopOverPage,
     HomePage,
@@ -264,6 +269,7 @@ export const firebaseConfig = {
     WaitersPage,
     PromotionsPage,
     PromotionsdetailPage,
+    PromotionPopOverPage,
     ModalLogPage,
     SearchPage,
     WaitersPage,

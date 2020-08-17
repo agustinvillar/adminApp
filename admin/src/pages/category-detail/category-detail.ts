@@ -1,6 +1,6 @@
 import { CategoriesPage } from './../categories/categories';
 import { Component } from '@angular/core';
-import { NavController, NavParams, ActionSheetController, Events, PopoverController } from 'ionic-angular';
+import { NavController, NavParams, ActionSheetController, Events, PopoverController, Searchbar, LoadingController } from 'ionic-angular';
 import { ItemDetailPage } from "../item-detail/item-detail";
 import * as firebase from 'firebase';
 import { ItemProvider } from "../../providers/item/item";
@@ -18,6 +18,9 @@ import { ItemPopOverPage } from '../item-pop-over/item-pop-over';
 import { LogProvider } from '../../providers/log/log';
 import moment from 'moment';
 import { Promotions } from '../../models/promotions';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { IonicSelectableComponent } from 'ionic-selectable';
+import { ToastProvider } from '../../providers/toast/toast';
 
 @Component({
   selector: 'page-category-detail',
@@ -31,6 +34,8 @@ export class CategoryDetailPage {
   click = 0;
   isEditing = false;
   promotionForm = [];
+  loading;
+  pendingSubscription;
   defaultCategory: Category = {
     storeId: '',
     name: '',
@@ -47,16 +52,21 @@ export class CategoryDetailPage {
   pinMenu: boolean;
   hideProm: boolean = true;
   subjectSubscription: Subscription;
+  imageToShow: string = DEFAULT_ITEM_THUMB;
+  searchTerm: string;
+  itemsFiltered: any;
 
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
     public itemProvider: ItemProvider,
     public storeProvider: StoreProvider, public events: Events,
-    public userProvider: UserProvider, public popoverCtrl: PopoverController, public logProvider:LogProvider) {
-      this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
-      this.pinMenu = this.userProvider.getPinUnPin();
+    public userProvider: UserProvider, public popoverCtrl: PopoverController, public logProvider: LogProvider,
+    public generalProvider: GeneralProvider, private loadingCtrl: LoadingController, private toastProvider: ToastProvider) {
+    this.searchTerm = "";
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
@@ -68,10 +78,20 @@ export class CategoryDetailPage {
         this.hideProm = false;
       }
       let catId;
-
-      this.categoryStore.id?catId = this.categoryStore.id:catId = this.categoryStore.categoryId;
-      itemProvider.findByCategory(catId, this.store.id).subscribe(items => {
+      this.categoryStore.id ? catId = this.categoryStore.id : catId = this.categoryStore.categoryId;
+      itemProvider.findByCategory(catId).subscribe(items => {
         this.items = items;
+        this.itemsFiltered = this.items;
+        this.items.sort((a, b) => {
+          if (a.name > b.name) {
+            return 1;
+          }
+          if (a.name < b.name) {
+            return -1;
+          }
+          return 0;
+        });
+        this.searchByWord();
       });
       if (this.categoryStore && !this.categoryStore.promotions) {
         this.categoryStore.promotions = {
@@ -85,9 +105,12 @@ export class CategoryDetailPage {
       this.category.storeId = this.store.id;
     }
 
+    if (this.categoryStore.thumbnail && this.categoryStore.thumbnail.length > 1)
+      this.imageToShow = this.categoryStore.thumbnail;
+
     this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res => {
       let categories = storeProvider.getCategories();
-      let exists = categories.filter(cat =>{
+      let exists = categories.filter(cat => {
         return cat.id == this.categoryStore.id;
       })
       if (exists.length == 0) {
@@ -104,11 +127,34 @@ export class CategoryDetailPage {
     });
   }
 
-  // handle form submit
+  ionViewDidLeave(){
+    if(this.pendingSubscription){
+      this.pendingSubscription.unsubscribe();
+    }
+  }
+
+  subscribeToPending(){
+    this.pendingSubscription = this.storeProvider.storeSubject.subscribe(st=>{
+      for(let cat of st.categoryStore){
+        if(cat.id == this.categoryStore.id){
+          cat.pendingItems? this.categoryStore.pendingItems = cat.pendingItems:  this.categoryStore.pendingItems=0;
+        }
+      }
+    })
+  }
+
+  ionViewDidEnter(){
+    this.subscribeToPending();
+  }
   submit() {
+    this.loading = this.loadingCtrl.create({
+      content: 'guardando cambios ...',
+    });
+    this.loading.present();
     try {
       this.validate();
     } catch (error) {
+      this.loading.dismiss();
       Swal({
         type: 'info',
         title: 'Error',
@@ -124,17 +170,19 @@ export class CategoryDetailPage {
       return;
     }
     this.storeProvider.setCurrent(this.store);
-    this.storeProvider.updateCategoryStore(this.store.id, this.categoryStore).then(() => {
+    this.storeProvider.updateCategoryStore(this.categoryStore).then(() => {
       this.calculatePriceIfDiscount();
-      this.nav.push(CategoriesPage);
+      this.nav.pop();
     });
+    this.loading.dismiss();
+    this.showSuccessMsg('Categoría guardada con éxito');
     this.logProvider.addError({
-      newStore:this.store,
-      storeId:this.store.id,
-      userMail:this.userProvider.getCurrentUser().email,
-      timeStamp:new Date(),
-      page:'category-detail',
-      time:moment().format('YYYY-MM-DD HH:mm'),
+      newStore: this.store,
+      storeId: this.store.id,
+      userMail: this.userProvider.getCurrentUser().email,
+      timeStamp: new Date(),
+      page: 'category-detail',
+      time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
     });
   }
 
@@ -143,6 +191,9 @@ export class CategoryDetailPage {
     document.getElementById('file').click();
   }
 
+  showSuccessMsg(msg: string) {
+    this.toastProvider.show(msg);
+  }
   // upload thumb for category
   upload() {
     // Create a root reference
@@ -263,4 +314,28 @@ export class CategoryDetailPage {
       ev: myEvent,
     })
   }
+
+  searchByWord() {
+    if (this.searchTerm.trim() == '') {
+      this.itemsFiltered = this.items
+    } else {
+      this.itemsFiltered = this.items.filter((item) => {
+        return (item.name
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
+          .toLowerCase()
+          .indexOf(this.searchTerm.toLowerCase().trim())) > -1;
+      });
+    }
+  }
+
+  onCancelSearch(e: any) {
+    this.searchTerm = "";
+    this.itemsFiltered = this.items;
+  }
+
+  triggerInput(e: any) {
+    this.searchByWord();
+  }
+
 }

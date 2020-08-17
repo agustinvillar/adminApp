@@ -67,19 +67,16 @@ export class ModalmanualbookingPage extends ModalPage {
     super(viewCtrl, events)
 
     this.store = storeProvider.getCurrent();
-    let now = moment(moment(), 'YYYY-MM-DD HH:mm');
-    let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
+    let now = this.generalProvider.getCalculatedTime()
+    let currentTime = this.generalProvider.getCalculatedTime().format("HH:mm");
     this.myDate = currentTime;
     let open = this.commonCodeProvider.storeIsOpen(this.store, currentTime);
     this.isOpen = open.status
     this.openText = open.text;
 
-    // this.selectedDate = moment(now.format(), moment.ISO_8601).format("MM-DD-YYYY");
     this.displayedDate = "";
     this.selectedDate = null;
     this.bookingListFlag = false;
-    /*     this.selectedDate = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD");
-        this.displayedDate = moment(this.selectedDate).format("DD [de] MMM"); */
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
 
     this.generalProvider.getServerTime().then(time => {
@@ -100,14 +97,12 @@ export class ModalmanualbookingPage extends ModalPage {
   }
 
   storeChecks() {
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let currentTime = moment(now.format(), moment.ISO_8601).format("HH:mm");
-      this.myDate = currentTime;
-      let result = this.commonCodeProvider.storeIsOpen(this.store, time);
-      this.isOpen = result.status != false;
-      this.openText = result.text;
-    });
+    let now =  this.generalProvider.getCalculatedTime()
+    let currentTime = this.generalProvider.getCalculatedTime().format("HH:mm");
+    this.myDate = currentTime;
+    let result = this.commonCodeProvider.storeIsOpen(this.store,  this.generalProvider.getCalculatedTime());
+    this.isOpen = result.status != false;
+    this.openText = result.text;
   }
 
   validateForm() {
@@ -260,8 +255,8 @@ export class ModalmanualbookingPage extends ModalPage {
       this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {
         let intervalsArray: any = intervals;
         let date = moment(this.selectedDate.string, 'YYYY-MM-DD');
-        let today = moment().format('YYYY-MM-DD');
-        let thisHour = moment().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');
+        let today =  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
+        let thisHour = this.generalProvider.getCalculatedTime().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');
         let dateOnly = date.format('YYYY-MM-DD');
         let hourStart = date;
         let dayOFweek = date.day();
@@ -302,12 +297,12 @@ export class ModalmanualbookingPage extends ModalPage {
   }
 
   increment() {
-    if(this.customerNumber<this.store.maxUsQty){
+    if (this.customerNumber < this.store.maxUsQty) {
       this.customerNumber++;
     }
     this.recalculateAvailableBookings();
   }
-  
+
   checkBeforeSaveBooking() {
     try {
       this.validateForm();

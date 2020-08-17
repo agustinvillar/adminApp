@@ -1,7 +1,7 @@
 <ion-header color="primary">
-    <ion-navbar color="primary">
-      <ion-row>
-       <ion-col col-5  *ngIf="!pinMenu">
+  <ion-navbar color="primary">
+    <ion-row>
+      <ion-col col-5 *ngIf="!pinMenu">
         <ion-buttons left>
           <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
             <ion-icon name="menu">
@@ -9,12 +9,19 @@
             </ion-icon>
           </button>
         </ion-buttons>
-       </ion-col>
-       <ion-col col-5>
+      </ion-col>
+      <ion-col col-5>
         <ion-title text-left>Administración de mesas</ion-title>
-       </ion-col>
-      </ion-row> 
-    </ion-navbar>
+        <ion-buttons class="mailIcon" [style.margin-left]="pinMenu ? '230%' : '130%'">
+          <button ion-button icon-only (click)="showMessages()" tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
+            <ion-icon name="mail">
+              <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
+            </ion-icon>
+          </button>
+        </ion-buttons>
+      </ion-col>
+    </ion-row>
+  </ion-navbar>
 </ion-header>
 
 
@@ -22,18 +29,19 @@
   <ion-grid>
     <ion-row>
       <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let cat of tables"
-               [ngStyle]="{'background-image': 'url(' + 'assets/img/Copa-de-vino-Mesa-Restaurante.jpg' + ')'}" (click)="viewCat(cat)"
-               (press)="showOptions(cat)">
+        [ngStyle]="{'background-image': 'url(' + 'assets/img/Copa-de-vino-Mesa-Restaurante.jpg' + ')'}"
+        (click)="viewCat(cat)" (press)="showOptions(cat)">
         <div class="bg">
-          <button style="float: right;" ion-button icon-only clear tappable (click)="presentPopover($event, cat);$event.stopPropagation()">
-            <ion-icon name="more"></ion-icon>
-          </button>
           <div class="align-bottom">
             <h6 ion-text color="white">Mesa {{ cat.numberId }}</h6>
             <span ion-text color="white">Para {{ cat.capacity }}</span>
           </div>
+          <div style="position:absolute; top:0px; right:0px; "
+            (click)="presentPopover($event, cat);$event.stopPropagation()">
+            <ion-badge color="light">opciones <ion-icon name="ios-arrow-down"></ion-icon>
+            </ion-badge>
+          </div>
         </div>
-
       </ion-col>
     </ion-row>
   </ion-grid>

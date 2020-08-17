@@ -1,5 +1,6 @@
 import { Store } from "./store";
 import { Order } from "./order";
+import { ReservationLightStatus } from "../app/enums";
 
 export class Bookings {
   id?: string;
@@ -21,4 +22,6 @@ export class Bookings {
   printed?: boolean;
   store: Store;
   orders: Array<Order>;
+  lightStatus?: ReservationLightStatus;
+  cutleryPriceCharged?:boolean;
 }

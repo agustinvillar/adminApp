@@ -36,7 +36,7 @@ export class TableMovementsProvider {
   // find orders by userId, sort by created time
   init(storeId) {
     this.storeId = storeId;
-    let now = moment();
+    let now = this.generalProvider.getCalculatedTime();
     this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
       ref => ref.where('storeId', '==', this.storeId)
         .where('closed', '==', false)).valueChanges().subscribe(res => {
@@ -65,18 +65,20 @@ export class TableMovementsProvider {
     });
   }
 
-  calculateTotalToPay(tableOpening: TableOpening) {
+  calculateTotalToPay(tableOpening: TableOpening, culteryAlreadyCharged?) {
     let totalToPay = 0;
     for (let i = 0; i < tableOpening.orders.length; i++) {
       if (tableOpening.orders[i].items.length > 0 && this.orderTaken(tableOpening.orders[i])) {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
     }
-    if (this.storeProvider.getCurrent().cutlery) {
+    if (this.storeProvider.getCurrent().cutlery && !culteryAlreadyCharged) {
       tableOpening.culteryPrice = Number(this.storeProvider.getCurrent().culteryPrice);
       if (tableOpening.culteryPrice) {
         totalToPay += tableOpening.culteryPrice;
       }
+    } else {
+      tableOpening.culteryPrice = 0;
     }
     if (tableOpening.promotionalCode) {
       let discountAmmount = 0;
@@ -102,11 +104,11 @@ export class TableMovementsProvider {
     return totalToPay;
   }
 
-  calculateTotalToPayFamily(family: TableOpeningFamily) {
+  calculateTotalToPayFamily(family: TableOpeningFamily, booking?) {
     let totalToPay = 0;
     let totalToPayWithPropina = 0;
     for (let tableOpening of family.tableOpenings) {
-      totalToPay += this.calculateTotalToPay(tableOpening);
+      totalToPay += this.calculateTotalToPay(tableOpening, booking && booking.cutleryPriceCharged && booking.userId == tableOpening.userId);
       tableOpening.propina ? totalToPayWithPropina += tableOpening.totalToPayWithPropina : totalToPayWithPropina += tableOpening.totalToPay;
     }
     family.totalToPayWithPropina = totalToPayWithPropina;
@@ -233,38 +235,19 @@ export class TableMovementsProvider {
     });
   }
 
-  tableBusyTransactionTrasaction(store, numberId, busy) {
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      const documentReference = this.afs.doc<Store>('stores/' + store.id);
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          store.tables[numberId - 1].isBusy = busy;
-          store.tables[numberId - 1].hasMovement = false;
-          store.tables[numberId - 1].hasWaiter = false;
-          store.tables[numberId - 1].notification = false;
-          t.update(documentReference.ref, {
-            updatedAt: Date.now(),
-            tables: store.tables,
-          });
-        });
-    });
-  }
-
-  closeTableOpeningTransaction(tableOpeningFamily: TableOpeningFamily) {
+  closeTableOpeningTransaction(tableOpeningFamily: TableOpeningFamily, book) {
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id)
       return t.get(tFReference.ref)
         .then(doc => {
           let tableFamily: any = doc.data();
-          let closedAt = moment().format('YYYY-MM-DD HH:mm');
+          let closedAt = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
           for (let to of tableOpeningFamily.tableOpenings) {
             to.closed = true;
             to.closedAt = closedAt;
           }
-          this.calculateTotalToPayFamily(tableOpeningFamily);
+          this.calculateTotalToPayFamily(tableOpeningFamily, book);
           return t.update(tFReference.ref, {
             closedAt: closedAt,
             closed: true,
@@ -283,7 +266,7 @@ export class TableMovementsProvider {
       return t.get(tFReference.ref)
         .then(doc => {
           let tableFamily = doc.data();
-          let closedAt = moment().format('YYYY-MM-DD HH:mm');
+          let closedAt = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
           for (let to of tableOpeningFamily.tableOpenings) {
             to.closed = false;
             to.closedAt = '';
@@ -303,7 +286,7 @@ export class TableMovementsProvider {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + family.id);
       return t.get(documentReference.ref)
         .then(doc1 => {
-          let mom = moment();
+          let mom = this.generalProvider.getCalculatedTime();
           let closedAt = mom.format("DD-MM-YYYY HH:mm");
           let name;
           let family = doc1.data();
@@ -323,7 +306,7 @@ export class TableMovementsProvider {
           if (closed) {
             family.closedAt = closedAt;
             family.closed = closed;
-          }else{
+          } else {
             for (let to of family.tableOpenings) {
               if (to.id != tOpening.id && !to.closed && changeHost) {
                 family.hostUserId = to.userId;
@@ -389,6 +372,22 @@ export class TableMovementsProvider {
     });
   }
 
+
+  transactionFreeTableByNumber(numberId, busy, hasMovement) {
+    return firebase.firestore().runTransaction(t => {
+      const storeReference = this.afs.doc<Store>('stores/' + this.storeId);
+      return t.get(storeReference.ref).then(doc => {
+        let storeT = doc.data();
+        storeT.tables[numberId - 1].isBusy = busy;
+        storeT.tables[numberId - 1].hasMovement = hasMovement;
+        storeT.tables[numberId - 1].hasWaiter = false;
+        return t.update(storeReference.ref, {
+          tables: storeT.tables,
+        });
+      });
+    });
+  }
+
   batchOfCloseTableOpeningCash(tOpening, cashId: string) {
     let batch = this.afs.firestore.batch();
     this.batchSendPendingToServed(batch, tOpening);
@@ -416,7 +415,7 @@ export class TableMovementsProvider {
     return batch.delete(cashRef.ref);
   }
 
-  deleteBrokenConfirmation(cashId){
+  deleteBrokenConfirmation(cashId) {
     let batch = this.afs.firestore.batch();
     this.batchConfirmationCash(batch, cashId);
     return batch.commit();
@@ -445,19 +444,19 @@ export class TableMovementsProvider {
     });
   }
 
-  flagTableAsPending(tf: TableOpeningFamily) {
+  flagTableAsPending(tf: TableOpeningFamily, book?) {
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tf.id)
       return t.get(tFReference.ref)
         .then(doc => {
           let tableFamily: any = doc.data();
-          let closedAt = moment().format('YYYY-MM-DD HH:mm');
+          let closedAt = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
           for (let to of tableFamily.tableOpenings) {
             to.closed = true;
             to.closedAt = closedAt;
           }
-          this.calculateTotalToPayFamily(tf);
+          this.calculateTotalToPayFamily(tf,book);
           return t.update(tFReference.ref, {
             pending: true,
             closedAt: closedAt,

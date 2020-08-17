@@ -94,6 +94,7 @@ export class MyApp {
   private connected = true;
   private pageBeforeConnectionLost;
   private confirmationCashOpenings;
+  private closedTables;
   private paramsBeforeConnectionLost;
   private pinUpMenuState: boolean;
   private homePage: any;
@@ -196,13 +197,15 @@ export class MyApp {
     public menu: MenuController, public batchesProvider: BatchesProvider,
     public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
     public generalProvider: GeneralProvider, private app: App, private paymentProvider: PaymentProvider,
-    public commonCodeProvider: CommonCodeProvider, public intervalsProvider:IntervalsProvider
+    public commonCodeProvider: CommonCodeProvider, public intervalsProvider: IntervalsProvider
   ) {
     platform.ready().then(() => {
       this.intervalsProvider.init();
       this.generalProvider.getServerTime().then(res => {
+        this.generalProvider.setServerTime(res);
         this.firstLoad = true;
         statusBar.styleDefault();
+        this.generalProvider.setServerTime(res);
         this.settingsProvider.getConstantsOnce();
         // check auth on init
         afAuth.authState.take(1).subscribe(authData => {
@@ -327,7 +330,7 @@ export class MyApp {
     this.events.subscribe('GotStore', store => {
       this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway)
       if (this.firstLoad)
-        this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
+        this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav });
       this.firstLoad = false;
       this.events.subscribe("updateMyBadges", res => {
         this.updateBadge(res);
@@ -340,7 +343,9 @@ export class MyApp {
   checkInternetConection() {
     this.commonProvider.setInterval(() => {
       this.checkPendingcashConfirmation();
+      this.checkNewClosedTables();
       this.generalProvider.getServerTime().then(res => {
+        this.generalProvider.setServerTime(res);
         if (!this.connected) {
           this.nav.setRoot(this.homePage.component);
           this.pinMenu(this.pinUpMenuState);
@@ -363,16 +368,27 @@ export class MyApp {
 
 
   checkPendingcashConfirmation() {
-    this.confirmationCashOpenings = this.storeProvider.getCashConfirmations();;
+    this.confirmationCashOpenings = this.storeProvider.getCashConfirmations();
     if (!this.modalInProcess && this.confirmationCashOpenings && this.confirmationCashOpenings.length > 0) {
       this.openModal();
       this.modalInProcess = true;
-      if(this.modal){
+      if (this.modal) {
         this.modal.onDidDismiss((data) => {
           this.modalInProcess = false;
         });
-      }else{
+      } else {
         this.modalInProcess = false;
+      }
+    }
+  }
+
+  checkNewClosedTables() {
+    this.closedTables = this.storeProvider.getClosedTables();
+    if (this.closedTables && this.closedTables.length > 0) {
+      for (let closed of this.closedTables) {
+        if (!closed.dismissed) {
+          this.showClosedTableNot(closed);
+        }
       }
     }
   }
@@ -380,16 +396,28 @@ export class MyApp {
   openModal() {
     let conf = this.confirmationCashOpenings[0];
     let tableFamily = this.tableMovementsProvider.getFamilyById(conf.tableOpeningFamilyId)
-    if(tableFamily){
+    if (tableFamily) {
       if (this.tableMovementsProvider.getFamilyInitiated() && this.tableMovementsProvider.getFamilyInitiated().length > 0) {
-        this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: conf});
+        this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: conf });
         this.modal.present();
       }
-    }else{
+    } else {
       this.tableMovementsProvider.deleteBrokenConfirmation(conf.id);
     }
   }
-  
+
+  showClosedTableNot(closedTable) {
+    Swal({
+      position: 'top-end',
+      title: 'Mesa Paga',
+      text: 'Numero de mesa: ' + closedTable.tableNumber + '\n Usuario: ' + closedTable.userName,
+      type: 'info',
+      toast: true,
+      width: '40rem'
+    })
+    this.storeProvider.updateClosedTable(closedTable.tableId);
+  }
+
   checkTakeAwayHours() {
     this.takeAway = [];
     this.bookingProvider.getAllFutureTakeAways(this.user.storeId, this.takeAway).then(res => {
@@ -398,7 +426,7 @@ export class MyApp {
       let tanumber = 0;
       this.data = '';
       for (let i = 0; i < this.takeAway.length; i++) {
-        let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss');
+        let timenow = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm:ss');
         let a = moment(this.takeAway[i].createdAt, 'DD-MM-YYYY HH:mm:ss').format('YYYY-MM-DD HH:mm:ss');
         let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss');
         let dif = ahour.diff(timenow, 'hours');
@@ -418,7 +446,7 @@ export class MyApp {
       let bonumber = 0;
       this.databo = '';
       for (let i = 0; i < this.booking.length; i++) {
-        let timenow = moment(moment.now()).format('YYYY-MM-DD HH:mm:ss');
+        let timenow = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm:ss');
         let a = moment(this.booking[i].bookingDate, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm:ss');
         let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss');
         let dif = ahour.diff(timenow, 'hours');

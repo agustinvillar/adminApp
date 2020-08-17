@@ -28,8 +28,6 @@ export class CustomCategoryPopOverPage {
 
   deleteTable() {
     this.customCategoryProvider.remove(this.categoryId);
-
-
     this.viewCtrl.dismiss();
   }
 }

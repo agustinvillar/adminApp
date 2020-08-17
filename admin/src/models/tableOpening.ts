@@ -19,6 +19,7 @@ export class TableOpening {
   storeLogoImage?: string;
   confirmationCash?: boolean;
   cashPaymentConfirmed?: boolean;
+  payWithPOS?: boolean;
   orders?: Array<Order>;
   tableNumber?: number;
   morose?:boolean;
@@ -27,4 +28,5 @@ export class TableOpening {
   promotionalCode?:OfferCupon;
   tipAmount?:number;
   tipPercentage?:number;
+  surcharge? : number;
 }
