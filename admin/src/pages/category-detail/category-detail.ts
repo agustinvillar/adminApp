@@ -1,6 +1,6 @@
 import { CategoriesPage } from './../categories/categories';
 import { Component } from '@angular/core';
-import { NavController, NavParams, ActionSheetController, Events, PopoverController } from 'ionic-angular';
+import { NavController, NavParams, ActionSheetController, Events, PopoverController, Searchbar } from 'ionic-angular';
 import { ItemDetailPage } from "../item-detail/item-detail";
 import * as firebase from 'firebase';
 import { ItemProvider } from "../../providers/item/item";
@@ -18,6 +18,7 @@ import { ItemPopOverPage } from '../item-pop-over/item-pop-over';
 import { LogProvider } from '../../providers/log/log';
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { IonicSelectableComponent } from 'ionic-selectable';
 
 @Component({
   selector: 'page-category-detail',
@@ -30,6 +31,7 @@ export class CategoryDetailPage {
   categoryForm: any;
   isEditing = false;
   promotionForm = [];
+  pendingSubscription;
   defaultCategory: Category = {
     storeId: '',
     name: '',
@@ -41,17 +43,21 @@ export class CategoryDetailPage {
   allBadges: any;
   pinMenu: boolean;
   subjectSubscription: Subscription;
+  imageToShow: string = DEFAULT_ITEM_THUMB;
+  searchTerm: string;
+  itemsFiltered: any;
 
 
   constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
     public itemProvider: ItemProvider,
     public storeProvider: StoreProvider, public events: Events,
-    public userProvider: UserProvider, public popoverCtrl: PopoverController, public logProvider:LogProvider, 
-    public generalProvider:GeneralProvider) {
-      this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
-      this.pinMenu = this.userProvider.getPinUnPin();
+    public userProvider: UserProvider, public popoverCtrl: PopoverController, public logProvider: LogProvider,
+    public generalProvider: GeneralProvider) {
+    this.searchTerm = "";
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
+    this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
@@ -60,9 +66,20 @@ export class CategoryDetailPage {
       this.isEditing = true;
       this.categoryStore = navParams.get('category');
       let catId;
-      this.categoryStore.id?catId = this.categoryStore.id:catId = this.categoryStore.categoryId;
+      this.categoryStore.id ? catId = this.categoryStore.id : catId = this.categoryStore.categoryId;
       itemProvider.findByCategory(catId).subscribe(items => {
         this.items = items;
+        this.itemsFiltered = this.items;
+        this.items.sort((a, b) => {
+          if (a.name > b.name) {
+            return 1;
+          }
+          if (a.name < b.name) {
+            return -1;
+          }
+          return 0;
+        });
+        this.searchByWord();
       });
       if (this.categoryStore && !this.categoryStore.promotions) {
         this.categoryStore.promotions = [];
@@ -72,12 +89,15 @@ export class CategoryDetailPage {
       this.category.storeId = this.store.id;
     }
 
-    this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res =>{
+    if (this.categoryStore.thumbnail && this.categoryStore.thumbnail.length > 1)
+      this.imageToShow = this.categoryStore.thumbnail;
+
+    this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res => {
       let categories = storeProvider.getCategories();
-      let exists = categories.filter(cat =>{
+      let exists = categories.filter(cat => {
         return cat.id == this.categoryStore.id;
       })
-      if(exists.length==0){
+      if (exists.length == 0) {
         Swal({
           title: 'Categoría eliminada',
           text: 'Otro usuario ha borrado la categoría.',
@@ -91,11 +111,25 @@ export class CategoryDetailPage {
     });
   }
 
-  loadImages(){
-    
+  ionViewDidLeave(){
+    if(this.pendingSubscription){
+      this.pendingSubscription.unsubscribe();
+    }
   }
 
-  // handle form submit
+  subscribeToPending(){
+    this.pendingSubscription = this.storeProvider.storeSubject.subscribe(st=>{
+      for(let cat of st.categoryStore){
+        if(cat.id == this.categoryStore.id){
+          cat.pendingItems? this.categoryStore.pendingItems = cat.pendingItems:  this.categoryStore.pendingItems=0;
+        }
+      }
+    })
+  }
+
+  ionViewDidEnter(){
+    this.subscribeToPending();
+  }
   submit() {
     try {
       this.validate();
@@ -119,12 +153,12 @@ export class CategoryDetailPage {
       this.nav.push(CategoriesPage);
     });
     this.logProvider.addError({
-      newStore:this.store,
-      storeId:this.store.id,
-      userMail:this.userProvider.getCurrentUser().email,
-      timeStamp:new Date(),
-      page:'category-detail',
-      time:this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+      newStore: this.store,
+      storeId: this.store.id,
+      userMail: this.userProvider.getCurrentUser().email,
+      timeStamp: new Date(),
+      page: 'category-detail',
+      time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
     });
   }
 
@@ -158,7 +192,7 @@ export class CategoryDetailPage {
     this.nav.push(ItemDetailPage, { item: item });
   }
 
-  ionViewWillLeave(){
+  ionViewWillLeave() {
     this.subjectSubscription.unsubscribe();
   }
 
@@ -228,9 +262,33 @@ export class CategoryDetailPage {
     }
   }
   presentPopover(myEvent, item) {
-    let popover = this.popoverCtrl.create(ItemPopOverPage, { item:item});
+    let popover = this.popoverCtrl.create(ItemPopOverPage, { item: item });
     popover.present({
       ev: myEvent,
     })
   }
+
+  searchByWord() {
+    if (this.searchTerm.trim() == '') {
+      this.itemsFiltered = this.items
+    } else {
+      this.itemsFiltered = this.items.filter((item) => {
+        return (item.name
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
+          .toLowerCase()
+          .indexOf(this.searchTerm.toLowerCase().trim())) > -1;
+      });
+    }
+  }
+
+  onCancelSearch(e: any) {
+    this.searchTerm = "";
+    this.itemsFiltered = this.items;
+  }
+
+  triggerInput(e: any) {
+    this.searchByWord();
+  }
+
 }

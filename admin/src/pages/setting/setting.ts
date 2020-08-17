@@ -30,6 +30,7 @@ import { MIN_COST_PER_PERSON } from '../../providers/constants';
 import { Market } from '../../models/market';
 import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
 import { CANT_CREATE_MARKET } from '../../providers/errors';
+import { ModalmessagesPage } from '../modalmessages/modalmessages';
 declare var google: any;
 
 
@@ -54,6 +55,7 @@ export class SettingPage {
   textMood: string = '';
   textServices: string = '';
   uploadForm: FormGroup;
+  messageBadge: number = 0;
   store: Store;
   localLogo: string;
   localPhoto: string;
@@ -130,7 +132,8 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
-    if (this.restaurant.moodInPlace) {
+    this.getNewMessages();
+    if(this.restaurant.moodInPlace){
       this.textMood = this.restaurant.moodInPlace.toString();
     }
     if (this.restaurant.services) {
@@ -191,9 +194,8 @@ export class SettingPage {
       isHyperTense: new FormControl(this.restaurant.isHyperTense),
       publicInPlace: new FormControl(this.publicInPlace, Validators.compose([Validators.required])),
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
-      disableBookings: new FormControl(this.restaurant.disableBookings),
+      allowBookings: new FormControl(this.restaurant.disableBookings==false?true:false),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
-      isClosed: new FormControl(this.restaurant.availability),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
       maxUsQty: new FormControl(this.restaurant.maxUsQty)
@@ -298,7 +300,7 @@ export class SettingPage {
       throw 'Ingrese costo por persona.';
     if (controls.isResto.value && (controls.cutlery.value) && !controls.cutleryPrice.value)
       throw 'Ingrese costo por cubiertos.';
-    if (controls.isResto.value && !controls.disableBookings.value) {
+    if (controls.isResto.value && controls.allowBookings.value) {
       if (!controls.maxUsQty.value)
         throw 'Ingrese un número máximo de usuarios para reserva'
       else if (controls.maxUsQty.value < 1)
@@ -339,7 +341,7 @@ export class SettingPage {
       }
       this.restaurant.isResto = controls.isResto.value;
       this.restaurant.isMarket = controls.isMarket.value;
-      this.restaurant.disableBookings = controls.disableBookings.value;
+      this.restaurant.disableBookings = !controls.allowBookings.value;
       if (!this.restaurant.disableBookings) {
         this.restaurant.bookingGuestQty = controls.bookingGuestQty.value;
         this.restaurant.maxUsQty = controls.maxUsQty.value;
@@ -386,7 +388,6 @@ export class SettingPage {
       this.restaurant.publicInPlace = controls.publicInPlace.value;
       this.restaurant.allowNotifications = controls.allowNotifications.value;
       this.restaurant.allowPrinting = controls.allowPrinting.value;
-      this.restaurant.availability = controls.isClosed.value;
       this.restaurant.services = controls.services.value;
       this.restaurant.printHostNumber = controls.printHostNumber.value;
       this.restaurant.softId = controls.softId.value;
@@ -428,7 +429,7 @@ export class SettingPage {
     let resto = this.restaurant;
     let controls = this.settingsForm.controls;
     resto.isTakeAway = controls.isTakeAway.value;
-    resto.disableBookings = controls.disableBookings.value;
+    resto.disableBookings = !controls.allowBookings.value;
     resto.speciality = controls.speciality.value;
     resto.name = controls.name.value;
     resto.address = controls.address.value;
@@ -476,8 +477,7 @@ export class SettingPage {
       return;
     }
     let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevResto, this.restaurant);
-    let closeResto = this.bookingProvider.isRestoClosed(this.prevResto, this.restaurant);
-    if (impactTimeTable || closeResto) {
+    if (impactTimeTable) {
       Swal({
         type: 'info',
         title: 'Atencion!',
@@ -490,48 +490,14 @@ export class SettingPage {
       let btn = document.getElementById("btnGiveOptionsOk");
       btn.addEventListener("click", (e: Event) => {
         Swal.close();
-        if (closeResto) {
-          let modal = this.modalCtrl.create(ModalreasonsPage, { source: 'calendar' });
-          modal.onDidDismiss(reasons => {
-            if (reasons) {
-              if (impactTimeTable) {
-                this.updateIntervalsAndCheckBookings()
-              } else {
-                let loading = this.loadingCtrl.create({
-                  content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
-                });
-                loading.present();
-                this.storeProvider.update(this.restaurant).then(res => {
-                  this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-                  this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(finished => {
-                    this.storeProvider.setStoreEditing(this.restaurant.id, false);
-                    loading.dismiss();
-                    Swal({
-                      title: '¡Cambios Guardados!',
-                      type: 'success',
-                      timer: 2000,
-                      showCloseButton: false,
-                      showCancelButton: false,
-                      showConfirmButton: false,
-                    });
-                  });
-                }, err => {
-                  console.log(err);
-                })
-              }
-              Swal.close();
-            }
-          });
-          modal.present();
-        } else {
-          this.updateIntervalsAndCheckBookings();
-        }
+        this.updateIntervalsAndCheckBookings();
       });
       let btn2 = document.getElementById("btnGiveOptionsCancel");
       btn2.addEventListener("click", (e: Event) => {
         Swal.close();
       });
     } else {
+      this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
       this.storeProvider.update(this.restaurant).then(res => {
         this.storeProvider.setStoreEditing(this.restaurant.id, false);
         Swal.close();
@@ -545,7 +511,7 @@ export class SettingPage {
           content: 'Actualizando restaurante, por favor no cierre esta ventana ...'
         });
         loading.present();
-
+        this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name)
         this.storeProvider.update(this.restaurant).then(res => {
           this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
           loading.dismiss();
@@ -594,6 +560,7 @@ export class SettingPage {
         this.intervalsArray[i] = { day: Object.assign([], res.today) };
       }
     }
+    this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
     this.storeProvider.update(this.restaurant).then(res => {
       this.storeProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(suc => {
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
@@ -634,7 +601,7 @@ export class SettingPage {
     if (!this.restaurant.daysSchedule) {
       throw "Debe elegir al menos un día de apertura para el restaurante.";
     }
-    if (controls.isResto.value && !controls.disableBookings.value) {
+    if (controls.isResto.value && controls.allowBookings.value) {
       for (let day of this.restaurant.daysSchedule) {
         if (day.open && !controls.bookingGuestQty.value && !day.bookingGuestQty && !day.disableBookings) {
           throw "No especificó una cantidad de cubiertos para reservar para el día " + day.name + ". Puede solucionarlo llenando el campo para dicho día, o especificando una cantidad genérica que se usará cuando no haya cantidad específica";
@@ -835,5 +802,67 @@ export class SettingPage {
       });
       this.modalController.create(ModalViewQRPage, { qr: market.marketQRCode, market: true }).present();
     }
+  }
+
+  openCloseResto(){
+    this.restaurant.availability = !this.restaurant.availability;
+    let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevResto, this.restaurant);
+    let closeResto = this.bookingProvider.isRestoClosed(this.prevResto, this.restaurant);
+    if (closeResto) {
+      let modal = this.modalCtrl.create(ModalreasonsPage, { source: 'calendar' });
+      modal.onDidDismiss(reasons => {
+        if (reasons && reasons != "") {
+          if (impactTimeTable) {
+            this.updateIntervalsAndCheckBookings()
+          } else {
+            let loading = this.loadingCtrl.create({
+              content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
+            });
+            loading.present();
+            this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
+            this.storeProvider.update(this.restaurant).then(res => {
+              this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
+              this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(finished => {
+                this.storeProvider.setStoreEditing(this.restaurant.id, false);
+                loading.dismiss();
+                Swal({
+                  title: '¡Cambios Guardados!',
+                  type: 'success',
+                  timer: 2000,
+                  showCloseButton: false,
+                  showCancelButton: false,
+                  showConfirmButton: false,
+                });
+              });
+            },err =>{
+              console.log(err);
+            })
+          } 
+          Swal.close();
+        } else {
+          this.restaurant.availability = !this.restaurant.availability;
+        }
+      });
+      modal.present();
+    } else{
+      this.updateIntervalsAndCheckBookings();
+    }
+  }
+  getNewMessages(){
+    this.commonCodeProvider.getNewMessages(this.restaurant.id).subscribe(m=>{
+      this.messageBadge = m.length;
+    })
+  }
+
+  showMessages(){
+    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
+      let messages: any = m
+      messages.forEach(mess=>{
+        this.commonCodeProvider.updateMessageRead(mess);
+      });
+    });
+    this.messageBadge = 0;
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
+    modalMessages.present();
   }
 }

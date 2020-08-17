@@ -12,6 +12,13 @@
       </ion-col>
       <ion-col col-5>
         <ion-title text-left>Ajustes</ion-title>
+        <ion-buttons class="mailIcon" [style.margin-left]="pinMenu ? '230%' : '130%'">
+          <button ion-button icon-only (click)="showMessages()" tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
+            <ion-icon name="mail">
+              <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
+            </ion-icon>
+          </button>
+        </ion-buttons>
       </ion-col>
     </ion-row>
   </ion-navbar>
@@ -346,21 +353,19 @@
             <ion-card-header>
               <ion-card-title>
                 <ion-icon name="ios-calendar" color="primary" style="font-size: 30px;"></ion-icon>
-                Reservas <ion-icon *ngIf="settingsForm.controls.disableBookings.value" style="color:rgb(76, 97, 97);"
-                  name="information-circle"></ion-icon>
-                <ion-icon *ngIf="!settingsForm.controls.disableBookings.value"
-                  (click)="informationBtn('Reservas', 'Por defecto el sistema permitirá a los usuarios efectuar reservas para los horarios y días especificados previamente en la sección Horarios. También usará los cupos genéricos especificados en esta sección. Si desea configurar un horario o cupos diferentes para días dados de la semana, por favor especifiquelo usando el boton de ajustar horarios. Tenga en cuenta que los días de apertura están determinados por la sección de horarios y no se puede aceptar reservas en un día marcado como cerrado.')"
-                  color="black" name="information-circle"></ion-icon>
+                Reservas  <ion-icon *ngIf="settingsForm.controls.allowBookings.value" style="color:rgb(76, 97, 97);" name="information-circle"></ion-icon>
+                          <ion-icon *ngIf="!settingsForm.controls.allowBookings.value" (click)="informationBtn('Reservas', 'Por defecto el sistema permitirá a los usuarios efectuar reservas para los horarios y días especificados previamente en la sección Horarios. También usará los cupos genéricos especificados en esta sección. Si desea configurar un horario o cupos diferentes para días dados de la semana, por favor especifiquelo usando el boton de ajustar horarios. Tenga en cuenta que los días de apertura están determinados por la sección de horarios y no se puede aceptar reservas en un día marcado como cerrado.')" 
+                          color="black" name="information-circle"></ion-icon>
               </ion-card-title>
             </ion-card-header>
           </ion-card-header>
           <ion-card-content>
             <ion-item>
-              <ion-label *ngIf="!settingsForm.controls.disableBookings.value" stacked>Reservas habilitadas</ion-label>
-              <ion-label *ngIf="settingsForm.controls.disableBookings.value" stacked>Reservas deshabilitadas</ion-label>
-              <ion-toggle formControlName="disableBookings"></ion-toggle>
+              <ion-label  *ngIf="!settingsForm.controls.allowBookings.value" stacked>Habilitar reservas </ion-label>
+              <ion-label  *ngIf="settingsForm.controls.allowBookings.value" stacked>Deshabilitar reservas</ion-label>
+              <ion-toggle formControlName="allowBookings"></ion-toggle>
             </ion-item>
-            <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
+            <ion-item *ngIf="settingsForm.controls.allowBookings.value">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Cantidad máxima de personas por reserva
                 <ion-icon
                   (click)="informationBtn('Cantidad máxima de personas por reserva', 'La cantidad máxima de personas por reserva se refiere al número máximo de personas que pueden ser incluidas en una reserva de mesa. ej: grupo de 5, grupo de 12, etc.')"
@@ -369,20 +374,20 @@
               <ion-input formControlName="maxUsQty" type="number" placeholder="Número máximo de personas"
                 [disabled]="!settingsForm.controls.isResto.value"></ion-input>
             </ion-item>
-            <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
+            <ion-item *ngIf="settingsForm.controls.allowBookings.value">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Cubiertos para reservar</ion-label>
               <ion-input formControlName="bookingGuestQty" type="number" oninput="this.value = Math.abs(this.value)"
                 placeholder="Número de cubiertos" [disabled]="!settingsForm.controls.isResto.value"
                 (keyup)="setMax(restaurant.bookingGuestQty)"></ion-input>
             </ion-item>
-            <ion-item *ngIf="!settingsForm.controls.disableBookings.value">
+            <ion-item *ngIf="settingsForm.controls.allowBookings.value">
               <button ion-button block color="primary" (click)="adjustTime(1)">
                 Ajustar reservas por días
               </button>
             </ion-item>
           </ion-card-content>
         </ion-card>
-        <ion-card *ngIf="settingsForm.controls.isResto.value && !settingsForm.controls.disableBookings.value">
+        <ion-card *ngIf="settingsForm.controls.isResto.value && settingsForm.controls.allowBookings.value">
           <ion-card-header>
             <ion-card-title>
               <ion-icon name="ios-close-circle" style="font-size: 30px;"></ion-icon>
@@ -409,11 +414,11 @@
             </ion-card-title>
           </ion-card-header>
           <ion-card-content>
-            <p>Atención, de proseguir el restaurante aparecerá como cerrado y sin disponibilidad desde la aplicación</p>
+            <p *ngIf="restaurant.availability">Atención, de proseguir el restaurante aparecerá como cerrado y sin disponibilidad desde la aplicación</p>
+            <p *ngIf="!restaurant.availability">Atención, el restaurante esta cerrado</p>
             <ion-item>
-              <ion-label *ngIf="restaurant.availability"> El restaurante está abierto </ion-label>
-              <ion-label *ngIf="!restaurant.availability"> El restaurante está cerrado </ion-label>
-              <ion-toggle formControlName="isClosed"></ion-toggle>
+              <button ion-button block color="primary" *ngIf="restaurant.availability" (click)="openCloseResto()">Cerrar restaurante</button>
+              <button ion-button block color="primary" *ngIf="!restaurant.availability" (click)="openCloseResto()">Abrir restaurante</button>
             </ion-item>
           </ion-card-content>
         </ion-card>

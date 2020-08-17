@@ -28,9 +28,18 @@ export class SettingProvider {
   private takeAwayCancelTime: number = TAKEAWAY_CANCEL_LIMIT;
   private bookingCancelTime: number = BOOKING_ORDER_CANCEL_LIMIT;
   private bookingTimeLimitFromNow: number;
-
+  private surcharge: number;
+  private surchargeEnabled: boolean;
   constructor(public afs: AngularFirestore, public events: Events,
     public commonCodeProvider:CommonCodeProvider) {
+    this.listenConstants();
+  }
+
+  listenConstants() {
+    this.afs.collection('settings').doc<Constants>('constants').valueChanges().subscribe(res => {
+      this.surcharge = res.surcharge;
+      this.surchargeEnabled = res.surchargeEnabled;
+    });
   }
 
   getConstantsOnce() {
@@ -71,6 +80,16 @@ export class SettingProvider {
 
   getConstantBookingCancelLimit() {
     return this.bookingCancelTime;
+  }
+
+  getSurcharge() {
+    if (this.surchargeEnabled == undefined) return 0;
+    if (this.surchargeEnabled == false) return 0;
+    return this.surcharge;
+  }
+  
+  getSurchargeEnabled() {
+    return this.surchargeEnabled;
   }
 
   adminStatus() {

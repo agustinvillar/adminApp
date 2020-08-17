@@ -241,6 +241,7 @@ export class StoreProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
+          store.id = doc.id;
           categoryStore.storeId = store.id;
           categoryStore.itemCount = 1;
           categoryStore.categoryId = categoryStore.id;
@@ -564,6 +565,7 @@ export class StoreProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
+          store.id = doc.id;
           store.tables[tableNum - 1].notification = false;
           t.update(documentReference.ref, {
             updatedAt: incre,
@@ -581,6 +583,7 @@ export class StoreProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           const store = doc.data();
+          store.id = doc.id;
           store.categoryStore = store.categoryStore.filter(cat => {
             return !(category.id == cat.id || category.categoryId == cat.id) && cat.itemCount > 0;
           });
@@ -612,6 +615,7 @@ export class StoreProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           const store = doc.data();
+          store.id = doc.id;
           store.categoryStore = store.categoryStore.filter(cat => {
             return !((category.id && category.id == cat.id) || category.categoryId == cat.id) && cat.itemCount > 0;
           });
@@ -635,6 +639,7 @@ export class StoreProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           const store = doc.data();
+          store.id = doc.id;
           store.categoryStore = store.categoryStore.filter(cat => {
             return category.id != cat.id;
           });

@@ -13,7 +13,9 @@ export class Item {
   priceModifiedHour?: string;
   description: string;
   name: string;
+  recommended?: boolean;
   price?: number;
+  priceTA?: number;
   stock?: number;
   soldCount?: number;
   rating?: number;

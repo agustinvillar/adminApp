@@ -25,6 +25,7 @@ import * as Enums from '../../app/enums';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ITEM_EDITING_SUCCESS_MSG } from '../../providers/errors';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 @Component({
   selector: 'page-item-detail',
@@ -60,12 +61,15 @@ export class ItemDetailPage {
   subjectSubscription: Subscription;
   itemSubscription: Subscription;
   amDeleting: boolean = false;
+  prevItem: Item;
+  priceTA: number;
 
   constructor(public nav: NavController, public navParams: NavParams, public navCtrl: NavController, public formBuilder: FormBuilder,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
     public events: Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
     public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController,
-    public newCategoryProvider: NewCategoryProvider, public generalProvider: GeneralProvider) {
+    public newCategoryProvider: NewCategoryProvider, public generalProvider: GeneralProvider,
+    public commonCodeProvider: CommonCodeProvider) {
 
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -73,18 +77,23 @@ export class ItemDetailPage {
     });
     this.store = storeProvider.getCurrent();
     this.user = userProvider.getCurrentUser();
+
     // define form validator
     this.itemForm = formBuilder.group({
       name: new FormControl('', Validators.compose([Validators.required])),
       description: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
       price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
+      priceTA: new FormControl('', Validators.compose([Validators.pattern(this.onlyNumbers)])),
       category: new FormControl('', Validators.compose([Validators.required])),
       softId: new FormControl('', Validators.compose([Validators.nullValidator])),
+      recommended: new FormControl('')
     });
+    
     // set current editing item
     if (navParams.get('item')) {
       this.isEditing = true;
       this.item = navParams.get('item');
+      this.prevItem = this.commonCodeProvider.cloneObject(this.item);
       this.setAvailableCategories();
       this.itemFb = Object.assign({}, this.item);
       if (!this.item.promotions) {
@@ -96,6 +105,15 @@ export class ItemDetailPage {
       if (this.item.isActive === undefined) {
         this.item.isActive = true;
       }
+      if(this.item.priceTA === undefined) {
+        this.item.priceTA = this.item.price;
+        this.priceTA = this.item.priceTA;
+      }else{
+        this.priceTA = this.item.priceTA;
+      }
+      if (this.item.recommended === undefined){
+        this.item.recommended = false;
+      }
       for (let opt of this.item.options) {
         if (opt.active === undefined) {
           opt.active = true;
@@ -106,6 +124,7 @@ export class ItemDetailPage {
           }
         }
       }
+      this.itemForm.controls.priceTA.setValue(this.item.priceTA>0?this.item.priceTA:this.item.price);
       this.subscribeIfNecesary(this.item.categoryId)
     } else {
       this.item = itemProvider.createNewDefaultItem();
@@ -135,7 +154,7 @@ export class ItemDetailPage {
           let customCategories: any = cats;
           customCategories.map(customCat => {
             customCat.group = this.myCategoriesTitle;
-            customCat.customCategdory = true;
+            customCat.customCategory = true;
           });
           systemCategories.map(systemCat => {
             systemCat.group = this.menooCategoriesTitle;
@@ -149,7 +168,7 @@ export class ItemDetailPage {
           this.itemForm.controls.category.setValue(this.selectedCat);
         }
       });
-    })
+    });
   }
 
   subscribeIfNecesary(categoryId) {
@@ -248,11 +267,20 @@ export class ItemDetailPage {
         throw 'Descripción no es válida';
       else if (!controls.price.valid)
         throw 'Precio es incorrecto';
+      else if (!controls.priceTA.valid)
+        throw 'Precio de take away es incorrecto';
       else if (!controls.category.valid)
         throw 'Ingrese una categoría';
       else
         throw 'Formulario inválido';
     } else {
+      if(!this.priceTA || this.priceTA <= 0)
+        this.priceTA = this.item.price;
+      this.item.priceTA = Number(this.priceTA);
+      this.item.recommended = controls.recommended.value;
+      if(this.item.recommended && (this.item.thumbnail == DEFAULT_ITEM_THUMB || !this.item.thumbnail)){
+        throw 'Debe ingresar una foto para el plato si quiere recomendar el mismo!';
+      }
       this.selectedCat = controls.category.value;
       if (!this.validatePriceNoZero(controls.price.value)) {
         throw 'El precio debe ser un numero mayor a cero';
@@ -376,7 +404,7 @@ export class ItemDetailPage {
   }
 
   updateItem() {
-    if (!this.user.isSuperUser) {
+    if (!this.user.isSuperUser && !this.isSame()) {
       this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?', () => {
         this.updateItemCategory();
         this.itemProvider.updatePending(this.item.id, this.item, this.user).then(() => {
@@ -386,8 +414,11 @@ export class ItemDetailPage {
         });
       });
     }
-    else {
+    else if(this.user.isSuperUser || !this.optionsAreSame()){
       this.evaluateCategoryAndUpdateAccordingly();
+    }else{
+      this.loading.dismiss();
+      this.nav.pop();
     }
   }
 
@@ -613,5 +644,67 @@ export class ItemDetailPage {
 
   goBack() {
     this.nav.pop();
+  }
+
+  isSame() {
+    let baseItem = this.item.name == this.prevItem.name
+      && this.item.thumbnail == this.prevItem.thumbnail
+      && this.item.description == this.prevItem.description
+      && this.item.price == this.prevItem.price
+      && this.item.priceTA == this.prevItem.priceTA
+      && this.item.options.length == this.prevItem.options.length
+      && this.selectedCat.id == this.item.categoryId
+      && ((this.prevItem.recommended == undefined && !this.item.recommended) || this.item.recommended == this.prevItem.recommended)
+    return baseItem ? this.isOptionsSame() : false;
+  }
+
+  isOptionsSame() {
+    let isSame = true;
+    let option;
+    let prevOption;
+    let opt;
+    let prevOpt;
+    for (let i = 0; i < this.item.options.length; i++) {
+      option = this.item.options[i];
+      prevOption = this.prevItem.options[i];
+      isSame = isSame && option && prevOption && option.title == prevOption.title
+        && option.optionalSelect == prevOption.optionalSelect
+        && option.selectMultiple == prevOption.selectMultiple
+        && option.selectMaxQty == prevOption.selectMaxQty
+        && option.selectMinQty == prevOption.selectMinQty
+        && option.description == prevOption.description
+      if (isSame) {
+        for (let j = 0; j < option.options; j++) {
+          opt = option.options[j];
+          prevOpt = prevOption[j];
+          isSame = isSame && opt && prevOpt && opt.name == prevOpt.name
+            && (!option.optionalSelect || opt.price == prevOpt.price)
+        }
+      } else {
+        return isSame;
+      }
+    }
+    return isSame;
+  }
+
+  optionsAreSame() {
+    let option;
+    let prevOption;
+    let opt;
+    let prevOpt;
+    for (let i = 0; i < this.item.options.length; i++) {
+      option = this.item.options[i];
+      prevOption = this.prevItem.options[i];
+      if (option && prevOption && option.active == prevOption.active) {
+        for (let j = 0; j < option.options.length; j++) {
+          opt = option.options[j];
+          prevOpt = prevOption.options[j];
+          if (opt.active != prevOpt.active) return false;
+        }
+      } else {
+        return false;
+      }
+    }
+    return true;
   }
 }

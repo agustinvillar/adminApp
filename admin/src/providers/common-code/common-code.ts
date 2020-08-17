@@ -11,6 +11,7 @@ import { SIXTY_MINUTES } from './../../providers/constants';
 import { TableOpening } from '../../models/tableOpening';
 import { Order } from '../../models/order';
 import * as Enums from '../../app/enums';
+import { MenooMessages } from '../../models/menooMessages';
 /*
   Generated class for the ChatProvider provider.
 
@@ -153,7 +154,7 @@ export class CommonCodeProvider {
           return { open: open, closes: closes, secondOpen: secondOpen, secondCloses: secondCloses, currentOpen: null, currentCloses: null }
         }
       }
-      if (now < closes && open > now) {
+      if (now < closes && now > open) {
         return { open: open, closes: closes, secondOpen: null, secondCloses: null, currentOpen: open, currentCloses: closes }
       } else {
         return { open: open, closes: closes, secondOpen: null, secondCloses: null, currentOpen: null, currentCloses: null }
@@ -312,6 +313,41 @@ export class CommonCodeProvider {
   setAllBadges(allbadges) {
     this.allBadges = allbadges;
     this.events.publish('badges', this.allBadges)
+  }
+  
+  getNewMessages(storeId){
+    return this.afs.collection<MenooMessages>('MenooMessages', ref=> ref.where('storeId', '==', storeId).where('read', '==', false))
+    .snapshotChanges().map(actions =>{
+      return actions.map(a =>{
+        const data = a.payload.doc.data() as MenooMessages
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      })
+    })
+  }
+
+  getUnreadMessagesForStore(storeId){
+    let mes;
+    let messages = [];
+    const db = firebase.firestore();
+    const collection  = db.collection('MenooMessages');
+    let query = collection.where('storeId', '==', storeId).where('read', '==', false)
+    return new Promise((resolve, reject)=>{
+      query.get().then(snapshot=>{
+        snapshot.forEach(doc=>{
+          mes = doc.data();
+          mes.id = doc.id;
+          messages.push(mes);
+        });
+        resolve(messages);
+      });
+    });
+  }
+
+  updateMessageRead(message){
+    return this.afs.doc<MenooMessages>('MenooMessages/' + message.id).update({
+      read: true
+    })
   }
 
   validateBookingHours(restaurant: Store) {
@@ -494,6 +530,24 @@ export class CommonCodeProvider {
       if (co.trim(" ") == code.trim(" ")) return false;
     }
     return true;
+  }
+  
+  getMessagesByStore(storeId){
+    let mes;
+    let messages = [];
+    const db = firebase.firestore();
+    const collection = db.collection('MenooMessages');
+    let query = collection.where('storeId', '==', storeId);
+    return new Promise((resolve, reject)=>{
+      query.get().then(snapshot =>{
+        snapshot.forEach(doc=>{
+          mes = doc.data()
+          mes.id = doc.id;
+          messages.push(mes);
+        });
+        resolve(messages);
+      });
+    });
   }
 
 }
