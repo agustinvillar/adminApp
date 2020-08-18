@@ -105,7 +105,6 @@ export class SettingPage {
       });
     });
     this.storeProvider.marketSubject.subscribe(res => {
-      debugger;
       this.markets = res;
     });
     userProvider.authenticated.subscribe(user => {
@@ -133,6 +132,7 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
+   
     this.getNewMessages();
     if(this.restaurant.moodInPlace){
       this.textMood = this.restaurant.moodInPlace.toString();
@@ -155,7 +155,6 @@ export class SettingPage {
       else {
         this.restaurant.photo = this.localPhoto;
       }
-      if(this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
     });
     if (this.restaurant.allowPrinting == false) {
       this.restaurant.printHostNumber = 0;
@@ -200,8 +199,9 @@ export class SettingPage {
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
-      maxUsQty: new FormControl(this.restaurant.maxUsQty)
+      maxUsQty: new FormControl(this.restaurant.maxUsQty),
     });
+    if(this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
     this.toggleCutlery();
   }
   ionViewWillEnter() {
@@ -797,6 +797,7 @@ export class SettingPage {
   }
 
   showMarketQr() {
+    debugger;
     if (this.settingsForm.controls.isMarket.value && this.settingsForm.controls.market.value) {
       let market = this.restaurant.market = this.markets.find(mark => {
         return  this.settingsForm.controls.market.value.id == mark.id;
