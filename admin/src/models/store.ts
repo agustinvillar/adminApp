@@ -79,7 +79,7 @@ export class Store {
   updatedAt?: number;
   merchantId? : string;
   paymentProvider? : PAYMENT_PROVIDER;
-  IMMAuthorization?: boolean;
+  IMMAuthorization?: string;
 
   constructor() {
   }

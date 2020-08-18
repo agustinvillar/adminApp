@@ -28,6 +28,7 @@ import { CategoriesPage } from '../categories/categories';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
 import { MIN_COST_PER_PERSON } from '../../providers/constants';
 import { ModalmessagesPage } from '../modalmessages/modalmessages';
+import moment from 'moment';
 declare var google: any;
 
 
@@ -67,6 +68,7 @@ export class SettingPage {
   neighborhoods: Neighbourhoods[];
   intervalsArray: any;
   sundayArrayPosition: number = 6;
+  customYearValues: Array<number>;
 
   constructor(public nav: NavController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
@@ -157,6 +159,7 @@ export class SettingPage {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
       this.restaurant.stay = this.settingProvider.getConstantDefaultStay();
     }
+
     this.notificationChange = this.restaurant.allowNotifications;
     this.settingsForm = formBuilder.group({
       city: new FormControl(this.restaurant.city, Validators.compose([Validators.required, this.cityValidator()])),
@@ -190,9 +193,10 @@ export class SettingPage {
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
-      isIMMQualified: new FormControl(this.restaurant.IMMAuthorization==true?true:false)
+      IMMAuthorizationDate: new FormControl(this.restaurant.IMMAuthorization)
     });
     this.toggleCutlery();
+    this.initializeYears();
   }
   ionViewWillEnter() {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
@@ -351,7 +355,6 @@ export class SettingPage {
         this.restaurant.bookingGuestQty = null;
       }
       this.restaurant.isTakeAway = controls.isTakeAway.value;
-      this.restaurant.IMMAuthorization = controls.isIMMQualified.value;
       if (this.restaurant.isTakeAway) {
         this.restaurant.takeAwayMargin = controls.takeAwayMargin.value;
         this.restaurant.takeAwayBeforeClose = controls.takeAwayBeforeClose.value;
@@ -359,6 +362,11 @@ export class SettingPage {
       } else {
         this.restaurant.takeAwayMargin = null;
         this.restaurant.takeAwayBeforeClose = null;
+      }
+      if(controls.IMMAuthorizationDate && controls.IMMAuthorizationDate.value && controls.IMMAuthorizationDate.value != "") {
+        this.restaurant.IMMAuthorization = controls.IMMAuthorizationDate.value;
+      } else {
+        this.restaurant.IMMAuthorization = null;
       }
       this.restaurant.address = controls.address.value;
       this.restaurant.isCeliac = controls.isCeliac.value;
@@ -825,5 +833,12 @@ export class SettingPage {
     })
     let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.restaurant.id})
     modalMessages.present();
+  }
+
+  private initializeYears() {
+    this.customYearValues = new Array<number>();
+    for (let i = 0; i < 30; i++) {
+      this.customYearValues.push(moment().add(i, 'years').year());
+    }
   }
 }
