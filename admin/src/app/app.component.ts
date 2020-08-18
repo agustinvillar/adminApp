@@ -1,3 +1,4 @@
+import { InvoicesPage } from './../pages/invoices/invoices';
 import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
 import { Component } from '@angular/core';
@@ -145,6 +146,12 @@ export class MyApp {
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: RefundsPage
+  };
+  public pageInvoices = {
+    title: 'Facturas',
+    icon: ADMIN_PAGES.PAGE_ICON,
+    count: 0,
+    component: InvoicesPage
   };
   public pagesSubPromos = {
     title: 'Promociones',
@@ -481,7 +488,7 @@ export class MyApp {
 
   // returns the index of the menu page
   findIndexOfPage(pageName) {
-    return this.pages.map(function(page) { return page.component; }).indexOf(pageName);
+    return this.pages.map(function (page) { return page.component; }).indexOf(pageName);
   }
 
   //listens for changes in the providers of order,tablemovment, and booking to update notification badge
@@ -511,7 +518,7 @@ export class MyApp {
         // show the notifications
         let timerCountDown = this.timerCount;
         //DO CLEAR 
-        let interval = this.commonCodeProvider.setInterval(function() {
+        let interval = this.commonCodeProvider.setInterval(function () {
           if (timerCountDown > 0) {
             timerCountDown--;
           } else {
@@ -635,6 +642,7 @@ export class MyApp {
         }
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
+        this.pages.push(this.pageInvoices);
         if (isResto)
           this.pages.push(this.pageMorose);
         this.pages.push(this.pageSettings);
