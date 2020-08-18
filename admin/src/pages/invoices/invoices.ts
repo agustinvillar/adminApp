@@ -38,10 +38,10 @@ export class InvoicesPage {
         this.getNewMessages();
         this.loader.present('Cargando...');
         this.paymentProvider.getAccountStates(this.store.id).then(res => {
-          this.accountStates = res.AccountStates;
+          this.accountStates = this.formatData(res.AccountStates);
           this.payments = res.Payments;
-          const data = this.formatData(res.AccountStates);
-          this.dataSource = new MatTableDataSource(data);
+          this.sortAccountStates();
+          this.dataSource = new MatTableDataSource(this.accountStates);
           this.loader.dismiss();
         }).catch(() => {
           this.loader.dismiss();
@@ -100,10 +100,17 @@ export class InvoicesPage {
         if (!this.accountStates.some(d => d.AccountStateId == account.AccountStateId))
           this.accountStates.push(account);
       }
+      this.sortAccountStates();
       this.dataSource = new MatTableDataSource(this.accountStates);
       this.loader.dismiss();
     }).catch(() => {
       this.loader.dismiss();
+    });
+  }
+
+  sortAccountStates() {
+    this.accountStates.sort((a1, a2) => {
+      return a1.AccountStateId - a2.AccountStateId;
     });
   }
 
