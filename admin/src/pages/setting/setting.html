@@ -185,7 +185,7 @@
               </ion-label>
               <ion-toggle formControlName="isTakeAway"></ion-toggle>
             </ion-item>
-            <ion-item>
+            <ion-item *ngIf="settingsForm.controls.isTakeAway.value">
               <ion-label style="color:rgb(0, 0, 0);" stacked>QR de Take Away
                 <ion-icon
                   (click)="informationBtn('Tiene Take Away', 'Si se marca la opción tiene take away, creamos un código QR identificativo para su restaurante por el cual un persona en su local puede pedir sin restricción de tiempo a través de Menoo.')"
