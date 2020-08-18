@@ -105,6 +105,7 @@ export class SettingPage {
       });
     });
     this.storeProvider.marketSubject.subscribe(res => {
+      debugger;
       this.markets = res;
     });
     userProvider.authenticated.subscribe(user => {
@@ -154,6 +155,7 @@ export class SettingPage {
       else {
         this.restaurant.photo = this.localPhoto;
       }
+      if(this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
     });
     if (this.restaurant.allowPrinting == false) {
       this.restaurant.printHostNumber = 0;
@@ -200,7 +202,6 @@ export class SettingPage {
       comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
       maxUsQty: new FormControl(this.restaurant.maxUsQty)
     });
-    if(this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
     this.toggleCutlery();
   }
   ionViewWillEnter() {
