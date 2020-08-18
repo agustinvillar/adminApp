@@ -797,7 +797,6 @@ export class SettingPage {
   }
 
   showMarketQr() {
-    debugger;
     if (this.settingsForm.controls.isMarket.value && this.settingsForm.controls.market.value) {
       let market = this.restaurant.market = this.markets.find(mark => {
         return  this.settingsForm.controls.market.value.id == mark.id;
