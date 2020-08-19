@@ -7,6 +7,8 @@ import { Subscription } from 'rxjs';
 import { GeneralProvider } from '../API/general/general';
 import { Events, ModalController } from 'ionic-angular';
 import { ModalPrint } from '../../pages/modalPrint/modalPrint';
+import { ToastProvider } from '../../providers/toast/toast';
+import { PRINT_ERROR } from '../../providers/errors';
 declare var JSPM: any;
 
 @Injectable()
@@ -19,28 +21,41 @@ export class PrintProvider {
     printSubscription: Subscription;
     storeSubscription: Subscription;
     isPrinting: boolean = false;
+    errorMsgDisplayed: boolean = false;
 
     constructor(
         public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events,
-        public generalProvider: GeneralProvider, public modalCtrl: ModalController
+        public generalProvider: GeneralProvider, public modalCtrl: ModalController, public toastProvider: ToastProvider
     ) { }
 
-    init() { 
+    init() {         
         this.store = this.storeProvider.getCurrent();
+        this.checkPrinterStatus();
         this.printCollection = this.afs.collection<Print>(
             'print', 
             ref => ref.where('storeId', '==', this.store.id)
                 .where('printed', '==', false)
+                .where('expired', '==', false)
         );
 
         this.storeSubscription = this.storeProvider.getStoreSubject().subscribe(store => {
             if (store) this.store = store;
             this.checkPrinting();
-        });
+        });      
+    }
+
+    async checkPrinterStatus() {
+        if (this.store.allowPrinting) {  
+            try {
+                await this.jspmWSStart();
+            } catch(error) {
+                this.showErrorMsg();
+            }
+        }
     }
 
     checkPrinting() {
-        if (this.store.allowPrinting) { 
+        if (this.store.allowPrinting) {             
             if (!this.isPrinting && (!this.printSubscription || this.printSubscription.closed)) { 
                 this.subscribeToPrint(); 
             }            
@@ -71,7 +86,7 @@ export class PrintProvider {
     }
 
     async jspmWSStart() {
-        JSPM.JSPrintManager.auto_reconnect = true;
+        // JSPM.JSPrintManager.auto_reconnect = true;
         await JSPM.JSPrintManager.start();
 
         if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
@@ -88,7 +103,10 @@ export class PrintProvider {
             this.isPrinting = true;
             for (let index = 0; index < this.printItems.length; index++) {
                 let ticket = this.printItems[index];
-                if (!ticket.printed) {
+                let now =  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');            
+                if (ticket.printBefore < now) {
+                    this.markAsExpired(ticket);
+                } else if (!ticket.printed) {
                     var cpj = new JSPM.ClientPrintJob();
                     cpj.clientPrinter = new JSPM.DefaultPrinter();
 
@@ -119,6 +137,7 @@ export class PrintProvider {
             this.checkPrinting();
         } catch(error) {
             console.log('Print error: ', error);
+            this.showErrorMsg();
             this.isPrinting = false;
             this.retryWithDelay();
         }               
@@ -131,9 +150,27 @@ export class PrintProvider {
         }, this.RETRY_DELAY);
     }
 
+    showErrorMsg() {
+        if (!this.errorMsgDisplayed) {
+            this.errorMsgDisplayed = true;
+            this.toastProvider.show(PRINT_ERROR, 'top', true).onDidDismiss(() => {
+                this.errorMsgDisplayed = false;
+            })
+        }
+    }
+
     markAsPrinted(ticket) {                    
         ticket.printed = true;
         ticket.printedAt = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
+        this.updateTicket(ticket);
+    }    
+
+    markAsExpired(ticket) {                    
+        ticket.expired = true;
+        this.updateTicket(ticket);
+    }
+
+    updateTicket(ticket) {
         return this.afs.doc('print/' + ticket.id).update(ticket);
     }
 

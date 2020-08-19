@@ -1,1 +1,2 @@
 export const ITEM_EDITING_SUCCESS_MSG = '¡Solicitúd en proceso, el equipo de Menoo procesara los cambios en breve!'
+export const PRINT_ERROR = '¡Error de impresión! Verifique la conexión de su impresora.';

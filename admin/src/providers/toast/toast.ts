@@ -1,12 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ToastController } from "ionic-angular";
 
-/*
-  Generated class for the ToastProvider provider.
-
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class ToastProvider {
 
@@ -14,13 +8,17 @@ export class ToastProvider {
 
   }
 
-  // show toast message on the middle
-  show(message) {
-    let toast = this.toastCtrl.create({
-      message: message,
-      duration: 3000,
-      position: 'middle'
-    });
+  show(message, position = 'middle', showCloseButton = false, duration = 3000) {
+    let options = {
+      message: message,      
+      position: position,
+      showCloseButton: showCloseButton,
+      closeButtonText: 'ok'
+    };
+    if (!showCloseButton) { options["duration"] = duration; }
+    
+    let toast = this.toastCtrl.create(options);
     toast.present();
+    return toast;
   }
 }
