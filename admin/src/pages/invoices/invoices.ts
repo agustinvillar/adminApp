@@ -1,3 +1,5 @@
+import { PaymentsInvoicePage } from './../payments-invoice/payments-invoice';
+import Swal from 'sweetalert2';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Store } from './../../models/store';
@@ -72,6 +74,8 @@ export class InvoicesPage {
   }
 
   seeDetail(invoice): void {
+    const payments = this.payments.filter(p => p.InvoiceId == invoice.InvoiceId);
+    this.navCtrl.push(PaymentsInvoicePage, { payments: payments });
   }
 
   formatData(data: any[]) {
@@ -99,6 +103,10 @@ export class InvoicesPage {
       for (const account of data) {
         if (!this.accountStates.some(d => d.AccountStateId == account.AccountStateId))
           this.accountStates.push(account);
+      }
+      for (const payment of res.Payments) {
+        if (!this.payments.some(p => p.PaymentId == payment.PaymentId))
+          this.payments.push(payment);
       }
       this.sortAccountStates();
       this.dataSource = new MatTableDataSource(this.accountStates);

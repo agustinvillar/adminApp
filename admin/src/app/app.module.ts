@@ -120,6 +120,7 @@ import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
 import { IntervalsProvider } from '../providers/intervals/intervals';
 import { PromotionPopOverPage } from '../pages/promotion-pop-over/promotionPopOver';
 import { ModalmessagesPage } from '../pages/modalmessages/modalmessages';
+import { PaymentsInvoicePage } from '../pages/payments-invoice/payments-invoice';
 
 
 /*export const firebaseConfig = {
@@ -195,7 +196,8 @@ export const firebaseConfig = {
     ItemPopOverPage,
     ModalPaymentsinfoPage,
     ConnectionLostPage,
-    InvoicesPage
+    InvoicesPage,
+    PaymentsInvoicePage
     /* import pages */
   ],
   imports: [
@@ -285,7 +287,8 @@ export const firebaseConfig = {
     ItemPopOverPage,
     ModalPaymentsinfoPage,
     ConnectionLostPage,
-    InvoicesPage
+    InvoicesPage,
+    PaymentsInvoicePage
     /* import pages */
   ],
   providers: [

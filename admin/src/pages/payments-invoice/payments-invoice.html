@@ -1,0 +1,97 @@
+<ion-header color="primary">
+  <ion-navbar color="primary">
+    <ion-row>
+      <ion-col col-5 *ngIf="!pinMenu">
+        <ion-buttons left>
+          <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
+            <ion-icon name="menu">
+              <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
+            </ion-icon>
+          </button>
+        </ion-buttons>
+      </ion-col>
+      <ion-col col-5>
+        <ion-title text-left>Pagos</ion-title>
+        <ion-buttons class="mailIcon" [style.margin-left]="pinMenu ? '230%' : '130%'">
+          <button ion-button icon-only (click)="showMessages()" tooltip="Ver Mensajes" positionV="bottom" event="hover"
+            mail>
+            <ion-icon name="mail">
+              <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
+            </ion-icon>
+          </button>
+        </ion-buttons>
+      </ion-col>
+    </ion-row>
+  </ion-navbar>
+</ion-header>
+
+
+<ion-content padding>
+
+  <div *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length == 0">
+    <ion-title style="text-align: center;">
+      <ion-icon name="close-circle"></ion-icon> No se encontraron pagos.
+    </ion-title>
+  </div>
+
+  <div *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length >0">
+
+    <mat-table #table [dataSource]="dataSource" style="width: 100%;" matSort>
+
+      <ng-container matColumnDef="DateCreated">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Fecha</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{element.DateCreated}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="TotalAmount">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Monto Consumo</mat-header-cell>
+        <mat-cell *matCellDef="let element">$ {{element.TotalAmount}}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Tip">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Propina</mat-header-cell>
+        <mat-cell *matCellDef="let element">$ {{element.Tip}}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Surcharge">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Recargo</mat-header-cell>
+        <mat-cell *matCellDef="let element">$ {{element.Surcharge}}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Tipo">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Tipo</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{element.Method}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="CardBrand">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Tarjeta</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{element.CardBrand}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="FeePercent">
+        <mat-header-cell *matHeaderCellDef>% Comisión</mat-header-cell>
+        <mat-cell *matCellDef="let element">{{element.FeePercent}} %</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="FeeAmount">
+        <mat-header-cell *matHeaderCellDef>Comisión IVA Inc</mat-header-cell>
+        <mat-cell *matCellDef="let element">$ {{element.FeeAmount}}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="AmountToBill">
+        <mat-header-cell *matHeaderCellDef>Factura</mat-header-cell>
+        <mat-cell *matCellDef="let element">$ {{element.AmountToBill}}</mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+
+    </mat-table>
+
+    <mat-paginator #paginator [pageSize]="10" [pageSizeOptions]="[10, 20, 50]" showFirstLastButtons></mat-paginator>
+
+  </div>
+
+
+
+</ion-content>
