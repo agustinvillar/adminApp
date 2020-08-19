@@ -166,17 +166,17 @@
               </ion-row>
             </ion-grid>
             <ion-grid>
-              <ion-item *ngIf="flavor==3">
+              <ion-item *ngIf="option.flavor==3">
                 <ion-label stacked>Cantidad mínima</ion-label>
                 <ion-input type="number" [(ngModel)]="option.selectMinQty"
                   placeholder="Cantidad mínima de ítems seleccionables"></ion-input>
               </ion-item>
-              <ion-item *ngIf="flavor==3 || flavor==5">
+              <ion-item *ngIf="option.flavor==3 || option.flavor==5">
                 <ion-label stacked>Cantidad máxima</ion-label>
                 <ion-input type="number" [(ngModel)]="option.selectMaxQty"
                   placeholder="Cantidad máxima de ítems seleccionables"></ion-input>
               </ion-item>
-              <ion-item *ngIf="flavor==2">
+              <ion-item *ngIf="option.flavor==2">
                 <ion-label stacked>Cantidad fija</ion-label>
                 <ion-input type="number" [(ngModel)]="option.fixedQty" placeholder="Cantidad fija para seleccionar">
                 </ion-input>

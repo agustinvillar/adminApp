@@ -24,7 +24,7 @@ import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import * as Enums from '../../app/enums';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { ITEM_EDITING_SUCCESS_MSG } from '../../providers/errors';
+import { ITEM_EDITING_SUCCESS_MSG, INVALID_NAME, INVALID_DESCRIPTION, INVALID_PRICE, INVALID_TA_PRICE, PICK_CATEGORY, INVALID_FORM, RECOMMENDED_DISH_NEED_PHOTO, PRICE_CANT_BE_ZERO, OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH, OPTIONS_MUST_HAVE_TITLE, OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY, OPTIONS_MIN_ACTIVE_QTY, OPTIONS_MAX_ACTIVE_QTY, OPTIONS_NAME_AND_PRICE, OPTIONS_AT_LEAST_ONE, OPTIONS_AT_LEAST_ONE_ACTIVE, OPTIONS_FIXED_QTY, OPTIONS_FIXED_QTY_IS_NOT_NUMBER, OPTIONS_MIN_QTY_IS_NOT_NUMBER, OPTIONS_MAX_QTY_IS_NOT_NUMBER, OPTIONS_NEED_MIN, OPTIONS_NEED_OPTION_CONFIGURATION } from '../../providers/errors';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 @Component({
@@ -258,21 +258,22 @@ export class ItemDetailPage {
       });
     }
   }
+
   validateForm() {
     let controls = this.itemForm.controls;
     if (!this.itemForm.valid) {
       if (!controls.name.valid)
-        throw 'Nombre no es válido';
+        throw INVALID_NAME;
       else if (!controls.description.valid)
-        throw 'Descripción no es válida';
+        throw INVALID_DESCRIPTION;
       else if (!controls.price.valid)
-        throw 'Precio es incorrecto';
+        throw INVALID_PRICE;
       else if (!controls.priceTA.valid)
-        throw 'Precio de take away es incorrecto';
+        throw INVALID_TA_PRICE;
       else if (!controls.category.valid)
-        throw 'Ingrese una categoría';
+        throw PICK_CATEGORY;
       else
-        throw 'Formulario inválido';
+        throw INVALID_FORM;
     } else {
       this.setVariationByFalvor();
       if (!this.priceTA || this.priceTA <= 0)
@@ -280,19 +281,19 @@ export class ItemDetailPage {
       this.item.priceTA = Number(this.priceTA);
       this.item.recommended = controls.recommended.value;
       if (this.item.recommended && (this.item.thumbnail == DEFAULT_ITEM_THUMB || !this.item.thumbnail)) {
-        throw 'Debe ingresar una foto para el plato si quiere recomendar el mismo!';
+        throw RECOMMENDED_DISH_NEED_PHOTO;
       }
       this.selectedCat = controls.category.value;
       if (!this.validatePriceNoZero(controls.price.value)) {
-        throw 'El precio debe ser un numero mayor a cero';
+        throw PRICE_CANT_BE_ZERO;
       }
       this.item.options.forEach((opt, i, array) => {
         let activeOptions = [];
         if (opt.selectMultiple && opt.selectMinQty && opt.options.length < opt.selectMinQty) {
-          throw `La cantidad de opciones agregadas debe ser igual a la cantidad minima seleccionada`
+          throw OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH;
         }
         if (!opt.title) {
-          throw `Debe ingresar un título para la opción`;
+          throw OPTIONS_MUST_HAVE_TITLE;
         }
         this.optionActiveHasOpts = false;
         for (let op of opt.options) {
@@ -306,21 +307,24 @@ export class ItemDetailPage {
         if (opt.selectMinQty) opt.selectMinQty = Math.abs(opt.selectMinQty);
         if (opt.selectMaxQty) opt.selectMaxQty = Math.abs(opt.selectMaxQty);
 
-        if (opt.selectMultiple && opt.selectMinQty && activeOptions.length < opt.selectMinQty && opt.active) {
-          throw `La cantidad de opciones agregadas y activas debe ser igual o mayor a la cantidad minima de opciones permitidas`
+        if (opt.selectMultiple && opt.selectMinQty  && opt.selectMaxQty  && Number(opt.selectMaxQty) <= Number(opt.selectMinQty)) {
+          throw OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY;
         }
+        if (opt.selectMultiple && opt.selectMinQty && activeOptions.length < opt.selectMinQty && opt.active) {
+          throw OPTIONS_MIN_ACTIVE_QTY;
+        }
+        if (opt.selectMultiple && opt.selectMaxQty && activeOptions.length < opt.selectMaxQty && opt.active) {
+          throw OPTIONS_MAX_ACTIVE_QTY;
+        }
+        let zeroPrice = opt.optionalSelect;
         opt.options.forEach((op, j, array) => {
-          let zeroPrice = opt.optionalSelect;
           if (!op.name && !op.price) {
-            throw `Debe ingresar un nombre y un precio para la opcion`
+            throw OPTIONS_NAME_AND_PRICE;
           }
-          else if (opt.optionalSelect) {
-            if (!this.validatePrice(Number(op.price)))
-              throw `Precio del extra ${op.name} no es correcto`;
-          } else {
-            op.price = 0;
-          }
-          if(op.price == 0) zeroPrice = true;
+          if (!this.validatePrice(Number(op.price)))
+          throw `Precio del extra ${op.name} no es correcto`;
+
+          if(Number(op.price) == 0) zeroPrice = true;
 
           if(!zeroPrice)  throw `Por ser de eleccion obligaotoria, al menos una opción de ${opt.title} debe tener valor cero`;
           if (this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT && (!op.softId || op.softId == "")) {
@@ -328,10 +332,10 @@ export class ItemDetailPage {
           }
         });
         if (opt.options.length == 0) {
-          throw `Debe tener al menos una opción`;
+          throw OPTIONS_AT_LEAST_ONE;
         }
         if (!this.optionActiveHasOpts && opt.active) {
-          throw `Al activar una opcion, se debe activar al menos una seleccion para continuar`
+          throw OPTIONS_AT_LEAST_ONE_ACTIVE;
         }
       });
       this.item.promotions.forEach(function(promo, i, array) {
@@ -341,52 +345,54 @@ export class ItemDetailPage {
   }
 
   setVariationByFalvor() {
-    this.item.options.forEach((opt, i, array) => {
-      if (opt.flavor) {
-        switch (Number(opt.flavor)) {
-          case 1:
-            opt.optionalSelect = false;
-            opt.selectMultiple = false;
-            opt.fixedQty = 1;
-            break;
-          case 2:
+    if(this.item.options){
+      this.item.options.forEach((opt, i, array) => {
+        if (opt.flavor) {
+          switch (Number(opt.flavor)) {
+            case 1:
               opt.optionalSelect = false;
               opt.selectMultiple = false;
-              if(!opt.fixedQty) throw 'ingrese una cantidad fija'
-              try{
-                opt.fixedQty = Math.abs(Number(opt.fixedQty));
-              }catch(err){
-                throw 'la cantidad fija debe ser un numero'
-              }
-            break;
-          case 3:
-              opt.optionalSelect = false;
-              opt.selectMultiple = true;
-              if(!opt.selectMinQty) throw 'ingrese una cantidad fija'
-              try{
-                opt.selectMinQty = Math.abs(Number(opt.selectMinQty));
-              }catch(err){
-                throw 'El mínimo debe ser un numero'
-              }
-            break;
-          case 4:
-              opt.optionalSelect = true;
-              opt.selectMultiple = false;
-            break;
-          case 5:
-              opt.optionalSelect = true;
-              opt.selectMultiple = false;
-              try{
-                if(opt.selectMaxQty) opt.selectMaxQty = Math.abs(Number(opt.selectMinQty));
-              }catch(err){
-                throw 'El máximo debe ser un numero'
-              }
-            break;
+              opt.fixedQty = 1;
+              break;
+            case 2:
+                opt.optionalSelect = false;
+                opt.selectMultiple = false;
+                if(!opt.fixedQty) throw OPTIONS_FIXED_QTY;
+                try{
+                  opt.fixedQty = Math.abs(Number(opt.fixedQty));
+                }catch(err){
+                  throw OPTIONS_FIXED_QTY_IS_NOT_NUMBER;
+                }
+              break;
+            case 3:
+                opt.optionalSelect = false;
+                opt.selectMultiple = true;
+                if(!opt.selectMinQty) throw OPTIONS_NEED_MIN;
+                try{
+                  opt.selectMinQty = Math.abs(Number(opt.selectMinQty));
+                }catch(err){
+                  throw OPTIONS_MIN_QTY_IS_NOT_NUMBER;
+                }
+              break;
+            case 4:
+                opt.optionalSelect = true;
+                opt.selectMultiple = false;
+              break;
+            case 5:
+                opt.optionalSelect = true;
+                opt.selectMultiple = false;
+                try{
+                  if(opt.selectMaxQty) opt.selectMaxQty = Math.abs(Number(opt.selectMinQty));
+                }catch(err){
+                  throw OPTIONS_MAX_QTY_IS_NOT_NUMBER;
+                }
+              break;
+          }
+        } else {
+          throw OPTIONS_NEED_OPTION_CONFIGURATION;
         }
-      } else {
-        throw 'Debe elegir una opción'
-      }
-    });
+      });
+    }
   }
   
 
