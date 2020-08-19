@@ -57,7 +57,9 @@ export class ItemDetailPage {
   onlyLetters: RegExp = /[a-zA-Z]+/;
   onlyNumbers: RegExp = /^[0-9]+$/;
   items: Array<Item>;
-
+  discount: any;
+  promName: string;
+  promActive: boolean;
   myCategoriesTitle = 'Mis categorías';
   menooCategoriesTitle = 'Categorías Menoo';
   subjectSubscription: Subscription;
@@ -123,9 +125,11 @@ export class ItemDetailPage {
       this.setAvailableCategories();
       this.itemFb = Object.assign({}, this.item);
       if (!this.item.promotions) {
-        this.item.promotions.activated = false;
-        this.item.promotions.name = '';
-        this.item.promotions.discount = '0%'
+        this.item.promotions = {
+          name: '',
+          discount: '',
+          activated: false,
+        }
       }
       if (!this.item.options) {
         this.item.options = [];
@@ -463,6 +467,7 @@ export class ItemDetailPage {
 
   evaluateCategoryAndUpdateAccordingly() {
     if (this.selectedCat && this.selectedCat.id == this.item.categoryId) {
+      this.setPriceIfDiscount();
       this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
         this.loading.dismiss();
         this.showSuccessMsg('¡Plato actualizado!');
@@ -476,6 +481,7 @@ export class ItemDetailPage {
       if (catToChange.itemCount <= 0) {
         this.amDeleting = true;
       }
+      this.setPriceIfDiscount();
       this.storeProvider.updateCategoryStore(catToChange).then(res => {
         this.updateItemCategory();
         this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
@@ -507,22 +513,26 @@ export class ItemDetailPage {
     return this.item.price;
   }
 
-  createItem() {
-    if (this.hideProm) {
-      this.item.promotions = {
-        name: '',
-        discount: '0',
-        activated: false
-      };
+  calculatePriceIfDiscountTA(){
+    if(this.item.promotions){
+      if(this.item.promotions.activated){
+        return (this.item.priceTA - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.priceTA) / 100))
+      }
     }
+    return this.item.priceTA;
+  }
+
+  createItem() {
     this.setCategoryToItem();
     if (!this.user.isSuperUser) {
+      this.setPriceIfDiscount();
       this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE).then(res => {
         this.addPendingItemCountToCategory();
         this.loading.dismiss();
         this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
       })
     } else {
+      this.setPriceIfDiscount();
       this.itemProvider.add(this.item).then(() => {
         this.loading.dismiss();
         this.showSuccessMsg('¡Plato creado!');
@@ -538,7 +548,7 @@ export class ItemDetailPage {
         activated: false
       };
     }
-    this.item.priceWithDiscount = this.calculatePriceIfDiscount();
+    this.setPriceIfDiscount();
     this.setCategoryValues();
     this.setCategoryToItem();
     if (!this.user.isSuperUser) {
@@ -554,6 +564,11 @@ export class ItemDetailPage {
         this.showSuccessMsg('¡Plato creado!');
       });
     }
+  }
+
+  setPriceIfDiscount(){
+    this.item.priceWithDiscount = this.calculatePriceIfDiscount();
+    this.item.priceWithDiscountTA = this.calculatePriceIfDiscountTA();
   }
 
   setCategoryValues() {

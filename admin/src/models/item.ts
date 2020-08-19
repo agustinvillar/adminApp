@@ -16,6 +16,7 @@ export class Item {
   recommended?: boolean;
   price?: number;
   priceWithDiscount?: number;
+  priceWithDiscountTA?: number;
   priceTA?: number;
   stock?: number;
   soldCount?: number;
