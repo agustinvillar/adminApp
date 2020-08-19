@@ -7,12 +7,12 @@ export class ItemVariable {
     title:string;
     optionalSelect?:boolean;
     selectMultiple?:boolean;
-    fixedQty?:number;
     selectMaxQty?:number;
     selectMinQty?:number;
     options?:Array<ItemVariableDetail>;
     description?: string;
     flavor?:any;
+    fixedQty?:number;
   
     constructor() {
     }

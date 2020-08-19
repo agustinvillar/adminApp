@@ -356,17 +356,20 @@ export class ItemDetailPage {
               break;
             case 2:
                 opt.optionalSelect = false;
-                opt.selectMultiple = false;
                 if(!opt.fixedQty) throw OPTIONS_FIXED_QTY;
                 try{
                   opt.fixedQty = Math.abs(Number(opt.fixedQty));
                 }catch(err){
                   throw OPTIONS_FIXED_QTY_IS_NOT_NUMBER;
                 }
+                if(opt.selectMinQty) opt.selectMinQty = null;
+                if(opt.selectMaxQty) opt.selectMaxQty = null;
+                opt.selectMultiple = opt.fixedQty != 1;
               break;
             case 3:
                 opt.optionalSelect = false;
                 opt.selectMultiple = true;
+                if(opt.fixedQty) opt.fixedQty = null;
                 if(!opt.selectMinQty) throw OPTIONS_NEED_MIN;
                 try{
                   opt.selectMinQty = Math.abs(Number(opt.selectMinQty));
@@ -380,7 +383,7 @@ export class ItemDetailPage {
               break;
             case 5:
                 opt.optionalSelect = true;
-                opt.selectMultiple = false;
+                opt.selectMultiple = true;
                 try{
                   if(opt.selectMaxQty) opt.selectMaxQty = Math.abs(Number(opt.selectMinQty));
                 }catch(err){
