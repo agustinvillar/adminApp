@@ -123,7 +123,7 @@
             </ion-grid>
 
 
-            <ion-grid radio-group [(ngModel)]="flavor">
+            <ion-grid radio-group [(ngModel)]="option.flavor">
               <ion-row>
                 <ion-col>
                   <ion-label>Obligatorio elegir sólo uno </ion-label>
@@ -193,13 +193,9 @@
                     </ion-item>
                   </ion-col>
                   <ion-col col-5>
-                    <ion-item *ngIf="option.optionalSelect">
+                    <ion-item>
                       <ion-input [disabled]="!opt.active" type="number" [(ngModel)]="opt.price" placeholder="Precio">
                       </ion-input>
-                      <ion-toggle [(ngModel)]="opt.active"></ion-toggle>
-                    </ion-item>
-                    <ion-item *ngIf="!option.optionalSelect">
-                      <ion-input type="number" [disabled]="true" placeholder="Precio deshabilitado"></ion-input>
                       <ion-toggle [(ngModel)]="opt.active"></ion-toggle>
                     </ion-item>
                   </ion-col>

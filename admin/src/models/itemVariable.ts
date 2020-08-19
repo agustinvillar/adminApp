@@ -12,6 +12,7 @@ export class ItemVariable {
     selectMinQty?:number;
     options?:Array<ItemVariableDetail>;
     description?: string;
+    flavor?:any;
   
     constructor() {
     }

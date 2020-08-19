@@ -88,7 +88,7 @@ export class ItemDetailPage {
       softId: new FormControl('', Validators.compose([Validators.nullValidator])),
       recommended: new FormControl('')
     });
-    
+
     // set current editing item
     if (navParams.get('item')) {
       this.isEditing = true;
@@ -105,13 +105,13 @@ export class ItemDetailPage {
       if (this.item.isActive === undefined) {
         this.item.isActive = true;
       }
-      if(this.item.priceTA === undefined) {
+      if (this.item.priceTA === undefined) {
         this.item.priceTA = this.item.price;
         this.priceTA = this.item.priceTA;
-      }else{
+      } else {
         this.priceTA = this.item.priceTA;
       }
-      if (this.item.recommended === undefined){
+      if (this.item.recommended === undefined) {
         this.item.recommended = false;
       }
       for (let opt of this.item.options) {
@@ -124,7 +124,7 @@ export class ItemDetailPage {
           }
         }
       }
-      this.itemForm.controls.priceTA.setValue(this.item.priceTA>0?this.item.priceTA:this.item.price);
+      this.itemForm.controls.priceTA.setValue(this.item.priceTA > 0 ? this.item.priceTA : this.item.price);
       this.subscribeIfNecesary(this.item.categoryId)
     } else {
       this.item = itemProvider.createNewDefaultItem();
@@ -274,11 +274,12 @@ export class ItemDetailPage {
       else
         throw 'Formulario inválido';
     } else {
-      if(!this.priceTA || this.priceTA <= 0)
+      this.setVariationByFalvor();
+      if (!this.priceTA || this.priceTA <= 0)
         this.priceTA = this.item.price;
       this.item.priceTA = Number(this.priceTA);
       this.item.recommended = controls.recommended.value;
-      if(this.item.recommended && (this.item.thumbnail == DEFAULT_ITEM_THUMB || !this.item.thumbnail)){
+      if (this.item.recommended && (this.item.thumbnail == DEFAULT_ITEM_THUMB || !this.item.thumbnail)) {
         throw 'Debe ingresar una foto para el plato si quiere recomendar el mismo!';
       }
       this.selectedCat = controls.category.value;
@@ -309,6 +310,7 @@ export class ItemDetailPage {
           throw `La cantidad de opciones agregadas y activas debe ser igual o mayor a la cantidad minima de opciones permitidas`
         }
         opt.options.forEach((op, j, array) => {
+          let zeroPrice = opt.optionalSelect;
           if (!op.name && !op.price) {
             throw `Debe ingresar un nombre y un precio para la opcion`
           }
@@ -318,6 +320,9 @@ export class ItemDetailPage {
           } else {
             op.price = 0;
           }
+          if(op.price == 0) zeroPrice = true;
+
+          if(!zeroPrice)  throw `Por ser de eleccion obligaotoria, al menos una opción de ${opt.title} debe tener valor cero`;
           if (this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT && (!op.softId || op.softId == "")) {
             throw `Debe ingresar un id de softRestaurant para la opción ${op.name}`;
           }
@@ -334,6 +339,58 @@ export class ItemDetailPage {
       }.bind(this));
     }
   }
+
+  setVariationByFalvor() {
+    this.item.options.forEach((opt, i, array) => {
+      if (opt.flavor) {
+        switch (Number(opt.flavor)) {
+          case 1:
+            opt.optionalSelect = false;
+            opt.selectMultiple = false;
+            opt.fixedQty = 1;
+            break;
+          case 2:
+              opt.optionalSelect = false;
+              opt.selectMultiple = false;
+              if(!opt.fixedQty) throw 'ingrese una cantidad fija'
+              try{
+                opt.fixedQty = Math.abs(Number(opt.fixedQty));
+              }catch(err){
+                throw 'la cantidad fija debe ser un numero'
+              }
+            break;
+          case 3:
+              opt.optionalSelect = false;
+              opt.selectMultiple = true;
+              if(!opt.selectMinQty) throw 'ingrese una cantidad fija'
+              try{
+                opt.selectMinQty = Math.abs(Number(opt.selectMinQty));
+              }catch(err){
+                throw 'El mínimo debe ser un numero'
+              }
+            break;
+          case 4:
+              opt.optionalSelect = true;
+              opt.selectMultiple = false;
+            break;
+          case 5:
+              opt.optionalSelect = true;
+              opt.selectMultiple = false;
+              try{
+                if(opt.selectMaxQty) opt.selectMaxQty = Math.abs(Number(opt.selectMinQty));
+              }catch(err){
+                throw 'El máximo debe ser un numero'
+              }
+            break;
+        }
+      } else {
+        throw 'Debe elegir una opción'
+      }
+    });
+  }
+  
+
+
 
   disableOptionals() {
     for (let opt of this.item.options) {
@@ -414,9 +471,9 @@ export class ItemDetailPage {
         });
       });
     }
-    else if(this.user.isSuperUser || !this.optionsAreSame()){
+    else if (this.user.isSuperUser || !this.optionsAreSame()) {
       this.evaluateCategoryAndUpdateAccordingly();
-    }else{
+    } else {
       this.loading.dismiss();
       this.nav.pop();
     }
