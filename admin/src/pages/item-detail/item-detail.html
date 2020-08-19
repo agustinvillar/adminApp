@@ -12,7 +12,7 @@
     </button>
     <ion-buttons end>
       <button ion-button (click)="submit()">
-        <ion-icon name="md-checkmark"></ion-icon>
+        <ion-icon name="md-checkmark"></ion-icon>GUARDAR
       </button>
     </ion-buttons>
     <ion-title>{{ isEditing ? 'Detalle de plato' : 'Agregar plato'}}</ion-title>
@@ -70,6 +70,9 @@
             </ion-item>
             <ion-item>
               <ion-input type="text" formControlName="price" [(ngModel)]="item.price" placeholder="Precio"></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-input type="text" formControlName="priceTA" [(ngModel)]="priceTA" placeholder="Precio take away (opcional)"></ion-input>
             </ion-item>
             <ion-item *ngIf="store.softIntegrated && store.softName && store.softName != none && store.softId">
               <ion-input type="text" formControlName="softId" [(ngModel)]="item.softId"
@@ -139,7 +142,7 @@
                         placeholder="Nombre"></ion-input>
                     </ion-item>
                   </ion-col>
-                  <ion-col col-5>
+                  <ion-col col-5> 
                     <ion-item *ngIf="option.optionalSelect">
                       <ion-input [disabled]="!opt.active" type="number" [(ngModel)]="opt.price" placeholder="Precio">
                       </ion-input>
@@ -161,6 +164,12 @@
                       <ion-input type="text" [(ngModel)]="opt.softId" placeholder="softId"></ion-input>
                     </ion-item>
                   </ion-col>
+                </ion-row>
+                <ion-row>
+                  <ion-item>
+                    <ion-textarea spellcheck=“true” maxlength="150" type="text"
+                      [(ngModel)]="opt.description" placeholder="Descripción de la opción"></ion-textarea>
+                  </ion-item>
                 </ion-row>
               </ion-grid>
             </ion-item>

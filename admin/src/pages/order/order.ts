@@ -702,13 +702,14 @@ export class OrderPage {
   }
 
   showMessages() {
+    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
+      let messages: any = m
+      messages.forEach(mess=>{
+        this.commonCodeProvider.updateMessageRead(mess);
+      });
+    });
     this.messageBadge = 0;
-    this.commonProvider.getNewMessages(this.store.id).subscribe(m => {
-      m.forEach(mess => {
-        this.commonProvider.updateMessageRead(mess);
-      })
-    })
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, { storeId: this.store.id })
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
     modalMessages.present();
   }
 

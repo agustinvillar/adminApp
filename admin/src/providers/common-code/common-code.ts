@@ -326,6 +326,24 @@ export class CommonCodeProvider {
     })
   }
 
+  getUnreadMessagesForStore(storeId){
+    let mes;
+    let messages = [];
+    const db = firebase.firestore();
+    const collection  = db.collection('MenooMessages');
+    let query = collection.where('storeId', '==', storeId).where('read', '==', false)
+    return new Promise((resolve, reject)=>{
+      query.get().then(snapshot=>{
+        snapshot.forEach(doc=>{
+          mes = doc.data();
+          mes.id = doc.id;
+          messages.push(mes);
+        });
+        resolve(messages);
+      });
+    });
+  }
+
   updateMessageRead(message){
     return this.afs.doc<MenooMessages>('MenooMessages/' + message.id).update({
       read: true

@@ -25,6 +25,7 @@
         <ion-label>{{ mes.sendTime }}</ion-label>
         <ion-label class="mesTitle"> Título: {{ mes.title }}</ion-label>
         <ion-label class="mess">{{ mes.message }}</ion-label>
+        <ion-label *ngIf="mes.rejectMotive">Motivo: {{ mes.rejectMotive }}</ion-label>
       </div>
     </ion-card>
   </ion-list>
