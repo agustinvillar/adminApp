@@ -448,14 +448,15 @@ export class TableMovementsProvider {
             to.closed = true;
             to.closedAt = closedAt;
           }
-          this.calculateTotalToPayFamily(tf, book);
+          this.calculateTotalToPayFamily(tableFamily, book);
+          tf = tableFamily;
           return t.update(tFReference.ref, {
             pending: true,
             closedAt: closedAt,
             closed: true,
-            tableOpenings: tf.tableOpenings,
-            totalToPay: tf.totalToPay,
-            totalToPayWithPropina: tf.totalToPayWithPropina,
+            tableOpenings: tableFamily.tableOpenings,
+            totalToPay: tableFamily.totalToPay,
+            totalToPayWithPropina: tableFamily.totalToPayWithPropina,
           });
         });
     });
@@ -464,7 +465,7 @@ export class TableMovementsProvider {
 
   addPendingTable(tf: TableOpeningFamily) {
     return firebase.firestore().doc('pendingTables/' + this.storeId).collection('pending').add({
-      family: this.getFamilyById(tf.id),
+      family: tf,
       pending: true
     })
   }
