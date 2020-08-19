@@ -83,6 +83,14 @@
         <mat-cell *matCellDef="let element">$ {{element.AmountToBill}}</mat-cell>
       </ng-container>
 
+      <ng-container matColumnDef="Balance">
+        <mat-header-cell *matHeaderCellDef>Balance</mat-header-cell>
+        <mat-cell *matCellDef="let element">
+          <span *ngIf="element.Balance >= 0" style="color: green;">$ {{element.Balance}}</span>
+          <span *ngIf="element.Balance < 0" style="color: red;">$ {{element.Balance}}</span>
+        </mat-cell>
+      </ng-container>
+
       <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
       <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
 

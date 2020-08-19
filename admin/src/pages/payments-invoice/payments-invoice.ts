@@ -18,10 +18,14 @@ export class PaymentsInvoicePage {
   pinMenu: boolean;
   messageBadge: number = 0;
   store: Store;
-  displayedColumns: string[] = ['DateCreated', 'TotalAmount', 'Tip', 'Surcharge', 'Tipo', 'CardBrand', 'FeePercent', 'FeeAmount', 'AmountToBill'];
+  displayedColumns: string[] = ['DateCreated', 'TotalAmount', 'Tip', 'Surcharge', 'Tipo', 
+  'CardBrand', 'FeePercent', 'FeeAmount', 'AmountToBill', 'Balance'];
   dataSource: MatTableDataSource<any>;
   accountStates: any[];
   payments: any[];
+  private readonly MERCADO_PAGO = 'Mercado Pago';
+  private readonly GEOPAY = 'Geopay';
+  private readonly MENOO_PROVIDER = 'Menoo';
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public menu: MenuController,
     private events: Events, private storeProvider: StoreProvider, private commonCodeProvider: CommonCodeProvider,
@@ -30,6 +34,14 @@ export class PaymentsInvoicePage {
     for (const p of payments) {
       p.FeeAmount += p.FeeAmountIva;
       p.FeeAmount = Number(p.FeeAmount).toFixed(2);
+      if(p.Method == this.GEOPAY ){
+          p.Balance = Number(0);
+        }else if(p.Method == this.MERCADO_PAGO){
+          p.Balance = Number(p.AmountToResto);
+        }else if(p.Method == this.MENOO_PROVIDER){
+          p.Balance = -Number(p.AmountToBill);
+      }
+
     }
     this.dataSource = new MatTableDataSource(payments);
     this.events.subscribe('badges', (allbadges) => {
