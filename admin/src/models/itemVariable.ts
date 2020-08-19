@@ -10,6 +10,7 @@ export class ItemVariable {
     selectMaxQty?:number;
     selectMinQty?:number;
     options?:Array<ItemVariableDetail>;
+    description?: string;
   
     constructor() {
     }

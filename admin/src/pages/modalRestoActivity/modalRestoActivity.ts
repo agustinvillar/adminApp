@@ -43,6 +43,7 @@ export class ModalRestoActivityPage extends ModalPage {
   debts: Array<MoroseDebt>
   pending: any;
   totalToPay: number;
+  surcharge : number;
   booking: Bookings;
 
   @ViewChild('mySelect') selectRef: Select;
@@ -56,6 +57,7 @@ export class ModalRestoActivityPage extends ModalPage {
     public bookingProvider: BookingProvider) {
     super(viewCtrl, events)
     this.loadingProvider.present("cargando...");
+    this.surcharge = this.settingsProvider.getSurcharge();
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
@@ -229,7 +231,8 @@ export class ModalRestoActivityPage extends ModalPage {
   }
 
   payWithCash(to: TableOpening) {
-    return this.paymentProvider.payWithCash(to.userEmail, to.totalToPayWithPropina, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.tipAmount)
+    const total = to.totalToPayWithPropina + this.surcharge;
+    return this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.propina)
       .then(paymentId => {
         this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true);
         this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);

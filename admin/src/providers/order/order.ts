@@ -16,6 +16,7 @@ import { CommonCodeProvider } from '../common-code/common-code';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Events } from 'ionic-angular';
 import { TWELVE_NUMBER } from '../constants';
+import swal from 'sweetalert2';
 const FOUR_HOURS = 4;
 
 /*
@@ -57,6 +58,17 @@ export class OrderProvider {
       this.subscribeToBookingsOrders();
 
       this.processOrders();
+      this.getTakeAwayForStore().subscribe(ta =>{
+        if(!ta[0].alertShowed){
+          swal({
+            toast: true,
+            type: 'info',
+            title: 'Nuevo Take Away Recibido!',
+            position: 'top-end'
+          })
+          this.updateShowedAlert(ta[0]);
+        }
+      })
     });
   }
 
@@ -150,6 +162,16 @@ export class OrderProvider {
           return { id, ...data };
         });
       });
+  }
+
+  getTakeAwayForStore(){
+    return this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId).where('orderType', '==', Enums.orderType.TakeAway).orderBy('orderDate', 'desc')).snapshotChanges().map(actions =>{
+      return actions.map(a =>{
+        const data = a.payload.doc.data() as Order;
+        const id = a.payload.doc.id;
+        return { id, ...data }
+      });
+    });
   }
 
   getBookingdOrders() {
@@ -304,6 +326,12 @@ export class OrderProvider {
         }
       }
     });
+  }
+
+  updateShowedAlert(order){
+    return this.afs.doc<Order>('orders/' + order.id).update({
+      alertShowed: true
+    })
   }
 
   updateStatusCancel(order: Order, status: Enums.orderStatus, incremental, userId: string, cancelMotive: string, cancelSource: Enums.cancelSource) {
