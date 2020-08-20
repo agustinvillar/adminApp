@@ -91,6 +91,7 @@ export class SettingPage {
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
     this.storeProvider.getNeighbourhoods().subscribe(city => {
       this.cities = city;
       this.neighborhoods = this.getNeighbourhoods();
