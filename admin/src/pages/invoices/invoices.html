@@ -40,7 +40,7 @@
       <mat-header-cell *matHeaderCellDef mat-sort-header>Descripción</mat-header-cell>
       <mat-cell *matCellDef="let element">
         <span>{{element.Description}}</span>
-        <div *ngFor="let invoice of element.Invoices">
+        <div *ngFor="let invoice of element.Invoices" style="margin: 10px 2px">
           <a href="#" class="badge badge-light" (click)="this.seeDetail(invoice)"
             [title]="invoice.Serie+invoice.Numero">
             Detalle {{invoice.Serie}}-{{invoice.Numero}}

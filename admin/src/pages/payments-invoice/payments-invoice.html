@@ -28,66 +28,104 @@
 
 <ion-content padding>
 
-  <div *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length == 0">
-    <ion-title style="text-align: center;">
+  <div *ngIf="!areInfo">
+    <h1 style="text-align: center;color: grey;">
       <ion-icon name="close-circle"></ion-icon> No se encontraron pagos.
-    </ion-title>
+    </h1>
   </div>
 
-  <div *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length >0">
+  <div *ngIf="this.areInfo">
 
     <mat-table #table [dataSource]="dataSource" style="width: 100%;" matSort>
 
       <ng-container matColumnDef="DateCreated">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Fecha</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{element.DateCreated}} </mat-cell>
+        <mat-cell *matCellDef="let element">
+          <div [class]="isFooter(element) ? 'bold' : ''">
+            {{element.DateCreated}}
+          </div>
+        </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="TotalAmount">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Monto Consumo</mat-header-cell>
-        <mat-cell *matCellDef="let element">$ {{element.TotalAmount}}</mat-cell>
+        <mat-cell *matCellDef="let element">
+          <div [class]="isFooter(element) ? 'bold' : ''">
+            $ {{element.TotalAmount}}
+          </div>
+        </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="Tip">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Propina</mat-header-cell>
-        <mat-cell *matCellDef="let element">$ {{element.Tip}}</mat-cell>
+        <mat-cell *matCellDef="let element">
+          <div [class]="isFooter(element) ? 'bold' : ''">
+            $ {{element.Tip}}
+          </div>
+        </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="Surcharge">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Recargo</mat-header-cell>
-        <mat-cell *matCellDef="let element">$ {{element.Surcharge}}</mat-cell>
+        <mat-cell *matCellDef="let element">
+          <div [class]="isFooter(element) ? 'bold' : ''">
+            $ {{element.Surcharge}}
+          </div>
+        </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="Tipo">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Tipo</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{element.Method}} </mat-cell>
+        <mat-cell *matCellDef="let element">
+          <div *ngIf="!isFooter(element)">
+            {{element.Method}}
+          </div>
+        </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="CardBrand">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Tarjeta</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{element.CardBrand}} </mat-cell>
+        <mat-cell *matCellDef="let element">
+          <div *ngIf="!isFooter(element)">
+            {{element.CardBrand}}
+          </div>
+        </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="FeePercent">
         <mat-header-cell *matHeaderCellDef>% Comisión</mat-header-cell>
-        <mat-cell *matCellDef="let element">{{element.FeePercent}} %</mat-cell>
+        <mat-cell *matCellDef="let element">
+          <div *ngIf="!isFooter(element)">
+            {{element.FeePercent}} %
+          </div>
+        </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="FeeAmount">
         <mat-header-cell *matHeaderCellDef>Comisión IVA Inc</mat-header-cell>
-        <mat-cell *matCellDef="let element">$ {{element.FeeAmount}}</mat-cell>
+        <mat-cell *matCellDef="let element">
+          <div [class]="isFooter(element) ? 'bold' : ''">
+            $ {{element.FeeAmount}}
+          </div>
+        </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="AmountToBill">
-        <mat-header-cell *matHeaderCellDef>Factura</mat-header-cell>
-        <mat-cell *matCellDef="let element">$ {{element.AmountToBill}}</mat-cell>
+        <mat-header-cell *matHeaderCellDef>Monto a Facturar</mat-header-cell>
+        <mat-cell *matCellDef="let element">
+          <div [class]="isFooter(element) ? 'bold' : ''">
+            $ {{element.AmountToBill}}
+          </div>
+        </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="Balance">
-        <mat-header-cell *matHeaderCellDef>Balance</mat-header-cell>
+        <mat-header-cell *matHeaderCellDef>Saldo</mat-header-cell>
         <mat-cell *matCellDef="let element">
-          <span *ngIf="element.Balance >= 0" style="color: green;">$ {{element.Balance}}</span>
-          <span *ngIf="element.Balance < 0" style="color: red;">$ {{element.Balance}}</span>
+          <div [class]="isFooter(element) ? 'bold' : ''">
+            <span *ngIf="element.Balance >= 0" style="color: green;">$ {{element.Balance}}</span>
+            <span *ngIf="element.Balance < 0" style="color: red;">$ {{element.Balance}}</span>
+          </div>
         </mat-cell>
       </ng-container>
 
@@ -95,11 +133,5 @@
       <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
 
     </mat-table>
-
-    <mat-paginator #paginator [pageSize]="10" [pageSizeOptions]="[10, 20, 50]" showFirstLastButtons></mat-paginator>
-
   </div>
-
-
-
 </ion-content>
