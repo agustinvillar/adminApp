@@ -75,7 +75,7 @@ export class SettingPage {
     public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
-    private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
+    public menu: MenuController, public logProvider: LogProvider,
     public modalCtrl: ModalController, public settingsProvider: SettingProvider) {
 
     this.settingProvider.getServicesProvided().subscribe(ser => {
@@ -193,8 +193,9 @@ export class SettingPage {
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
-      IMMAuthorizationDate: new FormControl(this.restaurant.IMMAuthorization)
+      IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD"))
     });
+    this.settingsForm.controls.IMMAuthorizationDate.setValue(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD"));
     this.toggleCutlery();
     this.initializeYears();
   }
