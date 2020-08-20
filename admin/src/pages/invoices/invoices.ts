@@ -21,7 +21,7 @@ export class InvoicesPage {
   pinMenu: boolean;
   messageBadge: number = 0;
   store: Store;
-  displayedColumns: string[] = ['Date', 'Descr', 'Debe', 'Haber', 'Balance'];
+  displayedColumns: string[] = ['Date', 'Descr','Facturas', 'Debe', 'Haber', 'Balance'];
   dataSource: MatTableDataSource<any>;
   accountStates: any[];
   payments: any[];

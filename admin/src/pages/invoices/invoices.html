@@ -38,8 +38,12 @@
 
     <ng-container matColumnDef="Descr">
       <mat-header-cell *matHeaderCellDef mat-sort-header>Descripción</mat-header-cell>
+      <mat-cell *matCellDef="let element"> {{element.Description}} </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="Facturas">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Facturas</mat-header-cell>
       <mat-cell *matCellDef="let element">
-        <span>{{element.Description}}</span>
         <div *ngFor="let invoice of element.Invoices" style="margin: 10px 2px">
           <a href="#" class="badge badge-light" (click)="this.seeDetail(invoice)"
             [title]="invoice.Serie+invoice.Numero">
@@ -55,14 +59,6 @@
       </mat-cell>
     </ng-container>
 
-    <ng-container matColumnDef="Facturas">
-      <mat-header-cell *matHeaderCellDef mat-sort-header>Facturas</mat-header-cell>
-      <mat-cell *matCellDef="let element">
-        <button ion-button (click)="this.seeDetail(element)"
-          *ngIf="element.Invoices && element.Invoices.length >0">Detalle</button>
-      </mat-cell>
-    </ng-container>
-
     <ng-container matColumnDef="Debe">
       <mat-header-cell *matHeaderCellDef mat-sort-header>Debe</mat-header-cell>
       <mat-cell *matCellDef="let element">{{element.Debe}}</mat-cell>
@@ -74,7 +70,7 @@
     </ng-container>
 
     <ng-container matColumnDef="Balance">
-      <mat-header-cell *matHeaderCellDef mat-sort-header>Monto</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Saldo</mat-header-cell>
       <mat-cell *matCellDef="let element">
         <span *ngIf="element.BalanceOk" style="color: green;"> {{element.Balance}} </span>
         <span *ngIf="!element.BalanceOk" style="color: red;"> {{element.Balance}} </span>
