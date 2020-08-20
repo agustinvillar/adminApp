@@ -24,7 +24,7 @@ import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import * as Enums from '../../app/enums';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { ITEM_EDITING_SUCCESS_MSG, INVALID_NAME, INVALID_DESCRIPTION, INVALID_PRICE, INVALID_TA_PRICE, PICK_CATEGORY, INVALID_FORM, RECOMMENDED_DISH_NEED_PHOTO, PRICE_CANT_BE_ZERO, OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH, OPTIONS_MUST_HAVE_TITLE, OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY, OPTIONS_MIN_ACTIVE_QTY, OPTIONS_MAX_ACTIVE_QTY, OPTIONS_NAME_AND_PRICE, OPTIONS_AT_LEAST_ONE, OPTIONS_AT_LEAST_ONE_ACTIVE, OPTIONS_FIXED_QTY, OPTIONS_FIXED_QTY_IS_NOT_NUMBER, OPTIONS_MIN_QTY_IS_NOT_NUMBER, OPTIONS_MAX_QTY_IS_NOT_NUMBER, OPTIONS_NEED_MIN, OPTIONS_NEED_OPTION_CONFIGURATION } from '../../providers/errors';
+import { ITEM_EDITING_SUCCESS_MSG, INVALID_NAME, INVALID_DESCRIPTION, INVALID_PRICE, INVALID_TA_PRICE, PICK_CATEGORY, INVALID_FORM, RECOMMENDED_DISH_NEED_PHOTO, PRICE_CANT_BE_ZERO, OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH, OPTIONS_MUST_HAVE_TITLE, OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY, OPTIONS_MIN_ACTIVE_QTY, OPTIONS_MAX_ACTIVE_QTY, OPTIONS_NAME_AND_PRICE, OPTIONS_AT_LEAST_ONE, OPTIONS_AT_LEAST_ONE_ACTIVE, OPTIONS_FIXED_QTY, OPTIONS_FIXED_QTY_IS_NOT_NUMBER, OPTIONS_MIN_QTY_IS_NOT_NUMBER, OPTIONS_MAX_QTY_IS_NOT_NUMBER, OPTIONS_NEED_MIN, OPTIONS_NEED_OPTION_CONFIGURATION, OPTIONS_FIXED_ACTIVE_QTY } from '../../providers/errors';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 @Component({
@@ -310,10 +310,13 @@ export class ItemDetailPage {
         if (opt.selectMultiple && opt.selectMinQty  && opt.selectMaxQty  && Number(opt.selectMaxQty) <= Number(opt.selectMinQty)) {
           throw OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY;
         }
-        if (opt.selectMultiple && opt.selectMinQty && activeOptions.length < opt.selectMinQty && opt.active) {
+        if (opt.selectMultiple && !opt.allowsRepetition && opt.selectMinQty && activeOptions.length < opt.selectMinQty && opt.active) {
           throw OPTIONS_MIN_ACTIVE_QTY;
         }
-        if (opt.selectMultiple && opt.selectMaxQty && activeOptions.length < opt.selectMaxQty && opt.active) {
+        if (opt.selectMultiple && !opt.allowsRepetition && opt.fixedQty && activeOptions.length < opt.fixedQty && opt.active) {
+          throw OPTIONS_FIXED_ACTIVE_QTY;
+        }
+        if (opt.selectMultiple && !opt.allowsRepetition && opt.selectMaxQty && activeOptions.length < opt.selectMaxQty && opt.active) {
           throw OPTIONS_MAX_ACTIVE_QTY;
         }
         let zeroPrice = opt.optionalSelect;
@@ -384,8 +387,9 @@ export class ItemDetailPage {
             case 5:
                 opt.optionalSelect = true;
                 opt.selectMultiple = true;
+                if(opt.selectMinQty) opt.selectMinQty = null;
                 try{
-                  if(opt.selectMaxQty) opt.selectMaxQty = Math.abs(Number(opt.selectMinQty));
+                  if(opt.selectMaxQty) opt.selectMaxQty = Math.abs(Number(opt.selectMaxQty));
                 }catch(err){
                   throw OPTIONS_MAX_QTY_IS_NOT_NUMBER;
                 }

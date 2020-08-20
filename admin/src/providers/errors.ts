@@ -15,6 +15,7 @@ export const OPTIONS_MUST_HAVE_TITLE = `Debe ingresar un título para la opción
 export const OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY = `La cantidad mínima no puede ser mayor o igual a la cantidad máxima`;
 export const OPTIONS_MIN_ACTIVE_QTY = `La cantidad de opciones agregadas y activas debe ser igual o mayor a la cantidad minima de opciones permitidas`;
 export const OPTIONS_MAX_ACTIVE_QTY = `La cantidad de opciones agregadas y activas debe ser igual o mayor a la cantidad máxima de opciones permitidas`;
+export const OPTIONS_FIXED_ACTIVE_QTY = `La cantidad de opciones agregadas y activas debe ser igual o mayor a la cantidad fija de opciones permitidas`;
 export const OPTIONS_NAME_AND_PRICE = `Debe ingresar un nombre y un precio para la opcion`
 export const OPTIONS_AT_LEAST_ONE = `Debe tener al menos una opción`;
 export const OPTIONS_AT_LEAST_ONE_ACTIVE = `Al activar una opcion, se debe activar al menos una seleccion para continuar`;

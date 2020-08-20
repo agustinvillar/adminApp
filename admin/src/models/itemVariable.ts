@@ -13,6 +13,7 @@ export class ItemVariable {
     description?: string;
     flavor?:any;
     fixedQty?:number;
+    allowsRepetition?:boolean;
   
     constructor() {
     }
