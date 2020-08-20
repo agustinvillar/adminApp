@@ -380,6 +380,7 @@ export class RestoActivityPage {
         this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
         this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
           let customer: any = cus;
+          to.storeLogoImage = this.store.logoImage;
           this.paymentProvider.add(customer, to, "", null, Number(paymentId));
         });
       }).catch(e => {

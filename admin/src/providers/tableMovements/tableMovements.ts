@@ -300,13 +300,14 @@ export class TableMovementsProvider {
             family.closed = closed;
           }
           for (let to of family.tableOpenings) {
-            if(to.id == tOpening.id){
+            if (to.id == tOpening.id) {
               to.closed = true;
               to.closedAt = closedAt;
               to.confirmationCash = false;
               to.cashPaymentConfirmed = true;
               to.payMethod = Enums.PaymentMethod.EFECTIVO;
               to.paymentId = paymentId;
+              to.payingForAll = tOpening.payingForAll;
             }
             if (tOpening.payingForAll && !to.closed) {
               to.closed = true;
@@ -329,13 +330,18 @@ export class TableMovementsProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let family = doc.data();
-          family.tableOpenings = family.tableOpenings.filter(to => {
-            return to.id != tableOpening.id;
+          let toToModify;
+          let addPaidByOther;
+          family.tableOpenings.forEach(to => {
+            if (to.id == tableOpening.id) {
+              to.confirmationCash = false;
+              to.cashPaymentConfirmed = false;
+              toToModify = to;
+            } else if (to.payingForAll) {
+              addPaidByOther = true;
+            }
           });
-          tableOpening.confirmationCash = false;
-          tableOpening.cashPaymentConfirmed = false;
-          family.tableOpenings.push(tableOpening);
-
+          if (addPaidByOther) toToModify.paidByOther = true;
           return t.update(documentReference.ref, {
             tableOpenings: family.tableOpenings,
           })

@@ -37,13 +37,14 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   canSendToPending: boolean;
   surcharge: number;
   surchargeEnabled: boolean;
-  ordersToPayAll:Array<Order>;
+  ordersToPayAll: Array<Order>;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public viewCtrl: ViewController, public tableMovementProvider: TableMovementsProvider, public paymentProvider: PaymentProvider,
     public orderProvider: OrderProvider, public generalProvider: GeneralProvider, public loadingCtrl: LoadingController,
     public events: Events, public customerNotificationProvider: CustomerNotificationProvider, public settingsProvider: SettingProvider,
-    public bookingProvider: BookingProvider, public commonCodeProvider:CommonCodeProvider) {
+    public bookingProvider: BookingProvider, public commonCodeProvider: CommonCodeProvider,
+    public storeProvider: StoreProvider) {
     super(viewCtrl, events)
     this.surcharge = this.settingsProvider.getSurcharge();
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
@@ -55,7 +56,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
         return to.userId == this.confirmationCash.userId && !to.closed;
       });
       this.canSendToPending = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
-      if(this.tableOpening.payingForAll){
+      if (this.tableOpening.payingForAll) {
         this.ordersToPayAll = [];
         this.tableFamily.tableOpenings.forEach(to => {
           if (!to.closed && to.orders) {
@@ -95,7 +96,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       this.loading.present();
       const total = this.tableOpening.totalToPayWithPropina + this.surcharge;
       this.paymentProvider.payWithCash(this.tableOpening.userEmail, total, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING, this.tableOpening.id, this.tableOpening.propina).then(paymentId => {
-      let closed = this.tableOpening.payingForAll || this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
+        let closed = this.tableOpening.payingForAll || this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
         if (closed) {
           this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
             this.executeCloseTableTransaction(closed, paymentId);
@@ -146,7 +147,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       if (this.tableFamily && this.tableFamily.tableOpenings) {
         this.tableMovementProvider.addPendingTable(this.tableFamily).then(res => {
           let book;
-          if (this.tableFamily.bookingId)  book = this.bookingProvider.getBookingByIdMemory(this.tableFamily.bookingId);
+          if (this.tableFamily.bookingId) book = this.bookingProvider.getBookingByIdMemory(this.tableFamily.bookingId);
           this.tableMovementProvider.flagTableAsPending(this.tableFamily, book).then(res => {
             this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
               this.tableMovementProvider.batchSendOrdersToServedFam(this.tableFamily)
@@ -166,9 +167,10 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   executeCloseTableTransaction(closed, paymentId) {
     this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, paymentId, closed).then(res => {
       try {
-        this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id, this.tableOpening.payingForAll?this.ordersToPayAll:this.tableOpening.orders).then(() => {
+        this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id, this.tableOpening.payingForAll ? this.ordersToPayAll : this.tableOpening.orders).then(() => {
           this.userProvider.getCustomer(this.tableOpening.userId).take(1).subscribe(cus => {
             let customer: any = cus;
+            this.tableOpening.storeLogoImage = this.storeProvider.getCurrent().logoImage;
             this.paymentProvider.add(customer, this.tableOpening, "", null, Number(paymentId), this.ordersToPayAll);
             this.loading.dismiss();
             this.viewCtrl.dismiss({ confirmationId: this.confirmationCash.id });
