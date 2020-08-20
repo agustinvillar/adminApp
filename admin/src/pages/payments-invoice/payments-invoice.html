@@ -76,20 +76,12 @@
 
       <ng-container matColumnDef="Tipo">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Tipo</mat-header-cell>
-        <mat-cell *matCellDef="let element">
-          <div *ngIf="!isFooter(element)">
-            {{element.Method}}
-          </div>
-        </mat-cell>
+        <mat-cell *matCellDef="let element"> {{element.Method}} </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="CardBrand">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Tarjeta</mat-header-cell>
-        <mat-cell *matCellDef="let element">
-          <div *ngIf="!isFooter(element)">
-            {{element.CardBrand}}
-          </div>
-        </mat-cell>
+        <mat-cell *matCellDef="let element"> {{element.CardBrand}} </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="FeePercent">
@@ -98,6 +90,7 @@
           <div *ngIf="!isFooter(element)">
             {{element.FeePercent}} %
           </div>
+          <div *ngIf="isFooter(element)"> - </div>
         </mat-cell>
       </ng-container>
 
