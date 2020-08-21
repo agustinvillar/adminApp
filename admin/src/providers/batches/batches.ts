@@ -17,4 +17,22 @@ export class BatchesProvider {
 
   }
 
+  promotionBatch(){
+    console.log('--------- START BATCH UPDATE ITEM PROMOTIONS ------------');
+
+    console.log('--------- START PROMOTION UPDATE -----------');
+
+    firebase.firestore().collection('items').get().then(resp =>{
+      let batch = firebase.firestore().batch();
+
+      resp.docs.forEach(itemsDocRef =>{
+        batch.update(itemsDocRef.ref, {'promotions': null});
+      });
+      batch.commit().catch(err => console.error(err))
+    });
+    console.log('--------- END PROMOTION UPDATE ------------')
+
+    console.log('--------- END BATCH UPDATE ITEM PROMOTIONS ------------')
+  }
+
 }
