@@ -38,11 +38,8 @@ export class PaymentsInvoicePage {
     private events: Events, private storeProvider: StoreProvider, private commonCodeProvider: CommonCodeProvider,
     private modalCtrl: ModalController, private paymentProvider: PaymentProvider, private loader: LoadingProvider) {
     const payments = this.commonCodeProvider.cloneObject(this.navParams.get('payments')) as any[];
-    this.areInfo = payments != undefined && (payments as any[]).length > 0;
+    this.areInfo = payments && (payments as any[]).length > 0;
     for (const p of payments) {
-
-
-
       p.FeeAmount += p.FeeAmountIva;
       p.FeeAmount = Number(p.FeeAmount).toFixed(2);
       if (p.Method == this.GEOPAY) {

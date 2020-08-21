@@ -21,11 +21,12 @@ export class InvoicesPage {
   pinMenu: boolean;
   messageBadge: number = 0;
   store: Store;
-  displayedColumns: string[] = ['Date', 'Descr','Facturas', 'Debe', 'Haber', 'Balance'];
+  displayedColumns: string[] = ['Date', 'Descr', 'Facturas', 'Debe', 'Haber', 'Balance'];
   dataSource: MatTableDataSource<any>;
   accountStates: any[];
   payments: any[];
   page: number;
+  areInfo: boolean;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public menu: MenuController,
     private events: Events, private storeProvider: StoreProvider, private commonCodeProvider: CommonCodeProvider,
@@ -41,6 +42,7 @@ export class InvoicesPage {
         this.loader.present('Cargando...');
         this.paymentProvider.getAccountStates(this.store.id).then(res => {
           this.accountStates = this.formatData(res.AccountStates);
+          this.areInfo = this.accountStates && this.accountStates.length > 0
           this.payments = res.Payments;
           this.sortAccountStates();
           this.dataSource = new MatTableDataSource(this.accountStates);
