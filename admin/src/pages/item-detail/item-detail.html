@@ -69,11 +69,12 @@
                 [(ngModel)]="item.description" placeholder="Descripción"></ion-textarea>
             </ion-item>
             <ion-item>
-              <ion-input type="text" formControlName="price" [(ngModel)]="item.price" placeholder="Precio"></ion-input>
+              <ion-input type="number" formControlName="price" [(ngModel)]="item.price" placeholder="Precio"
+                oninput="this.value = Math.abs(this.value)"></ion-input>
             </ion-item>
             <ion-item>
-              <ion-input type="text" formControlName="priceTA" [(ngModel)]="priceTA"
-                placeholder="Precio take away (opcional)"></ion-input>
+              <ion-input type="number" formControlName="priceTA" [(ngModel)]="priceTA"
+                oninput="this.value = Math.abs(this.value)" placeholder="Precio take away (opcional)"></ion-input>
             </ion-item>
             <ion-item *ngIf="store.softIntegrated && store.softName && store.softName != none && store.softId">
               <ion-input type="text" formControlName="softId" [(ngModel)]="item.softId"
@@ -121,7 +122,7 @@
                   </ion-item>
                 </ion-col>
                 <ion-col>
-                  <ion-label *ngIf="option.allowsRepetition" color="primary">elegir misma opción mas de una vez 
+                  <ion-label *ngIf="option.allowsRepetition" color="primary">elegir misma opción mas de una vez
                   </ion-label>
                   <ion-label *ngIf="!option.allowsRepetition" color="medium">elegir misma opción solo una vez
                   </ion-label>
@@ -183,17 +184,18 @@
             <ion-grid>
               <ion-item *ngIf="option.flavor==3">
                 <ion-label stacked>Cantidad mínima</ion-label>
-                <ion-input type="number" [(ngModel)]="option.selectMinQty"
+                <ion-input type="number" [(ngModel)]="option.selectMinQty" oninput="this.value = Math.abs(this.value)"
                   placeholder="Cantidad mínima de ítems seleccionables"></ion-input>
               </ion-item>
               <ion-item *ngIf="option.flavor==3 || option.flavor==5">
                 <ion-label stacked>Cantidad máxima</ion-label>
-                <ion-input type="number" [(ngModel)]="option.selectMaxQty"
+                <ion-input type="number" [(ngModel)]="option.selectMaxQty" oninput="this.value = Math.abs(this.value)"
                   placeholder="Cantidad máxima de ítems seleccionables"></ion-input>
               </ion-item>
               <ion-item *ngIf="option.flavor==2">
                 <ion-label stacked>Cantidad fija</ion-label>
-                <ion-input type="number" [(ngModel)]="option.fixedQty" placeholder="Cantidad fija para seleccionar">
+                <ion-input type="number" [(ngModel)]="option.fixedQty" placeholder="Cantidad fija para seleccionar"
+                  oninput="this.value = Math.abs(this.value)">
                 </ion-input>
               </ion-item>
               <br>
@@ -209,7 +211,8 @@
                   </ion-col>
                   <ion-col col-5>
                     <ion-item>
-                      <ion-input [disabled]="!opt.active" type="number" [(ngModel)]="opt.price" placeholder="Precio">
+                      <ion-input [disabled]="!opt.active" type="number" [(ngModel)]="opt.price" placeholder="Precio"
+                        oninput="this.value = Math.abs(this.value)">
                       </ion-input>
                       <ion-toggle [(ngModel)]="opt.active"></ion-toggle>
                     </ion-item>
