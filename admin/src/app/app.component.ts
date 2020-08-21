@@ -509,10 +509,14 @@ export class MyApp {
 
   updateBadge(x) {
     if (x) {
-      if (this.pages[this.findIndexOfPage(OrderPage)]) this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
-      if (this.pages[this.findIndexOfPage(RestoActivityPage)]) this.pages[this.findIndexOfPage(RestoActivityPage)].count = x.tableActivity;
-      if (this.pages[this.findIndexOfPage(BookingPage)]) this.pages[this.findIndexOfPage(BookingPage)].count = x.bookConf + x.bookCanc;
-      this.allBadges = x.orderTa + x.orderTo + x.orderBook;
+      let orderBadges = x.orderTa + x.orderTo + x.orderBook;
+      let tableActivityBadges = x.tableActivity;
+      let bookingsBadges = x.bookConf + x.bookCanc + x.bookAsist;
+
+      if (this.pages[this.findIndexOfPage(OrderPage)]) this.pages[this.findIndexOfPage(OrderPage)].count = orderBadges;
+      if (this.pages[this.findIndexOfPage(RestoActivityPage)]) this.pages[this.findIndexOfPage(RestoActivityPage)].count = tableActivityBadges;
+      if (this.pages[this.findIndexOfPage(BookingPage)]) this.pages[this.findIndexOfPage(BookingPage)].count = bookingsBadges;
+      this.allBadges = orderBadges + tableActivityBadges + bookingsBadges;
       this.commonProvider.setAllBadges(this.allBadges);
     }
   }

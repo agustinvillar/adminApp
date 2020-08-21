@@ -60,15 +60,18 @@ export class HomePage {
 
   allBadges: any;
 
-  constructor(public reportProvider: ReportProvider, private modalCtrl: ModalController,
+  constructor(
+    public reportProvider: ReportProvider, private modalCtrl: ModalController,
     public events: Events, private nav: Nav, public userProvider: UserProvider,
     private generalProvider: GeneralProvider, private loadingCtrl: LoadingController, public menu: MenuController,
-    private commonCodeProvider: CommonCodeProvider, private storeProvider: StoreProvider) {
+    private commonCodeProvider: CommonCodeProvider, private storeProvider: StoreProvider
+  ) {
     this.getFinanceDataGraphics();
     this.init();
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

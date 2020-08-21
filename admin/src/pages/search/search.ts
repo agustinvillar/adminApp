@@ -44,16 +44,18 @@ export class SearchPage {
   store: Store;
   payments: Payment[];
 
-  constructor(public tableMovementsProvider: TableMovementsProvider,
-    public events: Events, public modalCtrl: ModalController, public menu: MenuController,
+  constructor(
+    public tableMovementsProvider: TableMovementsProvider, public events: Events, public modalCtrl: ModalController, public menu: MenuController,
     public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
-    public storeProvider: StoreProvider, private commonCodeProvider: CommonCodeProvider, private paymentProvider: PaymentProvider) {
+    public storeProvider: StoreProvider, private commonCodeProvider: CommonCodeProvider, private paymentProvider: PaymentProvider
+  ) {
     this.paymentProvider.getAll().then(payments => {
       this.payments = payments;
     });
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

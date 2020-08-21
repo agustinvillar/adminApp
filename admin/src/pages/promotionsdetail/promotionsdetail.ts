@@ -13,6 +13,7 @@ import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 
 @Component({
@@ -47,13 +48,15 @@ export class PromotionsdetailPage {
   pinMenu: boolean;
   allBadges: any;
 
-  constructor(public navParams: NavParams,
-    public nav: NavController, public formBuilder: FormBuilder, public storeProvider: StoreProvider,
+  constructor(
+    public navParams: NavParams, public nav: NavController, public formBuilder: FormBuilder, public storeProvider: StoreProvider,
     public modalCtrl: ModalController, public events: Events, public logProvider:LogProvider,
-    public userProvider: UserProvider, public generalProvider:GeneralProvider) {
-      this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
+    public userProvider: UserProvider, public generalProvider:GeneralProvider, public commonCodeProvider: CommonCodeProvider
+  ) {
+    this.events.subscribe('badges', (allbadges)=>{
+      this.allBadges = allbadges;
+    });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
