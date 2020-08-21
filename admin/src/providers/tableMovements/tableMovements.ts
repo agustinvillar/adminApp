@@ -122,7 +122,6 @@ export class TableMovementsProvider {
       });
     });
   }
-
   // GETS
 
   getFamilyInitiated() {
