@@ -10,6 +10,8 @@ import { Constants } from '../../models/constants';
 import { ServicesProvided } from '../../models/servicesProvided';
 import { MoodInPlace } from '../../models/moodInPlace';
 import { PublicInPlace } from '../../models/publicInPlace';
+import firebase from 'firebase';
+import { CommonCodeProvider } from '../common-code/common-code';
 
 /*
   Generated class for the SettingProvider provider.
@@ -28,7 +30,8 @@ export class SettingProvider {
   private bookingTimeLimitFromNow: number;
   private surcharge: number;
   private surchargeEnabled: boolean;
-  constructor(public afs: AngularFirestore, public events: Events) {
+  constructor(public afs: AngularFirestore, public events: Events,
+    public commonCodeProvider:CommonCodeProvider) {
     this.listenConstants();
   }
 
@@ -112,6 +115,38 @@ export class SettingProvider {
   }
   getPublicInPlace() {
     return this.afs.collection('settings').doc<PublicInPlace>('TargetAudience').valueChanges();
+  }
+
+  getAlphaNumericCodes() {
+    let data;
+    const db = firebase.firestore();
+    const doc = db.collection('settings').doc('alphaNumericCodes');
+    return new Promise((resolve, reject) => {
+      doc.get().then(docu => {
+        data = docu.data();
+        resolve(data.codes);
+      });
+    });
+  }
+
+  saveNewAlphaNumericCode(code) {
+    const documentReference = this.afs.doc('settings/' + 'alphaNumericCodes');
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      // returning the transaction function
+      return t.get(documentReference.ref)
+        .then(doc => {
+          const data = doc.data();
+          if (this.commonCodeProvider.checkIfCodeExists(code, data.codes)) {
+            data.codes.push(code);
+            return t.update(documentReference.ref, {
+              codes: data.codes
+            });
+          } else {
+            throw 'exists';
+          }
+        });
+    });
   }
 
 }

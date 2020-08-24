@@ -522,6 +522,19 @@ export class CommonCodeProvider {
     }
   }
 
+  randomString(length, chars) {
+    var result = '';
+    for (var i = length; i > 0; --i) result += chars[Math.floor(Math.random() * chars.length)];
+    return result;
+  }
+
+  checkIfCodeExists(code, codes) {
+    for (let co of codes) {
+      if (co.trim(" ") == code.trim(" ")) return false;
+    }
+    return true;
+  }
+  
   getMessagesByStore(storeId){
     let mes;
     let messages = [];

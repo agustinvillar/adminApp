@@ -330,7 +330,7 @@ export class MyApp {
 
   userLoginSubscribeNotificationsAndBadges() {
     this.events.subscribe('GotStore', store => {
-      this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway)
+      this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway || (store.isMarket && store.market))
       if (this.firstLoad)
         this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav });
       this.firstLoad = false;
