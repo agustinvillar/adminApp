@@ -86,6 +86,8 @@ export class RestoActivityPage {
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
+    
     this.toast = this.toastCtrl.create({
       message: '¡Cambios Guardados!',
       duration: 3000,

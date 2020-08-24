@@ -295,6 +295,9 @@ export class CommonCodeProvider {
     return this.checkIfDateIsValid(store, time);
   }
 
+  getAllBadges() {
+    return this.allBadges;
+  }
   setAllBadges(allbadges) {
     this.allBadges = allbadges;
     this.events.publish('badges', this.allBadges)

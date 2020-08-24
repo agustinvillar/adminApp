@@ -163,6 +163,16 @@
               </ion-label>
               <ion-toggle formControlName="isTakeAway"></ion-toggle>
             </ion-item>
+            <ion-item *ngIf="isSuper">
+              <ion-label stacked>Habilitación IMM 
+                <ion-icon (click)="informationBtn('Habilitación IMM', 'Esta opción indica hasta cuando el restaurante tiene habilitación de la IMM')" 
+                name="information-circle"></ion-icon>
+              </ion-label>
+              <ion-datetime type="numeric" formControlName="IMMAuthorizationDate" [placeholder]="restaurant && restaurant.IMMAuthorization && restaurant.IMMAuthorization!=''? restaurant.IMMAuthorization : 'YYYY/MM/DD'" displayFormat="YYYY/MM/DD" picker-format="YYYY/MM/DD" yearValues="{{this.customYearValues}}"
+                onselectstart="return false" onpaste="return false" onCopy="return false" onCut="return false"
+                onDrag="return false" onDrop="return false" autocomplete=off cancelText="cancelar" doneText="ingresar">
+              </ion-datetime>
+            </ion-item>
             <ion-item *ngIf="settingsForm.controls.isTakeAway.value">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Tiempo mínimo para preparar Take Away (hora actual + minutos)
                 <ion-icon (click)="informationBtn('Margen de Take Away', 'El margen de entrega de Take Away se refiere al tiempo mínimo necesario (en minutos) que el restaurante necesita para entregar un pedido, de forma que los clientes no puedan concretar una entrega antes de que haya pasado dicho tiempo.')" 

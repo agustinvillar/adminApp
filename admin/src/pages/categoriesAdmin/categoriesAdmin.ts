@@ -21,20 +21,27 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
   templateUrl: 'categoriesAdmin.html',
 })
 export class CategoriesAdminPage {
+  allBadges: any;
   pinMenu: boolean;
   customCategories: Array<CustomCategory>;
   catsSub: Subscription;
   store: Store;
   messageBadge: number = 0;
 
-  constructor(public userProvider:UserProvider, public menu: MenuController, public storeProvider: StoreProvider,
+  constructor(
+    public userProvider:UserProvider, public menu: MenuController, public storeProvider: StoreProvider,
     public customCategoryProvider: CustomCategoryProvider, public toastProvider: ToastProvider,
-    public nav: NavController, public actionSheetCtrl: ActionSheetController, public events: Events,public popoverCtrl: PopoverController,
-    private modalCtrl: ModalController, private commonCodeProvider: CommonCodeProvider) {
+    public nav: NavController, public actionSheetCtrl: ActionSheetController, public events: Events, 
+    public popoverCtrl: PopoverController, private modalCtrl: ModalController, private commonCodeProvider: CommonCodeProvider
+  ) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });  
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
     this.store = storeProvider.getCurrent();
     this.getNewMessages();
   }
