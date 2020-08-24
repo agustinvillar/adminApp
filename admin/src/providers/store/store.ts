@@ -319,7 +319,7 @@ export class StoreProvider {
 
   categoryExists(category: CategoryStore) {
     return this.currentStore.categoryStore.find(
-      e => e.categoryId === category.id
+      e => e.categoryId === category.id || e.categoryId === category.categoryId || e.id === category.categoryId || e.id === category.id
     );
   }
 
