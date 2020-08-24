@@ -59,19 +59,15 @@
               </div>
               <div padding-left *ngIf="order.items.length > 0">
                 <span class="text-sm" *ngFor="let option of order.items[0].options, let i = index">
-                  <span ion-text color="light-dark">{{ option.name }}</span>
+                  <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1">
+                    x{{option.qty}}
+                  </span>
                 </span>
               </div>
             </ion-item>
           </div>
         </div>
-        <div padding-left *ngIf="order.items.length > 0">
-          <span class="text-sm" *ngFor="let option of order.items[0].options, let i = index">
-            <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}}
-            </span>
-          </span>
-        </div>
-        </ion-item>
+
       </div>
       <div
         *ngIf="(tableOpening.culteryPrice && tableOpening.culteryPrice>0) || (tableOpening.cutleryPriceTotal && tableOpening.cutleryPriceTotal>0)">
