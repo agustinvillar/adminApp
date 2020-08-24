@@ -31,13 +31,15 @@ export class PendingTablesPage {
   loading: Loading;
   messageBadge: number = 0;
 
-  constructor(public navCtrl: NavController,
-    public storeProvider: StoreProvider, public tableMovementsProvider: TableMovementsProvider,
+  constructor(
+    public navCtrl: NavController, public storeProvider: StoreProvider, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController, public events: Events, public menu: MenuController, public loadingCtrl: LoadingController,
-    public userProvider: UserProvider, private commonCodeProvider: CommonCodeProvider) {
+    public userProvider: UserProvider, private commonCodeProvider: CommonCodeProvider
+  ) {
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

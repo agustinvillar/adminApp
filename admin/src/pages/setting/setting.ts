@@ -31,6 +31,7 @@ import { Market } from '../../models/market';
 import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
 import { CANT_CREATE_MARKET } from '../../providers/errors';
 import { ModalmessagesPage } from '../modalmessages/modalmessages';
+import moment from 'moment';
 declare var google: any;
 
 
@@ -71,13 +72,14 @@ export class SettingPage {
   intervalsArray: any;
   sundayArrayPosition: number = 6;
   markets: Array<Market>;
+  customYearValues: Array<number>;
 
   constructor(public nav: NavController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
     public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
-    private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
+    public menu: MenuController, public logProvider: LogProvider,
     public modalCtrl: ModalController, public settingsProvider: SettingProvider) {
 
     this.settingProvider.getServicesProvided().subscribe(ser => {
@@ -95,6 +97,7 @@ export class SettingPage {
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
     this.storeProvider.getNeighbourhoods().subscribe(city => {
       this.cities = city;
       this.neighborhoods = this.getNeighbourhoods();
@@ -165,6 +168,7 @@ export class SettingPage {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
       this.restaurant.stay = this.settingProvider.getConstantDefaultStay();
     }
+
     this.notificationChange = this.restaurant.allowNotifications;
     this.settingsForm = formBuilder.group({
       city: new FormControl(this.restaurant.city, Validators.compose([Validators.required, this.cityValidator()])),
@@ -200,9 +204,12 @@ export class SettingPage {
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
+      IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
     });
     if(this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
+    this.settingsForm.controls.IMMAuthorizationDate.setValue(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD"));
     this.toggleCutlery();
+    this.initializeYears();
   }
   ionViewWillEnter() {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
@@ -377,6 +384,10 @@ export class SettingPage {
         this.restaurant.market = this.markets.find(mark => {
           return controls.market.value.id == mark.id;
         })
+      if(controls.IMMAuthorizationDate && controls.IMMAuthorizationDate.value && controls.IMMAuthorizationDate.value != "") {
+        this.restaurant.IMMAuthorization = controls.IMMAuthorizationDate.value;
+      } else {
+        this.restaurant.IMMAuthorization = null;
       }
       this.restaurant.address = controls.address.value;
       this.restaurant.isCeliac = controls.isCeliac.value;
@@ -865,5 +876,12 @@ export class SettingPage {
     this.messageBadge = 0;
     let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
     modalMessages.present();
+  }
+
+  private initializeYears() {
+    this.customYearValues = new Array<number>();
+    for (let i = 0; i < 30; i++) {
+      this.customYearValues.push(moment().add(i, 'years').year());
+    }
   }
 }

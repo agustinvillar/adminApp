@@ -98,6 +98,7 @@ export class MyApp {
   private paramsBeforeConnectionLost;
   private pinUpMenuState: boolean;
   private homePage: any;
+  private reloadTimer: any;
   public pageActivity = {
     title: 'Actividad del Lugar',
     icon: ADMIN_PAGES.PAGE_ICON,
@@ -200,6 +201,7 @@ export class MyApp {
     public commonCodeProvider: CommonCodeProvider, public intervalsProvider: IntervalsProvider
   ) {
     platform.ready().then(() => {
+      this.getVisibilityChangeAndReload();
       this.intervalsProvider.init();
       this.generalProvider.getServerTime().then(res => {
         this.generalProvider.setServerTime(res);
@@ -338,6 +340,24 @@ export class MyApp {
       //set unread notifications on login
       this.updateBadge(this.notificationBadgesProvider.getNotificationBadges());
     })
+  }
+
+  getVisibilityChangeAndReload() {
+    document.addEventListener('visibilitychange', change => {
+      if (change) {
+        if (document.visibilityState === 'hidden') {
+          this.reloadTimer = setTimeout(x => {}, 1000);
+        }
+        if (document.visibilityState === 'visible') {
+          if (this.reloadTimer > 3000) {
+            location.reload();
+          }
+          else {
+            clearTimeout(this.reloadTimer);
+          }
+        }
+      }
+    });
   }
 
   checkInternetConection() {
@@ -489,10 +509,14 @@ export class MyApp {
 
   updateBadge(x) {
     if (x) {
-      if (this.pages[this.findIndexOfPage(OrderPage)]) this.pages[this.findIndexOfPage(OrderPage)].count = x.orderTa + x.orderTo + x.orderBook;
-      if (this.pages[this.findIndexOfPage(RestoActivityPage)]) this.pages[this.findIndexOfPage(RestoActivityPage)].count = x.tableActivity;
-      if (this.pages[this.findIndexOfPage(BookingPage)]) this.pages[this.findIndexOfPage(BookingPage)].count = x.bookConf + x.bookCanc;
-      this.allBadges = x.orderTa + x.orderTo + x.orderBook;
+      let orderBadges = x.orderTa + x.orderTo + x.orderBook;
+      let tableActivityBadges = x.tableActivity;
+      let bookingsBadges = x.bookConf + x.bookCanc + x.bookAsist;
+
+      if (this.pages[this.findIndexOfPage(OrderPage)]) this.pages[this.findIndexOfPage(OrderPage)].count = orderBadges;
+      if (this.pages[this.findIndexOfPage(RestoActivityPage)]) this.pages[this.findIndexOfPage(RestoActivityPage)].count = tableActivityBadges;
+      if (this.pages[this.findIndexOfPage(BookingPage)]) this.pages[this.findIndexOfPage(BookingPage)].count = bookingsBadges;
+      this.allBadges = orderBadges + tableActivityBadges + bookingsBadges;
       this.commonProvider.setAllBadges(this.allBadges);
     }
   }
