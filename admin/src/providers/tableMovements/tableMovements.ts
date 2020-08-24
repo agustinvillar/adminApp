@@ -202,6 +202,27 @@ export class TableMovementsProvider {
   }
 
 
+  updateFirebaseIdTableOpeningPayment(paymentId, tfId, toId) {
+    return firebase.firestore().runTransaction(t => {
+      const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tfId)
+      return t.get(tFReference.ref)
+        .then(doc => {
+          let tableFamily:any = doc.data();
+          for (let to of tableFamily.tableOpenings) {
+            if (to.id == toId) {
+              to.paymentId = paymentId;
+              to.payingForAll = false;
+              to.paidByOther = false;
+            }
+          }
+          this.calculateTotalToPayFamily(tableFamily, null);
+          return t.update(tFReference.ref, {
+            tableOpenings: tableFamily.tableOpenings
+          });
+        });
+    });
+  }
+
   //TRANSACTIONS 
 
   changeTableTransaction(date, store: Store, tableNumChange, tableNumOriginal, famId, incremental) {

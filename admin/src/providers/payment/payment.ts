@@ -156,23 +156,6 @@ export class PaymentProvider {
     })
   }
 
-  updateFirebaseIdTableOpeningPayment(paymentId, tfId, toId) {
-    return firebase.firestore().runTransaction(t => {
-      const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tfId)
-      return t.get(tFReference.ref)
-        .then(doc => {
-          let tableFamily = doc.data();
-          for (let to of tableFamily.tableOpenings) {
-            if (to.id == toId) {
-              to.paymentId = paymentId;
-            }
-          }
-          return t.update(tFReference.ref, {
-            tableOpenings: tableFamily.tableOpenings
-          });
-        });
-    });
-  }
 
   add(user: User, tableOpening: TableOpening, rut: string, debt: number, paymentId: number, paidAll?: Array<Order>) {
     this.generalProvider.getServerTime().then(time => {
@@ -184,7 +167,7 @@ export class PaymentProvider {
       }
       let topening = JSON.parse(JSON.stringify(tableOpening));
       this.getPaymentItemsFirebase(paymentId).then(res => {
-        
+
       }, err => {
         this.getPaymentInfo(paymentId).then(pay => {
           let payment: Payment = {
@@ -200,7 +183,7 @@ export class PaymentProvider {
             payMethod: pay.CardBrand,
             paymentType: pay.PaymentMethod,
             paymentId: paymentId,
-            surcharge: pay.Surcharge,
+            surcharge: pay.PaymentMethod == Enums.PaymentMethod.EFECTIVO ? 0 : pay.Surcharge,
             discounts: pay.Discounts.map(d => {
               return { amount: d.Amount, name: d.Name }
             })
