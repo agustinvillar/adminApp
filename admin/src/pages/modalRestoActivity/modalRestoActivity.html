@@ -71,7 +71,7 @@
           </ion-item>
         </div>
         <div
-          *ngIf="!tableOpening.paidByOther && tableOpening.culteryPrice || (tableOpening.cutleryPriceTotal && tableOpening.cutleryPriceTotal>0)">
+          *ngIf="!tableOpening.paidByOther && (tableOpening.culteryPrice || (tableOpening.cutleryPriceTotal && tableOpening.cutleryPriceTotal>0))">
           <ion-item>
             <h5 class="pull-left">Costo de cubierto <span
                 *ngIf="tableOpening && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount>1">x{{tableOpening.culteryPriceAmount}}</span>

@@ -208,7 +208,7 @@ export class OrderProvider {
   getFamilyOrders(family: TableOpeningFamily) {
     for (let to of family.tableOpenings) {
       to.orders = this.tableOrders.filter(o => {
-        return o.tableOpeningId == to.id;
+        return o.tableOpeningId == to.id && o.status != Enums.orderStatus.Cancelado;
       });
     }
   }
