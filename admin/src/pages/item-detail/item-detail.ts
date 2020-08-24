@@ -329,9 +329,9 @@ export class ItemDetailPage {
 
           if(Number(op.price) == 0) zeroPrice = true;
 
-          if(!zeroPrice)  throw `Por ser de eleccion obligaotoria, al menos una opción de ${opt.title} debe tener valor cero`;
+          if(!zeroPrice)  throw 'Por ser de elección obligatoria, al menos una opción de ${opt.title} debe tener valor cero.';
           if (this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT && (!op.softId || op.softId == "")) {
-            throw `Debe ingresar un id de softRestaurant para la opción ${op.name}`;
+            throw 'Debe ingresar un id de softRestaurant para la opción ${op.name}';
           }
         });
         if (opt.options.length == 0) {
