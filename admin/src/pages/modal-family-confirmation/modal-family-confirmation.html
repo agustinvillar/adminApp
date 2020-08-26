@@ -79,12 +79,6 @@
           <span *ngIf="!tableOpening.payingForAll" class="pull-right">${{ tableOpening.culteryPrice}} </span>
         </ion-item>
       </div>
-      <div *ngIf="this.surchargeEnabled">
-        <ion-item>
-          <h5 class="pull-left">Adicional por servicio</h5>
-          <span class="pull-right">${{ this.surcharge }}</span>
-        </ion-item>
-      </div>
       <div *ngIf="tableOpening.propina">
         <ion-item>
           <h5 class="pull-left"><strong>Servicio del local</strong></h5>
@@ -93,10 +87,9 @@
       </div>
       <ion-item>
         <h5 class="pull-left"><strong>TOTAL</strong></h5>
-        <span *ngIf="!tableOpening.propina"
-          class="pull-right"><strong>${{ tableOpening.totalToPay + this.surcharge }}</strong></span>
+        <span *ngIf="!tableOpening.propina" class="pull-right"><strong>${{ tableOpening.totalToPay}}</strong></span>
         <span *ngIf="tableOpening.propina"
-          class="pull-right"><strong>${{ tableOpening.totalToPayWithPropina + this.surcharge }}</strong></span>
+          class="pull-right"><strong>${{ tableOpening.totalToPayWithPropina }}</strong></span>
       </ion-item>
     </ion-list>
     <button ion-button block outline color="primary" (click)="confirmPayment()">Confirmar</button>

@@ -162,7 +162,7 @@ export class ModalRestoActivityPage extends ModalPage {
             for (let mor of this.debts) {
               this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
             }
-          })
+          });
         }
         this.dismiss();
       } else {

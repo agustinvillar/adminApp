@@ -83,7 +83,7 @@
         <div *ngIf="!tableOpening.paidByOther && tableOpening.surcharge > 0">
           <ion-item>
             <h5 class="pull-left">Adicional por servicio</h5>
-            <span class="pull-right">${{ tableOpening.surcharge}}</span>
+            <span class="pull-right">${{ tableOpening.surcharge }}</span>
           </ion-item>
         </div>
         <div *ngIf="!tableOpening.paidByOther && tableOpening.discountAmmount > 0">
@@ -98,7 +98,7 @@
             <span class="pull-right"><strong>${{ tableOpening.propina}}</strong></span>
           </ion-item>
         </div>
-        <div *ngIf="tableOpeningFamily.tableOpenings.length>1">
+        <div *ngIf="!tableOpening.paidByOther && !tableOpening.payingForAll && tableOpeningFamily.tableOpenings.length>1">
           <ion-item *ngIf="tableOpening.propina && tableOpening.propina>0">
             <h5 class="pull-left"><strong>SUBTOTAL</strong></h5>
             <span class="pull-right"><strong>${{ tableOpening.totalToPayWithPropina}}</strong></span>
