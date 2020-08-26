@@ -274,11 +274,11 @@ export class CategoryDetailPage {
     for (let item of this.items) {
       if (this.categoryStore.promotions && this.categoryStore.promotions.activated) {
         item.priceWithDiscount = (item.price - ((Number(this.categoryStore.promotions.discount.replace('%', '')) * item.price) / 100));
-        item.priceWithDiscountTA = (item.price - ((Number(this.categoryStore.promotions.discount.replace('%', '')) * item.priceTA) / 100));
+        item.priceWithDiscountTA = (item.priceTA - ((Number(this.categoryStore.promotions.discount.replace('%', '')) * item.priceTA) / 100));
       }
       else {
         item.priceWithDiscount = item.price;
-        item.priceWithDiscountTA = item.price;
+        item.priceWithDiscountTA = item.priceTA;
       }
       this.itemProvider.updateWithoutTime(item.id, item);
     }
