@@ -307,7 +307,7 @@ export class ItemDetailPage {
         if (opt.selectMinQty) opt.selectMinQty = Math.abs(opt.selectMinQty);
         if (opt.selectMaxQty) opt.selectMaxQty = Math.abs(opt.selectMaxQty);
 
-        if (opt.selectMultiple && opt.selectMinQty  && opt.selectMaxQty  && Number(opt.selectMaxQty) <= Number(opt.selectMinQty)) {
+        if (opt.selectMultiple && opt.selectMinQty && opt.selectMaxQty && Number(opt.selectMaxQty) <= Number(opt.selectMinQty)) {
           throw OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY;
         }
         if (opt.selectMultiple && !opt.allowsRepetition && opt.selectMinQty && activeOptions.length < opt.selectMinQty && opt.active) {
@@ -325,11 +325,11 @@ export class ItemDetailPage {
             throw OPTIONS_NAME_AND_PRICE;
           }
           if (!this.validatePrice(Number(op.price)))
-          throw `Precio del extra ${op.name} no es correcto`;
+            throw `Precio del extra ${op.name} no es correcto`;
 
-          if(Number(op.price) == 0) zeroPrice = true;
+          if (Number(op.price) == 0) zeroPrice = true;
 
-          if(!zeroPrice)  throw 'Por ser de elección obligatoria, al menos una opción de ${opt.title} debe tener valor cero.';
+          if (!zeroPrice) throw 'Por ser de elección obligatoria, al menos una opción de ' + opt.title + ' debe tener valor cero.';
           if (this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT && (!op.softId || op.softId == "")) {
             throw 'Debe ingresar un id de softRestaurant para la opción ${op.name}';
           }
@@ -348,7 +348,7 @@ export class ItemDetailPage {
   }
 
   setVariationByFalvor() {
-    if(this.item.options){
+    if (this.item.options) {
       this.item.options.forEach((opt, i, array) => {
         if (opt.flavor) {
           switch (Number(opt.flavor)) {
@@ -358,41 +358,41 @@ export class ItemDetailPage {
               opt.fixedQty = 1;
               break;
             case 2:
-                opt.optionalSelect = false;
-                if(!opt.fixedQty) throw OPTIONS_FIXED_QTY;
-                try{
-                  opt.fixedQty = Math.abs(Number(opt.fixedQty));
-                }catch(err){
-                  throw OPTIONS_FIXED_QTY_IS_NOT_NUMBER;
-                }
-                if(opt.selectMinQty) opt.selectMinQty = null;
-                if(opt.selectMaxQty) opt.selectMaxQty = null;
-                opt.selectMultiple = opt.fixedQty != 1;
+              opt.optionalSelect = false;
+              if (!opt.fixedQty) throw OPTIONS_FIXED_QTY;
+              try {
+                opt.fixedQty = Math.abs(Number(opt.fixedQty));
+              } catch (err) {
+                throw OPTIONS_FIXED_QTY_IS_NOT_NUMBER;
+              }
+              if (opt.selectMinQty) opt.selectMinQty = null;
+              if (opt.selectMaxQty) opt.selectMaxQty = null;
+              opt.selectMultiple = opt.fixedQty != 1;
               break;
             case 3:
-                opt.optionalSelect = false;
-                opt.selectMultiple = true;
-                if(opt.fixedQty) opt.fixedQty = null;
-                if(!opt.selectMinQty) throw OPTIONS_NEED_MIN;
-                try{
-                  opt.selectMinQty = Math.abs(Number(opt.selectMinQty));
-                }catch(err){
-                  throw OPTIONS_MIN_QTY_IS_NOT_NUMBER;
-                }
+              opt.optionalSelect = false;
+              opt.selectMultiple = true;
+              if (opt.fixedQty) opt.fixedQty = null;
+              if (!opt.selectMinQty) throw OPTIONS_NEED_MIN;
+              try {
+                opt.selectMinQty = Math.abs(Number(opt.selectMinQty));
+              } catch (err) {
+                throw OPTIONS_MIN_QTY_IS_NOT_NUMBER;
+              }
               break;
             case 4:
-                opt.optionalSelect = true;
-                opt.selectMultiple = false;
+              opt.optionalSelect = true;
+              opt.selectMultiple = false;
               break;
             case 5:
-                opt.optionalSelect = true;
-                opt.selectMultiple = true;
-                if(opt.selectMinQty) opt.selectMinQty = null;
-                try{
-                  if(opt.selectMaxQty) opt.selectMaxQty = Math.abs(Number(opt.selectMaxQty));
-                }catch(err){
-                  throw OPTIONS_MAX_QTY_IS_NOT_NUMBER;
-                }
+              opt.optionalSelect = true;
+              opt.selectMultiple = true;
+              if (opt.selectMinQty) opt.selectMinQty = null;
+              try {
+                if (opt.selectMaxQty) opt.selectMaxQty = Math.abs(Number(opt.selectMaxQty));
+              } catch (err) {
+                throw OPTIONS_MAX_QTY_IS_NOT_NUMBER;
+              }
               break;
           }
         } else {
@@ -401,7 +401,7 @@ export class ItemDetailPage {
       });
     }
   }
-  
+
 
 
 
