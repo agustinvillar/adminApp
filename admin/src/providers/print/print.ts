@@ -105,7 +105,7 @@ export class PrintProvider {
             this.hideErrorMsg();
             for (let index = 0; index < this.printItems.length; index++) {
                 let ticket = this.printItems[index];
-                let now =  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');            
+                let now =  this.generalProvider.getCalculatedTime().format('YYYY/MM/DD HH:mm');            
                 if (ticket.printBefore < now) {
                     this.markAsExpired(ticket);
                 } else if (!ticket.printed) {
@@ -167,7 +167,7 @@ export class PrintProvider {
 
     markAsPrinted(ticket) {                    
         ticket.printed = true;
-        ticket.printedAt = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
+        ticket.printedAt = this.generalProvider.getCalculatedTime().format('YYYY/MM/DD HH:mm');
         this.updateTicket(ticket);
     }    
 
