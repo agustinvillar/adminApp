@@ -27,7 +27,11 @@ import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { CategoriesPage } from '../categories/categories';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
 import { MIN_COST_PER_PERSON } from '../../providers/constants';
+import { Market } from '../../models/market';
+import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
+import { CANT_CREATE_MARKET } from '../../providers/errors';
 import { ModalmessagesPage } from '../modalmessages/modalmessages';
+import moment from 'moment';
 declare var google: any;
 
 
@@ -67,13 +71,15 @@ export class SettingPage {
   neighborhoods: Neighbourhoods[];
   intervalsArray: any;
   sundayArrayPosition: number = 6;
+  markets: Array<Market>;
+  customYearValues: Array<number>;
 
   constructor(public nav: NavController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
     public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
-    private generalProvider: GeneralProvider, public menu: MenuController, public logProvider: LogProvider,
+    public menu: MenuController, public logProvider: LogProvider,
     public modalCtrl: ModalController, public settingsProvider: SettingProvider) {
 
     this.settingProvider.getServicesProvided().subscribe(ser => {
@@ -91,6 +97,7 @@ export class SettingPage {
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
     this.storeProvider.getNeighbourhoods().subscribe(city => {
       this.cities = city;
       this.neighborhoods = this.getNeighbourhoods();
@@ -99,6 +106,9 @@ export class SettingPage {
         if (a.name < b.name) { return -1 }
         return 0;
       });
+    });
+    this.storeProvider.marketSubject.subscribe(res => {
+      this.markets = res;
     });
     userProvider.authenticated.subscribe(user => {
       this.isSuper = user.isSuperUser;
@@ -125,11 +135,12 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
+
     this.getNewMessages();
-    if(this.restaurant.moodInPlace){
+    if (this.restaurant.moodInPlace) {
       this.textMood = this.restaurant.moodInPlace.toString();
     }
-    if(this.restaurant.services){
+    if (this.restaurant.services) {
       this.textServices = this.restaurant.services.toString();
     }
     this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
@@ -157,6 +168,7 @@ export class SettingPage {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
       this.restaurant.stay = this.settingProvider.getConstantDefaultStay();
     }
+
     this.notificationChange = this.restaurant.allowNotifications;
     this.settingsForm = formBuilder.group({
       city: new FormControl(this.restaurant.city, Validators.compose([Validators.required, this.cityValidator()])),
@@ -178,6 +190,8 @@ export class SettingPage {
       paymentProvider: new FormControl(this.restaurant.paymentProvider),
       merchantId: new FormControl(this.restaurant.merchantId),
       isResto: new FormControl(this.restaurant.isResto),
+      isMarket: new FormControl(this.restaurant.isMarket),
+      market: new FormControl(),
       isCeliac: new FormControl(this.restaurant.isCeliac),
       isTakeAway: new FormControl(this.restaurant.isTakeAway),
       services: new FormControl(this.servicesProvided),
@@ -185,13 +199,17 @@ export class SettingPage {
       isHyperTense: new FormControl(this.restaurant.isHyperTense),
       publicInPlace: new FormControl(this.publicInPlace, Validators.compose([Validators.required])),
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
-      allowBookings: new FormControl(this.restaurant.disableBookings==false?true:false),
+      allowBookings: new FormControl(this.restaurant.disableBookings == false ? true : false),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
-      maxUsQty: new FormControl(this.restaurant.maxUsQty)
+      maxUsQty: new FormControl(this.restaurant.maxUsQty),
+      IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
     });
+    if (this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
+    this.settingsForm.controls.IMMAuthorizationDate.setValue(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD"));
     this.toggleCutlery();
+    this.initializeYears();
   }
   ionViewWillEnter() {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
@@ -298,6 +316,9 @@ export class SettingPage {
       else if (controls.bookingGuestQty.valid && controls.bookingGuestQty.value != 0 && Number(controls.bookingGuestQty.value) < controls.maxUsQty.value)
         throw 'La cantidad máxima de personas por reserva no puede ser mayor al número de cubiertos para reservar';
     }
+    if (controls.isMarket.value && !controls.market.value) {
+      throw 'Seleccione un mercado'
+    }
     // if (!controls.paymentProvider.value) {
     //   throw 'Debe especificar un procesador de Pagos'
     // } else if (controls.paymentProvider.value == 'GEO Pay' && !controls.merchantId.value) {
@@ -307,7 +328,7 @@ export class SettingPage {
       this.restaurant.name = controls.name.value;
       this.restaurant.city = controls.city.value;
       this.restaurant.phone = controls.phone.value;
-      if(controls.paymentProvider.value){
+      if (controls.paymentProvider.value) {
         this.restaurant.paymentProvider = controls.paymentProvider.value;
       }
       if (controls.merchantId.value) {
@@ -327,6 +348,7 @@ export class SettingPage {
         this.restaurant.softIntegrated = false;
       }
       this.restaurant.isResto = controls.isResto.value;
+      this.restaurant.isMarket = controls.isMarket.value;
       this.restaurant.disableBookings = !controls.allowBookings.value;
       if (!this.restaurant.disableBookings) {
         this.restaurant.bookingGuestQty = controls.bookingGuestQty.value;
@@ -358,54 +380,65 @@ export class SettingPage {
         this.restaurant.takeAwayMargin = null;
         this.restaurant.takeAwayBeforeClose = null;
       }
-      this.restaurant.address = controls.address.value;
-      this.restaurant.isCeliac = controls.isCeliac.value;
-      this.restaurant.isDiabetic = controls.isDiabetic.value;
-      this.restaurant.speciality = controls.speciality.value;
-      this.restaurant.description = controls.description.value;
-      this.restaurant.moodInPlace = controls.moodInPlace.value;
-      this.restaurant.isHyperTense = controls.isHyperTense.value;
-      this.restaurant.neighborhood = controls.neighborhood.value;
-      this.restaurant.publicInPlace = controls.publicInPlace.value;
-      this.restaurant.allowNotifications = controls.allowNotifications.value;
-      this.restaurant.allowPrinting = controls.allowPrinting.value;
-      this.restaurant.services = controls.services.value;
-      this.restaurant.printHostNumber = controls.printHostNumber.value;
-      this.restaurant.softId = controls.softId.value;
-    }
-    else if (!controls.name.valid)
-      throw 'Nombre no es válido';
-    else if (!controls.address.valid)
-      throw 'Dirección no es válida';
-    else if (!controls.neighborhood.valid)
-      throw 'Barrio no es válido';
-    else if (!controls.city.valid)
-      throw 'Ciudad no es válida';
-    else if (!controls.phone.valid)
-      throw 'Teléfono no es válido';
-    else if (!controls.speciality.valid)
-      throw 'Especialidades no son válidas';
-    else if (!controls.costPerPerson.valid)
-      throw 'Precio por persona no es válido, debe ser un número mayor a ' + MIN_COST_PER_PERSON;
+      if (controls.isMarket.value && controls.market.value) {
+        this.restaurant.market = this.markets.find(mark => {
+          return controls.market.value.id == mark.id;
+        })
+        if (controls.IMMAuthorizationDate && controls.IMMAuthorizationDate.value && controls.IMMAuthorizationDate.value != "") {
+          this.restaurant.IMMAuthorization = controls.IMMAuthorizationDate.value;
+        } else {
+          this.restaurant.IMMAuthorization = null;
+        }
+        this.restaurant.address = controls.address.value;
+        this.restaurant.isCeliac = controls.isCeliac.value;
+        this.restaurant.isDiabetic = controls.isDiabetic.value;
+        this.restaurant.speciality = controls.speciality.value;
+        this.restaurant.description = controls.description.value;
+        this.restaurant.moodInPlace = controls.moodInPlace.value;
+        this.restaurant.isHyperTense = controls.isHyperTense.value;
+        this.restaurant.neighborhood = controls.neighborhood.value;
+        this.restaurant.publicInPlace = controls.publicInPlace.value;
+        this.restaurant.allowNotifications = controls.allowNotifications.value;
+        this.restaurant.allowPrinting = controls.allowPrinting.value;
+        this.restaurant.services = controls.services.value;
+        this.restaurant.printHostNumber = controls.printHostNumber.value;
+        this.restaurant.softId = controls.softId.value;
+      }
+      else if (!controls.name.valid)
+        throw 'Nombre no es válido';
+      else if (!controls.address.valid)
+        throw 'Dirección no es válida';
+      else if (!controls.neighborhood.valid)
+        throw 'Barrio no es válido';
+      else if (!controls.city.valid)
+        throw 'Ciudad no es válida';
+      else if (!controls.phone.valid)
+        throw 'Teléfono no es válido';
+      else if (!controls.speciality.valid)
+        throw 'Especialidades no son válidas';
+      else if (!controls.costPerPerson.valid)
+        throw 'Precio por persona no es válido, debe ser un número mayor a ' + MIN_COST_PER_PERSON;
 
-    else if (!controls.bookingGuestQty.valid)
-      throw 'El número de cubiertos para reservas no es válido';
-    else if (!controls.description.valid)
-      throw 'Descripción no es válida';
-    else if (!controls.cutleryPrice.valid)
-      throw 'Precio de cubiertos no es válido';
-    else if (!controls.publicInPlace.valid)
-      throw 'Publico Objetivo no es válido';
-    else if (!controls.openTableMargin.valid)
-      throw 'Margen de Apertura de Mesa no es válida';
-    else if (!controls.services.valid)
-      throw 'Servicios no son válidos';
-    else if (!controls.printHostNumber.valid)
-      throw 'Ingrese un número de impresión correcto';
-    else if (this.isSuper && controls.comissionPercentage.value == undefined)
-      throw 'Ingrese un porcentaje de comisión';
+      else if (!controls.bookingGuestQty.valid)
+        throw 'El número de cubiertos para reservas no es válido';
+      else if (!controls.description.valid)
+        throw 'Descripción no es válida';
+      else if (!controls.cutleryPrice.valid)
+        throw 'Precio de cubiertos no es válido';
+      else if (!controls.publicInPlace.valid)
+        throw 'Publico Objetivo no es válido';
+      else if (!controls.openTableMargin.valid)
+        throw 'Margen de Apertura de Mesa no es válida';
+      else if (!controls.services.valid)
+        throw 'Servicios no son válidos';
+      else if (!controls.printHostNumber.valid)
+        throw 'Ingrese un número de impresión correcto';
+      else if (this.isSuper && controls.comissionPercentage.value == undefined)
+        throw 'Ingrese un porcentaje de comisión';
+    }
     this.checkDays();
   }
+
   preview() {
     let resto = this.restaurant;
     let controls = this.settingsForm.controls;
@@ -750,13 +783,13 @@ export class SettingPage {
     } catch (err) {
     }
   }
-  getMood(){
-    this.restaurant.moodInPlace?this.textMood = this.restaurant.moodInPlace.toString():this.textMood ="";
+  getMood() {
+    this.restaurant.moodInPlace ? this.textMood = this.restaurant.moodInPlace.toString() : this.textMood = "";
     return this.textMood;
   }
 
-  getServices(){
-    this.restaurant.services?this.textServices = this.restaurant.services.toString():this.textServices="";
+  getServices() {
+    this.restaurant.services ? this.textServices = this.restaurant.services.toString() : this.textServices = "";
     return this.textServices;
   }
 
@@ -764,7 +797,28 @@ export class SettingPage {
     this.nav.push(CategoriesPage);
   }
 
-  openCloseResto(){
+  showQr() {
+    if (this.restaurant.takeAwayQR) {
+      this.modalController.create(ModalViewQRPage, { qr: this.restaurant.takeAwayQR }).present();
+    } else {
+      this.storeProvider.generateTakeAwayQR().then(res => {
+        this.modalController.create(ModalViewQRPage, { qr: this.storeProvider.getCurrent().takeAwayQR }).present();
+      }, err => {
+        this.errorSwal(CANT_CREATE_MARKET);
+      });
+    }
+  }
+
+  showMarketQr() {
+    if (this.settingsForm.controls.isMarket.value && this.settingsForm.controls.market.value) {
+      let market = this.restaurant.market = this.markets.find(mark => {
+        return this.settingsForm.controls.market.value.id == mark.id;
+      });
+      this.modalController.create(ModalViewQRPage, { qr: market.marketQRCode, market: true }).present();
+    }
+  }
+
+  openCloseResto() {
     this.restaurant.availability = !this.restaurant.availability;
     let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevResto, this.restaurant);
     let closeResto = this.bookingProvider.isRestoClosed(this.prevResto, this.restaurant);
@@ -794,35 +848,42 @@ export class SettingPage {
                   showConfirmButton: false,
                 });
               });
-            },err =>{
+            }, err => {
               console.log(err);
             })
-          } 
+          }
           Swal.close();
         } else {
           this.restaurant.availability = !this.restaurant.availability;
         }
       });
       modal.present();
-    } else{
+    } else {
       this.updateIntervalsAndCheckBookings();
     }
   }
-  getNewMessages(){
-    this.commonCodeProvider.getNewMessages(this.restaurant.id).subscribe(m=>{
+  getNewMessages() {
+    this.commonCodeProvider.getNewMessages(this.restaurant.id).subscribe(m => {
       this.messageBadge = m.length;
     })
   }
 
-  showMessages(){
-    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
+  showMessages() {
+    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m => {
       let messages: any = m
-      messages.forEach(mess=>{
+      messages.forEach(mess => {
         this.commonCodeProvider.updateMessageRead(mess);
       });
     });
     this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, { storeId: this.store.id })
     modalMessages.present();
+  }
+
+  private initializeYears() {
+    this.customYearValues = new Array<number>();
+    for (let i = 0; i < 30; i++) {
+      this.customYearValues.push(moment().add(i, 'years').year());
+    }
   }
 }

@@ -1,0 +1,14 @@
+page-modalViewQR {
+
+  @media (max-width: 800px) {
+    img {
+      width: 70vw !important;
+    }
+  }
+
+  @media (min-width: 801px) {
+    img {
+      width: 30vw !important;
+    }
+  }
+}

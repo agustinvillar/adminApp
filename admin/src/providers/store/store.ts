@@ -25,12 +25,14 @@ import { Events } from 'ionic-angular';
 import { Neighbourhoods } from '../../models/neighbourhoods';
 import { Interval } from '../../models/interval';
 import { Extra } from '../../models/extra';
-import { ZERO_HOURS, INTERVAL_MINUTES } from './../../providers/constants';
+import { ZERO_HOURS, INTERVAL_MINUTES, QR_ACTION_OPEN_TABLE, MENOO_DOWNLOAD_URL, QR_ACTION_TAKE_AWAY_ON_DEMAND, ALPHA_NUMERIC_ALPHABET } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { TWENTY_FOUR } from './../../providers/constants';
 import { CashConfirmation } from '../../models/cashConfirmation';
 import { User } from '../../models/user';
 import { ClosedTables } from '../../models/closedTables';
+import { Market } from '../../models/market';
+import { SettingProvider } from '../setting/setting';
 
 /*
   Generated class for the StoreProvider provider.
@@ -60,15 +62,20 @@ export class StoreProvider {
   public cashConfirmationsSubject: BehaviorSubject<Array<CashConfirmation>> = new BehaviorSubject<Array<CashConfirmation>>([]);
   public closedTables: Array<ClosedTables>;
   public closedTablesSubject: BehaviorSubject<Array<ClosedTables>> = new BehaviorSubject<Array<ClosedTables>>([]);
+  public marketSubject: BehaviorSubject<Array<Market>> = new BehaviorSubject<Array<Market>>([]);
 
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider,
     public events: Events, public bookingProvider: BookingProvider,
     public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider,
-    public logProvider: LogProvider) {
+    public logProvider: LogProvider, public settingsProvider:SettingProvider) {
     this.storesCollection = afs.collection<Store>('stores');
     this.stores = this.storesCollection.valueChanges();
     this.store = this.getCurrent();
+    this.allMarkets().subscribe(res => {
+      this.marketSubject.next(res);
+    })
   }
+  
 
   allConfirmationCash() {
     return this.afs.collection('cashConfirmations/' + this.storeId + '/cashConfirmations/', ref => ref.where('pending', '==', true)).snapshotChanges().map(actions => {
@@ -84,6 +91,16 @@ export class StoreProvider {
     return this.afs.collection('closeTableConfirmations/', ref => ref.where('storeId', '==', this.storeId)).snapshotChanges().map(actions =>{
       return actions.map(a =>{
         const data = a.payload.doc.data() as ClosedTables;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+
+  allMarkets() {
+    return this.afs.collection<Market>('markets/').snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Market;
         const id = a.payload.doc.id;
         return { id, ...data };
       });
@@ -283,7 +300,7 @@ export class StoreProvider {
   addTable(table: Table) {
     return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;
-      table.qrCode = "https://www.menoo.com.uy/download.html?" + btoa(this.currentStore.id + "_" + table.numberId + "_" + false);
+      table.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE+"-"+ btoa(this.currentStore.id + "_" + table.numberId);
       this.currentStore.tables.push(table);
       this.currentStore.tables.sort((n1, n2) => n1.numberId - n2.numberId);
       return this.updateTables(this.currentStore);
@@ -695,6 +712,35 @@ export class StoreProvider {
   setCurrent(store: Store) {
     this.currentStore = store;
     this.events.publish("StoreUpdated", store);
+  }
+
+  generateTakeAwayQR() {
+    return this.returnCode(4, 0).then(res=>{
+      return this.afs.doc('stores/' + this.currentStore.id).update({
+        takeAwayQR:  MENOO_DOWNLOAD_URL + QR_ACTION_TAKE_AWAY_ON_DEMAND + "-" +res,
+        takeAwayCode:res
+      });
+    },err=>{
+      throw "cant create qr code"
+    })
+  }
+
+  returnCode(length, stack) {
+    let code: any = this.commonCodeProvider.randomString(length, ALPHA_NUMERIC_ALPHABET);
+    return new Promise((resolve, reject) => {
+      return this.settingsProvider.saveNewAlphaNumericCode(code).then(res => {
+        resolve(code);
+      }, err => {
+        if (stack > 10) {
+          length++;
+        }
+        if (stack > 20) {
+          reject();
+        } else {
+          resolve(this.returnCode(length, stack + 1));
+        }
+      });
+    });
   }
 
   getCurrent() {

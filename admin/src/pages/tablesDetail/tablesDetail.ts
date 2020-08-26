@@ -9,6 +9,7 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 @Component({
   selector: 'page-tablesDetail',
@@ -33,12 +34,16 @@ export class TablesDetailPage {
   pinMenu: boolean;
   allBadges: any;
 
-  constructor(public nav: NavController, public navParams: NavParams, public storeProvider: StoreProvider,
+  constructor(
+    public nav: NavController, public navParams: NavParams, public storeProvider: StoreProvider,
     public formBuilder: FormBuilder, public tableMovementsProvider: TableMovementsProvider,
-    public events: Events, public loadingCtrl: LoadingController, public userProvider: UserProvider) {
-      this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
+    public events: Events, public loadingCtrl: LoadingController, public userProvider: UserProvider,
+    public commonCodeProvider: CommonCodeProvider
+  ) {
+    this.events.subscribe('badges', (allbadges)=>{
+      this.allBadges = allbadges;
+    });
+    this.allBadges = this.commonCodeProvider.getAllBadges();  
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

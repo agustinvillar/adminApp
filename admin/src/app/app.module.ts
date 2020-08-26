@@ -119,6 +119,7 @@ import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
 import { IntervalsProvider } from '../providers/intervals/intervals';
 import { PrintProvider } from '../providers/print/print';
 import { PromotionPopOverPage } from '../pages/promotion-pop-over/promotionPopOver';
+import { ModalViewQRPage } from '../pages/modalViewQR/modalViewQR';
 import { ModalmessagesPage } from '../pages/modalmessages/modalmessages';
 import { ModalPrint } from '../pages/modalPrint/modalPrint';
 
@@ -196,7 +197,8 @@ export const firebaseConfig = {
     ItemPopOverPage,
     ModalPaymentsinfoPage,
     ConnectionLostPage,
-    ModalPrint
+    ModalPrint,
+    ModalViewQRPage
     /* import pages */
   ],
   imports: [
@@ -285,7 +287,8 @@ export const firebaseConfig = {
     ItemPopOverPage,
     ModalPaymentsinfoPage,
     ConnectionLostPage,
-    ModalPrint
+    ModalPrint,
+    ModalViewQRPage
     /* import pages */
   ],
   providers: [

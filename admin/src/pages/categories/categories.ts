@@ -38,18 +38,19 @@ export class CategoriesPage {
   itemSubscription: Subscription;
   imageToShow: string = DEFAULT_ITEM_THUMB;
 
-  constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
-    public newCategoryProvider: NewCategoryProvider,
-    public itemProvider: ItemProvider,
-    public storeProvider: StoreProvider, public menu: MenuController, public events: Events,
+  constructor(
+    public nav: NavController, public actionSheetCtrl: ActionSheetController, public newCategoryProvider: NewCategoryProvider, 
+    public itemProvider: ItemProvider, public storeProvider: StoreProvider, public menu: MenuController, public events: Events,
     public userProvider: UserProvider, public categoryProvider: CategoryProvider, public popoverCtrl: PopoverController,
     public logProvider: LogProvider, public generalProvider:GeneralProvider, private commonCodeProvider: CommonCodeProvider,
-    private modalCtrl: ModalController) {
-      this.store = storeProvider.getCurrent();
-      this.getNewMessages();
+    private modalCtrl: ModalController
+  ) {
+    this.store = storeProvider.getCurrent();
+    this.getNewMessages();
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
