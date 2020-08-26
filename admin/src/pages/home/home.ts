@@ -60,15 +60,18 @@ export class HomePage {
 
   allBadges: any;
 
-  constructor(public reportProvider: ReportProvider, private modalCtrl: ModalController,
+  constructor(
+    public reportProvider: ReportProvider, private modalCtrl: ModalController,
     public events: Events, private nav: Nav, public userProvider: UserProvider,
     private generalProvider: GeneralProvider, private loadingCtrl: LoadingController, public menu: MenuController,
-    private commonCodeProvider: CommonCodeProvider, private storeProvider: StoreProvider) {
+    private commonCodeProvider: CommonCodeProvider, private storeProvider: StoreProvider
+  ) {
     this.getFinanceDataGraphics();
     this.init();
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -279,12 +282,13 @@ export class HomePage {
   }
 
   showMessages(){
-    this.messageBadge = 0;
-    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
-      m.forEach(mess=>{
+    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
+      let messages: any = m
+      messages.forEach(mess=>{
         this.commonCodeProvider.updateMessageRead(mess);
-      })
-    })
+      });
+    });
+    this.messageBadge = 0;
     let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
     modalMessages.present();
   }

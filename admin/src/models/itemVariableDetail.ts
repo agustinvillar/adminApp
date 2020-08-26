@@ -3,6 +3,7 @@ export class ItemVariableDetail {
     price:number;
     softId?: string;
     active?: boolean;
+    description?: string;
   
     constructor() {
     }

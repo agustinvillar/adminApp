@@ -40,6 +40,7 @@ export class PromotionsPage {
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
     this.store = storeProvider.getCurrent();
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -103,12 +104,13 @@ export class PromotionsPage {
   }
 
   showMessages(){
-    this.messageBadge = 0;
-    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
-      m.forEach(mess=>{
+    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
+      let messages: any = m
+      messages.forEach(mess=>{
         this.commonCodeProvider.updateMessageRead(mess);
-      })
-    })
+      });
+    });
+    this.messageBadge = 0;
     let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
     modalMessages.present();
   }

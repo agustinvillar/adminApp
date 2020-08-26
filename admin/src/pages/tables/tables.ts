@@ -27,14 +27,17 @@ export class TablesPage {
   subjectSubscription:Subscription;
   loading:Loading;
 
-  constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
+  constructor(
+    public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public storeProvider: StoreProvider, public popoverCtrl: PopoverController,
     public menu: MenuController, public loadingCtrl: LoadingController,
     public events: Events, public userProvider: UserProvider, private commonCodeProvider: CommonCodeProvider,
-    private modalCtrl: ModalController) {
-      this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
+    private modalCtrl: ModalController
+  ) {
+    this.events.subscribe('badges', (allbadges)=>{
+      this.allBadges = allbadges;
+    });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -114,12 +117,13 @@ export class TablesPage {
   }
 
   showMessages(){
-    this.messageBadge = 0;
-    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
-      m.forEach(mess=>{
+    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
+      let messages: any = m
+      messages.forEach(mess=>{
         this.commonCodeProvider.updateMessageRead(mess);
-      })
-    })
+      });
+    });
+    this.messageBadge = 0;
     let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
     modalMessages.present();
   }

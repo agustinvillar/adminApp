@@ -310,6 +310,9 @@ export class CommonCodeProvider {
     return this.checkIfDateIsValid(store, time);
   }
 
+  getAllBadges() {
+    return this.allBadges;
+  }
   setAllBadges(allbadges) {
     this.allBadges = allbadges;
     this.events.publish('badges', this.allBadges)
@@ -324,6 +327,24 @@ export class CommonCodeProvider {
         return { id, ...data };
       })
     })
+  }
+
+  getUnreadMessagesForStore(storeId){
+    let mes;
+    let messages = [];
+    const db = firebase.firestore();
+    const collection  = db.collection('MenooMessages');
+    let query = collection.where('storeId', '==', storeId).where('read', '==', false)
+    return new Promise((resolve, reject)=>{
+      query.get().then(snapshot=>{
+        snapshot.forEach(doc=>{
+          mes = doc.data();
+          mes.id = doc.id;
+          messages.push(mes);
+        });
+        resolve(messages);
+      });
+    });
   }
 
   updateMessageRead(message){

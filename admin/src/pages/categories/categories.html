@@ -31,7 +31,7 @@
         [ngStyle]="{'background-image': 'url(' + cat.photo + ')'}" (click)="viewCat(cat)">
         <div class="bg">
           <div class="align-top">
-            <ion-badge color="primary" style="width:33%;" *ngIf="cat.pendingItems && cat.pendingItems>0">
+            <ion-badge color="primary" style="width:40%;" *ngIf="cat.pendingItems && cat.pendingItems>0">
               {{cat.pendingItems}}
               pendientes </ion-badge>
           </div>

@@ -38,18 +38,19 @@ export class CategoriesPage {
   itemSubscription: Subscription;
   imageToShow: string = DEFAULT_ITEM_THUMB;
 
-  constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
-    public newCategoryProvider: NewCategoryProvider,
-    public itemProvider: ItemProvider,
-    public storeProvider: StoreProvider, public menu: MenuController, public events: Events,
+  constructor(
+    public nav: NavController, public actionSheetCtrl: ActionSheetController, public newCategoryProvider: NewCategoryProvider, 
+    public itemProvider: ItemProvider, public storeProvider: StoreProvider, public menu: MenuController, public events: Events,
     public userProvider: UserProvider, public categoryProvider: CategoryProvider, public popoverCtrl: PopoverController,
     public logProvider: LogProvider, public generalProvider:GeneralProvider, private commonCodeProvider: CommonCodeProvider,
-    private modalCtrl: ModalController) {
-      this.store = storeProvider.getCurrent();
-      this.getNewMessages();
+    private modalCtrl: ModalController
+  ) {
+    this.store = storeProvider.getCurrent();
+    this.getNewMessages();
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -163,12 +164,13 @@ export class CategoriesPage {
   }
 
   showMessages(){
-    this.messageBadge = 0;
-    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
-      m.forEach(mess=>{
+    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
+      let messages: any = m
+      messages.forEach(mess=>{
         this.commonCodeProvider.updateMessageRead(mess);
-      })
-    })
+      });
+    });
+    this.messageBadge = 0;
     let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
     modalMessages.present();
   }

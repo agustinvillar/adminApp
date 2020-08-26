@@ -1,4 +1,3 @@
-import { ErrorLog } from './../../models/errorlog';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
 import { ModalController, NavParams, Events, MenuController, LoadingController } from 'ionic-angular';
@@ -74,14 +73,15 @@ export class OrderPage {
   col3Height: any;
   col4Height: any;
 
-  constructor(public modalCtrl: ModalController, public navParams: NavParams,
+  constructor(
+    public modalCtrl: ModalController, public navParams: NavParams, public generalProvider: GeneralProvider,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,
-    public generalProvider: GeneralProvider,
-    public menu: MenuController, public userProvider: UserProvider,
+    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,    
+    public menu: MenuController, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider,
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
     public bookingProvider: BookingProvider, public settingsProvider: SettingProvider, public commonProvider: CommonCodeProvider,
-    public pushNotificationProvider: PushNotificationProvider, public commonCodeProvider: CommonCodeProvider) {
+    public pushNotificationProvider: PushNotificationProvider
+  ) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
@@ -431,23 +431,19 @@ export class OrderPage {
 
     this.events.subscribe("orderTaUpdate", res => {
       this.badgeTa = res;
-      this.allBadges = this.badgeTa + this.badgeTo + this.badgeBook;
     });
     this.events.subscribe("orderToUpdate", res => {
       this.badgeTo = res;
-      this.allBadges = this.badgeTa + this.badgeTo + this.badgeBook;
     });
     this.events.subscribe("orderBookUpdate", res => {
       this.badgeBook = res;
-      this.allBadges = this.badgeTa + this.badgeTo + this.badgeBook;
     });
     this.events.subscribe('SegmentsChangedFinished', res => {
       setTimeout(() => {
         this.checkHeights();
       }, 0);
     })
-    this.notificationBadgesProvider.resetBadge('orderTo');
-    this.badgeTo = 0;
+    this.resetBadge();
   }
 
   revertOnSource(value, inc, userId) {
@@ -702,13 +698,14 @@ export class OrderPage {
   }
 
   showMessages() {
+    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
+      let messages: any = m
+      messages.forEach(mess=>{
+        this.commonCodeProvider.updateMessageRead(mess);
+      });
+    });
     this.messageBadge = 0;
-    this.commonProvider.getNewMessages(this.store.id).subscribe(m => {
-      m.forEach(mess => {
-        this.commonProvider.updateMessageRead(mess);
-      })
-    })
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, { storeId: this.store.id })
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
     modalMessages.present();
   }
 

@@ -15,6 +15,7 @@ export class Item {
   name: string;
   recommended?: boolean;
   price?: number;
+  priceTA?: number;
   stock?: number;
   soldCount?: number;
   rating?: number;
