@@ -22,6 +22,7 @@ export class PrintProvider {
     storeSubscription: Subscription;
     isPrinting: boolean = false;
     errorMsgDisplayed: boolean = false;
+    errorToast;
 
     constructor(
         public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events,
@@ -101,6 +102,7 @@ export class PrintProvider {
         try {
             await this.jspmWSStart();
             this.isPrinting = true;
+            this.hideErrorMsg();
             for (let index = 0; index < this.printItems.length; index++) {
                 let ticket = this.printItems[index];
                 let now =  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');            
@@ -153,10 +155,14 @@ export class PrintProvider {
     showErrorMsg() {
         if (!this.errorMsgDisplayed) {
             this.errorMsgDisplayed = true;
-            this.toastProvider.show(PRINT_ERROR, 'top', true).onDidDismiss(() => {
+            this.errorToast = this.toastProvider.show(PRINT_ERROR, 'top', true).onDidDismiss(() => {
                 this.errorMsgDisplayed = false;
             })
         }
+    }
+
+    hideErrorMsg() {
+        this.toastProvider.dismiss();
     }
 
     markAsPrinted(ticket) {                    

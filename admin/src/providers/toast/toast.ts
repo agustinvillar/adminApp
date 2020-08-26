@@ -1,12 +1,11 @@
 import { Injectable } from '@angular/core';
-import { ToastController } from "ionic-angular";
+import { ToastController, Toast } from "ionic-angular";
 
 @Injectable()
 export class ToastProvider {
+  toast: Toast;
 
-  constructor(public toastCtrl: ToastController) {
-
-  }
+  constructor(public toastCtrl: ToastController) { }
 
   show(message, position = 'middle', showCloseButton = false, duration = 3000) {
     let options = {
@@ -17,8 +16,12 @@ export class ToastProvider {
     };
     if (!showCloseButton) { options["duration"] = duration; }
     
-    let toast = this.toastCtrl.create(options);
-    toast.present();
-    return toast;
+    this.toast = this.toastCtrl.create(options);
+    this.toast.present();
+    return this.toast;
+  }
+
+  dismiss() {
+    if (this.toast) { this.toast.dismiss(); }
   }
 }
