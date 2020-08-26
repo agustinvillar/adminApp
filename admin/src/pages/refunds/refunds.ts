@@ -1,9 +1,9 @@
 import { ErrorLog } from './../../models/errorlog';
 import { LoadingProvider } from './../../providers/loading/loading';
-import { Payment, StatusEnum, MethodEnum } from './../../models/payment';
+import { PaymentDto, StatusEnum, MethodEnum } from '../../providers/API/model/PaymentDto';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
-import { MenuController, Events } from 'ionic-angular';
+import { MenuController, Events, ModalController } from 'ionic-angular';
 import Swal from 'sweetalert2'
 import moment from 'moment';
 import { UserProvider } from '../../providers/user/user';
@@ -12,6 +12,8 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import * as Enums from '../../app/enums';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { ModalmessagesPage } from '../modalmessages/modalmessages';
 
 @Component({
   selector: 'page-refunds',
@@ -20,27 +22,31 @@ import * as Enums from '../../app/enums';
 export class RefundsPage {
   get paymentStatus() { return StatusEnum; }
   get paymentMethod() { return MethodEnum; }
-  payments: Payment[];
+  payments: PaymentDto[];
   from: Date;
   to: Date;
   pinMenu: boolean;
   store: Store;
   allBadges: any;
+  messageBadge: number = 0;
   hasError: boolean;
   lastUpdated: string;
   orders: any;
 
   constructor(private paymentProvider: PaymentProvider,
     private loading: LoadingProvider, private menu: MenuController, public events: Events, public userProvider: UserProvider,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider) {
+    public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider,
+    private commonCodeProvider: CommonCodeProvider, private modalCtrl: ModalController) {
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
     this.store = storeProvider.getCurrent();
+    this.getNewMessages();
     this.from = new Date();
     this.to = new Date();
   }
@@ -50,7 +56,7 @@ export class RefundsPage {
     this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
       this.payments = payments;
       this.loading.dismiss();
-      this.lastUpdated = moment().format('DD/MM/YYYY HH:mm');
+      this.lastUpdated = this.generalProvider.getCalculatedTime().format('DD/MM/YYYY HH:mm');
     }).catch(e => {
       this.loading.dismiss();
       this.hasError = true;
@@ -71,12 +77,13 @@ export class RefundsPage {
     this.loading.present('Cargando ...');
     let items = [];
     this.paymentProvider.getPaymentItemsFirebase(paymentId).then(res => {
-      let tOpening: any = res;
+      const payment = res.payment;
+      const tOpening: any = res.entity;
       if (tOpening) {
         tOpening.orders ? this.orders = tOpening.orders : this.orders = [];
       }
       this.orders.forEach(order => {
-        if(order.status != Enums.orderStatus.Cancelado){
+        if (order.status != Enums.orderStatus.Cancelado) {
           order.items.forEach(item => {
             items.push(item);
           });
@@ -91,15 +98,29 @@ export class RefundsPage {
       }
       if (tOpening.propina) {
         html += `<tr>
-        <td>Servicio:</td>
+        <td>Propina:</td>
         <td>$ ${tOpening.propina}</td>
        </tr>`
       }
-      if(tOpening.culteryPrice){
+      if (tOpening.culteryPrice) {
         html += `<tr>
         <td>Cubiertos:</td>
         <td>$ ${tOpening.culteryPrice}</td>
        </tr>`
+      }
+      if (payment.surcharge && payment.surcharge > 0) {
+        html += `<tr>
+        <td>Adicional por servicio:</td>
+        <td>$ ${payment.surcharge}</td>
+       </tr>`
+      }
+      if(payment.discounts){
+        for (const discount of payment.discounts) {
+          html += `<tr>
+          <td>${discount.name}:</td>
+          <td>-$${discount.amount}</td>
+          </tr>`
+        }
       }
       html += '</table>';
       Swal({
@@ -160,6 +181,24 @@ export class RefundsPage {
         Swal({ title: 'No se ha generado la devolución.', type: 'warning', showConfirmButton: true });
       });
     });
+  }
+
+  getNewMessages(){
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+      this.messageBadge = m.length;
+    })
+  }
+
+  showMessages(){
+    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
+      let messages: any = m
+      messages.forEach(mess=>{
+        this.commonCodeProvider.updateMessageRead(mess);
+      });
+    });
+    this.messageBadge = 0;
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
+    modalMessages.present();
   }
 
 }

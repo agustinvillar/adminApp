@@ -23,34 +23,34 @@ export class CustomCategoryProvider {
 
   createDefaultCategory() {
     return {
-      "storeId":  '',
-      "name":  '',
+      "storeId": '',
+      "name": '',
       "systemCategories": [],
       "photo": DEFAULT_ITEM_THUMB
     }
   }
 
   all() {
-    return this.afs.collection<CustomCategory>('customCategories', ref => 
-        ref.where('storeId', '==', this.storeId).orderBy("name", "asc")
-      ).snapshotChanges().map(actions => {
-        return actions.map(a => {
-          const data = a.payload.doc.data() as CustomCategory;
-          const id = a.payload.doc.id;
-          return { id, ...data };
-        });
+    return this.afs.collection<CustomCategory>('customCategories', ref =>
+      ref.where('storeId', '==', this.storeId).orderBy("name", "asc")
+    ).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as CustomCategory;
+        const id = a.payload.doc.id;
+        return { id, ...data };
       });
+    });
   }
 
-  getAllCustomCategories(){
+  getAllCustomCategories() {
     let customCategories = [];
     let ccat;
     const db = firebase.firestore();
     const collection = db.collection('customCategories');
-    let query = collection.orderBy('name');
-    return new Promise ((resolve, reject) =>{
-      query.get().then(snapshot =>{
-        snapshot.forEach(doc =>{
+    let query = collection.where('storeId', '==', this.storeId).orderBy('name');
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
           ccat = doc.data()
           ccat.id = doc.id;
           customCategories.push(ccat)

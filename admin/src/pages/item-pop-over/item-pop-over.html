@@ -1,4 +1,5 @@
-<ion-list>
-    <ion-list-header>Acciones</ion-list-header>
-    <button ion-item (click)="deleteItem()">Eliminar</button>
-  </ion-list>
+<ion-list style="padding-top:5%">
+  <button ion-item (click)="deleteItem()">Eliminar</button>
+  <button *ngIf="item.isActive" ion-item (click)="deactivate()">Inactivar</button>
+  <button *ngIf="!item.isActive" ion-item (click)="activate()">Activar</button>
+</ion-list>

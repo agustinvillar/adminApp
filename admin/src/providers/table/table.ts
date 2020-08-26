@@ -4,6 +4,8 @@ import { Store } from "../../models/store";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Observable } from "rxjs/Observable";
 import { StoreProvider } from "../store/store";
+import { OrderProvider } from '../order/order';
+import swal from 'sweetalert2';
 
 /*
   Generated class for the CategoryProvider provider.
@@ -18,7 +20,7 @@ export class TableProvider {
   private tableCollection: AngularFirestoreCollection<Table>;
   tables: Observable<Table>;
 
-  constructor(public afs: AngularFirestore,public storeProvider: StoreProvider) {
+  constructor(public afs: AngularFirestore,public storeProvider: StoreProvider, private orderProvider: OrderProvider) {
     this.store = storeProvider.getCurrent();
     // storeProvider.getCurrent().subscribe(snapshot => {
     //   this.store = snapshot;
@@ -40,7 +42,6 @@ export class TableProvider {
 
   init(storeId) {
     this.storeId = storeId;
-    console.log("primero init de mesas");
     // this.tableCollection = this.afs.collection<Table>('tables', ref => ref.where('storeId', '==', storeId).orderBy('numberId', 'asc'));
     //this.tableCollection = this.store.tables;
   }

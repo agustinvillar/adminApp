@@ -7,7 +7,7 @@
 <ion-header>
 
   <ion-navbar color="primary">
-    <ion-title>Mesa {{ tableOpeningFamily.tableNumber }}</ion-title>
+    <ion-title>Mesa {{ tableOpeningFamily.tableNumberId }}</ion-title>
     <ion-buttons end>
       <button ion-button (click)="dismiss()">
         <ion-icon name="close"></ion-icon>
@@ -65,18 +65,8 @@
             </div>
             <div padding-left *ngIf="order.items.length > 0">
               <span class="text-sm" *ngFor="let option of order.items[0].options, let i = index">
-                <span ion-text color="light-dark">{{ option.name }}</span>
+                <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
               </span>
-            </div>
-          </ion-item>
-        </div>
-        <div *ngIf="tableOpening.extras && tableOpening.extras.length>0">
-          <ion-item>
-            <div *ngFor="let extra of tableOpening.extras">
-              <span class="pull-left" *ngIf="(extra.price>0)"><span ion-text color="primary">{{ extra.name}}
-                </span></span>
-              <span class="pull-right" *ngIf="(extra.price>0)">$ {{ extra.price}}</span>
-              <div class="clear"></div>
             </div>
           </ion-item>
         </div>
@@ -86,9 +76,21 @@
             <span class="pull-right">${{ tableOpening.culteryPrice}}</span>
           </ion-item>
         </div>
+        <div *ngIf="tableOpening.surcharge > 0">
+          <ion-item>
+            <h5 class="pull-left">Adicional por servicio</h5>
+            <span class="pull-right">${{ tableOpening.surcharge}}</span>
+          </ion-item>
+        </div>
+        <div *ngIf="tableOpening.discountAmmount > 0">
+          <ion-item>
+            <h5 class="pull-left">Desuento</h5>
+            <span class="pull-right">-${{ tableOpening.discountAmmount}}</span>
+          </ion-item>
+        </div>
         <div *ngIf="tableOpening.propina">
           <ion-item>
-            <h5 class="pull-left"><strong>Servicio</strong></h5>
+            <h5 class="pull-left"><strong>Propina</strong></h5>
             <span class="pull-right"><strong>${{ tableOpening.propina}}</strong></span>
           </ion-item>
         </div>

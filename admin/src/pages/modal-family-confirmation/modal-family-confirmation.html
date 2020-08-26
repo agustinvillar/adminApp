@@ -28,6 +28,7 @@
     <p class="text-1xPrimary">{{ timeInTable }} hrs</p>
     <p *ngIf="tableFamily.waiter" class="text-1xPrimary">{{ tableFamily.waiter.name }}</p>
     <p *ngIf="!tableFamily.waiter" class="text-1xPrimary">No asignado</p>
+    <p *ngIf="tableOpening.payWithPOS" class="text-1xPrimary">Usuario solicita pago con POS</p>
   </div>
 
   <div class="clear"></div>
@@ -53,7 +54,7 @@
         </div>
         <div padding-left *ngIf="order.items.length > 0">
           <span class="text-sm" *ngFor="let option of order.items[0].options, let i = index">
-              <span ion-text color="light-dark">{{ option.name }}</span>
+              <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
           </span>
         </div>
       </ion-item>
@@ -64,16 +65,22 @@
           <span class="pull-right">${{ tableOpening.culteryPrice}}</span>
         </ion-item>
       </div>
+      <div *ngIf="this.surchargeEnabled">
+        <ion-item>
+          <h5 class="pull-left">Adicional por servicio</h5>
+          <span class="pull-right">${{ this.surcharge }}</span>
+        </ion-item>
+      </div>
     <div *ngIf="tableOpening.propina">
       <ion-item>
-        <h5 class="pull-left"><strong>Servicio</strong></h5>
+        <h5 class="pull-left"><strong>Servicio del local</strong></h5>
         <span class="pull-right"><strong>${{ tableOpening.propina}}</strong></span>
       </ion-item>
     </div>
     <ion-item>
       <h5 class="pull-left"><strong>TOTAL</strong></h5>
-      <span *ngIf="!tableOpening.propina" class="pull-right"><strong>${{ tableOpening.totalToPay }}</strong></span>
-      <span *ngIf="tableOpening.propina" class="pull-right"><strong>${{ tableOpening.totalToPayWithPropina }}</strong></span>
+      <span *ngIf="!tableOpening.propina" class="pull-right"><strong>${{ tableOpening.totalToPay + this.surcharge }}</strong></span>
+      <span *ngIf="tableOpening.propina" class="pull-right"><strong>${{ tableOpening.totalToPayWithPropina + this.surcharge }}</strong></span>
     </ion-item>
   </ion-list>
   <button ion-button block outline color="primary" (click)="confirmPayment()">Confirmar</button>

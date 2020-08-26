@@ -13,7 +13,9 @@ export class Item {
   priceModifiedHour?: string;
   description: string;
   name: string;
+  recommended?: boolean;
   price?: number;
+  priceTA?: number;
   stock?: number;
   soldCount?: number;
   rating?: number;
@@ -23,6 +25,7 @@ export class Item {
   promotions: Array<Promotion>;
   isActive: boolean;
   options?:Array<ItemVariable>;
+  pendingAproval?:boolean;
   constructor() {
   }
 }

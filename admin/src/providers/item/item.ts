@@ -3,6 +3,11 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { Item } from "../../models/item";
 import { DEFAULT_ITEM_THUMB } from "../constants";
 import firebase from 'firebase';
+import { BehaviorSubject } from 'rxjs';
+import moment from 'moment';
+import { User } from '../../models/user';
+import * as Enums from "../../app/enums";
+import { PendingItem } from '../../models/pendingItem';
 
 /*
  Generated class for the ItemProvider provider.
@@ -27,6 +32,8 @@ export class ItemProvider {
     promotions: [],
     isActive: true
   };
+  public itemSubject: BehaviorSubject<Array<Item>> = new BehaviorSubject<Array<Item>>([]);
+  public allItems: Array<Item>;
   public currentItem: Item;
 
   constructor(public afs: AngularFirestore) {
@@ -36,6 +43,10 @@ export class ItemProvider {
   init(storeId) {
     this.storeId = storeId;
     this.itemCollection = this.afs.collection<Item>('items', ref => ref.where('storeId', '==', storeId));
+    this.all().subscribe(res => {
+      this.allItems = res;
+      this.itemSubject.next(res);
+    });
   }
 
   all() {
@@ -48,7 +59,6 @@ export class ItemProvider {
     });
   }
 
-
   add(item: Item) {
     item.storeId = this.storeId;
     item = this.convertPrice(item);
@@ -56,6 +66,24 @@ export class ItemProvider {
     return this.itemCollection.add(item);
   }
 
+  addPending(item: Item, user: User, type: Enums.itemAction) {
+    item.storeId = this.storeId;
+    item = this.convertPrice(item);
+    item = this.setThumbnail(item);
+    let ref = this.afs.collection<Item>('items').ref.doc();
+    return this.afs.doc('pendingItems/' + ref.id).set({
+      newItem: item,
+      storeId: this.storeId,
+      timeStamp: moment().format('YYYY-MM-DD HH:mm'),
+      userId: user.id,
+      userName: user.name,
+      type: type
+    });
+  }
+
+  getAllItems() {
+    return this.allItems;
+  }
   update(id, item: Item, priceModifiedHour) {
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
@@ -63,10 +91,32 @@ export class ItemProvider {
     return this.afs.doc('items/' + id).update(item);
   }
 
+  updateActive(id, active) {
+    return this.afs.doc('items/' + id).update({
+      isActive: active,
+    });
+  }
+
   updateWithoutTime(id, item: Item) {
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
     return this.afs.doc('items/' + id).update(item);
+  }
+
+  updatePending(id, item: Item, user: User) {
+    item = this.convertPrice(item);
+    item = this.setThumbnail(item);
+    this.afs.doc('pendingItems/' + id).set({
+      newItem: item,
+      storeId: this.storeId,
+      timeStamp: moment().format('YYYY-MM-DD HH:mm'),
+      userId: user.id,
+      userName: user.name,
+      type: Enums.itemAction.UPDATE
+    });
+    return this.afs.doc('items/' + id).update({
+      pendingAproval: true,
+    });
   }
 
   updateCategory(id, item: Item) {
@@ -85,6 +135,9 @@ export class ItemProvider {
   remove(id) {
     return this.afs.doc('items/' + id).delete();
   }
+  removePending(id) {
+    return this.afs.doc('pendingItems/' + id).delete();
+  }
 
   // get default data for item
   setDefaultItem(item: Item) {
@@ -93,17 +146,33 @@ export class ItemProvider {
     return this.currentItem;
   }
 
-  removeByCategory(catId, storeId) {
-    this.findByCategory(catId, storeId).take(1).subscribe(items => {
+  removeByCategory(catId) {
+    this.findByCategory(catId).take(1).subscribe(items => {
       items.forEach(item => {
         this.remove(item.id);
       })
     });
   }
 
-  findByCategory(catId, storeId) {
+  removeCategoryPending(catId) {
+    return this.afs.collection('pendingItems', ref =>
+      ref.where('storeId', '==', this.storeId)).snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as PendingItem;
+          const id = a.payload.doc.id;
+          return { id, ...data };
+        });
+      }).take(1).subscribe(res => {
+        let items: any = res;
+        items.forEach(item => {
+          if (item.newItem.categoryId == catId) this.removePending(item.id);
+        })
+      });
+  }
+
+  findByCategory(catId) {
     return this.afs.collection<Item>('items', ref => ref.where('categoryId', '==', catId)
-      .where('storeId', '==', storeId))
+      .where('storeId', '==', this.storeId))
       .snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as Item;
@@ -157,8 +226,9 @@ export class ItemProvider {
       thumbnail: DEFAULT_ITEM_THUMB,
       images: [],
       promotions: [],
-      options:[],
-      isActive: true
+      options: [],
+      isActive: true,
+      recommended: false
     };
     return defaultItem;
   }

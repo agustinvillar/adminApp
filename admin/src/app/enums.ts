@@ -57,7 +57,7 @@ export enum typeOfRestaurant {
   onlyTo = 'onlyTo',
 }
 
-export enum extraTab{
+export enum extraTab {
   Table = 'Mesa',
   TakeAway = 'TakeAway'
 }
@@ -75,8 +75,8 @@ export enum PaymentType {
 }
 
 export enum PaymentMethod {
-  TARJETA = 'TARJETA', 
-  EFECTIVO = 'EFECTIVO' 
+  TARJETA = 'TARJETA',
+  EFECTIVO = 'EFECTIVO'
 }
 
 export enum SoftwareIntegration {
@@ -86,3 +86,16 @@ export enum SoftwareIntegration {
   ICG = 'ICG',
   OTRO = 'Otro',
 }
+
+export enum itemAction {
+  CREATE_NEW_CATEGORY = 'CreacionConCate',
+  CREATE = 'Creacion',
+  UPDATE = 'Edicion',
+}
+
+export enum ReservationLightStatus {
+  GREEN = 'Green',
+  YELLOW = 'Yellow',
+  RED = 'Red'
+}
+

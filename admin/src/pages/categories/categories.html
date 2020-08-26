@@ -12,6 +12,13 @@
       </ion-col>
       <ion-col col-5>
         <ion-title text-left>Platos</ion-title>
+        <ion-buttons class="mailIcon" [style.margin-left]="pinMenu ? '230%' : '130%'">
+          <button ion-button icon-only (click)="showMessages()" tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
+            <ion-icon name="mail">
+              <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
+            </ion-icon>
+          </button>
+        </ion-buttons>
       </ion-col>
     </ion-row>
   </ion-navbar>
@@ -21,16 +28,21 @@
   <ion-grid>
     <ion-row>
       <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let cat of categoryStore"
-        [ngStyle]="{'background-image': 'url(' + cat.thumbnail + ')'}" (click)="viewCat(cat)"
-        (press)="showOptions(cat)">
+        [ngStyle]="{'background-image': 'url(' + cat.photo + ')'}" (click)="viewCat(cat)">
         <div class="bg">
-          <button style="float: right;" ion-button icon-only clear tappable
-            (click)="presentPopover($event, cat);$event.stopPropagation()">
-            <ion-icon name="more"></ion-icon>
-          </button>
+          <div class="align-top">
+            <ion-badge color="primary" style="width:40%;" *ngIf="cat.pendingItems && cat.pendingItems>0">
+              {{cat.pendingItems}}
+              pendientes </ion-badge>
+          </div>
           <div class="align-bottom">
             <h6 ion-text color="white">{{ cat.name }}</h6>
             <span ion-text color="white">{{ cat.itemCount }} ítems</span>
+          </div>
+          <div style="position:absolute; top:0px; right:0px; "
+            (click)="presentPopover($event, cat);$event.stopPropagation()">
+            <ion-badge color="light">opciones <ion-icon name="ios-arrow-down"></ion-icon>
+            </ion-badge>
           </div>
         </div>
       </ion-col>

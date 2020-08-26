@@ -7,6 +7,7 @@ import moment from 'moment';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2'
 import { ModalPage } from '../abstracts/modal';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 /**
  * Generated class for the ModalreasonsPage page.
@@ -28,7 +29,7 @@ export class ModalreasonsPage extends ModalPage{
   source:string;
 
   constructor(public navParams: NavParams, public formBuilder: FormBuilder, public viewCtrl: ViewController,
-    public storeProvider: StoreProvider, public events:Events) {
+    public storeProvider: StoreProvider, public events:Events, public generalProvider:GeneralProvider) {
       super(viewCtrl, events)
     this.source = this.navParams.get("source");
     this.reasonsForm = formBuilder.group({
@@ -73,7 +74,7 @@ export class ModalreasonsPage extends ModalPage{
       return;
     }
     this.store = this.storeProvider.getCurrent();
-    this.reasons = {'date': moment(moment.now()).format('YYYY-MM-DD'), 'description': this.reasonDescription, 'hour': moment(moment.now()).format('hh:mm:s a'), 'id' : '', 'reason': this.closeReasons, 'storeId': '', 'storeName': ''}
+    this.reasons = {'date':  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD'), 'description': this.reasonDescription, 'hour': this.generalProvider.getCalculatedTime().format('hh:mm:s a'), 'id' : '', 'reason': this.closeReasons, 'storeId': '', 'storeName': ''}
     this.storeProvider.addStoreClose(this.reasons);
     this.dismissModal(this.reasons);
   }

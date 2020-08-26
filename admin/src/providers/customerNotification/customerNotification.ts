@@ -102,6 +102,19 @@ export class CustomerNotificationProvider {
     }
   }
 
+  notifyPOSConfirmationFailed(userId: string){
+    try{
+      this.notify({
+        'userId': userId,
+        'msg': 'Tu pago con POS no fue aprobado, intenta nuevamente o pide ayuda a los funcionarios del restaurante',
+        'redirectTo': '',
+        'from': 'cash'
+      })
+    }
+    catch(error){
+    }
+  }
+
   notify(notification: NotificationUser) {
     //chequeo duplicados ya que hay codigo que se esta ejecutando multiples veces en admin de ordenes y reservas
     let sub = this.getUserNotifications(notification.userId).subscribe(

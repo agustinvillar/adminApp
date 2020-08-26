@@ -12,6 +12,13 @@
        </ion-col>
        <ion-col col-5>
         <ion-title text-left>Reservas</ion-title>
+        <ion-buttons class="mailIcon" [style.margin-left]="pinMenu ? '230%' : '130%'">
+          <button ion-button icon-only (click)="showMessages()" tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
+            <ion-icon name="mail">
+              <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
+            </ion-icon>
+          </button>
+        </ion-buttons>
        </ion-col>
       </ion-row> 
     </ion-navbar>
@@ -27,7 +34,7 @@
         Canceladas <ion-badge danger item-right *ngIf="badgeCanc>0">{{ badgeCanc }}</ion-badge>
       </ion-segment-button>
       <ion-segment-button value="Asistidas">
-        Asistidas <ion-badge danger item-right *ngIf="badgeCanc>0">{{ badgeCanc }}</ion-badge>
+        Asistidas <ion-badge danger item-right *ngIf="badgeAsist>0">{{ badgeAsist }}</ion-badge>
       </ion-segment-button>
     </ion-segment >
   </div>
@@ -45,7 +52,6 @@
               </ion-badge>
 
               <div style="font-size: 1.5em">#{{ booking.bookingNumber }}</div>
-
               <ion-badge *ngIf="booking.bookingState != 'aceptada' && booking.bookingState != 'eliminadaR'" color="{{ booking.bookingState }}" style="color: white;">
                 {{ booking.bookingState }}
               </ion-badge>
@@ -53,8 +59,10 @@
                 {{ booking.bookingState }}
               </ion-badge>
               <h4 ion-text color="primary">Mesa Para {{ booking.guestQuantity }}</h4>
-              <div style="font-size: 0.8em">Cliente: {{booking.userName}}</div>
-              <div style="font-size: 0.8em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;" *ngIf="booking.bookingObservations && booking.bookingObservations != ''" class="observation">Obs: {{booking.bookingObservations}}</div>
+              <div style="font-size: 0.8em">Cliente: {{booking.userName}}</div>                          
+              <div *ngIf="booking.lightStatus == 'Green'" class="green-light"></div>
+              <div *ngIf="booking.lightStatus == 'Yellow'" class="yellow-light"></div>
+              <div *ngIf="booking.lightStatus == 'Red'" class="red-light"></div>
               </div>
               <div class="light-bg padding-xs">
                 <span class="pull-left">Fecha</span>

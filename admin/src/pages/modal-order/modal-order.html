@@ -38,7 +38,7 @@
       </div>
       <div padding-left>
         <span class="text-sm" *ngFor="let option of item.options, let i = index">
-            <span ion-text color="light-dark">{{ option.name }}</span>
+            <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
         </span>
       </div>
     </ion-item>

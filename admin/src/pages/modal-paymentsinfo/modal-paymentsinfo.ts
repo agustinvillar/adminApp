@@ -1,8 +1,7 @@
-import { MethodEnum } from './../../models/payment';
+import { MethodEnum, PaymentDto } from '../../providers/API/model/PaymentDto';
 import { Component } from '@angular/core';
 import { NavController, NavParams, ModalController, ViewController, Events } from 'ionic-angular';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { Payment } from '../../models/payment';
 import moment from 'moment';
 import { DayConfig, CalendarModalOptions, CalendarModal } from 'ion2-calendar';
 import { ModalPage } from '../abstracts/modal';
@@ -19,10 +18,10 @@ require('jspdf-autotable');
 export class ModalPaymentsinfoPage extends ModalPage {
   get paymentMethod() { return MethodEnum; }
   paymentQty = -1;
-  filterPayments: Array<Payment>;
+  filterPayments: Array<PaymentDto>;
   _daysConfig: DayConfig[];
   PaymentTypeFriendly: string;
-  payments: Array<Payment>;
+  payments: Array<PaymentDto>;
   TypeOrder: string;
   selectedDate: string;
   selectedDate2: string;
@@ -39,7 +38,7 @@ export class ModalPaymentsinfoPage extends ModalPage {
 
   getPayments(paymentQty) {
     this.generalProvider.getPaymentsList(paymentQty).then(ListOfPayments => {
-      let paymentList = ListOfPayments as Array<Payment>
+      let paymentList = ListOfPayments as Array<PaymentDto>
       this.payments = paymentList;
       this.fereshListOfPayments();
     }).catch(ex => {
@@ -49,7 +48,7 @@ export class ModalPaymentsinfoPage extends ModalPage {
 
 
   openCalendar() {
-    let firstDayOfYear = moment().subtract(1, 'y');
+    let firstDayOfYear =  this.generalProvider.getCalculatedTime().subtract(1, 'y');
     const options: CalendarModalOptions = {
       title: 'Selecione fechas',
       monthFormat: 'MMM YYYY',
@@ -86,7 +85,7 @@ export class ModalPaymentsinfoPage extends ModalPage {
 
   fereshListOfPayments() {
 
-    this.filterPayments = this.payments.slice(0, this.paymentQty);
+    this.filterPayments = this.payments;
     if (this.status && this.status != 'Todo') {
       this.filterPayments = this.filterPayments.filter(p => p.StatusName.toUpperCase() == this.status.toUpperCase())
     }
@@ -109,14 +108,12 @@ export class ModalPaymentsinfoPage extends ModalPage {
 
   orderListOfPayments() {
     this.filterPayments = this.filterPayments.sort(function (a, b) {
-      if (a.DateCreated < b.DateCreated) {
+      if(moment(a.DateCreated, 'DD/MM/YYYY HH:mm') < moment(b.DateCreated, 'DD/MM/YYYY HH:mm')){
         return 1;
       }
-      ;
-      if (a.DateCreated > b.DateCreated) {
+      if (moment(a.DateCreated, 'DD/MM/YYYY HH:mm') > moment(b.DateCreated, 'DD/MM/YYYY HH:mm')) {
         return -1;
       }
-      ;
       return 0;
     });
   }

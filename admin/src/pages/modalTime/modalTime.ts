@@ -6,6 +6,7 @@ import Swal from 'sweetalert2';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import moment from 'moment';
 import { ModalPage } from '../abstracts/modal';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 /**
  * Generated class for the ModalreasonsPage page.
@@ -29,7 +30,7 @@ export class ModalTimePage extends ModalPage {
   constructor(public navParams: NavParams,
     public viewCtrl: ViewController,
     public formBuilder: FormBuilder, public commonCodeProvider: CommonCodeProvider,
-    public events: Events) {
+    public events: Events, public generalProvider:GeneralProvider) {
     super(viewCtrl, events)
     this.restaurant = this.navParams.get("resto");
     this.timeArray = this.generateTimeArray("00:00", "23:45", false);
@@ -128,12 +129,12 @@ export class ModalTimePage extends ModalPage {
         if (this.timeForm.controls[day.name + "bookingMinTime"].value != this.timeBookArray[0]) {
           day.bookingMinTime = this.timeForm.controls[day.name + "bookingMinTime"].value;
         } else {
-          day.bookingMinTime = undefined;
+          day.bookingMinTime = null;
         }
         if (this.timeForm.controls[day.name + "bookingMaxTime"].value != this.timeBookArray[0]) {
           day.bookingMaxTime = this.timeForm.controls[day.name + "bookingMaxTime"].value;
         } else {
-          day.bookingMaxTime = undefined;
+          day.bookingMaxTime = null;
         }
       }
     }
@@ -227,7 +228,7 @@ export class ModalTimePage extends ModalPage {
     if (book) {
       arrayToReturn.push("(Dejar Vacío)")
     }
-    let now = moment(moment(), 'YYYY-MM-DD').format('YYYY-MM-DD');
+    let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
     let momentEnd = moment(now + " " + end, 'YYYY-MM-DD HH:mm');
     let momentStart = moment(now + " " + start, 'YYYY-MM-DD HH:mm');
     while (momentEnd >= momentStart) {

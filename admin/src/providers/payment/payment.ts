@@ -1,29 +1,54 @@
+import { Payment } from './../../models/payment';
 import { GeneralProvider } from './../API/general/general';
 import { BillingInfo } from './../../models/billingInfo';
-import { Payment } from './../../models/payment';
 import { StoreProvider } from './../store/store';
 import { Injectable } from "@angular/core";
 import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
 import { API_URL } from '../constants';
 import { Store } from '../../models/store';
-import { BehaviorSubject } from 'rxjs';
-import { CashConfirmation } from '../../models/cashConfirmation';
-import { AngularFirestore } from 'angularfire2/firestore';
+import { AngularFirestore, AngularFirestoreCollection } from 'angularfire2/firestore';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import firebase from 'firebase';
-import { TakeAwayOpening } from '../../models/takeAwayOpening';
-import { PaymentOrderType } from '../../app/enums';
-import { User } from '../../models/user';
 import { TableOpening } from '../../models/tableOpening';
 import { PaymentForEmail } from '../API/model/PaymentForEmail';
 import moment from 'moment';
 import * as Enums from '../../app/enums';
+import { PaymentOrderType } from '../../app/enums';
+import { User } from '../../models/user';
+import { PaymentDto } from '../API/model/PaymentDto';
 
 @Injectable()
 export class PaymentProvider {
 
-  constructor(public afs: AngularFirestore, private http: HttpClient, private storeProvider: StoreProvider, private generalProvider: GeneralProvider) {
+  paymentCollection: AngularFirestoreCollection<Payment>;
+  payments: Payment[];
 
+  constructor(public afs: AngularFirestore, private http: HttpClient, private storeProvider: StoreProvider, private generalProvider: GeneralProvider) {
+  }
+
+  all() {
+    return this.paymentCollection.snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as Payment;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+
+  getAll() {
+    return new Promise<Payment[]>((resolve) => {
+      if (!this.payments) {
+        this.paymentCollection = this.afs.collection<Payment>('payments',
+          ref => ref.where('tableOpening.storeId', '==', this.storeProvider.getCurrent().id).orderBy('paymentDate', 'desc'));
+        this.all().subscribe((payments: Array<Payment>) => {
+          this.payments = payments;
+          return resolve(this.payments)
+        });
+      } else {
+        return resolve(this.payments);
+      }
+    })
   }
 
   getPaymentsByStore(from: Date, to: Date) {
@@ -35,11 +60,11 @@ export class PaymentProvider {
           headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
           params: { storeId: storeId, from: from.toISOString(), to: to.toISOString() }
         };
-        return this.http.get<Payment[]>(url, options).toPromise();
+        return this.http.get<PaymentDto[]>(url, options).toPromise();
       }
     });
   }
-  
+
   refundByOrder(orderId) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + '/api/Payments/RefundByOrder';
@@ -113,36 +138,21 @@ export class PaymentProvider {
     const db = firebase.firestore();
     const collection = db.collection('payments');
     const query = collection.where('paymentId', '==', paymentId);
-    return new Promise((resolve, reject) => {
+    return new Promise<{ payment: Payment, entity: any }>((resolve, reject) => {
       return query.get().then(snapshot => {
-          snapshot.forEach(doc => {
-            payment = doc.data();
-            payment.id = doc.id;
-          })
-          !payment?reject():
-          payment && payment.type == Enums.PaymentType.TABLE_OPENING ? resolve(payment.tableOpening) : resolve(payment.taOpening);
+        snapshot.forEach(doc => {
+          payment = doc.data();
+          payment.id = doc.id;
+        })
+        !payment ? reject() :
+          resolve({
+            payment: payment,
+            entity: payment.type == Enums.PaymentType.TABLE_OPENING ? payment.tableOpening : payment.taOpening
+          });
       }).catch(err => {
         return reject(err);
       })
     })
-  }
-
-  confirmPayWithCash(tableopeningId) {
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/ConfirmCashPayment';
-      const body = { TableOpeningId: tableopeningId };
-      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      return this.http.put(url, body, options).toPromise();
-    });
-  }
-
-  updateFirebaseIdPayment(firebaseId, paymentId) {
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/SetFirebaseId';
-      const body = { FirebaseId: firebaseId, PaymentId: paymentId };
-      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      return this.http.put<any>(url, body, options).toPromise();
-    });
   }
 
   updateFirebaseIdTableOpeningPayment(paymentId, tfId, toId) {
@@ -166,23 +176,27 @@ export class PaymentProvider {
   add(user: User, tableOpening: TableOpening, rut: string, debt: number, paymentId: number) {
     this.generalProvider.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let createdAt = moment(now.format(), moment.ISO_8601).format("YYYY-MM-DD HH:mm");
+      let createdAt = this.generalProvider.getCalculatedTime().toDate().valueOf();
       let topening = JSON.parse(JSON.stringify(tableOpening));
 
       this.getPaymentInfo(paymentId).then(pay => {
-        let payment: any = {
+        let payment: Payment = {
           userId: tableOpening.userId,
           user: user,
           tableOpening: topening,
           mailSended: false,
           status: "Confirmed",
-          totalToPay: tableOpening.totalToPay,
+          totalToPay: pay.Amount,
           paymentDate: createdAt,
           rut: rut,
           type: "tableOpening",
           payMethod: pay.CardBrand,
           paymentType: pay.PaymentMethod,
           paymentId: paymentId,
+          surcharge: pay.Surcharge,
+          discounts: pay.Discounts.map(d => {
+            return { amount: d.Amount, name: d.Name }
+          })
         };
         if (pay.Card) {
           payment.expirationMonth = pay.Card.ExpirationMonth
@@ -204,6 +218,15 @@ export class PaymentProvider {
         headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token)
       }
       return this.http.get<PaymentForEmail>(url, options).toPromise();
+    });
+  }
+
+  confirmPayment(id: string) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/GeoPay/ConfirmPayment';
+      const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+      const body = { EntityId: id };
+      return this.http.post<any>(url, body, options).toPromise();
     });
   }
 

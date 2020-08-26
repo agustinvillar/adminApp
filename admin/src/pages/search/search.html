@@ -12,6 +12,13 @@
       </ion-col>
       <ion-col col-5>
         <ion-title text-left>Historial de mesas</ion-title>
+        <ion-buttons class="mailIcon" [style.margin-left]="pinMenu ? '230%' : '130%'">
+          <button ion-button icon-only (click)="showMessages()" tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
+            <ion-icon name="mail">
+              <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
+            </ion-icon>
+          </button>
+        </ion-buttons>
       </ion-col>
     </ion-row>
   </ion-navbar>
@@ -113,7 +120,6 @@
                 <span class="pull-right price" ion-text color="white" style="font-size: 1.1em;">
                   Total $ {{ movement.totalToPayWithPropina }}
                 </span>
-                <div *ngIf="movement.waiterNeeded" class="ratingNew round">A la espera de mozo</div>
               </div>
             </div>
 
@@ -126,9 +132,6 @@
                 </h3>
                 <span color="tunned-gray" style="padding-left: 5px; font-style: italic; left:0;font-size: 0.9em;">
                   Abierta {{ movement.openedAt }} &bull;
-                  <div class="pull-right" text-right *ngIf="movement.waiterNeeded" class="ratingNew round"> A la
-                    espera
-                    de mozo</div>
                 </span>
               </div>
 

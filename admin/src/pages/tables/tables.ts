@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ActionSheetController, MenuController, Events, Loading, LoadingController } from 'ionic-angular';
+import { NavController, ActionSheetController, MenuController, Events, Loading, LoadingController, ModalController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { Table } from "../../models/table";
 import { Store } from "../../models/store";
@@ -8,6 +8,8 @@ import { PopoverController } from 'ionic-angular';
 import { TablepopoverPage } from '../tablepopover/tablepopover';
 import { UserProvider } from '../../providers/user/user';
 import { Subscription } from 'rxjs';
+import { ModalmessagesPage } from '../modalmessages/modalmessages';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
  
 @Component({
@@ -19,22 +21,29 @@ export class TablesPage {
   tables: Array<Table>;
   table: Table
   tablesCount: any;
+  messageBadge: number = 0;
   pinMenu: boolean;
   allBadges: any;
   subjectSubscription:Subscription;
   loading:Loading;
 
-  constructor(public nav: NavController, public actionSheetCtrl: ActionSheetController,
+  constructor(
+    public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public storeProvider: StoreProvider, public popoverCtrl: PopoverController,
     public menu: MenuController, public loadingCtrl: LoadingController,
-    public events: Events, public userProvider: UserProvider) {
-      this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
+    public events: Events, public userProvider: UserProvider, private commonCodeProvider: CommonCodeProvider,
+    private modalCtrl: ModalController
+  ) {
+    this.events.subscribe('badges', (allbadges)=>{
+      this.allBadges = allbadges;
+    });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
+    this.store = storeProvider.getCurrent();
+    this.getNewMessages();
   }
 
 
@@ -99,6 +108,24 @@ export class TablesPage {
 
   openMenu() {
     this.menu.open();
+  }
+
+  getNewMessages(){
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+      this.messageBadge = m.length;
+    })
+  }
+
+  showMessages(){
+    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
+      let messages: any = m
+      messages.forEach(mess=>{
+        this.commonCodeProvider.updateMessageRead(mess);
+      });
+    });
+    this.messageBadge = 0;
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
+    modalMessages.present();
   }
 
 }
