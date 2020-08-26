@@ -169,6 +169,7 @@ export class PaymentProvider {
       this.getPaymentItemsFirebase(paymentId).then(res => {
 
       }, err => {
+      
         this.getPaymentInfo(paymentId).then(pay => {
           let payment: Payment = {
             userId: tableOpening.userId,
@@ -183,7 +184,7 @@ export class PaymentProvider {
             payMethod: pay.CardBrand,
             paymentType: pay.PaymentMethod,
             paymentId: paymentId,
-            surcharge: pay.PaymentMethod == Enums.PaymentMethod.EFECTIVO ? 0 : pay.Surcharge,
+            surcharge: pay.PaymentMethod == Enums.PaymentMethod.TARJETA ? pay.Surcharge:0,
             discounts: pay.Discounts.map(d => {
               return { amount: d.Amount, name: d.Name }
             })
