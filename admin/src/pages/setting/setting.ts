@@ -202,7 +202,6 @@ export class SettingPage {
       allowBookings: new FormControl(this.restaurant.disableBookings == false ? true : false),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
-      comissionPercentage: new FormControl(this.restaurant.comissionPercentage),
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
     });
@@ -356,9 +355,6 @@ export class SettingPage {
       } else {
         this.restaurant.bookingGuestQty = null;
       }
-      if (this.isSuper) {
-        this.restaurant.comissionPercentage = controls.comissionPercentage.value;
-      }
       if (this.restaurant.isResto) {
         this.restaurant.cutlery = controls.cutlery.value;
         this.restaurant.culteryPrice = controls.cutleryPrice.value;
@@ -433,8 +429,6 @@ export class SettingPage {
         throw 'Servicios no son válidos';
       else if (!controls.printHostNumber.valid)
         throw 'Ingrese un número de impresión correcto';
-      else if (this.isSuper && controls.comissionPercentage.value == undefined)
-        throw 'Ingrese un porcentaje de comisión';
     }
     this.checkDays();
   }
