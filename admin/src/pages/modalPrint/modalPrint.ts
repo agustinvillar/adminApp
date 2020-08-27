@@ -17,7 +17,7 @@ export class ModalPrint {
 
   async ionViewDidLoad() {    
     let canvas = await html2canvas(this.test.nativeElement);    
-    // this.dismiss(canvas.toDataURL ("image / png", 1));    
+    this.dismiss(canvas.toDataURL ("image / png", 1));    
   }
 
   dismiss(img: any){
