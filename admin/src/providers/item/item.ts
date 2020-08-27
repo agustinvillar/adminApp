@@ -30,7 +30,11 @@ export class ItemProvider {
     stock: null,
     thumbnail: DEFAULT_ITEM_THUMB,
     images: [],
-    promotions: new Promotion(),
+    promotions: {
+      name: '',
+      discount: '',
+      activated: false
+    },
     isActive: true
   };
   public itemSubject: BehaviorSubject<Array<Item>> = new BehaviorSubject<Array<Item>>([]);
