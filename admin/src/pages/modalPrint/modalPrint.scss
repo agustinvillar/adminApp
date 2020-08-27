@@ -1,12 +1,15 @@
 page-modalprint { 
   .logoImg {
-    width: 40%;
-    height: 40%;
+    text-align: center;
+    img {
+      width: 40%;
+      height: 40%;
+    }
   }
   h1 {
-    font-size: 45px;
+    font-size: 50px;
   }
   h3 {
-    font-size: 25px;
+    font-size: 35px;
   }
 }
