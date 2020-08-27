@@ -443,6 +443,8 @@ export class ItemDetailPage {
     if (!this.user.isSuperUser && !this.isSame()) {
       this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?', () => {
         this.updateItemCategory();
+        this.item.priceWithDiscount = this.calculatePriceIfDiscount();
+        this.item.priceWithDiscountTA = this.calculatePriceIfDiscountTA();
         this.itemProvider.updatePending(this.item.id, this.item, this.user).then(() => {
           this.addPendingItemCountToCategory();
           this.loading.dismiss();
@@ -541,13 +543,6 @@ export class ItemDetailPage {
   }
 
   createItemAndCategory() {
-    if (this.hideProm) {
-      this.item.promotions = {
-        name: '',
-        discount: '0',
-        activated: false
-      };
-    }
     this.setPriceIfDiscount();
     this.setCategoryValues();
     this.setCategoryToItem();
@@ -734,6 +729,7 @@ export class ItemDetailPage {
       && this.item.options.length == this.prevItem.options.length
       && this.selectedCat.id == this.item.categoryId
       && ((this.prevItem.recommended == undefined && !this.item.recommended) || this.item.recommended == this.prevItem.recommended)
+      && this.item.promotions == this.prevItem.promotions
     return baseItem ? this.isOptionsSame() : false;
   }
 
