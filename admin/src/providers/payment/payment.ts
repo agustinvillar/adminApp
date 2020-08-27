@@ -184,7 +184,7 @@ export class PaymentProvider {
             payMethod: pay.CardBrand,
             paymentType: pay.PaymentMethod,
             paymentId: paymentId,
-            surcharge: pay.PaymentMethod == Enums.PaymentMethod.TARJETA ? pay.Surcharge:0,
+            surcharge: pay.Surcharge,
             discounts: pay.Discounts.map(d => {
               return { amount: d.Amount, name: d.Name }
             })
