@@ -87,7 +87,7 @@ export class PrintProvider {
     }
 
     async jspmWSStart() {
-        // JSPM.JSPrintManager.auto_reconnect = true;
+        JSPM.JSPrintManager.auto_reconnect = true;
         await JSPM.JSPrintManager.start();
 
         if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
