@@ -118,28 +118,6 @@
           </ion-card-header>
           <ion-card-content>
             <ion-item *ngIf="isSuper">
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Software de gestión</ion-label>
-              <ion-select formControlName="softwareIntegration" multiple="false" okText="Ok" cancelText="Cancelar">
-                <ion-option>Ninguno</ion-option>
-                <ion-option>Soft Restaurant</ion-option>
-                <ion-option>Delisoft</ion-option>
-                <ion-option>ICG</ion-option>
-                <ion-option>Otro</ion-option>
-              </ion-select>
-            </ion-item>
-            <ion-item *ngIf="isSuper">
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Identificador externo de restaurante</ion-label>
-              <ion-input type="text" formControlName="softId"></ion-input>
-            </ion-item>
-            <ion-item *ngIf="isSuper">
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Procesador de pagos</ion-label>
-              <ion-select formControlName="paymentProvider" multiple="false" okText="Ok" cancelText="Cancelar">
-                <ion-option value=0>Ninguno</ion-option>
-                <ion-option value=1>Mercado Pago</ion-option>
-                <ion-option value=2>GEO Pay</ion-option>
-              </ion-select>
-            </ion-item>
-            <ion-item *ngIf="isSuper">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Clase</ion-label>
               <ion-select formControlName="class" multiple="false" okText="Ok" cancelText="Cancelar">
                 <ion-option value="A">A</ion-option>
@@ -149,6 +127,28 @@
                 <ion-option value="E">E</ion-option>
               </ion-select>
             </ion-item>
+            <ion-item *ngIf="isSuper">
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Software de gestión</ion-label>
+              <ion-select formControlName="softwareIntegration" multiple="false" okText="Ok" cancelText="Cancelar">
+                <ion-option>Ninguno</ion-option>
+                <ion-option>Soft Restaurant</ion-option>
+                <ion-option>Delisoft</ion-option>
+                <ion-option>ICG</ion-option>
+                <ion-option>Otro</ion-option>
+              </ion-select>
+            </ion-item>            
+            <ion-item *ngIf="isSuper">
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Identificador externo de restaurante</ion-label>
+              <ion-input type="text" formControlName="softId"></ion-input>
+            </ion-item>            
+            <ion-item *ngIf="isSuper">
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Procesador de pagos</ion-label>
+              <ion-select formControlName="paymentProvider" multiple="false" okText="Ok" cancelText="Cancelar">
+                <ion-option value=0>Ninguno</ion-option>
+                <ion-option value=1>Mercado Pago</ion-option>
+                <ion-option value=2>GEO Pay</ion-option>
+              </ion-select>
+            </ion-item>            
             <ion-item *ngIf="isSuper && settingsForm.controls.paymentProvider.value == 2">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Código de comercio de GEO Pay</ion-label>
               <ion-input type="text" formControlName="merchantId"></ion-input>
