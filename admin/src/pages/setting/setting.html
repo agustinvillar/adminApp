@@ -139,6 +139,16 @@
                 <ion-option value=2>GEO Pay</ion-option>
               </ion-select>
             </ion-item>
+            <ion-item *ngIf="isSuper">
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Clase</ion-label>
+              <ion-select formControlName="class" multiple="false" okText="Ok" cancelText="Cancelar">
+                <ion-option value="A">A</ion-option>
+                <ion-option value="B">B</ion-option>
+                <ion-option value="C">C</ion-option>
+                <ion-option value="D">D</ion-option>
+                <ion-option value="E">E</ion-option>
+              </ion-select>
+            </ion-item>
             <ion-item *ngIf="isSuper && settingsForm.controls.paymentProvider.value == 2">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Código de comercio de GEO Pay</ion-label>
               <ion-input type="text" formControlName="merchantId"></ion-input>
