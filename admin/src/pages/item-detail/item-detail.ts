@@ -319,7 +319,7 @@ export class ItemDetailPage {
         if (opt.selectMultiple && !opt.allowsRepetition && opt.selectMaxQty && activeOptions.length < opt.selectMaxQty && opt.active) {
           throw OPTIONS_MAX_ACTIVE_QTY;
         }
-        let zeroPrice = opt.optionalSelect;
+        let zeroAmount = 0;
         opt.options.forEach((op, j, array) => {
           if (!op.name && !op.price) {
             throw OPTIONS_NAME_AND_PRICE;
@@ -327,13 +327,15 @@ export class ItemDetailPage {
           if (!this.validatePrice(Number(op.price)))
             throw `Precio del extra ${op.name} no es correcto`;
 
-          if (Number(op.price) == 0) zeroPrice = true;
-
-          if (!zeroPrice) throw 'Por ser de elección obligatoria, al menos una opción de ' + opt.title + ' debe tener valor cero.';
+          if (Number(op.price) == 0) zeroAmount++;
           if (this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT && (!op.softId || op.softId == "")) {
             throw 'Debe ingresar un id de softRestaurant para la opción ${op.name}';
           }
         });
+        let neededNumber;
+        opt.selectMultiple ? opt.fixedQty ? neededNumber = opt.fixedQty : opt.selectMinQty ? neededNumber = opt.selectMinQty : neededNumber = 1 : neededNumber = 1;
+        let neededText = neededNumber > 1 ? 'opciones' : 'opción';
+        if (!opt.optionalSelect && neededNumber > zeroAmount) throw 'Por ser de elección obligatoria, al menos ' + neededNumber +' '+ neededText + ' de ' + opt.title + ' debe tener valor cero.';
         if (opt.options.length == 0) {
           throw OPTIONS_AT_LEAST_ONE;
         }
@@ -401,9 +403,6 @@ export class ItemDetailPage {
       });
     }
   }
-
-
-
 
   disableOptionals() {
     for (let opt of this.item.options) {
