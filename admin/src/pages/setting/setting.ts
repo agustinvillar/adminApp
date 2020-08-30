@@ -13,7 +13,6 @@ import Swal from 'sweetalert2';
 import { FormGroup } from '@angular/forms';
 import { BlacklistModal } from "../blacklistModal/blacklistModal";
 import * as firebase from 'firebase';
-import { GeneralProvider } from '../../providers/API/general/general';
 import { LogProvider } from '../../providers/log/log';
 import { ModalTimePage } from '../modalTime/modalTime';
 import { ErrorLog } from '../../models/errorlog';
@@ -74,13 +73,14 @@ export class SettingPage {
   markets: Array<Market>;
   customYearValues: Array<number>;
 
-  constructor(public nav: NavController,
-    public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
+  constructor(
+    public nav: NavController, public storeProvider: StoreProvider, public userProvider: UserProvider,     
     public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
-    public menu: MenuController, public logProvider: LogProvider,
-    public modalCtrl: ModalController, public settingsProvider: SettingProvider) {
+    public menu: MenuController, public logProvider: LogProvider, public events: Events,
+    public modalCtrl: ModalController, public settingsProvider: SettingProvider
+  ) {
 
     this.settingProvider.getServicesProvided().subscribe(ser => {
       this.servicesProvided = ser.Options;
@@ -204,6 +204,7 @@ export class SettingPage {
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
+      class: new FormControl(this.restaurant.class),
     });
     if (this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
     this.settingsForm.controls.IMMAuthorizationDate.setValue(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD"));
@@ -327,6 +328,7 @@ export class SettingPage {
       this.restaurant.name = controls.name.value;
       this.restaurant.city = controls.city.value;
       this.restaurant.phone = controls.phone.value;
+      this.restaurant.class = controls.class.value;
       if (controls.paymentProvider.value) {
         this.restaurant.paymentProvider = controls.paymentProvider.value;
       }
@@ -398,7 +400,7 @@ export class SettingPage {
         this.restaurant.allowPrinting = controls.allowPrinting.value;
         this.restaurant.services = controls.services.value;
         this.restaurant.printHostNumber = controls.printHostNumber.value;
-        this.restaurant.softId = controls.softId.value;
+        this.restaurant.softId = controls.softId.value;        
       }
       else if (!controls.name.valid)
         throw 'Nombre no es válido';
