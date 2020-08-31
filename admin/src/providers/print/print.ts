@@ -87,16 +87,19 @@ export class PrintProvider {
     }
 
     async jspmWSStart() {
-        JSPM.JSPrintManager.auto_reconnect = true;
-        JSPM.JSPrintManager.setOption('marginTop',0);
-        await JSPM.JSPrintManager.start();
-
-        if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
-            throw('JSPrintManager (JSPM) is not installed or not running! Download JSPM Client App from https://neodynamic.com/downloads/jspm');
-        else if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Blocked)
-            throw('JSPM has blocked this website!');
-        else if (JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open)
-            throw('JSPM error');
+        try {
+            JSPM.JSPrintManager.auto_reconnect = true;
+            await JSPM.JSPrintManager.start();
+    
+            if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
+                throw('JSPrintManager (JSPM) is not installed or not running! Download JSPM Client App from https://neodynamic.com/downloads/jspm');
+            else if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Blocked)
+                throw('JSPM has blocked this website!');
+            else if (JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open)
+                throw('JSPM error');
+        } catch(error) {
+            throw (error)
+        }
     }
 
     async print() {
@@ -120,11 +123,11 @@ export class PrintProvider {
                         { cssClass: 'hidden-modal' }
                     );
                     printModal.present();
-
                     await new Promise((resolve) => {
                         printModal.onDidDismiss(data => {
                             //Set content to print... 
                             var myImageFile = new JSPM.PrintFile(data.ticketImg, JSPM.FileSourceType.URL, 'ticket.png', 1);
+                            myImageFile.marginTop = 0;
                             //Send print job to printer!
                             cpj.files.push(myImageFile);        
                             cpj.sendToClient();        
