@@ -31,7 +31,6 @@ export class PrintProvider {
 
     init() {         
         this.store = this.storeProvider.getCurrent();
-        this.checkPrinterStatus();
         this.printCollection = this.afs.collection<Print>(
             'print', 
             ref => ref.where('storeId', '==', this.store.id)
@@ -43,16 +42,6 @@ export class PrintProvider {
             if (store) this.store = store;
             this.checkPrinting();
         });      
-    }
-
-    async checkPrinterStatus() {
-        if (this.store.allowPrinting) {  
-            try {
-                await this.jspmWSStart();
-            } catch(error) {
-                this.showErrorMsg();
-            }
-        }
     }
 
     checkPrinting() {
@@ -69,7 +58,7 @@ export class PrintProvider {
         if (this.printSubscription) { this.printSubscription.unsubscribe(); }
     }
 
-    subscribeToPrint() {                    
+    subscribeToPrint() {
         this.printSubscription = this.printCollection.snapshotChanges().map(actions => {
             return actions.map(a => {
                 const data = a.payload.doc.data() as Print;
