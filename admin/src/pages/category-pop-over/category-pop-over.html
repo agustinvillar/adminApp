@@ -1,3 +1,5 @@
 <ion-list style="padding-top:5%">
   <button ion-item (click)="deleteCategory()">Eliminar</button>
+  <button *ngIf="category.isActive != false" ion-item (click)="deactivate()">Inactivar</button>
+  <button *ngIf="category.isActive === false" ion-item (click)="activate()">Activar</button>
 </ion-list>
