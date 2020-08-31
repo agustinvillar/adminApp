@@ -71,6 +71,8 @@ export class RestoActivityPage {
   toast: Toast;
   canSwitchTables: boolean = CAN_SWITCH_TABLE;
   surcharge : number;
+  public reloadTimer: any = 0;
+  timerInterval;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -144,6 +146,42 @@ export class RestoActivityPage {
 
 
     // TODO report by most sale item
+  }
+
+  ionViewDidEnter(){
+    this.nav.viewDidEnter.subscribe((view)=>{
+      if(view.instance.constructor.name !== "CategoriesPage" && view.instance.constructor.name !== "CategoryDetailPage" && view.instance.constructor.name !== "ItemDetailPage"){
+        document.addEventListener('visibilitychange', change => {
+          if (change) {
+            if (document.visibilityState === 'hidden') {
+              this.setTimer();
+            }
+            if (document.visibilityState === 'visible') {
+              if (this.reloadTimer > 60 * 60) {
+                location.reload();
+              }
+              else {
+                this.reloadTimerFunc();
+              }
+            }
+          }
+        });
+      }
+    })
+  }
+
+  setTimer(){
+  this.timerInterval = setInterval(x => {
+      this.reloadTimer += 1;
+    }, 1000);
+  }
+
+  ionViewDidLeave(){
+    clearInterval(this.timerInterval);
+  }
+  
+  reloadTimerFunc(){
+    this.reloadTimer = 0;
   }
 
   getNewMessages(){
