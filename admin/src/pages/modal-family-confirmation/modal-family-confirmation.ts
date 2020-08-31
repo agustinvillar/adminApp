@@ -18,7 +18,7 @@ import { ModalPage } from '../abstracts/modal';
 import { PaymentOrderType } from '../../app/enums';
 import { CustomerNotificationProvider } from '../../providers/customerNotification/customerNotification';
 import { BookingProvider } from '../../providers/booking/booking';
-import { PAY_WITH_CASH_CONTACT_SUPPORT } from '../../providers/errors';
+import { PAY_WITH_CASH_CONTACT_SUPPORT, PAY_WITH_CASH_PAYMENT_ALREADY_EXISTS } from '../../providers/errors';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -113,9 +113,14 @@ export class ModalFamilyConfirmationPage extends ModalPage {
         }
       }, err => {
         this.listenToSubscription = true;
-        debugger;
-        this.showErrorSwal('Error', PAY_WITH_CASH_CONTACT_SUPPORT, "error");
-        this.loading.dismiss();
+        if(err && err.error && err.error.Code && err.error.Code == 100){
+          this.showErrorSwal('Error',PAY_WITH_CASH_PAYMENT_ALREADY_EXISTS, "error");
+          this.dismiss();
+          this.loading.dismiss();
+        }else{
+          this.showErrorSwal('Error', PAY_WITH_CASH_CONTACT_SUPPORT, "error");
+          this.loading.dismiss();
+        }
       });
     });
   }
