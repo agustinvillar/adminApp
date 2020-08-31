@@ -129,7 +129,7 @@ export class SettingPage {
           showConfirmButton: false,
         });
         let btn3 = document.getElementById("btnGiveOptionsAccept");
-        btn3.addEventListener("click", (e: Event) => {
+        btn3.addEventListener("click", () => {
           Swal.close();
         });
       }
@@ -207,7 +207,6 @@ export class SettingPage {
       class: new FormControl(this.restaurant.class),
     });
     if (this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
-    this.settingsForm.controls.IMMAuthorizationDate.setValue(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD"));
     this.toggleCutlery();
     this.initializeYears();
   }
@@ -237,10 +236,7 @@ export class SettingPage {
   resetPassword() {
     this.nav.push(ResetpasswordPage);
   }
-  neighbourhoodChange(event: {
-    component: IonicSelectableComponent,
-    value: any
-  }) { }
+  neighbourhoodChange() { }
 
   onlyLetters(): ValidatorFn {
     //Validates input has letters
@@ -382,11 +378,6 @@ export class SettingPage {
         this.restaurant.market = this.markets.find(mark => {
           return controls.market.value.id == mark.id;
         })
-        if (controls.IMMAuthorizationDate && controls.IMMAuthorizationDate.value && controls.IMMAuthorizationDate.value != "") {
-          this.restaurant.IMMAuthorization = controls.IMMAuthorizationDate.value;
-        } else {
-          this.restaurant.IMMAuthorization = null;
-        }
         this.restaurant.address = controls.address.value;
         this.restaurant.isCeliac = controls.isCeliac.value;
         this.restaurant.isDiabetic = controls.isDiabetic.value;
@@ -498,17 +489,17 @@ export class SettingPage {
         showConfirmButton: false,
       });
       let btn = document.getElementById("btnGiveOptionsOk");
-      btn.addEventListener("click", (e: Event) => {
+      btn.addEventListener("click", () => {
         Swal.close();
         this.updateIntervalsAndCheckBookings();
       });
       let btn2 = document.getElementById("btnGiveOptionsCancel");
-      btn2.addEventListener("click", (e: Event) => {
+      btn2.addEventListener("click", () => {
         Swal.close();
       });
     } else {
       this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
-      this.storeProvider.update(this.restaurant).then(res => {
+      this.storeProvider.update(this.restaurant).then(() => {
         this.storeProvider.setStoreEditing(this.restaurant.id, false);
         Swal.close();
       });
@@ -522,7 +513,7 @@ export class SettingPage {
         });
         loading.present();
         this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name)
-        this.storeProvider.update(this.restaurant).then(res => {
+        this.storeProvider.update(this.restaurant).then(() => {
           this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
           loading.dismiss();
           Swal({
@@ -571,10 +562,10 @@ export class SettingPage {
       }
     }
     this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
-    this.storeProvider.update(this.restaurant).then(res => {
-      this.storeProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(suc => {
+    this.storeProvider.update(this.restaurant).then(() => {
+      this.storeProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(() => {
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-        this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'el restuarante cambió sus horarios' }).then(finished => {
+        this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'el restuarante cambió sus horarios' }).then(() => {
           loading.dismiss();
           this.storeProvider.setStoreEditing(this.restaurant.id, false);
           Swal({
@@ -600,7 +591,7 @@ export class SettingPage {
       showConfirmButton: false,
     });
     let btn3 = document.getElementById("btnGiveOptionsAccept");
-    btn3.addEventListener("click", (e: Event) => {
+    btn3.addEventListener("click", () => {
       Swal.close();
     });
     return;
@@ -654,7 +645,7 @@ export class SettingPage {
         showConfirmButton: false,
       });
       let btn3 = document.getElementById("btnGiveOptionsAccept");
-      btn3.addEventListener("click", (e: Event) => {
+      btn3.addEventListener("click", () => {
         Swal.close();
       });
       return;
@@ -689,7 +680,7 @@ export class SettingPage {
         showConfirmButton: false,
       });
       let btn3 = document.getElementById("btnGiveOptionsAccept");
-      btn3.addEventListener("click", (e: Event) => {
+      btn3.addEventListener("click", () => {
         Swal.close();
       });
       return;
@@ -755,7 +746,7 @@ export class SettingPage {
       showConfirmButton: false,
     });
     let btn3 = document.getElementById("btnGiveOptionsAccept");
-    btn3.addEventListener("click", (e: Event) => {
+    btn3.addEventListener("click", () => {
       Swal.close();
     });
   }
@@ -797,9 +788,9 @@ export class SettingPage {
     if (this.restaurant.takeAwayQR) {
       this.modalController.create(ModalViewQRPage, { qr: this.restaurant.takeAwayQR }).present();
     } else {
-      this.storeProvider.generateTakeAwayQR().then(res => {
+      this.storeProvider.generateTakeAwayQR().then(() => {
         this.modalController.create(ModalViewQRPage, { qr: this.storeProvider.getCurrent().takeAwayQR }).present();
-      }, err => {
+      }, () => {
         this.errorSwal(CANT_CREATE_MARKET);
       });
     }
@@ -830,9 +821,9 @@ export class SettingPage {
             });
             loading.present();
             this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
-            this.storeProvider.update(this.restaurant).then(res => {
+            this.storeProvider.update(this.restaurant).then(() => {
               this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-              this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(finished => {
+              this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(() => {
                 this.storeProvider.setStoreEditing(this.restaurant.id, false);
                 loading.dismiss();
                 Swal({
