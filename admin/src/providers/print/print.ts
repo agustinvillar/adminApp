@@ -88,6 +88,7 @@ export class PrintProvider {
 
     async jspmWSStart() {
         JSPM.JSPrintManager.auto_reconnect = true;
+        JSPM.JSPrintManager.setOption('marginTop',0);
         await JSPM.JSPrintManager.start();
 
         if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
