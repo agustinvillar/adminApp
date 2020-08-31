@@ -195,7 +195,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       if (err.error == '100') {
         this.dismiss();
       } else {
-        this.showErrorSwal('Error', 'Hubo un problema para confirmar el pago en efectivo. Por favor contáctese con soporte técnico', "error");
+        this.showErrorSwal('Error', PAY_WITH_CASH_CONTACT_SUPPORT, "error");
       }
       this.loading.dismiss();
     });
