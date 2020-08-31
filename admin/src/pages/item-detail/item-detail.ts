@@ -737,10 +737,13 @@ export class ItemDetailPage {
       option = this.item.options[i];
       prevOption = this.prevItem.options[i];
       isSame = isSame && option && prevOption && option.title == prevOption.title
+        && option.allowsRepetition == prevOption.allowsRepetition
+        && option.flavor == prevOption.flavor
         && option.optionalSelect == prevOption.optionalSelect
         && option.selectMultiple == prevOption.selectMultiple
         && option.selectMaxQty == prevOption.selectMaxQty
         && option.selectMinQty == prevOption.selectMinQty
+        && option.fixedQty == prevOption.fixedQty 
         && option.description == prevOption.description
       if (isSame) {
         for (let j = 0; j < option.options.length && isSame; j++) {
