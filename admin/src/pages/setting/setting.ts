@@ -392,8 +392,9 @@ export class SettingPage {
         this.restaurant.allowPrinting = controls.allowPrinting.value;
         this.restaurant.services = controls.services.value;
         this.restaurant.printHostNumber = controls.printHostNumber.value;
-        this.restaurant.softId = controls.softId.value;        
-      if (!controls.name.valid)
+        this.restaurant.softId = controls.softId.value;  
+              
+      } else if (!controls.name.valid)
         throw 'Nombre no es válido';
       else if (!controls.address.valid)
         throw 'Dirección no es válida';
@@ -422,7 +423,6 @@ export class SettingPage {
         throw 'Servicios no son válidos';
       else if (!controls.printHostNumber.valid)
         throw 'Ingrese un número de impresión correcto';
-    }
     this.checkDays();
   }
 
