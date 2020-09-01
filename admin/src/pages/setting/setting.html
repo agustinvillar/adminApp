@@ -118,6 +118,16 @@
           </ion-card-header>
           <ion-card-content>
             <ion-item *ngIf="isSuper">
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Clase</ion-label>
+              <ion-select formControlName="class" multiple="false" okText="Ok" cancelText="Cancelar">
+                <ion-option value="A">A</ion-option>
+                <ion-option value="B">B</ion-option>
+                <ion-option value="C">C</ion-option>
+                <ion-option value="D">D</ion-option>
+                <ion-option value="E">E</ion-option>
+              </ion-select>
+            </ion-item>
+            <ion-item *ngIf="isSuper">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Software de gestión</ion-label>
               <ion-select formControlName="softwareIntegration" multiple="false" okText="Ok" cancelText="Cancelar">
                 <ion-option>Ninguno</ion-option>
@@ -126,11 +136,11 @@
                 <ion-option>ICG</ion-option>
                 <ion-option>Otro</ion-option>
               </ion-select>
-            </ion-item>
+            </ion-item>            
             <ion-item *ngIf="isSuper">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Identificador externo de restaurante</ion-label>
               <ion-input type="text" formControlName="softId"></ion-input>
-            </ion-item>
+            </ion-item>            
             <ion-item *ngIf="isSuper">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Procesador de pagos</ion-label>
               <ion-select formControlName="paymentProvider" multiple="false" okText="Ok" cancelText="Cancelar">
@@ -138,7 +148,7 @@
                 <ion-option value=1>Mercado Pago</ion-option>
                 <ion-option value=2>GEO Pay</ion-option>
               </ion-select>
-            </ion-item>
+            </ion-item>            
             <ion-item *ngIf="isSuper && settingsForm.controls.paymentProvider.value == 2">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Código de comercio de GEO Pay</ion-label>
               <ion-input type="text" formControlName="merchantId"></ion-input>
@@ -188,16 +198,6 @@
                   name="information-circle"></ion-icon>
               </ion-label>
               <ion-toggle formControlName="isTakeAway"></ion-toggle>
-            </ion-item>
-            <ion-item *ngIf="isSuper">
-              <ion-label stacked>Habilitación IMM 
-                <ion-icon (click)="informationBtn('Habilitación IMM', 'Esta opción indica hasta cuando el restaurante tiene habilitación de la IMM')" 
-                name="information-circle"></ion-icon>
-              </ion-label>
-              <ion-datetime type="numeric" formControlName="IMMAuthorizationDate" [placeholder]="restaurant && restaurant.IMMAuthorization && restaurant.IMMAuthorization!=''? restaurant.IMMAuthorization : 'YYYY/MM/DD'" displayFormat="YYYY/MM/DD" picker-format="YYYY/MM/DD" yearValues="{{this.customYearValues}}"
-                onselectstart="return false" onpaste="return false" onCopy="return false" onCut="return false"
-                onDrag="return false" onDrop="return false" autocomplete=off cancelText="cancelar" doneText="ingresar">
-              </ion-datetime>
             </ion-item>
             <ion-item *ngIf="settingsForm.controls.isTakeAway.value">
               <ion-label style="color:rgb(0, 0, 0);" stacked>QR de Take Away

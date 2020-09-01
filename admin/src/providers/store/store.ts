@@ -340,7 +340,7 @@ export class StoreProvider {
 
   categoryExists(category: CategoryStore) {
     return this.currentStore.categoryStore.find(
-      e => e.categoryId === category.id
+      e => e.categoryId === category.id || e.categoryId === category.categoryId || e.id === category.categoryId || e.id === category.id
     );
   }
 
@@ -1273,4 +1273,30 @@ export class StoreProvider {
     });
   }
 
+  updateActive(category: CategoryStore, active) {
+    const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      // returning the transaction function
+      return t.get(documentReference.ref)
+        .then(doc => {
+          const store = doc.data();
+          store.id = doc.id;
+          category.isActive = active;
+          let stop = false;
+          for (let index = 0; index < store.categoryStore.length && !stop; index++) {
+            if(category.id == store.categoryStore[index].id || category.categoryId == store.categoryStore[index].id){
+              store.categoryStore[index] = category;
+              stop = true;
+            }
+          }
+          if (store.services == undefined) {
+            store.services = [];
+          }
+          t.update(documentReference.ref, {
+            categoryStore: store.categoryStore,
+          });
+        });
+    })
+  }
 }

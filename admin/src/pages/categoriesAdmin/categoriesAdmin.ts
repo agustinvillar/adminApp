@@ -147,7 +147,7 @@ export class CategoriesAdminPage {
   }
 
   presentPopover(myEvent, category) {
-    let popover = this.popoverCtrl.create(CustomCategoryPopOverPage, { categoryId: category.id });
+    let popover = this.popoverCtrl.create(CustomCategoryPopOverPage, { category: category, store: this.store });
     popover.present({
       ev: myEvent,
     })

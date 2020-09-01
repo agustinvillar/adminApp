@@ -96,7 +96,6 @@ export class MyApp {
   private paramsBeforeConnectionLost;
   private pinUpMenuState: boolean;
   private homePage: any;
-  private reloadTimer: any;
   public pageActivity = {
     title: 'Actividad del Lugar',
     icon: ADMIN_PAGES.PAGE_ICON,
@@ -198,7 +197,6 @@ export class MyApp {
     public intervalsProvider: IntervalsProvider, public printProvider: PrintProvider
   ) {
     platform.ready().then(() => {
-      this.getVisibilityChangeAndReload();
       this.intervalsProvider.init();
       this.generalProvider.getServerTime().then(res => {
         this.generalProvider.setServerTime(res);
@@ -338,24 +336,6 @@ export class MyApp {
       this.updateBadge(this.notificationBadgesProvider.getNotificationBadges());
       this.printProvider.init();
     })
-  }
-
-  getVisibilityChangeAndReload() {
-    document.addEventListener('visibilitychange', change => {
-      if (change) {
-        if (document.visibilityState === 'hidden') {
-          this.reloadTimer = setTimeout(x => {}, 1000);
-        }
-        if (document.visibilityState === 'visible') {
-          if (this.reloadTimer > 3000) {
-            location.reload();
-          }
-          else {
-            clearTimeout(this.reloadTimer);
-          }
-        }
-      }
-    });
   }
 
   checkInternetConection() {

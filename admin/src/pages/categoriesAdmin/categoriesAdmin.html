@@ -32,6 +32,7 @@
         (press)="showOptions(customCategory)">
         <div class="bg">
           <div class="align-bottom">
+            <ion-badge *ngIf="customCategory.isActive === false" color="light">Inactivo</ion-badge>
             <h6 ion-text color="white">{{ customCategory.name }}</h6>
           </div>
           <div style="position:absolute; top:0px; right:0px; "
