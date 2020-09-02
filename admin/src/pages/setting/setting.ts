@@ -238,7 +238,11 @@ export class SettingPage {
         this.categories = [...customCategories, ...systemCategories];
       }
       if(this.restaurant.speciality != ""){
-        this.categorySelected = this.categories.filter(c => this.restaurant.speciality.find(s => s == c.name));
+        try {
+          this.categorySelected = this.categories.filter(c => this.restaurant.speciality.length && this.restaurant.speciality.find(s => s == c.name));
+        } catch (e) {
+          this.categorySelected = [];
+        }
       }
     });
   });
