@@ -408,12 +408,9 @@ export class MyApp {
 
   showClosedTableNot(closedTable) {
     Swal({
-      position: 'top-end',
       title: 'Mesa Paga',
       text: 'Numero de mesa: ' + closedTable.tableNumber + '\n Usuario: ' + closedTable.userName,
-      type: 'info',
-      toast: true,
-      width: '40rem'
+      type: 'success'
     })
     this.storeProvider.updateClosedTable(closedTable.tableId);
   }
