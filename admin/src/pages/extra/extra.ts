@@ -11,6 +11,7 @@ import * as Enums from '../../app/enums';
 import { LogProvider } from '../../providers/log/log';
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
  
 @Component({
@@ -28,17 +29,25 @@ export class ExtraPage {
   filteredExtrasToShow: Array<Extra>;
   restaurant: Store;
   isChecked: boolean = false;
+  allBadges: any;
   pinMenu: boolean;
   extraTab: Enums.extraTab;
   user: User;
 
-  constructor(public extraProvider: ExtraProvider,
-    public storeProvider: StoreProvider,
-    public menu: MenuController, public events: Events, public userProvider:UserProvider, public logProvider:LogProvider, public generalProvider:GeneralProvider) {
+  constructor(
+    public extraProvider: ExtraProvider, public storeProvider: StoreProvider, public menu: MenuController, 
+    public events: Events, public userProvider:UserProvider, public logProvider:LogProvider, 
+    public generalProvider:GeneralProvider, public commonCodeProvider: CommonCodeProvider
+  ) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });  
+    this.events.subscribe('badges', (allbadges) => {
+      this.allBadges = allbadges;
+    });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
+
     this.extraTab = Enums.extraTab.Table;
     this.userProvider.getCurrent().subscribe(user =>{
       this.user = user;

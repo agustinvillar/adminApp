@@ -12,6 +12,7 @@ export class CategoryStore {
   customCategory?: boolean;
   systemCategories?: Array<NewCategory>;
   pendingItems?:number;
+  isActive?: boolean;
   constructor() {
   }
 }

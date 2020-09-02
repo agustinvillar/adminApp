@@ -27,8 +27,8 @@ export class BookingPage {
   bookingStateTab: 'Confirmadas' | 'Canceladas' | 'Asistidas';
   badgeConf: number = 0;
   badgeCanc: number = 0;
-  store: Store;
   badgeAsist: number = 0;
+  store: Store;
   tableCollectionFamily: Array<TableOpeningFamily>;
   pinMenu: boolean;
   allBadges: any;
@@ -54,13 +54,14 @@ export class BookingPage {
     this.bookings = this.bookingProvider.getAllBooks();
     this.bookingStateTab = 'Confirmadas';
     this.filterBookings();
-
-
+    
+    
     let noti = this.notificationBadgesProvider.getNotificationBadges();
     this.badgeConf = noti.bookConf;
     this.badgeCanc = noti.bookCanc;
     this.badgeAsist = noti.bookAsist;
-
+    
+    this.resetBadge();
     this.refreshLightStatus();
   }
 

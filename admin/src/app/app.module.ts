@@ -119,6 +119,7 @@ import { ModaltakeawaytimePage } from '../pages/modaltakeawaytime/modaltakeawayt
 import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
 import { IntervalsProvider } from '../providers/intervals/intervals';
 import { PromotionPopOverPage } from '../pages/promotion-pop-over/promotionPopOver';
+import { ModalViewQRPage } from '../pages/modalViewQR/modalViewQR';
 import { ModalmessagesPage } from '../pages/modalmessages/modalmessages';
 import { PaymentsInvoicePage } from '../pages/payments-invoice/payments-invoice';
 
@@ -197,7 +198,8 @@ export const firebaseConfig = {
     ModalPaymentsinfoPage,
     ConnectionLostPage,
     InvoicesPage,
-    PaymentsInvoicePage
+    PaymentsInvoicePage,
+    ModalViewQRPage
     /* import pages */
   ],
   imports: [
@@ -288,7 +290,8 @@ export const firebaseConfig = {
     ModalPaymentsinfoPage,
     ConnectionLostPage,
     InvoicesPage,
-    PaymentsInvoicePage
+    PaymentsInvoicePage,
+    ModalViewQRPage
     /* import pages */
   ],
   providers: [

@@ -108,14 +108,12 @@ export class ModalPaymentsinfoPage extends ModalPage {
 
   orderListOfPayments() {
     this.filterPayments = this.filterPayments.sort(function (a, b) {
-      if (a.DateCreated < b.DateCreated) {
+      if(moment(a.DateCreated, 'DD/MM/YYYY HH:mm') < moment(b.DateCreated, 'DD/MM/YYYY HH:mm')){
         return 1;
       }
-      ;
-      if (a.DateCreated > b.DateCreated) {
+      if (moment(a.DateCreated, 'DD/MM/YYYY HH:mm') > moment(b.DateCreated, 'DD/MM/YYYY HH:mm')) {
         return -1;
       }
-      ;
       return 0;
     });
   }

@@ -69,11 +69,12 @@ export class NotificationBadgesProvider {
     return this.notificationBadges;
   }
 
-  resetBadge(badge: string) {
+  async resetBadge(badge: string) {
     if (this.notificationBadges[badge] != 0) {
       this.notificationBadges[badge]= 0;
-      this.update();
+      await this.update();
     }
+    this.events.publish("updateMyBadges", this.notificationBadges);
   }
 
   add(){

@@ -122,7 +122,6 @@ export class TableMovementsProvider {
       });
     });
   }
-
   // GETS
 
   getFamilyInitiated() {
@@ -135,6 +134,12 @@ export class TableMovementsProvider {
     }
     return null;
   }
+
+  getFamilyByIdSubscription(id) {
+    return  this.afs.collection('tableOpeningFamily').doc(id).valueChanges();
+  }
+
+ 
 
   getTableMovementsByDates(dateFrom: Number, dateTo: Number): Promise<TableOpeningFamily[]> {
     this.storeId = this.storeProvider.getCurrent().id;
