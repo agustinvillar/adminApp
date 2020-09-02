@@ -21,6 +21,7 @@ import { Promotions } from '../../models/promotions';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { IonicSelectableComponent } from 'ionic-selectable';
 import { ToastProvider } from '../../providers/toast/toast';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 @Component({
   selector: 'page-category-detail',
@@ -58,15 +59,18 @@ export class CategoryDetailPage {
   itemsFiltered: any;
 
 
-  constructor(public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
-    public itemProvider: ItemProvider,
+  constructor(
+    public nav: NavController, public navParams: NavParams, public actionSheetCtrl: ActionSheetController,
+    public itemProvider: ItemProvider, public commonCodeProvider: CommonCodeProvider,
     public storeProvider: StoreProvider, public events: Events,
     public userProvider: UserProvider, public popoverCtrl: PopoverController, public logProvider: LogProvider,
-    public generalProvider: GeneralProvider, private loadingCtrl: LoadingController, private toastProvider: ToastProvider) {
+    public generalProvider: GeneralProvider, private loadingCtrl: LoadingController, private toastProvider: ToastProvider
+  ) {
     this.searchTerm = "";
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;

@@ -18,6 +18,10 @@ import { ModalPage } from '../abstracts/modal';
 import { PaymentOrderType } from '../../app/enums';
 import { CustomerNotificationProvider } from '../../providers/customerNotification/customerNotification';
 import { BookingProvider } from '../../providers/booking/booking';
+import { Order } from '../../models/order';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { PAY_WITH_CASH_CONTACT_SUPPORT, PAY_WITH_CASH_PAYMENT_ALREADY_EXISTS } from '../../providers/errors';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'page-modal-family-confirmation',
@@ -35,60 +39,84 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   canSendToPending: boolean;
   surcharge: number;
   surchargeEnabled: boolean;
+  ordersToPayAll: Array<Order>;
+  subscription: Subscription;
+  listenToSubscription: boolean = true;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public viewCtrl: ViewController, public tableMovementProvider: TableMovementsProvider, public paymentProvider: PaymentProvider,
     public orderProvider: OrderProvider, public generalProvider: GeneralProvider, public loadingCtrl: LoadingController,
     public events: Events, public customerNotificationProvider: CustomerNotificationProvider, public settingsProvider: SettingProvider,
-    public bookingProvider: BookingProvider) {
+    public bookingProvider: BookingProvider, public commonCodeProvider: CommonCodeProvider,
+    public storeProvider: StoreProvider) {
     super(viewCtrl, events)
     this.surcharge = this.settingsProvider.getSurcharge();
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.confirmationCash = navParams.get('toConfirm');
-    this.tableFamily = this.tableMovementProvider.getFamilyById(this.confirmationCash.tableOpeningFamilyId);
-    if (this.tableFamily) {
-      this.orderProvider.getFamilyOrders(this.tableFamily);
-      this.tableOpening = this.tableFamily.tableOpenings.find(to => {
-        return to.userId == this.confirmationCash.userId && !to.closed;
-      });
-      this.canSendToPending = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
-      // Sets the Time in Table with how many hours passed since it opened
-      var rightNow = this.generalProvider.getCalculatedTime();
-      var endTime = rightNow;
-      if (this.tableOpening.closed) {
-        endTime = moment(this.tableOpening.closedAt, "DD-MM-YYYY HH:mm:ss");
+    this.subscription = this.tableMovementProvider.getFamilyByIdSubscription(this.confirmationCash.tableOpeningFamilyId).subscribe(res => {
+      let aux: any = res;
+      if (this.listenToSubscription) {
+        this.tableFamily = aux;
+        if (this.tableFamily) {
+          this.orderProvider.getFamilyOrders(this.tableFamily);
+          this.tableOpening = this.tableFamily.tableOpenings.find(to => {
+            return to.userId == this.confirmationCash.userId && !to.closed;
+          });
+          if (!this.tableOpening) {
+            this.dismiss();
+          }
+          if (this.tableOpening.closed) {
+            endTime = moment(this.tableOpening.closedAt, "DD-MM-YYYY HH:mm:ss");
+          }
+          if (this.tableOpening.payingForAll) {
+            this.ordersToPayAll = [];
+            this.tableFamily.tableOpenings.forEach(to => {
+              if (!to.closed && to.orders) {
+                this.commonCodeProvider.concatArray(this.ordersToPayAll, to.orders);
+              }
+            });
+          }
+          this.canSendToPending = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
+          // Sets the Time in Table with how many hours passed since it opened
+          var rightNow = this.generalProvider.getCalculatedTime();
+          var endTime = rightNow;
+          var startedAt = moment(this.tableOpening.openedAt, "YYYY-MM-DD HH:mm:ss");
+          var differenceInHours = Math.floor((endTime.diff(startedAt, 'minutes', true) / 60));
+          var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
+          if (Number(differenceInMinutes) < 10) {
+            differenceInMinutes = "0" + differenceInMinutes;
+          }
+          this.timeInTable = differenceInHours + ":" + differenceInMinutes;
+        } else {
+          this.dismiss();
+        }
       }
-      var startedAt = moment(this.tableOpening.openedAt, "YYYY-MM-DD HH:mm:ss");
-      var differenceInHours = Math.floor((endTime.diff(startedAt, 'minutes', true) / 60));
-      var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
-      if (Number(differenceInMinutes) < 10) {
-        differenceInMinutes = "0" + differenceInMinutes;
-      }
-      this.timeInTable = differenceInHours + ":" + differenceInMinutes;
-    } else {
-      this.dismiss();
-    }
+    })
+
   }
 
-  dismiss() {
+  dismiss(confId?) {
     if (this.loading) this.loading.dismiss();
-    this.viewCtrl.dismiss();
+    if (this.subscription) this.subscription.unsubscribe();
+    this.viewCtrl.dismiss({ confirmationId: confId ? confId : null });
   }
 
   confirmPayment() {
+    this.listenToSubscription = false;
     this.showConfirmationSwal('con la confirmación del pago', () => {
       this.loading = this.loadingCtrl.create({
         content: 'Confirmando Pago ...',
       });
       this.tableOpening.cashPaymentConfirmed = true;
       this.loading.present();
-      const total = this.tableOpening.totalToPayWithPropina + this.surcharge;
+      const total = this.tableOpening.totalToPayWithPropina;
       this.paymentProvider.payWithCash(this.tableOpening.userEmail, total, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING, this.tableOpening.id, this.tableOpening.propina).then(paymentId => {
-        let closed = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
+        let closed = this.tableOpening.payingForAll || this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
         if (closed) {
           this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
             this.executeCloseTableTransaction(closed, paymentId);
           }, err => {
+            this.listenToSubscription = true;
             this.showErrorSwal('Error', 'Hubo un problema al intentar liberar la mesa', "error");
             this.loading.dismiss();
           });
@@ -96,14 +124,21 @@ export class ModalFamilyConfirmationPage extends ModalPage {
           this.executeCloseTableTransaction(closed, paymentId);
         }
       }, err => {
-        this.showErrorSwal('Error', 'Hubo un problema para procesar el pago en efectivo. Por favor contáctese con soporte técnico', "error");
-        this.loading.dismiss();
+        this.listenToSubscription = true;
+        if (err && err.error && err.error.Code && err.error.Code == 100) {
+          this.showErrorSwal('Error', PAY_WITH_CASH_PAYMENT_ALREADY_EXISTS, "error");
+          this.dismiss();
+          this.loading.dismiss();
+        } else {
+          this.showErrorSwal('Error', PAY_WITH_CASH_CONTACT_SUPPORT, "error");
+          this.loading.dismiss();
+        }
       });
     });
   }
 
   rejectPayment() {
-
+    this.listenToSubscription = false;
     this.showConfirmationSwal('con el rechazo del pago', () => {
       this.loading = this.loadingCtrl.create({
         content: 'Rechazando Pago ...',
@@ -116,15 +151,16 @@ export class ModalFamilyConfirmationPage extends ModalPage {
         else {
           this.customerNotificationProvider.notifyCashConfirmationFailed(this.tableOpening.userId);
         }
-
         this.dismiss();
       }, err => {
+        this.listenToSubscription = true;
         this.loading.dismiss();
       });
     });
   }
 
   sendToPending() {
+    this.listenToSubscription = false;
     this.showConfirmationSwal('y mandar la mesa a pendiente', () => {
       this.loading = this.loadingCtrl.create({
         content: 'Mandando a mesas pendientes ...',
@@ -135,7 +171,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       if (this.tableFamily && this.tableFamily.tableOpenings) {
         this.tableMovementProvider.addPendingTable(this.tableFamily).then(res => {
           let book;
-          if (this.tableFamily.bookingId)  book = this.bookingProvider.getBookingByIdMemory(this.tableFamily.bookingId);
+          if (this.tableFamily.bookingId) book = this.bookingProvider.getBookingByIdMemory(this.tableFamily.bookingId);
           this.tableMovementProvider.flagTableAsPending(this.tableFamily, book).then(res => {
             this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
               this.tableMovementProvider.batchSendOrdersToServedFam(this.tableFamily)
@@ -145,6 +181,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
               });
             });
           }, err => {
+            this.listenToSubscription = true;
             this.loading.dismiss();
           })
         });
@@ -155,19 +192,24 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   executeCloseTableTransaction(closed, paymentId) {
     this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, paymentId, closed).then(res => {
       try {
-        this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id, this.tableOpening).then(() => {
+        this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id, this.tableOpening.payingForAll ? this.ordersToPayAll : this.tableOpening.orders).then(() => {
           this.userProvider.getCustomer(this.tableOpening.userId).take(1).subscribe(cus => {
             let customer: any = cus;
-            this.paymentProvider.add(customer, this.tableOpening, "", null, Number(paymentId));
+            this.tableOpening.storeLogoImage = this.storeProvider.getCurrent().logoImage;
+            this.paymentProvider.add(customer, this.tableOpening, "", null, Number(paymentId), this.ordersToPayAll);
             this.loading.dismiss();
-            this.viewCtrl.dismiss({ confirmationId: this.confirmationCash.id });
+            this.dismiss(this.confirmationCash.id);
           });
         });
       } catch (err) {
         this.loading.dismiss();
       }
     }, err => {
-      this.showErrorSwal('Error', 'Hubo un problema para confirmar el pago en efectivo. Por favor contáctese con soporte técnico', "error");
+      if (err.error == '100') {
+        this.dismiss();
+      } else {
+        this.showErrorSwal('Error', PAY_WITH_CASH_CONTACT_SUPPORT, "error");
+      }
       this.loading.dismiss();
     });
   }

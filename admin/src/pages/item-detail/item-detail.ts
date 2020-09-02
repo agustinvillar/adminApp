@@ -24,7 +24,7 @@ import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import * as Enums from '../../app/enums';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { ITEM_EDITING_SUCCESS_MSG } from '../../providers/errors';
+import { ITEM_EDITING_SUCCESS_MSG, INVALID_NAME, INVALID_DESCRIPTION, INVALID_PRICE, INVALID_TA_PRICE, PICK_CATEGORY, INVALID_FORM, RECOMMENDED_DISH_NEED_PHOTO, PRICE_CANT_BE_ZERO, OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH, OPTIONS_MUST_HAVE_TITLE, OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY, OPTIONS_MIN_ACTIVE_QTY, OPTIONS_MAX_ACTIVE_QTY, OPTIONS_NAME_AND_PRICE, OPTIONS_AT_LEAST_ONE, OPTIONS_AT_LEAST_ONE_ACTIVE, OPTIONS_FIXED_QTY, OPTIONS_FIXED_QTY_IS_NOT_NUMBER, OPTIONS_MIN_QTY_IS_NOT_NUMBER, OPTIONS_MAX_QTY_IS_NOT_NUMBER, OPTIONS_NEED_MIN, OPTIONS_NEED_OPTION_CONFIGURATION, OPTIONS_FIXED_ACTIVE_QTY } from '../../providers/errors';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 @Component({
@@ -92,7 +92,7 @@ export class ItemDetailPage {
       softId: new FormControl('', Validators.compose([Validators.nullValidator])),
       recommended: new FormControl('')
     });
-    
+
     // set current editing item
     if (navParams.get('item')) {
       this.isEditing = true;
@@ -137,13 +137,13 @@ export class ItemDetailPage {
       if (this.item.isActive === undefined) {
         this.item.isActive = true;
       }
-      if(this.item.priceTA === undefined) {
+      if (this.item.priceTA === undefined) {
         this.item.priceTA = this.item.price;
         this.priceTA = this.item.priceTA;
-      }else{
+      } else {
         this.priceTA = this.item.priceTA;
       }
-      if (this.item.recommended === undefined){
+      if (this.item.recommended === undefined) {
         this.item.recommended = false;
       }
       for (let opt of this.item.options) {
@@ -156,7 +156,7 @@ export class ItemDetailPage {
           }
         }
       }
-      this.itemForm.controls.priceTA.setValue(this.item.priceTA>0?this.item.priceTA:this.item.price);
+      this.itemForm.controls.priceTA.setValue(this.item.priceTA > 0 ? this.item.priceTA : this.item.price);
       this.subscribeIfNecesary(this.item.categoryId)
     } else {
       this.item = itemProvider.createNewDefaultItem();
@@ -290,40 +290,42 @@ export class ItemDetailPage {
       });
     }
   }
+
   validateForm() {
     let controls = this.itemForm.controls;
     if (!this.itemForm.valid) {
       if (!controls.name.valid)
-        throw 'Nombre no es válido';
+        throw INVALID_NAME;
       else if (!controls.description.valid)
-        throw 'Descripción no es válida';
+        throw INVALID_DESCRIPTION;
       else if (!controls.price.valid)
-        throw 'Precio es incorrecto';
+        throw INVALID_PRICE;
       else if (!controls.priceTA.valid)
-        throw 'Precio de take away es incorrecto';
+        throw INVALID_TA_PRICE;
       else if (!controls.category.valid)
-        throw 'Ingrese una categoría';
+        throw PICK_CATEGORY;
       else
-        throw 'Formulario inválido';
+        throw INVALID_FORM;
     } else {
-      if(!this.priceTA || this.priceTA <= 0)
+      this.setVariationByFalvor();
+      if (!this.priceTA || this.priceTA <= 0)
         this.priceTA = this.item.price;
       this.item.priceTA = Number(this.priceTA);
       this.item.recommended = controls.recommended.value;
-      if(this.item.recommended && (this.item.thumbnail == DEFAULT_ITEM_THUMB || !this.item.thumbnail)){
-        throw 'Debe ingresar una foto para el plato si quiere recomendar el mismo!';
+      if (this.item.recommended && (this.item.thumbnail == DEFAULT_ITEM_THUMB || !this.item.thumbnail)) {
+        throw RECOMMENDED_DISH_NEED_PHOTO;
       }
       this.selectedCat = controls.category.value;
       if (!this.validatePriceNoZero(controls.price.value)) {
-        throw 'El precio debe ser un numero mayor a cero';
+        throw PRICE_CANT_BE_ZERO;
       }
       this.item.options.forEach((opt, i, array) => {
         let activeOptions = [];
         if (opt.selectMultiple && opt.selectMinQty && opt.options.length < opt.selectMinQty) {
-          throw `La cantidad de opciones agregadas debe ser igual a la cantidad minima seleccionada`
+          throw OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH;
         }
         if (!opt.title) {
-          throw `Debe ingresar un título para la opción`;
+          throw OPTIONS_MUST_HAVE_TITLE;
         }
         this.optionActiveHasOpts = false;
         for (let op of opt.options) {
@@ -337,33 +339,100 @@ export class ItemDetailPage {
         if (opt.selectMinQty) opt.selectMinQty = Math.abs(opt.selectMinQty);
         if (opt.selectMaxQty) opt.selectMaxQty = Math.abs(opt.selectMaxQty);
 
-        if (opt.selectMultiple && opt.selectMinQty && activeOptions.length < opt.selectMinQty && opt.active) {
-          throw `La cantidad de opciones agregadas y activas debe ser igual o mayor a la cantidad minima de opciones permitidas`
+        if (opt.selectMultiple && opt.selectMinQty && opt.selectMaxQty && Number(opt.selectMaxQty) <= Number(opt.selectMinQty)) {
+          throw OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY;
         }
+        if (opt.selectMultiple && !opt.allowsRepetition && opt.selectMinQty && activeOptions.length < opt.selectMinQty && opt.active) {
+          throw OPTIONS_MIN_ACTIVE_QTY;
+        }
+        if (opt.selectMultiple && !opt.allowsRepetition && opt.fixedQty && activeOptions.length < opt.fixedQty && opt.active) {
+          throw OPTIONS_FIXED_ACTIVE_QTY;
+        }
+        if (opt.selectMultiple && !opt.allowsRepetition && opt.selectMaxQty && activeOptions.length < opt.selectMaxQty && opt.active) {
+          throw OPTIONS_MAX_ACTIVE_QTY;
+        }
+        let zeroAmount = 0;
         opt.options.forEach((op, j, array) => {
           if (!op.name && !op.price) {
-            throw `Debe ingresar un nombre y un precio para la opcion`
+            throw OPTIONS_NAME_AND_PRICE;
           }
-          else if (opt.optionalSelect) {
-            if (!this.validatePrice(Number(op.price)))
-              throw `Precio del extra ${op.name} no es correcto`;
-          } else {
-            op.price = 0;
-          }
+          if (!this.validatePrice(Number(op.price)))
+            throw `Precio del extra ${op.name} no es correcto`;
+
+          if (Number(op.price) == 0) zeroAmount++;
           if (this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT && (!op.softId || op.softId == "")) {
-            throw `Debe ingresar un id de softRestaurant para la opción ${op.name}`;
+            throw 'Debe ingresar un id de softRestaurant para la opción ${op.name}';
           }
         });
+        let neededNumber;
+        opt.selectMultiple ? opt.fixedQty ? neededNumber = opt.fixedQty : opt.selectMinQty ? neededNumber = opt.selectMinQty : neededNumber = 1 : neededNumber = 1;
+        let neededText = neededNumber > 1 ? 'opciones' : 'opción';
+        if (!opt.optionalSelect && neededNumber > zeroAmount) throw 'Por ser de elección obligatoria, al menos ' + neededNumber +' '+ neededText + ' de ' + opt.title + ' debe tener valor cero.';
         if (opt.options.length == 0) {
-          throw `Debe tener al menos una opción`;
+          throw OPTIONS_AT_LEAST_ONE;
         }
         if (!this.optionActiveHasOpts && opt.active) {
-          throw `Al activar una opcion, se debe activar al menos una seleccion para continuar`
+          throw OPTIONS_AT_LEAST_ONE_ACTIVE;
         }
       });
       if(this.item.promotions){
         this.validatePromo(this.item.promotions);
       }
+    }
+  }
+
+  setVariationByFalvor() {
+    if (this.item.options) {
+      this.item.options.forEach((opt, i, array) => {
+        if (opt.flavor) {
+          switch (Number(opt.flavor)) {
+            case 1:
+              opt.optionalSelect = false;
+              opt.selectMultiple = false;
+              opt.fixedQty = 1;
+              break;
+            case 2:
+              opt.optionalSelect = false;
+              if (!opt.fixedQty) throw OPTIONS_FIXED_QTY;
+              try {
+                opt.fixedQty = Math.abs(Number(opt.fixedQty));
+              } catch (err) {
+                throw OPTIONS_FIXED_QTY_IS_NOT_NUMBER;
+              }
+              if (opt.selectMinQty) opt.selectMinQty = null;
+              if (opt.selectMaxQty) opt.selectMaxQty = null;
+              opt.selectMultiple = opt.fixedQty != 1;
+              break;
+            case 3:
+              opt.optionalSelect = false;
+              opt.selectMultiple = true;
+              if (opt.fixedQty) opt.fixedQty = null;
+              if (!opt.selectMinQty) throw OPTIONS_NEED_MIN;
+              try {
+                opt.selectMinQty = Math.abs(Number(opt.selectMinQty));
+              } catch (err) {
+                throw OPTIONS_MIN_QTY_IS_NOT_NUMBER;
+              }
+              break;
+            case 4:
+              opt.optionalSelect = true;
+              opt.selectMultiple = false;
+              break;
+            case 5:
+              opt.optionalSelect = true;
+              opt.selectMultiple = true;
+              if (opt.selectMinQty) opt.selectMinQty = null;
+              try {
+                if (opt.selectMaxQty) opt.selectMaxQty = Math.abs(Number(opt.selectMaxQty));
+              } catch (err) {
+                throw OPTIONS_MAX_QTY_IS_NOT_NUMBER;
+              }
+              break;
+          }
+        } else {
+          throw OPTIONS_NEED_OPTION_CONFIGURATION;
+        }
+      });
     }
   }
 
@@ -452,9 +521,9 @@ export class ItemDetailPage {
         });
       });
     }
-    else if(this.user.isSuperUser || !this.optionsAreSame()){
+    else if (this.user.isSuperUser || !this.optionsAreSame()) {
       this.evaluateCategoryAndUpdateAccordingly();
-    }else{
+    } else {
       this.loading.dismiss();
       this.nav.pop();
     }
@@ -743,10 +812,13 @@ export class ItemDetailPage {
       option = this.item.options[i];
       prevOption = this.prevItem.options[i];
       isSame = isSame && option && prevOption && option.title == prevOption.title
+        && option.allowsRepetition == prevOption.allowsRepetition
+        && option.flavor == prevOption.flavor
         && option.optionalSelect == prevOption.optionalSelect
         && option.selectMultiple == prevOption.selectMultiple
         && option.selectMaxQty == prevOption.selectMaxQty
         && option.selectMinQty == prevOption.selectMinQty
+        && option.fixedQty == prevOption.fixedQty 
         && option.description == prevOption.description
       if (isSame) {
         for (let j = 0; j < option.options.length && isSame; j++) {

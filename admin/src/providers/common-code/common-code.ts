@@ -291,25 +291,13 @@ export class CommonCodeProvider {
     }
   }
 
-  setInterval(callback, delay) {
-    var dateNow = Date.now,
-      requestAnimation = window.requestAnimationFrame,
-      start = dateNow(),
-      stop,
-      intervalFunc = function() {
-        dateNow() - start < delay || (start += delay, callback());
-        stop || requestAnimation(intervalFunc)
-      }
-    requestAnimation(intervalFunc);
-    return {
-      clear: function() { stop = 1 }
-    }
-  }
-
   storeIsOpen(store, time) {
     return this.checkIfDateIsValid(store, time);
   }
 
+  getAllBadges() {
+    return this.allBadges;
+  }
   setAllBadges(allbadges) {
     this.allBadges = allbadges;
     this.events.publish('badges', this.allBadges)
@@ -507,8 +495,8 @@ export class CommonCodeProvider {
     return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system);
   }
 
-  cancelPendingOrders(to: TableOpening) {
-    for (let order of to.orders) {
+  cancelPendingOrders(orders) {
+    for (let order of orders) {
       if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
         if (order.status == Enums.orderStatus.Preparando) {
           order.status = Enums.orderStatus.Servido;
@@ -519,6 +507,19 @@ export class CommonCodeProvider {
     }
   }
 
+  randomString(length, chars) {
+    var result = '';
+    for (var i = length; i > 0; --i) result += chars[Math.floor(Math.random() * chars.length)];
+    return result;
+  }
+
+  checkIfCodeExists(code, codes) {
+    for (let co of codes) {
+      if (co.trim(" ") == code.trim(" ")) return false;
+    }
+    return true;
+  }
+  
   getMessagesByStore(storeId){
     let mes;
     let messages = [];

@@ -98,3 +98,4 @@ export enum ReservationLightStatus {
   YELLOW = 'Yellow',
   RED = 'Red'
 }
+

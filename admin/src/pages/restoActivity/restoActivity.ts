@@ -71,6 +71,8 @@ export class RestoActivityPage {
   toast: Toast;
   canSwitchTables: boolean = CAN_SWITCH_TABLE;
   surcharge : number;
+  public reloadTimer: any = 0;
+  timerInterval;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -86,12 +88,13 @@ export class RestoActivityPage {
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
+    
     this.toast = this.toastCtrl.create({
       message: '¡Cambios Guardados!',
       duration: 3000,
       position: 'middle'
     });
-    this.surcharge = this.settingProvider.getSurcharge();
     this.selectedTable = null;
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -142,6 +145,42 @@ export class RestoActivityPage {
 
 
     // TODO report by most sale item
+  }
+
+  ionViewDidEnter(){
+    this.nav.viewDidEnter.subscribe((view)=>{
+      if(view.instance.constructor.name !== "CategoriesPage" && view.instance.constructor.name !== "CategoryDetailPage" && view.instance.constructor.name !== "ItemDetailPage"){
+        document.addEventListener('visibilitychange', change => {
+          if (change) {
+            if (document.visibilityState === 'hidden') {
+              this.setTimer();
+            }
+            if (document.visibilityState === 'visible') {
+              if (this.reloadTimer > 60 * 60) {
+                location.reload();
+              }
+              else {
+                this.reloadTimerFunc();
+              }
+            }
+          }
+        });
+      }
+    })
+  }
+
+  setTimer(){
+  this.timerInterval = setInterval(x => {
+      this.reloadTimer += 1;
+    }, 1000);
+  }
+
+  ionViewDidLeave(){
+    clearInterval(this.timerInterval);
+  }
+  
+  reloadTimerFunc(){
+    this.reloadTimer = 0;
   }
 
   getNewMessages(){
@@ -374,12 +413,13 @@ export class RestoActivityPage {
   }
 
   payWithCash(to: TableOpening) {
-    const total = to.totalToPayWithPropina + this.surcharge;
+    const total = to.totalToPayWithPropina;
     this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.propina)
       .then(paymentId => {
-        this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
+        this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
         this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
           let customer: any = cus;
+          to.storeLogoImage = this.store.logoImage;
           this.paymentProvider.add(customer, to, "", null, Number(paymentId));
         });
       }).catch(e => {

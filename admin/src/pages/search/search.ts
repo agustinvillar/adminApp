@@ -44,16 +44,18 @@ export class SearchPage {
   store: Store;
   payments: Payment[];
 
-  constructor(public tableMovementsProvider: TableMovementsProvider,
-    public events: Events, public modalCtrl: ModalController, public menu: MenuController,
+  constructor(
+    public tableMovementsProvider: TableMovementsProvider, public events: Events, public modalCtrl: ModalController, public menu: MenuController,
     public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
-    public storeProvider: StoreProvider, private commonCodeProvider: CommonCodeProvider, private paymentProvider: PaymentProvider) {
+    public storeProvider: StoreProvider, private commonCodeProvider: CommonCodeProvider, private paymentProvider: PaymentProvider
+  ) {
     this.paymentProvider.getAll().then(payments => {
       this.payments = payments;
     });
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
+    this.allBadges = this.commonCodeProvider.getAllBadges();
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -154,7 +156,9 @@ export class SearchPage {
                 t.tableOpenings[0].discountAmmount = discountAmount;
               }
               if (payment.surcharge && payment.surcharge > 0) {
-                t.tableOpenings[0].surcharge = payment.surcharge;
+                t.tableOpenings.forEach(to => {
+                  if (payment.paymentId == Number(to.paymentId) && !to.paidByOther) to.surcharge = payment.surcharge
+                })
               }
             }
           });
