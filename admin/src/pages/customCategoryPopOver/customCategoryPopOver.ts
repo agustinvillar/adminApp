@@ -22,7 +22,7 @@ export class CustomCategoryPopOverPage {
     public storeProvider: StoreProvider, public events: Events, public userProvider:UserProvider,
     public customCategoryProvider: CustomCategoryProvider, public toastProvider: ToastProvider) {
       this.pinMenu = this.userProvider.getPinUnPin();
-    this.category = this.navParams.get('category')
+    this.category = this.navParams.get('category');
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
