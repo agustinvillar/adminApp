@@ -312,7 +312,7 @@
                   itemValueField="name"
                   groupTextField="group"
                   groupValueField="group"
-                  [isConfirmButtonEnabled]="portComponent.itemsToConfirm.length > 0 && portComponent.itemsToConfirm.length < 4">
+                  (onSelect)="selectionChanged($event)">
                 </ionic-selectable>
             </ion-item>
             <ion-item>

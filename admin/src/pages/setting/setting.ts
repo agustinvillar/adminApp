@@ -77,11 +77,11 @@ export class SettingPage {
   sundayArrayPosition: number = 6;
   categories: Array<NewCategory>;
   catsSub: Subscription;
-  categorySelected: any;
   myCategoriesTitle = 'Mis categorías';
   menooCategoriesTitle = 'Categorías Menoo';
   markets: Array<Market>;
   customYearValues: Array<number>;
+  categorySelected: NewCategory[];
 
   constructor(public navParams: NavParams, public newCategoryProvider: NewCategoryProvider, public nav: NavController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
@@ -166,7 +166,6 @@ export class SettingPage {
       else {
         this.restaurant.photo = this.localPhoto;
       }
-      this.restaurant.speciality = "";
     });
     if (this.restaurant.allowPrinting == false) {
       this.restaurant.printHostNumber = 0;
@@ -237,6 +236,9 @@ export class SettingPage {
           systemCat.group = this.menooCategoriesTitle;
         });
         this.categories = [...customCategories, ...systemCategories];
+      }
+      if(this.restaurant.speciality != ""){
+        this.categorySelected = this.categories.filter(c => this.restaurant.speciality.find(s => s == c.name));
       }
     });
   });
@@ -424,7 +426,6 @@ export class SettingPage {
           });
           this.restaurant.speciality = aux;
         }
-        this.restaurant.speciality = controls.speciality.value;
         this.restaurant.description = controls.description.value;
         this.restaurant.moodInPlace = controls.moodInPlace.value;
         this.restaurant.isHyperTense = controls.isHyperTense.value;
@@ -432,7 +433,6 @@ export class SettingPage {
         this.restaurant.publicInPlace = controls.publicInPlace.value;
         this.restaurant.allowNotifications = controls.allowNotifications.value;
         this.restaurant.allowPrinting = controls.allowPrinting.value;
-        this.restaurant.availability = controls.isClosed.value;
         this.restaurant.services = controls.services.value;
         this.restaurant.printHostNumber = controls.printHostNumber.value;
         this.restaurant.softId = controls.softId.value;  
@@ -447,7 +447,7 @@ export class SettingPage {
         throw 'Ciudad no es válida';
       else if (!controls.phone.valid)
         throw 'Teléfono no es válido';
-      else if (!this.restaurant.speciality || this.restaurant.speciality.length == 0 || this.restaurant.speciality == "")
+      else if (!controls.systemCategories.valid)
         throw 'Se debe seleccionar al menos una especialidad';
       else if (!controls.costPerPerson.valid)
         throw 'Precio por persona no es válido, debe ser un número mayor a ' + MIN_COST_PER_PERSON;
@@ -474,7 +474,7 @@ export class SettingPage {
     let controls = this.settingsForm.controls;
     resto.isTakeAway = controls.isTakeAway.value;
     resto.disableBookings = !controls.allowBookings.value;
-    resto.speciality = controls.speciality.value;
+    resto.speciality = controls.systemCategories.value;
     resto.name = controls.name.value;
     resto.address = controls.address.value;
     resto.city = controls.city.value;
@@ -918,6 +918,13 @@ export class SettingPage {
     this.customYearValues = new Array<number>();
     for (let i = 0; i < 30; i++) {
       this.customYearValues.push(moment().add(i, 'years').year());
+    }
+  }
+
+  selectionChanged(event) {
+    if(event && event.component && event.component._selectedItems && event.component._selectedItems.length > 3){
+      this.errorSwal("No se puede seleccionar más de tres especialidades");
+      event.component._selectedItems.pop();
     }
   }
 }

@@ -71,7 +71,7 @@ export class Store {
   softId?: string;
   softIntegrated?: boolean;
   softName?: string;
-  speciality?: string;
+  speciality?: any;
   stay?: number;
   storeFeedbacks?: Array<StoreFeedback>;
   tables?: Array<Table>;
