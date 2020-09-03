@@ -203,6 +203,22 @@ export class SearchPage {
       Swal.close();
     });
   }
+
+  getTotalTip(movement){
+    let totalTip = 0;
+    movement.tableOpenings.forEach(taOp=>{
+      totalTip += taOp.propina
+    });
+    return totalTip;
+  }
+
+  getSubTotal(movement){
+    let subTotal = 0;
+    movement.tableOpenings.forEach(taOp=>{
+      subTotal += taOp.totalToPayWithPropina
+    });
+    return subTotal;
+  }
   initDates() {
     this.minDateFrom = new Date(2018, 1, 1);
     this.maxDateFrom = new Date();
