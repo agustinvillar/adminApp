@@ -94,14 +94,14 @@
             <span class="pull-right"><strong>${{ tableOpening.propina}}</strong></span>
           </ion-item>
         </div>
-        <div *ngIf="tableOpeningFamily.tableOpenings.length>1">
+        <div *ngIf="tableOpeningFamily.tableOpenings.length>0">
           <ion-item *ngIf="tableOpening.propina && tableOpening.propina>0">
             <h5 class="pull-left"><strong>SUBTOTAL</strong></h5>
-            <span class="pull-right"><strong>${{ tableOpening.totalToPayWithPropina}}</strong></span>
+            <span class="pull-right"><strong>${{ tableOpening.totalToPayWithPropina }}</strong></span>
           </ion-item>
           <ion-item *ngIf="!tableOpening.propina || tableOpening.propina==0">
             <h5 class="pull-left"><strong>SUBTOTAL</strong></h5>
-            <span class="pull-right"><strong>${{ tableOpening.totalToPay}}</strong></span>
+            <span class="pull-right"><strong>${{ tableOpening.totalToPay }}</strong></span>
           </ion-item>
         </div>
       </div>
