@@ -35,7 +35,7 @@ export class ItemPopOverPage {
 
   deletePromotion(){
     let loader = this.loadingCtrl.create({
-      content: 'Borrando promocion ...',
+      content: 'Borrando promoción ...',
     })
     loader.present();
     this.promotionProvider.remove(this.promotion.id);
