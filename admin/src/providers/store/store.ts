@@ -113,7 +113,6 @@ export class StoreProvider {
       map(actions => actions.map(a=>{
         const data = a.payload.doc.data();
         const id = a.payload.doc.id;
-        console.log('idddd', id);
         return { id, ...data };
     })).subscribe(data=>{
       this.afs.doc(`closeTableConfirmations/${data[0].id}`).update({dismissed: true});
@@ -271,9 +270,7 @@ export class StoreProvider {
 
   getCustomCategoryById(categoryId: string) {
     let category: CategoryStore;
-    this.currentStore.categoryStore.forEach(cat => {
-      if (cat.id == categoryId && cat.customCategory) { category = cat; }
-    });
+    category = this.currentStore.categoryStore.find(c=> c.id == categoryId)
     return category;
   }
 
