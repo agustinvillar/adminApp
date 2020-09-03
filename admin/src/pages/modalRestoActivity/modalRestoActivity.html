@@ -1,11 +1,4 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
 <ion-header>
-
   <ion-navbar color="primary">
     <ion-title>Mesa {{ tableOpeningFamily.tableNumberId }}</ion-title>
     <ion-buttons end>
@@ -14,30 +7,10 @@
       </button>
     </ion-buttons>
   </ion-navbar>
-
 </ion-header>
 
 
 <ion-content padding>
-
-  <div class="pull-left" text-left>
-    <p>Apertura de mesa</p>
-    <!--             <p >Cantidad de Personas</p> -->
-    <p>Tiempo en mesa</p>
-
-    <p>Mozo</p>
-  </div>
-
-  <div class="pull-right" text-right>
-    <p class="text-1xPrimary">{{ tableOpeningFamily.openedAt }}</p>
-    <!--             <p class="text-1xPrimary">{{ tableOpeningFamily.guestQuantity }}</p> -->
-    <p class="text-1xPrimary">{{ timeInTable }} hrs</p>
-
-    <p *ngIf="tableOpeningFamily.waiter" class="text-1xPrimary">{{ tableOpeningFamily.waiter.name }}</p>
-    <p *ngIf="!tableOpeningFamily.waiter" class="text-1xPrimary">No asignado</p>
-  </div>
-
-  <div class="clear"></div>
   <h5 style="font-size: 1.1em; color: primary;">Pedidos</h5>
   <ion-list>
     <div *ngFor="let tableOpening of tableOpeningFamily.tableOpenings; let i = index">
@@ -50,9 +23,10 @@
         <div *ngFor="let order of tableOpening.orders">
           <ion-item>
             <div>
-              <span class="pull-left" *ngIf="order.items.length > 0"><span ion-text
-                  color="primary">{{ order.items[0].name }} </span>x {{ order.items[0].quantity }} unidades
-                &nbsp;</span>
+              <span class="pull-left" *ngIf="order.items.length > 0">
+                <span ion-text color="primary">{{ order.items[0].name }} </span>
+                x {{ order.items[0].quantity }} unidades &nbsp;
+              </span>
               <ion-badge *ngIf="order.status == 'pendiente'" color="pendiente"> {{ order.status.toUpperCase() }}
               </ion-badge>
               <ion-badge *ngIf="order.status == 'preparando'" color="preparando"> {{ order.status.toUpperCase() }}
@@ -63,11 +37,17 @@
               <span class="pull-right" *ngIf="order.items.length > 0">${{ order.items[0].total }}</span>
               <div class="clear"></div>
             </div>
-            <div padding-left *ngIf="order.items.length > 0">
+            <div *ngIf="order.items.length > 0">
               <span class="text-sm" *ngFor="let option of order.items[0].options, let i = index">
                 <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
               </span>
             </div>
+            <div *ngIf="order.items[0].guestComment">
+              <span class="text-sm">Comentarios: {{ order.items[0].guestComment }}</span>
+            </div>
+          </ion-item>
+          <ion-item *ngIf="order.guestComment">
+            <h5>Comentarios: {{ order.guestComment }}</h5>
           </ion-item>
         </div>
         <div *ngIf="tableOpening.culteryPrice">

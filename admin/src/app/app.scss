@@ -489,3 +489,9 @@ ion-modal ion-backdrop {
   color: orangered;
   text-align: center; 
 }
+
+.modal-align-left {
+  .modal-wrapper {
+    left: 5%;
+  }
+} 

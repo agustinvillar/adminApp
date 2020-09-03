@@ -38,7 +38,6 @@ export class ModalRestoActivityPage extends ModalPage {
   tables: Array<Table>;
   store: Store;
   user: User;
-  selectedWaiter: any;
   fromPending: boolean;
   debts: Array<MoroseDebt>
   pending: any;

@@ -43,8 +43,6 @@ export class RestoActivityPage {
   selectedTable: Table;
   store: Store;
   user: User;
-  waiters: Array<User>;
-  selectedWaiter: any;
   changeTableNum: number;
   freeTables: Array<Table> = null;
   messageBadge: number = 0;
@@ -66,7 +64,6 @@ export class RestoActivityPage {
   loadingTotals: boolean = true;
   loading: Loading;
   pinMenu: boolean;
-  selectedByWaiter: boolean;
   selected: boolean;
   toast: Toast;
   canSwitchTables: boolean = CAN_SWITCH_TABLE;
@@ -124,10 +121,6 @@ export class RestoActivityPage {
             }
           }
         }
-        this.userProvider.getWaiters(this.store.id).subscribe(res => {
-          this.waiters = res;
-        });
-        this.getWaiters();
       }
     });
 
@@ -141,7 +134,6 @@ export class RestoActivityPage {
       if (this.selectedTable) {
         this.checkIfMovement();
       }
-      this.getWaiters();
     });
 
 
@@ -286,23 +278,6 @@ export class RestoActivityPage {
     loader.dismiss();
     this.toast.present();
     this.changedTable = true;
-  }
-
-  sendWaiter() {
-    this.selectedMovement.waiterNeeded = false;
-    this.tableMovementsProvider.sendWaiter(this.selectedMovement);
-    Swal({
-      type: 'info',
-      title: 'Mesa atendida',
-      html: 'Mozo enviado a mesa' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn3 = document.getElementById("btnGiveOptionsAccept");
-    btn3.addEventListener("click", (e: Event) => {
-      Swal.close();
-    });
   }
 
   openClose(open) {
@@ -471,23 +446,6 @@ export class RestoActivityPage {
     }
   }
 
-  takeTable() {
-    this.selectedMovement.waiter = this.user;
-    this.selectedMovement.waiter.waiterSelectedTable = true;
-    this.tableMovementsProvider.addWaiter(this.selectedMovement);
-    this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
-  }
-  changeWaiter() {
-    if (this.selectedWaiter && (!this.selectedMovement.waiter || (this.selectedMovement.waiter && this.selectedMovement.waiter != this.selectedWaiter))) {
-      this.selectedMovement.waiter = this.selectedWaiter.waiter;
-      this.tableMovementsProvider.addWaiter(this.selectedMovement);
-      this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
-    }
-  }
-  assignTable() {
-    this.selectRef.open();
-  }
-
   ionViewWillLeave() {
     this.events.unsubscribe('foundNewMovement');
   }
@@ -573,15 +531,21 @@ export class RestoActivityPage {
   }
 
   async viewMovement() {
-    let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: this.selectedMovement });
-    modal.onDidDismiss(data => {
-      if (data != null) {
-        if (data.goToOrders == true) {
-          this.nav.setRoot(OrderPage, { 'order': data.order });
+    if (this.selectedMovement && this.selectedTable && this.selectedTable.hasMovement) {
+      let modal = this.modalCtrl.create(
+        ModalRestoActivityPage, 
+        { tableOpeningFamily: this.selectedMovement }, 
+        { cssClass: 'modal-align-left' }
+      );
+      modal.onDidDismiss(data => {
+        if (data != null) {
+          if (data.goToOrders == true) {
+            this.nav.setRoot(OrderPage, { 'order': data.order });
+          }
         }
-      }
-    });
-    modal.present();
+      });
+      modal.present();
+    }
   }
 
   viewLog() {
@@ -603,17 +567,6 @@ export class RestoActivityPage {
 
   openMenu() {
     this.menu.open();
-  }
-
-  getWaiters() {
-    if (this.storeTables) {
-      this.storeTables.forEach(table => {
-        if (table && table.hasMovement && table.hasWaiter) {
-          let mov = this.getTableMovementForTable(table.numberId);
-          table.myTable = mov && mov.waiter && mov.waiter.email == this.user.email
-        }
-      });
-    }
   }
 
   getTableMovementForTable(numberId) {
