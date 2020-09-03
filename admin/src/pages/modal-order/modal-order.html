@@ -34,6 +34,8 @@
       <div>
         <span class="pull-left"><span ion-text color="primary">{{ item.name }} </span>x {{ item.quantity }}</span>
         <span class="pull-right">${{ item.subTotal }}</span>
+        <br>
+        <p text-wrap class="pull-left">Comentario: {{ item.guestComment }}</p>
         <div class="clear"></div>
       </div>
       <div padding-left>
@@ -72,7 +74,7 @@
       <p *ngIf="order.isBooking"> Reserva </p>
     </ion-item>
     <ion-item *ngIf="order.guestComment && order.guestComment != ''">
-      <h6>Comentarios del usuario</h6>
+      <h6>Comentarios sobre la orden</h6>
       <p> {{ order.guestComment }} </p>
     </ion-item>
   </ion-list>
