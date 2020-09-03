@@ -256,7 +256,7 @@ export class OrderProvider {
     let title;
     if (order.items && order.items.length > 0) {
       qty = order.items[0].quantity;
-      text = "Su órden de ";
+      text = "Su orden de ";
       moreItems = order.items.length;
       if (qty > 1) {
         text += qty + "x "
@@ -266,22 +266,22 @@ export class OrderProvider {
         text += " y " + moreItems + " items más";
       }
       if (status == Enums.orderStatus.Aceptado) {
-        title = "órden aceptada!"
+        title = "orden aceptada!"
         text += " ha sido aceptada por el restaurante";
       } else if (status == Enums.orderStatus.Preparando) {
-        title = "órden en preparación!"
+        title = "orden en preparación!"
         text += " está siendo preparada por el restaurante";
       } else if (status == Enums.orderStatus.Pronto) {
         title = "Take Away listo para retirar!"
         text += " está pronta!";
       } else if (status == Enums.orderStatus.Cancelado) {
-        title = "Su órden fue cancelada"
+        title = "Su orden fue cancelada"
         text += " fue cancelada por el restaurante.";
         if (cancelMotive) {
           text += " El motivo es: " + cancelMotive;
         }
       } else if (status == Enums.orderStatus.Servido) {
-        title = "Su órden fue servida"
+        title = "Su orden fue servida"
         text += " fue servida. Esperamos que disfrute su comida!";
       }
       return { title: title, text: text };
