@@ -19,15 +19,11 @@
     <p>Apertura de mesa</p>
     <!--             <p >Cantidad de Personas</p> -->
     <p>Tiempo en mesa</p>
-
-    <p>Mozo</p>
   </div>
 
   <div class="pull-right" text-right>
     <p class="text-1xPrimary">{{ tableOpening.openedAt }}</p>
     <p class="text-1xPrimary">{{ timeInTable }} hrs</p>
-    <p *ngIf="tableFamily.waiter" class="text-1xPrimary">{{ tableFamily.waiter.name }}</p>
-    <p *ngIf="!tableFamily.waiter" class="text-1xPrimary">No asignado</p>
     <p *ngIf="tableOpening.payWithPOS" class="text-1xPrimary">Usuario solicita pago con POS</p>
   </div>
 
