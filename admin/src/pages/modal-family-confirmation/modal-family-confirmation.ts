@@ -71,7 +71,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
           if (this.tableOpening.payingForAll) {
             this.ordersToPayAll = [];
             this.tableFamily.tableOpenings.forEach(to => {
-              if (!to.closed && to.orders) {
+              if (!to.closed && (to.paidByOther || to.payingForAll) && to.orders) {
                 this.commonCodeProvider.concatArray(this.ordersToPayAll, to.orders);
               }
             });
