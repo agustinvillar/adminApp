@@ -151,6 +151,9 @@ export class CategoriesAdminPage {
     popover.present({
       ev: myEvent,
     })
+    this.events.subscribe('CatDeleted', ()=>{
+      popover.dismiss();
+    })
   }
 
   getNewMessages(){
