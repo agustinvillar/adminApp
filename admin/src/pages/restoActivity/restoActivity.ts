@@ -1,7 +1,7 @@
 import { SettingProvider } from './../../providers/setting/setting';
 import { PaymentOrderType } from './../../app/enums';
 import { PaymentProvider } from './../../providers/payment/payment';
-import { Component, ViewChild } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { NavController, ModalController, ToastController, Select, LoadingController, MenuController, Toast, Loading } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
@@ -73,7 +73,10 @@ export class RestoActivityPage {
   timerInterval;
   userTypes = Enums.userType;
 
-  @ViewChild('mySelect') selectRef: Select;
+  @HostListener('document:click', ['$event'])
+    andClickEvent(event) {
+      if (event.srcElement.classList.contains('square-container')) { this.selectTable(null); }
+    }
 
   constructor(public nav: NavController, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController, public events: Events, public userProvider: UserProvider,
@@ -478,9 +481,6 @@ export class RestoActivityPage {
       this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
     }
   }
-  assignTable() {
-    this.selectRef.open();
-  }
 
   ionViewWillLeave() {
     this.events.unsubscribe('foundNewMovement');
@@ -488,7 +488,7 @@ export class RestoActivityPage {
 
   selectTable(table) {
     this.notificationBadgesProvider.resetBadge('tableActivity');
-    if (this.selectedTable && this.selectedTable.numberId == table.numberId) {
+    if (!table || (this.selectedTable && this.selectedTable.numberId == table.numberId)) {
       this.selectedTable = null;
     } else {
       this.selectedTable = table;
