@@ -43,6 +43,7 @@ export class RestoActivityPage {
   selectedTable: Table;
   store: Store;
   user: User;
+  selectedWaiter: any;
   changeTableNum: number;
   freeTables: Array<Table> = null;
   messageBadge: number = 0;
@@ -70,6 +71,7 @@ export class RestoActivityPage {
   surcharge : number;
   public reloadTimer: any = 0;
   timerInterval;
+  userTypes = Enums.userType;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -280,6 +282,23 @@ export class RestoActivityPage {
     this.changedTable = true;
   }
 
+  sendWaiter() {
+    this.selectedMovement.waiterNeeded = false;
+    this.tableMovementsProvider.sendWaiter(this.selectedMovement);
+    Swal({
+      type: 'info',
+      title: 'Mesa atendida',
+      html: 'Mozo enviado a mesa' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
+  }
+
   openClose(open) {
     let loadCont = "Liberando la mesa";
     if (open) {
@@ -446,6 +465,23 @@ export class RestoActivityPage {
     }
   }
 
+  takeTable() {
+    this.selectedMovement.waiter = this.user;
+    this.selectedMovement.waiter.waiterSelectedTable = true;
+    this.tableMovementsProvider.addWaiter(this.selectedMovement);
+    this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
+  }
+  changeWaiter() {
+    if (this.selectedWaiter && (!this.selectedMovement.waiter || (this.selectedMovement.waiter && this.selectedMovement.waiter != this.selectedWaiter))) {
+      this.selectedMovement.waiter = this.selectedWaiter.waiter;
+      this.tableMovementsProvider.addWaiter(this.selectedMovement);
+      this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
+    }
+  }
+  assignTable() {
+    this.selectRef.open();
+  }
+
   ionViewWillLeave() {
     this.events.unsubscribe('foundNewMovement');
   }
@@ -567,6 +603,17 @@ export class RestoActivityPage {
 
   openMenu() {
     this.menu.open();
+  }
+
+  getWaiters() {
+    if (this.storeTables) {
+      this.storeTables.forEach(table => {
+        if (table && table.hasMovement && table.hasWaiter) {
+          let mov = this.getTableMovementForTable(table.numberId);
+          table.myTable = mov && mov.waiter && mov.waiter.email == this.user.email
+        }
+      });
+    }
   }
 
   getTableMovementForTable(numberId) {

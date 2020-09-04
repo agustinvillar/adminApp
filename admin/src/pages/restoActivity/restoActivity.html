@@ -299,9 +299,17 @@
             <span ion-text color="primary">No hay actividad aún</span>
           </ion-item>
         </div>
+
+        <button *ngIf="!selectedMovement.closed && this.selectedMovement.waiterNeeded && user.userType != userTypes.waiter" 
+          ion-button block outline color="primary" (click)="sendWaiter()"
+        >
+          Enviar mozo
+        </button>
         <!-- <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary">Generar Factura</button>
                 <button *ngIf="selectedMovement.closed" ion-button block outline color="primary">Reimprimir Factura</button> -->        
-        <button *ngIf="(selectedOrderArray && selectedOrderArray.length>0)" ion-button block outline color="primary" (click)="viewMovement()">
+        <button *ngIf="(selectedOrderArray && selectedOrderArray.length>0)" 
+          ion-button block outline color="primary" (click)="viewMovement()"
+        >
           Ver órdenes
         </button>
         <button *ngIf="!selectedMovement.closed" ion-button block color="primary" (click)="closeTable()">
