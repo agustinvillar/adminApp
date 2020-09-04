@@ -488,15 +488,12 @@ export class RestoActivityPage {
 
   selectTable(table) {
     this.notificationBadgesProvider.resetBadge('tableActivity');
-    if (!table || (this.selectedTable && this.selectedTable.numberId == table.numberId)) {
-      this.selectedTable = null;
-    } else {
-      this.selectedTable = table;
-      this.checkIfMovement();
-    }
+    this.selectedTable = table;
+    this.checkIfMovement();   
   }
 
   checkIfMovement() {
+    if (!this.selectedTable) return;
     this.searchingData = this.selectedTable.hasMovement ? true : false;
     if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
       let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
