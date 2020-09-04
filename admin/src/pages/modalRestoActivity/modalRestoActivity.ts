@@ -1,6 +1,6 @@
 import { PaymentOrderType } from './../../app/enums';
-import { Component, ViewChild } from '@angular/core';
-import { ViewController, NavParams, Select, AlertController, Events } from 'ionic-angular';
+import { Component } from '@angular/core';
+import { ViewController, NavParams, AlertController, Events } from 'ionic-angular';
 import * as moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Table } from '../../models/table';
@@ -17,7 +17,6 @@ import { PaymentProvider } from '../../providers/payment/payment';
 import { ModalPage } from '../abstracts/modal';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { Order } from '../../models/order';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { OrderProvider } from '../../providers/order/order';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -44,8 +43,6 @@ export class ModalRestoActivityPage extends ModalPage {
   totalToPay: number;
   surcharge : number;
   booking: Bookings;
-
-  @ViewChild('mySelect') selectRef: Select;
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider,
