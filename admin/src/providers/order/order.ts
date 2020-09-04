@@ -61,10 +61,8 @@ export class OrderProvider {
       this.getTakeAwayForStore().subscribe(ta => {
         if (!ta[0].alertShowed) {
           swal({
-            toast: true,
             type: 'info',
-            title: 'Nuevo Take Away Recibido!',
-            position: 'top-end'
+            title: 'Nuevo Take Away recibido!'
           })
           this.updateShowedAlert(ta[0]);
         }
