@@ -76,7 +76,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
               }
             });
           }
-          this.canSendToPending = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
+          this.canSendToPending = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, false);
           // Sets the Time in Table with how many hours passed since it opened
           var rightNow = this.generalProvider.getCalculatedTime();
           var endTime = rightNow;
@@ -111,7 +111,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       this.loading.present();
       const total = this.tableOpening.totalToPayWithPropina;
       this.paymentProvider.payWithCash(this.tableOpening.userEmail, total, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING, this.tableOpening.id, this.tableOpening.propina).then(paymentId => {
-        let closed = this.tableOpening.payingForAll || this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId);
+        let closed =  this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, this.tableOpening.payingForAll);
         if (closed) {
           this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
             this.executeCloseTableTransaction(closed, paymentId);

@@ -335,7 +335,7 @@ export class TableMovementsProvider {
               to.paymentId = paymentId;
               to.payingForAll = tOpening.payingForAll;
             }
-            if (tOpening.payingForAll && !to.closed) {
+            if (tOpening.payingForAll && !to.closed && to.paidByOther) {
               to.closed = true;
               to.closedAt = closedAt;
               to.paymentId = paymentId;
@@ -379,10 +379,10 @@ export class TableMovementsProvider {
   }
 
 
-  evaluateIfClose(family, userId) {
+  evaluateIfClose(family, userId, paidForAll) {
     let closed = true;
     for (let to of family.tableOpenings) {
-      closed = closed && (to.userId == userId || to.closed);
+      closed = closed && (to.userId == userId || to.closed || to.paidByOther || to.payingForAll);
     }
     return closed;
   }
