@@ -209,7 +209,10 @@ export class SearchPage {
     movement.tableOpenings.forEach(taOp=>{
       totalTip += taOp.propina
     });
-    return totalTip;
+    if(!isNaN(totalTip)){
+      return totalTip;
+    }
+    return 0;
   }
 
   getSubTotal(movement){
