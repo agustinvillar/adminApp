@@ -291,21 +291,6 @@ export class CommonCodeProvider {
     }
   }
 
-  setInterval(callback, delay) {
-    var dateNow = Date.now,
-      requestAnimation = window.requestAnimationFrame,
-      start = dateNow(),
-      stop,
-      intervalFunc = function() {
-        dateNow() - start < delay || (start += delay, callback());
-        stop || requestAnimation(intervalFunc)
-      }
-    requestAnimation(intervalFunc);
-    return {
-      clear: function() { stop = 1 }
-    }
-  }
-
   storeIsOpen(store, time) {
     return this.checkIfDateIsValid(store, time);
   }
@@ -510,8 +495,8 @@ export class CommonCodeProvider {
     return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system);
   }
 
-  cancelPendingOrders(to: TableOpening) {
-    for (let order of to.orders) {
+  cancelPendingOrders(orders) {
+    for (let order of orders) {
       if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
         if (order.status == Enums.orderStatus.Preparando) {
           order.status = Enums.orderStatus.Servido;

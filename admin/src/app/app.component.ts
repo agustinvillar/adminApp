@@ -281,7 +281,7 @@ export class MyApp {
             this.user = user;
             this.userProvider.setCurrent(user);
             //DO CLEAR 
-            this.commonCodeProvider.setInterval(() => {
+            setInterval(() => {
               this.checkTakeAwayHours();
               this.checkBookingHours();
             }, 5000 * 60);
@@ -341,7 +341,7 @@ export class MyApp {
   }
 
   checkInternetConection() {
-    this.commonProvider.setInterval(() => {
+    setInterval(() => {
       this.checkPendingcashConfirmation();
       this.checkNewClosedTables();
       this.generalProvider.getServerTime().then(res => {
@@ -515,11 +515,11 @@ export class MyApp {
         // show the notifications
         let timerCountDown = this.timerCount;
         //DO CLEAR 
-        let interval = this.commonCodeProvider.setInterval(function() {
+        let interval = setInterval(() => {
           if (timerCountDown > 0) {
             timerCountDown--;
           } else {
-            interval.clear();
+            clearInterval(interval);
             alert.dismiss();
             isShowing = false;
           }
@@ -540,14 +540,14 @@ export class MyApp {
         btn.addEventListener("click", (e: Event) => {
           this.nav.setRoot(OrderPage)
           this.notificationProvider.removeAll(records);
-          interval.clear();
+          clearInterval(interval);
           isShowing = false;
           Swal.close();
         });
         let btn2 = document.getElementById("btnGiveOptionsCancel");
         btn2.addEventListener("click", (e: Event) => {
           this.notificationProvider.removeAll(records);
-          interval.clear();
+          clearInterval(interval);
           isShowing = false;
         });
       }

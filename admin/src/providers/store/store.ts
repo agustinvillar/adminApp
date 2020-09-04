@@ -52,7 +52,11 @@ export class StoreProvider {
     categoryId: '',
     itemCount: 0,
     name: '',
-    promotions: [],
+    promotions: {
+      name:'',
+      discount: '0',
+      activated: false
+    },
     storeId: '',
     thumbnail: ''
   }
