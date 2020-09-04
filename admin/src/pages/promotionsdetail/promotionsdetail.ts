@@ -147,21 +147,6 @@ export class PromotionsdetailPage {
     try {
       this.validateForm();
     if (this.isEditing) {
-      if (this.promotion.thumbnail == 'assets/img/default-thumbnail.jpg') {
-        Swal({
-          type: 'info',
-          title: 'Imagen',
-          html: 'Seleccione una imagen' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
-        let btn3 = document.getElementById("btnGiveOptionsAccept");
-        btn3.addEventListener("click", (e: Event) => {
-          Swal.close();
-        });
-      }
-      else {
         this.storeProvider.updatePromotion(this.promotion);
         this.logProvider.addError({
           newStore:this.storeProvider.getCurrent(),
@@ -173,25 +158,8 @@ export class PromotionsdetailPage {
         });
         this.nav.pop()
         this.storeProvider.getPromotions();
-      }
-
     }
     else {
-      if (this.promotion.thumbnail == 'assets/img/default-thumbnail.jpg') {
-        Swal({
-          type: 'info',
-          title: 'Imagen',
-          html: 'Seleccione una imagen' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
-        let btn3 = document.getElementById("btnGiveOptionsAccept");
-        btn3.addEventListener("click", (e: Event) => {
-          Swal.close();
-        });
-      }
-      else {
         this.promotion.status = Enums.promotionStatus.porAprobar;
         if (this.promotion.platforms == "") {
           this.promotion.platforms = "Android, iOS";
@@ -199,7 +167,6 @@ export class PromotionsdetailPage {
         this.storeProvider.addPromotion(this.promotion);
         this.nav.pop()
         this.storeProvider.getPromotions();
-      }
     }
  } catch (error) {
       Swal({

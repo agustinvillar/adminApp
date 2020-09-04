@@ -15,6 +15,8 @@ export class Item {
   name: string;
   recommended?: boolean;
   price?: number;
+  priceWithDiscount?: number;
+  priceWithDiscountTA?: number;
   priceTA?: number;
   stock?: number;
   soldCount?: number;
@@ -22,7 +24,7 @@ export class Item {
   thumbnail: string;
   softId?: string;
   images: Array<Image>;
-  promotions: Array<Promotion>;
+  promotions: Promotion;
   isActive: boolean;
   options?:Array<ItemVariable>;
   pendingAproval?:boolean;

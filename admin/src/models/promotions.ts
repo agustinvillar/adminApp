@@ -4,7 +4,7 @@ export class Promotions{
     id?: number;
     storeId:string;
     status?: string;
-    discount?: number;
+    discount?: string;
     title?: string;
     active?: boolean;
     dateFrom?: string;

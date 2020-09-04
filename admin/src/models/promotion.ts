@@ -1,6 +1,6 @@
 export class Promotion {
   name: string;
-  discount: number;
+  discount: string;
   activated: boolean;
 
   constructor() {

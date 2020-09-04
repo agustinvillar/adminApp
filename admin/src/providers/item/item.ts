@@ -3,6 +3,7 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { Item } from "../../models/item";
 import { DEFAULT_ITEM_THUMB } from "../constants";
 import firebase from 'firebase';
+import { Promotion } from '../../models/promotion';
 import { BehaviorSubject } from 'rxjs';
 import moment from 'moment';
 import { User } from '../../models/user';
@@ -29,7 +30,11 @@ export class ItemProvider {
     stock: null,
     thumbnail: DEFAULT_ITEM_THUMB,
     images: [],
-    promotions: [],
+    promotions: {
+      name: '',
+      discount: '',
+      activated: false
+    },
     isActive: true
   };
   public itemSubject: BehaviorSubject<Array<Item>> = new BehaviorSubject<Array<Item>>([]);
@@ -225,8 +230,12 @@ export class ItemProvider {
       stock: null,
       thumbnail: DEFAULT_ITEM_THUMB,
       images: [],
-      promotions: [],
-      options: [],
+      promotions: {
+        name: '',
+        discount: '',
+        activated: false,
+      },
+      options:[],
       isActive: true,
       recommended: false
     };
