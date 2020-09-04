@@ -307,7 +307,7 @@ export class CategoryDetailPage {
       const promo = this.categoryStore.promotions;
       if(!this.hideProm){
         if (promo.name.trim().length == 0)
-        throw `Nombre de promoción no es correcta: ${promo.name}`;
+        throw `Nombre de promoción incorrecto: ${promo.name}`;
       if (!regexNumber.test(promo.discount + ''))
         throw `Promoción tiene un descuento no valido.`;
 

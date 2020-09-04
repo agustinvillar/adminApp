@@ -117,10 +117,6 @@ export class ItemDetailPage {
           });
         })
       });
-      // need to set sizes and option as array
-      // if (!this.item.sizes) {
-      //   this.item.sizes = [];
-      // }
       this.prevItem = this.commonCodeProvider.cloneObject(this.item);
       this.setAvailableCategories();
       this.itemFb = Object.assign({}, this.item);
