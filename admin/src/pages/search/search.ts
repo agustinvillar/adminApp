@@ -122,12 +122,15 @@ export class SearchPage {
           this.dateTo.setHours(this.toHour, 0, 0, 0);
 
         } else {
+
           if (!this.dateFrom)
             throw "Debe selecionar una fecha";
+
           this.dateFrom.setHours(0, 0, 0, 0);
           this.dateTo.setHours(23, 59, 59, 999);
         }
       }
+
       this.tableMovementsProvider.getTableMovementsByDates(
         moment(this.dateFrom).unix(),
         moment(this.dateTo).unix()
@@ -139,6 +142,26 @@ export class SearchPage {
         }
         else {
           this.hasResults = true;
+          this.tablesCollectionFamily.forEach(t => {
+            const payments = this.payments.filter(p => p.paymentId == Number(t.tableOpenings[0].paymentId));
+            if (payments.length == 1) {
+              const payment = payments[0];
+              t.totalToPay = payment.totalToPay;
+              t.totalToPayWithPropina = payment.totalToPay;
+              if (payment.discounts && payment.discounts.length > 0) {
+                let discountAmount = 0;
+                for (const discount of payment.discounts) {
+                  discountAmount += discount.amount;
+                }
+                t.tableOpenings[0].discountAmmount = discountAmount;
+              }
+              if (payment.surcharge && payment.surcharge > 0) {
+                t.tableOpenings.forEach(to => {
+                  if (payment.paymentId == Number(to.paymentId) && !to.paidByOther) to.surcharge = payment.surcharge
+                })
+              }
+            }
+          });
         }
       });
 
