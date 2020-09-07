@@ -35,6 +35,7 @@ export class ItemDetailPage {
   @ViewChild(Navbar) navBar: Navbar;
   isEditing = false;
   item: Item;
+  hideProm: boolean = true;
   categoryStore: CategoryStore;
   priceModifiedHour: string;
   itemForm: FormGroup;
@@ -47,6 +48,7 @@ export class ItemDetailPage {
   user: User;
   currentNewCat: any;
   isFromCategoryCreated = false;
+  click = 0;
   totalCategories: Array<NewCategory>;
   pinMenu: boolean;
   catsSub: Subscription;
@@ -55,7 +57,9 @@ export class ItemDetailPage {
   onlyLetters: RegExp = /[a-zA-Z]+/;
   onlyNumbers: RegExp = /^[0-9]+$/;
   items: Array<Item>;
-
+  discount: any;
+  promName: string;
+  promActive: boolean;
   myCategoriesTitle = 'Mis categorías';
   menooCategoriesTitle = 'Categorías Menoo';
   subjectSubscription: Subscription;
@@ -93,11 +97,35 @@ export class ItemDetailPage {
     if (navParams.get('item')) {
       this.isEditing = true;
       this.item = navParams.get('item');
+      if(this.item.promotions && this.item.promotions.name){
+        this.hideProm = false;
+      }
+      this.itemFb = Object.assign({}, this.item);
+      this.categoryProvider.getAllCategorys().then(all=>{
+        let allcat: any = all;
+        this.customCategoryProvider.getAllCustomCategories().then(allcustom =>{
+          let allcatCustom: any = allcustom
+          this.totalCategories = [...allcatCustom, ...allcat];
+          this.totalCategories.sort(function(a, b) {
+            if (a.name > b.name) {
+              return 1;
+            }
+            if (a.name < b.name) {
+              return -1;
+            }
+            return 0;
+          });
+        })
+      });
       this.prevItem = this.commonCodeProvider.cloneObject(this.item);
       this.setAvailableCategories();
       this.itemFb = Object.assign({}, this.item);
       if (!this.item.promotions) {
-        this.item.promotions = [];
+        this.item.promotions = {
+          name: '',
+          discount: '',
+          activated: false,
+        }
       }
       if (!this.item.options) {
         this.item.options = [];
@@ -343,9 +371,9 @@ export class ItemDetailPage {
           throw OPTIONS_AT_LEAST_ONE_ACTIVE;
         }
       });
-      this.item.promotions.forEach(function(promo, i, array) {
-        this.validatePromo(promo);
-      }.bind(this));
+      if(this.item.promotions){
+        this.validatePromo(this.item.promotions);
+      }
     }
   }
 
@@ -420,9 +448,11 @@ export class ItemDetailPage {
   }
 
   validateName(name: string) {
-    name = name.trim();
-    let pattern: RegExp = /^[a-zA-Z0-9,.!? ]*$/;
-    return pattern.test(name)
+    if(name){
+      name = name.trim();
+      let pattern: RegExp = /^[a-zA-Z0-9,.!? ]*$/;
+      return pattern.test(name)
+    }
   }
   validatePrice(price: number) {
     try {
@@ -443,13 +473,15 @@ export class ItemDetailPage {
   }
 
   validatePromo(promo: Promotion) {
-    let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
-    if (promo.name.trim().length == 0)
-      throw `Nombre de promoción no es correcta ${promo.name}`;
-    if (!regexNumber.test(promo.discount + ''))
-      throw `Promoción tiene descuento incorrecto`;
-    //Pass all validations
-    promo.name = promo.name.trim();
+    if(!this.hideProm){
+      let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
+        if (promo.name.trim().length == 0)
+        throw `Nombre de promoción no es correcta ${promo.name}`;
+      if (!regexNumber.test(promo.discount + ''))
+        throw `Promoción tiene descuento incorrecto`;
+      //Pass all validations
+      promo.name = promo.name.trim();
+    }
   }
 
   submit() {
@@ -476,6 +508,8 @@ export class ItemDetailPage {
     if (!this.user.isSuperUser && !this.isSame()) {
       this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?', () => {
         this.updateItemCategory();
+        this.item.priceWithDiscount = this.calculatePriceIfDiscount();
+        this.item.priceWithDiscountTA = this.calculatePriceIfDiscountTA();
         this.itemProvider.updatePending(this.item.id, this.item, this.user).then(() => {
           this.addPendingItemCountToCategory();
           this.loading.dismiss();
@@ -500,6 +534,7 @@ export class ItemDetailPage {
 
   evaluateCategoryAndUpdateAccordingly() {
     if (this.selectedCat && this.selectedCat.id == this.item.categoryId) {
+      this.setPriceIfDiscount();
       this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
         this.loading.dismiss();
         this.showSuccessMsg('¡Plato actualizado!');
@@ -513,6 +548,7 @@ export class ItemDetailPage {
       if (catToChange.itemCount <= 0) {
         this.amDeleting = true;
       }
+      this.setPriceIfDiscount();
       this.storeProvider.updateCategoryStore(catToChange).then(res => {
         this.updateItemCategory();
         this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
@@ -535,15 +571,35 @@ export class ItemDetailPage {
     this.item.categoryId = this.selectedCat.id;
   }
 
+  calculatePriceIfDiscount(){
+    if(this.item.promotions){
+      if(this.item.promotions.activated){
+        return (this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100))
+      }
+    }
+    return this.item.price;
+  }
+
+  calculatePriceIfDiscountTA(){
+    if(this.item.promotions){
+      if(this.item.promotions.activated){
+        return (this.item.priceTA - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.priceTA) / 100))
+      }
+    }
+    return this.item.priceTA;
+  }
+
   createItem() {
     this.setCategoryToItem();
     if (!this.user.isSuperUser) {
+      this.setPriceIfDiscount();
       this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE).then(res => {
         this.addPendingItemCountToCategory();
         this.loading.dismiss();
         this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
       })
     } else {
+      this.setPriceIfDiscount();
       this.itemProvider.add(this.item).then(() => {
         this.loading.dismiss();
         this.showSuccessMsg('¡Plato creado!');
@@ -552,6 +608,7 @@ export class ItemDetailPage {
   }
 
   createItemAndCategory() {
+    this.setPriceIfDiscount();
     this.setCategoryValues();
     this.setCategoryToItem();
     if (!this.user.isSuperUser) {
@@ -567,6 +624,11 @@ export class ItemDetailPage {
         this.showSuccessMsg('¡Plato creado!');
       });
     }
+  }
+
+  setPriceIfDiscount(){
+    this.item.priceWithDiscount = this.calculatePriceIfDiscount();
+    this.item.priceWithDiscountTA = this.calculatePriceIfDiscountTA();
   }
 
   setCategoryValues() {
@@ -637,15 +699,23 @@ export class ItemDetailPage {
   }
 
   addPromotion() {
-    this.item.promotions.push({
+    this.hideProm = false;
+    this.click = 1;
+    this.item.promotions = {
       name: '',
-      discount: 0,
-      activated: false
-    })
+      discount: '0',
+      activated: false,
+    }
   }
 
-  removePromotion(index) {
-    this.item.promotions.splice(index, 1);
+  removePromotion() {
+    this.click = 0;
+    this.item.promotions = {
+      name: '',
+      discount: '0',
+      activated: false,
+    }
+    this.hideProm = true;
   }
 
   // // add item variation
@@ -724,6 +794,7 @@ export class ItemDetailPage {
       && this.item.options.length == this.prevItem.options.length
       && this.selectedCat.id == this.item.categoryId
       && ((this.prevItem.recommended == undefined && !this.item.recommended) || this.item.recommended == this.prevItem.recommended)
+      && this.item.promotions == this.prevItem.promotions
     return baseItem ? this.isOptionsSame() : false;
   }
 

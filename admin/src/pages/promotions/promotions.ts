@@ -87,6 +87,7 @@ export class PromotionsPage {
     });
     actionSheet.present();
   }
+  
   chooseFile() {
     document.getElementById('item-thumb').click();
   }
