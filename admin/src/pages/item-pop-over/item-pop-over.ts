@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { NavParams, LoadingController, Events, ViewController } from 'ionic-angular';
 import { ItemProvider } from '../../providers/item/item';
 import { UserProvider } from '../../providers/user/user';
+import { PromotionsProvider } from '../../providers/promotions/promotions';
 
 /**
  * Generated class for the ItemPopOverPage page.
@@ -16,19 +17,31 @@ import { UserProvider } from '../../providers/user/user';
 })
 export class ItemPopOverPage {
   item: any;
+  promotion: any;
   pinMenu: boolean;
 
   constructor(public navParams: NavParams, public viewCtrl: ViewController,
     public events: Events, public userProvider: UserProvider,
-    public itemProvider: ItemProvider, public loadingCtrl: LoadingController) {
+    public itemProvider: ItemProvider, public loadingCtrl: LoadingController,
+    private promotionProvider: PromotionsProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
-    this.item = this.navParams.get('item')
+    this.item = this.navParams.get('item');
+    this.promotion = this.navParams.get('promotion');
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
 
   }
 
+  deletePromotion(){
+    let loader = this.loadingCtrl.create({
+      content: 'Borrando promoción ...',
+    })
+    loader.present();
+    this.promotionProvider.remove(this.promotion.id);
+    loader.dismiss();
+    this.viewCtrl.dismiss();
+  }
   deleteItem() {
     let loader = this.loadingCtrl.create({
       content: 'Borrando ítem ...',
