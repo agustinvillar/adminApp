@@ -79,9 +79,9 @@ export class PrintProvider {
 
     async jspmWSStart() {
         try {
-            JSPM.JSPrintManager.license_url = this.API_ENDPOINT;
             JSPM.JSPrintManager.auto_reconnect = true;
             await JSPM.JSPrintManager.start();
+            JSPM.JSPrintManager.license_url = this.API_ENDPOINT;
     
             if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
                 throw('JSPrintManager (JSPM) is not installed or not running! Download JSPM Client App from https://neodynamic.com/downloads/jspm');
