@@ -100,6 +100,8 @@ export class TableMovementsProvider {
       tableOpening.propina = Number((tableOpening.totalToPay * (tableOpening.tipPercentage / 100)).toFixed(2));
       tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.propina;
     }
+    if (tableOpening.surcharge && tableOpening.surcharge > 0) totalToPay += tableOpening.surcharge;
+    if (tableOpening.discountAmmount && tableOpening.discountAmmount > 0) totalToPay -= tableOpening.discountAmmount;
     tableOpening.totalToPay = totalToPay;
     return totalToPay;
   }
@@ -136,10 +138,10 @@ export class TableMovementsProvider {
   }
 
   getFamilyByIdSubscription(id) {
-    return  this.afs.collection('tableOpeningFamily').doc(id).valueChanges();
+    return this.afs.collection('tableOpeningFamily').doc(id).valueChanges();
   }
 
- 
+
 
   getTableMovementsByDates(dateFrom: Number, dateTo: Number): Promise<TableOpeningFamily[]> {
     this.storeId = this.storeProvider.getCurrent().id;
@@ -212,7 +214,7 @@ export class TableMovementsProvider {
       const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tfId)
       return t.get(tFReference.ref)
         .then(doc => {
-          let tableFamily:any = doc.data();
+          let tableFamily: any = doc.data();
           for (let to of tableFamily.tableOpenings) {
             if (to.id == toId) {
               to.paymentId = paymentId;
@@ -377,7 +379,6 @@ export class TableMovementsProvider {
         })
     });
   }
-
 
   evaluateIfClose(family, userId, paidForAll) {
     let closed = true;
