@@ -142,26 +142,6 @@ export class SearchPage {
         }
         else {
           this.hasResults = true;
-          this.tablesCollectionFamily.forEach(t => {
-            const payments = this.payments.filter(p => p.paymentId == Number(t.tableOpenings[0].paymentId));
-            if (payments.length == 1) {
-              const payment = payments[0];
-              t.totalToPay = payment.totalToPay;
-              t.totalToPayWithPropina = payment.totalToPay;
-              if (payment.discounts && payment.discounts.length > 0) {
-                let discountAmount = 0;
-                for (const discount of payment.discounts) {
-                  discountAmount += discount.amount;
-                }
-                t.tableOpenings[0].discountAmmount = discountAmount;
-              }
-              if (payment.surcharge && payment.surcharge > 0) {
-                t.tableOpenings.forEach(to => {
-                  if (payment.paymentId == Number(to.paymentId) && !to.paidByOther) to.surcharge = payment.surcharge
-                })
-              }
-            }
-          });
         }
       });
 
@@ -185,6 +165,7 @@ export class SearchPage {
     modal.present();
   }
   async viewMovement(movement: TableOpeningFamily) {
+    debugger;
     let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement });
     modal.onDidDismiss(data => {
     });
@@ -206,24 +187,33 @@ export class SearchPage {
     });
   }
 
-  getTotalTip(movement){
+  getTotalTip(movement) {
     let totalTip = 0;
-    movement.tableOpenings.forEach(taOp=>{
+    movement.tableOpenings.forEach(taOp => {
       totalTip += taOp.propina
     });
-    if(!isNaN(totalTip)){
+    if (!isNaN(totalTip)) {
       return totalTip;
     }
     return 0;
   }
 
-  getSubTotal(movement){
+  getSubTotal(movement) {
     let subTotal = 0;
-    movement.tableOpenings.forEach(taOp=>{
-      subTotal += taOp.totalToPayWithPropina
+    movement.tableOpenings.forEach(taOp => {
+      if (!taOp.paidByOther) subTotal += taOp.totalToPay
     });
     return subTotal;
   }
+
+  getTotal(movement) {
+    let total = 0;
+    movement.tableOpenings.forEach(taOp => {
+      if (!taOp.paidByOther) total += taOp.totalToPayWithPropina
+    });
+    return total;
+  }
+
   initDates() {
     this.minDateFrom = new Date(2018, 1, 1);
     this.maxDateFrom = new Date();
@@ -283,14 +273,14 @@ export class SearchPage {
   }
 
   showMessages() {
-    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
+    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m => {
       let messages: any = m
-      messages.forEach(mess=>{
+      messages.forEach(mess => {
         this.commonCodeProvider.updateMessageRead(mess);
       });
     });
     this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, { storeId: this.store.id })
     modalMessages.present();
   }
 }

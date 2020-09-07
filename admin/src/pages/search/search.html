@@ -118,7 +118,7 @@
 
               <div class="pull-right" text-right>
                 <span class="pull-right price" ion-text color="white">
-                  SubT $ {{getSubTotal(movement)}}
+                  SubT $ {{movement.totalToPay}}
                 </span>
                 <span class="pull-right price" ion-text color="white" style="margin-right: 1em;">
                   Propina $ {{getTotalTip(movement)}}
@@ -127,7 +127,7 @@
               <br>
               <br>
               <span class="pull-right price" ion-text color="white">
-                Total $ {{ movement.totalToPayWithPropina }}
+                Total $ {{movement.totalToPayWithPropina}}
               </span>
             </div>
 

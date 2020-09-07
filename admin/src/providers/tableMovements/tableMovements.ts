@@ -382,7 +382,7 @@ export class TableMovementsProvider {
   evaluateIfClose(family, userId, paidForAll) {
     let closed = true;
     for (let to of family.tableOpenings) {
-      closed = closed && (to.userId == userId || to.closed || to.paidByOther || to.payingForAll);
+      closed = closed && (to.userId == userId || to.closed || (paidForAll && to.paidByOther));
     }
     return closed;
   }
