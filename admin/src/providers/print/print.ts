@@ -38,7 +38,7 @@ export class PrintProvider {
                 .where('printed', '==', false)
                 .where('expired', '==', false)
         );
-
+console.log('PRINT: init')
         this.storeSubscription = this.storeProvider.getStoreSubject().subscribe(store => {
             if (store) this.store = store;
             this.checkPrinting();
@@ -46,7 +46,9 @@ export class PrintProvider {
     }
 
     checkPrinting() {
-        if (this.store.allowPrinting) {             
+console.log('PRINT: checkPrinting', this.store.allowPrinting) 
+        if (this.store.allowPrinting) {   
+console.log('PRINT: checkPrinting 2', this.isPrinting, this.printSubscription)           
             if (!this.isPrinting && (!this.printSubscription || this.printSubscription.closed)) { 
                 this.subscribeToPrint(); 
             }            
@@ -60,6 +62,7 @@ export class PrintProvider {
     }
 
     subscribeToPrint() {
+console.log('PRINT: subscribeToPrint') 
         this.printSubscription = this.printCollection.snapshotChanges().map(actions => {
             return actions.map(a => {
                 const data = a.payload.doc.data() as Print;
@@ -68,7 +71,7 @@ export class PrintProvider {
             });
         }).subscribe(docs => {
             this.printItems = docs;
-
+console.log('PRINT: printItems', docs) 
             if (this.printItems.length > 0) {
                 this.unsubscribeToPrint();
                 this.print();            
@@ -95,7 +98,9 @@ export class PrintProvider {
 
     async print() {
         try {
+console.log('PRINT: print()')             
             await this.jspmWSStart();
+console.log('PRINT: isPrinting', this.printItems)                 
             this.isPrinting = true;
             this.hideErrorMsg();
             for (let index = 0; index < this.printItems.length; index++) {
