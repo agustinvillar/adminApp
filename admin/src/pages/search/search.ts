@@ -156,7 +156,9 @@ export class SearchPage {
                 t.tableOpenings[0].discountAmmount = discountAmount;
               }
               if (payment.surcharge && payment.surcharge > 0) {
-                t.tableOpenings[0].surcharge = payment.surcharge;
+                t.tableOpenings.forEach(to => {
+                  if (payment.paymentId == Number(to.paymentId) && !to.paidByOther) to.surcharge = payment.surcharge
+                })
               }
             }
           });
@@ -183,6 +185,7 @@ export class SearchPage {
     modal.present();
   }
   async viewMovement(movement: TableOpeningFamily) {
+    debugger;
     let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement });
     modal.onDidDismiss(data => {
     });
@@ -203,6 +206,34 @@ export class SearchPage {
       Swal.close();
     });
   }
+
+  getTotalTip(movement) {
+    let totalTip = 0;
+    movement.tableOpenings.forEach(taOp => {
+      totalTip += taOp.propina
+    });
+    if (!isNaN(totalTip)) {
+      return totalTip;
+    }
+    return 0;
+  }
+
+  getSubTotal(movement) {
+    let subTotal = 0;
+    movement.tableOpenings.forEach(taOp => {
+      if (!taOp.paidByOther) subTotal += taOp.totalToPay
+    });
+    return subTotal;
+  }
+
+  getTotal(movement) {
+    let total = 0;
+    movement.tableOpenings.forEach(taOp => {
+      if (!taOp.paidByOther) total += taOp.totalToPayWithPropina
+    });
+    return total;
+  }
+
   initDates() {
     this.minDateFrom = new Date(2018, 1, 1);
     this.maxDateFrom = new Date();
@@ -262,14 +293,14 @@ export class SearchPage {
   }
 
   showMessages() {
-    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
+    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m => {
       let messages: any = m
-      messages.forEach(mess=>{
+      messages.forEach(mess => {
         this.commonCodeProvider.updateMessageRead(mess);
       });
     });
     this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, { storeId: this.store.id })
     modalMessages.present();
   }
 }

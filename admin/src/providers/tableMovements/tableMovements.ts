@@ -100,6 +100,8 @@ export class TableMovementsProvider {
       tableOpening.propina = Number((tableOpening.totalToPay * (tableOpening.tipPercentage / 100)).toFixed(2));
       tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.propina;
     }
+    if (tableOpening.surcharge && tableOpening.surcharge > 0) totalToPay += tableOpening.surcharge;
+    if (tableOpening.discountAmmount && tableOpening.discountAmmount > 0) totalToPay -= tableOpening.discountAmmount;
     tableOpening.totalToPay = totalToPay;
     return totalToPay;
   }
@@ -136,10 +138,10 @@ export class TableMovementsProvider {
   }
 
   getFamilyByIdSubscription(id) {
-    return  this.afs.collection('tableOpeningFamily').doc(id).valueChanges();
+    return this.afs.collection('tableOpeningFamily').doc(id).valueChanges();
   }
 
- 
+
 
   getTableMovementsByDates(dateFrom: Number, dateTo: Number): Promise<TableOpeningFamily[]> {
     this.storeId = this.storeProvider.getCurrent().id;
@@ -184,8 +186,6 @@ export class TableMovementsProvider {
     });
   }
 
-
-
   /* 
   SCRIPT init openedAtNumber
   */
@@ -208,6 +208,27 @@ export class TableMovementsProvider {
     console.log('--------- END BATCH INIT openedAtNumber ------------')
   }
 
+
+  updateFirebaseIdTableOpeningPayment(paymentId, tfId, toId) {
+    return firebase.firestore().runTransaction(t => {
+      const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tfId)
+      return t.get(tFReference.ref)
+        .then(doc => {
+          let tableFamily: any = doc.data();
+          for (let to of tableFamily.tableOpenings) {
+            if (to.id == toId) {
+              to.paymentId = paymentId;
+              to.payingForAll = false;
+              to.paidByOther = false;
+            }
+          }
+          this.calculateTotalToPayFamily(tableFamily, null);
+          return t.update(tFReference.ref, {
+            tableOpenings: tableFamily.tableOpenings
+          });
+        });
+    });
+  }
 
   //TRANSACTIONS 
 
@@ -295,12 +316,6 @@ export class TableMovementsProvider {
           let closedAt = mom.format("DD-MM-YYYY HH:mm");
           let name;
           let family = doc1.data();
-          tOpening.closed = true;
-          tOpening.closedAt = closedAt;
-          tOpening.confirmationCash = false;
-          tOpening.cashPaymentConfirmed = true;
-          tOpening.payMethod = Enums.PaymentMethod.EFECTIVO;
-          tOpening.paymentId = paymentId;
           let changeHost = family.hostUserId == tOpening.userId;
           name = tOpening.userName ? this.commonCodeProvider.capitalize(tOpening.userName) : ' un usuario';
           family.activityLog.push({
@@ -311,18 +326,26 @@ export class TableMovementsProvider {
           if (closed) {
             family.closedAt = closedAt;
             family.closed = closed;
-          } else {
-            for (let to of family.tableOpenings) {
-              if (to.id != tOpening.id && !to.closed && changeHost) {
-                family.hostUserId = to.userId;
-              }
+          }
+          for (let to of family.tableOpenings) {
+            if (to.id == tOpening.id) {
+              to.closed = true;
+              to.closedAt = closedAt;
+              to.confirmationCash = false;
+              to.cashPaymentConfirmed = true;
+              to.payMethod = Enums.PaymentMethod.EFECTIVO;
+              to.paymentId = paymentId;
+              to.payingForAll = tOpening.payingForAll;
+            }
+            if (tOpening.payingForAll && !to.closed && to.paidByOther) {
+              to.closed = true;
+              to.closedAt = closedAt;
+              to.paymentId = paymentId;
+              to.paidByOther = to.id != tOpening.id;
+            } else if (!closed && to.id != tOpening.id && !to.closed && changeHost) {
+              family.hostUserId = to.userId;
             }
           }
-          family.tableOpenings = family.tableOpenings.filter(to => {
-            return to.id != tOpening.id;
-          });
-          family.tableOpenings.push(tOpening);
-          // family.updatedAt = incre;
           let data = JSON.parse(JSON.stringify(family));
           return t.update(documentReference.ref, data);
         });
@@ -335,13 +358,18 @@ export class TableMovementsProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let family = doc.data();
-          family.tableOpenings = family.tableOpenings.filter(to => {
-            return to.id != tableOpening.id;
+          let toToModify;
+          let addPaidByOther;
+          family.tableOpenings.forEach(to => {
+            if (to.id == tableOpening.id) {
+              to.confirmationCash = false;
+              to.cashPaymentConfirmed = false;
+              toToModify = to;
+            } else if (to.payingForAll) {
+              addPaidByOther = true;
+            }
           });
-          tableOpening.confirmationCash = false;
-          tableOpening.cashPaymentConfirmed = false;
-          family.tableOpenings.push(tableOpening);
-
+          if (addPaidByOther) toToModify.paidByOther = true;
           return t.update(documentReference.ref, {
             tableOpenings: family.tableOpenings,
           })
@@ -352,11 +380,10 @@ export class TableMovementsProvider {
     });
   }
 
-
-  evaluateIfClose(family, userId) {
+  evaluateIfClose(family, userId, paidForAll) {
     let closed = true;
     for (let to of family.tableOpenings) {
-      closed = closed && (to.userId == userId || to.closed);
+      closed = closed && (to.userId == userId || to.closed || (paidForAll && to.paidByOther));
     }
     return closed;
   }
@@ -393,25 +420,18 @@ export class TableMovementsProvider {
     });
   }
 
-  batchOfCloseTableOpeningCash(tOpening, cashId: string) {
-    let batch = this.afs.firestore.batch();
-    this.batchSendPendingToServed(batch, tOpening);
-    this.batchConfirmationCash(batch, cashId);
-    return batch.commit();
-  }
-
   batchSendOrdersToServedFam(tableOpeningFamily) {
     let batch = this.afs.firestore.batch();
     for (let to of tableOpeningFamily.tableOpenings) {
-      this.batchSendPendingToServed(batch, to)
+      this.batchSendPendingToServed(batch, to.orders)
     }
     return batch.commit();
   }
 
-  batchExecuteConfirmationCash(cashId: string, tableOpening: TableOpening) {
+  batchExecuteConfirmationCash(cashId: string, orders) {
     let batch = this.afs.firestore.batch();
     this.batchConfirmationCash(batch, cashId);
-    this.batchSendPendingToServed(batch, tableOpening);
+    this.batchSendPendingToServed(batch, orders);
     return batch.commit();
   }
 
@@ -426,13 +446,13 @@ export class TableMovementsProvider {
     return batch.commit();
   }
 
-  batchSendPendingToServed(batch, tOpening) {
+  batchSendPendingToServed(batch, orders) {
     let orderRef;
-    this.commonCodeProvider.cancelPendingOrders(tOpening);
+    this.commonCodeProvider.cancelPendingOrders(orders);
     let order;
-    if (tOpening.orders && tOpening.orders.length > 0) {
-      for (let i = 0; i < tOpening.orders.length; i++) {
-        order = tOpening.orders[i];
+    if (orders && orders.length > 0) {
+      for (let i = 0; i < orders.length; i++) {
+        order = orders[i];
         orderRef = this.afs.doc<Order>('orders/' + order.id)
         batch.update(orderRef.ref, order);
       }
@@ -461,14 +481,15 @@ export class TableMovementsProvider {
             to.closed = true;
             to.closedAt = closedAt;
           }
-          this.calculateTotalToPayFamily(tf,book);
+          this.calculateTotalToPayFamily(tableFamily, book);
+          tf = tableFamily;
           return t.update(tFReference.ref, {
             pending: true,
             closedAt: closedAt,
             closed: true,
-            tableOpenings: tf.tableOpenings,
-            totalToPay: tf.totalToPay,
-            totalToPayWithPropina: tf.totalToPayWithPropina,
+            tableOpenings: tableFamily.tableOpenings,
+            totalToPay: tableFamily.totalToPay,
+            totalToPayWithPropina: tableFamily.totalToPayWithPropina,
           });
         });
     });
@@ -477,7 +498,7 @@ export class TableMovementsProvider {
 
   addPendingTable(tf: TableOpeningFamily) {
     return firebase.firestore().doc('pendingTables/' + this.storeId).collection('pending').add({
-      family: this.getFamilyById(tf.id),
+      family: tf,
       pending: true
     })
   }

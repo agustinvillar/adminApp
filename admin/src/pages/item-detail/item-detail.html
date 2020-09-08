@@ -249,7 +249,7 @@
       <ion-col col-lg-6 col-12>
         <ion-list class="list-no-border list-form">
           <ion-list-header>
-            Promociones
+            Promoción
           </ion-list-header>
           <ion-item>
             <ion-grid no-padding>
@@ -269,7 +269,7 @@
                   </ion-item>
                 </ion-col>
                 <ion-col col-2>
-                  <button ion-button no-margin color="danger" (click)=removePromotion(i)>
+                  <button ion-button no-margin color="danger" (click)=removePromotion()>
                     <ion-icon name="close" color="white"></ion-icon>
                   </button>
                 </ion-col>
@@ -277,7 +277,7 @@
             </ion-grid>
           </ion-item>
         </ion-list>
-        <button ion-button color="primary" (click)=addPromotion()>
+        <button *ngIf="hideProm" ion-button color="primary" (click)=addPromotion()>
           <ion-icon name="add" color="white"></ion-icon>
         </button>
       </ion-col>

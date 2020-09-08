@@ -158,7 +158,7 @@ export class ModalRestoActivityPage extends ModalPage {
             for (let mor of this.debts) {
               this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
             }
-          })
+          });
         }
         this.dismiss();
       } else {
@@ -227,11 +227,11 @@ export class ModalRestoActivityPage extends ModalPage {
   }
 
   payWithCash(to: TableOpening) {
-    const total = to.totalToPayWithPropina + this.surcharge;
+    const total = to.totalToPayWithPropina;
     return this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.propina)
       .then(paymentId => {
         this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true);
-        this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
+        this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
         this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
           let customer: any = cus;
           this.paymentProvider.add(customer, to, "", null, Number(paymentId));

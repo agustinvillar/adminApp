@@ -4,7 +4,7 @@ import { Events } from 'ionic-angular';
 const MINUTE = 1000;
 const SIXTY = 60;
 const MINUTE_INTERVAL = MINUTE * SIXTY;
-const HOUR_INTERVAL = MINUTE * SIXTY * SIXTY ;
+const HOUR_INTERVAL = MINUTE * SIXTY * SIXTY;
 
 
 @Injectable()
@@ -20,15 +20,15 @@ export class IntervalsProvider {
   }
 
   minuteInterval() {
-    this.commonCodeProvider.setInterval(() => {
+    setInterval(() => {
       this.events.publish("IntervalOneMinute");
-    },  MINUTE_INTERVAL);
+    }, MINUTE_INTERVAL);
   }
 
   hourInterval() {
-    this.commonCodeProvider.setInterval(() => {
+    setInterval(() => {
       this.events.publish("IntervalOneHour");
-    },  HOUR_INTERVAL);
+    }, HOUR_INTERVAL);
   }
 
 

@@ -408,13 +408,6 @@ input[type="file"] {
   filter: alpha(opacity=20);
 }
 
-.swal2-content {
-  font-family: 'Open sans', sans-serif;
-}
-
-.swal2-header {
-  font-family: 'Open sans', sans-serif;
-}
 
 .customSwalBtnGreen {
   background-color: rgb(74, 189, 172);
@@ -469,7 +462,27 @@ ion-modal ion-backdrop {
 .swal2-container.swal-shown {
   background-color: transparent;
   opacity: 100%;
-
+}
+.swal2-popup {
+  .swal2-content {
+    font-family: 'Open sans', sans-serif;
+  }
+  .swal2-header {
+    font-family: 'Open sans', sans-serif;
+  }
+  .swal2-actions {
+    font-family: 'Open sans', sans-serif;
+    background-color: color($colors, white);
+    .swal2-styled.swal2-confirm {
+      background: none;
+      background-color: color($colors, primary);
+      margin: 0;
+      padding: 1em 2em;
+    }
+    .swal2-styled:focus {
+      box-shadow: none;
+    }
+  }
 }
 
 .km-fullscreen-image-modal {
