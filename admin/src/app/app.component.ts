@@ -523,9 +523,9 @@ export class MyApp {
         }, 1000);
         alert = Swal({
           type: 'info',
-          title: 'Nueva Órden!',
+          title: 'Nueva Orden!',
           html: 'Hay órdenes que han sido creadas' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Ver órden' + '</button>' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Ver orden' + '</button>' +
             '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen">' + 'Cerrar' + '</button>',
           showCancelButton: false,
           showConfirmButton: false,

@@ -1,7 +1,7 @@
 import { SettingProvider } from './../../providers/setting/setting';
 import { PaymentOrderType } from './../../app/enums';
 import { PaymentProvider } from './../../providers/payment/payment';
-import { Component, ViewChild } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { NavController, ModalController, ToastController, Select, LoadingController, MenuController, Toast, Loading } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
@@ -43,7 +43,6 @@ export class RestoActivityPage {
   selectedTable: Table;
   store: Store;
   user: User;
-  waiters: Array<User>;
   selectedWaiter: any;
   changeTableNum: number;
   freeTables: Array<Table> = null;
@@ -66,15 +65,18 @@ export class RestoActivityPage {
   loadingTotals: boolean = true;
   loading: Loading;
   pinMenu: boolean;
-  selectedByWaiter: boolean;
   selected: boolean;
   toast: Toast;
   canSwitchTables: boolean = CAN_SWITCH_TABLE;
   surcharge : number;
   public reloadTimer: any = 0;
   timerInterval;
+  userTypes = Enums.userType;
 
-  @ViewChild('mySelect') selectRef: Select;
+  @HostListener('document:click', ['$event'])
+    andClickEvent(event) {
+      if (event.srcElement.classList.contains('square-container')) { this.selectTable(null); }
+    }
 
   constructor(public nav: NavController, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController, public events: Events, public userProvider: UserProvider,
@@ -123,10 +125,6 @@ export class RestoActivityPage {
             }
           }
         }
-        this.userProvider.getWaiters(this.store.id).subscribe(res => {
-          this.waiters = res;
-        });
-        this.getWaiters();
       }
     });
 
@@ -140,7 +138,6 @@ export class RestoActivityPage {
       if (this.selectedTable) {
         this.checkIfMovement();
       }
-      this.getWaiters();
     });
 
 
@@ -484,9 +481,6 @@ export class RestoActivityPage {
       this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
     }
   }
-  assignTable() {
-    this.selectRef.open();
-  }
 
   ionViewWillLeave() {
     this.events.unsubscribe('foundNewMovement');
@@ -494,15 +488,12 @@ export class RestoActivityPage {
 
   selectTable(table) {
     this.notificationBadgesProvider.resetBadge('tableActivity');
-    if (this.selectedTable && this.selectedTable.numberId == table.numberId) {
-      this.selectedTable = null;
-    } else {
-      this.selectedTable = table;
-      this.checkIfMovement();
-    }
+    this.selectedTable = table;
+    this.checkIfMovement();   
   }
 
   checkIfMovement() {
+    if (!this.selectedTable) return;
     this.searchingData = this.selectedTable.hasMovement ? true : false;
     if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
       let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
@@ -573,15 +564,21 @@ export class RestoActivityPage {
   }
 
   async viewMovement() {
-    let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: this.selectedMovement });
-    modal.onDidDismiss(data => {
-      if (data != null) {
-        if (data.goToOrders == true) {
-          this.nav.setRoot(OrderPage, { 'order': data.order });
+    if (this.selectedMovement && this.selectedTable && this.selectedTable.hasMovement) {
+      let modal = this.modalCtrl.create(
+        ModalRestoActivityPage, 
+        { tableOpeningFamily: this.selectedMovement }, 
+        { cssClass: 'modal-align-left' }
+      );
+      modal.onDidDismiss(data => {
+        if (data != null) {
+          if (data.goToOrders == true) {
+            this.nav.setRoot(OrderPage, { 'order': data.order });
+          }
         }
-      }
-    });
-    modal.present();
+      });
+      modal.present();
+    }
   }
 
   viewLog() {

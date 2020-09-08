@@ -212,7 +212,7 @@ export class OrderPage {
     this.subscription = this.dragulaService.dropModel().subscribe((value) => {
       this.resetBadge();
       loader = this.loadingCtrl.create({
-        content: 'Moviendo órden ...',
+        content: 'Moviendo orden ...',
       });
       loader.present();
       this.generalProvider.getServerIncremental().then(inc => {
@@ -284,7 +284,7 @@ export class OrderPage {
                 else {
                   swal({
                     title: 'Error',
-                    html: 'Solo se puede cancelar la órden de una reserva hasta ' + this.settingsProvider.getConstantBookingCancelLimit() + ' minutos antes de la misma',
+                    html: 'Solo se puede cancelar la orden de una reserva hasta ' + this.settingsProvider.getConstantBookingCancelLimit() + ' minutos antes de la misma',
                     type: 'error'
                   });
                   this.revertOnSource(value, inc, userId);
@@ -296,7 +296,7 @@ export class OrderPage {
                 } else {
                   swal({
                     title: 'Error',
-                    html: 'No puede servir la órden de una reserva hasta ' + BOOKING_ORDER_SERVE_LIMIT + ' minutos antes de la misma',
+                    html: 'No puede servir la orden de una reserva hasta ' + BOOKING_ORDER_SERVE_LIMIT + ' minutos antes de la misma',
                     type: 'error'
                   });
                   this.revertOnSource(value, inc, userId);
@@ -314,7 +314,7 @@ export class OrderPage {
                   this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId, true);
                 }).catch(() => {
                   swal({
-                    title: 'Error al confirmar órden',
+                    title: 'Error al confirmar orden',
                     html: 'No se ha podido confirmar el pago del cliente.',
                     type: 'error'
                   });
@@ -323,8 +323,8 @@ export class OrderPage {
               }
               else {
                 swal({
-                  title: 'Error al actualizar órden',
-                  html: 'Para poder pasar la órden a servido, se debe estar a 15 minutos o menos de la hora de retiro',
+                  title: 'Error al actualizar orden',
+                  html: 'Para poder pasar la orden a servido, se debe estar a 15 minutos o menos de la hora de retiro',
                   type: 'error'
                 });
                 this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false);
