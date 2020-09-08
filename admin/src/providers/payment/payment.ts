@@ -224,4 +224,15 @@ export class PaymentProvider {
     });
   }
 
+  getAccountStates(storeId: string, page?: number) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Financial/InvoicesToStore';
+      const options = {
+        params: new HttpParams().append('storeId', storeId).append('page', page ? page.toString() : undefined),
+        headers: new HttpHeaders().append('Authorization', token)
+      }
+      return this.http.get<any>(url, options).toPromise();
+    });
+  }
+
 }

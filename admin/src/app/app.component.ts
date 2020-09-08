@@ -1,3 +1,4 @@
+import { InvoicesPage } from './../pages/invoices/invoices';
 import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
 import { Component } from '@angular/core';
@@ -478,7 +479,7 @@ export class MyApp {
 
   // returns the index of the menu page
   findIndexOfPage(pageName) {
-    return this.pages.map(function(page) { return page.component; }).indexOf(pageName);
+    return this.pages.map(function (page) { return page.component; }).indexOf(pageName);
   }
 
   //listens for changes in the providers of order,tablemovment, and booking to update notification badge
