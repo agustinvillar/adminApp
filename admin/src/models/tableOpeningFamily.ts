@@ -32,4 +32,6 @@ export class TableOpeningFamily {
     confirmationReceipt?:boolean;
     receiptNumber?:string;
     selectedByWaiter?: boolean;
+    totalPaidByClient?:number;
+    propina?:number;
 }

@@ -99,21 +99,30 @@ export class TableMovementsProvider {
     } else if (tableOpening.tipPercentage) {
       tableOpening.propina = Number((tableOpening.totalToPay * (tableOpening.tipPercentage / 100)).toFixed(2));
       tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.propina;
-    }
+    }  tableOpening.totalPaidByClient = tableOpening.totalToPayWithPropina;
+    if(tableOpening.surcharge) tableOpening.totalPaidByClient += tableOpening.surcharge;
+    if(tableOpening.discountAmmount) tableOpening.totalPaidByClient -= tableOpening.discountAmmount;
     tableOpening.totalToPay = totalToPay;
+
     return totalToPay;
   }
 
   calculateTotalToPayFamily(family: TableOpeningFamily, booking?) {
     let totalToPay = 0;
     let totalToPayWithPropina = 0;
+    let totalPaidByClient = 0;
     for (let tableOpening of family.tableOpenings) {
       totalToPay += this.calculateTotalToPay(tableOpening, booking && booking.cutleryPriceCharged && booking.userId == tableOpening.userId);
       tableOpening.propina ? totalToPayWithPropina += tableOpening.totalToPayWithPropina : totalToPayWithPropina += tableOpening.totalToPay;
+      totalPaidByClient += tableOpening.totalPaidByClient?tableOpening.totalPaidByClient:tableOpening.totalToPayWithPropina;
     }
     family.totalToPayWithPropina = totalToPayWithPropina;
     family.totalToPay = totalToPay;
+    family.totalPaidByClient = totalPaidByClient;
+    family.propina = family.totalToPayWithPropina-family.totalToPay;
   }
+
+  
 
   filterPendingConfirmation() {
     return this.tableOpeningFamilyArray.filter(f => {

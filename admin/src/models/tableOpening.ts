@@ -32,5 +32,7 @@ export class TableOpening {
   payingForAll?:boolean;
   culteryPriceAmount?:number;
   cutleryPriceTotal?:number;
-  surcharge? : number;
+  surcharge?:number;
+  discountAmount?:number;
+  totalPaidByClient?:number;
 }

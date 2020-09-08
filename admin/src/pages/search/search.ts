@@ -13,7 +13,6 @@ import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import moment from 'moment';
 import { ErrorLog } from '../../models/errorlog';
-import { Payment } from '../../models/payment';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { ModalmessagesPage } from '../modalmessages/modalmessages';
 
@@ -42,16 +41,13 @@ export class SearchPage {
   toHours: any;
   pinMenu: boolean;
   store: Store;
-  payments: Payment[];
 
   constructor(
     public tableMovementsProvider: TableMovementsProvider, public events: Events, public modalCtrl: ModalController, public menu: MenuController,
     public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
     public storeProvider: StoreProvider, private commonCodeProvider: CommonCodeProvider, private paymentProvider: PaymentProvider
   ) {
-    this.paymentProvider.getAll().then(payments => {
-      this.payments = payments;
-    });
+
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
@@ -144,7 +140,6 @@ export class SearchPage {
           this.hasResults = true;
         }
       });
-
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -165,7 +160,6 @@ export class SearchPage {
     modal.present();
   }
   async viewMovement(movement: TableOpeningFamily) {
-    debugger;
     let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement });
     modal.onDidDismiss(data => {
     });

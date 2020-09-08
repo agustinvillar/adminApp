@@ -13,7 +13,8 @@
       <ion-col col-5>
         <ion-title text-left>Historial de mesas</ion-title>
         <ion-buttons class="mailIcon" [style.margin-left]="pinMenu ? '230%' : '130%'">
-          <button ion-button icon-only (click)="showMessages()" tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
+          <button ion-button icon-only (click)="showMessages()" tooltip="Ver Mensajes" positionV="bottom" event="hover"
+            mail>
             <ion-icon name="mail">
               <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
             </ion-icon>
@@ -120,13 +121,21 @@
                 <span class="pull-right price" ion-text color="white">
                   SubT $ {{movement.totalToPay}}
                 </span>
-                <span class="pull-right price" ion-text color="white" style="margin-right: 1em;">
+                <span *ngIf="movement.propina" class="pull-right price" ion-text color="white"
+                  style="margin-right: 1em;">
+                  Propina $ {{movement.propina}}
+                </span>
+                <span *ngIf="!movement.propina" class="pull-right price" ion-text color="white"
+                  style="margin-right: 1em;">
                   Propina $ {{getTotalTip(movement)}}
                 </span>
               </div>
               <br>
               <br>
-              <span class="pull-right price" ion-text color="white">
+              <span *ngIf="movement.totalPaidByClient" class="pull-right price" ion-text color="white">
+                Total $ {{movement.totalPaidByClient}}
+              </span>
+              <span *ngIf="!movement.totalPaidByClient" class="pull-right price" ion-text color="white">
                 Total $ {{movement.totalToPayWithPropina}}
               </span>
             </div>
@@ -143,8 +152,7 @@
                 </span>
               </div>
               <div class="pull-right" text-right>
-                <span class="pull-right price" ion-text color="white"
-                  style="font-size: 1.1em;">
+                <span class="pull-right price" ion-text color="white" style="font-size: 1.1em;">
                   Total $ {{ movement.totalToPayWithPropina }}
                 </span>
               </div>
