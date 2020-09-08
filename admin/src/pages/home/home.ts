@@ -1,3 +1,4 @@
+import { InvoicesPage } from './../invoices/invoices';
 import { Component, ViewChild, ElementRef } from '@angular/core';
 import { Order } from "../../models/order";
 import moment from 'moment';
@@ -291,6 +292,10 @@ export class HomePage {
     this.messageBadge = 0;
     let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
     modalMessages.present();
+  }
+
+  goToInvoices(){
+    return this.nav.push(InvoicesPage);
   }
 
 }

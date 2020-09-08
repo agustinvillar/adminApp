@@ -147,12 +147,6 @@ export class MyApp {
     count: 0,
     component: RefundsPage
   };
-  public pageInvoices = {
-    title: 'Facturas',
-    icon: ADMIN_PAGES.PAGE_ICON,
-    count: 0,
-    component: InvoicesPage
-  };
   public pagesSubPromos = {
     title: 'Promociones',
     icon: ADMIN_PAGES.PAGE_ICON,
@@ -643,7 +637,6 @@ export class MyApp {
         }
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
-        this.pages.push(this.pageInvoices);
         if (isResto)
           this.pages.push(this.pageMorose);
         this.pages.push(this.pageSettings);

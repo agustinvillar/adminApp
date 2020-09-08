@@ -1,5 +1,38 @@
 page-home {
 
+  ion-icon {
+    margin-right: 10px;
+  }
+
+  ul {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #f14c13;
+  }
+
+  li {
+    float: left;
+    border-right: 1px solid white;
+  }
+
+  li:last-child {
+    border-right: none;
+  }
+
+  li a {
+    display: block;
+    color: white;
+    text-align: center;
+    padding: 14px 16px;
+    text-decoration: none;
+  }
+
+  li a:hover:not(.active) {
+    background-color: #111;
+  }
+
   .mailIcon{
     margin-top: -2em;
     color: white;
