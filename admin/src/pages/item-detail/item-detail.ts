@@ -505,7 +505,7 @@ export class ItemDetailPage {
   }
 
   updateItem() {
-    if (!this.user.isSuperUser && !this.isSame()) {
+    if (this.user.userType != Enums.userType.backoffice && !this.isSame()) {
       this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?', () => {
         this.updateItemCategory();
         this.item.priceWithDiscount = this.calculatePriceIfDiscount();
@@ -517,7 +517,7 @@ export class ItemDetailPage {
         });
       });
     }
-    else if (this.user.isSuperUser || !this.optionsAreSame()) {
+    else if (this.user.userType == Enums.userType.backoffice || !this.optionsAreSame()) {
       this.evaluateCategoryAndUpdateAccordingly();
     } else {
       this.loading.dismiss();

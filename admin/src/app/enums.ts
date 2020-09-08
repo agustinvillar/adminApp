@@ -32,7 +32,8 @@ export enum orderStatus {
 export enum userType {
   cahseer = 'Cajero',
   waiter = 'Mozo',
-  admin = 'admin'
+  admin = 'admin',
+  backoffice = 'backoffice'
 }
 
 export enum cancelSource {
