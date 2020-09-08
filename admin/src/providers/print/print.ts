@@ -9,12 +9,11 @@ import { Events, ModalController } from 'ionic-angular';
 import { ModalPrint } from '../../pages/modalPrint/modalPrint';
 import { ToastProvider } from '../../providers/toast/toast';
 import { PRINT_ERROR } from '../../providers/errors';
-import { API_URL } from '../constants';
 declare var JSPM: any;
 
 @Injectable()
 export class PrintProvider {        
-    readonly API_ENDPOINT = API_URL + 'JSPrinterManager';
+    readonly LICENSE_URL = 'https://neodynamic.com/licenses/jspm/v3/menoo';
     readonly RETRY_DELAY = 30000; //30 seconds
 
     printCollection: AngularFirestoreCollection<Print>;
@@ -79,7 +78,7 @@ export class PrintProvider {
 
     async jspmWSStart() {
         try {
-            JSPM.JSPrintManager.license_url = this.API_ENDPOINT;
+            JSPM.JSPrintManager.license_url = this.LICENSE_URL;
             JSPM.JSPrintManager.auto_reconnect = true;
             await JSPM.JSPrintManager.start();
     
