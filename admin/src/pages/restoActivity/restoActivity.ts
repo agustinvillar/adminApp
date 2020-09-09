@@ -144,16 +144,16 @@ export class RestoActivityPage {
     // TODO report by most sale item
   }
 
-  ionViewDidEnter(){
-    this.nav.viewDidEnter.subscribe((view)=>{
-      if(view.instance.constructor.name !== "CategoriesPage" && view.instance.constructor.name !== "CategoryDetailPage" && view.instance.constructor.name !== "ItemDetailPage"){
-        document.addEventListener('visibilitychange', change => {
+  ionViewDidEnter() {
+    this.nav.viewDidEnter.subscribe((view) => {
+      document.addEventListener('visibilitychange', change => {
+        if (view.instance && view.instance.constructor && view.instance.constructor.name != "CategoriesPage" && view.instance.constructor.name != "CategoryDetailPage" && view.instance.constructor.name != "ItemDetailPage") {
           if (change) {
             if (document.visibilityState === 'hidden') {
               this.setTimer();
             }
             if (document.visibilityState === 'visible') {
-              if (this.reloadTimer > 60 * 60) {
+              if (this.reloadTimer > 80) {
                 location.reload();
               }
               else {
@@ -161,8 +161,8 @@ export class RestoActivityPage {
               }
             }
           }
-        });
-      }
+        }
+      });
     })
   }
 
