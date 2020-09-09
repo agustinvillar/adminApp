@@ -263,7 +263,7 @@ export class HomePage {
     }
   }
 
-  LisOfPaymentsPage() {
+  lisOfPaymentsPage() {
     this.nav.push(ModalPaymentsinfoPage)
   }
 

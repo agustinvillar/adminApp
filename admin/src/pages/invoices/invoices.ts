@@ -32,7 +32,7 @@ export class InvoicesPage {
   constructor(public navCtrl: NavController, public navParams: NavParams, public menu: MenuController,
     private events: Events, private storeProvider: StoreProvider, private commonCodeProvider: CommonCodeProvider,
     private modalCtrl: ModalController, private paymentProvider: PaymentProvider, private loader: LoadingProvider,
-    private userProvider : UserProvider) {
+    private userProvider: UserProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
