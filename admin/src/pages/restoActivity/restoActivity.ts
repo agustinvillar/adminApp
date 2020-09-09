@@ -153,7 +153,7 @@ export class RestoActivityPage {
               this.setTimer();
             }
             if (document.visibilityState === 'visible') {
-              if (this.reloadTimer > 80) {
+              if (this.reloadTimer > 60 * 100) {
                 location.reload();
               }
               else {
