@@ -1,6 +1,6 @@
 import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
-import { Component } from '@angular/core';
+import { Component, ElementRef } from '@angular/core';
 import { Platform, ToastController, MenuController, ModalController, LoadingController, Modal } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
@@ -50,9 +50,11 @@ import * as Enums from '../app/enums';
 import { GeneralProvider } from '../providers/API/general/general';
 import { App } from 'ionic-angular';
 import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
-import { PaymentProvider } from '../providers/payment/payment';
 import { IntervalsProvider } from '../providers/intervals/intervals';
 import { PrintProvider } from '../providers/print/print';
+import { Print } from '../models/print';
+
+declare var html2canvas: any;
 // end import pages
 
 @Component({
@@ -63,6 +65,8 @@ import { PrintProvider } from '../providers/print/print';
 })
 
 export class MyApp {
+  @ViewChild('html2canvas') html2canvas: ElementRef;
+
   public firstLoad: boolean;
   public rootPage: any;
   public nav: any;
@@ -183,6 +187,7 @@ export class MyApp {
 
   public pages = [];
   private orderPageNav: Enums.typeOfRestaurant;
+  public ticketToPrint: Print;
 
 
   constructor(
@@ -210,6 +215,7 @@ export class MyApp {
           // if user logged in
           if (authData) {
             userProvider.initProviders(authData);
+            this.suscribeToPrinting();
             this.events.subscribe("LogOut", res => {
               Swal({
                 type: 'error',
@@ -717,5 +723,22 @@ export class MyApp {
       }
     }
     this.userProvider.setTypeOfRestaurant(this.orderPageNav);
+  }
+
+  suscribeToPrinting() {
+    this.events.subscribe("imageToPrint", async tickets => {
+      let ticketsToPrint = [];
+      
+      //convert html to images
+      for (let index = 0; index < tickets.length; index++) {    
+        this.ticketToPrint = tickets[index].printData;
+        //delay 2secs to render html
+        await this.commonCodeProvider.sleep(2);
+        let canvas = await html2canvas(this.html2canvas.nativeElement);
+        ticketsToPrint.push({ ticket: tickets[index], image: canvas.toDataURL ("image / png", 1) });
+      }
+      //send to print
+      this.events.publish('printTicket', ticketsToPrint);
+    });
   }
 }

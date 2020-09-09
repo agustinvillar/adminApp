@@ -6,7 +6,6 @@ import { StoreProvider } from '../store/store';
 import { Subscription } from 'rxjs';
 import { GeneralProvider } from '../API/general/general';
 import { Events, ModalController } from 'ionic-angular';
-import { ModalPrint } from '../../pages/modalPrint/modalPrint';
 import { ToastProvider } from '../../providers/toast/toast';
 import { PRINT_ERROR } from '../../providers/errors';
 declare var JSPM: any;
@@ -42,7 +41,7 @@ console.log('PRINT: init')
         this.storeSubscription = this.storeProvider.getStoreSubject().subscribe(store => {
             if (store) this.store = store;
             this.checkPrinting();
-        });      
+        });
     }
 
     checkPrinting() {
@@ -103,46 +102,49 @@ console.log('PRINT: print()')
 console.log('PRINT: isPrinting', this.printItems)                 
             this.isPrinting = true;
             this.hideErrorMsg();
+            let ticketsToPrint = [];
             for (let index = 0; index < this.printItems.length; index++) {
                 let ticket = this.printItems[index];
                 let now =  this.generalProvider.getCalculatedTime().format('YYYY/MM/DD HH:mm');            
                 if (ticket.printBefore < now) {
                     this.markAsExpired(ticket);
-                } else if (!ticket.printed) {
-                    var cpj = new JSPM.ClientPrintJob();
-                    cpj.clientPrinter = new JSPM.DefaultPrinter();
-
-                    //convert html to image
-                    let printModal = this.modalCtrl.create(
-                        ModalPrint, 
-                        { ticket: ticket }, 
-                        { cssClass: 'hidden-modal' }
-                    );
-                    printModal.present();
-                    await new Promise((resolve) => {
-                        printModal.onDidDismiss(data => {
-                            //Set content to print... 
-                            var myImageFile = new JSPM.PrintFile(data.ticketImg, JSPM.FileSourceType.URL, 'ticket.png', 1);
-                            myImageFile.marginTop = 0;
-                            //Send print job to printer!
-                            cpj.files.push(myImageFile);        
-                            cpj.sendToClient();        
-                            resolve();
-                        });
-                    });
-
-                    //update ticket
-                    await this.markAsPrinted(ticket);
+                } else if (!ticket.printed) {    
+                    ticketsToPrint.push(ticket);
                 }
-            }
-            this.isPrinting = false;
-            this.checkPrinting();
+            }          
+            //convert html to images
+            this.events.publish('imageToPrint', ticketsToPrint);  
+
+            this.events.subscribe("printTicket", tickets => {
+                this.events.unsubscribe("printTicket");
+                this.printImages(tickets);                
+                this.isPrinting = false;
+                this.checkPrinting();
+            });
         } catch(error) {
             console.log('Print error: ', error);
             this.showErrorMsg();
             this.isPrinting = false;
             this.retryWithDelay();
         }               
+    }
+
+    async printImages(tickets) {
+        var cpj = new JSPM.ClientPrintJob();
+        cpj.clientPrinter = new JSPM.DefaultPrinter();
+
+        tickets.forEach(data => {                    
+            var myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.URL, 'ticket.png', 1);            
+            cpj.files.push(myImageFile);        
+        });
+        //Send print job to printer!
+        cpj.sendToClient();   
+        
+        //update tickets
+        for (let index = 0; index < tickets.length; index++) {
+            const data = tickets[index];            
+            await this.markAsPrinted(data.ticket);
+        }
     }
 
     retryWithDelay() {

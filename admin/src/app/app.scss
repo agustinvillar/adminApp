@@ -507,3 +507,20 @@ ion-modal ion-backdrop {
   overflow: hidden; 
   height: 0;
 }
+
+.print-div {
+  .logoImg {
+    text-align: center;
+    img {
+      width: 40%;
+      height: 40%;
+    }
+  }
+  h1 {
+    text-align: center;
+    font-size: 50px;
+  }
+  h3 {
+    font-size: 30px;
+  }
+}

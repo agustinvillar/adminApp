@@ -121,7 +121,6 @@ import { PrintProvider } from '../providers/print/print';
 import { PromotionPopOverPage } from '../pages/promotion-pop-over/promotionPopOver';
 import { ModalViewQRPage } from '../pages/modalViewQR/modalViewQR';
 import { ModalmessagesPage } from '../pages/modalmessages/modalmessages';
-import { ModalPrint } from '../pages/modalPrint/modalPrint';
 
 
  /*export const firebaseConfig = {
@@ -197,7 +196,6 @@ export const firebaseConfig = {
     ItemPopOverPage,
     ModalPaymentsinfoPage,
     ConnectionLostPage,
-    ModalPrint,
     ModalViewQRPage
     /* import pages */
   ],
@@ -287,7 +285,6 @@ export const firebaseConfig = {
     ItemPopOverPage,
     ModalPaymentsinfoPage,
     ConnectionLostPage,
-    ModalPrint,
     ModalViewQRPage
     /* import pages */
   ],
