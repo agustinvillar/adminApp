@@ -128,6 +128,8 @@ export class ModalRestoActivityPage extends ModalPage {
       this.commonCodeProvider.concatArray(newToOrder, paidBy);
       newToOrder.push(payingForAll);
       this.commonCodeProvider.concatArray(newToOrder, others);
+    }else{
+      this.commonCodeProvider.concatArray(newToOrder, others);
     }
     this.tableOpeningFamily.tableOpenings = newToOrder;
   }

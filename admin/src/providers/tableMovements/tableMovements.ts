@@ -100,7 +100,6 @@ export class TableMovementsProvider {
       tableOpening.propina = Number((tableOpening.totalToPay * (tableOpening.tipPercentage / 100)).toFixed(2));
       tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.propina;
     }  
-  
     tableOpening.totalPaidByClient = tableOpening.totalToPayWithPropina;
     if(tableOpening.surcharge) tableOpening.totalPaidByClient += tableOpening.surcharge;
     if(tableOpening.discountAmmount) tableOpening.totalPaidByClient -= tableOpening.discountAmmount;
@@ -289,6 +288,8 @@ export class TableMovementsProvider {
             tableOpenings: tableOpeningFamily.tableOpenings,
             totalToPay: tableOpeningFamily.totalToPay,
             totalToPayWithPropina: tableOpeningFamily.totalToPayWithPropina,
+            totalPaidByClient: tableFamily.totalPaidByClient,
+            propina: tableFamily.totalToPayWithPropina-tableFamily.totalToPay,
           });
         });
     });
@@ -491,8 +492,8 @@ export class TableMovementsProvider {
             to.closed = true;
             to.closedAt = closedAt;
           }
+          tableFamily = tf;
           this.calculateTotalToPayFamily(tableFamily, book);
-          tf = tableFamily;
           return t.update(tFReference.ref, {
             pending: true,
             closedAt: closedAt,
@@ -500,6 +501,8 @@ export class TableMovementsProvider {
             tableOpenings: tableFamily.tableOpenings,
             totalToPay: tableFamily.totalToPay,
             totalToPayWithPropina: tableFamily.totalToPayWithPropina,
+            totalPaidByClient: tableFamily.totalPaidByClient,
+            propina: tableFamily.totalToPayWithPropina-tableFamily.totalToPay,
           });
         });
     });

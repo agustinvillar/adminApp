@@ -73,6 +73,7 @@ export class RestoActivityPage {
   surcharge : number;
   public reloadTimer: any = 0;
   timerInterval;
+  listenToSubscription:boolean = true;
 
   @ViewChild('mySelect') selectRef: Select;
 
@@ -137,7 +138,7 @@ export class RestoActivityPage {
 
     this.tableMovementsProvider.tableSubject.subscribe((tableOpeningFamilyArray) => {
       this.tablesCollectionFamily = tableOpeningFamilyArray;
-      if (this.selectedTable) {
+      if (this.selectedTable && this.listenToSubscription) {
         this.checkIfMovement();
       }
       this.getWaiters();
@@ -320,8 +321,10 @@ export class RestoActivityPage {
           table.isBusy = false;
           this.selectedMovement = null;
           table.isBusy = true;
+          this.listenToSubscription = true;
           this.loading.dismiss();
         }, err => {
+          this.listenToSubscription = true;
           this.loading.dismiss();
           Swal({
             type: 'error',
@@ -341,7 +344,6 @@ export class RestoActivityPage {
         if (this.selectedMovement != null) {
           day = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm").format('YYYY-MM-DD HH:mm')
         }
-
         this.loading.dismiss();
         let toast = this.toastCtrl.create({
           message: '¡Cambios guardados!',
@@ -367,8 +369,10 @@ export class RestoActivityPage {
                   toast.present();
                   table.isBusy = false;
                   this.selectedMovement = null;
+                  this.listenToSubscription = true;
                 })
               } catch (err) {
+                this.listenToSubscription = true;
                 this.tableMovementsProvider.rollBackcloseTableOpeningTransaction(this.selectedMovement);
               }
             });
@@ -377,6 +381,7 @@ export class RestoActivityPage {
           this.tableMovementsProvider.transactionFreeTableByNumber(this.selectedTable.numberId, false, false).then(res => {
             toast.present();
             table.isBusy = false;
+            this.listenToSubscription = true;
             this.selectedMovement = null;
           });
         }
@@ -437,6 +442,7 @@ export class RestoActivityPage {
   }
 
   sendToPending() {
+    this.listenToSubscription = false;
     this.selectedMovement.pending = true;
     let flag = false;
     if (this.selectedMovement && this.selectedMovement.tableOpenings) {
@@ -453,14 +459,17 @@ export class RestoActivityPage {
       if (flag) {
         let book;
         if (this.selectedMovement.bookingId)  book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
+        this.tableMovementsProvider.calculateTotalToPayFamily(this.selectedMovement, book);
         this.tableMovementsProvider.flagTableAsPending(this.selectedMovement, book).then(res => {
           this.tableMovementsProvider.addPendingTable(this.selectedMovement).then(res => {
             this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
               this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement)
               this.userProvider.batchRemoveCurrentFamilyFromUsers(this.selectedMovement);
+              this.listenToSubscription = true;
               this.loading.dismiss();
             })
           }, err => {
+            this.listenToSubscription = true;
             this.loading.dismiss();
           })
         })
