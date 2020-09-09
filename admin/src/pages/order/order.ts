@@ -22,7 +22,7 @@ import { SettingProvider } from '../../providers/setting/setting';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
 import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_SERV_TIME, BOOKING_ORDER_SERVE_LIMIT } from '../../providers/constants';
 import { ModalmessagesPage } from '../modalmessages/modalmessages';
-const TEN = 10;
+const MINUTES_TO_CANCEL_TA_ORDER = 15;
 
 
 
@@ -186,7 +186,7 @@ export class OrderPage {
   }
 
   addTimerToCancel(taOrder, time) {
-    let orderAceptLimit = moment(moment(time).add(TEN, 'minutes').format('YYYY-MM-DD HH:mm'));
+    let orderAceptLimit = moment(moment(time).add(MINUTES_TO_CANCEL_TA_ORDER, 'minutes').format('YYYY-MM-DD HH:mm'));
     let diff = orderAceptLimit.diff(this.generalProvider.getCalculatedTime(), 'minutes');
     if (diff >= 0) {
       taOrder.timerToCancel = diff;
