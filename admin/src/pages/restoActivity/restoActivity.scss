@@ -3,7 +3,10 @@
 }
 
 page-restoActivity {
-
+  .content-row {
+    height: 100%;
+  }
+  
   .customIcon {
     font-size: 30px;
   }
@@ -183,7 +186,6 @@ page-restoActivity {
     border-left: 1px solid #dedede;
     min-width: 40%;
     max-width: 40%;
-    margin-left: 60%;
     min-height: 100% !important;
     z-index: 0;
   }

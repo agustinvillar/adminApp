@@ -1,3 +1,4 @@
+import { InvoicesPage } from './../pages/invoices/invoices';
 import { PaymentProvider } from './../providers/payment/payment';
 import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
@@ -13,7 +14,7 @@ import { NativeGeocoder } from '@ionic-native/native-geocoder';
 import { BrMaskerModule } from 'brmasker-ionic-3';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material';
+import { MatInputModule, MatTableModule, MatMenuModule } from '@angular/material';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
@@ -121,17 +122,18 @@ import { PrintProvider } from '../providers/print/print';
 import { PromotionPopOverPage } from '../pages/promotion-pop-over/promotionPopOver';
 import { ModalViewQRPage } from '../pages/modalViewQR/modalViewQR';
 import { ModalmessagesPage } from '../pages/modalmessages/modalmessages';
+import { PaymentsInvoicePage } from '../pages/payments-invoice/payments-invoice';
 
 
- /*export const firebaseConfig = {
-  apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-  authDomain: "comemosya.firebaseapp.com",
-  databaseURL: "https://comemosya.firebaseio.com",
-  projectId: "comemosya",
-  storageBucket: "comemosya.appspot.com",
-  messagingSenderId: "713407117701"
+/*export const firebaseConfig = {
+ apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
+ authDomain: "comemosya.firebaseapp.com",
+ databaseURL: "https://comemosya.firebaseio.com",
+ projectId: "comemosya",
+ storageBucket: "comemosya.appspot.com",
+ messagingSenderId: "713407117701"
 };*/
- 
+
 export const firebaseConfig = {
   apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
   authDomain: "menootest-9fa5a.firebaseapp.com",
@@ -196,6 +198,8 @@ export const firebaseConfig = {
     ItemPopOverPage,
     ModalPaymentsinfoPage,
     ConnectionLostPage,
+    InvoicesPage,
+    PaymentsInvoicePage,
     ModalViewQRPage
     /* import pages */
   ],
@@ -229,6 +233,8 @@ export const firebaseConfig = {
     HttpClientModule,
     MatCardModule,
     NgxPaginationModule,
+    MatTableModule,
+    MatMenuModule,
     TooltipsModule.forRoot(),
     IonicStorageModule.forRoot({
       name: '__menoo',
@@ -285,6 +291,8 @@ export const firebaseConfig = {
     ItemPopOverPage,
     ModalPaymentsinfoPage,
     ConnectionLostPage,
+    InvoicesPage,
+    PaymentsInvoicePage,
     ModalViewQRPage
     /* import pages */
   ],

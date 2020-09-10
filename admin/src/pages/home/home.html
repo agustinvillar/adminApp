@@ -2,13 +2,24 @@
   <ion-navbar color="primary">
     <ion-row>
       <ion-col col-5 *ngIf="!pinMenu">
-        <ion-buttons left>
+        <ion-buttons style="display: inline;">
           <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
             <ion-icon name="menu">
               <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
             </ion-icon>
           </button>
         </ion-buttons>
+        <ul style="display: inline;">
+          <li>
+            <a href="#" [matMenuTriggerFor]="inicio"> Inicio </a>
+          </li>
+        </ul>
+        <!-- MENU INICIO -->
+        <mat-menu #inicio="matMenu" style="top: 51px;">
+          <button mat-menu-item  (click)="LisOfPaymentsPage()">Listado de Pagos</button>
+          <button mat-menu-item (click)="goToInvoices()" >Facturas</button>
+        </mat-menu>
+        <!-- MENU INICIO -->
       </ion-col>
       <ion-col col-5>
         <ion-title text-left>Finanzas</ion-title>
@@ -68,7 +79,6 @@
 
   
   <ion-grid class="report-grid">
-    <button style="width: 25%;" ion-button (click)="LisOfPaymentsPage()">Listado de pagos</button>
     <ion-row>
       <ion-col class="total" col-6 col-sm-6 col-md-6 col-lg-3>
         <span class="report-label">LIQUIDACIÓN TOTAL</span>

@@ -32,4 +32,5 @@ export class Order {
   userName?:string;
   closed?:boolean;
   timerToCancel?:number;
+  guestComment?: string;
 }

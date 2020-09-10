@@ -456,7 +456,7 @@ input[type="file"] {
 }
 
 ion-modal ion-backdrop {
-  visibility: hidden;
+  opacity: 0.1 !important;
 }
 
 .swal2-container.swal-shown {
@@ -507,6 +507,11 @@ ion-modal ion-backdrop {
   overflow: hidden; 
   height: 0;
 }
+.modal-align-left {
+  .modal-wrapper {
+    left: 5%;
+  }
+} 
 
 .print-div {
   .logoImg {
