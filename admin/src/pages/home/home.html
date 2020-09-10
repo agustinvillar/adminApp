@@ -17,8 +17,12 @@
         </ul>
         <!-- MENU INICIO -->
         <mat-menu #inicio="matMenu" style="top: 51px;">
-          <button mat-menu-item (click)="lisOfPaymentsPage()">Listado de Pagos</button>
-          <button mat-menu-item (click)="goToInvoices()">Facturas</button>
+          <button mat-menu-item (click)="lisOfPaymentsPage()">
+            <ion-icon name="list"></ion-icon> Listado de Pagos
+          </button>
+          <button mat-menu-item (click)="goToInvoices()">
+            <ion-icon name="ios-document-outline"></ion-icon> Facturas
+          </button>
         </mat-menu>
         <!-- MENU INICIO -->
       </ion-col>
