@@ -456,7 +456,7 @@ input[type="file"] {
 }
 
 ion-modal ion-backdrop {
-  visibility: hidden;
+  opacity: 0.1 !important;
 }
 
 .swal2-container.swal-shown {
@@ -502,3 +502,9 @@ ion-modal ion-backdrop {
   color: orangered;
   text-align: center; 
 }
+
+.modal-align-left {
+  .modal-wrapper {
+    left: 5%;
+  }
+} 

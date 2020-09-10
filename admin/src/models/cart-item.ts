@@ -13,6 +13,7 @@ export class CartItem {
   thumbnail: string;
   options?:Array<ItemVariableDetail>;
   promotion: Promotion;
+  guestComment?: string;
 
   constructor() {
   }

@@ -160,6 +160,7 @@ export class SearchPage {
     modal.present();
   }
   async viewMovement(movement: TableOpeningFamily) {
+    debugger;
     let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement });
     modal.onDidDismiss(data => {
     });

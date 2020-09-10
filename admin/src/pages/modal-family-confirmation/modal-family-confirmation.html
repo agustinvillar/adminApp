@@ -14,22 +14,18 @@
 
 
 <ion-content padding>
-  <div *ngIf="tableFamily && tableOpening">
-    <div class="pull-left" text-left>
-      <p>Apertura de mesa</p>
-      <!--             <p >Cantidad de Personas</p> -->
-      <p>Tiempo en mesa</p>
+<div *ngIf="tableFamily && tableOpening">
+  <div class="pull-left" text-left>
+    <p>Apertura de mesa</p>
+    <!--             <p >Cantidad de Personas</p> -->
+    <p>Tiempo en mesa</p>
+  </div>
 
-      <p>Mozo</p>
-    </div>
-
-    <div class="pull-right" text-right>
-      <p class="text-1xPrimary">{{ tableOpening.openedAt }}</p>
-      <p class="text-1xPrimary">{{ timeInTable }} hrs</p>
-      <p *ngIf="tableFamily.waiter" class="text-1xPrimary">{{ tableFamily.waiter.name }}</p>
-      <p *ngIf="!tableFamily.waiter" class="text-1xPrimary">No asignado</p>
-      <p *ngIf="tableOpening.payWithPOS" class="text-1xPrimary">Usuario solicita pago con POS</p>
-    </div>
+  <div class="pull-right" text-right>
+    <p class="text-1xPrimary">{{ tableOpening.openedAt }}</p>
+    <p class="text-1xPrimary">{{ timeInTable }} hrs</p>
+    <p *ngIf="tableOpening.payWithPOS" class="text-1xPrimary">Usuario solicita pago con POS</p>
+  </div>
 
     <div class="clear"></div>
     <h5 style="font-size: 1.1em; color: primary;">Pedidos</h5>

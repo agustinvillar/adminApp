@@ -1,0 +1,96 @@
+<ion-header color="primary">
+  <ion-navbar color="primary">
+    <ion-row>
+      <ion-col col-5 *ngIf="!pinMenu">
+        <ion-buttons left>
+          <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
+            <ion-icon name="menu">
+              <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
+            </ion-icon>
+          </button>
+        </ion-buttons>
+      </ion-col>
+      <ion-col col-5>
+        <ion-title text-left>Facturas</ion-title>
+        <ion-buttons class="mailIcon" [style.margin-left]="pinMenu ? '230%' : '130%'">
+          <button ion-button icon-only (click)="showMessages()" tooltip="Ver Mensajes" positionV="bottom" event="hover"
+            mail>
+            <ion-icon name="mail">
+              <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
+            </ion-icon>
+          </button>
+        </ion-buttons>
+      </ion-col>
+    </ion-row>
+  </ion-navbar>
+</ion-header>
+
+
+<ion-content padding>
+
+  <div *ngIf="!areInfo">
+    <h1 style="text-align: center;color: grey;">
+      <ion-icon name="close-circle"></ion-icon> No hay movimientos.
+    </h1>
+  </div>
+
+  <div *ngIf="this.areInfo" >
+    <mat-table #table [dataSource]="dataSource" style="width: 100%;" matSort>
+      
+    <ng-container matColumnDef="Date">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Fecha</mat-header-cell>
+      <mat-cell *matCellDef="let element">{{element.Date}}</mat-cell>
+    </ng-container>
+    
+    <ng-container matColumnDef="Descr">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Descripción</mat-header-cell>
+      <mat-cell *matCellDef="let element"> {{element.Description}} </mat-cell>
+    </ng-container>
+    
+    <ng-container matColumnDef="Facturas">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Facturas</mat-header-cell>
+      <mat-cell *matCellDef="let element">
+        <div *ngFor="let invoice of element.Invoices" style="margin: 10px 2px">
+          <a href="#" class="badge badge-light" (click)="this.seeDetail(invoice)"
+            [title]="invoice.Serie+invoice.Numero">
+            Detalle {{invoice.Serie}}-{{invoice.Numero}}
+            <ion-icon name="list"></ion-icon>
+          </a>
+          <a [href]="invoice.InvoicePDF" target="_blank" [title]="invoice.Serie+invoice.Numero"
+          class="badge badge-light">
+            Factura {{invoice.Serie}}-{{invoice.Numero}}
+            <ion-icon name="paper"></ion-icon>
+          </a>
+        </div>
+      </mat-cell>
+    </ng-container>
+    
+    <ng-container matColumnDef="Debe">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Debe</mat-header-cell>
+      <mat-cell *matCellDef="let element">{{element.Debe}}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="Haber">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Haber</mat-header-cell>
+      <mat-cell *matCellDef="let element">{{element.Haber}}</mat-cell>
+    </ng-container>
+    
+    <ng-container matColumnDef="Balance">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Saldo</mat-header-cell>
+      <mat-cell *matCellDef="let element">
+        <span *ngIf="element.BalanceOk" style="color: green;"> {{element.Balance}} </span>
+        <span *ngIf="!element.BalanceOk" style="color: red;"> {{element.Balance}} </span>
+      </mat-cell>
+    </ng-container>
+    
+    <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+    
+  </mat-table>
+  <mat-paginator #paginator [pageSize]="100" [pageSizeOptions]="[50, 100]" showFirstLastButtons> </mat-paginator>
+  <a href="#" (click)="nextPage()">
+    <ion-icon name="add-circle"></ion-icon> Mas
+  </a>
+</div>
+
+</ion-content>
