@@ -3,15 +3,12 @@ import { Component, ViewChild, ElementRef } from '@angular/core';
 import { Order } from "../../models/order";
 import moment from 'moment';
 import { Chart } from 'chart.js';
-import { Events, ModalController, Nav, DateTime, MenuController } from 'ionic-angular';
+import { Events, ModalController, Nav, MenuController } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
 import { LoadingController, Loading } from 'ionic-angular';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { InfoToFinances } from '../../models/infoToFinances';
-import { ModuleLoader } from 'ionic-angular/umd/util/module-loader';
-import { ToastProvider } from '../../providers/toast/toast';
 import { ReportProvider } from '../../providers/report/report';
-import { CssSelector, createUrlResolverWithoutPackagePrefix } from '@angular/compiler';
 import { ModalPaymentsinfoPage } from '../modal-paymentsinfo/modal-paymentsinfo';
 import { ModalmessagesPage } from '../modalmessages/modalmessages';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
@@ -88,11 +85,6 @@ export class HomePage {
   }
 
   getFinanceDataGraphics() {
-    this.loading = this.loadingCtrl.create({
-      content: 'Cargando ...'
-    })
-    this.loading.present();
-
     this.generalProvider.getFinanceDataGraphics().then(payments => {
       this.infoToFinances = payments as InfoToFinances;
       this.cancelado = 0;
@@ -103,7 +95,7 @@ export class HomePage {
       this.thisMonth = 0;
       this.thisYear = 0;
       this.total = 0;
-      //todo en 0 para que no se sobrescriba
+      //* Todo en 0 para que no se sobrescriba
       this.total = Math.round(this.infoToFinances.Total);
       this.pendiente = Math.round(this.infoToFinances.OrdersPending);
       this.cancelado = Math.round(this.infoToFinances.OrdersCanceled);
@@ -114,10 +106,9 @@ export class HomePage {
       this.infoToFinances.AmountsPerYear.forEach(element => this.thisYear += Math.round(element.Total));
       if (!this.CharCreated)
         this.refreshChart();
-    }).catch(ex => {
-      console.log(ex);
+    }).catch(e => {
+      console.error(e);
     })
-    this.loading.dismiss();
   }
 
 
@@ -133,11 +124,11 @@ export class HomePage {
         for (let i = 0; i < DataSet.length; i++) {
           let idx = DataSet[i][scale].split('T')[0].split('-')[2];
           idx = Number.parseInt(idx)
-          data[idx-1] = DataSet[i][type];
+          data[idx - 1] = DataSet[i][type];
         }
       }
       let year = this.generalProvider.getCalculatedTime().year();
-      let month =this.generalProvider.getCalculatedTime().month() + 1;
+      let month = this.generalProvider.getCalculatedTime().month() + 1;
 
       for (let i = 1; i <= this.generalProvider.getCalculatedTime().daysInMonth(); i++)
         label.push(year + "-" + month + "-" + i)
@@ -182,23 +173,22 @@ export class HomePage {
         label[i] = this.generalProvider.getCalculatedTime().year() + "-" + labelsplit[1] + "-" + labelsplit[2];  //(1, 0, "baz")
       }
 
-
-
       for (let i = 0; i < 24; i++)
         data[i] = 0;
-        if (DataSet != null || DataSet != undefined) {
-      for (let i = 0; i < DataSet.length; i++) {
-        let day = DataSet[i][scale].split('T')[0].split('-')[2];
-        day = Number.parseInt(day)
-        let month = DataSet[i][scale].split('T')[0].split('-')[1];
-        month = Number.parseInt(month)
-        let idx: number;
-        if (day == 1)
-          idx = (month * 2) - 2;
-        else
-          idx = (month * 2) - 1;
-        data[idx] = DataSet[i][type];
-      }}
+      if (DataSet != null || DataSet != undefined) {
+        for (let i = 0; i < DataSet.length; i++) {
+          let day = DataSet[i][scale].split('T')[0].split('-')[2];
+          day = Number.parseInt(day)
+          let month = DataSet[i][scale].split('T')[0].split('-')[1];
+          month = Number.parseInt(month)
+          let idx: number;
+          if (day == 1)
+            idx = (month * 2) - 2;
+          else
+            idx = (month * 2) - 1;
+          data[idx] = DataSet[i][type];
+        }
+      }
 
       this.barChartLabels = label;
       if (type == "Total")
@@ -220,8 +210,6 @@ export class HomePage {
       },
       options: this.barChartOptions
     })
-
-
   }
 
   init() {
@@ -276,26 +264,25 @@ export class HomePage {
     this.menu.open();
   }
 
-  getNewMessages(){
-    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
+  getNewMessages() {
+    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m => {
       this.messageBadge = m.length;
     })
   }
 
-  showMessages(){
-    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
+  showMessages() {
+    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m => {
       let messages: any = m
-      messages.forEach(mess=>{
+      messages.forEach(mess => {
         this.commonCodeProvider.updateMessageRead(mess);
       });
     });
     this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage, { storeId: this.store.id })
     modalMessages.present();
   }
 
-  goToInvoices(){
+  goToInvoices() {
     return this.nav.push(InvoicesPage);
   }
-
 }
