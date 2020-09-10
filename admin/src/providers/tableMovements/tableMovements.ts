@@ -358,12 +358,10 @@ export class TableMovementsProvider {
               to.cashPaymentConfirmed = true;
               to.payMethod = Enums.PaymentMethod.EFECTIVO;
               to.paymentId = paymentId;
-              to.payingForAll = tOpening.payingForAll;
             }
             if (tOpening.payingForAll && !to.closed && to.paidByOther) {
               to.closed = true;
               to.closedAt = closedAt;
-              to.paidByOther = to.id != tOpening.id && !to.paidmentId;
               to.paymentId = paymentId;
             } else if (!closed && to.id != tOpening.id && !to.closed && changeHost) {
               family.hostUserId = to.userId;
@@ -392,6 +390,7 @@ export class TableMovementsProvider {
               addPaidByOther = true;
             }
           });
+          console.log("I am setting paid for all for", toToModify);
           if (addPaidByOther) toToModify.paidByOther = true;
           return t.update(documentReference.ref, {
             tableOpenings: family.tableOpenings,
