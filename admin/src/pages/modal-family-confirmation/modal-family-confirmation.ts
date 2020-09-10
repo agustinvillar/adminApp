@@ -111,7 +111,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       this.loading.present();
       const total = this.tableOpening.totalToPayWithPropina;
       this.paymentProvider.payWithCash(this.tableOpening.userEmail, total, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING, this.tableOpening.id, this.tableOpening.propina).then(paymentId => {
-        let closed =  this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, this.tableOpening.payingForAll);
+        let closed = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, this.tableOpening.payingForAll);
         if (closed) {
           this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
             this.executeCloseTableTransaction(closed, paymentId);
@@ -169,10 +169,11 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       this.tableFamily.pending = true;
       let flag = false;
       if (this.tableFamily && this.tableFamily.tableOpenings) {
-        this.tableMovementProvider.addPendingTable(this.tableFamily).then(res => {
-          let book;
-          if (this.tableFamily.bookingId) book = this.bookingProvider.getBookingByIdMemory(this.tableFamily.bookingId);
-          this.tableMovementProvider.flagTableAsPending(this.tableFamily, book).then(res => {
+        let book;
+        if (this.tableFamily.bookingId) book = this.bookingProvider.getBookingByIdMemory(this.tableFamily.bookingId);
+        this.tableMovementProvider.calculateTotalToPayFamily(this.tableFamily, book);
+        this.tableMovementProvider.flagTableAsPending(this.tableFamily, book).then(res => {
+          this.tableMovementProvider.addPendingTable(this.tableFamily).then(res => {
             this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
               this.tableMovementProvider.batchSendOrdersToServedFam(this.tableFamily)
               this.userProvider.batchRemoveCurrentFamilyFromUsers(this.tableFamily);

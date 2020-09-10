@@ -78,14 +78,11 @@
             <span class="pull-right"><strong>${{ tableOpening.propina}}</strong></span>
           </ion-item>
         </div>
-        <div *ngIf="!tableOpening.paidByOther && !tableOpening.payingForAll && tableOpeningFamily.tableOpenings.length>1">
-          <ion-item *ngIf="tableOpening.propina && tableOpening.propina>0">
+        <div *ngIf="!tableOpening.paidByOther && tableOpeningFamily.tableOpenings.length>0">
+          <ion-item>
             <h5 class="pull-left"><strong>SUBTOTAL</strong></h5>
-            <span class="pull-right"><strong>${{ tableOpening.totalToPayWithPropina}}</strong></span>
-          </ion-item>
-          <ion-item *ngIf="!tableOpening.propina || tableOpening.propina==0">
-            <h5 class="pull-left"><strong>SUBTOTAL</strong></h5>
-            <span class="pull-right"><strong>${{ tableOpening.totalToPay}}</strong></span>
+            <span *ngIf="tableOpening.totalPaidByClient" class="pull-right"><strong>${{ tableOpening.totalPaidByClient }}</strong></span>
+            <span *ngIf="!tableOpening.totalPaidByClient" class="pull-right"><strong>${{ tableOpening.totalToPayWithPropina }}</strong></span>
           </ion-item>
         </div>
       </div>
@@ -96,7 +93,8 @@
     </ion-item>
     <ion-item *ngIf="!fromPending">
       <h5 class="pull-left"><strong>TOTAL</strong></h5>
-      <span class="pull-right"><strong>${{tableOpeningFamily.totalToPayWithPropina}}</strong></span>
+      <span *ngIf="tableOpeningFamily.totalPaidByClient" class="pull-right"><strong>${{ tableOpeningFamily.totalPaidByClient }}</strong></span>
+      <span *ngIf="!tableOpeningFamily.totalPaidByClient" class="pull-right"><strong>${{ tableOpeningFamily.totalToPayWithPropina }}</strong></span>
     </ion-item>
   </ion-list>
   <button *ngIf="fromPending" ion-button block outline color="primary" (click)="confirmDebt()">Confirmar deuda</button>

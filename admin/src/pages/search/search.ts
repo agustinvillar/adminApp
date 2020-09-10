@@ -13,7 +13,6 @@ import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import moment from 'moment';
 import { ErrorLog } from '../../models/errorlog';
-import { Payment } from '../../models/payment';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { ModalmessagesPage } from '../modalmessages/modalmessages';
 
@@ -42,16 +41,13 @@ export class SearchPage {
   toHours: any;
   pinMenu: boolean;
   store: Store;
-  payments: Payment[];
 
   constructor(
     public tableMovementsProvider: TableMovementsProvider, public events: Events, public modalCtrl: ModalController, public menu: MenuController,
     public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
     public storeProvider: StoreProvider, private commonCodeProvider: CommonCodeProvider, private paymentProvider: PaymentProvider
   ) {
-    this.paymentProvider.getAll().then(payments => {
-      this.payments = payments;
-    });
+
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
@@ -142,29 +138,8 @@ export class SearchPage {
         }
         else {
           this.hasResults = true;
-          this.tablesCollectionFamily.forEach(t => {
-            const payments = this.payments.filter(p => p.paymentId == Number(t.tableOpenings[0].paymentId));
-            if (payments.length == 1) {
-              const payment = payments[0];
-              t.totalToPay = payment.totalToPay;
-              t.totalToPayWithPropina = payment.totalToPay;
-              if (payment.discounts && payment.discounts.length > 0) {
-                let discountAmount = 0;
-                for (const discount of payment.discounts) {
-                  discountAmount += discount.amount;
-                }
-                t.tableOpenings[0].discountAmmount = discountAmount;
-              }
-              if (payment.surcharge && payment.surcharge > 0) {
-                t.tableOpenings.forEach(to => {
-                  if (payment.paymentId == Number(to.paymentId) && !to.paidByOther) to.surcharge = payment.surcharge
-                })
-              }
-            }
-          });
         }
       });
-
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),

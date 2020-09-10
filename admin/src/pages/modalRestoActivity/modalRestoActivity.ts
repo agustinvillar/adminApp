@@ -41,7 +41,7 @@ export class ModalRestoActivityPage extends ModalPage {
   debts: Array<MoroseDebt>
   pending: any;
   totalToPay: number;
-  surcharge : number;
+  surcharge: number;
   booking: Bookings;
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
@@ -104,11 +104,30 @@ export class ModalRestoActivityPage extends ModalPage {
   }
 
   sortOrdersIntoFamily(orders) {
+    let newToOrder = [];
+    let payingForAll;
+    let paidBy = [];
+    let others = [];
     for (let to of this.tableOpeningFamily.tableOpenings) {
+      if (to.payingForAll) {
+        payingForAll = to;
+      } else if (to.paidByOther) {
+        paidBy.push(to);
+      } else {
+        others.push(to);
+      }
       to.orders = orders.filter(o => {
         return o.tableOpeningId == to.id;
       });
     }
+    if (payingForAll) {
+      this.commonCodeProvider.concatArray(newToOrder, paidBy);
+      newToOrder.push(payingForAll);
+      this.commonCodeProvider.concatArray(newToOrder, others);
+    }else{
+      this.commonCodeProvider.concatArray(newToOrder, others);
+    }
+    this.tableOpeningFamily.tableOpenings = newToOrder;
   }
 
   confirmDebt() {
