@@ -166,7 +166,7 @@ export class HomePage {
 
       for (let i = 0; i < 24; i++) {
         let labelsplit = label[i].split('-');
-        label[i] = this.generalProvider.getCalculatedTime().year() + "-" + labelsplit[1] + "-" + labelsplit[2];  //(1, 0, "baz")
+        label[i] = this.generalProvider.getCalculatedTime().year() + "-" + labelsplit[1] + "-" + labelsplit[2];  
       }
 
       for (let i = 0; i < 24; i++)

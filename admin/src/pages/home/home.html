@@ -4,6 +4,7 @@
       <ion-col>
         <ion-icon name="menu" *ngIf="!pinMenu" class="menuIcon" (click)="openMenu()" tooltip="Ver menu"
           positionV="bottom" event="hover" arrow>
+          <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
         </ion-icon>
         <ul>
           <li>
