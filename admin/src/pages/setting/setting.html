@@ -153,6 +153,10 @@
               <ion-label style="color:rgb(0, 0, 0);" stacked>Código de comercio de GEO Pay</ion-label>
               <ion-input type="text" formControlName="merchantId"></ion-input>
             </ion-item>
+            <ion-item>
+              <ion-label stacked>Imprimir ordenes y reservas</ion-label>
+              <ion-toggle formControlName="allowPrinting"></ion-toggle>
+            </ion-item>
             <ion-item *ngIf="isSuper">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Es restaurante
                 <ion-icon

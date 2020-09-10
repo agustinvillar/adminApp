@@ -1,7 +1,7 @@
 import { InvoicesPage } from './../pages/invoices/invoices';
 import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
-import { Component } from '@angular/core';
+import { Component, ElementRef } from '@angular/core';
 import { Platform, ToastController, MenuController, ModalController, LoadingController, Modal } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
@@ -21,7 +21,6 @@ import { BookingProvider } from "../providers/booking/booking";
 import { HomePage } from '../pages/home/home';
 import { CategoriesPage } from '../pages/categories/categories';
 import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
-import { CategoryAdminPage } from '../pages/categoryAdmin/categoryAdmin';
 import { TablesPage } from '../pages/tables/tables';
 import { OrderPage } from '../pages/order/order';
 import { BookingPage } from '../pages/booking/booking';
@@ -35,7 +34,6 @@ import { BehaviorSubject } from "rxjs/BehaviorSubject";
 import { Events } from 'ionic-angular';
 import { Store } from '../models/store';
 import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
-import { SplashScreen } from '@ionic-native/splash-screen';
 import { SettingProvider } from '../providers/setting/setting';
 import Swal from 'sweetalert2'
 import { WaitersPage } from '../pages/waiters/waiters';
@@ -50,12 +48,14 @@ import { CommonCodeProvider } from '../providers/common-code/common-code';
 import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
 import { TableOpening } from '../models/tableOpening';
 import * as Enums from '../app/enums';
-import { Subscription } from 'rxjs';
 import { GeneralProvider } from '../providers/API/general/general';
 import { App } from 'ionic-angular';
 import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
-import { PaymentProvider } from '../providers/payment/payment';
 import { IntervalsProvider } from '../providers/intervals/intervals';
+import { PrintProvider } from '../providers/print/print';
+import { Print } from '../models/print';
+
+declare var html2canvas: any;
 // end import pages
 
 @Component({
@@ -66,6 +66,8 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
 })
 
 export class MyApp {
+  @ViewChild('html2canvas') html2canvas: ElementRef;
+
   public firstLoad: boolean;
   public rootPage: any;
   public nav: any;
@@ -184,21 +186,21 @@ export class MyApp {
     component: WaitersPage
   };
 
-  //public store: Store;
   public pages = [];
   private orderPageNav: Enums.typeOfRestaurant;
+  public ticketToPrint: Print;
 
 
-  constructor(platform: Platform, statusBar: StatusBar, private splashScreen: SplashScreen, public events: Events,
-    public afAuth: AngularFireAuth, public userProvider: UserProvider,
+  constructor(
+    platform: Platform, statusBar: StatusBar, public events: Events, public afAuth: AngularFireAuth, 
     public notificationProvider: NotificationProvider, public storeProvider: StoreProvider,
     public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider,
     public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider, public toastCtrl: ToastController,
-    public menu: MenuController, public batchesProvider: BatchesProvider,
+    public menu: MenuController, public batchesProvider: BatchesProvider, public userProvider: UserProvider,
     public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
-    public generalProvider: GeneralProvider, private app: App, private paymentProvider: PaymentProvider,
-    public commonCodeProvider: CommonCodeProvider, public intervalsProvider: IntervalsProvider
+    public generalProvider: GeneralProvider, private app: App, public commonCodeProvider: CommonCodeProvider, 
+    public intervalsProvider: IntervalsProvider, public printProvider: PrintProvider
   ) {
     platform.ready().then(() => {
       this.intervalsProvider.init();
@@ -214,6 +216,7 @@ export class MyApp {
           // if user logged in
           if (authData) {
             userProvider.initProviders(authData);
+            this.suscribeToPrinting();
             this.events.subscribe("LogOut", res => {
               Swal({
                 type: 'error',
@@ -286,7 +289,7 @@ export class MyApp {
               this.checkTakeAwayHours();
               this.checkBookingHours();
             }, 5000 * 60);
-            this.settingsProvider.adminStatus();
+            this.settingsProvider.adminStatus();          
             events.subscribe('restostatus', (restostatus) => {
               if (restostatus == false) {
                 this.logout();
@@ -314,7 +317,7 @@ export class MyApp {
             } else {
               this.userLoginSubscribeNotificationsAndBadges();
               // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
-            }
+            }            
             //subscribes normal user to notifications and initializes badges
           } else if (user === false) {
             this.unSubNoti();
@@ -338,6 +341,7 @@ export class MyApp {
       });
       //set unread notifications on login
       this.updateBadge(this.notificationBadgesProvider.getNotificationBadges());
+      this.printProvider.init();
     })
   }
 
@@ -720,5 +724,22 @@ export class MyApp {
       }
     }
     this.userProvider.setTypeOfRestaurant(this.orderPageNav);
+  }
+
+  suscribeToPrinting() {
+    this.events.subscribe("imageToPrint", async tickets => {
+      let ticketsToPrint = [];
+      
+      //convert html to images
+      for (let index = 0; index < tickets.length; index++) {    
+        this.ticketToPrint = tickets[index].printData;
+        //delay 2secs to render html
+        await this.commonCodeProvider.sleep(2);
+        let canvas = await html2canvas(this.html2canvas.nativeElement);
+        ticketsToPrint.push({ ticket: tickets[index], image: canvas.toDataURL ("image / png", 1) });
+      }
+      //send to print
+      this.events.publish('printTicket', ticketsToPrint);
+    });
   }
 }
