@@ -1,3 +1,4 @@
+import { UserProvider } from './../../providers/user/user';
 import { PaymentsInvoicePage } from './../payments-invoice/payments-invoice';
 import Swal from 'sweetalert2';
 import { LoadingProvider } from './../../providers/loading/loading';
@@ -30,7 +31,12 @@ export class InvoicesPage {
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public menu: MenuController,
     private events: Events, private storeProvider: StoreProvider, private commonCodeProvider: CommonCodeProvider,
-    private modalCtrl: ModalController, private paymentProvider: PaymentProvider, private loader: LoadingProvider) {
+    private modalCtrl: ModalController, private paymentProvider: PaymentProvider, private loader: LoadingProvider,
+    private userProvider: UserProvider) {
+    this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
     this.page = 1;
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
