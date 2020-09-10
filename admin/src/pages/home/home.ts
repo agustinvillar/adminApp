@@ -1,3 +1,4 @@
+import { LoadingProvider } from './../../providers/loading/loading';
 import { InvoicesPage } from './../invoices/invoices';
 import { Component, ViewChild, ElementRef } from '@angular/core';
 import { Order } from "../../models/order";
@@ -5,7 +6,6 @@ import moment from 'moment';
 import { Chart } from 'chart.js';
 import { Events, ModalController, Nav, MenuController } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
-import { LoadingController, Loading } from 'ionic-angular';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { InfoToFinances } from '../../models/infoToFinances';
 import { ReportProvider } from '../../providers/report/report';
@@ -37,8 +37,6 @@ export class HomePage {
   barChartLegend: boolean = false;
   barChartLabels: string[];
   barChartData: any[];
-
-  // other reports
   today: number = 0;
   thisMonth: number = 0;
   thisYear: number = 0;
@@ -49,23 +47,21 @@ export class HomePage {
   total: number = 0;
   pinMenu: boolean;
   orders: Array<Order>
-  loading: Loading;
   infoToFinances: InfoToFinances;
   barChart: Chart;
-  CharCreated = false;
   messageBadge: number = 0;
   store: Store;
-
   allBadges: any;
 
   constructor(
     public reportProvider: ReportProvider, private modalCtrl: ModalController,
     public events: Events, private nav: Nav, public userProvider: UserProvider,
-    private generalProvider: GeneralProvider, private loadingCtrl: LoadingController, public menu: MenuController,
+    private generalProvider: GeneralProvider, private loading: LoadingProvider, public menu: MenuController,
     private commonCodeProvider: CommonCodeProvider, private storeProvider: StoreProvider
   ) {
     this.getFinanceDataGraphics();
-    this.init();
+    this.scalesGraph = 'year';
+    this.typeGraph = 'money';
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
@@ -76,8 +72,6 @@ export class HomePage {
     });
     this.store = storeProvider.getCurrent();
     this.getNewMessages();
-  }
-  ngOnInit() {
     this.reportProvider.getReport().subscribe(res => {
       let report: any = res;
       this.orders = report.orders;
@@ -85,6 +79,7 @@ export class HomePage {
   }
 
   getFinanceDataGraphics() {
+    this.loading.present('Cargando Gráfica...');
     this.generalProvider.getFinanceDataGraphics().then(payments => {
       this.infoToFinances = payments as InfoToFinances;
       this.cancelado = 0;
@@ -104,15 +99,16 @@ export class HomePage {
       this.infoToFinances.AmountsPerDay.forEach(element => { this.today += Math.round(element.Total) });
       this.infoToFinances.AmountsPerMonth.forEach(element => { this.thisMonth += Math.round(element.Total) });
       this.infoToFinances.AmountsPerYear.forEach(element => this.thisYear += Math.round(element.Total));
-      if (!this.CharCreated)
-        this.refreshChart();
+      this.refreshChart();
+      this.loading.dismiss();
     }).catch(e => {
       console.error(e);
+      this.loading.dismiss();
     })
   }
 
 
-  CreatingData(DataSet: any[], type: 'Total' | 'Orders', scale: 'Hora' | 'Day' | 'Quincena') {
+  creatingData(DataSet: any[], type: 'Total' | 'Orders', scale: 'Hora' | 'Day' | 'Quincena') {
     this.clean()
     let label = [];
     let data = [];
@@ -213,40 +209,36 @@ export class HomePage {
   }
 
   init() {
-    this.ngOnInit();
-    this.scalesGraph = 'year';
-    this.typeGraph = 'money';
+
   }
 
   refreshChart() {
-    this.CharCreated = true;
-    this.getFinanceDataGraphics();
     var localLocale = this.generalProvider.getCalculatedTime();
     moment.locale('es');
     localLocale.locale(false);
 
     if (this.scalesGraph == 'year' && this.typeGraph == 'money') {
-      this.CreatingData(this.infoToFinances.AmountsPerYear, 'Total', 'Quincena');
+      this.creatingData(this.infoToFinances.AmountsPerYear, 'Total', 'Quincena');
       this.chartTitle = 'Ingresos por Año - ' + new Date().getFullYear();
     }
     if (this.scalesGraph == 'month' && this.typeGraph == 'money') {
-      this.CreatingData(this.infoToFinances.AmountsPerMonth, 'Total', 'Day');
+      this.creatingData(this.infoToFinances.AmountsPerMonth, 'Total', 'Day');
       this.chartTitle = 'Ingresos por mes - ' + localLocale.format('MMMM');
     }
     if (this.scalesGraph == 'days' && this.typeGraph == 'money') {
-      this.CreatingData(this.infoToFinances.AmountsPerDay, 'Total', 'Hora');
+      this.creatingData(this.infoToFinances.AmountsPerDay, 'Total', 'Hora');
       this.chartTitle = 'Ingresos por día - ' + localLocale.format('dddd Do [de] MMMM');
     }
     if (this.scalesGraph == 'year' && this.typeGraph == 'quantity') {
-      this.CreatingData(this.infoToFinances.OrdersPerYear, 'Orders', 'Quincena');
+      this.creatingData(this.infoToFinances.OrdersPerYear, 'Orders', 'Quincena');
       this.chartTitle = 'Órdenes por año';
     }
     if (this.scalesGraph == 'month' && this.typeGraph == 'quantity') {
-      this.CreatingData(this.infoToFinances.OrdersPerMonth, 'Orders', 'Day');
+      this.creatingData(this.infoToFinances.OrdersPerMonth, 'Orders', 'Day');
       this.chartTitle = 'Órdenes por mes';
     }
     if (this.scalesGraph == 'days' && this.typeGraph == 'quantity') {
-      this.CreatingData(this.infoToFinances.OrdersPerDay, 'Orders', 'Hora');
+      this.creatingData(this.infoToFinances.OrdersPerDay, 'Orders', 'Hora');
       this.chartTitle = 'Órdenes por día';
     }
   }
