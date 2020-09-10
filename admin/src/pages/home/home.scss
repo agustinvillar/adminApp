@@ -1,5 +1,14 @@
 page-home {
 
+  .col {
+    padding: 0px;
+  }
+
+  .menuIcon {
+    color: white;
+    cursor: pointer;
+  }
+
   ion-icon {
     margin-right: 10px;
   }
@@ -10,6 +19,7 @@ page-home {
     padding: 0;
     overflow: hidden;
     background-color: #f14c13;
+    display: -webkit-inline-box;
   }
 
   li {
@@ -33,10 +43,11 @@ page-home {
     background-color: #111;
   }
 
-  .mailIcon{
+  .mailIcon {
     color: white;
     text-align: right;
   }
+
   // report grid style
   .report-grid {
 
@@ -48,29 +59,37 @@ page-home {
       &.total {
         background: color($reports, total);
       }
+
       &.year {
         background: color($reports, year);
       }
+
       &.month {
         background: color($reports, month);
       }
+
       &.today {
         background: color($reports, today);
       }
+
       &.pendiente {
         background: color($colors, pendiente);
       }
+
       &.preparando {
         background: color($colors, preparando);
       }
+
       &.servido {
         background: color($colors, servido);
       }
+
       &.cancelado {
         background: color($colors, cancelado);
       }
 
-      .report-label, .report-numb {
+      .report-label,
+      .report-numb {
         color: color($colors, white);
       }
 
