@@ -4,20 +4,13 @@ import { Store } from '../../models/store';
 import { AngularFirestore } from 'angularfire2/firestore';
 import firebase from 'firebase';
 import { GeneralProvider } from '../API/general/general';
-import { DaySchedule } from '../../models/daySchedule';
 import { Events } from 'ionic-angular';
 import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR } from './../../providers/constants';
-import { SIXTY_MINUTES } from './../../providers/constants';
-import { TableOpening } from '../../models/tableOpening';
 import { Order } from '../../models/order';
 import * as Enums from '../../app/enums';
 import { MenooMessages } from '../../models/menooMessages';
-/*
-  Generated class for the ChatProvider provider.
+import { BehaviorSubject, Subscription } from 'rxjs';
 
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class CommonCodeProvider {
 
@@ -27,6 +20,8 @@ export class CommonCodeProvider {
   interval;
   zeroMoment = this.buildDateFromMoment(moment(), ZERO_HOURS);
   midnightMoment = this.buildDateFromMoment(moment(), TWENTY_FOUR);
+  private newMessagesSub: Subscription;
+  public newMessagesSubject: BehaviorSubject<Array<MenooMessages>> = new BehaviorSubject<Array<MenooMessages>>([]);
 
   constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events) {
 
@@ -302,8 +297,17 @@ export class CommonCodeProvider {
     this.allBadges = allbadges;
     this.events.publish('badges', this.allBadges)
   }
-  
+
   getNewMessages(storeId){
+    if (!this.newMessagesSub) {
+      this.newMessagesSub = this.getStoreNewMessages(storeId).subscribe(
+        messages => this.newMessagesSubject.next(messages)
+      );
+    }
+    return this.newMessagesSubject;
+  }
+  
+  getStoreNewMessages(storeId){
     return this.afs.collection<MenooMessages>('MenooMessages', ref=> ref.where('storeId', '==', storeId).where('read', '==', false))
     .snapshotChanges().map(actions =>{
       return actions.map(a =>{
