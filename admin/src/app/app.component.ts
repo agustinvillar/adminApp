@@ -733,8 +733,8 @@ export class MyApp {
       //convert html to images
       for (let index = 0; index < tickets.length; index++) {    
         this.ticketToPrint = tickets[index].printData;
-        //delay 2secs to render html
-        await this.commonCodeProvider.sleep(2);
+        //delay 4secs to render html
+        await this.commonCodeProvider.sleep(4);
         let canvas = await html2canvas(this.html2canvas.nativeElement);
         ticketsToPrint.push({ ticket: tickets[index], image: canvas.toDataURL ("image / png", 1) });
       }
