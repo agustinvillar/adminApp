@@ -27,7 +27,6 @@ import * as Enums from '../../app/enums';
 import { LogProvider } from '../../providers/log/log';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { CAN_SWITCH_TABLE } from '../../providers/constants';
-import { ModalmessagesPage } from '../modalmessages/modalmessages';
 
 @Component({
   selector: 'page-restoActivity',
@@ -46,12 +45,10 @@ export class RestoActivityPage {
   selectedWaiter: any;
   changeTableNum: number;
   freeTables: Array<Table> = null;
-  messageBadge: number = 0;
   changedTable: boolean = false;
   timeInTable: string;
   resValue: number;
   firstInit: boolean = false;
-  allBadges: any;
   selectedOrderArray: Array<Order>;
   searchingData: boolean;
   hasActivity: boolean = true;
@@ -64,7 +61,6 @@ export class RestoActivityPage {
   totalToCloseDay: number = -1;
   loadingTotals: boolean = true;
   loading: Loading;
-  pinMenu: boolean;
   selected: boolean;
   toast: Toast;
   canSwitchTables: boolean = CAN_SWITCH_TABLE;
@@ -79,30 +75,22 @@ export class RestoActivityPage {
       if (event.srcElement.classList.contains('square-container')) { this.selectTable(null); }
     }
 
-  constructor(public nav: NavController, public tableMovementsProvider: TableMovementsProvider,
+  constructor(
+    public nav: NavController, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController, public events: Events, public userProvider: UserProvider,
-    public storeProvider: StoreProvider, public afs: AngularFirestore,
-    public bookingProvider: BookingProvider,
+    public storeProvider: StoreProvider, public afs: AngularFirestore, public bookingProvider: BookingProvider,
     public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider,
-    public orderProvider: OrderProvider,
     public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
     public menu: MenuController, public notificationBadgesProvider: NotificationBadgesProvider,
-    private paymentProvider: PaymentProvider, public logProvider: LogProvider, private settingProvider : SettingProvider) {
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
-    
+    private paymentProvider: PaymentProvider, public logProvider: LogProvider, public orderProvider: OrderProvider
+  ) {
     this.toast = this.toastCtrl.create({
       message: '¡Cambios Guardados!',
       duration: 3000,
       position: 'middle'
     });
     this.selectedTable = null;
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
+
     this.userProvider.authenticated.subscribe(res => {
       this.user = res;
     });
@@ -112,7 +100,6 @@ export class RestoActivityPage {
         this.store = store;
         this.getActivity();
         this.convertToStoreTables();
-        this.getNewMessages();
         this.firstInit = true;
         this.freeTables = this.storeProvider.getFreeTables();
         if (this.selectedTable) {
@@ -179,12 +166,6 @@ export class RestoActivityPage {
   
   reloadTimerFunc(){
     this.reloadTimer = 0;
-  }
-
-  getNewMessages(){
-    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
-      this.messageBadge = m.length;
-    })
   }
   getActivity() {
     this.paymentProvider.getBillingInfo(this.store).then(info => {
@@ -629,17 +610,5 @@ export class RestoActivityPage {
         movementRet = movement;
     })
     return movementRet;
-  }
-
-  showMessages(){
-    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
-      let messages: any = m
-      messages.forEach(mess=>{
-        this.commonCodeProvider.updateMessageRead(mess);
-      });
-    });
-    this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
-    modalMessages.present();
   }
 }

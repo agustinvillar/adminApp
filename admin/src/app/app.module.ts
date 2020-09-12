@@ -123,6 +123,7 @@ import { PromotionPopOverPage } from '../pages/promotion-pop-over/promotionPopOv
 import { ModalViewQRPage } from '../pages/modalViewQR/modalViewQR';
 import { ModalmessagesPage } from '../pages/modalmessages/modalmessages';
 import { PaymentsInvoicePage } from '../pages/payments-invoice/payments-invoice';
+import { HeaderComponent } from '../components/header/header';
 
 
 /*export const firebaseConfig = {
@@ -200,7 +201,8 @@ export const firebaseConfig = {
     ConnectionLostPage,
     InvoicesPage,
     PaymentsInvoicePage,
-    ModalViewQRPage
+    ModalViewQRPage,
+    HeaderComponent
     /* import pages */
   ],
   imports: [
@@ -293,7 +295,8 @@ export const firebaseConfig = {
     ConnectionLostPage,
     InvoicesPage,
     PaymentsInvoicePage,
-    ModalViewQRPage
+    ModalViewQRPage,
+    HeaderComponent
     /* import pages */
   ],
   providers: [

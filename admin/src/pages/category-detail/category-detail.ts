@@ -1,6 +1,5 @@
-import { CategoriesPage } from './../categories/categories';
 import { Component } from '@angular/core';
-import { NavController, NavParams, ActionSheetController, Events, PopoverController, Searchbar, LoadingController } from 'ionic-angular';
+import { NavController, NavParams, ActionSheetController, Events, PopoverController, LoadingController } from 'ionic-angular';
 import { ItemDetailPage } from "../item-detail/item-detail";
 import * as firebase from 'firebase';
 import { ItemProvider } from "../../providers/item/item";
@@ -8,18 +7,13 @@ import { Category } from "../../models/category";
 import { CategoryStore } from "../../models/categoryStore";
 import { StoreProvider } from "../../providers/store/store";
 import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
-import { FormBuilder } from '@angular/forms';
-import { Promotion } from '../../models/promotion';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { Subscription } from 'rxjs';
 import { ItemPopOverPage } from '../item-pop-over/item-pop-over';
 import { LogProvider } from '../../providers/log/log';
-import moment from 'moment';
-import { Promotions } from '../../models/promotions';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { IonicSelectableComponent } from 'ionic-selectable';
 import { ToastProvider } from '../../providers/toast/toast';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
@@ -50,8 +44,6 @@ export class CategoryDetailPage {
 
   }
   categoryStore: CategoryStore;
-  allBadges: any;
-  pinMenu: boolean;
   hideProm: boolean = true;
   subjectSubscription: Subscription;
   imageToShow: string = DEFAULT_ITEM_THUMB;
@@ -65,16 +57,8 @@ export class CategoryDetailPage {
     public storeProvider: StoreProvider, public events: Events,
     public userProvider: UserProvider, public popoverCtrl: PopoverController, public logProvider: LogProvider,
     public generalProvider: GeneralProvider, private loadingCtrl: LoadingController, private toastProvider: ToastProvider
-  ) {
+  ) {    
     this.searchTerm = "";
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
     this.store = this.storeProvider.getCurrent();
     if (navParams.get('category')) {
       this.isEditing = true;
@@ -130,6 +114,8 @@ export class CategoryDetailPage {
         })
       }
     });
+
+    this.events.subscribe('saveCategoryDetail', () => { this.submit(); });
   }
 
   ionViewDidLeave(){
