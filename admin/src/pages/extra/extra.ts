@@ -9,7 +9,6 @@ import { UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import * as Enums from '../../app/enums';
 import { LogProvider } from '../../providers/log/log';
-import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
@@ -29,8 +28,6 @@ export class ExtraPage {
   filteredExtrasToShow: Array<Extra>;
   restaurant: Store;
   isChecked: boolean = false;
-  allBadges: any;
-  pinMenu: boolean;
   extraTab: Enums.extraTab;
   user: User;
 
@@ -39,15 +36,6 @@ export class ExtraPage {
     public events: Events, public userProvider:UserProvider, public logProvider:LogProvider, 
     public generalProvider:GeneralProvider, public commonCodeProvider: CommonCodeProvider
   ) {
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });  
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
-
     this.extraTab = Enums.extraTab.Table;
     this.userProvider.getCurrent().subscribe(user =>{
       this.user = user;
@@ -75,6 +63,7 @@ export class ExtraPage {
       this.filterExtras();
     });
 
+    this.events.subscribe('saveExtras', () => { this.submit(); });
   }
 
   includeChecked() {

@@ -13,6 +13,7 @@ import { Subscription } from 'rxjs';
 })
 export class HeaderComponent {
   @Input() pageTitle: string;
+  @Input() showMenuButton: boolean = true;
   @Input() submitAction: string = '';
   
   pinMenu: boolean;
