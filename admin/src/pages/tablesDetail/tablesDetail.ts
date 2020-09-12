@@ -31,8 +31,6 @@ export class TablesDetailPage {
   tablesCollectionFamily: Array<TableOpeningFamily>;
   store: Store;
   prevResto: Store;
-  pinMenu: boolean;
-  allBadges: any;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public storeProvider: StoreProvider,
@@ -40,14 +38,6 @@ export class TablesDetailPage {
     public events: Events, public loadingCtrl: LoadingController, public userProvider: UserProvider,
     public commonCodeProvider: CommonCodeProvider
   ) {
-    this.events.subscribe('badges', (allbadges)=>{
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.commonCodeProvider.getAllBadges();  
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
     // set current editing table
     if (navParams.get('table')) {
       this.isEditing = true;
@@ -72,6 +62,8 @@ export class TablesDetailPage {
       this.tablesCollectionFamily = movements;
       events.unsubscribe('LoadedAllTableMovements');
     });
+
+    this.events.subscribe('submitTables', () => { this.submit(); });
   }
   validateForm() {
     if (this.tablesDetailForm.valid) {

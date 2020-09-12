@@ -10,14 +10,12 @@ import * as firebase from 'firebase'
 import { Promotion } from '../../models/promotion';
 import { CategoriesPage } from '../categories/categories';
 import Swal from 'sweetalert2';
-import moment from 'moment';
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
 import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
 import { Subscription } from 'rxjs';
 import { ToastProvider } from '../../providers/toast/toast';
 import { CategoryProvider } from '../../providers/category/category';
-import { Category } from '../../models/category';
 import { Store } from '../../models/store';
 import { User } from '../../models/user';
 import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
@@ -50,7 +48,6 @@ export class ItemDetailPage {
   isFromCategoryCreated = false;
   click = 0;
   totalCategories: Array<NewCategory>;
-  pinMenu: boolean;
   catsSub: Subscription;
   selectedCat: any;
   loading: Loading;
@@ -68,17 +65,14 @@ export class ItemDetailPage {
   prevItem: Item;
   priceTA: number;
 
-  constructor(public nav: NavController, public navParams: NavParams, public navCtrl: NavController, public formBuilder: FormBuilder,
+  constructor(
+    public nav: NavController, public navParams: NavParams, public navCtrl: NavController, public formBuilder: FormBuilder,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
     public events: Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
     public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController,
     public newCategoryProvider: NewCategoryProvider, public generalProvider: GeneralProvider,
-    public commonCodeProvider: CommonCodeProvider) {
-
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
+    public commonCodeProvider: CommonCodeProvider
+  ) {
     this.store = storeProvider.getCurrent();
     this.user = userProvider.getCurrentUser();
 
@@ -169,6 +163,8 @@ export class ItemDetailPage {
         this.setAvailableCategories();
       }
     }
+
+    this.events.subscribe('saveItemDetail', () => { this.submit(); });
   }
 
   setAvailableCategories() {
