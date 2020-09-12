@@ -118,10 +118,12 @@ export class CategoryDetailPage {
     this.events.subscribe('saveCategoryDetail', () => { this.submit(); });
   }
 
-  ionViewDidLeave(){
+  ionViewWillLeave() {
+    this.subjectSubscription.unsubscribe();
     if(this.pendingSubscription){
       this.pendingSubscription.unsubscribe();
     }
+    this.events.unsubscribe('saveCategoryDetail');
   }
 
   subscribeToPending(){
@@ -208,10 +210,6 @@ export class CategoryDetailPage {
   // view item detail
   viewItem(item) {
     this.nav.push(ItemDetailPage, { item: item });
-  }
-
-  ionViewWillLeave() {
-    this.subjectSubscription.unsubscribe();
   }
 
   // show options

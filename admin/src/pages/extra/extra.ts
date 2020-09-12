@@ -66,6 +66,10 @@ export class ExtraPage {
     this.events.subscribe('saveExtras', () => { this.submit(); });
   }
 
+  ionViewWillLeave() {
+    this.events.unsubscribe('saveExtras');
+  }
+
   includeChecked() {
     this.extrasToShow = this.extras.map(item => ({ ...item }));
     if (this.extrasToShow.length > this.storeExtras.length) {

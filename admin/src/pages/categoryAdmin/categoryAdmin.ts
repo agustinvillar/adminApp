@@ -46,6 +46,10 @@ export class CategoryAdminPage {
     this.events.subscribe('saveCategoryAdmin', () => { this.submit(); });
   }
 
+  ionViewWillLeave() {
+    this.events.unsubscribe('saveCategoryAdmin');
+  }
+
   initCustomCategory() {
     let categoryParam = this.navParams.get('customCategory');
     this.customCategory = categoryParam ? categoryParam : this.customCategoryProvider.createDefaultCategory();

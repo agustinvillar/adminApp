@@ -166,6 +166,15 @@ export class ItemDetailPage {
 
     this.events.subscribe('saveItemDetail', () => { this.submit(); });
   }
+  
+  ionViewWillLeave() {
+    if (this.itemSubscription) this.itemSubscription.unsubscribe();
+    if (this.subjectSubscription) {
+      this.subjectSubscription.unsubscribe();
+    }
+    if (this.catsSub) { this.catsSub.unsubscribe(); }
+    this.events.unsubscribe('saveItemDetail');
+  }
 
   setAvailableCategories() {
     this.newCategoryProvider.getAll().then(res => {
@@ -761,17 +770,6 @@ export class ItemDetailPage {
       porcentaje = porcentaje.replace(".00", "");
 
     return porcentaje;
-  }
-
-  ngOnDestroy() {
-    if (this.catsSub) { this.catsSub.unsubscribe(); }
-  }
-
-  ionViewWillLeave() {
-    if (this.itemSubscription) this.itemSubscription.unsubscribe();
-    if (this.subjectSubscription) {
-      this.subjectSubscription.unsubscribe();
-    }
   }
   ionViewWillEnter() {
     this.amDeleting = false;

@@ -65,6 +65,11 @@ export class TablesDetailPage {
 
     this.events.subscribe('submitTables', () => { this.submit(); });
   }
+
+  ionViewWillLeave() {
+    this.events.unsubscribe('submitTables');
+  }
+
   validateForm() {
     if (this.tablesDetailForm.valid) {
       this.table.numberId = parseInt(this.tablesDetailForm.controls.tableNumber.value);
