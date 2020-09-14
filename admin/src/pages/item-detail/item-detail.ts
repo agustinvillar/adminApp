@@ -320,7 +320,7 @@ export class ItemDetailPage {
         if (opt.selectMultiple && opt.selectMinQty && opt.options.length < opt.selectMinQty) {
           throw OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH;
         }
-        if (!opt.title) {
+        if (!opt.title || opt.title == "") {
           throw OPTIONS_MUST_HAVE_TITLE;
         }
         this.optionActiveHasOpts = false;
@@ -331,6 +331,7 @@ export class ItemDetailPage {
               activeOptions.push(op);
             }
           }
+          
         }
         if (opt.selectMinQty) opt.selectMinQty = Math.abs(opt.selectMinQty);
         if (opt.selectMaxQty) opt.selectMaxQty = Math.abs(opt.selectMaxQty);
