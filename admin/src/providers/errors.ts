@@ -14,6 +14,7 @@ export const RECOMMENDED_DISH_NEED_PHOTO = 'Debe ingresar una foto para el plato
 export const PRICE_CANT_BE_ZERO = 'El precio debe ser un número mayor a cero.';
 export const OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH = 'La cantidad de opciones agregadas debe ser igual a la cantidad mínima seleccionada.';
 export const OPTIONS_MUST_HAVE_TITLE = 'Debe ingresar un título para la opción.';
+export const OPTIONS_MUST_HAVE_NAME = 'Debe ingresar un nombre para la opción.';
 export const OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY = 'La cantidad mínima no puede ser mayor o igual a la cantidad máxima.';
 export const OPTIONS_MIN_ACTIVE_QTY = 'La cantidad de opciones agregadas y activas debe ser igual o mayor a la cantidad mínima de opciones permitidas.';
 export const OPTIONS_MAX_ACTIVE_QTY = 'La cantidad de opciones agregadas y activas debe ser igual o mayor a la cantidad máxima de opciones permitidas.';
