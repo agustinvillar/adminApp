@@ -212,6 +212,7 @@ export class MyApp {
         this.settingsProvider.getConstantsOnce();
         // check auth on init
         afAuth.authState.take(1).subscribe(authData => {
+          this.setIsAlive();
           this.checkInternetConection();
           // if user logged in
           if (authData) {
@@ -371,6 +372,11 @@ export class MyApp {
     }, 3000);
   }
 
+  setIsAlive(){
+    setInterval(() => {
+      this.storeProvider.setIsAlive();
+    }, 1000 * 60 * 10);
+  }
 
   checkPendingcashConfirmation() {
     this.confirmationCashOpenings = this.storeProvider.getCashConfirmations();
