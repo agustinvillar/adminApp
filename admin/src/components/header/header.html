@@ -25,7 +25,7 @@
         </ion-icon>
       </button>
 
-      <button *ngIf="submitAction" ion-button (click)="submit()">
+      <button *ngIf="submitAction" ion-button (click)="submit()" [disabled]="submitDisabled">
         <ion-icon name="md-checkmark"></ion-icon>
         <span class="submit-text-button">Guardar</span>
       </button>

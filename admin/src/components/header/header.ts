@@ -15,11 +15,12 @@ export class HeaderComponent {
   @Input() pageTitle: string;
   @Input() showMenuButton: boolean = true;
   @Input() submitAction: string = '';
+  @Input() submitDisabled: boolean = false;
   
   pinMenu: boolean;
   allBadges: any;
-  store: Store;
   messageBadge: number = 0;
+  store: Store;
   subscriptionsArray: Array<Subscription> = [];
 
   constructor(
