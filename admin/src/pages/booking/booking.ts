@@ -1,6 +1,6 @@
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component } from '@angular/core';
-import { ModalController, ActionSheetController, Events, MenuController } from 'ionic-angular';
+import { ModalController, ActionSheetController, Events } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
@@ -33,8 +33,8 @@ export class BookingPage {
   constructor(
     public modalCtrl: ModalController, public bookingProvider: BookingProvider,
     public actionSheetCtrl: ActionSheetController, public events: Events, public userProvider: UserProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController,
-    private loading: LoadingProvider, public generalProvider: GeneralProvider, private storeProvider: StoreProvider
+    public notificationBadgesProvider: NotificationBadgesProvider, private loading: LoadingProvider, 
+    public generalProvider: GeneralProvider, private storeProvider: StoreProvider
   ) {
     this.store = this.storeProvider.getCurrent();   
     this.bookings = this.bookingProvider.getAllBooks();

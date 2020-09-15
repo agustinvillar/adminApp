@@ -1,6 +1,6 @@
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Component } from '@angular/core';
-import { Events, ModalController, MenuController } from 'ionic-angular';
+import { Events, ModalController } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { ModalOrderPage } from '../modal-order/modal-order';
@@ -37,8 +37,9 @@ export class SearchPage {
   store: Store;
 
   constructor(
-    public tableMovementsProvider: TableMovementsProvider, public events: Events, public modalCtrl: ModalController, public menu: MenuController,
-    public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider
+    public tableMovementsProvider: TableMovementsProvider, public events: Events, public modalCtrl: ModalController,
+    public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider, 
+    public storeProvider: StoreProvider
   ) {
     this.store = this.storeProvider.getCurrent();
     this.init();

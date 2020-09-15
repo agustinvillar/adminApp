@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { MenuController, Events, NavParams, Navbar, NavController } from 'ionic-angular';
+import { Events, NavParams, Navbar, NavController } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import Swal from 'sweetalert2';
 import * as firebase from 'firebase'
@@ -33,10 +33,11 @@ export class CategoryAdminPage {
 
   constructor(
     public navParams: NavParams, public formBuilder: FormBuilder, public nav: NavController,
-    public newCategoryProvider: NewCategoryProvider, public userProvider: UserProvider, public toastProvider: ToastProvider,
-    public customCategoryProvider: CustomCategoryProvider, public menu: MenuController, public storeProvider: StoreProvider,
+    public newCategoryProvider: NewCategoryProvider, public userProvider: UserProvider,
+    public customCategoryProvider: CustomCategoryProvider, public storeProvider: StoreProvider,
     public itemProvider: ItemProvider, public events: Events, public logProvider: LogProvider, 
-    public commonCodeProvider: CommonCodeProvider, public generalProvider:GeneralProvider
+    public commonCodeProvider: CommonCodeProvider, public generalProvider:GeneralProvider,
+    public toastProvider: ToastProvider
   ) {
     this.initCustomCategory();
     this.catsSub = newCategoryProvider.all().subscribe(categories => {

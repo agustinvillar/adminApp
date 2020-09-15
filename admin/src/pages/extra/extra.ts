@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { MenuController, Events } from 'ionic-angular';
+import { Events } from 'ionic-angular';
 import { ExtraProvider } from "../../providers/extra/extra";
 import { StoreProvider } from "../../providers/store/store";
 import { Extra } from "../../models/extra";
@@ -32,7 +32,7 @@ export class ExtraPage {
   user: User;
 
   constructor(
-    public extraProvider: ExtraProvider, public storeProvider: StoreProvider, public menu: MenuController, 
+    public extraProvider: ExtraProvider, public storeProvider: StoreProvider,
     public events: Events, public userProvider:UserProvider, public logProvider:LogProvider, 
     public generalProvider:GeneralProvider, public commonCodeProvider: CommonCodeProvider
   ) {

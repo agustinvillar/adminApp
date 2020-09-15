@@ -1,8 +1,7 @@
-import { SettingProvider } from './../../providers/setting/setting';
 import { PaymentOrderType } from './../../app/enums';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component, HostListener } from '@angular/core';
-import { NavController, ModalController, ToastController, Select, LoadingController, MenuController, Toast, Loading } from 'ionic-angular';
+import { NavController, ModalController, ToastController, Select, LoadingController, Toast, Loading } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
 import { Store } from "../../models/store";
@@ -81,8 +80,8 @@ export class RestoActivityPage {
     public storeProvider: StoreProvider, public afs: AngularFirestore, public bookingProvider: BookingProvider,
     public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider,
     public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
-    public menu: MenuController, public notificationBadgesProvider: NotificationBadgesProvider,
-    private paymentProvider: PaymentProvider, public logProvider: LogProvider, public orderProvider: OrderProvider
+    public notificationBadgesProvider: NotificationBadgesProvider, private paymentProvider: PaymentProvider, 
+    public logProvider: LogProvider, public orderProvider: OrderProvider
   ) {
     this.toast = this.toastCtrl.create({
       message: '¡Cambios Guardados!',
