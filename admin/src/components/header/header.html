@@ -19,7 +19,7 @@
   
   <ion-col col-2>      
     <ion-buttons end>
-      <button *ngIf="!submitAction" ion-button icon-only (click)="showMessages()" tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
+      <button *ngIf="!submitAction" (click)="showMessages()" class="mail-button" ion-button icon-only tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
         <ion-icon name="mail">
           <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
         </ion-icon>

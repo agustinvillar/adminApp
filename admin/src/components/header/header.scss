@@ -5,4 +5,18 @@ header {
   .submit-text-button {
     margin-left: 1rem;
   }
+  .mail-button {
+    margin-right: 1rem;
+    .badge {
+      position: absolute;
+      top: 1.6rem;
+      left: 2rem;
+  
+      padding: 0.3rem 0.4rem;
+      border-radius: 4px;
+      font-size: 1.1rem;
+      font-family: 'Open sans', sans-serif;
+      background-color: color($colors, secondary);
+    }
+  }
 }
