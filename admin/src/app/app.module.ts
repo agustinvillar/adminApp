@@ -60,6 +60,7 @@ import { ExtraProvider } from '../providers/extra/extra';
 import { SoundsProvider } from '../providers/sounds/sounds';
 import { GeneralProvider } from '../providers/API/general/general';
 import { CustomerNotificationProvider } from '../providers/customerNotification/customerNotification';
+import { MessagesProvider } from '../providers/messages/messages';
 
 import { NgxPaginationModule } from 'ngx-pagination';
 import { TooltipsModule } from 'ionic-tooltips';
@@ -332,7 +333,8 @@ export const firebaseConfig = {
     BatchesProvider,
     PushNotificationProvider,
     IntervalsProvider,
-    PrintProvider
+    PrintProvider,
+    MessagesProvider
     /* import services */
   ]
 })

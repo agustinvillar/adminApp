@@ -1,12 +1,12 @@
 import { Component, Input } from '@angular/core';
 import { MenuController, Events, ModalController } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { ModalmessagesPage } from '../../pages/modalmessages/modalmessages';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
-import { Subscription } from 'rxjs';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
+import { MessagesProvider } from '../../providers/messages/messages';
+import { Subscription } from 'rxjs';
+import { ModalmessagesPage } from '../../pages/modalmessages/modalmessages';
 
 @Component({
   selector: 'header',
@@ -26,8 +26,8 @@ export class HeaderComponent {
 
   constructor(
     public menu: MenuController, public userProvider: UserProvider, public events: Events,
-    public modalCtrl: ModalController, public commonCodeProvider: CommonCodeProvider,
-    public storeProvider: StoreProvider, public notificationsBadgesProvider: NotificationBadgesProvider
+    public storeProvider: StoreProvider,  public notificationsBadgesProvider: NotificationBadgesProvider, 
+    public messagesProvider: MessagesProvider, public modalCtrl: ModalController
   ) { 
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -50,21 +50,14 @@ export class HeaderComponent {
   }
 
   getNewMessages() {
-    let sub = this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m => {
-      this.messageBadge = m.length;
-    });
+    let sub = this.messagesProvider.getNewMessages().subscribe(m => this.messageBadge = m.length);
     this.subscriptionsArray.push(sub);
   }
 
   showMessages() {
-    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
-      let messages: any = m
-      messages.forEach(mess=>{
-        this.commonCodeProvider.updateMessageRead(mess);
-      });
-    });
+    this.messagesProvider.readAll();
     this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, { storeId: this.store.id })
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage)
     modalMessages.present();
   }
 
@@ -74,6 +67,5 @@ export class HeaderComponent {
 
   ionViewWillLeave() {
     this.subscriptionsArray.forEach(sub => { if (sub) sub.unsubscribe() });
-    this.events.unsubscribe('badges');
   }
 }

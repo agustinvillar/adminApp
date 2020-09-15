@@ -8,8 +8,6 @@ import { Events } from 'ionic-angular';
 import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR } from './../../providers/constants';
 import { Order } from '../../models/order';
 import * as Enums from '../../app/enums';
-import { MenooMessages } from '../../models/menooMessages';
-import { BehaviorSubject, Subscription } from 'rxjs';
 
 @Injectable()
 export class CommonCodeProvider {
@@ -18,8 +16,6 @@ export class CommonCodeProvider {
   interval;
   zeroMoment = this.buildDateFromMoment(moment(), ZERO_HOURS);
   midnightMoment = this.buildDateFromMoment(moment(), TWENTY_FOUR);
-  private newMessagesSub: Subscription;
-  public newMessagesSubject: BehaviorSubject<Array<MenooMessages>> = new BehaviorSubject<Array<MenooMessages>>([]);
 
   constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events) {
 
@@ -288,50 +284,6 @@ export class CommonCodeProvider {
     return this.checkIfDateIsValid(store, time);
   }
 
-  getNewMessages(storeId){
-    if (!this.newMessagesSub) {
-      this.newMessagesSub = this.getStoreNewMessages(storeId).subscribe(
-        messages => this.newMessagesSubject.next(messages)
-      );
-    }
-    return this.newMessagesSubject;
-  }
-  
-  getStoreNewMessages(storeId){
-    return this.afs.collection<MenooMessages>('MenooMessages', ref=> ref.where('storeId', '==', storeId).where('read', '==', false))
-    .snapshotChanges().map(actions =>{
-      return actions.map(a =>{
-        const data = a.payload.doc.data() as MenooMessages
-        const id = a.payload.doc.id;
-        return { id, ...data };
-      })
-    })
-  }
-
-  getUnreadMessagesForStore(storeId){
-    let mes;
-    let messages = [];
-    const db = firebase.firestore();
-    const collection  = db.collection('MenooMessages');
-    let query = collection.where('storeId', '==', storeId).where('read', '==', false)
-    return new Promise((resolve, reject)=>{
-      query.get().then(snapshot=>{
-        snapshot.forEach(doc=>{
-          mes = doc.data();
-          mes.id = doc.id;
-          messages.push(mes);
-        });
-        resolve(messages);
-      });
-    });
-  }
-
-  updateMessageRead(message){
-    return this.afs.doc<MenooMessages>('MenooMessages/' + message.id).update({
-      read: true
-    })
-  }
-
   validateBookingHours(restaurant: Store) {
     let day;
     let tomorrowPos;
@@ -512,24 +464,6 @@ export class CommonCodeProvider {
       if (co.trim(" ") == code.trim(" ")) return false;
     }
     return true;
-  }
-  
-  getMessagesByStore(storeId){
-    let mes;
-    let messages = [];
-    const db = firebase.firestore();
-    const collection = db.collection('MenooMessages');
-    let query = collection.where('storeId', '==', storeId);
-    return new Promise((resolve, reject)=>{
-      query.get().then(snapshot =>{
-        snapshot.forEach(doc=>{
-          mes = doc.data()
-          mes.id = doc.id;
-          messages.push(mes);
-        });
-        resolve(messages);
-      });
-    });
   }
 
   sleep(duration) {

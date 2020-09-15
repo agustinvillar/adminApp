@@ -333,7 +333,7 @@ export class MyApp {
   userLoginSubscribeNotificationsAndBadges() {
     this.events.subscribe('GotStore', store => {
       this.restaurant = store;
-      this.suscribeToNotifications();
+      this.suscribeToPrinting();
       this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway || (store.isMarket && store.market))
       if (this.firstLoad)
         this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav });
@@ -729,11 +729,6 @@ export class MyApp {
     this.userProvider.setTypeOfRestaurant(this.orderPageNav);
   }
 
-  suscribeToNotifications() {
-    this.suscribeToPrinting();
-    this.suscribeToMessages();
-  }
-
   suscribeToPrinting() {
     this.events.subscribe("imageToPrint", async tickets => {
       let ticketsToPrint = [];
@@ -749,13 +744,6 @@ export class MyApp {
       //send to print
       this.events.publish('printTicket', ticketsToPrint);
     });
-  }
-
-  suscribeToMessages() {
-    let sub = this.commonCodeProvider.getNewMessages(this.restaurant.id).subscribe(m => {
-      if (m.length > 0) swal({ type: 'info', title: '¡Tienes mensajes sin leer!' });
-    });
-    this.subscriptionsArray.push(sub);
   }
 
   unsubscribeAll() {
