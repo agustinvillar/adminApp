@@ -6,6 +6,7 @@ import { ModalmessagesPage } from '../../pages/modalmessages/modalmessages';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { Subscription } from 'rxjs';
+import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 
 @Component({
   selector: 'header',
@@ -26,7 +27,7 @@ export class HeaderComponent {
   constructor(
     public menu: MenuController, public userProvider: UserProvider, public events: Events,
     public modalCtrl: ModalController, public commonCodeProvider: CommonCodeProvider,
-    public storeProvider: StoreProvider
+    public storeProvider: StoreProvider, public notificationsBadgesProvider: NotificationBadgesProvider
   ) { 
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
@@ -45,7 +46,7 @@ export class HeaderComponent {
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
+    this.allBadges = this.notificationsBadgesProvider.getAllBadges();
   }
 
   getNewMessages() {

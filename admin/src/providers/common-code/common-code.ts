@@ -13,8 +13,6 @@ import { BehaviorSubject, Subscription } from 'rxjs';
 
 @Injectable()
 export class CommonCodeProvider {
-
-  allBadges: any;
   sundayArrayPosition = 0
   saturdayArrayPosition = 6;
   interval;
@@ -288,14 +286,6 @@ export class CommonCodeProvider {
 
   storeIsOpen(store, time) {
     return this.checkIfDateIsValid(store, time);
-  }
-
-  getAllBadges() {
-    return this.allBadges;
-  }
-  setAllBadges(allbadges) {
-    this.allBadges = allbadges;
-    this.events.publish('badges', this.allBadges)
   }
 
   getNewMessages(storeId){

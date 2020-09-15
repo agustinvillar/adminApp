@@ -5,12 +5,6 @@ import { Events } from 'ionic-angular';
 import firebase from 'firebase';
 import { SoundsProvider } from '../sounds/sounds';
 
-/*
- Generated class for the NotificationProvider provider.
-
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class NotificationBadgesProvider {
   private notiCollection: AngularFirestoreDocument<NotificationBadges>;
@@ -25,12 +19,14 @@ export class NotificationBadgesProvider {
     bookCanc: 0,
     bookAsist: 0
   }
+  allBadges: number;
 
-  constructor(public afs: AngularFirestore, public events: Events, public soundsProvider:SoundsProvider) {
-  }
+  constructor(
+    public afs: AngularFirestore, public events: Events, public soundsProvider:SoundsProvider
+  ) { }
 
   // check for notifications by storeId
-  init(storeId) {  
+  init(storeId) {
     this.storeId = storeId;
     this.notiCollection = this.afs.doc<NotificationBadges>('notificationBadges/' + this.storeId);
     this.get().subscribe(res => {
@@ -67,6 +63,14 @@ export class NotificationBadgesProvider {
 
   getNotificationBadges(){
     return this.notificationBadges;
+  }
+
+  getAllBadges() {
+    return this.allBadges;
+  }
+  setAllBadges(allbadges: number) {
+    this.allBadges = allbadges;
+    this.events.publish('badges', this.allBadges)
   }
 
   async resetBadge(badge: string) {

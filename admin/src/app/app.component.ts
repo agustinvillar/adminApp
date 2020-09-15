@@ -501,7 +501,7 @@ export class MyApp {
       if (this.pages[this.findIndexOfPage(RestoActivityPage)]) this.pages[this.findIndexOfPage(RestoActivityPage)].count = tableActivityBadges;
       if (this.pages[this.findIndexOfPage(BookingPage)]) this.pages[this.findIndexOfPage(BookingPage)].count = bookingsBadges;
       this.allBadges = orderBadges + tableActivityBadges + bookingsBadges;
-      this.commonProvider.setAllBadges(this.allBadges);
+      this.notificationBadgesProvider.setAllBadges(this.allBadges);
     }
   }
 

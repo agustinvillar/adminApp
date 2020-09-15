@@ -14,6 +14,7 @@ import { ModalmessagesPage } from '../modalmessages/modalmessages';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
+import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 
 export enum GRAPH_TYPE {
   ORDERS, MONEY
@@ -57,7 +58,8 @@ export class HomePage {
     public reportProvider: ReportProvider, private modalCtrl: ModalController,
     public events: Events, private nav: Nav, public userProvider: UserProvider,
     private generalProvider: GeneralProvider, private loading: LoadingProvider, public menu: MenuController,
-    private commonCodeProvider: CommonCodeProvider, private storeProvider: StoreProvider
+    private commonCodeProvider: CommonCodeProvider, private storeProvider: StoreProvider, 
+    public notificationsBadgesProvider: NotificationBadgesProvider
   ) {
     this.getFinanceDataGraphics();
     this.scalesGraph = 'year';
@@ -65,12 +67,12 @@ export class HomePage {
     this.events.subscribe('badges', (allbadges) => {
       this.allBadges = allbadges;
     });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
+    this.allBadges = this.notificationsBadgesProvider.getAllBadges();
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
-    this.store = storeProvider.getCurrent();
+    this.store = this.storeProvider.getCurrent();
     this.getNewMessages();
     this.reportProvider.getReport().subscribe(res => {
       let report: any = res;
