@@ -65,16 +65,16 @@ export class HomePage {
     this.getFinanceDataGraphics();
     this.scalesGraph = 'year';
     this.typeGraph = 'money';
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.notificationsBadgesProvider.getAllBadges();
+    
+    let sub = this.notificationsBadgesProvider.getAllBadges().subscribe(badges => this.allBadges = badges);
+    this.subscriptionsArray.push(sub);
+    this.getNewMessages();
+    
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
     this.store = this.storeProvider.getCurrent();
-    this.getNewMessages();
     this.reportProvider.getReport().subscribe(res => {
       let report: any = res;
       this.orders = report.orders;

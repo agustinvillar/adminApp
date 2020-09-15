@@ -43,10 +43,8 @@ export class HeaderComponent {
   }
 
   setNotificationsBadge() {
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.notificationsBadgesProvider.getAllBadges();
+    let sub = this.notificationsBadgesProvider.getAllBadges().subscribe(badges => this.allBadges = badges);
+    this.subscriptionsArray.push(sub);
   }
 
   getNewMessages() {

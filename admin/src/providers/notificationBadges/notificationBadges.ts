@@ -4,9 +4,11 @@ import { NotificationBadges } from '../../models/notificationBadges';
 import { Events } from 'ionic-angular';
 import firebase from 'firebase';
 import { SoundsProvider } from '../sounds/sounds';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable()
 export class NotificationBadgesProvider {
+  public notificationsBadgesSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
   private notiCollection: AngularFirestoreDocument<NotificationBadges>;
   private storeId: string;
   private notificationBadges: NotificationBadges;
@@ -66,11 +68,10 @@ export class NotificationBadgesProvider {
   }
 
   getAllBadges() {
-    return this.allBadges;
+    return this.notificationsBadgesSubject;
   }
   setAllBadges(allbadges: number) {
-    this.allBadges = allbadges;
-    this.events.publish('badges', this.allBadges)
+    this.notificationsBadgesSubject.next(allbadges);
   }
 
   async resetBadge(badge: string) {
