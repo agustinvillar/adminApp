@@ -24,8 +24,11 @@ export const OPTIONS_AT_LEAST_ONE = 'Debe tener al menos una opción.';
 export const OPTIONS_AT_LEAST_ONE_ACTIVE = 'Al activar una opción, se debe activar al menos una selección para continuar.';
 export const OPTIONS_FIXED_QTY = 'Ingrese una cantidad fija.';
 export const OPTIONS_FIXED_QTY_IS_NOT_NUMBER = 'La cantidad fija debe ser un número.';
+export const OPTIONS_FIXED_QTY_OVER_ZERO = 'La cantidad fija debe ser mayor a cero.';
 export const OPTIONS_MIN_QTY_IS_NOT_NUMBER = 'El mínimo debe ser un número.';
 export const OPTIONS_MAX_QTY_IS_NOT_NUMBER = 'El máximo debe ser un número.';
+export const OPTIONS_MIN_QTY_OVER_ZERO = 'El mínimo debe ser mayor a cero.';
+export const OPTIONS_MAX_QTY_OVER_ZERO = 'El máximo debe ser mayor a cero.';
 export const OPTIONS_NEED_MIN = 'Ingrese un mínimo.';
 export const OPTIONS_NEED_OPTION_CONFIGURATION = 'Debe elegir una configuración para la lista de extras.';
 
