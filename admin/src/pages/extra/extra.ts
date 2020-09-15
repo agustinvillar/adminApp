@@ -236,8 +236,4 @@ export class ExtraPage {
     (this.extraTab == Enums.extraTab.Table ? this.customExtrasTable : this.customExtrasTA).splice(index, 1);
   }
 
-  openMenu() {
-    this.menu.open();
-  }
-
 }

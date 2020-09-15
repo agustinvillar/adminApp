@@ -219,10 +219,6 @@ export class CategoryAdminPage {
     };
   }
 
-  openMenu() {
-    this.menu.open();
-  }
-
   ngOnDestroy() {
     this.catsSub.unsubscribe();
   }

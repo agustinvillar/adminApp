@@ -3,17 +3,14 @@ import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentDto, StatusEnum, MethodEnum } from '../../providers/API/model/PaymentDto';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
-import { MenuController, Events, ModalController } from 'ionic-angular';
+import { Events } from 'ionic-angular';
 import Swal from 'sweetalert2'
-import moment from 'moment';
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import * as Enums from '../../app/enums';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { ModalmessagesPage } from '../modalmessages/modalmessages';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { OrderProvider } from '../../providers/order/order';
 
@@ -27,29 +24,17 @@ export class RefundsPage {
   payments: PaymentDto[];
   from: Date;
   to: Date;
-  pinMenu: boolean;
   store: Store;
-  allBadges: any;
-  messageBadge: number = 0;
   hasError: boolean;
   lastUpdated: string;
   orders: any;
 
-  constructor(private paymentProvider: PaymentProvider,
-    private loading: LoadingProvider, private menu: MenuController, public events: Events, public userProvider: UserProvider,
+  constructor(
+    private paymentProvider: PaymentProvider, private loading: LoadingProvider, public events: Events, public userProvider: UserProvider,
     public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider,
-    private commonCodeProvider: CommonCodeProvider, private modalCtrl: ModalController,
-    public tableMovementsProvider: TableMovementsProvider, public orderProvider: OrderProvider) {
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
+    public tableMovementsProvider: TableMovementsProvider, public orderProvider: OrderProvider
+  ) {    
     this.store = storeProvider.getCurrent();
-    this.getNewMessages();
     this.from = new Date();
     this.to = new Date();
   }
@@ -150,12 +135,6 @@ export class RefundsPage {
     this.loading.dismiss();
   }
 
-
-
-  openMenu() {
-    this.menu.open();
-  }
-
   refund(paymentId, amount, entityFirebaseId) {
     Swal({
       title: 'Devolución $' + amount,
@@ -195,24 +174,6 @@ export class RefundsPage {
         Swal({ title: 'No se ha generado la devolución.', type: 'warning', showConfirmButton: true });
       });
     });
-  }
-
-  getNewMessages() {
-    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m => {
-      this.messageBadge = m.length;
-    })
-  }
-
-  showMessages(){
-    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
-      let messages: any = m
-      messages.forEach(mess=>{
-        this.commonCodeProvider.updateMessageRead(mess);
-      });
-    });
-    this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
-    modalMessages.present();
   }
 
 }

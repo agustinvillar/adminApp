@@ -65,7 +65,6 @@ import { NgxPaginationModule } from 'ngx-pagination';
 import { TooltipsModule } from 'ionic-tooltips';
 
 // import pages ModalBookingPage
-import { ItemsPage } from '../pages/items/items';
 import { ItemDetailPage } from '../pages/item-detail/item-detail';
 import { CategoriesPage } from '../pages/categories/categories';
 import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
@@ -152,7 +151,6 @@ export const firebaseConfig = {
   declarations: [
     MyApp,
     KeysPipe,
-    ItemsPage,
     ItemDetailPage,
     CategoriesPage,
     CategoriesAdminPage,
@@ -246,7 +244,6 @@ export const firebaseConfig = {
   bootstrap: [IonicApp],
   entryComponents: [
     MyApp,
-    ItemsPage,
     ItemDetailPage,
     MultiFileUploadComponent,
     CategoriesPage,

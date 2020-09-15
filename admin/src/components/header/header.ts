@@ -47,14 +47,14 @@ export class HeaderComponent {
     this.allBadges = this.commonCodeProvider.getAllBadges();
   }
 
-  getNewMessages(){
+  getNewMessages() {
     let sub = this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m => {
       this.messageBadge = m.length;
     });
     this.subscriptionsArray.push(sub);
   }
 
-  showMessages(){
+  showMessages() {
     this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
       let messages: any = m
       messages.forEach(mess=>{

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { MenuController, Events, NavController, ActionSheetController, ModalController } from 'ionic-angular';
+import { Events, NavController, ActionSheetController } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
 import { CustomCategory } from '../../models/customCategory';
 import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
@@ -11,39 +11,23 @@ import { StoreProvider } from '../../providers/store/store';
 import { CategoryStore } from '../../models/categoryStore';
 import { CustomCategoryPopOverPage } from '../customCategoryPopOver/customCategoryPopOver';
 import { PopoverController } from 'ionic-angular';
-import { ModalmessagesPage } from '../modalmessages/modalmessages';
 import { Store } from '../../models/store';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
-
 
 @Component({
   selector: 'page-categories-admin',
   templateUrl: 'categoriesAdmin.html',
 })
 export class CategoriesAdminPage {
-  allBadges: any;
-  pinMenu: boolean;
   customCategories: Array<CustomCategory>;
   catsSub: Subscription;
   store: Store;
-  messageBadge: number = 0;
 
   constructor(
-    public userProvider:UserProvider, public menu: MenuController, public storeProvider: StoreProvider,
+    public userProvider:UserProvider, public storeProvider: StoreProvider, public popoverCtrl: PopoverController,
     public customCategoryProvider: CustomCategoryProvider, public toastProvider: ToastProvider,
-    public nav: NavController, public actionSheetCtrl: ActionSheetController, public events: Events, 
-    public popoverCtrl: PopoverController, private modalCtrl: ModalController, private commonCodeProvider: CommonCodeProvider
+    public nav: NavController, public actionSheetCtrl: ActionSheetController, public events: Events    
   ) {
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });  
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
     this.store = storeProvider.getCurrent();
-    this.getNewMessages();
   }
 
   viewCat(customCategory) {
@@ -129,10 +113,6 @@ export class CategoriesAdminPage {
     });
   }
 
-  openMenu() {
-    this.menu.open();
-  }
-
   ngOnDestroy() {
     if(this.catsSub) this.catsSub.unsubscribe();
   }
@@ -154,23 +134,5 @@ export class CategoriesAdminPage {
     this.events.subscribe('CatDeleted', ()=>{
       popover.dismiss();
     })
-  }
-
-  getNewMessages(){
-    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
-      this.messageBadge = m.length;
-    })
-  }
-
-  showMessages(){
-    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
-      let messages: any = m
-      messages.forEach(mess=>{
-        this.commonCodeProvider.updateMessageRead(mess);
-      });
-    });
-    this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
-    modalMessages.present();
   }
 }

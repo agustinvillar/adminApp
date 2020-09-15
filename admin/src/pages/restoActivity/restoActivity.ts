@@ -588,10 +588,6 @@ export class RestoActivityPage {
     this.nav.push(OrderPage, { order: order });
   }
 
-  openMenu() {
-    this.menu.open();
-  }
-
   getWaiters() {
     if (this.storeTables) {
       this.storeTables.forEach(table => {

@@ -1,10 +1,12 @@
 <ion-header>
-  <header 
-    [pageTitle]="isEditing ? 'Detalle de plato' : 'Agregar plato'" 
-    [submitAction]="'saveItemDetail'"
-    [showMenuButton]="false"
-    >
-  </header>
+  <ion-navbar color="primary">
+    <header 
+      [pageTitle]="isEditing ? 'Detalle de plato' : 'Agregar plato'" 
+      [submitAction]="'saveItemDetail'"
+      [showMenuButton]="false"
+      >
+    </header>
+  </ion-navbar>
 </ion-header>
 
 <div class="blockOverlay" padding [hidden]="!item.pendingAproval">
