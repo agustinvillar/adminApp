@@ -734,7 +734,7 @@ export class ItemDetailPage {
   addSubOption(index) {
     this.item.options[index].options.push({
       name: undefined,
-      price: undefined,
+      price: 0,
       active: true,
       softId: this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT ? undefined : '',
     });
