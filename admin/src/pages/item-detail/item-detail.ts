@@ -365,7 +365,7 @@ export class ItemDetailPage {
         let neededNumber;
         opt.selectMultiple ? opt.fixedQty ? neededNumber = opt.fixedQty : opt.selectMinQty ? neededNumber = opt.selectMinQty : neededNumber = 1 : neededNumber = 1;
         let neededText = neededNumber > 1 ? 'opciones' : 'opción';
-        if (!opt.optionalSelect && neededNumber > zeroAmount) throw 'Por ser de elección obligatoria, al menos ' + neededNumber +' '+ neededText + ' de ' + opt.title + ' debe tener valor cero.';
+        if (!opt.optionalSelect && !opt.allowsRepetition && neededNumber > zeroAmount) throw 'Por ser de elección obligatoria sin repetición, al menos ' + neededNumber +' '+ neededText + ' de ' + opt.title + ' debe tener valor cero.';
         if (opt.options.length == 0) {
           throw OPTIONS_AT_LEAST_ONE;
         }
