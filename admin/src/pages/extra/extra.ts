@@ -181,7 +181,7 @@ export class ExtraPage {
   validateName(name: string) {
     if (name === undefined) { return false }
     name = name.trim();
-    let pattern: RegExp = /^[a-zA-Z0-9áéíóú]*$/;
+    let pattern: RegExp = /^[a-zA-Z0-9áéíóú ]*$/;
     return pattern.test(name)
   }
   validatePrice(price: number) {
