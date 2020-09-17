@@ -3,13 +3,19 @@ import { MultiFileUploadComponent } from './multi-file-upload/multi-file-upload'
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FileUploadModule } from 'ng2-file-upload';
+import { HeaderComponent } from './header/header';
+import { IonicModule } from 'ionic-angular';
+
 @NgModule({
-    declarations: [MultiFileUploadComponent, MultiFileUploadComponent],
+    declarations: [MultiFileUploadComponent, MultiFileUploadComponent,
+    HeaderComponent],
     imports: [
         CommonModule,
         FormsModule,
-        FileUploadModule
+        FileUploadModule,
+        IonicModule
     ],
-    exports: [MultiFileUploadComponent]
+    exports: [MultiFileUploadComponent,
+    HeaderComponent]
 })
 export class ComponentsModule {}

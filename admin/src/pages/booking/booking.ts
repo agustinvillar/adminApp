@@ -1,6 +1,6 @@
 import { LoadingProvider } from './../../providers/loading/loading';
 import { Component } from '@angular/core';
-import { ModalController, ActionSheetController, Events, MenuController } from 'ionic-angular';
+import { ModalController, ActionSheetController, Events } from 'ionic-angular';
 import { ModalBookingPage } from "../modalBooking/modalBooking";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
@@ -11,10 +11,8 @@ import { UserProvider } from '../../providers/user/user';
 import * as Enums from '../../app/enums';
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
-import { ModalmessagesPage } from '../modalmessages/modalmessages';
 
 
 @Component({
@@ -30,27 +28,15 @@ export class BookingPage {
   badgeAsist: number = 0;
   store: Store;
   tableCollectionFamily: Array<TableOpeningFamily>;
-  pinMenu: boolean;
-  allBadges: any;
   timerToRefresh: number;
-  messageBadge: number = 0;
 
-  constructor(public modalCtrl: ModalController, public bookingProvider: BookingProvider,
-    public actionSheetCtrl: ActionSheetController,
-    public events: Events, public userProvider: UserProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public menu: MenuController,
-    private loading: LoadingProvider, public generalProvider: GeneralProvider,
-    private commonCodeProvider: CommonCodeProvider, private storeProvider: StoreProvider) {
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.store = this.storeProvider.getCurrent();
-    this.getNewMessages();
-    // get data from firebase
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
+  constructor(
+    public modalCtrl: ModalController, public bookingProvider: BookingProvider,
+    public actionSheetCtrl: ActionSheetController, public events: Events, public userProvider: UserProvider,
+    public notificationBadgesProvider: NotificationBadgesProvider, private loading: LoadingProvider, 
+    public generalProvider: GeneralProvider, private storeProvider: StoreProvider
+  ) {
+    this.store = this.storeProvider.getCurrent();   
     this.bookings = this.bookingProvider.getAllBooks();
     this.bookingStateTab = 'Confirmadas';
     this.filterBookings();
@@ -160,10 +146,6 @@ export class BookingPage {
       });
       actionSheet.present();
     }
-  }
-
-  openMenu() {
-    this.menu.open();
   }
 
   resetBadge() {
@@ -313,23 +295,5 @@ export class BookingPage {
         b.lightStatus = Enums.ReservationLightStatus.GREEN;
       }
     })
-  }
-
-  getNewMessages(){
-    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
-      this.messageBadge = m.length;
-    })
-  }
-
-  showMessages(){
-    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
-      let messages: any = m
-      messages.forEach(mess=>{
-        this.commonCodeProvider.updateMessageRead(mess);
-      });
-    });
-    this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
-    modalMessages.present();
   }
 }

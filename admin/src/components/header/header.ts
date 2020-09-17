@@ -1,0 +1,69 @@
+import { Component, Input } from '@angular/core';
+import { MenuController, Events, ModalController } from 'ionic-angular';
+import { UserProvider } from '../../providers/user/user';
+import { Store } from '../../models/store';
+import { StoreProvider } from '../../providers/store/store';
+import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
+import { MessagesProvider } from '../../providers/messages/messages';
+import { Subscription } from 'rxjs';
+import { ModalmessagesPage } from '../../pages/modalmessages/modalmessages';
+
+@Component({
+  selector: 'header',
+  templateUrl: 'header.html'
+})
+export class HeaderComponent {
+  @Input() pageTitle: string;
+  @Input() showMenuButton: boolean = true;
+  @Input() submitAction: string = '';
+  @Input() submitDisabled: boolean = false;
+  
+  pinMenu: boolean;
+  allBadges: any;
+  messageBadge: number = 0;
+  store: Store;
+  subscriptionsArray: Array<Subscription> = [];
+
+  constructor(
+    public menu: MenuController, public userProvider: UserProvider, public events: Events,
+    public storeProvider: StoreProvider,  public notificationsBadgesProvider: NotificationBadgesProvider, 
+    public messagesProvider: MessagesProvider, public modalCtrl: ModalController
+  ) { 
+    this.pinMenu = this.userProvider.getPinUnPin();
+    this.events.subscribe("pinUnPin", value => {
+      this.pinMenu = value;
+    });
+    this.store = this.storeProvider.getCurrent();
+    this.setNotificationsBadge();
+    this.getNewMessages();
+  }
+
+  openMenu() {
+    this.menu.open();
+  }
+
+  setNotificationsBadge() {
+    let sub = this.notificationsBadgesProvider.getAllBadges().subscribe(badges => this.allBadges = badges);
+    this.subscriptionsArray.push(sub);
+  }
+
+  getNewMessages() {
+    let sub = this.messagesProvider.getNewMessages().subscribe(m => this.messageBadge = m.length);
+    this.subscriptionsArray.push(sub);
+  }
+
+  showMessages() {
+    this.messagesProvider.readAll();
+    this.messageBadge = 0;
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage)
+    modalMessages.present();
+  }
+
+  submit() {
+    this.events.publish(this.submitAction); 
+  }
+
+  ionViewWillLeave() {
+    this.subscriptionsArray.forEach(sub => { if (sub) sub.unsubscribe() });
+  }
+}

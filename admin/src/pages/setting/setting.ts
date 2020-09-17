@@ -1,7 +1,7 @@
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, LoadingController, MenuController } from 'ionic-angular';
+import { NavController, ModalController, LoadingController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { BookingProvider } from '../../providers/booking/booking';
@@ -21,7 +21,6 @@ import { FileUploader } from "ng2-file-upload";
 import { SettingProvider } from '../../providers/setting/setting';
 import { HttpClient } from '@angular/common/http';
 import { Neighbourhoods } from '../../models/neighbourhoods';
-import { IonicSelectableComponent } from 'ionic-selectable';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { CategoriesPage } from '../categories/categories';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
@@ -29,7 +28,6 @@ import { MIN_COST_PER_PERSON } from '../../providers/constants';
 import { Market } from '../../models/market';
 import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
 import { CANT_CREATE_MARKET } from '../../providers/errors';
-import { ModalmessagesPage } from '../modalmessages/modalmessages';
 import moment from 'moment';
 declare var google: any;
 
@@ -49,13 +47,10 @@ export class SettingPage {
   currentClosedDays: string[];
   formerClosedDaysArray: number[];
   closedDaysArray: number[];
-  pinMenu: boolean;
   comPer: any;
-  allBadges: any;
   textMood: string = '';
   textServices: string = '';
   uploadForm: FormGroup;
-  messageBadge: number = 0;
   store: Store;
   localLogo: string;
   localPhoto: string;
@@ -76,10 +71,9 @@ export class SettingPage {
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public userProvider: UserProvider,     
     public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
-    public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
+    public settingProvider: SettingProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
-    public menu: MenuController, public logProvider: LogProvider, public events: Events,
-    public modalCtrl: ModalController, public settingsProvider: SettingProvider
+    public logProvider: LogProvider, public events: Events, public modalCtrl: ModalController
   ) {
 
     this.settingProvider.getServicesProvided().subscribe(ser => {
@@ -94,10 +88,6 @@ export class SettingPage {
       this.publicInPlace = publ.Options;
     });
 
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
     this.storeProvider.getNeighbourhoods().subscribe(city => {
       this.cities = city;
       this.neighborhoods = this.getNeighbourhoods();
@@ -113,10 +103,6 @@ export class SettingPage {
     userProvider.authenticated.subscribe(user => {
       this.isSuper = user.isSuperUser;
     })
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
     events.subscribe('restostatus', (restostatus) => {
       if (restostatus == false) {
         this.userProvider.logout();
@@ -136,7 +122,6 @@ export class SettingPage {
     });
     this.restaurant = storeProvider.getCurrent();
 
-    this.getNewMessages();
     if (this.restaurant.moodInPlace) {
       this.textMood = this.restaurant.moodInPlace.toString();
     }
@@ -755,9 +740,6 @@ export class SettingPage {
     let modal = this.modalCtrl.create(BlacklistModal);
     modal.present();
   }
-  openMenu() {
-    this.menu.open();
-  }
   adjustTime(type) {
     try {
       const modal = this.modalController.create(ModalTimePage, { "resto": this.restaurant, 'type': Number(type) });
@@ -848,23 +830,6 @@ export class SettingPage {
     } else {
       this.updateIntervalsAndCheckBookings();
     }
-  }
-  getNewMessages() {
-    this.commonCodeProvider.getNewMessages(this.restaurant.id).subscribe(m => {
-      this.messageBadge = m.length;
-    })
-  }
-
-  showMessages() {
-    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m => {
-      let messages: any = m
-      messages.forEach(mess => {
-        this.commonCodeProvider.updateMessageRead(mess);
-      });
-    });
-    this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, { storeId: this.store.id })
-    modalMessages.present();
   }
 
   private initializeYears() {

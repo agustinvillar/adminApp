@@ -1,16 +1,14 @@
 <ion-header>
   <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-buttons end>
-      <button ion-button (click)="submit()">
-        <ion-icon name="md-checkmark"></ion-icon>
-      </button>
-    </ion-buttons>
-    <ion-title>{{ isEditing ? 'Detalle de categoría' : 'Agregar categoría'}}</ion-title>
+    <header 
+      [pageTitle]="isEditing ? 'Detalle de categoría' : 'Agregar categoría'" 
+      [submitAction]="'saveCategoryAdmin'" 
+      [showMenuButton]="false"
+    >
+    </header>
   </ion-navbar>
 </ion-header>
+
 <ion-content>
   <ion-grid>
     <ion-row>        

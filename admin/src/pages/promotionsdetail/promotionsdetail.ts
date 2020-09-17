@@ -45,22 +45,12 @@ export class PromotionsdetailPage {
   promotionForm: FormGroup;
   promotions: Array<Promotions>;
   store: Store;
-  pinMenu: boolean;
-  allBadges: any;
 
   constructor(
     public navParams: NavParams, public nav: NavController, public formBuilder: FormBuilder, public storeProvider: StoreProvider,
     public modalCtrl: ModalController, public events: Events, public logProvider:LogProvider,
     public userProvider: UserProvider, public generalProvider:GeneralProvider, public commonCodeProvider: CommonCodeProvider
   ) {
-    this.events.subscribe('badges', (allbadges)=>{
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
     if (navParams.get('promotion')) {
       this.isEditing = true;
       this.promotion = navParams.get('promotion');
@@ -87,6 +77,8 @@ export class PromotionsdetailPage {
       active: new FormControl(''),
       discount: new FormControl('', Validators.compose([Validators.required])),
     });
+
+    this.events.subscribe('submitPromoDetail', () => { this.submit(); });    
   }
 
   chooseFile() {

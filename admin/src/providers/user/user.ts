@@ -38,12 +38,9 @@ import { Storage } from '@ionic/storage';
 import swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-/*
- Generated class for the UserProvider provider.
+import { MessagesProvider } from '../messages/messages';
 
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
+
 @Injectable()
 export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
@@ -57,7 +54,8 @@ export class UserProvider {
   store: Store;
   typeOfRestaurant: Enums.typeOfRestaurant;
 
-  constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore,
+  constructor(
+    public afAuth: AngularFireAuth, public afs: AngularFirestore,
     public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
     public itemProvider: ItemProvider, public orderProvider: OrderProvider,
     public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
@@ -66,7 +64,8 @@ export class UserProvider {
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
     public soundsProvider: SoundsProvider, public events: Events, public logProvider: LogProvider, public pushProvider: PushNotificationProvider,
     private loading: LoadingProvider, private http: HttpClient, private storage: Storage,
-    public customCategoryProvider: CustomCategoryProvider) {
+    public customCategoryProvider: CustomCategoryProvider, public messagesProvider: MessagesProvider
+  ) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
@@ -260,6 +259,7 @@ export class UserProvider {
           this.tableProvider.init(user.storeId);
           this.tableMovementsProvider.init(user.storeId);
           this.authenticated.next(user);
+          this.messagesProvider.init(user.storeId);
         }
         else {
           this.authenticated.next(user);
@@ -286,6 +286,7 @@ export class UserProvider {
     this.tableProvider.init(storeId.id);
     this.tableMovementsProvider.init(storeId.id);
     this.storeProvider.init(storeId.id, true, this.currentUser);
+    this.messagesProvider.init(storeId.id);
   }
 
   isEmailUsed(email) {

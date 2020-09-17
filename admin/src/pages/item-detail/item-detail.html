@@ -1,24 +1,14 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
 <ion-header>
-
   <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-buttons end>
-      <button ion-button (click)="submit()">
-        <ion-icon name="md-checkmark"></ion-icon>GUARDAR
-      </button>
-    </ion-buttons>
-    <ion-title>{{ isEditing ? 'Detalle de plato' : 'Agregar plato'}}</ion-title>
+    <header 
+      [pageTitle]="isEditing ? 'Detalle de plato' : 'Agregar plato'" 
+      [submitAction]="'saveItemDetail'"
+      [showMenuButton]="false"
+      >
+    </header>
   </ion-navbar>
-
 </ion-header>
+
 <div class="blockOverlay" padding [hidden]="!item.pendingAproval">
   <div class="ItemBlocked">
     <h1>El plato esta siendo evaluado por el equipo de Menoo.</h1>
