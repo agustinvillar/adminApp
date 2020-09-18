@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { MenuController, Events, NavParams, Navbar, NavController } from 'ionic-angular';
+import { Events, NavParams, Navbar, NavController } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import Swal from 'sweetalert2';
 import * as firebase from 'firebase'
@@ -15,11 +15,8 @@ import { CategoriesAdminPage } from '../categoriesAdmin/categoriesAdmin';
 import { ToastProvider } from '../../providers/toast/toast';
 import { ItemProvider } from '../../providers/item/item';
 import { LogProvider } from '../../providers/log/log';
-import moment from 'moment';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { GeneralProvider } from '../../providers/API/general/general';
-
-const LETTERS_OR_NUMBERS: RegExp = /^[a-zA-Z0-9 ]+$/;
 
 @Component({
   selector: 'page-category-admin',
@@ -29,26 +26,29 @@ export class CategoryAdminPage {
   @ViewChild(Navbar) navBar: Navbar;
   categories: Array<NewCategory>;
   customCategory: CustomCategory;
-  pinMenu: boolean;
   categoryForm: FormGroup;
   catsSub: Subscription;
   isEditing: boolean;
   prevCustomCategory: CustomCategory;
 
-  constructor(public navParams: NavParams, public formBuilder: FormBuilder, public nav: NavController,
-    public newCategoryProvider: NewCategoryProvider, public userProvider: UserProvider, public toastProvider: ToastProvider,
-    public customCategoryProvider: CustomCategoryProvider, public menu: MenuController, public storeProvider: StoreProvider,
-    public itemProvider: ItemProvider, public events: Events, public logProvider: LogProvider, public commonCodeProvider: CommonCodeProvider,
-    public generalProvider:GeneralProvider) {
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
+  constructor(
+    public navParams: NavParams, public formBuilder: FormBuilder, public nav: NavController,
+    public newCategoryProvider: NewCategoryProvider, public userProvider: UserProvider,
+    public customCategoryProvider: CustomCategoryProvider, public storeProvider: StoreProvider,
+    public itemProvider: ItemProvider, public events: Events, public logProvider: LogProvider, 
+    public commonCodeProvider: CommonCodeProvider, public generalProvider:GeneralProvider,
+    public toastProvider: ToastProvider
+  ) {
     this.initCustomCategory();
     this.catsSub = newCategoryProvider.all().subscribe(categories => {
       this.categories = categories;
     });
     this.initForm();
+    this.events.subscribe('saveCategoryAdmin', () => { this.submit(); });
+  }
+
+  ionViewWillLeave() {
+    this.events.unsubscribe('saveCategoryAdmin');
   }
 
   initCustomCategory() {
@@ -127,7 +127,6 @@ export class CategoryAdminPage {
   }
 
   updateItems(categoryStore: CategoryStore) {
-    let store = this.storeProvider.getCurrent();
     let sub = this.itemProvider.findByCategory(categoryStore.categoryId).subscribe(items => {
       sub.unsubscribe();
       items.forEach(item => {
@@ -219,10 +218,6 @@ export class CategoryAdminPage {
         Swal.close();
       });
     };
-  }
-
-  openMenu() {
-    this.menu.open();
   }
 
   ngOnDestroy() {

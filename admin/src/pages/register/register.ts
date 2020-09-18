@@ -35,19 +35,16 @@ export class RegisterPage {
   selectedUserType: Enums.userType;
   userToEdit: User;
   registerForm: FormGroup;
-  pinMenu: boolean;
   restoType: Enums.typeOfRestaurant;
 
-  constructor(public nav: NavController, public userProvider: UserProvider,
+  constructor(
+    public nav: NavController, public userProvider: UserProvider, public logProvider: LogProvider,
     public loadingProvider: LoadingProvider, public navParams: NavParams, public storeProvider: StoreProvider,
-    public settingsProvider: SettingProvider, public formBuilder: FormBuilder, public events: Events, public logProvider: LogProvider,
-    public generalProvider: GeneralProvider) {
+    public settingsProvider: SettingProvider, public formBuilder: FormBuilder, public events: Events,
+    public generalProvider: GeneralProvider
+  ) {
     this.restoType = this.userProvider.getTypeOfRestaurant();
     this.store = storeProvider.getCurrent()
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
     let emailPattern: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
     let namePattern: RegExp = /^(([a-zA-Z]+)([ ]+)?)+$/;
 

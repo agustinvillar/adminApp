@@ -1,14 +1,10 @@
-import { UserProvider } from './../../providers/user/user';
 import { PaymentsInvoicePage } from './../payments-invoice/payments-invoice';
-import Swal from 'sweetalert2';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Store } from './../../models/store';
-import { CommonCodeProvider } from './../../providers/common-code/common-code';
 import { StoreProvider } from './../../providers/store/store';
 import { Component } from '@angular/core';
-import { NavController, NavParams, MenuController, Events, ModalController } from 'ionic-angular';
-import { ModalmessagesPage } from '../modalmessages/modalmessages';
+import { NavController, NavParams } from 'ionic-angular';
 import { MatTableDataSource } from '@angular/material';
 import moment from 'moment';
 
@@ -17,10 +13,6 @@ import moment from 'moment';
   templateUrl: 'invoices.html',
 })
 export class InvoicesPage {
-
-  allBadges: any;
-  pinMenu: boolean;
-  messageBadge: number = 0;
   store: Store;
   displayedColumns: string[] = ['Date', 'Descr', 'Facturas', 'Debe', 'Haber', 'Balance'];
   dataSource: MatTableDataSource<any>;
@@ -29,22 +21,14 @@ export class InvoicesPage {
   page: number;
   areInfo: boolean;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public menu: MenuController,
-    private events: Events, private storeProvider: StoreProvider, private commonCodeProvider: CommonCodeProvider,
-    private modalCtrl: ModalController, private paymentProvider: PaymentProvider, private loader: LoadingProvider,
-    private userProvider: UserProvider) {
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
+  constructor(
+    public navCtrl: NavController, public navParams: NavParams, private storeProvider: StoreProvider, 
+    private paymentProvider: PaymentProvider, private loader: LoadingProvider
+  ) {
     this.page = 1;
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
     this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
         this.store = store;
-        this.getNewMessages();
         this.loader.present('Cargando...');
         this.paymentProvider.getAccountStates(this.store.id).then(res => {
           this.accountStates = this.formatData(res.AccountStates);
@@ -58,27 +42,6 @@ export class InvoicesPage {
         });
       }
     });
-  }
-
-  openMenu() {
-    this.menu.open();
-  }
-
-  getNewMessages() {
-    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m => {
-      this.messageBadge = m.length;
-    })
-  }
-
-  showMessages() {
-    this.messageBadge = 0;
-    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m => {
-      m.forEach(mess => {
-        this.commonCodeProvider.updateMessageRead(mess);
-      })
-    })
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, { storeId: this.store.id })
-    modalMessages.present();
   }
 
   seeDetail(invoice): void {

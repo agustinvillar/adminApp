@@ -8,12 +8,6 @@ import moment from 'moment';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import Swal from 'sweetalert2';
-/**
- * Generated class for the CategoryPopOverPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
 
 @Component({
   selector: 'page-category-pop-over',
@@ -22,20 +16,15 @@ import Swal from 'sweetalert2';
 export class CategoryPopOverPage {
   category: any;
   store: any;
-  pinMenu: boolean;
 
-  constructor(public navParams: NavParams, public viewCtrl: ViewController,
+  constructor(
+    public navParams: NavParams, public viewCtrl: ViewController, public loadingCtrl: LoadingController,
     public storeProvider: StoreProvider, public events: Events, public userProvider: UserProvider,
-    public itemProvider: ItemProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider,
-    public alertCtrl: AlertController) {
-    this.pinMenu = this.userProvider.getPinUnPin();
+    public logProvider: LogProvider, public generalProvider: GeneralProvider, public alertCtrl: AlertController,
+    public itemProvider: ItemProvider, public categoryProvider: CategoryProvider
+  ) {
     this.category = this.navParams.get('category');
     this.store = this.navParams.get('store');
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
-
   }
 
   deleteCategory() {
