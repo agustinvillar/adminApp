@@ -33,6 +33,7 @@ import { User } from '../../models/user';
 import { ClosedTables } from '../../models/closedTables';
 import { Market } from '../../models/market';
 import { SettingProvider } from '../setting/setting';
+import { debug } from 'console';
 
 /*
   Generated class for the StoreProvider provider.
@@ -341,7 +342,7 @@ export class StoreProvider {
 
   categoryExists(category: CategoryStore) {
     return this.currentStore.categoryStore.find(
-      e => e.categoryId === category.id || e.categoryId === category.categoryId || e.id === category.categoryId || e.id === category.id
+      e => e.categoryId == category.id || e.categoryId == category.categoryId || e.id == category.categoryId || e.id == category.id
     );
   }
 
@@ -356,13 +357,18 @@ export class StoreProvider {
   }
 
   addItem(category: CategoryStore, item: Item) {
-    if (!this.categoryExists(category)) {
+    let aux = this.categoryExists(category);
+    if (!aux) {
       this.addCategoryStore(category);
+    }
+    if(!aux){
+      this.currentStore.categoryStore.push(category);
+      item.storeId = this.storeId;
+      return this.itemProvider.add(item);
     }
     item.storeId = this.storeId;
     return this.itemProvider.add(item);
   }
-
 
   removeTable(table: Table) {
     return new Promise<any>((resolve, reject) => {
