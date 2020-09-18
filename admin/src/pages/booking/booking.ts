@@ -15,6 +15,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { ModalmessagesPage } from '../modalmessages/modalmessages';
+import swal from 'sweetalert2';
 
 
 @Component({
@@ -104,21 +105,33 @@ export class BookingPage {
       });
     }
     else {
-      this.userProvider.getCustomer(booking.userId).take(1).subscribe(user => {
-        if (user.bookingAmount > 1) {
-          if (user.bookingNotAssisted) {
-            user.bookingShowUpPercent = 100 - (user.bookingNotAssisted * 100 / user.bookingAmount);
-          } else {
-            user.bookingShowUpPercent = 100;
+      this.userProvider.getCustomer(booking.userId).subscribe(user => {
+        if(user){
+          if (user.bookingAmount > 1) {
+            if (user.bookingNotAssisted) {
+              user.bookingShowUpPercent = 100 - (user.bookingNotAssisted * 100 / user.bookingAmount);
+            } else {
+              user.bookingShowUpPercent = 100;
+            }
           }
+          let modal = this.modalCtrl.create(ModalBookingPage, { booking: booking, percent: user.bookingShowUpPercent });
+          modal.onDidDismiss(data => {
+            this.filterBookings();
+          });
+          modal.present().then(() => {
+            this.loading.dismiss();
+          });
         }
-        let modal = this.modalCtrl.create(ModalBookingPage, { booking: booking, percent: user.bookingShowUpPercent });
-        modal.onDidDismiss(data => {
-          this.filterBookings();
-        });
-        modal.present().then(() => {
+        else{
           this.loading.dismiss();
-        });
+          swal({
+            title: 'Usuario no encontrado',
+            html: 'El usuario para esta reserva ya no existe en el sistema',
+            type: 'warning',
+            showCancelButton: false,
+            showConfirmButton: true,
+          })
+        }
       });
     }
 
