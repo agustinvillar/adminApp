@@ -33,14 +33,7 @@ import { User } from '../../models/user';
 import { ClosedTables } from '../../models/closedTables';
 import { Market } from '../../models/market';
 import { SettingProvider } from '../setting/setting';
-import { debug } from 'console';
 
-/*
-  Generated class for the StoreProvider provider.
-
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class StoreProvider {
   private storeId: string;
