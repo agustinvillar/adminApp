@@ -1,15 +1,10 @@
-<ion-header>
+<ion-header color="primary">
   <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title>Listado de pagos</ion-title>
+    <header [pageTitle]="'Listado de pagos'" [showMenuButton]="false"></header>
   </ion-navbar>
 </ion-header>
 
-
 <ion-content padding>
-
   <ion-row>
     <ion-col>
       <ion-item>
@@ -37,8 +32,6 @@
     </ion-col>
   </ion-row>
   <ion-row>
-
-
     <ion-col>
       <ion-item>
         <ion-label>Estado</ion-label>

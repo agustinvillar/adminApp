@@ -1,33 +1,10 @@
 <ion-header color="primary">
   <ion-navbar color="primary">
-    <ion-row>
-      <ion-col col-5 *ngIf="!pinMenu">
-        <ion-buttons left>
-          <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
-            <ion-icon name="menu">
-              <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
-            </ion-icon>
-          </button>
-        </ion-buttons>
-      </ion-col>
-      <ion-col col-5>
-        <ion-title text-left>Facturas</ion-title>
-        <ion-buttons class="mailIcon" [style.margin-left]="pinMenu ? '230%' : '130%'">
-          <button ion-button icon-only (click)="showMessages()" tooltip="Ver Mensajes" positionV="bottom" event="hover"
-            mail>
-            <ion-icon name="mail">
-              <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
-            </ion-icon>
-          </button>
-        </ion-buttons>
-      </ion-col>
-    </ion-row>
+    <header [pageTitle]="'Facturas'" [showMenuButton]="false"></header>
   </ion-navbar>
 </ion-header>
 
-
 <ion-content padding>
-
   <div *ngIf="!areInfo">
     <h1 style="text-align: center;color: grey;">
       <ion-icon name="close-circle"></ion-icon> No hay movimientos.

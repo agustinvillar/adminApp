@@ -1,4 +1,3 @@
-import { InvoicesPage } from './../pages/invoices/invoices';
 import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
 import { Component, ElementRef } from '@angular/core';
@@ -54,6 +53,8 @@ import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
 import { IntervalsProvider } from '../providers/intervals/intervals';
 import { PrintProvider } from '../providers/print/print';
 import { Print } from '../models/print';
+import { Subscription } from 'rxjs';
+import swal from 'sweetalert2';
 
 declare var html2canvas: any;
 // end import pages
@@ -189,7 +190,7 @@ export class MyApp {
   public pages = [];
   private orderPageNav: Enums.typeOfRestaurant;
   public ticketToPrint: Print;
-
+  private subscriptionsArray: Array<Subscription> = [];
 
   constructor(
     platform: Platform, statusBar: StatusBar, public events: Events, public afAuth: AngularFireAuth, 
@@ -215,8 +216,7 @@ export class MyApp {
           this.checkInternetConection();
           // if user logged in
           if (authData) {
-            userProvider.initProviders(authData);
-            this.suscribeToPrinting();
+            userProvider.initProviders(authData);                        
             this.events.subscribe("LogOut", res => {
               Swal({
                 type: 'error',
@@ -332,6 +332,8 @@ export class MyApp {
 
   userLoginSubscribeNotificationsAndBadges() {
     this.events.subscribe('GotStore', store => {
+      this.restaurant = store;
+      this.suscribeToPrinting();
       this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway || (store.isMarket && store.market))
       if (this.firstLoad)
         this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav });
@@ -499,7 +501,7 @@ export class MyApp {
       if (this.pages[this.findIndexOfPage(RestoActivityPage)]) this.pages[this.findIndexOfPage(RestoActivityPage)].count = tableActivityBadges;
       if (this.pages[this.findIndexOfPage(BookingPage)]) this.pages[this.findIndexOfPage(BookingPage)].count = bookingsBadges;
       this.allBadges = orderBadges + tableActivityBadges + bookingsBadges;
-      this.commonProvider.setAllBadges(this.allBadges);
+      this.notificationBadgesProvider.setAllBadges(this.allBadges);
     }
   }
 
@@ -585,6 +587,7 @@ export class MyApp {
     });
     loader.present();
     this.userProvider.logout().then(after => {
+      this.unsubscribeAll();
       window.location.reload();
     })
   }
@@ -741,5 +744,11 @@ export class MyApp {
       //send to print
       this.events.publish('printTicket', ticketsToPrint);
     });
+  }
+
+  unsubscribeAll() {
+    this.subscriptionsArray.forEach(sub => { if (sub) sub.unsubscribe(); });
+    this.events.unsubscribe("imageToPrint");
+    this.events.unsubscribe("updateMyBadges");
   }
 }
