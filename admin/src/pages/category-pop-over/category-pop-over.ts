@@ -35,6 +35,7 @@ export class CategoryPopOverPage {
   menooCategoriesTitle = 'Categorías Menoo';
   catsSub: Subscription;
   categoryStore: CategoryStore;
+  isSuper: boolean;
 
   constructor(public navParams: NavParams, public viewCtrl: ViewController,
     public storeProvider: StoreProvider, public events: Events, public userProvider: UserProvider,
@@ -48,6 +49,9 @@ export class CategoryPopOverPage {
       this.pinMenu = value;
     });
     this.setAvailableCategories();
+    userProvider.authenticated.subscribe(user => {
+      this.isSuper = user.isSuperUser;
+    })
   }
 
   deleteCategory() {
