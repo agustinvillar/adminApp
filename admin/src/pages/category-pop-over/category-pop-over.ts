@@ -123,8 +123,9 @@ export class CategoryPopOverPage {
       swal({
         type: 'question',
         title: '¿Seguro quiere mover todos los items de la categoría ' + this.category.name + ' a la categoría ' + this.selectedCat.name + '?',
-        html: '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
-        '<button id="btnGiveOptionsCancell" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' ,
+        html: 
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancell" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
         showCancelButton: false,
         showConfirmButton: false,
       });
