@@ -2,4 +2,11 @@ page-modal-order {
 .userName:first-letter{
     text-transform: capitalize
 }
+.userName{
+    display: inline-block !important;
+}
+.userPhone{
+    margin-left: 22em !important;
+    margin-top: -0.15em !important;
+}
 }
