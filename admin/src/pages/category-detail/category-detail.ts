@@ -329,4 +329,8 @@ export class CategoryDetailPage {
     this.searchByWord();
   }
 
+  getResizedImg(imgUrl, size) {
+    return this.commonCodeProvider.getResizedImg(imgUrl, size);
+  }
+
 }

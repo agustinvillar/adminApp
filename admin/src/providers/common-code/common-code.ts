@@ -5,7 +5,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import firebase from 'firebase';
 import { GeneralProvider } from '../API/general/general';
 import { Events } from 'ionic-angular';
-import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR } from './../../providers/constants';
+import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, RESIZED_IMG_FOLDER } from './../../providers/constants';
 import { Order } from '../../models/order';
 import * as Enums from '../../app/enums';
 
@@ -472,6 +472,19 @@ export class CommonCodeProvider {
         resolve()
       }, duration * 1000)
     })
+  }
+
+  getResizedImg(imgUrl, size, mainFolder = 'images') {
+    const fileSize = size + 'x' + size;
+    const directory = imgUrl.substring(0, imgUrl.lastIndexOf('/'));
+    const ext = '.'+imgUrl.split('.').pop();    
+    let filename = imgUrl.split("/").pop().replace(ext, '');
+
+    if (mainFolder) {
+      filename = filename.replace(mainFolder+'%2F', mainFolder+'%2F'+ RESIZED_IMG_FOLDER +'%2F');
+    }
+
+    return directory + '/' + filename + '_' + fileSize + ext;
   }
 
 }
