@@ -377,7 +377,7 @@ export class MyApp {
   setIsAlive(){
     setInterval(() => {
       this.storeProvider.setIsAlive();
-    }, 1000 * 60 * 10);
+    }, 1000 * 60 * 2);
   }
 
   checkPendingcashConfirmation() {
