@@ -12,6 +12,7 @@ import { CategoryStore } from '../../models/categoryStore';
 import { CustomCategoryPopOverPage } from '../customCategoryPopOver/customCategoryPopOver';
 import { PopoverController } from 'ionic-angular';
 import { Store } from '../../models/store';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 @Component({
   selector: 'page-categories-admin',
@@ -25,7 +26,8 @@ export class CategoriesAdminPage {
   constructor(
     public userProvider:UserProvider, public storeProvider: StoreProvider, public popoverCtrl: PopoverController,
     public customCategoryProvider: CustomCategoryProvider, public toastProvider: ToastProvider,
-    public nav: NavController, public actionSheetCtrl: ActionSheetController, public events: Events    
+    public nav: NavController, public actionSheetCtrl: ActionSheetController, public events: Events,
+    public commonCodeProvider: CommonCodeProvider    
   ) {
     this.store = storeProvider.getCurrent();
   }
@@ -113,9 +115,10 @@ export class CategoriesAdminPage {
     });
   }
 
-  ngOnDestroy() {
-    if(this.catsSub) this.catsSub.unsubscribe();
+  getResizedImg(imgUrl, size) {
+    return this.commonCodeProvider.getResizedImg(imgUrl, size);
   }
+
   ionViewWillLeave(){
     if(this.catsSub) this.catsSub.unsubscribe();
   }

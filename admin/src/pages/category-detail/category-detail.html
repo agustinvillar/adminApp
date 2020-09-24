@@ -13,7 +13,10 @@
   <ion-grid>
     <ion-row>
       <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block"
-        [ngStyle]="{'background-image': 'url(' + categoryStore.photo + ')'}">
+        [ngStyle]="{'background-image': 
+        'url(' + getResizedImg(categoryStore.photo, 200) + '),' +
+        'url(' + categoryStore.photo + ')'}"
+      >
         <div class="bg">
           <div class="align-bottom">
             <h6 ion-text color="white">{{ categoryStore.name }}</h6>
@@ -41,7 +44,13 @@
   <ion-grid>
     <ion-row>
       <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let item of itemsFiltered"
-        [ngStyle]="{'background-image': 'url(' + (item.thumbnail && item.thumbnail !='assets/img/default-thumbnail.jpg' ? getResizedImg(item.thumbnail, 800) : categoryStore.photo )+ '), url(' + item.thumbnail + ')'}"
+        [ngStyle]="{
+          'background-image': 'url(' + 
+          (item.thumbnail && item.thumbnail !='assets/img/default-thumbnail.jpg' ? 
+          getResizedImg(item.thumbnail, 200) : 
+          categoryStore.photo ) + 
+          '), url(' + item.thumbnail + ')'
+        }"
         (click)="viewItem(item)" (press)="showOptions(item)">
         <div class="bg">
           <div class="align-bottom">
