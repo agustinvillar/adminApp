@@ -1,3 +1,5 @@
+import { CommonCodeProvider } from './../../providers/common-code/common-code';
+import { PaymentProvider } from './../../providers/payment/payment';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Component } from '@angular/core';
 import { Events, ModalController } from 'ionic-angular';
@@ -24,7 +26,7 @@ export class SearchPage {
   hour: boolean;
   dateFrom: Date;
   dateTo: Date;
-  tablesCollectionFamily: Array<TableOpeningFamily>;
+  tablesCollectionFamily: Array<any>;
   until: boolean;
   waiting: boolean;
   hasResults: boolean;
@@ -38,8 +40,8 @@ export class SearchPage {
 
   constructor(
     public tableMovementsProvider: TableMovementsProvider, public events: Events, public modalCtrl: ModalController,
-    public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider, 
-    public storeProvider: StoreProvider
+    public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
+    public storeProvider: StoreProvider, private paymentsProvider: PaymentProvider, private commonCode: CommonCodeProvider
   ) {
     this.store = this.storeProvider.getCurrent();
     this.init();
@@ -111,19 +113,33 @@ export class SearchPage {
         }
       }
 
-      this.tableMovementsProvider.getTableMovementsByDates(
-        moment(this.dateFrom).unix(),
-        moment(this.dateTo).unix()
-      ).then(tables => {
-        this.tablesCollectionFamily = tables;
-        this.waiting = false;
-        if (this.tablesCollectionFamily.length == 0) {
-          this.hasResults = false;
-        }
-        else {
-          this.hasResults = true;
-        }
+      this.paymentsProvider.getAll().then(payments => {
+        this.tableMovementsProvider.getTableMovementsByDates(moment(this.dateFrom).unix(), moment(this.dateTo).unix()
+        ).then(tables => {
+          const movements = [];
+          for (const to of tables) {
+            const payment = payments.filter(p => {
+              return to.tableOpenings.some(t => t.id == p.tableOpening.id);
+            });
+            if (payment.length == 1) {
+              const movement = this.commonCode.cloneObject(to);
+              movement.totalToPayWithPropina = payment[0].totalToPay;
+              movement.discounts = payment[0].discounts;
+              movements.push(movement);
+            }
+          }
+          this.tablesCollectionFamily = movements;
+          this.waiting = false;
+          if (this.tablesCollectionFamily.length == 0) {
+            this.hasResults = false;
+          }
+          else {
+            this.hasResults = true;
+          }
+        });
+
       });
+
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
