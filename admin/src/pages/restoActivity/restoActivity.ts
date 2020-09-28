@@ -556,7 +556,7 @@ export class RestoActivityPage {
     if (this.selectedMovement && this.selectedTable && this.selectedTable.hasMovement) {
       let modal = this.modalCtrl.create(
         ModalRestoActivityPage, 
-        { tableOpeningFamily: this.selectedMovement }, 
+        { tableOpeningFamily: this.selectedMovement, fromActivity : true }, 
         { cssClass: 'modal-align-left' }
       );
       modal.onDidDismiss(data => {
