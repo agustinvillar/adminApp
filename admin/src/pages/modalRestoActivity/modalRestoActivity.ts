@@ -31,7 +31,7 @@ import { Bookings } from '../../models/bookings';
 export class ModalRestoActivityPage extends ModalPage {
   table: Table;
   tableOpeningFamily: any;
-  discounts : any[];
+  discounts: any[];
   timeInTable = "01:25";
   tablesCollectionFamily: Array<TableOpeningFamily>;
   selectedTable: number;
@@ -44,6 +44,7 @@ export class ModalRestoActivityPage extends ModalPage {
   totalToPay: number;
   surcharge: number;
   booking: Bookings;
+  subtotal: number;
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider,
@@ -57,7 +58,7 @@ export class ModalRestoActivityPage extends ModalPage {
     this.surcharge = this.settingsProvider.getSurcharge();
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.discounts = this.tableOpeningFamily.discounts;
-    
+    this.subtotal = this.tableOpeningFamily.totalToPay;
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
     this.pending = navParams.get('pending');
@@ -126,7 +127,7 @@ export class ModalRestoActivityPage extends ModalPage {
       this.commonCodeProvider.concatArray(newToOrder, paidBy);
       newToOrder.push(payingForAll);
       this.commonCodeProvider.concatArray(newToOrder, others);
-    }else{
+    } else {
       this.commonCodeProvider.concatArray(newToOrder, others);
     }
     this.tableOpeningFamily.tableOpenings = newToOrder;

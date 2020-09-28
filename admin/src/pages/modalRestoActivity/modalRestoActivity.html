@@ -60,6 +60,10 @@
             <span *ngIf="!tableOpening.payingForAll" class="pull-right">${{ tableOpening.culteryPrice}} </span>
           </ion-item>
         </div>
+        <ion-item>
+          <h5 class="pull-left"><strong>SUBTOTAL</strong></h5>
+          <span class="pull-right"><strong>${{subtotal}}</strong></span>
+        </ion-item>
         <div *ngIf="!tableOpening.paidByOther && tableOpening.surcharge > 0">
           <ion-item>
             <h5 class="pull-left">Adicional por servicio</h5>
