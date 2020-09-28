@@ -115,8 +115,11 @@ export class CategoriesAdminPage {
     });
   }
 
-  getResizedImg(imgUrl, size) {
-    return this.commonCodeProvider.getResizedImg(imgUrl, size);
+  async loadResizedImgs() {
+    for (let i = 0; i < this.customCategories.length; i++) {
+      let customCategory = this.customCategories[i];
+      customCategory.resizedPhoto = await this.commonCodeProvider.getResizedImg(customCategory.photo, 200);        
+    }
   }
 
   ionViewWillLeave(){
@@ -124,8 +127,9 @@ export class CategoriesAdminPage {
   }
 
   ionViewWillEnter(){
-    this.catsSub = this.customCategoryProvider.all().subscribe(cats => {
+    this.catsSub = this.customCategoryProvider.all().subscribe(async cats => {
       this.customCategories = cats;
+      await this.loadResizedImgs();
     });
   }
 

@@ -11,7 +11,7 @@
         (press)="showOptions(customCategory)"
         (click)="viewCat(customCategory)"
         [ngStyle]="{'background-image': 
-        'url(' + getResizedImg(customCategory.photo, 200) + '),' +
+        'url(' + customCategory.resizedPhoto + '),' +
         'url(' + customCategory.photo + ')'}"
       >
         <div class="bg">

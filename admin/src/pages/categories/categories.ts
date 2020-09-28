@@ -125,10 +125,6 @@ export class CategoriesPage {
     })
   }
 
-  getResizedImg(imgUrl, size) {
-    return this.commonCodeProvider.getResizedImg(imgUrl, size);
-  }
-
   ionViewWillEnter() {
     this.subscription = this.storeProvider.storeSubject.subscribe(res => {
       this.categoryStore = res.categoryStore;

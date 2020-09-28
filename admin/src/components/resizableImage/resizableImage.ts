@@ -8,14 +8,14 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 export class ResizableImageComponent {
   @Input('src') imgUrl: string;
   @Input('size') size: number;
-  @Input('folder') mainFolder: string = 'images';
   @Input('class') class: string = '';
   @Input('alt') alt: string = '';
+  imageSrc: string = '';
 
   constructor(public commonCodeProvider: CommonCodeProvider) {}
 
-  getResizedImg() {
-    return this.commonCodeProvider.getResizedImg(this.imgUrl, this.size, this.mainFolder);
+  async ngOnInit() {
+    this.imageSrc = await this.commonCodeProvider.getResizedImg(this.imgUrl, this.size);
   }
 
   handleImgError(ev) {

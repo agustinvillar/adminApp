@@ -68,9 +68,9 @@ export class CategoryDetailPage {
       }
       let catId;
       this.categoryStore.id ? catId = this.categoryStore.id : catId = this.categoryStore.categoryId;
-      itemProvider.findByCategory(catId).subscribe(items => {
+      itemProvider.findByCategory(catId).subscribe(async items => {
         this.items = items;
-        this.itemsFiltered = this.items;
+        await this.loadResizedImgs();
         this.items.sort((a, b) => {
           if (a.name > b.name) {
             return 1;
@@ -81,6 +81,7 @@ export class CategoryDetailPage {
           return 0;
         });
         this.searchByWord();
+        this.itemsFiltered = this.items;
       });
       if (this.categoryStore.promotions && !this.categoryStore.promotions.name) {
         this.categoryStore.promotions = {
@@ -329,8 +330,12 @@ export class CategoryDetailPage {
     this.searchByWord();
   }
 
-  getResizedImg(imgUrl, size) {
-    return this.commonCodeProvider.getResizedImg(imgUrl, size);
+  async loadResizedImgs() {
+    for (let i = 0; i < this.items.length; i++) {
+      let item = this.items[i];
+      if (item.thumbnail && item.thumbnail !='assets/img/default-thumbnail.jpg') {
+        item.resizedThumbnail = await this.commonCodeProvider.getResizedImg(item.thumbnail, 200);        
+      }
+    }
   }
-
 }
