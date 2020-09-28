@@ -6,7 +6,7 @@
 
 <ion-content padding>
   <ion-row>
-    <ion-col>
+    <ion-col col-8>
       <ion-card>
 
         <ion-card-header>
@@ -14,9 +14,7 @@
         </ion-card-header>
 
         <ion-card-content>
-
           <ion-row>
-
             <ion-col *ngIf="until == false || until == undefined">
               <mat-form-field (click)="picker.open()" style="width: 100%;">
                 <input matInput [matDatepicker]="picker" placeholder="Fecha" [(ngModel)]="dateFrom" [min]='minDateFrom'
@@ -43,7 +41,6 @@
                 <mat-datepicker touchUi #picker2 disabled="false"></mat-datepicker>
               </mat-form-field>
             </ion-col>
-
           </ion-row>
 
           <ion-row *ngIf="hour">
