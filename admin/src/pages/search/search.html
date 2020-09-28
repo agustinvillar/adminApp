@@ -14,46 +14,61 @@
         </ion-card-header>
 
         <ion-card-content>
-          <mat-form-field *ngIf="until == false || until == undefined" class="example-full-width"
-            (click)="picker.open()">
-            <input matInput [matDatepicker]="picker" placeholder="Fecha" [(ngModel)]="dateFrom" [min]='minDateFrom'
-              [max]='maxDateFrom' (dateChange)='dateFromChange($event.value);' disabled>
-            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-            <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
-          </mat-form-field>
 
-          <mat-form-field *ngIf="until" class="example-full-width" (click)="picker.open()">
-            <input matInput [matDatepicker]="picker" placeholder="Fecha desde" [(ngModel)]="dateFrom"
-              [min]='minDateFrom' [max]='maxDateFrom' (dateChange)='dateFromChange($event.value);' disabled>
-            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-            <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
-          </mat-form-field>
+          <ion-row>
 
-          <mat-form-field class="example-full-width" *ngIf='until' (click)="picker2.open()">
-            <input matInput [matDatepicker]="picker2" placeholder="Fecha hasta" [(ngModel)]="dateTo" [min]='minDateTo'
-              [max]='maxDateTo' (dateChange)='dateToChange($event.value)' disabled>
-            <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
-            <mat-datepicker touchUi #picker2 disabled="false"></mat-datepicker>
-          </mat-form-field>
+            <ion-col *ngIf="until == false || until == undefined">
+              <mat-form-field (click)="picker.open()" style="width: 100%;">
+                <input matInput [matDatepicker]="picker" placeholder="Fecha" [(ngModel)]="dateFrom" [min]='minDateFrom'
+                  [max]='maxDateFrom' (dateChange)='dateFromChange($event.value);' disabled>
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
+              </mat-form-field>
+            </ion-col>
 
-          <ion-icon name="ios-clock-outline" *ngIf="hour" style="margin-left: 50px"></ion-icon>
-          <mat-form-field *ngIf="hour">
-            <mat-label>Hora desde</mat-label>
-            <mat-select [(ngModel)]="fromHour" (selectionChange)='hourFromChange($event.value)'>
-              <mat-option *ngFor="let h of fromHours" [value]="h.value">
-                {{h.text}}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
+            <ion-col *ngIf="until">
+              <mat-form-field (click)="picker.open()" style="width: 100%;">
+                <input matInput [matDatepicker]="picker" placeholder="Fecha desde" [(ngModel)]="dateFrom"
+                  [min]='minDateFrom' [max]='maxDateFrom' (dateChange)='dateFromChange($event.value);' disabled>
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
+              </mat-form-field>
+            </ion-col>
 
-          <mat-form-field *ngIf="hour">
-            <mat-label>Hora hasta</mat-label>
-            <mat-select [(ngModel)]="toHour" (selectionChange)='hourToChange($event.value)'>
-              <mat-option *ngFor="let h of toHours" [value]="h.value">
-                {{h.text}}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
+            <ion-col *ngIf='until'>
+              <mat-form-field (click)="picker2.open()" style="width: 100%;">
+                <input matInput [matDatepicker]="picker2" placeholder="Fecha hasta" [(ngModel)]="dateTo"
+                  [min]='minDateTo' [max]='maxDateTo' (dateChange)='dateToChange($event.value)' disabled>
+                <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
+                <mat-datepicker touchUi #picker2 disabled="false"></mat-datepicker>
+              </mat-form-field>
+            </ion-col>
+
+          </ion-row>
+
+          <ion-row *ngIf="hour">
+            <ion-col>
+              <mat-form-field style="width: 100%;">
+                <mat-label>Hora desde</mat-label>
+                <mat-select [(ngModel)]="fromHour" (selectionChange)='hourFromChange($event.value)'>
+                  <mat-option *ngFor="let h of fromHours" [value]="h.value">
+                    {{h.text}}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </ion-col>
+
+            <ion-col>
+              <mat-form-field style="width: 100%;">
+                <mat-label>Hora hasta</mat-label>
+                <mat-select [(ngModel)]="toHour" (selectionChange)='hourToChange($event.value)'>
+                  <mat-option *ngFor="let h of toHours" [value]="h.value">
+                    {{h.text}}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </ion-col>
+          </ion-row>
 
         </ion-card-content>
 
