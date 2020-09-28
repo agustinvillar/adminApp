@@ -30,7 +30,8 @@ import { Bookings } from '../../models/bookings';
 })
 export class ModalRestoActivityPage extends ModalPage {
   table: Table;
-  tableOpeningFamily: TableOpeningFamily;
+  tableOpeningFamily: any;
+  discounts: any[];
   timeInTable = "01:25";
   tablesCollectionFamily: Array<TableOpeningFamily>;
   selectedTable: number;
@@ -43,6 +44,9 @@ export class ModalRestoActivityPage extends ModalPage {
   totalToPay: number;
   surcharge: number;
   booking: Bookings;
+  subTotal: number;
+  propina: number;
+  fromActivity: boolean;
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider,
@@ -53,11 +57,22 @@ export class ModalRestoActivityPage extends ModalPage {
     public bookingProvider: BookingProvider) {
     super(viewCtrl, events)
     this.loadingProvider.present("cargando...");
-    this.surcharge = this.settingsProvider.getSurcharge();
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
+    this.propina = 0;
+
+    if (this.tableOpeningFamily) {
+      this.surcharge = this.tableOpeningFamily.surcharge ? this.tableOpeningFamily.surcharge : 0;
+      for (const tableOpening of this.tableOpeningFamily.tableOpenings) {
+        this.propina += Number(tableOpening.propina);
+      }
+    }
+
+    this.subTotal = this.tableOpeningFamily ? this.tableOpeningFamily.totalToPay : 0;
+    this.discounts = this.tableOpeningFamily ? this.tableOpeningFamily.discounts : 0;
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
     this.pending = navParams.get('pending');
+    this.fromActivity = navParams.get('fromActivity');
 
     if (this.fromPending) {
       this.tableOpeningFamily = this.pending.family;
@@ -124,7 +139,7 @@ export class ModalRestoActivityPage extends ModalPage {
       this.commonCodeProvider.concatArray(newToOrder, paidBy);
       newToOrder.push(payingForAll);
       this.commonCodeProvider.concatArray(newToOrder, others);
-    }else{
+    } else {
       this.commonCodeProvider.concatArray(newToOrder, others);
     }
     this.tableOpeningFamily.tableOpenings = newToOrder;
