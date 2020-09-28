@@ -13,15 +13,16 @@ import { UserProvider } from '../../providers/user/user';
   templateUrl: 'pendingTables.html',
 })
 export class PendingTablesPage {
-  public store: Store;
-  public pendingTables;
+
+  store: Store;
+  pendingTables: TableOpeningFamily[];
   loading: Loading;
 
   constructor(
     public navCtrl: NavController, public storeProvider: StoreProvider, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController, public events: Events, public loadingCtrl: LoadingController,
     public userProvider: UserProvider
-  ) {    
+  ) {
     this.store = this.storeProvider.getCurrent();
     this.loading = this.loadingCtrl.create({
       content: 'Cargando mesas ...',

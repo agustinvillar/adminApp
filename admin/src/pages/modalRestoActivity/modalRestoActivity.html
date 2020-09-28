@@ -60,7 +60,7 @@
             <span *ngIf="!tableOpening.payingForAll" class="pull-right">${{ tableOpening.culteryPrice}} </span>
           </ion-item>
         </div>
-        <ion-item *ngIf="this.fromActivity">
+        <ion-item *ngIf="this.fromActivity || this.fromPending">
           <h5 class="pull-left"><strong>SUBTOTAL</strong></h5>
           <span class="pull-right"><strong>${{tableOpening.totalToPay}}</strong></span>
         </ion-item>
@@ -72,7 +72,7 @@
       <span class="pull-right"><strong>${{subTotal}}</strong></span>
     </ion-item>
 
-    <div *ngIf="surcharge && surcharge > 0 && !fromActivity">
+    <div *ngIf="(surcharge && surcharge > 0 && !fromActivity) && (!fromPending)">
       <ion-item>
         <h5 class="pull-left">Adicional por servicio</h5>
         <span class="pull-right">${{ surcharge }}</span>

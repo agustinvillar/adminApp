@@ -46,7 +46,7 @@ export class ModalRestoActivityPage extends ModalPage {
   booking: Bookings;
   subTotal: number;
   propina: number;
-  fromActivity : boolean;
+  fromActivity: boolean;
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider,
@@ -60,11 +60,13 @@ export class ModalRestoActivityPage extends ModalPage {
     this.surcharge = this.settingsProvider.getSurcharge();
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.propina = 0;
-    for (const tableOpening of this.tableOpeningFamily.tableOpenings) {
-      this.propina += Number(tableOpening.propina);
-    }
-    this.subTotal = this.tableOpeningFamily.totalToPay;
-    this.discounts = this.tableOpeningFamily.discounts;
+
+    if (this.tableOpeningFamily)
+      for (const tableOpening of this.tableOpeningFamily.tableOpenings)
+        this.propina += Number(tableOpening.propina);
+
+    this.subTotal = this.tableOpeningFamily ? this.tableOpeningFamily.totalToPay : 0;
+    this.discounts = this.tableOpeningFamily ? this.tableOpeningFamily.discounts : 0;
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
     this.pending = navParams.get('pending');
