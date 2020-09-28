@@ -57,13 +57,15 @@ export class ModalRestoActivityPage extends ModalPage {
     public bookingProvider: BookingProvider) {
     super(viewCtrl, events)
     this.loadingProvider.present("cargando...");
-    this.surcharge = this.settingsProvider.getSurcharge();
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.propina = 0;
 
-    if (this.tableOpeningFamily)
-      for (const tableOpening of this.tableOpeningFamily.tableOpenings)
+    if (this.tableOpeningFamily) {
+      this.surcharge = this.tableOpeningFamily.surcharge ? this.tableOpeningFamily.surcharge : 0;
+      for (const tableOpening of this.tableOpeningFamily.tableOpenings) {
         this.propina += Number(tableOpening.propina);
+      }
+    }
 
     this.subTotal = this.tableOpeningFamily ? this.tableOpeningFamily.totalToPay : 0;
     this.discounts = this.tableOpeningFamily ? this.tableOpeningFamily.discounts : 0;

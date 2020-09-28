@@ -125,6 +125,7 @@ export class SearchPage {
               const movement = this.commonCode.cloneObject(to);
               movement.totalToPayWithPropina = payment[0].totalToPay;
               movement.discounts = payment[0].discounts;
+              movement.surcharge = payment[0].surcharge;
               movements.push(movement);
             }
           }
