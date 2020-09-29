@@ -123,7 +123,7 @@ export class CategoryPopOverPage {
   }
 
   moveItems(event) {
-    if(event && event.component && event.component.value && this.selectedCat){
+    if(event && event.component && event.component.value && this.selectedCat && this.category.id != this.selectedCat.id){
       swal({
         type: 'question',
         title: '¿Seguro quiere mover todos los items de la categoría ' + this.category.name + ' a la categoría ' + this.selectedCat.name + '?',
@@ -141,14 +141,14 @@ export class CategoryPopOverPage {
             let categoryStoreToRemove = new CategoryStore();
             categoryStoreToRemove.id = this.category.id;
             this.storeProvider.removeCategory(categoryStoreToRemove).then(()=>{
-              items.forEach(item => {
-                this.setCategoryValues();
-                this.updateItemCategory(item);
-                this.itemProvider.updateWithoutTime(item.id, item).then(()=>{
-                  this.storeProvider.updateCategoryStore(this.categoryStore).then(()=>{
+              this.setCategoryValues();
+              this.storeProvider.updateCategoryStore(this.categoryStore).then(()=>{
+                items.forEach(item => {
+                  this.updateItemCategory(item);
+                  this.itemProvider.updateWithoutTime(item.id, item).then(()=>{
                     swal.close();
                     this.viewCtrl.dismiss();
-                  })
+                  });
                 });
               });
             });
@@ -203,6 +203,12 @@ export class CategoryPopOverPage {
     let catAux: any = this.selectedCat;
     this.categoryStore = catAux;
     this.categoryStore.categoryId = catAux.id;
+    this.categoryStore.id = catAux.id;
+    let items = this.itemProvider.getAllItems().filter(it => {
+      return it.categoryId == catAux.id;
+    })
+    this.categoryStore.itemCount = items.length;
+    if(this.category.itemCount) this.categoryStore.itemCount += Number(this.category.itemCount);
     if (catAux.group && catAux.group === this.myCategoriesTitle) { this.categoryStore.customCategory = true; }
   }
 }
