@@ -21,7 +21,8 @@
 
 <ion-content padding >
   <div class="userName">
-      <h5>{{ order.userName }}:</h5>
+      <h5 class="pull-left">{{ order.userName }}:</h5>
+      <h5 *ngIf="order.userPhone" class="userPhone">Contacto: {{ order.userPhone }}</h5>
   </div>
   
   <!-- order items -->
