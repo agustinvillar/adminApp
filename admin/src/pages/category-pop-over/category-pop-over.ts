@@ -124,43 +124,58 @@ export class CategoryPopOverPage {
   }
 
   moveItems(event) {
-    if(event && event.component && event.component.value && this.selectedCat && this.category.id != this.selectedCat.id){
-      swal({
-        type: 'question',
-        title: '¿Seguro quiere mover todos los items de la categoría ' + this.category.name + ' a la categoría ' + this.selectedCat.name + '?',
-        html: 
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancell" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
-      let btn = document.getElementById("btnGiveOptionsAccept");
-      btn.addEventListener("click", () => {
-        let sub = this.itemProvider.findByCategory(this.category.id).subscribe(items => {
-          sub.unsubscribe();
-          if(items && items.length > 0){
-            let categoryStoreToRemove = new CategoryStore();
-            categoryStoreToRemove.id = this.category.id;
-            this.storeProvider.removeCategory(categoryStoreToRemove).then(()=>{
-              this.setCategoryValues();
-              this.storeProvider.updateCategoryStore(this.categoryStore).then(()=>{
-                items.forEach(item => {
-                  this.updateItemCategory(item);
-                  this.itemProvider.updateWithoutTime(item.id, item).then(()=>{
-                    swal.close();
-                    this.viewCtrl.dismiss();
+    if(event && event.component && event.component.value && this.selectedCat){
+      if(this.category.id != this.selectedCat.id) {
+        swal({
+          type: 'question',
+          title: '¿Seguro quiere mover todos los items de la categoría ' + this.category.name + ' a la categoría ' + this.selectedCat.name + '?',
+          html: 
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancell" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn = document.getElementById("btnGiveOptionsAccept");
+        btn.addEventListener("click", () => {
+          let sub = this.itemProvider.findByCategory(this.category.id).subscribe(items => {
+            sub.unsubscribe();
+            if(items && items.length > 0){
+              let categoryStoreToRemove = new CategoryStore();
+              categoryStoreToRemove.id = this.category.id;
+              this.storeProvider.removeCategory(categoryStoreToRemove).then(()=>{
+                this.setCategoryValues();
+                this.storeProvider.updateCategoryStore(this.categoryStore).then(()=>{
+                  items.forEach(item => {
+                    this.updateItemCategory(item);
+                    this.itemProvider.updateWithoutTime(item.id, item).then(()=>{
+                      swal.close();
+                      this.viewCtrl.dismiss();
+                    });
                   });
                 });
               });
-            });
-          }
+            }
+          });
         });
-      });
-      let btn1 = document.getElementById("btnGiveOptionsCancell");
-      btn1.addEventListener("click", () => {
-        swal.close();
-        this.viewCtrl.dismiss();
-      });
+        let btn1 = document.getElementById("btnGiveOptionsCancell");
+        btn1.addEventListener("click", () => {
+          swal.close();
+          this.viewCtrl.dismiss();
+        });
+      } else {
+        Swal({
+          type: 'error',
+          title: 'Error',
+          html: 'La categoría de origen no puede ser igual que la de destino.' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn3 = document.getElementById("btnGiveOptionsAccept");
+        btn3.addEventListener("click", (e: Event) => {
+          Swal.close();
+        });
+      }
     }
   }
 
