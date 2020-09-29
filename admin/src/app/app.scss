@@ -219,6 +219,20 @@ ion-badge {
 }
 
 // navbar style
+ion-navbar {
+  .badge {
+    position: absolute;
+    top: 1.6rem;
+    left: 2rem;
+
+    padding: 0.3rem 0.4rem;
+    border-radius: 4px;
+    font-size: 1.1rem;
+    font-family: 'Open sans', sans-serif;
+    background-color: color($colors, secondary);
+  }
+}
+
 ion-navbar.no-border {
 
   .toolbar-background {
@@ -523,9 +537,9 @@ ion-modal ion-backdrop {
   }
   h1 {
     text-align: center;
-    font-size: 50px;
+    font-size: 70px;
   }
   h3 {
-    font-size: 35px;
+    font-size: 55px;
   }
 }

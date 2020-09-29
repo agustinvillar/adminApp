@@ -451,6 +451,10 @@ export class StoreProvider {
     });
   }
 
+  setIsAlive(){
+    return this.afs.collection('aliveStatus').doc(this.storeId).set({lastLog:this.generalProvider.getCalculatedTime().toISOString()})
+  }
+
   updateTable(table: Table) {
     return this.generalProvider.getServerIncremental().then(time => {
       this.currentStore.updatedAt = time;

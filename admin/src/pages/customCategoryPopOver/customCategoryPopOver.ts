@@ -8,7 +8,6 @@ import Swal from 'sweetalert2'
 import { ToastProvider } from '../../providers/toast/toast';
 import { CategoryStore } from '../../models/categoryStore';
 
-
 @Component({
   selector: 'page-customCategoryPopOver',
   templateUrl: 'customCategoryPopOver.html',
@@ -16,17 +15,13 @@ import { CategoryStore } from '../../models/categoryStore';
 export class CustomCategoryPopOverPage {
   categories: Array<CustomCategory>;
   category: any;
-  pinMenu: boolean;
 
-  constructor(public navParams: NavParams, public viewCtrl: ViewController,
-    public storeProvider: StoreProvider, public events: Events, public userProvider:UserProvider,
-    public customCategoryProvider: CustomCategoryProvider, public toastProvider: ToastProvider) {
-      this.pinMenu = this.userProvider.getPinUnPin();
+  constructor(
+    public navParams: NavParams, public viewCtrl: ViewController, public storeProvider: StoreProvider, 
+    public events: Events, public userProvider:UserProvider, public toastProvider: ToastProvider,
+    public customCategoryProvider: CustomCategoryProvider
+  ) {
     this.category = this.navParams.get('category');
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
-
   }
 
   confirmDelete() {

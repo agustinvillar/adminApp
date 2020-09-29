@@ -60,12 +60,12 @@ import { ExtraProvider } from '../providers/extra/extra';
 import { SoundsProvider } from '../providers/sounds/sounds';
 import { GeneralProvider } from '../providers/API/general/general';
 import { CustomerNotificationProvider } from '../providers/customerNotification/customerNotification';
+import { MessagesProvider } from '../providers/messages/messages';
 
 import { NgxPaginationModule } from 'ngx-pagination';
 import { TooltipsModule } from 'ionic-tooltips';
 
 // import pages ModalBookingPage
-import { ItemsPage } from '../pages/items/items';
 import { ItemDetailPage } from '../pages/item-detail/item-detail';
 import { CategoriesPage } from '../pages/categories/categories';
 import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
@@ -123,6 +123,7 @@ import { PromotionPopOverPage } from '../pages/promotion-pop-over/promotionPopOv
 import { ModalViewQRPage } from '../pages/modalViewQR/modalViewQR';
 import { ModalmessagesPage } from '../pages/modalmessages/modalmessages';
 import { PaymentsInvoicePage } from '../pages/payments-invoice/payments-invoice';
+import { HeaderComponent } from '../components/header/header';
 
 
 /*export const firebaseConfig = {
@@ -151,7 +152,6 @@ export const firebaseConfig = {
   declarations: [
     MyApp,
     KeysPipe,
-    ItemsPage,
     ItemDetailPage,
     CategoriesPage,
     CategoriesAdminPage,
@@ -200,7 +200,8 @@ export const firebaseConfig = {
     ConnectionLostPage,
     InvoicesPage,
     PaymentsInvoicePage,
-    ModalViewQRPage
+    ModalViewQRPage,
+    HeaderComponent
     /* import pages */
   ],
   imports: [
@@ -244,7 +245,6 @@ export const firebaseConfig = {
   bootstrap: [IonicApp],
   entryComponents: [
     MyApp,
-    ItemsPage,
     ItemDetailPage,
     MultiFileUploadComponent,
     CategoriesPage,
@@ -293,7 +293,8 @@ export const firebaseConfig = {
     ConnectionLostPage,
     InvoicesPage,
     PaymentsInvoicePage,
-    ModalViewQRPage
+    ModalViewQRPage,
+    HeaderComponent
     /* import pages */
   ],
   providers: [
@@ -332,7 +333,8 @@ export const firebaseConfig = {
     BatchesProvider,
     PushNotificationProvider,
     IntervalsProvider,
-    PrintProvider
+    PrintProvider,
+    MessagesProvider
     /* import services */
   ]
 })

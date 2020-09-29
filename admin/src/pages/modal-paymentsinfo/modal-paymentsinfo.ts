@@ -6,6 +6,7 @@ import moment from 'moment';
 import { DayConfig, CalendarModalOptions, CalendarModal } from 'ion2-calendar';
 import { ModalPage } from '../abstracts/modal';
 import Swal from 'sweetalert2';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 declare const require: any;
 const jsPDF = require('jspdf');
@@ -31,8 +32,9 @@ export class ModalPaymentsinfoPage extends ModalPage {
   all = "Todo";
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public generalProvider: GeneralProvider,
-    public modalCtrl: ModalController, public viewCtrl: ViewController, public events: Events) {
+    public modalCtrl: ModalController, public viewCtrl: ViewController, public events: Events, public loadingProvider: LoadingProvider) {
     super(viewCtrl, events)
+    loadingProvider.present("Cargando pagos...");
     this.getPayments(this.paymentQty);
   }
 
@@ -41,6 +43,7 @@ export class ModalPaymentsinfoPage extends ModalPage {
       let paymentList = ListOfPayments as Array<PaymentDto>
       this.payments = paymentList;
       this.fereshListOfPayments();
+      this.loadingProvider.dismiss()
     }).catch(ex => {
     })
   }

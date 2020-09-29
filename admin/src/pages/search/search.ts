@@ -1,7 +1,6 @@
-import { PaymentProvider } from './../../providers/payment/payment';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Component } from '@angular/core';
-import { Events, ModalController, MenuController } from 'ionic-angular';
+import { Events, ModalController } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { ModalOrderPage } from '../modal-order/modal-order';
@@ -13,8 +12,6 @@ import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import moment from 'moment';
 import { ErrorLog } from '../../models/errorlog';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { ModalmessagesPage } from '../modalmessages/modalmessages';
 
 @Component({
   selector: 'page-search',
@@ -33,31 +30,18 @@ export class SearchPage {
   hasResults: boolean;
   minDateFrom: Date;
   maxDateFrom: Date;
-  messageBadge: number = 0;
   minDateTo: Date;
   maxDateTo: Date;
   fromHours: any;
-  allBadges: any;
   toHours: any;
-  pinMenu: boolean;
   store: Store;
 
   constructor(
-    public tableMovementsProvider: TableMovementsProvider, public events: Events, public modalCtrl: ModalController, public menu: MenuController,
-    public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
-    public storeProvider: StoreProvider, private commonCodeProvider: CommonCodeProvider, private paymentProvider: PaymentProvider
+    public tableMovementsProvider: TableMovementsProvider, public events: Events, public modalCtrl: ModalController,
+    public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider, 
+    public storeProvider: StoreProvider
   ) {
-
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
     this.store = this.storeProvider.getCurrent();
-    this.getNewMessages();
     this.init();
   }
 
@@ -254,27 +238,5 @@ export class SearchPage {
   refreshHours() {
     this.hourFromChange(this.fromHour);
     this.hourToChange(this.toHour);
-  }
-
-  openMenu() {
-    this.menu.open();
-  }
-
-  getNewMessages() {
-    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m => {
-      this.messageBadge = m.length;
-    })
-  }
-
-  showMessages() {
-    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m => {
-      let messages: any = m
-      messages.forEach(mess => {
-        this.commonCodeProvider.updateMessageRead(mess);
-      });
-    });
-    this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, { storeId: this.store.id })
-    modalMessages.present();
   }
 }

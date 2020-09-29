@@ -1,6 +1,6 @@
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
-import { ModalController, NavParams, Events, MenuController, LoadingController } from 'ionic-angular';
+import { ModalController, NavParams, Events, LoadingController } from 'ionic-angular';
 import { ModalOrderPage } from "../modal-order/modal-order";
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
@@ -21,7 +21,6 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
 import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_SERV_TIME, BOOKING_ORDER_SERVE_LIMIT } from '../../providers/constants';
-import { ModalmessagesPage } from '../modalmessages/modalmessages';
 const MINUTES_TO_CANCEL_TA_ORDER = 15;
 
 
@@ -55,13 +54,10 @@ export class OrderPage {
   orderStatus: Enums.orderStatus;
   closed: boolean;
   dragulaGroup: Group;
-  cancelMotive: string;
-  messageBadge: number = 0;
+  cancelMotive: string;  
   badgeTa: number = 0;
   badgeTo: number = 0;
   badgeBook: number = 0;
-  allBadges: any;
-  pinMenu: boolean;
   tableSubscription: Subscription;
   takeAwaySubscription: Subscription;
   bookingSubscription: Subscription;
@@ -76,23 +72,14 @@ export class OrderPage {
   constructor(
     public modalCtrl: ModalController, public navParams: NavParams, public generalProvider: GeneralProvider,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,    
-    public menu: MenuController, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider,
-    private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
-    public bookingProvider: BookingProvider, public settingsProvider: SettingProvider, public commonProvider: CommonCodeProvider,
-    public pushNotificationProvider: PushNotificationProvider
+    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events, public bookingProvider: BookingProvider,   
+    public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
+    private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, 
+    public settingsProvider: SettingProvider, public pushNotificationProvider: PushNotificationProvider
   ) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
 
     this.store = this.storeProvider.getCurrent();
-    this.getNewMessages();
     this.orderTAListPend = new Array<Order>();
     this.orderTOListPrep = new Array<Order>();
     this.orderBookListPrep = new Array<Order>();
@@ -345,14 +332,14 @@ export class OrderPage {
           }
           if (value.target.id == "CancTA") {
             let today = this.generalProvider.getCalculatedTime();
-            let todayday = this.commonProvider.getYesterday(today.day());
+            let todayday = this.commonCodeProvider.getYesterday(today.day());
             let now = this.generalProvider.getCalculatedTime();
             let startMoment;
             let orderDate = moment(value.item.madeAt, 'YYYY-MM-DD HH:mm');
             if (this.store.daysSchedule[todayday].open24Hours) {
               startMoment = now;
             } else {
-              let shift = this.commonProvider.checkShift(this.store, today);
+              let shift = this.commonCodeProvider.checkShift(this.store, today);
               if (!shift.currentOpen || shift.currentOpen <= now && shift.currentCloses >= now) {
                 startMoment = now;
               } else if (shift.currentOpen) {
@@ -687,26 +674,4 @@ export class OrderPage {
     if (order.extras) { order.extras.forEach(extra => { total += Number(extra.price); }); }
     return total;
   }
-
-  openMenu() {
-    this.menu.open();
-  }
-  getNewMessages() {
-    this.commonProvider.getNewMessages(this.store.id).subscribe(m => {
-      this.messageBadge = m.length;
-    })
-  }
-
-  showMessages() {
-    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
-      let messages: any = m
-      messages.forEach(mess=>{
-        this.commonCodeProvider.updateMessageRead(mess);
-      });
-    });
-    this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
-    modalMessages.present();
-  }
-
 }

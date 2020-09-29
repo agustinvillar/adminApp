@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { MenuController, Events } from 'ionic-angular';
+import { Events } from 'ionic-angular';
 import { ExtraProvider } from "../../providers/extra/extra";
 import { StoreProvider } from "../../providers/store/store";
 import { Extra } from "../../models/extra";
@@ -9,7 +9,6 @@ import { UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import * as Enums from '../../app/enums';
 import { LogProvider } from '../../providers/log/log';
-import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
@@ -29,25 +28,14 @@ export class ExtraPage {
   filteredExtrasToShow: Array<Extra>;
   restaurant: Store;
   isChecked: boolean = false;
-  allBadges: any;
-  pinMenu: boolean;
   extraTab: Enums.extraTab;
   user: User;
 
   constructor(
-    public extraProvider: ExtraProvider, public storeProvider: StoreProvider, public menu: MenuController, 
+    public extraProvider: ExtraProvider, public storeProvider: StoreProvider,
     public events: Events, public userProvider:UserProvider, public logProvider:LogProvider, 
     public generalProvider:GeneralProvider, public commonCodeProvider: CommonCodeProvider
   ) {
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });  
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
-
     this.extraTab = Enums.extraTab.Table;
     this.userProvider.getCurrent().subscribe(user =>{
       this.user = user;
@@ -75,6 +63,11 @@ export class ExtraPage {
       this.filterExtras();
     });
 
+    this.events.subscribe('saveExtras', () => { this.submit(); });
+  }
+
+  ionViewWillLeave() {
+    this.events.unsubscribe('saveExtras');
   }
 
   includeChecked() {
@@ -241,10 +234,6 @@ export class ExtraPage {
   }
   removeOption(index) {   
     (this.extraTab == Enums.extraTab.Table ? this.customExtrasTable : this.customExtrasTA).splice(index, 1);
-  }
-
-  openMenu() {
-    this.menu.open();
   }
 
 }

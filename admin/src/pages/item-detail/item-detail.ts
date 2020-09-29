@@ -10,21 +10,19 @@ import * as firebase from 'firebase'
 import { Promotion } from '../../models/promotion';
 import { CategoriesPage } from '../categories/categories';
 import Swal from 'sweetalert2';
-import moment from 'moment';
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
 import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
 import { Subscription } from 'rxjs';
 import { ToastProvider } from '../../providers/toast/toast';
 import { CategoryProvider } from '../../providers/category/category';
-import { Category } from '../../models/category';
 import { Store } from '../../models/store';
 import { User } from '../../models/user';
 import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import * as Enums from '../../app/enums';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { ITEM_EDITING_SUCCESS_MSG, INVALID_NAME, INVALID_DESCRIPTION, INVALID_PRICE, INVALID_TA_PRICE, PICK_CATEGORY, INVALID_FORM, RECOMMENDED_DISH_NEED_PHOTO, PRICE_CANT_BE_ZERO, OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH, OPTIONS_MUST_HAVE_TITLE, OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY, OPTIONS_MIN_ACTIVE_QTY, OPTIONS_MAX_ACTIVE_QTY, OPTIONS_NAME_AND_PRICE, OPTIONS_AT_LEAST_ONE, OPTIONS_AT_LEAST_ONE_ACTIVE, OPTIONS_FIXED_QTY, OPTIONS_FIXED_QTY_IS_NOT_NUMBER, OPTIONS_MIN_QTY_IS_NOT_NUMBER, OPTIONS_MAX_QTY_IS_NOT_NUMBER, OPTIONS_NEED_MIN, OPTIONS_NEED_OPTION_CONFIGURATION, OPTIONS_FIXED_ACTIVE_QTY, OPTIONS_MUST_HAVE_NAME } from '../../providers/errors';
+import { ITEM_EDITING_SUCCESS_MSG, INVALID_NAME, INVALID_DESCRIPTION, INVALID_PRICE, INVALID_TA_PRICE, PICK_CATEGORY, INVALID_FORM, RECOMMENDED_DISH_NEED_PHOTO, PRICE_CANT_BE_ZERO, OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH, OPTIONS_MUST_HAVE_TITLE, OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY, OPTIONS_MIN_ACTIVE_QTY, OPTIONS_MAX_ACTIVE_QTY, OPTIONS_NAME_AND_PRICE, OPTIONS_AT_LEAST_ONE, OPTIONS_AT_LEAST_ONE_ACTIVE, OPTIONS_FIXED_QTY, OPTIONS_FIXED_QTY_IS_NOT_NUMBER, OPTIONS_MIN_QTY_IS_NOT_NUMBER, OPTIONS_MAX_QTY_IS_NOT_NUMBER, OPTIONS_NEED_MIN, OPTIONS_NEED_OPTION_CONFIGURATION, OPTIONS_FIXED_ACTIVE_QTY, OPTIONS_MUST_HAVE_NAME, OPTIONS_FIXED_QTY_OVER_ZERO, OPTIONS_MIN_QTY_OVER_ZERO, OPTIONS_MAX_QTY_OVER_ZERO } from '../../providers/errors';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 @Component({
@@ -50,7 +48,6 @@ export class ItemDetailPage {
   isFromCategoryCreated = false;
   click = 0;
   totalCategories: Array<NewCategory>;
-  pinMenu: boolean;
   catsSub: Subscription;
   selectedCat: any;
   loading: Loading;
@@ -68,17 +65,14 @@ export class ItemDetailPage {
   prevItem: Item;
   priceTA: number;
 
-  constructor(public nav: NavController, public navParams: NavParams, public navCtrl: NavController, public formBuilder: FormBuilder,
+  constructor(
+    public nav: NavController, public navParams: NavParams, public navCtrl: NavController, public formBuilder: FormBuilder,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
     public events: Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
     public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController,
     public newCategoryProvider: NewCategoryProvider, public generalProvider: GeneralProvider,
-    public commonCodeProvider: CommonCodeProvider) {
-
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
+    public commonCodeProvider: CommonCodeProvider
+  ) {
     this.store = storeProvider.getCurrent();
     this.user = userProvider.getCurrentUser();
 
@@ -169,6 +163,17 @@ export class ItemDetailPage {
         this.setAvailableCategories();
       }
     }
+
+    this.events.subscribe('saveItemDetail', () => { this.submit(); });
+  }
+  
+  ionViewWillLeave() {
+    if (this.itemSubscription) this.itemSubscription.unsubscribe();
+    if (this.subjectSubscription) {
+      this.subjectSubscription.unsubscribe();
+    }
+    if (this.catsSub) { this.catsSub.unsubscribe(); }
+    this.events.unsubscribe('saveItemDetail');
   }
 
   setAvailableCategories() {
@@ -320,7 +325,7 @@ export class ItemDetailPage {
         if (opt.selectMultiple && opt.selectMinQty && opt.options.length < opt.selectMinQty) {
           throw OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH;
         }
-        if (!opt.title) {
+        if (!opt.title || opt.title == "") {
           throw OPTIONS_MUST_HAVE_TITLE;
         }
         this.optionActiveHasOpts = false;
@@ -333,6 +338,7 @@ export class ItemDetailPage {
               activeOptions.push(op);
             }
           }
+          
         }
         if (opt.selectMinQty) opt.selectMinQty = Math.abs(opt.selectMinQty);
         if (opt.selectMaxQty) opt.selectMaxQty = Math.abs(opt.selectMaxQty);
@@ -365,7 +371,7 @@ export class ItemDetailPage {
         let neededNumber;
         opt.selectMultiple ? opt.fixedQty ? neededNumber = opt.fixedQty : opt.selectMinQty ? neededNumber = opt.selectMinQty : neededNumber = 1 : neededNumber = 1;
         let neededText = neededNumber > 1 ? 'opciones' : 'opción';
-        if (!opt.optionalSelect && neededNumber > zeroAmount) throw 'Por ser de elección obligatoria, al menos ' + neededNumber +' '+ neededText + ' de ' + opt.title + ' debe tener valor cero.';
+        if (!opt.optionalSelect && !opt.allowsRepetition && neededNumber > zeroAmount) throw 'Por ser de elección obligatoria sin repetición, al menos ' + neededNumber +' '+ neededText + ' de ' + opt.title + ' debe tener valor cero.';
         if (opt.options.length == 0) {
           throw OPTIONS_AT_LEAST_ONE;
         }
@@ -397,6 +403,7 @@ export class ItemDetailPage {
               } catch (err) {
                 throw OPTIONS_FIXED_QTY_IS_NOT_NUMBER;
               }
+              if(opt.fixedQty < 1) throw OPTIONS_FIXED_QTY_OVER_ZERO;
               if (opt.selectMinQty) opt.selectMinQty = null;
               if (opt.selectMaxQty) opt.selectMaxQty = null;
               opt.selectMultiple = opt.fixedQty != 1;
@@ -411,6 +418,13 @@ export class ItemDetailPage {
               } catch (err) {
                 throw OPTIONS_MIN_QTY_IS_NOT_NUMBER;
               }
+              if(opt.selectMinQty < 1) throw OPTIONS_MIN_QTY_OVER_ZERO;
+              try {
+                if (opt.selectMaxQty) opt.selectMaxQty = Math.abs(Number(opt.selectMaxQty));
+              } catch (err) {
+                throw OPTIONS_MAX_QTY_IS_NOT_NUMBER;
+              }
+              if(opt.selectMaxQty && opt.selectMaxQty < 1) throw OPTIONS_MAX_QTY_OVER_ZERO;
               break;
             case 4:
               opt.optionalSelect = true;
@@ -425,6 +439,7 @@ export class ItemDetailPage {
               } catch (err) {
                 throw OPTIONS_MAX_QTY_IS_NOT_NUMBER;
               }
+              if(opt.selectMaxQty && opt.selectMaxQty < 1) throw OPTIONS_MAX_QTY_OVER_ZERO;
               break;
           }
         } else {
@@ -734,7 +749,7 @@ export class ItemDetailPage {
   addSubOption(index) {
     this.item.options[index].options.push({
       name: undefined,
-      price: undefined,
+      price: 0,
       active: true,
       softId: this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT ? undefined : '',
     });
@@ -767,17 +782,6 @@ export class ItemDetailPage {
       porcentaje = porcentaje.replace(".00", "");
 
     return porcentaje;
-  }
-
-  ngOnDestroy() {
-    if (this.catsSub) { this.catsSub.unsubscribe(); }
-  }
-
-  ionViewWillLeave() {
-    if (this.itemSubscription) this.itemSubscription.unsubscribe();
-    if (this.subjectSubscription) {
-      this.subjectSubscription.unsubscribe();
-    }
   }
   ionViewWillEnter() {
     this.amDeleting = false;

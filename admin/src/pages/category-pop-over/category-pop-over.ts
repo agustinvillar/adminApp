@@ -37,9 +37,10 @@ export class CategoryPopOverPage {
   categoryStore: CategoryStore;
   isSuper: boolean;
 
-  constructor(public navParams: NavParams, public viewCtrl: ViewController,
+  constructor(
+    public navParams: NavParams, public viewCtrl: ViewController, public loadingCtrl: LoadingController,
     public storeProvider: StoreProvider, public events: Events, public userProvider: UserProvider,
-    public itemProvider: ItemProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController,
+    public itemProvider: ItemProvider, public categoryProvider: CategoryProvider,
     public logProvider: LogProvider, public generalProvider: GeneralProvider, public newCategoryProvider: NewCategoryProvider,
     public alertCtrl: AlertController, public customCategoryProvider: CustomCategoryProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();

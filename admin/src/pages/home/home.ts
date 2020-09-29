@@ -4,16 +4,18 @@ import { Component, ViewChild, ElementRef } from '@angular/core';
 import { Order } from "../../models/order";
 import moment from 'moment';
 import { Chart } from 'chart.js';
-import { Events, ModalController, Nav, MenuController } from 'ionic-angular';
+import { Events, Nav, MenuController, ModalController } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { InfoToFinances } from '../../models/infoToFinances';
 import { ReportProvider } from '../../providers/report/report';
 import { ModalPaymentsinfoPage } from '../modal-paymentsinfo/modal-paymentsinfo';
-import { ModalmessagesPage } from '../modalmessages/modalmessages';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
+import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
+import { MessagesProvider } from '../../providers/messages/messages';
+import { Subscription } from 'rxjs';
+import { ModalmessagesPage } from '../modalmessages/modalmessages';
 
 export enum GRAPH_TYPE {
   ORDERS, MONEY
@@ -52,26 +54,27 @@ export class HomePage {
   messageBadge: number = 0;
   store: Store;
   allBadges: any;
+  subscriptionsArray: Array<Subscription> = [];
 
   constructor(
-    public reportProvider: ReportProvider, private modalCtrl: ModalController,
-    public events: Events, private nav: Nav, public userProvider: UserProvider,
+    public reportProvider: ReportProvider, public events: Events, private nav: Nav, public userProvider: UserProvider,
     private generalProvider: GeneralProvider, private loading: LoadingProvider, public menu: MenuController,
-    private commonCodeProvider: CommonCodeProvider, private storeProvider: StoreProvider
+    private storeProvider: StoreProvider, public notificationsBadgesProvider: NotificationBadgesProvider, 
+    public messagesProvider: MessagesProvider, public modalCtrl: ModalController
   ) {
     this.getFinanceDataGraphics();
     this.scalesGraph = 'year';
     this.typeGraph = 'money';
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
+    
+    let sub = this.notificationsBadgesProvider.getAllBadges().subscribe(badges => this.allBadges = badges);
+    this.subscriptionsArray.push(sub);
+    this.getNewMessages();
+    
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
-    this.store = storeProvider.getCurrent();
-    this.getNewMessages();
+    this.store = this.storeProvider.getCurrent();
     this.reportProvider.getReport().subscribe(res => {
       let report: any = res;
       this.orders = report.orders;
@@ -208,10 +211,6 @@ export class HomePage {
     })
   }
 
-  init() {
-
-  }
-
   refreshChart() {
     var localLocale = this.generalProvider.getCalculatedTime();
     moment.locale('es');
@@ -257,24 +256,22 @@ export class HomePage {
   }
 
   getNewMessages() {
-    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m => {
-      this.messageBadge = m.length;
-    })
+    let sub = this.messagesProvider.getNewMessages().subscribe(m => this.messageBadge = m.length);
+    this.subscriptionsArray.push(sub);
   }
 
   showMessages() {
-    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m => {
-      let messages: any = m
-      messages.forEach(mess => {
-        this.commonCodeProvider.updateMessageRead(mess);
-      });
-    });
+    this.messagesProvider.readAll();
     this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, { storeId: this.store.id })
+    let modalMessages = this.modalCtrl.create(ModalmessagesPage)
     modalMessages.present();
   }
 
   goToInvoices() {
     return this.nav.push(InvoicesPage);
+  }
+
+  ionViewWillLeave() {
+    this.subscriptionsArray.forEach(sub => { if (sub) sub.unsubscribe() });
   }
 }
