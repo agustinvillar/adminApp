@@ -34,4 +34,5 @@ export class TableOpeningFamily {
     selectedByWaiter?: boolean;
     totalPaidByClient?:number;
     propina?:number;
+    cutlery?: number;
 }

@@ -23,7 +23,6 @@ export class TableMovementsProvider {
   private tableOpeningFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
   private tableOpeningFamilyArray: Array<TableOpeningFamily>;
   public tableSubject: BehaviorSubject<Array<TableOpeningFamily>> = new BehaviorSubject<Array<TableOpeningFamily>>([]);
-  private index: number;
   private firstLoad: boolean = true;
   private rollBackHasWaiter: boolean;
 
@@ -62,6 +61,12 @@ export class TableMovementsProvider {
   addWaiter(tableOpeningFamily) {
     return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
       waiter: tableOpeningFamily.waiter,
+    });
+  }
+
+  updateTableCutlery(tableOpeningFamily: TableOpeningFamily, cutlery: number) {
+    return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
+      cutlery: Number(cutlery)
     });
   }
 
