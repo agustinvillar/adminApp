@@ -69,6 +69,8 @@ export class Store {
   rating?: number;
   services?: Array<string>;
   softId?: string;
+  softCutleryId?: string;
+  softFeeId?: string;
   softIntegrated?: boolean;
   softName?: string;
   speciality?: string;
