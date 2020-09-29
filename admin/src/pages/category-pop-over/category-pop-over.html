@@ -3,7 +3,7 @@
   <button *ngIf="category.isActive != false" ion-item (click)="deactivate()">Inactivar</button>
   <button *ngIf="category.isActive === false" ion-item (click)="activate()">Activar</button>
   <ion-item>
-    <ion-label>Mover platos de categoría</ion-label>
+    <ion-label style="color: black; text-overflow: clip;">Mover platos de categoría</ion-label>
     <ionic-selectable item-content
       [(ngModel)]="selectedCat" modalCssClass="searchRestoModal" headerColor="primary"
       [hasConfirmButton]="true" confirmButtonText="OK" [items]="totalCategories" [canSearch]="true"
