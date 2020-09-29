@@ -33,6 +33,6 @@ export class TableOpening {
   culteryPriceAmount?:number;
   cutleryPriceTotal?:number;
   surcharge?:number;
-  discountAmount?:number;
+  discounts?:any;
   totalPaidByClient?:number;
 }
