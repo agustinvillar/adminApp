@@ -124,7 +124,7 @@ export class ModalRestoActivityPage extends ModalPage {
       this.commonCodeProvider.concatArray(newToOrder, paidBy);
       newToOrder.push(payingForAll);
       this.commonCodeProvider.concatArray(newToOrder, others);
-    }else{
+    } else {
       this.commonCodeProvider.concatArray(newToOrder, others);
     }
     this.tableOpeningFamily.tableOpenings = newToOrder;
@@ -247,7 +247,7 @@ export class ModalRestoActivityPage extends ModalPage {
 
   payWithCash(to: TableOpening) {
     const total = to.totalToPayWithPropina;
-    return this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.propina)
+    return this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.payWithPOS, to.propina)
       .then(paymentId => {
         this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true);
         this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
