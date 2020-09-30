@@ -71,8 +71,7 @@
           <h5 class="pull-left">Costo de cubierto <span
               *ngIf="tableOpening && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount>1">x{{tableOpening.culteryPriceAmount}}</span>
           </h5>
-          <span *ngIf="tableOpening.payingForAll" class="pull-right">${{ tableOpening.cutleryPriceTotal}} </span>
-          <span *ngIf="!tableOpening.payingForAll" class="pull-right">${{ tableOpening.culteryPrice}} </span>
+          <span class="pull-right">${{ tableOpening.cutleryPriceTotal}} </span>
         </ion-item>
       </div>
       <div *ngIf="tableOpening.propina">
