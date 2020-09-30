@@ -1,7 +1,9 @@
+import { BillingInfo } from './../../models/billingInfo';
+import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentOrderType } from './../../app/enums';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component, HostListener } from '@angular/core';
-import { NavController, ModalController, ToastController, Select, LoadingController, Toast, Loading } from 'ionic-angular';
+import { NavController, ModalController, ToastController, Toast } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
 import { Store } from "../../models/store";
@@ -51,38 +53,36 @@ export class RestoActivityPage {
   selectedOrderArray: Array<Order>;
   searchingData: boolean;
   hasActivity: boolean = true;
-  numberTableOpening: number = -1;
-  numberTakeAway: number = -1;
-  numberBooking: number = -1;
-  totalFromTableOpening: number = -1;
-  totalFromTakeAway: number = -1;
-  totalFromWaiterService: number = -1;
-  totalToCloseDay: number = -1;
-  loadingTotals: boolean = true;
-  loading: Loading;
   selected: boolean;
   toast: Toast;
   canSwitchTables: boolean = CAN_SWITCH_TABLE;
-  surcharge : number;
+  surcharge: number;
   public reloadTimer: any = 0;
   timerInterval;
-  listenToSubscription:boolean = true;
+  listenToSubscription: boolean = true;
   userTypes = Enums.userType;
+  billingInfo: BillingInfo;
 
   @HostListener('document:click', ['$event'])
-    andClickEvent(event) {
-      if (event.srcElement.classList.contains('square-container')) { this.selectTable(null); }
-    }
+  andClickEvent(event) {
+    if (event.srcElement.classList.contains('square-container')) { this.selectTable(null); }
+  }
 
   constructor(
     public nav: NavController, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController, public events: Events, public userProvider: UserProvider,
     public storeProvider: StoreProvider, public afs: AngularFirestore, public bookingProvider: BookingProvider,
     public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider,
-    public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, private paymentProvider: PaymentProvider, 
+    public loading: LoadingProvider, private generalProvider: GeneralProvider,
+    public notificationBadgesProvider: NotificationBadgesProvider, private paymentProvider: PaymentProvider,
     public logProvider: LogProvider, public orderProvider: OrderProvider
   ) {
+    this.billingInfo = {
+      CountBooking: 0, CountTableOpening: 0, CountTakeAway: 0,
+      TotalCash: 0, TotalDay: 0, TotalOnline: 0, TotalPOS: 0,
+      TotalTableOpenings: 0, TotalTakeAway: 0, TotalTips: 0
+    };
+
     this.toast = this.toastCtrl.create({
       message: '¡Cambios Guardados!',
       duration: 3000,
@@ -153,29 +153,22 @@ export class RestoActivityPage {
     })
   }
 
-  setTimer(){
-  this.timerInterval = setInterval(x => {
+  setTimer() {
+    this.timerInterval = setInterval(x => {
       this.reloadTimer += 1;
     }, 1000);
   }
 
-  ionViewDidLeave(){
+  ionViewDidLeave() {
     clearInterval(this.timerInterval);
   }
-  
-  reloadTimerFunc(){
+
+  reloadTimerFunc() {
     this.reloadTimer = 0;
   }
   getActivity() {
     this.paymentProvider.getBillingInfo(this.store).then(info => {
-      this.numberTableOpening = info.CountTableOpening;
-      this.numberTakeAway = info.CountTakeAway;
-      this.numberBooking = info.CountBooking;
-      this.totalFromTableOpening = info.TotalTableOpenings;
-      this.totalFromTakeAway = info.TotalTakeAway;
-      this.totalFromWaiterService = info.TotalTips;
-      this.totalToCloseDay = info.TotalDay;
-      this.loadingTotals = false;
+      this.billingInfo = info;
     }).catch(error => {
       this.logProvider.logErrors({
         error: JSON.stringify(error),
@@ -208,10 +201,7 @@ export class RestoActivityPage {
   }
 
   changeTable() {
-    let loader = this.loadingCtrl.create({
-      content: 'Cambiando la mesa'
-    })
-    loader.present();
+    this.loading.present('Cambiando la mesa');
     if (this.changeTableNum != this.selectedTable.numberId) {
       Swal({
         type: 'info',
@@ -229,14 +219,15 @@ export class RestoActivityPage {
           let tables = this.storeProvider.getTables();
           this.tableMovementsProvider.changeTableTransaction(date, this.store, this.changeTableNum, this.selectedTable.numberId, this.selectedMovement.id, incremental).then(res => {
             //success
-            this.changeTableHappyOutcome(tables, loader);
+            this.changeTableHappyOutcome(tables);
+            this.loading.dismiss();
           }, err => {
             Swal({
               type: 'error',
               title: 'Lo sentimos, no se pudo cambiar la mesa',
               showConfirmButton: true,
             });
-            loader.dismiss();
+            this.loading.dismiss();
           });
           Swal.close();
         });
@@ -256,11 +247,10 @@ export class RestoActivityPage {
     });
   }
 
-  changeTableHappyOutcome(tables, loader) {
+  changeTableHappyOutcome(tables) {
     this.selectedMovement.tableNumberId = this.changeTableNum;
     this.freeTables = this.storeProvider.getFreeTables();
     this.selectedTable = tables[this.changeTableNum - 1];
-    loader.dismiss();
     this.toast.present();
     this.changedTable = true;
   }
@@ -287,10 +277,7 @@ export class RestoActivityPage {
     if (open) {
       loadCont = "Ocupando la mesa";
     }
-    this.loading = this.loadingCtrl.create({
-      content: loadCont,
-    });
-    this.loading.present();
+    this.loading.present(loadCont);
     let table = this.selectedTable;
     this.generalProvider.getServerIncremental().then(incremental => {
       if (open) {
@@ -385,10 +372,7 @@ export class RestoActivityPage {
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
-      this.loading = this.loadingCtrl.create({
-        content: "Moviendo mesa a pendientes",
-      });
-      this.loading.present();
+      this.loading.present("Moviendo mesa a pendientes");
       this.sendToPending();
       Swal.close();
     });
@@ -396,7 +380,7 @@ export class RestoActivityPage {
 
   payWithCash(to: TableOpening) {
     const total = to.totalToPayWithPropina;
-    this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.propina)
+    this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.payWithPOS, to.propina)
       .then(paymentId => {
         this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
         this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
@@ -435,7 +419,7 @@ export class RestoActivityPage {
       }
       if (flag) {
         let book;
-        if (this.selectedMovement.bookingId)  book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
+        if (this.selectedMovement.bookingId) book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
         this.tableMovementsProvider.calculateTotalToPayFamily(this.selectedMovement, book);
         this.tableMovementsProvider.flagTableAsPending(this.selectedMovement, book).then(res => {
           this.tableMovementsProvider.addPendingTable(this.selectedMovement).then(res => {
@@ -478,7 +462,7 @@ export class RestoActivityPage {
   selectTable(table) {
     this.notificationBadgesProvider.resetBadge('tableActivity');
     this.selectedTable = table;
-    this.checkIfMovement();   
+    this.checkIfMovement();
   }
 
   checkIfMovement() {
@@ -486,7 +470,7 @@ export class RestoActivityPage {
     this.searchingData = this.selectedTable.hasMovement ? true : false;
     if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
       let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
-      mov.sort(function(a, b) {
+      mov.sort(function (a, b) {
         if (a.openedAt < b.openedAt) { return 1; }
         if (a.openedAt > b.openedAt) { return -1; }
         return 0;
@@ -555,8 +539,8 @@ export class RestoActivityPage {
   async viewMovement() {
     if (this.selectedMovement && this.selectedTable && this.selectedTable.hasMovement) {
       let modal = this.modalCtrl.create(
-        ModalRestoActivityPage, 
-        { tableOpeningFamily: this.selectedMovement }, 
+        ModalRestoActivityPage,
+        { tableOpeningFamily: this.selectedMovement },
         { cssClass: 'modal-align-left' }
       );
       modal.onDidDismiss(data => {
