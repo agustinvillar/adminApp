@@ -282,6 +282,27 @@ export class RestoActivityPage {
     });
   }
 
+  setCutlery() {
+    if (!this.store.cutlery || !this.store.culteryPrice) return;
+
+    Swal({
+      title: 'Mesa '+ this.selectedMovement.tableNumberId,
+      text: 'Cantidad de cubiertos',
+      input: 'number',
+      inputValue: String(this.selectedMovement.cutlery),
+      showCancelButton: true,
+      cancelButtonText: 'CANCELAR',
+      confirmButtonText: 'GUARDAR',
+      inputValidator: (value) => {
+        if (!value || Number(value) < 0) { return 'Ingresa un número válido' }
+      }
+    }).then(res => {      
+      if (res.value && res.value >= 0) {
+        this.tableMovementsProvider.updateTableCutlery(this.selectedMovement, res.value);
+      }
+    });
+  }
+
   openClose(open) {
     let loadCont = "Liberando la mesa";
     if (open) {
@@ -567,6 +588,8 @@ export class RestoActivityPage {
         }
       });
       modal.present();
+
+      if (!(this.selectedMovement.cutlery >= 0)) this.setCutlery();
     }
   }
 
