@@ -149,7 +149,11 @@ export class TableMovementsProvider {
     });
     for (let to of family.tableOpenings) {
       if ((!to.closed && !to.isPayingFlow && !to.confirmationCash && !to.paymentId && to.orders && to.orders.length>=0)) {
-        to.culteryPriceAmount = (family.cutlery && family.cutlery > 0) ? Number(((family.cutlery-tablesPaid)/((family.tableOpenings.length)-tablesPaidCount)).toFixed(2)) : 1;
+        if(family.tableOpenings.length-tablesPaidCount>0){
+          to.culteryPriceAmount = (family.cutlery && family.cutlery > 0) ? Number(((family.cutlery-tablesPaid)/((family.tableOpenings.length)-tablesPaidCount)).toFixed(2)) : 1;
+        }else{
+          to.culteryPriceAmount = 0;
+        }
       }
     }
   }
