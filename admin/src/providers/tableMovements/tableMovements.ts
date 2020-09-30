@@ -129,8 +129,8 @@ export class TableMovementsProvider {
     }
     family.totalToPayWithPropina = totalToPayWithPropina;
     family.totalToPay = totalToPay;
-    family.totalPaidByClient = totalPaidByClient;
-    family.propina = family.totalToPayWithPropina - family.totalToPay;
+    family.totalPaidByClient =  Number((totalPaidByClient).toFixed(2));
+    family.propina = Number((family.totalToPayWithPropina - family.totalToPay).toFixed(2));
   }
 
   filterPendingConfirmation() {
