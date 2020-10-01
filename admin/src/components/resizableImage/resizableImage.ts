@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
 
 @Component({
   selector: 'resizableImage',
@@ -20,6 +21,6 @@ export class ResizableImageComponent {
 
   handleImgError(ev) {
     let source = ev.srcElement;
-    source.src = this.imgUrl;
+    source.src = DEFAULT_ITEM_THUMB;
   }
 }
