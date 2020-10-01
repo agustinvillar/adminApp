@@ -80,7 +80,7 @@ export class ModalRestoActivityPage extends ModalPage {
     this.orderProvider.getOrdersByFamily(this.tableOpeningFamily).then(res => {
       let orders: any = res;
       this.sortOrdersIntoFamily(orders);
-      this.orderOrders();
+      this.sortOrders();
       this.loadingProvider.dismiss();
     });
     // Sets the Time in Table with how many hours passed since it opened
@@ -99,7 +99,7 @@ export class ModalRestoActivityPage extends ModalPage {
     this.timeInTable = differenceInHours + ":" + differenceInMinutes;
   }
   
-  orderOrders() {
+  sortOrders() {
     if(this.tableOpeningFamily && this.tableOpeningFamily.tableOpenings && this.tableOpeningFamily.tableOpenings.length > 0){
       this.tableOpeningFamily.tableOpenings.forEach(tableOpening => {
         tableOpening.orders = tableOpening.orders.sort(function(a, b) {
