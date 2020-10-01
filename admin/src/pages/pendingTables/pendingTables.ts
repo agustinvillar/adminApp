@@ -7,6 +7,7 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { OrderPage } from '../order/order';
 import { UserProvider } from '../../providers/user/user';
+import moment from 'moment';
 
 @Component({
   selector: 'page-pendingTables',
@@ -32,7 +33,14 @@ export class PendingTablesPage {
 
   async filterTheCorrectPendings() {
     this.storeProvider.getPendingTables().subscribe(res => {
-      this.pendingTables = res;
+      this.pendingTables = res.sort((a, b) => {
+        if(moment(a.family.openedAt) > moment(b.family.openedAt))
+          return 1;
+        if (moment(a.family.openedAt) < moment(b.family.openedAt))
+          return -1;
+        return 0;
+      });
+
     })
     this.loading.dismiss();
   }
