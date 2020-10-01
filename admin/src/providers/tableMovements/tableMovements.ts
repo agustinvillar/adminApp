@@ -23,7 +23,6 @@ export class TableMovementsProvider {
   private tableOpeningFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
   private tableOpeningFamilyArray: Array<TableOpeningFamily>;
   public tableSubject: BehaviorSubject<Array<TableOpeningFamily>> = new BehaviorSubject<Array<TableOpeningFamily>>([]);
-  private index: number;
   private firstLoad: boolean = true;
   private rollBackHasWaiter: boolean;
 
@@ -62,6 +61,12 @@ export class TableMovementsProvider {
   addWaiter(tableOpeningFamily) {
     return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
       waiter: tableOpeningFamily.waiter,
+    });
+  }
+
+  updateTableCutlery(tableOpeningFamily: TableOpeningFamily, cutlery: number) {
+    return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
+      cutlery: Number(cutlery)
     });
   }
 
@@ -129,8 +134,8 @@ export class TableMovementsProvider {
     }
     family.totalToPayWithPropina = totalToPayWithPropina;
     family.totalToPay = totalToPay;
-    family.totalPaidByClient = totalPaidByClient;
-    family.propina = family.totalToPayWithPropina - family.totalToPay;
+    family.totalPaidByClient =  Number((totalPaidByClient).toFixed(2));
+    family.propina = Number((family.totalToPayWithPropina - family.totalToPay).toFixed(2));
   }
 
   filterPendingConfirmation() {

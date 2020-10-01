@@ -277,6 +277,15 @@
             </ion-item>
           </div>
 
+          <div class="menuRightLog" *ngIf="store.cutlery && store.culteryPrice">
+            <ion-item>
+              <span ion-text>Cubiertos: {{ selectedMovement.cutlery }}</span>
+            </ion-item>
+            <button ion-button block outline color="primary" (click)="setCutlery()">
+              Cargar cubiertos
+            </button>
+          </div>
+
           <button *ngIf="!selectedMovement.closed && this.selectedMovement.waiterNeeded && user.userType != userTypes.waiter" 
             ion-button block outline color="primary" (click)="sendWaiter()"
           >
