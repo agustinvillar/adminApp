@@ -24,7 +24,7 @@
         <ion-select [(ngModel)]="PaymentTypeFriendly">
           <ion-option>Tarjeta de crédito</ion-option>
           <ion-option>Tarjeta de débito</ion-option>
-          <ion-option>Efectivo</ion-option>
+          <ion-option>Efectivo - POS</ion-option>
           <ion-option>Dinero en cuenta</ion-option>
           <ion-option>Todo</ion-option>
         </ion-select>
@@ -99,7 +99,7 @@
           <ion-label color="primary">Estado:</ion-label>{{payment.StatusName}}
         </ion-col>
         <ion-col *ngIf="payment.Method == paymentMethod.CASH">
-          <ion-label color="primary">Tipo de pago:</ion-label>Efectivo
+          <ion-label color="primary">Tipo de pago:</ion-label>Efectivo - POS
         </ion-col>
         <ion-col *ngIf="payment.Method != paymentMethod.CASH">
           <ion-label color="primary">Tipo de pago:</ion-label>{{payment.MethodName}}
