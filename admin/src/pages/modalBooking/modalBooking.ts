@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ViewController, NavParams, Loading, LoadingController, Events } from 'ionic-angular';
+import { ViewController, NavParams, Loading, Events } from 'ionic-angular';
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
 import moment from 'moment';
@@ -27,17 +27,17 @@ export class ModalBookingPage extends ModalPage{
   canConfirm: boolean = false;
 
 
-  constructor(public viewCtrl: ViewController, public navParams: NavParams,
-    public bookingProvider: BookingProvider, public storeProvider: StoreProvider,
-    public generalProvider: GeneralProvider, public loadingCtrl: LoadingController,
-    public events:Events, public paymentProvider:PaymentProvider, public orderProvider:OrderProvider,
-    private loadingProvider: LoadingProvider) {
-      super(viewCtrl, events)
+  constructor(
+    public viewCtrl: ViewController, public navParams: NavParams, public bookingProvider: BookingProvider, 
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider, private loadingProvider: LoadingProvider,
+    public events:Events, public paymentProvider:PaymentProvider, public orderProvider:OrderProvider    
+  ) {
+    super(viewCtrl, events);
     this.booking = navParams.get('booking');
     this.percent = navParams.get('percent');
     this.manualBooking = this.booking.manualBooking;
     this.store = this.storeProvider.getCurrent();
-    this.generalProvider.getServerTime().then(time=>{
+    this.generalProvider.getServerTime().then(time => {
       let today = moment(time, 'YYYY-MM-DD HH:mm');
       let bookingDate = moment(this.booking.bookingDate, 'YYYY-MM-DD HH:mm');
       if(today.isAfter(bookingDate)){
@@ -46,7 +46,6 @@ export class ModalBookingPage extends ModalPage{
     })
   }
 
-  // dismiss modal
   dismiss() {
     this.viewCtrl.dismiss();
   }
@@ -79,9 +78,7 @@ export class ModalBookingPage extends ModalPage{
       });
       let btn2 = document.getElementById("btnGiveOptionsCancel");
       btn2.addEventListener("click", (e: Event) => {
-        this.loading = this.loadingCtrl.create({
-          content: 'Cancelando reserva ...',
-        });
+        this.loadingProvider.present('Cancelando reserva ...');
         this.loading.present();
         this.paymentProvider.refundBooking(booking.id).then(() => {
         this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity).then(res => {
@@ -103,19 +100,16 @@ export class ModalBookingPage extends ModalPage{
     });
   }
 
-  // change status to preparando
   eraseBooking() {
     this.booking.bookingState = Enums.bookingStatus.EliminadaAdm;
     this.dismiss();
   }
 
-  // cancel order
   cancel() {
     if (this.booking.bookingState == Enums.bookingStatus.Aceptada) {
       this.cancelBooking(this.booking);
       Swal.close();
-    }
-    else {
+    } else {
       this.cancelBooking(this.booking);
       Swal.close();
     }
