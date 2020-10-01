@@ -120,23 +120,6 @@
             </div>
 
           </ion-item>
-          <ion-item *ngIf="!movement.closed" style="background-color:#6F9373;" (click)="viewMovement(movement)">
-            <div>
-              <div class="pull-left">
-                <h3 style="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement.tableNumberId }}
-                  &bull;
-                </h3>
-                <span color="tunned-gray" style="padding-left: 5px; font-style: italic; left:0;font-size: 0.9em;">
-                  Abierta {{ movement.openedAt }} &bull;
-                </span>
-              </div>
-              <div class="pull-right" text-right>
-                <span class="pull-right price" ion-text color="white" style="font-size: 1.1em;">
-                  Total $ {{ movement.totalToPayWithPropina }}
-                </span>
-              </div>
-            </div>
-          </ion-item>
         </ion-list>
       </div>
     </ion-col>
