@@ -336,6 +336,7 @@ export class RestoActivityPage {
           position: 'middle'
         });
         if (this.selectedMovement) {
+          this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement);
           this.orderProvider.getFamilyOrders(this.selectedMovement);
           let book;
           if (this.selectedMovement.bookingId) book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
@@ -440,7 +441,8 @@ export class RestoActivityPage {
       }
       if (flag) {
         let book;
-        if (this.selectedMovement.bookingId) book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
+        if (this.selectedMovement.bookingId)  book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
+        this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement);
         this.tableMovementsProvider.calculateTotalToPayFamily(this.selectedMovement, book);
         this.tableMovementsProvider.flagTableAsPending(this.selectedMovement, book).then(res => {
           this.tableMovementsProvider.addPendingTable(this.selectedMovement).then(res => {
