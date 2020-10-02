@@ -27,7 +27,6 @@ import { NotificationBadgesProvider } from '../../providers/notificationBadges/n
 import * as Enums from '../../app/enums';
 import { LogProvider } from '../../providers/log/log';
 import { AngularFirestore } from 'angularfire2/firestore';
-import { CAN_SWITCH_TABLE } from '../../providers/constants';
 
 @Component({
   selector: 'page-restoActivity',
@@ -55,7 +54,6 @@ export class RestoActivityPage {
   hasActivity: boolean = true;
   selected: boolean;
   toast: Toast;
-  canSwitchTables: boolean = CAN_SWITCH_TABLE;
   surcharge: number;
   public reloadTimer: any = 0;
   timerInterval;
@@ -201,8 +199,8 @@ export class RestoActivityPage {
   }
 
   changeTable() {
-    this.loading.present('Cambiando la mesa');
     if (this.changeTableNum != this.selectedTable.numberId) {
+      this.loading.present('Cambiando la mesa');
       Swal({
         type: 'info',
         title: 'Mover mesa',
@@ -236,6 +234,12 @@ export class RestoActivityPage {
       btn2.addEventListener("click", (e: Event) => {
         Swal.close();
       })
+    } else {
+      Swal({
+        type: 'error',
+        title: 'La mesa de destino no puede ser la misma que la actual.',
+        showConfirmButton: true,
+      });
     }
   }
 
