@@ -41,12 +41,10 @@ export class SearchPage {
     public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider, 
     public storeProvider: StoreProvider
   ) {
-    this.generalProvider.getServerTime().then(time => {
-      this.dateFrom = moment(time).toDate();
-      this.store = this.storeProvider.getCurrent();
-      this.init();
-      this.search();
-    });
+    this.dateFrom = this.generalProvider.getCalculatedTime().toDate();
+    this.store = this.storeProvider.getCurrent();
+    this.init();
+    this.search();
   }
 
   init() {
