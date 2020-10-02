@@ -64,6 +64,7 @@ export class ModalRestoActivityPage extends ModalPage {
       this.totalToPay = this.tableOpeningFamily.totalToPay;
     } else {
       if (!this.tableOpeningFamily.closed) {
+        this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily);
         this.tableMovementsProvider.calculateTotalToPayFamily(this.tableOpeningFamily, this.booking);
         this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
       }
@@ -80,6 +81,7 @@ export class ModalRestoActivityPage extends ModalPage {
     this.orderProvider.getOrdersByFamily(this.tableOpeningFamily).then(res => {
       let orders: any = res;
       this.sortOrdersIntoFamily(orders);
+      this.sortOrders();
       this.loadingProvider.dismiss();
     });
     // Sets the Time in Table with how many hours passed since it opened
@@ -96,6 +98,28 @@ export class ModalRestoActivityPage extends ModalPage {
     }
 
     this.timeInTable = differenceInHours + ":" + differenceInMinutes;
+  }
+  
+  sortOrders() {
+    if(this.tableOpeningFamily && this.tableOpeningFamily.tableOpenings && this.tableOpeningFamily.tableOpenings.length > 0){
+      this.tableOpeningFamily.tableOpenings.forEach(tableOpening => {
+        tableOpening.orders = tableOpening.orders.sort(function(a, b) {
+          if(a.madeAt && b.madeAt) {
+            if (a.madeAt < b.madeAt) { return -1 };
+            if (a.madeAt > b.madeAt) { return 1 };
+            return 0;
+          } else {
+            if (a.orderDate < b.orderDate) { return -1 };
+            if (a.orderDate > b.orderDate) { return 1 };
+            return 0;
+          }
+        });
+        tableOpening.orders.forEach(order => {
+          if(order.madeAt && moment(order.madeAt).hours() && moment(order.madeAt).minutes())
+          order.madeAt = moment(order.madeAt).hours() + ":" + moment(order.madeAt).minutes();
+        });
+      });
+    }
   }
 
   // dismiss modal
@@ -147,6 +171,7 @@ export class ModalRestoActivityPage extends ModalPage {
       let evaluate: boolean = false;
       let cash = [];
       if (this.tableOpeningFamily.tableOpenings.length > 0) {
+        this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily);
         for (let mov of this.tableOpeningFamily.tableOpenings) {
           evaluate = evaluate || mov.morose;
           if (mov.morose) {
@@ -262,6 +287,7 @@ export class ModalRestoActivityPage extends ModalPage {
     if (toOpenings.length == 0) {
       return;
     } else {
+      this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily);
       let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0], this.booking && this.booking.cutleryPriceCharged && this.booking.userId == toOpenings[0].userId);
       if (pay > 0) {
         return this.payWithCash(toOpenings[0]).then(() => {

@@ -77,11 +77,10 @@ export class TableMovementsProvider {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
     }
-    if (this.storeProvider.getCurrent().cutlery && !culteryAlreadyCharged) {
-      tableOpening.culteryPrice = Number(this.storeProvider.getCurrent().culteryPrice);
-      if (tableOpening.culteryPrice) {
-        totalToPay += tableOpening.culteryPrice;
-      }
+    if (this.storeProvider.getCurrent().cutlery && !culteryAlreadyCharged  && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount > 0) {
+      let cutleryPrice = this.storeProvider.getCurrent().culteryPrice;
+      tableOpening.cutleryPriceTotal =  Number((Number(cutleryPrice) * tableOpening.culteryPriceAmount).toFixed(2));
+      totalToPay += tableOpening.cutleryPriceTotal;
     } else {
       tableOpening.culteryPrice = 0;
     }
@@ -136,6 +135,27 @@ export class TableMovementsProvider {
     family.totalToPay = totalToPay;
     family.totalPaidByClient =  Number((totalPaidByClient).toFixed(2));
     family.propina = Number((family.totalToPayWithPropina - family.totalToPay).toFixed(2));
+  }
+
+  evaluateCulteryInFamily(family: TableOpeningFamily) {
+    let tablesPaid = 0;
+    let tablesPaidCount = 0;
+    family.tableOpenings.forEach(to => {
+      if (to.closed || to.isPayingFlow || to.confirmationCash || to.paymentId) {
+        tablesPaid += to.culteryPriceAmount ? to.culteryPriceAmount : 1;
+        tablesPaidCount++;
+      }
+      if(!to.orders || to.orders.length<=0) tablesPaidCount++;
+    });
+    for (let to of family.tableOpenings) {
+      if ((!to.closed && !to.isPayingFlow && !to.confirmationCash && !to.paymentId && to.orders && to.orders.length>=0)) {
+        if(family.tableOpenings.length-tablesPaidCount>0){
+          to.culteryPriceAmount = (family.cutlery && family.cutlery > 0) ? Number(((family.cutlery-tablesPaid)/((family.tableOpenings.length)-tablesPaidCount)).toFixed(2)) : 1;
+        }else{
+          to.culteryPriceAmount = 0;
+        }
+      }
+    }
   }
 
   filterPendingConfirmation() {
@@ -301,7 +321,7 @@ export class TableMovementsProvider {
             tableOpenings: tableOpeningFamily.tableOpenings,
             totalToPay: tableOpeningFamily.totalToPay,
             totalToPayWithPropina: tableOpeningFamily.totalToPayWithPropina,
-            totalPaidByClient: tableFamily.totalPaidByClient,
+            totalPaidByClient: tableFamily.totalPaidByClient?tableFamily.totalPaidByClient:tableOpeningFamily.totalToPayWithPropina,
             propina: tableFamily.totalToPayWithPropina - tableFamily.totalToPay,
           });
         });
