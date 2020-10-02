@@ -35,4 +35,5 @@ export class TableOpening {
   surcharge?:number;
   discounts?:any;
   totalPaidByClient?:number;
+  isPayingFlow?:boolean;
 }
