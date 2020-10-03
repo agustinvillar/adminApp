@@ -58,7 +58,6 @@ export class ModalRestoActivityPage extends ModalPage {
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
     this.pending = navParams.get('pending');
-
     if (this.fromPending) {
       this.tableOpeningFamily = this.pending.family;
       this.totalToPay = this.tableOpeningFamily.totalToPay;
@@ -113,10 +112,6 @@ export class ModalRestoActivityPage extends ModalPage {
             if (a.orderDate > b.orderDate) { return 1 };
             return 0;
           }
-        });
-        tableOpening.orders.forEach(order => {
-          if(order.madeAt && moment(order.madeAt).hours() && moment(order.madeAt).minutes())
-          order.madeAt = moment(order.madeAt).hours() + ":" + moment(order.madeAt).minutes();
         });
       });
     }

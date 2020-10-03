@@ -77,7 +77,6 @@ import { OrderPage } from '../pages/order/order';
 import { BookingPage } from '../pages/booking/booking';
 import { HomePage } from '../pages/home/home';
 import { CategoryDetailPage } from '../pages/category-detail/category-detail';
-import { KeysPipe } from "../pipes/keys";
 import { ModalOrderPage } from '../pages/modal-order/modal-order';
 import { ModalRestoActivityPage } from '../pages/modalRestoActivity/modalRestoActivity';
 import { LoginPage } from "../pages/login/login";
@@ -124,6 +123,7 @@ import { ModalViewQRPage } from '../pages/modalViewQR/modalViewQR';
 import { ModalmessagesPage } from '../pages/modalmessages/modalmessages';
 import { PaymentsInvoicePage } from '../pages/payments-invoice/payments-invoice';
 import { HeaderComponent } from '../components/header/header';
+import { PipesModule } from '../pipes/pipes.module';
 
 
 /*export const firebaseConfig = {
@@ -151,7 +151,6 @@ export const firebaseConfig = {
   ],
   declarations: [
     MyApp,
-    KeysPipe,
     ItemDetailPage,
     CategoriesPage,
     CategoriesAdminPage,
@@ -240,7 +239,8 @@ export const firebaseConfig = {
     IonicStorageModule.forRoot({
       name: '__menoo',
       driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage']
-    })
+    }),
+    PipesModule
   ],
   bootstrap: [IonicApp],
   entryComponents: [
