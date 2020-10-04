@@ -110,7 +110,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       this.tableOpening.cashPaymentConfirmed = true;
       this.loading.present();
       const total = this.tableOpening.totalToPayWithPropina;
-      this.paymentProvider.payWithCash(this.tableOpening.userEmail, total, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING, this.tableOpening.id, this.tableOpening.propina).then(paymentId => {
+      this.paymentProvider.payWithCash(this.tableOpening.userEmail, total, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING, this.tableOpening.id, this.tableOpening.payWithPOS, this.tableOpening.propina).then(paymentId => {
         let closed = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, this.tableOpening.payingForAll);
         if (closed) {
           this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
@@ -171,6 +171,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       if (this.tableFamily && this.tableFamily.tableOpenings) {
         let book;
         if (this.tableFamily.bookingId) book = this.bookingProvider.getBookingByIdMemory(this.tableFamily.bookingId);
+        this.tableMovementProvider.evaluateCulteryInFamily(this.tableFamily);
         this.tableMovementProvider.calculateTotalToPayFamily(this.tableFamily, book);
         this.tableMovementProvider.flagTableAsPending(this.tableFamily, book).then(res => {
           this.tableMovementProvider.addPendingTable(this.tableFamily).then(res => {

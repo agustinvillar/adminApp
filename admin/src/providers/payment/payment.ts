@@ -1,3 +1,4 @@
+import { MethodEnum } from './../API/model/PaymentDto';
 import { Payment } from './../../models/payment';
 import { GeneralProvider } from './../API/general/general';
 import { BillingInfo } from './../../models/billingInfo';
@@ -87,7 +88,7 @@ export class PaymentProvider {
     });
   }
 
-  payWithCash(email: string, amount: number, storeId: string, tipo: PaymentOrderType, entityId: string, propina?: number) {
+  payWithCash(email: string, amount: number, storeId: string, tipo: PaymentOrderType, entityId: string, isPos: boolean, propina?: number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/Cash';
       const body = {
@@ -96,7 +97,8 @@ export class PaymentProvider {
         StoreId: storeId,
         Tipo: tipo,
         Tip: propina ? propina : 0,
-        EntityId: entityId
+        EntityId: entityId,
+        Method: isPos ? MethodEnum.POS : MethodEnum.CASH
       };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       return this.http.post(url, body, options).toPromise();
@@ -169,7 +171,7 @@ export class PaymentProvider {
       this.getPaymentItemsFirebase(paymentId).then(res => {
 
       }, err => {
-      
+
         this.getPaymentInfo(paymentId).then(pay => {
           let payment: Payment = {
             userId: tableOpening.userId,

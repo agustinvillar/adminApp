@@ -23,7 +23,6 @@ export const TWENTY_FOUR = '24:00';
 export const TWENTY_FOUR_NUMBER= 24;
 export const TWELVE_NUMBER= 12;
 export const MIN_COST_PER_PERSON = 100;
-export const CAN_SWITCH_TABLE = false;
 
 export const QR_ACTION_OPEN_TABLE = 1;
 export const QR_ACTION_JOIN_TABLE = 2;
