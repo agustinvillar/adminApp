@@ -608,7 +608,7 @@ export class ItemDetailPage {
 
   createItem() {
     this.setCategoryToItem();
-    if (!this.user.isSuperUser) {
+    if (this.user.userType != Enums.userType.backoffice) {
       this.setPriceIfDiscount();
       this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE).then(res => {
         this.addPendingItemCountToCategory();
@@ -628,7 +628,7 @@ export class ItemDetailPage {
     this.setPriceIfDiscount();
     this.setCategoryValues();
     this.setCategoryToItem();
-    if (!this.user.isSuperUser) {
+    if (this.user.userType != Enums.userType.backoffice) {
       this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE_NEW_CATEGORY).then(res => {
         this.addPendingItemCountToCategory();
         this.loading.dismiss();
