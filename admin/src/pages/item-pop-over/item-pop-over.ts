@@ -4,7 +4,6 @@ import { ItemProvider } from '../../providers/item/item';
 import { UserProvider } from '../../providers/user/user';
 import { PromotionsProvider } from '../../providers/promotions/promotions';
 import { StoreProvider } from '../../providers/store/store';
-import { CategoryStore } from '../../models/categoryStore';
 
 @Component({
   selector: 'page-item-pop-over',
@@ -52,11 +51,13 @@ export class ItemPopOverPage {
 
   deactivate(){
     this.itemProvider.updateActive(this.item.id, false);
+    this.itemProvider.updatePendingIsActive(this.item.id, false);
     this.viewCtrl.dismiss();
   }
 
   activate(){
     this.itemProvider.updateActive(this.item.id, true);
+    this.itemProvider.updatePendingIsActive(this.item.id, true);
     this.viewCtrl.dismiss();
   }
 }
