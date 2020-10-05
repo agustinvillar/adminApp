@@ -211,10 +211,10 @@ export class SettingPage {
     let cutlery: boolean = this.settingsForm.controls.cutlery.value;
     if (cutlery) {
       this.settingsForm.removeControl('cutleryPrice');
-      this.settingsForm.addControl('cutleryPrice', new FormControl(this.restaurant.cutleryPrice, Validators.compose([Validators.required, this.numberValidator(), this.cutleryPriceValidator()])));
+      this.settingsForm.addControl('cutleryPrice', new FormControl(this.restaurant.culteryPrice, Validators.compose([Validators.required, this.numberValidator(), this.cutleryPriceValidator()])));
     } else {
       this.settingsForm.removeControl('cutleryPrice');
-      this.settingsForm.addControl('cutleryPrice', new FormControl(this.restaurant.cutleryPrice));
+      this.settingsForm.addControl('cutleryPrice', new FormControl(this.restaurant.culteryPrice));
     }
   }
 
@@ -340,12 +340,12 @@ export class SettingPage {
       }
       if (this.restaurant.isResto) {
         this.restaurant.cutlery = controls.cutlery.value;
-        this.restaurant.cutleryPrice = controls.cutleryPrice.value;
+        this.restaurant.culteryPrice = controls.cutleryPrice.value;
         this.restaurant.costPerPerson = controls.costPerPerson.value;
         this.restaurant.openTableMargin = controls.openTableMargin.value;
       } else {
         this.restaurant.cutlery = null;
-        this.restaurant.cutleryPrice = null;
+        this.restaurant.culteryPrice = null;
         this.restaurant.costPerPerson = null;
         this.restaurant.openTableMargin = null;
         this.restaurant.bookingGuestQty = null;

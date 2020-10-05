@@ -24,13 +24,13 @@ export class TableOpening {
   tableNumber?: number;
   morose?:boolean;
   paymentId?:string;
-  cutleryPrice?:number;
+  culteryPrice?:number;
   promotionalCode?:OfferCupon;
   tipAmount?:number;
   tipPercentage?:number;
   paidByOther?:boolean;
   payingForAll?:boolean;
-  cutleryPriceAmount?:number;
+  culteryPriceAmount?:number;
   cutleryPriceTotal?:number;
   surcharge?:number;
   discounts?:any;

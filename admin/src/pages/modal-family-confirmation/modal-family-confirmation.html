@@ -66,10 +66,10 @@
 
       </div>
       <div
-        *ngIf="(tableOpening.cutleryPrice && tableOpening.cutleryPrice>0) || (tableOpening.cutleryPriceTotal && tableOpening.cutleryPriceTotal>0)">
+        *ngIf="(tableOpening.culteryPrice && tableOpening.culteryPrice>0) || (tableOpening.cutleryPriceTotal && tableOpening.cutleryPriceTotal>0)">
         <ion-item>
           <h5 class="pull-left">Costo de cubierto <span
-              *ngIf="tableOpening && tableOpening.cutleryPriceAmount && tableOpening.cutleryPriceAmount>1">x{{tableOpening.cutleryPriceAmount}}</span>
+              *ngIf="tableOpening && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount>1">x{{tableOpening.culteryPriceAmount}}</span>
           </h5>
           <span class="pull-right">${{ tableOpening.cutleryPriceTotal}} </span>
         </ion-item>

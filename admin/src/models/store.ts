@@ -30,7 +30,7 @@ export class Store {
   commentNumber?: number;
   costPerPerson?: number;
   costPerPersonSign?: string;
-  cutleryPrice?:number;
+  culteryPrice?:number;
   customDates?:Array<CustomDate>;
   cutlery?: boolean;
   daysSchedule?:Array<DaySchedule>;

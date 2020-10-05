@@ -35,5 +35,5 @@ export class TableOpeningFamily {
     totalPaidByClient?:number;
     propina?:number;
     cutlery?: number;
-    cutleryYetToPay?:number;
+    culteryYetToPay?:number;
 }

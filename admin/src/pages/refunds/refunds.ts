@@ -100,15 +100,15 @@ export class RefundsPage {
       <td>$ ${tOpening.propina}</td>
      </tr>`
     }
-    if (tOpening.cutleryPrice && tOpening.cutleryPrice > 0 && (!tOpening.cutleryPriceTotal || tOpening.cutleryPriceTotal == 0))  {
+    if (tOpening.culteryPrice && tOpening.culteryPrice > 0 && (!tOpening.cutleryPriceTotal || tOpening.cutleryPriceTotal == 0))  {
       html += `<tr>
       <td>Cubiertos:</td>
-      <td>$ ${tOpening.cutleryPrice}</td>
+      <td>$ ${tOpening.culteryPrice}</td>
      </tr>`
     }
     if (tOpening.payingForAll && tOpening.cutleryPriceTotal && tOpening.cutleryPriceTotal > 0) {
       html += `<tr>
-      <td>Cubiertos x${tOpening.cutleryPriceAmount}:</td>
+      <td>Cubiertos x${tOpening.culteryPriceAmount}:</td>
       <td>$ ${tOpening.cutleryPriceTotal}</td>
      </tr>`
     }
