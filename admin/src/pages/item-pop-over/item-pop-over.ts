@@ -51,13 +51,17 @@ export class ItemPopOverPage {
 
   deactivate(){
     this.itemProvider.updateActive(this.item.id, false);
-    this.itemProvider.updatePendingIsActive(this.item.id, false);
+    if(this.item.pendingAproval){
+      this.itemProvider.updatePendingIsActive(this.item.id, false);
+    }
     this.viewCtrl.dismiss();
   }
 
   activate(){
     this.itemProvider.updateActive(this.item.id, true);
-    this.itemProvider.updatePendingIsActive(this.item.id, true);
+    if(this.item.pendingAproval){
+      this.itemProvider.updatePendingIsActive(this.item.id, true);
+    }
     this.viewCtrl.dismiss();
   }
 }
