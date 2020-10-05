@@ -65,7 +65,7 @@ export class ModalRestoActivityPage extends ModalPage {
     } else {
       if (!this.tableOpeningFamily.closed) {
         this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily);
-        this.tableMovementsProvider.calculateTotalToPayFamily(this.tableOpeningFamily, this.booking);
+        this.tableMovementsProvider.calculateTotalToPayFamily(this.tableOpeningFamily);
         this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
       }
       this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
@@ -288,7 +288,7 @@ export class ModalRestoActivityPage extends ModalPage {
       return;
     } else {
       this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily);
-      let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0], this.booking && this.booking.cutleryPriceCharged && this.booking.userId == toOpenings[0].userId);
+      let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0]);
       if (pay > 0) {
         return this.payWithCash(toOpenings[0]).then(() => {
           toOpenings = toOpenings.filter(a => {
