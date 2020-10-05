@@ -150,12 +150,6 @@ export class MyApp {
     count: 0,
     component: RefundsPage
   };
-  public pagesSubPromos = {
-    title: 'Promociones',
-    icon: ADMIN_PAGES.PAGE_ICON,
-    count: 0,
-    component: PromotionsPage
-  }
   public pageSubMenu = {
     title: 'Platos',
     icon: ADMIN_PAGES.PAGE_ICON,
@@ -655,7 +649,6 @@ export class MyApp {
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
-        this.submenus.push(this.pagesSubPromos);
         this.submenus.push(this.pageSubUsers);
         break;
       case Enums.userType.cahseer:
@@ -718,7 +711,6 @@ export class MyApp {
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
-        this.submenus.push(this.pagesSubPromos);
         this.submenus.push(this.pageSubUsers);
         break;
     }
