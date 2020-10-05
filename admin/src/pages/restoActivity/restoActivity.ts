@@ -277,7 +277,7 @@ export class RestoActivityPage {
   }
 
   setCutlery() {
-    if (!this.store.cutlery || !this.store.culteryPrice) return;
+    if (!this.store.cutlery || !this.store.cutleryPrice) return;
 
     Swal({
       title: 'Mesa '+ this.selectedMovement.tableNumberId,
@@ -340,7 +340,7 @@ export class RestoActivityPage {
           position: 'middle'
         });
         if (this.selectedMovement) {
-          this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement);
+          this.tableMovementsProvider.evaluatecutleryInFamily(this.selectedMovement);
           this.orderProvider.getFamilyOrders(this.selectedMovement);
           let book;
           if (this.selectedMovement.bookingId) book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
@@ -353,7 +353,7 @@ export class RestoActivityPage {
             }
           }
           this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
-            this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement, book).then(res => {
+            this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement).then(res => {
               try {
                 this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement).then(() => {
                   toast.present();
@@ -446,9 +446,9 @@ export class RestoActivityPage {
       if (flag) {
         let book;
         if (this.selectedMovement.bookingId)  book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
-        this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement);
-        this.tableMovementsProvider.calculateTotalToPayFamily(this.selectedMovement, book);
-        this.tableMovementsProvider.flagTableAsPending(this.selectedMovement, book).then(res => {
+        this.tableMovementsProvider.evaluatecutleryInFamily(this.selectedMovement);
+        this.tableMovementsProvider.calculateTotalToPayFamily(this.selectedMovement);
+        this.tableMovementsProvider.flagTableAsPending(this.selectedMovement).then(res => {
           this.tableMovementsProvider.addPendingTable(this.selectedMovement).then(res => {
             this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
               this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement)
