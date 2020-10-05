@@ -3,6 +3,7 @@ export let DEFAULT_AVATAR = 'https://i.imgur.com/NvB4Mhc.png';
 // export let DEFAULT_CAT_THUMB = 'assets/imgs/default-thumbnail.jpg';
 export let DEFAULT_ITEM_THUMB = 'assets/img/default-thumbnail.jpg';
 export let DEFAULT_STORE_LOGO = './assets/img/Menoo_Logo-Final_color-3.png';
+export let RESIZED_IMG_FOLDER = 'resized';
 // export let ORDER_STATUS_pendiente = 'pendiente';
 export let ORDER_STATUS_DELIVERING = 'delivering';
 export let ORDER_STATUS_servido = 'servido';
@@ -39,6 +40,6 @@ export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';
 
 
 export let ADMIN_PAGES = {PLACE_ACTIVITY_PAGE: 'RestoActivityPage', BOOKINGS_PAGE: 'BookingPage', ORDER_PAGE: 'OrderPage', SEARCH_TABLE_HIST_PAGE: 'SearchPage', FINANCES_PAGE: 'HomePage', MOROSE_PAGE: 'PendingTablesPage', SETTINGS_PAGE: 'SettingPage', REFUNDS_PAGE: 'RefundsPage', PROMOS_PAGE: 'PromotionsPage', CATEGORIES_PAGE: 'CategoriesPage', TABLES_PAGE: 'TablesPage', CATEGORIES_ADMIN_PAGE: 'CategoriesAdminPage', EXTRA_PAGE: 'ExtraPage', WAITERS_PAGE: 'WaitersPage', PAGE_ICON: 'ios-home-outline'}
-//export const API_URL = 'https://menooservices.com/';
+// export const API_URL = 'https://menooservices.com/';
 export const API_URL = 'https://testing.menooservices.com/';
 
