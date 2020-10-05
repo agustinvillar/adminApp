@@ -24,7 +24,7 @@ import { Neighbourhoods } from '../../models/neighbourhoods';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { CategoriesPage } from '../categories/categories';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
-import { MIN_COST_PER_PERSON } from '../../providers/constants';
+import { MIN_COST_PER_PERSON, DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import { Market } from '../../models/market';
 import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
 import { CANT_CREATE_MARKET } from '../../providers/errors';
@@ -38,6 +38,8 @@ declare var google: any;
 })
 export class SettingPage {
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
+  readonly DEFAULT_ITEM_THUMB = DEFAULT_ITEM_THUMB;
+  
   jsonData: any;
   restaurant: Store;
   prevResto: Store;

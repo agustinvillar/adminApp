@@ -22,6 +22,8 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
   templateUrl: 'category-detail.html',
 })
 export class CategoryDetailPage {
+  readonly DEFAULT_ITEM_THUMB = DEFAULT_ITEM_THUMB;
+  
   items: any;
   store: Store;
   category: Category;
@@ -333,7 +335,7 @@ export class CategoryDetailPage {
   async loadResizedImgs() {
     for (let i = 0; i < this.items.length; i++) {
       let item = this.items[i];
-      if (item.thumbnail && item.thumbnail !='assets/img/default-thumbnail.jpg') {
+      if (item.thumbnail && item.thumbnail != DEFAULT_ITEM_THUMB) {
         item.resizedThumbnail = await this.commonCodeProvider.getResizedImg(item.thumbnail, 200);        
       }
     }
