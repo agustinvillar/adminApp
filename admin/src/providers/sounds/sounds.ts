@@ -44,9 +44,11 @@ export class SoundsProvider {
         }
         batch.commit();
       } else {
-        for (let notification of this.soundNotificationCollection) {
-          this.playNotificationAndDelete(notification);
-        }
+        setInterval(() => {
+          if (this.soundPlaying) {
+            this.playNotificationAndDelete(this.soundNotificationCollection[0]);
+          }
+        }, 3000);
       }
     });
     this.onOff = user.activeSound;
@@ -138,23 +140,11 @@ export class SoundsProvider {
   }
 
   playNotificationAndDelete(notification: SoundNotification) {
-    if (this.soundPlaying) {
-      setTimeout(() => {
-        try {
-          this.playNotificationAndDelete(notification);
-        } catch (err) {
-          setTimeout(() => {
-            this.playNotificationAndDelete(notification);
-          }, 10000);
-        }
-      }, 10000);
-    } else {
-      this.soundPlaying = true;
-      setTimeout(() => {
-        this.evaluateSoundType(notification);
-        this.deleteNotification(notification.id);
-      }, 1500);
-    }
+    this.soundPlaying = true;
+    setTimeout(() => {
+      this.evaluateSoundType(notification);
+      this.deleteNotification(notification.id);
+    }, 1500);
   }
 
   playSound(soundUrl) {
