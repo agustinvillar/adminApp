@@ -55,6 +55,7 @@ import { PrintProvider } from '../providers/print/print';
 import { Print } from '../models/print';
 import { Subscription } from 'rxjs';
 import swal from 'sweetalert2';
+import { SoundsProvider } from '../providers/sounds/sounds';
 
 declare var html2canvas: any;
 // end import pages
@@ -195,7 +196,8 @@ export class MyApp {
     public menu: MenuController, public batchesProvider: BatchesProvider, public userProvider: UserProvider,
     public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
     public generalProvider: GeneralProvider, private app: App, public commonCodeProvider: CommonCodeProvider, 
-    public intervalsProvider: IntervalsProvider, public printProvider: PrintProvider
+    public intervalsProvider: IntervalsProvider, public printProvider: PrintProvider,
+    public soundsProvider:SoundsProvider,
   ) {
     platform.ready().then(() => {
       this.intervalsProvider.init();
@@ -284,6 +286,12 @@ export class MyApp {
               this.checkTakeAwayHours();
               this.checkBookingHours();
             }, 5000 * 60);
+
+            setInterval(() => {
+              for(let cashConfirmation of this.confirmationCashOpenings){
+                this.soundsProvider.addSoundNotification(this.storeProvider.getCurrent().id, Enums.SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_CASH,null, cashConfirmation.tableNumber);
+              }
+            }, 1000 * 60);
             this.settingsProvider.adminStatus();          
             events.subscribe('restostatus', (restostatus) => {
               if (restostatus == false) {
