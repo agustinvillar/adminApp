@@ -5,7 +5,9 @@ export class ErrorLog {
     function?:string;
     object?:string;
     date? : number
-    module: string;
+    module?: string;
+    extraData?: any;
+    datetime?: string;
      constructor() {
      }
    }

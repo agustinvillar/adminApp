@@ -77,7 +77,8 @@ export enum PaymentType {
 
 export enum PaymentMethod {
   TARJETA = 'TARJETA',
-  EFECTIVO = 'EFECTIVO'
+  EFECTIVO = 'EFECTIVO',
+  POS = 'POS'
 }
 
 export enum SoftwareIntegration {
