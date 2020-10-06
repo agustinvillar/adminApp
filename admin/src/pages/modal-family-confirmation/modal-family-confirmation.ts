@@ -193,14 +193,15 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   }
 
   executeCloseTableTransaction(closed, paymentId) {
-    this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, paymentId, closed).then(res => {
+    this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, paymentId, closed).then(tableFamily => {
       try {
+        let store = this.storeProvider.getCurrent();
+        this.srIntegrationProvider.checkSoftRestPayment(store, this.tableOpening, tableFamily);
+
         this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id, this.tableOpening.payingForAll ? this.ordersToPayAll : this.tableOpening.orders).then(() => {
           this.userProvider.getCustomer(this.tableOpening.userId).take(1).subscribe((customer: any) => {
-            let store = this.storeProvider.getCurrent();
             this.tableOpening.storeLogoImage = store.logoImage;
             this.paymentProvider.add(customer, this.tableOpening, "", null, Number(paymentId), this.ordersToPayAll);
-            this.srIntegrationProvider.checkSoftRestPayment(store, this.tableOpening, this.tableFamily);
             this.loading.dismiss();
             this.dismiss(this.confirmationCash.id);
           });
