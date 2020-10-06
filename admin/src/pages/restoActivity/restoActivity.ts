@@ -382,6 +382,17 @@ export class RestoActivityPage {
   }
 
   closeTable() {
+    for(let tops of this.selectedMovement.tableOpenings){
+      if(tops.payingForAll){
+        return Swal({
+          type: 'error',
+          title: 'Error al cerrar mesa',
+          html: 'No se puede cerrar esta mesa en este momento ya que el usuario esta en proceso de pago',
+          showCancelButton: false,
+          showConfirmButton: true
+        });
+      }
+    }
     Swal({
       type: 'warning',
       title: '¿Desea cerrar la mesa?',
