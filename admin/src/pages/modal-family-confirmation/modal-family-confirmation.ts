@@ -22,6 +22,7 @@ import { Order } from '../../models/order';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { PAY_WITH_CASH_CONTACT_SUPPORT, PAY_WITH_CASH_PAYMENT_ALREADY_EXISTS } from '../../providers/errors';
 import { Subscription } from 'rxjs';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 
 @Component({
   selector: 'page-modal-family-confirmation',
@@ -43,12 +44,14 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   subscription: Subscription;
   listenToSubscription: boolean = true;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
+  constructor(
+    public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
     public viewCtrl: ViewController, public tableMovementProvider: TableMovementsProvider, public paymentProvider: PaymentProvider,
     public orderProvider: OrderProvider, public generalProvider: GeneralProvider, public loadingCtrl: LoadingController,
     public events: Events, public customerNotificationProvider: CustomerNotificationProvider, public settingsProvider: SettingProvider,
     public bookingProvider: BookingProvider, public commonCodeProvider: CommonCodeProvider,
-    public storeProvider: StoreProvider) {
+    public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider
+  ) {
     super(viewCtrl, events)
     this.surcharge = this.settingsProvider.getSurcharge();
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
@@ -193,10 +196,11 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, paymentId, closed).then(res => {
       try {
         this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id, this.tableOpening.payingForAll ? this.ordersToPayAll : this.tableOpening.orders).then(() => {
-          this.userProvider.getCustomer(this.tableOpening.userId).take(1).subscribe(cus => {
-            let customer: any = cus;
-            this.tableOpening.storeLogoImage = this.storeProvider.getCurrent().logoImage;
+          this.userProvider.getCustomer(this.tableOpening.userId).take(1).subscribe((customer: any) => {
+            let store = this.storeProvider.getCurrent();
+            this.tableOpening.storeLogoImage = store.logoImage;
             this.paymentProvider.add(customer, this.tableOpening, "", null, Number(paymentId), this.ordersToPayAll);
+            this.srIntegrationProvider.checkSoftRestPayment(store, this.tableOpening, this.tableFamily);
             this.loading.dismiss();
             this.dismiss(this.confirmationCash.id);
           });
