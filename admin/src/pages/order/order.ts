@@ -21,6 +21,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
 import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_SERV_TIME, BOOKING_ORDER_SERVE_LIMIT } from '../../providers/constants';
+import { SoundsProvider } from '../../providers/sounds/sounds';
 const MINUTES_TO_CANCEL_TA_ORDER = 15;
 
 
@@ -75,7 +76,7 @@ export class OrderPage {
     public notificationBadgesProvider: NotificationBadgesProvider, public events: Events, public bookingProvider: BookingProvider,   
     public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, 
-    public settingsProvider: SettingProvider, public pushNotificationProvider: PushNotificationProvider
+    public settingsProvider: SettingProvider, public pushNotificationProvider: PushNotificationProvider, public soundProvider: SoundsProvider
   ) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
 
@@ -137,7 +138,7 @@ export class OrderPage {
     this.takeAwaySubscription = this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
       this.takeAwayOrders = res;
       this.generateSortedOrderListsTakeAway();
-      this.addTimerToTa();
+      this.addTimerToTa(false);
       this.segmentChanged();
     });
     this.bookingSubscription = this.orderProvider.bookingOrdersSubject.subscribe(res => {
@@ -146,17 +147,17 @@ export class OrderPage {
       this.segmentChanged();
     });
     this.events.subscribe('IntervalOneMinute', () => {
-      this.addTimerToTa();
+      this.addTimerToTa(true);
       this.segmentChanged();
       this.generateSortedOrderListsTakeAway();
     })
   }
 
-  addTimerToTa() {
+  addTimerToTa(fromIntervalOneMinute: boolean) {
     if (this.orderTAListPend && this.orderTAListPend.length > 0) {
-      let wasOpen;
       let result;
       let now = this.generalProvider.getCalculatedTime();
+      let play = true;
       this.orderTAListPend.forEach(taOrder => {
         result = this.commonCodeProvider.checkShift(this.store, moment(taOrder.madeAt));
         if (!result.currentOpen) {
@@ -169,6 +170,7 @@ export class OrderPage {
           this.addTimerToCancel(taOrder, taOrder.madeAt);
         }
       });
+      if(fromIntervalOneMinute) this.soundProvider.playPendingTaSound();
     }
   }
 

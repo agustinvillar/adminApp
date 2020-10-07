@@ -6,6 +6,7 @@ import { User } from '../../models/user';
 export class SoundsProvider {
   private tableSound;
   private tAsound;
+  private tAsoundToSendEveryMinute;
   private bookSound;
   private chosenSound: string;
   private chosenTableSound: string = '../assets/music/notificacionTable.mp3';
@@ -47,6 +48,7 @@ export class SoundsProvider {
   }
 
   loadSounds() {
+    this.tAsoundToSendEveryMinute = new Audio('../assets/music/notificacionTaSendEveryMinute.mp3');
     this.tAsound = new Audio(this.chosenTaSound);
     this.tableSound = new Audio(this.chosenTableSound);
     this.bookSound = new Audio(this.chosenBookSound);
@@ -65,6 +67,12 @@ export class SoundsProvider {
   playTaSound() {
     if (this.onOff) {
       this.tAsound.play();
+    }
+  }
+
+  playPendingTaSound() {
+    if (this.onOff) {
+      this.tAsoundToSendEveryMinute.play();
     }
   }
 
