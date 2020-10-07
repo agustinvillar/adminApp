@@ -61,6 +61,8 @@ import { SoundsProvider } from '../providers/sounds/sounds';
 import { GeneralProvider } from '../providers/API/general/general';
 import { CustomerNotificationProvider } from '../providers/customerNotification/customerNotification';
 import { MessagesProvider } from '../providers/messages/messages';
+import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
+import { ApiStoreProvider } from '../providers/API/apiStoreProvider';
 
 import { NgxPaginationModule } from 'ngx-pagination';
 import { TooltipsModule } from 'ionic-tooltips';
@@ -337,7 +339,9 @@ export const firebaseConfig = {
     PushNotificationProvider,
     IntervalsProvider,
     PrintProvider,
-    MessagesProvider
+    MessagesProvider,
+    ApiStoreProvider,
+    SRIntegrationProvider
     /* import services */
   ]
 })

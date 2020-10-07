@@ -390,7 +390,8 @@ export class TableMovementsProvider {
             }
           }
           let data = JSON.parse(JSON.stringify(family));
-          return t.update(documentReference.ref, data);
+          t.update(documentReference.ref, data);
+          return family;
         });
     })
   }
