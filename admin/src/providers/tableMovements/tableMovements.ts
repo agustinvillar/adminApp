@@ -41,9 +41,6 @@ export class TableMovementsProvider {
         .where('closed', '==', false)).valueChanges().subscribe(res => {
           this.tableOpeningFamilyArray = res;
           this.tableSubject.next(this.tableOpeningFamilyArray);
-          if (!this.firstLoad) {
-            this.soundsProvider.playTableSound();
-          }
           this.firstLoad = false;
         });
   }

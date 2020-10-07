@@ -35,7 +35,6 @@ export class BookingProvider {
   private intervalArray: Array<Interval>;
   private tableArrays: number[];
   private tableBook: Table;
-  private firstLoad: boolean = true;
   dayOpenStatusText: any;
   public bookingsSubject: BehaviorSubject<Array<Bookings>> = new BehaviorSubject<Array<Bookings>>([]);
 
@@ -54,10 +53,6 @@ export class BookingProvider {
       let books: any = res;
       this.bookings = books;
       this.bookingsSubject.next(this.bookings);
-      if (this.soundsProvider.getOnOff() && !this.firstLoad) {
-        this.soundsProvider.playBookSound();
-      }
-      this.firstLoad = false;
     });
   }
 

@@ -243,7 +243,7 @@ export class UserProvider {
     this.getCurrent().take(1).subscribe(user => {
       if (user) {
         this.pinUnPin = user.pinMenu;
-        this.soundsProvider.init(user);
+        this.soundsProvider.init(user, user.storeId);
         if (!user.isSuperUser) {
           this.itemProvider.init(user.storeId);
           this.bookingProvider.init(user.storeId);
