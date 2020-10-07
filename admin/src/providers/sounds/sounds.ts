@@ -34,8 +34,11 @@ export class SoundsProvider {
     }).subscribe(res => {
       let aux: any = res;
       this.soundNotificationCollection = aux;
-      if (this.firstListen) {
-        this.firstListen = false;
+    });
+    this.onOff = user.activeSound;
+    if (this.firstListen) {
+      this.firstListen = false;
+      if(this.soundNotificationCollection){
         let batch = this.afs.firestore.batch();
         let notfiRef;
         for (let notification of this.soundNotificationCollection) {
@@ -43,15 +46,14 @@ export class SoundsProvider {
           batch.delete(notfiRef.ref);
         }
         batch.commit();
-      } else {
-        setInterval(() => {
-          if (!this.soundPlaying) {
-            if(this.soundNotificationCollection[0]) this.playNotificationAndDelete(this.soundNotificationCollection[0]);
-          }
-        }, 3000);
       }
-    });
-    this.onOff = user.activeSound;
+    }
+    setInterval(() => {
+      if (!this.soundPlaying && !this.firstListen && this.soundNotificationCollection && this.soundNotificationCollection[0]) {
+        this.soundPlaying = true;
+        this.playNotificationAndDelete(this.soundNotificationCollection[0]);
+      }
+    }, 3000);
   }
 
   addSoundNotification(storeId, type, date, tableNumber) {
@@ -67,6 +69,7 @@ export class SoundsProvider {
     switch (notification.type) {
       case SoundNotificationType.CANCELED_BOOKING:
         this.playSpeechSound(sounds.CANCELED_BOOKING, 1000, () => {
+          this.soundStopped();
         });
         break;
       case SoundNotificationType.NEW_BOOKING:
@@ -76,6 +79,7 @@ export class SoundsProvider {
         break;
       case SoundNotificationType.NEW_ORDER:
         this.playSpeechSound(sounds.ALARM_SOUND, 3000, () => {
+          this.soundStopped();
         });
         break;
       case SoundNotificationType.CANCELED_ORDER:
@@ -95,10 +99,12 @@ export class SoundsProvider {
         break;
       case SoundNotificationType.PAYMENT_RECIEVED:
         this.playSpeechSound(sounds.ALARM_SOUND, 3000, () => {
+          this.soundStopped();
         });
         break;
       case SoundNotificationType.TABLE_OPENED:
         this.playSpeechSound(sounds.ALARM_SOUND, 3000, () => {
+          this.soundStopped();
         });
         break;
       case SoundNotificationType.WAITER_CALLED:
@@ -136,7 +142,6 @@ export class SoundsProvider {
   }
 
   playTableOrderCanceled(number) {
-    debugger;
     this.sentenceBuilder = [];
     this.evaluateNumber(number);
     this.sentenceBuilder.push(sounds.HAS_BEEN_CANCELLED);
@@ -144,7 +149,6 @@ export class SoundsProvider {
   }
 
   playNotificationAndDelete(notification: SoundNotification) {
-    this.soundPlaying = true;
     setTimeout(() => {
       this.evaluateSoundType(notification);
       this.deleteNotification(notification.id);
@@ -159,7 +163,6 @@ export class SoundsProvider {
   playSpeechSound(sound, duration, callback) {
     this.playSound(sound);
     setTimeout(() => {
-      this.soundStopped();
       callback();
     }, duration);
   }
@@ -173,7 +176,7 @@ export class SoundsProvider {
 
   recursivePlay(array, pos, timeOut) {
     if (array.length == pos) {
-      this.soundPlaying = false;
+      this.soundStopped();
       return;
     } else {
       this.playSound(array[pos]);
@@ -184,6 +187,7 @@ export class SoundsProvider {
   }
 
   soundStopped() {
+    console.log('sound stopped');
     this.soundPlaying = false;
   }
 
