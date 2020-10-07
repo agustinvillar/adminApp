@@ -16,6 +16,7 @@ export const AN_ORDER_FROM_TABLE = '../assets/sounds/speech/anOrderFromTable.mp3
 export const HAS_BEEN_CANCELLED = '../assets/sounds/speech/hasBeenCanceled.mp3';
 
 //Numbers
+export const ZERO = '../assets/sounds/numbers/zero.mp3';
 export const ONE = '../assets/sounds/numbers/1.mp3';
 export const TWO = '../assets/sounds/numbers/2.mp3';
 export const THREE = '../assets/sounds/numbers/3.mp3';

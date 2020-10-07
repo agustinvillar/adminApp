@@ -124,7 +124,11 @@ export class SoundsProvider {
     this.evaluateNumber(date.date());
     this.switchMonth(date.month());
     this.sentenceBuilder.push(sounds.AT_TIME);
-    this.evaluateNumber(date.hour());
+    if(date.hour()==0){
+      this.sentenceBuilder.push(sounds.ZERO);
+    }else{
+      this.evaluateNumber(date.hour());
+    }
     if (date.minutes() > 0) this.sentenceBuilder.push(sounds.AND);
     this.evaluateNumber(date.minutes());
     this.sentenceBuilder.push(sounds.HOUR_SOUND);
