@@ -45,8 +45,8 @@ export class SoundsProvider {
         batch.commit();
       } else {
         setInterval(() => {
-          if (this.soundPlaying) {
-            this.playNotificationAndDelete(this.soundNotificationCollection[0]);
+          if (!this.soundPlaying) {
+            if(this.soundNotificationCollection[0]) this.playNotificationAndDelete(this.soundNotificationCollection[0]);
           }
         }, 3000);
       }
