@@ -146,12 +146,12 @@ export class CategoryPopOverPage {
               await this.storeProvider.removeCategory(categoryStoreToRemove);
               this.setCategoryValues();
               await this.storeProvider.updateCategoryStore(this.categoryStore);
-              items.forEach(async item => {
-                this.updateItemCategory(item);
-                await this.itemProvider.updateWithoutTime(item.id, item);
+              for (let i = 0; i < items.length; i++) {
+                this.updateItemCategory(items[i]);
+                await this.itemProvider.updateWithoutTime(items[i].id, items[i]);
                 swal.close();
                 this.viewCtrl.dismiss();
-              });
+              }
             }
           });
         });
