@@ -2,17 +2,11 @@ import { API_URL } from './../../constants';
 import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
-import { interval } from 'rxjs/observable/interval'
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { JsonWebToken } from '../../../models/jwt';
 import { Storage } from '@ionic/storage';
 
-/*
-  Generated class for the ChatProvider provider.
 
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class GeneralProvider {
   private dontShowServerDate = false;
@@ -41,6 +35,13 @@ export class GeneralProvider {
       const url = API_URL + 'api/Utils/Date';
       return this.http.get(url, options).toPromise();
     }
+  }
+
+  getServerMoment(dateFormat = "DD-MM-YYYY HH:mm") {
+    return this.getServerTime().then(time => {
+      let now = moment(time, 'YYYY-MM-DD HH:mm');
+      return moment(now.format(), moment.ISO_8601).format(dateFormat);
+    });
   }
 
   getFinanceDataGraphics() {

@@ -25,10 +25,11 @@ export class PaymentsInvoicePage {
 
   private readonly MERCADO_PAGO = 'Mercado Pago';
   private readonly GEOPAY = 'Geopay';
-  private readonly MENOO_PROVIDER = 'Menoo';
+  private readonly CASH = 'Efectivo';
+  private readonly POS = 'POS';
 
   constructor(
-    public navCtrl: NavController, public navParams: NavParams, private storeProvider: StoreProvider, 
+    public navCtrl: NavController, public navParams: NavParams, private storeProvider: StoreProvider,
     private commonCodeProvider: CommonCodeProvider
   ) {
     const payments = this.commonCodeProvider.cloneObject(this.navParams.get('payments')) as any[];
@@ -40,7 +41,7 @@ export class PaymentsInvoicePage {
         p.Balance = Number(0);
       } else if (p.Method == this.MERCADO_PAGO) {
         p.Balance = Number(p.AmountToResto).toFixed(2);
-      } else if (p.Method == this.MENOO_PROVIDER) {
+      } else if (p.Method == this.CASH || p.Method == this.POS) {
         p.Balance = -Number(p.AmountToBill).toFixed(2);
       }
 

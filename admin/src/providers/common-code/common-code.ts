@@ -5,12 +5,15 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import firebase from 'firebase';
 import { GeneralProvider } from '../API/general/general';
 import { Events } from 'ionic-angular';
-import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR } from './../../providers/constants';
+import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, RESIZED_IMG_FOLDER } from './../../providers/constants';
 import { Order } from '../../models/order';
 import * as Enums from '../../app/enums';
+import { firebaseConfig } from '../../app/app.module';
 
 @Injectable()
 export class CommonCodeProvider {
+  readonly STORAGE_URL = 'https://firebasestorage.googleapis.com/v0/b/'+ firebaseConfig.storageBucket +'/o/';
+
   sundayArrayPosition = 0
   saturdayArrayPosition = 6;
   interval;
@@ -472,6 +475,27 @@ export class CommonCodeProvider {
         resolve()
       }, duration * 1000)
     })
+  }
+
+  async getResizedImg(imgUrl, size) {  
+    try {
+      if (imgUrl.startsWith("data:")) { return imgUrl; }
+      
+      let imageRef = imgUrl.split('?')[0]; //remove parameters
+      imageRef = decodeURIComponent(imageRef).replace(this.STORAGE_URL, '');
+      
+      const fileSize = size + 'x' + size;
+      const directory = imageRef.substring(0, imageRef.lastIndexOf('/'));
+      const ext = '.'+imageRef.split('.').pop();    
+      let filename = imageRef.split("/").pop().replace(ext, '');
+      
+      const resizedImageUrl = directory + '/' + RESIZED_IMG_FOLDER + '/' + filename + '_' + fileSize + ext;
+      
+      let storageRef = firebase.storage().ref(resizedImageUrl);
+      return await storageRef.getDownloadURL();
+    } catch (e) {
+      return Promise.resolve(imgUrl);
+    }
   }
 
 }

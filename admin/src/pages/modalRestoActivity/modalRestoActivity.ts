@@ -64,7 +64,7 @@ export class ModalRestoActivityPage extends ModalPage {
     } else {
       if (!this.tableOpeningFamily.closed) {
         this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily);
-        this.tableMovementsProvider.calculateTotalToPayFamily(this.tableOpeningFamily, this.booking);
+        this.tableMovementsProvider.calculateTotalToPayFamily(this.tableOpeningFamily);
         this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
       }
       this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
@@ -143,7 +143,7 @@ export class ModalRestoActivityPage extends ModalPage {
       this.commonCodeProvider.concatArray(newToOrder, paidBy);
       newToOrder.push(payingForAll);
       this.commonCodeProvider.concatArray(newToOrder, others);
-    }else{
+    } else {
       this.commonCodeProvider.concatArray(newToOrder, others);
     }
     this.tableOpeningFamily.tableOpenings = newToOrder;
@@ -267,7 +267,7 @@ export class ModalRestoActivityPage extends ModalPage {
 
   payWithCash(to: TableOpening) {
     const total = to.totalToPayWithPropina;
-    return this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.propina)
+    return this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.payWithPOS, to.propina)
       .then(paymentId => {
         this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true);
         this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
@@ -283,7 +283,7 @@ export class ModalRestoActivityPage extends ModalPage {
       return;
     } else {
       this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily);
-      let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0], this.booking && this.booking.cutleryPriceCharged && this.booking.userId == toOpenings[0].userId);
+      let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0]);
       if (pay > 0) {
         return this.payWithCash(toOpenings[0]).then(() => {
           toOpenings = toOpenings.filter(a => {

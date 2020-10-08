@@ -16,6 +16,7 @@ import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ErrorLog } from '../../models/errorlog';
 import * as Enums from '../../app/enums';
+import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
 
 @Component({
   selector: 'page-register',
@@ -95,7 +96,7 @@ export class RegisterPage {
         });
     }
 
-    this.photo = "../../assets/img/default-thumbnail.jpg";
+    this.photo = "../../" + DEFAULT_ITEM_THUMB;
   }
 
   // nav back button action
