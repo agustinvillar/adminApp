@@ -14,6 +14,7 @@ import { CustomCategoryProvider } from '../../providers/customCategory/customCat
 import { Subscription } from 'rxjs';
 import swal from 'sweetalert2';
 import { CategoryStore } from '../../models/categoryStore';
+import { CATEGORY_CANNOT_BE_THE_SAME } from '../../providers/errors';
 /**
  * Generated class for the CategoryPopOverPage page.
  *
@@ -137,22 +138,19 @@ export class CategoryPopOverPage {
         });
         let btn = document.getElementById("btnGiveOptionsAccept");
         btn.addEventListener("click", () => {
-          let sub = this.itemProvider.findByCategory(this.category.id).subscribe(items => {
+          let sub = this.itemProvider.findByCategory(this.category.id).subscribe(async items => {
             sub.unsubscribe();
             if(items && items.length > 0){
               let categoryStoreToRemove = new CategoryStore();
               categoryStoreToRemove.id = this.category.id;
-              this.storeProvider.removeCategory(categoryStoreToRemove).then(()=>{
-                this.setCategoryValues();
-                this.storeProvider.updateCategoryStore(this.categoryStore).then(()=>{
-                  items.forEach(item => {
-                    this.updateItemCategory(item);
-                    this.itemProvider.updateWithoutTime(item.id, item).then(()=>{
-                      swal.close();
-                      this.viewCtrl.dismiss();
-                    });
-                  });
-                });
+              await this.storeProvider.removeCategory(categoryStoreToRemove);
+              this.setCategoryValues();
+              await this.storeProvider.updateCategoryStore(this.categoryStore);
+              items.forEach(async item => {
+                this.updateItemCategory(item);
+                await this.itemProvider.updateWithoutTime(item.id, item);
+                swal.close();
+                this.viewCtrl.dismiss();
               });
             }
           });
@@ -163,26 +161,14 @@ export class CategoryPopOverPage {
           this.viewCtrl.dismiss();
         });
       } else {
-        Swal({
-          type: 'error',
-          title: 'Error',
-          html: 'La categoría de origen no puede ser igual que la de destino.' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
-        let btn3 = document.getElementById("btnGiveOptionsAccept");
-        btn3.addEventListener("click", (e: Event) => {
-          Swal.close();
-        });
+        this.showErrorMsg(CATEGORY_CANNOT_BE_THE_SAME);
       }
     }
   }
 
   setAvailableCategories() {
     this.newCategoryProvider.getAll().then(res => {
-      let aux: any = res;
-      let systemCategories = aux;
+      let systemCategories: any = res;
       this.catsSub = this.customCategoryProvider.all().subscribe(cats => {
         if (cats.length === 0) {
           this.totalCategories = systemCategories;
@@ -216,15 +202,14 @@ export class CategoryPopOverPage {
   }
 
   setCategoryValues() {
-    let catAux: any = this.selectedCat;
-    this.categoryStore = catAux;
-    this.categoryStore.categoryId = catAux.id;
-    this.categoryStore.id = catAux.id;
+    this.categoryStore = this.selectedCat;
+    this.categoryStore.categoryId = this.selectedCat.id;
+    this.categoryStore.id = this.selectedCat.id;
     let items = this.itemProvider.getAllItems().filter(it => {
-      return it.categoryId == catAux.id;
+      return it.categoryId == this.selectedCat.id;
     })
     this.categoryStore.itemCount = items.length;
     if(this.category.itemCount) this.categoryStore.itemCount += Number(this.category.itemCount);
-    if (catAux.group && catAux.group === this.myCategoriesTitle) { this.categoryStore.customCategory = true; }
+    if (this.selectedCat.group && this.selectedCat.group === this.myCategoriesTitle) { this.categoryStore.customCategory = true; }
   }
 }

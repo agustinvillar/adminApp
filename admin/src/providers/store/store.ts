@@ -350,11 +350,8 @@ export class StoreProvider {
   }
 
   addItem(category: CategoryStore, item: Item) {
-    let aux = this.categoryExists(category);
-    if (!aux) {
+    if(!this.categoryExists(category)){
       this.addCategoryStore(category);
-    }
-    if(!aux){
       this.currentStore.categoryStore.push(category);
       item.storeId = this.storeId;
       return this.itemProvider.add(item);

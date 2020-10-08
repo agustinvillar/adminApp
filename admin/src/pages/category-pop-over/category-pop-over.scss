@@ -1,11 +1,7 @@
 page-category-pop-over {
 
-    .label .label-md {
+    .opt-label{
         color: black;
+        text-overflow: clip;
     }
-
-    .ion-item .ion-label {
-        color: black;
-    }
-
 }
