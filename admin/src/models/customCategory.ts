@@ -6,6 +6,7 @@ export class CustomCategory{
   name: string;
   systemCategories: Array<NewCategory>;
   photo?: string;
+  resizedPhoto?: string;
 
   constructor() { }
 }

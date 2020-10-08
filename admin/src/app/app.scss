@@ -493,6 +493,10 @@ ion-modal ion-backdrop {
       margin: 0;
       padding: 1em 2em;
     }
+    .swal2-styled.swal2-cancel {
+      margin-left: 1rem;
+      padding: 1em 2em;
+    }
     .swal2-styled:focus {
       box-shadow: none;
     }

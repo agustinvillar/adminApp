@@ -5,6 +5,7 @@
 </ion-header>
       
 <ion-content padding>
+  <button ion-button pull-right color="primary" (click)="confirmAllOk()">confirmar todas como regulares</button>
   <div class="card white-bg"  margin-top *ngIf="pendingTables">
     <ion-list *ngFor="let movement of pendingTables" >
       <ion-item  *ngIf="movement.pending" style="background-color:#d02c39;" (click)="viewMovement(movement)">
@@ -26,4 +27,3 @@
     </ion-list>
   </div>
 </ion-content>
-      

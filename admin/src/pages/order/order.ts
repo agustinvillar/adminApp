@@ -222,13 +222,14 @@ export class OrderPage {
                   '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Volver' + '</button>',
                 showCancelButton: false,
                 showConfirmButton: false,
-                allowOutsideClick: false,
               });
               let btn = document.getElementById("btnGiveOptionsAccept");
               btn.addEventListener("click", (e: Event) => {
                 this.cancelTableBookOrderRefactor().then(res => {
                   if (!res.dismiss) {
                     this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant);
+                  } else {
+                    this.revertOnSource(value, inc, userId);
                   }
                 });
               });
@@ -241,6 +242,8 @@ export class OrderPage {
               this.cancelTableBookOrderRefactor().then(res => {
                 if (!res.dismiss) {
                   this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant);
+                } else {
+                  this.revertOnSource(value, inc, userId);
                 }
               });
             }
@@ -352,7 +355,7 @@ export class OrderPage {
                 input: 'textarea',
                 allowEnterKey: false,
                 allowEscapeKey: false,
-                allowOutsideClick: false,
+                showCancelButton: true,
                 inputAttributes: {
                   maxLength: '100'
                 },
@@ -370,6 +373,9 @@ export class OrderPage {
                     loader.dismiss();
                     swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolución', 'warning');
                   });
+                } else {
+                  this.revertOnSource(value, inc, userId);
+                  loader.dismiss();
                 }
               })
             } else {
@@ -458,7 +464,7 @@ export class OrderPage {
       input: 'textarea',
       allowEnterKey: false,
       allowEscapeKey: false,
-      allowOutsideClick: false,
+      showCancelButton: true,
       inputAttributes: {
         maxLength: '100'
       },

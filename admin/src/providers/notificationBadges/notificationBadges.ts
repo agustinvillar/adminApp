@@ -39,7 +39,6 @@ export class NotificationBadgesProvider {
           if (this.notificationBadges) {
               if(res.orderTa != this.notificationBadges.orderTa) {
                 this.events.publish("orderTaUpdate", res.orderTa);
-                this.soundsProvider.playTaSound();
               } else if(res.orderBook != this.notificationBadges.orderBook) {
                 this.events.publish("orderBookUpdate", res.orderBook);
               } else if(res.orderTo != this.notificationBadges.orderTo) {

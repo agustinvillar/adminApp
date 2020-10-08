@@ -68,11 +68,11 @@ export class Store {
   publicInPlace?: string;
   rating?: number;
   services?: Array<string>;
-  softId?: string;
-  softCutleryId?: string;
-  softFeeId?: string;
   softIntegrated?: boolean;
   softName?: string;
+  softId?: string;
+  softFeeId?: string;
+  softCutleryId?: string;
   speciality?: string;
   stay?: number;
   storeFeedbacks?: Array<StoreFeedback>;
