@@ -106,21 +106,7 @@
                 <ion-option value="D">D</ion-option>
                 <ion-option value="E">E</ion-option>
               </ion-select>
-            </ion-item>
-            <ion-item *ngIf="isSuper">
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Software de gestión</ion-label>
-              <ion-select formControlName="softwareIntegration" multiple="false" okText="Ok" cancelText="Cancelar">
-                <ion-option>Ninguno</ion-option>
-                <ion-option>Soft Restaurant</ion-option>
-                <ion-option>Delisoft</ion-option>
-                <ion-option>ICG</ion-option>
-                <ion-option>Otro</ion-option>
-              </ion-select>
-            </ion-item>            
-            <ion-item *ngIf="isSuper">
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Identificador externo de restaurante</ion-label>
-              <ion-input type="text" formControlName="softId"></ion-input>
-            </ion-item>            
+            </ion-item>                      
             <ion-item *ngIf="isSuper">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Procesador de pagos</ion-label>
               <ion-select formControlName="paymentProvider" multiple="false" okText="Ok" cancelText="Cancelar">
@@ -398,6 +384,38 @@
               </span>
               <a href="#" (click)="openBlacklistModal()">Administrar</a>
             </ion-item>
+          </ion-card-content>
+        </ion-card>
+        <ion-card *ngIf="isSuper">
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="md-git-compare" color="primary" style="font-size: 30px;"></ion-icon>
+              Integración SW
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-item>
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Software de gestión</ion-label>
+              <ion-select formControlName="softwareIntegration" multiple="false" okText="Ok" cancelText="Cancelar">
+                <ion-option>Ninguno</ion-option>
+                <ion-option>Soft Restaurant</ion-option>
+                <ion-option>Delisoft</ion-option>
+                <ion-option>ICG</ion-option>
+                <ion-option>Otro</ion-option>
+              </ion-select>
+            </ion-item>            
+            <ion-item>
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Id externo de restaurante</ion-label>
+              <ion-input type="text" formControlName="softId"></ion-input>
+            </ion-item>  
+            <ion-item *ngIf="settingsForm.controls.softwareIntegration.value === 'Soft Restaurant'">
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Id externo de cubiertos</ion-label>
+              <ion-input type="text" formControlName="softCutleryId"></ion-input>
+            </ion-item>  
+            <ion-item *ngIf="settingsForm.controls.softwareIntegration.value === 'Soft Restaurant'">
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Id externo de fee</ion-label>
+              <ion-input type="text" formControlName="softFeeId"></ion-input>
+            </ion-item>  
           </ion-card-content>
         </ion-card>
         <ion-card>

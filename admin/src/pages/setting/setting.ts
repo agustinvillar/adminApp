@@ -174,6 +174,8 @@ export class SettingPage {
       cutlery: new FormControl(this.restaurant.cutlery),
       softwareIntegration: new FormControl(this.restaurant.softName),
       softId: new FormControl(this.restaurant.softId),
+      softCutleryId: new FormControl(this.restaurant.softCutleryId),
+      softFeeId: new FormControl(this.restaurant.softFeeId),
       paymentProvider: new FormControl(this.restaurant.paymentProvider),
       merchantId: new FormControl(this.restaurant.merchantId),
       isResto: new FormControl(this.restaurant.isResto),
@@ -380,6 +382,8 @@ export class SettingPage {
         this.restaurant.services = controls.services.value;
         this.restaurant.printHostNumber = controls.printHostNumber.value;
         this.restaurant.softId = controls.softId.value;  
+        this.restaurant.softCutleryId = controls.softCutleryId.value;  
+        this.restaurant.softFeeId = controls.softFeeId.value;  
               
       } else if (!controls.name.valid)
         throw 'Nombre no es válido';
