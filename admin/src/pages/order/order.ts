@@ -69,6 +69,7 @@ export class OrderPage {
   col2Height: any;
   col3Height: any;
   col4Height: any;
+  interval: any;
 
   constructor(
     public modalCtrl: ModalController, public navParams: NavParams, public generalProvider: GeneralProvider,
@@ -138,7 +139,7 @@ export class OrderPage {
     this.takeAwaySubscription = this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
       this.takeAwayOrders = res;
       this.generateSortedOrderListsTakeAway();
-      this.addTimerToTa(false);
+      this.addTimerToTa();
       this.segmentChanged();
     });
     this.bookingSubscription = this.orderProvider.bookingOrdersSubject.subscribe(res => {
@@ -147,17 +148,21 @@ export class OrderPage {
       this.segmentChanged();
     });
     this.events.subscribe('IntervalOneMinute', () => {
-      this.addTimerToTa(true);
+      this.interval = setInterval(() => {
+        if (this.orderTAListPend && this.orderTAListPend.length > 0) {
+          this.soundProvider.playPendingTaSound();
+        }
+      }, 30000);
+      this.addTimerToTa();
       this.segmentChanged();
       this.generateSortedOrderListsTakeAway();
     })
   }
 
-  addTimerToTa(fromIntervalOneMinute: boolean) {
+  addTimerToTa() {
     if (this.orderTAListPend && this.orderTAListPend.length > 0) {
       let result;
       let now = this.generalProvider.getCalculatedTime();
-      let play = true;
       this.orderTAListPend.forEach(taOrder => {
         result = this.commonCodeProvider.checkShift(this.store, moment(taOrder.madeAt));
         if (!result.currentOpen) {
@@ -170,7 +175,8 @@ export class OrderPage {
           this.addTimerToCancel(taOrder, taOrder.madeAt);
         }
       });
-      if(fromIntervalOneMinute) this.soundProvider.playPendingTaSound();
+    }else{
+      clearInterval(this.interval);
     }
   }
 
