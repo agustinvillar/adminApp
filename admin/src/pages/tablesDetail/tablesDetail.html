@@ -15,21 +15,12 @@
         <ion-list class="list-no-border list-form" [formGroup]="tablesDetailForm">
           <ion-item>
             <ion-label stacked>Número de mesa</ion-label>
-            <ion-input disabled="true" type="number" formControlName="tableNumber" placeholder="Número"></ion-input>
+            <ion-input type="number" formControlName="tableNumber" placeholder="Número"></ion-input>
           </ion-item>
-          <ion-item>
-            <ion-label stacked>Capacidad de mesa</ion-label>
-            <ion-input type="text" formControlName="tableCapacity" placeholder="Capacidad"></ion-input>
-          </ion-item>
-          <!-- <ion-item>
-            <label stacked>Capacidad de Mesa</label>
-            <ion-toggle [(ngModel)]="table.isBusy" (ionChange)="notify()"></ion-toggle>
-          </ion-item> -->
         </ion-list>
         <br>
         <ion-card *ngIf="table.qrCode">
           <ngx-qrcode [qrc-value]="table.qrCode" style="height:100%;">
-         
           </ngx-qrcode>
         </ion-card>
       </ion-col>

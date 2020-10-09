@@ -42,8 +42,6 @@ export class TableProvider {
 
   init(storeId) {
     this.storeId = storeId;
-    // this.tableCollection = this.afs.collection<Table>('tables', ref => ref.where('storeId', '==', storeId).orderBy('numberId', 'asc'));
-    //this.tableCollection = this.store.tables;
   }
 
   // get all tables

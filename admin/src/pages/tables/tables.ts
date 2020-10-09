@@ -8,7 +8,7 @@ import { PopoverController } from 'ionic-angular';
 import { TablepopoverPage } from '../tablepopover/tablepopover';
 import { UserProvider } from '../../providers/user/user';
 import { Subscription } from 'rxjs';
- 
+
 @Component({
   selector: 'page-tables',
   templateUrl: 'tables.html',
@@ -18,8 +18,8 @@ export class TablesPage {
   tables: Array<Table>;
   table: Table
   tablesCount: any;
-  subjectSubscription:Subscription;
-  loading:Loading;
+  subjectSubscription: Subscription;
+  loading: Loading;
 
   constructor(
     public nav: NavController, public actionSheetCtrl: ActionSheetController,
@@ -29,23 +29,24 @@ export class TablesPage {
     this.store = storeProvider.getCurrent();
   }
 
-  ionViewDidLeave(){
+  ionViewDidLeave() {
     this.subjectSubscription.unsubscribe();
   }
-  ionViewWillEnter(){
-    this.subjectSubscription =this.storeProvider.tableSubject.subscribe(res=>{
+  ionViewWillEnter() {
+    this.subjectSubscription = this.storeProvider.tableSubject.subscribe(res => {
       this.tables = res;
+      this.tables.sort((n1, n2) => n1.numberToShow - n2.numberToShow);
     });
   }
 
   // view table detail
-  viewCat(cat) {
+  viewTable(cat) {
     this.nav.push(TablesDetailPage, { table: cat });
     this.tables = this.storeProvider.getTables();
   }
 
   // go to add table page
-  addCat() {
+  addTable() {
     this.nav.push(TablesDetailPage, { tables: this.tables });
     this.tables = this.storeProvider.getTables();
   }
@@ -65,7 +66,7 @@ export class TablesPage {
               duration: 2000,
             });
             this.loading.present();
-            this.storeProvider.removeTable(table).then(res=>{
+            this.storeProvider.removeTable(table).then(res => {
               this.loading.dismiss();
             })
             this.tables = this.storeProvider.getTables();

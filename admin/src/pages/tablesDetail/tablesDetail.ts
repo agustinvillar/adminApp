@@ -10,6 +10,7 @@ import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { CANT_EDIT_TABLE_WHEN_BUSY } from '../../providers/errors';
 
 @Component({
   selector: 'page-tablesDetail',
@@ -21,12 +22,13 @@ export class TablesDetailPage {
   defaultTable: Table = {
     storeId: '',
     numberId: 1,
-    capacity: 2,
+    numberToShow:1,
     isBusy: false
   };
   checkAvailability = false;
   tablesDetailForm: FormGroup;
   tables: Array<Table>;
+  tableOriginal:Table;
   isBusyForValidation: boolean;
   tablesCollectionFamily: Array<TableOpeningFamily>;
   store: Store;
@@ -39,9 +41,10 @@ export class TablesDetailPage {
     public commonCodeProvider: CommonCodeProvider
   ) {
     // set current editing table
-    if (navParams.get('table')) {
+    this.table = navParams.get('table');
+    if (this.table) {
       this.isEditing = true;
-      this.table = navParams.get('table');
+      this.tableOriginal = this.commonCodeProvider.cloneObject(this.table);
       this.tables = null;
     } else {
       this.tables = navParams.get('tables');
@@ -53,8 +56,7 @@ export class TablesDetailPage {
     this.prevResto = Object.assign({}, this.store);
     let numericPattern = /^[0-9]+$/;
     this.tablesDetailForm = formBuilder.group({
-      tableNumber: new FormControl(this.table.numberId, Validators.compose([Validators.pattern(numericPattern), Validators.required, this.checkTablesExists()])),
-      tableCapacity: new FormControl(this.table.capacity, Validators.compose([Validators.pattern(numericPattern), Validators.required])),
+      tableNumber: new FormControl(this.table.numberToShow?this.table.numberToShow:this.table.numberId, Validators.compose([Validators.pattern(numericPattern), Validators.required, this.checkTablesExists()])),
     });
     this.isBusyForValidation = this.table.isBusy;
     this.tablesCollectionFamily = tableMovementsProvider.getFamilyInitiated();
@@ -72,8 +74,7 @@ export class TablesDetailPage {
 
   validateForm() {
     if (this.tablesDetailForm.valid) {
-      this.table.numberId = parseInt(this.tablesDetailForm.controls.tableNumber.value);
-      this.table.capacity = parseInt(this.tablesDetailForm.controls.tableCapacity.value);
+      this.table.numberToShow = parseInt(this.tablesDetailForm.controls.tableNumber.value);
     }
     else if (this.tablesDetailForm.controls.tableNumber.hasError('tableExists'))
       throw 'Número de mesa ya existe.';
@@ -81,24 +82,13 @@ export class TablesDetailPage {
       throw 'Número de mesa incorrecto.';
     else if (this.tablesDetailForm.controls.tableNumber.hasError('required'))
       throw 'Número de mesa es requerida.';
-    else if (this.tablesDetailForm.controls.tableCapacity.hasError('pattern'))
-      throw 'Capacidad debe ser un número.';
-    else if (this.tablesDetailForm.controls.tableCapacity.hasError('required'))
-      throw 'Capacidad es requerida.';
-  }
-  tableHasActivity(tableNumber) {
-    if (this.tablesCollectionFamily)
-      return this.tablesCollectionFamily.filter(t => t.tableNumberId == tableNumber && t.storeId == this.table.storeId && !t.closed).length == 1;
-    return false;
   }
 
   checkTablesExists(): ValidatorFn {
     return (control: AbstractControl): { [key: string]: any } => {
-      return !this.tables || !this.tables.some(t => t.numberId == parseInt(control.value)) ? null : { 'tableExists': 'Table already exists' };
+      return !this.tables || !this.tables.some(t => (t.numberToShow?t.numberToShow:t.numberId) == parseInt(control.value)) ? null : { 'tableExists': 'Table already exists' };
     };
   }
-
-
   // handle form submit
   submit() {
     try {
@@ -118,24 +108,33 @@ export class TablesDetailPage {
       });
     }
     if (this.tablesDetailForm.valid) {
-      if (this.isEditing) {
-        if (this.checkAvailability) {
-          //va a chequear la disponibilidad
-
-        }
-      } else {
         let loading = this.loadingCtrl.create({
           content: 'Actualizando restaurante, por favor no cierre esta ventana ...',
           duration: 2000,
         });
-        this.storeProvider.addTable(this.table);
+        if (!this.isEditing) {
+          this.storeProvider.addTable(this.table);
+        } else {
+          if(!this.table.isBusy){
+            this.storeProvider.updateTable(this.table);
+          }else{
+            this.table.numberToShow = this.tableOriginal.numberToShow;
+            Swal({
+              type: 'error',
+              title: 'Error',
+              html: CANT_EDIT_TABLE_WHEN_BUSY +
+                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+              showCancelButton: false,
+              showConfirmButton: false,
+            });
+            let btn3 = document.getElementById("btnGiveOptionsAccept");
+            btn3.addEventListener("click", (e: Event) => {
+              Swal.close();
+            });
+          }
+        }
         loading.present();
-      }
       this.nav.pop();
     }
-  }
-
-  public verifyRestoAvailability() {
-    this.checkAvailability = this.table.isBusy;
   }
 }
