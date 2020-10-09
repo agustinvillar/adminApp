@@ -29,7 +29,8 @@ export class PrintProvider {
         public generalProvider: GeneralProvider, public modalCtrl: ModalController, public toastProvider: ToastProvider
     ) { }
 
-    init() {         
+    init() {  
+        console.log(':::INIT PRINTING:::')       
         this.store = this.storeProvider.getCurrent();
         this.printCollection = this.afs.collection<Print>(
             'print', 
@@ -46,7 +47,7 @@ export class PrintProvider {
     checkPrinting() {
         console.log(':::CHECK PRINTING:::')
         if (this.store.allowPrinting) {   
-            console.log(':::SUSCRIBE PRINT:::', !this.isPrinting, (!this.printSubscription || this.printSubscription.closed))
+            console.log(':::SUBSCRIBE PRINT:::', !this.isPrinting, (!this.printSubscription || this.printSubscription.closed))
             if (!this.isPrinting && (!this.printSubscription || this.printSubscription.closed)) { 
                 this.subscribeToPrint(); 
             }            
@@ -56,6 +57,7 @@ export class PrintProvider {
     }
 
     unsubscribeToPrint() {
+        console.log(':::UNSUBSCRIBE PRINT:::')
         if (this.printSubscription) { this.printSubscription.unsubscribe(); }
     }
 
@@ -68,6 +70,7 @@ export class PrintProvider {
             });
         }).subscribe(docs => {
             this.printItems = docs;
+            console.log(':::DOCS TO PRINT::::',this.printItems.length)
             if (this.printItems.length > 0) {
                 this.unsubscribeToPrint();
                 this.print();            
