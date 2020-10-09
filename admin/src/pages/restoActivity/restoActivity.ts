@@ -94,6 +94,7 @@ export class RestoActivityPage {
       this.user = res;
     });
     this.tablesCollectionFamily = this.tableMovementsProvider.getFamilyInitiated();
+
     this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
         this.store = store;
@@ -159,6 +160,11 @@ export class RestoActivityPage {
     }, 1000);
   }
 
+  sortTables(){
+    this.storeTables.sort((n1, n2) =>{ 
+    return (n1.numberToShow?n1.numberToShow:n1.numberId) - (n2.numberToShow?n2.numberToShow:n2.numberId)
+    });
+  }
   ionViewDidLeave() {
     clearInterval(this.timerInterval);
   }
@@ -188,6 +194,7 @@ export class RestoActivityPage {
       }
     }
     this.storeTables = newArray;
+    this.sortTables();
   }
 
   hide() {
