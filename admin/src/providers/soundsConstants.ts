@@ -1,4 +1,6 @@
 export const ALARM_SOUND = '../assets/music/temporalSound.mp3';
+export const SIMPLE_ALARM = '../assets/music/simpleSoundNotification.mp3';
+export const LONGER_ALARM = '../assets/music/AlarmSounNotification.mp3';
 
 
 export const TABLE_SOUND = '../assets/sounds/speech/mesa.mp3';

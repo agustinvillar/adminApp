@@ -53,7 +53,7 @@ export class SoundsProvider {
         this.soundPlaying = true;
         this.playNotificationAndDelete(this.soundNotificationCollection[0]);
       }
-    }, 3000);
+    }, 1000);
   }
 
   addSoundNotification(storeId, type, date, tableNumber) {
@@ -78,7 +78,7 @@ export class SoundsProvider {
         });
         break;
       case SoundNotificationType.NEW_ORDER:
-        this.playSpeechSound(sounds.ALARM_SOUND, 3000, () => {
+        this.playSpeechSound(sounds.SIMPLE_ALARM, 3000, () => {
           this.soundStopped();
         });
         break;
@@ -88,9 +88,11 @@ export class SoundsProvider {
         });
         break;
       case SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_CASH:
-        this.playSpeechSound(sounds.CONFIRMATION_CASH_SOUND, 3000, () => {
-          this.playTableAudio(notification.tableNumber)
-        });
+          this.playSpeechSound(sounds.LONGER_ALARM, 2100, () => {
+            this.playSpeechSound(sounds.CONFIRMATION_CASH_SOUND, 3000, () => {
+              this.playTableAudio(notification.tableNumber)
+            });
+          });
         break;
       case SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_POS:
         this.playSpeechSound(sounds.CONFIRMATION_POS_SOUND, 3000, () => {
@@ -98,12 +100,12 @@ export class SoundsProvider {
         });
         break;
       case SoundNotificationType.PAYMENT_RECIEVED:
-        this.playSpeechSound(sounds.ALARM_SOUND, 3000, () => {
+        this.playSpeechSound(sounds.SIMPLE_ALARM, 3000, () => {
           this.soundStopped();
         });
         break;
       case SoundNotificationType.TABLE_OPENED:
-        this.playSpeechSound(sounds.ALARM_SOUND, 3000, () => {
+        this.playSpeechSound(sounds.SIMPLE_ALARM, 3000, () => {
           this.soundStopped();
         });
         break;
@@ -150,7 +152,9 @@ export class SoundsProvider {
 
   playNotificationAndDelete(notification: SoundNotification) {
     setTimeout(() => {
-      this.evaluateSoundType(notification);
+      if(this.onOff){
+        this.evaluateSoundType(notification);
+      }
       this.deleteNotification(notification.id);
     }, 1500);
   }
@@ -194,6 +198,7 @@ export class SoundsProvider {
 
   turnOnOff(value) {
     this.onOff = value;
+    this.soundPlaying = false;
   }
 
   evaluateNumber(number) {
