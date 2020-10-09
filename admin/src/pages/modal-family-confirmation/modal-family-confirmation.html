@@ -73,6 +73,12 @@
           </h5>
           <span class="pull-right">${{ tableOpening.cutleryPriceTotal}} </span>
         </ion-item>
+        <ion-item *ngIf="tableOpening.artisticCutleryTotal">
+          <h5 class="pull-left">Costo de cubierto artístico<span
+              *ngIf="tableOpening && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount>1">x{{tableOpening.culteryPriceAmount}}</span>
+          </h5>
+          <span class="pull-right">${{ tableOpening.artisticCutleryTotal}} </span>
+        </ion-item>
       </div>
       <div *ngIf="tableOpening.propina">
         <ion-item>

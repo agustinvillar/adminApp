@@ -3,7 +3,7 @@ import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentOrderType } from './../../app/enums';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component, HostListener } from '@angular/core';
-import { NavController, ModalController, ToastController, Toast } from 'ionic-angular';
+import { NavController, ModalController, ToastController, Toast, AlertCmp, AlertController } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
 import { Store } from "../../models/store";
@@ -75,7 +75,8 @@ export class RestoActivityPage {
     public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider,
     public loading: LoadingProvider, private generalProvider: GeneralProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, private paymentProvider: PaymentProvider,
-    public logProvider: LogProvider, public orderProvider: OrderProvider
+    public logProvider: LogProvider, public orderProvider: OrderProvider,
+    public alertCtrl: AlertController
   ) {
     this.billingInfo = {
       CountBooking: 0, CountTableOpening: 0, CountTakeAway: 0,
@@ -280,21 +281,35 @@ export class RestoActivityPage {
 
   setCutlery() {
     if (!this.store.cutlery || !this.store.culteryPrice) return;
-
+    let html = '<div style="margin-top:1%; font-size: 2rem!important;"><label>Cantidad de cubiertos: <label><input id="swal-cutlery-price" style="margin-left:2%;"></div>';
+    if (this.store.artisticCutleryFlag) html += '<div style="margin-top:1%; font-size: 2rem!important;"><br><label>Cubierto artístico: <label><input type="checkbox" id="swal-artistic-cutlery-price" style="margin-left:2%; zoom: 1.5;"></div>';
     Swal({
-      title: 'Mesa '+ this.selectedMovement.tableNumberId,
+      title: 'Mesa ' + this.selectedMovement.tableNumberId,
       text: 'Cantidad de cubiertos',
-      input: 'number',
-      inputValue: String(this.selectedMovement.cutlery),
+      html: html,
       showCancelButton: true,
       cancelButtonText: 'CANCELAR',
       confirmButtonText: 'GUARDAR',
-      inputValidator: (value) => {
-        if (!value || Number(value) < 0) { return 'Ingresa un número válido' }
-      }
-    }).then(res => {      
-      if (res.value && res.value >= 0) {
-        this.tableMovementsProvider.updateTableCutlery(this.selectedMovement, res.value);
+    }).then(res => {
+      if (res.value) {
+        let inputVal: any = (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value;
+        let checkBoxVal = this.store.artisticCutleryFlag ? (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-price")).checked : false;
+        try {
+          if (!inputVal) throw 'ingrese un valor'
+          inputVal = Number(inputVal);
+          if (inputVal >= 0) {
+            this.tableMovementsProvider.updateTableCutlery(this.selectedMovement, Number(inputVal), checkBoxVal ? this.store.artisticCutlery : null);
+          }else{
+            throw 'El valor debe ser un número mayor o igual a cero'
+          }
+        } catch (err) {
+          let alert = this.alertCtrl.create({
+            title: 'Error',
+            message: err,
+            buttons: ['OK']
+          });
+          return alert.present();
+        }
       }
     });
   }
@@ -497,7 +512,7 @@ export class RestoActivityPage {
     this.searchingData = this.selectedTable.hasMovement ? true : false;
     if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
       let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
-      mov.sort(function (a, b) {
+      mov.sort(function(a, b) {
         if (a.openedAt < b.openedAt) { return 1; }
         if (a.openedAt > b.openedAt) { return -1; }
         return 0;
@@ -579,7 +594,7 @@ export class RestoActivityPage {
       });
       modal.present();
 
-      if (!(this.selectedMovement.cutlery >= 0)) this.setCutlery();
+      if (!(this.selectedMovement.cutlery >= 0)) this.setCutlery()
     }
   }
 

@@ -59,6 +59,12 @@
             </h5>
             <span class="pull-right">${{ tableOpening.cutleryPriceTotal}} </span>
           </ion-item>
+          <ion-item *ngIf="tableOpening.artisticCutleryTotal">
+            <h5 class="pull-left">Costo de cubierto artístico<span
+                *ngIf="tableOpening && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount>1">x{{tableOpening.culteryPriceAmount}}</span>
+            </h5>
+            <span class="pull-right">${{ tableOpening.artisticCutleryTotal}} </span>
+          </ion-item>
         </div>
         <div *ngIf="!tableOpening.paidByOther && tableOpening.surcharge > 0">
           <ion-item>
@@ -81,7 +87,8 @@
         <div *ngIf="!tableOpening.paidByOther && tableOpeningFamily.tableOpenings.length>0">
           <ion-item>
             <h5 class="pull-left"><strong>SUBTOTAL CONSUMIDO</strong></h5>
-            <span class="pull-right"><strong>${{ tableOpening.totalToPay }}</strong></span>
+            <span *ngIf="tableOpening.totalToPayWithSurcharge" class="pull-right"><strong>${{ tableOpening.totalToPayWithSurcharge }}</strong></span>
+            <span *ngIf="!tableOpening.totalToPayWithSurcharge" class="pull-right"><strong>${{ tableOpening.totalToPay }}</strong></span>
           </ion-item>
           <ion-item>
             <h5 class="pull-left"><strong>SUBTOTAL FACTURADO</strong></h5>
@@ -99,7 +106,9 @@
     </ion-item>
     <ion-item *ngIf="!fromPending">
       <h5 class="pull-left" style="color:red"><strong>TOTAL CONSUMIDO</strong></h5>
-      <span *ngIf="tableOpeningFamily.totalPaidByClient"
+      <span *ngIf="tableOpeningFamily.totalToPayWithSurcharge"
+      class="pull-right" style="color:red"><strong>${{ tableOpeningFamily.totalToPayWithSurcharge }}</strong></span>
+      <span *ngIf="!tableOpeningFamily.totalToPayWithSurcharge"
         class="pull-right" style="color:red"><strong>${{ tableOpeningFamily.totalToPay }}</strong></span>
     </ion-item>
     <ion-item *ngIf="!fromPending">

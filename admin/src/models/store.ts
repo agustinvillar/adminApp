@@ -31,8 +31,10 @@ export class Store {
   costPerPerson?: number;
   costPerPersonSign?: string;
   culteryPrice?:number;
+  artisticCutlery?:number;
   customDates?:Array<CustomDate>;
   cutlery?: boolean;
+  artisticCutleryFlag?:boolean;
   daysSchedule?:Array<DaySchedule>;
   description?:string;
   disableBookings?: boolean;

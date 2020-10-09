@@ -172,6 +172,7 @@ export class SettingPage {
       takeAwayMargin: new FormControl(this.restaurant.takeAwayMargin),
       takeAwayBeforeClose: new FormControl(this.restaurant.takeAwayBeforeClose),
       cutlery: new FormControl(this.restaurant.cutlery),
+      artisticCutleryFlag: new FormControl(this.restaurant.artisticCutleryFlag),
       softwareIntegration: new FormControl(this.restaurant.softName),
       softId: new FormControl(this.restaurant.softId),
       paymentProvider: new FormControl(this.restaurant.paymentProvider),
@@ -195,6 +196,7 @@ export class SettingPage {
     });
     if (this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
     this.toggleCutlery();
+    this.toggleArtisticCutlery();
     this.initializeYears();
   }
   ionViewWillEnter() {
@@ -217,6 +219,17 @@ export class SettingPage {
     } else {
       this.settingsForm.removeControl('cutleryPrice');
       this.settingsForm.addControl('cutleryPrice', new FormControl(this.restaurant.culteryPrice));
+    }
+  }
+
+  toggleArtisticCutlery() {
+    let artisticCutlery: boolean = this.settingsForm.controls.artisticCutleryFlag.value;
+    if (artisticCutlery) {
+      this.settingsForm.removeControl('artisticCutlery');
+      this.settingsForm.addControl('artisticCutlery', new FormControl(this.restaurant.artisticCutlery, Validators.compose([Validators.required, this.numberValidator(), this.cutleryPriceValidator()])));
+    } else {
+      this.settingsForm.removeControl('artisticCutlery');
+      this.settingsForm.addControl('artisticCutlery', new FormControl(this.restaurant.artisticCutlery));
     }
   }
 
@@ -291,6 +304,8 @@ export class SettingPage {
       throw 'Ingrese costo por persona.';
     if (controls.isResto.value && (controls.cutlery.value) && !controls.cutleryPrice.value)
       throw 'Ingrese costo por cubiertos.';
+      if (controls.isResto.value && (controls.artisticCutleryFlag.value) && !controls.artisticCutlery.value)
+      throw 'Ingrese costo por cubiertos artísticos.';
     if (controls.isResto.value && controls.allowBookings.value) {
       if (!controls.maxUsQty.value)
         throw 'Ingrese un número máximo de usuarios para reserva'
@@ -343,6 +358,8 @@ export class SettingPage {
       if (this.restaurant.isResto) {
         this.restaurant.cutlery = controls.cutlery.value;
         this.restaurant.culteryPrice = controls.cutleryPrice.value;
+        this.restaurant.artisticCutleryFlag = controls.artisticCutleryFlag.value;
+        this.restaurant.artisticCutlery = controls.artisticCutlery.value;
         this.restaurant.costPerPerson = controls.costPerPerson.value;
         this.restaurant.openTableMargin = controls.openTableMargin.value;
       } else {
@@ -402,6 +419,8 @@ export class SettingPage {
         throw 'Descripción no es válida';
       else if (!controls.cutleryPrice.valid)
         throw 'Precio de cubiertos no es válido';
+        else if (!controls.artisticCutlery.valid)
+        throw 'Precio de cubiertos artísticos no es válido';
       else if (!controls.publicInPlace.valid)
         throw 'Publico Objetivo no es válido';
       else if (!controls.openTableMargin.valid)

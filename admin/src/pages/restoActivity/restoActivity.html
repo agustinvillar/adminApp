@@ -234,11 +234,13 @@
             <ion-item>
               <span ion-text>Cubiertos: {{ selectedMovement.cutlery }}</span>
             </ion-item>
+            <ion-item *ngIf="store.artisticCutleryFlag && store.artisticCutlery && selectedMovement.artisticCutlery">
+              <span ion-text>Cubierto artístico: ${{ store.artisticCutlery }}</span>
+            </ion-item>
             <button ion-button block outline color="primary" (click)="setCutlery()">
               Cargar cubiertos
             </button>
           </div>
-
           <button
             *ngIf="!selectedMovement.closed && this.selectedMovement.waiterNeeded && user.userType != userTypes.waiter"
             ion-button block outline color="primary" (click)="sendWaiter()">

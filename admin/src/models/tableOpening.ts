@@ -37,4 +37,7 @@ export class TableOpening {
   totalPaidByClient?:number;
   isPayingFlow?:boolean;
   tableFamilyId?:string;
+  artisticCutlery?:number;
+  artisticCutleryTotal?:number;
+  totalToPayWithSurcharge?:number;
 }
