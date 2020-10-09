@@ -152,7 +152,7 @@ export class OrderPage {
         if (this.orderTAListPend && this.orderTAListPend.length > 0) {
           this.soundProvider.playPendingTaSound();
         }
-      }, 30000);
+      }, 15000);
       this.addTimerToTa();
       this.segmentChanged();
       this.generateSortedOrderListsTakeAway();
