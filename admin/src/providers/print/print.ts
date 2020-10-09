@@ -44,7 +44,9 @@ export class PrintProvider {
     }
 
     checkPrinting() {
+        console.log(':::CHECK PRINTING:::')
         if (this.store.allowPrinting) {   
+            console.log(':::SUSCRIBE PRINT:::', !this.isPrinting, (!this.printSubscription || this.printSubscription.closed))
             if (!this.isPrinting && (!this.printSubscription || this.printSubscription.closed)) { 
                 this.subscribeToPrint(); 
             }            
@@ -91,6 +93,7 @@ export class PrintProvider {
     }
 
     async print() {
+        console.log(':::PRINT START:::', this.printItems)
         try {
             await this.jspmWSStart();
             this.isPrinting = true;
