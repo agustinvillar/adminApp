@@ -863,7 +863,8 @@ export class SettingPage {
            this.restaurant.isCeliac == controls.isCeliac.value && this.restaurant.isTakeAway == controls.isTakeAway.value &&
            this.restaurant.isDiabetic == controls.isDiabetic.value && this.restaurant.isHyperTense == controls.isHyperTense.value &&
            this.restaurant.disableBookings != controls.allowBookings.value && this.restaurant.printHostNumber == controls.printHostNumber.value &&
-           this.restaurant.maxUsQty == controls.maxUsQty.value && this.restaurant.name == controls.name.value;
+           this.restaurant.maxUsQty == controls.maxUsQty.value && this.restaurant.name == controls.name.value &&
+           this.restaurant.cutlery == controls.cutlery.value && this.restaurant.culteryPrice == controls.cutleryPrice.value;
   }
 
 
