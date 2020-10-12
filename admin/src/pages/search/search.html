@@ -97,7 +97,10 @@
               </div>
 
               <div class="pull-right" text-right>
-                <span class="pull-right price" ion-text color="white">
+                <span *ngIf="movement.totalToPayWithSurcharge" class="pull-right price" ion-text color="white">
+                  SubT $ {{movement.totalToPayWithSurcharge}}
+                </span>
+                <span *ngIf="!movement.totalToPayWithSurcharge" class="pull-right price" ion-text color="white">
                   SubT $ {{movement.totalToPay}}
                 </span>
                 <span *ngIf="movement.propina" class="pull-right price" ion-text color="white"

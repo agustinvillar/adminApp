@@ -105,7 +105,7 @@ export class TableMovementsProvider {
     if (tableOpening.surcharge) tableOpening.totalPaidByClient += tableOpening.surcharge;
     if (tableOpening.discountAmmount) tableOpening.totalPaidByClient -= tableOpening.discountAmmount;
     tableOpening.totalToPay = totalToPay;
-
+    tableOpening.totalToPayWithSurcharge = totalToPay + (tableOpening.surcharge?tableOpening.surcharge:0);
     return totalToPay;
   }
 
@@ -113,6 +113,7 @@ export class TableMovementsProvider {
     let totalToPay = 0;
     let totalToPayWithPropina = 0;
     let totalPaidByClient = 0;
+    let totalToPayWithSurcharge = 0;
     let someonePayingForAll = family.tableOpenings.find(to => {
       return to.payingForAll;
     });
@@ -120,18 +121,21 @@ export class TableMovementsProvider {
       totalToPayWithPropina = someonePayingForAll.totalToPayWithPropina;
       totalToPay = someonePayingForAll.totalToPay;
       totalPaidByClient = someonePayingForAll.totalPaidByClient;
+      totalToPayWithSurcharge = someonePayingForAll.totalToPayWithSurcharge;
     }
     for (let tableOpening of family.tableOpenings) {
       if (!tableOpening.paidByOther && !tableOpening.payingForAll) {
         totalToPay += this.calculateTotalToPay(tableOpening);
         tableOpening.propina ? totalToPayWithPropina += tableOpening.totalToPayWithPropina : totalToPayWithPropina += tableOpening.totalToPay;
         totalPaidByClient += tableOpening.totalPaidByClient ? tableOpening.totalPaidByClient : tableOpening.totalToPayWithPropina;
+        totalToPayWithSurcharge += totalToPay + (tableOpening.surcharge?tableOpening.surcharge:0);
       }
     }
     family.totalToPayWithPropina = totalToPayWithPropina;
     family.totalToPay = totalToPay;
     family.totalPaidByClient =  Number((totalPaidByClient).toFixed(2));
     family.propina = Number((family.totalToPayWithPropina - family.totalToPay).toFixed(2));
+    family.totalToPayWithSurcharge =  Number((totalToPayWithSurcharge).toFixed(2));
   }
 
   evaluateCulteryInFamily(family: TableOpeningFamily) {

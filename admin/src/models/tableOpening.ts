@@ -37,4 +37,5 @@ export class TableOpening {
   totalPaidByClient?:number;
   isPayingFlow?:boolean;
   tableFamilyId?:string;
+  totalToPayWithSurcharge?:number;
 }
