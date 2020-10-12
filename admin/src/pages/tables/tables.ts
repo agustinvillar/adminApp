@@ -8,6 +8,7 @@ import { PopoverController } from 'ionic-angular';
 import { TablepopoverPage } from '../tablepopover/tablepopover';
 import { UserProvider } from '../../providers/user/user';
 import { Subscription } from 'rxjs';
+import Swal from 'sweetalert2'
 
 @Component({
   selector: 'page-tables',
@@ -35,7 +36,9 @@ export class TablesPage {
   ionViewWillEnter() {
     this.subjectSubscription = this.storeProvider.tableSubject.subscribe(res => {
       this.tables = res;
-      this.tables.sort((n1, n2) => n1.numberToShow - n2.numberToShow);
+      this.tables.sort((n1, n2) => {
+        return (n1.numberToShow ? n1.numberToShow : n1.numberId) - (n2.numberToShow ? n2.numberToShow : n2.numberId)
+      });
     });
   }
 
@@ -47,8 +50,27 @@ export class TablesPage {
 
   // go to add table page
   addTable() {
-    this.nav.push(TablesDetailPage, { tables: this.tables });
-    this.tables = this.storeProvider.getTables();
+    Swal({
+      title: '¿Desea agregar una mesa o varias?',
+      type: 'question',
+      html: '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Multiples Mesas' + '</button>' +
+        '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Una Mesa' + '</button><br></div>',
+      showCancelButton: false,
+      allowOutsideClick: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnCashConfirmationOk");
+    btn.addEventListener("click", (e: Event) => {
+      this.nav.push(TablesDetailPage, { tables: this.tables, multiple: false });
+      this.tables = this.storeProvider.getTables();
+      Swal.close();
+    });
+    let btn2 = document.getElementById("btnCashConfirmationCancel");
+    btn2.addEventListener("click", (e: Event) => {
+      this.nav.push(TablesDetailPage, { tables: this.tables, multiple: true });
+      this.tables = this.storeProvider.getTables();
+      Swal.close();
+    });
   }
 
   // show options

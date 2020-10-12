@@ -319,6 +319,46 @@ export class StoreProvider {
     });
   }
 
+  addMultipleTable(from?, to?, tableArray?) {
+    const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let store = doc.data();
+          store.id = doc.id;
+          store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
+          let table;
+          if(from && to){
+            for(let i=from; i<=to; i++){
+             this.refactorTableAddMultiple(i,store);
+            }
+          }else{
+            for(let t of tableArray){
+              this.refactorTableAddMultiple(t.num,store);
+            }
+          }
+          store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
+          t.update(documentReference.ref, {
+            updatedAt: store.updatedAt,
+            tables: store.tables,
+          });
+        });
+    });
+  }
+
+  refactorTableAddMultiple(numberToShow, store){
+    let table:any = {
+      storeId: store.id,
+      numberId: 1,
+      numberToShow: numberToShow,
+      isBusy: false
+    }
+    table.numberId = ((store.tables[store.tables.length-1]).numberId)+1;
+    table.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(store.id + "_" + table.numberId);
+    store.tables.push(table);
+  }
+
   updateTables(store) {
     this.afs.doc('stores/' + store.id).update({
       tables: store.tables,

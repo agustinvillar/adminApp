@@ -1,8 +1,6 @@
 <ion-header>
   <ion-navbar color="primary">
-    <header 
-      [pageTitle]="isEditing ? 'Edición de mesas' : 'Crear mesa'" 
-      [submitAction]="'submitTables'"
+    <header [pageTitle]="isEditing ? 'Edición de mesas' : 'Crear mesa'" [submitAction]="'submitTables'"
       [showMenuButton]="false">
     </header>
   </ion-navbar>
@@ -12,14 +10,59 @@
   <ion-grid>
     <ion-row>
       <ion-col col-12 col-lg-6>
-        <ion-list class="list-no-border list-form" [formGroup]="tablesDetailForm">
-          <ion-item>
+        <ion-list class="list-no-border list-form">
+          <ion-item *ngIf="!addMultiple" [formGroup]="tablesDetailForm">
             <ion-label stacked>Número de mesa</ion-label>
             <ion-input type="number" formControlName="tableNumber" placeholder="Número"></ion-input>
           </ion-item>
+          <div *ngIf="addMultiple">
+            <ion-item>
+              <ion-label stacked>De un número a otro número </ion-label>
+              <ion-toggle [(ngModel)]="addConsecutive" (ionChange)="addConsecutiveToggle(addConsecutive)"></ion-toggle>
+            </ion-item>
+            <ion-item>
+              <ion-label stacked> Números no consecutivos </ion-label>
+              <ion-toggle [(ngModel)]="addNonConsecutive" (ionChange)="addNonConsecutiveToggle(addNonConsecutive)">
+              </ion-toggle>
+            </ion-item>
+            <div *ngIf="addConsecutive" [formGroup]="tableConsecutiveForm">
+              <ion-item>
+                <ion-label stacked>Desde: </ion-label>
+                <ion-input type="number" formControlName="tableNumberFrom" placeholder="Número"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label stacked>Hasta: </ion-label>
+                <ion-input type="number" formControlName="tableNumberTo" placeholder="Número"></ion-input>
+              </ion-item>
+            </div>
+            <div *ngIf="addNonConsecutive">
+              <div *ngFor="let numToAdd of numbersToAdd; let i = index">
+                <ion-grid no-padding>
+                  <ion-row>
+                    <ion-label stacked>Número:</ion-label>
+                  </ion-row>
+                  <ion-row>
+                    <ion-col col-5>
+                      <ion-item>
+                        <ion-input type="number" [(ngModel)]="numToAdd.num" placeholder="Número"></ion-input>
+                      </ion-item>
+                    </ion-col>
+                    <ion-col col-2>
+                      <button ion-button no-margin color="danger" (click)="removeNum(i)">
+                        <ion-icon name="close" color="white"></ion-icon>
+                      </button>
+                    </ion-col>
+                  </ion-row>
+                </ion-grid>
+              </div>
+              <button ion-button no-margin color="primary" (click)="addNumber()">
+                Agregar número
+              </button>
+            </div>
+          </div>
         </ion-list>
         <br>
-        <ion-card *ngIf="table.qrCode">
+        <ion-card *ngIf="table.qrCode && !addMultiple">
           <ngx-qrcode [qrc-value]="table.qrCode" style="height:100%;">
           </ngx-qrcode>
         </ion-card>
