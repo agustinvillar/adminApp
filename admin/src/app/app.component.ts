@@ -590,15 +590,31 @@ export class MyApp {
 
   // logout
   logout() {
-    let loader = this.loadingCtrl.create({
-      content: 'Cerrando sesión ...',
+    Swal({
+      title: 'Salir de Menoo',
+      html: '¿Esta seguro de que desea salir de Menoo?' +
+      '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
+      '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+      showConfirmButton: false
     });
-    loader.present();
-    this.userProvider.logout().then(after => {
-      this.unsubscribeAll();
-      window.location.reload();
+    let btn = document.getElementById('btnGiveOptionsAccept');
+    btn.addEventListener('click', ()=>{
+      Swal.close();
+      let loader = this.loadingCtrl.create({
+        content: 'Cerrando sesión ...',
+      });
+      loader.present();
+      this.userProvider.logout().then(after => {
+        this.unsubscribeAll();
+        window.location.reload();
+      })
+    })
+    let btn2 = document.getElementById('btnGiveOptionsCancel');
+    btn2.addEventListener('click', ()=>{
+      Swal.close();
     })
   }
+
   turnSound(value) {
     this.user.activeSound = value;
     this.userProvider.setOnOffSound(value);
