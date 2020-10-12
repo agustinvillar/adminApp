@@ -52,6 +52,9 @@ export class TablesDetailPage {
       this.table.numberId = this.tables.length + 1;
       this.table.storeId = this.storeProvider.getCurrent().id;
     }
+    this.storeProvider.getStoreSubject().subscribe(res=>{
+      this.tables =  this.storeProvider.getCurrent().tables;
+    });
     this.store = this.storeProvider.getCurrent();
     this.prevResto = Object.assign({}, this.store);
     let numericPattern = /^[0-9]+$/;
