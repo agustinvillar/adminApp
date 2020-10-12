@@ -34,11 +34,16 @@ export class SoundsProvider {
     }).subscribe(res => {
       let aux: any = res;
       this.soundNotificationCollection = aux;
+      this.evaluateNotifications();
     });
     this.onOff = user.activeSound;
+
+  }
+
+  evaluateNotifications() {
     if (this.firstListen) {
       this.firstListen = false;
-      if(this.soundNotificationCollection){
+      if (this.soundNotificationCollection) {
         let batch = this.afs.firestore.batch();
         let notfiRef;
         for (let notification of this.soundNotificationCollection) {
@@ -47,13 +52,14 @@ export class SoundsProvider {
         }
         batch.commit();
       }
+    } else {
+      setInterval(() => {
+        if (!this.soundPlaying && !this.firstListen && this.soundNotificationCollection && this.soundNotificationCollection[0]) {
+          this.soundPlaying = true;
+          this.playNotificationAndDelete(this.soundNotificationCollection[0]);
+        }
+      }, 1000);
     }
-    setInterval(() => {
-      if (!this.soundPlaying && !this.firstListen && this.soundNotificationCollection && this.soundNotificationCollection[0]) {
-        this.soundPlaying = true;
-        this.playNotificationAndDelete(this.soundNotificationCollection[0]);
-      }
-    }, 1000);
   }
 
   addSoundNotification(storeId, type, date, tableNumber) {
@@ -88,11 +94,11 @@ export class SoundsProvider {
         });
         break;
       case SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_CASH:
-          this.playSpeechSound(sounds.LONGER_ALARM, 2100, () => {
-            this.playSpeechSound(sounds.CONFIRMATION_CASH_SOUND, 3000, () => {
-              this.playTableAudio(notification.tableNumber)
-            });
+        this.playSpeechSound(sounds.LONGER_ALARM, 2100, () => {
+          this.playSpeechSound(sounds.CONFIRMATION_CASH_SOUND, 3000, () => {
+            this.playTableAudio(notification.tableNumber)
           });
+        });
         break;
       case SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_POS:
         this.playSpeechSound(sounds.CONFIRMATION_POS_SOUND, 3000, () => {
@@ -132,9 +138,9 @@ export class SoundsProvider {
     this.evaluateNumber(date.date());
     this.switchMonth(date.month());
     this.sentenceBuilder.push(sounds.AT_TIME);
-    if(date.hour()==0){
+    if (date.hour() == 0) {
       this.sentenceBuilder.push(sounds.ZERO);
-    }else{
+    } else {
       this.evaluateNumber(date.hour());
     }
     if (date.minutes() > 0) this.sentenceBuilder.push(sounds.AND);
@@ -152,7 +158,7 @@ export class SoundsProvider {
 
   playNotificationAndDelete(notification: SoundNotification) {
     setTimeout(() => {
-      if(this.onOff){
+      if (this.onOff) {
         this.evaluateSoundType(notification);
       }
       this.deleteNotification(notification.id);
@@ -202,15 +208,28 @@ export class SoundsProvider {
   }
 
   evaluateNumber(number) {
-    if (number > 15) {
+    if (number > 15 && number < 100) {
       if (number % 10 == 0) {
         this.switchTenMultiple(number);
       } else {
         this.switchTwoDigit(Number(number.toString().substring(0, 1)));
         this.switchSingleDigit(number % 10);
       }
-    } else {
+    } else if (number <= 15) {
       this.switchSingleDigit(number);
+    } else if (number >= 100) {
+      if (number == 100) {
+        this.sentenceBuilder.push(sounds.HUNDRED);
+      } else {
+        this.switchThreeDigits(Number(number.toString().substring(0, 1)));
+        let secondDigit = Number(number.toString().substring(1, 1));
+        if (secondDigit % 10 == 0) {
+          this.switchTenMultiple(number);
+        } else {
+          this.switchTwoDigit(secondDigit);
+          this.switchSingleDigit(number % 10);
+        }
+      }
     }
   }
 
@@ -352,6 +371,56 @@ export class SoundsProvider {
         break;
       case 3:
         this.sentenceBuilder.push(sounds.THIRTY_SOMETHING)
+        break;
+      case 4:
+        this.sentenceBuilder.push(sounds.FORTY_SOMETHING)
+        break;
+      case 5:
+        this.sentenceBuilder.push(sounds.FIFTY_SOMETHING)
+        break;
+      case 6:
+        this.sentenceBuilder.push(sounds.SIXTY_SOMETHING)
+        break;
+      case 7:
+        this.sentenceBuilder.push(sounds.SEVENTY_SOMETHING)
+        break;
+      case 8:
+        this.sentenceBuilder.push(sounds.EIGHTY_SOMETHING)
+        break;
+      case 9:
+        this.sentenceBuilder.push(sounds.NINETY_SOMETHING)
+        break;
+    }
+  }
+
+  switchThreeDigits(number) {
+    switch (number) {
+      case 1:
+        this.sentenceBuilder.push(sounds.HUNDRED_AND_SOMETHING)
+        break;
+      case 2:
+        this.sentenceBuilder.push(sounds.TWO_HUNDRED)
+        break;
+      case 3:
+        this.sentenceBuilder.push(sounds.THREE_HUNDRED)
+        break;
+      case 4:
+        this.sentenceBuilder.push(sounds.FOUR_HUNDRED)
+        break;
+      case 5:
+        this.sentenceBuilder.push(sounds.FIVE_HUNDRED)
+        break;
+      case 6:
+        this.sentenceBuilder.push(sounds.SIX_HUNDRED)
+        break;
+      case 7:
+        this.sentenceBuilder.push(sounds.SEVEN_HUNDRED)
+        break;
+      case 8:
+        this.sentenceBuilder.push(sounds.EIGHT_HUNDRED)
+        break;
+      case 9:
+        this.sentenceBuilder.push(sounds.NINE_HUNDRED)
         break;
     }
   }
