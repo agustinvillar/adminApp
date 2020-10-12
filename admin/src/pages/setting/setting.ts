@@ -489,12 +489,6 @@ export class SettingPage {
         Swal.close();
       });
     } else {
-      this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
-      this.storeProvider.update(this.restaurant).then(() => {
-        this.storeProvider.setStoreEditing(this.restaurant.id, false);
-        Swal.close();
-      });
-
       if (this.notificationChange != this.restaurant.allowNotifications) {
         this.events.publish('notiAllowChange');
       }
