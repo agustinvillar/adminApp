@@ -179,6 +179,8 @@ export class TablesDetailPage {
           this.showLoader();
           this.storeProvider.addMultipleTable(this.tableNumberFrom, this.tableNumberTo).then(res=>{
             this.loading.dismiss();
+            this.showSuccessSwal();
+            this.nav.pop();
           })
         }
         catch (error) {
@@ -190,6 +192,8 @@ export class TablesDetailPage {
           this.showLoader();
           this.storeProvider.addMultipleTable(null, null, this.numbersToAdd).then(res=>{
             this.loading.dismiss();
+            this.showSuccessSwal();
+            this.nav.pop();
           })
         }
         catch (error) {
@@ -265,6 +269,15 @@ export class TablesDetailPage {
     let btn3 = document.getElementById("btnGiveOptionsAccept");
     btn3.addEventListener("click", (e: Event) => {
       Swal.close();
+    });
+  }
+
+  showSuccessSwal(){
+    Swal({
+      title: 'Mesas creadas exitosamente!',
+      type: 'success',
+      showCancelButton: false,
+      showConfirmButton: true,
     });
   }
 
