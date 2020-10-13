@@ -21,7 +21,7 @@ export class DiscountsPage {
     dataSource: MatTableDataSource<any>;
 
     dataSourceAux: MatTableDataSource<any>;
-    displayedColumnsAux: string[] = ['Name', 'Amount', 'CardBrand', 'ClientAmount', 'ConsumptionType', 'Date'];
+    displayedColumnsAux: string[] = ['Name', 'Amount', 'ClientAmount', 'CardBrand', 'ConsumptionType', 'Date'];
 
     showDetail: boolean;
 
@@ -34,8 +34,6 @@ export class DiscountsPage {
         try {
             this.loader.present('Cargando...');
             const result = await this.paymentsProvider.getDiscounts(this.store.id, this.from, this.to);
-            console.log(result.Groups);
-
             this.dataSource = new MatTableDataSource(result.Groups);
         } catch (error) {
             console.error(error);
