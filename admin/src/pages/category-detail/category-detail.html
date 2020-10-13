@@ -54,7 +54,7 @@
           <div class="align-bottom">
             <ion-badge *ngIf="item.isActive === false" color="light">Inactivo</ion-badge>
             <ion-badge *ngIf="item.pendingAproval" color="primary" style="width:33%;"> Pendiente</ion-badge>
-            <h6 ion-text color="white">{{ item.name }}</h6>
+            <h6 ion-text color="white">{{ (item.name | slice:0:30) + (item.name.length > 30 ? '...' : '') }}</h6>
             <span ion-text color="white" class="pull-right">${{ item.price }}</span>
           </div>
           <div style="position:absolute; top:0px; right:0px; "
