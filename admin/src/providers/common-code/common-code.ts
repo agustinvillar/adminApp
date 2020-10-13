@@ -462,6 +462,10 @@ export class CommonCodeProvider {
     return result;
   }
 
+  cleanFileName(name) {
+    return name.replace(' ','_').replace(/[^A-Za-z_.-]/g,"");
+  }
+
   checkIfCodeExists(code, codes) {
     for (let co of codes) {
       if (co.trim(" ") == code.trim(" ")) return false;
