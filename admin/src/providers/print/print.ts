@@ -30,7 +30,7 @@ export class PrintProvider {
     ) { }
 
     init() {  
-        console.log(':::INIT PRINTING:::')       
+        console.log(':::INIT PRINTING:::')  
         this.store = this.storeProvider.getCurrent();
         this.printCollection = this.afs.collection<Print>(
             'print', 
