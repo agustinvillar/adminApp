@@ -122,8 +122,7 @@ export class PrintProvider {
             });
         } catch(error) {
             console.log('Print error: ', error);
-            this.showErrorMsg();
-            this.isPrinting = false;
+            this.showErrorMsg();            
             this.retryWithDelay();
         }               
     }
@@ -148,6 +147,7 @@ export class PrintProvider {
 
     retryWithDelay() {
         setTimeout(() => { 
+            this.isPrinting = false;
             this.unsubscribeToPrint();
             this.checkPrinting(); 
         }, this.RETRY_DELAY);
