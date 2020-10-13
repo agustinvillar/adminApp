@@ -592,7 +592,7 @@ export class MyApp {
   logout() {
     Swal({
       title: 'Salir de Menoo',
-      html: '¿Esta seguro de que desea salir de Menoo?' +
+      html: '¿Está seguro de que desea salir de Menoo?' +
       '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
       '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
       showConfirmButton: false
