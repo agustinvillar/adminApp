@@ -37,7 +37,6 @@ export class SoundsProvider {
       this.evaluateNotifications();
     });
     this.onOff = user.activeSound;
-
   }
 
   evaluateNotifications() {
@@ -69,7 +68,6 @@ export class SoundsProvider {
       date: date,
     })
   }
-
 
   evaluateSoundType(notification: SoundNotification) {
     switch (notification.type) {
@@ -181,7 +179,7 @@ export class SoundsProvider {
     this.sentenceBuilder = [];
     this.sentenceBuilder.push(sounds.TABLE_SOUND)
     this.evaluateNumber(number);
-    this.recursivePlay(this.sentenceBuilder, 0, 500);
+    this.recursivePlay(this.sentenceBuilder, 0, 200*this.sentenceBuilder.length);
   }
 
   recursivePlay(array, pos, timeOut) {
@@ -192,12 +190,11 @@ export class SoundsProvider {
       this.playSound(array[pos]);
       setTimeout(() => {
         this.recursivePlay(array, pos + 1, timeOut)
-      }, 600);
+      }, 300*array.length);
     }
   }
 
   soundStopped() {
-    console.log('sound stopped');
     this.soundPlaying = false;
   }
 
@@ -213,7 +210,7 @@ export class SoundsProvider {
         this.switchTenMultiple(number);
       } else {
         this.switchTwoDigit(Number(number.toString().substring(0, 1)));
-        this.switchSingleDigit(number % 10);
+        this.switchSingleDigit(Number(number % 10));
       }
     } else if (number <= 15) {
       this.switchSingleDigit(number);
@@ -221,13 +218,13 @@ export class SoundsProvider {
       if (number == 100) {
         this.sentenceBuilder.push(sounds.HUNDRED);
       } else {
-        this.switchThreeDigits(Number(number.toString().substring(0, 1)));
-        let secondDigit = Number(number.toString().substring(1, 1));
-        if (secondDigit % 10 == 0) {
-          this.switchTenMultiple(number);
+        this.switchThreeDigits(Number(number.toString()[0]));
+        let secondDigit = Number(number.toString()[1]+""+number.toString()[2]);
+        if (secondDigit > 0 && secondDigit % 10 == 0) {
+          this.switchTenMultiple(secondDigit);
         } else {
-          this.switchTwoDigit(secondDigit);
-          this.switchSingleDigit(number % 10);
+          if (secondDigit > 0) this.switchTwoDigit(Number(number.toString()[1]));
+          this.switchSingleDigit(Number(number.toString()[2]));
         }
       }
     }
@@ -307,6 +304,24 @@ export class SoundsProvider {
         break;
       case 30:
         this.sentenceBuilder.push(sounds.THIRTY)
+        break;
+      case 40:
+        this.sentenceBuilder.push(sounds.FORTY)
+        break;
+      case 50:
+        this.sentenceBuilder.push(sounds.FIFTY)
+        break;
+      case 60:
+        this.sentenceBuilder.push(sounds.SIXTY)
+        break;
+      case 70:
+        this.sentenceBuilder.push(sounds.SEVENTY)
+        break;
+      case 80:
+        this.sentenceBuilder.push(sounds.EIGHTY)
+        break;
+      case 90:
+        this.sentenceBuilder.push(sounds.NINETY)
         break;
     }
   }
