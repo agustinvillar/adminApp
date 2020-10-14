@@ -107,7 +107,7 @@ export class TablesDetailPage {
     if (this.tableConsecutiveForm.controls.tableNumberFrom.hasError('pattern'))
       throw 'Número inicial de mesa incorrecto.';
     else if (this.tableConsecutiveForm.controls.tableNumberFrom.hasError('required'))
-      throw 'Número inicial de mesa es requerid0.';
+      throw 'Número inicial de mesa es requerido.';
     else if (this.tableConsecutiveForm.controls.tableNumberTo.hasError('pattern'))
       throw 'Número final de mesa incorrecto.';
     else if (this.tableConsecutiveForm.controls.tableNumberTo.hasError('required'))
