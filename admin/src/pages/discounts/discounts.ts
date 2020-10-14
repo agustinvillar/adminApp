@@ -34,7 +34,14 @@ export class DiscountsPage {
         try {
             this.loader.present('Cargando...');
             const result = await this.paymentsProvider.getDiscounts(this.store.id, this.from, this.to);
+
+            for (const group of result.Groups)
+                for (const discount of group.Discounts)
+                    discount.Date = moment(discount.Date).format('DD/MM/YYYY HH:mm');
+
             this.dataSource = new MatTableDataSource(result.Groups);
+            this.showDetail = false;
+            
         } catch (error) {
             console.error(error);
         } finally {
@@ -46,7 +53,6 @@ export class DiscountsPage {
         CardBrand: string, ClientAmount: number,
         ConsumptionType: string, Date: any
     }[]): void {
-        for (const discount of discounts) { discount.Date = moment(discount.Date).format('DD/MM/YYYY HH:mm') }
         this.dataSourceAux = new MatTableDataSource(discounts);
         this.showDetail = true;
     }

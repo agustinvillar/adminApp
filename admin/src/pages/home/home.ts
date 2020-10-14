@@ -83,7 +83,6 @@ export class HomePage {
   }
 
   getFinanceDataGraphics() {
-    this.loading.present('Cargando Gráfica...');
     this.generalProvider.getFinanceDataGraphics().then(payments => {
       this.infoToFinances = payments as InfoToFinances;
       this.cancelado = 0;
@@ -104,10 +103,8 @@ export class HomePage {
       this.infoToFinances.AmountsPerMonth.forEach(element => { this.thisMonth += Math.round(element.Total) });
       this.infoToFinances.AmountsPerYear.forEach(element => this.thisYear += Math.round(element.Total));
       this.refreshChart();
-      this.loading.dismiss();
     }).catch(e => {
       console.error(e);
-      this.loading.dismiss();
     })
   }
 

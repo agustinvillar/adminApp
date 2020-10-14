@@ -27,14 +27,23 @@
         </ion-col>
 
         <ion-col>
-          <button ion-button color="primary" (click)="this.getDiscounts()">Buscar</button>
+          <button mat-button color="primary" (click)="this.getDiscounts()">Buscar</button>
         </ion-col>
 
       </ion-row>
+
+      <ion-row style="text-align: center;">
+        <div *ngIf="dataSource && dataSource.data && dataSource.data.length == 0">
+          <img src="../assets/img/unavailabe_image.svg" width="50" />
+          <div class="error-not-found">No se han encontrado datos para las fechas seleccionadas.</div>
+        </div>
+      </ion-row>
+
     </ion-card-content>
   </ion-card>
 
-  <ion-card *ngIf="dataSource && dataSource.data">
+
+  <ion-card *ngIf="dataSource && dataSource.data && dataSource.data.length >0">
     <ion-card-content>
       <ion-row>
         <ion-col>

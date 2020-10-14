@@ -80,7 +80,9 @@
 
   <ion-label text-center>{{chartTitle}}</ion-label>
 
-  <div class="welcome" *ngIf="!this.barChartData"> </div>
+  <div class="welcome" *ngIf="!this.barChartData" style="text-align: center;">
+    <h1>Cargando Gráfica...</h1>
+  </div>
   <canvas #barCanvas> </canvas>
 
   <ion-grid class="report-grid">
