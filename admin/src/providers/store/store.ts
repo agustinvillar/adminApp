@@ -307,7 +307,7 @@ export class StoreProvider {
           let store = doc.data();
           store.id = doc.id;
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
-          table.numberId = ((store.tables[store.tables.length-1]).numberId)+1;
+          table.numberId = store.tables&&store.tables.length>0?((store.tables[store.tables.length-1]).numberId)+1:0;
           table.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(store.id + "_" + table.numberId);
           store.tables.push(table);
           store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
