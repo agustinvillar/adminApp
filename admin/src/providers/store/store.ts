@@ -354,7 +354,7 @@ export class StoreProvider {
       numberToShow: numberToShow,
       isBusy: false
     }
-    table.numberId = ((store.tables[store.tables.length-1]).numberId)+1;
+    table.numberId = store.tables&&store.tables.length>0?((store.tables[store.tables.length-1]).numberId)+1:0;
     table.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(store.id + "_" + table.numberId);
     store.tables.push(table);
   }
