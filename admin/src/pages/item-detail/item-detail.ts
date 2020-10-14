@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { NavController, NavParams, Navbar, Events, Loading, LoadingController } from 'ionic-angular';
+import { NavController, NavParams, Navbar, Events } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import { ItemProvider } from "../../providers/item/item";
 import { StoreProvider } from "../../providers/store/store";
@@ -24,6 +24,7 @@ import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ITEM_EDITING_SUCCESS_MSG, INVALID_NAME, INVALID_DESCRIPTION, INVALID_PRICE, INVALID_TA_PRICE, PICK_CATEGORY, INVALID_FORM, RECOMMENDED_DISH_NEED_PHOTO, PRICE_CANT_BE_ZERO, OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH, OPTIONS_MUST_HAVE_TITLE, OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY, OPTIONS_MIN_ACTIVE_QTY, OPTIONS_MAX_ACTIVE_QTY, OPTIONS_NAME_AND_PRICE, OPTIONS_AT_LEAST_ONE, OPTIONS_AT_LEAST_ONE_ACTIVE, OPTIONS_FIXED_QTY, OPTIONS_FIXED_QTY_IS_NOT_NUMBER, OPTIONS_MIN_QTY_IS_NOT_NUMBER, OPTIONS_MAX_QTY_IS_NOT_NUMBER, OPTIONS_NEED_MIN, OPTIONS_NEED_OPTION_CONFIGURATION, OPTIONS_FIXED_ACTIVE_QTY, OPTIONS_MUST_HAVE_NAME, OPTIONS_FIXED_QTY_OVER_ZERO, OPTIONS_MIN_QTY_OVER_ZERO, OPTIONS_MAX_QTY_OVER_ZERO } from '../../providers/errors';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { LoadingProvider } from './../../providers/loading/loading';
 
 @Component({
   selector: 'page-item-detail',
@@ -50,7 +51,6 @@ export class ItemDetailPage {
   totalCategories: Array<NewCategory>;
   catsSub: Subscription;
   selectedCat: any;
-  loading: Loading;
   onlyLetters: RegExp = /[a-zA-Z]+/;
   onlyNumbers: RegExp = /^[0-9]+$/;
   items: Array<Item>;
@@ -69,9 +69,9 @@ export class ItemDetailPage {
     public nav: NavController, public navParams: NavParams, public navCtrl: NavController, public formBuilder: FormBuilder,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
     public events: Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
-    public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController,
+    public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider,
     public newCategoryProvider: NewCategoryProvider, public generalProvider: GeneralProvider,
-    public commonCodeProvider: CommonCodeProvider
+    public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider
   ) {
     this.store = storeProvider.getCurrent();
     this.user = userProvider.getCurrentUser();
@@ -264,31 +264,36 @@ export class ItemDetailPage {
   }
 
   upload() {
-    let storageRef = firebase.storage().ref();
-    let file: File = (<HTMLInputElement>document.getElementById('item-thumb')).files[0];
-    let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
-    if (!supported.some(t => t == file.type.trim().toLowerCase())) {
-      Swal({
+    this.loadingProvider.present('subiendo imagen ...');    
+    try {
+      let storageRef = firebase.storage().ref();
+      let file: File = (<HTMLInputElement>document.getElementById('item-thumb')).files[0];
+      let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
+  
+      if (!supported.some(t => t == file.type.trim().toLowerCase())) {
+        this.loadingProvider.dismiss();
+        return Swal({
+          type: 'info',
+          title: 'Problema con imagen',
+          html: 'La imagen sólo puede ser de tipo JPEG, JPG o PNG'
+        });
+      }
+
+      for (let selectedFile of [(<HTMLInputElement>document.getElementById('item-thumb')).files[0]]) {
+        const filename = this.commonCodeProvider.cleanFileName(selectedFile.name)
+        let path = '/images/' + new Date().getTime() + '-' + filename;
+        let iRef = storageRef.child(path);
+        iRef.put(selectedFile).then((snapshot) => {
+          this.item.thumbnail = snapshot.downloadURL;
+          this.loadingProvider.dismiss();
+        });
+      }
+    } catch (e) {
+      this.loadingProvider.dismiss();
+      return Swal({
         type: 'info',
         title: 'Problema con imagen',
-        html: 'La imagen sólo puede ser de tipo JPEG, JPG o PNG' +
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
-      let btn3 = document.getElementById("btnGiveOptionsAccept");
-      btn3.addEventListener("click", (e: Event) => {
-        Swal.close();
-      });
-      return;
-    }
-
-    for (let selectedFile of [(<HTMLInputElement>document.getElementById('item-thumb')).files[0]]) {
-      const filename = this.commonCodeProvider.cleanFileName(selectedFile.name)
-      let path = '/images/' + new Date().getTime() + '-' + filename;
-      let iRef = storageRef.child(path);
-      iRef.put(selectedFile).then((snapshot) => {
-        this.item.thumbnail = snapshot.downloadURL;
+        text: e
       });
     }
   }
@@ -503,10 +508,7 @@ export class ItemDetailPage {
   }
 
   submit() {
-    this.loading = this.loadingCtrl.create({
-      content: 'guardando cambios ...',
-    });
-    this.loading.present();
+    this.loadingProvider.present('guardando cambios ...');
     try {
       this.validateForm();
       if (this.isEditing)
@@ -516,7 +518,7 @@ export class ItemDetailPage {
       else
         this.createItemAndCategory();
     } catch (error) {
-      this.loading.dismiss();
+      this.loadingProvider.dismiss();
       this.showErrorMsg(error);
       return;
     }
@@ -530,7 +532,7 @@ export class ItemDetailPage {
         this.item.priceWithDiscountTA = this.calculatePriceIfDiscountTA();
         this.itemProvider.updatePending(this.item.id, this.item, this.user).then(() => {
           this.addPendingItemCountToCategory();
-          this.loading.dismiss();
+          this.loadingProvider.dismiss();
           this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
         });
       });
@@ -538,7 +540,7 @@ export class ItemDetailPage {
     else if (this.user.userType == Enums.userType.backoffice || !this.optionsAreSame()) {
       this.evaluateCategoryAndUpdateAccordingly();
     } else {
-      this.loading.dismiss();
+      this.loadingProvider.dismiss();
       this.nav.pop();
     }
   }
@@ -554,7 +556,7 @@ export class ItemDetailPage {
     if (this.selectedCat && this.selectedCat.id == this.item.categoryId) {
       this.setPriceIfDiscount();
       this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
-        this.loading.dismiss();
+        this.loadingProvider.dismiss();
         this.showSuccessMsg('¡Plato actualizado!');
       });
     }
@@ -572,7 +574,7 @@ export class ItemDetailPage {
         this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
           this.storeProvider.updateCategoryStore(this.selectedCat)
           this.categoryProvider.updateStoreInCategory(this.selectedCat.id);
-          this.loading.dismiss();
+          this.loadingProvider.dismiss();
           this.showSuccessMsg('¡Plato actualizado!');
         });
       });
@@ -613,13 +615,13 @@ export class ItemDetailPage {
       this.setPriceIfDiscount();
       this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE).then(res => {
         this.addPendingItemCountToCategory();
-        this.loading.dismiss();
+        this.loadingProvider.dismiss();
         this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
       })
     } else {
       this.setPriceIfDiscount();
       this.itemProvider.add(this.item).then(() => {
-        this.loading.dismiss();
+        this.loadingProvider.dismiss();
         this.showSuccessMsg('¡Plato creado!');
       });
     }
@@ -632,13 +634,13 @@ export class ItemDetailPage {
     if (this.user.userType != Enums.userType.backoffice) {
       this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE_NEW_CATEGORY).then(res => {
         this.addPendingItemCountToCategory();
-        this.loading.dismiss();
+        this.loadingProvider.dismiss();
         this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
       })
     } else {
       this.storeProvider.addItem(this.categoryStore, this.item).then(() => {
         this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId);
-        this.loading.dismiss();
+        this.loadingProvider.dismiss();
         this.showSuccessMsg('¡Plato creado!');
       });
     }
@@ -687,7 +689,7 @@ export class ItemDetailPage {
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => {
-      this.loading.dismiss();
+      this.loadingProvider.dismiss();
       Swal.close();
     });
   }
