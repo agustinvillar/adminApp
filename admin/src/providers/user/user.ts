@@ -184,7 +184,7 @@ export class UserProvider {
   }
 
   updateAdminName(restoId: string, newName: string){
-    return this.afs.collection('admins/', ref=> ref.where('storeId', '==', restoId)).snapshotChanges()
+    return this.afs.collection('admins/', ref=> ref.where('storeId', '==', restoId)).snapshotChanges().take(1)
     .subscribe(actions =>{
       actions.forEach(action =>{
         this.afs.doc('admins/' + action.payload.doc.id).update({
