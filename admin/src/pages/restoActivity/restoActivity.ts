@@ -389,6 +389,35 @@ export class RestoActivityPage {
   }
 
   closeTable() {
+    let isPayingForAll = false;
+    for(let tops of this.selectedMovement.tableOpenings){
+      if(tops.payingForAll){
+        isPayingForAll = true;
+      Swal({
+          type: 'warning',
+          title: '¿Desea cerrar la mesa?',
+          html: 'El cliente que se encuentra en esta mesa esta en proceso de pago, ¿esta seguro de que desea cerrar esta mesa?.' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Aceptar' + '</button>' +
+          '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancelar' + '</button><br></div>',
+          showCancelButton: false,
+          showConfirmButton: false
+        });
+        let btn = document.getElementById("btnGiveOptionsOk");
+        btn.addEventListener("click", (e: Event) => {
+          Swal.close();
+          this.pendingOrCloseSwal();
+        });
+        let btn2 = document.getElementById("btnGiveOptionsCancel");
+        btn2.addEventListener("click", (e: Event) => {
+         Swal.close();
+        });
+      }
+    }
+    if(!isPayingForAll)
+      this.pendingOrCloseSwal();
+  }
+
+  pendingOrCloseSwal(){
     Swal({
       type: 'warning',
       title: '¿Desea cerrar la mesa?',
