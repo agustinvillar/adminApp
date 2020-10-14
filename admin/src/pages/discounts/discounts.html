@@ -32,10 +32,11 @@
 
       </ion-row>
 
-      <ion-row style="text-align: center;">
-        <div *ngIf="dataSource && dataSource.data && dataSource.data.length == 0">
-          <img src="../assets/img/unavailabe_image.svg" width="50" />
-          <div class="error-not-found">No se han encontrado datos para las fechas seleccionadas.</div>
+      <ion-row>
+        <div *ngIf="dataSource && dataSource.data && dataSource.data.length == 0" class="center">
+          <img src="../assets/img/unavailabe_image.svg" class="not-found center"/>
+          <div class="error-not-found center">No se han encontrado datos para las fechas seleccionadas.
+          </div>
         </div>
       </ion-row>
 
