@@ -52,10 +52,8 @@ export class ModalBookingPage extends ModalPage{
 
   cancelBooking(booking) {
     this.loadingProvider.present('cargando...');
-    this.generalProvider.getServerTime().then(time => {
+    this.generalProvider.getServerTime().then(() => {
       let date = moment(booking.bookingDate);
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let diff = date.diff(now, 'minutes', true);
       let potentialDebt = 150;
       if (booking.guestQuantity > 2) {
         potentialDebt += (150 * (booking.guestQuantity - 2));
@@ -79,21 +77,20 @@ export class ModalBookingPage extends ModalPage{
       let btn2 = document.getElementById("btnGiveOptionsCancel");
       btn2.addEventListener("click", (e: Event) => {
         this.loadingProvider.present('Cancelando reserva ...');
-        this.loading.present();
         this.paymentProvider.refundBooking(booking.id).then(() => {
         this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity).then(res => {
           booking.bookingState = status;
           this.orderProvider.cancelBookingOrders(booking);
           this.bookingProvider.cancelBooking(booking, { reason: 'El restaurante la canceló manualmente.' }).then(res => {
-            this.loading.dismiss();
+            this.loadingProvider.dismiss();
             this.viewCtrl.dismiss();
           });
         }, err => {
-          this.loading.dismiss();
+          this.loadingProvider.dismiss();
           this.viewCtrl.dismiss();
         });
       }, err => {
-        this.loading.dismiss();
+        this.loadingProvider.dismiss();
       })
       Swal.close();
     });
