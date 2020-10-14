@@ -608,7 +608,7 @@ export class ItemDetailPage {
 
   createItem() {
     this.setCategoryToItem();
-    if (!this.user.isSuperUser) {
+    if (this.user.userType != Enums.userType.backoffice) {
       this.setPriceIfDiscount();
       this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE).then(res => {
         this.addPendingItemCountToCategory();
@@ -628,7 +628,7 @@ export class ItemDetailPage {
     this.setPriceIfDiscount();
     this.setCategoryValues();
     this.setCategoryToItem();
-    if (!this.user.isSuperUser) {
+    if (this.user.userType != Enums.userType.backoffice) {
       this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE_NEW_CATEGORY).then(res => {
         this.addPendingItemCountToCategory();
         this.loading.dismiss();
@@ -799,8 +799,10 @@ export class ItemDetailPage {
       && this.item.priceTA == this.prevItem.priceTA
       && this.item.options.length == this.prevItem.options.length
       && this.selectedCat.id == this.item.categoryId
-      && ((this.prevItem.recommended == undefined && !this.item.recommended) || this.item.recommended == this.prevItem.recommended)
-      && this.item.promotions == this.prevItem.promotions
+      && this.item.recommended == this.prevItem.recommended
+      && this.item.promotions.activated == this.prevItem.promotions.activated
+      && this.item.promotions.discount == this.prevItem.promotions.discount
+      && this.item.promotions.name == this.prevItem.promotions.name
     return baseItem ? this.isOptionsSame() : false;
   }
 

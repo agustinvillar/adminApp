@@ -13,7 +13,7 @@
   <ion-grid>
     <ion-row>        
       <ion-col col-12 col-lg-6 class="col-thumb" (click)="chooseFile()">
-        <img class="category-thumb" src="{{ customCategory.photo }}" alt="Thumbnail">
+        <resizableImage [src]="customCategory.photo" [size]="800" [class]="'category-thumb'"></resizableImage>
         <div class="middle">
           <div class="text">Click para cambiar imagen</div>
         </div>

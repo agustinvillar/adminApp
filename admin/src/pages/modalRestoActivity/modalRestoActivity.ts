@@ -58,14 +58,13 @@ export class ModalRestoActivityPage extends ModalPage {
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
     this.pending = navParams.get('pending');
-
     if (this.fromPending) {
       this.tableOpeningFamily = this.pending.family;
       this.totalToPay = this.tableOpeningFamily.totalToPay;
     } else {
       if (!this.tableOpeningFamily.closed) {
         this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily);
-        this.tableMovementsProvider.calculateTotalToPayFamily(this.tableOpeningFamily, this.booking);
+        this.tableMovementsProvider.calculateTotalToPayFamily(this.tableOpeningFamily);
         this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
       }
       this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
@@ -113,10 +112,6 @@ export class ModalRestoActivityPage extends ModalPage {
             if (a.orderDate > b.orderDate) { return 1 };
             return 0;
           }
-        });
-        tableOpening.orders.forEach(order => {
-          if(order.madeAt && moment(order.madeAt).hours() && moment(order.madeAt).minutes())
-          order.madeAt = moment(order.madeAt).hours() + ":" + moment(order.madeAt).minutes();
         });
       });
     }
@@ -288,7 +283,7 @@ export class ModalRestoActivityPage extends ModalPage {
       return;
     } else {
       this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily);
-      let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0], this.booking && this.booking.cutleryPriceCharged && this.booking.userId == toOpenings[0].userId);
+      let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0]);
       if (pay > 0) {
         return this.payWithCash(toOpenings[0]).then(() => {
           toOpenings = toOpenings.filter(a => {

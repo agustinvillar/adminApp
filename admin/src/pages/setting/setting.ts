@@ -24,7 +24,7 @@ import { Neighbourhoods } from '../../models/neighbourhoods';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { CategoriesPage } from '../categories/categories';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
-import { MIN_COST_PER_PERSON } from '../../providers/constants';
+import { MIN_COST_PER_PERSON, DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import { Market } from '../../models/market';
 import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
 import { CANT_CREATE_MARKET } from '../../providers/errors';
@@ -38,6 +38,8 @@ declare var google: any;
 })
 export class SettingPage {
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
+  readonly DEFAULT_ITEM_THUMB = DEFAULT_ITEM_THUMB;
+  
   jsonData: any;
   restaurant: Store;
   prevResto: Store;
@@ -172,6 +174,8 @@ export class SettingPage {
       cutlery: new FormControl(this.restaurant.cutlery),
       softwareIntegration: new FormControl(this.restaurant.softName),
       softId: new FormControl(this.restaurant.softId),
+      softCutleryId: new FormControl(this.restaurant.softCutleryId),
+      softFeeId: new FormControl(this.restaurant.softFeeId),
       paymentProvider: new FormControl(this.restaurant.paymentProvider),
       merchantId: new FormControl(this.restaurant.merchantId),
       isResto: new FormControl(this.restaurant.isResto),
@@ -378,6 +382,8 @@ export class SettingPage {
         this.restaurant.services = controls.services.value;
         this.restaurant.printHostNumber = controls.printHostNumber.value;
         this.restaurant.softId = controls.softId.value;  
+        this.restaurant.softCutleryId = controls.softCutleryId.value;  
+        this.restaurant.softFeeId = controls.softFeeId.value;  
               
       } else if (!controls.name.valid)
         throw 'Nombre no es válido';

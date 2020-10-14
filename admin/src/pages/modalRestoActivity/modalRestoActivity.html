@@ -24,7 +24,7 @@
           <ion-item>
             <div>
               <span class="pull-left" *ngIf="order.items.length > 0">
-                <span style="font-size: 15px;">{{ order.madeAt }}</span> - <span ion-text color="primary">{{ order.items[0].name }} </span>
+                <span style="font-size: 15px;">{{ order.madeAt | datePipe: 'HH:mm' }}</span> - <span ion-text color="primary">{{ order.items[0].name }} </span>
                 x {{ order.items[0].quantity }} unidades &nbsp;
               </span>
               <ion-badge *ngIf="order.status == 'pendiente'" color="pendiente"> {{ order.status.toUpperCase() }}
@@ -52,7 +52,7 @@
           </ion-item>
         </div>
         <div
-          *ngIf="!tableOpening.paidByOther && (tableOpening.culteryPrice || (tableOpening.cutleryPriceTotal && tableOpening.cutleryPriceTotal>0))">
+          *ngIf="!tableOpening.paidByOther && tableOpening.cutleryPriceTotal && tableOpening.cutleryPriceTotal>0">
           <ion-item>
             <h5 class="pull-left">Costo de cubierto <span
                 *ngIf="tableOpening && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount>1">x{{tableOpening.culteryPriceAmount}}</span>

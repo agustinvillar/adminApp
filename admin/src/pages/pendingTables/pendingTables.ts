@@ -8,6 +8,12 @@ import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity
 import { OrderPage } from '../order/order';
 import { UserProvider } from '../../providers/user/user';
 import moment from 'moment';
+import swal from 'sweetalert2';
+import { TableOpening } from '../../models/tableOpening';
+import { PaymentOrderType } from '../../app/enums';
+import { PaymentProvider } from '../../providers/payment/payment';
+import { BookingProvider } from '../../providers/booking/booking';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 @Component({
   selector: 'page-pendingTables',
@@ -17,11 +23,13 @@ export class PendingTablesPage {
   public store: Store;
   public pendingTables;
   loading: Loading;
+  booking;
 
   constructor(
     public navCtrl: NavController, public storeProvider: StoreProvider, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController, public events: Events, public loadingCtrl: LoadingController,
-    public userProvider: UserProvider
+    public userProvider: UserProvider, private paymentProvider: PaymentProvider, private bookingProvider: BookingProvider,
+    private loadingProvider: LoadingProvider
   ) {    
     this.store = this.storeProvider.getCurrent();
     this.loading = this.loadingCtrl.create({
@@ -55,5 +63,82 @@ export class PendingTablesPage {
       }
     });
     modal.present();
+  }
+
+  confirmAllOk(){
+    swal({
+      type: 'info',
+      title: '¿Desea confirmar regularidad en todas las mesas?',
+      html: 'Si confirma regularidad no se generará deuda y las mesas serán marcadas como regulares.' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Confirmar' + '</button><br></div>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnGiveOptionsOk");
+    btn.addEventListener("click", () => {
+      this.loadingProvider.present('confirmando...');
+      swal.close();
+      for(let pend of this.pendingTables){
+        pend.family.pending = false;
+        let cash = [];
+  
+        for (let to of pend.family.tableOpenings) {
+          if (((!to.paymentId) || (to.confirmationCash && !to.cashPaymentConfirmed))) {
+            cash.push(to);
+          }
+        }
+        if (cash.length > 0) {
+          this.payWithCashArray(cash, pend).then(() => {
+            this.tableMovementsProvider.resolvePending(pend.id);
+          })
+        } else {
+          this.tableMovementsProvider.resolvePending(pend.id);
+        }
+      }
+      this.loadingProvider.dismiss();
+    });
+    let btn2 = document.getElementById("btnGiveOptionsCancel");
+    btn2.addEventListener("click", (e: Event) => {
+      swal.close();
+    });
+  }
+
+  payWithCashArray(toOpenings, pend) {
+    if (toOpenings.length == 0) {
+      return;
+    } else {
+      if (pend.family.bookingId) {
+        this.booking = this.bookingProvider.getBookingByIdMemory(pend.family.bookingId);
+      }
+      this.tableMovementsProvider.evaluateCulteryInFamily(pend.family);
+      let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0]);
+      if (pay > 0) {
+        return this.payWithCash(toOpenings[0], pend).then(() => {
+          toOpenings = toOpenings.filter(a => {
+            return a.id != toOpenings[0].id;
+          });
+          this.payWithCashArray(toOpenings, pend);
+        })
+      } else {
+        toOpenings = toOpenings.filter(a => {
+          return a.id != toOpenings[0].id;
+        });
+        this.payWithCashArray(toOpenings, pend);
+      }
+    }
+  }
+
+  payWithCash(to: TableOpening, pend) {
+    const total = to.totalToPayWithPropina;
+    return this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.payWithPOS, to.propina)
+      .then(paymentId => {
+        this.tableMovementsProvider.transactionCloseTableOpeningCash(pend.family, to, paymentId, true);
+        this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, pend.family.id, to.id);
+        this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
+          let customer: any = cus;
+          this.paymentProvider.add(customer, to, "", null, Number(paymentId));
+        });
+      })
   }
 }

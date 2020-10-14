@@ -61,6 +61,8 @@ import { SoundsProvider } from '../providers/sounds/sounds';
 import { GeneralProvider } from '../providers/API/general/general';
 import { CustomerNotificationProvider } from '../providers/customerNotification/customerNotification';
 import { MessagesProvider } from '../providers/messages/messages';
+import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
+import { ApiStoreProvider } from '../providers/API/apiStoreProvider';
 
 import { NgxPaginationModule } from 'ngx-pagination';
 import { TooltipsModule } from 'ionic-tooltips';
@@ -77,7 +79,6 @@ import { OrderPage } from '../pages/order/order';
 import { BookingPage } from '../pages/booking/booking';
 import { HomePage } from '../pages/home/home';
 import { CategoryDetailPage } from '../pages/category-detail/category-detail';
-import { KeysPipe } from "../pipes/keys";
 import { ModalOrderPage } from '../pages/modal-order/modal-order';
 import { ModalRestoActivityPage } from '../pages/modalRestoActivity/modalRestoActivity';
 import { LoginPage } from "../pages/login/login";
@@ -124,16 +125,18 @@ import { ModalViewQRPage } from '../pages/modalViewQR/modalViewQR';
 import { ModalmessagesPage } from '../pages/modalmessages/modalmessages';
 import { PaymentsInvoicePage } from '../pages/payments-invoice/payments-invoice';
 import { HeaderComponent } from '../components/header/header';
+import { PipesModule } from '../pipes/pipes.module';
+import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
 
 
-/*export const firebaseConfig = {
- apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
- authDomain: "comemosya.firebaseapp.com",
- databaseURL: "https://comemosya.firebaseio.com",
- projectId: "comemosya",
- storageBucket: "comemosya.appspot.com",
- messagingSenderId: "713407117701"
-};*/
+// export const firebaseConfig = {
+//  apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
+//  authDomain: "comemosya.firebaseapp.com",
+//  databaseURL: "https://comemosya.firebaseio.com",
+//  projectId: "comemosya",
+//  storageBucket: "comemosya.appspot.com",
+//  messagingSenderId: "713407117701"
+// };
 
 export const firebaseConfig = {
   apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
@@ -151,7 +154,6 @@ export const firebaseConfig = {
   ],
   declarations: [
     MyApp,
-    KeysPipe,
     ItemDetailPage,
     CategoriesPage,
     CategoriesAdminPage,
@@ -201,7 +203,8 @@ export const firebaseConfig = {
     InvoicesPage,
     PaymentsInvoicePage,
     ModalViewQRPage,
-    HeaderComponent
+    HeaderComponent,
+    ResizableImageComponent
     /* import pages */
   ],
   imports: [
@@ -240,7 +243,8 @@ export const firebaseConfig = {
     IonicStorageModule.forRoot({
       name: '__menoo',
       driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage']
-    })
+    }),
+    PipesModule
   ],
   bootstrap: [IonicApp],
   entryComponents: [
@@ -294,7 +298,8 @@ export const firebaseConfig = {
     InvoicesPage,
     PaymentsInvoicePage,
     ModalViewQRPage,
-    HeaderComponent
+    HeaderComponent,
+    ResizableImageComponent
     /* import pages */
   ],
   providers: [
@@ -334,7 +339,9 @@ export const firebaseConfig = {
     PushNotificationProvider,
     IntervalsProvider,
     PrintProvider,
-    MessagesProvider
+    MessagesProvider,
+    ApiStoreProvider,
+    SRIntegrationProvider
     /* import services */
   ]
 })

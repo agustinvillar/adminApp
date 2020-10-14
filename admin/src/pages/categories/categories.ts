@@ -37,7 +37,7 @@ export class CategoriesPage {
     public nav: NavController, public actionSheetCtrl: ActionSheetController, public newCategoryProvider: NewCategoryProvider, 
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public events: Events,
     public userProvider: UserProvider, public categoryProvider: CategoryProvider, public popoverCtrl: PopoverController,
-    public logProvider: LogProvider, public generalProvider:GeneralProvider
+    public logProvider: LogProvider, public generalProvider:GeneralProvider, public commonCodeProvider: CommonCodeProvider
   ) {
     this.store = storeProvider.getCurrent();
     this.categoriesSubscription = this.newCategoryProvider.all().subscribe(cats => {

@@ -3,7 +3,6 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { Item } from "../../models/item";
 import { DEFAULT_ITEM_THUMB } from "../constants";
 import firebase from 'firebase';
-import { Promotion } from '../../models/promotion';
 import { BehaviorSubject } from 'rxjs';
 import moment from 'moment';
 import { User } from '../../models/user';
@@ -246,5 +245,18 @@ export class ItemProvider {
     var i;
     item.price *= 1;
     return item;
+  }
+  
+  updatePendingIsActive(id, isActive) {
+    let documentReference = this.afs.doc<PendingItem>('pendingItems/' + id);
+    firebase.firestore().runTransaction(transaction=>{
+      return transaction.get(documentReference.ref).then(doc=>{
+        const pItem = doc.data();
+        pItem.newItem.isActive = isActive
+        transaction.update(documentReference.ref, {
+          newItem: pItem.newItem
+        })
+      })
+    })
   }
 }

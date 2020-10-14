@@ -36,4 +36,5 @@ export class TableOpening {
   discounts?:any;
   totalPaidByClient?:number;
   isPayingFlow?:boolean;
+  tableFamilyId?:string;
 }
