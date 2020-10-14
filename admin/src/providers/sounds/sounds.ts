@@ -11,6 +11,17 @@ import moment from 'moment';
 
 @Injectable()
 export class SoundsProvider {
+  private tableSound;
+  private tAsound;
+  private tAsoundToSendEveryMinute;
+  private bookSound;
+  private chosenSound: string;
+  private chosenTableSound: string = '../assets/music/notificacionTable.mp3';
+  private chosenBookSound: string = '../assets/music/notificacionBook.mp3';
+  private chosenTaSound: string = '../assets/music/notificacionTa.mp3';
+  private chosenTAsoundToSendEveryMinute: string = '../assets/music/notificacionTaSendEveryMinute.mp3';
+
+
   private storeId: string;
   private onOff: boolean = true;
   private soundNotificationCollection: Array<SoundNotification>;
@@ -54,6 +65,13 @@ export class SoundsProvider {
         this.playNotificationAndDelete(this.soundNotificationCollection[0]);
       }
     }, 3000);
+  }
+
+  loadSounds() {
+    this.tAsoundToSendEveryMinute = new Audio(this.chosenTAsoundToSendEveryMinute);
+    this.tAsound = new Audio(this.chosenTaSound);
+    this.tableSound = new Audio(this.chosenTableSound);
+    this.bookSound = new Audio(this.chosenBookSound);
   }
 
   addSoundNotification(storeId, type, date, tableNumber) {
@@ -117,6 +135,12 @@ export class SoundsProvider {
 
   deleteNotification(id) {
     return this.afs.doc('soundNotifications/' + this.storeId + '/storeNotifications/' + id).delete();
+  }
+
+  playPendingTaSound() {
+    if (this.onOff) {
+      this.tAsoundToSendEveryMinute.play();
+    }
   }
 
   getOnOff() {
