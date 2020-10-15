@@ -14,7 +14,7 @@ import { NativeGeocoder } from '@ionic-native/native-geocoder';
 import { BrMaskerModule } from 'brmasker-ionic-3';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule, MatTableModule, MatMenuModule } from '@angular/material';
+import { MatInputModule, MatTableModule, MatMenuModule, MatButtonModule } from '@angular/material';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
@@ -127,6 +127,7 @@ import { PaymentsInvoicePage } from '../pages/payments-invoice/payments-invoice'
 import { HeaderComponent } from '../components/header/header';
 import { PipesModule } from '../pipes/pipes.module';
 import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
+import { DiscountsPage } from '../pages/discounts/discounts';
 
 
 // export const firebaseConfig = {
@@ -204,7 +205,8 @@ export const firebaseConfig = {
     PaymentsInvoicePage,
     ModalViewQRPage,
     HeaderComponent,
-    ResizableImageComponent
+    ResizableImageComponent,
+    DiscountsPage
     /* import pages */
   ],
   imports: [
@@ -239,6 +241,7 @@ export const firebaseConfig = {
     NgxPaginationModule,
     MatTableModule,
     MatMenuModule,
+    MatButtonModule,
     TooltipsModule.forRoot(),
     IonicStorageModule.forRoot({
       name: '__menoo',
@@ -299,7 +302,8 @@ export const firebaseConfig = {
     PaymentsInvoicePage,
     ModalViewQRPage,
     HeaderComponent,
-    ResizableImageComponent
+    ResizableImageComponent,
+    DiscountsPage
     /* import pages */
   ],
   providers: [

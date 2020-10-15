@@ -230,11 +230,39 @@ export class PaymentProvider {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Financial/InvoicesToStore';
       const options = {
-        params: new HttpParams().append('storeId', storeId).append('page', page ? page.toString() : undefined),
+        params: new HttpParams().append('storeId', storeId),
         headers: new HttpHeaders().append('Authorization', token)
       }
+
+      if (page)
+        options.params = options.params.append('page', page.toString());
+      else
+        options.params = options.params.append('page', undefined);
+
       return this.http.get<any>(url, options).toPromise();
     });
   }
+
+  getDiscounts(storeId: string, from: Date, to: Date) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Store/Discounts';
+      const options = {
+        params: new HttpParams().append('storeId', storeId),
+        headers: new HttpHeaders().append('Authorization', token)
+      }
+      if (from)
+        options.params = options.params.append('from', from.toISOString());
+      else
+        options.params = options.params.append('from', undefined);
+
+      if (to)
+        options.params = options.params.append('to', to.toISOString());
+      else
+        options.params = options.params.append('to', undefined);
+
+      return this.http.get<any>(url, options).toPromise();
+    });
+  }
+
 
 }
