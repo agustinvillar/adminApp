@@ -82,7 +82,7 @@ export class SoundsProvider {
   addSoundNotification(storeId, type, date, tableNumber) {
     this.afs.collection<SoundNotification>('soundNotifications/' + storeId + '/storeNotifications/').add({
       type: type,
-      tableNumber: tableNumber,
+      tableNumber: Number(tableNumber),
       date: date,
     })
   }
