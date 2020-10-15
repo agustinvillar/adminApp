@@ -800,7 +800,6 @@ export class ItemDetailPage {
       && this.item.options.length == this.prevItem.options.length
       && this.selectedCat.id == this.item.categoryId
       && this.item.recommended == this.prevItem.recommended
-      && this.item.promotions.activated == this.prevItem.promotions.activated
       && this.item.promotions.discount == this.prevItem.promotions.discount
       && this.item.promotions.name == this.prevItem.promotions.name
     return baseItem ? this.isOptionsSame() : false;
