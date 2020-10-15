@@ -31,7 +31,10 @@ export class CommonCodeProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          store.tables[tableNum - 1].hasWaiter = true;
+          let table = store.tables.find(t=>{
+            return t.numberId == tableNum;
+          });
+          table.hasWaiter = true;
           return this.generalProvider.getServerIncremental().then(time => {
             t.update(documentReference.ref, {
               updatedAt: time,
