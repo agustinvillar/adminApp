@@ -88,7 +88,7 @@
           <ion-item *ngIf="movement.closed" style="background-color:#d02c39;" (click)="viewMovement(movement)">
             <div>
               <div class="pull-left">
-                <h3 style="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement.tableNumberToShow?movement.tableNumberToShow:movement.tableNumberId }}
+                <h3 style="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement | tableNumberPipe }}
                   &bull;
                 </h3>
                 <span color="tunned-gray" style="padding-left: 5px; font-style: italic; left:0;font-size: 0.9em;">

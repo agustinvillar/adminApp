@@ -10,6 +10,7 @@ import { PaymentMethod } from '../../app/enums';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { LogProvider } from '../log/log';
 import { ErrorLog } from '../../models/ErrorLog';
+import { CommonCodeProvider } from '../common-code/common-code';
 
 @Injectable()
 export class SRIntegrationProvider {
@@ -22,7 +23,7 @@ export class SRIntegrationProvider {
 
   constructor(
     public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider, public generalProvider: GeneralProvider,
-    public logProvider: LogProvider
+    public logProvider: LogProvider, public commonCodeProvider: CommonCodeProvider
   ) {
     this.externalTableOpeningCollection = this.afs.collection<ExternalTableOpening>('externalTableOpening');
   }
@@ -44,7 +45,8 @@ export class SRIntegrationProvider {
 
   async sendCashPaymentToSoftRestaurant(store: Store, tableOpening: TableOpening) {
     try {
-      await this.apiStoreProvider.sendCashPaymentToSR(store, tableOpening.totalToPay, tableOpening.tableNumber);
+      const tableNumber = this.commonCodeProvider.getTableNumberToShow(tableOpening);
+      await this.apiStoreProvider.sendCashPaymentToSR(store, tableOpening.totalToPay, tableNumber);
       this.addExternalCashPayment(store, tableOpening);
     } catch (e) {
       const error: ErrorLog = {
@@ -66,7 +68,8 @@ export class SRIntegrationProvider {
       //check si ya no se habia cerrado la mesa para no duplicar envio a SR
       if (doc.exists && !doc.data().closed) {
         if (consumption) { await this.sendCutlery(store, tableOpeningFamily); }
-        await this.apiStoreProvider.sendTableClosedSR(store, tableOpeningFamily.tableNumberId, tableOpeningFamily.id)
+        const tableNumber = this.commonCodeProvider.getTableNumberToShow(tableOpeningFamily);
+        await this.apiStoreProvider.sendTableClosedSR(store, tableNumber, tableOpeningFamily.id)
         
         let closedAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
         this.externalTableOpeningCollection.doc(tableOpeningFamily.id).update({
@@ -94,9 +97,9 @@ export class SRIntegrationProvider {
       this.defaultCutleryOrder.id = store.softCutleryId;
       this.defaultCutleryOrder.price = store.culteryPrice;
       this.defaultCutleryOrder.quantity = tableOpeningFamily.cutlery; 
-      await this.apiStoreProvider.sendOrderToStoreSR(
-        store, tableOpeningFamily.tableNumberId, [this.defaultCutleryOrder], ''
-      ); 
+
+      const tableNumber = this.commonCodeProvider.getTableNumberToShow(tableOpeningFamily);
+      await this.apiStoreProvider.sendOrderToStoreSR(store, tableNumber, [this.defaultCutleryOrder], ''); 
       this.addExternalTableOrder(tableOpeningFamily.id, [this.defaultCutleryOrder], '');
     }
   }
@@ -115,7 +118,7 @@ export class SRIntegrationProvider {
     let paymentSR = {
       storeId: store.id, 
       storeSoftId: store.softId, 
-      tableNumber: tableOpening.tableNumber, 
+      tableNumber: this.commonCodeProvider.getTableNumberToShow(tableOpening), 
       totalToPay: tableOpening.totalToPay, 
       paymentMethod: PaymentMethod.EFECTIVO, 
       cash: true

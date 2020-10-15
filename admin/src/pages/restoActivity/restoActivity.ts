@@ -287,9 +287,8 @@ export class RestoActivityPage {
 
   setCutlery() {
     if (!this.store.cutlery || !this.store.culteryPrice) return;
-
     Swal({
-      title: 'Mesa '+ (this.selectedMovement.tableNumberToShow?this.selectedMovement.tableNumberToShow:this.selectedMovement.tableNumberId),
+      title: 'Mesa '+ this.commonCodeProvider.getTableNumberToShow(this.selectedMovement),
       text: 'Cantidad de cubiertos',
       input: 'number',
       inputValue: String(this.selectedMovement.cutlery),
