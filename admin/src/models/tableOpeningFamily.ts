@@ -20,6 +20,7 @@ export class TableOpeningFamily {
     totalToPay?:number;
     totalToPayWithPropina?:number;
     tableNumberId?:number;
+    tableNumberToShow?:number;
     tableCapacity?:number;
     waiterNeeded?:boolean;
     waiter:User;
