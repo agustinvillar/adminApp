@@ -1,6 +1,6 @@
 <ion-header>
   <ion-navbar color="primary">
-    <ion-title>Mesa {{ tableOpeningFamily.tableNumberToShow?tableOpeningFamily.tableNumberToShow:tableOpeningFamily.tableNumberId }}</ion-title>
+    <ion-title>Mesa {{ tableOpeningFamily | tableNumberPipe }}</ion-title>
     <ion-buttons end>
       <button ion-button (click)="dismiss()">
         <ion-icon name="close"></ion-icon>
