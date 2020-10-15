@@ -34,12 +34,6 @@ import { ClosedTables } from '../../models/closedTables';
 import { Market } from '../../models/market';
 import { SettingProvider } from '../setting/setting';
 
-/*
-  Generated class for the StoreProvider provider.
-
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class StoreProvider {
   private storeId: string;
@@ -392,7 +386,7 @@ export class StoreProvider {
 
   categoryExists(category: CategoryStore) {
     return this.currentStore.categoryStore.find(
-      e => e.categoryId === category.id || e.categoryId === category.categoryId || e.id === category.categoryId || e.id === category.id
+      e => e.categoryId == category.id || e.categoryId == category.categoryId || e.id == category.categoryId || e.id == category.id
     );
   }
 
@@ -407,13 +401,15 @@ export class StoreProvider {
   }
 
   addItem(category: CategoryStore, item: Item) {
-    if (!this.categoryExists(category)) {
+    if(!this.categoryExists(category)){
       this.addCategoryStore(category);
+      this.currentStore.categoryStore.push(category);
+      item.storeId = this.storeId;
+      return this.itemProvider.add(item);
     }
     item.storeId = this.storeId;
     return this.itemProvider.add(item);
   }
-
 
   removeTable(table: Table) {
     const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
