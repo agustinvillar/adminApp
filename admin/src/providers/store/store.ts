@@ -610,7 +610,10 @@ export class StoreProvider {
         .then(doc => {
           let store = doc.data();
           store.id = doc.id;
-          store.tables[tableNum - 1].notification = false;
+          let table = store.tables.find(t=>{
+            return t.numberId == tableNum;
+          });
+          table.notification = false;
           t.update(documentReference.ref, {
             updatedAt: incre,
             tables: store.tables,
