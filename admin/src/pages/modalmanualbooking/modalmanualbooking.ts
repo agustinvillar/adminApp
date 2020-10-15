@@ -79,15 +79,13 @@ export class ModalmanualbookingPage extends ModalPage {
     this.bookingListFlag = false;
     this.bookingHours = ['20:00', '20:15', '20:30', '20:45', '21:00', '21:45', '22:00', '22:15'];
 
-    this.generalProvider.getServerTime().then(time => {
-      let today = moment(time, 'YYYY-MM-DD HH:mm');
-      let currentYear = today.year();
-      let currentMonth = today.month() + 1;
-      let nextMonth = currentMonth + 1;
-      let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
-      this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
-      this.storeChecks();
-    });
+    let today = this.generalProvider.getCalculatedTime();
+    let currentYear = today.year();
+    let currentMonth = today.month() + 1;
+    let nextMonth = currentMonth + 1;
+    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1);
+    this.nextMonth = (firstDayNextmonth.add(1, 'months').date(1).subtract('days', 1)).format("YYYY-MM-DD");
+    this.storeChecks();
 
     this.manualForm = formBuilder.group({
       userName: new FormControl(this.userName, Validators.compose([Validators.required, Validators.minLength(4), Validators.maxLength(50), Validators.pattern('^[a-zA-Z ]*$')])),
@@ -97,10 +95,10 @@ export class ModalmanualbookingPage extends ModalPage {
   }
 
   storeChecks() {
-    let now =  this.generalProvider.getCalculatedTime()
+    let now = this.generalProvider.getCalculatedTime()
     let currentTime = this.generalProvider.getCalculatedTime().format("HH:mm");
     this.myDate = currentTime;
-    let result = this.commonCodeProvider.storeIsOpen(this.store,  this.generalProvider.getCalculatedTime());
+    let result = this.commonCodeProvider.storeIsOpen(this.store, this.generalProvider.getCalculatedTime());
     this.isOpen = result.status != false;
     this.openText = result.text;
   }
@@ -169,26 +167,24 @@ export class ModalmanualbookingPage extends ModalPage {
 
   calculateOpenDays(store: Store) {
     return new Promise<any>((resolve, reject) => {
-      this.generalProvider.getServerTime().then(time => {
-        let today = moment(time, 'YYYY-MM-DD HH:mm');
-        let todayNum = today.date();
-        let daysLength = today.daysInMonth();
-        let currentYear = today.year();
-        let currentMonth = today.month() + 1;
-        let nextMonth = currentMonth + 1;
-        this._daysConfig = [];
-        if (todayNum <= daysLength) {
-          this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, time);
-        }
-        if (currentMonth == 12) {
-          nextMonth = 1;
-          currentYear++;
-        }
-        let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
-        let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-        this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, time);
-        resolve();
-      });
+      let today = this.generalProvider.getCalculatedTime();
+      let todayNum = today.date();
+      let daysLength = today.daysInMonth();
+      let currentYear = today.year();
+      let currentMonth = today.month() + 1;
+      let nextMonth = currentMonth + 1;
+      this._daysConfig = [];
+      if (todayNum <= daysLength) {
+        this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, time);
+      }
+      if (currentMonth == 12) {
+        nextMonth = 1;
+        currentYear++;
+      }
+      let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
+      let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
+      this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, time);
+      resolve();
     });
   }
 
@@ -255,7 +251,7 @@ export class ModalmanualbookingPage extends ModalPage {
       this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {
         let intervalsArray: any = intervals;
         let date = moment(this.selectedDate.string, 'YYYY-MM-DD');
-        let today =  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
+        let today = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
         let thisHour = this.generalProvider.getCalculatedTime().add(this.settingsProvider.getConstantBookingTimeLimit(), "minutes").format('HH:mm');
         let dateOnly = date.format('YYYY-MM-DD');
         let hourStart = date;
@@ -386,27 +382,25 @@ export class ModalmanualbookingPage extends ModalPage {
     });
     loading.present();
     this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
-      this.generalProvider.getServerTime().then(t => {
-        this.bookingProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
-          '', t, this.userName, this.userPhone, this.userEmail).then((x) => {
-            loading.dismiss();
-            Swal({
-              type: 'success',
-              title: 'Tu reserva fue creada exitosamente.',
-              showConfirmButton: false,
-              timer: 1200
-            });
-            this.manualForm.reset();
-          }, (x) => {
-            loading.dismiss();
-            Swal({
-              type: 'error',
-              title: 'Ocurrió un problema con tu reserva',
-              showConfirmButton: false,
-              timer: 1200
-            });
+      this.bookingProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
+        '', this.generalProvider.getCalculatedTime(), this.userName, this.userPhone, this.userEmail).then((x) => {
+          loading.dismiss();
+          Swal({
+            type: 'success',
+            title: 'Tu reserva fue creada exitosamente.',
+            showConfirmButton: false,
+            timer: 1200
           });
-      });
+          this.manualForm.reset();
+        }, (x) => {
+          loading.dismiss();
+          Swal({
+            type: 'error',
+            title: 'Ocurrió un problema con tu reserva',
+            showConfirmButton: false,
+            timer: 1200
+          });
+        });
     }, err => {
       loading.dismiss();
       Swal({

@@ -55,7 +55,7 @@ export class OrderPage {
   orderStatus: Enums.orderStatus;
   closed: boolean;
   dragulaGroup: Group;
-  cancelMotive: string;  
+  cancelMotive: string;
   badgeTa: number = 0;
   badgeTo: number = 0;
   badgeBook: number = 0;
@@ -74,9 +74,9 @@ export class OrderPage {
   constructor(
     public modalCtrl: ModalController, public navParams: NavParams, public generalProvider: GeneralProvider,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events, public bookingProvider: BookingProvider,   
+    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events, public bookingProvider: BookingProvider,
     public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
-    private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, 
+    private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider,
     public settingsProvider: SettingProvider, public pushNotificationProvider: PushNotificationProvider, public soundProvider: SoundsProvider
   ) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
@@ -175,7 +175,7 @@ export class OrderPage {
           this.addTimerToCancel(taOrder, taOrder.madeAt);
         }
       });
-    }else{
+    } else {
       clearInterval(this.interval);
     }
   }
@@ -304,30 +304,28 @@ export class OrderPage {
             });
           }
           if (value.target.id == "Pron") {
-            this.generalProvider.getServerTime().then(time => {
-              let now = moment(time, 'YYYY-MM-DD HH:mm');
-              let taTime = moment(value.item.orderDate, 'YYYY-MM-DD HH:mm')
-              if (taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME) {
-                this.paymentProvider.confirmPayment(value.item.id).then(paymentId => {
-                  this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId, true);
-                }).catch(() => {
-                  swal({
-                    title: 'Error al confirmar orden',
-                    html: 'No se ha podido confirmar el pago del cliente.',
-                    type: 'error'
-                  });
-                  this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false);
-                });
-              }
-              else {
+            let now = this.generalProvider.getCalculatedTime();
+            let taTime = moment(value.item.orderDate, 'YYYY-MM-DD HH:mm')
+            if (taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME) {
+              this.paymentProvider.confirmPayment(value.item.id).then(paymentId => {
+                this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId, true);
+              }).catch(() => {
                 swal({
-                  title: 'Error al actualizar orden',
-                  html: 'Para poder pasar la orden a servido, se debe estar a 15 minutos o menos de la hora de retiro',
+                  title: 'Error al confirmar orden',
+                  html: 'No se ha podido confirmar el pago del cliente.',
                   type: 'error'
                 });
                 this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false);
-              }
-            })
+              });
+            }
+            else {
+              swal({
+                title: 'Error al actualizar orden',
+                html: 'Para poder pasar la orden a servido, se debe estar a 15 minutos o menos de la hora de retiro',
+                type: 'error'
+              });
+              this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false);
+            }
           }
           if (value.target.id == "Acept") {
             this.paymentProvider.confirmPayment(value.item.id).then(token => {

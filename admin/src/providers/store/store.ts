@@ -301,7 +301,7 @@ export class StoreProvider {
           let store = doc.data();
           store.id = doc.id;
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
-          table.numberId = store.tables&&store.tables.length>0?((store.tables[store.tables.length-1]).numberId)+1:0;
+          table.numberId = store.tables && store.tables.length > 0 ? ((store.tables[store.tables.length - 1]).numberId) + 1 : 0;
           table.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(store.id + "_" + table.numberId);
           store.tables.push(table);
           store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
@@ -323,13 +323,13 @@ export class StoreProvider {
           store.id = doc.id;
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
           let table;
-          if(from && to){
-            for(let i=from; i<=to; i++){
-             this.refactorTableAddMultiple(i,store);
+          if (from && to) {
+            for (let i = from; i <= to; i++) {
+              this.refactorTableAddMultiple(i, store);
             }
-          }else{
-            for(let t of tableArray){
-              this.refactorTableAddMultiple(t.num,store);
+          } else {
+            for (let t of tableArray) {
+              this.refactorTableAddMultiple(t.num, store);
             }
           }
           store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
@@ -341,14 +341,14 @@ export class StoreProvider {
     });
   }
 
-  refactorTableAddMultiple(numberToShow, store){
-    let table:any = {
+  refactorTableAddMultiple(numberToShow, store) {
+    let table: any = {
       storeId: store.id,
       numberId: 1,
       numberToShow: numberToShow,
       isBusy: false
     }
-    table.numberId = store.tables&&store.tables.length>0?((store.tables[store.tables.length-1]).numberId)+1:0;
+    table.numberId = store.tables && store.tables.length > 0 ? ((store.tables[store.tables.length - 1]).numberId) + 1 : 0;
     table.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(store.id + "_" + table.numberId);
     store.tables.push(table);
   }
@@ -420,7 +420,7 @@ export class StoreProvider {
           let store = doc.data();
           store.id = doc.id;
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
-          store.tables = store.tables.filter(t=>{
+          store.tables = store.tables.filter(t => {
             return t.numberId != table.numberId;
           });
           store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
@@ -495,7 +495,7 @@ export class StoreProvider {
           let store = doc.data();
           store.id = doc.id;
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
-          store.tables = store.tables.filter(t=>{
+          store.tables = store.tables.filter(t => {
             return t.numberId != table.numberId;
           });
           store.tables.push(table);
@@ -606,7 +606,7 @@ export class StoreProvider {
         .then(doc => {
           let store = doc.data();
           store.id = doc.id;
-          let table = store.tables.find(t=>{
+          let table = store.tables.find(t => {
             return t.numberId == tableNum;
           });
           table.notification = false;
@@ -1149,28 +1149,23 @@ export class StoreProvider {
   }
 
   calculateOpenDays(store: Store) {
-    return new Promise<any>((resolve, reject) => {
-      this.generalProvider.getServerTime().then(time => {
-        let today = moment(time, 'YYYY-MM-DD HH:mm');
-        let todayNum = today.date();
-        let daysLength = today.daysInMonth();
-        let currentYear = today.year();
-        let currentMonth = today.month() + 1;
-        let nextMonth = currentMonth + 1;
-        let _daysConfig = [];
-        if (todayNum <= daysLength) {
-          _daysConfig = this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, _daysConfig, time);
-        }
-        if (currentMonth == 12) {
-          nextMonth = 1;
-          currentYear++;
-        }
-        let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
-        let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-        _daysConfig = this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, _daysConfig, time);
-        resolve(_daysConfig);
-      });
-    });
+    let today = this.generalProvider.getCalculatedTime();
+    let todayNum = today.date();
+    let daysLength = today.daysInMonth();
+    let currentYear = today.year();
+    let currentMonth = today.month() + 1;
+    let nextMonth = currentMonth + 1;
+    let _daysConfig = [];
+    if (todayNum <= daysLength) {
+      _daysConfig = this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, _daysConfig, time);
+    }
+    if (currentMonth == 12) {
+      nextMonth = 1;
+      currentYear++;
+    }
+    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
+    let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
+    return this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, _daysConfig, time);
   }
 
   generateDaysArrayForMonth(currentYear, currentMonth, monthLength, startDay, store, _daysConfig, time) {
