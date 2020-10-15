@@ -289,7 +289,7 @@ export class MyApp {
 
             setInterval(() => {
               for(let cashConfirmation of this.confirmationCashOpenings){
-                this.soundsProvider.addSoundNotification(this.storeProvider.getCurrent().id, Enums.SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_CASH,null, cashConfirmation.tableNumber);
+                this.soundsProvider.addSoundNotification(this.storeProvider.getCurrent().id, Enums.SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_CASH,null, cashConfirmation.tableNumberToShow?cashConfirmation.tableNumberToShow:cashConfirmation.tableNumber);
               }
             }, 1000 * 15);
             this.settingsProvider.adminStatus();          
