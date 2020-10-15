@@ -22,6 +22,8 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
   templateUrl: 'category-detail.html',
 })
 export class CategoryDetailPage {
+  readonly DEFAULT_ITEM_THUMB = DEFAULT_ITEM_THUMB;
+  
   items: any;
   store: Store;
   category: Category;
@@ -68,9 +70,9 @@ export class CategoryDetailPage {
       }
       let catId;
       this.categoryStore.id ? catId = this.categoryStore.id : catId = this.categoryStore.categoryId;
-      itemProvider.findByCategory(catId).subscribe(items => {
+      itemProvider.findByCategory(catId).subscribe(async items => {
         this.items = items;
-        this.itemsFiltered = this.items;
+        await this.loadResizedImgs();
         this.items.sort((a, b) => {
           if (a.name > b.name) {
             return 1;
@@ -81,6 +83,7 @@ export class CategoryDetailPage {
           return 0;
         });
         this.searchByWord();
+        this.itemsFiltered = this.items;
       });
       if (this.categoryStore.promotions && !this.categoryStore.promotions.name) {
         this.categoryStore.promotions = {
@@ -194,7 +197,8 @@ export class CategoryDetailPage {
 
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
-      let path = '/images/' + new Date().getTime() + '-' + selectedFile.name;
+      const filename = this.commonCodeProvider.cleanFileName(selectedFile.name)
+      let path = '/images/' + new Date().getTime() + '-' + filename;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.category.thumbnail = snapshot.downloadURL;
@@ -329,4 +333,12 @@ export class CategoryDetailPage {
     this.searchByWord();
   }
 
+  async loadResizedImgs() {
+    for (let i = 0; i < this.items.length; i++) {
+      let item = this.items[i];
+      if (item.thumbnail && item.thumbnail != DEFAULT_ITEM_THUMB) {
+        item.resizedThumbnail = await this.commonCodeProvider.getResizedImg(item.thumbnail, 200);        
+      }
+    }
+  }
 }

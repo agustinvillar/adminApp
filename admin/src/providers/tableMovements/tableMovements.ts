@@ -23,7 +23,6 @@ export class TableMovementsProvider {
   private tableOpeningFamilyCollection: AngularFirestoreCollection<TableOpeningFamily>;
   private tableOpeningFamilyArray: Array<TableOpeningFamily>;
   public tableSubject: BehaviorSubject<Array<TableOpeningFamily>> = new BehaviorSubject<Array<TableOpeningFamily>>([]);
-  private index: number;
   private firstLoad: boolean = true;
   private rollBackHasWaiter: boolean;
 
@@ -42,9 +41,6 @@ export class TableMovementsProvider {
         .where('closed', '==', false)).valueChanges().subscribe(res => {
           this.tableOpeningFamilyArray = res;
           this.tableSubject.next(this.tableOpeningFamilyArray);
-          if (!this.firstLoad) {
-            this.soundsProvider.playTableSound();
-          }
           this.firstLoad = false;
         });
   }
@@ -65,18 +61,23 @@ export class TableMovementsProvider {
     });
   }
 
-  calculateTotalToPay(tableOpening: TableOpening, culteryAlreadyCharged?) {
+  updateTableCutlery(tableOpeningFamily: TableOpeningFamily, cutlery: number) {
+    return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
+      cutlery: Number(cutlery)
+    });
+  }
+
+  calculateTotalToPay(tableOpening: TableOpening) {
     let totalToPay = 0;
     for (let i = 0; i < tableOpening.orders.length; i++) {
       if (tableOpening.orders[i].items.length > 0 && this.orderTaken(tableOpening.orders[i])) {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
     }
-    if (this.storeProvider.getCurrent().cutlery && !culteryAlreadyCharged) {
-      tableOpening.culteryPrice = Number(this.storeProvider.getCurrent().culteryPrice);
-      if (tableOpening.culteryPrice) {
-        totalToPay += tableOpening.culteryPrice;
-      }
+    if (this.storeProvider.getCurrent().cutlery && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount > 0) {
+      let cutleryPrice = this.storeProvider.getCurrent().culteryPrice;
+      tableOpening.cutleryPriceTotal =  Number((Number(cutleryPrice) * tableOpening.culteryPriceAmount).toFixed(2));
+      totalToPay += tableOpening.cutleryPriceTotal;
     } else {
       tableOpening.culteryPrice = 0;
     }
@@ -108,7 +109,7 @@ export class TableMovementsProvider {
     return totalToPay;
   }
 
-  calculateTotalToPayFamily(family: TableOpeningFamily, booking?) {
+  calculateTotalToPayFamily(family: TableOpeningFamily) {
     let totalToPay = 0;
     let totalToPayWithPropina = 0;
     let totalPaidByClient = 0;
@@ -122,15 +123,36 @@ export class TableMovementsProvider {
     }
     for (let tableOpening of family.tableOpenings) {
       if (!tableOpening.paidByOther && !tableOpening.payingForAll) {
-        totalToPay += this.calculateTotalToPay(tableOpening, booking && booking.cutleryPriceCharged && booking.userId == tableOpening.userId);
+        totalToPay += this.calculateTotalToPay(tableOpening);
         tableOpening.propina ? totalToPayWithPropina += tableOpening.totalToPayWithPropina : totalToPayWithPropina += tableOpening.totalToPay;
         totalPaidByClient += tableOpening.totalPaidByClient ? tableOpening.totalPaidByClient : tableOpening.totalToPayWithPropina;
       }
     }
     family.totalToPayWithPropina = totalToPayWithPropina;
     family.totalToPay = totalToPay;
-    family.totalPaidByClient = totalPaidByClient;
-    family.propina = family.totalToPayWithPropina - family.totalToPay;
+    family.totalPaidByClient =  Number((totalPaidByClient).toFixed(2));
+    family.propina = Number((family.totalToPayWithPropina - family.totalToPay).toFixed(2));
+  }
+
+  evaluateCulteryInFamily(family: TableOpeningFamily) {
+    let tablesPaid = 0;
+    let tablesPaidCount = 0;
+    family.tableOpenings.forEach(to => {
+      if (to.closed || to.isPayingFlow || to.confirmationCash || to.paymentId) {
+        tablesPaid += to.culteryPriceAmount ? to.culteryPriceAmount : 1;
+        tablesPaidCount++;
+      }
+      if(!to.orders || to.orders.length<=0) tablesPaidCount++;
+    });
+    for (let to of family.tableOpenings) {
+      if ((!to.closed && !to.isPayingFlow && !to.confirmationCash && !to.paymentId && to.orders && to.orders.length>=0)) {
+        if(family.tableOpenings.length-tablesPaidCount>0){
+          to.culteryPriceAmount = (family.cutlery && family.cutlery > 0) ? Number(((family.cutlery-tablesPaid)/((family.tableOpenings.length)-tablesPaidCount)).toFixed(2)) : 0;
+        }else{
+          to.culteryPriceAmount = 0;
+        }
+      }
+    }
   }
 
   filterPendingConfirmation() {
@@ -238,7 +260,7 @@ export class TableMovementsProvider {
               to.paidByOther = false;
             }
           }
-          this.calculateTotalToPayFamily(tableFamily, null);
+          this.calculateTotalToPayFamily(tableFamily);
           return t.update(tFReference.ref, {
             tableOpenings: tableFamily.tableOpenings
           });
@@ -255,15 +277,21 @@ export class TableMovementsProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          store.tables[tableNumChange - 1].isBusy = true;
-          store.tables[tableNumChange - 1].hasMovement = true;
-          store.tables[tableNumChange - 1].hasWaiter = store.tables[tableNumOriginal - 1].hasWaiter;
-          if (store.tables[tableNumOriginal - 1].mailWaiter) {
-            store.tables[tableNumChange - 1].mailWaiter = store.tables[tableNumOriginal - 1].mailWaiter
+          let tableChange = store.tables.find(t=>{
+            return t.numberId == tableNumChange;
+          });
+          let tableOriginal = store.tables.find(t=>{
+            return t.numberId == tableNumOriginal;
+          });
+          tableChange.isBusy = true;
+          tableChange.hasMovement = true;
+          tableChange.hasWaiter = tableOriginal.hasWaiter;
+          if (tableOriginal.mailWaiter) {
+            tableChange.mailWaiter = tableOriginal.mailWaiter
           }
-          store.tables[tableNumOriginal - 1].isBusy = false;
-          store.tables[tableNumOriginal - 1].hasMovement = false;
-          store.tables[tableNumOriginal - 1].hasWaiter = false;
+          tableOriginal.isBusy = false;
+          tableOriginal.hasMovement = false;
+          tableOriginal.hasWaiter = false;
           return t.update(documentReference.ref, {
             updatedAt: incremental,
             tables: store.tables,
@@ -277,7 +305,7 @@ export class TableMovementsProvider {
     });
   }
 
-  closeTableOpeningTransaction(tableOpeningFamily: TableOpeningFamily, book) {
+  closeTableOpeningTransaction(tableOpeningFamily: TableOpeningFamily) {
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id)
@@ -289,14 +317,14 @@ export class TableMovementsProvider {
             to.closed = true;
             to.closedAt = closedAt;
           }
-          this.calculateTotalToPayFamily(tableOpeningFamily, book);
+          this.calculateTotalToPayFamily(tableOpeningFamily);
           return t.update(tFReference.ref, {
             closedAt: closedAt,
             closed: true,
             tableOpenings: tableOpeningFamily.tableOpenings,
             totalToPay: tableOpeningFamily.totalToPay,
             totalToPayWithPropina: tableOpeningFamily.totalToPayWithPropina,
-            totalPaidByClient: tableFamily.totalPaidByClient,
+            totalPaidByClient: tableFamily.totalPaidByClient?tableFamily.totalPaidByClient:tableOpeningFamily.totalToPayWithPropina,
             propina: tableFamily.totalToPayWithPropina - tableFamily.totalToPay,
           });
         });
@@ -368,7 +396,8 @@ export class TableMovementsProvider {
             }
           }
           let data = JSON.parse(JSON.stringify(family));
-          return t.update(documentReference.ref, data);
+          t.update(documentReference.ref, data);
+          return family;
         });
     })
   }
@@ -415,10 +444,13 @@ export class TableMovementsProvider {
       const storeReference = this.afs.doc<Store>('stores/' + family.storeId);
       return t.get(storeReference.ref).then(doc => {
         let storeT = doc.data();
-        storeT.tables[family.tableNumberId - 1].isBusy = busy;
-        storeT.tables[family.tableNumberId - 1].hasMovement = busy;
-        this.rollBackHasWaiter = storeT.tables[family.tableNumberId - 1].hasWaiter;
-        storeT.tables[family.tableNumberId - 1].hasWaiter = hasWaiter;
+        let table =storeT.tables.find(t=>{
+          return t.numberId == family.tableNumberId;
+        })
+        table.isBusy = busy;
+        table.hasMovement = busy;
+        this.rollBackHasWaiter = table.hasWaiter;
+        table.hasWaiter = hasWaiter;
         return t.update(storeReference.ref, {
           tables: storeT.tables,
         });
@@ -432,9 +464,12 @@ export class TableMovementsProvider {
       const storeReference = this.afs.doc<Store>('stores/' + this.storeId);
       return t.get(storeReference.ref).then(doc => {
         let storeT = doc.data();
-        storeT.tables[numberId - 1].isBusy = busy;
-        storeT.tables[numberId - 1].hasMovement = hasMovement;
-        storeT.tables[numberId - 1].hasWaiter = false;
+        let table =storeT.tables.find(t=>{
+          return t.numberId == numberId;
+        })
+        table.isBusy = busy;
+        table.hasMovement = hasMovement;
+        table.hasWaiter = false;
         return t.update(storeReference.ref, {
           tables: storeT.tables,
         });
@@ -491,7 +526,7 @@ export class TableMovementsProvider {
     });
   }
 
-  flagTableAsPending(tf: TableOpeningFamily, book?) {
+  flagTableAsPending(tf: TableOpeningFamily) {
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tf.id)
@@ -504,7 +539,7 @@ export class TableMovementsProvider {
             to.closedAt = closedAt;
           }
           tableFamily = tf;
-          this.calculateTotalToPayFamily(tableFamily, book);
+          this.calculateTotalToPayFamily(tableFamily);
           return t.update(tFReference.ref, {
             pending: true,
             closedAt: closedAt,

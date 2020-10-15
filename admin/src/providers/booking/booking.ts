@@ -35,7 +35,6 @@ export class BookingProvider {
   private intervalArray: Array<Interval>;
   private tableArrays: number[];
   private tableBook: Table;
-  private firstLoad: boolean = true;
   dayOpenStatusText: any;
   public bookingsSubject: BehaviorSubject<Array<Bookings>> = new BehaviorSubject<Array<Bookings>>([]);
 
@@ -54,10 +53,6 @@ export class BookingProvider {
       let books: any = res;
       this.bookings = books;
       this.bookingsSubject.next(this.bookings);
-      if (this.soundsProvider.getOnOff() && !this.firstLoad) {
-        this.soundsProvider.playBookSound();
-      }
-      this.firstLoad = false;
     });
   }
 
@@ -101,15 +96,9 @@ export class BookingProvider {
   addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval, name, phone, mail) {
     let now = moment(time, 'YYYY-MM-DD HH:mm');
     let orders = [];
-    let tableNumber = 0;
-    let tableCapacity = 0;
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
     let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
     let createdAt = this.generalProvider.getCalculatedTime().format("DD-MM-YYYY HH:mm");
-    if (this.tableBook) {
-      tableNumber = this.tableBook.numberId;
-      tableCapacity = this.tableBook.capacity;
-    }
     if (!store.logoImage) {
       store.logoImage = DEFAULT_STORE_LOGO;
     }

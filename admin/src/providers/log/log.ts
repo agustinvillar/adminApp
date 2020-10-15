@@ -12,8 +12,9 @@ export class LogProvider {
   }
 
   // get all categories
-  addError(error) {
-   return this.afs.collection<ErrorLog>('errorLog').add(error);
+  async addError(error) {
+    error.datetime = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
+    return this.afs.collection<ErrorLog>('errorLog').add(error);
   }
 
   logErrors(error: ErrorLog) {

@@ -21,6 +21,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
 import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_SERV_TIME, BOOKING_ORDER_SERVE_LIMIT } from '../../providers/constants';
+import { SoundsProvider } from '../../providers/sounds/sounds';
 const MINUTES_TO_CANCEL_TA_ORDER = 15;
 
 
@@ -68,6 +69,7 @@ export class OrderPage {
   col2Height: any;
   col3Height: any;
   col4Height: any;
+  interval: any;
 
   constructor(
     public modalCtrl: ModalController, public navParams: NavParams, public generalProvider: GeneralProvider,
@@ -75,7 +77,7 @@ export class OrderPage {
     public notificationBadgesProvider: NotificationBadgesProvider, public events: Events, public bookingProvider: BookingProvider,   
     public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, 
-    public settingsProvider: SettingProvider, public pushNotificationProvider: PushNotificationProvider
+    public settingsProvider: SettingProvider, public pushNotificationProvider: PushNotificationProvider, public soundProvider: SoundsProvider
   ) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
 
@@ -146,6 +148,11 @@ export class OrderPage {
       this.segmentChanged();
     });
     this.events.subscribe('IntervalOneMinute', () => {
+      this.interval = setInterval(() => {
+        if (this.orderTAListPend && this.orderTAListPend.length > 0) {
+          this.soundProvider.playPendingTaSound();
+        }
+      }, 15000);
       this.addTimerToTa();
       this.segmentChanged();
       this.generateSortedOrderListsTakeAway();
@@ -154,7 +161,6 @@ export class OrderPage {
 
   addTimerToTa() {
     if (this.orderTAListPend && this.orderTAListPend.length > 0) {
-      let wasOpen;
       let result;
       let now = this.generalProvider.getCalculatedTime();
       this.orderTAListPend.forEach(taOrder => {
@@ -169,6 +175,8 @@ export class OrderPage {
           this.addTimerToCancel(taOrder, taOrder.madeAt);
         }
       });
+    }else{
+      clearInterval(this.interval);
     }
   }
 
@@ -222,13 +230,14 @@ export class OrderPage {
                   '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Volver' + '</button>',
                 showCancelButton: false,
                 showConfirmButton: false,
-                allowOutsideClick: false,
               });
               let btn = document.getElementById("btnGiveOptionsAccept");
               btn.addEventListener("click", (e: Event) => {
                 this.cancelTableBookOrderRefactor().then(res => {
                   if (!res.dismiss) {
                     this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant);
+                  } else {
+                    this.revertOnSource(value, inc, userId);
                   }
                 });
               });
@@ -241,6 +250,8 @@ export class OrderPage {
               this.cancelTableBookOrderRefactor().then(res => {
                 if (!res.dismiss) {
                   this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant);
+                } else {
+                  this.revertOnSource(value, inc, userId);
                 }
               });
             }
@@ -352,7 +363,7 @@ export class OrderPage {
                 input: 'textarea',
                 allowEnterKey: false,
                 allowEscapeKey: false,
-                allowOutsideClick: false,
+                showCancelButton: true,
                 inputAttributes: {
                   maxLength: '100'
                 },
@@ -370,6 +381,9 @@ export class OrderPage {
                     loader.dismiss();
                     swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolución', 'warning');
                   });
+                } else {
+                  this.revertOnSource(value, inc, userId);
+                  loader.dismiss();
                 }
               })
             } else {
@@ -458,7 +472,7 @@ export class OrderPage {
       input: 'textarea',
       allowEnterKey: false,
       allowEscapeKey: false,
-      allowOutsideClick: false,
+      showCancelButton: true,
       inputAttributes: {
         maxLength: '100'
       },

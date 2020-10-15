@@ -22,6 +22,7 @@ export class TableOpening {
   payWithPOS?: boolean;
   orders?: Array<Order>;
   tableNumber?: number;
+  tableNumberToShow?:number;
   morose?:boolean;
   paymentId?:string;
   culteryPrice?:number;
@@ -33,6 +34,8 @@ export class TableOpening {
   culteryPriceAmount?:number;
   cutleryPriceTotal?:number;
   surcharge?:number;
-  discountAmount?:number;
+  discounts?:any;
   totalPaidByClient?:number;
+  isPayingFlow?:boolean;
+  tableFamilyId?:string;
 }

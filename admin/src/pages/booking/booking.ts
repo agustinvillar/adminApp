@@ -14,6 +14,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import swal from 'sweetalert2';
+import { Subscription } from 'rxjs';
 
 
 @Component({
@@ -30,6 +31,7 @@ export class BookingPage {
   store: Store;
   tableCollectionFamily: Array<TableOpeningFamily>;
   timerToRefresh: number;
+  subscriptionsArray: Array<Subscription> = [];
 
   constructor(
     public modalCtrl: ModalController, public bookingProvider: BookingProvider,
@@ -59,9 +61,8 @@ export class BookingPage {
   }
 
   ionViewWillLeave() {
-    this.events.unsubscribe('IntervalOneMinute', () => {
-      this.refreshLightStatus();
-    })
+    this.events.unsubscribe('IntervalOneMinute');    
+    this.subscriptionsArray.forEach(sub => { if(sub) sub.unsubscribe();});
   }
 
   ngOnInit() {
@@ -74,25 +75,26 @@ export class BookingPage {
     this.events.subscribe("bookAsistUpdate", res => {
       this.badgeAsist = res;
     })
-    this.bookingProvider.bookingsSubject.subscribe(books => {
+    let sub = this.bookingProvider.bookingsSubject.subscribe(books => {
       this.bookings = books;
       this.filterBookings();
     });
+    this.subscriptionsArray.push(sub);
   }
 
   // show order modal
   viewBooking(booking) {
     this.loading.present("Cargando Reserva...");
     this.resetBadge();
+
     if (booking.manualBooking) {
       let modal = this.modalCtrl.create(ModalBookingPage, { booking: booking });
       modal.present().then(() => {
         this.loading.dismiss();
       });
-    }
-    else {
-      this.userProvider.getCustomer(booking.userId).subscribe(user => {
-        if(user){
+    } else {
+      this.userProvider.getCustomer(booking.userId).take(1).subscribe(user => {
+        if (user) {
           if (user.bookingAmount > 1) {
             if (user.bookingNotAssisted) {
               user.bookingShowUpPercent = 100 - (user.bookingNotAssisted * 100 / user.bookingAmount);
@@ -101,14 +103,13 @@ export class BookingPage {
             }
           }
           let modal = this.modalCtrl.create(ModalBookingPage, { booking: booking, percent: user.bookingShowUpPercent });
-          modal.onDidDismiss(data => {
+          modal.onDidDismiss(() => {
             this.filterBookings();
           });
           modal.present().then(() => {
             this.loading.dismiss();
           });
-        }
-        else{
+        } else {
           this.loading.dismiss();
           swal({
             title: 'Usuario no encontrado',
@@ -182,7 +183,6 @@ export class BookingPage {
   }
 
   filterBookings() {
-
     switch (this.bookingStateTab) {
       case 'Confirmadas': {
         this.filteredBookings = this.bookings.filter(booking => {
@@ -243,70 +243,27 @@ export class BookingPage {
 
 
   refreshLightStatus() {
-    this.redBookings();
-    this.yellowBookings();
-    this.greenBookings();
-  }
+    let nowDateString = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
+    let startDate = moment(nowDateString, 'YYYY-MM-DD');
+    let nowTimeString = this.generalProvider.getCalculatedTime().format('HH:mm');
+    let startTime = moment(nowTimeString, 'HH:mm');
 
-  redBookings() {
-    let i = 0;
-    this.filteredBookings.forEach(b => {
-      let nowDateString = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
-      let startDate = moment(nowDateString, 'YYYY-MM-DD');
-      let nowTimeString = this.generalProvider.getCalculatedTime().format('HH:mm');
-      let startTime = moment(nowTimeString, 'HH:mm');
-
+    this.filteredBookings.forEach(b => {      
       let bookingDateString = moment(b.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
       let finalDate = moment(bookingDateString, 'YYYY-MM-DD');
       let bookingHourString = moment(b.bookingHour, 'HH:mm').format('HH:mm');
       let finalHour = moment(bookingHourString, 'HH:mm');
-
+  
       let difDays = moment.duration(moment(finalDate, 'YYYY-MM-DD').diff(moment(startDate, 'YYYY-MM-DD'))).asDays();
       let difMins = moment.duration(moment(finalHour, 'HH:mm').diff(moment(startTime, 'HH:mm'))).asMinutes();
-
 
       if (difDays == 0 && difMins <= 30) {
         b.lightStatus = Enums.ReservationLightStatus.RED;
-      }
-    })
-  }
-
-  yellowBookings() {
-    this.filteredBookings.forEach(b => {
-      let nowDateString = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
-      let startDate = moment(nowDateString, 'YYYY-MM-DD');
-      let nowTimeString = this.generalProvider.getCalculatedTime().format('HH:mm');
-      let startTime = moment(nowTimeString, 'HH:mm');
-
-      let bookingDateString = moment(b.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
-      let finalDate = moment(bookingDateString, 'YYYY-MM-DD');
-      let bookingHourString = moment(b.bookingHour, 'hh:mm').format('HH:mm');
-      let finalHour = moment(bookingHourString, 'HH:mm');
-
-      let difDays = moment.duration(moment(finalDate, 'YYYY-MM-DD').diff(moment(startDate, 'YYYY-MM-DD'))).asDays();
-      let difMins = moment.duration(moment(finalHour, 'HH:mm').diff(moment(startTime, 'HH:mm'))).asMinutes();
-
-
-      if (difDays == 0 && difMins > 30) {
+      } else if (difDays == 0 && difMins > 30) {
         b.lightStatus = Enums.ReservationLightStatus.YELLOW;
-      }
-    })
-  }
-
-  greenBookings() {
-    this.filteredBookings.forEach(b => {
-      let nowDateString = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
-      let startDate = moment(nowDateString, 'YYYY-MM-DD');
-
-      let bookingDateString = moment(b.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
-      let finalDate = moment(bookingDateString, 'YYYY-MM-DD');
-
-      let difDays = moment.duration(moment(finalDate, 'YYYY-MM-DD').diff(moment(startDate, 'YYYY-MM-DD'))).asDays();
-
-
-      if (difDays > 0) {
+      } else {
         b.lightStatus = Enums.ReservationLightStatus.GREEN;
       }
-    })
+    });
   }
 }
