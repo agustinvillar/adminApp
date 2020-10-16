@@ -14,7 +14,7 @@ import { NativeGeocoder } from '@ionic-native/native-geocoder';
 import { BrMaskerModule } from 'brmasker-ionic-3';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule, MatTableModule, MatMenuModule } from '@angular/material';
+import { MatInputModule, MatTableModule, MatMenuModule, MatButtonModule } from '@angular/material';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
@@ -79,7 +79,6 @@ import { OrderPage } from '../pages/order/order';
 import { BookingPage } from '../pages/booking/booking';
 import { HomePage } from '../pages/home/home';
 import { CategoryDetailPage } from '../pages/category-detail/category-detail';
-import { KeysPipe } from "../pipes/keys";
 import { ModalOrderPage } from '../pages/modal-order/modal-order';
 import { ModalRestoActivityPage } from '../pages/modalRestoActivity/modalRestoActivity';
 import { LoginPage } from "../pages/login/login";
@@ -126,7 +125,9 @@ import { ModalViewQRPage } from '../pages/modalViewQR/modalViewQR';
 import { ModalmessagesPage } from '../pages/modalmessages/modalmessages';
 import { PaymentsInvoicePage } from '../pages/payments-invoice/payments-invoice';
 import { HeaderComponent } from '../components/header/header';
+import { PipesModule } from '../pipes/pipes.module';
 import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
+import { DiscountsPage } from '../pages/discounts/discounts';
 
 
 // export const firebaseConfig = {
@@ -154,7 +155,6 @@ export const firebaseConfig = {
   ],
   declarations: [
     MyApp,
-    KeysPipe,
     ItemDetailPage,
     CategoriesPage,
     CategoriesAdminPage,
@@ -205,7 +205,8 @@ export const firebaseConfig = {
     PaymentsInvoicePage,
     ModalViewQRPage,
     HeaderComponent,
-    ResizableImageComponent
+    ResizableImageComponent,
+    DiscountsPage
     /* import pages */
   ],
   imports: [
@@ -240,11 +241,13 @@ export const firebaseConfig = {
     NgxPaginationModule,
     MatTableModule,
     MatMenuModule,
+    MatButtonModule,
     TooltipsModule.forRoot(),
     IonicStorageModule.forRoot({
       name: '__menoo',
       driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage']
-    })
+    }),
+    PipesModule
   ],
   bootstrap: [IonicApp],
   entryComponents: [
@@ -299,7 +302,8 @@ export const firebaseConfig = {
     PaymentsInvoicePage,
     ModalViewQRPage,
     HeaderComponent,
-    ResizableImageComponent
+    ResizableImageComponent,
+    DiscountsPage
     /* import pages */
   ],
   providers: [

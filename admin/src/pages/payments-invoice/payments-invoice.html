@@ -31,6 +31,10 @@
         <mat-cell *matCellDef="let element">
           <div [class]="isFooter(element) ? 'bold' : ''">
             $ {{element.TotalAmount}}
+            <span *ngIf="element.Discounts && element.Discounts.length > 0" style="cursor: pointer;">
+              <ion-icon name="pricetag" color="primary" (click)="showDiscounts(element.Discounts)"
+                title="Descuentos de Bancos"></ion-icon>
+            </span>
           </div>
         </mat-cell>
       </ng-container>

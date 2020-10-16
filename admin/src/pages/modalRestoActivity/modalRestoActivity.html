@@ -1,6 +1,6 @@
 <ion-header>
   <ion-navbar color="primary">
-    <ion-title>Mesa {{ tableOpeningFamily.tableNumberId }}</ion-title>
+    <ion-title>Mesa {{ tableOpeningFamily | tableNumberPipe }}</ion-title>
     <ion-buttons end>
       <button ion-button (click)="dismiss()">
         <ion-icon name="close"></ion-icon>
@@ -24,7 +24,7 @@
           <ion-item>
             <div>
               <span class="pull-left" *ngIf="order.items.length > 0">
-                <span style="font-size: 15px;">{{ order.madeAt }}</span> - <span ion-text color="primary">{{ order.items[0].name }} </span>
+                <span style="font-size: 15px;">{{ order.madeAt | datePipe: 'HH:mm' }}</span> - <span ion-text color="primary">{{ order.items[0].name }} </span>
                 x {{ order.items[0].quantity }} unidades &nbsp;
               </span>
               <ion-badge *ngIf="order.status == 'pendiente'" color="pendiente"> {{ order.status.toUpperCase() }}

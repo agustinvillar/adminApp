@@ -16,6 +16,7 @@ import { NotificationBadgesProvider } from '../../providers/notificationBadges/n
 import { MessagesProvider } from '../../providers/messages/messages';
 import { Subscription } from 'rxjs';
 import { ModalmessagesPage } from '../modalmessages/modalmessages';
+import { DiscountsPage } from '../discounts/discounts';
 
 export enum GRAPH_TYPE {
   ORDERS, MONEY
@@ -59,17 +60,17 @@ export class HomePage {
   constructor(
     public reportProvider: ReportProvider, public events: Events, private nav: Nav, public userProvider: UserProvider,
     private generalProvider: GeneralProvider, private loading: LoadingProvider, public menu: MenuController,
-    private storeProvider: StoreProvider, public notificationsBadgesProvider: NotificationBadgesProvider, 
+    private storeProvider: StoreProvider, public notificationsBadgesProvider: NotificationBadgesProvider,
     public messagesProvider: MessagesProvider, public modalCtrl: ModalController
   ) {
     this.getFinanceDataGraphics();
     this.scalesGraph = 'year';
     this.typeGraph = 'money';
-    
+
     let sub = this.notificationsBadgesProvider.getAllBadges().subscribe(badges => this.allBadges = badges);
     this.subscriptionsArray.push(sub);
     this.getNewMessages();
-    
+
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
@@ -82,7 +83,6 @@ export class HomePage {
   }
 
   getFinanceDataGraphics() {
-    this.loading.present('Cargando Gráfica...');
     this.generalProvider.getFinanceDataGraphics().then(payments => {
       this.infoToFinances = payments as InfoToFinances;
       this.cancelado = 0;
@@ -103,10 +103,8 @@ export class HomePage {
       this.infoToFinances.AmountsPerMonth.forEach(element => { this.thisMonth += Math.round(element.Total) });
       this.infoToFinances.AmountsPerYear.forEach(element => this.thisYear += Math.round(element.Total));
       this.refreshChart();
-      this.loading.dismiss();
     }).catch(e => {
       console.error(e);
-      this.loading.dismiss();
     })
   }
 
@@ -169,7 +167,7 @@ export class HomePage {
 
       for (let i = 0; i < 24; i++) {
         let labelsplit = label[i].split('-');
-        label[i] = this.generalProvider.getCalculatedTime().year() + "-" + labelsplit[1] + "-" + labelsplit[2];  
+        label[i] = this.generalProvider.getCalculatedTime().year() + "-" + labelsplit[1] + "-" + labelsplit[2];
       }
 
       for (let i = 0; i < 24; i++)
@@ -269,6 +267,10 @@ export class HomePage {
 
   goToInvoices() {
     return this.nav.push(InvoicesPage);
+  }
+
+  goToDiscounts() {
+    return this.nav.push(DiscountsPage);
   }
 
   ionViewWillLeave() {

@@ -288,15 +288,21 @@ export class TableMovementsProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          store.tables[tableNumChange - 1].isBusy = true;
-          store.tables[tableNumChange - 1].hasMovement = true;
-          store.tables[tableNumChange - 1].hasWaiter = store.tables[tableNumOriginal - 1].hasWaiter;
-          if (store.tables[tableNumOriginal - 1].mailWaiter) {
-            store.tables[tableNumChange - 1].mailWaiter = store.tables[tableNumOriginal - 1].mailWaiter
+          let tableChange = store.tables.find(t=>{
+            return t.numberId == tableNumChange;
+          });
+          let tableOriginal = store.tables.find(t=>{
+            return t.numberId == tableNumOriginal;
+          });
+          tableChange.isBusy = true;
+          tableChange.hasMovement = true;
+          tableChange.hasWaiter = tableOriginal.hasWaiter;
+          if (tableOriginal.mailWaiter) {
+            tableChange.mailWaiter = tableOriginal.mailWaiter
           }
-          store.tables[tableNumOriginal - 1].isBusy = false;
-          store.tables[tableNumOriginal - 1].hasMovement = false;
-          store.tables[tableNumOriginal - 1].hasWaiter = false;
+          tableOriginal.isBusy = false;
+          tableOriginal.hasMovement = false;
+          tableOriginal.hasWaiter = false;
           return t.update(documentReference.ref, {
             updatedAt: incremental,
             tables: store.tables,
@@ -449,10 +455,13 @@ export class TableMovementsProvider {
       const storeReference = this.afs.doc<Store>('stores/' + family.storeId);
       return t.get(storeReference.ref).then(doc => {
         let storeT = doc.data();
-        storeT.tables[family.tableNumberId - 1].isBusy = busy;
-        storeT.tables[family.tableNumberId - 1].hasMovement = busy;
-        this.rollBackHasWaiter = storeT.tables[family.tableNumberId - 1].hasWaiter;
-        storeT.tables[family.tableNumberId - 1].hasWaiter = hasWaiter;
+        let table =storeT.tables.find(t=>{
+          return t.numberId == family.tableNumberId;
+        })
+        table.isBusy = busy;
+        table.hasMovement = busy;
+        this.rollBackHasWaiter = table.hasWaiter;
+        table.hasWaiter = hasWaiter;
         return t.update(storeReference.ref, {
           tables: storeT.tables,
         });
@@ -466,9 +475,12 @@ export class TableMovementsProvider {
       const storeReference = this.afs.doc<Store>('stores/' + this.storeId);
       return t.get(storeReference.ref).then(doc => {
         let storeT = doc.data();
-        storeT.tables[numberId - 1].isBusy = busy;
-        storeT.tables[numberId - 1].hasMovement = hasMovement;
-        storeT.tables[numberId - 1].hasWaiter = false;
+        let table =storeT.tables.find(t=>{
+          return t.numberId == numberId;
+        })
+        table.isBusy = busy;
+        table.hasMovement = hasMovement;
+        table.hasWaiter = false;
         return t.update(storeReference.ref, {
           tables: storeT.tables,
         });

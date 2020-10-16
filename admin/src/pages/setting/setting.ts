@@ -175,6 +175,8 @@ export class SettingPage {
       artisticCutleryFlag: new FormControl(this.restaurant.artisticCutleryFlag),
       softwareIntegration: new FormControl(this.restaurant.softName),
       softId: new FormControl(this.restaurant.softId),
+      softCutleryId: new FormControl(this.restaurant.softCutleryId),
+      softFeeId: new FormControl(this.restaurant.softFeeId),
       paymentProvider: new FormControl(this.restaurant.paymentProvider),
       merchantId: new FormControl(this.restaurant.merchantId),
       isResto: new FormControl(this.restaurant.isResto),
@@ -397,6 +399,8 @@ export class SettingPage {
         this.restaurant.services = controls.services.value;
         this.restaurant.printHostNumber = controls.printHostNumber.value;
         this.restaurant.softId = controls.softId.value;  
+        this.restaurant.softCutleryId = controls.softCutleryId.value;  
+        this.restaurant.softFeeId = controls.softFeeId.value;  
               
       } else if (!controls.name.valid)
         throw 'Nombre no es válido';
@@ -659,7 +663,8 @@ export class SettingPage {
 
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('logoFile')).files[0]]) {
-      let path = '/images/' + new Date().getTime() + '-' + selectedFile.name;
+      const filename = this.commonCodeProvider.cleanFileName(selectedFile.name)
+      let path = '/images/' + new Date().getTime() + '-' + filename;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.localLogo = snapshot.downloadURL;
@@ -694,7 +699,8 @@ export class SettingPage {
 
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
-      let path = '/images/' + new Date().getTime() + '-' + selectedFile.name;
+      const filename = this.commonCodeProvider.cleanFileName(selectedFile.name)
+      let path = '/images/' + new Date().getTime() + '-' + filename;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.localPhoto = snapshot.downloadURL;
@@ -858,5 +864,61 @@ export class SettingPage {
     for (let i = 0; i < 30; i++) {
       this.customYearValues.push(moment().add(i, 'years').year());
     }
+  }
+
+  verifyChanges(){
+    let controls = this.settingsForm.controls;
+    return this.restaurant.IMMAuthorization == controls.IMMAuthorizationDate.value && 
+           this.restaurant.address == controls.address.value && this.restaurant.allowNotifications == controls.allowNotifications.value && 
+           this.restaurant.allowPrinting == controls.allowPrinting.value && this.restaurant.bookingGuestQty == controls.bookingGuestQty.value &&
+           this.restaurant.city == controls.city.value && this.restaurant.class == controls.class.value &&
+           this.restaurant.speciality == controls.speciality.value && this.restaurant.description == controls.description.value &&
+           this.restaurant.neighborhood == controls.neighborhood.value && this.restaurant.phone == controls.phone.value &&
+           this.restaurant.costPerPerson == controls.costPerPerson.value &&
+           this.restaurant.openTableMargin == controls.openTableMargin.value && this.restaurant.takeAwayMargin == controls.takeAwayMargin.value &&
+           this.restaurant.takeAwayBeforeClose == controls.takeAwayBeforeClose.value && this.restaurant.cutlery == controls.cutlery.value &&
+           this.restaurant.softName == controls.softwareIntegration.value && this.restaurant.softId == controls.softId.value &&
+           this.restaurant.softCutleryId == controls.softCutleryId.value && this.restaurant.softFeeId == controls.softFeeId.value &&
+           this.restaurant.paymentProvider == controls.paymentProvider.value && this.restaurant.merchantId == controls.merchantId.value &&
+           this.restaurant.isResto == controls.isResto.value && this.restaurant.isMarket == controls.isMarket.value &&
+           this.restaurant.isCeliac == controls.isCeliac.value && this.restaurant.isTakeAway == controls.isTakeAway.value &&
+           this.restaurant.isDiabetic == controls.isDiabetic.value && this.restaurant.isHyperTense == controls.isHyperTense.value &&
+           this.restaurant.disableBookings != controls.allowBookings.value && this.restaurant.printHostNumber == controls.printHostNumber.value &&
+           this.restaurant.maxUsQty == controls.maxUsQty.value && this.restaurant.name == controls.name.value &&
+           this.restaurant.cutlery == controls.cutlery.value && this.restaurant.culteryPrice == controls.cutleryPrice.value;
+  }
+
+
+  async ionViewCanLeave(){
+    let leave = true;
+    if (!this.verifyChanges()) {
+      leave = await this.pageLeaveSwal();
+    }
+    return leave;
+  }
+
+  pageLeaveSwal(): Promise<boolean> {
+    return new Promise((resolve) => {
+      Swal({
+        title: 'Atención',
+        html: 'Usted ha realizado cambios en los ajustes del restaurante, ¿está seguro de que desea salir de esta página? Dichos cambios no se guardarán.' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+        showConfirmButton: false,
+        allowOutsideClick: false,
+        allowEnterKey: false,
+        allowEscapeKey: false
+      });
+      let btn = document.getElementById("btnGiveOptionsAccept");
+      btn.addEventListener("click", () => {
+        Swal.close();
+        resolve(true);
+      });
+      let btn2 = document.getElementById("btnGiveOptionsCancel");
+      btn2.addEventListener("click", () => {
+        Swal.close();
+        resolve(false);
+      });
+    });
   }
 }
