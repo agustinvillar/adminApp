@@ -40,5 +40,7 @@ export class TableOpening {
   tableFamilyId?:string;
   artisticCutlery?:number;
   artisticCutleryTotal?:number;
+  artisticCutleryNumber?:number;
   totalToPayWithSurcharge?:number;
+  
 }

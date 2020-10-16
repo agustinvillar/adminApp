@@ -161,9 +161,9 @@ export class RestoActivityPage {
     }, 1000);
   }
 
-  sortTables(){
-    this.storeTables.sort((n1, n2) =>{ 
-    return (n1.numberToShow?n1.numberToShow:n1.numberId) - (n2.numberToShow?n2.numberToShow:n2.numberId)
+  sortTables() {
+    this.storeTables.sort((n1, n2) => {
+      return (n1.numberToShow ? n1.numberToShow : n1.numberId) - (n2.numberToShow ? n2.numberToShow : n2.numberId)
     });
   }
   ionViewDidLeave() {
@@ -289,7 +289,7 @@ export class RestoActivityPage {
   setCutlery() {
     if (!this.store.cutlery || !this.store.culteryPrice) return;
     let html = '<div style="margin-top:1%; font-size: 2rem!important;"><label>Cantidad de cubiertos: <label><input id="swal-cutlery-price" style="margin-left:2%;"></div>';
-    if (this.store.artisticCutleryFlag) html += '<div style="margin-top:1%; font-size: 2rem!important;"><br><label>Cubierto artístico: <label><input type="checkbox" id="swal-artistic-cutlery-price" style="margin-left:2%; zoom: 1.5;"></div>';
+    if (this.store.artisticCutleryFlag) html += '<div style="margin-top:1%; font-size: 2rem!important;"><br><label>Cubierto artístico: <label><input id="swal-artistic-cutlery-amount"></div>';
     Swal({
       title: 'Mesa ' + this.commonCodeProvider.getTableNumberToShow(this.selectedMovement),
       text: 'Cantidad de cubiertos',
@@ -300,13 +300,13 @@ export class RestoActivityPage {
     }).then(res => {
       if (res.value) {
         let inputVal: any = (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value;
-        let checkBoxVal = this.store.artisticCutleryFlag ? (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-price")).checked : false;
+        let inputVal2: any = (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value;
         try {
           if (!inputVal) throw 'ingrese un valor'
           inputVal = Number(inputVal);
           if (inputVal >= 0) {
-            this.tableMovementsProvider.updateTableCutlery(this.selectedMovement, Number(inputVal), checkBoxVal ? this.store.artisticCutlery : null);
-          }else{
+            this.tableMovementsProvider.updateTableCutlery(this.selectedMovement, Number(inputVal), inputVal2 ? this.store.artisticCutlery : null, inputVal2 ? inputVal2 : null);
+          } else {
             throw 'El valor debe ser un número mayor o igual a cero'
           }
         } catch (err) {
@@ -405,15 +405,15 @@ export class RestoActivityPage {
 
   closeTable() {
     let isPayingForAll = false;
-    for(let tops of this.selectedMovement.tableOpenings){
-      if(tops.payingForAll){
+    for (let tops of this.selectedMovement.tableOpenings) {
+      if (tops.payingForAll) {
         isPayingForAll = true;
-      Swal({
+        Swal({
           type: 'warning',
           title: '¿Desea cerrar la mesa?',
           html: 'El cliente que se encuentra en esta mesa esta en proceso de pago, ¿esta seguro de que desea cerrar esta mesa?.' +
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Aceptar' + '</button>' +
-          '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancelar' + '</button><br></div>',
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Aceptar' + '</button>' +
+            '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancelar' + '</button><br></div>',
           showCancelButton: false,
           showConfirmButton: false
         });
@@ -424,15 +424,15 @@ export class RestoActivityPage {
         });
         let btn2 = document.getElementById("btnGiveOptionsCancel");
         btn2.addEventListener("click", (e: Event) => {
-         Swal.close();
+          Swal.close();
         });
       }
     }
-    if(!isPayingForAll)
+    if (!isPayingForAll)
       this.pendingOrCloseSwal();
   }
 
-  pendingOrCloseSwal(){
+  pendingOrCloseSwal() {
     Swal({
       type: 'warning',
       title: '¿Desea cerrar la mesa?',
