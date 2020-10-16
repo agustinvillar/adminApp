@@ -95,10 +95,7 @@ export class TablesDetailPage {
     let reader = new FileReader();
     reader.addEventListener('load', async ()=>{
       this.qrImg = await reader.result;
-      console.log('qrrr', this.qrImg);
-      console.log(this.table.qrCode);
       if(this.qrImg && this.table.qrCode.startsWith('h', 0)){
-        console.log('entro');
         this.table.qrCode = this.qrImg;
         this.storeProvider.updateTable(this.table); 
       }
@@ -113,9 +110,7 @@ export class TablesDetailPage {
       this.createImageFromBlob(data).then(()=>{
         this.loading.dismiss();
       });
-    }, error=>{
-      console.log('errrr', error);
-    })
+    });
   }
 
   ionViewWillEnter(){
