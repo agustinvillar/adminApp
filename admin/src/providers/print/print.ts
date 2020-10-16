@@ -133,8 +133,8 @@ export class PrintProvider {
 
     async printImages(tickets) {
         console.log(':::printImages:::')
-        var cpj = new JSPM.ClientPrintJob();
-        cpj.clientPrinter = new JSPM.DefaultPrinter();
+        var cpj = new JSPM.ClientPrintJob();        
+        cpj.clientPrinter = this.getPrinter();
 
         tickets.forEach(data => {                    
             var myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.URL, 'ticket.png', 1);            
@@ -149,6 +149,12 @@ export class PrintProvider {
             const data = tickets[index];            
             await this.markAsPrinted(data.ticket);
         }
+    }
+
+    getPrinter() {
+        return this.store.printer && this.store.printer !== 'default' ? 
+            new JSPM.InstalledPrinter(this.store.printer) :
+            new JSPM.DefaultPrinter();
     }
 
     retryWithDelay() {
