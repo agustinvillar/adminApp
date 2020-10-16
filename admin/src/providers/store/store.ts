@@ -34,12 +34,6 @@ import { ClosedTables } from '../../models/closedTables';
 import { Market } from '../../models/market';
 import { SettingProvider } from '../setting/setting';
 
-/*
-  Generated class for the StoreProvider provider.
-
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class StoreProvider {
   private storeId: string;
@@ -53,7 +47,7 @@ export class StoreProvider {
     itemCount: 0,
     name: '',
     promotions: {
-      name:'',
+      name: '',
       discount: '0',
       activated: false
     },
@@ -71,7 +65,7 @@ export class StoreProvider {
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider,
     public events: Events, public bookingProvider: BookingProvider,
     public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider,
-    public logProvider: LogProvider, public settingsProvider:SettingProvider) {
+    public logProvider: LogProvider, public settingsProvider: SettingProvider) {
     this.storesCollection = afs.collection<Store>('stores');
     this.stores = this.storesCollection.valueChanges();
     this.store = this.getCurrent();
@@ -79,7 +73,7 @@ export class StoreProvider {
       this.marketSubject.next(res);
     })
   }
-  
+
 
   allConfirmationCash() {
     return this.afs.collection('cashConfirmations/' + this.storeId + '/cashConfirmations/', ref => ref.where('pending', '==', true)).snapshotChanges().map(actions => {
@@ -91,9 +85,9 @@ export class StoreProvider {
     });
   }
 
-  allClosedTables(){
-    return this.afs.collection('closeTableConfirmations/', ref => ref.where('storeId', '==', this.storeId)).snapshotChanges().map(actions =>{
-      return actions.map(a =>{
+  allClosedTables() {
+    return this.afs.collection('closeTableConfirmations/', ref => ref.where('storeId', '==', this.storeId)).snapshotChanges().map(actions => {
+      return actions.map(a => {
         const data = a.payload.doc.data() as ClosedTables;
         const id = a.payload.doc.id;
         return { id, ...data };
@@ -111,23 +105,23 @@ export class StoreProvider {
     });
   }
 
-  updateClosedTable(tableId){
+  updateClosedTable(tableId) {
     let doc = this.afs.collection('closeTableConfirmations/', ref => ref.where('tableId', '==', tableId));
     doc.snapshotChanges().
-      map(actions => actions.map(a=>{
+      map(actions => actions.map(a => {
         const data = a.payload.doc.data();
         const id = a.payload.doc.id;
         return { id, ...data };
-    })).subscribe(data=>{
-      this.afs.doc(`closeTableConfirmations/${data[0].id}`).update({dismissed: true});
-    })
+      })).subscribe(data => {
+        this.afs.doc(`closeTableConfirmations/${data[0].id}`).update({ dismissed: true });
+      })
   }
 
   getCashConfirmations() {
     return this.cashConfirmations;
   }
 
-  getClosedTables(){
+  getClosedTables() {
     return this.closedTables;
   }
 
@@ -169,7 +163,7 @@ export class StoreProvider {
         this.cashConfirmations = res;
         this.cashConfirmationsSubject.next(res);
       });
-      this.allClosedTables().subscribe(res =>{
+      this.allClosedTables().subscribe(res => {
         this.closedTables = res;
         this.closedTablesSubject.next(res);
       })
@@ -194,7 +188,7 @@ export class StoreProvider {
         userMail: this.user.email,
         timeStamp: new Date(),
         page: 'storepROVIDER removePhoto',
-        time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+        time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
       });
       return this.updatePhotos(this.currentStore);
     })
@@ -235,7 +229,7 @@ export class StoreProvider {
   }
 
   addStoreClose(restoCloseReasons: RestoCloseReasons) {
-    restoCloseReasons.id =  this.generalProvider.getCalculatedTime().toString();
+    restoCloseReasons.id = this.generalProvider.getCalculatedTime().toString();
     restoCloseReasons.storeId = this.currentStore.id;
     restoCloseReasons.storeName = this.currentStore.name;
     return this.afs.doc('StoreManualClosing/' + restoCloseReasons.id).set(restoCloseReasons);
@@ -263,7 +257,7 @@ export class StoreProvider {
             userMail: this.user.email,
             timeStamp: new Date(),
             page: 'storepROVIDER addCategoryStore',
-            time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+            time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
           });
           t.update(documentReference.ref, {
             categoryStore: store.categoryStore,
@@ -278,7 +272,7 @@ export class StoreProvider {
 
   getCustomCategoryById(categoryId: string) {
     let category: CategoryStore;
-    category = this.currentStore.categoryStore.find(c=> c.id == categoryId)
+    category = this.currentStore.categoryStore.find(c => c.id == categoryId)
     return category;
   }
 
@@ -299,13 +293,64 @@ export class StoreProvider {
   }
 
   addTable(table: Table) {
-    return this.generalProvider.getServerIncremental().then(time => {
-      this.currentStore.updatedAt = time;
-      table.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE+"-"+ btoa(this.currentStore.id + "_" + table.numberId);
-      this.currentStore.tables.push(table);
-      this.currentStore.tables.sort((n1, n2) => n1.numberId - n2.numberId);
-      return this.updateTables(this.currentStore);
+    const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let store = doc.data();
+          store.id = doc.id;
+          store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
+          table.numberId = store.tables&&store.tables.length>0?((store.tables[store.tables.length-1]).numberId)+1:0;
+          table.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(store.id + "_" + table.numberId);
+          store.tables.push(table);
+          store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
+          t.update(documentReference.ref, {
+            updatedAt: store.updatedAt,
+            tables: store.tables,
+          });
+        });
     });
+  }
+
+  addMultipleTable(from?, to?, tableArray?) {
+    const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let store = doc.data();
+          store.id = doc.id;
+          store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
+          let table;
+          if(from && to){
+            for(let i=from; i<=to; i++){
+             this.refactorTableAddMultiple(i,store);
+            }
+          }else{
+            for(let t of tableArray){
+              this.refactorTableAddMultiple(t.num,store);
+            }
+          }
+          store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
+          t.update(documentReference.ref, {
+            updatedAt: store.updatedAt,
+            tables: store.tables,
+          });
+        });
+    });
+  }
+
+  refactorTableAddMultiple(numberToShow, store){
+    let table:any = {
+      storeId: store.id,
+      numberId: 1,
+      numberToShow: numberToShow,
+      isBusy: false
+    }
+    table.numberId = store.tables&&store.tables.length>0?((store.tables[store.tables.length-1]).numberId)+1:0;
+    table.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(store.id + "_" + table.numberId);
+    store.tables.push(table);
   }
 
   updateTables(store) {
@@ -329,7 +374,7 @@ export class StoreProvider {
         userMail: this.user.email,
         timeStamp: new Date(),
         page: 'storepROVIDER updatePromotion',
-        time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+        time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
       });
       return this.afs.doc('stores/' + this.currentStore.id).update({
         updatedAt: time,
@@ -341,7 +386,7 @@ export class StoreProvider {
 
   categoryExists(category: CategoryStore) {
     return this.currentStore.categoryStore.find(
-      e => e.categoryId === category.id || e.categoryId === category.categoryId || e.id === category.categoryId || e.id === category.id
+      e => e.categoryId == category.id || e.categoryId == category.categoryId || e.id == category.categoryId || e.id == category.id
     );
   }
 
@@ -356,49 +401,34 @@ export class StoreProvider {
   }
 
   addItem(category: CategoryStore, item: Item) {
-    if (!this.categoryExists(category)) {
+    if(!this.categoryExists(category)){
       this.addCategoryStore(category);
+      this.currentStore.categoryStore.push(category);
+      item.storeId = this.storeId;
+      return this.itemProvider.add(item);
     }
     item.storeId = this.storeId;
     return this.itemProvider.add(item);
   }
 
-
   removeTable(table: Table) {
-    return new Promise<any>((resolve, reject) => {
-      return this.generalProvider.getServerIncremental().then(time => {
-        this.currentStore.updatedAt = time;
-        let removeIndex = this.currentStore.tables.map(function(table) { return table.numberId; })
-          .indexOf(table.numberId);
-        if ((removeIndex + 1) < this.currentStore.tables.length) {
-          Swal({
-            type: 'info',
-            title: 'Borrar Mesa',
-            html: 'Si continúa, se borrara esta mesa y todas las de un número mayor' +
-              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
-              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
-            showCancelButton: false,
-            showConfirmButton: false,
+    const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let store = doc.data();
+          store.id = doc.id;
+          store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
+          store.tables = store.tables.filter(t=>{
+            return t.numberId != table.numberId;
           });
-          let btn = document.getElementById("btnGiveOptionsAccept");
-          btn.addEventListener("click", (e: Event) => {
-            this.currentStore.tables.splice(removeIndex, (this.currentStore.tables.length - removeIndex));
-            this.currentStore.tables.sort((n1, n2) => n1.numberId - n2.numberId);
-            resolve(this.updateTables(this.currentStore));
-            Swal.close();
+          store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
+          t.update(documentReference.ref, {
+            updatedAt: store.updatedAt,
+            tables: store.tables,
           });
-          let btn2 = document.getElementById("btnGiveOptionsCancel");
-          btn2.addEventListener("click", (e: Event) => {
-            Swal.close();
-            resolve();
-          })
-        }
-        else {
-          this.currentStore.tables.splice(removeIndex, 1);
-          this.currentStore.tables.sort((n1, n2) => n1.numberId - n2.numberId);
-          resolve(this.updateTables(this.currentStore));
-        }
-      });
+        });
     });
   }
 
@@ -419,7 +449,7 @@ export class StoreProvider {
           userMail: this.user.email,
           timeStamp: new Date(),
           page: 'storepROVIDER removePromotion',
-          time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+          time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
         });
         return this.afs.doc('stores/' + this.currentStore.id).update({
           updatedAt: time,
@@ -441,7 +471,7 @@ export class StoreProvider {
           userMail: this.user.email,
           timeStamp: new Date(),
           page: 'storepROVIDER removePromotion',
-          time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+          time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
         });
         return this.afs.doc('stores/' + this.currentStore.id).update({
           updatedAt: time,
@@ -452,28 +482,29 @@ export class StoreProvider {
     });
   }
 
-  setIsAlive(){
-    return this.afs.collection('aliveStatus').doc(this.storeId).set({lastLog:this.generalProvider.getCalculatedTime().toISOString()})
+  setIsAlive() {
+    return this.afs.collection('aliveStatus').doc(this.storeId).set({ lastLog: this.generalProvider.getCalculatedTime().toISOString() })
   }
 
   updateTable(table: Table) {
-    return this.generalProvider.getServerIncremental().then(time => {
-      this.currentStore.updatedAt = time;
-      this.currentStore.tables = this.currentStore.tables.filter(obj => obj.numberId !== table.numberId);
-      this.currentStore.tables.push(table);
-      this.currentStore.tables.sort((n1, n2) => n1.numberId - n2.numberId);
-      if (this.currentStore.services == undefined) {
-        this.currentStore.services = [];
-      }
-      this.logProvider.addError({
-        newStore: this.currentStore,
-        storeId: this.getCurrent().id,
-        userMail: this.user.email,
-        timeStamp: new Date(),
-        page: 'storepROVIDER updateTable',
-        time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
-      });
-      return this.update(this.currentStore);
+    const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let store = doc.data();
+          store.id = doc.id;
+          store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
+          store.tables = store.tables.filter(t=>{
+            return t.numberId != table.numberId;
+          });
+          store.tables.push(table);
+          store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
+          t.update(documentReference.ref, {
+            updatedAt: store.updatedAt,
+            tables: store.tables,
+          });
+        });
     });
   }
 
@@ -491,7 +522,7 @@ export class StoreProvider {
         userMail: this.user.email,
         timeStamp: new Date(),
         page: 'storepROVIDER updatePromotion',
-        time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+        time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
       });
       return this.afs.doc('stores/' + this.currentStore.id).update({
         updatedAt: time,
@@ -522,7 +553,7 @@ export class StoreProvider {
         userMail: this.user.email,
         timeStamp: new Date(),
         page: 'storeProvider',
-        time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+        time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
       });
     }).catch(err => {
       throw err;
@@ -539,7 +570,7 @@ export class StoreProvider {
       userMail: this.user.email,
       timeStamp: new Date(),
       page: 'storepROVIDER updateExtras',
-      time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+      time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
     });
     return this.afs.doc('stores/' + store.id).update({
       extras: store.extras,
@@ -560,7 +591,7 @@ export class StoreProvider {
           userMail: this.user.email,
           timeStamp: new Date(),
           page: 'storepROVIDER updateBlacklist',
-          time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+          time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
         });
         resolve(this.afs.doc('stores/' + store.id).update(store));
       });
@@ -575,7 +606,10 @@ export class StoreProvider {
         .then(doc => {
           let store = doc.data();
           store.id = doc.id;
-          store.tables[tableNum - 1].notification = false;
+          let table = store.tables.find(t=>{
+            return t.numberId == tableNum;
+          });
+          table.notification = false;
           t.update(documentReference.ref, {
             updatedAt: incre,
             tables: store.tables,
@@ -596,7 +630,7 @@ export class StoreProvider {
           store.categoryStore = store.categoryStore.filter(cat => {
             return !(category.id == cat.id || category.categoryId == cat.id) && cat.itemCount > 0;
           });
-           store.categoryStore.push(category);
+          store.categoryStore.push(category);
           if (store.services == undefined) {
             store.services = [];
           }
@@ -607,7 +641,7 @@ export class StoreProvider {
             userMail: this.user.email,
             timeStamp: new Date(),
             page: 'storepROVIDER updateCategory',
-            time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+            time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
           });
           t.update(documentReference.ref, {
             categoryStore: store.categoryStore,
@@ -662,7 +696,7 @@ export class StoreProvider {
             userMail: this.user.email,
             timeStamp: new Date(),
             page: 'storepROVIDER removeCategoryStore',
-            time:  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+            time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
           });
           t.update(documentReference.ref, {
             categoryStore: store.categoryStore,
@@ -720,12 +754,12 @@ export class StoreProvider {
   }
 
   generateTakeAwayQR() {
-    return this.returnCode(4, 0).then(res=>{
+    return this.returnCode(4, 0).then(res => {
       return this.afs.doc('stores/' + this.currentStore.id).update({
-        takeAwayQR:  MENOO_DOWNLOAD_URL + QR_ACTION_TAKE_AWAY_ON_DEMAND + "-" +res,
-        takeAwayCode:res
+        takeAwayQR: MENOO_DOWNLOAD_URL + QR_ACTION_TAKE_AWAY_ON_DEMAND + "-" + res,
+        takeAwayCode: res
       });
-    },err=>{
+    }, err => {
       throw "cant create qr code"
     })
   }
@@ -932,7 +966,7 @@ export class StoreProvider {
     return new Promise<any>((resolve, reject) => {
       let date = moment(book.bookingDate);
       let bookDateSimple = moment(book.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
-      let today =  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
+      let today = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
       let evaluateIsClosedDay = today == bookDateSimple && !resto.availability;
       if (!evaluateIsClosedDay) {
         return this.createBookingTransaction(date, book.guestQuantity, this.currentStore).then(res => {
@@ -1003,7 +1037,7 @@ export class StoreProvider {
   }
 
   beforeNow(dateToCheck: String, hourStart: String) {
-    const now =  this.generalProvider.getCalculatedTime()
+    const now = this.generalProvider.getCalculatedTime()
     const currentDay = now.format('YYYY-MM-DD');
     const currentTime = now.format('HH:mm');
     return currentDay === dateToCheck && currentTime > hourStart ? true : false;
@@ -1174,7 +1208,7 @@ export class StoreProvider {
   }
 
   calculateOpenDaysForShowingCalendar(store: Store) {
-    let today =  this.generalProvider.getCalculatedTime();
+    let today = this.generalProvider.getCalculatedTime();
     let todayNum = today.date();
     let daysLength = today.daysInMonth();
     let currentYear = today.year();
@@ -1197,7 +1231,7 @@ export class StoreProvider {
     let flag = true;
     if (!store.availability) {
       _daysConfig.push({
-        date: new Date( this.generalProvider.getCalculatedTime().format()),
+        date: new Date(this.generalProvider.getCalculatedTime().format()),
         disable: true
       })
     }
@@ -1290,7 +1324,7 @@ export class StoreProvider {
           category.isActive = active;
           let stop = false;
           for (let index = 0; index < store.categoryStore.length && !stop; index++) {
-            if(category.id == store.categoryStore[index].id || category.categoryId == store.categoryStore[index].id){
+            if (category.id == store.categoryStore[index].id || category.categoryId == store.categoryStore[index].id) {
               store.categoryStore[index] = category;
               stop = true;
             }

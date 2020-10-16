@@ -4,6 +4,7 @@ import { MatTableDataSource } from '@angular/material';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'page-payments-invoice',
@@ -78,5 +79,13 @@ export class PaymentsInvoicePage {
   }
   isFooter(element): boolean {
     return element.DateCreated === 'Totales';
+  }
+  showDiscounts(discounts: any[]): void {
+    let html = '<ul style="font-size:18px;">';
+    for (const discount of discounts) {
+      html += `<li>${discount.Name} - $${discount.Amount}</li>`;
+    }
+    html += '</ul>';
+    Swal({ html: html, heightAuto: false, confirmButtonColor : '#f14c13' });
   }
 }

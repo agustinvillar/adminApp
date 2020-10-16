@@ -291,7 +291,7 @@ export class MyApp {
               for(let cashConfirmation of this.confirmationCashOpenings){
                 this.soundsProvider.addSoundNotification(this.storeProvider.getCurrent().id, Enums.SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_CASH,null, cashConfirmation.tableNumber);
               }
-            }, 1000 * 30);
+            }, 1000 * 15);
             this.settingsProvider.adminStatus();          
             events.subscribe('restostatus', (restostatus) => {
               if (restostatus == false) {
@@ -425,7 +425,7 @@ export class MyApp {
   showClosedTableNot(closedTable) {
     Swal({
       title: 'Mesa Paga',
-      text: 'Numero de mesa: ' + closedTable.tableNumber + '\n Usuario: ' + closedTable.userName,
+      text: 'Número de mesa: ' + this.commonCodeProvider.getTableNumberToShow(closedTable) + '\n Usuario: ' + closedTable.userName,
       type: 'success'
     })
     this.storeProvider.updateClosedTable(closedTable.tableId);
@@ -591,15 +591,31 @@ export class MyApp {
 
   // logout
   logout() {
-    let loader = this.loadingCtrl.create({
-      content: 'Cerrando sesión ...',
+    Swal({
+      title: 'Salir de Menoo',
+      html: '¿Está seguro de que desea salir de Menoo?' +
+      '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
+      '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+      showConfirmButton: false
     });
-    loader.present();
-    this.userProvider.logout().then(after => {
-      this.unsubscribeAll();
-      window.location.reload();
+    let btn = document.getElementById('btnGiveOptionsAccept');
+    btn.addEventListener('click', ()=>{
+      Swal.close();
+      let loader = this.loadingCtrl.create({
+        content: 'Cerrando sesión ...',
+      });
+      loader.present();
+      this.userProvider.logout().then(after => {
+        this.unsubscribeAll();
+        window.location.reload();
+      })
+    })
+    let btn2 = document.getElementById('btnGiveOptionsCancel');
+    btn2.addEventListener('click', ()=>{
+      Swal.close();
     })
   }
+
   turnSound(value) {
     this.user.activeSound = value;
     this.userProvider.setOnOffSound(value);

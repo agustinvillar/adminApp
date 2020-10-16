@@ -22,6 +22,7 @@ export class TableOpening {
   payWithPOS?: boolean;
   orders?: Array<Order>;
   tableNumber?: number;
+  tableNumberToShow?:number;
   morose?:boolean;
   paymentId?:string;
   culteryPrice?:number;

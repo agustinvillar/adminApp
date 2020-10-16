@@ -1,4 +1,6 @@
 export const ALARM_SOUND = '../assets/music/temporalSound.mp3';
+export const SIMPLE_ALARM = '../assets/music/simpleSoundNotification.mp3';
+export const LONGER_ALARM = '../assets/music/AlarmSounNotification.mp3';
 
 
 export const TABLE_SOUND = '../assets/sounds/speech/mesa.mp3';
@@ -25,20 +27,43 @@ export const FIVE = '../assets/sounds/numbers/5.mp3';
 export const SIX = '../assets/sounds/numbers/6.mp3';
 export const SEVEN = '../assets/sounds/numbers/7.mp3';
 export const EIGHT = '../assets/sounds/numbers/8.mp3';
-
 export const NINE = '../assets/sounds/numbers/9.mp3';
 export const TEN = '../assets/sounds/numbers/10.mp3';
 export const ELEVEN = '../assets/sounds/numbers/11.mp3';
 export const TWELVE = '../assets/sounds/numbers/12.mp3';
 export const THIRTEEN = '../assets/sounds/numbers/13.mp3';
 export const FOURTEEN = '../assets/sounds/numbers/14.mp3';
+
 export const FIFTEEN = '../assets/sounds/numbers/15.mp3';
 export const TWENTY = '../assets/sounds/numbers/20.mp3';
 export const THIRTY = '../assets/sounds/numbers/30.mp3';
+export const FORTY = '../assets/sounds/numbers/40.mp3';
+export const FIFTY = '../assets/sounds/numbers/50.mp3';
+export const SIXTY = '../assets/sounds/numbers/60.mp3';
+export const SEVENTY = '../assets/sounds/numbers/70.mp3';
+export const EIGHTY = '../assets/sounds/numbers/80.mp3';
+export const NINETY = '../assets/sounds/numbers/90.mp3';
+export const HUNDRED = '../assets/sounds/numbers/100.mp3';
+export const TWO_HUNDRED = '../assets/sounds/numbers/200.mp3';
+export const THREE_HUNDRED = '../assets/sounds/numbers/300.mp3';
+export const FOUR_HUNDRED = '../assets/sounds/numbers/400.mp3';
+export const FIVE_HUNDRED = '../assets/sounds/numbers/500.mp3';
+export const SIX_HUNDRED = '../assets/sounds/numbers/600.mp3';
+export const SEVEN_HUNDRED = '../assets/sounds/numbers/700.mp3';
+export const EIGHT_HUNDRED = '../assets/sounds/numbers/800.mp3';
+export const NINE_HUNDRED = '../assets/sounds/numbers/900.mp3';
 
 export const TEN_SOMETHING = '../assets/sounds/numbers/diezy.mp3';
 export const TWENTY_SOMETHING = '../assets/sounds/numbers/veinty.mp3';
 export const THIRTY_SOMETHING = '../assets/sounds/numbers/treintay.mp3';
+export const FORTY_SOMETHING = '../assets/sounds/numbers/cuarentay.mp3';
+export const FIFTY_SOMETHING = '../assets/sounds/numbers/cincuentay.mp3';
+export const SIXTY_SOMETHING = '../assets/sounds/numbers/sesentay.mp3';
+export const SEVENTY_SOMETHING = '../assets/sounds/numbers/setentay.mp3';
+export const EIGHTY_SOMETHING = '../assets/sounds/numbers/ochentay.mp3';
+export const NINETY_SOMETHING = '../assets/sounds/numbers/noventay.mp3';
+
+export const HUNDRED_AND_SOMETHING = '../assets/sounds/numbers/ciento.mp3';
 
 
 export const JANUARY = '../assets/sounds/months/deEnero.mp3';

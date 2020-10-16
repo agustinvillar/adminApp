@@ -31,7 +31,10 @@ export class CommonCodeProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          store.tables[tableNum - 1].hasWaiter = true;
+          let table = store.tables.find(t=>{
+            return t.numberId == tableNum;
+          });
+          table.hasWaiter = true;
           return this.generalProvider.getServerIncremental().then(time => {
             t.update(documentReference.ref, {
               updatedAt: time,
@@ -462,6 +465,10 @@ export class CommonCodeProvider {
     return result;
   }
 
+  cleanFileName(name) {
+    return name.replace(' ','_').replace(/[^A-Za-z_.-]/g,"");
+  }
+
   checkIfCodeExists(code, codes) {
     for (let co of codes) {
       if (co.trim(" ") == code.trim(" ")) return false;
@@ -496,6 +503,13 @@ export class CommonCodeProvider {
     } catch (e) {
       return Promise.resolve(imgUrl);
     }
+  }
+
+  getTableNumberToShow(table) {
+    if (table.tableNumberToShow) return table.tableNumberToShow;
+    else if (table.numberToShow) return table.numberToShow;
+    else if (table.tableNumber ) return table.tableNumber; 
+    else return table.tableNumberId;
   }
 
 }
