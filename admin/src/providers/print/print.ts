@@ -29,7 +29,7 @@ export class PrintProvider {
         public generalProvider: GeneralProvider, public modalCtrl: ModalController, public toastProvider: ToastProvider
     ) { }
 
-    init() {         
+    init() {  
         this.store = this.storeProvider.getCurrent();
         this.printCollection = this.afs.collection<Print>(
             'print', 
@@ -53,7 +53,7 @@ export class PrintProvider {
         }
     }
 
-    unsubscribeToPrint() {
+    unsubscribeToPrint() {        
         if (this.printSubscription) { this.printSubscription.unsubscribe(); }
     }
 
@@ -78,7 +78,6 @@ export class PrintProvider {
             JSPM.JSPrintManager.license_url = this.LICENSE_URL;
             JSPM.JSPrintManager.auto_reconnect = true;
             await JSPM.JSPrintManager.start();
-    
             if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
                 throw('JSPrintManager (JSPM) is not installed or not running! Download JSPM Client App from https://neodynamic.com/downloads/jspm');
             else if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Blocked)
@@ -116,15 +115,14 @@ export class PrintProvider {
             });
         } catch(error) {
             console.log('Print error: ', error);
-            this.showErrorMsg();
-            this.isPrinting = false;
+            this.showErrorMsg();            
             this.retryWithDelay();
         }               
     }
 
     async printImages(tickets) {
-        var cpj = new JSPM.ClientPrintJob();
-        cpj.clientPrinter = new JSPM.DefaultPrinter();
+        var cpj = new JSPM.ClientPrintJob();        
+        cpj.clientPrinter = this.getPrinter();
 
         tickets.forEach(data => {                    
             var myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.URL, 'ticket.png', 1);            
@@ -140,8 +138,15 @@ export class PrintProvider {
         }
     }
 
+    getPrinter() {
+        return this.store.printer && this.store.printer !== 'default' ? 
+            new JSPM.InstalledPrinter(this.store.printer) :
+            new JSPM.DefaultPrinter();
+    }
+
     retryWithDelay() {
         setTimeout(() => { 
+            this.isPrinting = false;
             this.unsubscribeToPrint();
             this.checkPrinting(); 
         }, this.RETRY_DELAY);
