@@ -12,6 +12,7 @@ import { UserProvider } from '../../providers/user/user';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { CANT_EDIT_TABLE_WHEN_BUSY } from '../../providers/errors';
 import * as firebase from 'firebase/app';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 @Component({
   selector: 'page-tablesDetail',
@@ -42,12 +43,13 @@ export class TablesDetailPage {
   tableNumberFrom: number;
   tableNumberTo: number;
   loading:Loading;
+  qrImg: any;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public storeProvider: StoreProvider,
     public formBuilder: FormBuilder, public tableMovementsProvider: TableMovementsProvider,
     public events: Events, public loadingCtrl: LoadingController, public userProvider: UserProvider,
-    public commonCodeProvider: CommonCodeProvider
+    public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider
   ) {
     // set current editing table
     this.table = navParams.get('table');
@@ -87,6 +89,46 @@ export class TablesDetailPage {
 
   ionViewWillLeave() {
     this.events.unsubscribe('submitTables');
+  }
+
+  async createImageFromBlob(image: Blob){
+    let reader = new FileReader();
+    reader.addEventListener('load', async ()=>{
+      this.qrImg = await reader.result;
+      console.log('qrrr', this.qrImg);
+      console.log(this.table.qrCode);
+      if(this.qrImg && this.table.qrCode.startsWith('h', 0)){
+        console.log('entro');
+        this.table.qrCode = this.qrImg;
+        this.storeProvider.updateTable(this.table); 
+      }
+    }, false);
+    if(image){
+     await reader.readAsDataURL(image);
+    }
+  }
+
+ getImageFromService(qrUrl){
+    this.generalProvider.getImage(qrUrl).subscribe((data)=>{
+      this.createImageFromBlob(data).then(()=>{
+        this.loading.dismiss();
+      });
+    }, error=>{
+      console.log('errrr', error);
+    })
+  }
+
+  ionViewWillEnter(){
+    if(this.table.qrCode.startsWith('h', 0))
+      this.showLoading();
+  }
+
+  showLoading(){
+    this.loading = this.loadingCtrl.create({
+      content: 'Cargando mesa...'
+    });
+    this.loading.present();
+    this.getImageFromService(this.table.qrCode)
   }
 
   validateForm() {

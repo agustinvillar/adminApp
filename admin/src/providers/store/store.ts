@@ -62,6 +62,7 @@ export class StoreProvider {
   }
   store: Store;
   user: User;
+  qrCodeImg: any;
   public cashConfirmations: Array<CashConfirmation>;
   public cashConfirmationsSubject: BehaviorSubject<Array<CashConfirmation>> = new BehaviorSubject<Array<CashConfirmation>>([]);
   public closedTables: Array<ClosedTables>;
@@ -298,17 +299,22 @@ export class StoreProvider {
     return tables;
   }
 
-  addTable(table: Table) {
+ addTable(table: Table) {
     const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
-        .then(doc => {
+        .then(async doc => {
           let store = doc.data();
           store.id = doc.id;
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
           table.numberId = store.tables&&store.tables.length>0?((store.tables[store.tables.length-1]).numberId)+1:0;
           table.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(store.id + "_" + table.numberId);
+          await this.getImageFromService(table.qrCode);
+          console.log(this.qrCodeImg);
+          if(this.qrCodeImg){
+            table.qrCode = this.qrCodeImg;
+          }
           store.tables.push(table);
           store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
           t.update(documentReference.ref, {
@@ -317,6 +323,24 @@ export class StoreProvider {
           });
         });
     });
+  }
+
+  createImageFromBlob(image: Blob){
+    let reader = new FileReader();
+    reader.addEventListener('load', ()=>{
+      this.qrCodeImg = reader.result;
+    }, false);
+    if(image){
+      reader.readAsDataURL(image);
+    }
+  }
+
+  getImageFromService(qrUrl){
+    this.generalProvider.getImage(qrUrl).subscribe((data)=>{
+      this.createImageFromBlob(data);
+    }, error=>{
+      console.log('errrr', error);
+    })
   }
 
   addMultipleTable(from?, to?, tableArray?) {
