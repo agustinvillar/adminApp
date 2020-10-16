@@ -9,6 +9,7 @@ import { TablepopoverPage } from '../tablepopover/tablepopover';
 import { UserProvider } from '../../providers/user/user';
 import { Subscription } from 'rxjs';
 import Swal from 'sweetalert2'
+import { userType } from '../../app/enums';
 
 @Component({
   selector: 'page-tables',
@@ -21,6 +22,7 @@ export class TablesPage {
   tablesCount: any;
   subjectSubscription: Subscription;
   loading: Loading;
+  userType: any;
 
   constructor(
     public nav: NavController, public actionSheetCtrl: ActionSheetController,
@@ -40,6 +42,7 @@ export class TablesPage {
         return (n1.numberToShow ? n1.numberToShow : n1.numberId) - (n2.numberToShow ? n2.numberToShow : n2.numberId)
       });
     });
+    this.userType = this.userProvider.getCurrentUser().userType;
   }
 
   // view table detail
@@ -50,27 +53,32 @@ export class TablesPage {
 
   // go to add table page
   addTable() {
-    Swal({
-      title: '¿Desea agregar una mesa o varias?',
-      type: 'question',
-      html: '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Multiples Mesas' + '</button>' +
-        '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Una Mesa' + '</button><br></div>',
-      showCancelButton: false,
-      allowOutsideClick: false,
-      showConfirmButton: false,
-    });
-    let btn = document.getElementById("btnCashConfirmationOk");
-    btn.addEventListener("click", (e: Event) => {
+    if (this.userType == userType.backoffice || this.userType == userType.admin) {
+      Swal({
+        title: '¿Desea agregar una mesa o varias?',
+        type: 'question',
+        html: '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Multiples Mesas' + '</button>' +
+          '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Una Mesa' + '</button><br></div>',
+        showCancelButton: false,
+        allowOutsideClick: false,
+        showConfirmButton: false,
+      });
+      let btn = document.getElementById("btnCashConfirmationOk");
+      btn.addEventListener("click", (e: Event) => {
+        this.nav.push(TablesDetailPage, { tables: this.tables, multiple: false });
+        this.tables = this.storeProvider.getTables();
+        Swal.close();
+      });
+      let btn2 = document.getElementById("btnCashConfirmationCancel");
+      btn2.addEventListener("click", (e: Event) => {
+        this.nav.push(TablesDetailPage, { tables: this.tables, multiple: true });
+        this.tables = this.storeProvider.getTables();
+        Swal.close();
+      });
+    } else {
       this.nav.push(TablesDetailPage, { tables: this.tables, multiple: false });
       this.tables = this.storeProvider.getTables();
-      Swal.close();
-    });
-    let btn2 = document.getElementById("btnCashConfirmationCancel");
-    btn2.addEventListener("click", (e: Event) => {
-      this.nav.push(TablesDetailPage, { tables: this.tables, multiple: true });
-      this.tables = this.storeProvider.getTables();
-      Swal.close();
-    });
+    }
   }
 
   // show options
