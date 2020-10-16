@@ -68,9 +68,7 @@ export class BookingProvider {
     let status = Enums.bookingStatus.Aceptada;
     return new Promise<any>((resolve, reject) => {
       return this.generalProvider.getServerIncremental().then(incremental => {
-        this.generalProvider.getServerTime().then(time => {
-          resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, time, incremental, userName, userPhone, userMail));
-        });
+        resolve(this.addBook(store, bookingDate, bookingHour, guestQuantity, observations, status, this.generalProvider.getCalculatedTime(), incremental, userName, userPhone, userMail));
       });
     });
   }
