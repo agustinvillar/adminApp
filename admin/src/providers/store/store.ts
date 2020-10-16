@@ -1157,7 +1157,7 @@ export class StoreProvider {
     let nextMonth = currentMonth + 1;
     let _daysConfig = [];
     if (todayNum <= daysLength) {
-      _daysConfig = this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, _daysConfig, time);
+      _daysConfig = this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, _daysConfig, today);
     }
     if (currentMonth == 12) {
       nextMonth = 1;
@@ -1165,7 +1165,7 @@ export class StoreProvider {
     }
     let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
     let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-    return this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, _daysConfig, time);
+    return this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, _daysConfig, today);
   }
 
   generateDaysArrayForMonth(currentYear, currentMonth, monthLength, startDay, store, _daysConfig, time) {

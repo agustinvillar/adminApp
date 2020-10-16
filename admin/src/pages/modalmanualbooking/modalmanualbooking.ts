@@ -175,7 +175,7 @@ export class ModalmanualbookingPage extends ModalPage {
       let nextMonth = currentMonth + 1;
       this._daysConfig = [];
       if (todayNum <= daysLength) {
-        this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, time);
+        this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, today);
       }
       if (currentMonth == 12) {
         nextMonth = 1;
@@ -183,7 +183,7 @@ export class ModalmanualbookingPage extends ModalPage {
       }
       let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
       let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-      this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, time);
+      this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, today);
       resolve();
     });
   }
