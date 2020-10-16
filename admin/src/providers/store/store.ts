@@ -311,7 +311,6 @@ export class StoreProvider {
           table.numberId = store.tables&&store.tables.length>0?((store.tables[store.tables.length-1]).numberId)+1:0;
           table.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(store.id + "_" + table.numberId);
           await this.getImageFromService(table.qrCode);
-          console.log(this.qrCodeImg);
           if(this.qrCodeImg){
             table.qrCode = this.qrCodeImg;
           }
@@ -338,9 +337,7 @@ export class StoreProvider {
   getImageFromService(qrUrl){
     this.generalProvider.getImage(qrUrl).subscribe((data)=>{
       this.createImageFromBlob(data);
-    }, error=>{
-      console.log('errrr', error);
-    })
+    });
   }
 
   addMultipleTable(from?, to?, tableArray?) {
