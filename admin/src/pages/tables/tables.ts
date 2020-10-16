@@ -60,8 +60,10 @@ export class TablesPage {
         html: '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Multiples Mesas' + '</button>' +
           '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Una Mesa' + '</button><br></div>',
         showCancelButton: false,
-        allowOutsideClick: false,
+        allowOutsideClick: true,
         showConfirmButton: false,
+        showCloseButton:true,
+      
       });
       let btn = document.getElementById("btnCashConfirmationOk");
       btn.addEventListener("click", (e: Event) => {
