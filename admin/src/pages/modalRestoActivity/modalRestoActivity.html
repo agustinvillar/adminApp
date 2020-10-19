@@ -51,17 +51,14 @@
             <h5>Comentarios: {{ order.guestComment }}</h5>
           </ion-item>
         </div>
-        <div
-          *ngIf="!tableOpening.paidByOther && tableOpening.cutleryPriceTotal && tableOpening.cutleryPriceTotal>0">
+        <div *ngIf="!tableOpening.paidByOther && tableOpening.cutleryPriceTotal && tableOpening.cutleryPriceTotal>0">
           <ion-item>
-            <h5 class="pull-left">Costo de cubierto <span
-                *ngIf="tableOpening && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount>1">x{{tableOpening.culteryPriceAmount}}</span>
+            <h5 class="pull-left">Costo de cubierto x{{tableOpening.culteryPriceAmount}}
             </h5>
             <span class="pull-right">${{ tableOpening.cutleryPriceTotal}} </span>
           </ion-item>
           <ion-item *ngIf="tableOpening.artisticCutleryTotal">
-            <h5 class="pull-left">Costo de cubierto artístico<span
-                *ngIf="tableOpening && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount>1">x{{tableOpening.culteryPriceAmount}}</span>
+            <h5 class="pull-left">Costo de cubierto artístico x{{tableOpening.artisticCutleryNumber}}
             </h5>
             <span class="pull-right">${{ tableOpening.artisticCutleryTotal}} </span>
           </ion-item>

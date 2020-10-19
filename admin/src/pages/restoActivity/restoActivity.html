@@ -208,8 +208,8 @@
             <ion-item>
               <span ion-text>Cubiertos: {{ selectedMovement.cutlery }}</span>
             </ion-item>
-            <ion-item *ngIf="store.artisticCutleryFlag && store.artisticCutlery && selectedMovement.artisticCutlery">
-              <span ion-text>Cubierto artístico: ${{ store.artisticCutlery }}</span>
+            <ion-item *ngIf="store.artisticCutleryFlag && store.artisticCutlery && selectedMovement.artisticCutleryNumber">
+              <span ion-text>Cubierto artístico: {{ selectedMovement.artisticCutleryNumber }}</span>
             </ion-item>
             <button ion-button block outline color="primary" (click)="setCutlery()">
               Cargar cubiertos

@@ -79,10 +79,15 @@ export class TableMovementsProvider {
     if (this.storeProvider.getCurrent().cutlery && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount > 0) {
       let cutleryPrice = this.storeProvider.getCurrent().culteryPrice;
       tableOpening.cutleryPriceTotal = Number((Number(cutleryPrice) * tableOpening.culteryPriceAmount).toFixed(2));
-      tableOpening.artisticCutleryTotal = tableOpening.artisticCutlery && tableOpening.artisticCutleryNumber ? Number((Number(tableOpening.artisticCutleryNumber) * Number(tableOpening.artisticCutlery)).toFixed(2)) : 0;
-      totalToPay += tableOpening.cutleryPriceTotal + tableOpening.artisticCutleryTotal;
+      totalToPay += tableOpening.cutleryPriceTotal; 
     } else {
       tableOpening.culteryPrice = 0;
+    }
+    if(tableOpening.artisticCutleryNumber && tableOpening.artisticCutleryNumber >0){
+      tableOpening.artisticCutleryTotal = tableOpening.artisticCutlery && tableOpening.artisticCutleryNumber ? Number((Number(tableOpening.artisticCutleryNumber) * Number(tableOpening.artisticCutlery)).toFixed(2)) : 0;
+      totalToPay += tableOpening.artisticCutleryTotal;
+    }else{
+      tableOpening.artisticCutleryTotal = 0;
     }
     if (tableOpening.promotionalCode) {
       let discountAmmount = 0;
@@ -153,23 +158,24 @@ export class TableMovementsProvider {
         tablesPaidCount++;
         if (family.artisticCutleryNumber && family.artisticCutleryNumber > 0) tablesPaidArtisticCount+=to.artisticCutleryNumber;
       } else if (!to.orders || to.orders.length <= 0) {
-        if (family.artisticCutleryNumber && family.artisticCutleryNumber > 0) tablesPaidArtisticCount+=to.artisticCutleryNumber;
         tablesPaidCount++;
       }
     });
     for (let to of family.tableOpenings) {
       if ((!to.closed && !to.isPayingFlow && !to.confirmationCash && !to.paymentId && to.orders && to.orders.length >= 0)) {
-        if ((family.cutlery - tablesPaidCount) > 0) {
+        if ((family.cutlery - tablesPaid) > 0) {
           to.culteryPriceAmount = (family.cutlery && family.cutlery > 0) ? Number(((family.cutlery - tablesPaid) / ((family.tableOpenings.length) - tablesPaidCount)).toFixed(2)) : 0;
         } else {
           to.culteryPriceAmount = 0;
         }
         if ((family.artisticCutleryNumber - tablesPaidArtisticCount) > 0) {
-          debugger;
           to.artisticCutleryNumber = (family.artisticCutleryNumber && family.artisticCutleryNumber > 0) ? Number(((family.artisticCutleryNumber - tablesPaidArtisticCount) / ((family.tableOpenings.length) - tablesPaidCount)).toFixed(2)) : 0;
         } else {
           to.artisticCutleryNumber = 0;
         }
+      }else if(!to.closed && to.orders && to.orders.length == 0){
+        to.artisticCutleryNumber = 0;
+        to.culteryPriceAmount = 0;
       }
     }
   }
