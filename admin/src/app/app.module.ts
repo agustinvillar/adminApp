@@ -63,6 +63,7 @@ import { CustomerNotificationProvider } from '../providers/customerNotification/
 import { MessagesProvider } from '../providers/messages/messages';
 import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
 import { ApiStoreProvider } from '../providers/API/apiStoreProvider';
+import { OfferCouponProvider } from '../providers/offerCoupon/offerCoupon';
 
 import { NgxPaginationModule } from 'ngx-pagination';
 import { TooltipsModule } from 'ionic-tooltips';
@@ -128,6 +129,7 @@ import { HeaderComponent } from '../components/header/header';
 import { PipesModule } from '../pipes/pipes.module';
 import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
 import { DiscountsPage } from '../pages/discounts/discounts';
+import { CouponsPage } from '../pages/coupons/coupons';
 
 
 // export const firebaseConfig = {
@@ -206,7 +208,8 @@ export const firebaseConfig = {
     ModalViewQRPage,
     HeaderComponent,
     ResizableImageComponent,
-    DiscountsPage
+    DiscountsPage,
+    CouponsPage
     /* import pages */
   ],
   imports: [
@@ -303,7 +306,8 @@ export const firebaseConfig = {
     ModalViewQRPage,
     HeaderComponent,
     ResizableImageComponent,
-    DiscountsPage
+    DiscountsPage,
+    CouponsPage
     /* import pages */
   ],
   providers: [
@@ -345,7 +349,8 @@ export const firebaseConfig = {
     PrintProvider,
     MessagesProvider,
     ApiStoreProvider,
-    SRIntegrationProvider
+    SRIntegrationProvider,
+    OfferCouponProvider
     /* import services */
   ]
 })

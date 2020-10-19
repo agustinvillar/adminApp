@@ -17,6 +17,7 @@ import { MessagesProvider } from '../../providers/messages/messages';
 import { Subscription } from 'rxjs';
 import { ModalmessagesPage } from '../modalmessages/modalmessages';
 import { DiscountsPage } from '../discounts/discounts';
+import { CouponsPage } from '../coupons/coupons';
 
 export enum GRAPH_TYPE {
   ORDERS, MONEY
@@ -271,6 +272,10 @@ export class HomePage {
 
   goToDiscounts() {
     return this.nav.push(DiscountsPage);
+  }
+
+  goToCoupons() {
+    return this.nav.push(CouponsPage);
   }
 
   ionViewWillLeave() {

@@ -1,0 +1,42 @@
+<ion-header color="primary">
+  <ion-navbar color="primary">
+    <header [pageTitle]="'Cupones'"></header>
+  </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+  <ion-grid>
+    <ion-row *ngFor="let couponList of coupons; index as key">
+      <div *ngIf="couponList.length > 0" class="table-container">
+        <p><b>Cupones {{ key === 0 ? 'activos' : 'inactivos' }}</b></p>
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Valor</th>
+              <th>Consumo total</th>
+              <th>Disponibles</th>
+              <th>Habilitado</th>
+              <th>Vigencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let coupon of couponList">
+              <td><b>{{ coupon.code | emptyText  }}</b></td>
+              <td>$ {{ coupon.discountNumber }}</td>
+              <td>$ {{ coupon.used * coupon.discountNumber }}</td>
+              <td>{{ coupon.quantity - coupon.used }} / {{ coupon.quantity }}</td>
+              <td>{{ coupon.active | booleanText }}</td>
+              <td>
+                {{ coupon.startDate | datePipe: 'DD/MM/YYYY' }} 
+                &nbsp;-&nbsp;
+                {{ coupon.validUntil | datePipe: 'DD/MM/YYYY' }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <hr>
+      </div>
+    </ion-row>
+  </ion-grid>
+</ion-content>
