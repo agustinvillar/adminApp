@@ -23,9 +23,8 @@ export class CouponsPage {
     public offerCuponProvider: OfferCouponProvider, public loadingProvider: LoadingProvider,
     public modalCtrl: ModalController, public menu: MenuController, public userProvider: UserProvider, 
     public generalProvider: GeneralProvider
-  ) {
+  ) {    
     this.loadingProvider.present('Cargando...');
-
     let sub = this.offerCuponProvider.all().subscribe(async (coupons: Array<OfferCupon>) => {
       const time = await this.generalProvider.getServerTime();
       const now = moment(time).format('YYYY-MM-DD');
@@ -46,7 +45,10 @@ export class CouponsPage {
   }
 
   isActive(coupon: OfferCupon, now: string) {    
-    return coupon.active && (now >= coupon.startDate) && (now <= coupon.validUntil);
+    return coupon.active && 
+      now >= coupon.startDate &&
+      now <= coupon.validUntil &&
+      coupon.quantity > coupon.used;
   }
 
   ionViewDidLeave() {
