@@ -307,7 +307,7 @@ export class SettingPage {
     if (controls.isResto.value && (controls.cutlery.value) && !controls.cutleryPrice.value)
       throw 'Ingrese costo por cubiertos.';
       if (controls.isResto.value && (controls.artisticCutleryFlag.value) && !controls.artisticCutlery.value)
-      throw 'Ingrese costo por cubiertos artísticos.';
+      throw 'Ingrese costo por cubierto artístico.';
     if (controls.isResto.value && controls.allowBookings.value) {
       if (!controls.maxUsQty.value)
         throw 'Ingrese un número máximo de usuarios para reserva'
@@ -424,7 +424,7 @@ export class SettingPage {
       else if (!controls.cutleryPrice.valid)
         throw 'Precio de cubiertos no es válido';
         else if (!controls.artisticCutlery.valid)
-        throw 'Precio de cubiertos artísticos no es válido';
+        throw 'Precio de cubierto artístico no es válido';
       else if (!controls.publicInPlace.valid)
         throw 'Publico Objetivo no es válido';
       else if (!controls.openTableMargin.valid)

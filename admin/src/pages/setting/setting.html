@@ -238,9 +238,9 @@
               <ion-toggle formControlName="cutlery" (ionChange)="toogleCutlery()"></ion-toggle>
             </ion-item>
             <ion-item *ngIf="settingsForm.controls.isResto.value">
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Cubierto Artísticos
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Cubierto Artístico
                 <ion-icon
-                  (click)="informationBtn('Costo por cubiertos artísticos', 'Ingresar el valor en el caso que haya un costo extra por espectáculos.')"
+                  (click)="informationBtn('Costo por cubierto artístico', 'Ingresar el valor en el caso que haya un costo extra por espectáculos.')"
                   name="information-circle"></ion-icon>
               </ion-label>
               <ion-input formControlName="artisticCutlery" type="number"
