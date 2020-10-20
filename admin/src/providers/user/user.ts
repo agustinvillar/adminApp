@@ -30,7 +30,6 @@ import { GeneralProvider } from '../API/general/general';
 import { Events } from 'ionic-angular';
 import { LogProvider } from '../log/log';
 import { Store } from '../../models/store';
-import { ErrorLog } from '../../models/errorlog';
 import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
 import { HttpHeaders } from '@angular/common/http';
 import { JsonWebToken } from '../../models/jwt';
@@ -39,7 +38,6 @@ import swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { MessagesProvider } from '../messages/messages';
-import { OfferCouponProvider } from '../offerCoupon/offerCoupon';
 
 
 @Injectable()
@@ -65,8 +63,7 @@ export class UserProvider {
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
     public soundsProvider: SoundsProvider, public events: Events, public logProvider: LogProvider, public pushProvider: PushNotificationProvider,
     private loading: LoadingProvider, private http: HttpClient, private storage: Storage,
-    public customCategoryProvider: CustomCategoryProvider, public messagesProvider: MessagesProvider,
-    public offerCouponProvider: OfferCouponProvider
+    public customCategoryProvider: CustomCategoryProvider, public messagesProvider: MessagesProvider
   ) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
@@ -262,7 +259,6 @@ export class UserProvider {
           this.tableMovementsProvider.init(user.storeId);
           this.authenticated.next(user);
           this.messagesProvider.init(user.storeId);
-          this.offerCouponProvider.init(user.storeId);
         }
         else {
           this.authenticated.next(user);
@@ -290,7 +286,6 @@ export class UserProvider {
     this.tableMovementsProvider.init(storeId.id);
     this.storeProvider.init(storeId.id, true, this.currentUser);
     this.messagesProvider.init(storeId.id);
-    this.offerCouponProvider.init(storeId.id);
   }
 
   isEmailUsed(email) {

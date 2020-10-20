@@ -9,6 +9,7 @@ import { Promotions } from "./promotions";
 import { BlacklistedCustomer } from "./blacklistedCustomer";
 import { DaySchedule } from "./daySchedule";
 import { Market } from "./market";
+import { OfferCupon } from "./offerCupon";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -89,6 +90,7 @@ export class Store {
   takeAwayCode?:string;
   IMMAuthorization?: string;
   class?: string;
+  offerCupons?: Array<OfferCupon>;
 
   constructor() {
   }
