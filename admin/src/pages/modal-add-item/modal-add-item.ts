@@ -7,7 +7,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { StoreProvider } from '../../providers/store/store';
 import { ModalPage } from '../abstracts/modal';
 import Swal from 'sweetalert2';
-import { ERROR_CART_ADD_ITEM_STORE } from '../../providers/errors';
+import { ERROR_CART_ADD_ITEM_STORE, ERROR_CANT_ADD_ORDER } from '../../providers/errors';
 import { OrderProvider } from '../../providers/order/order';
 import { CartItem } from '../../models/cart-item';
 import { ItemVariableDetail } from '../../models/itemVariableDetail';
@@ -16,6 +16,8 @@ import { TableOpening } from '../../models/tableOpening';
 import { SettingProvider } from '../../providers/setting/setting';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { Subscription } from 'rxjs';
+import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 
 /**
  * Generated class for the ModalAddItemPage page.
@@ -38,10 +40,12 @@ export class ModalAddItemPage extends ModalPage {
   priceTotal: number;
   tableOpening: TableOpening;
   tableOpeningFamilyRef: string;
+  subscription: Subscription;
 
   constructor(public viewCtrl: ViewController, public events: Events, private navCtrl: NavController, private navParams: NavParams,
     private commonCodeProvider: CommonCodeProvider, private storeProvider: StoreProvider, private orderProvider: OrderProvider,
-    private settingsProvider: SettingProvider, public generalProvider: GeneralProvider, public loadingProvider:LoadingProvider) {
+    private settingsProvider: SettingProvider, public generalProvider: GeneralProvider, public loadingProvider: LoadingProvider,
+    private tableMovementsProvider: TableMovementsProvider) {
     super(viewCtrl, events)
   }
 
@@ -53,6 +57,17 @@ export class ModalAddItemPage extends ModalPage {
     this.priceTotal = this.item.price;
     this.tableOpening = this.navParams.get('tableOpening');
     this.tableOpeningFamilyRef = this.navParams.get('tableOpeningFamilyRef');
+    this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamilyRef).subscribe(res => {
+      this.tableOpening = this.tableMovementsProvider.getTableOpeningFromFamily(res, this.tableOpening.userId);
+      if (this.tableOpening.closed || this.tableOpening.paymentId || this.tableOpening.confirmationCash || this.tableOpening.isPayingFlow) {
+        this.showErrorMessage(ERROR_CANT_ADD_ORDER);
+        this.viewCtrl.dismiss({ cantAddItem: true });
+      }
+    });
+  }
+
+  ionViewDidLeave() {
+    if (this.subscription) this.subscription.unsubscribe();
   }
 
   loadActiveOptionsAndQty() {
@@ -178,7 +193,6 @@ export class ModalAddItemPage extends ModalPage {
     }
   }
   updatePriceTotal() {
-
     this.priceTotal = this.item.price;
     if (this.item.promotions && this.item.promotions.activated) {
       this.priceTotal = this.item.priceWithDiscount;
@@ -189,7 +203,6 @@ export class ModalAddItemPage extends ModalPage {
         this.priceTotal = this.item.priceWithDiscount;
       }
     }
-
     this.priceTotal = Number(this.priceTotal);
     this.itemOptions.forEach(options => {
       if (options.selectMultiple) {
@@ -204,7 +217,6 @@ export class ModalAddItemPage extends ModalPage {
             }
           }
         });
-
       } else if (options.selectedUnique) {
         this.priceTotal += Number(options.selectedUnique.price);
       }
@@ -250,23 +262,28 @@ export class ModalAddItemPage extends ModalPage {
     let btn = document.getElementById("btnGiveOptionsAccept");
     btn.addEventListener("click", async (e: Event) => {
       this.loadingProvider.present('Agregando orden manual');
-      try {
-        this.updateOptions();
-        this.updatePriceTotal();
-        this.createCatItem();
-        const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
-        const increDate = await this.generalProvider.getServerIncrementalAndDate();
-        this.orderProvider.add(this.cartItem, this.tableOpening.tableNumberToShow + "",
-          this.tableOpeningFamilyRef, this.tableOpening.id, orderType.Mesa, null, null, null, null,
-          this.tableOpening.userName, null, increDate.Number, increDate.Date, this.store.id,
-          this.store.name, this.store.logoImage, orderNum, this.tableOpening.userId).then(res=>{
-            this.loadingProvider.dismiss();
-          })
-      } catch (error) {
-        let errorText = "";
-        error == 'ErrorCart' ? errorText = ERROR_CART_ADD_ITEM_STORE : errorText = error;
-        this.showErrorMessage(errorText);
-        this.loadingProvider.dismiss();
+      if (!this.tableOpening.closed && !this.tableOpening.paymentId && !this.tableOpening.confirmationCash && !this.tableOpening.isPayingFlow) {
+        try {
+          this.updateOptions();
+          this.updatePriceTotal();
+          this.createCatItem();
+          const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
+          const increDate = await this.generalProvider.getServerIncrementalAndDate();
+          this.orderProvider.add(this.cartItem, this.tableOpening.tableNumberToShow + "",
+            this.tableOpeningFamilyRef, this.tableOpening.id, orderType.Mesa, null, null, null, null,
+            this.tableOpening.userName, null, increDate.Number, increDate.Date, this.store.id,
+            this.store.name, this.store.logoImage, orderNum, this.tableOpening.userId).then(res => {
+              this.loadingProvider.dismiss();
+              this.viewCtrl.dismiss({ addedItem: true });
+            });
+        } catch (error) {
+          let errorText = "";
+          error == 'ErrorCart' ? errorText = ERROR_CART_ADD_ITEM_STORE : errorText = error;
+          this.showErrorMessage(errorText);
+          this.loadingProvider.dismiss();
+        }
+      } else {
+        this.showErrorMessage(ERROR_CANT_ADD_ORDER);
       }
       Swal.close();
     });

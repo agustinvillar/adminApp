@@ -40,4 +40,6 @@ export const CANT_EDIT_TABLE_WHEN_BUSY = 'No puede editar una mesa mientras la m
 
 export const ERROR_CART_ADD_ITEM_STORE = 'Tiene productos de otro restaurante.';
 
+export const ERROR_CANT_ADD_ORDER = 'No puede agregarle órdenes a la mesa porque esta en proceso de pago o cerrada';
+
 

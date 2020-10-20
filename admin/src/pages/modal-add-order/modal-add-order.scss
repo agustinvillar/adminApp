@@ -1,12 +1,11 @@
 page-modal-add-order {
   .catName {
       font-style: bold;
-      color: color($colors, primary);
       padding: 3%;
   }
 
   .itemName{
-    color: color($colors, primary);
-    padding: 2px;
+    padding: 5%;
+    margin-left:100px!important;
   }
 }
