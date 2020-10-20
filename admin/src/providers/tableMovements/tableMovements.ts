@@ -122,7 +122,6 @@ export class TableMovementsProvider {
     let totalToPayWithPropina = 0;
     let totalPaidByClient = 0;
     let totalToPayWithSurcharge = 0;
-
     let someonePayingForAll = family.tableOpenings.find(to => {
       return to.payingForAll;
     });
