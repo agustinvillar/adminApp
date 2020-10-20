@@ -24,7 +24,8 @@
           <ion-item>
             <div>
               <span class="pull-left" *ngIf="order.items.length > 0">
-                <span style="font-size: 15px;">{{ order.madeAt | datePipe: 'HH:mm' }}</span> - <span ion-text color="primary">{{ order.items[0].name }} </span>
+                <span style="font-size: 15px;">{{ order.madeAt | datePipe: 'HH:mm' }}</span> - <span ion-text
+                  color="primary">{{ order.items[0].name }} </span>
                 x {{ order.items[0].quantity }} unidades &nbsp;
               </span>
               <ion-badge *ngIf="order.status == 'pendiente'" color="pendiente"> {{ order.status.toUpperCase() }}
@@ -47,10 +48,13 @@
               <span class="text-sm">Comentarios: {{ order.items[0].guestComment }}</span>
             </div>
           </ion-item>
-          <ion-item *ngIf="order.guestComment">
+          <ion-item *ngIf="order.guestComment" >
             <h5>Comentarios: {{ order.guestComment }}</h5>
           </ion-item>
         </div>
+        <ion-item *ngIf="!tableOpening.orders || tableOpening.orders.length == 0" class="noOrders" >
+          <h5> No hay órdenes aún</h5>
+        </ion-item>
         <div *ngIf="!tableOpening.paidByOther && tableOpening.cutleryPriceTotal && tableOpening.cutleryPriceTotal>0">
           <ion-item>
             <h5 class="pull-left">Costo de cubierto x{{tableOpening.culteryPriceAmount}}
@@ -81,11 +85,13 @@
             <span class="pull-right"><strong>${{ tableOpening.propina}}</strong></span>
           </ion-item>
         </div>
-        <div *ngIf="!tableOpening.paidByOther && tableOpeningFamily.tableOpenings.length>0">
+        <div *ngIf="tableOpeningFamily && tableOpeningFamily.closed && !tableOpening.paidByOther && tableOpeningFamily.tableOpenings.length>0">
           <ion-item>
             <h5 class="pull-left"><strong>SUBTOTAL CONSUMIDO</strong></h5>
-            <span *ngIf="tableOpening.totalToPayWithSurcharge" class="pull-right"><strong>${{ tableOpening.totalToPayWithSurcharge }}</strong></span>
-            <span *ngIf="!tableOpening.totalToPayWithSurcharge" class="pull-right"><strong>${{ tableOpening.totalToPay }}</strong></span>
+            <span *ngIf="tableOpening.totalToPayWithSurcharge"
+              class="pull-right"><strong>${{ tableOpening.totalToPayWithSurcharge }}</strong></span>
+            <span *ngIf="!tableOpening.totalToPayWithSurcharge"
+              class="pull-right"><strong>${{ tableOpening.totalToPay }}</strong></span>
           </ion-item>
           <ion-item>
             <h5 class="pull-left"><strong>SUBTOTAL FACTURADO</strong></h5>
@@ -97,24 +103,26 @@
         </div>
       </div>
     </div>
-    <ion-item *ngIf="fromPending">
-      <h5 class="pull-left"><strong>TOTAL</strong></h5>
-      <span class="pull-right"><strong>${{totalToPay}}</strong></span>
-    </ion-item>
-    <ion-item *ngIf="!fromPending">
-      <h5 class="pull-left" style="color:red"><strong>TOTAL CONSUMIDO</strong></h5>
-      <span *ngIf="tableOpeningFamily.totalToPayWithSurcharge"
-      class="pull-right" style="color:red"><strong>${{ tableOpeningFamily.totalToPayWithSurcharge }}</strong></span>
-      <span *ngIf="!tableOpeningFamily.totalToPayWithSurcharge"
-        class="pull-right" style="color:red"><strong>${{ tableOpeningFamily.totalToPay }}</strong></span>
-    </ion-item>
-    <ion-item *ngIf="!fromPending">
-      <h5 class="pull-left"><strong>TOTAL FACTURADO</strong></h5>
-      <span *ngIf="tableOpeningFamily.totalPaidByClient"
-        class="pull-right"><strong>${{ tableOpeningFamily.totalPaidByClient }}</strong></span>
-      <span *ngIf="!tableOpeningFamily.totalPaidByClient"
-        class="pull-right"><strong>${{ tableOpeningFamily.totalToPayWithPropina }}</strong></span>
-    </ion-item>
+    <div *ngIf="tableOpeningFamily && tableOpeningFamily.closed">
+      <ion-item *ngIf="fromPending">
+        <h5 class="pull-left"><strong>TOTAL</strong></h5>
+        <span class="pull-right"><strong>${{totalToPay}}</strong></span>
+      </ion-item>
+      <ion-item *ngIf="!fromPending">
+        <h5 class="pull-left" style="color:red"><strong>TOTAL CONSUMIDO</strong></h5>
+        <span *ngIf="tableOpeningFamily.totalToPayWithSurcharge" class="pull-right"
+          style="color:red"><strong>${{ tableOpeningFamily.totalToPayWithSurcharge }}</strong></span>
+        <span *ngIf="!tableOpeningFamily.totalToPayWithSurcharge" class="pull-right"
+          style="color:red"><strong>${{ tableOpeningFamily.totalToPay }}</strong></span>
+      </ion-item>
+      <ion-item *ngIf="!fromPending">
+        <h5 class="pull-left"><strong>TOTAL FACTURADO</strong></h5>
+        <span *ngIf="tableOpeningFamily.totalPaidByClient"
+          class="pull-right"><strong>${{ tableOpeningFamily.totalPaidByClient }}</strong></span>
+        <span *ngIf="!tableOpeningFamily.totalPaidByClient"
+          class="pull-right"><strong>${{ tableOpeningFamily.totalToPayWithPropina }}</strong></span>
+      </ion-item>
+    </div>
   </ion-list>
   <button *ngIf="fromPending" ion-button block outline color="primary" (click)="confirmDebt()">Confirmar deuda</button>
   <button *ngIf="fromPending" ion-button block outline color="primary" (click)="confirmOk()">Confirmar
