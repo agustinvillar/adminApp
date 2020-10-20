@@ -33,4 +33,9 @@ export class Order {
   closed?:boolean;
   timerToCancel?:number;
   guestComment?: string;
+  store: {
+    id: string,
+    name: string,
+    logoImage?:string
+  };
 }
