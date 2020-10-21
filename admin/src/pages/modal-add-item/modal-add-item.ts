@@ -64,6 +64,7 @@ export class ModalAddItemPage extends ModalPage {
         this.viewCtrl.dismiss({ cantAddItem: true });
       }
     });
+    this.updatePriceTotal();
   }
 
   ionViewDidLeave() {
