@@ -267,6 +267,7 @@ export class ModalAddItemPage extends ModalPage {
           this.updateOptions();
           this.updatePriceTotal();
           this.createCatItem();
+          this.cartItem.total = this.cartItem.subTotal * this.cartItem.quantity;
           const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
           const increDate = await this.generalProvider.getServerIncrementalAndDate();
           this.orderProvider.add(this.cartItem, this.tableOpening.tableNumberToShow + "",
