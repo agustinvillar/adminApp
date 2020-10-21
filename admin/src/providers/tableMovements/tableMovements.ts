@@ -76,7 +76,6 @@ export class TableMovementsProvider {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
       }
     }
-    debugger;
     if (this.storeProvider.getCurrent().cutlery && tableOpening.culteryPriceAmount && tableOpening.culteryPriceAmount > 0) {
       let cutleryPrice = this.storeProvider.getCurrent().culteryPrice;
       tableOpening.cutleryPriceTotal = Number((Number(cutleryPrice) * tableOpening.culteryPriceAmount).toFixed(2));
@@ -123,6 +122,7 @@ export class TableMovementsProvider {
     let totalToPayWithPropina = 0;
     let totalPaidByClient = 0;
     let totalToPayWithSurcharge = 0;
+    let propina = 0;
     let someonePayingForAll = family.tableOpenings.find(to => {
       return to.payingForAll;
     });
@@ -131,6 +131,7 @@ export class TableMovementsProvider {
       totalToPay = someonePayingForAll.totalToPay;
       totalPaidByClient = someonePayingForAll.totalPaidByClient;
       totalToPayWithSurcharge = someonePayingForAll.totalToPayWithSurcharge;
+      propina = someonePayingForAll.propina;
     }
     for (let tableOpening of family.tableOpenings) {
       if (family.artisticCutlery) tableOpening.artisticCutlery = Number(family.artisticCutlery);
@@ -139,12 +140,13 @@ export class TableMovementsProvider {
         tableOpening.propina ? totalToPayWithPropina += tableOpening.totalToPayWithPropina : totalToPayWithPropina += tableOpening.totalToPay;
         totalPaidByClient += tableOpening.totalPaidByClient ? tableOpening.totalPaidByClient : tableOpening.totalToPayWithPropina;
         totalToPayWithSurcharge += tableOpening.totalToPayWithSurcharge;
+        propina += tableOpening.propina;
       }
     }
     family.totalToPayWithPropina = totalToPayWithPropina;
     family.totalToPay = totalToPay;
     family.totalPaidByClient = Number((totalPaidByClient).toFixed(2));
-    family.propina = Number((family.totalToPayWithPropina - family.totalToPay).toFixed(2));
+    family.propina = Number((propina).toFixed(2));
     family.totalToPayWithSurcharge = Number((totalToPayWithSurcharge).toFixed(2));
   }
 
