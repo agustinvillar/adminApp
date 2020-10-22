@@ -68,21 +68,23 @@
 
 
       <ion-list class="list-full-border" style="margin-top: -1em; margin-bottom: 0em;">
-        <ion-item text-wrap (click)="toggleGroup(i)" [ngClass]="{active: isGroupShown(i)}">
-          <ion-row>
-            <ion-col col-11 style="font-size: 16px; margin-left: -0.3em;">Administración<ion-icon style="float: right;"
-                [name]="isGroupShown(i) ?'arrow-dropup' : 'arrow-dropdown'"></ion-icon>
-            </ion-col>
-            <ion-col col-1 *ngIf="sublevel"></ion-col>
-          </ion-row>
-          <ion-row *ngIf="isGroupShown(i)">
-            <ion-list style="width: 100%;">
-              <button menuClose ion-item *ngFor="let p of submenus" (click)="openPage(p)">
-                {{p.title}}
-              </button>
-            </ion-list>
-          </ion-row>
-        </ion-item>
+        <div *ngIf="submenus && submenus.length>0 ">
+          <ion-item text-wrap (click)="toggleGroup(i)" [ngClass]="{active: isGroupShown(i)}">
+            <ion-row>
+              <ion-col col-11 style="font-size: 16px; margin-left: -0.3em;">Administración<ion-icon
+                  style="float: right;" [name]="isGroupShown(i) ?'arrow-dropup' : 'arrow-dropdown'"></ion-icon>
+              </ion-col>
+              <ion-col col-1 *ngIf="sublevel"></ion-col>
+            </ion-row>
+            <ion-row *ngIf="isGroupShown(i)">
+              <ion-list style="width: 100%;">
+                <button menuClose ion-item *ngFor="let p of submenus" (click)="openPage(p)">
+                  {{p.title}}
+                </button>
+              </ion-list>
+            </ion-row>
+          </ion-item>
+        </div>
       </ion-list>
       <button ion-item menuClose (click)="logout()">
         <!--<ion-icon item-left name="ios-exit-outline"></ion-icon>-->
