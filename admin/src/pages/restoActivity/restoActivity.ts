@@ -629,8 +629,6 @@ export class RestoActivityPage {
           }
           if(data.createAddOrderModal){
             let modal = this.modalCtrl.create(ModalAddOrderPage, {tableOpening: data.tableOpening, tableOpeningFamilyRef: data.tableOpeningFamilyRef});
-            modal.onDidDismiss(() => {
-            });
             modal.present();
           }
         }

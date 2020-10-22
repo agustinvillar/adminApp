@@ -38,11 +38,6 @@ export class GeneralProvider {
     }
   }
 
-  getImage(qrUrl): Observable<Blob>{
-    const url = "https://api.qrserver.com/v1/create-qr-code/?data=" + qrUrl + "&size=300x300";
-    return this.http.get(url, {responseType: 'blob'})
-  }
-  
   getServerIncrementalAndDate(): Promise<any> {
     return this.getJsonWebToken().then(token => {
       const options = {
@@ -55,7 +50,11 @@ export class GeneralProvider {
       return this.http.post(url, body, options).toPromise();
     });
   }
-
+  getImage(qrUrl): Observable<Blob>{
+    const url = "https://api.qrserver.com/v1/create-qr-code/?data=" + qrUrl + "&size=300x300";
+    return this.http.get(url, {responseType: 'blob'})
+  }
+  
   getServerMoment(dateFormat = "DD-MM-YYYY HH:mm") {
     return this.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');

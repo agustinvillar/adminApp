@@ -62,7 +62,7 @@ export class ModalAddOrderPage extends ModalPage {
 
     this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamilyRef).subscribe(res => {
       this.tableOpening = this.tableMovementsProvider.getTableOpeningFromFamily(res, this.tableOpening.userId);
-      if (this.tableOpening.closed || this.tableOpening.paymentId || this.tableOpening.confirmationCash || this.tableOpening.isPayingFlow) {
+      if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
         this.showErrorMessage(ERROR_CANT_ADD_ORDER);
         this.dismiss();
       }

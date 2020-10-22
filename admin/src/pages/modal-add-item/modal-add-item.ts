@@ -59,7 +59,7 @@ export class ModalAddItemPage extends ModalPage {
     this.tableOpeningFamilyRef = this.navParams.get('tableOpeningFamilyRef');
     this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamilyRef).subscribe(res => {
       this.tableOpening = this.tableMovementsProvider.getTableOpeningFromFamily(res, this.tableOpening.userId);
-      if (this.tableOpening.closed || this.tableOpening.paymentId || this.tableOpening.confirmationCash || this.tableOpening.isPayingFlow) {
+      if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
         this.showErrorMessage(ERROR_CANT_ADD_ORDER);
         this.viewCtrl.dismiss({ cantAddItem: true });
       }
@@ -121,15 +121,15 @@ export class ModalAddItemPage extends ModalPage {
   addQuantity() {
     if (this.quantity <= 100) {
       this.quantity++;
+      this.updatePriceTotal();
     }
-    this.updatePriceTotal();
   }
 
   substractQuantity() {
     if (this.quantity > 1) {
       this.quantity--;
+      this.updatePriceTotal();
     }
-    this.updatePriceTotal();
   }
 
   updateOptions() {
@@ -169,7 +169,7 @@ export class ModalAddItemPage extends ModalPage {
   checkOptionsRestrictions(option: ItemVariable) {
     let num;
     let itemStr;
-    option.selectMultiple ? option.fixedQty ? num = option.fixedQty : option.selectMinQty ? num = option.selectMinQty : num = 1 : num = 1;
+    num = option.selectMultiple ? option.fixedQty ? option.fixedQty : option.selectMinQty ? option.selectMinQty : 1 : 1;
     itemStr = num > 1 ? 'items' : 'ítem';
     let aux;
     if ((option.active == undefined || option.active) && !option.selectedUnique) {
@@ -227,8 +227,7 @@ export class ModalAddItemPage extends ModalPage {
 
 
   getPromotionsForItemCategory(categoryId) {
-    let cat = this.store.categoryStore.find(c => c.id == categoryId);
-    return cat;
+    return this.store.categoryStore.find(c => c.id == categoryId);
   }
 
   countSelected(options) {
@@ -244,30 +243,30 @@ export class ModalAddItemPage extends ModalPage {
   }
 
   async addItem() {
-
-    Swal({
-      type: 'warning',
-      title: '¡Atención!',
-      html: '<div class="swalButtonContainer">'
-        + '<h6>Desea agregar este item a la mesa?</h6>'
-        + '<button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">'
-        + 'Confirmar' + '</button>'
-        + '<button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">'
-        + 'Cancelar' + '</button>'
-        + '</div>'
-      ,
-      showCancelButton: false,
-      allowOutsideClick: false,
-      showConfirmButton: false,
-    });
-    let btn = document.getElementById("btnGiveOptionsAccept");
-    btn.addEventListener("click", async (e: Event) => {
-      this.loadingProvider.present('Agregando orden manual');
-      if (!this.tableOpening.closed && !this.tableOpening.paymentId && !this.tableOpening.confirmationCash && !this.tableOpening.isPayingFlow) {
-        try {
-          this.updateOptions();
-          this.updatePriceTotal();
-          this.createCatItem();
+    try {
+      this.updateOptions();
+      this.updatePriceTotal();
+      this.createCatItem();
+      Swal({
+        type: 'warning',
+        title: '¡Atención!',
+        html: '<div class="swalButtonContainer">'
+          + '<h6>Desea agregar este item a la mesa?</h6>'
+          + '<button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">'
+          + 'Confirmar' + '</button>'
+          + '<button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">'
+          + 'Cancelar' + '</button>'
+          + '</div>'
+        ,
+        showCancelButton: false,
+        allowOutsideClick: false,
+        showConfirmButton: false,
+      });
+      let btn = document.getElementById("btnGiveOptionsAccept");
+      btn.addEventListener("click", async (e: Event) => {
+        this.loadingProvider.present('Agregando orden manual');
+        if (!this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
+          Swal.close();
           this.cartItem.total = this.cartItem.subTotal * this.cartItem.quantity;
           const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
           const increDate = await this.generalProvider.getServerIncrementalAndDate();
@@ -278,21 +277,20 @@ export class ModalAddItemPage extends ModalPage {
               this.loadingProvider.dismiss();
               this.viewCtrl.dismiss({ addedItem: true });
             });
-        } catch (error) {
-          let errorText = "";
-          error == 'ErrorCart' ? errorText = ERROR_CART_ADD_ITEM_STORE : errorText = error;
-          this.showErrorMessage(errorText);
-          this.loadingProvider.dismiss();
+        } else {
+          this.showErrorMessage(ERROR_CANT_ADD_ORDER);
         }
-      } else {
-        this.showErrorMessage(ERROR_CANT_ADD_ORDER);
-      }
-      Swal.close();
-    });
-    let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", (e: Event) => {
-      Swal.close();
-    });
+      });
+      let btn2 = document.getElementById("btnGiveOptionsCancel");
+      btn2.addEventListener("click", (e: Event) => {
+        Swal.close();
+      });
+    } catch (error) {
+      let errorText = "";
+      error == 'ErrorCart' ? errorText = ERROR_CART_ADD_ITEM_STORE : errorText = error;
+      this.showErrorMessage(errorText);
+      this.loadingProvider.dismiss();
+    }
 
   }
 
