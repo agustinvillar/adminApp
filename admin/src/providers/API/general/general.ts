@@ -38,6 +38,18 @@ export class GeneralProvider {
     }
   }
 
+  getServerIncrementalAndDate(): Promise<any> {
+    return this.getJsonWebToken().then(token => {
+      const options = {
+        headers: new HttpHeaders()
+          .append("Content-Type", "application/json")
+          .append("Authorization", token)
+      };
+      const url = API_URL + "api/Utils/CreateId";
+      const body = {};
+      return this.http.post(url, body, options).toPromise();
+    });
+  }
   getImage(qrUrl): Observable<Blob>{
     const url = "https://api.qrserver.com/v1/create-qr-code/?data=" + qrUrl + "&size=300x300";
     return this.http.get(url, {responseType: 'blob'})

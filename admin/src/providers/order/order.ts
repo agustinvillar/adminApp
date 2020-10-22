@@ -17,6 +17,8 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Events } from 'ionic-angular';
 import { TWELVE_NUMBER } from '../constants';
 import swal from 'sweetalert2';
+import { Item } from '../../models/item';
+import { CartItem } from '../../models/cart-item';
 const FOUR_HOURS = 4;
 
 /*
@@ -377,6 +379,49 @@ export class OrderProvider {
       estimatedTimeTA: time,
       updatedAt: incremental
     });
+  }
+
+  add(item: CartItem, address: string, tableOpeningFamilyId: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
+    isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
+    incremental, time, storeId, storeName, logoImage, orderNum, userId) {
+    bookingId = bookingId ? bookingId : 0;
+    let orderDate;
+    let now = moment(time, 'YYYY-MM-DD HH:mm');
+    let nowString = now.format("YYYY-MM-DD");
+    let nowStringHours = now.format("YYYY-MM-DD HH:mm");
+    if (orderType == Enums.orderType.Mesa) {
+      takeAwayHour = "Resto";
+      orderDate = nowStringHours;
+    } else {
+      nowString = moment(bookingDate).format("YYYY-MM-DD");
+      let orderMoment = moment(nowString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
+      orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
+    }
+    let items = [];
+    items.push(item);
+    return this.afs.collection<Order>('orders').add({
+      userId: userId,
+      address: address,
+      tableOpeningFamilyId: tableOpeningFamilyId,
+      tableOpeningId: tableOpeningId,
+      items: items,
+      takeAwayHour: takeAwayHour,
+      orderType: orderType,
+      bookingId: bookingId,
+      guestComment: guestComment,
+      madeAt: nowStringHours,
+      userName: userName,
+      updatedAt: incremental,
+      orderDate: orderDate,
+      orderNumber: orderNum,
+      status: Enums.orderStatus.Preparando,
+      total: item.total,
+      store: {
+        id: storeId,
+        name: storeName,
+        logoImage: logoImage ? logoImage : "",
+      }
+    })
   }
 
 }

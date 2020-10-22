@@ -38,4 +38,8 @@ export const PAY_WITH_CASH_PAYMENT_ALREADY_EXISTS = 'El pago ya fue concretado p
 export const CATEGORY_CANNOT_BE_THE_SAME = 'La categoría de origen no puede ser igual que la de destino.';
 export const CANT_EDIT_TABLE_WHEN_BUSY = 'No puede editar una mesa mientras la misma esté ocupada';
 
+export const ERROR_CART_ADD_ITEM_STORE = 'Tiene productos de otro restaurante.';
+
+export const ERROR_CANT_ADD_ORDER = 'No puede agregarle órdenes a la mesa porque está en proceso de pago o cerrada';
+
 

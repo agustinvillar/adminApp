@@ -14,6 +14,9 @@ export class ItemVariable {
     flavor?:any;
     fixedQty?:number;
     allowsRepetition?:boolean;
+    maxNumQty?:number;
+    selectedSoFar?:number; 
+    selectedUnique?:ItemVariableDetail;
   
     constructor() {
     }
