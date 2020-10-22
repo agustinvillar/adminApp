@@ -28,6 +28,7 @@ import * as Enums from '../../app/enums';
 import { LogProvider } from '../../providers/log/log';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { CAN_SWITCH_TABLE } from '../../providers/constants';
+import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 
 @Component({
   selector: 'page-restoActivity',
@@ -625,6 +626,12 @@ export class RestoActivityPage {
         if (data != null) {
           if (data.goToOrders == true) {
             this.nav.setRoot(OrderPage, { 'order': data.order });
+          }
+          if(data.createAddOrderModal){
+            let modal = this.modalCtrl.create(ModalAddOrderPage, {tableOpening: data.tableOpening, tableOpeningFamilyRef: data.tableOpeningFamilyRef});
+            modal.onDidDismiss(() => {
+            });
+            modal.present();
           }
         }
       });

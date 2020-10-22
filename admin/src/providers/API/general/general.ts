@@ -43,6 +43,18 @@ export class GeneralProvider {
     return this.http.get(url, {responseType: 'blob'})
   }
   
+  getServerIncrementalAndDate(): Promise<any> {
+    return this.getJsonWebToken().then(token => {
+      const options = {
+        headers: new HttpHeaders()
+          .append("Content-Type", "application/json")
+          .append("Authorization", token)
+      };
+      const url = API_URL + "api/Utils/CreateId";
+      const body = {};
+      return this.http.post(url, body, options).toPromise();
+    });
+  }
 
   getServerMoment(dateFormat = "DD-MM-YYYY HH:mm") {
     return this.getServerTime().then(time => {

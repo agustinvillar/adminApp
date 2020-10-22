@@ -207,6 +207,24 @@ export class TableMovementsProvider {
     return this.afs.collection('tableOpeningFamily').doc(id).valueChanges();
   }
 
+  getTableOpeningFromFamily(fam, userId) {
+    let found = null;
+    if (fam) {
+      found = fam.tableOpenings.find(to => {
+        return to.userId == userId && !to.closed;
+      });
+      if (!found) {
+        found = fam.tableOpenings.filter(to => {
+          return to.userId == userId;
+        });
+        found = found.sort(function(a, b) {
+          return a.openedAt > b.openedAt
+        })[0];
+      }
+    }
+    return found;
+  }
+
 
 
   getTableMovementsByDates(dateFrom: Number, dateTo: Number): Promise<TableOpeningFamily[]> {

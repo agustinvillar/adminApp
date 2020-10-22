@@ -98,12 +98,12 @@ export class ModalRestoActivityPage extends ModalPage {
 
     this.timeInTable = differenceInHours + ":" + differenceInMinutes;
   }
-  
+
   sortOrders() {
-    if(this.tableOpeningFamily && this.tableOpeningFamily.tableOpenings && this.tableOpeningFamily.tableOpenings.length > 0){
+    if (this.tableOpeningFamily && this.tableOpeningFamily.tableOpenings && this.tableOpeningFamily.tableOpenings.length > 0) {
       this.tableOpeningFamily.tableOpenings.forEach(tableOpening => {
         tableOpening.orders = tableOpening.orders.sort(function(a, b) {
-          if(a.madeAt && b.madeAt) {
+          if (a.madeAt && b.madeAt) {
             if (a.madeAt < b.madeAt) { return -1 };
             if (a.madeAt > b.madeAt) { return 1 };
             return 0;
@@ -300,9 +300,8 @@ export class ModalRestoActivityPage extends ModalPage {
     }
   }
 
-
-
-
-
+  goToOrders(tableOpn) {
+    this.viewCtrl.dismiss({ createAddOrderModal: true, tableOpening: tableOpn, tableOpeningFamilyRef: this.tableOpeningFamily.id });
+  }
 
 }
