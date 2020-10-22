@@ -106,9 +106,10 @@ export class TablesDetailPage {
   }
 
  getImageFromService(qrUrl){
-    this.generalProvider.getImage(qrUrl).subscribe((data)=>{
+  let qrSubscription = this.generalProvider.getImage(qrUrl).subscribe((data)=>{
       this.createImageFromBlob(data).then(()=>{
         this.loading.dismiss();
+        qrSubscription.unsubscribe();
       });
     });
   }

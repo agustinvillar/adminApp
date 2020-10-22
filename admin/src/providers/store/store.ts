@@ -63,6 +63,7 @@ export class StoreProvider {
   store: Store;
   user: User;
   qrCodeImg: any;
+  qrSubscription;
   public cashConfirmations: Array<CashConfirmation>;
   public cashConfirmationsSubject: BehaviorSubject<Array<CashConfirmation>> = new BehaviorSubject<Array<CashConfirmation>>([]);
   public closedTables: Array<ClosedTables>;
@@ -328,6 +329,7 @@ export class StoreProvider {
     let reader = new FileReader();
     reader.addEventListener('load', ()=>{
       this.qrCodeImg = reader.result;
+      this.qrSubscription.unsubscribe();
     }, false);
     if(image){
       reader.readAsDataURL(image);
@@ -335,7 +337,7 @@ export class StoreProvider {
   }
 
   getImageFromService(qrUrl){
-    this.generalProvider.getImage(qrUrl).subscribe((data)=>{
+   this.qrSubscription = this.generalProvider.getImage(qrUrl).subscribe((data)=>{
       this.createImageFromBlob(data);
     });
   }
