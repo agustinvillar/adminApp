@@ -145,12 +145,14 @@ export class TableMovementsProvider {
       if (!to.orders || to.orders.length <= 0) tablesPaidCount++;
     });
     for (let to of family.tableOpenings) {
-      if ((!to.closed && !to.isPayingFlow && !to.confirmationCash && !to.paymentId && to.orders && to.orders.length >= 0)) {
+      if (to.orders && to.orders.length > 0 && !to.closed && !to.isPayingFlow && !to.confirmationCash && !to.paymentId) {
         if (family.tableOpenings.length - tablesPaidCount > 0) {
           to.culteryPriceAmount = (family.cutlery && family.cutlery > 0) ? Number(((family.cutlery - tablesPaid) / ((family.tableOpenings.length) - tablesPaidCount)).toFixed(2)) : 0;
         } else {
           to.culteryPriceAmount = 0;
         }
+      } else {
+        to.culteryPriceAmount = 0;
       }
     }
   }
@@ -455,7 +457,7 @@ export class TableMovementsProvider {
   evaluateIfClose(family, userId, paidForAll) {
     let closed = true;
     for (let to of family.tableOpenings) {
-      closed = closed && (to.userId == userId || to.closed || (paidForAll && to.paidByOther));
+      closed = closed && (to.userId == userId || to.closed || (paidForAll && to.paidByOther) || !to.orders || to.orders.length == 0);
     }
     return closed;
   }
