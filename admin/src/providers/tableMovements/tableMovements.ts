@@ -197,6 +197,9 @@ export class TableMovementsProvider {
     return found;
   }
 
+  orderCantBeAdded(tableOpening){
+    return tableOpening.closed || tableOpening.paymentId || tableOpening.confirmationCash || tableOpening.isPayingFlow;
+  }
 
 
   getTableMovementsByDates(dateFrom: Number, dateTo: Number): Promise<TableOpeningFamily[]> {

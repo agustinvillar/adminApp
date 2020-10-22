@@ -59,7 +59,7 @@ export class ModalAddItemPage extends ModalPage {
     this.tableOpeningFamilyRef = this.navParams.get('tableOpeningFamilyRef');
     this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamilyRef).subscribe(res => {
       this.tableOpening = this.tableMovementsProvider.getTableOpeningFromFamily(res, this.tableOpening.userId);
-      if (this.tableOpening.closed || this.tableOpening.paymentId || this.tableOpening.confirmationCash || this.tableOpening.isPayingFlow) {
+      if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
         this.showErrorMessage(ERROR_CANT_ADD_ORDER);
         this.viewCtrl.dismiss({ cantAddItem: true });
       }
@@ -121,15 +121,15 @@ export class ModalAddItemPage extends ModalPage {
   addQuantity() {
     if (this.quantity <= 100) {
       this.quantity++;
+      this.updatePriceTotal();
     }
-    this.updatePriceTotal();
   }
 
   substractQuantity() {
     if (this.quantity > 1) {
       this.quantity--;
+      this.updatePriceTotal();
     }
-    this.updatePriceTotal();
   }
 
   updateOptions() {
@@ -169,7 +169,7 @@ export class ModalAddItemPage extends ModalPage {
   checkOptionsRestrictions(option: ItemVariable) {
     let num;
     let itemStr;
-    option.selectMultiple ? option.fixedQty ? num = option.fixedQty : option.selectMinQty ? num = option.selectMinQty : num = 1 : num = 1;
+    num = option.selectMultiple ? option.fixedQty ?  option.fixedQty : option.selectMinQty ? option.selectMinQty : 1 : 1;
     itemStr = num > 1 ? 'items' : 'ítem';
     let aux;
     if ((option.active == undefined || option.active) && !option.selectedUnique) {
@@ -179,7 +179,7 @@ export class ModalAddItemPage extends ModalPage {
           throw (`Debes seleccionar al menos ${num} ${itemStr} de '` + option.title + `'`);
         }
         aux = option.selectMinQty;
-        if (option.selectMinQty && aux != '' && qty < option.selectMinQty) {
+        if (option.selectMinQty && option.selectMinQty != '' && qty < option.selectMinQty) {
           throw "Debes seleccionar al menos " + option.selectMinQty + " ítem/s de '" + option.title + "'";
         }
         aux = option.fixedQty;
@@ -227,8 +227,7 @@ export class ModalAddItemPage extends ModalPage {
 
 
   getPromotionsForItemCategory(categoryId) {
-    let cat = this.store.categoryStore.find(c => c.id == categoryId);
-    return cat;
+    return this.store.categoryStore.find(c => c.id == categoryId);
   }
 
   countSelected(options) {
@@ -263,7 +262,7 @@ export class ModalAddItemPage extends ModalPage {
     let btn = document.getElementById("btnGiveOptionsAccept");
     btn.addEventListener("click", async (e: Event) => {
       this.loadingProvider.present('Agregando orden manual');
-      if (!this.tableOpening.closed && !this.tableOpening.paymentId && !this.tableOpening.confirmationCash && !this.tableOpening.isPayingFlow) {
+      if (!this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
         try {
           this.updateOptions();
           this.updatePriceTotal();
