@@ -19,7 +19,7 @@
         <ion-item>
           <ion-checkbox *ngIf="fromPending" [(ngModel)]="tableOpening.morose"></ion-checkbox>
           <h2 style="color: primary;">{{tableOpening.userName}}:</h2>
-          <img *ngIf="!tableOpening.closed && !fromPending" (click)="goToOrders(tableOpening)" src="assets/icon/add_icon.svg" item-right >
+          <img *ngIf="!tableOpeningFamily.closed && !tableOpening.closed && !fromPending" (click)="goToOrders(tableOpening)" src="assets/icon/add_icon.svg" item-right >
         </ion-item>
         <div *ngFor="let order of tableOpening.orders">
           <ion-item>

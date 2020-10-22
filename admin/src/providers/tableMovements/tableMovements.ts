@@ -468,7 +468,6 @@ export class TableMovementsProvider {
               addPaidByOther = true;
             }
           });
-          console.log("I am setting paid for all for", toToModify);
           if (addPaidByOther) toToModify.paidByOther = true;
           return t.update(documentReference.ref, {
             tableOpenings: family.tableOpenings,
