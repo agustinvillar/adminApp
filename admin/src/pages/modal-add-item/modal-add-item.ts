@@ -179,7 +179,7 @@ export class ModalAddItemPage extends ModalPage {
           throw (`Debes seleccionar al menos ${num} ${itemStr} de '` + option.title + `'`);
         }
         aux = option.selectMinQty;
-        if (option.selectMinQty && option.selectMinQty != '' && qty < option.selectMinQty) {
+        if (option.selectMinQty && aux != '' && qty < option.selectMinQty) {
           throw "Debes seleccionar al menos " + option.selectMinQty + " ítem/s de '" + option.title + "'";
         }
         aux = option.fixedQty;
