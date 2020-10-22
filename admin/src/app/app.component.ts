@@ -335,18 +335,19 @@ export class MyApp {
 
   userLoginSubscribeNotificationsAndBadges() {
     this.events.subscribe('GotStore', store => {
-      this.restaurant = store;
-      this.suscribeToPrinting();
+      this.restaurant = store;      
       this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway || (store.isMarket && store.market))
-      if (this.firstLoad)
+      if (this.firstLoad) {
         this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav });
+        this.suscribeToPrinting();
+        this.printProvider.init();
+      }
       this.firstLoad = false;
       this.events.subscribe("updateMyBadges", res => {
         this.updateBadge(res);
       });
       //set unread notifications on login
-      this.updateBadge(this.notificationBadgesProvider.getNotificationBadges());
-      this.printProvider.init();
+      this.updateBadge(this.notificationBadgesProvider.getNotificationBadges());      
     })
   }
 
@@ -424,7 +425,7 @@ export class MyApp {
   showClosedTableNot(closedTable) {
     Swal({
       title: 'Mesa Paga',
-      text: 'Numero de mesa: ' + closedTable.tableNumber + '\n Usuario: ' + closedTable.userName,
+      text: 'Número de mesa: ' + this.commonCodeProvider.getTableNumberToShow(closedTable) + '\n Usuario: ' + closedTable.userName,
       type: 'success'
     })
     this.storeProvider.updateClosedTable(closedTable.tableId);

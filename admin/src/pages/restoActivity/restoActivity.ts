@@ -28,6 +28,7 @@ import * as Enums from '../../app/enums';
 import { LogProvider } from '../../providers/log/log';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { CAN_SWITCH_TABLE } from '../../providers/constants';
+import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 
 @Component({
   selector: 'page-restoActivity',
@@ -160,9 +161,9 @@ export class RestoActivityPage {
     }, 1000);
   }
 
-  sortTables(){
-    this.storeTables.sort((n1, n2) =>{ 
-    return (n1.numberToShow?n1.numberToShow:n1.numberId) - (n2.numberToShow?n2.numberToShow:n2.numberId)
+  sortTables() {
+    this.storeTables.sort((n1, n2) => {
+      return (n1.numberToShow ? n1.numberToShow : n1.numberId) - (n2.numberToShow ? n2.numberToShow : n2.numberId)
     });
   }
   ionViewDidLeave() {
@@ -287,9 +288,8 @@ export class RestoActivityPage {
 
   setCutlery() {
     if (!this.store.cutlery || !this.store.culteryPrice) return;
-
     Swal({
-      title: 'Mesa '+ (this.selectedMovement.tableNumberToShow?this.selectedMovement.tableNumberToShow:this.selectedMovement.tableNumberId),
+      title: 'Mesa ' + this.commonCodeProvider.getTableNumberToShow(this.selectedMovement),
       text: 'Cantidad de cubiertos',
       input: 'number',
       inputValue: String(this.selectedMovement.cutlery),
@@ -299,7 +299,7 @@ export class RestoActivityPage {
       inputValidator: (value) => {
         if (!value || Number(value) < 0) { return 'Ingresa un número válido' }
       }
-    }).then(res => {      
+    }).then(res => {
       if (res.value && res.value >= 0) {
         this.tableMovementsProvider.updateTableCutlery(this.selectedMovement, res.value);
       }
@@ -390,15 +390,15 @@ export class RestoActivityPage {
 
   closeTable() {
     let isPayingForAll = false;
-    for(let tops of this.selectedMovement.tableOpenings){
-      if(tops.payingForAll){
+    for (let tops of this.selectedMovement.tableOpenings) {
+      if (tops.payingForAll) {
         isPayingForAll = true;
-      Swal({
+        Swal({
           type: 'warning',
           title: '¿Desea cerrar la mesa?',
           html: 'El cliente que se encuentra en esta mesa esta en proceso de pago, ¿esta seguro de que desea cerrar esta mesa?.' +
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Aceptar' + '</button>' +
-          '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancelar' + '</button><br></div>',
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Aceptar' + '</button>' +
+            '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancelar' + '</button><br></div>',
           showCancelButton: false,
           showConfirmButton: false
         });
@@ -409,15 +409,15 @@ export class RestoActivityPage {
         });
         let btn2 = document.getElementById("btnGiveOptionsCancel");
         btn2.addEventListener("click", (e: Event) => {
-         Swal.close();
+          Swal.close();
         });
       }
     }
-    if(!isPayingForAll)
+    if (!isPayingForAll)
       this.pendingOrCloseSwal();
   }
 
-  pendingOrCloseSwal(){
+  pendingOrCloseSwal() {
     Swal({
       type: 'warning',
       title: '¿Desea cerrar la mesa?',
@@ -533,7 +533,7 @@ export class RestoActivityPage {
     this.searchingData = this.selectedTable.hasMovement ? true : false;
     if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
       let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
-      mov.sort(function (a, b) {
+      mov.sort(function(a, b) {
         if (a.openedAt < b.openedAt) { return 1; }
         if (a.openedAt > b.openedAt) { return -1; }
         return 0;
@@ -610,6 +610,10 @@ export class RestoActivityPage {
         if (data != null) {
           if (data.goToOrders == true) {
             this.nav.setRoot(OrderPage, { 'order': data.order });
+          }
+          if(data.createAddOrderModal){
+            let modal = this.modalCtrl.create(ModalAddOrderPage, {tableOpening: data.tableOpening, tableOpeningFamilyRef: data.tableOpeningFamilyRef});
+            modal.present();
           }
         }
       });

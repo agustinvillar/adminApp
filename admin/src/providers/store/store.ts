@@ -34,12 +34,6 @@ import { ClosedTables } from '../../models/closedTables';
 import { Market } from '../../models/market';
 import { SettingProvider } from '../setting/setting';
 
-/*
-  Generated class for the StoreProvider provider.
-
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class StoreProvider {
   private storeId: string;
@@ -62,6 +56,8 @@ export class StoreProvider {
   }
   store: Store;
   user: User;
+  qrCodeImg: any;
+  qrSubscription;
   public cashConfirmations: Array<CashConfirmation>;
   public cashConfirmationsSubject: BehaviorSubject<Array<CashConfirmation>> = new BehaviorSubject<Array<CashConfirmation>>([]);
   public closedTables: Array<ClosedTables>;
@@ -298,17 +294,21 @@ export class StoreProvider {
     return tables;
   }
 
-  addTable(table: Table) {
+ addTable(table: Table) {
     const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
-        .then(doc => {
+        .then(async doc => {
           let store = doc.data();
           store.id = doc.id;
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
           table.numberId = store.tables&&store.tables.length>0?((store.tables[store.tables.length-1]).numberId)+1:0;
           table.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(store.id + "_" + table.numberId);
+          await this.getImageFromService(table.qrCode);
+          if(this.qrCodeImg){
+            table.qrCode = this.qrCodeImg;
+          }
           store.tables.push(table);
           store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
           t.update(documentReference.ref, {
@@ -316,6 +316,23 @@ export class StoreProvider {
             tables: store.tables,
           });
         });
+    });
+  }
+
+  createImageFromBlob(image: Blob){
+    let reader = new FileReader();
+    reader.addEventListener('load', ()=>{
+      this.qrCodeImg = reader.result;
+      this.qrSubscription.unsubscribe();
+    }, false);
+    if(image){
+      reader.readAsDataURL(image);
+    }
+  }
+
+  getImageFromService(qrUrl){
+   this.qrSubscription = this.generalProvider.getImage(qrUrl).subscribe((data)=>{
+      this.createImageFromBlob(data);
     });
   }
 
@@ -392,7 +409,7 @@ export class StoreProvider {
 
   categoryExists(category: CategoryStore) {
     return this.currentStore.categoryStore.find(
-      e => e.categoryId === category.id || e.categoryId === category.categoryId || e.id === category.categoryId || e.id === category.id
+      e => e.categoryId == category.id || e.categoryId == category.categoryId || e.id == category.categoryId || e.id == category.id
     );
   }
 
@@ -407,13 +424,15 @@ export class StoreProvider {
   }
 
   addItem(category: CategoryStore, item: Item) {
-    if (!this.categoryExists(category)) {
+    if(!this.categoryExists(category)){
       this.addCategoryStore(category);
+      this.currentStore.categoryStore.push(category);
+      item.storeId = this.storeId;
+      return this.itemProvider.add(item);
     }
     item.storeId = this.storeId;
     return this.itemProvider.add(item);
   }
-
 
   removeTable(table: Table) {
     const documentReference = this.afs.doc<Store>('stores/' + this.storeId);

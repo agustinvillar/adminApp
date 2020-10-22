@@ -5,6 +5,7 @@ import { Events } from 'ionic-angular';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { JsonWebToken } from '../../../models/jwt';
 import { Storage } from '@ionic/storage';
+import { Observable } from 'rxjs';
 
 
 @Injectable()
@@ -13,7 +14,7 @@ export class GeneralProvider {
   private serverTime: string;
   store: any;
 
-  constructor(private http: HttpClient, public events: Events, private storage: Storage ) {
+  constructor(private http: HttpClient, public events: Events, private storage: Storage) {
     this.events.subscribe("StoreUpdated", (store) =>{
       this.store = store;
     })
@@ -36,6 +37,24 @@ export class GeneralProvider {
       return this.http.get(url, options).toPromise();
     }
   }
+
+  getServerIncrementalAndDate(): Promise<any> {
+    return this.getJsonWebToken().then(token => {
+      const options = {
+        headers: new HttpHeaders()
+          .append("Content-Type", "application/json")
+          .append("Authorization", token)
+      };
+      const url = API_URL + "api/Utils/CreateId";
+      const body = {};
+      return this.http.post(url, body, options).toPromise();
+    });
+  }
+  getImage(qrUrl): Observable<Blob>{
+    const url = "https://api.qrserver.com/v1/create-qr-code/?data=" + qrUrl + "&size=300x300";
+    return this.http.get(url, {responseType: 'blob'})
+  }
+  
 
   getServerMoment(dateFormat = "DD-MM-YYYY HH:mm") {
     return this.getServerTime().then(time => {

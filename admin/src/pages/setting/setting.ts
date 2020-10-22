@@ -1,7 +1,7 @@
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, LoadingController } from 'ionic-angular';
+import { NavController, ModalController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { BookingProvider } from '../../providers/booking/booking';
@@ -19,6 +19,7 @@ import { ErrorLog } from '../../models/errorlog';
 import { MultiFileUploadComponent } from '../../components/multi-file-upload/multi-file-upload';
 import { FileUploader } from "ng2-file-upload";
 import { SettingProvider } from '../../providers/setting/setting';
+import { LoadingProvider } from '../../providers/loading/loading';
 import { HttpClient } from '@angular/common/http';
 import { Neighbourhoods } from '../../models/neighbourhoods';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
@@ -30,6 +31,7 @@ import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
 import { CANT_CREATE_MARKET } from '../../providers/errors';
 import moment from 'moment';
 declare var google: any;
+declare var JSPM: any;
 
 
 @Component({
@@ -69,12 +71,13 @@ export class SettingPage {
   sundayArrayPosition: number = 6;
   markets: Array<Market>;
   customYearValues: Array<number>;
+  printers: Array<string>;
 
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public userProvider: UserProvider,     
     public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider,
-    public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController,
+    public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
     public logProvider: LogProvider, public events: Events, public modalCtrl: ModalController
   ) {
 
@@ -190,6 +193,7 @@ export class SettingPage {
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       allowBookings: new FormControl(this.restaurant.disableBookings == false ? true : false),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
+      printer: new FormControl(this.restaurant.printer),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
@@ -198,6 +202,7 @@ export class SettingPage {
     if (this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
     this.toggleCutlery();
     this.initializeYears();
+    this.getPrinters();
   }
   ionViewWillEnter() {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
@@ -379,6 +384,7 @@ export class SettingPage {
         this.restaurant.publicInPlace = controls.publicInPlace.value;
         this.restaurant.allowNotifications = controls.allowNotifications.value;
         this.restaurant.allowPrinting = controls.allowPrinting.value;
+        this.restaurant.printer = controls.printer.value;
         this.restaurant.services = controls.services.value;
         this.restaurant.printHostNumber = controls.printHostNumber.value;
         this.restaurant.softId = controls.softId.value;  
@@ -499,14 +505,13 @@ export class SettingPage {
         this.events.publish('notiAllowChange');
       }
       if (this.settingsForm.valid) {
-        let loading = this.loadingCtrl.create({
-          content: 'Actualizando restaurante, por favor no cierre esta ventana ...'
-        });
-        loading.present();
+        this.loadingProvider.present(
+          'Actualizando restaurante, por favor no cierre esta ventana ...'
+        );
         this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name)
         this.storeProvider.update(this.restaurant).then(() => {
           this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-          loading.dismiss();
+          this.loadingProvider.dismiss();
           Swal({
             title: '¡Cambios Guardados!',
             type: 'success',
@@ -522,10 +527,9 @@ export class SettingPage {
   }
 
   updateIntervalsAndCheckBookings() {
-    let loading = this.loadingCtrl.create({
-      content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
-    });
-    loading.present();
+    this.loadingProvider.present(
+      'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
+    );
     let day;
     let tomorrowPos;
     this.intervalsArray = [];
@@ -557,7 +561,7 @@ export class SettingPage {
       this.storeProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(() => {
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
         this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'el restuarante cambió sus horarios' }).then(() => {
-          loading.dismiss();
+          this.loadingProvider.dismiss();
           this.storeProvider.setStoreEditing(this.restaurant.id, false);
           Swal({
             title: '¡Cambios Guardados!',
@@ -806,16 +810,15 @@ export class SettingPage {
           if (impactTimeTable) {
             this.updateIntervalsAndCheckBookings()
           } else {
-            let loading = this.loadingCtrl.create({
-              content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
-            });
-            loading.present();
+            this.loadingProvider.present(
+              'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
+            );
             this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
             this.storeProvider.update(this.restaurant).then(() => {
               this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
               this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(() => {
                 this.storeProvider.setStoreEditing(this.restaurant.id, false);
-                loading.dismiss();
+                this.loadingProvider.dismiss();
                 Swal({
                   title: '¡Cambios Guardados!',
                   type: 'success',
@@ -866,7 +869,8 @@ export class SettingPage {
            this.restaurant.isDiabetic == controls.isDiabetic.value && this.restaurant.isHyperTense == controls.isHyperTense.value &&
            this.restaurant.disableBookings != controls.allowBookings.value && this.restaurant.printHostNumber == controls.printHostNumber.value &&
            this.restaurant.maxUsQty == controls.maxUsQty.value && this.restaurant.name == controls.name.value &&
-           this.restaurant.cutlery == controls.cutlery.value && this.restaurant.culteryPrice == controls.cutleryPrice.value;
+           this.restaurant.cutlery == controls.cutlery.value && this.restaurant.culteryPrice == controls.cutleryPrice.value &&
+           this.restaurant.printer == controls.printer.value;
   }
 
 
@@ -901,5 +905,14 @@ export class SettingPage {
         resolve(false);
       });
     });
+  }
+
+  async getPrinters() {
+    if (!this.settingsForm.controls.allowPrinting.value) return;
+
+    this.loadingProvider.present('Cargando impresoras...');
+    await JSPM.JSPrintManager.start();
+    this.printers = await JSPM.JSPrintManager.getPrinters();
+    this.loadingProvider.dismiss();
   }
 }
