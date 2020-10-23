@@ -18,6 +18,7 @@ import { PaymentOrderType } from '../../app/enums';
 import { User } from '../../models/user';
 import { PaymentDto } from '../API/model/PaymentDto';
 import { Order } from '../../models/order';
+import { assertNotNull } from '@angular/compiler/src/output/output_ast';
 
 @Injectable()
 export class PaymentProvider {
@@ -187,7 +188,9 @@ export class PaymentProvider {
             paymentType: pay.PaymentMethod,
             paymentId: paymentId,
             surcharge: pay.Surcharge,
-            discounts: pay.Discounts.map(d => {
+            discounts: tableOpening.discounts ? tableOpening.discounts.map(d => {
+              return { amount: d.Amount, name: d.Name }
+            }) : pay.Discounts.map(d => {
               return { amount: d.Amount, name: d.Name }
             })
           };
