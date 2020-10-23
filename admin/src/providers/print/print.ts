@@ -160,6 +160,7 @@ export class PrintProvider {
     retryWithDelay() {
         setTimeout(() => { 
             this.isPrinting = false;
+            console.log(':::retryWithDelay:::')
             this.unsubscribeToPrint();
             this.checkPrinting(); 
         }, this.RETRY_DELAY);
