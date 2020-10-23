@@ -88,17 +88,23 @@ export class PaymentProvider {
     });
   }
 
-  payWithCash(email: string, amount: number, storeId: string, tipo: PaymentOrderType, entityId: string, isPos: boolean, propina?: number) {
+  payWithCash(to: TableOpening, amount: number, tipo: PaymentOrderType, tableFamily: TableOpeningFamily) {
+    let offerCupons = [];
+    if (to.offerCupon || (to.payingForAll && tableFamily.offerCupon)) { 
+      offerCupons.push(tableFamily.offerCupon.id); 
+    }
+
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/Cash';
       const body = {
-        Email: email,
+        Email: to.userEmail,
         Amount: amount,
-        StoreId: storeId,
+        StoreId: to.storeId,
         Tipo: tipo,
-        Tip: propina ? propina : 0,
-        EntityId: entityId,
-        Method: isPos ? MethodEnum.POS : MethodEnum.CASH
+        Tip: to.propina ? to.propina : 0,
+        EntityId: to.id,
+        Method: to.payWithPOS ? MethodEnum.POS : MethodEnum.CASH,
+        OfferCupons: JSON.stringify(offerCupons)
       };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       return this.http.post(url, body, options).toPromise();

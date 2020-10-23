@@ -460,26 +460,27 @@ export class RestoActivityPage {
 
   payWithCash(to: TableOpening) {
     const total = to.totalToPayWithPropina;
-    this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.payWithPOS, to.propina)
-      .then(paymentId => {
-        this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
-        this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
-          let customer: any = cus;
-          to.storeLogoImage = this.store.logoImage;
-          this.paymentProvider.add(customer, to, "", null, Number(paymentId));
-        });
-      }).catch(e => {
-        const error = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "CloseTableCheckoutPage",
-          function: "payWithCash L101",
-          module: "adminApp",
-        }
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
+    this.paymentProvider.payWithCash(
+      to, total, PaymentOrderType.TABLE_OPENING, this.selectedMovement
+    ).then(paymentId => {
+      this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
+      this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
+        let customer: any = cus;
+        to.storeLogoImage = this.store.logoImage;
+        this.paymentProvider.add(customer, to, "", null, Number(paymentId));
       });
+    }).catch(e => {
+      const error = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "CloseTableCheckoutPage",
+        function: "payWithCash L101",
+        module: "adminApp",
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+    });
   }
 
   sendToPending() {
