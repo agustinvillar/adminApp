@@ -270,12 +270,18 @@ export class ModalAddItemPage extends ModalPage {
           this.cartItem.total = this.cartItem.subTotal * this.cartItem.quantity;
           const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
           const increDate = await this.generalProvider.getServerIncrementalAndDate();
-          this.orderProvider.add(this.cartItem, this.tableOpening.tableNumberToShow + "",
+          this.orderProvider.add(this.cartItem, this.tableOpening.tableNumberToShow ? this.tableOpening.tableNumberToShow.toString() : this.tableOpening.tableNumber.toString(),
             this.tableOpeningFamilyRef, this.tableOpening.id, orderType.Mesa, null, null, null, null,
             this.tableOpening.userName, null, increDate.Number, increDate.Date, this.store.id,
             this.store.name, this.store.logoImage, orderNum, this.tableOpening.userId).then(res => {
-              this.loadingProvider.dismiss();
-              this.viewCtrl.dismiss({ addedItem: true });
+              let items = [];
+              items.push(this.cartItem);
+              this.orderProvider.addOrderFamily(items, this.tableOpening.tableNumberToShow ? this.tableOpening.tableNumberToShow.toString() : this.tableOpening.tableNumber.toString(),
+                this.tableOpeningFamilyRef, orderType.Mesa, this.tableOpening.userId, this.tableOpening.userName, this.store.id,
+                this.store.name, increDate).then(res => {
+                  this.loadingProvider.dismiss();
+                  this.viewCtrl.dismiss({ addedItem: true });
+                });
             });
         } else {
           this.showErrorMessage(ERROR_CANT_ADD_ORDER);
