@@ -30,6 +30,7 @@ export class PrintProvider {
     ) { }
 
     init() {  
+        console.log(':::INIT PRINTING:::')  
         this.store = this.storeProvider.getCurrent();
         this.printCollection = this.afs.collection<Print>(
             'print', 
@@ -44,7 +45,9 @@ export class PrintProvider {
     }
 
     checkPrinting() {
+        console.log(':::CHECK PRINTING:::')
         if (this.store.allowPrinting) {   
+            console.log(':::SUBSCRIBE PRINT:::', !this.isPrinting, (!this.printSubscription || this.printSubscription.closed))
             if (!this.isPrinting && (!this.printSubscription || this.printSubscription.closed)) { 
                 this.subscribeToPrint(); 
             }            
@@ -53,7 +56,8 @@ export class PrintProvider {
         }
     }
 
-    unsubscribeToPrint() {        
+    unsubscribeToPrint() {
+        console.log(':::UNSUBSCRIBE PRINT:::')
         if (this.printSubscription) { this.printSubscription.unsubscribe(); }
     }
 
@@ -66,6 +70,7 @@ export class PrintProvider {
             });
         }).subscribe(docs => {
             this.printItems = docs;
+            console.log(':::DOCS TO PRINT::::',this.printItems.length)
             if (this.printItems.length > 0) {
                 this.unsubscribeToPrint();
                 this.print();            
@@ -78,6 +83,7 @@ export class PrintProvider {
             JSPM.JSPrintManager.license_url = this.LICENSE_URL;
             JSPM.JSPrintManager.auto_reconnect = true;
             await JSPM.JSPrintManager.start();
+            console.log(':::JS STARTED 1:::')
             if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
                 throw('JSPrintManager (JSPM) is not installed or not running! Download JSPM Client App from https://neodynamic.com/downloads/jspm');
             else if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Blocked)
@@ -90,8 +96,10 @@ export class PrintProvider {
     }
 
     async print() {
+        console.log(':::PRINT START:::', this.printItems)
         try {
             await this.jspmWSStart();
+            console.log(':::JS STARTED 2:::')
             this.isPrinting = true;
             this.hideErrorMsg();
             let ticketsToPrint = [];
@@ -99,15 +107,18 @@ export class PrintProvider {
                 let ticket = this.printItems[index];
                 let now =  this.generalProvider.getCalculatedTime().format('YYYY/MM/DD HH:mm');            
                 if (ticket.printBefore < now) {
+                    console.log(':::EXPIRED:::')
                     this.markAsExpired(ticket);
                 } else if (!ticket.printed) {    
                     ticketsToPrint.push(ticket);
                 }
             }          
             //convert html to images
+            console.log(':::imageToPrint:::', ticketsToPrint)
             this.events.publish('imageToPrint', ticketsToPrint);  
 
             this.events.subscribe("printTicket", tickets => {
+                console.log(':::printTicket:::', tickets)
                 this.events.unsubscribe("printTicket");
                 this.printImages(tickets);                
                 this.isPrinting = false;
@@ -121,6 +132,7 @@ export class PrintProvider {
     }
 
     async printImages(tickets) {
+        console.log(':::printImages:::')
         var cpj = new JSPM.ClientPrintJob();        
         cpj.clientPrinter = this.getPrinter();
 
@@ -129,6 +141,7 @@ export class PrintProvider {
             cpj.files.push(myImageFile);        
         });
         //Send print job to printer!
+        console.log(':::sendToClient:::')
         cpj.sendToClient();   
         
         //update tickets
