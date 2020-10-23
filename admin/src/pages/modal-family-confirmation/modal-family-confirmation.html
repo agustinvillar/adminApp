@@ -69,10 +69,10 @@
           <span class="pull-right">${{ tableOpening.artisticCutleryTotal}} </span>
         </ion-item>
       </div>
-      <div *ngIf="tableOpening.offerCupon">
+      <div *ngIf="tableOpening.offerCupon || (tableOpening.payingForAll && tableFamily.offerCupon)">
         <ion-item>
-          <h5 class="pull-left">Cupón descuento: {{ tableOpening.offerCupon.code }}</h5>
-          <span class="pull-right">- ${{ tableOpening.discountAmmount }}</span>
+          <h5 class="pull-left">Cupón descuento: {{ tableFamily.offerCupon.code }}</h5>
+          <span class="pull-right">- ${{ tableFamily.offerCupon.discountNumber }}</span>
         </ion-item>
       </div>
       <div *ngIf="tableOpening.propina">
