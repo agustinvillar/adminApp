@@ -248,6 +248,17 @@
                 oninput="this.value = Math.abs(this.value)" placeholder="Costo por cubiertos"></ion-input>
               <ion-toggle formControlName="cutlery" (ionChange)="toogleCutlery()"></ion-toggle>
             </ion-item>
+            <ion-item *ngIf="settingsForm.controls.isResto.value">
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Cubierto Artístico
+                <ion-icon
+                  (click)="informationBtn('Costo por cubierto artístico', 'Ingresar el valor en el caso que haya un costo extra por espectáculos.')"
+                  name="information-circle"></ion-icon>
+              </ion-label>
+              <ion-input formControlName="artisticCutlery" type="number"
+                [disabled]="!settingsForm.controls.isResto.value || !settingsForm.controls.artisticCutleryFlag.value"
+                oninput="this.value = Math.abs(this.value)" placeholder="cubierto artístico"></ion-input>
+              <ion-toggle formControlName="artisticCutleryFlag" (ionChange)="toggleArtisticCutlery()"></ion-toggle>
+            </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Costo por persona
                 <ion-icon

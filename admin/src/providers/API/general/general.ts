@@ -55,7 +55,6 @@ export class GeneralProvider {
     return this.http.get(url, {responseType: 'blob'})
   }
   
-
   getServerMoment(dateFormat = "DD-MM-YYYY HH:mm") {
     return this.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
