@@ -1,4 +1,4 @@
-import { MethodEnum } from './../API/model/PaymentDto';
+import { MethodEnum, Discount } from './../API/model/PaymentDto';
 import { Payment } from './../../models/payment';
 import { GeneralProvider } from './../API/general/general';
 import { BillingInfo } from './../../models/billingInfo';
@@ -261,6 +261,17 @@ export class PaymentProvider {
         options.params = options.params.append('to', undefined);
 
       return this.http.get<any>(url, options).toPromise();
+    });
+  }
+
+  getDiscountsCard(total: number, bin: string, storeId: string) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + '/api/Payments/Discounts';
+      const options = {
+        headers: new HttpHeaders().append('Authorization', token),
+        params: new HttpParams().append('total', total.toString()).append('bin', bin).append('storeId', storeId)
+      };
+      return this.http.get<Discount[]>(url, options).toPromise();
     });
   }
 
