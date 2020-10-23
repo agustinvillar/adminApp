@@ -805,6 +805,7 @@ export class ItemDetailPage {
       && this.item.recommended == this.prevItem.recommended
       && this.item.promotions.discount == this.prevItem.promotions.discount
       && this.item.promotions.name == this.prevItem.promotions.name
+      && this.item.promotions.activated == this.prevItem.promotions.activated
     return baseItem ? this.isOptionsSame() : false;
   }
 
