@@ -23,6 +23,8 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { PAY_WITH_CASH_CONTACT_SUPPORT, PAY_WITH_CASH_PAYMENT_ALREADY_EXISTS } from '../../providers/errors';
 import { Subscription } from 'rxjs';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
+import { Store } from '../../models/store';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 @Component({
   selector: 'page-modal-family-confirmation',
@@ -43,6 +45,10 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   ordersToPayAll: Array<Order>;
   subscription: Subscription;
   listenToSubscription: boolean = true;
+  discountPicked: any = -1;
+  store: Store;
+  originalPayByClient:number;
+
 
   constructor(
     public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
@@ -50,12 +56,14 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     public orderProvider: OrderProvider, public generalProvider: GeneralProvider, public loadingCtrl: LoadingController,
     public events: Events, public customerNotificationProvider: CustomerNotificationProvider, public settingsProvider: SettingProvider,
     public bookingProvider: BookingProvider, public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, 
-    public srIntegrationProvider: SRIntegrationProvider, public tableMovementsProvider: TableMovementsProvider
+    public srIntegrationProvider: SRIntegrationProvider, public tableMovementsProvider: TableMovementsProvider,
+    public loadingProvider: LoadingProvider
   ) {
     super(viewCtrl, events)
     this.surcharge = this.settingsProvider.getSurcharge();
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.confirmationCash = navParams.get('toConfirm');
+    this.store = this.storeProvider.getCurrent();
     this.subscription = this.tableMovementProvider.getFamilyByIdSubscription(this.confirmationCash.tableOpeningFamilyId).subscribe(res => {
       let aux: any = res;
       if (this.listenToSubscription) {
@@ -80,6 +88,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
               }
             });
           }
+          this.originalPayByClient = this.tableOpening.totalPaidByClient;
           this.canSendToPending = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, false);
           // Sets the Time in Table with how many hours passed since it opened
           var rightNow = this.generalProvider.getCalculatedTime();
@@ -105,6 +114,24 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     this.viewCtrl.dismiss({ confirmationId: confId ? confId : null });
   }
 
+  calculatePosDiscount() {
+    if (Number(this.discountPicked) >= 0) {
+      this.loadingProvider.present('Carando descuento');
+      let cardDiscount = this.store.cardDiscounts[this.discountPicked];
+      this.paymentProvider.getDiscountsCard(this.originalPayByClient, cardDiscount.number, this.store.id).then(res => {
+        let discounts = res;
+        this.tableOpening.discounts = discounts;
+        this.tableMovementProvider.calculateTotalToPay(this.tableOpening);
+        this.loadingProvider.dismiss();
+      })
+    } else {
+      this.tableOpening.discounts = null;
+      this.tableMovementProvider.calculateTotalToPay(this.tableOpening);
+    }
+  }
+
+
+
   confirmPayment() {
     this.listenToSubscription = false;
     this.showConfirmationSwal('con la confirmación del pago', () => {
@@ -113,7 +140,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       });
       this.tableOpening.cashPaymentConfirmed = true;
       this.loading.present();
-      const total = this.tableOpening.totalToPayWithPropina;
+      const total = this.tableOpening.totalPaidByClient ? this.tableOpening.totalPaidByClient : this.tableOpening.totalToPayWithPropina;
       this.paymentProvider.payWithCash(
         this.tableOpening, total, PaymentOrderType.TABLE_OPENING, this.tableFamily
       ).then(paymentId => {

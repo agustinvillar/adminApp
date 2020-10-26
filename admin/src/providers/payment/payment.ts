@@ -1,4 +1,4 @@
-import { MethodEnum } from './../API/model/PaymentDto';
+import { MethodEnum, Discount } from './../API/model/PaymentDto';
 import { Payment } from './../../models/payment';
 import { GeneralProvider } from './../API/general/general';
 import { BillingInfo } from './../../models/billingInfo';
@@ -18,6 +18,7 @@ import { PaymentOrderType } from '../../app/enums';
 import { User } from '../../models/user';
 import { PaymentDto } from '../API/model/PaymentDto';
 import { Order } from '../../models/order';
+import { assertNotNull } from '@angular/compiler/src/output/output_ast';
 
 @Injectable()
 export class PaymentProvider {
@@ -201,7 +202,9 @@ export class PaymentProvider {
           paymentType: pay.PaymentMethod,
           paymentId: data.paymentId,
           surcharge: pay.Surcharge,
-          discounts: pay.Discounts.map(d => {
+          discounts: data.tableOpening.discounts ? data.tableOpening.discounts.map(d => {
+            return { amount: d.Amount, name: d.Name }
+          }) : pay.Discounts.map(d => {
             return { amount: d.Amount, name: d.Name }
           })
         };
@@ -271,6 +274,17 @@ export class PaymentProvider {
         options.params = options.params.append('to', undefined);
 
       return this.http.get<any>(url, options).toPromise();
+    });
+  }
+
+  getDiscountsCard(total: number, bin: string, storeId: string) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + '/api/Payments/Discounts';
+      const options = {
+        headers: new HttpHeaders().append('Authorization', token),
+        params: new HttpParams().append('total', total.toString()).append('bin', bin).append('storeId', storeId)
+      };
+      return this.http.get<Discount[]>(url, options).toPromise();
     });
   }
 

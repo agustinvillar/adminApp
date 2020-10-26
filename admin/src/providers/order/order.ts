@@ -19,6 +19,7 @@ import { TWELVE_NUMBER } from '../constants';
 import swal from 'sweetalert2';
 import { Item } from '../../models/item';
 import { CartItem } from '../../models/cart-item';
+import { OrderFamily } from '../../models/orderFamily';
 const FOUR_HOURS = 4;
 
 /*
@@ -422,6 +423,48 @@ export class OrderProvider {
         logoImage: logoImage ? logoImage : "",
       }
     })
+  }
+
+  async addOrderFamily(
+    items: Array<CartItem>, address: string, tableOpeningFamilyId: string, orderType: string, userId: string, userName: string,
+    storeId: string, storeName: string, increDate: any
+  ) {
+    try {
+      let orderDate;
+      const now = moment(increDate.Date, 'YYYY-MM-DD HH:mm');
+      const nowStringHours = now.format("YYYY-MM-DD HH:mm");
+      const time = now.toDate().valueOf();
+      orderDate = nowStringHours;
+      await this.afs.collection<OrderFamily>('orderFamily').add({
+        userId: userId,
+        address: address,
+        tableOpeningFamilyId: tableOpeningFamilyId,
+        takeAwayHour: null,
+        orderType: orderType,
+        bookingId: null,
+        madeAt: nowStringHours,
+        userName: userName,
+        createdAt: time,
+        orderDate: orderDate,
+        total: 0,
+        items: items,
+        storeId: storeId,
+        storeName: storeName,
+        printed: false,
+        incremental: increDate.Number,
+      });
+    } catch (e) {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        extraData: tableOpeningFamilyId,
+        page: "OrderProvider",
+        function: "addOrderFamily A423",
+        module: "mobileApp"
+      }
+      this.logProvider.addError(error);
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+    }
   }
 
 }

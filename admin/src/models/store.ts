@@ -24,6 +24,7 @@ export class Store {
   blacklist?:Array<BlacklistedCustomer>;
   bookingGuestQty?:number;
   maxUsQty?: number;
+  cardDiscounts?:any;
   categoryStore?: Array<CategoryStore>;
   city?: string;
   closes?: string;
