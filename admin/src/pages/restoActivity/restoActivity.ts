@@ -467,7 +467,12 @@ export class RestoActivityPage {
       this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
         let customer: any = cus;
         to.storeLogoImage = this.store.logoImage;
-        this.paymentProvider.add(customer, to, "", null, Number(paymentId));
+        this.paymentProvider.add({
+          user: customer, 
+          tableOpening: to, 
+          tableOpeningFamily: this.selectedMovement,
+          paymentId: Number(paymentId)
+        });
       });
     }).catch(e => {
       const error = {

@@ -49,8 +49,8 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     public viewCtrl: ViewController, public tableMovementProvider: TableMovementsProvider, public paymentProvider: PaymentProvider,
     public orderProvider: OrderProvider, public generalProvider: GeneralProvider, public loadingCtrl: LoadingController,
     public events: Events, public customerNotificationProvider: CustomerNotificationProvider, public settingsProvider: SettingProvider,
-    public bookingProvider: BookingProvider, public commonCodeProvider: CommonCodeProvider,
-    public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider
+    public bookingProvider: BookingProvider, public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, 
+    public srIntegrationProvider: SRIntegrationProvider, public tableMovementsProvider: TableMovementsProvider
   ) {
     super(viewCtrl, events)
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -60,7 +60,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       let aux: any = res;
       if (this.listenToSubscription) {
         this.tableFamily = aux;
-        if (this.tableFamily) {
+        if (this.tableFamily) {          
           this.orderProvider.getFamilyOrders(this.tableFamily);
           this.tableOpening = this.tableFamily.tableOpenings.find(to => {
             return to.userId == this.confirmationCash.userId && !to.closed;
@@ -72,6 +72,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
             endTime = moment(this.tableOpening.closedAt, "DD-MM-YYYY HH:mm:ss");
           }
           if (this.tableOpening.payingForAll) {
+            this.tableMovementsProvider.calculateTotalToPayFamily(this.tableFamily);
             this.ordersToPayAll = [];
             this.tableFamily.tableOpenings.forEach(to => {
               if (!to.closed && (to.paidByOther || to.payingForAll) && to.orders) {
@@ -203,7 +204,13 @@ export class ModalFamilyConfirmationPage extends ModalPage {
         this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id, this.tableOpening.payingForAll ? this.ordersToPayAll : this.tableOpening.orders).then(() => {
           this.userProvider.getCustomer(this.tableOpening.userId).take(1).subscribe((customer: any) => {
             this.tableOpening.storeLogoImage = store.logoImage;
-            this.paymentProvider.add(customer, this.tableOpening, "", null, Number(paymentId), this.ordersToPayAll);
+            this.paymentProvider.add({
+              user: customer, 
+              tableOpening: this.tableOpening, 
+              tableOpeningFamily: this.tableFamily,
+              paymentId: Number(paymentId), 
+              paidAll: this.ordersToPayAll
+            });
             this.loading.dismiss();
             this.dismiss(this.confirmationCash.id);
           });
