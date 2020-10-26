@@ -117,14 +117,14 @@ export class ModalFamilyConfirmationPage extends ModalPage {
         let closed = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, this.tableOpening.payingForAll);
         if (closed) {
           this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
-            this.executeCloseTableTransaction(closed, paymentId);
+            this.executeCloseTableTransaction(closed, paymentId, this.tableOpening.payWithPOS);
           }, err => {
             this.listenToSubscription = true;
             this.showErrorSwal('Error', 'Hubo un problema al intentar liberar la mesa', "error");
             this.loading.dismiss();
           });
         } else {
-          this.executeCloseTableTransaction(closed, paymentId);
+          this.executeCloseTableTransaction(closed, paymentId, this.tableOpening.payWithPOS);
         }
       }, err => {
         this.listenToSubscription = true;
@@ -192,8 +192,8 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     })
   }
 
-  executeCloseTableTransaction(closed, paymentId) {
-    this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, paymentId, closed).then(tableFamily => {
+  executeCloseTableTransaction(closed, paymentId, isPOs) {
+    this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, paymentId, closed, isPOs).then(tableFamily => {
       try {
         let store = this.storeProvider.getCurrent();
         this.srIntegrationProvider.checkSoftRestPayment(store, this.tableOpening, tableFamily);
