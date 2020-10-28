@@ -26,17 +26,19 @@
                 <th>Código</th>
                 <th>Valor</th>
                 <th>Usados</th>
-                <th>Total descontado</th>
+                <th>Total</th>
+                <th>Total disponibles</th>
                 <th>Habilitado</th>
                 <th>Vigencia</th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let coupon of couponList">
-                <td><b>{{ coupon.code | emptyText  }}</b></td>
+                <td><b>{{ coupon.code }}</b></td>
                 <td>$ {{ coupon.discountNumber }}</td>
-                <td>{{ coupon.used }} / {{ coupon.quantity }}</td>
-                <td>$ {{ coupon.used * coupon.discountNumber }}</td>
+                <td>{{ coupon.usedInStore }}</td>
+                <td>$ {{ coupon.usedInStore * coupon.discountNumber }}</td>
+                <td>{{ coupon.quantity - coupon.used }} / {{ coupon.quantity }}</td>
                 <td>{{ coupon.active | booleanText }}</td>
                 <td>
                   {{ coupon.startDate | datePipe: 'DD/MM/YYYY' }} 
