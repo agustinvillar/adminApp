@@ -119,11 +119,15 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
-    this.getNeighbourhoods(this.restaurant.city.name);
+    if(this.restaurant.city.name){
+      this.getNeighbourhoods(this.restaurant.city.name);
+    }
+    else{
+      this.getNeighbourhoods(this.restaurant.city);
+    }
     this.storeProvider.getCities().then((cities: any)=>{
       this.citiesArray = cities;
       });
-    console.log(this.citiesArray);
     if (this.restaurant.moodInPlace) {
       this.textMood = this.restaurant.moodInPlace.toString();
     }
