@@ -133,7 +133,7 @@ export class PendingTablesPage {
     const total = to.totalToPayWithPropina;
     return this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.payWithPOS, to.propina)
       .then(paymentId => {
-        this.tableMovementsProvider.transactionCloseTableOpeningCash(pend.family, to, paymentId, true);
+        this.tableMovementsProvider.transactionCloseTableOpeningCash(pend.family, to, paymentId, true, to.payWithPOS);
         this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, pend.family.id, to.id);
         this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
           let customer: any = cus;
