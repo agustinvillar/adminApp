@@ -1,7 +1,4 @@
-import { City } from "./city";
-
 export class Neighbourhoods{
-    id: string;
+    id: number;
     name: string;
-    city: City;
 }
