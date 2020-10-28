@@ -270,7 +270,7 @@ export class ModalRestoActivityPage extends ModalPage {
     return this.paymentProvider.payWithCash(
       to, total, PaymentOrderType.TABLE_OPENING, this.tableOpeningFamily
     ).then(paymentId => {
-      this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true);
+      this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true, to.payWithPOS);
       this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
       this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
         let customer: any = cus;

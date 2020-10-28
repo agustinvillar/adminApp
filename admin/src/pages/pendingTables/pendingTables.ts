@@ -134,7 +134,7 @@ export class PendingTablesPage {
     return this.paymentProvider.payWithCash(
       to, total, PaymentOrderType.TABLE_OPENING, pend.family
     ).then(paymentId => {
-      this.tableMovementsProvider.transactionCloseTableOpeningCash(pend.family, to, paymentId, true);
+      this.tableMovementsProvider.transactionCloseTableOpeningCash(pend.family, to, paymentId, true, to.payWithPOS);
       this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, pend.family.id, to.id);
       this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
         let customer: any = cus;

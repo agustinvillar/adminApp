@@ -409,7 +409,7 @@ export class TableMovementsProvider {
     });
   }
 
-  transactionCloseTableOpeningCash(family: TableOpeningFamily, tOpening: TableOpening, paymentId, closed) {
+  transactionCloseTableOpeningCash(family: TableOpeningFamily, tOpening: TableOpening, paymentId, closed, isPOs) {
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + family.id);
@@ -441,7 +441,7 @@ export class TableMovementsProvider {
               to.closedAt = closedAt;
               to.confirmationCash = false;
               to.cashPaymentConfirmed = true;
-              to.payMethod = Enums.PaymentMethod.EFECTIVO;
+              to.payMethod = isPOs ? Enums.PaymentMethod.POS : Enums.PaymentMethod.EFECTIVO;
               to.paymentId = paymentId;
             }
             if (tOpening.payingForAll && !to.closed && to.paidByOther) {
