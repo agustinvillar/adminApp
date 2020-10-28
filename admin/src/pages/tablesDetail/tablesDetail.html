@@ -63,8 +63,7 @@
         </ion-list>
         <br>
         <ion-card *ngIf="table.qrCode && !addMultiple">
-          <ngx-qrcode [qrc-value]="table.qrCode" style="height:100%;">
-          </ngx-qrcode>
+          <img src="{{table.qrCode}}" alt="">
         </ion-card>
       </ion-col>
     </ion-row>

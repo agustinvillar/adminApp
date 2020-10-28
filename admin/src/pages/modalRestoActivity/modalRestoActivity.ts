@@ -98,12 +98,12 @@ export class ModalRestoActivityPage extends ModalPage {
 
     this.timeInTable = differenceInHours + ":" + differenceInMinutes;
   }
-  
+
   sortOrders() {
-    if(this.tableOpeningFamily && this.tableOpeningFamily.tableOpenings && this.tableOpeningFamily.tableOpenings.length > 0){
+    if (this.tableOpeningFamily && this.tableOpeningFamily.tableOpenings && this.tableOpeningFamily.tableOpenings.length > 0) {
       this.tableOpeningFamily.tableOpenings.forEach(tableOpening => {
         tableOpening.orders = tableOpening.orders.sort(function(a, b) {
-          if(a.madeAt && b.madeAt) {
+          if (a.madeAt && b.madeAt) {
             if (a.madeAt < b.madeAt) { return -1 };
             if (a.madeAt > b.madeAt) { return 1 };
             return 0;
@@ -269,7 +269,7 @@ export class ModalRestoActivityPage extends ModalPage {
     const total = to.totalToPayWithPropina;
     return this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.payWithPOS, to.propina)
       .then(paymentId => {
-        this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true);
+        this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true, to.payWithPOS);
         this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
         this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
           let customer: any = cus;
@@ -300,9 +300,8 @@ export class ModalRestoActivityPage extends ModalPage {
     }
   }
 
-
-
-
-
+  goToOrders(tableOpn) {
+    this.viewCtrl.dismiss({ createAddOrderModal: true, tableOpening: tableOpn, tableOpeningFamilyRef: this.tableOpeningFamily.id });
+  }
 
 }

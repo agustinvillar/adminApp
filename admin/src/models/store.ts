@@ -25,6 +25,7 @@ export class Store {
   blacklist?:Array<BlacklistedCustomer>;
   bookingGuestQty?:number;
   maxUsQty?: number;
+  cardDiscounts?:any;
   categoryStore?: Array<CategoryStore>;
   city?: string;
   closes?: string;
@@ -33,8 +34,10 @@ export class Store {
   costPerPerson?: number;
   costPerPersonSign?: string;
   culteryPrice?:number;
+  artisticCutlery?:number;
   customDates?:Array<CustomDate>;
   cutlery?: boolean;
+  artisticCutleryFlag?:boolean;
   daysSchedule?:Array<DaySchedule>;
   description?:string;
   disableBookings?: boolean;

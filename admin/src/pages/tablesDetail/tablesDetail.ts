@@ -12,6 +12,7 @@ import { UserProvider } from '../../providers/user/user';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { CANT_EDIT_TABLE_WHEN_BUSY } from '../../providers/errors';
 import * as firebase from 'firebase/app';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 @Component({
   selector: 'page-tablesDetail',
@@ -42,12 +43,13 @@ export class TablesDetailPage {
   tableNumberFrom: number;
   tableNumberTo: number;
   loading:Loading;
+  qrImg: any;
 
   constructor(
     public nav: NavController, public navParams: NavParams, public storeProvider: StoreProvider,
     public formBuilder: FormBuilder, public tableMovementsProvider: TableMovementsProvider,
     public events: Events, public loadingCtrl: LoadingController, public userProvider: UserProvider,
-    public commonCodeProvider: CommonCodeProvider
+    public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider
   ) {
     // set current editing table
     this.table = navParams.get('table');
@@ -89,6 +91,42 @@ export class TablesDetailPage {
     this.events.unsubscribe('submitTables');
   }
 
+  async createImageFromBlob(image: Blob){
+    let reader = new FileReader();
+    reader.addEventListener('load', async ()=>{
+      this.qrImg = await reader.result;
+      if(this.qrImg && this.table.qrCode.startsWith('h', 0)){
+        this.table.qrCode = this.qrImg;
+        this.storeProvider.updateTable(this.table); 
+      }
+    }, false);
+    if(image){
+     await reader.readAsDataURL(image);
+    }
+  }
+
+ getImageFromService(qrUrl){
+  let qrSubscription = this.generalProvider.getImage(qrUrl).subscribe((data)=>{
+      this.createImageFromBlob(data).then(()=>{
+        this.loading.dismiss();
+        qrSubscription.unsubscribe();
+      });
+    });
+  }
+
+  ionViewWillEnter(){
+    if(this.table.qrCode.startsWith('h', 0))
+      this.showLoading();
+  }
+
+  showLoading(){
+    this.loading = this.loadingCtrl.create({
+      content: 'Cargando mesa...'
+    });
+    this.loading.present();
+    this.getImageFromService(this.table.qrCode)
+  }
+
   validateForm() {
     if (this.tablesDetailForm.valid) {
       this.table.numberToShow = parseInt(this.tablesDetailForm.controls.tableNumber.value);
@@ -115,6 +153,9 @@ export class TablesDetailPage {
     else if (numFrom >= numTo) {
       throw 'Número inicial de mesa debe ser menor al numero final';
     }
+    else if (numTo - numFrom > 100) {
+      throw 'No puede ingresar mas de 100 mesas por vez';
+    }
     else if (!this.checkTablesArray(numFrom, numTo)) {
       throw 'Algun número comprendido en el rango ya existe';
     }
@@ -140,8 +181,8 @@ export class TablesDetailPage {
   }
 
   checkTableExistsNonControl(table) {
-    for(let t of this.tables){
-      if((t.numberToShow ? t.numberToShow : t.numberId) == table) return false
+    for (let t of this.tables) {
+      if ((t.numberToShow ? t.numberToShow : t.numberId) == table) return false
     }
     return true;
   }
@@ -149,8 +190,8 @@ export class TablesDetailPage {
 
   checkNumbersToAddRepetition(table, index) {
     let i = 0;
-    for(let n of this.numbersToAdd) {
-      if (n.num == table && i!=index) return false;
+    for (let n of this.numbersToAdd) {
+      if (n.num == table && i != index) return false;
       i++;
     }
     return true;
@@ -166,7 +207,7 @@ export class TablesDetailPage {
 
   checkTablesArray(start, finish) {
     for (let i = start; i <= finish; i++) {
-      if(!this.checkTableExistsNonControl(i)) return false;
+      if (!this.checkTableExistsNonControl(i)) return false;
     }
     return true;
   }
@@ -177,7 +218,7 @@ export class TablesDetailPage {
         try {
           this.validateConsecutiveForm();
           this.showLoader();
-          this.storeProvider.addMultipleTable(this.tableNumberFrom, this.tableNumberTo).then(res=>{
+          this.storeProvider.addMultipleTable(this.tableNumberFrom, this.tableNumberTo).then(res => {
             this.loading.dismiss();
             this.showSuccessSwal();
             this.nav.pop();
@@ -190,7 +231,7 @@ export class TablesDetailPage {
         try {
           this.validateNonConsecutiveForm();
           this.showLoader();
-          this.storeProvider.addMultipleTable(null, null, this.numbersToAdd).then(res=>{
+          this.storeProvider.addMultipleTable(null, null, this.numbersToAdd).then(res => {
             this.loading.dismiss();
             this.showSuccessSwal();
             this.nav.pop();
@@ -229,13 +270,13 @@ export class TablesDetailPage {
             });
           }
         }
-       
+
         this.nav.pop();
       }
     }
   }
 
-  showLoader(){
+  showLoader() {
     this.loading = this.loadingCtrl.create({
       content: 'Actualizando restaurante, por favor no cierre esta ventana ...',
       duration: 2000,
@@ -272,7 +313,7 @@ export class TablesDetailPage {
     });
   }
 
-  showSuccessSwal(){
+  showSuccessSwal() {
     Swal({
       title: 'Mesas creadas exitosamente!',
       type: 'success',
