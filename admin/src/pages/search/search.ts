@@ -177,22 +177,28 @@ export class SearchPage {
 
   getBookingPreOrdersAndPush(movement){
     let pushedOrd: boolean = false;
-      if(movement.bookingId){
-        this.orderProvider.getOrderByBookingId(movement.bookingId).then((orders: Order[])=>{
-          if(orders){
-            pushedOrd = true;
-            orders.forEach(ord=>{
-              if(!movement.tableOpenings[0].orders.find(order => order.orderNumber == ord.orderNumber)){
-                movement.tableOpenings[0].orders.push(ord);
-              }
-            })
-          }
+    if (movement.bookingId) {
+      this.orderProvider.getOrderByBookingId(movement.bookingId).then((orders: Order[]) => {
+        if (orders) {
+          pushedOrd = true;
+          orders.forEach(ord => {
+            if (!movement.tableOpenings[0].orders.find(order => order.orderNumber == ord.orderNumber)) {
+              movement.tableOpenings[0].orders.push(ord);
+            }
+          })
+        }
         let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement, pushedOrder: pushedOrd });
         modal.onDidDismiss(data => {
         });
         modal.present();
-        })
-      }
+      });
+    }
+    else {
+      let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement, pushedOrder: pushedOrd });
+      modal.onDidDismiss(data => {
+      });
+      modal.present();
+    }
   }
 
   alert(mensaje) {
