@@ -82,10 +82,14 @@
   </ion-row>
 
   <ion-row>
-    <ion-col>
+    <ion-item>
+      <ion-label>Ocultar mesas sin consumos</ion-label>
+      <ion-toggle [(ngModel)]="notShowNoConsumption"></ion-toggle>
+    </ion-item>
+    <ion-col *ngIf="notShowNoConsumption">
       <div class="card white-bg" margin-top>
         <ion-list *ngFor="let movement of tablesCollectionFamily">
-          <ion-item *ngIf="movement.closed" style="background-color:#d02c39;" (click)="viewMovement(movement)">
+          <ion-item *ngIf="movement.closed && (movement.totalPaidByClient != 0 && movement.totalToPayWithPropina !=0)" style="background-color:#d02c39;" (click)="viewMovement(movement)">
             <div>
               <div class="pull-left">
                 <h3 style="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement | tableNumberPipe }}
@@ -95,7 +99,6 @@
                   Se abrió {{ movement.openedAt }}
                 </span>
               </div>
-
               <div class="pull-right" text-right>
                 <span *ngIf="movement.totalToPayWithSurcharge" class="pull-right price" ion-text color="white">
                   SubT $ {{movement.totalToPayWithSurcharge}}
@@ -121,7 +124,48 @@
                 Total $ {{movement.totalToPayWithPropina}}
               </span>
             </div>
-
+          </ion-item>
+        </ion-list>
+      </div>
+    </ion-col>
+    <ion-col *ngIf="!notShowNoConsumption">
+      <div class="card white-bg" margin-top>
+        <ion-list *ngFor="let movement of tablesCollectionFamily">
+          <ion-item *ngIf="movement.closed" style="background-color:#d02c39;" (click)="viewMovement(movement)">
+            <div>
+              <div class="pull-left">
+                <h3 style="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement | tableNumberPipe }}
+                  &bull;
+                </h3>
+                <span color="tunned-gray" style="padding-left: 5px; font-style: italic; left:0;font-size: 0.9em;">
+                  Se abrió {{ movement.openedAt }}
+                </span>
+              </div>
+              <div class="pull-right" text-right>
+                <span *ngIf="movement.totalToPayWithSurcharge" class="pull-right price" ion-text color="white">
+                  SubT $ {{movement.totalToPayWithSurcharge}}
+                </span>
+                <span *ngIf="!movement.totalToPayWithSurcharge" class="pull-right price" ion-text color="white">
+                  SubT $ {{movement.totalToPay}}
+                </span>
+                <span *ngIf="movement.propina" class="pull-right price" ion-text color="white"
+                  style="margin-right: 1em;">
+                  Propina $ {{movement.propina}}
+                </span>
+                <span *ngIf="!movement.propina" class="pull-right price" ion-text color="white"
+                  style="margin-right: 1em;">
+                  Propina $ {{getTotalTip(movement)}}
+                </span>
+              </div>
+              <br>
+              <br>
+              <span *ngIf="movement.totalPaidByClient" class="pull-right price" ion-text color="white">
+                Total $ {{movement.totalPaidByClient}}
+              </span>
+              <span *ngIf="!movement.totalPaidByClient" class="pull-right price" ion-text color="white">
+                Total $ {{movement.totalToPayWithPropina}}
+              </span>
+            </div>
           </ion-item>
         </ion-list>
       </div>
