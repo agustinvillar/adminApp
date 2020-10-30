@@ -213,15 +213,41 @@ export class StoreProvider {
     });
   }
 
-  getNeighbourhoods() {
-    return this.afs.collection<Neighbourhoods>('cities/').snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as Neighbourhoods;
-        const id = a.payload.doc.id;
-        return { id, ...data };
+  getNeighbourhoods(storeCity) {
+    let city;
+    const db = firebase.firestore();
+    const collection = db.collection('cities');
+    let query = collection.where('name', '==', storeCity)
+    return new Promise((resolve) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          city = doc.data();
+          city.id = doc.id;
+        });
+        resolve(city);
       });
     });
   }
+
+  getCities(){
+    let city;
+    let cities = [];
+    const db = firebase.firestore();
+    const collection = db.collection('cities');
+    return new Promise((resolve)=>{
+      collection.get().then(snapshot=>{
+        snapshot.forEach(doc=>{
+          city = doc.data().name;
+          cities.push({
+            id: doc.data().id,
+            name: city
+          });
+        });
+        resolve(cities);
+      })
+    })
+  }
+  
 
   add(store: Store) {
     return this.generalProvider.getServerIncremental().then(time => {

@@ -72,16 +72,18 @@
               <ion-label style="color:rgb(0, 0, 0);" stacked>Barrio</ion-label>
               <ionic-selectable item-content formControlName="neighborhood" [(ngModel)]="restaurant.neighborhood"
                 [items]="neighborhoods" [hasConfirmButton]="true" [canSearch]="true" confirmButtonText="OK"
-                modalCssClass="searchRestoModal" headerColor="primary" itemTextField="name" itemValueField="id">
+                modalCssClass="searchRestoModal" headerColor="primary" itemTextField="name" itemValueField="id"
                 [disabledItems]="disabledNeighbourhoods"
-                [hasVirtualScroll]="true"
-                [virtualScrollHeaderFn]="getGroupText"
+                [hasVirtualScroll]="true">
               </ionic-selectable>
             </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Ciudad</ion-label>
-              <ion-input spellcheck=“true” [disabled]="!isSuper" maxlength="40" type="text" formControlName="city">
-              </ion-input>
+              <ionic-selectable item-content formControlName="city" [(ngModel)]="restaurant.city"
+              [items]="citiesArray" [hasConfirmButton]="true" [canSearch]="true" confirmButtonText="OK"
+              modalCssClass="searchRestoModal" headerColor="primary" itemTextField="name" itemValueField="id"
+              [hasVirtualScroll]="true" (onChange)="cityChange($event)">
+            </ionic-selectable>
             </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Teléfono</ion-label>
