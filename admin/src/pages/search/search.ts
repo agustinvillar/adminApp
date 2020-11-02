@@ -157,15 +157,19 @@ export class SearchPage {
           if(orders){
             orders.forEach(ord=>{
               if(movement.totalToPayWithSurcharge){
+                movement.tableOpenings[0].totalToPayWithSurcharge += ord.total;
                 movement.totalToPayWithSurcharge += ord.total;
               }
               else{
+                movement.tableOpenings[0].totalToPay += ord.total;
                 movement.totalToPay += ord.total
               }
               if(movement.totalPaidByClient){
+                movement.tableOpenings[0].totalPaidByClient += ord.total;
                 movement.totalPaidByClient += ord.total;
               }
               else{
+                movement.tableOpenings[0].totalToPayWithPropina += ord.total;
                 movement.totalToPayWithPropina += ord.total;
               }
             })
@@ -182,6 +186,7 @@ export class SearchPage {
         if (orders) {
           pushedOrd = true;
           orders.forEach(ord => {
+            ord.isBooking = true;
             if (!movement.tableOpenings[0].orders.find(order => order.orderNumber == ord.orderNumber)) {
               movement.tableOpenings[0].orders.push(ord);
             }
