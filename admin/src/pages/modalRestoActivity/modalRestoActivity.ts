@@ -232,6 +232,15 @@ export class ModalRestoActivityPage extends ModalPage {
     return ret;
   }
 
+  hasBookingOrders(tableOpening){
+      tableOpening.orders.forEach(ord=>{
+        if(ord.isBooking){
+          return true;
+        }
+      });
+    return false;
+  }
+
   confirmOk() {
     Swal({
       type: 'info',
