@@ -18,7 +18,7 @@
         *ngIf="!fromPending || tableOpening.orders.length>0 && ((!tableOpening.paymentId) || (tableOpening.confirmationCash && !tableOpening.cashPaymentConfirmed))">
         <ion-item>
           <ion-checkbox *ngIf="fromPending" [(ngModel)]="tableOpening.morose"></ion-checkbox>
-          <h2 style="color: primary;">{{tableOpening.userName}}:</h2>
+          <h2 *ngIf="tableOpening.userName" style="color: primary;">{{ tableOpening.userName }}:</h2>
           <img *ngIf="!tableOpeningFamily.closed && !tableOpening.closed && !fromPending" (click)="goToOrders(tableOpening)" src="assets/icon/add_icon.svg" item-right >
         </ion-item>
         <div *ngFor="let order of tableOpening.orders">

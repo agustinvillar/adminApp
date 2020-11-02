@@ -25,7 +25,7 @@
         <div
           *ngIf="!tableOp.closed && (tableOp.id == tableOpening.id || ( tableOpening.payingForAll && tableOp.paidByOther))">
           <ion-item *ngIf="tableOp.orders && tableOp.orders.length>0">
-            <ion-label style="color: primary;">{{tableOp.userName}}:</ion-label>
+            <ion-label *ngIf="tableOp.userName" style="color: primary;">{{ tableOp.userName }}:</ion-label>
           </ion-item>
           <div *ngFor="let order of tableOp.orders">
             <ion-item (click)="goToOrders(order)">
