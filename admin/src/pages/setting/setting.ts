@@ -119,11 +119,13 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
-    if(this.restaurant.city.name){
-      this.getNeighbourhoods(this.restaurant.city.name);
-    }
-    else{
-      this.getNeighbourhoods(this.restaurant.city);
+    if(this.restaurant.city){
+      if(this.restaurant.city.name){
+        this.getNeighbourhoods(this.restaurant.city.name);
+      }
+      else{
+        this.getNeighbourhoods(this.restaurant.city);
+      }
     }
     this.storeProvider.getCities().then((cities: any)=>{
       this.citiesArray = cities;
