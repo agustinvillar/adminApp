@@ -21,8 +21,8 @@
           <h2 style="color: primary;">{{tableOpening.userName}}:</h2>
           <img *ngIf="!tableOpeningFamily.closed && !tableOpening.closed && !fromPending" (click)="goToOrders(tableOpening)" src="assets/icon/add_icon.svg" item-right >
         </ion-item>
-        <ion-item>
-          <span *ngIf="hasBookingOrders(tableOpening)"><strong>PEDIDOS POR RESERVA:</strong></span>
+        <ion-item *ngIf="hasBookingOrders(tableOpening)">
+          <span><strong>PEDIDOS POR RESERVA:</strong></span>
         </ion-item>
         <div *ngFor="let order of tableOpening.orders">
           <ion-item *ngIf="order.isBooking">
