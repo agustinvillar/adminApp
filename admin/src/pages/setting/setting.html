@@ -76,7 +76,6 @@
                 (onChange)="cityChange($event)">
               </ionic-selectable>
             </ion-item>
-            <ion-item>
             <ion-item *ngIf="neighborhoods">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Barrio</ion-label>
               <ionic-selectable item-content formControlName="neighborhood" [(ngModel)]="restaurant.neighborhood"
@@ -85,6 +84,7 @@
                 [disabledItems]="disabledNeighbourhoods" [hasVirtualScroll]="true">
               </ionic-selectable>
             </ion-item>
+            <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Teléfono</ion-label>
               <ion-input [disabled]="!isSuper" maxlength="9" type="number" formControlName="phone"></ion-input>
             </ion-item>
