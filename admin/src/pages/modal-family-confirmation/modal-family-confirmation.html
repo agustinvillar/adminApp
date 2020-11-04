@@ -94,7 +94,7 @@
       <ion-label class="pull-left"><strong>Descuento por tarjeta:</strong></ion-label>
       <ion-select class="pull-right" [(ngModel)]="discountPicked" (ionChange)='calculatePosDiscount()'>
         <ion-option [value]="-1" [selected]='true'> ninguno </ion-option>
-        <ion-option *ngFor="let cardDiscount of store.cardDiscounts; let i=index" [value]="i">{{ cardDiscount.acquirer}}
+        <ion-option *ngFor="let cardDiscount of cardDiscounts; let i=index" [value]="i">{{ cardDiscount.acquirer}}
           - {{ cardDiscount.issuer}}: {{ cardDiscount.discountPercent}}% </ion-option>
       </ion-select>
     </div>

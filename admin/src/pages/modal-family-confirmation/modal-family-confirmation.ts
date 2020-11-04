@@ -48,7 +48,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   discountPicked: any = -1;
   store: Store;
   originalPayByClient:number;
-
+  cardDiscounts = [];
 
   constructor(
     public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
@@ -64,6 +64,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.confirmationCash = navParams.get('toConfirm');
     this.store = this.storeProvider.getCurrent();
+    this.getDiscounts();
     this.subscription = this.tableMovementProvider.getFamilyByIdSubscription(this.confirmationCash.tableOpeningFamilyId).subscribe(res => {
       let aux: any = res;
       if (this.listenToSubscription) {
@@ -115,7 +116,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
 
   calculatePosDiscount() {
     if (Number(this.discountPicked) >= 0) {
-      this.loadingProvider.present('Carando descuento');
+      this.loadingProvider.present('Cargando descuento');
       let cardDiscount = this.store.cardDiscounts[this.discountPicked];
       this.paymentProvider.getDiscountsCard(this.originalPayByClient, cardDiscount.number, this.store.id).then(res => {
         let discounts = res;
@@ -129,7 +130,20 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     }
   }
 
-
+  getDiscounts() {
+    let canPush = true;
+    for (let i = 0; i < this.store.cardDiscounts.length; i++) {
+      for (let n = 0; n < this.cardDiscounts.length; n++) {
+        if (this.store.cardDiscounts[i].acquirer == this.cardDiscounts[n].acquirer &&
+          this.store.cardDiscounts[i].discountPercent == this.cardDiscounts[n].discountPercent) {
+          canPush = false;
+        }
+      }
+      if (canPush) {
+        this.cardDiscounts.push(this.store.cardDiscounts[i]);
+      }
+    }
+  }
 
   confirmPayment() {
     this.listenToSubscription = false;
