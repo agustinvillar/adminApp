@@ -68,7 +68,7 @@
             <span class="pull-right">${{ tableOpening.artisticCutleryTotal}} </span>
           </ion-item>
         </div>
-        <div *ngIf="!tableOpening.paidByOther && tableOpening.offerCupon">
+        <div *ngIf="tableOpening.offerCupon">
           <ion-item>
             <h5 class="pull-left">Cupón descuento: {{ tableOpening.offerCupon.code }}</h5>
             <span class="pull-right">- ${{ tableOpening.discountAmmount }}</span>
