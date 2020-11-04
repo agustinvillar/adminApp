@@ -35,6 +35,7 @@ export class SearchPage {
   fromHours: any;
   toHours: any;
   store: Store;
+  notShowNoConsumption: boolean = true;
 
   constructor(
     public tableMovementsProvider: TableMovementsProvider, public events: Events, public modalCtrl: ModalController,

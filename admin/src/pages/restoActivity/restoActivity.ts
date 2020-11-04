@@ -301,7 +301,8 @@ export class RestoActivityPage {
     }).then(res => {
       if (res.value) {
         let inputVal: any = (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value;
-        let inputVal2: any = (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value;
+        let inputVal2: any
+        if(this.store.artisticCutleryFlag) inputVal2 = (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value;
         try {
           if (!inputVal) throw 'ingrese un valor'
           inputVal = Number(inputVal);
