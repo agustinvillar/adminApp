@@ -194,6 +194,8 @@ export class SearchPage {
   }
 
   initDates() {
+    this.dateFrom = new Date();
+    this.dateTo = new Date();
     this.minDateFrom = new Date(2018, 1, 1);
     this.maxDateFrom = new Date();
     this.minDateTo = new Date(2018, 1, 1);
