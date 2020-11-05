@@ -1,6 +1,10 @@
 <ion-header>
   <ion-navbar color="primary">
-    <ion-title *ngIf="tableFamily && tableOpening">Mesa {{ tableOpening | tableNumberPipe }} - Confirmación de pago en efectivo</ion-title>
+    <ion-title *ngIf="tableFamily && tableOpening">
+      Mesa {{ tableOpening | tableNumberPipe }} - 
+      <span *ngIf="!tableOpening.payWithPOS">Confirmación de pago en efectivo</span>
+      <span *ngIf="tableOpening.payWithPOS">Confirmación de pago con POS</span>
+    </ion-title>
   </ion-navbar>
 </ion-header>
 
