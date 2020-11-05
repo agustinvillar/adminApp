@@ -145,6 +145,7 @@ export class SoundsProvider {
 
   playPendingTaSound() {
     if (this.onOff) {
+      this.tAsoundToSendEveryMinute = new Audio(this.chosenTAsoundToSendEveryMinute);
       this.tAsoundToSendEveryMinute.play();
     }
   }
