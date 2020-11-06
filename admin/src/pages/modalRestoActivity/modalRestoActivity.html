@@ -48,7 +48,7 @@
             <h5>Comentarios: {{ order.guestComment }}</h5>
           </ion-item>
         </div>
-        <ion-item>
+        <ion-item *ngIf="hasActualOrders(tableOpening)">
           <span><strong>PEDIDOS ACTUALES:</strong></span>
         </ion-item>
         <div *ngFor="let order of tableOpening.orders">

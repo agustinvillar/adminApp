@@ -233,13 +233,23 @@ export class ModalRestoActivityPage extends ModalPage {
   }
 
   hasBookingOrders(tableOpening){
-    let hasBook = false
+    let hasBook = false;
       tableOpening.orders.forEach(ord=>{
         if(ord.isBooking){
           hasBook = true;
         }
       });
     return hasBook;
+  }
+
+  hasActualOrders(tableOpening){
+    let hasActual = false;
+    tableOpening.orders.forEach(ord=>{
+      if(!ord.isBooking){
+        hasActual = true;
+      }
+    });
+    return hasActual;
   }
 
   confirmOk() {
