@@ -102,7 +102,10 @@
           - {{ cardDiscount.issuer}}: {{ cardDiscount.discountPercent}}% </ion-option>
       </ion-select>
     </div>
-    <button ion-button block outline color="primary" (click)="confirmPayment()">Confirmar pago en efectivo</button>
+    <button ion-button block outline color="primary" (click)="confirmPayment()">      
+      <span *ngIf="!tableOpening.payWithPOS">Confirmar pago en efectivo</span>
+      <span *ngIf="tableOpening.payWithPOS">Confirmar pago con POS</span>
+    </button>
     <button ion-button block outline color="primary" (click)="rejectPayment()">Rechazar pago</button>
     <button *ngIf="canSendToPending" ion-button block outline color="primary" (click)="sendToPending()">Mandar a mesas
       pendientes</button>
