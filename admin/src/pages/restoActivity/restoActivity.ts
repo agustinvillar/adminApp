@@ -319,6 +319,8 @@ export class RestoActivityPage {
         }
       }
     });
+    if(this.selectedMovement.cutlery) (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value = this.selectedMovement.cutlery.toString();
+    if(this.selectedMovement.artisticCutleryNumber) (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value = this.selectedMovement.artisticCutleryNumber.toString();
   }
 
   validateCutlery(condition, input){
