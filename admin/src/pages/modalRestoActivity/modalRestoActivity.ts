@@ -267,15 +267,21 @@ export class ModalRestoActivityPage extends ModalPage {
 
   payWithCash(to: TableOpening) {
     const total = to.totalToPayWithPropina;
-    return this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.payWithPOS, to.propina)
-      .then(paymentId => {
-        this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true, to.payWithPOS);
-        this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
-        this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
-          let customer: any = cus;
-          this.paymentProvider.add(customer, to, "", null, Number(paymentId));
+    return this.paymentProvider.payWithCash(
+      to, total, PaymentOrderType.TABLE_OPENING, this.tableOpeningFamily
+    ).then(paymentId => {
+      this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true, to.payWithPOS);
+      this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
+      this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
+        let customer: any = cus;
+        this.paymentProvider.add({
+          user: customer, 
+          tableOpening: to, 
+          tableOpeningFamily: this.tableOpeningFamily,
+          paymentId: Number(paymentId)
         });
-      })
+      });
+    })
   }
 
   payWithCashArray(toOpenings) {

@@ -12,13 +12,11 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import firebase from 'firebase';
 import { TableOpening } from '../../models/tableOpening';
 import { PaymentForEmail } from '../API/model/PaymentForEmail';
-import moment from 'moment';
 import * as Enums from '../../app/enums';
 import { PaymentOrderType } from '../../app/enums';
 import { User } from '../../models/user';
 import { PaymentDto } from '../API/model/PaymentDto';
 import { Order } from '../../models/order';
-import { assertNotNull } from '@angular/compiler/src/output/output_ast';
 
 @Injectable()
 export class PaymentProvider {
@@ -89,17 +87,23 @@ export class PaymentProvider {
     });
   }
 
-  payWithCash(email: string, amount: number, storeId: string, tipo: PaymentOrderType, entityId: string, isPos: boolean, propina?: number) {
+  payWithCash(to: TableOpening, amount: number, tipo: PaymentOrderType, tableFamily: TableOpeningFamily) {
+    let offerCupons = [];
+    if (to.offerCupon || (to.payingForAll && tableFamily.offerCupon)) { 
+      offerCupons.push(tableFamily.offerCupon.id); 
+    }
+
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/Cash';
       const body = {
-        Email: email,
+        Email: to.userEmail,
         Amount: amount,
-        StoreId: storeId,
+        StoreId: to.storeId,
         Tipo: tipo,
-        Tip: propina ? propina : 0,
-        EntityId: entityId,
-        Method: isPos ? MethodEnum.POS : MethodEnum.CASH
+        Tip: to.propina ? to.propina : 0,
+        EntityId: to.id,
+        Method: to.payWithPOS ? MethodEnum.POS : MethodEnum.CASH,
+        OfferCupons: JSON.stringify(offerCupons)
       };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       return this.http.post(url, body, options).toPromise();
@@ -160,54 +164,58 @@ export class PaymentProvider {
   }
 
 
-  add(user: User, tableOpening: TableOpening, rut: string, debt: number, paymentId: number, paidAll?: Array<Order>) {
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
+  add(
+    data: {
+      user: User, 
+      tableOpening: TableOpening,
+      tableOpeningFamily: TableOpeningFamily, 
+      paymentId: number, 
+      paidAll?: Array<Order>,
+      rut?: string
+    }
+  ) {
+    let createdAt = this.generalProvider.getCalculatedTime().toDate().valueOf();
+    let tableOpeningFamily;
+    if (data.paidAll) {
+      data.tableOpening.orders = data.paidAll;
+      tableOpeningFamily = data.tableOpeningFamily;
+    }
+    let topening = JSON.parse(JSON.stringify(data.tableOpening));
 
-      let createdAt = this.generalProvider.getCalculatedTime().toDate().valueOf();
-      if (paidAll) {
-        tableOpening.orders = paidAll;
-      }
-      let topening = JSON.parse(JSON.stringify(tableOpening));
-      this.getPaymentItemsFirebase(paymentId).then(res => {
-
-      }, err => {
-
-        this.getPaymentInfo(paymentId).then(pay => {
-          let payment: Payment = {
-            userId: tableOpening.userId,
-            user: user,
-            tableOpening: topening,
-            mailSended: false,
-            status: "Confirmed",
-            totalToPay: pay.Amount,
-            paymentDate: createdAt,
-            rut: rut,
-            type: "tableOpening",
-            payMethod: pay.CardBrand,
-            paymentType: pay.PaymentMethod,
-            paymentId: paymentId,
-            surcharge: pay.Surcharge,
-            discounts: tableOpening.discounts ? tableOpening.discounts.map(d => {
-              return { amount: d.Amount, name: d.Name }
-            }) : pay.Discounts.map(d => {
-              return { amount: d.Amount, name: d.Name }
-            })
-          };
-          if (pay.Card) {
-            payment.expirationMonth = pay.Card.ExpirationMonth
-            payment.expirationYear = pay.Card.ExpirationYear
-            payment.firstSixDigits = pay.Card.FirstSixDigits
-            payment.lastFourDigits = pay.Card.LastFourDigits
-          }
-          this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
-        }).catch(e => {
-        });
+    this.getPaymentItemsFirebase(data.paymentId).then(() => {
+    }, err => {
+      this.getPaymentInfo(data.paymentId).then(pay => {
+        let payment: Payment = {
+          userId: data.tableOpening.userId,
+          user: data.user,
+          tableOpening: topening,
+          tableOpeningFamily: tableOpeningFamily || null,
+          mailSended: false,
+          status: Enums.PaymentStatus.CONFIRMED,
+          totalToPay: pay.Amount,
+          paymentDate: createdAt,
+          rut: data.rut || null,
+          type: Enums.PaymentType.TABLE_OPENING,
+          payMethod: pay.CardBrand,
+          paymentType: pay.PaymentMethod,
+          paymentId: data.paymentId,
+          surcharge: pay.Surcharge,
+          discounts: data.tableOpening.discounts ? data.tableOpening.discounts.map(d => {
+            return { amount: d.Amount, name: d.Name }
+          }) : pay.Discounts.map(d => {
+            return { amount: d.Amount, name: d.Name }
+          })
+        };
+        if (pay.Card) {
+          payment.expirationMonth = pay.Card.ExpirationMonth
+          payment.expirationYear = pay.Card.ExpirationYear
+          payment.firstSixDigits = pay.Card.FirstSixDigits
+          payment.lastFourDigits = pay.Card.LastFourDigits
+        }
+        this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
       });
     });
   }
-
-
 
   getPaymentInfo(paymentId: number) {
     return this.generalProvider.getJsonWebToken().then(token => {

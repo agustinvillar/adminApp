@@ -91,17 +91,15 @@ export class TableMovementsProvider {
     } else if (tableOpening.artisticCutleryTotal) {
       totalToPay += tableOpening.artisticCutleryTotal;
     }
-    if (tableOpening.promotionalCode) {
+    if (tableOpening.offerCupon) {
       let discountAmmount = 0;
-      if (tableOpening.promotionalCode.discountNumber) {
-        discountAmmount = tableOpening.promotionalCode.discountNumber;
-      } else if (tableOpening.promotionalCode.discountPercent) {
-        discountAmmount = totalToPay * (tableOpening.promotionalCode.discountPercent / 100);
+      if (tableOpening.offerCupon.discountNumber) {
+        discountAmmount = tableOpening.offerCupon.discountNumber;
+      } else if (tableOpening.offerCupon.discountPercent) {
+        discountAmmount = totalToPay * (tableOpening.offerCupon.discountPercent / 100);
       }
-      totalToPay = totalToPay - discountAmmount;
-      if (totalToPay < 0) {
-        totalToPay = 0;
-      }
+      tableOpening.discountAmmount = Math.min(totalToPay, discountAmmount);
+      totalToPay = totalToPay - tableOpening.discountAmmount;
     }
     tableOpening.totalToPayWithPropina = totalToPay;
     if (tableOpening.tipAmount) {
@@ -151,6 +149,7 @@ export class TableMovementsProvider {
         totalToPayWithSurcharge += tableOpening.totalToPayWithSurcharge;
         propina += tableOpening.propina;
       }
+      if (tableOpening.discountAmmount > 0) { family.discountAmmount = tableOpening.discountAmmount; }
     }
     family.totalToPayWithPropina = totalToPayWithPropina;
     family.totalToPay = totalToPay;
