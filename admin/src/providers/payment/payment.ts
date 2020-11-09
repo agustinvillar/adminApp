@@ -12,13 +12,11 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import firebase from 'firebase';
 import { TableOpening } from '../../models/tableOpening';
 import { PaymentForEmail } from '../API/model/PaymentForEmail';
-import moment from 'moment';
 import * as Enums from '../../app/enums';
 import { PaymentOrderType } from '../../app/enums';
 import { User } from '../../models/user';
 import { PaymentDto } from '../API/model/PaymentDto';
 import { Order } from '../../models/order';
-import { assertNotNull } from '@angular/compiler/src/output/output_ast';
 
 @Injectable()
 export class PaymentProvider {
@@ -193,11 +191,11 @@ export class PaymentProvider {
           tableOpening: topening,
           tableOpeningFamily: tableOpeningFamily || null,
           mailSended: false,
-          status: "Confirmed",
+          status: Enums.PaymentStatus.CONFIRMED,
           totalToPay: pay.Amount,
           paymentDate: createdAt,
           rut: data.rut || null,
-          type: "tableOpening",
+          type: Enums.PaymentType.TABLE_OPENING,
           payMethod: pay.CardBrand,
           paymentType: pay.PaymentMethod,
           paymentId: data.paymentId,

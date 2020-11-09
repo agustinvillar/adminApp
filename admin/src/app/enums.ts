@@ -75,6 +75,10 @@ export enum PaymentType {
   TABLE_OPENING = 'tableOpening',
 }
 
+export enum PaymentStatus {
+  CONFIRMED = 'Confirmed'
+}
+
 export enum PaymentMethod {
   TARJETA = 'TARJETA',
   EFECTIVO = 'EFECTIVO',
