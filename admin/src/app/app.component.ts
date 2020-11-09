@@ -379,7 +379,7 @@ export class MyApp {
 
   setIsAlive(){
     setInterval(() => {
-      this.storeProvider.setIsAlive();
+      this.storeProvider.setIsAlive(this.restaurant.name);
     }, 1000 * 60 * 2);
   }
 

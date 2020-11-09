@@ -119,11 +119,13 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
-    if(this.restaurant.city.name){
-      this.getNeighbourhoods(this.restaurant.city.name);
-    }
-    else{
-      this.getNeighbourhoods(this.restaurant.city);
+    if(this.restaurant.city){
+      if(this.restaurant.city.name){
+        this.getNeighbourhoods(this.restaurant.city.name);
+      }
+      else{
+        this.getNeighbourhoods(this.restaurant.city);
+      }
     }
     this.storeProvider.getCities().then((cities: any)=>{
       this.citiesArray = cities;
@@ -881,7 +883,8 @@ export class SettingPage {
            this.restaurant.disableBookings != controls.allowBookings.value && this.restaurant.printHostNumber == controls.printHostNumber.value &&
            this.restaurant.maxUsQty == controls.maxUsQty.value && this.restaurant.name == controls.name.value &&
            this.restaurant.cutlery == controls.cutlery.value && this.restaurant.culteryPrice == controls.cutleryPrice.value &&
-           this.restaurant.printer == controls.printer.value;
+           this.restaurant.printer == controls.printer.value && this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
+           (controls.artisticCutlery && this.restaurant.artisticCutlery == controls.artisticCutlery.value);
   }
 
 

@@ -531,8 +531,8 @@ export class StoreProvider {
     });
   }
 
-  setIsAlive() {
-    return this.afs.collection('aliveStatus').doc(this.storeId).set({ lastLog: this.generalProvider.getCalculatedTime().toISOString() })
+  setIsAlive(storeName) {
+    return this.afs.collection('aliveStatus').doc(this.storeId).set({ lastLog: this.generalProvider.getCalculatedTime().toISOString(), storeName: storeName })
   }
 
   updateTable(table: Table) {
