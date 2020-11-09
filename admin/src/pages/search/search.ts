@@ -35,6 +35,7 @@ export class SearchPage {
   fromHours: any;
   toHours: any;
   store: Store;
+  notShowNoConsumption: boolean = true;
 
   constructor(
     public tableMovementsProvider: TableMovementsProvider, public events: Events, public modalCtrl: ModalController,
@@ -193,6 +194,8 @@ export class SearchPage {
   }
 
   initDates() {
+    this.dateFrom = new Date();
+    this.dateTo = new Date();
     this.minDateFrom = new Date(2018, 1, 1);
     this.maxDateFrom = new Date();
     this.minDateTo = new Date(2018, 1, 1);

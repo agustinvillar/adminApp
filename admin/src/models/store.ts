@@ -9,6 +9,7 @@ import { Promotions } from "./promotions";
 import { BlacklistedCustomer } from "./blacklistedCustomer";
 import { DaySchedule } from "./daySchedule";
 import { Market } from "./market";
+import { Cities } from "./cities";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -24,8 +25,9 @@ export class Store {
   blacklist?:Array<BlacklistedCustomer>;
   bookingGuestQty?:number;
   maxUsQty?: number;
+  cardDiscounts?:any;
   categoryStore?: Array<CategoryStore>;
-  city?: string;
+  city?: Cities;
   closes?: string;
   comissionPercentage?: number;
   commentNumber?: number;

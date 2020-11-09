@@ -83,11 +83,13 @@ export class TableMovementsProvider {
     } else {
       tableOpening.culteryPrice = 0;
     }
-    if (tableOpening.artisticCutleryNumber && tableOpening.artisticCutleryNumber > 0) {
+    if (tableOpening.artisticCutlery && tableOpening.artisticCutleryNumber && tableOpening.artisticCutleryNumber > 0) {
       tableOpening.artisticCutleryTotal = tableOpening.artisticCutlery && tableOpening.artisticCutleryNumber ? Number((Number(tableOpening.artisticCutleryNumber) * Number(tableOpening.artisticCutlery)).toFixed(2)) : 0;
       totalToPay += tableOpening.artisticCutleryTotal;
-    } else {
+    } else if (!tableOpening.artisticCutleryNumber || tableOpening.artisticCutleryNumber <= 0) {
       tableOpening.artisticCutleryTotal = 0;
+    } else if (tableOpening.artisticCutleryTotal) {
+      totalToPay += tableOpening.artisticCutleryTotal;
     }
     if (tableOpening.promotionalCode) {
       let discountAmmount = 0;
@@ -111,9 +113,16 @@ export class TableMovementsProvider {
     }
     tableOpening.totalPaidByClient = tableOpening.totalToPayWithPropina;
     if (tableOpening.surcharge) tableOpening.totalPaidByClient += tableOpening.surcharge;
-    if (tableOpening.discountAmmount) tableOpening.totalPaidByClient -= tableOpening.discountAmmount;
     tableOpening.totalToPay = totalToPay;
-    tableOpening.totalToPayWithSurcharge = totalToPay + (tableOpening.surcharge ? tableOpening.surcharge : 0);
+    tableOpening.totalToPayWithSurcharge = totalToPay;
+    if (tableOpening.discounts) {
+      for (let discount of tableOpening.discounts) {
+        tableOpening.totalToPay -= discount.Amount;
+        tableOpening.totalToPayWithPropina -= discount.Amount;
+        tableOpening.totalPaidByClient -= discount.Amount;
+        if (discount.Type == 1) tableOpening.totalToPayWithSurcharge -= discount.Amount;
+      }
+    }
     return totalToPay;
   }
 
@@ -404,7 +413,7 @@ export class TableMovementsProvider {
     });
   }
 
-  transactionCloseTableOpeningCash(family: TableOpeningFamily, tOpening: TableOpening, paymentId, closed) {
+  transactionCloseTableOpeningCash(family: TableOpeningFamily, tOpening: TableOpening, paymentId, closed, isPOs) {
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + family.id);
@@ -436,7 +445,7 @@ export class TableMovementsProvider {
                 to.closedAt = closedAt;
                 to.confirmationCash = false;
                 to.cashPaymentConfirmed = true;
-                to.payMethod = Enums.PaymentMethod.EFECTIVO;
+                to.payMethod = isPOs ? Enums.PaymentMethod.POS : Enums.PaymentMethod.EFECTIVO;
                 to.paymentId = paymentId;
               }
               if (tOpening.payingForAll && !to.closed && to.paidByOther) {

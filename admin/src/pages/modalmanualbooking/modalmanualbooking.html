@@ -22,7 +22,8 @@
           <div class="pull-left">
             <h3>{{ store.name}}</h3>
             <span>{{ store.address }}</span> <br>
-            <span> {{ store.city }}</span>
+            <span *ngIf="!store.city.name"> {{ store.city }}</span>
+            <span *ngIf="store.city.name">{{ store.city.name}} </span>
           </div>
 
           <div class="pull-right" text-right>

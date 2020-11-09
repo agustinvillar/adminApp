@@ -23,6 +23,8 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { PAY_WITH_CASH_CONTACT_SUPPORT, PAY_WITH_CASH_PAYMENT_ALREADY_EXISTS } from '../../providers/errors';
 import { Subscription } from 'rxjs';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
+import { Store } from '../../models/store';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 @Component({
   selector: 'page-modal-family-confirmation',
@@ -43,6 +45,10 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   ordersToPayAll: Array<Order>;
   subscription: Subscription;
   listenToSubscription: boolean = true;
+  discountPicked: any = -1;
+  store: Store;
+  originalPayByClient:number;
+  cardDiscounts = [];
 
   constructor(
     public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
@@ -50,12 +56,15 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     public orderProvider: OrderProvider, public generalProvider: GeneralProvider, public loadingCtrl: LoadingController,
     public events: Events, public customerNotificationProvider: CustomerNotificationProvider, public settingsProvider: SettingProvider,
     public bookingProvider: BookingProvider, public commonCodeProvider: CommonCodeProvider,
-    public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider
+    public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider,
+    public loadingProvider: LoadingProvider
   ) {
     super(viewCtrl, events)
     this.surcharge = this.settingsProvider.getSurcharge();
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.confirmationCash = navParams.get('toConfirm');
+    this.store = this.storeProvider.getCurrent();
+    this.getDiscounts();
     this.subscription = this.tableMovementProvider.getFamilyByIdSubscription(this.confirmationCash.tableOpeningFamilyId).subscribe(res => {
       let aux: any = res;
       if (this.listenToSubscription) {
@@ -79,6 +88,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
               }
             });
           }
+          this.originalPayByClient = this.tableOpening.totalPaidByClient;
           this.canSendToPending = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, false);
           // Sets the Time in Table with how many hours passed since it opened
           var rightNow = this.generalProvider.getCalculatedTime();
@@ -104,6 +114,38 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     this.viewCtrl.dismiss({ confirmationId: confId ? confId : null });
   }
 
+  calculatePosDiscount() {
+    if (Number(this.discountPicked) >= 0) {
+      this.loadingProvider.present('Cargando descuento');
+      let cardDiscount = this.store.cardDiscounts[this.discountPicked];
+      this.paymentProvider.getDiscountsCard(this.originalPayByClient, cardDiscount.number, this.store.id).then(res => {
+        let discounts = res;
+        this.tableOpening.discounts = discounts;
+        this.tableMovementProvider.calculateTotalToPay(this.tableOpening);
+        this.loadingProvider.dismiss();
+      })
+    } else {
+      this.tableOpening.discounts = null;
+      this.tableMovementProvider.calculateTotalToPay(this.tableOpening);
+    }
+  }
+
+  getDiscounts() {
+    let canPush;
+    for (let i = 0; i < this.store.cardDiscounts.length; i++) {
+      canPush = true;
+      for (let n = 0; n < this.cardDiscounts.length; n++) {
+        if (this.store.cardDiscounts[i].acquirer == this.cardDiscounts[n].acquirer &&
+          this.store.cardDiscounts[i].discountPercent == this.cardDiscounts[n].discountPercent) {
+          canPush = false;
+        }
+      }
+      if (canPush) {
+        this.cardDiscounts.push(this.store.cardDiscounts[i]);
+      }
+    }
+  }
+
   confirmPayment() {
     this.listenToSubscription = false;
     this.showConfirmationSwal('con la confirmación del pago', () => {
@@ -112,19 +154,19 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       });
       this.tableOpening.cashPaymentConfirmed = true;
       this.loading.present();
-      const total = this.tableOpening.totalToPayWithPropina;
+      const total = this.tableOpening.totalPaidByClient ? this.tableOpening.totalPaidByClient : this.tableOpening.totalToPayWithPropina;
       this.paymentProvider.payWithCash(this.tableOpening.userEmail, total, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING, this.tableOpening.id, this.tableOpening.payWithPOS, this.tableOpening.propina).then(paymentId => {
         let closed = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, this.tableOpening.payingForAll);
         if (closed) {
           this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
-            this.executeCloseTableTransaction(closed, paymentId);
+            this.executeCloseTableTransaction(closed, paymentId, this.tableOpening.payWithPOS);
           }, err => {
             this.listenToSubscription = true;
             this.showErrorSwal('Error', 'Hubo un problema al intentar liberar la mesa', "error");
             this.loading.dismiss();
           });
         } else {
-          this.executeCloseTableTransaction(closed, paymentId);
+          this.executeCloseTableTransaction(closed, paymentId, this.tableOpening.payWithPOS);
         }
       }, err => {
         this.listenToSubscription = true;
@@ -192,8 +234,8 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     })
   }
 
-  executeCloseTableTransaction(closed, paymentId) {
-    this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, paymentId, closed).then(tableFamily => {
+  executeCloseTableTransaction(closed, paymentId, isPOs) {
+    this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, paymentId, closed, isPOs).then(tableFamily => {
       try {
         let store = this.storeProvider.getCurrent();
         this.srIntegrationProvider.checkSoftRestPayment(store, this.tableOpening, tableFamily);
