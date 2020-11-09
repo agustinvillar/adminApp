@@ -113,14 +113,14 @@
             <h5 class="pull-left"><strong>SUBTOTAL CONSUMIDO</strong></h5>
             <span *ngIf="tableOpening.totalToPayWithSurcharge"
               class="pull-right"><strong>${{ tableOpening.totalToPayWithSurcharge.toFixed(1) }}</strong></span>
-            <span *ngIf="!tableOpening.totalToPayWithSurcharge"
+            <span *ngIf="!tableOpening.totalToPayWithSurcharge && tableOpening.totalToPayWithSurcharge"
               class="pull-right"><strong>${{ tableOpening.totalToPay.toFixed(1) }}</strong></span>
           </ion-item>
           <ion-item>
             <h5 class="pull-left"><strong>SUBTOTAL FACTURADO</strong></h5>
             <span *ngIf="tableOpening.totalPaidByClient"
               class="pull-right"><strong>${{ tableOpening.totalPaidByClient.toFixed(1) }}</strong></span>
-            <span *ngIf="!tableOpening.totalPaidByClient"
+            <span *ngIf="!tableOpening.totalPaidByClient && tableOpening.totalPaidByClient"
               class="pull-right"><strong>${{ tableOpening.totalToPayWithPropina.toFixed(1) }}</strong></span>
           </ion-item>
         </div>
@@ -135,14 +135,14 @@
         <h5 class="pull-left" style="color:red"><strong>TOTAL CONSUMIDO</strong></h5>
         <span *ngIf="tableOpeningFamily.totalToPayWithSurcharge" class="pull-right"
           style="color:red"><strong>${{ tableOpeningFamily.totalToPayWithSurcharge.toFixed(1) }}</strong></span>
-        <span *ngIf="!tableOpeningFamily.totalToPayWithSurcharge" class="pull-right"
+        <span *ngIf="!tableOpeningFamily.totalToPayWithSurcharge && tableOpeningFamily.totalToPay" class="pull-right"
           style="color:red"><strong>${{ tableOpeningFamily.totalToPay.toFixed(1) }}</strong></span>
       </ion-item>
       <ion-item *ngIf="!fromPending">
         <h5 class="pull-left"><strong>TOTAL FACTURADO</strong></h5>
         <span *ngIf="tableOpeningFamily.totalPaidByClient"
           class="pull-right"><strong>${{ tableOpeningFamily.totalPaidByClient.toFixed(1) }}</strong></span>
-        <span *ngIf="!tableOpeningFamily.totalPaidByClient"
+        <span *ngIf="!tableOpeningFamily.totalPaidByClient && tableOpeningFamily.totalToPayWithPropina"
           class="pull-right"><strong>${{ tableOpeningFamily.totalToPayWithPropina.toFixed(1) }}</strong></span>
       </ion-item>
     </div>

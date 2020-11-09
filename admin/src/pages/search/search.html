@@ -100,7 +100,7 @@
                 <span *ngIf="movement.totalToPayWithSurcharge" class="pull-right price" ion-text color="white">
                   SubT $ {{movement.totalToPayWithSurcharge.toFixed(2)}}
                 </span>
-                <span *ngIf="!movement.totalToPayWithSurcharge" class="pull-right price" ion-text color="white">
+                <span *ngIf="!movement.totalToPayWithSurcharge && movement.totalToPay" class="pull-right price" ion-text color="white">
                   SubT $ {{movement.totalToPay.toFixed(2)}}
                 </span>
                 <span *ngIf="movement.propina" class="pull-right price" ion-text color="white"
@@ -117,7 +117,7 @@
               <span *ngIf="movement.totalPaidByClient" class="pull-right price" ion-text color="white">
                 Total $ {{movement.totalPaidByClient.toFixed(2)}}
               </span>
-              <span *ngIf="!movement.totalPaidByClient" class="pull-right price" ion-text color="white">
+              <span *ngIf="!movement.totalPaidByClient && movement.totalToPayWithPropina" class="pull-right price" ion-text color="white">
                 Total $ {{movement.totalToPayWithPropina.toFixed(2)}}
               </span>
             </div>
