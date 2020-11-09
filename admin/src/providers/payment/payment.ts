@@ -89,7 +89,8 @@ export class PaymentProvider {
     });
   }
 
-  payWithCash(email: string, amount: number, storeId: string, tipo: PaymentOrderType, entityId: string, isPos: boolean, propina?: number) {
+  payWithCash(email: string, amount: number, storeId: string, tipo: PaymentOrderType,
+    entityId: string, isPos: boolean, cardBin?: string, propina?: number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/Cash';
       const body = {
@@ -99,7 +100,8 @@ export class PaymentProvider {
         Tipo: tipo,
         Tip: propina ? propina : 0,
         EntityId: entityId,
-        Method: isPos ? MethodEnum.POS : MethodEnum.CASH
+        Method: isPos ? MethodEnum.POS : MethodEnum.CASH,
+        CardBin : cardBin
       };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       return this.http.post(url, body, options).toPromise();

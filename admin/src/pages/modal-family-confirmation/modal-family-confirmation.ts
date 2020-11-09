@@ -154,31 +154,34 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       });
       this.tableOpening.cashPaymentConfirmed = true;
       this.loading.present();
-      const total = this.tableOpening.totalPaidByClient ? this.tableOpening.totalPaidByClient : this.tableOpening.totalToPayWithPropina;
-      this.paymentProvider.payWithCash(this.tableOpening.userEmail, total, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING, this.tableOpening.id, this.tableOpening.payWithPOS, this.tableOpening.propina).then(paymentId => {
-        let closed = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, this.tableOpening.payingForAll);
-        if (closed) {
-          this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
+      const total = this.tableOpening.totalPaidByClient ? this.originalPayByClient : this.tableOpening.totalToPayWithPropina;
+      this.loading.dismiss();
+      const cardBin = this.cardDiscounts[this.discountPicked].number;
+      this.paymentProvider.payWithCash(this.tableOpening.userEmail, total, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING,
+        this.tableOpening.id, this.tableOpening.payWithPOS, cardBin, this.tableOpening.propina).then(paymentId => {
+          let closed = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, this.tableOpening.payingForAll);
+          if (closed) {
+            this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
+              this.executeCloseTableTransaction(closed, paymentId, this.tableOpening.payWithPOS);
+            }, () => {
+              this.listenToSubscription = true;
+              this.showErrorSwal('Error', 'Hubo un problema al intentar liberar la mesa', "error");
+              this.loading.dismiss();
+            });
+          } else {
             this.executeCloseTableTransaction(closed, paymentId, this.tableOpening.payWithPOS);
-          }, err => {
-            this.listenToSubscription = true;
-            this.showErrorSwal('Error', 'Hubo un problema al intentar liberar la mesa', "error");
+          }
+        }, err => {
+          this.listenToSubscription = true;
+          if (err && err.error && err.error.Code && err.error.Code == 100) {
+            this.showErrorSwal('Error', PAY_WITH_CASH_PAYMENT_ALREADY_EXISTS, "error");
+            this.dismiss();
             this.loading.dismiss();
-          });
-        } else {
-          this.executeCloseTableTransaction(closed, paymentId, this.tableOpening.payWithPOS);
-        }
-      }, err => {
-        this.listenToSubscription = true;
-        if (err && err.error && err.error.Code && err.error.Code == 100) {
-          this.showErrorSwal('Error', PAY_WITH_CASH_PAYMENT_ALREADY_EXISTS, "error");
-          this.dismiss();
-          this.loading.dismiss();
-        } else {
-          this.showErrorSwal('Error', PAY_WITH_CASH_CONTACT_SUPPORT, "error");
-          this.loading.dismiss();
-        }
-      });
+          } else {
+            this.showErrorSwal('Error', PAY_WITH_CASH_CONTACT_SUPPORT, "error");
+            this.loading.dismiss();
+          }
+        });
     });
   }
 
