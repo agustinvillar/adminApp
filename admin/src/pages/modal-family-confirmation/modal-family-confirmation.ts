@@ -158,7 +158,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       this.loading.dismiss();
       const cardBin = this.cardDiscounts[this.discountPicked].number;
       this.paymentProvider.payWithCash(this.tableOpening.userEmail, total, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING,
-        this.tableOpening.id, this.tableOpening.payWithPOS, cardBin, this.tableOpening.propina).then(paymentId => {
+        this.tableOpening.id, this.tableOpening.payWithPOS, this.tableOpening.propina, cardBin).then(paymentId => {
           let closed = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, this.tableOpening.payingForAll);
           if (closed) {
             this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
