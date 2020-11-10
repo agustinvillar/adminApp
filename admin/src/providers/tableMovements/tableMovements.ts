@@ -385,6 +385,7 @@ export class TableMovementsProvider {
               totalToPay: tableOpeningFamily.totalToPay,
               totalToPayWithPropina: tableOpeningFamily.totalToPayWithPropina,
               totalPaidByClient: tableFamily.totalPaidByClient ? tableFamily.totalPaidByClient : tableOpeningFamily.totalToPayWithPropina,
+              totalToPayWithSurcharge: tableOpeningFamily.totalToPayWithSurcharge,
               propina: tableFamily.totalToPayWithPropina - tableFamily.totalToPay,
             });
           })
