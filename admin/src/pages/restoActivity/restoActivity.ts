@@ -29,6 +29,7 @@ import { LogProvider } from '../../providers/log/log';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { CAN_SWITCH_TABLE } from '../../providers/constants';
 import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
+import { ERROR_PERCENT_MAX } from '../../providers/errors';
 
 @Component({
   selector: 'page-restoActivity',
@@ -308,6 +309,7 @@ export class RestoActivityPage {
         try {
           this.validateNumberSwalInput(true, discountVal);
         let discountType: any = (<HTMLInputElement>document.getElementById("store-discount-type")).value;
+        if(discountType == 'percent' && discountVal > 100) throw ERROR_PERCENT_MAX;
           this.tableMovementsProvider.updateTableDiscount(this.selectedMovement,discountType,discountVal);
         } catch (err) {
           let alert = this.alertCtrl.create({
