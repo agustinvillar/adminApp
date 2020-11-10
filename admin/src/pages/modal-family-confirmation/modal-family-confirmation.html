@@ -1,6 +1,10 @@
 <ion-header>
   <ion-navbar color="primary">
-    <ion-title *ngIf="tableFamily && tableOpening">Mesa {{ tableOpening | tableNumberPipe }} - Confirmación de pago en efectivo</ion-title>
+    <ion-title *ngIf="tableFamily && tableOpening">
+      Mesa {{ tableOpening | tableNumberPipe }} - 
+      <span *ngIf="!tableOpening.payWithPOS">Confirmación de pago en efectivo</span>
+      <span *ngIf="tableOpening.payWithPOS">Confirmación de pago con POS</span>
+    </ion-title>
   </ion-navbar>
 </ion-header>
 
@@ -25,7 +29,7 @@
         <div
           *ngIf="!tableOp.closed && (tableOp.id == tableOpening.id || ( tableOpening.payingForAll && tableOp.paidByOther))">
           <ion-item *ngIf="tableOp.orders && tableOp.orders.length>0">
-            <ion-label style="color: primary;">{{tableOp.userName}}:</ion-label>
+            <ion-label *ngIf="tableOp.userName" style="color: primary;">{{ tableOp.userName }}:</ion-label>
           </ion-item>
           <div *ngFor="let order of tableOp.orders">
             <ion-item (click)="goToOrders(order)">
@@ -70,6 +74,12 @@
           <span class="pull-right">${{ tableOpening.artisticCutleryTotal}} </span>
         </ion-item>
       </div>
+      <div *ngIf="tableOpening.offerCupon || (tableOpening.payingForAll && tableFamily.offerCupon)">
+        <ion-item>
+          <h5 class="pull-left">Cupón descuento: {{ tableFamily.offerCupon.code }}</h5>
+          <span class="pull-right">- ${{ tableFamily.discountAmmount || tableFamily.offerCupon.discountNumber }}</span>
+        </ion-item>
+      </div>
       <div *ngIf="tableOpening.discounts">
         <ion-item *ngFor="let discount of tableOpening.discounts">
           <h5 class="pull-left"><strong>{{discount.Name}}</strong></h5>
@@ -94,11 +104,14 @@
       <ion-label class="pull-left"><strong>Descuento por tarjeta:</strong></ion-label>
       <ion-select class="pull-right" [(ngModel)]="discountPicked" (ionChange)='calculatePosDiscount()'>
         <ion-option [value]="-1" [selected]='true'> ninguno </ion-option>
-        <ion-option *ngFor="let cardDiscount of store.cardDiscounts; let i=index" [value]="i">{{ cardDiscount.acquirer}}
+        <ion-option *ngFor="let cardDiscount of cardDiscounts; let i=index" [value]="i">{{ cardDiscount.acquirer}}
           - {{ cardDiscount.issuer}}: {{ cardDiscount.discountPercent}}% </ion-option>
       </ion-select>
     </div>
-    <button ion-button block outline color="primary" (click)="confirmPayment()">Confirmar pago en efectivo</button>
+    <button ion-button block outline color="primary" (click)="confirmPayment()">      
+      <span *ngIf="!tableOpening.payWithPOS">Confirmar pago en efectivo</span>
+      <span *ngIf="tableOpening.payWithPOS">Confirmar pago con POS</span>
+    </button>
     <button ion-button block outline color="primary" (click)="rejectPayment()">Rechazar pago</button>
     <button *ngIf="canSendToPending" ion-button block outline color="primary" (click)="sendToPending()">Mandar a mesas
       pendientes</button>

@@ -1,11 +1,4 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
 <ion-header>
-
   <ion-navbar color="{{ order.status }}">
     <ion-title *ngIf="closed">#{{ order.orderNumber }} - MESA CERRADA</ion-title>
     <ion-title *ngIf="!closed">#{{ order.orderNumber }} </ion-title>
@@ -15,13 +8,11 @@
       </button>
     </ion-buttons>
   </ion-navbar>
-
 </ion-header>
-
 
 <ion-content padding >
   <div class="userName">
-      <h5 class="pull-left">{{ order.userName }}:</h5>
+      <h5 *ngIf="order.userName" class="pull-left">{{ order.userName }}:</h5>
       <h5 *ngIf="order.userPhone" class="userPhone">Contacto: {{ order.userPhone }}</h5>
   </div>
   
@@ -36,7 +27,7 @@
         <span class="pull-left"><span ion-text color="primary">{{ item.name }} </span>x {{ item.quantity }}</span>
         <span class="pull-right">${{ item.subTotal }}</span>
         <br>
-        <p text-wrap class="pull-left">Comentario: {{ item.guestComment }}</p>
+        <p *ngIf="item.guestComment" text-wrap class="pull-left">Comentario: {{ item.guestComment }}</p>
         <div class="clear"></div>
       </div>
       <div padding-left>

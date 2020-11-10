@@ -367,12 +367,14 @@ export class ItemDetailPage {
             throw OPTIONS_NAME_AND_PRICE;
           }
           if (!this.validatePrice(Number(op.price)))
-            throw `Precio del extra ${op.name} no es correcto`;
+            throw 'Precio del extra ' +op.name + ' incorrecto.';
 
           if (Number(op.price) == 0) zeroAmount++;
+
           if (this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT && (!op.softId || op.softId == "")) {
-            throw 'Debe ingresar un id de softRestaurant para la opción ${op.name}';
-          }
+            op.softId = null;
+          } 
+
         });
         let neededNumber;
         opt.selectMultiple ? opt.fixedQty ? neededNumber = opt.fixedQty : opt.selectMinQty ? neededNumber = opt.selectMinQty : neededNumber = 1 : neededNumber = 1;

@@ -30,7 +30,6 @@ import { GeneralProvider } from '../API/general/general';
 import { Events } from 'ionic-angular';
 import { LogProvider } from '../log/log';
 import { Store } from '../../models/store';
-import { ErrorLog } from '../../models/errorlog';
 import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
 import { HttpHeaders } from '@angular/common/http';
 import { JsonWebToken } from '../../models/jwt';

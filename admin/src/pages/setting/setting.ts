@@ -30,6 +30,7 @@ import { Market } from '../../models/market';
 import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
 import { CANT_CREATE_MARKET } from '../../providers/errors';
 import moment from 'moment';
+import { IonicSelectableComponent } from 'ionic-selectable';
 declare var google: any;
 declare var JSPM: any;
 
@@ -41,7 +42,6 @@ declare var JSPM: any;
 export class SettingPage {
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
   readonly DEFAULT_ITEM_THUMB = DEFAULT_ITEM_THUMB;
-  
   jsonData: any;
   restaurant: Store;
   prevResto: Store;
@@ -67,6 +67,7 @@ export class SettingPage {
   cities: any;
   neighborhood: Neighbourhoods;
   neighborhoods: Neighbourhoods[];
+  citiesArray = [];
   intervalsArray: any;
   sundayArrayPosition: number = 6;
   markets: Array<Market>;
@@ -93,15 +94,7 @@ export class SettingPage {
       this.publicInPlace = publ.Options;
     });
 
-    this.storeProvider.getNeighbourhoods().subscribe(city => {
-      this.cities = city;
-      this.neighborhoods = this.getNeighbourhoods();
-      this.neighborhoods.sort(function(a, b) {
-        if (a.name > b.name) { return 1 }
-        if (a.name < b.name) { return -1 }
-        return 0;
-      });
-    });
+
     this.storeProvider.marketSubject.subscribe(res => {
       this.markets = res;
     });
@@ -126,7 +119,17 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
-
+    if(this.restaurant.city){
+      if(this.restaurant.city.name){
+        this.getNeighbourhoods(this.restaurant.city.name);
+      }
+      else{
+        this.getNeighbourhoods(this.restaurant.city);
+      }
+    }
+    this.storeProvider.getCities().then((cities: any)=>{
+      this.citiesArray = cities;
+      });
     if (this.restaurant.moodInPlace) {
       this.textMood = this.restaurant.moodInPlace.toString();
     }
@@ -161,7 +164,7 @@ export class SettingPage {
 
     this.notificationChange = this.restaurant.allowNotifications;
     this.settingsForm = formBuilder.group({
-      city: new FormControl(this.restaurant.city, Validators.compose([Validators.required, this.cityValidator()])),
+      city: new FormControl(this.restaurant.city, Validators.compose([Validators.required])),
       name: new FormControl(this.restaurant.name, Validators.compose([Validators.required, this.emptyValidator()])),
       address: new FormControl(this.restaurant.address, Validators.compose([Validators.required, this.emptyValidator()])),
       speciality: new FormControl(this.restaurant.speciality, Validators.compose([Validators.required, this.emptyValidator()])),
@@ -243,7 +246,6 @@ export class SettingPage {
   resetPassword() {
     this.nav.push(ResetpasswordPage);
   }
-  neighbourhoodChange() { }
 
   onlyLetters(): ValidatorFn {
     //Validates input has letters
@@ -253,20 +255,15 @@ export class SettingPage {
     };
   }
 
-  getGroupText(neighborhood: Neighbourhoods, neighIndex: number, neighborhoods: Neighbourhoods[]) {
-    if (neighIndex === 0 || neighborhood.city.id !== neighborhoods[neighIndex - 1].city.id) {
-      return neighborhood.city.name;
-    }
-    return null;
-  }
-  getNeighbourhoods() {
-    let neighborhoods = [];
-    this.cities.forEach(city => {
-      city.neighborhoods.forEach(neighborhood => {
-        neighborhoods.push(neighborhood);
+  getNeighbourhoods(cityName) {
+    this.storeProvider.getNeighbourhoods(cityName).then((city: any) => {
+      this.neighborhoods = city.neighborhoods;
+      this.neighborhoods.sort(function(a, b) {
+        if (a.name > b.name) { return 1 }
+        if (a.name < b.name) { return -1 }
+        return 0;
       });
     });
-    return neighborhoods
   }
 
   emptyValidator(): ValidatorFn {
@@ -276,14 +273,7 @@ export class SettingPage {
       return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };
     };
   }
-  cityValidator(): ValidatorFn {
-    //Validates input has letters
-    let pattern: RegExp = /^[a-zA-Z ]+$/
-    return (control: AbstractControl): { [key: string]: any } => {
-      let value: string = control.value ? control.value : "";
-      return pattern.test(value.trim()) ? null : { 'city': 'Invalid city' };
-    };
-  }
+
   numberValidator(): ValidatorFn {
     //Validates input is only numbers
     let pattern: RegExp = /^[0-9]+$/;
@@ -299,6 +289,10 @@ export class SettingPage {
       return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };
     };
     // }
+  }
+
+  cityChange(event: {component: IonicSelectableComponent, value: any}){
+    this.getNeighbourhoods(event.value.name);
   }
 
   validateForm() {
@@ -331,7 +325,6 @@ export class SettingPage {
     // }
     if (this.settingsForm.valid) {
       this.restaurant.name = controls.name.value;
-      this.restaurant.city = controls.city.value;
       this.restaurant.phone = controls.phone.value;
       this.restaurant.class = controls.class.value;
       if (controls.paymentProvider.value) {
@@ -398,6 +391,7 @@ export class SettingPage {
         this.restaurant.moodInPlace = controls.moodInPlace.value;
         this.restaurant.isHyperTense = controls.isHyperTense.value;
         this.restaurant.neighborhood = controls.neighborhood.value;
+        this.restaurant.city = controls.city.value;
         this.restaurant.publicInPlace = controls.publicInPlace.value;
         this.restaurant.allowNotifications = controls.allowNotifications.value;
         this.restaurant.allowPrinting = controls.allowPrinting.value;
@@ -889,7 +883,8 @@ export class SettingPage {
            this.restaurant.disableBookings != controls.allowBookings.value && this.restaurant.printHostNumber == controls.printHostNumber.value &&
            this.restaurant.maxUsQty == controls.maxUsQty.value && this.restaurant.name == controls.name.value &&
            this.restaurant.cutlery == controls.cutlery.value && this.restaurant.culteryPrice == controls.cutleryPrice.value &&
-           this.restaurant.printer == controls.printer.value;
+           this.restaurant.printer == controls.printer.value && this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
+           (controls.artisticCutlery && this.restaurant.artisticCutlery == controls.artisticCutlery.value);
   }
 
 

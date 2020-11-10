@@ -183,7 +183,9 @@
   border-width: thin;
   background: transparent;
 }
-
+.alert-ios .alert-radio-label{ white-space: pre-line;}
+.alert-md .alert-radio-label{ white-space: pre-line;}
+.alert-wp .alert-radio-label{ white-space: pre-line;}
 // badge style
 ion-badge {
   &.square {
