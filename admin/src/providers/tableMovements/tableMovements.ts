@@ -69,10 +69,10 @@ export class TableMovementsProvider {
     });
   }
 
-  updateTableDiscount(tableOpeningFamily: TableOpeningFamily, houseDiscountType:string, houseDiscountAmount:number) {
+  updateTableDiscount(tableOpeningFamily: TableOpeningFamily, storeDiscountType:string, storeDiscountAmount:number) {
     return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
-      houseDiscountType:houseDiscountType,
-      houseDiscountAmount: Number(houseDiscountAmount),
+      storeDiscountType:storeDiscountType,
+      storeDiscountAmount: Number(storeDiscountAmount),
     });
   }
 

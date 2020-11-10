@@ -42,6 +42,6 @@ export class TableOpening {
   artisticCutleryTotal?:number;
   artisticCutleryNumber?:number;
   totalToPayWithSurcharge?:number;
-  houseDiscountType?:string;
-  houseDiscountAmount?:number;
+  storeDiscountType?:string;
+  storeDiscountAmount?:number;
 }

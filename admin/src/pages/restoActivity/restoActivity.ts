@@ -319,8 +319,8 @@ export class RestoActivityPage {
         }
       }
     });
-    if(this.selectedMovement.houseDiscountType)(<HTMLInputElement>document.getElementById("store-discount-type")).value = this.selectedMovement.houseDiscountType;
-    if(this.selectedMovement.houseDiscountAmount)(<HTMLInputElement>document.getElementById("swal-house-discount")).value = this.selectedMovement.houseDiscountAmount.toString();
+    if(this.selectedMovement.storeDiscountType)(<HTMLInputElement>document.getElementById("store-discount-type")).value = this.selectedMovement.storeDiscountType;
+    if(this.selectedMovement.storeDiscountAmount)(<HTMLInputElement>document.getElementById("swal-house-discount")).value = this.selectedMovement.storeDiscountAmount.toString();
   }
 
   setCutlery() {
