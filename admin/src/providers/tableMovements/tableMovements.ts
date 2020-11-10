@@ -69,6 +69,13 @@ export class TableMovementsProvider {
     });
   }
 
+  updateTableDiscount(tableOpeningFamily: TableOpeningFamily, houseDiscountType:string, houseDiscountAmount:number) {
+    return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
+      houseDiscountType:houseDiscountType,
+      houseDiscountAmount: Number(houseDiscountAmount),
+    });
+  }
+
   calculateTotalToPay(tableOpening: TableOpening) {
     let totalToPay = 0;
     for (let i = 0; i < tableOpening.orders.length; i++) {
