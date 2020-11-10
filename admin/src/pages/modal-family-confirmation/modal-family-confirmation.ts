@@ -121,12 +121,12 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       this.paymentProvider.getDiscountsCard(this.originalPayByClient, cardDiscount.number, this.store.id).then(res => {
         let discounts = res;
         this.tableOpening.discounts = discounts;
-        this.tableMovementProvider.calculateTotalToPay(this.tableOpening);
+        this.tableMovementProvider.calculateTotalToPay(this.tableOpening, this.tableFamily);
         this.loadingProvider.dismiss();
       })
     } else {
       this.tableOpening.discounts = null;
-      this.tableMovementProvider.calculateTotalToPay(this.tableOpening);
+      this.tableMovementProvider.calculateTotalToPay(this.tableOpening, this.tableFamily);
     }
   }
 

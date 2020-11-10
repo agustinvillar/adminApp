@@ -76,8 +76,12 @@ export class TableMovementsProvider {
     });
   }
 
-  calculateTotalToPay(tableOpening: TableOpening) {
+  calculateTotalToPay(tableOpening: TableOpening, family) {
     let totalToPay = 0;
+    if(family.storeDiscountAmount){
+      tableOpening.storeDiscountAmount = family.storeDiscountAmount;
+      tableOpening.storeDiscountType = family.storeDiscountType;
+    }
     for (let i = 0; i < tableOpening.orders.length; i++) {
       if (tableOpening.orders[i].items.length > 0 && this.orderTaken(tableOpening.orders[i])) {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
@@ -110,6 +114,7 @@ export class TableMovementsProvider {
         totalToPay = 0;
       }
     }
+    totalToPay = this.calculatestoreDiscount(tableOpening,totalToPay);
     tableOpening.totalToPayWithPropina = totalToPay;
     if (tableOpening.tipAmount) {
       tableOpening.propina = Number(tableOpening.tipAmount);
@@ -152,7 +157,7 @@ export class TableMovementsProvider {
     for (let tableOpening of family.tableOpenings) {
       if (family.artisticCutlery) tableOpening.artisticCutlery = Number(family.artisticCutlery);
       if (!tableOpening.paidByOther && !tableOpening.payingForAll) {
-        totalToPay += this.calculateTotalToPay(tableOpening);
+        totalToPay += this.calculateTotalToPay(tableOpening, family);
         tableOpening.propina ? totalToPayWithPropina += tableOpening.totalToPayWithPropina : totalToPayWithPropina += tableOpening.totalToPay;
         totalPaidByClient += tableOpening.totalPaidByClient ? tableOpening.totalPaidByClient : tableOpening.totalToPayWithPropina;
         totalToPayWithSurcharge += tableOpening.totalToPayWithSurcharge;
@@ -164,6 +169,21 @@ export class TableMovementsProvider {
     family.totalPaidByClient = Number((totalPaidByClient).toFixed(2));
     family.propina = Number((propina).toFixed(2));
     family.totalToPayWithSurcharge = Number((totalToPayWithSurcharge).toFixed(2));
+  }
+
+  calculatestoreDiscount(tableOpening, totalToPay) {
+    if(tableOpening.storeDiscountAmount > 0){
+      if (tableOpening.storeDiscountType == 'amount') {
+        tableOpening.storeDiscountAmountCalculated = Number(tableOpening.storeDiscountAmount)
+        totalToPay -= tableOpening.storeDiscountAmountCalculated;
+      } else {
+        tableOpening.storeDiscountAmountCalculated =  Number((totalToPay * (tableOpening.storeDiscountAmount / 100)).toFixed(2))
+        totalToPay -=tableOpening.storeDiscountAmountCalculated;
+      }
+    }else{
+      tableOpening.storeDiscountAmountCalculated = 0;
+    }
+    return  Number((totalToPay).toFixed(2));
   }
 
   evaluateCulteryInFamily(family: TableOpeningFamily) {

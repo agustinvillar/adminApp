@@ -419,7 +419,7 @@ export class RestoActivityPage {
           if (this.selectedMovement.bookingId) book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
           for (let to of this.selectedMovement.tableOpenings) {
             if (!this.selectedMovement.pending && to.orders && to.orders.length > 0 && !to.paymentId) {
-              let pay = this.tableMovementsProvider.calculateTotalToPay(to);
+              let pay = this.tableMovementsProvider.calculateTotalToPay(to, this.selectedMovement);
               if (pay > 0) {
                 this.payWithCash(to);
               }

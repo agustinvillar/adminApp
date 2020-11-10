@@ -1,7 +1,7 @@
 <ion-header>
   <ion-navbar color="primary">
     <ion-title *ngIf="tableFamily && tableOpening">
-      Mesa {{ tableOpening | tableNumberPipe }} - 
+      Mesa {{ tableOpening | tableNumberPipe }} -
       <span *ngIf="!tableOpening.payWithPOS">Confirmación de pago en efectivo</span>
       <span *ngIf="tableOpening.payWithPOS">Confirmación de pago con POS</span>
     </ion-title>
@@ -80,6 +80,16 @@
           <span class="pull-right"><strong>-${{ discount.Amount }}</strong></span>
         </ion-item>
       </div>
+      <div *ngIf="!tableOpening.paidByOther && tableOpening.storeDiscountAmount && tableOpening.storeDiscountAmount>0">
+        <ion-item>
+          <h5 class="pull-left">Descuento de la casa<span *ngIf="tableOpening.storeDiscountType == 'percent'">%
+              {{tableOpening.storeDiscountAmount}}</span></h5>
+          <span class="pull-right"
+            *ngIf="tableOpening.storeDiscountType == 'amount'">-${{ tableOpening.storeDiscountAmount }}</span>
+          <span class="pull-right"
+            *ngIf="tableOpening.storeDiscountType == 'percent'">-${{ tableOpening.storeDiscountAmountCalculated }}</span>
+        </ion-item>
+      </div>
       <div *ngIf="tableOpening.propina">
         <ion-item>
           <h5 class="pull-left"><strong>Servicio del local</strong></h5>
@@ -102,7 +112,7 @@
           - {{ cardDiscount.issuer}}: {{ cardDiscount.discountPercent}}% </ion-option>
       </ion-select>
     </div>
-    <button ion-button block outline color="primary" (click)="confirmPayment()">      
+    <button ion-button block outline color="primary" (click)="confirmPayment()">
       <span *ngIf="!tableOpening.payWithPOS">Confirmar pago en efectivo</span>
       <span *ngIf="tableOpening.payWithPOS">Confirmar pago con POS</span>
     </button>

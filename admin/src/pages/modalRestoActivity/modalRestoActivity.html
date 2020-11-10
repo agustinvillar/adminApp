@@ -19,7 +19,8 @@
         <ion-item>
           <ion-checkbox *ngIf="fromPending" [(ngModel)]="tableOpening.morose"></ion-checkbox>
           <h2 *ngIf="tableOpening.userName" style="color: primary;">{{ tableOpening.userName }}:</h2>
-          <img *ngIf="!tableOpeningFamily.closed && !tableOpening.closed && !fromPending" (click)="goToOrders(tableOpening)" src="assets/icon/add_icon.svg" item-right >
+          <img *ngIf="!tableOpeningFamily.closed && !tableOpening.closed && !fromPending"
+            (click)="goToOrders(tableOpening)" src="assets/icon/add_icon.svg" item-right>
         </ion-item>
         <div *ngFor="let order of tableOpening.orders">
           <ion-item>
@@ -49,11 +50,11 @@
               <span class="text-sm">Comentarios: {{ order.items[0].guestComment }}</span>
             </div>
           </ion-item>
-          <ion-item *ngIf="order.guestComment" >
+          <ion-item *ngIf="order.guestComment">
             <h5>Comentarios: {{ order.guestComment }}</h5>
           </ion-item>
         </div>
-        <ion-item *ngIf="!tableOpening.orders || tableOpening.orders.length == 0" class="noOrders" >
+        <ion-item *ngIf="!tableOpening.orders || tableOpening.orders.length == 0" class="noOrders">
           <h5> No hay órdenes aún</h5>
         </ion-item>
         <div *ngIf="!tableOpening.paidByOther">
@@ -80,13 +81,24 @@
             <span class="pull-right">-${{ discount.Amount}}</span>
           </ion-item>
         </div>
+        <div *ngIf="!tableOpening.paidByOther && tableOpening.storeDiscountAmount && tableOpening.storeDiscountAmount>0">
+          <ion-item>
+            <h5 class="pull-left">Descuento de la casa<span *ngIf="tableOpening.storeDiscountType == 'percent'">%
+                {{tableOpening.storeDiscountAmount}}</span></h5>
+            <span class="pull-right"
+              *ngIf="tableOpening.storeDiscountType == 'amount'">-${{ tableOpening.storeDiscountAmount }}</span>
+            <span class="pull-right"
+              *ngIf="tableOpening.storeDiscountType == 'percent'">-${{ tableOpening.storeDiscountAmountCalculated }}</span>
+          </ion-item>
+        </div>
         <div *ngIf="!tableOpening.paidByOther && tableOpening.propina">
           <ion-item>
             <h5 class="pull-left"><strong>Propina</strong></h5>
             <span class="pull-right"><strong>${{ tableOpening.propina}}</strong></span>
           </ion-item>
         </div>
-        <div *ngIf="tableOpeningFamily && tableOpeningFamily.closed && !tableOpening.paidByOther && tableOpeningFamily.tableOpenings.length>0">
+        <div
+          *ngIf="tableOpeningFamily && tableOpeningFamily.closed && !tableOpening.paidByOther && tableOpeningFamily.tableOpenings.length>0">
           <ion-item>
             <h5 class="pull-left"><strong>SUBTOTAL CONSUMIDO</strong></h5>
             <span *ngIf="tableOpening.totalToPayWithSurcharge"
