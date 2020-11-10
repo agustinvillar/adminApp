@@ -164,18 +164,25 @@ export class ModalFamilyConfirmationPage extends ModalPage {
         if (closed) {
           this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
             this.executeCloseTableTransaction(closed, paymentId, this.tableOpening.payWithPOS);
-          }
-        }, err => {
-          this.listenToSubscription = true;
-          if (err && err.error && err.error.Code && err.error.Code == 100) {
-            this.showErrorSwal('Error', PAY_WITH_CASH_PAYMENT_ALREADY_EXISTS, "error");
-            this.dismiss();
+          }, () => {
+            this.listenToSubscription = true;
+            this.showErrorSwal('Error', 'Hubo un problema al intentar liberar la mesa', "error");
             this.loading.dismiss();
-          } else {
-            this.showErrorSwal('Error', PAY_WITH_CASH_CONTACT_SUPPORT, "error");
-            this.loading.dismiss();
-          }
-        });
+          });
+        } else {
+          this.executeCloseTableTransaction(closed, paymentId, this.tableOpening.payWithPOS);
+        }
+      }, err => {
+        this.listenToSubscription = true;
+        if (err && err.error && err.error.Code && err.error.Code == 100) {
+          this.showErrorSwal('Error', PAY_WITH_CASH_PAYMENT_ALREADY_EXISTS, "error");
+          this.dismiss();
+          this.loading.dismiss();
+        } else {
+          this.showErrorSwal('Error', PAY_WITH_CASH_CONTACT_SUPPORT, "error");
+          this.loading.dismiss();
+        }
+      });
     });
   }
 
