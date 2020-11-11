@@ -368,8 +368,6 @@ export class RestoActivityPage {
         if (this.selectedMovement) {
           this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement,null);
           this.orderProvider.getFamilyOrders(this.selectedMovement);
-          let book;
-          if (this.selectedMovement.bookingId) book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
           for (let to of this.selectedMovement.tableOpenings) {
             if (!this.selectedMovement.pending && ((to.orders && to.orders.length > 0)|| this.selectedMovement.hasActiveBookOrders ) && !to.paymentId) {
               let pay = this.tableMovementsProvider.calculateTotalToPay(to, this.selectedMovement.hasActiveBookOrders);
