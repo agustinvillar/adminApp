@@ -206,6 +206,24 @@ export class OrderProvider {
     });
   }
 
+  getOrderByBookingId(bookId){
+    let order;
+    let orders = [];
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('bookingId', '==', bookId);
+    return new Promise((resolve, reject)=>{
+      query.get().then(snapshot=>{
+        snapshot.forEach(doc=>{
+          order = doc.data();
+          order.id = doc.id;
+          orders.push(order);
+        });
+        resolve(orders);
+      })
+    })
+  }
+
   getFamilyOrders(family: TableOpeningFamily) {
     for (let to of family.tableOpenings) {
       to.orders = this.tableOrders.filter(o => {

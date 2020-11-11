@@ -43,6 +43,7 @@ export class ModalRestoActivityPage extends ModalPage {
   totalToPay: number;
   surcharge: number;
   booking: Bookings;
+  pushedOrder: boolean;
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider,
@@ -55,6 +56,7 @@ export class ModalRestoActivityPage extends ModalPage {
     this.loadingProvider.present("cargando...");
     this.surcharge = this.settingsProvider.getSurcharge();
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
+    this.pushedOrder = navParams.get('pushedOrder');
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
     this.pending = navParams.get('pending');
@@ -78,9 +80,11 @@ export class ModalRestoActivityPage extends ModalPage {
       this.user = usu;
     });
     this.orderProvider.getOrdersByFamily(this.tableOpeningFamily).then(res => {
-      let orders: any = res;
-      this.sortOrdersIntoFamily(orders);
-      this.sortOrders();
+      if(!this.pushedOrder){
+        let orders: any = res;
+        this.sortOrdersIntoFamily(orders);
+        this.sortOrders();
+      }
       this.loadingProvider.dismiss();
     });
     // Sets the Time in Table with how many hours passed since it opened
@@ -226,6 +230,26 @@ export class ModalRestoActivityPage extends ModalPage {
       }
     }
     return ret;
+  }
+
+  hasBookingOrders(tableOpening){
+    let hasBook = false;
+      tableOpening.orders.forEach(ord=>{
+        if(ord.isBooking){
+          hasBook = true;
+        }
+      });
+    return hasBook;
+  }
+
+  hasActualOrders(tableOpening){
+    let hasActual = false;
+    tableOpening.orders.forEach(ord=>{
+      if(!ord.isBooking){
+        hasActual = true;
+      }
+    });
+    return hasActual;
   }
 
   confirmOk() {
