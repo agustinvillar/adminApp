@@ -111,8 +111,8 @@ export class PendingTablesPage {
       if (pend.family.bookingId) {
         this.booking = this.bookingProvider.getBookingByIdMemory(pend.family.bookingId);
       }
-      this.tableMovementsProvider.evaluateCulteryInFamily(pend.family);
-      let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0]);
+      this.tableMovementsProvider.evaluateCulteryInFamily(pend.family,null);
+      let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0], pend.family.hasActiveBookOrders);
       if (pay > 0) {
         return this.payWithCash(toOpenings[0], pend).then(() => {
           toOpenings = toOpenings.filter(a => {

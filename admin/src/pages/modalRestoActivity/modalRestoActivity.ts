@@ -63,7 +63,7 @@ export class ModalRestoActivityPage extends ModalPage {
       this.totalToPay = this.tableOpeningFamily.totalToPay;
     } else {
       if (!this.tableOpeningFamily.closed) {
-        this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily);
+        this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily, null);
         this.tableMovementsProvider.calculateTotalToPayFamily(this.tableOpeningFamily);
         this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
       }
@@ -166,7 +166,7 @@ export class ModalRestoActivityPage extends ModalPage {
       let evaluate: boolean = false;
       let cash = [];
       if (this.tableOpeningFamily.tableOpenings.length > 0) {
-        this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily);
+        this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily,null);
         for (let mov of this.tableOpeningFamily.tableOpenings) {
           evaluate = evaluate || mov.morose;
           if (mov.morose) {
@@ -282,8 +282,8 @@ export class ModalRestoActivityPage extends ModalPage {
     if (toOpenings.length == 0) {
       return;
     } else {
-      this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily);
-      let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0]);
+      this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily,null);
+      let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0], this.tableOpeningFamily.hasActiveBookOrders);
       if (pay > 0) {
         return this.payWithCash(toOpenings[0]).then(() => {
           toOpenings = toOpenings.filter(a => {

@@ -366,13 +366,13 @@ export class RestoActivityPage {
           position: 'middle'
         });
         if (this.selectedMovement) {
-          this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement);
+          this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement,null);
           this.orderProvider.getFamilyOrders(this.selectedMovement);
           let book;
           if (this.selectedMovement.bookingId) book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
           for (let to of this.selectedMovement.tableOpenings) {
-            if (!this.selectedMovement.pending && to.orders && to.orders.length > 0 && !to.paymentId) {
-              let pay = this.tableMovementsProvider.calculateTotalToPay(to);
+            if (!this.selectedMovement.pending && ((to.orders && to.orders.length > 0)|| this.selectedMovement.hasActiveBookOrders ) && !to.paymentId) {
+              let pay = this.tableMovementsProvider.calculateTotalToPay(to, this.selectedMovement.hasActiveBookOrders);
               if (pay > 0) {
                 this.payWithCash(to);
               }
@@ -499,7 +499,7 @@ export class RestoActivityPage {
         }
       }
       if (flag) {
-        this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement);
+        this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement,null);
         this.tableMovementsProvider.calculateTotalToPayFamily(this.selectedMovement);
         this.tableMovementsProvider.flagTableAsPending(this.selectedMovement).then(res => {
           this.tableMovementsProvider.addPendingTable(this.selectedMovement).then(res => {

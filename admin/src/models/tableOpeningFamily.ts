@@ -40,4 +40,5 @@ export class TableOpeningFamily {
     artisticCutlery?:number;
     artisticCutleryNumber?:number;
     totalToPayWithSurcharge?:number;
+    hasActiveBookOrders?:boolean;
 }
