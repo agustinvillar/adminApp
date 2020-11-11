@@ -128,6 +128,7 @@ import { HeaderComponent } from '../components/header/header';
 import { PipesModule } from '../pipes/pipes.module';
 import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
 import { DiscountsPage } from '../pages/discounts/discounts';
+import { CouponsPage } from '../pages/coupons/coupons';
 import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
 import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
 
@@ -209,6 +210,7 @@ export const firebaseConfig = {
     HeaderComponent,
     ResizableImageComponent,
     DiscountsPage,
+    CouponsPage,
     ModalAddOrderPage,
     ModalAddItemPage
     /* import pages */
@@ -308,6 +310,7 @@ export const firebaseConfig = {
     HeaderComponent,
     ResizableImageComponent,
     DiscountsPage,
+    CouponsPage,
     ModalAddOrderPage,
     ModalAddItemPage
     /* import pages */

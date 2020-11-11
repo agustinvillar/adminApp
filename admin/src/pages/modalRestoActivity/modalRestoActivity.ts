@@ -43,6 +43,7 @@ export class ModalRestoActivityPage extends ModalPage {
   totalToPay: number;
   surcharge: number;
   booking: Bookings;
+  pushedOrder: boolean;
 
   constructor(public viewCtrl: ViewController, public navParams: NavParams,
     public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider,
@@ -55,6 +56,7 @@ export class ModalRestoActivityPage extends ModalPage {
     this.loadingProvider.present("cargando...");
     this.surcharge = this.settingsProvider.getSurcharge();
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
+    this.pushedOrder = navParams.get('pushedOrder');
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
     this.pending = navParams.get('pending');
@@ -78,9 +80,11 @@ export class ModalRestoActivityPage extends ModalPage {
       this.user = usu;
     });
     this.orderProvider.getOrdersByFamily(this.tableOpeningFamily).then(res => {
-      let orders: any = res;
-      this.sortOrdersIntoFamily(orders);
-      this.sortOrders();
+      if(!this.pushedOrder){
+        let orders: any = res;
+        this.sortOrdersIntoFamily(orders);
+        this.sortOrders();
+      }
       this.loadingProvider.dismiss();
     });
     // Sets the Time in Table with how many hours passed since it opened
@@ -228,6 +232,26 @@ export class ModalRestoActivityPage extends ModalPage {
     return ret;
   }
 
+  hasBookingOrders(tableOpening){
+    let hasBook = false;
+      tableOpening.orders.forEach(ord=>{
+        if(ord.isBooking){
+          hasBook = true;
+        }
+      });
+    return hasBook;
+  }
+
+  hasActualOrders(tableOpening){
+    let hasActual = false;
+    tableOpening.orders.forEach(ord=>{
+      if(!ord.isBooking){
+        hasActual = true;
+      }
+    });
+    return hasActual;
+  }
+
   confirmOk() {
     Swal({
       type: 'info',
@@ -267,15 +291,21 @@ export class ModalRestoActivityPage extends ModalPage {
 
   payWithCash(to: TableOpening) {
     const total = to.totalToPayWithPropina;
-    return this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.payWithPOS, to.propina)
-      .then(paymentId => {
-        this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true, to.payWithPOS);
-        this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
-        this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
-          let customer: any = cus;
-          this.paymentProvider.add(customer, to, "", null, Number(paymentId));
+    return this.paymentProvider.payWithCash(
+      to, total, PaymentOrderType.TABLE_OPENING, this.tableOpeningFamily
+    ).then(paymentId => {
+      this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true, to.payWithPOS);
+      this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
+      this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
+        let customer: any = cus;
+        this.paymentProvider.add({
+          user: customer, 
+          tableOpening: to, 
+          tableOpeningFamily: this.tableOpeningFamily,
+          paymentId: Number(paymentId)
         });
-      })
+      });
+    })
   }
 
   payWithCashArray(toOpenings) {

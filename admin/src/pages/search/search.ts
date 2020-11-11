@@ -12,6 +12,8 @@ import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import moment from 'moment';
 import { ErrorLog } from '../../models/errorlog';
+import { OrderProvider } from '../../providers/order/order';
+import { Order } from '../../models/order';
 
 @Component({
   selector: 'page-search',
@@ -40,7 +42,7 @@ export class SearchPage {
   constructor(
     public tableMovementsProvider: TableMovementsProvider, public events: Events, public modalCtrl: ModalController,
     public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider, 
-    public storeProvider: StoreProvider
+    public storeProvider: StoreProvider, private orderProvider: OrderProvider
   ) {
     this.store = this.storeProvider.getCurrent();
     this.init();
@@ -124,6 +126,7 @@ export class SearchPage {
         else {
           this.hasResults = true;
         }
+        this.getBookingTotalWithPreOrders();
       });
     } catch (e) {
       const error: ErrorLog = {
@@ -145,10 +148,63 @@ export class SearchPage {
     modal.present();
   }
   async viewMovement(movement: TableOpeningFamily) {
-    let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement });
-    modal.onDidDismiss(data => {
-    });
-    modal.present();
+    this.getBookingPreOrdersAndPush(movement);
+  }
+
+  getBookingTotalWithPreOrders(){
+    this.tablesCollectionFamily.forEach((movement)=>{
+      if(movement.bookingId){
+        this.orderProvider.getOrderByBookingId(movement.bookingId).then((orders: Order[])=>{
+          if(orders){
+            orders.forEach(ord=>{
+              if(movement.totalToPayWithSurcharge){
+                movement.tableOpenings[0].totalToPayWithSurcharge += ord.total;
+                movement.totalToPayWithSurcharge += ord.total;
+              }
+              else{
+                movement.tableOpenings[0].totalToPay += ord.total;
+                movement.totalToPay += ord.total
+              }
+              if(movement.totalPaidByClient){
+                movement.tableOpenings[0].totalPaidByClient += ord.total;
+                movement.totalPaidByClient += ord.total;
+              }
+              else{
+                movement.tableOpenings[0].totalToPayWithPropina += ord.total;
+                movement.totalToPayWithPropina += ord.total;
+              }
+            })
+          }
+        })
+      }
+    })
+  }
+
+  getBookingPreOrdersAndPush(movement){
+    let pushedOrd: boolean = false;
+    if (movement.bookingId) {
+      this.orderProvider.getOrderByBookingId(movement.bookingId).then((orders: Order[]) => {
+        if (orders) {
+          pushedOrd = true;
+          orders.forEach(ord => {
+            ord.isBooking = true;
+            if (!movement.tableOpenings[0].orders.find(order => order.orderNumber == ord.orderNumber)) {
+              movement.tableOpenings[0].orders.push(ord);
+            }
+          })
+        }
+        let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement, pushedOrder: pushedOrd });
+        modal.onDidDismiss(data => {
+        });
+        modal.present();
+      });
+    }
+    else {
+      let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement, pushedOrder: pushedOrd });
+      modal.onDidDismiss(data => {
+      });
+      modal.present();
+    }
   }
 
   alert(mensaje) {

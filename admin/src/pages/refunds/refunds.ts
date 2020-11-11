@@ -61,7 +61,7 @@ export class RefundsPage {
     });
   }
 
-  showItems(paymentId, type) {
+  showItems(paymentId) {
     this.loading.present('Cargando ...');
     this.paymentProvider.getPaymentItemsFirebase(paymentId).then(res => {
       const payment = res.payment;
@@ -110,6 +110,13 @@ export class RefundsPage {
       html += `<tr>
       <td>Cubiertos x${tOpening.culteryPriceAmount}:</td>
       <td>$ ${tOpening.cutleryPriceTotal}</td>
+     </tr>`
+    }
+    const discount = this.getDiscount(tOpening, payment);
+    if (discount) {
+      html += `<tr>
+      <td>Cupón ${discount.code}:</td>
+      <td>-$ ${discount.amount}</td>
      </tr>`
     }
     if (payment.surcharge && payment.surcharge > 0) {
@@ -176,4 +183,18 @@ export class RefundsPage {
     });
   }
 
+  getDiscount(tOpening: any, payment) {
+    if (tOpening.offerCupon && tOpening.discountAmmount) {
+      return {
+        code: tOpening.offerCupon.code,
+        amount: tOpening.discountAmmount
+      }
+    } else if (tOpening.payingForAll && payment.tableOpeningFamily &&  payment.tableOpeningFamily.offerCupon) {
+      return {
+        code: payment.tableOpeningFamily.offerCupon.code,
+        amount: payment.tableOpeningFamily.discountAmmount
+      }
+    }
+    return null;
+  }
 }
