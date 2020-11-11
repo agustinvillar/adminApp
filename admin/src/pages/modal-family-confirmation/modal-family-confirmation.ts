@@ -155,15 +155,16 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       });
       this.tableOpening.cashPaymentConfirmed = true;
       this.loading.present();
-      const total = this.tableOpening.totalPaidByClient ? this.tableOpening.totalPaidByClient : this.tableOpening.totalToPayWithPropina;
+      const total = this.originalPayByClient;
+      const cardBin = this.cardDiscounts[this.discountPicked].number;
       this.paymentProvider.payWithCash(
-        this.tableOpening, total, PaymentOrderType.TABLE_OPENING, this.tableFamily
+        this.tableOpening, total, PaymentOrderType.TABLE_OPENING, this.tableFamily, cardBin
       ).then(paymentId => {
         let closed = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, this.tableOpening.payingForAll);
         if (closed) {
           this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
             this.executeCloseTableTransaction(closed, paymentId, this.tableOpening.payWithPOS);
-          }, err => {
+          }, () => {
             this.listenToSubscription = true;
             this.showErrorSwal('Error', 'Hubo un problema al intentar liberar la mesa', "error");
             this.loading.dismiss();

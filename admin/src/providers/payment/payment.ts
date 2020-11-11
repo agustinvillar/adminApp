@@ -87,7 +87,7 @@ export class PaymentProvider {
     });
   }
 
-  payWithCash(to: TableOpening, amount: number, tipo: PaymentOrderType, tableFamily: TableOpeningFamily) {
+  payWithCash(to: TableOpening, amount: number, tipo: PaymentOrderType, tableFamily: TableOpeningFamily, cardBin? : string) {
     let offerCupons = [];
     if (to.offerCupon || (to.payingForAll && tableFamily.offerCupon)) { 
       offerCupons.push(tableFamily.offerCupon.id); 
@@ -103,7 +103,8 @@ export class PaymentProvider {
         Tip: to.propina ? to.propina : 0,
         EntityId: to.id,
         Method: to.payWithPOS ? MethodEnum.POS : MethodEnum.CASH,
-        OfferCupons: JSON.stringify(offerCupons)
+        OfferCupons: JSON.stringify(offerCupons),
+        CardBin : cardBin
       };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       return this.http.post(url, body, options).toPromise();
