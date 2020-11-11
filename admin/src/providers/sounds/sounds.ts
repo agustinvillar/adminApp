@@ -95,8 +95,8 @@ export class SoundsProvider {
         });
         break;
       case SoundNotificationType.NEW_BOOKING:
-        this.playSpeechSound(sounds.NEW_BOOKING_FOR, 1500, () => {
-          this.playDateAudio(notification.date);
+        this.playSpeechSound(sounds.LONGER_ALARM, 2100, () => {
+          this.soundStopped();
         });
         break;
       case SoundNotificationType.NEW_ORDER:
@@ -204,7 +204,7 @@ export class SoundsProvider {
     this.sentenceBuilder = [];
     this.sentenceBuilder.push(sounds.TABLE_SOUND)
     this.evaluateNumber(number);
-    this.recursivePlay(this.sentenceBuilder, 0, 200*this.sentenceBuilder.length);
+    this.recursivePlay(this.sentenceBuilder, 0, 200 * this.sentenceBuilder.length);
   }
 
   recursivePlay(array, pos, timeOut) {
@@ -215,7 +215,7 @@ export class SoundsProvider {
       this.playSound(array[pos]);
       setTimeout(() => {
         this.recursivePlay(array, pos + 1, timeOut)
-      }, 300*array.length);
+      }, 300 * array.length);
     }
   }
 
@@ -244,7 +244,7 @@ export class SoundsProvider {
         this.sentenceBuilder.push(sounds.HUNDRED);
       } else {
         this.switchThreeDigits(Number(number.toString()[0]));
-        let secondDigit = Number(number.toString()[1]+""+number.toString()[2]);
+        let secondDigit = Number(number.toString()[1] + "" + number.toString()[2]);
         if (secondDigit > 0 && secondDigit % 10 == 0) {
           this.switchTenMultiple(secondDigit);
         } else {
