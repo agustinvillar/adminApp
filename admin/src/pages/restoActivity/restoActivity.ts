@@ -286,8 +286,9 @@ export class RestoActivityPage {
   }
 
   setCutlery() {
-    if (!this.store.cutlery || !this.store.culteryPrice) return;
-    let html = '<div style="margin-top:1%; font-size: 2rem!important;"><label>Cantidad de cubiertos: <label><input id="swal-cutlery-price" style="margin-left:2%;"></div>';
+    if ((!this.store.cutlery || !this.store.culteryPrice) && !this.store.artisticCutleryFlag) return;
+    let html = "";
+    if (this.store.cutlery) html = '<div style="margin-top:1%; font-size: 2rem!important;"><label>Cantidad de cubiertos: <label><input id="swal-cutlery-price" style="margin-left:2%;"></div>';
     if (this.store.artisticCutleryFlag) html += '<div style="margin-top:1%; font-size: 2rem!important;"><br><label>Cubierto artístico: <label><input id="swal-artistic-cutlery-amount"></div>';
     Swal({
       title: 'Mesa ' + this.commonCodeProvider.getTableNumberToShow(this.selectedMovement),
@@ -298,17 +299,14 @@ export class RestoActivityPage {
       confirmButtonText: 'GUARDAR',
     }).then(res => {
       if (res.value) {
-        let inputVal: any = (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value;
-        let inputVal2: any
+        let inputVal: any = null;
+        let inputVal2: any = null;
+        if(this.store.cutlery) inputVal = (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value;
         if(this.store.artisticCutleryFlag) inputVal2 = (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value;
         try {
-          if (!inputVal) throw 'ingrese un valor'
-          inputVal = Number(inputVal);
-          if (inputVal >= 0) {
-            this.tableMovementsProvider.updateTableCutlery(this.selectedMovement, Number(inputVal), inputVal2 ? this.store.artisticCutlery : null, inputVal2 ? inputVal2 : null);
-          } else {
-            throw 'El valor debe ser un número mayor o igual a cero'
-          }
+          this.validateCutlery(this.store.cutlery, inputVal);
+          this.validateCutlery(this.store.artisticCutleryFlag, inputVal2);
+          this.tableMovementsProvider.updateTableCutlery(this.selectedMovement, Number(inputVal), inputVal2 ? this.store.artisticCutlery : null, inputVal2 ? inputVal2 : null);
         } catch (err) {
           let alert = this.alertCtrl.create({
             title: 'Error',
@@ -319,6 +317,19 @@ export class RestoActivityPage {
         }
       }
     });
+    if(this.selectedMovement.cutlery) (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value = this.selectedMovement.cutlery.toString();
+    if(this.selectedMovement.artisticCutleryNumber) (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value = this.selectedMovement.artisticCutleryNumber.toString();
+  }
+
+  validateCutlery(condition, input){
+    if(condition && !input){
+      throw 'ingrese un valor'
+    }else if(input){
+      input = Number(input);
+    }
+    if (input && input < 0 ) {
+      throw 'El valor debe ser un número mayor o igual a cero'
+    }
   }
 
   openClose(open) {

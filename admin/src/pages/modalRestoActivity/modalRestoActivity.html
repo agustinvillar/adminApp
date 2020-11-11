@@ -78,8 +78,8 @@
         <ion-item *ngIf="!tableOpening.orders || tableOpening.orders.length == 0" class="noOrders" >
           <h5> No hay órdenes aún</h5>
         </ion-item>
-        <div *ngIf="!tableOpening.paidByOther && tableOpening.cutleryPriceTotal && tableOpening.cutleryPriceTotal>0">
-          <ion-item>
+        <div *ngIf="!tableOpening.paidByOther">
+          <ion-item *ngIf="tableOpening.cutleryPriceTotal && tableOpening.cutleryPriceTotal>0">
             <h5 class="pull-left">Costo de cubierto x{{tableOpening.culteryPriceAmount}}
             </h5>
             <span class="pull-right">${{ tableOpening.cutleryPriceTotal}} </span>
