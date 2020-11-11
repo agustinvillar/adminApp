@@ -124,12 +124,13 @@ export class TableMovementsProvider {
     return totalToPay;
   }
 
-  calculateTotalToPayFamily(family: TableOpeningFamily) {
+  async calculateTotalToPayFamily(family: TableOpeningFamily) {
     let totalToPay = 0;
     let totalToPayWithPropina = 0;
     let totalPaidByClient = 0;
     let totalToPayWithSurcharge = 0;
     let propina = 0;
+    await this.orderProvider.getFamilyOrders(family);
     let someonePayingForAll = family.tableOpenings.find(to => {
       return to.payingForAll;
     });
@@ -317,10 +318,11 @@ export class TableMovementsProvider {
               to.paidByOther = false;
             }
           }
-          this.calculateTotalToPayFamily(tableFamily);
-          return t.update(tFReference.ref, {
-            tableOpenings: tableFamily.tableOpenings
-          });
+          return this.calculateTotalToPayFamily(tableFamily).then(res => {
+            return t.update(tFReference.ref, {
+              tableOpenings: tableFamily.tableOpenings
+            });
+          })
         });
     });
   }
@@ -374,16 +376,18 @@ export class TableMovementsProvider {
             to.closed = true;
             to.closedAt = closedAt;
           }
-          this.calculateTotalToPayFamily(tableOpeningFamily);
-          return t.update(tFReference.ref, {
-            closedAt: closedAt,
-            closed: true,
-            tableOpenings: tableOpeningFamily.tableOpenings,
-            totalToPay: tableOpeningFamily.totalToPay,
-            totalToPayWithPropina: tableOpeningFamily.totalToPayWithPropina,
-            totalPaidByClient: tableFamily.totalPaidByClient ? tableFamily.totalPaidByClient : tableOpeningFamily.totalToPayWithPropina,
-            propina: tableFamily.totalToPayWithPropina - tableFamily.totalToPay,
-          });
+          return this.calculateTotalToPayFamily(tableOpeningFamily).then(res => {
+            return t.update(tFReference.ref, {
+              closedAt: closedAt,
+              closed: true,
+              tableOpenings: tableOpeningFamily.tableOpenings,
+              totalToPay: tableOpeningFamily.totalToPay,
+              totalToPayWithPropina: tableOpeningFamily.totalToPayWithPropina,
+              totalPaidByClient: tableFamily.totalPaidByClient ? tableFamily.totalPaidByClient : tableOpeningFamily.totalToPayWithPropina,
+              totalToPayWithSurcharge: tableOpeningFamily.totalToPayWithSurcharge,
+              propina: tableFamily.totalToPayWithPropina - tableFamily.totalToPay,
+            });
+          })
         });
     });
   }
@@ -426,35 +430,36 @@ export class TableMovementsProvider {
             message: mom.format('HH:mm') + ' ' + name + ' ha cerrado su mesa.',
             type: "paidLeft"
           });
-          family.tableOpenings = family.tableOpenings.filter(to => {
-            return to.id != tOpening.id;
+          return this.calculateTotalToPayFamily(family).then(res => {
+            family.tableOpenings = family.tableOpenings.filter(to => {
+              return to.id != tOpening.id;
+            });
+            family.tableOpenings.push(tOpening);
+            if (closed) {
+              family.closedAt = closedAt;
+              family.closed = closed;
+            }
+            for (let to of family.tableOpenings) {
+              if (to.id == tOpening.id) {
+                to.closed = true;
+                to.closedAt = closedAt;
+                to.confirmationCash = false;
+                to.cashPaymentConfirmed = true;
+                to.payMethod = isPOs ? Enums.PaymentMethod.POS : Enums.PaymentMethod.EFECTIVO;
+                to.paymentId = paymentId;
+              }
+              if (tOpening.payingForAll && !to.closed && to.paidByOther) {
+                to.closed = true;
+                to.closedAt = closedAt;
+                to.paymentId = paymentId;
+              } else if (!closed && to.id != tOpening.id && !to.closed && changeHost) {
+                family.hostUserId = to.userId;
+              }
+            }
+            let data = JSON.parse(JSON.stringify(family));
+            t.update(documentReference.ref, data);
+            return family;
           });
-          family.tableOpenings.push(tOpening);
-          this.calculateTotalToPayFamily(family);
-          if (closed) {
-            family.closedAt = closedAt;
-            family.closed = closed;
-          }
-          for (let to of family.tableOpenings) {
-            if (to.id == tOpening.id) {
-              to.closed = true;
-              to.closedAt = closedAt;
-              to.confirmationCash = false;
-              to.cashPaymentConfirmed = true;
-              to.payMethod = isPOs ? Enums.PaymentMethod.POS : Enums.PaymentMethod.EFECTIVO;
-              to.paymentId = paymentId;
-            }
-            if (tOpening.payingForAll && !to.closed && to.paidByOther) {
-              to.closed = true;
-              to.closedAt = closedAt;
-              to.paymentId = paymentId;
-            } else if (!closed && to.id != tOpening.id && !to.closed && changeHost) {
-              family.hostUserId = to.userId;
-            }
-          }
-          let data = JSON.parse(JSON.stringify(family));
-          t.update(documentReference.ref, data);
-          return family;
         });
     })
   }
@@ -595,16 +600,17 @@ export class TableMovementsProvider {
             to.closedAt = closedAt;
           }
           tableFamily = tf;
-          this.calculateTotalToPayFamily(tableFamily);
-          return t.update(tFReference.ref, {
-            pending: true,
-            closedAt: closedAt,
-            closed: true,
-            tableOpenings: tableFamily.tableOpenings,
-            totalToPay: tableFamily.totalToPay,
-            totalToPayWithPropina: tableFamily.totalToPayWithPropina,
-            totalPaidByClient: tableFamily.totalPaidByClient,
-            propina: tableFamily.totalToPayWithPropina - tableFamily.totalToPay,
+          return this.calculateTotalToPayFamily(tableFamily).then(res => {
+            return t.update(tFReference.ref, {
+              pending: true,
+              closedAt: closedAt,
+              closed: true,
+              tableOpenings: tableFamily.tableOpenings,
+              totalToPay: tableFamily.totalToPay,
+              totalToPayWithPropina: tableFamily.totalToPayWithPropina,
+              totalPaidByClient: tableFamily.totalPaidByClient,
+              propina: tableFamily.totalToPayWithPropina - tableFamily.totalToPay,
+            });
           });
         });
     });

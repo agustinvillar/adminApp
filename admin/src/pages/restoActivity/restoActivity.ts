@@ -117,12 +117,10 @@ export class RestoActivityPage {
         }
       }
     });
-
     this.orderProvider.tableOrdersSubject.subscribe(orders => {
       this.orders = orders;
       this.getFamilyOrders();
     });
-
     this.tableMovementsProvider.tableSubject.subscribe((tableOpeningFamilyArray) => {
       this.tablesCollectionFamily = tableOpeningFamilyArray;
       if (this.selectedTable && this.listenToSubscription) {
@@ -367,32 +365,31 @@ export class RestoActivityPage {
         });
         if (this.selectedMovement) {
           this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement);
-          this.orderProvider.getFamilyOrders(this.selectedMovement);
-          let book;
-          if (this.selectedMovement.bookingId) book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
-          for (let to of this.selectedMovement.tableOpenings) {
-            if (!this.selectedMovement.pending && to.orders && to.orders.length > 0 && !to.paymentId) {
-              let pay = this.tableMovementsProvider.calculateTotalToPay(to);
-              if (pay > 0) {
-                this.payWithCash(to);
+          this.orderProvider.getFamilyOrders(this.selectedMovement).then(res => {
+            for (let to of this.selectedMovement.tableOpenings) {
+              if (!this.selectedMovement.pending && to.orders && to.orders.length > 0 && !to.paymentId) {
+                let pay = this.tableMovementsProvider.calculateTotalToPay(to);
+                if (pay > 0) {
+                  this.payWithCash(to);
+                }
               }
             }
-          }
-          this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
-            this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement).then(res => {
-              try {
-                this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement).then(() => {
-                  toast.present();
-                  table.isBusy = false;
-                  this.selectedMovement = null;
+            this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
+              this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement).then(res => {
+                try {
+                  this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement).then(() => {
+                    toast.present();
+                    table.isBusy = false;
+                    this.selectedMovement = null;
+                    this.listenToSubscription = true;
+                  })
+                } catch (err) {
                   this.listenToSubscription = true;
-                })
-              } catch (err) {
-                this.listenToSubscription = true;
-                this.tableMovementsProvider.rollBackcloseTableOpeningTransaction(this.selectedMovement);
-              }
+                  this.tableMovementsProvider.rollBackcloseTableOpeningTransaction(this.selectedMovement);
+                }
+              });
             });
-          });
+          })
         } else {
           this.tableMovementsProvider.transactionFreeTableByNumber(this.selectedTable.numberId, false, false).then(res => {
             toast.present();
@@ -489,12 +486,12 @@ export class RestoActivityPage {
     });
   }
 
-  sendToPending() {
+  async sendToPending() {
     this.listenToSubscription = false;
     this.selectedMovement.pending = true;
     let flag = false;
     if (this.selectedMovement && this.selectedMovement.tableOpenings) {
-      this.orderProvider.getFamilyOrders(this.selectedMovement);
+      await this.orderProvider.getFamilyOrders(this.selectedMovement);
       for (let mov of this.selectedMovement.tableOpenings) {
         if (mov.orders) {
           for (let order of mov.orders) {
@@ -551,7 +548,7 @@ export class RestoActivityPage {
     this.checkIfMovement();
   }
 
-  checkIfMovement() {
+  async checkIfMovement() {
     if (!this.selectedTable) return;
     this.searchingData = this.selectedTable.hasMovement ? true : false;
     if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
@@ -563,7 +560,7 @@ export class RestoActivityPage {
       });
       if (mov && mov[0] && !mov[0].closed) {
         this.selectedMovement = mov[0];
-        this.getFamilyOrders();
+        await this.getFamilyOrders();
         this.searchingData = false;
         if (this.selectedTable && this.selectedTable.notification) {
           return this.generalProvider.getServerIncremental().then(incremental => {
@@ -613,12 +610,12 @@ export class RestoActivityPage {
     }
   }
 
-  getFamilyOrders() {
+  async getFamilyOrders() {
     if (this.selectedMovement) {
       this.selectedOrderArray = this.orders.filter(o => {
         return o.tableOpeningFamilyId == this.selectedMovement.id;
       });
-      this.orderProvider.getFamilyOrders(this.selectedMovement);
+      await this.orderProvider.getFamilyOrders(this.selectedMovement);
     }
   }
 
@@ -634,8 +631,8 @@ export class RestoActivityPage {
           if (data.goToOrders == true) {
             this.nav.setRoot(OrderPage, { 'order': data.order });
           }
-          if(data.createAddOrderModal){
-            let modal = this.modalCtrl.create(ModalAddOrderPage, {tableOpening: data.tableOpening, tableOpeningFamilyRef: data.tableOpeningFamilyRef});
+          if (data.createAddOrderModal) {
+            let modal = this.modalCtrl.create(ModalAddOrderPage, { tableOpening: data.tableOpening, tableOpeningFamilyRef: data.tableOpeningFamilyRef });
             modal.present();
           }
         }

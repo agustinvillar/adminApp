@@ -225,11 +225,14 @@ export class OrderProvider {
   }
 
   getFamilyOrders(family: TableOpeningFamily) {
-    for (let to of family.tableOpenings) {
-      to.orders = this.tableOrders.filter(o => {
-        return o.tableOpeningId == to.id && o.status != Enums.orderStatus.Cancelado;
-      });
-    }
+    return this.getOrdersByFamily(family).then(res => {
+      let orders: any = res;
+      for (let to of family.tableOpenings) {
+        to.orders = orders.filter(o => {
+          return o.tableOpeningId == to.id && o.status != Enums.orderStatus.Cancelado;
+        });
+      }
+    })
   }
   sortOrdersIntoFamilyOpenings(family: TableOpeningFamily, orders: Array<Order>) {
     for (let to of family.tableOpenings) {
@@ -247,11 +250,13 @@ export class OrderProvider {
     let query = collection.where('store.id', '==', this.storeId).where('tableOpeningFamilyId', "==", family.id);
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
-        snapshot.forEach(doc => {
-          order = doc.data();
-          order.id = doc.id;
-          orders.push(order);
-        });
+        if (!snapshot.empty) {
+          snapshot.forEach(doc => {
+            order = doc.data();
+            order.id = doc.id;
+            orders.push(order);
+          });
+        }
         resolve(orders);
       });
     });
