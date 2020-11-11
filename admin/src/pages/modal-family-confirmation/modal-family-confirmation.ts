@@ -156,7 +156,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       this.tableOpening.cashPaymentConfirmed = true;
       this.loading.present();
       const total = this.originalPayByClient;
-      const cardBin = this.cardDiscounts[this.discountPicked].number;
+      const cardBin = this.cardDiscounts[this.discountPicked] ? this.cardDiscounts[this.discountPicked].number : undefined;
       this.paymentProvider.payWithCash(
         this.tableOpening, total, PaymentOrderType.TABLE_OPENING, this.tableFamily, cardBin
       ).then(paymentId => {
