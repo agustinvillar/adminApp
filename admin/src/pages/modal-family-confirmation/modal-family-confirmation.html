@@ -100,7 +100,7 @@
           class="pull-right"><strong>${{ tableOpening.totalToPayWithPropina }}</strong></span>
       </ion-item>
     </ion-list>
-    <div *ngIf="tableOpening.payWithPOS" class="confirmationPOSdiscount">
+    <div *ngIf="tableOpening.payWithPOS && store.cardDiscounts && store.cardDiscounts.length > 0" class="confirmationPOSdiscount">
       <ion-label class="pull-left"><strong>Descuento por tarjeta:</strong></ion-label>
       <ion-select class="pull-right" [(ngModel)]="discountPicked" (ionChange)='calculatePosDiscount()'>
         <ion-option [value]="-1" [selected]='true'> ninguno </ion-option>
