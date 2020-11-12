@@ -14,6 +14,7 @@ import moment from 'moment';
 import { ErrorLog } from '../../models/errorlog';
 import { OrderProvider } from '../../providers/order/order';
 import { Order } from '../../models/order';
+import { orderStatus } from '../../app/enums';
 
 @Component({
   selector: 'page-search',
@@ -157,27 +158,29 @@ export class SearchPage {
         this.orderProvider.getOrderByBookingId(movement.bookingId).then((orders: Order[])=>{
           if(orders){
             orders.forEach(ord=>{
-              if(movement.totalToPayWithSurcharge){
-                movement.tableOpenings[0].totalToPayWithSurcharge += ord.total;
-                movement.totalToPayWithSurcharge += ord.total;
+              if(ord.status != orderStatus.Cancelado){
+                if(movement.totalToPayWithSurcharge){
+                  movement.tableOpenings[0].totalToPayWithSurcharge += ord.total;
+                  movement.totalToPayWithSurcharge += ord.total;
+                }
+                else{
+                  movement.tableOpenings[0].totalToPay += ord.total;
+                  movement.totalToPay += ord.total
+                }
+                if(movement.totalPaidByClient){
+                  movement.tableOpenings[0].totalPaidByClient += ord.total;
+                  movement.totalPaidByClient += ord.total;
+                }
+                else{
+                  movement.tableOpenings[0].totalToPayWithPropina += ord.total;
+                  movement.totalToPayWithPropina += ord.total;
+                }
               }
-              else{
-                movement.tableOpenings[0].totalToPay += ord.total;
-                movement.totalToPay += ord.total
-              }
-              if(movement.totalPaidByClient){
-                movement.tableOpenings[0].totalPaidByClient += ord.total;
-                movement.totalPaidByClient += ord.total;
-              }
-              else{
-                movement.tableOpenings[0].totalToPayWithPropina += ord.total;
-                movement.totalToPayWithPropina += ord.total;
-              }
-            })
+            });
           }
-        })
+        });
       }
-    })
+    });
   }
 
   getBookingPreOrdersAndPush(movement){
