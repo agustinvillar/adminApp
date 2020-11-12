@@ -44,6 +44,14 @@
               <div class="clear"></div>
             </div>
           </ion-item>
+          <ion-item *ngIf="order.orderDiscounts && order.orderDiscounts.length > 0">
+            <div>
+              <ion-item *ngFor="let discount of order.orderDiscounts">
+                <h5 class="pull-left">{{discount.name}}</h5>
+                <span class="pull-right">-${{ discount.amount}}</span>
+              </ion-item>
+            </div>
+          </ion-item>
           <ion-item *ngIf="order.guestComment" >
             <h5>Comentarios: {{ order.guestComment }}</h5>
           </ion-item>
