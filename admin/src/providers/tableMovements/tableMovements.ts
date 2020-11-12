@@ -126,7 +126,7 @@ export class TableMovementsProvider {
         if (discount.Type == 1) tableOpening.totalToPayWithSurcharge -= discount.Amount;
       }
     }
-    return totalToPay;
+    return tableOpening.totalToPay;
   }
 
   async calculateTotalToPayFamily(family: TableOpeningFamily) {
@@ -436,11 +436,11 @@ export class TableMovementsProvider {
             message: mom.format('HH:mm') + ' ' + name + ' ha cerrado su mesa.',
             type: "paidLeft"
           });
+          family.tableOpenings = family.tableOpenings.filter(to => {
+            return to.id != tOpening.id;
+          });
+          family.tableOpenings.push(tOpening);
           return this.calculateTotalToPayFamily(family).then(res => {
-            family.tableOpenings = family.tableOpenings.filter(to => {
-              return to.id != tOpening.id;
-            });
-            family.tableOpenings.push(tOpening);
             if (closed) {
               family.closedAt = closedAt;
               family.closed = closed;
