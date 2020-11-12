@@ -384,6 +384,7 @@ export class RestoActivityPage {
                 this.payWithCash(to);
               }
             }
+          }
             this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
               this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement).then(res => {
                 try {
@@ -399,7 +400,6 @@ export class RestoActivityPage {
                 }
               });
             });
-          })
         } else {
           this.tableMovementsProvider.transactionFreeTableByNumber(this.selectedTable.numberId, false, false).then(res => {
             toast.present();
