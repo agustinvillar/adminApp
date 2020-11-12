@@ -374,7 +374,7 @@ export class MyApp {
           }
           this.connected = false;
         })
-    }, 3000);
+    }, 30000);
   }
 
   setIsAlive(){

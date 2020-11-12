@@ -133,16 +133,18 @@ export class ModalFamilyConfirmationPage extends ModalPage {
 
   getDiscounts() {
     let canPush;
-    for (let i = 0; i < this.store.cardDiscounts.length; i++) {
-      canPush = true;
-      for (let n = 0; n < this.cardDiscounts.length; n++) {
-        if (this.store.cardDiscounts[i].acquirer == this.cardDiscounts[n].acquirer &&
-          this.store.cardDiscounts[i].discountPercent == this.cardDiscounts[n].discountPercent) {
-          canPush = false;
+    if(this.store.cardDiscounts){
+      for (let i = 0; i < this.store.cardDiscounts.length; i++) {
+        canPush = true;
+        for (let n = 0; n < this.cardDiscounts.length; n++) {
+          if (this.store.cardDiscounts[i].acquirer == this.cardDiscounts[n].acquirer &&
+            this.store.cardDiscounts[i].discountPercent == this.cardDiscounts[n].discountPercent) {
+            canPush = false;
+          }
         }
-      }
-      if (canPush) {
-        this.cardDiscounts.push(this.store.cardDiscounts[i]);
+        if (canPush) {
+          this.cardDiscounts.push(this.store.cardDiscounts[i]);
+        }
       }
     }
   }

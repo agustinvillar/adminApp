@@ -204,8 +204,8 @@
             </ion-item>
           </div>
 
-          <div class="menuRightLog" *ngIf="store.cutlery && store.culteryPrice">
-            <ion-item>
+          <div class="menuRightLog" *ngIf="(store.cutlery && store.culteryPrice) || (store.artisticCutleryFlag && store.artisticCutlery)">
+            <ion-item *ngIf="selectedMovement.cutlery">
               <span ion-text>Cubiertos: {{ selectedMovement.cutlery }}</span>
             </ion-item>
             <ion-item *ngIf="store.artisticCutleryFlag && store.artisticCutlery && selectedMovement.artisticCutleryNumber">
