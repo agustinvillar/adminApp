@@ -186,6 +186,12 @@
               <button ion-button block color="primary" *ngIf="!restaurant.availability" (click)="openCloseResto()">Abrir
                 restaurante</button>
             </ion-item>
+            <ion-item>
+              <button ion-button block color="white" (click)="openCalendar()">
+                <ion-icon name="eye" color="primary" style="font-size: 30px;"> </ion-icon>
+                Editar calendario
+              </button>
+            </ion-item>
           </ion-card-content>
         </ion-card>
       </ion-col>

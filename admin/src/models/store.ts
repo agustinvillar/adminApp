@@ -95,6 +95,7 @@ export class Store {
   IMMAuthorization?: string;
   class?: string;
   offerCupons?: Array<OfferCupon>;
+  closedDaysCalendar?:Array<any>;
 
   constructor() {
   }
