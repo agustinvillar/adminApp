@@ -1,56 +1,50 @@
 import { ErrorLog } from './../../models/errorlog';
 import { LoadingProvider } from './../../providers/loading/loading';
-import { Payment } from './../../models/payment';
+import { PaymentDto, StatusEnum, MethodEnum } from '../../providers/API/model/PaymentDto';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
-import { MenuController, Events } from 'ionic-angular';
+import { Events } from 'ionic-angular';
 import Swal from 'sweetalert2'
-import moment from 'moment';
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import * as Enums from '../../app/enums';
+import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
+import { OrderProvider } from '../../providers/order/order';
 
 @Component({
   selector: 'page-refunds',
   templateUrl: 'refunds.html',
 })
 export class RefundsPage {
-
-  payments: Payment[];
+  get paymentStatus() { return StatusEnum; }
+  get paymentMethod() { return MethodEnum; }
+  payments: PaymentDto[];
   from: Date;
   to: Date;
-  pinMenu: boolean;
   store: Store;
-  allBadges: any;
   hasError: boolean;
   lastUpdated: string;
+  orders: any;
 
-  constructor(private paymentProvider: PaymentProvider,
-    private loading: LoadingProvider, private menu: MenuController,public events:Events, public userProvider:UserProvider,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider) {
-      this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
-      this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
+  constructor(
+    private paymentProvider: PaymentProvider, private loading: LoadingProvider, public events: Events, public userProvider: UserProvider,
+    public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider,
+    public tableMovementsProvider: TableMovementsProvider, public orderProvider: OrderProvider
+  ) {    
     this.store = storeProvider.getCurrent();
     this.from = new Date();
     this.to = new Date();
   }
-  
+
   find() {
-    this.loading.present('Cargando...');
-    const from = moment(this.from).format("YYYYMMDD");
-    const to = moment(this.to).format("YYYYMMDD");
-    this.paymentProvider.getPaymentsByStore(from, to).then(payments => {
+    this.loading.present('Cargando ...');
+    this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
       this.payments = payments;
       this.loading.dismiss();
-      this.lastUpdated = moment().format('DD/MM/YYYY HH:mm');
+      this.lastUpdated = this.generalProvider.getCalculatedTime().format('DD/MM/YYYY HH:mm');
     }).catch(e => {
       this.loading.dismiss();
       this.hasError = true;
@@ -67,45 +61,91 @@ export class RefundsPage {
     });
   }
 
-  showItems(paymentId, type) {
-    this.loading.present('Cargando...');
-    this.paymentProvider.getPaymentItems(paymentId, type).then(items => {
-      let html = '<table class="items-table"><tr><th>Nombre</th><th>Precio</th></tr>';
-      for (const item of items)
-        html += `<tr>
-                      <td>${item.Name}</td>
-                      <td>$${item.Price} ${item.Quantity == 1 ? '' : 'X'} ${item.Quantity == 1 ? '' : item.Quantity}</td>
-                 </tr>`
-      html += '</table>';
+  showItems(paymentId) {
+    this.loading.present('Cargando ...');
+    this.paymentProvider.getPaymentItemsFirebase(paymentId).then(res => {
+      const payment = res.payment;
+      const tOpening: any = res.entity;
+      tOpening.orders ? this.orders = tOpening.orders : this.orders = [];
+      this.createDetailToShow(tOpening, payment);
+    }).catch(err => {
       Swal({
-        html: html,
-        title: 'Detalle',
+        type: 'error',
+        title: 'No se pudo cargar los datos del pago',
         confirmButtonClass: 'swal-ok'
       });
       this.loading.dismiss();
-    }).catch(e => {
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        userId: this.store.id,
-        page: "RefundsPage",
-        function: "showItems L76",
-        module: "adminApp"
-      }
-      this.logProvider.addError(error);
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
-      this.loading.dismiss();
-    });
+    })
   }
 
-  openMenu() {
-    this.menu.open();
+  createDetailToShow(tOpening, payment) {
+    let items = [];
+    this.orders.forEach(order => {
+      if (order.status != Enums.orderStatus.Cancelado) {
+        order.items.forEach(item => {
+          items.push(item);
+        });
+      }
+    });
+    let html = '<table class="items-table"><tr><th>Nombre</th><th>Precio</th></tr>';
+    for (const item of items) {
+      html += `<tr>
+                      <td>${item.name}</td>
+                      <td>$ ${item.subTotal} ${item.quantity == 1 ? '' : 'X'} ${item.quantity == 1 ? '' : item.quantity}</td>
+                 </tr>`
+    }
+    if (tOpening.propina) {
+      html += `<tr>
+      <td>Propina:</td>
+      <td>$ ${tOpening.propina}</td>
+     </tr>`
+    }
+    if (tOpening.culteryPrice && tOpening.culteryPrice > 0 && (!tOpening.cutleryPriceTotal || tOpening.cutleryPriceTotal == 0))  {
+      html += `<tr>
+      <td>Cubiertos:</td>
+      <td>$ ${tOpening.culteryPrice}</td>
+     </tr>`
+    }
+    if (tOpening.payingForAll && tOpening.cutleryPriceTotal && tOpening.cutleryPriceTotal > 0) {
+      html += `<tr>
+      <td>Cubiertos x${tOpening.culteryPriceAmount}:</td>
+      <td>$ ${tOpening.cutleryPriceTotal}</td>
+     </tr>`
+    }
+    const discount = this.getDiscount(tOpening, payment);
+    if (discount) {
+      html += `<tr>
+      <td>Cupón ${discount.code}:</td>
+      <td>-$ ${discount.amount}</td>
+     </tr>`
+    }
+    if (payment.surcharge && payment.surcharge > 0) {
+      html += `<tr>
+      <td>Adicional por servicio:</td>
+      <td>$ ${payment.surcharge}</td>
+     </tr>`
+    }
+    if (payment.discounts) {
+      for (const discount of payment.discounts) {
+        html += `<tr>
+        <td>${discount.name}:</td>
+        <td>-$${discount.amount}</td>
+        </tr>`
+      }
+    }
+    html += '</table>';
+    Swal({
+      html: html,
+      title: 'Detalle',
+      confirmButtonClass: 'swal-ok'
+    });
+    this.loading.dismiss();
   }
 
   refund(paymentId, amount, entityFirebaseId) {
     Swal({
       title: 'Devolución $' + amount,
-      html: '<p>¿Confirma devolucion?</p><div class="swalButtonContainer"><button id="btnCancelRefund" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
+      html: '<p>¿Confirma devolución?</p><div class="swalButtonContainer"><button id="btnCancelRefund" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
         '<button id="btnConfirmRefund" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Confirmar Devolución' + '</button><br></div>',
       showCancelButton: false,
       showConfirmButton: false,
@@ -117,15 +157,13 @@ export class RefundsPage {
     });
     let btnConfirm = document.getElementById("btnConfirmRefund");
     btnConfirm.addEventListener('click', () => {
-      this.loading.present('Devolucion en proceso...');
+      this.loading.present('Devolucion en proceso ...');
       Swal.close();
       this.paymentProvider.refund(paymentId).then(response => {
         this.loading.dismiss();
         this.storeProvider.updateTakeAwayStatus(entityFirebaseId, Enums.orderStatus.Cancelado);
-        const from = moment(this.from).format("YYYYMMDD");
-        const to = moment(this.to).format("YYYYMMDD");
-        this.paymentProvider.getPaymentsByStore(from, to).then(payments => {
-          Swal({ title: 'La devolucion se ha generado correctamente.', type: 'success', showConfirmButton: true });
+        this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
+          Swal({ title: 'La devolución se ha generado correctamente.', type: 'success', showConfirmButton: true });
           this.payments = payments;
         }).catch(error => { throw error; });
       }).catch(e => {
@@ -140,9 +178,23 @@ export class RefundsPage {
         this.logProvider.logErrors(error);
         this.logProvider.sendErrorViaEmail(error);
         this.loading.dismiss();
-        Swal({ title: 'No se ha generado la devolucion.', type: 'warning', showConfirmButton: true });
+        Swal({ title: 'No se ha generado la devolución.', type: 'warning', showConfirmButton: true });
       });
     });
   }
 
+  getDiscount(tOpening: any, payment) {
+    if (tOpening.offerCupon && tOpening.discountAmmount) {
+      return {
+        code: tOpening.offerCupon.code,
+        amount: tOpening.discountAmmount
+      }
+    } else if (tOpening.payingForAll && payment.tableOpeningFamily &&  payment.tableOpeningFamily.offerCupon) {
+      return {
+        code: payment.tableOpeningFamily.offerCupon.code,
+        amount: payment.tableOpeningFamily.discountAmmount
+      }
+    }
+    return null;
+  }
 }

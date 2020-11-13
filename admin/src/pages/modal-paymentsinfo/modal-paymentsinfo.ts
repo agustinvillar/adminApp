@@ -1,60 +1,66 @@
+import { MethodEnum, PaymentDto } from '../../providers/API/model/PaymentDto';
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ModalController, List, DateTime, Form } from 'ionic-angular';
+import { NavController, NavParams, ModalController, ViewController, Events } from 'ionic-angular';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { Payment } from '../../models/payment';
 import moment from 'moment';
-import { StoreProvider } from '../../providers/store/store';
-import { Store } from '../../models/store';
-import { DayConfig, CalendarModalOptions, CalendarModal, CalendarResult } from 'ion2-calendar';
-import { filter } from 'rxjs/operator/filter';
-import { THIS_EXPR } from '@angular/compiler/src/output/output_ast';
-import { count } from 'rxjs/operator/count';
+import { DayConfig, CalendarModalOptions, CalendarModal } from 'ion2-calendar';
+import { ModalPage } from '../abstracts/modal';
+import Swal from 'sweetalert2';
+import { LoadingProvider } from '../../providers/loading/loading';
+
+declare const require: any;
+const jsPDF = require('jspdf');
+require('jspdf-autotable');
 
 @Component({
   selector: 'page-modal-paymentsinfo',
   templateUrl: 'modal-paymentsinfo.html',
 })
-export class ModalPaymentsinfoPage {
-
-  paymentQty = 45;
-  filterPayments: Array<Payment>;
+export class ModalPaymentsinfoPage extends ModalPage {
+  get paymentMethod() { return MethodEnum; }
+  paymentQty = -1;
+  filterPayments: Array<PaymentDto>;
   _daysConfig: DayConfig[];
   PaymentTypeFriendly: string;
-  payments: Array<Payment>;
+  payments: Array<PaymentDto>;
   TypeOrder: string;
   selectedDate: string;
   selectedDate2: string;
-  desde: any;
-  hasta: any;
+  desde: moment.Moment;
+  hasta: moment.Moment;
   status: string;
+  all = "Todo";
 
-  constructor(public navCtrl: NavController, private storeProvider: StoreProvider, public navParams: NavParams, public generalProvider: GeneralProvider,
-    private ModalCtrl: ModalController, public modalCtrl: ModalController) {
-      this.getPayments(this.paymentQty);
+  constructor(public navCtrl: NavController, public navParams: NavParams, public generalProvider: GeneralProvider,
+    public modalCtrl: ModalController, public viewCtrl: ViewController, public events: Events, public loadingProvider: LoadingProvider) {
+    super(viewCtrl, events)
+    loadingProvider.present("Cargando pagos...");
+    this.getPayments(this.paymentQty);
   }
 
   getPayments(paymentQty) {
     this.generalProvider.getPaymentsList(paymentQty).then(ListOfPayments => {
-      let paymentList = ListOfPayments as Array<Payment>
+      let paymentList = ListOfPayments as Array<PaymentDto>
       this.payments = paymentList;
       this.fereshListOfPayments();
+      this.loadingProvider.dismiss()
     }).catch(ex => {
-      console.log(ex);
     })
   }
-  
+
+
 
   openCalendar() {
-    let firstDayOfYear = moment().subtract(1, 'y');
+    let firstDayOfYear =  this.generalProvider.getCalculatedTime().subtract(1, 'y');
     const options: CalendarModalOptions = {
       title: 'Selecione fechas',
-      monthFormat: 'MMM YYYY' ,
+      monthFormat: 'MMM YYYY',
       weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
-      from:firstDayOfYear.toDate(),
+      from: firstDayOfYear.toDate(),
       doneLabel: "Elegir",
       pickMode: 'range',
       defaultScrollTo: new Date(),
-      to:new Date()
+      to: new Date()
     };
     let myCalendar = this.modalCtrl.create(CalendarModal, {
       options: options
@@ -62,13 +68,13 @@ export class ModalPaymentsinfoPage {
 
     myCalendar.present();
 
-    myCalendar.onDidDismiss((date: any, type: string) => {
+    myCalendar.onDidDismiss((date: any) => {
       if (date) {
-        this.desde =  moment(date.from.string)
+        this.desde = moment(date.from.string)
         this.hasta = moment(date.to.string);
         this.selectedDate = moment(date.from.string).format('DD/MM/YYYY');
         this.selectedDate2 = moment(date.to.string).format('DD/MM/YYYY');
-       
+
       }
     });
   }
@@ -81,22 +87,93 @@ export class ModalPaymentsinfoPage {
   }
 
   fereshListOfPayments() {
-  
-    this.filterPayments = this.payments.slice(0,this.paymentQty);
-    if(this.status && this.status != '...'){
-      this.filterPayments = this.filterPayments.filter(p => p.StatusFriendly.toUpperCase() == this.status.toUpperCase())
-      }
 
-    if(this.PaymentTypeFriendly && this.PaymentTypeFriendly != '...'){
-       this.filterPayments = this.filterPayments.filter(p => p.PaymentTypeFriendly.toUpperCase() == this.PaymentTypeFriendly.toUpperCase() )
-      }
-      
-     if(this.TypeOrder && this.TypeOrder != '...'){
-        this.filterPayments = this.filterPayments.filter(p => p.TypeFriendly.toUpperCase() == this.TypeOrder.toUpperCase() )
-      }
+    this.filterPayments = this.payments;
+    if (this.status && this.status != 'Todo') {
+      this.filterPayments = this.filterPayments.filter(p => p.StatusName.toUpperCase() == this.status.toUpperCase())
+    }
 
-      if(this.desde && this.hasta){
-        this.filterPayments = this.filterPayments.filter(p => moment(p.DateCreated, 'DD-MM-YYYY HH:mm') < this.hasta &&  moment(p.DateCreated, 'DD-MM-YYYY HH:mm') > this.desde)
+    if (this.PaymentTypeFriendly && this.PaymentTypeFriendly != 'Todo') {
+      this.filterPayments = this.filterPayments.filter(p => p.MethodName.toUpperCase() == this.PaymentTypeFriendly.toUpperCase())
+    }
+
+    if (this.TypeOrder && this.TypeOrder != 'Todo') {
+      this.filterPayments = this.filterPayments.filter(p => p.TypeName.toUpperCase() == this.TypeOrder.toUpperCase())
+    }
+
+    if (this.desde && this.hasta) {
+      this.filterPayments = this.filterPayments.filter(p => moment(p.DateCreated, 'DD-MM-YYYY') <= this.hasta
+        && moment(p.DateCreated, 'DD-MM-YYYY') >= this.desde)
+    }
+
+    this.orderListOfPayments();
+  }
+
+  orderListOfPayments() {
+    this.filterPayments = this.filterPayments.sort(function (a, b) {
+      if(moment(a.DateCreated, 'DD/MM/YYYY HH:mm') < moment(b.DateCreated, 'DD/MM/YYYY HH:mm')){
+        return 1;
       }
+      if (moment(a.DateCreated, 'DD/MM/YYYY HH:mm') > moment(b.DateCreated, 'DD/MM/YYYY HH:mm')) {
+        return -1;
+      }
+      return 0;
+    });
+  }
+
+  generatePDF() {
+    if (this.filterPayments && this.filterPayments.length != 0) {
+      var columns = [
+        {
+          title: "Precio",
+          dataKey: "price"
+        },
+        {
+          title: "Email de cliente",
+          dataKey: "email"
+        },
+        {
+          title: "Estado",
+          dataKey: "status"
+        },
+        {
+          title: "Tipo de pago",
+          dataKey: "paymentMethod"
+        },
+        {
+          title: "Tipo de consumo",
+          dataKey: "orderType"
+        },
+        {
+          title: "Fecha",
+          dataKey: "date"
+        },
+      ];
+      var rows = [];
+      this.filterPayments.forEach(payment => {
+        rows.push({
+          "price": "$" + payment.TransactionAmount.toString(),
+          "email": payment.CustomerEmail,
+          "status": payment.StatusName,
+          "paymentMethod": payment.MethodName == null ? "efectivo" : payment.MethodName,
+          "orderType": payment.TypeName,
+          "date": payment.DateCreated
+        });
+      });
+
+      var doc = new jsPDF('p', 'pt');
+      doc.autoTable(columns, rows);
+
+      doc.save('ListaDePagos.pdf');
+    } else {
+      Swal({
+        title: 'No hay pagos para mostrar',
+        type: 'error',
+        timer: 2000,
+        showCloseButton: false,
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+    }
   }
 } 

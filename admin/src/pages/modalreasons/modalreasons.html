@@ -7,7 +7,7 @@
     <button ion-button class="pull-right" text-right (click)="dismissModal()">
       <ion-icon name="close"></ion-icon>
     </button>
-    <ion-title>Razones para Cerrar</ion-title>
+    <ion-title>Razones para cerrar</ion-title>
   </ion-navbar>
 
 </ion-header>
@@ -15,28 +15,28 @@
 <ion-content padding>
   <form [formGroup]="reasonsForm">
     <ion-item>
-      <ion-label>Ingrese motivo de Cierre</ion-label>
+      <ion-label>Ingrese motivo de cierre</ion-label>
       <ion-select formControlName="closeReasons">
         <ion-option>Duelo</ion-option>
-        <ion-option>Falta de Luz</ion-option>
-        <ion-option>Problemas en el Establecimiento</ion-option>
-        <ion-option>Problemas Personales</ion-option>
-        <ion-option>Falta de Personal</ion-option>
-        <ion-option>Establecimiento Saturado</ion-option>
+        <ion-option>Falta de luz</ion-option>
+        <ion-option>Problemas en el establecimiento</ion-option>
+        <ion-option>Problemas personales</ion-option>
+        <ion-option>Falta de personal</ion-option>
+        <ion-option>Establecimiento saturado</ion-option>
       </ion-select>
     </ion-item>
     <ion-item>
-      <ion-label>Descripcion del motivo</ion-label>
+      <ion-label>Descripción del motivo</ion-label>
       <ion-input formControlName="reasonDescription" type="text"></ion-input>
     </ion-item>
-    <p *ngIf="source=='books'">*Atencion:
-      Menoo controlara cada cancelacion masiva de reservas, tanto para sacar estadisticas como por control de mal uso del
+    <p *ngIf="source=='books'">*Atención:
+      Menoo controlará cada cancelación masiva de reservas, tanto para sacar estadísticas como por control de mal uso del
       sistema.
-      Personal de Menoo podrá ponerse en contacto con el establecimiento.</p>
-    <p *ngIf="source=='calendar'">*Atencion:
-      Menoo controlara cada cierre manual de restaurante, tanto para sacar estadisticas como por control de mal uso del
+      El equipo de Menoo podrá ponerse en contacto con el establecimiento.</p>
+    <p *ngIf="source=='calendar'">*Atención:
+      Menoo controlará cada cierre manual de restaurante, tanto para sacar estadisticas como por control de mal uso del
       sistema.
-      Personal de Menoo podrá ponerse en contacto con el establecimiento.</p>
+      El equipo de Menoo podrá ponerse en contacto con el establecimiento.</p>
   </form>
 </ion-content>
 

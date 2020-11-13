@@ -1,26 +1,9 @@
-<ion-header color="primary">
+<ion-header>
   <ion-navbar color="primary">
-    <ion-row>
-     <ion-col col-5>
-      <ion-buttons left>
-        <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
-          <ion-icon name="menu"></ion-icon>
-        </button>
-      </ion-buttons>
-     </ion-col>
-     <ion-col col-5>
-      <ion-title text-left>Extras</ion-title>
-     </ion-col>
-     <ion-col col-2 style="float:right;">
-      <ion-buttons end>
-        <button ion-button (click)="submit()">
-          <ion-icon name="md-checkmark"></ion-icon>
-        </button>
-      </ion-buttons>
-     </ion-col>
-    </ion-row> 
+    <header [pageTitle]="'Extras'" [submitAction]="'saveExtras'"></header>
   </ion-navbar>
 </ion-header>
+
 <ion-content>
   <div class="extrasMenuSticky">
     <ion-segment [(ngModel)]="extraTab" (ionChange)="filterExtras()">
@@ -100,6 +83,13 @@
                               </button>
                             </ion-col>
                           </ion-row>
+                          <ion-row>
+                            <ion-col col-10>
+                              <ion-item>
+                                <ion-textarea type="text" [(ngModel)]="customExtra.description" placeholder="Descripción"></ion-textarea>
+                              </ion-item>
+                            </ion-col>
+                          </ion-row>
                         </ion-grid>
                       </ion-item>
                     </div>
@@ -121,6 +111,13 @@
                               <button ion-button no-margin color="danger" (click)="removeOption(i)">
                                 <ion-icon name="close" color="white"></ion-icon>
                               </button>
+                            </ion-col>
+                          </ion-row>
+                          <ion-row>
+                            <ion-col col-10>
+                              <ion-item>
+                                <ion-textarea type="text" [(ngModel)]="customExtra.description" placeholder="Descripción"></ion-textarea>
+                              </ion-item>
                             </ion-col>
                           </ion-row>
                         </ion-grid>

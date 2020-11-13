@@ -2,7 +2,8 @@ export class Table {
   id?: string;
   storeId: string;
   numberId: number;
-  capacity: number;
+  numberToShow?:number;
+  capacity?: number;
   isBusy?: boolean;
   qrCode?: string;
   takeAwayMargin?: number;

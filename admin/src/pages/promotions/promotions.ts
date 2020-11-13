@@ -1,20 +1,14 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ActionSheetController, Events, MenuController } from 'ionic-angular';
+import { NavController, NavParams, ActionSheetController, Events, PopoverController } from 'ionic-angular';
 import { PromotionsProvider } from '../../providers/promotions/promotions';
 import { StoreProvider } from '../../providers/store/store';
 import { PromotionsdetailPage } from '../promotionsdetail/promotionsdetail';
 import { Store } from '../../models/store';
 import { Promotions } from '../../models/promotions';
-import moment from 'moment';
 import { UserProvider } from '../../providers/user/user';
-
-
-/**
- * Generated class for the PromotionsPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
+import { GeneralProvider } from '../../providers/API/general/general';
+import { PromotionPopOverPage } from '../promotion-pop-over/promotionPopOver';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'page-promotions',
@@ -23,42 +17,35 @@ import { UserProvider } from '../../providers/user/user';
 export class PromotionsPage {
   store: Store;
   promotions: Array<Promotions>
-  allBadges: any;
-  pinMenu: boolean;
+  subscription:Subscription;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public promotionsProvider: PromotionsProvider,
+  constructor(
+    public navCtrl: NavController, public navParams: NavParams, public promotionsProvider: PromotionsProvider,
     public storeProvider: StoreProvider, public nav: NavController, public actionSheetCtrl: ActionSheetController,
-    public events: Events, public menu: MenuController, public userProvider: UserProvider) {
-      this.events.subscribe('badges', (allbadges) => {
-        this.allBadges = allbadges;
-      });
-      this.pinMenu = this.userProvider.getPinUnPin();
-      this.events.subscribe("pinUnPin", value => {
-        this.pinMenu = value;
-      });
-      this.promotions = storeProvider.getPromotions();
-      for(let i = 0; i<this.promotions.length; i++){
-        if(moment(moment.now()).isAfter(this.promotions[i].dateTo)){
-          storeProvider.removePromotion(this.promotions[i]);
-        }
+    public events: Events, public userProvider: UserProvider, public generalProvider: GeneralProvider,
+    public popoverCtrl: PopoverController
+  ) {
+    this.promotions = storeProvider.getPromotions();
+    for (let i = 0; i < this.promotions.length; i++) {
+      if (this.generalProvider.getCalculatedTime().isAfter(this.promotions[i].dateTo)) {
+        storeProvider.removePromotion(this.promotions[i]);
       }
+    }
   }
 
-  viewProm(promotion){
-    this.nav.push(PromotionsdetailPage, {promotion: promotion});
+  viewProm(promotion) {
+    this.nav.push(PromotionsdetailPage, { promotion: promotion });
     this.promotions = this.storeProvider.getPromotions();
   }
-  addProm(){
-    this.nav.push(PromotionsdetailPage, {promotions: this.promotions});
+  addProm() {
+    this.nav.push(PromotionsdetailPage, { promotions: this.promotions });
     this.promotions = this.storeProvider.getPromotions();
 
   }
-  openMenu() {
-    this.menu.open();
-  }
+  
   showOptions(promotion) {
     let actionSheet = this.actionSheetCtrl.create({
-      title: 'Accion',
+      title: 'Acción',
       buttons: [
         {
           text: 'Eliminar',
@@ -71,15 +58,34 @@ export class PromotionsPage {
           text: 'Cancelar',
           role: 'cancel',
           handler: () => {
-            console.log('Cancel clicked');
           }
         }
       ]
     });
     actionSheet.present();
   }
+  
   chooseFile() {
-    console.log("sube foto1");
-      document.getElementById('item-thumb').click();
-    }
+    document.getElementById('item-thumb').click();
+  }
+  presentPopover(myEvent, promotion) {
+    let popover = this.popoverCtrl.create(PromotionPopOverPage, { promotion: promotion });
+    popover.present({
+      ev: myEvent,
+    })
+  }
+  
+  ionViewWillEnter() {
+    this.subscription = this.storeProvider.storeSubject.subscribe(res => {
+      this.promotions = this.storeProvider.getPromotions();
+      for (let i = 0; i < this.promotions.length; i++) {
+        if (this.generalProvider.getCalculatedTime().isAfter(this.promotions[i].dateTo)) {
+          this.storeProvider.removePromotion(this.promotions[i]);
+        }
+      }
+    });
+  }
+  ionViewDidLeave() {
+    if (this.subscription) this.subscription.unsubscribe();
+  }
 }

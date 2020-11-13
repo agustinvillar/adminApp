@@ -12,22 +12,17 @@ import { UserProvider } from '../../providers/user/user';
 export class TablepopoverPage {
   tables: Array<Table>;
   table: Table;
-  pinMenu: boolean;
   loading: Loading;
 
   constructor(public navParams: NavParams, public viewCtrl: ViewController,
     public storeProvider: StoreProvider, public events: Events, public userProvider: UserProvider,
     public loadingCtrl: LoadingController) {
-    this.pinMenu = this.userProvider.getPinUnPin();
     this.table = this.navParams.get('tables')
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
   }
 
   deleteTable() {
     this.loading = this.loadingCtrl.create({
-      content: 'Eliminando mesa...',
+      content: 'Eliminando mesa ...',
       duration: 2000,
     });
     this.loading.present();

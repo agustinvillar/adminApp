@@ -25,7 +25,7 @@ export class CategoryProvider {
       return actions.map(a => {
         const data = a.payload.doc.data() as Category;
         const id = a.payload.doc.id;
-        return {id, ...data};
+        return { id, ...data };
       });
     });
   }
@@ -34,16 +34,34 @@ export class CategoryProvider {
   add(category: Category) {
     return this.categoryCollection.add(category);
   }
-  
-  getCategoryById(catId){
+
+  getAllCategorys() {
+    let categories = [];
+    let cat;
+    const db = firebase.firestore();
+    const collection = db.collection('category');
+    let query = collection.orderBy('name');
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          cat = doc.data()
+          cat.id = doc.id;
+          categories.push(cat)
+        });
+        resolve(categories);
+      })
+    })
+  }
+
+  getCategoryById(catId) {
     let cat;
     let category;
     const db = firebase.firestore();
     const collection = db.collection('category');
     let query = collection.where('id', '==', catId);
-    return new Promise ((resolve, reject) =>{
-      query.get().then(snapshot =>{
-        snapshot.forEach(doc =>{
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
           cat = doc.data()
           cat.id = doc.id
           category = cat
@@ -57,23 +75,47 @@ export class CategoryProvider {
     return this.afs.doc('categories/' + id).update(category);
   }
 
-  updateStoreInCategory(id, category: Category, storeId){
-    if(category.storesWithCat == undefined){
-      category.storesWithCat = [];
-    }
-    category.storesWithCat.push(storeId)
-    return this.afs.doc('category/' + id).update({
-      storesWithCat: category.storesWithCat,
-    });
+  updateStoreInCategory(id) {
+    const documentReference = this.afs.doc<Category>('category/' + id);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      // returning the transaction function
+      return t.get(documentReference.ref)
+        .then(doc => {
+          const category = doc.data();
+          if(!category) throw 'error';
+          if (category.storesWithCat == undefined) {
+            category.storesWithCat = [];
+          } else {
+            category.storesWithCat = category.storesWithCat.filter(store => {
+              return store != id;
+            })
+          }
+          category.storesWithCat.push(id);
+          t.update(documentReference.ref, {
+            storesWithCat: category.storesWithCat,
+          });
+        });
+    })
   }
 
-  deleteStoreInCategory(id, storeId, category: Category){
-   category.storesWithCat = category.storesWithCat.filter(store =>{
-      return store != storeId
-    });
-    return this.afs.doc('category/' + id).update({
-      storesWithCat: category.storesWithCat,
-    });
+  deleteStoreInCategory(id) {
+    const documentReference = this.afs.doc<Category>('category/' + id);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      // returning the transaction function
+      return t.get(documentReference.ref)
+        .then(doc => {
+          const cat = doc.data();
+          if(!cat) throw 'error'
+          cat.storesWithCat = cat.storesWithCat.filter(store => {
+            return store != this.storeId
+          })
+          t.update(documentReference.ref, {
+            storesWithCat: cat.storesWithCat,
+          });
+        });
+    })
   }
 
   remove(id) {

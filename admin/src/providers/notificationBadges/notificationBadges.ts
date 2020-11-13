@@ -4,15 +4,11 @@ import { NotificationBadges } from '../../models/notificationBadges';
 import { Events } from 'ionic-angular';
 import firebase from 'firebase';
 import { SoundsProvider } from '../sounds/sounds';
+import { BehaviorSubject } from 'rxjs';
 
-/*
- Generated class for the NotificationProvider provider.
-
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class NotificationBadgesProvider {
+  public notificationsBadgesSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
   private notiCollection: AngularFirestoreDocument<NotificationBadges>;
   private storeId: string;
   private notificationBadges: NotificationBadges;
@@ -22,14 +18,17 @@ export class NotificationBadgesProvider {
     orderTo: 0,
     orderBook: 0,
     bookConf: 0,
-    bookCanc: 0
+    bookCanc: 0,
+    bookAsist: 0
   }
+  allBadges: number;
 
-  constructor(public afs: AngularFirestore, public events: Events, public soundsProvider:SoundsProvider) {
-  }
+  constructor(
+    public afs: AngularFirestore, public events: Events, public soundsProvider:SoundsProvider
+  ) { }
 
   // check for notifications by storeId
-  init(storeId) {  
+  init(storeId) {
     this.storeId = storeId;
     this.notiCollection = this.afs.doc<NotificationBadges>('notificationBadges/' + this.storeId);
     this.get().subscribe(res => {
@@ -40,7 +39,6 @@ export class NotificationBadgesProvider {
           if (this.notificationBadges) {
               if(res.orderTa != this.notificationBadges.orderTa) {
                 this.events.publish("orderTaUpdate", res.orderTa);
-                this.soundsProvider.playTaSound();
               } else if(res.orderBook != this.notificationBadges.orderBook) {
                 this.events.publish("orderBookUpdate", res.orderBook);
               } else if(res.orderTo != this.notificationBadges.orderTo) {
@@ -49,7 +47,10 @@ export class NotificationBadgesProvider {
                 this.events.publish("bookConfUpdate", res.bookConf);
               } else if(res.bookCanc != this.notificationBadges.bookCanc) {
                 this.events.publish("bookCancUpdate", res.bookCanc);
+              } else if(res.bookAsist != this.notificationBadges.bookAsist){
+                this.events.publish("bookAsistUpdate", res.bookAsist);
               }
+                
           }
           this.notificationBadges = res;
       }
@@ -65,11 +66,19 @@ export class NotificationBadgesProvider {
     return this.notificationBadges;
   }
 
-  resetBadge(badge: string) {
+  getAllBadges() {
+    return this.notificationsBadgesSubject;
+  }
+  setAllBadges(allbadges: number) {
+    this.notificationsBadgesSubject.next(allbadges);
+  }
+
+  async resetBadge(badge: string) {
     if (this.notificationBadges[badge] != 0) {
       this.notificationBadges[badge]= 0;
-      this.update();
+      await this.update();
     }
+    this.events.publish("updateMyBadges", this.notificationBadges);
   }
 
   add(){

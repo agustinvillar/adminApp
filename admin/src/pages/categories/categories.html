@@ -1,19 +1,6 @@
 <ion-header color="primary">
   <ion-navbar color="primary">
-    <ion-row>
-      <ion-col col-5 *ngIf="!pinMenu">
-        <ion-buttons left>
-          <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
-            <ion-icon name="menu">
-              <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
-            </ion-icon>
-          </button>
-        </ion-buttons>
-      </ion-col>
-      <ion-col col-5>
-        <ion-title text-left>Categorías</ion-title>
-      </ion-col>
-    </ion-row>
+    <header [pageTitle]="'Platos'"></header>
   </ion-navbar>
 </ion-header>
 
@@ -21,16 +8,24 @@
   <ion-grid>
     <ion-row>
       <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let cat of categoryStore"
-        [ngStyle]="{'background-image': 'url(' + cat.thumbnail + ')'}" (click)="viewCat(cat)"
-        (press)="showOptions(cat)">
+        (click)="viewCat(cat)"
+        [ngStyle]="{'background-image': 'url(' + cat.photo + ')'}"
+        >
         <div class="bg">
-          <button style="float: right;" ion-button icon-only clear tappable
-            (click)="presentPopover($event, cat);$event.stopPropagation()">
-            <ion-icon name="more"></ion-icon>
-          </button>
+          <div class="align-top">
+            <ion-badge color="primary" style="width:40%;" *ngIf="cat.pendingItems && cat.pendingItems>0">
+              {{cat.pendingItems}}
+              pendientes </ion-badge>
+          </div>
           <div class="align-bottom">
+            <ion-badge *ngIf="cat.isActive === false" color="light">Inactivo</ion-badge>
             <h6 ion-text color="white">{{ cat.name }}</h6>
-            <span ion-text color="white">{{ cat.itemCount }} items</span>
+            <span ion-text color="white">{{ cat.itemCount }} ítems</span>
+          </div>
+          <div style="position:absolute; top:0px; right:0px; "
+            (click)="presentPopover($event, cat);$event.stopPropagation()">
+            <ion-badge color="light">opciones <ion-icon name="ios-arrow-down"></ion-icon>
+            </ion-badge>
           </div>
         </div>
       </ion-col>

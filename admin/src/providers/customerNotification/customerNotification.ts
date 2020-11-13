@@ -19,17 +19,21 @@ export class CustomerNotificationProvider {
       'notificationUser', ref => ref.where('userId', '==', userId)
     ).valueChanges();
   }
+  
+  notifyCustomerOrder(userId: string, status: Enums.orderStatus, cancelMotive?: string, estimatedTime?) {
 
-  notifyCustomerOrder(userId: string, status: Enums.orderStatus, cancelMotive?: string) {
-    if ( status === Enums.orderStatus.Pendiente ) { return; }
     let extraMsg = "";
     let msg: string;
+    let estimated = '';
+    if(estimatedTime){
+      estimated = ('Tiempo Estimado: ' + estimatedTime).fontsize(3);
+    }
     if(cancelMotive){
       extraMsg = cancelMotive.fontsize(3);
     }
     switch (status) {
       case Enums.orderStatus.Aceptado: {
-        msg= '¡Tu pedido ha sido aceptado!';
+        msg= '¡Tu pedido ha sido aceptado!' + estimated;
         break;
       }
       case Enums.orderStatus.Cancelado: {
@@ -82,6 +86,32 @@ export class CustomerNotificationProvider {
       });
     } 
     catch (error) {
+    }
+  }
+
+  notifyCashConfirmationFailed(userId: string){
+    try {
+      this.notify({
+        'userId': userId, 
+        'msg': 'Tu pago en efectivo no fue aprobado, intenta nuevamente o pide ayuda a los funcionarios del restaurante', 
+        'redirectTo': '',
+        'from':'cash',
+      });
+    } 
+    catch (error) {
+    }
+  }
+
+  notifyPOSConfirmationFailed(userId: string){
+    try{
+      this.notify({
+        'userId': userId,
+        'msg': 'Tu pago con POS no fue aprobado, intenta nuevamente o pide ayuda a los funcionarios del restaurante',
+        'redirectTo': '',
+        'from': 'cash'
+      })
+    }
+    catch(error){
     }
   }
 

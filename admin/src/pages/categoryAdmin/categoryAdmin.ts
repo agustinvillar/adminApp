@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { MenuController, Events, NavParams, Navbar, NavController } from 'ionic-angular';
+import { Events, NavParams, Navbar, NavController } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import Swal from 'sweetalert2';
 import * as firebase from 'firebase'
@@ -14,8 +14,9 @@ import { Subscription } from 'rxjs';
 import { CategoriesAdminPage } from '../categoriesAdmin/categoriesAdmin';
 import { ToastProvider } from '../../providers/toast/toast';
 import { ItemProvider } from '../../providers/item/item';
-
-const LETTERS_OR_NUMBERS: RegExp = /^[a-zA-Z0-9 ]+$/;
+import { LogProvider } from '../../providers/log/log';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 @Component({
   selector: 'page-category-admin',
@@ -25,26 +26,29 @@ export class CategoryAdminPage {
   @ViewChild(Navbar) navBar: Navbar;
   categories: Array<NewCategory>;
   customCategory: CustomCategory;
-  pinMenu: boolean;
   categoryForm: FormGroup;
   catsSub: Subscription;
   isEditing: boolean;
+  prevCustomCategory: CustomCategory;
 
-  constructor(public navParams: NavParams, public formBuilder: FormBuilder, public nav: NavController,
-    public newCategoryProvider: NewCategoryProvider, public userProvider:UserProvider, public toastProvider: ToastProvider,
-    public customCategoryProvider: CustomCategoryProvider, public menu: MenuController, public storeProvider: StoreProvider, 
-    public itemProvider: ItemProvider, public events: Events) {
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });  
-
+  constructor(
+    public navParams: NavParams, public formBuilder: FormBuilder, public nav: NavController,
+    public newCategoryProvider: NewCategoryProvider, public userProvider: UserProvider,
+    public customCategoryProvider: CustomCategoryProvider, public storeProvider: StoreProvider,
+    public itemProvider: ItemProvider, public events: Events, public logProvider: LogProvider, 
+    public commonCodeProvider: CommonCodeProvider, public generalProvider:GeneralProvider,
+    public toastProvider: ToastProvider
+  ) {
     this.initCustomCategory();
     this.catsSub = newCategoryProvider.all().subscribe(categories => {
       this.categories = categories;
     });
     this.initForm();
-    this.isEditing = this.customCategory.id ? true : false;
+    this.events.subscribe('saveCategoryAdmin', () => { this.submit(); });
+  }
+
+  ionViewWillLeave() {
+    this.events.unsubscribe('saveCategoryAdmin');
   }
 
   initCustomCategory() {
@@ -59,42 +63,45 @@ export class CategoryAdminPage {
   }
 
   validate() {
-    try {      
+    try {
       if (!this.categoryForm.valid) {
         let controls = this.categoryForm.controls;
         if (!controls.name.valid) { throw 'Por favor ingrese un nombre de categoría correcto.' }
         if (!controls.systemCategories.valid) { throw 'Por favor seleccione al menos una categoría para filtro.'; }
       }
     } catch (error) {
-      throw(error);
+      throw (error);
     }
   }
 
   submit() {
     try {
       this.validate();
-      this.updateStoreCustomCategories();      
+      this.updateStoreCustomCategories();
     } catch (error) {
       this.alert(error);
     }
-  }  
-  
-  updateStoreCustomCategories() {    
+  }
+
+  updateStoreCustomCategories() {
     if (this.isEditing) {
-      let id = this.customCategory.id;
-      delete this.customCategory.id;
-      this.customCategoryProvider.update(id, this.customCategory).then(() => {
-        this.updateCategoryStore(id).then(() => {          
-          this.toastProvider.show('¡Categoría actualizada!');
-          this.nav.pop();
-        });    
-      });
+      if(this.prevCustomCategory.name != this.customCategory.name || this.prevCustomCategory.photo != this.customCategory.photo){
+        let id = this.customCategory.id;
+        this.customCategoryProvider.update(id, this.customCategory).then(() => {
+          this.updateCategoryStore(id).then(() => {
+            this.toastProvider.show('¡Categoría actualizada!');
+            this.nav.pop();
+          });
+        });
+      }else{
+        this.nav.pop();
+      }
     } else {
       this.customCategoryProvider.add(this.customCategory).then(() => {
         this.toastProvider.show('¡Categoría creada!');
         this.nav.pop();
       });
-    }    
+    }
   }
 
   updateCategoryStore(customCategoryId: string) {
@@ -106,13 +113,21 @@ export class CategoryAdminPage {
       categoryStore.thumbnail = this.customCategory.photo;
       categoryStore.systemCategories = this.customCategory.systemCategories;
       this.updateItems(categoryStore);
+      this.logProvider.addError({
+        newStore: this.storeProvider.getCurrent(),
+        storeId: this.storeProvider.getCurrent().id,
+        updatesCategoryStore: categoryStore,
+        userMail: this.userProvider.getCurrentUser().email,
+        timeStamp: new Date(),
+        page: 'categoryAdmin',
+        time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+      });
       return this.storeProvider.updateCustomCategoryStore(categoryStore);
     }
   }
 
   updateItems(categoryStore: CategoryStore) {
-    let store = this.storeProvider.getCurrent();
-    let sub = this.itemProvider.findByCategory(categoryStore.categoryId, store.id).subscribe(items => {
+    let sub = this.itemProvider.findByCategory(categoryStore.categoryId).subscribe(items => {
       sub.unsubscribe();
       items.forEach(item => {
         item.category = categoryStore.name;
@@ -134,7 +149,7 @@ export class CategoryAdminPage {
     if (!supported.some(t => t == file.type.trim().toLowerCase())) {
       Swal({
         type: 'info',
-        title: 'Problema con Imagen',
+        title: 'Problema con imagen',
         html: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG' +
           '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
         showCancelButton: false,
@@ -148,14 +163,15 @@ export class CategoryAdminPage {
     }
 
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('category-thumb')).files[0]]) {
-      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
+      const filename = this.commonCodeProvider.cleanFileName(selectedFile.name)
+      let path = '/images/' + new Date().getTime() + '-' + filename;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.customCategory.photo = snapshot.downloadURL;
       });
     }
   }
-  
+
   alert(msg) {
     Swal({
       type: 'info',
@@ -168,6 +184,11 @@ export class CategoryAdminPage {
     btn.addEventListener("click", () => {
       Swal.close();
     });
+  }
+
+  ionViewWillEnter() {
+    this.isEditing = this.customCategory && this.customCategory.id ? true : false;
+    this.prevCustomCategory = this.commonCodeProvider.cloneObject(this.customCategory);
   }
 
   // nav back button action
@@ -185,9 +206,9 @@ export class CategoryAdminPage {
           + '</div>'
         ,
         showCancelButton: false,
+        allowOutsideClick: false,
         showConfirmButton: false,
       });
-
       let btn = document.getElementById("btnGiveOptionsAccept");
       btn.addEventListener("click", (e: Event) => {
         this.nav.setRoot(CategoriesAdminPage)
@@ -198,10 +219,6 @@ export class CategoryAdminPage {
         Swal.close();
       });
     };
-  }
-
-  openMenu() {
-    this.menu.open();
   }
 
   ngOnDestroy() {

@@ -1,6 +1,6 @@
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Component } from '@angular/core';
-import { Events, ModalController, MenuController } from 'ionic-angular';
+import { Events, ModalController } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { ModalOrderPage } from '../modal-order/modal-order';
@@ -12,6 +12,8 @@ import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import moment from 'moment';
 import { ErrorLog } from '../../models/errorlog';
+import { OrderProvider } from '../../providers/order/order';
+import { Order } from '../../models/order';
 
 @Component({
   selector: 'page-search',
@@ -33,22 +35,15 @@ export class SearchPage {
   minDateTo: Date;
   maxDateTo: Date;
   fromHours: any;
-  allBadges: any;
   toHours: any;
-  pinMenu: boolean;
   store: Store;
+  notShowNoConsumption: boolean = true;
 
-  constructor(public tableMovementsProvider: TableMovementsProvider,
-    public events: Events, public modalCtrl: ModalController, public menu: MenuController,
-    public userProvider:UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
-    public storeProvider: StoreProvider) {
-      this.events.subscribe('badges', (allbadges)=>{
-        this.allBadges = allbadges;
-      });
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
+  constructor(
+    public tableMovementsProvider: TableMovementsProvider, public events: Events, public modalCtrl: ModalController,
+    public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider, 
+    public storeProvider: StoreProvider, private orderProvider: OrderProvider
+  ) {
     this.store = this.storeProvider.getCurrent();
     this.init();
   }
@@ -72,7 +67,7 @@ export class SearchPage {
       this.toHour = this.fromHour + 1;
   }
   clean() {
-    this.init();    
+    this.init();
     this.dateFrom = undefined;
     this.dateTo = undefined;
     this.toHour = undefined;
@@ -118,20 +113,21 @@ export class SearchPage {
           this.dateTo.setHours(23, 59, 59, 999);
         }
       }
-                    
+
       this.tableMovementsProvider.getTableMovementsByDates(
-        moment(this.dateFrom).unix(), 
+        moment(this.dateFrom).unix(),
         moment(this.dateTo).unix()
       ).then(tables => {
         this.tablesCollectionFamily = tables;
         this.waiting = false;
-
-        if (this.tablesCollectionFamily.length == 0)
+        if (this.tablesCollectionFamily.length == 0) {
           this.hasResults = false;
-        else
+        }
+        else {
           this.hasResults = true;
+        }
+        this.getBookingTotalWithPreOrders();
       });
-
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -152,17 +148,65 @@ export class SearchPage {
     modal.present();
   }
   async viewMovement(movement: TableOpeningFamily) {
-    this.tableMovementsProvider.getTableMovementsFromFamily(movement).then(family=>{
-      let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: family });
+    this.getBookingPreOrdersAndPush(movement);
+  }
+
+  getBookingTotalWithPreOrders(){
+    this.tablesCollectionFamily.forEach((movement)=>{
+      if(movement.bookingId){
+        this.orderProvider.getOrderByBookingId(movement.bookingId).then((orders: Order[])=>{
+          if(orders){
+            orders.forEach(ord=>{
+              if(movement.totalToPayWithSurcharge){
+                movement.tableOpenings[0].totalToPayWithSurcharge += ord.total;
+                movement.totalToPayWithSurcharge += ord.total;
+              }
+              else{
+                movement.tableOpenings[0].totalToPay += ord.total;
+                movement.totalToPay += ord.total
+              }
+              if(movement.totalPaidByClient){
+                movement.tableOpenings[0].totalPaidByClient += ord.total;
+                movement.totalPaidByClient += ord.total;
+              }
+              else{
+                movement.tableOpenings[0].totalToPayWithPropina += ord.total;
+                movement.totalToPayWithPropina += ord.total;
+              }
+            })
+          }
+        })
+      }
+    })
+  }
+
+  getBookingPreOrdersAndPush(movement){
+    let pushedOrd: boolean = false;
+    if (movement.bookingId) {
+      this.orderProvider.getOrderByBookingId(movement.bookingId).then((orders: Order[]) => {
+        if (orders) {
+          pushedOrd = true;
+          orders.forEach(ord => {
+            ord.isBooking = true;
+            if (!movement.tableOpenings[0].orders.find(order => order.orderNumber == ord.orderNumber)) {
+              movement.tableOpenings[0].orders.push(ord);
+            }
+          })
+        }
+        let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement, pushedOrder: pushedOrd });
+        modal.onDidDismiss(data => {
+        });
+        modal.present();
+      });
+    }
+    else {
+      let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement, pushedOrder: pushedOrd });
       modal.onDidDismiss(data => {
-        if (data != null)
-          if (data.goToOrders == true)
-            this.viewOrder(data.order);
       });
       modal.present();
-    });
+    }
   }
-  
+
   alert(mensaje) {
     Swal({
       type: 'info',
@@ -177,14 +221,44 @@ export class SearchPage {
       Swal.close();
     });
   }
+
+  getTotalTip(movement) {
+    let totalTip = 0;
+    movement.tableOpenings.forEach(taOp => {
+      totalTip += taOp.propina
+    });
+    if (!isNaN(totalTip)) {
+      return totalTip;
+    }
+    return 0;
+  }
+
+  getSubTotal(movement) {
+    let subTotal = 0;
+    movement.tableOpenings.forEach(taOp => {
+      if (!taOp.paidByOther) subTotal += taOp.totalToPay
+    });
+    return subTotal;
+  }
+
+  getTotal(movement) {
+    let total = 0;
+    movement.tableOpenings.forEach(taOp => {
+      if (!taOp.paidByOther) total += taOp.totalToPayWithPropina
+    });
+    return total;
+  }
+
   initDates() {
+    this.dateFrom = new Date();
+    this.dateTo = new Date();
     this.minDateFrom = new Date(2018, 1, 1);
     this.maxDateFrom = new Date();
     this.minDateTo = new Date(2018, 1, 1);
     this.maxDateTo = new Date();
   }
   changeUntil() {
-    if(!this.until) { this.dateTo = undefined; }
+    if (!this.until) { this.dateTo = undefined; }
   }
   dateFromChange(value) {
     if (value) {
@@ -223,9 +297,5 @@ export class SearchPage {
   refreshHours() {
     this.hourFromChange(this.fromHour);
     this.hourToChange(this.toHour);
-  }
-
-  openMenu() {
-    this.menu.open();
   }
 }

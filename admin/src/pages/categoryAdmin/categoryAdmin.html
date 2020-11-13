@@ -1,21 +1,19 @@
 <ion-header>
   <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-buttons end>
-      <button ion-button (click)="submit()">
-        <ion-icon name="md-checkmark"></ion-icon>
-      </button>
-    </ion-buttons>
-    <ion-title>{{ isEditing ? 'Detalle de Categoría' : 'Agregar Categoría'}}</ion-title>
+    <header 
+      [pageTitle]="isEditing ? 'Detalle de categoría' : 'Agregar categoría'" 
+      [submitAction]="'saveCategoryAdmin'" 
+      [showMenuButton]="false"
+    >
+    </header>
   </ion-navbar>
 </ion-header>
+
 <ion-content>
   <ion-grid>
     <ion-row>        
       <ion-col col-12 col-lg-6 class="col-thumb" (click)="chooseFile()">
-        <img class="category-thumb" src="{{ customCategory.photo }}" alt="Thumbnail">
+        <img class="item-thumb" src="{{ customCategory.photo }}" alt="category-thumb">
         <div class="middle">
           <div class="text">Click para cambiar imagen</div>
         </div>
@@ -24,13 +22,13 @@
         </form>
       </ion-col>     
       <ion-col col-6 col-lg-3>
-        <form [formGroup]="categoryForm">
+        <form *ngIf="customCategory" [formGroup]="categoryForm">
           <ion-list class="list-no-border list-form">
             <ion-item>
-              <ion-input type="text" formControlName="name" [(ngModel)]="customCategory.name" placeholder="Nombre"></ion-input>
+              <ion-input spellcheck=“true” maxlength="40" type="text" formControlName="name" [(ngModel)]="customCategory.name" placeholder="Nombre"></ion-input>
             </ion-item>          
             <ion-item>
-              <ion-label>Categorías para filtro</ion-label>
+              <ion-label>Categoría principal para asociar</ion-label>
               <ionic-selectable  
                 item-content 
                 formControlName="systemCategories"

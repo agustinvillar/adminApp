@@ -1,10 +1,12 @@
 import { Component } from '@angular/core';
-import { NavParams, ViewController } from 'ionic-angular';
+import { NavParams, ViewController, Events } from 'ionic-angular';
 import { FormGroup, FormBuilder, FormControl, Validators, AbstractControl } from '@angular/forms';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import moment from 'moment';
+import { ModalPage } from '../abstracts/modal';
+import { GeneralProvider } from '../../providers/API/general/general';
 
 /**
  * Generated class for the ModalreasonsPage page.
@@ -17,24 +19,26 @@ import moment from 'moment';
   selector: 'page-modalTime',
   templateUrl: 'modalTime.html',
 })
-export class ModalTimePage {
+export class ModalTimePage extends ModalPage {
   timeForm: FormGroup;
   restaurant: Store;
   type: number
   timeArray: any[];
-  timeBookArray:any[];
+  timeBookArray: any[];
 
 
   constructor(public navParams: NavParams,
     public viewCtrl: ViewController,
-    public formBuilder: FormBuilder, public commonCodeProvider: CommonCodeProvider) {
+    public formBuilder: FormBuilder, public commonCodeProvider: CommonCodeProvider,
+    public events: Events, public generalProvider:GeneralProvider) {
+    super(viewCtrl, events)
     this.restaurant = this.navParams.get("resto");
-    this.timeArray = this.generateTimeArray("00:00", "23:45",false);
-    this.timeBookArray = this.generateTimeArray("00:00", "23:45",true);
+    this.timeArray = this.generateTimeArray("00:00", "23:45", false);
+    this.timeBookArray = this.generateTimeArray("00:00", "23:45", true);
     this.type = this.navParams.get("type");
     if (!this.restaurant.daysSchedule || this.restaurant.daysSchedule.length != 7) {
       if (this.restaurant.daysSchedule && this.restaurant.daysSchedule.length != 7) {
-        this.errorSwal("Hubo un error en los dias de la semana, se han generado nuevamente. por favor vuelva a ingresar los horarios");
+        this.errorSwal("Hubo un error en los días de la semana, se han generado nuevamente. Por favor, vuelva a ingresar los horarios");
       }
       this.generateNewSchedule();
     }
@@ -122,29 +126,31 @@ export class ModalTimePage {
       day.disableBookings = this.timeForm.controls[day.name + "disableBookings"].value
       if (!day.disableBookings) {
         day.bookingGuestQty = this.timeForm.controls[day.name + "bookingGuestQty"].value;
-        if(this.timeForm.controls[day.name + "bookingMinTime"].value!=this.timeBookArray[0]){
+        if (this.timeForm.controls[day.name + "bookingMinTime"].value != this.timeBookArray[0]) {
           day.bookingMinTime = this.timeForm.controls[day.name + "bookingMinTime"].value;
-        }else{
-          day.bookingMinTime = undefined;
+        } else {
+          day.bookingMinTime = null;
         }
-        if(this.timeForm.controls[day.name + "bookingMaxTime"].value!=this.timeBookArray[0]){
+        if (this.timeForm.controls[day.name + "bookingMaxTime"].value != this.timeBookArray[0]) {
           day.bookingMaxTime = this.timeForm.controls[day.name + "bookingMaxTime"].value;
-        }else{
-          day.bookingMaxTime = undefined;
+        } else {
+          day.bookingMaxTime = null;
         }
       }
     }
   }
 
 
-  toogleSecondTime(day) {
-    let i = this.commonCodeProvider.getDaysArrayPos(day)
+  toogleSecondTime(i) {
     this.restaurant.daysSchedule[i].secondShift = !this.restaurant.daysSchedule[i].secondShift;
   }
 
-  toggleTime(day) {
-    let i = this.commonCodeProvider.getDaysArrayPos(day);
-    this.restaurant.daysSchedule[i].open = !this.restaurant.daysSchedule[i].open;
+  toggleTime(i) {
+    if(this.restaurant.daysSchedule){
+      if(this.restaurant.daysSchedule[i]){
+        this.restaurant.daysSchedule[i].open = !this.restaurant.daysSchedule[i].open;
+      }
+    }
   }
 
 
@@ -196,7 +202,7 @@ export class ModalTimePage {
       open24Hours: false,
     }
     this.restaurant.daysSchedule[3] = {
-      name: 'Miercoles',
+      name: 'Miércoles',
       open: false,
       open24Hours: false,
     }
@@ -211,18 +217,18 @@ export class ModalTimePage {
       open24Hours: false,
     }
     this.restaurant.daysSchedule[6] = {
-      name: 'Sabado',
+      name: 'Sábado',
       open: false,
       open24Hours: false,
     }
   }
 
-  generateTimeArray(start, end,book) {
+  generateTimeArray(start, end, book) {
     let arrayToReturn = [];
-    if(book){
-      arrayToReturn.push("(Dejar Vacio)")
+    if (book) {
+      arrayToReturn.push("(Dejar Vacío)")
     }
-    let now = moment(moment(), 'YYYY-MM-DD').format('YYYY-MM-DD');
+    let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
     let momentEnd = moment(now + " " + end, 'YYYY-MM-DD HH:mm');
     let momentStart = moment(now + " " + start, 'YYYY-MM-DD HH:mm');
     while (momentEnd >= momentStart) {
@@ -232,10 +238,10 @@ export class ModalTimePage {
     return arrayToReturn;
   }
 
-  checkSecondAvailable(day){
+  checkSecondAvailable(day) {
     let firstOpen = this.timeForm.controls[day.name + "FirstOpen"].value;
     let firstCloses = this.timeForm.controls[day.name + "FirstCloses"].value;
-    if(firstOpen>firstCloses){
+    if (firstOpen > firstCloses) {
       day.secondShift = false;
     }
   }

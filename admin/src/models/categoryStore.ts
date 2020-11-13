@@ -2,15 +2,17 @@ import { Promotion } from "./promotion";
 import { NewCategory } from "./newCategory";
 
 export class CategoryStore {
+  id?: string;
   categoryId: string;
   storeId: string;
   name: string;
   thumbnail?: string;
   itemCount?: number;
-  itemActiveCount?: number;
-  promotions: Array<Promotion>;
+  promotions: Promotion;
   customCategory?: boolean;
   systemCategories?: Array<NewCategory>;
+  pendingItems?:number;
+  isActive?: boolean;
   constructor() {
   }
 }

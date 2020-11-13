@@ -7,7 +7,7 @@ export class Category {
   storesWithCat?: string[];
   thumbnail?: string;
   itemCount?: number;
-  promotions: Array<Promotion>;
+  promotions: Promotion;
 
   constructor() {
   }

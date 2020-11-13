@@ -4,6 +4,12 @@ import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { PopoverController, ViewController } from 'ionic-angular';
+import firebase from 'firebase';
+import { LogProvider } from '../../providers/log/log';
+import { UserProvider } from '../../providers/user/user';
+import moment from 'moment';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 @Component({
   selector: 'app-multi-file-upload',
   templateUrl: 'multi-file-upload.html'
@@ -15,7 +21,12 @@ export class MultiFileUploadComponent {
   public store: Store;
   public counter: number = 0;
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
-  constructor(private storeProvider: StoreProvider, public popoverCtrl: PopoverController, public viewCtrl: ViewController) { 
+
+  constructor(
+    private storeProvider: StoreProvider, public popoverCtrl: PopoverController, 
+    public viewCtrl: ViewController, public logProvider:LogProvider, public userProvider:UserProvider, 
+    private generalProvider:GeneralProvider, public commonCodeProvider: CommonCodeProvider
+  ) { 
     this.store = storeProvider.getCurrent()
     this.photoArray = [];
     if (!this.store.photos) { this.store.photos = []; }
@@ -69,36 +80,41 @@ export class MultiFileUploadComponent {
   }
 
   upload(){
-    for(let i=0; i< this.uploader.queue.length; i++){
-      const toBase64 = file => new Promise((resolve, reject) =>{
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = error => reject(error);
-      });
-      if(this.uploader.queue[i].file.type == "image/jpeg" || this.uploader.queue[i].file.type == "image/png"){
-        toBase64(this.uploader.queue[i].file.rawFile).then(res =>{
-          let ph: any = res;
-          this.store.photos.push(ph)
+    this.uploader.queue.forEach(element => {
+      let storageRef = firebase.storage().ref();
+
+      if(element.file.type == "image/jpeg" || element.file.type == "image/png"){
+        const filename = this.commonCodeProvider.cleanFileName(element.file.name)
+        let path = '/images/' + new Date().getTime() + '-' + filename;
+        let iRef = storageRef.child(path);
+        iRef.put(element._file).then((snapshot) => {
+          this.store.photos.push(snapshot.downloadURL)
           this.photoArray.push({
-            photoUrl: ph,
+            photoUrl: snapshot.downloadURL,
             checked: false,
           })
           this.storeProvider.updatePhotos(this.store)
+          this.logProvider.addError({
+            newStore:this.store,
+            storeId:this.store.id,
+            userMail:this.userProvider.getCurrentUser().email,
+            timeStamp:new Date(),
+            page:'multi-file-upload',
+            time:this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+          });
         })
         Swal({
           title:'Subida con exito!',
           type: 'success'
         });
-      }
-      else{
+      } else {
         Swal({
           title:'Eror al subir imagenes',
           titleText:'Asegurese de que el formato de la imagen es adecuado, solo se pueden subir archivos JPG o PNG',
           type: 'error'
         });
       }
-    }
+    });
     this.uploader.queue = [];
   }
 }

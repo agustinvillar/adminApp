@@ -1,5 +1,5 @@
 import { LoadingProvider } from './../loading/loading';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs/Observable';
 import { AngularFireAuth } from 'angularfire2/auth';
@@ -30,19 +30,16 @@ import { GeneralProvider } from '../API/general/general';
 import { Events } from 'ionic-angular';
 import { LogProvider } from '../log/log';
 import { Store } from '../../models/store';
-import { ErrorLog } from '../../models/errorlog';
 import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
 import { HttpHeaders } from '@angular/common/http';
 import { JsonWebToken } from '../../models/jwt';
 import { Storage } from '@ionic/storage';
 import swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
-/*
- Generated class for the UserProvider provider.
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { MessagesProvider } from '../messages/messages';
 
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
+
 @Injectable()
 export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
@@ -52,20 +49,22 @@ export class UserProvider {
   authenticated = new BehaviorSubject(null);
   secondaryApp: firebase.app.App;
   user: User
-  pinUnPin:boolean;
+  pinUnPin: boolean;
   store: Store;
-  typeOfRestaurant:Enums.typeOfRestaurant;
+  typeOfRestaurant: Enums.typeOfRestaurant;
 
-  constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore, 
-    public storeProvider: StoreProvider, public generalProvider:GeneralProvider,
+  constructor(
+    public afAuth: AngularFireAuth, public afs: AngularFirestore,
+    public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
     public itemProvider: ItemProvider, public orderProvider: OrderProvider,
     public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
     public categoryProvider: CategoryProvider, public tableProvider: TableProvider,
     public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
-    public soundsProvider:SoundsProvider, public events:Events, public logProvider: LogProvider, public pushProvider:PushNotificationProvider, 
-    private loading : LoadingProvider, private http : HttpClient, private storage : Storage, 
-    public customCategoryProvider: CustomCategoryProvider) {
+    public soundsProvider: SoundsProvider, public events: Events, public logProvider: LogProvider, public pushProvider: PushNotificationProvider,
+    private loading: LoadingProvider, private http: HttpClient, private storage: Storage,
+    public customCategoryProvider: CustomCategoryProvider, public messagesProvider: MessagesProvider
+  ) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
@@ -73,12 +72,16 @@ export class UserProvider {
     this.logoutDotNet();
   }
 
+
+
+
   // login by email and pw
   login(email, password) {
     return Observable.create(observer => {
       this.authenticateInDotNet(email, password).then(token => {
         this.afAuth.auth.signInWithEmailAndPassword(email, password).then(authData => {
           this.initProviders(authData);
+          this.currentUser = authData;
           observer.next();
         }).catch(e => {
           this.storage.remove('token');
@@ -114,19 +117,29 @@ export class UserProvider {
 
   registerUser(name, email, password, store, photo, type) {
     if (!photo) { photo = DEFAULT_AVATAR; }
-    return new Promise((resolve, reject) => {
-      this.secondaryApp.auth().createUserWithEmailAndPassword(email, password).then(authData => {
-        this.add(authData.uid, {
-          email: authData.email,
-          name: name,
-          photoUrl: photo,
-          storeId: store.id,
-          firstLogin: false,
-          isSuperUser: false,
-          userType: type
+    return new Promise<any>((resolve, reject) => {
+      this.registerUserDotNet(name, password, email, type).then(() => {
+        this.secondaryApp.auth().createUserWithEmailAndPassword(email, password).then(authData => {
+          this.add(authData.uid, {
+            email: authData.email,
+            name: name,
+            photoUrl: photo,
+            storeId: store.id,
+            firstLogin: false,
+            isSuperUser: false,
+            userType: type
+          });
+          return resolve();
+        }).catch(e => {
+          swal({
+            type: 'error',
+            html: '<p>El mail ingresado ya está en uso o ha ocurrido un problema en el registro.</p>',
+            showConfirmButton: true,
+            title: 'Registro Incorrecto'
+          });
+          this.loading.dismiss();
+          return resolve();
         });
-        this.registerUserDotNet(name, password, email,type);
-        return resolve();
       }).catch(e => {
         swal({
           type: 'error',
@@ -135,11 +148,12 @@ export class UserProvider {
           title: 'Registro Incorrecto'
         });
         this.loading.dismiss();
-      });
+        return resolve();
+      });;
     });
   }
   registerUserDotNet(name, password, email, userType: 'Admin' | 'Mozo' | 'Cajero') {
-    this.generalProvider.getJsonWebToken().then(token => {
+    return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Login/CreateUser';
       const body = {
         UserName: name,
@@ -149,13 +163,14 @@ export class UserProvider {
       };
       const options = {
         headers: new HttpHeaders()
-        .append('Content-Type', 'application/json')
-        .append('Authorization', token)
+          .append('Content-Type', 'application/json')
+          .append('Authorization', token)
       };
-      this.http.post<any>(url, body, options).subscribe();
+      return this.http.post<any>(url, body, options).toPromise();
     });
   }
-  getCurrentUser(){
+  getCurrentUser() {
+    this.currentUser.id = this.authUser.uid;
     return this.currentUser;
   }
   add(uid: string, user: User) {
@@ -165,6 +180,17 @@ export class UserProvider {
 
   update(user: User) {
     return this.afs.doc<User>('admins/' + user.id).update(user);
+  }
+
+  updateAdminName(restoId: string, newName: string){
+    return this.afs.collection('admins/', ref=> ref.where('storeId', '==', restoId)).snapshotChanges().take(1)
+    .subscribe(actions =>{
+      actions.forEach(action =>{
+        this.afs.doc('admins/' + action.payload.doc.id).update({
+          storeName: newName
+        })
+      })
+    })
   }
 
   resetUser() {
@@ -178,7 +204,7 @@ export class UserProvider {
   getCurrent() {
     return this.afs.doc<User>('admins/' + this.authUser.uid).valueChanges();
   }
-  
+
   setCurrent(user) {
     this.currentUser = user;
   }
@@ -195,9 +221,9 @@ export class UserProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let user = doc.data();
-          if( user.bookingAmount){
+          if (user.bookingAmount) {
             user.bookingAmount++;
-          }else{
+          } else {
             user.bookingAmount = 1;
           }
           t.update(documentReference.ref, {
@@ -216,22 +242,23 @@ export class UserProvider {
     this.getCurrent().take(1).subscribe(user => {
       if (user) {
         this.pinUnPin = user.pinMenu;
-        this.soundsProvider.init(user);
         if (!user.isSuperUser) {
+          this.soundsProvider.init(user, user.storeId);
           this.itemProvider.init(user.storeId);
           this.bookingProvider.init(user.storeId);
           this.orderProvider.init(user.storeId);
           this.notiProvider.init(user.storeId);
           this.notificationBadgesProvider.init(user.storeId);
           this.reportProvider.init(user.storeId);
-          this.storeProvider.init(user.storeId, user.isSuperUser);
+          this.storeProvider.init(user.storeId, user.isSuperUser, user);
           this.categoryProvider.init(user.storeId);
           this.newCategoryProvider.init(user.storeId);
           this.customCategoryProvider.init(user.storeId);
           this.tableProvider.init(user.storeId);
           this.tableProvider.init(user.storeId);
           this.tableMovementsProvider.init(user.storeId);
-          this.authenticated.next(user);          
+          this.authenticated.next(user);
+          this.messagesProvider.init(user.storeId);
         }
         else {
           this.authenticated.next(user);
@@ -245,7 +272,7 @@ export class UserProvider {
   initProvidersSuperUser(storeId) {
     // set current user
     // let storeName = this.storeProvider.init(storeId);
-
+    this.soundsProvider.init(this.currentUser, storeId.id);
     this.itemProvider.init(storeId.id);
     this.bookingProvider.init(storeId.id);
     this.orderProvider.init(storeId.id);
@@ -257,13 +284,14 @@ export class UserProvider {
     this.customCategoryProvider.init(storeId.id);
     this.tableProvider.init(storeId.id);
     this.tableMovementsProvider.init(storeId.id);
-    this.storeProvider.init(storeId.id, true);    
+    this.storeProvider.init(storeId.id, true, this.currentUser);
+    this.messagesProvider.init(storeId.id);
   }
 
   isEmailUsed(email) {
     return this.afAuth.auth.fetchSignInMethodsForEmail(email);
   }
-  
+
   getWaiters(storeId) {
     return this.afs.collection<User>('admins',
       ref => ref.where('storeId', '==', storeId).where('userType', '==', 'Mozo')).snapshotChanges().map(actions => {
@@ -295,10 +323,10 @@ export class UserProvider {
       });
   }
 
-  getCustomer(id){
+  getCustomer(id) {
     return this.afs.doc<Customer>('customers/' + id).valueChanges();
   }
-  getCustomerByPhoneOrEmail(phone, email){
+  getCustomerByPhoneOrEmail(phone, email) {
     let customer;
     let customers = [];
     let customers_ids = [];
@@ -325,54 +353,55 @@ export class UserProvider {
       });
     });
   }
-  updateCustomerBlacklist(customer: Customer){
+  updateCustomerBlacklist(customer: Customer) {
     return new Promise<any>((resolve, reject) => {
       resolve(this.afs.doc('customers/' + customer.id).update(
         { blacklistedInStores: customer.blacklistedInStores }
       ));
     });
   }
-  setOnOffSound(value){
+  setOnOffSound(value) {
     this.soundsProvider.turnOnOff(value);
     return this.afs.doc<User>('admins/' + this.authUser.uid).update({
       activeSound: value,
     });
   }
-  changeSound(value){
+  changeSound(value) {
     this.changeSound(value);
     return this.afs.doc<User>('admins/' + this.authUser.uid).update({
       chosenSound: value,
     });
   }
-  pinUnPinMenu(value){
+  pinUnPinMenu(value) {
     this.events.publish("pinUnPin", value);
     this.pinUnPin = value;
     return this.afs.doc<User>('admins/' + this.authUser.uid).update({
       pinMenu: value,
     });
   }
-  getPinUnPin(){
+  getPinUnPin() {
     return this.pinUnPin;
   }
-  setAsMorosoeAndSetDebt(debt:MoroseDebt, storeName:string){
+  setAsMorosoeAndSetDebt(debt: MoroseDebt, storeName: string) {
     const documentReference = this.afs.doc<Customer>('customers/' + debt.tableOp.userId);
     // running the transaction
-       firebase.firestore().runTransaction(t => {
-                      // returning the transaction function
-        return t.get(documentReference.ref)
-          .then(doc => {
-             const user= doc.data();
-            
-             t.update(documentReference.ref, {
-                morose:true,
-                debt:debt,
-              });
-           });
+    firebase.firestore().runTransaction(t => {
+      // returning the transaction function
+      return t.get(documentReference.ref)
+        .then(doc => {
+          const user = doc.data();
+
+          t.update(documentReference.ref, {
+            morose: true,
+            debt: debt,
+          });
+        });
     }).then(res => {
-      this.pushProvider.sendPush("Deuda generada!","El restaurante "+storeName+" ha marcado una mesa suya como abandonada. para poder seguir usando la aplicacion por favor salde su deuda", debt.tableOp.userId)
+      this.pushProvider.sendPush("Deuda generada!", "El restaurante " + storeName + " ha marcado una mesa suya como abandonada. para poder seguir usando la aplicacion por favor salde su deuda", debt.tableOp.userId)
     },
-    err => {
-    console.error(err)}
+      err => {
+        console.error(err)
+      }
     );
   }
 
@@ -389,15 +418,37 @@ export class UserProvider {
       });
     });
   }
-  
+
+  batchRemoveCurrentFamilyFromUsers(tableFamily: TableOpeningFamily) {
+    let batch = this.afs.firestore.batch();
+    let userRef;
+    for (let op of tableFamily.tableOpenings) {
+      userRef = this.afs.doc<Customer>('customers/' + op.userId);
+      batch.update(userRef.ref, {
+        currentFamilyOpened: "",
+      })
+    }
+    return batch.commit();
+  }
   isSuperUser() {
     return this.currentUser.isSuperUser;
   }
 
-  setTypeOfRestaurant(type:Enums.typeOfRestaurant){
+  setTypeOfRestaurant(type: Enums.typeOfRestaurant) {
     this.typeOfRestaurant = type;
   }
-  getTypeOfRestaurant(){
+  getTypeOfRestaurant() {
     return this.typeOfRestaurant;
+  }
+
+  deleteUser(email: string) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const options = {
+        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
+        params: new HttpParams().append('email', email)
+      };
+      const url = API_URL + 'api/Login/DeleteUser';
+      return this.http.delete<any>(url, options).toPromise();
+    });
   }
 }

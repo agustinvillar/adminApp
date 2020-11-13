@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { MenuController, Events } from 'ionic-angular';
+import { Events } from 'ionic-angular';
 import { ExtraProvider } from "../../providers/extra/extra";
 import { StoreProvider } from "../../providers/store/store";
 import { Extra } from "../../models/extra";
@@ -7,6 +7,10 @@ import { Store } from "../../models/store";
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
+import * as Enums from '../../app/enums';
+import { LogProvider } from '../../providers/log/log';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
  
 @Component({
@@ -24,18 +28,15 @@ export class ExtraPage {
   filteredExtrasToShow: Array<Extra>;
   restaurant: Store;
   isChecked: boolean = false;
-  pinMenu: boolean;
-  extraTab: 'Mesa' | 'TakeAway';
+  extraTab: Enums.extraTab;
   user: User;
 
-  constructor(public extraProvider: ExtraProvider,
-    public storeProvider: StoreProvider,
-    public menu: MenuController, public events: Events, public userProvider:UserProvider) {
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });  
-    this.extraTab = 'Mesa';
+  constructor(
+    public extraProvider: ExtraProvider, public storeProvider: StoreProvider,
+    public events: Events, public userProvider:UserProvider, public logProvider:LogProvider, 
+    public generalProvider:GeneralProvider, public commonCodeProvider: CommonCodeProvider
+  ) {
+    this.extraTab = Enums.extraTab.Table;
     this.userProvider.getCurrent().subscribe(user =>{
       this.user = user;
     })
@@ -50,7 +51,7 @@ export class ExtraPage {
         extra.custom === true ? this.customExtras : this.storeExtras).push(extra)
       );  
       this.customExtras.forEach((customExtra) => (
-        customExtra.type === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).push(customExtra)
+        customExtra.type === Enums.extraTab.Table ? this.customExtrasTable : this.customExtrasTA).push(customExtra)
       );    
     }
 
@@ -62,6 +63,11 @@ export class ExtraPage {
       this.filterExtras();
     });
 
+    this.events.subscribe('saveExtras', () => { this.submit(); });
+  }
+
+  ionViewWillLeave() {
+    this.events.unsubscribe('saveExtras');
   }
 
   includeChecked() {
@@ -109,34 +115,70 @@ export class ExtraPage {
 
   submit() {
     try {
-      this.customExtras = [...this.customExtrasTable, ...this.customExtrasTA];
+      this.customExtras = [...this.customExtrasTable.filter(e => !this.emptyExtra(e)), ...this.customExtrasTA.filter(e => !this.emptyExtra(e))];
       this.validate();
       this.saveChecked();
       this.restaurant.extras = [...this.storeExtras, ...this.customExtras];
       this.storeProvider.updateExtras(this.restaurant).then(() => {
         this.createAlertSucess();
       });
+      this.logProvider.addError({
+        newStore:this.restaurant,
+        storeId:this.restaurant.id,
+        userMail:this.userProvider.getCurrentUser().email,
+        timeStamp:new Date(),
+        page:'extras.ts',
+        time:this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+      });
+      this.updateExtrasPage();
     } catch (error) {
       this.alert(error);
     }
   }
+  updateExtrasPage() {
+    if (this.restaurant.extras !== undefined) {
+      this.customExtrasTable = [];
+      this.customExtrasTA = [];
+      this.customExtras.forEach((customExtra) => (
+        customExtra.type === Enums.extraTab.Table ? this.customExtrasTable : this.customExtrasTA).push(customExtra)
+      );   
+    }
+  }
+
+  emptyExtra(extra: Extra) {
+    return extra.name == null && extra.price == null || (extra.name && extra.name.trim() == "" && extra.price == null);
+  }
 
   validate() {
-    let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
+     let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
+     if (invalidNames.length > 0) throw 'No todos los extras tienen un nombre válido.';
+
+    let allExtrasOne = [...this.customExtras, ...this.extrasToShow];
+    let repeatedNames = allExtrasOne.filter(e => this.numberOfOcurrencesOfNameInList(e, allExtrasOne) > 1);
+    if (repeatedNames.length > 0)
+      throw 'No se puede ingresar más de un extra con el mismo nombre';
 
     let allExtras = [...this.extrasToShow.filter(e => { return e.checked }), ...this.customExtras];
     let invalidPrices = allExtras.filter(e => !this.validatePrice(e.price));
     if (invalidPrices.length > 0)
       throw invalidPrices.pop().name.toUpperCase() + ' no tiene un precio válido. Por favor ingrese un valor correcto.';
   }
+
+  numberOfOcurrencesOfNameInList(extra: Extra, list: Extra[]): number {
+    let ret = 0;
+    list.forEach(e => {
+      if(e.name.trim() == extra.name.trim() && e.type == extra.type) ret++;
+    });
+    return ret;
+  }
   validateName(name: string) {
     if (name === undefined) { return false }
     name = name.trim();
-    let pattern: RegExp = /^[a-zA-Z0-9 ]+$/;
+    let pattern: RegExp = /^[a-zA-Z0-9áéíóú ]*$/;
     return pattern.test(name)
   }
   validatePrice(price: number) {
-    return (price !== undefined && price > 0);
+    return (price !== undefined && (price > 0 || price == 0));
   }
   
   createAlertSucess() {
@@ -151,7 +193,7 @@ export class ExtraPage {
       showConfirmButton: false
     });
     let btn = document.getElementById("btnGiveOptionsAccept");
-    btn.addEventListener("click", (e: Event) => {
+    btn.addEventListener("click", () => {
       Swal.close();
     });
   }
@@ -188,14 +230,10 @@ export class ExtraPage {
       price: undefined,
       type: this.extraTab
     };
-    (this.extraTab === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).push(option);
+    (this.extraTab == Enums.extraTab.Table ? this.customExtrasTable : this.customExtrasTA).push(option);
   }
   removeOption(index) {   
-    (this.extraTab === 'Mesa' ? this.customExtrasTable : this.customExtrasTA).splice(index, 1);
-  }
-
-  openMenu() {
-    this.menu.open();
+    (this.extraTab == Enums.extraTab.Table ? this.customExtrasTable : this.customExtrasTA).splice(index, 1);
   }
 
 }

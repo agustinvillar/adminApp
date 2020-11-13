@@ -2,7 +2,6 @@ import { API_URL } from './../../constants';
 import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
-import { interval } from 'rxjs/observable/interval'
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { JsonWebToken } from '../../../models/jwt';
 import { Storage } from '@ionic/storage';
@@ -14,13 +13,9 @@ const base64abc = [
 	"n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z",
 	"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "+", "/"
 ];
+import { Observable } from 'rxjs';
 
-/*
-  Generated class for the ChatProvider provider.
 
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class GeneralProvider {
   private dontShowServerDate = false;
@@ -37,14 +32,10 @@ export class GeneralProvider {
     this.events.subscribe("StoreUpdated", (store) =>{
       this.store = store;
     })
-    this.getServerTime().then(time => {
-      this.serverTime = time;
-      interval(1000 * 60).subscribe(x => {
-        this.getServerTime().then(time => {
-          this.serverTime = time;
-        });
-      });
-    });
+  }
+
+  setServerTime(time){
+    this.serverTime = time;
   }
 
   getCalculatedTime() {
@@ -59,6 +50,30 @@ export class GeneralProvider {
       const url = API_URL + 'api/Utils/Date';
       return this.http.get(url, options).toPromise();
     }
+  }
+
+  getServerIncrementalAndDate(): Promise<any> {
+    return this.getJsonWebToken().then(token => {
+      const options = {
+        headers: new HttpHeaders()
+          .append("Content-Type", "application/json")
+          .append("Authorization", token)
+      };
+      const url = API_URL + "api/Utils/CreateId";
+      const body = {};
+      return this.http.post(url, body, options).toPromise();
+    });
+  }
+  getImage(qrUrl): Observable<Blob>{
+    const url = "https://api.qrserver.com/v1/create-qr-code/?data=" + qrUrl + "&size=300x300";
+    return this.http.get(url, {responseType: 'blob'})
+  }
+  
+  getServerMoment(dateFormat = "DD-MM-YYYY HH:mm") {
+    return this.getServerTime().then(time => {
+      let now = moment(time, 'YYYY-MM-DD HH:mm');
+      return moment(now.format(), moment.ISO_8601).format(dateFormat);
+    });
   }
 
   getFinanceDataGraphics() {
@@ -96,7 +111,7 @@ export class GeneralProvider {
 
           let isExpired = true;
           if (jwt && jwt.Expires)
-            isExpired = moment(jwt.DateExpires).diff(moment(), 'seconds') <= 10
+            isExpired = moment(jwt.DateExpires).diff( this.getCalculatedTime(), 'seconds') <= 10
 
           if (isExpired) {
             const url = API_URL + 'api/Login/RefreshToken';

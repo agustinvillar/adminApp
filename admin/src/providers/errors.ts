@@ -1,0 +1,45 @@
+export const ITEM_EDITING_SUCCESS_MSG = '¡Solicitúd en proceso, el equipo de Menoo procesara los cambios en breve!'
+export const PRINT_ERROR = '¡Error de impresión! Verifique la conexión de su impresora.';
+
+export const CANT_CREATE_MARKET = 'No se ha podido generar el código QR, contáctese con soporte técnico'
+
+export const INVALID_NAME = 'Nombre no es válido';
+export const INVALID_DESCRIPTION = 'Descripción no es válida';
+export const INVALID_PRICE = 'Precio es incorrecto';
+export const INVALID_TA_PRICE = 'Precio de take away es incorrecto';
+export const INVALID_FORM = 'Formulario inválido';
+export const PICK_CATEGORY = 'Ingrese una categoría';
+
+export const RECOMMENDED_DISH_NEED_PHOTO = 'Debe ingresar una foto para el plato si quiere recomendar el mismo!';
+export const PRICE_CANT_BE_ZERO = 'El precio debe ser un número mayor a cero.';
+export const OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH = 'La cantidad de opciones agregadas debe ser igual a la cantidad mínima seleccionada.';
+export const OPTIONS_MUST_HAVE_TITLE = 'Debe ingresar un título para la opción.';
+export const OPTIONS_MUST_HAVE_NAME = 'Debe ingresar un nombre para la opción.';
+export const OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY = 'La cantidad mínima no puede ser mayor o igual a la cantidad máxima.';
+export const OPTIONS_MIN_ACTIVE_QTY = 'La cantidad de opciones agregadas y activas debe ser igual o mayor a la cantidad mínima de opciones permitidas.';
+export const OPTIONS_MAX_ACTIVE_QTY = 'La cantidad de opciones agregadas y activas debe ser igual o mayor a la cantidad máxima de opciones permitidas.';
+export const OPTIONS_FIXED_ACTIVE_QTY = 'La cantidad de opciones agregadas y activas debe ser igual o mayor a la cantidad fija de opciones permitidas.';
+export const OPTIONS_NAME_AND_PRICE = 'Debe ingresar un nombre y un precio para la opción.';
+export const OPTIONS_AT_LEAST_ONE = 'Debe tener al menos una opción.';
+export const OPTIONS_AT_LEAST_ONE_ACTIVE = 'Al activar una opción, se debe activar al menos una selección para continuar.';
+export const OPTIONS_FIXED_QTY = 'Ingrese una cantidad fija.';
+export const OPTIONS_FIXED_QTY_IS_NOT_NUMBER = 'La cantidad fija debe ser un número.';
+export const OPTIONS_FIXED_QTY_OVER_ZERO = 'La cantidad fija debe ser mayor a cero.';
+export const OPTIONS_MIN_QTY_IS_NOT_NUMBER = 'El mínimo debe ser un número.';
+export const OPTIONS_MAX_QTY_IS_NOT_NUMBER = 'El máximo debe ser un número.';
+export const OPTIONS_MIN_QTY_OVER_ZERO = 'El mínimo debe ser mayor a cero.';
+export const OPTIONS_MAX_QTY_OVER_ZERO = 'El máximo debe ser mayor a cero.';
+export const OPTIONS_NEED_MIN = 'Ingrese un mínimo.';
+export const OPTIONS_NEED_OPTION_CONFIGURATION = 'Debe elegir una configuración para la lista de extras.';
+
+export const PAY_WITH_CASH_CONTACT_SUPPORT = 'Hubo un problema para procesar el pago en efectivo. Por favor contáctese con soporte técnico';
+export const PAY_WITH_CASH_PAYMENT_ALREADY_EXISTS = 'El pago ya fue concretado por otro usuario.';
+
+export const CATEGORY_CANNOT_BE_THE_SAME = 'La categoría de origen no puede ser igual que la de destino.';
+export const CANT_EDIT_TABLE_WHEN_BUSY = 'No puede editar una mesa mientras la misma esté ocupada';
+
+export const ERROR_CART_ADD_ITEM_STORE = 'Tiene productos de otro restaurante.';
+
+export const ERROR_CANT_ADD_ORDER = 'No puede agregarle órdenes a la mesa porque está en proceso de pago o cerrada';
+
+

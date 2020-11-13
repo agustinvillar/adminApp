@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { MenuController, Events, NavController, ActionSheetController } from 'ionic-angular';
+import { Events, NavController, ActionSheetController } from 'ionic-angular';
 import { UserProvider } from '../../providers/user/user';
 import { CustomCategory } from '../../models/customCategory';
 import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
@@ -11,27 +11,25 @@ import { StoreProvider } from '../../providers/store/store';
 import { CategoryStore } from '../../models/categoryStore';
 import { CustomCategoryPopOverPage } from '../customCategoryPopOver/customCategoryPopOver';
 import { PopoverController } from 'ionic-angular';
-
+import { Store } from '../../models/store';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 @Component({
   selector: 'page-categories-admin',
   templateUrl: 'categoriesAdmin.html',
 })
 export class CategoriesAdminPage {
-  pinMenu: boolean;
   customCategories: Array<CustomCategory>;
   catsSub: Subscription;
+  store: Store;
 
-  constructor(public userProvider:UserProvider, public menu: MenuController, public storeProvider: StoreProvider,
+  constructor(
+    public userProvider:UserProvider, public storeProvider: StoreProvider, public popoverCtrl: PopoverController,
     public customCategoryProvider: CustomCategoryProvider, public toastProvider: ToastProvider,
-    public nav: NavController, public actionSheetCtrl: ActionSheetController, public events: Events,public popoverCtrl: PopoverController) {
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });  
-    this.catsSub = this.customCategoryProvider.all().subscribe(cats => {
-      this.customCategories = cats;
-    });
+    public nav: NavController, public actionSheetCtrl: ActionSheetController, public events: Events,
+    public commonCodeProvider: CommonCodeProvider    
+  ) {
+    this.store = storeProvider.getCurrent();
   }
 
   viewCat(customCategory) {
@@ -89,6 +87,7 @@ export class CategoriesAdminPage {
           + '</div>'
         ,
         showCancelButton: false,
+        allowOutsideClick: false,
         showConfirmButton: false,
     });
     let btn = document.getElementById("btnGiveOptionsAccept");
@@ -116,18 +115,31 @@ export class CategoriesAdminPage {
     });
   }
 
-  openMenu() {
-    this.menu.open();
+  async loadResizedImgs() {
+    for (let i = 0; i < this.customCategories.length; i++) {
+      let customCategory = this.customCategories[i];
+      customCategory.resizedPhoto = await this.commonCodeProvider.getResizedImg(customCategory.photo, 200);        
+    }
   }
 
-  ngOnDestroy() {
-    this.catsSub.unsubscribe();
+  ionViewWillLeave(){
+    if(this.catsSub) this.catsSub.unsubscribe();
+  }
+
+  ionViewWillEnter(){
+    this.catsSub = this.customCategoryProvider.all().subscribe(async cats => {
+      this.customCategories = cats;
+      await this.loadResizedImgs();
+    });
   }
 
   presentPopover(myEvent, category) {
-    let popover = this.popoverCtrl.create(CustomCategoryPopOverPage, { categoryId: category.id });
+    let popover = this.popoverCtrl.create(CustomCategoryPopOverPage, { category: category, store: this.store });
     popover.present({
       ev: myEvent,
+    })
+    this.events.subscribe('CatDeleted', ()=>{
+      popover.dismiss();
     })
   }
 }

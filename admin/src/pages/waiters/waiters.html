@@ -1,32 +1,16 @@
 <ion-header color="primary">
-    <ion-navbar color="primary">
-      <ion-row>
-       <ion-col col-5  *ngIf="!pinMenu">
-        <ion-buttons left>
-          <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
-            <ion-icon name="menu">
-              <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
-            </ion-icon>
-          </button>
-        </ion-buttons>
-       </ion-col>
-       <ion-col col-5>
-        <ion-title text-left>Administración de Mozos</ion-title>
-       </ion-col>
-      </ion-row> 
-    </ion-navbar>
+  <ion-navbar color="primary">
+    <header [pageTitle]="'Gestión de usuarios'"></header>
+  </ion-navbar>
 </ion-header>
 
-
 <ion-content padding>
-  <h5 color="dark">Agregar nuevo usuario</h5>
 
-  <button ion-button style="width: 13em; margin-left:3%" color="statusOn" (click)="newUser()">AGREGAR USUARIO</button>
+  <button ion-button style="width: 13em; margin-left:3%" color="statusOn" (click)="newUser()">AGREGAR NUEVO USUARIO</button>
   <br>
   <br>
-  <h5 color="dark">Listado</h5>
-  <ion-label class="title" *ngIf="!this.waiters || this.waiters.length == 0">No
-    hay resultados.
+  <h5 color="dark">Tus usuarios</h5>
+  <ion-label class="title" *ngIf="!this.waiters || this.waiters.length == 0">No hay resultados.
   </ion-label>
   <ion-segment [(ngModel)]="userTypeList">
     <ion-segment-button value="Mozo" *ngIf="restoType!='onlyTa'">

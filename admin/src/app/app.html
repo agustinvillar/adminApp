@@ -1,53 +1,62 @@
 <ion-split-pane [when]="user && user.pinMenu">
-  <ion-menu side ="start" name = "menu" [content]="content" *ngIf="user" swipeEnabled="false">
+  <ion-menu side="start" name="menu" [content]="content" *ngIf="user" swipeEnabled="false">
     <ion-navbar color="primary" style="position: fixed;">
 
-      <ion-title *ngIf="user && !user.activeSound && user.pinMenu">Menoo      
-         <button ion-button class="borderlessButton menuIcons" tooltip="Ocultar menu" positionV="bottom" event="hover" arrow>
-            <ion-icon color="white" name="arrow-back" (click)="pinMenu(false)"></ion-icon>
+      <ion-title *ngIf="user && !user.activeSound && user.pinMenu">Menoo
+        <button ion-button class="borderlessButton menuIcons" tooltip="Ocultar menu" positionV="bottom" event="hover"
+          arrow>
+          <ion-icon color="white" name="arrow-back" (click)="pinMenu(false)"></ion-icon>
         </button>
-        <button ion-button class="borderlessButton menuIcons" tooltip="Activar sonido" positionV="bottom" event="hover" arrow>
-            <ion-icon color="white" name="volume-off" (click)="turnSound(true)"></ion-icon>
+        <button ion-button class="borderlessButton menuIcons" tooltip="Activar sonido" positionV="bottom" event="hover"
+          arrow>
+          <ion-icon color="white" name="volume-off" (click)="turnSound(true)"></ion-icon>
         </button>
       </ion-title>
 
-      <ion-title *ngIf="user && user.activeSound && user.pinMenu">Menoo  
-          <button ion-button class="borderlessButton menuIcons"class="borderlessButton menuIcons" tooltip="Ocultar menu" positionV="bottom" event="hover" arrow>
-              <ion-icon color="white" name="arrow-back" (click)="pinMenu(false)"></ion-icon>
-         </button>
-         <button ion-button class="borderlessButton menuIcons" tooltip="Desactivar sonido" positionV="bottom" event="hover" arrow>
-            <ion-icon color="white" name="volume-up" (click)="turnSound(false)"></ion-icon>
-         </button>
-       </ion-title>
+      <ion-title *ngIf="user && user.activeSound && user.pinMenu">Menoo
+        <button ion-button class="borderlessButton menuIcons" class="borderlessButton menuIcons" tooltip="Ocultar menu"
+          positionV="bottom" event="hover" arrow>
+          <ion-icon color="white" name="arrow-back" (click)="pinMenu(false)"></ion-icon>
+        </button>
+        <button ion-button class="borderlessButton menuIcons" tooltip="Desactivar sonido" positionV="bottom"
+          event="hover" arrow>
+          <ion-icon color="white" name="volume-up" (click)="turnSound(false)"></ion-icon>
+        </button>
+      </ion-title>
 
-       <ion-title *ngIf="user && !user.activeSound && !user.pinMenu">Menoo  
-          <button ion-button class="borderlessButton menuIcons" tooltip="Anclar menu" positionV="bottom" event="hover" arrow>
-            <ion-icon color="white" name="arrow-forward" (click)="pinMenu(true)"> </ion-icon>
-         </button>
-         <button ion-button class="borderlessButton menuIcons" tooltip="Activar sonido" positionV="bottom" event="hover" arrow>
-            <ion-icon color="white" name="volume-off" (click)="turnSound(true)"></ion-icon>
-         </button>
-       </ion-title>
+      <ion-title *ngIf="user && !user.activeSound && !user.pinMenu">Menoo
+        <button ion-button class="borderlessButton menuIcons" tooltip="Anclar menu" positionV="bottom" event="hover"
+          arrow>
+          <ion-icon color="white" name="arrow-forward" (click)="pinMenu(true)"> </ion-icon>
+        </button>
+        <button ion-button class="borderlessButton menuIcons" tooltip="Activar sonido" positionV="bottom" event="hover"
+          arrow>
+          <ion-icon color="white" name="volume-off" (click)="turnSound(true)"></ion-icon>
+        </button>
+      </ion-title>
 
-       <ion-title *ngIf="user && user.activeSound && !user.pinMenu">Menoo  
-          <button ion-button class="borderlessButton menuIcons" tooltip="Anclar menu" positionV="bottom" event="hover" arrow>
-              <ion-icon color="white" name="arrow-forward" (click)="pinMenu(true)"></ion-icon>
-         </button>
-         <button ion-button class="borderlessButton menuIcons" tooltip="Desactivar sonido" positionV="bottom" event="hover" arrow>
-            <ion-icon color="white" name="volume-up" (click)="turnSound(false)"></ion-icon>
-         </button>
-       </ion-title>
+      <ion-title *ngIf="user && user.activeSound && !user.pinMenu">Menoo
+        <button ion-button class="borderlessButton menuIcons" tooltip="Anclar menu" positionV="bottom" event="hover"
+          arrow>
+          <ion-icon color="white" name="arrow-forward" (click)="pinMenu(true)"></ion-icon>
+        </button>
+        <button ion-button class="borderlessButton menuIcons" tooltip="Desactivar sonido" positionV="bottom"
+          event="hover" arrow>
+          <ion-icon color="white" name="volume-up" (click)="turnSound(false)"></ion-icon>
+        </button>
+      </ion-title>
     </ion-navbar>
-          <!-- User profile -->
-          <div text-left padding class="menu-left" style="position: fixed; margin-top: 15%; margin-bottom: 30% !important;">
-            <a menuClose>
-              <!-- <img class="profile-picture" src="{{ user.photoUrl }}"> -->
-              <h1 *ngIf="user.isSuperUser == false" color="primary" >{{ user.storeName }}</h1>
-              <h1 *ngIf="user.isSuperUser" color="primary">{{superUs}}</h1>
-              <h1 *ngIf="user.type == 'Mozo' && mozoStore" color="primary">{{mozoStore.name}}</h1>
-              <h5 color="dark">{{ user.name }}</h5>
-            </a>
-          </div>
+    <!-- User profile -->
+    <div text-left padding class="menu-left" style="position: fixed; margin-top: 15%; margin-bottom: 30% !important;">
+      <a menuClose>
+        <!-- <img class="profile-picture" src="{{ user.photoUrl }}"> -->
+        <h1 *ngIf="user.isSuperUser == false" color="primary">{{ user.storeName }}</h1>
+        <h1 *ngIf="user.isSuperUser" color="primary">{{superUs}}</h1>
+        <h1 *ngIf="user.type == 'Mozo' && mozoStore" color="primary">{{mozoStore.name}}</h1>
+        <h5 color="dark">{{ user.name }}</h5>
+      </a>
+      <h5 class="text-sm">v. {{ deployVersion }}</h5>
+    </div>
     <ion-content class="menu-left" overflow-scroll="true" style="margin-top:60%; height: 70%;">
 
       <ion-list class="list-full-border">
@@ -56,27 +65,31 @@
           <ion-badge danger item-right *ngIf="page.count>0">{{ page.count }}</ion-badge>
         </button>
       </ion-list>
-      
+
 
       <ion-list class="list-full-border" style="margin-top: -1em; margin-bottom: 0em;">
-        <ion-item text-wrap (click)="toggleGroup(i)" [ngClass]="{active: isGroupShown(i)}">
-            <ion-row> 
-                <ion-col col-11 style="font-size: 16px; margin-left: -0.3em;">Administración<ion-icon style="float: right;" [name]="isGroupShown(i) ?'arrow-dropup' : 'arrow-dropdown'"></ion-icon></ion-col>
-                <ion-col col-1 *ngIf="sublevel"></ion-col>
-              </ion-row>
-              <ion-row *ngIf="isGroupShown(i)">
-                <ion-list style="width: 100%;">
+        <div *ngIf="submenus && submenus.length>0 ">
+          <ion-item text-wrap (click)="toggleGroup(i)" [ngClass]="{active: isGroupShown(i)}">
+            <ion-row>
+              <ion-col col-11 style="font-size: 16px; margin-left: -0.3em;">Administración<ion-icon
+                  style="float: right;" [name]="isGroupShown(i) ?'arrow-dropup' : 'arrow-dropdown'"></ion-icon>
+              </ion-col>
+              <ion-col col-1 *ngIf="sublevel"></ion-col>
+            </ion-row>
+            <ion-row *ngIf="isGroupShown(i)">
+              <ion-list style="width: 100%;">
                 <button menuClose ion-item *ngFor="let p of submenus" (click)="openPage(p)">
                   {{p.title}}
                 </button>
               </ion-list>
-              </ion-row>
+            </ion-row>
           </ion-item>
-        </ion-list>
-        <button ion-item menuClose (click)="logout()">
-            <!--<ion-icon item-left name="ios-exit-outline"></ion-icon>-->
-            Salir
-        </button>
+        </div>
+      </ion-list>
+      <button ion-item menuClose (click)="logout()">
+        <!--<ion-icon item-left name="ios-exit-outline"></ion-icon>-->
+        Salir
+      </button>
     </ion-content>
 
   </ion-menu>
@@ -84,5 +97,4 @@
   <ion-nav [root]="rootPage" main #content></ion-nav>
 </ion-split-pane>
 
-
-
+<div #html2canvas class="print-div" [innerHTML]="ticketToPrint"></div>

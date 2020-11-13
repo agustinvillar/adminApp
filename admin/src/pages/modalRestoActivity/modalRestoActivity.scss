@@ -2,4 +2,7 @@ page-modalRestoActivity{
     .userName:first-letter{
         text-transform: capitalize
     }
+    .noOrders{
+        color:color($colors, primary);
+    }
 }

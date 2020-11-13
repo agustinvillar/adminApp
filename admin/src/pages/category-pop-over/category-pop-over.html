@@ -1,4 +1,13 @@
-<ion-list>
-    <ion-list-header>Acciones</ion-list-header>
-    <button ion-item (click)="deleteCategory()">Eliminar</button>
-  </ion-list>
+<ion-list style="padding-top:5%">
+  <button ion-item (click)="deleteCategory()">Eliminar</button>
+  <button *ngIf="category.isActive != false" ion-item (click)="deactivate()">Inactivar</button>
+  <button *ngIf="category.isActive === false" ion-item (click)="activate()">Activar</button>
+  <ion-item>
+    <ion-label class="opt-label">Mover platos de categoría</ion-label>
+    <ionic-selectable item-content
+      [(ngModel)]="selectedCat" modalCssClass="searchRestoModal" headerColor="primary"
+      [hasConfirmButton]="true" confirmButtonText="OK" [items]="totalCategories" [canSearch]="true"
+      itemTextField="name" itemValueField="id" groupValueField="group" groupTextField="group" (onChange)="moveItems($event)">
+    </ionic-selectable>
+  </ion-item>
+</ion-list>

@@ -12,55 +12,67 @@ import { ModalforgotpasswordPage } from '../modalforgotpassword/modalforgotpassw
 export class LoginPage {
   email: any;
   password: any;
-  pinMenu: boolean;
 
-  constructor(public userProvider: UserProvider, public loadingProvider: LoadingProvider,public events:Events,
-    public nav: NavController) {
-      this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
-  }
+  constructor(
+    public userProvider: UserProvider, public loadingProvider: LoadingProvider,public events:Events, 
+    public nav: NavController
+  ) { }
+
   resetPassword(){
     this.nav.push(ModalforgotpasswordPage);
   }
   // login and go to home page
   login() {
-    if (!this.email || !this.password) {
-      Swal({
-        type: 'info',
-        title: 'Error',
-        html: 'Por favor ingresa usuario y contraseña' +
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
-      let btn3 = document.getElementById("btnGiveOptionsAccept");
-      btn3.addEventListener("click", (e: Event) => {
-        Swal.close();
+    if(this.formIsValid()) {
+      this.loadingProvider.present('Ingresando ...');
+
+      this.userProvider.login(this.email, this.password).subscribe(authData => {
+        this.loadingProvider.dismiss();
+      }, error => {
+        this.loadingProvider.dismiss();
+        Swal({
+          type: 'info',
+          title: 'Error',
+          html: "El correo electrónico y la contraseña que ingresaste no coiniciden con nuestros registros. Por favor, revisa e inténtalo de nuevo." +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn3 = document.getElementById("btnGiveOptionsAccept");
+        btn3.addEventListener("click", (e: Event) => {
+          Swal.close();
+        });
       });
     }
-
-    this.loadingProvider.present('Ingresando...');
-
-    this.userProvider.login(this.email, this.password).subscribe(authData => {
-      this.loadingProvider.dismiss();
-    }, error => {
-      this.loadingProvider.dismiss();
-      Swal({
-        type: 'info',
-        title: 'Error',
-        html: "El correo electrónico y la contraseña que ingresaste no coiniciden con nuestros registros. Por favor,  revisa e inténtalo de nuevo." +
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
-      let btn3 = document.getElementById("btnGiveOptionsAccept");
-      btn3.addEventListener("click", (e: Event) => {
-        Swal.close();
-      });
-    });
   }
 
+  formIsValid(): boolean{
+    if((!this.email || this.email == "") && (this.password == "" || !this.password)) {
+      this.showErrorMessage('Por favor ingresa usuario y contraseña');
+      return false;
+    }else if(!this.email || this.email == ""){
+      this.showErrorMessage('El email no puede ser vacío');
+      return false;
+    } else if(this.password == "" || !this.password){
+      this.showErrorMessage('La contraseña no puede ser vacía');
+      return false;
+    }
+    return true;
+  }
+
+  showErrorMessage(message: string){
+    Swal({
+      type: 'info',
+      title: 'Error',
+      html: message +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn3 = document.getElementById("btnGiveOptionsAccept");
+    btn3.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
+  }
 
 }

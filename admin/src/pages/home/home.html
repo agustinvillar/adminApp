@@ -1,18 +1,47 @@
 <ion-header>
   <ion-navbar color="primary">
     <ion-row>
-      <ion-col col-5 *ngIf="!pinMenu">
-        <ion-buttons left>
-          <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
-            <ion-icon name="menu">
-              <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
+      <ion-col>
+        <ion-icon name="menu" *ngIf="!pinMenu" class="menuIcon" (click)="openMenu()" tooltip="Ver menu"
+          positionV="bottom" event="hover" arrow>
+          <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
+        </ion-icon>
+        <ul>
+          <li>
+            <a href="#" [matMenuTriggerFor]="inicio">
+              <ion-icon name="folder-open"></ion-icon> Inicio
+            </a>
+          </li>
+        </ul>
+        <!-- MENU INICIO -->
+        <mat-menu #inicio="matMenu" style="top: 51px;">
+          <button mat-menu-item (click)="lisOfPaymentsPage()">
+            <ion-icon name="list"></ion-icon> Listado de Pagos
+          </button>
+          <button mat-menu-item (click)="goToInvoices()">
+            <ion-icon name="ios-document-outline"></ion-icon> Facturas
+          </button>
+          <button mat-menu-item (click)="goToDiscounts()">
+            <ion-icon name="ios-card-outline"></ion-icon> Descuentos
+          </button>
+          <button mat-menu-item (click)="goToCoupons()">
+            <ion-icon name="ios-pricetag-outline"></ion-icon> Cupones
+          </button>
+        </mat-menu>
+        <!-- MENU INICIO -->
+      </ion-col>
+
+      <ion-col right style="text-align: right;">
+        <ion-buttons class="mailIcon">
+          <button ion-button icon-only (click)="showMessages()" tooltip="Ver Mensajes" positionV="bottom" event="hover"
+            mail>
+            <ion-icon name="mail">
+              <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
             </ion-icon>
           </button>
         </ion-buttons>
       </ion-col>
-      <ion-col col-5>
-        <ion-title text-left>Inicio</ion-title>
-      </ion-col>
+
     </ion-row>
   </ion-navbar>
 </ion-header>
@@ -22,29 +51,29 @@
 
     <ion-col>
       <ion-item>
-        <ion-label>Datos</ion-label>
+        <ion-label>Filtrar por</ion-label>
         <ion-select [(ngModel)]="typeGraph" (ionChange)='refreshChart()'>
-          <ion-option value='quantity'>Ordenes</ion-option>
+          <ion-option value='quantity'>Órdenes</ion-option>
           <ion-option value='money' selected>Ingresos</ion-option>
         </ion-select>
       </ion-item>
 
       <ion-item>
-        <ion-label>Tipo</ion-label>
+        <ion-label>Tipo de gráfica</ion-label>
         <ion-select [(ngModel)]="barChartType" (ionChange)='refreshChart()'>
           <ion-option value='bar' selected>Barras</ion-option>
-          <ion-option value='line'>Lineas</ion-option>
+          <ion-option value='line'>Líneas</ion-option>
           <ion-option value='radar'>Radar</ion-option>
-          <ion-option value='polarArea'>Area</ion-option>
+          <ion-option value='polarArea'>Área</ion-option>
         </ion-select>
       </ion-item>
     </ion-col>
 
     <ion-col>
       <ion-item>
-        <ion-label>Escalas</ion-label>
+        <ion-label>Período</ion-label>
         <ion-select [(ngModel)]="scalesGraph" (ionChange)='refreshChart()'>
-          <ion-option value='year' selected >Año</ion-option>
+          <ion-option value='year' selected>Año</ion-option>
           <ion-option value='month'>Mes</ion-option>
           <ion-option value='days'>Día</ion-option>
         </ion-select>
@@ -54,29 +83,27 @@
 
   <ion-label text-center>{{chartTitle}}</ion-label>
 
-  <!-- <canvas baseChart *ngIf="barChartData" [datasets]="barChartData" [labels]="barChartLabels" [options]="barChartOptions"
-    [legend]="barChartLegend" [chartType]="barChartType"> -->
-    <canvas #barCanvas>
-  </canvas>
+  <div class="welcome" *ngIf="!this.barChartData" style="text-align: center;">
+    <h1>Cargando Gráfica...</h1>
+  </div>
+  <canvas #barCanvas> </canvas>
 
-  
   <ion-grid class="report-grid">
-    <button style="width: 25%;" ion-button (click)="LisOfPaymentsPage()">Listado de Pagos</button>
     <ion-row>
       <ion-col class="total" col-6 col-sm-6 col-md-6 col-lg-3>
         <span class="report-label">LIQUIDACIÓN TOTAL</span>
         <span class="report-numb">${{ total }}</span>
       </ion-col>
       <ion-col class="year" col-6 col-sm-6 col-md-6 col-lg-3>
-        <span class="report-label">EL AÑO</span>
+        <span class="report-label">ANUAL</span>
         <span class="report-numb">${{ thisYear }}</span>
       </ion-col>
       <ion-col class="month" col-6 col-sm-6 col-md-6 col-lg-3>
-        <span class="report-label">EL MES</span>
+        <span class="report-label">MENSUAL</span>
         <span class="report-numb">${{ thisMonth }}</span>
       </ion-col>
       <ion-col class="today" col-6 col-sm-6 col-md-6 col-lg-3>
-        <span class="report-label">EL DIA</span>
+        <span class="report-label">DEL DÍA</span>
         <span class="report-numb">${{ today }}</span>
       </ion-col>
     </ion-row>

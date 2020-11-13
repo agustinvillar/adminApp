@@ -3,6 +3,20 @@
 }
 
 page-restoActivity {
+  .scroll-content {
+    display: flex;
+    flex-direction: column;
+    .content-row {
+      flex-grow: 1;
+    }
+  }
+
+  h4 {
+    margin: 0.4rem;
+    font-size: 1.8rem;
+    color: color($colors, primary);
+    text-align: center;
+  }
 
   .customIcon {
     font-size: 30px;
@@ -11,6 +25,11 @@ page-restoActivity {
   .counter {
     font-weight: bold;
     margin: 0px 15px;
+  }
+
+  .mailIcon{
+    margin-top: -2em;
+    color: white;
   }
 
   // report grid style
@@ -23,6 +42,7 @@ page-restoActivity {
     width: 60%;
     vertical-align: middle;
     text-align: center;
+    padding: 1rem 2rem 2rem;
   }
 
   .square {
@@ -176,9 +196,8 @@ page-restoActivity {
 
   .menuRight {
     border-left: 1px solid #dedede;
-    min-width: 40%;
-    max-width: 40%;
-    margin-left: 60%;
+    min-width: 25vw;
+    max-width: 25vw;
     min-height: 100% !important;
     z-index: 0;
   }
@@ -218,47 +237,42 @@ page-restoActivity {
   }
 
   .outlineColorBox {
-    text-align: left;
-    margin-top: 20%;
-    left: 10%;
-    width: 90%;
     display: flex;
     flex: 1;
-    padding: 20px;
+    margin: 0 1.4rem;
+    padding: 1rem;
     border-radius: 25px;
     border: 1px solid #c5c2c2;
-    display: inline-block;
+
+    .contentColorBox {
+      display: flex;
+      margin: 0.4rem;
+
+      .foo {
+        float: left;
+        width: 2rem;
+        height: 2rem;
+        margin-right: 0.8rem;
+        border: 1px solid rgba(0, 0, 0, .2);
+      }
+      .busy {
+        background: orange;
+      }
+      .notBusy {
+        background: #4abdac;
+      }
+      .withWaiter {
+        background: deeppink;
+      }
+      .info-label {
+        vertical-align: middle;
+      }
+    }
   }
 
-  .contentColorBox {
-    float: left;
-    width: 80%;
-    margin: 3%;
-  }
-
-  .foo {
-    float: left;
-    width: 20px;
-    height: 20px;
-    margin-right: 5px;
-    border: 1px solid rgba(0, 0, 0, .2);
-  }
-
-  .busy {
-    background: orange;
-  }
-
-  .notBusy {
-    background: #4abdac;
-  }
-
-  .noWaiter {
-    background: #ae163e;
-  }
-
-  .withWaiter {
-    background: deeppink;
-  }
+  ion-grid {
+    margin: 1.6rem 0;
+  }    
 
   .logNewOrder {
     margin: 2px;
@@ -300,6 +314,16 @@ page-restoActivity {
     border: 3px solid #9c0e84;
   }
 
+  .logOpeningObservation {
+    margin: 2px;
+    padding: 3%;
+    font-weight: bold;
+    background-color: #6361e9;
+    color: #fcfcfc;
+    border-radius: 25px;
+    border: 3px solid #180e9c;
+  }
+
   .searchingTable {
     text-align: center;
     margin-top: 50%;
@@ -312,5 +336,34 @@ page-restoActivity {
 
   .ion-icon {
     font-size: 25px; //Preferred size here
+  }
+
+  .card {
+    margin: 0.4rem;
+    width: 100%;
+    ion-item {
+      padding: 0;
+      .item-inner {
+        padding: 0 0.6rem;
+        ion-label {
+          margin: 0;
+        }
+      }
+    }
+  }
+
+  .totals-row {
+    flex-direction: column;
+    padding: 1rem 2rem 0 2rem;
+    border-top: solid 1px color($colors, gray);
+    
+    h4 {
+      margin: 0;
+      padding-bottom: 0;
+      color: color($colors, primary);
+    }
+    ion-card {
+      margin: 1rem 0;
+    }
   }
 }

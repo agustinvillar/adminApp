@@ -1,11 +1,4 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
 <ion-header>
-
   <ion-navbar color="{{ order.status }}">
     <ion-title *ngIf="closed">#{{ order.orderNumber }} - MESA CERRADA</ion-title>
     <ion-title *ngIf="!closed">#{{ order.orderNumber }} </ion-title>
@@ -15,13 +8,12 @@
       </button>
     </ion-buttons>
   </ion-navbar>
-
 </ion-header>
-
 
 <ion-content padding >
   <div class="userName">
-      <h5>{{ order.userName }}:</h5>
+      <h5 *ngIf="order.userName" class="pull-left">{{ order.userName }}:</h5>
+      <h5 *ngIf="order.userPhone" class="userPhone">Contacto: {{ order.userPhone }}</h5>
   </div>
   
   <!-- order items -->
@@ -34,11 +26,13 @@
       <div>
         <span class="pull-left"><span ion-text color="primary">{{ item.name }} </span>x {{ item.quantity }}</span>
         <span class="pull-right">${{ item.subTotal }}</span>
+        <br>
+        <p *ngIf="item.guestComment" text-wrap class="pull-left">Comentario: {{ item.guestComment }}</p>
         <div class="clear"></div>
       </div>
       <div padding-left>
         <span class="text-sm" *ngFor="let option of item.options, let i = index">
-            <span ion-text color="light-dark">{{ option.name }}</span>
+            <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
         </span>
       </div>
     </ion-item>
@@ -59,25 +53,21 @@
       <span ion-text class="pull-right">{{ order.madeAt }}</span>
     </ion-item>
     <ion-item *ngIf="order.isBooking">
-      <span class="pull-left">Hora de Reserva</span>
+      <span class="pull-left">Hora de reserva</span>
       <span ion-text class="pull-right" color="secondary">{{ order.takeAwayHour }}</span>
     </ion-item>
     <ion-item *ngIf="(order.orderType == 'TakeAway') && (!order.isBooking)">
-      <span class="pull-left">Hora de Retiro</span>
+      <span class="pull-left">Hora de retiro</span>
       <span ion-text class="pull-right" color="secondary">{{ order.takeAwayHour }}</span>
     </ion-item>
     <ion-item *ngIf="order.orderType !='TakeAway'">
-      <h6>Servir en Mesa</h6>
+      <h6>Servir a {{this.userUsername}} en mesa</h6>
       <p *ngIf="!order.isBooking"> {{ order.address }} </p>
       <p *ngIf="order.isBooking"> Reserva </p>
     </ion-item>
-    <ion-item *ngFor="let tAO of takeAwayOpening">
-      <h6>Comentarios del Usuario</h6>
-      <p> {{ tAO.observations }} </p>
-    </ion-item>
-    <ion-item *ngFor="let TO of tableOpening">
-      <h6>Comentarios del Usuario</h6>
-      <p> {{ TO.bookingObservations }} </p>
+    <ion-item *ngIf="order.guestComment && order.guestComment != ''">
+      <h6>Comentarios sobre la orden</h6>
+      <p> {{ order.guestComment }} </p>
     </ion-item>
   </ion-list>
 </ion-content>

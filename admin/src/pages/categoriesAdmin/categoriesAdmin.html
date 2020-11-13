@@ -1,46 +1,36 @@
 <ion-header color="primary">
   <ion-navbar color="primary">
-    <ion-row>
-     <ion-col col-5  *ngIf="!pinMenu">
-      <ion-buttons left>
-        <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
-          <ion-icon name="menu"></ion-icon>
-        </button>
-      </ion-buttons>
-     </ion-col>
-     <ion-col col-5>
-      <ion-title text-left>Mis categorías</ion-title>
-     </ion-col>
-    </ion-row> 
+    <header [pageTitle]="'Mis categorías'"></header>
   </ion-navbar>
 </ion-header>
 
 <ion-content padding>
-<ion-grid>
-  <ion-row>
-    <ion-col 
-      *ngFor="let customCategory of customCategories"
-      col-12 col-sm-6 col-md-4 col-lg-3 
-      class="item-block" 
-      [ngStyle]="{'background-image': 'url(' + customCategory.photo + ')'}" 
-      (click)="viewCat(customCategory)"
-      (press)="showOptions(customCategory)"
-    >
-      <div class="bg">
-          <button style="float: right;" ion-button icon-only clear tappable (click)="presentPopover($event, customCategory);$event.stopPropagation()">
-              <ion-icon name="more"></ion-icon>
-            </button>
-        <div class="align-bottom">
-          <h6 ion-text color="white">{{ customCategory.name }}</h6>
+  <ion-grid>
+    <ion-row>
+      <ion-col *ngFor="let customCategory of customCategories" col-12 col-sm-6 col-md-4 col-lg-3 class="item-block"
+        (press)="showOptions(customCategory)"
+        (click)="viewCat(customCategory)"
+        [ngStyle]="{'background-image': 
+        'url(' + customCategory.resizedPhoto + '),' +
+        'url(' + customCategory.photo + ')'}"
+      >
+        <div class="bg">
+          <div class="align-bottom">
+            <ion-badge *ngIf="customCategory.isActive === false" color="light">Inactivo</ion-badge>
+            <h6 ion-text color="white">{{ customCategory.name }}</h6>
+          </div>
+          <div style="position:absolute; top:0px; right:0px; "
+            (click)="presentPopover($event, customCategory);$event.stopPropagation()">
+            <ion-badge color="light">opciones <ion-icon name="ios-arrow-down"></ion-icon></ion-badge>
+          </div>
         </div>
-      </div>
-    </ion-col>
-  </ion-row>
-</ion-grid>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
 
-<ion-fab right bottom style="margin-bottom: 80px; margin-right: 23px; position: absolute;">
-  <button ion-fab color="primary" (click)="addCat()">
-    <ion-icon name="add"></ion-icon>
-  </button>
-</ion-fab>
+  <ion-fab right bottom style="margin-bottom: 80px; margin-right: 23px; position: absolute;">
+    <button ion-fab color="primary" (click)="addCat()">
+      <ion-icon name="add"></ion-icon>
+    </button>
+  </ion-fab>
 </ion-content>

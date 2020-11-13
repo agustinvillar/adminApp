@@ -1,16 +1,38 @@
+import { TableOpeningFamily } from "./tableOpeningFamily";
+
 export class Payment {
-    PaymentId: number;
-    PaymentId_Mp: number;
-    TransactionAmount: number;
-    StoreId: string;
-    CustomerEmail: string;
-    PaymentMethod: string;
-    Status: string;
-    PaymentType: string;
-    Type: string;
-    EntityFirebaseId: string;
-    DateCreated: string;
-    StatusFriendly: string;
-    TypeFriendly: string;
-    PaymentTypeFriendly: string;
+  id?: string;
+  userId?: string;
+  user?: any;
+  tableOpening?: any;
+  tableOpeningFamily?: TableOpeningFamily;
+  taOpening?: any;
+  totalToPay?: number;
+  payMethod?: string;
+  confirmationCode?: string;
+  status?: string;
+  rut?: string;
+  paymentDate?: number;
+  mailSended?: boolean;
+  type?: string;
+  bookingId?: string;
+  expirationMonth?: string;
+  expirationYear?: string;
+  firstSixDigits?: string;
+  lastFourDigits?: string;
+  paymentType?: string;
+  paymentId?: number;
+  provider?: number;
+  discounts?: Discount[];
+  restoPercent?: number;
+  menooPercent?: number;
+  restoAmount?: number;
+  menooAmount?: number;
+  surcharge:number;
+  constructor() {
+  }
+}
+export class Discount {
+  name: string;
+  amount: number;
 }
