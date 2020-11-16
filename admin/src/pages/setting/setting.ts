@@ -922,11 +922,19 @@ export class SettingPage {
   }
 
   async getPrinters() {
-    if (!this.settingsForm.controls.allowPrinting.value) return;
-
-    this.loadingProvider.present('Cargando impresoras...');
-    await JSPM.JSPrintManager.start();
-    this.printers = await JSPM.JSPrintManager.getPrinters();
+    try {
+      if (!this.settingsForm.controls.allowPrinting.value) return;
+  
+      this.loadingProvider.present('Cargando impresoras...');
+      await JSPM.JSPrintManager.start();
+      this.printers = await JSPM.JSPrintManager.getPrinters();
+    } catch (e) {
+      this.settingsForm.controls.allowPrinting.setValue(false);
+      Swal({
+        type: 'error',
+        text: 'Error: Consulte al soporte técnico de Menoo para configurar su impresora.'
+      });
+    }
     this.loadingProvider.dismiss();
   }
 }
