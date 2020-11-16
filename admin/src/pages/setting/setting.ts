@@ -33,6 +33,7 @@ import moment from 'moment';
 import { IonicSelectableComponent } from 'ionic-selectable';
 import { CalendarModalOptions, CalendarModal, CalendarResult, DayConfig } from 'ion2-calendar';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 declare var google: any;
 declare var JSPM: any;
 
@@ -50,9 +51,6 @@ export class SettingPage {
   isSuper: boolean;
   notificationChange: boolean;
   settingsForm: FormGroup;
-  currentClosedDays: string[];
-  formerClosedDaysArray: number[];
-  closedDaysArray: number[];
   comPer: any;
   textMood: string = '';
   textServices: string = '';
@@ -76,7 +74,6 @@ export class SettingPage {
   customYearValues: Array<number>;
   printers: Array<string>;
   calendarModal: Modal;
-  _daysConfig:any = [];
 
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public userProvider: UserProvider,     
@@ -576,9 +573,9 @@ export class SettingPage {
     }
     this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
     this.storeProvider.update(this.restaurant).then(() => {
-      this.storeProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(() => {
+      this.bookingProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(() => {
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-        this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'el restuarante cambió sus horarios' }).then(() => {
+        this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'el restuarante cambió sus horarios' }).then(() => {
           this.loadingProvider.dismiss();
           this.storeProvider.setStoreEditing(this.restaurant.id, false);
           Swal({
@@ -834,7 +831,7 @@ export class SettingPage {
             this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
             this.storeProvider.update(this.restaurant).then(() => {
               this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-              this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(() => {
+              this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(() => {
                 this.storeProvider.setStoreEditing(this.restaurant.id, false);
                 this.loadingProvider.dismiss();
                 Swal({
@@ -936,70 +933,11 @@ export class SettingPage {
   }
 
   openCalendar() {
-    this.loadingProvider.present('Cargando...');
-
-    moment.locale('es-ES', {
-      monthsShort: 'Ene_Feb_Mar_Abr_May_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
+    let modal = this.modalController.create(ModalCalendarPage);
+    modal.present();
+    modal.onDidDismiss(() => {
+     
     });
-    let nextMonth = this.generalProvider.getCalculatedTime().add(2, 'months').endOf('month').format();
-    const options: CalendarModalOptions = {
-      monthFormat: 'MMM YYYY',
-      weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
-      weekStart: 1,
-      to: new Date(nextMonth),
-      pickMode: 'multi',
-      defaultDate: null,
-      daysConfig: this._daysConfig,
-      title: "Elige los días",
-      closeIcon: true,
-      doneLabel: "seleccionar"
-    };
-    this.calendarModal = this.modalCtrl.create(CalendarModal, {
-      options: options
-    });
-    this.getCalendar();
-    this.calendarModal.present();
-    this.loadingProvider.dismiss();
-
-    this.calendarModal.onDidDismiss((dates: CalendarResult, type: string) => {
-        this.saveArray(dates);
-    }); 
-  }
-
-  getCalendar(){
-    let start = this.generalProvider.getCalculatedTime();
-    let end = this.generalProvider.getCalculatedTime().add(2, 'months').endOf('month');
-    let flag; 
-    this._daysConfig = [];
-    if(this.restaurant.closedDaysCalendar){
-      while(start <= end){
-        flag = false;
-        for(let day of this.restaurant.closedDaysCalendar){
-          if(moment(day).format('YYYY-MM-DD')==start.format('YYYY-MM-DD')){
-            this._daysConfig.push({
-              date: new Date(day),
-              disable: true
-            });
-            flag = true;
-          }
-        }
-        if(!flag){
-          this._daysConfig.push({
-            date: new Date(start.format()),
-            disable: false
-          });
-        }
-        start = start.add(1, 'day');
-      }
-    
-    }
-  }
-
-  saveArray(dates){
-    this.restaurant.closedDaysCalendar = [];
-    for(let date of dates){
-      this.restaurant.closedDaysCalendar.push(date.date);
-    }
   }
 
 }
