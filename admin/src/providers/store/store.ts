@@ -62,6 +62,7 @@ export class StoreProvider {
   public closedTables: Array<ClosedTables>;
   public closedTablesSubject: BehaviorSubject<Array<ClosedTables>> = new BehaviorSubject<Array<ClosedTables>>([]);
   public marketSubject: BehaviorSubject<Array<Market>> = new BehaviorSubject<Array<Market>>([]);
+  _daysConfig:Array<any>;
 
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider,
     public events: Events,
@@ -235,14 +236,14 @@ export class StoreProvider {
     });
   }
 
-  getCities(){
+  getCities() {
     let city;
     let cities = [];
     const db = firebase.firestore();
     const collection = db.collection('cities');
-    return new Promise((resolve)=>{
-      collection.get().then(snapshot=>{
-        snapshot.forEach(doc=>{
+    return new Promise((resolve) => {
+      collection.get().then(snapshot => {
+        snapshot.forEach(doc => {
           city = doc.data().name;
           cities.push({
             id: doc.data().id,
@@ -253,7 +254,7 @@ export class StoreProvider {
       })
     })
   }
-  
+
 
   add(store: Store) {
     return this.generalProvider.getServerIncremental().then(time => {
@@ -326,7 +327,7 @@ export class StoreProvider {
     return tables;
   }
 
- addTable(table: Table) {
+  addTable(table: Table) {
     const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -335,10 +336,10 @@ export class StoreProvider {
           let store = doc.data();
           store.id = doc.id;
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
-          table.numberId = store.tables&&store.tables.length>0?((store.tables[store.tables.length-1]).numberId)+1:0;
+          table.numberId = store.tables && store.tables.length > 0 ? ((store.tables[store.tables.length - 1]).numberId) + 1 : 0;
           table.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(store.id + "_" + table.numberId);
           await this.getImageFromService(table.qrCode);
-          if(this.qrCodeImg){
+          if (this.qrCodeImg) {
             table.qrCode = this.qrCodeImg;
           }
           store.tables.push(table);
@@ -351,19 +352,19 @@ export class StoreProvider {
     });
   }
 
-  createImageFromBlob(image: Blob){
+  createImageFromBlob(image: Blob) {
     let reader = new FileReader();
-    reader.addEventListener('load', ()=>{
+    reader.addEventListener('load', () => {
       this.qrCodeImg = reader.result;
       this.qrSubscription.unsubscribe();
     }, false);
-    if(image){
+    if (image) {
       reader.readAsDataURL(image);
     }
   }
 
-  getImageFromService(qrUrl){
-   this.qrSubscription = this.generalProvider.getImage(qrUrl).subscribe((data)=>{
+  getImageFromService(qrUrl) {
+    this.qrSubscription = this.generalProvider.getImage(qrUrl).subscribe((data) => {
       this.createImageFromBlob(data);
     });
   }
@@ -378,13 +379,13 @@ export class StoreProvider {
           store.id = doc.id;
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
           let table;
-          if(from && to){
-            for(let i=from; i<=to; i++){
-             this.refactorTableAddMultiple(i,store);
+          if (from && to) {
+            for (let i = from; i <= to; i++) {
+              this.refactorTableAddMultiple(i, store);
             }
-          }else{
-            for(let t of tableArray){
-              this.refactorTableAddMultiple(t.num,store);
+          } else {
+            for (let t of tableArray) {
+              this.refactorTableAddMultiple(t.num, store);
             }
           }
           store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
@@ -396,14 +397,14 @@ export class StoreProvider {
     });
   }
 
-  refactorTableAddMultiple(numberToShow, store){
-    let table:any = {
+  refactorTableAddMultiple(numberToShow, store) {
+    let table: any = {
       storeId: store.id,
       numberId: 1,
       numberToShow: numberToShow,
       isBusy: false
     }
-    table.numberId = store.tables&&store.tables.length>0?((store.tables[store.tables.length-1]).numberId)+1:0;
+    table.numberId = store.tables && store.tables.length > 0 ? ((store.tables[store.tables.length - 1]).numberId) + 1 : 0;
     table.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(store.id + "_" + table.numberId);
     store.tables.push(table);
   }
@@ -456,7 +457,7 @@ export class StoreProvider {
   }
 
   addItem(category: CategoryStore, item: Item) {
-    if(!this.categoryExists(category)){
+    if (!this.categoryExists(category)) {
       this.addCategoryStore(category);
       this.currentStore.categoryStore.push(category);
       item.storeId = this.storeId;
@@ -475,7 +476,7 @@ export class StoreProvider {
           let store = doc.data();
           store.id = doc.id;
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
-          store.tables = store.tables.filter(t=>{
+          store.tables = store.tables.filter(t => {
             return t.numberId != table.numberId;
           });
           store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
@@ -550,7 +551,7 @@ export class StoreProvider {
           let store = doc.data();
           store.id = doc.id;
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
-          store.tables = store.tables.filter(t=>{
+          store.tables = store.tables.filter(t => {
             return t.numberId != table.numberId;
           });
           store.tables.push(table);
@@ -591,9 +592,6 @@ export class StoreProvider {
       this.generalProvider.getServerIncremental().then(time => {
         store.updatedAt = time;
         store.isEditing = true;
-        if (store.customDates) {
-          store.customDates = JSON.parse(JSON.stringify(store.customDates));
-        }
         if (store.daysSchedule) {
           store.daysSchedule = JSON.parse(JSON.stringify(store.daysSchedule));
         }
@@ -661,7 +659,7 @@ export class StoreProvider {
         .then(doc => {
           let store = doc.data();
           store.id = doc.id;
-          let table = store.tables.find(t=>{
+          let table = store.tables.find(t => {
             return t.numberId == tableNum;
           });
           table.notification = false;
@@ -881,15 +879,6 @@ export class StoreProvider {
       });
     });
   }
-  checkClosedDaysAndGeneratArray(store) {
-    let closedDaysArray = new Array<Number>();
-    if (store.daysSchedule && store.daysSchedule != "") {
-      for (let i = 0; i < store.daysSchedule.length; i++) {
-        this.evaluateAndPush(store.daysSchedule[this.commonCodeProvider.getTomorrow(i)], closedDaysArray, i);
-      }
-    }
-    return closedDaysArray;
-  }
 
   evaluateAndPush(day, closedDaysArray, num) {
     if (!day.open) {
@@ -908,9 +897,9 @@ export class StoreProvider {
         let currentYear = today.year();
         let currentMonth = today.month() + 1;
         let nextMonth = currentMonth + 1;
-        let _daysConfig = [];
+        this._daysConfig = [];
         if (todayNum <= daysLength) {
-          _daysConfig = this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, _daysConfig, time);
+          this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, time);
         }
         if (currentMonth == 12) {
           nextMonth = 1;
@@ -918,121 +907,48 @@ export class StoreProvider {
         }
         let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
         let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-        _daysConfig = this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, _daysConfig, time);
-        resolve(_daysConfig);
+        this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, time);
+        resolve(this._daysConfig);
       });
     });
   }
 
-  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, startDay, store, _daysConfig, time) {
-    if (!store.availability) {
-      _daysConfig.push(new Date(moment(time, 'YYYY-MM-DD HH:mm').format()));
-    }
-    let closedDay = this.checkClosedDaysAndGeneratArray(store);
-    for (var i = startDay; i <= monthLength; i++) {
-      let date = moment(currentYear + "-" + currentMonth + "-" + i + ' 08:00', 'YYYY-MM-DD HH:mm');
-      if (closedDay && closedDay.length > 0) {
-        for (let day of closedDay) {
-          if (moment(date).day() == day) {
-            _daysConfig.push(date.format('YYYY-MM-DD'));
-          }
-        }
-        if (store.customDates) {
-          for (let day of store.customDates) {
-            if (moment(day.date).format("YYYY-MM-DD") == moment(date).format("YYYY-MM-DD")) {
-              if (day.state) {
-                _daysConfig = _daysConfig.filter(d => {
-                  return d != day.date;
-                });
-              } else {
-                _daysConfig = _daysConfig.filter(d => {
-                  return d != day.date;
-                });
-                _daysConfig.push(date.format('YYYY-MM-DD'));
-              }
-            }
-          }
-        }
-      }
-    }
-    return _daysConfig;
-  }
-
-  calculateOpenDaysForShowingCalendar(store: Store) {
-    let today = this.generalProvider.getCalculatedTime();
-    let todayNum = today.date();
-    let daysLength = today.daysInMonth();
-    let currentYear = today.year();
-    let currentMonth = today.month() + 1;
-    let nextMonth = currentMonth + 1;
-    let _daysConfig = [];
-    if (todayNum <= daysLength) {
-      _daysConfig = this.generateDaysArrayForMonthForShowingCalendar(currentYear, currentMonth, daysLength, todayNum, store, _daysConfig);
-    }
-    if (currentMonth == 12) {
-      nextMonth = 1;
-      currentYear++;
-    }
-    let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
-    let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-    return this.generateDaysArrayForMonthForShowingCalendar(currentYear, nextMonth, daysLengthNextMonth, 1, store, _daysConfig);
-  }
-
-  generateDaysArrayForMonthForShowingCalendar(currentYear, currentMonth, monthLength, startDay, store, _daysConfig) {
+  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, startDay, store, time) {
     let flag = true;
     if (!store.availability) {
-      _daysConfig.push({
-        date: new Date(this.generalProvider.getCalculatedTime().format()),
+      this._daysConfig.push({
+        date: new Date(moment(time, 'YYYY-MM-DD HH:mm').format()),
         disable: true
       })
+      startDay++;
     }
-    let closedDay = this.checkClosedDaysAndGeneratArray(store);
     for (var i = startDay; i <= monthLength; i++) {
       let date = moment(currentYear + "-" + currentMonth + "-" + i + ' 08:00', 'YYYY-MM-DD HH:mm');
-      if (closedDay && closedDay.length > 0) {
-        for (let day of closedDay) {
-          if (moment(date).day() == day) {
+      if (store.closedDaysCalendar && store.closedDaysCalendar.length > 0) {
+        for (let day of store.closedDaysCalendar) {
+          let dayofdate = moment(date).format('YYYY-MM-DD')
+          if (dayofdate == moment(day).format('YYYY-MM-DD')) {
             flag = false;
-            _daysConfig.push({
+            this._daysConfig.push({
               date: date.toDate(),
               disable: true
             })
           }
         }
         if (flag) {
-          _daysConfig.push({
+          this._daysConfig.push({
             date: date.toDate(),
             disable: false
           })
         }
         flag = true;
       } else {
-        _daysConfig.push({
+        this._daysConfig.push({
           date: date.toDate(),
           disable: false
         })
       }
-      if (store.customDates) {
-        for (let day of store.customDates) {
-          if (day.date == moment(date).format("YYYY-MM-DD")) {
-            if (day.state) {
-              _daysConfig = _daysConfig.filter(d => {
-                return moment(d.date).format('YYYY-MM-DD') != day.date;
-              });
-              _daysConfig.push({
-                date: date.toDate(),
-                disable: true
-              });
-            } else {
-              _daysConfig = _daysConfig.filter(d => {
-                return moment(d.date).format('YYYY-MM-DD') != day.date;
-              });
-            }
-          }
-        }
-      }
     }
-    return _daysConfig;
   }
 
   checkIfIntrvalsContinueToNextDayAndConcatArray(intervalsToday, intervalsTomorrow, amountOfIntervals, today) {

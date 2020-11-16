@@ -62,7 +62,7 @@ export class ModalCalendarPage {
 
   save() {
     Swal({
-      title: '¿Seguro que desea guardar los cambios?',
+      title: 'ATENCION',
       type: 'question',
       html: CALENDAR_WARNING+' <br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
         '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Proseguir' + '</button><br></div>',
@@ -79,7 +79,6 @@ export class ModalCalendarPage {
         let closedToday = this.storeProvider.getCurrent().closedDaysCalendar.find(date => {
           return moment(date, 'YYYY-MM-DD').format('YYYY-MM-DD') == this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
         });
-        if(closedToday) this.orderProvider.cancelAllTakeAway();
         this.storeProvider.updateCalendar(this.restaurant).then(res => {
           this.loadingProvider.dismiss();
           this.dismiss();

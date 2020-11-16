@@ -831,7 +831,6 @@ export class SettingPage {
             );
             this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
             this.storeProvider.update(this.restaurant).then(() => {
-              if(!this.restaurant.availability) this.orderProvider.cancelAllTakeAway();
               this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
               this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(() => {
                 this.storeProvider.setStoreEditing(this.restaurant.id, false);

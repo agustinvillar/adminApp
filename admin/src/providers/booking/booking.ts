@@ -470,16 +470,6 @@ export class BookingProvider {
     return temporalArray;
   }
 
-  checkChangedCalendar(old, resto) {
-    let customDates = true;
-    if (old.customDates && resto.customDates) {
-      customDates = !this.arrayEquals(old.customDates, resto.customDates);
-    } else if (!old.customDates || !resto.customDates) {
-      customDates = false;
-    }
-    return customDates;
-  }
-
   checkChangedIntervals(old, resto) {
     return (resto.open != old.open) || (resto.open24Hours != old.open24Hours) || (resto.disableBookings != old.disableBookings) || (resto.bookingMinTime != old.bookingMinTime) || (resto.bookingMaxTime != old.bookingMaxTime) || (resto.secondShift != old.secondShift) || (resto.secondShift && resto.secondOpen != old.secondOpen)
       || (resto.secondShift && resto.secondCloses != old.secondCloses) || (resto.firstOpen != old.firstOpen) || (resto.firstCloses != old.firstCloses) || (resto.bookingGuestQty != old.bookingGuestQty);
