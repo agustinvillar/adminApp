@@ -43,8 +43,8 @@ export class BookingProvider {
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public generalProvider: GeneralProvider,
     public customerNotificationProvider: CustomerNotificationProvider, public pushProvider: PushNotificationProvider,
-    public commonCodeProvider: CommonCodeProvider, public storeProvider:StoreProvider, 
-    public paymentProvider:PaymentProvider) {
+    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
+    public paymentProvider: PaymentProvider) {
   }
 
   // find orders by userId, sort by created time
@@ -88,7 +88,7 @@ export class BookingProvider {
       return book.id == bookid;
     })
   }
-  
+
   updateStayConfirmed(bookingId: string) {
     return this.afs.doc<Bookings>('bookings/' + bookingId).update({
       bookingState: Enums.bookingStatus.asistida,
@@ -710,24 +710,30 @@ export class BookingProvider {
       // let today = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
       let evaluateIsClosedDay;
       let today = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
-        evaluateIsClosedDay = today == bookDateSimple && !resto.availability
-        evaluateIsClosedDay = this.storeProvider.getCurrent().closedDaysCalendar.find(date=>{
-          return moment(date, 'YYYY-MM-DD').format('YYYY-MM-DD')==bookDateSimple;
-         });
+      evaluateIsClosedDay = today == bookDateSimple && !resto.availability
+      if (!evaluateIsClosedDay) evaluateIsClosedDay = this.storeProvider.getCurrent().closedDaysCalendar.find(date => {
+        return moment(date, 'YYYY-MM-DD').format('YYYY-MM-DD') == bookDateSimple;
+      });
       if (!evaluateIsClosedDay) {
         return this.createBookingTransaction(date, book.guestQuantity, this.storeProvider.getCurrent()).then(res => {
           resolve();
         }, err => {
-          this.paymentProvider.refundBooking(book.id).then(res=>{
-            this.cancelBooking(book,'el restaurante estara cerrado').then(res=>{
-              resolve();
-            })
-          })
+          resolve(this.refundAndCancel(book));
         });
       } else {
-        resolve();
+        resolve(this.refundAndCancel(book));
       }
     });
+  }
+
+  refundAndCancel(book) {
+    return new Promise<any>((resolve, reject) => {
+      this.paymentProvider.refundBooking(book.id).then(res => {
+        this.cancelBooking(book, 'el restaurante estara cerrado').then(res => {
+          resolve();
+        });
+      })
+    })
   }
 
   createBookingTransaction(date, guestQuantity, store) {

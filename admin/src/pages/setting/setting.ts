@@ -34,6 +34,7 @@ import { IonicSelectableComponent } from 'ionic-selectable';
 import { CalendarModalOptions, CalendarModal, CalendarResult, DayConfig } from 'ion2-calendar';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
+import { OrderProvider } from '../../providers/order/order';
 declare var google: any;
 declare var JSPM: any;
 
@@ -81,7 +82,7 @@ export class SettingPage {
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
     public logProvider: LogProvider, public events: Events, public modalCtrl: ModalController,
-    public generalProvider:GeneralProvider
+    public generalProvider:GeneralProvider, public orderProvider:OrderProvider
   ) {
 
     this.settingProvider.getServicesProvided().subscribe(ser => {
@@ -830,6 +831,7 @@ export class SettingPage {
             );
             this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
             this.storeProvider.update(this.restaurant).then(() => {
+              if(!this.restaurant.availability) this.orderProvider.cancelAllTakeAway();
               this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
               this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(() => {
                 this.storeProvider.setStoreEditing(this.restaurant.id, false);

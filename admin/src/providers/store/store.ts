@@ -167,7 +167,7 @@ export class StoreProvider {
       this.allClosedTables().subscribe(res => {
         this.closedTables = res;
         this.closedTablesSubject.next(res);
-      })
+      });
     });
   }
 

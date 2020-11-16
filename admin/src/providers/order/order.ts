@@ -20,6 +20,7 @@ import swal from 'sweetalert2';
 import { Item } from '../../models/item';
 import { CartItem } from '../../models/cart-item';
 import { OrderFamily } from '../../models/orderFamily';
+import { PaymentProvider } from '../payment/payment';
 const FOUR_HOURS = 4;
 
 /*
@@ -46,7 +47,8 @@ export class OrderProvider {
 
   constructor(public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,
     public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider, public logProvider: LogProvider,
-    public commonCodeProvider: CommonCodeProvider, public events: Events) {
+    public commonCodeProvider: CommonCodeProvider, public events: Events,
+    public paymentProvider: PaymentProvider) {
 
   }
 
@@ -165,6 +167,43 @@ export class OrderProvider {
       });
   }
 
+  getTakeAwayToday() {
+    let currentDate = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
+    let order;
+    let orders = [];
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('store.id', '==', this.storeId).where('orderType', "==", Enums.orderType.TakeAway).where('orderDate', ">=", currentDate);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          order = doc.data();
+          order.id = doc.id;
+          orders.push(order);
+        });
+        resolve(orders);
+      });
+    });
+  }
+
+  cancelAllTakeAway() {
+    return this.getTakeAwayToday().then(async res => {
+      let takeAways: any = res;
+      try{
+        for (let order of takeAways) {
+          debugger;
+          await this.paymentProvider.refundByOrder(order.id);
+          let incre = await this.generalProvider.getServerIncremental()
+          await this.updateStatusCancel(order, Enums.orderStatus.Cancelado, incre, order.userId, 'Cancelado por cierre', Enums.cancelSource.restaurant);
+        }
+      }catch(err){
+        throw err;
+      }
+    }, err=>{
+      throw err;
+    })
+  }
+
   getTakeAwayForStore() {
     return this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId).where('orderType', '==', Enums.orderType.TakeAway).orderBy('orderDate', 'desc')).snapshotChanges().map(actions => {
       return actions.map(a => {
@@ -206,15 +245,15 @@ export class OrderProvider {
     });
   }
 
-  getOrderByBookingId(bookId){
+  getOrderByBookingId(bookId) {
     let order;
     let orders = [];
     const db = firebase.firestore();
     const collection = db.collection('orders');
     let query = collection.where('bookingId', '==', bookId);
-    return new Promise((resolve, reject)=>{
-      query.get().then(snapshot=>{
-        snapshot.forEach(doc=>{
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
           order = doc.data();
           order.id = doc.id;
           orders.push(order);

@@ -24,7 +24,8 @@ export class PaymentProvider {
   paymentCollection: AngularFirestoreCollection<Payment>;
   payments: Payment[];
 
-  constructor(public afs: AngularFirestore, private http: HttpClient, private storeProvider: StoreProvider, private generalProvider: GeneralProvider) {
+  constructor(public afs: AngularFirestore, private http: HttpClient, private storeProvider: StoreProvider, 
+    private generalProvider: GeneralProvider) {
   }
 
   all() {
