@@ -89,8 +89,10 @@ export class PaymentProvider {
 
   payWithCash(to: TableOpening, amount: number, tipo: PaymentOrderType, tableFamily: TableOpeningFamily, cardBin? : string) {
     let offerCupons = [];
+    let offerCouponDiscount = 0;
     if (to.offerCupon || (to.payingForAll && tableFamily.offerCupon)) { 
       offerCupons.push(tableFamily.offerCupon.id); 
+      offerCouponDiscount = tableFamily.discountAmmount ? tableFamily.discountAmmount : to.discountAmmount;
     }
 
     return this.generalProvider.getJsonWebToken().then(token => {
@@ -104,6 +106,7 @@ export class PaymentProvider {
         EntityId: to.id,
         Method: to.payWithPOS ? MethodEnum.POS : MethodEnum.CASH,
         OfferCupons: JSON.stringify(offerCupons),
+        DiscountAmount: offerCouponDiscount,
         CardBin : cardBin
       };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
