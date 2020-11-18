@@ -271,18 +271,19 @@ export class PaymentProvider {
         options.params = options.params.append('to', to.toISOString());
       else
         options.params = options.params.append('to', undefined);
-
+      
       return this.http.get<any>(url, options).toPromise();
     });
   }
 
-  getDiscountsCard(total: number, bin: string, storeId: string) {
+  getDiscountsCard(total: number, bin: string, storeId: string, type:number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + '/api/Payments/Discounts';
       const options = {
         headers: new HttpHeaders().append('Authorization', token),
         params: new HttpParams().append('total', total.toString()).append('bin', bin).append('storeId', storeId)
       };
+      options.params = options.params.append('type', type.toString());
       return this.http.get<Discount[]>(url, options).toPromise();
     });
   }
