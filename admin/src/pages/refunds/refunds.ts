@@ -13,6 +13,7 @@ import { Store } from '../../models/store';
 import * as Enums from '../../app/enums';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { OrderProvider } from '../../providers/order/order';
+import { MatTableDataSource } from '@angular/material';
 
 @Component({
   selector: 'page-refunds',
@@ -21,32 +22,34 @@ import { OrderProvider } from '../../providers/order/order';
 export class RefundsPage {
   get paymentStatus() { return StatusEnum; }
   get paymentMethod() { return MethodEnum; }
-  payments: PaymentDto[];
   from: Date;
   to: Date;
   store: Store;
   hasError: boolean;
   lastUpdated: string;
   orders: any;
+  dataSource: MatTableDataSource<PaymentDto>;
+  displayedColumns = ['Email', 'Method', 'Card', 'Type', 'Status', 'DateCreated', 'Refund', 'ShowItems', 'Total', 'Billed'];
+  waiting = false;
 
   constructor(
     private paymentProvider: PaymentProvider, private loading: LoadingProvider, public events: Events, public userProvider: UserProvider,
     public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider,
     public tableMovementsProvider: TableMovementsProvider, public orderProvider: OrderProvider
-  ) {    
+  ) {
     this.store = storeProvider.getCurrent();
     this.from = new Date();
     this.to = new Date();
   }
 
   find() {
-    this.loading.present('Cargando ...');
+    this.waiting = true;
     this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
-      this.payments = payments;
-      this.loading.dismiss();
+      this.dataSource = new MatTableDataSource(payments);
+      this.waiting = false;
       this.lastUpdated = this.generalProvider.getCalculatedTime().format('DD/MM/YYYY HH:mm');
     }).catch(e => {
-      this.loading.dismiss();
+      this.waiting = false;
       this.hasError = true;
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -62,19 +65,20 @@ export class RefundsPage {
   }
 
   showItems(paymentId) {
-    this.loading.present('Cargando ...');
+    this.waiting = true;
     this.paymentProvider.getPaymentItemsFirebase(paymentId).then(res => {
       const payment = res.payment;
       const tOpening: any = res.entity;
       tOpening.orders ? this.orders = tOpening.orders : this.orders = [];
       this.createDetailToShow(tOpening, payment);
-    }).catch(err => {
+      this.waiting = false;
+    }).catch(() => {
       Swal({
         type: 'error',
         title: 'No se pudo cargar los datos del pago',
         confirmButtonClass: 'swal-ok'
       });
-      this.loading.dismiss();
+      this.waiting = false;
     })
   }
 
@@ -100,7 +104,7 @@ export class RefundsPage {
       <td>$ ${tOpening.propina}</td>
      </tr>`
     }
-    if (tOpening.culteryPrice && tOpening.culteryPrice > 0 && (!tOpening.cutleryPriceTotal || tOpening.cutleryPriceTotal == 0))  {
+    if (tOpening.culteryPrice && tOpening.culteryPrice > 0 && (!tOpening.cutleryPriceTotal || tOpening.cutleryPriceTotal == 0)) {
       html += `<tr>
       <td>Cubiertos:</td>
       <td>$ ${tOpening.culteryPrice}</td>
@@ -139,7 +143,6 @@ export class RefundsPage {
       title: 'Detalle',
       confirmButtonClass: 'swal-ok'
     });
-    this.loading.dismiss();
   }
 
   refund(paymentId, amount, entityFirebaseId) {
@@ -164,7 +167,7 @@ export class RefundsPage {
         this.storeProvider.updateTakeAwayStatus(entityFirebaseId, Enums.orderStatus.Cancelado);
         this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
           Swal({ title: 'La devolución se ha generado correctamente.', type: 'success', showConfirmButton: true });
-          this.payments = payments;
+          this.dataSource = new MatTableDataSource(payments);
         }).catch(error => { throw error; });
       }).catch(e => {
         const error: ErrorLog = {
@@ -189,7 +192,7 @@ export class RefundsPage {
         code: tOpening.offerCupon.code,
         amount: tOpening.discountAmmount
       }
-    } else if (tOpening.payingForAll && payment.tableOpeningFamily &&  payment.tableOpeningFamily.offerCupon) {
+    } else if (tOpening.payingForAll && payment.tableOpeningFamily && payment.tableOpeningFamily.offerCupon) {
       return {
         code: payment.tableOpeningFamily.offerCupon.code,
         amount: payment.tableOpeningFamily.discountAmmount
