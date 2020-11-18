@@ -332,7 +332,7 @@ export class RestoActivityPage {
     }
   }
 
-  occupyTable(){
+  occupyTable() {
     this.loading.present("Ocupando la mesa");
     let table = this.selectedTable;
     this.tableMovementsProvider.transactionFreeTableByNumber(this.selectedTable.numberId, true, false).then(res => {
@@ -359,10 +359,10 @@ export class RestoActivityPage {
     });
   }
 
-  freeTable(){
+  freeTable() {
+    this.loading.dismiss();
     this.loading.present("Liberando la mesa");
     let table = this.selectedTable;
-    this.loading.dismiss();
     let toast = this.toastCtrl.create({
       message: '¡Cambios guardados!',
       duration: 3000,
@@ -377,10 +377,12 @@ export class RestoActivityPage {
               table.isBusy = false;
               this.selectedMovement = null;
               this.listenToSubscription = true;
+              this.loading.dismiss();
             })
           } catch (err) {
             this.listenToSubscription = true;
             this.tableMovementsProvider.rollBackcloseTableOpeningTransaction(this.selectedMovement);
+            this.loading.dismiss();
           }
         });
       });
@@ -390,6 +392,7 @@ export class RestoActivityPage {
         table.isBusy = false;
         this.listenToSubscription = true;
         this.selectedMovement = null;
+        this.loading.dismiss();
       });
     }
   }
@@ -437,7 +440,7 @@ export class RestoActivityPage {
     let btn = document.getElementById("btnGiveOptionsOk");
     btn.addEventListener("click", (e: Event) => {
       //CLOSE TABLE AND CLOSE TABLE OPENING
-      this.addManualPayment();
+      this.manualPaymentSwal();
 
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -448,7 +451,7 @@ export class RestoActivityPage {
     });
   }
 
-  addManualPayment() {
+  manualPaymentSwal() {
     let html = "";
     html = '<div style="margin-top:1%; font-size: 2rem!important;">' +
       '<input style="float:left; margin-left:30%;" id="paymentType_pos" type="radio" id="pos" name="paymentType" value="pos" checked>' +
@@ -464,37 +467,69 @@ export class RestoActivityPage {
       cancelButtonText: 'CANCELAR',
       confirmButtonText: 'GUARDAR',
     }).then(res => {
-      if (res.value) {
-        let inputVal: any = null;
-        let radioValPos: any = null;
-        let radioValCash: any = null;
-        inputVal = (<HTMLInputElement>document.getElementById("swal-manual-payment-input")).value;
-        radioValCash = (<HTMLInputElement>document.getElementById("paymentType_cash")).value
-        radioValPos = (<HTMLInputElement>document.getElementById("paymentType_pos")).value
-        try {
+      try {
+        if (res.value) {
+          this.loading.present('Creando pago');
+          let inputVal: any = null;
+          let radioValPos: any = null;
+          let radioValCash: any = null;
+          inputVal = (<HTMLInputElement>document.getElementById("swal-manual-payment-input")).value;
+          radioValCash = (<HTMLInputElement>document.getElementById("paymentType_cash")).value
+          radioValPos = (<HTMLInputElement>document.getElementById("paymentType_pos")).value
+          this.listenToSubscription = false;
           this.validatePositiveNumber(true, inputVal);
-          if(!radioValCash && !radioValPos) throw 'Seleccione el tipo de pago';
-        } catch (err) {
-          let alert = this.alertCtrl.create({
-            title: 'Error',
-            message: err,
-            buttons: ['OK']
-          });
-          return alert.present();
+          if (!radioValCash && !radioValPos) throw 'Seleccione el tipo de pago';
+          this.createManualPayment(Number(inputVal), radioValPos?Enums.PaymentMethod.POS:Enums.PaymentMethod.EFECTIVO);
+        }else{
+          throw 'ingrese un valor';
         }
+      } catch (err) {
+        this.listenToSubscription = true;
+        let alert = this.alertCtrl.create({
+          title: 'Error',
+          message: err,
+          buttons: ['OK']
+        });
+        this.loading.dismiss();
+        return alert.present();
       }
     });
   }
 
-  payWithCash(to: TableOpening) {
-    const total = to.totalToPayWithPropina;
+  createManualPayment(total, type) {
+    let tableOpeningToPayForAll = this.findTableOpeningToPayForAll();
+    if (tableOpeningToPayForAll) {
+      this.payWithCashManual(tableOpeningToPayForAll, total, type);
+    } else {
+      this.loading.dismiss();
+    }
+  }
+
+  findTableOpeningToPayForAll() {
+    for (let mov of this.selectedMovement.tableOpenings) {
+      if (!mov.paymentId && !mov.isPayingFlow && !mov.confirmationCash) {
+        return mov;
+      }
+    }
+    return null;
+  }
+
+  payWithCashManual(to: TableOpening, total, type) {
+    to.manualPayment = true;
+    to.payWithPOS = type === Enums.PaymentMethod.POS;
     this.paymentProvider.payWithCash(
       to, total, PaymentOrderType.TABLE_OPENING, this.selectedMovement
     ).then(paymentId => {
-      this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
+      this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id, true).then(res => {
+        this.selectedMovement.manualPayment = true;
+        this.selectedMovement.manualTotal = total;
+        this.freeTable();
+      });
       this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
         let customer: any = cus;
         to.storeLogoImage = this.store.logoImage;
+        to.manualPayment = true;
+        to.payMethod = type;
         this.paymentProvider.add({
           user: customer,
           tableOpening: to,
@@ -513,6 +548,7 @@ export class RestoActivityPage {
       this.logProvider.addError(error)
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
+      this.loading.dismiss();
     });
   }
 

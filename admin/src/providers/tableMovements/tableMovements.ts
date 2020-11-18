@@ -151,8 +151,19 @@ export class TableMovementsProvider {
       if (!tableOpening.paidByOther && !tableOpening.payingForAll) {
         totalToPay += this.calculateTotalToPay(tableOpening, family.hasActiveBookOrders);
         tableOpening.propina ? totalToPayWithPropina += tableOpening.totalToPayWithPropina : totalToPayWithPropina += tableOpening.totalToPay;
-        totalPaidByClient += tableOpening.totalPaidByClient ? tableOpening.totalPaidByClient : tableOpening.totalToPayWithPropina;
-        totalToPayWithSurcharge += tableOpening.totalToPayWithSurcharge;
+        if(family.manualPayment){
+          if(tableOpening.manualPayment){
+            tableOpening.totalToPayWithSurcharge = family.manualTotal;
+            totalToPayWithSurcharge += family.manualTotal;
+            totalPaidByClient += family.manualTotal;
+          }else if(tableOpening.paymentId){
+            totalToPayWithSurcharge += tableOpening.totalToPayWithSurcharge;
+            totalPaidByClient+= tableOpening.totalPaidByClient ? tableOpening.totalPaidByClient : tableOpening.totalToPayWithPropina;
+          }
+        }else{
+          totalToPayWithSurcharge += tableOpening.totalToPayWithSurcharge;
+          totalPaidByClient += tableOpening.totalPaidByClient ? tableOpening.totalPaidByClient : tableOpening.totalToPayWithPropina;
+        }
         propina += tableOpening.propina;
       }
       if (tableOpening.discountAmmount > 0) { family.discountAmmount = tableOpening.discountAmmount; }
@@ -311,7 +322,7 @@ export class TableMovementsProvider {
   }
 
 
-  updateFirebaseIdTableOpeningPayment(paymentId, tfId, toId) {
+  updateFirebaseIdTableOpeningPayment(paymentId, tfId, toId, manual?) {
     return firebase.firestore().runTransaction(t => {
       const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tfId)
       return t.get(tFReference.ref)
@@ -322,6 +333,7 @@ export class TableMovementsProvider {
               to.paymentId = paymentId;
               to.payingForAll = false;
               to.paidByOther = false;
+              to.manualPayment = manual?manual:false;
             }
           }
           return this.calculateTotalToPayFamily(tableFamily).then(res => {
@@ -382,18 +394,22 @@ export class TableMovementsProvider {
             to.closed = true;
             to.closedAt = closedAt;
           }
-          return this.calculateTotalToPayFamily(tableOpeningFamily).then(res => {
+          tableFamily.manualPayment = tableOpeningFamily.manualPayment?tableOpeningFamily.manualPayment:false;
+          tableFamily.manualTotal = tableOpeningFamily.manualTotal?tableOpeningFamily.manualTotal:0;
+          return this.calculateTotalToPayFamily(tableFamily).then(res => {
             return t.update(tFReference.ref, {
               closedAt: closedAt,
               closed: true,
-              tableOpenings: tableOpeningFamily.tableOpenings,
-              totalToPay: tableOpeningFamily.totalToPay,
-              totalToPayWithPropina: tableOpeningFamily.totalToPayWithPropina,
-              totalPaidByClient: tableFamily.totalPaidByClient ? tableFamily.totalPaidByClient : tableOpeningFamily.totalToPayWithPropina,
-              totalToPayWithSurcharge: tableOpeningFamily.totalToPayWithSurcharge,
+              manualPayment: tableFamily.manualPayment?tableOpeningFamily.manualPayment:false,
+              manualTotal:tableFamily.manualTotal?tableOpeningFamily.manualTotal:0,
+              tableOpenings: tableFamily.tableOpenings,
+              totalToPay: tableFamily.totalToPay,
+              totalToPayWithPropina: tableFamily.totalToPayWithPropina,
+              totalPaidByClient: tableFamily.totalPaidByClient,
+              totalToPayWithSurcharge: tableFamily.totalToPayWithSurcharge,
               propina: tableFamily.totalToPayWithPropina - tableFamily.totalToPay,
             });
-          })
+          });
         });
     });
   }

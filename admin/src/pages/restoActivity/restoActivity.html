@@ -90,10 +90,10 @@
         <hr *ngIf="selectedTable && selectedMovement && selectedTable.hasMovement">
         <div class="menuRightTop" *ngIf="selectedTable && (!selectedMovement || !selectedTable.hasMovement)">
           <div class="menuRightTopContent" *ngIf="selectedTable.isBusy">
-            <button ion-button block outline color="primary" (click)="openClose(false)">Marcar como libre</button>
+            <button ion-button block outline color="primary" (click)="freeTable()">Marcar como libre</button>
           </div>
           <div class="menuRightTopContent" *ngIf="!selectedTable.isBusy">
-            <button ion-button block outline color="primary" (click)="openClose(true)">Marcar como ocupada</button>
+            <button ion-button block outline color="primary" (click)="occupyTable()">Marcar como ocupada</button>
           </div>
         </div>
         <div class="menuRightTop" *ngIf="!selectedTable && hasActivity == false">
