@@ -131,7 +131,7 @@ export class ModalmanualbookingPage extends ModalPage {
     });
     loading.present();
 
-    this.calculateOpenDays(this.store).then(res => {
+    this.storeProvider.calculateOpenDays(this.store).then(res => {
       moment.locale('es-ES', {
         monthsShort: 'Ene_Feb_Mar_Abr_May_Jun_Jul_Ago_Set_Oct_Nov_Dic'.split('_')
       });
@@ -141,7 +141,7 @@ export class ModalmanualbookingPage extends ModalPage {
         weekStart: 1,
         to: new Date(this.nextMonth),
         defaultDate: null,
-        daysConfig: this._daysConfig,
+        daysConfig: res,
         title: "Elige el día",
         closeIcon: true,
         doneLabel: "Reservar"
@@ -167,92 +167,11 @@ export class ModalmanualbookingPage extends ModalPage {
     }).catch(() => { loading.dismiss() });
   }
 
-  calculateOpenDays(store: Store) {
-    return new Promise<any>((resolve, reject) => {
-      this.generalProvider.getServerTime().then(time => {
-        let today = moment(time, 'YYYY-MM-DD HH:mm');
-        let todayNum = today.date();
-        let daysLength = today.daysInMonth();
-        let currentYear = today.year();
-        let currentMonth = today.month() + 1;
-        let nextMonth = currentMonth + 1;
-        this._daysConfig = [];
-        if (todayNum <= daysLength) {
-          this.generateDaysArrayForMonth(currentYear, currentMonth, daysLength, todayNum, store, time);
-        }
-        if (currentMonth == 12) {
-          nextMonth = 1;
-          currentYear++;
-        }
-        let firstDayNextmonth = moment(currentYear + "-" + nextMonth + "-" + 1, 'YYYY-MM-DD');
-        let daysLengthNextMonth = firstDayNextmonth.daysInMonth();
-        this.generateDaysArrayForMonth(currentYear, nextMonth, daysLengthNextMonth, 1, store, time);
-        resolve();
-      });
-    });
-  }
-
-  generateDaysArrayForMonth(currentYear, currentMonth, monthLength, startDay, store, time) {
-    let flag = true;
-    if (!this.store.availability) {
-      this._daysConfig.push({
-        date: new Date(moment(time, 'YYYY-MM-DD HH:mm').format()),
-        disable: true
-      })
-    }
-    let closedDay = this.storeProvider.checkClosedDaysAndGeneratArray(store);
-    for (var i = startDay; i <= monthLength; i++) {
-      let date = moment(currentYear + "-" + currentMonth + "-" + i + ' 08:00', 'YYYY-MM-DD HH:mm');
-      if (closedDay && closedDay.length > 0) {
-        for (let day of closedDay) {
-          if (moment(date).day() == day) {
-            flag = false;
-            this._daysConfig.push({
-              date: date.toDate(),
-              disable: true
-            })
-          }
-        }
-        if (flag) {
-          this._daysConfig.push({
-            date: date.toDate(),
-            disable: false
-          })
-        }
-        flag = true;
-      } else {
-        this._daysConfig.push({
-          date: date.toDate(),
-          disable: false
-        })
-      }
-      if (store.customDates) {
-        for (let day of store.customDates) {
-          if (day.date == moment(date).format("YYYY-MM-DD")) {
-            if (!day.state) {
-              this._daysConfig = this._daysConfig.filter(d => {
-                return moment(d.date).format('YYYY-MM-DD') != day.date;
-              });
-              this._daysConfig.push({
-                date: date.toDate(),
-                disable: false
-              });
-            } else {
-              this._daysConfig = this._daysConfig.filter(d => {
-                return moment(d.date).format('YYYY-MM-DD') != day.date;
-              });
-            }
-          }
-        }
-      }
-    }
-  }
-
   getHoursFromDataBase() {
     this.bookingListFlag = true;
     this.bookingHours = [];
     if (this.selectedDate) {
-      this.storeProvider.getIntervalsOnce(this.store.id).then(intervals => {
+      this.bookingProvider.getIntervalsOnce(this.store.id).then(intervals => {
         let intervalsArray: any = intervals;
         let date = moment(this.selectedDate.string, 'YYYY-MM-DD');
         let today =  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
@@ -275,7 +194,7 @@ export class ModalmanualbookingPage extends ModalPage {
             if (dateOnly != today || int.hour >= thisHour) {
               hourStart = moment(dateOnly + " " + int.hour, 'YYYY-MM-DD HH:mm');
               hourEnd = moment(dateOnly + " " + int.hour, 'YYYY-MM-DD HH:mm').add(this.store.stay, 'minutes');
-              if (this.storeProvider.checkIfItFits(interval, dateOnly, hourStart, hourEnd, this.store, this.customerNumber, dayOFweek, amountOfIntervals)) {
+              if (this.bookingProvider.checkIfItFits(interval, dateOnly, hourStart, hourEnd, this.store, this.customerNumber, dayOFweek, amountOfIntervals)) {
                 this.bookingHours.push(int.hour);
               }
             }
@@ -385,7 +304,7 @@ export class ModalmanualbookingPage extends ModalPage {
       content: 'Creando reserva ...'
     });
     loading.present();
-    this.storeProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
+    this.bookingProvider.createBookingTransaction(date, guestQuantity, store).then(res => {
       this.generalProvider.getServerTime().then(t => {
         this.bookingProvider.add(this.store, this.selectedDate, this.selectedHour, this.customerNumber,
           '', t, this.userName, this.userPhone, this.userEmail).then((x) => {

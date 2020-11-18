@@ -1,7 +1,7 @@
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController } from 'ionic-angular';
+import { NavController, ModalController, Modal } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { BookingProvider } from '../../providers/booking/booking';
@@ -31,6 +31,10 @@ import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
 import { CANT_CREATE_MARKET } from '../../providers/errors';
 import moment from 'moment';
 import { IonicSelectableComponent } from 'ionic-selectable';
+import { CalendarModalOptions, CalendarModal, CalendarResult, DayConfig } from 'ion2-calendar';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
+import { OrderProvider } from '../../providers/order/order';
 declare var google: any;
 declare var JSPM: any;
 
@@ -48,9 +52,6 @@ export class SettingPage {
   isSuper: boolean;
   notificationChange: boolean;
   settingsForm: FormGroup;
-  currentClosedDays: string[];
-  formerClosedDaysArray: number[];
-  closedDaysArray: number[];
   comPer: any;
   textMood: string = '';
   textServices: string = '';
@@ -73,13 +74,15 @@ export class SettingPage {
   markets: Array<Market>;
   customYearValues: Array<number>;
   printers: Array<string>;
+  calendarModal: Modal;
 
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public userProvider: UserProvider,     
     public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
-    public logProvider: LogProvider, public events: Events, public modalCtrl: ModalController
+    public logProvider: LogProvider, public events: Events, public modalCtrl: ModalController,
+    public generalProvider:GeneralProvider, public orderProvider:OrderProvider
   ) {
 
     this.settingProvider.getServicesProvided().subscribe(ser => {
@@ -571,9 +574,9 @@ export class SettingPage {
     }
     this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
     this.storeProvider.update(this.restaurant).then(() => {
-      this.storeProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(() => {
+      this.bookingProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(() => {
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-        this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'el restuarante cambió sus horarios' }).then(() => {
+        this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'el restuarante cambió sus horarios' }).then(() => {
           this.loadingProvider.dismiss();
           this.storeProvider.setStoreEditing(this.restaurant.id, false);
           Swal({
@@ -829,7 +832,7 @@ export class SettingPage {
             this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
             this.storeProvider.update(this.restaurant).then(() => {
               this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-              this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(() => {
+              this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(() => {
                 this.storeProvider.setStoreEditing(this.restaurant.id, false);
                 this.loadingProvider.dismiss();
                 Swal({
@@ -929,4 +932,13 @@ export class SettingPage {
     this.printers = await JSPM.JSPrintManager.getPrinters();
     this.loadingProvider.dismiss();
   }
+
+  openCalendar() {
+    let modal = this.modalController.create(ModalCalendarPage);
+    modal.present();
+    modal.onDidDismiss(() => {
+     
+    });
+  }
+
 }

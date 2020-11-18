@@ -131,6 +131,7 @@ import { DiscountsPage } from '../pages/discounts/discounts';
 import { CouponsPage } from '../pages/coupons/coupons';
 import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
 import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
+import { ModalCalendarPage } from '../pages/modal-calendar/modal-calendar';
 
 
 // export const firebaseConfig = {
@@ -212,7 +213,8 @@ export const firebaseConfig = {
     DiscountsPage,
     CouponsPage,
     ModalAddOrderPage,
-    ModalAddItemPage
+    ModalAddItemPage,
+    ModalCalendarPage
     /* import pages */
   ],
   imports: [
@@ -312,7 +314,8 @@ export const firebaseConfig = {
     DiscountsPage,
     CouponsPage,
     ModalAddOrderPage,
-    ModalAddItemPage
+    ModalAddItemPage,
+    ModalCalendarPage
     /* import pages */
   ],
   providers: [
