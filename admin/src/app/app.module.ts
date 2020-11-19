@@ -133,6 +133,7 @@ import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
 import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
 import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
 import { ModalMenuMappingPage } from '../pages/modal-menu-mapping/modal-menu-mapping';
+import { ModalCalendarPage } from '../pages/modal-calendar/modal-calendar';
 
 
 // export const firebaseConfig = {
@@ -216,7 +217,8 @@ export const firebaseConfig = {
     ModalAddOrderPage,
     ModalAddItemPage,
     MenuCreationPage,
-    ModalMenuMappingPage
+    ModalMenuMappingPage,
+    ModalCalendarPage
     /* import pages */
   ],
   imports: [
@@ -318,7 +320,8 @@ export const firebaseConfig = {
     ModalAddOrderPage,
     ModalAddItemPage,
     MenuCreationPage,
-    ModalMenuMappingPage
+    ModalMenuMappingPage,
+    ModalCalendarPage
     /* import pages */
   ],
   providers: [
