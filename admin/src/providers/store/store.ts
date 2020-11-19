@@ -229,14 +229,14 @@ export class StoreProvider {
     });
   }
 
-  getCities(){
+  getCities() {
     let city;
     let cities = [];
     const db = firebase.firestore();
     const collection = db.collection('cities');
-    return new Promise((resolve)=>{
-      collection.get().then(snapshot=>{
-        snapshot.forEach(doc=>{
+    return new Promise((resolve) => {
+      collection.get().then(snapshot => {
+        snapshot.forEach(doc => {
           city = doc.data().name;
           cities.push({
             id: doc.data().id,
@@ -247,7 +247,7 @@ export class StoreProvider {
       })
     })
   }
-  
+
 
   add(store: Store) {
     return this.generalProvider.getServerIncremental().then(time => {
@@ -320,7 +320,7 @@ export class StoreProvider {
     return tables;
   }
 
- addTable(table: Table) {
+  addTable(table: Table) {
     const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -329,10 +329,10 @@ export class StoreProvider {
           let store = doc.data();
           store.id = doc.id;
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
-          table.numberId = store.tables&&store.tables.length>0?((store.tables[store.tables.length-1]).numberId)+1:0;
+          table.numberId = store.tables && store.tables.length > 0 ? ((store.tables[store.tables.length - 1]).numberId) + 1 : 0;
           table.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(store.id + "_" + table.numberId);
           await this.getImageFromService(table.qrCode);
-          if(this.qrCodeImg){
+          if (this.qrCodeImg) {
             table.qrCode = this.qrCodeImg;
           }
           store.tables.push(table);
@@ -345,19 +345,19 @@ export class StoreProvider {
     });
   }
 
-  createImageFromBlob(image: Blob){
+  createImageFromBlob(image: Blob) {
     let reader = new FileReader();
-    reader.addEventListener('load', ()=>{
+    reader.addEventListener('load', () => {
       this.qrCodeImg = reader.result;
       this.qrSubscription.unsubscribe();
     }, false);
-    if(image){
+    if (image) {
       reader.readAsDataURL(image);
     }
   }
 
-  getImageFromService(qrUrl){
-   this.qrSubscription = this.generalProvider.getImage(qrUrl).subscribe((data)=>{
+  getImageFromService(qrUrl) {
+    this.qrSubscription = this.generalProvider.getImage(qrUrl).subscribe((data) => {
       this.createImageFromBlob(data);
     });
   }
@@ -372,13 +372,13 @@ export class StoreProvider {
           store.id = doc.id;
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
           let table;
-          if(from && to){
-            for(let i=from; i<=to; i++){
-             this.refactorTableAddMultiple(i,store);
+          if (from && to) {
+            for (let i = from; i <= to; i++) {
+              this.refactorTableAddMultiple(i, store);
             }
-          }else{
-            for(let t of tableArray){
-              this.refactorTableAddMultiple(t.num,store);
+          } else {
+            for (let t of tableArray) {
+              this.refactorTableAddMultiple(t.num, store);
             }
           }
           store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
@@ -390,14 +390,14 @@ export class StoreProvider {
     });
   }
 
-  refactorTableAddMultiple(numberToShow, store){
-    let table:any = {
+  refactorTableAddMultiple(numberToShow, store) {
+    let table: any = {
       storeId: store.id,
       numberId: 1,
       numberToShow: numberToShow,
       isBusy: false
     }
-    table.numberId = store.tables&&store.tables.length>0?((store.tables[store.tables.length-1]).numberId)+1:0;
+    table.numberId = store.tables && store.tables.length > 0 ? ((store.tables[store.tables.length - 1]).numberId) + 1 : 0;
     table.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(store.id + "_" + table.numberId);
     store.tables.push(table);
   }
@@ -450,7 +450,7 @@ export class StoreProvider {
   }
 
   addItem(category: CategoryStore, item: Item) {
-    if(!this.categoryExists(category)){
+    if (!this.categoryExists(category)) {
       this.addCategoryStore(category);
       this.currentStore.categoryStore.push(category);
       item.storeId = this.storeId;
@@ -469,7 +469,7 @@ export class StoreProvider {
           let store = doc.data();
           store.id = doc.id;
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
-          store.tables = store.tables.filter(t=>{
+          store.tables = store.tables.filter(t => {
             return t.numberId != table.numberId;
           });
           store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
@@ -544,7 +544,7 @@ export class StoreProvider {
           let store = doc.data();
           store.id = doc.id;
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
-          store.tables = store.tables.filter(t=>{
+          store.tables = store.tables.filter(t => {
             return t.numberId != table.numberId;
           });
           store.tables.push(table);
@@ -655,7 +655,7 @@ export class StoreProvider {
         .then(doc => {
           let store = doc.data();
           store.id = doc.id;
-          let table = store.tables.find(t=>{
+          let table = store.tables.find(t => {
             return t.numberId == tableNum;
           });
           table.notification = false;
@@ -869,6 +869,7 @@ export class StoreProvider {
     let intervals = { intervals: JSON.parse(JSON.stringify(intervalsArray)) };
     return this.afs.doc('intervals/' + storeId).set(intervals);
   }
+
   getIntervalsOnce(storeId) {
     let interval;
     const db = firebase.firestore();
@@ -881,6 +882,47 @@ export class StoreProvider {
     });
   }
 
+  updateMenu(storeId, menuArray) {
+    let array = { intervals: JSON.parse(JSON.stringify(menuArray)) };
+    return this.afs.doc('menus/' + storeId).set(array);
+  }
+
+  getMenusOnce() {
+    let menus;
+    const db = firebase.firestore();
+    const doc = db.collection('menus').doc(this.currentStore.id);
+    return new Promise((resolve, reject) => {
+      doc.get().then(doc => {
+        if(doc.data()){
+          menus = doc.data().menus;
+          resolve(menus);
+        }else{
+          resolve(null);
+        }
+      });
+    });
+  }
+
+  updateRestoMenus(restoMenu) {
+    let array = { menu: JSON.parse(JSON.stringify(restoMenu)) };
+    return this.afs.doc('restoMenu/' + this.currentStore.id).set(array);
+  }
+
+  getRestoMenusOnce() {
+    let menus;
+    const db = firebase.firestore();
+    const doc = db.collection('restoMenu').doc(this.currentStore.id);
+    return new Promise((resolve, reject) => {
+      doc.get().then(doc => {
+        if(doc.data()){
+          menus = doc.data();
+          resolve(menus);
+        }else{
+          resolve(null);
+        }
+      });
+    });
+  }
 
   createBookingTransaction(date, guestQuantity, store) {
     const documentReference = this.afs.doc<Interval>('intervals/' + store.id);

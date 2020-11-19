@@ -11,6 +11,7 @@ import { DaySchedule } from "./daySchedule";
 import { Market } from "./market";
 import { Cities } from "./cities";
 import { OfferCupon } from "./offerCupon";
+import { RestoMenu } from "./restoMenu";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2

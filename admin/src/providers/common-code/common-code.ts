@@ -9,10 +9,11 @@ import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, RESIZED_IMG_FOLDER } from '.
 import { Order } from '../../models/order';
 import * as Enums from '../../app/enums';
 import { firebaseConfig } from '../../app/app.module';
+import Swal from 'sweetalert2';
 
 @Injectable()
 export class CommonCodeProvider {
-  readonly STORAGE_URL = 'https://firebasestorage.googleapis.com/v0/b/'+ firebaseConfig.storageBucket +'/o/';
+  readonly STORAGE_URL = 'https://firebasestorage.googleapis.com/v0/b/' + firebaseConfig.storageBucket + '/o/';
 
   sundayArrayPosition = 0
   saturdayArrayPosition = 6;
@@ -31,7 +32,7 @@ export class CommonCodeProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          let table = store.tables.find(t=>{
+          let table = store.tables.find(t => {
             return t.numberId == tableNum;
           });
           table.hasWaiter = true;
@@ -133,7 +134,7 @@ export class CommonCodeProvider {
     let secondCloses;
     if (daySchedule.open) {
       if (daySchedule.open24Hours) {
-        return { open: this.zeroMoment, closes: this.midnightMoment, secondOpen: null, secondCloses: null, currentOpen:  this.generalProvider.getCalculatedTime().subtract(12, 'hours'), currentCloses:  this.generalProvider.getCalculatedTime().add(12, 'hours') }
+        return { open: this.zeroMoment, closes: this.midnightMoment, secondOpen: null, secondCloses: null, currentOpen: this.generalProvider.getCalculatedTime().subtract(12, 'hours'), currentCloses: this.generalProvider.getCalculatedTime().add(12, 'hours') }
       }
       open = this.buildDateFromMoment(now, daySchedule.firstOpen);
       closes = this.buildDateFromMoment(now, daySchedule.firstCloses);
@@ -160,13 +161,13 @@ export class CommonCodeProvider {
   }
 
   getCurrentShift(store) {
-    let result = this.checkShift(store,  this.generalProvider.getCalculatedTime());
+    let result = this.checkShift(store, this.generalProvider.getCalculatedTime());
     let currentOpen = result.currentOpen;
     let currentCloses = result.currentCloses;
     let currentlyCloses = false;
     if (currentOpen == null) {
-      currentOpen =  this.generalProvider.getCalculatedTime().subtract(12, 'hours');
-      currentCloses =  this.generalProvider.getCalculatedTime().add(12, 'hours')
+      currentOpen = this.generalProvider.getCalculatedTime().subtract(12, 'hours');
+      currentCloses = this.generalProvider.getCalculatedTime().add(12, 'hours')
       currentlyCloses = true;
     }
     return { open: currentOpen, closes: currentCloses, currentlyCloses: currentlyCloses };
@@ -315,7 +316,7 @@ export class CommonCodeProvider {
           if (!bookQty && !day.bookingGuestQty) {
             throw 'Si deja la cantidad genérica de cubiertos vacía, debe especificarla para el día ' + day.name;
           }
-          let now =  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
+          let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
           let valueMin = moment(now + ' ' + day.bookingMinTime, 'YYYY-MM-DD HH:mm');
           let valueMax = moment(now + ' ' + day.bookingMaxTime, 'YYYY-MM-DD HH:mm');
           let firstOpen = moment(now + ' ' + day.firstOpen, 'YYYY-MM-DD HH:mm');
@@ -466,7 +467,7 @@ export class CommonCodeProvider {
   }
 
   cleanFileName(name) {
-    return name.replace(' ','_').replace(/[^A-Za-z_.-]/g,"");
+    return name.replace(' ', '_').replace(/[^A-Za-z_.-]/g, "");
   }
 
   checkIfCodeExists(code, codes) {
@@ -484,20 +485,20 @@ export class CommonCodeProvider {
     })
   }
 
-  async getResizedImg(imgUrl, size) {  
+  async getResizedImg(imgUrl, size) {
     try {
       if (imgUrl.startsWith("data:")) { return imgUrl; }
-      
+
       let imageRef = imgUrl.split('?')[0]; //remove parameters
       imageRef = decodeURIComponent(imageRef).replace(this.STORAGE_URL, '');
-      
+
       const fileSize = size + 'x' + size;
       const directory = imageRef.substring(0, imageRef.lastIndexOf('/'));
-      const ext = '.'+imageRef.split('.').pop();    
+      const ext = '.' + imageRef.split('.').pop();
       let filename = imageRef.split("/").pop().replace(ext, '');
-      
+
       const resizedImageUrl = directory + '/' + RESIZED_IMG_FOLDER + '/' + filename + '_' + fileSize + ext;
-      
+
       let storageRef = firebase.storage().ref(resizedImageUrl);
       return await storageRef.getDownloadURL();
     } catch (e) {
@@ -508,8 +509,43 @@ export class CommonCodeProvider {
   getTableNumberToShow(table) {
     if (table.tableNumberToShow) return table.tableNumberToShow;
     else if (table.numberToShow) return table.numberToShow;
-    else if (table.tableNumber ) return table.tableNumber; 
+    else if (table.tableNumber) return table.tableNumber;
     else return table.tableNumberId;
+  }
+
+
+  showErrorMsg(error: string) {
+    Swal({
+      type: 'error',
+      title: 'Error',
+      html: error +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnGiveOptionsAccept");
+    btn.addEventListener("click", () => {
+      Swal.close();
+    });
+  }
+
+  showConfirmationSwal(title, callback) {
+    Swal({
+      title: title,
+      type: 'question',
+      html: '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+        '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Proseguir' + '</button><br></div>',
+      showCancelButton: false,
+      allowOutsideClick: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnCashConfirmationOk");
+    btn.addEventListener("click", (e: Event) => {
+      Swal.close();
+      callback();
+    });
+    let btn2 = document.getElementById("btnCashConfirmationCancel");
+    btn2.addEventListener("click", (e: Event) => Swal.close());
   }
 
 }
