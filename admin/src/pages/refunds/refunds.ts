@@ -67,18 +67,18 @@ export class RefundsPage {
   showItems(paymentId) {
     this.waiting = true;
     this.paymentProvider.getPaymentItemsFirebase(paymentId).then(res => {
+      this.waiting = false;
       const payment = res.payment;
       const tOpening: any = res.entity;
       tOpening.orders ? this.orders = tOpening.orders : this.orders = [];
       this.createDetailToShow(tOpening, payment);
-      this.waiting = false;
     }).catch(() => {
+      this.waiting = false;
       Swal({
         type: 'error',
         title: 'No se pudo cargar los datos del pago',
         confirmButtonClass: 'swal-ok'
       });
-      this.waiting = false;
     })
   }
 

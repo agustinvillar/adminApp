@@ -1,8 +1,20 @@
 page-refunds {
-  .mailIcon{
+  .label {
+    color: white;
+    padding: 10px;
+    border-radius: 100%;
+  }
+
+  .billed {
+    font-weight: bold;
+    font-size: 15px;
+  }
+
+  .mailIcon {
     margin-top: -2em;
     color: white;
   }
+
   .ngx-pagination .current {
     background: #f14c13;
     border-radius: 5px;
@@ -14,16 +26,14 @@ page-refunds {
 
   .approved {
     background-color: #27ae60;
-    color: white;
-    padding: 10px;
-    border-radius: 100%;
   }
 
   .refunded {
     background-color: #FF6F61;
-    color: white;
-    padding: 10px;
-    border-radius: 100%;
+  }
+
+  .pending {
+    background-color:#00758F;
   }
 }
 

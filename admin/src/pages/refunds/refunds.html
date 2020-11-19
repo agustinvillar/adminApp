@@ -82,8 +82,11 @@
     <ng-container matColumnDef="Status">
       <mat-header-cell *matHeaderCellDef mat-sort-header>Estado</mat-header-cell>
       <mat-cell *matCellDef="let element">
-        <span
-          [ngClass]="element.Status == paymentStatus.APPROVED  ? 'approved' : 'refunded'">{{element.StatusName}}</span>
+        <span [ngClass]="element.Status == paymentStatus.APPROVED  ? 'label approved' 
+                       : element.Status == paymentStatus.PENDING ? 'label pending' 
+                       : 'label refunded'">
+          {{element.StatusName}}
+        </span>
       </mat-cell>
     </ng-container>
 
@@ -96,20 +99,22 @@
       <mat-header-cell *matHeaderCellDef mat-sort-header>Devolucion</mat-header-cell>
       <mat-cell *matCellDef="let element">
         <button [disabled]="!(element.Status == paymentStatus.APPROVED)" mat-button color="primary"
-          (click)="refund(element.PaymentId, element.TransactionAmount, element.EntityFirebaseId)">DEVOLUCIÓN</button>
+          (click)="refund(element.PaymentId, element.TransactionAmount, element.EntityFirebaseId)">Devolución</button>
       </mat-cell>
     </ng-container>
 
     <ng-container matColumnDef="ShowItems">
       <mat-header-cell *matHeaderCellDef mat-sort-header>Consumo</mat-header-cell>
       <mat-cell *matCellDef="let element">
-        <button mat-button color="primary" (click)="showItems(element.PaymentId)">VER CONSUMO</button>
+        <button mat-button color="primary" (click)="showItems(element.PaymentId)">
+          <ion-icon name="ios-cart-outline"></ion-icon>
+        </button>
       </mat-cell>
     </ng-container>
 
     <ng-container matColumnDef="Billed">
       <mat-header-cell *matHeaderCellDef mat-sort-header>Total Facturado</mat-header-cell>
-      <mat-cell *matCellDef="let element"> $ {{element.TotalBilled}} </mat-cell>
+      <mat-cell *matCellDef="let element"><span class="billed"> $ {{element.TotalBilled}} </span></mat-cell>
     </ng-container>
 
     <ng-container matColumnDef="Total">
