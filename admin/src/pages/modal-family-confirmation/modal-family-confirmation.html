@@ -95,9 +95,9 @@
       <ion-item>
         <h5 class="pull-left"><strong>TOTAL</strong></h5>
         <span *ngIf="tableOpening.totalPaidByClient"
-          class="pull-right"><strong>${{ tableOpening.totalPaidByClient}}</strong></span>
+          class="pull-right"><strong>${{ tableOpening.totalPaidByClient.toFixed(2) }}</strong></span>
         <span *ngIf="!tableOpening.totalPaidByClient"
-          class="pull-right"><strong>${{ tableOpening.totalToPayWithPropina }}</strong></span>
+          class="pull-right"><strong>${{ tableOpening.totalToPayWithPropina.toFixed(2) }}</strong></span>
       </ion-item>
     </ion-list>
     <div *ngIf="tableOpening.payWithPOS && store.cardDiscounts && store.cardDiscounts.length > 0" class="confirmationPOSdiscount">

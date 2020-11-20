@@ -187,12 +187,9 @@ export class PromotionsdetailPage {
       porcentaje = porcentaje.replace(".00", "");
     return porcentaje;
   }
-  openCalendar() {
-    this._daysConfig = this.storeProvider.calculateOpenDaysForShowingCalendar(this.store);
-    let today =  this.generalProvider.getCalculatedTime();
-    let currentYear = today.year();
-    let currentMonth = today.month() + 1;
-    let nextMonth = currentMonth + 1;
+
+  async openCalendar() {
+    this._daysConfig = await this.storeProvider.calculateOpenDays(this.store);
     const options: CalendarModalOptions = {
       monthFormat: 'MMM YYYY',
       weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
@@ -205,7 +202,6 @@ export class PromotionsdetailPage {
       closeIcon: true,
       doneLabel: "Seleccionar"
     };
-
     let myCalendar = this.modalCtrl.create(CalendarModal, {
       options: options
     });
