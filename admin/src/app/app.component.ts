@@ -680,6 +680,7 @@ export class MyApp {
         if (isResto) {
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
+          this.submenus.push(this.pageSubMenu);
           if (hasBookings) {
             this.pages.push(this.pageBook);
             if (hastA) {
