@@ -10,6 +10,7 @@ import { Order } from '../../models/order';
 import * as Enums from '../../app/enums';
 import { firebaseConfig } from '../../app/app.module';
 import Swal from 'sweetalert2';
+import { LoadingProvider } from '../loading/loading';
 
 @Injectable()
 export class CommonCodeProvider {
@@ -21,7 +22,8 @@ export class CommonCodeProvider {
   zeroMoment = this.buildDateFromMoment(moment(), ZERO_HOURS);
   midnightMoment = this.buildDateFromMoment(moment(), TWENTY_FOUR);
 
-  constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events) {
+  constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events, 
+    public loadingProvider:LoadingProvider) {
 
   }
 
@@ -545,7 +547,10 @@ export class CommonCodeProvider {
       callback();
     });
     let btn2 = document.getElementById("btnCashConfirmationCancel");
-    btn2.addEventListener("click", (e: Event) => Swal.close());
+    btn2.addEventListener("click", (e: Event) =>{
+      Swal.close();
+      this.loadingProvider.dismiss();
+    });
   }
 
 }

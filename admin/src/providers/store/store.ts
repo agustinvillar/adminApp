@@ -629,6 +629,7 @@ export class StoreProvider {
       extras: store.extras,
     });
   }
+  
   updateBlacklist(blacklist: Array<BlacklistedCustomer>) {
     let store = this.getCurrent();
     store.blacklist = blacklist;

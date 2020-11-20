@@ -1,7 +1,7 @@
-import { CategoryStore } from "./categoryStore";
-import { Item } from "./item";
+
 
 export class RestoMenuCategories{
-    title:string;
+    customCat:string;
+    customCatName?:string;
     items?:Array<string>;
 }

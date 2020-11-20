@@ -62,6 +62,10 @@ export class MenuCreationPage {
   
   }
 
+  editRules(menu){
+    this.selectedMenu = menu;
+  }
+
   goToMenuMapping(menu) {
     this.navCtrl.push(ModalMenuMappingPage, { menu: menu, menuArray: this.menuArray });
   }

@@ -51,6 +51,10 @@
           <ion-chip outline class="btn" color="secondary" item-end (click)="goToMenuMapping(menu)">
             <ion-label>Diseñar el menú</ion-label>
           </ion-chip>
+          <ion-chip outline class="btn" style="background-color:#FF99CC;color:white;" item-end
+            (click)="editRules(menu)">
+            <ion-label>Ver Reglas</ion-label>
+          </ion-chip>
           <ion-chip outline class="btn" color="primary" item-end>
             <ion-label>Eliminar</ion-label>
           </ion-chip>
@@ -66,8 +70,22 @@
 
   </ion-list>
   <ion-list class="menu_creation_right">
-    <ion-grid *ngIf="selectedMenu">
+
+    <ion-grid>
+      <h1>Congiguración de la carta</h1>
+      <ion-row>
+        A continuación se muestra su configuración de carta vigente.
+        A través de esta herramienta, puede establecer una carta diferente para cada día y para cada uso de Menoo.
+      </ion-row>
       <!-- <ion-row>
+          <ion-col>
+              <ion-label>Diferenciar por día?</ion-label>
+            </ion-col>
+            <ion-toggle [(ngModel)]="true"></ion-toggle>
+      </ion-row> -->
+    </ion-grid>
+    <!-- <ion-grid *ngIf="selectedMenu">
+      <ion-row>
         <ion-col>
           <ion-label>Título informativo</ion-label>
         </ion-col>
@@ -103,8 +121,8 @@
             Diseñar carta
           </button>
         </ion-col>
-      </ion-row> -->
-    </ion-grid>
+      </ion-row>
+    </ion-grid> -->
 
   </ion-list>
 

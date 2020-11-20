@@ -38,13 +38,12 @@
             <div>
               <span class="card-move" (mousedown)="dragging(j)"> mover</span>
               <div class="card-delete">
-                <ion-icon name="trash" item-start
-                  (click)="deleteSection(sect);$event.stopPropagation()">
+                <ion-icon name="trash" item-start (click)="deleteSection(sect);$event.stopPropagation()">
                 </ion-icon>
               </div>
               <ion-card-header>
                 <h1>
-                  {{sect.title}}
+                  {{sect.customCatName}}
                 </h1>
                 <div (click)="showContent(j)">
                   <h6 *ngIf="!hidden[j]"> ocultar</h6>
@@ -71,23 +70,23 @@
       <ion-card class="restoMenu-card">
         <div class="create-new-section">
           <ion-row>
-            <h2>Crea una nueva sección </h2>
+            <h2>Crea una nueva categoría </h2>
           </ion-row>
           <ion-row>
-            <ion-col>
-              <ion-label>
-                Ingrese el título de la sección
-              </ion-label>
+            <ion-col >
+              <ion-item>
+                <ion-label>Categoría de Plato</ion-label>
+                <ionic-selectable item-content [(ngModel)]="selectedCustomCat" modalCssClass="searchRestoModal"
+                  headerColor="primary" [hasConfirmButton]="true" confirmButtonText="OK" [items]="customCategories"
+                  [canSearch]="true" itemTextField="name" itemValueField="id" groupValueField="group"
+                  groupTextField="group">
+                </ionic-selectable>
+              </ion-item>
             </ion-col>
-            <ion-col>
-              <ion-input type="text" maxlength="100" spellcheck=“true” [(ngModel)]="addingTitle"
-                placeholder="título de la seccion">
-              </ion-input>
-            </ion-col>
-            <ion-col>
-              <button ion-button clear color="primary" class="pull-right" (click)="addSection()">
-                <ion-icon name="checkmark"></ion-icon>
-              </button>
+            <ion-col *ngIf="this.selectedCustomCat">
+                <button ion-button clear color="primary" class="pull-right" (click)="addSection()">
+                    <ion-icon name="checkmark"></ion-icon>
+                  </button>
             </ion-col>
           </ion-row>
         </div>

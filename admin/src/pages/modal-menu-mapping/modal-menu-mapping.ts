@@ -11,7 +11,10 @@ import { DragulaService } from 'ng2-dragula';
 import { Item } from '../../models/item';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { RestoMenu } from '../../models/restoMenu';
-
+import { CustomCategory } from '../../models/customCategory';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { Events } from 'ionic-angular';
+import Swal from 'sweetalert2';
 /**
  * Generated class for the ModalMenuMappingPage page.
  *
@@ -32,16 +35,34 @@ export class ModalMenuMappingPage {
   menu: RestoMenu;
   hidden: Array<boolean> = [];
   addingTitle: string;
+  customCategories: Array<CustomCategory>;
+  selectedCustomCat: any;
+  changesSaved:boolean = false;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     private categoryProvider: CategoryProvider, private customCategoryProvider: CustomCategoryProvider,
     private viewCtrl: ViewController, private itemProvider: ItemProvider,
     public storeProvider: StoreProvider, private dragulaService: DragulaService,
-    private commonProvider: CommonCodeProvider) {
+    private commonProvider: CommonCodeProvider, private loadingProvider: LoadingProvider,
+    private events: Events) {
     this.store = this.storeProvider.getCurrent();
     this.menu = this.navParams.get('menu');
     this.menuArray = this.navParams.get('menuArray');
+    this.customCategoryProvider.getAllCustomCategories().then(allcustom => {
+      let aux: any = allcustom;
+      this.customCategories = aux;
+      this.customCategories.sort(function(a, b) {
+        if (a.name > b.name) {
+          return 1;
+        }
+        if (a.name < b.name) {
+          return -1;
+        }
+        return 0;
+      });
+      this.loadCustomCategoriesNames();
+    });
     this.totalCategories = this.store.categoryStore;
     this.totalCategories.sort(function(a, b) {
       if (a.name > b.name) {
@@ -95,10 +116,10 @@ export class ModalMenuMappingPage {
   }
 
   deleteSection(sect) {
-    this.commonProvider.showConfirmationSwal('¿Seguro que desea eliminar la sección?',() => {
+    this.commonProvider.showConfirmationSwal('¿Seguro que desea eliminar la sección?', () => {
       this.menu.categories = this.menu.categories.filter(cat => {
-        return cat.title != sect.title;
-      })
+        return cat.customCat != sect.customCat;
+      });
     });
   }
 
@@ -121,10 +142,6 @@ export class ModalMenuMappingPage {
         return target.id == 'cats';
       },
     });
-  }
-
-  save() {
-    this.storeProvider.updateRestoMenus(this.menuArray);
   }
 
   sortList(cate) {
@@ -152,6 +169,48 @@ export class ModalMenuMappingPage {
     this.viewCtrl.dismiss();
   }
 
+  save() {
+    this.loadingProvider.present('guardando cambios');
+    this.commonProvider.showConfirmationSwal('Desea guardar los cambios?', () => {
+      this.storeProvider.updateRestoMenus(this.menuArray).then(res => {
+        this.loadingProvider.dismiss();
+        this.changesSaved = true;
+        this.viewCtrl.dismiss();
+      })
+    })
+  }
+
+  async ionViewCanLeave() {
+    let resolveLeaving;
+    if(!this.changesSaved){
+      const canLeave = new Promise<Boolean>(resolve => resolveLeaving = resolve);
+      Swal({
+        title: 'Desea salir sin guardar los cambios?',
+        type: 'question',
+        html: '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+          '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Proseguir' + '</button><br></div>',
+        showCancelButton: false,
+        allowOutsideClick: false,
+        showConfirmButton: false,
+      });
+      let btn = document.getElementById("btnCashConfirmationOk");
+      btn.addEventListener("click", (e: Event) => {
+        Swal.close();
+        resolveLeaving(true);
+      });
+      let btn2 = document.getElementById("btnCashConfirmationCancel");
+      btn2.addEventListener("click", (e: Event) => {
+        Swal.close();
+        resolveLeaving(false)
+      });
+      return canLeave;
+    }else{
+      this.changesSaved = false;
+      return true;
+    }
+  }
+
+
   selectCat($event) {
     this.items = [];
     this.itemProvider.findByCategory(this.selectedCat.id).subscribe(async items => {
@@ -170,20 +229,35 @@ export class ModalMenuMappingPage {
 
 
   addSection() {
-    let findTitle = this.menu.categories.find(cat => {
-      return cat.title == this.addingTitle;
-    });
-    if (findTitle) {
-      this.commonProvider.showErrorMsg('El titulo de seccion ya existe')
-    } else if (!this.addingTitle || this.addingTitle == "") {
-      this.commonProvider.showErrorMsg('Debe ingresar un título')
+    if (!this.selectedCustomCat) {
+      this.commonProvider.showErrorMsg('Seleccione una categoría')
+
     } else {
-      this.menu.categories.push({
-        title: this.addingTitle,
-        items: []
-      });
+      let existsAlready = this.menu.categories.find(cat => {
+        return cat.customCat == this.selectedCustomCat.id;
+      })
+      if (existsAlready) {
+        this.commonProvider.showErrorMsg('La categoría ya existe')
+      } else {
+        this.menu.categories.push({
+          customCat: this.selectedCustomCat.id,
+          items: []
+        });
+        this.loadCustomCategoriesNames();
+      }
     }
   }
 
+  loadCustomCategoriesNames() {
+    if (this.menu.categories && this.customCategories) {
+      for (let cat of this.menu.categories) {
+        this.customCategories.forEach(cus => {
+          if (cus.id == cat.customCat) {
+            cat.customCatName = cus.name;
+          }
+        })
+      }
+    }
+  }
 
 }
