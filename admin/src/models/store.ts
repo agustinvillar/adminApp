@@ -3,7 +3,6 @@ import { Table } from "./table";
 import { Extra } from "./extra";
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./storeFeedback";
-import { CustomDate } from "./customDate";
 import { TableOpeningFamily } from "./tableOpeningFamily";
 import { Promotions } from "./promotions";
 import { BlacklistedCustomer } from "./blacklistedCustomer";
@@ -22,6 +21,7 @@ export class Store {
   allowNotifications?:boolean;
   allowPrinting?: boolean;
   printer?: string;
+  printEvents?: Array<string>;
   availability?:boolean;
   blacklist?:Array<BlacklistedCustomer>;
   bookingGuestQty?:number;

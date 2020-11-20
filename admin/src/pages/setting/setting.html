@@ -240,6 +240,22 @@
                 <ion-option *ngFor="let printer of printers">{{ printer }}</ion-option>
               </ion-select>
             </ion-item>
+            <ion-item *ngIf="settingsForm.controls.allowPrinting.value" maring-bottom>
+              <ion-label floating>Tickets a imprimir</ion-label>
+              <ion-select 
+                selectedText="{{ restaurant.printEvents ? restaurant.printEvents.length+' seleccionado/s' : '' }}"
+                formControlName="printEvents" 
+                [(ngModel)]="restaurant.printEvents" 
+                class="ionSelectMultiple"
+                multiple="true" 
+                okText="Ok" 
+                cancelText="Cancelar"
+              >
+                <ion-option *ngFor="let printEvent of printEvents" value="{{ printEvent.label }}">
+                  {{ printEvent.label }}
+                </ion-option>
+              </ion-select>
+            </ion-item>
 
             <hr>
             <ion-item *ngIf="isSuper">
