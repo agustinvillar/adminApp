@@ -82,9 +82,9 @@
     <ng-container matColumnDef="Status">
       <mat-header-cell *matHeaderCellDef mat-sort-header>Estado</mat-header-cell>
       <mat-cell *matCellDef="let element">
-        <span [ngClass]="element.Status == paymentStatus.APPROVED  ? 'label approved' 
-                       : element.Status == paymentStatus.PENDING ? 'label pending' 
-                       : 'label refunded'">
+        <span [ngClass]="element.Status == paymentStatus.APPROVED  ? 'status approved' 
+                       : element.Status == paymentStatus.PENDING ? 'status pending' 
+                       : 'status refunded'">
           {{element.StatusName}}
         </span>
       </mat-cell>
