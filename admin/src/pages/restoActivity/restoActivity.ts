@@ -327,13 +327,11 @@ export class RestoActivityPage {
     } else if (input) {
       input = Number(input);
     }
-    if (input){
-      if(equealZero && input < 0){
-        throw 'El valor debe ser un número mayor o igual a cero'
-      }
-      if(!equealZero && input <=0){
-        throw 'El valor debe ser un número mayor a cero'
-      }
+    if(equealZero && input < 0){
+      throw 'El valor debe ser un número mayor o igual a cero'
+    }
+    if(!equealZero && input <=0){
+      throw 'El valor debe ser un número mayor a cero'
     }
   }
   
