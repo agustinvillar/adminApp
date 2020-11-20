@@ -304,8 +304,8 @@ export class RestoActivityPage {
         if (this.store.cutlery) inputVal = (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value;
         if (this.store.artisticCutleryFlag) inputVal2 = (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value;
         try {
-          this.validatePositiveNumber(this.store.cutlery, inputVal);
-          this.validatePositiveNumber(this.store.artisticCutleryFlag, inputVal2);
+          this.validateNumber(this.store.cutlery, inputVal, true);
+          this.validateNumber(this.store.artisticCutleryFlag, inputVal2, true);
           this.tableMovementsProvider.updateTableCutlery(this.selectedMovement, Number(inputVal), inputVal2 ? this.store.artisticCutlery : null, inputVal2 ? inputVal2 : null);
         } catch (err) {
           let alert = this.alertCtrl.create({
@@ -321,16 +321,22 @@ export class RestoActivityPage {
     if (this.selectedMovement.artisticCutleryNumber) (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value = this.selectedMovement.artisticCutleryNumber.toString();
   }
 
-  validatePositiveNumber(condition, input) {
+  validateNumber(condition, input, equealZero) {
     if (condition && !input) {
       throw 'ingrese un valor'
     } else if (input) {
       input = Number(input);
     }
-    if (input && input < 0) {
-      throw 'El valor debe ser un número mayor o igual a cero'
+    if (input){
+      if(equealZero && input < 0){
+        throw 'El valor debe ser un número mayor o igual a cero'
+      }
+      if(!equealZero && input <=0){
+        throw 'El valor debe ser un número mayor a cero'
+      }
     }
   }
+  
 
   occupyTable() {
     this.loading.present("Ocupando la mesa");
@@ -477,7 +483,7 @@ export class RestoActivityPage {
           radioValCash = (<HTMLInputElement>document.getElementById("paymentType_cash")).value
           radioValPos = (<HTMLInputElement>document.getElementById("paymentType_pos")).value
           this.listenToSubscription = false;
-          this.validatePositiveNumber(true, inputVal);
+          this.validateNumber(true, inputVal, false);
           if (!radioValCash && !radioValPos) throw 'Seleccione el tipo de pago';
           this.createManualPayment(Number(inputVal), radioValPos?Enums.PaymentMethod.POS:Enums.PaymentMethod.EFECTIVO);
         }else{
