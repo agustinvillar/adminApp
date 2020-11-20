@@ -56,12 +56,7 @@
   </ion-row>
 
   <mat-table *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length > 0" #table
-    [dataSource]="dataSource" style="width: 100%;" matSort>
-
-    <ng-container matColumnDef="Email">
-      <mat-header-cell *matHeaderCellDef mat-sort-header>Cliente</mat-header-cell>
-      <mat-cell *matCellDef="let element" style="font-size: 12px;"> {{element.CustomerEmail}} </mat-cell>
-    </ng-container>
+    [dataSource]="dataSource">
 
     <ng-container matColumnDef="Method">
       <mat-header-cell *matHeaderCellDef mat-sort-header>Método de pago</mat-header-cell>
@@ -99,7 +94,7 @@
       <mat-header-cell *matHeaderCellDef mat-sort-header>Devolucion</mat-header-cell>
       <mat-cell *matCellDef="let element">
         <button [disabled]="!(element.Status == paymentStatus.APPROVED)" mat-button color="primary"
-          (click)="refund(element.PaymentId, element.TransactionAmount, element.EntityFirebaseId)">Devolución</button>
+          (click)="refund(element)">Devolución</button>
       </mat-cell>
     </ng-container>
 
@@ -107,7 +102,10 @@
       <mat-header-cell *matHeaderCellDef mat-sort-header>Consumo</mat-header-cell>
       <mat-cell *matCellDef="let element">
         <button mat-button color="primary" (click)="showItems(element.PaymentId)">
-          <ion-icon name="ios-cart-outline"></ion-icon>
+          <ion-icon name="cart"></ion-icon>
+        </button>
+        <button mat-button color="primary" (click)="showUser(element.User)" [matTooltip]="element.User.Email">
+          <ion-icon name="person" color="primary"></ion-icon>
         </button>
       </mat-cell>
     </ng-container>
@@ -127,3 +125,14 @@
 
   </mat-table>
 </ion-content>
+
+<ion-footer>
+  <mat-form-field class="search">
+    <mat-label>
+      <ion-icon name="search"></ion-icon> Buscar por cliente
+    </mat-label>
+    <input matInput placeholder="Nombre, teléfono y email del cliente..." (input)="onSearchChange($event.target.value)"
+      [(ngModel)]="this.searchTerm">
+  </mat-form-field>
+  <button mat-button color="primary" (click)="cleanSearch()"> Limpiar </button>
+</ion-footer>

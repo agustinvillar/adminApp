@@ -14,7 +14,7 @@ import { NativeGeocoder } from '@ionic-native/native-geocoder';
 import { BrMaskerModule } from 'brmasker-ionic-3';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule, MatTableModule, MatMenuModule, MatButtonModule } from '@angular/material';
+import { MatInputModule, MatTableModule, MatMenuModule, MatButtonModule, MatTooltipModule } from '@angular/material';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
@@ -248,6 +248,7 @@ export const firebaseConfig = {
     MatTableModule,
     MatMenuModule,
     MatButtonModule,
+    MatTooltipModule,
     TooltipsModule.forRoot(),
     IonicStorageModule.forRoot({
       name: '__menoo',

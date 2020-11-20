@@ -1,3 +1,4 @@
+import { UserModel } from './../../providers/API/model/PaymentDto';
 import { ErrorLog } from './../../models/errorlog';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentDto, StatusEnum, MethodEnum } from '../../providers/API/model/PaymentDto';
@@ -27,9 +28,11 @@ export class RefundsPage {
   store: Store;
   hasError: boolean;
   lastUpdated: string;
+  dataAux: PaymentDto[];
+  searchTerm: string;
   orders: any;
   dataSource: MatTableDataSource<PaymentDto>;
-  displayedColumns = ['Email', 'Method', 'Card', 'Type', 'Status', 'DateCreated', 'Refund', 'ShowItems', 'Total', 'Billed'];
+  displayedColumns = ['Method', 'Card', 'Type', 'Status', 'DateCreated', 'Refund', 'ShowItems', 'Total', 'Billed'];
   waiting = false;
 
   constructor(
@@ -45,6 +48,7 @@ export class RefundsPage {
   find() {
     this.waiting = true;
     this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
+      this.dataAux = payments;
       this.dataSource = new MatTableDataSource(payments);
       this.waiting = false;
       this.lastUpdated = this.generalProvider.getCalculatedTime().format('DD/MM/YYYY HH:mm');
@@ -145,9 +149,9 @@ export class RefundsPage {
     });
   }
 
-  refund(paymentId, amount, entityFirebaseId) {
+  refund(payment: PaymentDto) {
     Swal({
-      title: 'Devolución $' + amount,
+      title: 'Devolución $' + payment.TotalBilled,
       html: '<p>¿Confirma devolución?</p><div class="swalButtonContainer"><button id="btnCancelRefund" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
         '<button id="btnConfirmRefund" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Confirmar Devolución' + '</button><br></div>',
       showCancelButton: false,
@@ -162,9 +166,9 @@ export class RefundsPage {
     btnConfirm.addEventListener('click', () => {
       this.loading.present('Devolucion en proceso ...');
       Swal.close();
-      this.paymentProvider.refund(paymentId).then(response => {
+      this.paymentProvider.refund(payment.PaymentId).then(response => {
         this.loading.dismiss();
-        this.storeProvider.updateTakeAwayStatus(entityFirebaseId, Enums.orderStatus.Cancelado);
+        this.storeProvider.updateTakeAwayStatus(payment.EntityFirebaseId, Enums.orderStatus.Cancelado);
         this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
           Swal({ title: 'La devolución se ha generado correctamente.', type: 'success', showConfirmButton: true });
           this.dataSource = new MatTableDataSource(payments);
@@ -199,5 +203,28 @@ export class RefundsPage {
       }
     }
     return null;
+  }
+  cleanSearch(): void {
+    this.searchTerm = '';
+    this.dataSource = new MatTableDataSource(this.dataAux);
+  }
+  onSearchChange() {
+    const search = this.searchTerm.trim();
+    if (search == '') return this.cleanSearch();
+    const result = this.dataAux.filter(d => {
+      return (d.User && d.User.Email && d.User.Email.includes(search))
+        || (d.User && d.User.Name && d.User.Name.includes(search))
+        || (d.User && d.User.Phone && d.User.Phone.includes(search))
+    });
+    this.dataSource = new MatTableDataSource(result);
+  }
+  showUser(user: UserModel) {
+    return Swal({
+      title: 'Cliente',
+      html: `<p>Email: ${user.Email}</p><p>Teléfono: ${user.Phone}</p><p>Nombre: ${user.Name}</p>`,
+      type: 'info',
+      showConfirmButton: true,
+      confirmButtonText: 'OK'
+    });
   }
 }
