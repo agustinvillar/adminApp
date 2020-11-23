@@ -20,6 +20,7 @@ import swal from 'sweetalert2';
 import { Item } from '../../models/item';
 import { CartItem } from '../../models/cart-item';
 import { OrderFamily } from '../../models/orderFamily';
+import { PaymentProvider } from '../payment/payment';
 const FOUR_HOURS = 4;
 
 /*
@@ -46,7 +47,8 @@ export class OrderProvider {
 
   constructor(public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,
     public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider, public logProvider: LogProvider,
-    public commonCodeProvider: CommonCodeProvider, public events: Events) {
+    public commonCodeProvider: CommonCodeProvider, public events: Events,
+    public paymentProvider: PaymentProvider) {
 
   }
 
@@ -206,15 +208,15 @@ export class OrderProvider {
     });
   }
 
-  getOrderByBookingId(bookId){
+  getOrderByBookingId(bookId) {
     let order;
     let orders = [];
     const db = firebase.firestore();
     const collection = db.collection('orders');
     let query = collection.where('bookingId', '==', bookId);
-    return new Promise((resolve, reject)=>{
-      query.get().then(snapshot=>{
-        snapshot.forEach(doc=>{
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
           order = doc.data();
           order.id = doc.id;
           orders.push(order);

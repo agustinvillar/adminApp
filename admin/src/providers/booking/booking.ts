@@ -17,9 +17,11 @@ import { DaySchedule } from '../../models/daySchedule';
 import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
 import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
 import { BehaviorSubject } from 'rxjs';
-import { DEFAULT_STORE_LOGO } from '../constants';
+import { DEFAULT_STORE_LOGO, TWENTY_THREE_FORTY_FIVE, ZERO_HOURS, TWENTY_FOUR } from '../constants';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { INTERVAL_MINUTES } from "../constants"
+import { StoreProvider } from '../store/store';
+import { PaymentProvider } from '../payment/payment';
 /*
  Generated class for the OrderProvider provider.
 
@@ -41,7 +43,8 @@ export class BookingProvider {
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public generalProvider: GeneralProvider,
     public customerNotificationProvider: CustomerNotificationProvider, public pushProvider: PushNotificationProvider,
-    public commonCodeProvider: CommonCodeProvider) {
+    public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
+    public paymentProvider: PaymentProvider) {
   }
 
   // find orders by userId, sort by created time
@@ -85,7 +88,7 @@ export class BookingProvider {
       return book.id == bookid;
     })
   }
-  
+
   updateStayConfirmed(bookingId: string) {
     return this.afs.doc<Bookings>('bookings/' + bookingId).update({
       bookingState: Enums.bookingStatus.asistida,
@@ -147,10 +150,6 @@ export class BookingProvider {
         resolve(books);
       });
     });
-  }
-
-  randomise(min, max) {
-    return Math.floor(Math.random() * (max - min)) + min;
   }
 
   cancelBooking(book, reasons) {
@@ -471,16 +470,6 @@ export class BookingProvider {
     return temporalArray;
   }
 
-  checkChangedCalendar(old, resto) {
-    let customDates = true;
-    if (old.customDates && resto.customDates) {
-      customDates = !this.arrayEquals(old.customDates, resto.customDates);
-    } else if (!old.customDates || !resto.customDates) {
-      customDates = false;
-    }
-    return customDates;
-  }
-
   checkChangedIntervals(old, resto) {
     return (resto.open != old.open) || (resto.open24Hours != old.open24Hours) || (resto.disableBookings != old.disableBookings) || (resto.bookingMinTime != old.bookingMinTime) || (resto.bookingMaxTime != old.bookingMaxTime) || (resto.secondShift != old.secondShift) || (resto.secondShift && resto.secondOpen != old.secondOpen)
       || (resto.secondShift && resto.secondCloses != old.secondCloses) || (resto.firstOpen != old.firstOpen) || (resto.firstCloses != old.firstCloses) || (resto.bookingGuestQty != old.bookingGuestQty);
@@ -524,6 +513,323 @@ export class BookingProvider {
   isRestoClosed(prevResto: Store, restaurant: Store) {
     if (prevResto.availability && !restaurant.availability) return true;
     return false;
+  }
+
+  updateIntervals(storeId, intervalsArray) {
+    let intervals = { intervals: JSON.parse(JSON.stringify(intervalsArray)) };
+    return this.afs.doc('intervals/' + storeId).set(intervals);
+  }
+  getIntervalsOnce(storeId) {
+    let interval;
+    const db = firebase.firestore();
+    const doc = db.collection('intervals').doc(storeId);
+    return new Promise((resolve, reject) => {
+      doc.get().then(doc => {
+        interval = doc.data().intervals;
+        resolve(interval);
+      });
+    });
+  }
+
+  randomise(min, max) {
+    return Math.floor(Math.random() * (max - min)) + min;
+  }
+
+
+  searchInIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty, pos) {
+    let startInterval;
+    //makes sure the algorithm found the time
+    startInterval = false;
+    let length = intervalsArray.length;
+    let storeBookingGuestQty;
+    if (store.daysSchedule[pos].bookingGuestQty) {
+      storeBookingGuestQty = Number(store.daysSchedule[pos].bookingGuestQty);
+    } else {
+      storeBookingGuestQty = Number(store.bookingGuestQty);
+    }
+    for (let i = 0; i < length; i++) {
+      if ((intervalsArray[i].hour >= hourStart && intervalsArray[i].hour < hourEnd && hourEnd > hourStart) || (intervalsArray[i].hour >= hourStart && hourEnd < hourStart)) {
+        startInterval = true;
+        if (intervalsArray[i].dateBooks && intervalsArray[i].dateBooks.length > 0) {
+          if (!this.checkDatesOfDateBooks(storeBookingGuestQty, intervalsArray[i].dateBooks, dateToCheck, qty)) {
+            return false;
+          }
+        } else {
+          intervalsArray[i].dateBooks = [];
+          if (storeBookingGuestQty - qty >= 0) {
+            intervalsArray[i].dateBooks.push({ date: dateToCheck, qty: storeBookingGuestQty - qty })
+          } else {
+            return false;
+          }
+        }
+        //if the for loop continues but already checked all my hours and found them, return array
+      } else if (startInterval && intervalsArray[i].hour >= hourEnd && hourEnd > hourStart) {
+        return intervalsArray;
+      }
+    }
+    //if the algorithm found the time once and the loop ended without toruble, it returns the arrray
+    if (startInterval) {
+      return intervalsArray;
+    } else {
+      return false;
+    }
+  }
+
+  getCancelIntervals(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty) {
+    for (let int of intervalsArray) {
+      if (int.hour >= hourStart && int.hour < hourEnd) {
+        if (int.dateBooks && int.dateBooks.length > 0) {
+          this.addToDateBooks(int.dateBooks, dateToCheck, store, qty);
+        } else {
+          int.dateBooks = [];
+        }
+      } else if (int.hour >= hourEnd) {
+        return intervalsArray;
+      }
+    }
+    return intervalsArray;
+  }
+
+  beforeNow(dateToCheck: String, hourStart: String) {
+    const now = this.generalProvider.getCalculatedTime()
+    const currentDay = now.format('YYYY-MM-DD');
+    const currentTime = now.format('HH:mm');
+    return currentDay === dateToCheck && currentTime > hourStart ? true : false;
+  }
+
+  checkIfItFits(intervalsArray, dateToCheck, hourStart, hourEnd, store, qty, pos, amountOfIntervals) {
+    let timesLooped = 0;
+    let length = intervalsArray.length;
+    let storeBookingGuestQty;
+    let momentChecking;
+    let momentCheckingNextInInterval;
+    let momentCheckingNextInSequence;
+    if (store.daysSchedule[pos].bookingGuestQty) {
+      storeBookingGuestQty = Number(store.daysSchedule[pos].bookingGuestQty);
+    } else {
+      storeBookingGuestQty = Number(store.bookingGuestQty);
+    }
+    for (let i = 0; i < length; i++) {
+      momentChecking = moment(dateToCheck + " " + intervalsArray[i].hour);
+      if (momentChecking >= hourStart || timesLooped > 0) {
+        if (intervalsArray[i + 1]) {
+          momentCheckingNextInSequence = moment(dateToCheck + " " + intervalsArray[i].hour).add(15, 'minutes');
+          momentCheckingNextInInterval = moment(dateToCheck + " " + intervalsArray[i + 1].hour);
+          if (momentCheckingNextInInterval < momentChecking) {
+            momentCheckingNextInInterval.add(1, 'days');
+          }
+          momentCheckingNextInInterval = momentCheckingNextInInterval.format('YYYY-MM-DD HH:mm');
+          momentCheckingNextInSequence = momentCheckingNextInSequence.format('YYYY-MM-DD HH:mm');
+          if (momentCheckingNextInInterval == momentCheckingNextInSequence) {
+            if (!this.checkDatesOfDateBooksNoAdd(storeBookingGuestQty, intervalsArray[i].dateBooks, dateToCheck, qty)) {
+              return false;
+            }
+          } else {
+            return false;
+          }
+          timesLooped++;
+          if (timesLooped > 0 && timesLooped >= amountOfIntervals) {
+            return true;
+          }
+        } else if (timesLooped > 0 && timesLooped < amountOfIntervals) {
+          return false;
+        }
+      }
+    }
+    //if the algorithm found the time once and the loop ended without toruble, it returns the arrray
+    return timesLooped >= amountOfIntervals;
+  }
+
+  addToDateBooks(date, dateToCheck, store, qty) {
+    for (let i = 0; i < date.length; i++) {
+      if (date[i].date == dateToCheck) {
+        date[i].qty = date[i].qty + Number(qty);
+        return true;
+      }
+    }
+    date.push({ date: dateToCheck, qty: Number(store.daysSchedule[moment(dateToCheck).day()].bookingGuestQty) })
+    return true;
+  }
+
+  checkDatesOfDateBooks(storeBookingGuestQty, date, dateToCheck, qty) {
+    for (let i = 0; i < date.length; i++) {
+      if (date[i].date == dateToCheck) {
+        date[i].qty = date[i].qty - qty;
+        return date[i].qty >= 0;
+      } else if (date[i].date > dateToCheck) {
+        date.splice(i, 0, { date: dateToCheck, qty: Number(storeBookingGuestQty) - qty })
+        return true;
+      }
+    }
+    date.push({ date: dateToCheck, qty: Number(storeBookingGuestQty) - qty })
+    return true;
+  }
+
+  checkDatesOfDateBooksNoAdd(storeBookingGuestQty, date, dateToCheck, qty) {
+    for (let i = 0; i < date.length; i++) {
+      if (date[i].date == dateToCheck) {
+        return (date[i].qty - qty) >= 0;
+      } else if (date[i].date > dateToCheck) {
+        return true;
+      }
+    }
+    return true;
+  }
+
+  checkIfBookingsAreStillValid(resto, reasons) {
+    return new Promise<any>((resolve, reject) => {
+      this.getAllFutureBookings(resto.id).then(async res => {
+        let bookings: any = res;
+        let length = bookings.length;
+        if (!bookings || length == 0) {
+          resolve();
+        }
+        for (let book of bookings) {
+          await this.evaluateSpecificBooking(book, resto, reasons);
+        }
+        resolve();
+      });
+    });
+  }
+  //PROBAR QUE PASA CUANDO MARCO EL DIA CERRADO, DUPLICA EL COSTO DE INTERVALOS 
+  //O LO HACE BIEN??? QUE ONDA? 
+  evaluateSpecificBooking(book, resto, reasons) {
+    return new Promise<any>((resolve, reject) => {
+      let date = moment(book.bookingDate);
+      let bookDateSimple = moment(book.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
+      // let today = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
+      let evaluateIsClosedDay;
+      let today = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
+      evaluateIsClosedDay = today == bookDateSimple && !resto.availability
+      if (!evaluateIsClosedDay) evaluateIsClosedDay = this.storeProvider.getCurrent().closedDaysCalendar.find(date => {
+        return moment(date, 'YYYY-MM-DD').format('YYYY-MM-DD') == bookDateSimple;
+      });
+      if (!evaluateIsClosedDay) {
+        return this.createBookingTransaction(date, book.guestQuantity, this.storeProvider.getCurrent()).then(res => {
+          resolve();
+        }, err => {
+          resolve(this.refundAndCancel(book));
+        });
+      } else {
+        resolve(this.refundAndCancel(book));
+      }
+    });
+  }
+
+  refundAndCancel(book) {
+    return new Promise<any>((resolve, reject) => {
+      this.paymentProvider.refundBooking(book.id).then(res => {
+        this.cancelBooking(book, 'el restaurante estara cerrado').then(res => {
+          resolve();
+        });
+      })
+    })
+  }
+
+  createBookingTransaction(date, guestQuantity, store) {
+    const documentReference = this.afs.doc<Interval>('intervals/' + store.id);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let intervalsArray = doc.data().intervals;
+          let dateOnly = moment(date).format('YYYY-MM-DD');
+          let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
+          let hourStart = moment(date).format('HH:mm');
+          let dayOFweek = moment(date).day();
+          let dateEnd = moment(date).add(store.stay, 'minutes');
+          let hourEnd = dateEnd.format('HH:mm');
+          let dayTomorrow = this.commonCodeProvider.getTomorrow(dayOFweek);
+          let interval = intervalsArray[dayOFweek]
+          let intervalTom = intervalsArray[dayTomorrow];
+          let intervalToCheck;
+          let res2;
+          let amountOfIntervals = store.stay / INTERVAL_MINUTES;
+          if (interval) {
+            interval = this.commonCodeProvider.cloneArray(interval.day);
+            intervalToCheck = this.commonCodeProvider.cloneArray(intervalsArray[dayOFweek].day);
+          } else {
+            throw "booked";
+          }
+          if (intervalTom) {
+            intervalTom = this.commonCodeProvider.cloneArray(intervalTom.day);
+            intervalToCheck = this.commonCodeProvider.concatIntervalArray(intervalToCheck, intervalTom, amountOfIntervals, dateOnly);
+          }
+          if (this.checkIfItFits(intervalToCheck, dateOnly, date, dateEnd, store, guestQuantity, dayOFweek, amountOfIntervals)) {
+            if (this.commonCodeProvider.checkIfIneedToAddOneDay(hourStart, hourEnd)) {
+              if (intervalTom && interval[interval.length - 1].hour == TWENTY_THREE_FORTY_FIVE && intervalTom[0].hour == ZERO_HOURS) {
+                res2 = this.searchInIntervals(intervalTom, tomorroDateOnly, ZERO_HOURS, hourEnd, store, guestQuantity, dayOFweek)
+                hourEnd = TWENTY_FOUR;
+              } else {
+                throw "booked";
+              }
+            }
+            if (interval) {
+              let res = this.searchInIntervals(interval, dateOnly, hourStart, hourEnd, store, guestQuantity, dayOFweek);
+              if (res) {
+                intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res));
+                if (res2) {
+                  intervalsArray[dayTomorrow].day = JSON.parse(JSON.stringify(res2));
+                }
+                t.update(documentReference.ref, {
+                  intervals: intervalsArray,
+                });
+              } else {
+                throw "booked";
+              }
+            } else {
+              throw "booked";
+            }
+          } else {
+            throw "booked";
+          }
+        });
+    })
+  }
+
+  cancelBookingTransaction(date, guestQuantity) {
+    const documentReference = this.afs.doc<Interval>('intervals/' + this.storeProvider.getCurrent().id);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let intervalsArray = doc.data().intervals;
+          let dateOnly = date.format('YYYY-MM-DD');
+          let tomorroDateOnly = moment(date).add(1, 'day').format('YYYY-MM-DD');
+          let hourStart = date.format('HH:mm');
+          let dayOFweek = date.day();
+          let dateEnd = moment(date).add(this.storeProvider.getCurrent().stay, 'minutes');
+          let hourEnd = dateEnd.format('HH:mm');
+          let dayTomorrow = this.commonCodeProvider.getTomorrow(dayOFweek);
+          let interval = intervalsArray[dayOFweek]
+          let intervalTom = intervalsArray[dayTomorrow];
+          let res2;
+          if (interval) {
+            interval = interval.day
+          } else {
+            return;
+          }
+          if (intervalTom) {
+            intervalTom = intervalTom.day;
+          }
+          if (hourEnd < hourStart) {
+            if (intervalTom && interval[interval.length - 1].hour == "23:45" && intervalTom[0].hour == "00:00") {
+              res2 = this.getCancelIntervals(intervalTom, tomorroDateOnly, '00:00', hourEnd, this.storeProvider.getCurrent(), guestQuantity)
+              hourEnd = '24:00';
+            }
+          }
+          if (interval) {
+            let res = this.getCancelIntervals(interval, dateOnly, hourStart, hourEnd, this.storeProvider.getCurrent(), guestQuantity);
+            intervalsArray[dayOFweek].day = JSON.parse(JSON.stringify(res));
+            if (res2) {
+              intervalsArray[dayTomorrow].day = JSON.parse(JSON.stringify(res2));
+            }
+            t.update(documentReference.ref, {
+              intervals: intervalsArray,
+            });
+          }
+        });
+    })
   }
 
 }

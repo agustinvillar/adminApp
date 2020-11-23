@@ -119,7 +119,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     if (Number(this.discountPicked) >= 0) {
       this.loadingProvider.present('Cargando descuento');
       let cardDiscount = this.store.cardDiscounts[this.discountPicked];
-      this.paymentProvider.getDiscountsCard(this.originalPayByClient, cardDiscount.number, this.store.id).then(res => {
+      this.paymentProvider.getDiscountsCard(this.originalPayByClient, cardDiscount.number, this.store.id, 1).then(res => {
         let discounts = res;
         this.tableOpening.discounts = discounts;
         this.tableMovementProvider.calculateTotalToPay(this.tableOpening);

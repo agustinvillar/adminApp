@@ -78,7 +78,7 @@ export class ModalBookingPage extends ModalPage{
       btn2.addEventListener("click", (e: Event) => {
         this.loadingProvider.present('Cancelando reserva ...');
         this.paymentProvider.refundBooking(booking.id).then(() => {
-        this.storeProvider.cancelBookingTransaction(date, booking.guestQuantity).then(res => {
+        this.bookingProvider.cancelBookingTransaction(date, booking.guestQuantity).then(res => {
           booking.bookingState = status;
           this.orderProvider.cancelBookingOrders(booking);
           this.bookingProvider.cancelBooking(booking, { reason: 'El restaurante la canceló manualmente.' }).then(res => {
