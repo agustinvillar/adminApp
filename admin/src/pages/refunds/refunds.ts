@@ -43,6 +43,7 @@ export class RefundsPage {
     this.store = storeProvider.getCurrent();
     this.from = new Date();
     this.to = new Date();
+    this.find();
   }
 
   find() {
