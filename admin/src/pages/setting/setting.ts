@@ -1,7 +1,7 @@
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, Modal } from 'ionic-angular';
+import { NavController, ModalController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { BookingProvider } from '../../providers/booking/booking';
@@ -31,10 +31,10 @@ import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
 import { CANT_CREATE_MARKET } from '../../providers/errors';
 import moment from 'moment';
 import { IonicSelectableComponent } from 'ionic-selectable';
-import { CalendarModalOptions, CalendarModal, CalendarResult, DayConfig } from 'ion2-calendar';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { OrderProvider } from '../../providers/order/order';
+import { PrintEvent } from '../../models/printEvent';
 declare var google: any;
 declare var JSPM: any;
 
@@ -46,6 +46,7 @@ declare var JSPM: any;
 export class SettingPage {
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
   readonly DEFAULT_ITEM_THUMB = DEFAULT_ITEM_THUMB;
+
   jsonData: any;
   restaurant: Store;
   prevResto: Store;
@@ -74,7 +75,7 @@ export class SettingPage {
   markets: Array<Market>;
   customYearValues: Array<number>;
   printers: Array<string>;
-  calendarModal: Modal;
+  printEvents: Array<{id: string, label: string}>;
 
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public userProvider: UserProvider,     
@@ -88,13 +89,14 @@ export class SettingPage {
     this.settingProvider.getServicesProvided().subscribe(ser => {
       this.servicesProvided = ser.Options;
     });
-
     this.settingProvider.getMoodInPlace().subscribe(mood => {
       this.moodInPlace = mood.Options;
     });
-
     this.settingProvider.getPublicInPlace().subscribe(publ => {
       this.publicInPlace = publ.Options;
+    });
+    this.settingProvider.getPrintEvents().subscribe((printEvents: PrintEvent) => {
+      this.printEvents = printEvents.events;
     });
 
 
@@ -201,6 +203,7 @@ export class SettingPage {
       allowBookings: new FormControl(this.restaurant.disableBookings == false ? true : false),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
       printer: new FormControl(this.restaurant.printer),
+      printEvents: new FormControl(this.restaurant.printEvents),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
@@ -399,6 +402,7 @@ export class SettingPage {
         this.restaurant.allowNotifications = controls.allowNotifications.value;
         this.restaurant.allowPrinting = controls.allowPrinting.value;
         this.restaurant.printer = controls.printer.value;
+        this.restaurant.printEvents = controls.printEvents.value;
         this.restaurant.services = controls.services.value;
         this.restaurant.printHostNumber = controls.printHostNumber.value;
         this.restaurant.softId = controls.softId.value;  

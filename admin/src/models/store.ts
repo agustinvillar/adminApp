@@ -22,6 +22,7 @@ export class Store {
   allowNotifications?:boolean;
   allowPrinting?: boolean;
   printer?: string;
+  printEvents?: Array<string>;
   availability?:boolean;
   blacklist?:Array<BlacklistedCustomer>;
   bookingGuestQty?:number;

@@ -12,6 +12,7 @@ import { MoodInPlace } from '../../models/moodInPlace';
 import { PublicInPlace } from '../../models/publicInPlace';
 import firebase from 'firebase';
 import { CommonCodeProvider } from '../common-code/common-code';
+import { PrintEvent } from '../../models/printEvent';
 
 /*
   Generated class for the SettingProvider provider.
@@ -115,6 +116,9 @@ export class SettingProvider {
   }
   getPublicInPlace() {
     return this.afs.collection('settings').doc<PublicInPlace>('TargetAudience').valueChanges();
+  }  
+  getPrintEvents() {
+    return this.afs.collection('settings').doc<PrintEvent>('printEvents').valueChanges();
   }
 
   getAlphaNumericCodes() {
