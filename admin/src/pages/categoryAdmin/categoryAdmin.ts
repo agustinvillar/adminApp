@@ -53,6 +53,7 @@ export class CategoryAdminPage {
 
   initCustomCategory() {
     let categoryParam = this.navParams.get('customCategory');
+    debugger;
     this.customCategory = categoryParam ? categoryParam : this.customCategoryProvider.createDefaultCategory();
   }
   initForm() {
@@ -60,6 +61,10 @@ export class CategoryAdminPage {
       name: new FormControl('', Validators.compose([Validators.required])),
       systemCategories: new FormControl('', Validators.compose([Validators.required]))
     });
+  }
+
+  goBack(){
+    this.nav.pop();
   }
 
   validate() {
