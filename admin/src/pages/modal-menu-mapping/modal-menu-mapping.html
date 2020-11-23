@@ -22,11 +22,11 @@
 
 <ion-content padding>
   <ion-list class="menu_creation_left">
-    <div class="restoMenu-creation-header">
+    <div class="PreLoadedMenu-creation-header">
       <h2 *ngIf="menu.title">Editando {{menu.title}}</h2>
     </div>
 
-    <ion-grid *ngIf="menu" class="restoMenu-builder-container">
+    <ion-grid *ngIf="menu" class="PreLoadedMenu-builder-container">
       <ion-chip *ngIf="menu.categories && menu.categories.length >1" class="move-categories-text" outline class="btn"
         color="secondary" item-end>
         <ion-label>Ordene las categorias
@@ -34,7 +34,7 @@
       </ion-chip>
       <div [dragula]='"menuSecDrag"' [dragulaModel]="menu.categories" id="cats">
         <div *ngFor="let sect of menu.categories, let j = index">
-          <ion-card *ngIf="sect" class="restoMenu-card">
+          <ion-card *ngIf="sect" class="PreLoadedMenu-card">
             <div>
               <span class="card-move" (mousedown)="dragging(j)"> mover</span>
               <div class="card-delete">
@@ -53,7 +53,7 @@
             </div>
 
 
-            <ion-row *ngIf="!hidden[j]" class="restoMenu-section-content">
+            <ion-row *ngIf="!hidden[j]" class="PreLoadedMenu-section-content">
               <ion-list [dragula]='"menuDrag"' [dragulaModel]="sect.items" id="{{ j }}">
                 <span class="drag-here"> Arrastre los platos aquí ←</span>
                 <ion-item *ngFor="let item of sect.items;">
@@ -67,7 +67,7 @@
           </ion-card>
         </div>
       </div>
-      <ion-card class="restoMenu-card">
+      <ion-card class="PreLoadedMenu-card">
         <div class="create-new-section">
           <ion-row>
             <h2>Crea una nueva categoría </h2>

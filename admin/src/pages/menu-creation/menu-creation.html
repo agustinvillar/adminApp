@@ -51,18 +51,20 @@
           <ion-chip outline class="btn" color="secondary" item-end (click)="goToMenuMapping(menu)">
             <ion-label>Diseñar el menú</ion-label>
           </ion-chip>
-          <ion-chip outline class="btn" style="background-color:#FF99CC;color:white;" item-end
-            (click)="editRules(menu)">
-            <ion-label>Ver Reglas</ion-label>
+          <ion-chip outline class="btn" style="background-color:#FF99CC;color:white;" item-end (click)="copy(menu)">
+            <ion-label>Copiar</ion-label>
           </ion-chip>
-          <ion-chip outline class="btn" color="primary" item-end>
+          <ion-chip outline class="btn" style="background-color:#ff9933;color:white;" item-end (click)="editName(menu)">
+            <ion-label>Cambiar nombre</ion-label>
+          </ion-chip>
+          <ion-chip outline class="btn" color="primary" (click)="delete(menu)" item-end>
             <ion-label>Eliminar</ion-label>
           </ion-chip>
         </ion-row>
       </ion-card>
 
       <div *ngIf="!menuArray|| menuArray.length == 0">
-        No tiene ningún menú cargado.
+        No tiene ningúna carta cargada.
       </div>
 
 
@@ -73,57 +75,82 @@
 
     <ion-grid>
       <h1>Congiguración de la carta</h1>
-      <ion-row>
+      <!-- <ion-row>
         A continuación se muestra su configuración de carta vigente.
         A través de esta herramienta, puede establecer una carta diferente para cada día y para cada uso de Menoo.
-      </ion-row>
-      <!-- <ion-row>
-          <ion-col>
-              <ion-label>Diferenciar por día?</ion-label>
-            </ion-col>
-            <ion-toggle [(ngModel)]="true"></ion-toggle>
       </ion-row> -->
-    </ion-grid>
-    <!-- <ion-grid *ngIf="selectedMenu">
-      <ion-row>
+      <!-- <ion-row>
         <ion-col>
-          <ion-label>Título informativo</ion-label>
+          <ion-label>Diferenciar por día?</ion-label>
         </ion-col>
-        <ion-col>
-          <ion-input type="text" maxlength="100" spellcheck=“true” [(ngModel)]="selectedMenu.title"
-            placeholder="Título informativo">
-          </ion-input>
-        </ion-col>
+        <ion-toggle [(ngModel)]="currentRestoMenu.differentMenuByDays"></ion-toggle>
       </ion-row>
+      <ion-row *ngIf="currentRestoMenu.differentMenuByDays">
+        <ion-col>
+          <ion-label>Selecciona el día a configurar</ion-label>
+        </ion-col>
+        <ion-col>
+          <ion-select okText="Ok" cancelText="Salir" [(ngModel)]="dayPicked" (ionChange)="selectedADay()">
+            <ion-option *ngFor="let day of weekArray" [value]="{day:number}">
+              {{day.name}}
+            </ion-option>
+          </ion-select>
+        </ion-col>
+      </ion-row> -->
+      <div *ngIf="!menuArray|| menuArray.length == 0">
+        Cree una carta primero para poder configurarla.
+      </div>
+      <div *ngIf="menuArray && menuArray.length > 0 && currentRestoMenu">
 
-      <ion-row>
-        <ion-col>
-          <ion-label>Permite TakeAway</ion-label>
-        </ion-col>
-        <ion-toggle [(ngModel)]="selectedMenu.allowsTakeAway"></ion-toggle>
-      </ion-row>
-      <ion-row>
-        <ion-col>
-          <ion-label>Permite comer en el lugar</ion-label>
-        </ion-col>
-        <ion-toggle [(ngModel)]="selectedMenu.allowsTable"></ion-toggle>
-      </ion-row>
-      <ion-row>
-        <ion-col>
-          <ion-label>Permite pre pedido</ion-label>
-        </ion-col>
-        <ion-toggle [(ngModel)]="selectedMenu.allowsBookingPreOrder"></ion-toggle>
-      </ion-row>
 
-      <ion-row>
-        <ion-col>
-          <button ion-button clear color="primary" class="pull-right" (click)="goToMenuMapping()">
-            Diseñar carta
+        <ion-row *ngIf="currentRestoMenu.restoMenuType && store.isTakeAway && store.isResto">
+          <ion-col>
+            <ion-label>Diferenciar por Take Away o Mesa?</ion-label>
+          </ion-col>
+          <ion-toggle [(ngModel)]="currentRestoMenu.restoMenuType.differentMenuByCase"></ion-toggle>
+        </ion-row>
+        <div *ngIf="currentRestoMenu.restoMenuType && currentRestoMenu.restoMenuType.differentMenuByCase">
+          <ion-row>
+            <ion-col>
+              <ion-label>Elegir menu para Mesa</ion-label>
+            </ion-col>
+            <ion-select okText="Ok" cancelText="Salir"
+              [(ngModel)]="this.currentRestoMenu.restoMenuType.menuTableOpeningRef" [placeholder]="currentRestoMenu.restoMenuType.menuTableOpeningRef ? currentRestoMenu.restoMenuType.menuTableOpeningRef.title : 'Elija un menú..'">
+              <ion-option *ngFor="let menu of menuArray" [value]="{id:menu.id, title:menu.title}">
+                {{menu.title}}
+              </ion-option>
+            </ion-select>
+          </ion-row>
+          <ion-row>
+            <ion-col>
+              <ion-label>Elegir menu para Take Away </ion-label>
+            </ion-col>
+            <ion-select okText="Ok" cancelText="Salir"
+              [(ngModel)]="this.currentRestoMenu.restoMenuType.menuTakeAwayRef" [placeholder]="currentRestoMenu.restoMenuType.menuTakeAwayRef ? currentRestoMenu.restoMenuType.menuTakeAwayRef.title : 'Elija un menú..'">
+              <ion-option *ngFor="let menu of menuArray" [value]="{id:menu.id, title:menu.title}">
+                {{menu.title}}
+              </ion-option>
+            </ion-select>
+          </ion-row>
+        </div>
+
+        <ion-row *ngIf="currentRestoMenu.restoMenuType && !currentRestoMenu.restoMenuType.differentMenuByCase">
+          <ion-col>
+            <ion-label>Elegir menú</ion-label>
+          </ion-col>
+          <ion-select okText="Ok" cancelText="Salir"[placeholder]="currentRestoMenu.restoMenuType.menuGlobalRef ? currentRestoMenu.restoMenuType.menuGlobalRef.title : 'Elija un menú..'" [(ngModel)]="this.currentRestoMenu.restoMenuType.menuGlobalRef">
+            <ion-option *ngFor="let menu of menuArray" [value]="{id:menu.id, title:menu.title}">
+              {{menu.title}}
+            </ion-option>
+          </ion-select>
+        </ion-row>
+        <ion-row *ngIf="currentRestoMenu.restoMenuType">
+          <button ion-button block color="primary" (click)="save()">
+            GUARDAR
           </button>
-        </ion-col>
-      </ion-row>
-    </ion-grid> -->
-
+        </ion-row>
+      </div>
+    </ion-grid>
   </ion-list>
 
 

@@ -10,7 +10,7 @@ import { Store } from '../../models/store';
 import { DragulaService } from 'ng2-dragula';
 import { Item } from '../../models/item';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { RestoMenu } from '../../models/restoMenu';
+import { PreLoadedMenu } from '../../models/PreLoadedMenu';
 import { CustomCategory } from '../../models/customCategory';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { Events } from 'ionic-angular';
@@ -30,14 +30,14 @@ export class ModalMenuMappingPage {
   subscription: Subscription;
   selectedCat: any;
   items: any = [];
-  menuArray: Array<RestoMenu>;
+  menuArray: Array<PreLoadedMenu>;
   store: Store;
-  menu: RestoMenu;
+  menu: PreLoadedMenu;
   hidden: Array<boolean> = [];
   addingTitle: string;
   customCategories: Array<CustomCategory>;
   selectedCustomCat: any;
-  changesSaved:boolean = false;
+  changesSaved: boolean = false;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -96,7 +96,7 @@ export class ModalMenuMappingPage {
           let itemExists = cate.items.find(it => {
             return it.id == value.item.id;
           })
-          if (!itemExists) cate.items.push(value.item);
+          if (!itemExists) cate.items.push({ id: value.item.id, name: value.item.name });
         }
       }
     });
@@ -172,7 +172,7 @@ export class ModalMenuMappingPage {
   save() {
     this.loadingProvider.present('guardando cambios');
     this.commonProvider.showConfirmationSwal('Desea guardar los cambios?', () => {
-      this.storeProvider.updateRestoMenus(this.menuArray).then(res => {
+      this.storeProvider.updatePreLoadedMenus(this.menuArray).then(res => {
         this.loadingProvider.dismiss();
         this.changesSaved = true;
         this.viewCtrl.dismiss();
@@ -182,7 +182,7 @@ export class ModalMenuMappingPage {
 
   async ionViewCanLeave() {
     let resolveLeaving;
-    if(!this.changesSaved){
+    if (!this.changesSaved) {
       const canLeave = new Promise<Boolean>(resolve => resolveLeaving = resolve);
       Swal({
         title: 'Desea salir sin guardar los cambios?',
@@ -204,7 +204,7 @@ export class ModalMenuMappingPage {
         resolveLeaving(false)
       });
       return canLeave;
-    }else{
+    } else {
       this.changesSaved = false;
       return true;
     }

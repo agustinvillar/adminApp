@@ -14,7 +14,7 @@ page-modal-menu-mapping {
 
   }
 
-  .restoMenu-creation-header {
+  .PreLoadedMenu-creation-header {
     color: color($colors, primary);
   }
 
@@ -32,22 +32,22 @@ page-modal-menu-mapping {
     padding-right: 2%;
   }
 
-  .restoMenu-card {
+  .PreLoadedMenu-card {
     border-radius: 10px;
   }
 
-  .restoMenu-card h1 {
+  .PreLoadedMenu-card h1 {
     color: color($colors, primary);
     margin-right: 2%;
     float: left;
     border-bottom: 1px color($colors, primary) solid;
   }
 
-  .restoMenu-card h6 {
+  .PreLoadedMenu-card h6 {
     color: darkslategrey;
   }
 
-  .restoMenu-section-content {
+  .PreLoadedMenu-section-content {
     padding-left: 5%;
     padding-right: 5%;
     padding-bottom: 5%;
@@ -89,7 +89,7 @@ page-modal-menu-mapping {
     font-weight: 600;
   }
 
-  .restoMenu-builder-container {
+  .PreLoadedMenu-builder-container {
     border-radius: 10px;
     background-color: #FBF8F4;
     margin-top: 1%;

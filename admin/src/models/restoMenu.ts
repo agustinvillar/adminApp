@@ -1,12 +1,11 @@
-import { RestoMenuCategories } from "./restoMenuCategories";
+import { RestoMenuByType } from "./restoMenuByType";
 
 export class RestoMenu {
-  id?:string;
-  title: string;
-  categories: Array<RestoMenuCategories>;
-  allowsTakeAway?:boolean;
-  allowsTable?:boolean;
-  allowsBooking?:boolean;
-  daysOfWeek?:boolean;
-
-}
+    storeId:string;
+    differentMenuByDays?:boolean;
+    restoMenuType?:RestoMenuByType;
+    daysOfWeek?:Array<RestoMenuByType>;
+  
+    constructor() {
+    }
+  }

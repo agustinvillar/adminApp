@@ -867,22 +867,19 @@ export class StoreProvider {
     });
   }
 
-
-  //NEW BOOKING MODULE 
-
-  updateMenu(storeId, menuArray) {
-    let array = { intervals: JSON.parse(JSON.stringify(menuArray)) };
-    return this.afs.doc('menus/' + storeId).set(array);
+  updateRestoMenu(menu) {
+    let restoMenu = { restoMenu: JSON.parse(JSON.stringify(menu))};
+    return this.afs.doc('restoMenu/' + this.currentStore.id).set(restoMenu);
   }
 
-  getMenusOnce() {
+  getRestoMenusOnce() {
     let menus;
     const db = firebase.firestore();
-    const doc = db.collection('menus').doc(this.currentStore.id);
+    const doc = db.collection('restoMenu').doc(this.currentStore.id);
     return new Promise((resolve, reject) => {
       doc.get().then(doc => {
         if(doc.data()){
-          menus = doc.data().menus;
+          menus = doc.data().restoMenu;
           resolve(menus);
         }else{
           resolve(null);
@@ -891,15 +888,15 @@ export class StoreProvider {
     });
   }
 
-  updateRestoMenus(restoMenu) {
-    let array = { menu: JSON.parse(JSON.stringify(restoMenu)) };
-    return this.afs.doc('restoMenu/' + this.currentStore.id).set(array);
+  updatePreLoadedMenus(PreLoadedMenu) {
+    let array = { menu: JSON.parse(JSON.stringify(PreLoadedMenu)) };
+    return this.afs.doc('preLoadedMenus/' + this.currentStore.id).set(array);
   }
 
-  getRestoMenusOnce() {
+  getPreLoadedMenusOnce() {
     let menus;
     const db = firebase.firestore();
-    const doc = db.collection('restoMenu').doc(this.currentStore.id);
+    const doc = db.collection('preLoadedMenus').doc(this.currentStore.id);
     return new Promise((resolve, reject) => {
       doc.get().then(doc => {
         if(doc.data()){
