@@ -53,7 +53,6 @@ export class CategoryAdminPage {
 
   initCustomCategory() {
     let categoryParam = this.navParams.get('customCategory');
-    debugger;
     this.customCategory = categoryParam ? categoryParam : this.customCategoryProvider.createDefaultCategory();
   }
   initForm() {
@@ -92,6 +91,7 @@ export class CategoryAdminPage {
     if (this.isEditing) {
       if(this.prevCustomCategory.name != this.customCategory.name || this.prevCustomCategory.photo != this.customCategory.photo){
         let id = this.customCategory.id;
+        this.customCategory.previous = this.prevCustomCategory;
         this.customCategoryProvider.update(id, this.customCategory).then(() => {
           this.updateCategoryStore(id).then(() => {
             this.toastProvider.show('¡Categoría actualizada!');

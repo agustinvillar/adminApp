@@ -8,6 +8,7 @@ export class CustomCategory{
   photo?: string;
   resizedPhoto?: string;
   pending?:boolean;
+  previous?:CustomCategory;
 
   constructor() { }
 }
