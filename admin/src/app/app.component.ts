@@ -687,6 +687,7 @@ export class MyApp {
       case Enums.userType.cahseer:
         if (isResto) {
           this.pages.push(this.pageActivity);
+          this.submenus.push(this.pageSubMenu);
           this.submenus.push(this.pageSubTables);
           if (hasBookings) {
             this.pages.push(this.pageBook);
