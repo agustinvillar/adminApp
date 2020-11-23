@@ -151,7 +151,7 @@ export class RefundsPage {
 
   refund(payment: PaymentDto) {
     Swal({
-      title: 'Devolución $' + payment.TotalBilled,
+      title: 'Devolución',
       html: '<p>¿Confirma devolución?</p><div class="swalButtonContainer"><button id="btnCancelRefund" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
         '<button id="btnConfirmRefund" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Confirmar Devolución' + '</button><br></div>',
       showCancelButton: false,
