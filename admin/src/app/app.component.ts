@@ -1,22 +1,35 @@
-import { RefundsPage } from './../pages/refunds/refunds';
-import { SearchPage } from './../pages/search/search';
 import { Component, ElementRef } from '@angular/core';
 import { Platform, ToastController, MenuController, ModalController, LoadingController, Modal } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
-import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION, DEPLOY_VERSION, ADMIN_PAGES } from "../providers/constants";
+import { App } from 'ionic-angular';
+import { Events } from 'ionic-angular';
+import { Subscription } from 'rxjs';
+import { BehaviorSubject } from "rxjs/BehaviorSubject";
+import moment from 'moment';
+import Swal from 'sweetalert2'
 
 // import providers
 import { AngularFireAuth } from "angularfire2/auth/auth";
-
+import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION, DEPLOY_VERSION, ADMIN_PAGES } from "../providers/constants";
 import { NotificationProvider } from "../providers/notification/notification";
 import { UserProvider } from "../providers/user/user";
 import { StoreProvider } from "../providers/store/store";
 import { OrderProvider } from "../providers/order/order";
 import { TableMovementsProvider } from "../providers/tableMovements/tableMovements";
 import { BookingProvider } from "../providers/booking/booking";
+import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
+import { SettingProvider } from '../providers/setting/setting';
+import { BatchesProvider } from '../providers/batches/batches';
+import { CommonCodeProvider } from '../providers/common-code/common-code';
+import { GeneralProvider } from '../providers/API/general/general';
+import { IntervalsProvider } from '../providers/intervals/intervals';
+import { PrintProvider } from '../providers/print/print';
+import { SoundsProvider } from '../providers/sounds/sounds';
 
 // import pages
+import { RefundsPage } from './../pages/refunds/refunds';
+import { SearchPage } from './../pages/search/search';
 import { HomePage } from '../pages/home/home';
 import { CategoriesPage } from '../pages/categories/categories';
 import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
@@ -28,34 +41,22 @@ import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { LoginPage } from "../pages/login/login";
 import { SuperLoginPage } from "../pages/superLogin/superLogin";
 import { SettingPage } from '../pages/setting/setting';
-import { User } from "../models/user";
-import { BehaviorSubject } from "rxjs/BehaviorSubject";
-import { Events } from 'ionic-angular';
-import { Store } from '../models/store';
-import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
-import { SettingProvider } from '../providers/setting/setting';
-import Swal from 'sweetalert2'
 import { WaitersPage } from '../pages/waiters/waiters';
 import { PendingTablesPage } from '../pages/pendingTables/pendingTables';
-import { PromotionsPage } from '../pages/promotions/promotions';
+import { SectorsPage } from '../pages/sectors/sectors';
+import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
+import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
+
+// import models
+import { User } from "../models/user";
+import { Store } from '../models/store';
 import { TableOpeningFamily } from '../models/tableOpeningFamily';
-import moment from 'moment';
 import { Bookings } from '../models/bookings';
 import { TakeAwayOpening } from '../models/takeAwayOpening';
-import { BatchesProvider } from '../providers/batches/batches';
-import { CommonCodeProvider } from '../providers/common-code/common-code';
-import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
 import { TableOpening } from '../models/tableOpening';
-import * as Enums from '../app/enums';
-import { GeneralProvider } from '../providers/API/general/general';
-import { App } from 'ionic-angular';
-import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
-import { IntervalsProvider } from '../providers/intervals/intervals';
-import { PrintProvider } from '../providers/print/print';
 import { Print } from '../models/print';
-import { Subscription } from 'rxjs';
-import swal from 'sweetalert2';
-import { SoundsProvider } from '../providers/sounds/sounds';
+
+import * as Enums from '../app/enums';
 
 declare var html2canvas: any;
 // end import pages
@@ -180,6 +181,12 @@ export class MyApp {
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: WaitersPage
+  };
+  public pageSubSectors = {
+    title: 'Sistema de Impresión',
+    icon: ADMIN_PAGES.PAGE_ICON,
+    count: 0,
+    component: SectorsPage
   };
 
   public pages = [];
@@ -675,6 +682,7 @@ export class MyApp {
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubUsers);
+        this.submenus.push(this.pageSubSectors);
         break;
       case Enums.userType.cahseer:
         if (isResto) {
@@ -737,6 +745,7 @@ export class MyApp {
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubUsers);
+        this.submenus.push(this.pageSubSectors);
         break;
     }
     switch (this.orderPageNav) {
