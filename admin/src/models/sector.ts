@@ -3,6 +3,7 @@ export class Sector {
   name: string;
   allowPrinting: boolean;
   printer: string;
+  printEvents: Array<string>;
 
   constructor() {}
 }

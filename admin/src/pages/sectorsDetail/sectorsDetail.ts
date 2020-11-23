@@ -17,19 +17,20 @@ import { Sector } from '../../models/sector';
   templateUrl: 'sectorsDetail.html',
 })
 export class SectorsDetailPage {
-  sector: Sector;
   isEditing = false;
-  defaultTable: Table = {
-    storeId: '',
-    numberId: 1,
-    numberToShow: 1,
-    isBusy: false
+  sector: Sector;
+  sectorOriginal: Sector;
+  defaultSector: Sector = {
+    id: '',
+    name: '',
+    allowPrinting: true,
+    printer: 'default',
+    printEvents: null
   };
   checkAvailability = false;
   tablesDetailForm: FormGroup;
   tableConsecutiveForm: FormGroup;
   tables: Array<Table>;
-  tableOriginal: Table;
   isBusyForValidation: boolean;
   tablesCollectionFamily: Array<TableOpeningFamily>;
   store: Store;
