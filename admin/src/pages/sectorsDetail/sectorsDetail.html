@@ -52,7 +52,7 @@
               okText="Ok" 
               cancelText="Cancelar"
             >
-              <ion-option *ngFor="let printEvent of printEvents" value="{{ printEvent.label }}">
+              <ion-option *ngFor="let printEvent of printEvents" value="{{ printEvent.id }}">
                 {{ printEvent.label }}
               </ion-option>
             </ion-select>

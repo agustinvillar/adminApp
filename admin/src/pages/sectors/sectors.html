@@ -7,11 +7,11 @@
 <ion-content padding>
   <ion-grid *ngIf="store">
     <ion-row>
-      <ion-col *ngIf="!store.sectors">No hay sectores definidos para el restaurante</ion-col>
+      <ion-col *ngIf="sectors.length === 0">No hay sectores definidos para el restaurante</ion-col>
 
       <ion-col col-12 col-sm-6 col-md-4 col-lg-3 
         class="item-block" 
-        *ngFor="let sector of store.sectors"
+        *ngFor="let sector of sectors"
         [ngStyle]="{'background-image': 'url(' + 'assets/img/Copa-de-vino-Mesa-Restaurante.jpg' + ')'}"
         (click)="view(sector)" 
         (press)="showOptions(sector)"
