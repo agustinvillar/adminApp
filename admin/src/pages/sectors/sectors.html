@@ -5,7 +5,7 @@
 </ion-header>
 
 <ion-content padding>
-  <ion-grid>
+  <ion-grid *ngIf="store">
     <ion-row>
       <ion-col *ngIf="!store.sectors">No hay sectores definidos para el restaurante</ion-col>
 

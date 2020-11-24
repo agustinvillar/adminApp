@@ -17,8 +17,10 @@ export class SectorsPage {
   constructor(
     public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public storeProvider: StoreProvider, public loadingCtrl: LoadingController
-  ) {
-    this.store = storeProvider.getCurrent();
+  ) { }
+  
+  ionViewWillEnter() {
+    this.store = this.storeProvider.getCurrent();    
   }
 
   view(sector: Sector) {

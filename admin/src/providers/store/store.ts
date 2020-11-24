@@ -1,4 +1,3 @@
-import { ErrorLog } from './../../models/errorlog';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Store } from "../../models/store";
@@ -11,9 +10,7 @@ import { Promotions } from '../../models/promotions';
 import firebase from 'firebase';
 import { RestoCloseReasons } from '../../models/restoCloseReasons';
 import moment from 'moment';
-import Swal from 'sweetalert2';
 import { GeneralProvider } from '../API/general/general';
-import { Bookings } from '../../models/bookings';
 import { LogProvider } from '../log/log';
 import * as Enums from '../../app/enums';
 import { BlacklistedCustomer } from '../../models/blacklistedCustomer';
@@ -21,17 +18,15 @@ import { BehaviorSubject } from 'rxjs';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { Order } from '../../models/order';
 import { Events } from 'ionic-angular';
-import { Neighbourhoods } from '../../models/neighbourhoods';
-import { Interval } from '../../models/interval';
-import { Extra } from '../../models/extra';
-import { ZERO_HOURS, INTERVAL_MINUTES, QR_ACTION_OPEN_TABLE, MENOO_DOWNLOAD_URL, QR_ACTION_TAKE_AWAY_ON_DEMAND, ALPHA_NUMERIC_ALPHABET } from './../../providers/constants';
+import { ZERO_HOURS, QR_ACTION_OPEN_TABLE, MENOO_DOWNLOAD_URL, QR_ACTION_TAKE_AWAY_ON_DEMAND, ALPHA_NUMERIC_ALPHABET } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
-import { TWENTY_FOUR } from './../../providers/constants';
 import { CashConfirmation } from '../../models/cashConfirmation';
 import { User } from '../../models/user';
 import { ClosedTables } from '../../models/closedTables';
 import { Market } from '../../models/market';
 import { SettingProvider } from '../setting/setting';
+import { Sector } from '../../models/sector';
+import * as uuid from 'uuid';
 
 @Injectable()
 export class StoreProvider {
@@ -611,6 +606,21 @@ export class StoreProvider {
     }).catch(err => {
       throw err;
     })
+  }
+
+  async updateStoreSectors(store: Store, sector: Sector) {
+    if (!store.sectors) store.sectors = [];
+
+    sector.id ?
+      store.sectors = store.sectors.filter(storeSector => { return storeSector.id !== sector.id }) :
+      sector.id = uuid.v4();
+    
+    const time = await this.generalProvider.getServerTime();
+    sector.updatedAt = moment(time, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
+    store.sectors.push(sector);
+
+    await this.afs.doc('stores/' + store.id).update({ sectors: store.sectors });
+    this.setCurrent(store);
   }
 
   updateExtras(store) {

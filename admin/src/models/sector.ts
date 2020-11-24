@@ -4,6 +4,7 @@ export class Sector {
   allowPrinting: boolean;
   printer: string;
   printEvents: Array<string>;
+  updatedAt?: string;
 
   constructor() {}
 }

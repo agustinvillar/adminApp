@@ -1,11 +1,10 @@
 import { Component } from '@angular/core';
-import { FormGroup, FormBuilder, FormControl, Validators } from '@angular/forms';
-import { NavController, NavParams, Loading } from 'ionic-angular';
+import { FormGroup, FormBuilder, FormControl, Validators, ValidatorFn, AbstractControl } from '@angular/forms';
+import { NavController, NavParams } from 'ionic-angular';
 
 import { PrintEvent } from '../../models/printEvent';
 import { Sector } from '../../models/sector';
 import { Store } from '../../models/store';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { StoreProvider } from "../../providers/store/store";
 import { SettingProvider } from '../../providers/setting/setting';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -19,7 +18,6 @@ declare var JSPM: any;
 export class SectorsDetailPage {
   isEditing = false;
   sector: Sector;
-  sectorOriginal: Sector;
   defaultSector: Sector = {
     id: '',
     name: '',
@@ -28,65 +26,57 @@ export class SectorsDetailPage {
     printEvents: null
   };
   store: Store;
-  loading:Loading;
   formGroup: FormGroup;
   printers: Array<string>;
   printEvents: Array<{id: string, label: string}>;
 
   constructor(
-    public nav: NavController, public navParams: NavParams, public storeProvider: StoreProvider,
-    public formBuilder: FormBuilder, public loadingProvider: LoadingProvider,
-    public settingProvider: SettingProvider, public commonCodeProvider: CommonCodeProvider
+    public nav: NavController, public navParams: NavParams, public formBuilder: FormBuilder, 
+    public storeProvider: StoreProvider, public settingProvider: SettingProvider,
+    public loadingProvider: LoadingProvider
   ) {
     this.sector = navParams.get('sector');
-
     this.settingProvider.getPrintEvents().subscribe((printEvents: PrintEvent) => {
       this.printEvents = printEvents.events;
     });
-
-    if (this.sector) {
-      this.isEditing = true;
-      this.sectorOriginal = this.commonCodeProvider.cloneObject(this.sector);
-    } else {
-      this.sector = this.defaultSector;
-    }
     this.store = this.storeProvider.getCurrent();
+
+    this.sector ?
+      this.isEditing = true : 
+      this.sector = this.defaultSector;
     
     this.formGroup = formBuilder.group({
-      name: new FormControl(this.sector.name, Validators.compose([Validators.required])),
+      name: new FormControl(this.sector.name, Validators.compose([ Validators.required, this.checkNameExists() ])),
       allowPrinting: new FormControl(this.sector.allowPrinting),
       printer: new FormControl(this.sector.printer),
       printEvents: new FormControl(this.sector.printEvents)
     });    
+    
     this.getPrinters();
   }
 
-  save() {
+  async save() {
     try {
       this.validateForm();
-      // this.storeProvider.update(this.store).then(() => {
-      //   Swal({
-      //     title: '¡Cambios Guardados!',
-      //     type: 'success',
-      //     timer: 2000,
-      //     showCloseButton: false,
-      //     showCancelButton: false,
-      //     showConfirmButton: false
-      //   });
-      // });
+      await this.storeProvider.updateStoreSectors(this.store, this.sector);
+      await Swal({
+        title: '¡Cambios Guardados!',
+        type: 'success',
+        timer: 2000,
+        showConfirmButton: false
+      });
+      this.nav.pop();
     } catch (error) {
       return Swal({ type: 'error', text: error });
     }
   }
 
-  validateForm() {
+  validateForm(): void {
     const controls = this.formGroup.controls;
-    if (controls.tableNumber.hasError('tableExists'))
-      throw 'Número de mesa ya existe.';
-    else if (controls.tableNumber.hasError('required'))
-      throw 'Número de mesa es requerida.';
-    else if (!controls.name.valid)
-      throw 'Nombre no es válido';
+    if (controls.name.hasError('nameExists'))
+      throw 'Ya existe un sector con ese nombre.';
+    else if (controls.name.hasError('required'))
+      throw 'El nombre de sector es requerido.';
 
     if (this.formGroup.valid) {
       this.sector.name = controls.name.value;
@@ -113,4 +103,17 @@ export class SectorsDetailPage {
     this.loadingProvider.dismiss();
   }
 
+  checkNameExists(): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } => {
+      const sectors = this.store.sectors;
+      if (sectors) {
+        for (let i = 0; i < sectors.length; i++) {
+          if (sectors[i].name === control.value && sectors[i].id !== this.sector.id) {
+            return { 'nameExists': true };      
+          }
+        }
+      }
+      return null;
+    }
+  }
 }
