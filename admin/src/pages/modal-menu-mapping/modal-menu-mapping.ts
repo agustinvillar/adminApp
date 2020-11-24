@@ -15,6 +15,7 @@ import { CustomCategory } from '../../models/customCategory';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { Events } from 'ionic-angular';
 import Swal from 'sweetalert2';
+import { GeneralProvider } from '../../providers/API/general/general';
 /**
  * Generated class for the ModalMenuMappingPage page.
  *
@@ -45,7 +46,7 @@ export class ModalMenuMappingPage {
     private viewCtrl: ViewController, private itemProvider: ItemProvider,
     public storeProvider: StoreProvider, private dragulaService: DragulaService,
     private commonProvider: CommonCodeProvider, private loadingProvider: LoadingProvider,
-    private events: Events) {
+    private generalProvider:GeneralProvider ) {
     this.store = this.storeProvider.getCurrent();
     this.menu = this.navParams.get('menu');
     this.menuArray = this.navParams.get('menuArray');
@@ -172,6 +173,7 @@ export class ModalMenuMappingPage {
   save() {
     this.loadingProvider.present('guardando cambios');
     this.commonProvider.showConfirmationSwal('Desea guardar los cambios?', () => {
+      this.menu.dateModified = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
       this.storeProvider.updatePreLoadedMenus(this.menuArray).then(res => {
         this.loadingProvider.dismiss();
         this.changesSaved = true;

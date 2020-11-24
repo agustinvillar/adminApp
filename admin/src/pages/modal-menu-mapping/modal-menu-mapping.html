@@ -24,8 +24,10 @@
   <ion-list class="menu_creation_left">
     <div class="PreLoadedMenu-creation-header">
       <h2 *ngIf="menu.title">Editando {{menu.title}}</h2>
+      <div *ngIf="menu.dateModified" style="color:red">
+        <span>Última fecha de modificación: {{menu.dateModified}}</span>
+      </div>
     </div>
-
     <ion-grid *ngIf="menu" class="PreLoadedMenu-builder-container">
       <ion-chip *ngIf="menu.categories && menu.categories.length >1" class="move-categories-text" outline class="btn"
         color="secondary" item-end>
@@ -73,7 +75,7 @@
             <h2>Crea una nueva categoría </h2>
           </ion-row>
           <ion-row>
-            <ion-col >
+            <ion-col>
               <ion-item>
                 <ion-label>Categoría de Plato</ion-label>
                 <ionic-selectable item-content [(ngModel)]="selectedCustomCat" modalCssClass="searchRestoModal"
@@ -84,9 +86,9 @@
               </ion-item>
             </ion-col>
             <ion-col *ngIf="this.selectedCustomCat">
-                <button ion-button clear color="primary" class="pull-right" (click)="addSection()">
-                    <ion-icon name="checkmark"></ion-icon>
-                  </button>
+              <button ion-button clear color="primary" class="pull-right" (click)="addSection()">
+                <ion-icon name="checkmark"></ion-icon>
+              </button>
             </ion-col>
           </ion-row>
         </div>
@@ -105,7 +107,12 @@
     </ion-item>
     <div dragula="menuDrag" id="right" [dragulaModel]="items">
       <ion-item *ngFor="let item of items">
-        <ion-label pull-left>{{item.name}}</ion-label>
+        <ion-label
+          *ngIf="(selectedCat.isActive!=undefined && !selectedCat.isActive) || (item.isActive!=undefined && !item.isActive) "
+          pull-left style="color:red; text-decoration: line-through">{{item.name}}</ion-label>
+        <ion-label
+          *ngIf="(selectedCat.isActive==undefined || selectedCat.isActive) && (item.isActive==undefined || item.isActive) "
+          pull-left>{{item.name}}</ion-label>
         <ion-label pull-right>${{item.price}}</ion-label>
       </ion-item>
     </div>
