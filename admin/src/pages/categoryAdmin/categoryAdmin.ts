@@ -35,8 +35,8 @@ export class CategoryAdminPage {
     public navParams: NavParams, public formBuilder: FormBuilder, public nav: NavController,
     public newCategoryProvider: NewCategoryProvider, public userProvider: UserProvider,
     public customCategoryProvider: CustomCategoryProvider, public storeProvider: StoreProvider,
-    public itemProvider: ItemProvider, public events: Events, public logProvider: LogProvider, 
-    public commonCodeProvider: CommonCodeProvider, public generalProvider:GeneralProvider,
+    public itemProvider: ItemProvider, public events: Events, public logProvider: LogProvider,
+    public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider,
     public toastProvider: ToastProvider
   ) {
     this.initCustomCategory();
@@ -62,7 +62,7 @@ export class CategoryAdminPage {
     });
   }
 
-  goBack(){
+  goBack() {
     this.nav.pop();
   }
 
@@ -88,25 +88,27 @@ export class CategoryAdminPage {
   }
 
   updateStoreCustomCategories() {
-    if (this.isEditing) {
-      if(this.prevCustomCategory.name != this.customCategory.name || this.prevCustomCategory.photo != this.customCategory.photo){
-        let id = this.customCategory.id;
-        this.customCategory.previous = this.prevCustomCategory;
-        this.customCategoryProvider.update(id, this.customCategory).then(() => {
-          this.updateCategoryStore(id).then(() => {
-            this.toastProvider.show('¡Categoría actualizada!');
-            this.nav.pop();
+    this.commonCodeProvider.showConfirmationSwal('Desea proseguir con los cambios?', () => {
+      if (this.isEditing) {
+        if (this.prevCustomCategory.name != this.customCategory.name || this.prevCustomCategory.photo != this.customCategory.photo) {
+          let id = this.customCategory.id;
+          this.customCategory.previous = this.prevCustomCategory;
+          this.customCategoryProvider.update(id, this.customCategory).then(() => {
+            this.updateCategoryStore(id).then(() => {
+              this.toastProvider.show('¡Categoría actualizada!');
+              this.nav.pop();
+            });
           });
+        } else {
+          this.nav.pop();
+        }
+      } else {
+        this.customCategoryProvider.add(this.customCategory).then(() => {
+          this.toastProvider.show('¡Categoría creada!');
+          this.nav.pop();
         });
-      }else{
-        this.nav.pop();
       }
-    } else {
-      this.customCategoryProvider.add(this.customCategory).then(() => {
-        this.toastProvider.show('¡Categoría creada!');
-        this.nav.pop();
-      });
-    }
+    });
   }
 
   updateCategoryStore(customCategoryId: string) {
