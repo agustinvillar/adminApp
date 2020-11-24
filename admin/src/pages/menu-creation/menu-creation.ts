@@ -158,6 +158,7 @@ export class MenuCreationPage {
   copy(menu) {
     let menuCopy = this.commonProvider.cloneObject(menu);
     menuCopy.title += "_copia";
+    menuCopy.id = Date.now();
     this.menuArray.push(menuCopy);
     this.loadingProvider.present('copiando menu...');
     this.storeProvider.updatePreLoadedMenus(this.menuArray).then(res => {

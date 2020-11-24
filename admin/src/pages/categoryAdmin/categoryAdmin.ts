@@ -17,6 +17,8 @@ import { ItemProvider } from '../../providers/item/item';
 import { LogProvider } from '../../providers/log/log';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { User } from '../../models/user';
+import { userType } from '../../app/enums';
 
 @Component({
   selector: 'page-category-admin',
@@ -30,6 +32,7 @@ export class CategoryAdminPage {
   catsSub: Subscription;
   isEditing: boolean;
   prevCustomCategory: CustomCategory;
+  user:User;
 
   constructor(
     public navParams: NavParams, public formBuilder: FormBuilder, public nav: NavController,
@@ -43,6 +46,7 @@ export class CategoryAdminPage {
     this.catsSub = newCategoryProvider.all().subscribe(categories => {
       this.categories = categories;
     });
+    this.user = this.userProvider.getCurrentUser();
     this.initForm();
     this.events.subscribe('saveCategoryAdmin', () => { this.submit(); });
   }
@@ -93,7 +97,7 @@ export class CategoryAdminPage {
         if (this.prevCustomCategory.name != this.customCategory.name || this.prevCustomCategory.photo != this.customCategory.photo) {
           let id = this.customCategory.id;
           this.customCategory.previous = this.prevCustomCategory;
-          this.customCategoryProvider.update(id, this.customCategory).then(() => {
+          this.customCategoryProvider.update(id, this.customCategory, this.user.userType != userType.backoffice).then(() => {
             this.updateCategoryStore(id).then(() => {
               this.toastProvider.show('¡Categoría actualizada!');
               this.nav.pop();
@@ -103,7 +107,7 @@ export class CategoryAdminPage {
           this.nav.pop();
         }
       } else {
-        this.customCategoryProvider.add(this.customCategory).then(() => {
+        this.customCategoryProvider.add(this.customCategory, this.user.userType != userType.backoffice).then(() => {
           this.toastProvider.show('¡Categoría creada!');
           this.nav.pop();
         });

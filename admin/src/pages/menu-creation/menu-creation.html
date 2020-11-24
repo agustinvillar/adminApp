@@ -45,9 +45,13 @@
       </ion-card>
       <ion-card *ngFor="let menu of menuArray, let j = index" class="menu-card">
         <ion-row>
-          <ion-label>
-            {{menu.title}}
-          </ion-label>
+          <ion-col>
+            <ion-label>
+              {{menu.title}}
+            </ion-label>
+          </ion-col>
+        </ion-row>
+        <ion-row>
           <ion-chip outline class="btn" color="secondary" item-end (click)="goToMenuMapping(menu)">
             <ion-label>Diseñar el menú</ion-label>
           </ion-chip>
@@ -115,7 +119,8 @@
               <ion-label>Elegir menu para Mesa</ion-label>
             </ion-col>
             <ion-select okText="Ok" cancelText="Salir"
-              [(ngModel)]="this.currentRestoMenu.restoMenuType.menuTableOpeningRef" [placeholder]="currentRestoMenu.restoMenuType.menuTableOpeningRef ? currentRestoMenu.restoMenuType.menuTableOpeningRef.title : 'Elija un menú..'">
+              [(ngModel)]="this.currentRestoMenu.restoMenuType.menuTableOpeningRef"
+              [placeholder]="currentRestoMenu.restoMenuType.menuTableOpeningRef ? currentRestoMenu.restoMenuType.menuTableOpeningRef.title : 'Elija un menú..'">
               <ion-option *ngFor="let menu of menuArray" [value]="{id:menu.id, title:menu.title}">
                 {{menu.title}}
               </ion-option>
@@ -125,8 +130,8 @@
             <ion-col>
               <ion-label>Elegir menu para Take Away </ion-label>
             </ion-col>
-            <ion-select okText="Ok" cancelText="Salir"
-              [(ngModel)]="this.currentRestoMenu.restoMenuType.menuTakeAwayRef" [placeholder]="currentRestoMenu.restoMenuType.menuTakeAwayRef ? currentRestoMenu.restoMenuType.menuTakeAwayRef.title : 'Elija un menú..'">
+            <ion-select okText="Ok" cancelText="Salir" [(ngModel)]="this.currentRestoMenu.restoMenuType.menuTakeAwayRef"
+              [placeholder]="currentRestoMenu.restoMenuType.menuTakeAwayRef ? currentRestoMenu.restoMenuType.menuTakeAwayRef.title : 'Elija un menú..'">
               <ion-option *ngFor="let menu of menuArray" [value]="{id:menu.id, title:menu.title}">
                 {{menu.title}}
               </ion-option>
@@ -138,7 +143,9 @@
           <ion-col>
             <ion-label>Elegir menú</ion-label>
           </ion-col>
-          <ion-select okText="Ok" cancelText="Salir"[placeholder]="currentRestoMenu.restoMenuType.menuGlobalRef ? currentRestoMenu.restoMenuType.menuGlobalRef.title : 'Elija un menú..'" [(ngModel)]="this.currentRestoMenu.restoMenuType.menuGlobalRef">
+          <ion-select okText="Ok" cancelText="Salir"
+            [placeholder]="currentRestoMenu.restoMenuType.menuGlobalRef ? currentRestoMenu.restoMenuType.menuGlobalRef.title : 'Elija un menú..'"
+            [(ngModel)]="this.currentRestoMenu.restoMenuType.menuGlobalRef">
             <ion-option *ngFor="let menu of menuArray" [value]="{id:menu.id, title:menu.title}">
               {{menu.title}}
             </ion-option>
