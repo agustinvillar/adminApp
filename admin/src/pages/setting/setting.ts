@@ -979,7 +979,6 @@ export class SettingPage {
         idApp: idApp,
         claveApp: claveApp,
       };
-      console.log(credentials);
       store.credentials = credentials;
     }
   }
