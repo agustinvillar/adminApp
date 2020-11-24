@@ -28,6 +28,7 @@ export class Item {
   isActive: boolean;
   options?:Array<ItemVariable>;
   pendingAproval?:boolean;
+  sectors?: Array<string>;
   constructor() {
   }
 }

@@ -70,6 +70,24 @@
               <ion-input type="text" formControlName="softId" [(ngModel)]="item.softId"
                 placeholder="Identificador externo"></ion-input>
             </ion-item>
+
+            <ion-item *ngIf="store.sectors">
+              <ion-label>Sectores de Impresión</ion-label>
+              <ionic-selectable  
+                item-content 
+                formControlName="sectors"
+                [(ngModel)]="item.sectors" 
+                [items]="store.sectors" 
+                [isMultiple]="true"
+                [hasConfirmButton]="true" 
+                confirmButtonText="OK" 
+                modalCssClass="searchRestoModal" 
+                headerColor="primary" 
+                itemTextField="name"
+                itemValueField="id"
+              >
+              </ionic-selectable>
+            </ion-item>
           </ion-list>
         </form>
       </ion-col>
