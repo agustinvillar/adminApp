@@ -17,6 +17,14 @@
         (press)="showOptions(sector)"
       >
         <div class="bg">
+          <div class="align-top">
+            <ion-badge color="cancelado" *ngIf="!sector.allowPrinting">
+              deshabilitado
+            </ion-badge>
+            <ion-badge color="pronto" *ngIf="sector.allowPrinting">
+              habilitado
+            </ion-badge>
+          </div>
           <div class="align-bottom">
             <h6 ion-text color="white">{{ sector.name }}</h6>
           </div>

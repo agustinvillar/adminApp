@@ -608,16 +608,20 @@ export class StoreProvider {
     })
   }
 
-  async updateStoreSectors(store: Store, sector: Sector) {
-    if (!store.sectors) store.sectors = [];
-
-    sector.id ?
-      store.sectors = store.sectors.filter(storeSector => { return storeSector.id !== sector.id }) :
-      sector.id = uuid.v4();
-    
-    const time = await this.generalProvider.getServerTime();
-    sector.updatedAt = moment(time, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
-    store.sectors.push(sector);
+  async updateStoreSectors(store: Store, sector: Sector, action: Enums.Actions.UPDATE | Enums.Actions.DELETE) {
+    if (action === Enums.Actions.DELETE) {
+      store.sectors = store.sectors.filter(storeSector => { return storeSector.id !== sector.id });
+    } else if (action === Enums.Actions.UPDATE) {
+      if (!store.sectors) store.sectors = [];
+  
+      sector.id ?
+        store.sectors = store.sectors.filter(storeSector => { return storeSector.id !== sector.id }) :
+        sector.id = uuid.v4();
+      
+      const time = await this.generalProvider.getServerTime();
+      sector.updatedAt = moment(time, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
+      store.sectors.push(sector);
+    }     
 
     await this.afs.doc('stores/' + store.id).update({ sectors: store.sectors });
     this.setCurrent(store);

@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { FormGroup, FormBuilder, FormControl, Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { NavController, NavParams } from 'ionic-angular';
 
+import * as Enums from '../../app/enums';
 import { PrintEvent } from '../../models/printEvent';
 import { Sector } from '../../models/sector';
 import { Store } from '../../models/store';
@@ -58,7 +59,7 @@ export class SectorsDetailPage {
   async save() {
     try {
       this.validateForm();
-      await this.storeProvider.updateStoreSectors(this.store, this.sector);
+      await this.storeProvider.updateStoreSectors(this.store, this.sector, Enums.Actions.UPDATE);
       await Swal({
         title: '¡Cambios Guardados!',
         type: 'success',
@@ -67,7 +68,7 @@ export class SectorsDetailPage {
       });
       this.nav.pop();
     } catch (error) {
-      return Swal({ type: 'error', text: error });
+      Swal({ type: 'error', text: error });
     }
   }
 
@@ -108,7 +109,10 @@ export class SectorsDetailPage {
       const sectors = this.store.sectors;
       if (sectors) {
         for (let i = 0; i < sectors.length; i++) {
-          if (sectors[i].name === control.value && sectors[i].id !== this.sector.id) {
+          if (
+            sectors[i].name.toUpperCase() === control.value.toUpperCase() 
+            && sectors[i].id !== this.sector.id
+          ) {
             return { 'nameExists': true };      
           }
         }

@@ -1,11 +1,13 @@
 import { Component } from '@angular/core';
 import { NavController, ActionSheetController } from 'ionic-angular';
 
+import * as Enums from '../../app/enums';
 import { Store } from "../../models/store";
 import { Sector } from '../../models/sector';
 import { SectorsDetailPage } from '../sectorsDetail/sectorsDetail';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { StoreProvider } from "../../providers/store/store";
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'page-sectors',
@@ -20,7 +22,11 @@ export class SectorsPage {
     public storeProvider: StoreProvider, public loadingProvider: LoadingProvider
   ) { }
   
-  ionViewWillEnter() {
+  ionViewWillEnter(): void {
+    this.getSectors();
+  }
+
+  getSectors(): void {
     this.store = this.storeProvider.getCurrent();
     if (!this.store.sectors) return;
 
@@ -31,28 +37,40 @@ export class SectorsPage {
     });
   }
 
-  view(sector: Sector) {
+  view(sector: Sector): void {
     this.nav.push(SectorsDetailPage, { sector: sector });
   }
 
-  add() {
+  add(): void {
     this.nav.push(SectorsDetailPage);
   }
 
-  showOptions(sector: Sector) {
-    // this.table = Object.assign({}, table);
+  showOptions(sector: Sector): void {
     let actionSheet = this.actionSheetCtrl.create({
       title: 'Acción',
       buttons: [
         {
           text: 'Eliminar',
           role: 'destructive',
-          handler: () => {
-            this.loadingProvider.present('Eliminando sector ...');
-            // this.storeProvider.removeTable(table).then(res => {
-            //   this.loading.dismiss();
-            // })
-            // this.tables = this.storeProvider.getTables();
+          handler: async () => {
+            try {
+              const confirm = await Swal({ 
+                text: '¿Seguro que desea eliminar el sector?', 
+                type: 'question',
+                showCancelButton: true,
+                cancelButtonText: 'Cancelar',
+                confirmButtonText: 'Eliminar'
+              });
+              if (!confirm.value) return
+              
+              this.loadingProvider.present('Eliminando sector ...');
+              await this.storeProvider.updateStoreSectors(this.store, sector, Enums.Actions.DELETE);
+              this.getSectors();
+              Swal({ title: '¡Sector eliminado!', type: 'success' });
+            } catch (e) {
+              Swal({ title: '¡Error! Vuelva a intentarlo', type: 'error' });
+            }
+            this.loadingProvider.dismiss();
           }
         }, {
           text: 'Cancelar',
