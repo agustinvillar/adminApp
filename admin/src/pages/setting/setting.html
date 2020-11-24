@@ -451,25 +451,50 @@
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Software de gestión</ion-label>
               <ion-select formControlName="softwareIntegration" multiple="false" okText="Ok" cancelText="Cancelar">
-                <ion-option>Ninguno</ion-option>
-                <ion-option>Soft Restaurant</ion-option>
-                <ion-option>Delisoft</ion-option>
-                <ion-option>ICG</ion-option>
-                <ion-option>Otro</ion-option>
+                <ion-option *ngFor="let integration of storeIntegrationIterable()">{{integration}}</ion-option>
               </ion-select>
             </ion-item>
-            <ion-item>
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Id externo de restaurante</ion-label>
-              <ion-input type="text" formControlName="softId"></ion-input>
-            </ion-item>
-            <ion-item *ngIf="settingsForm.controls.softwareIntegration.value === 'Soft Restaurant'">
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Id externo de cubiertos</ion-label>
-              <ion-input type="text" formControlName="softCutleryId"></ion-input>
-            </ion-item>
-            <ion-item *ngIf="settingsForm.controls.softwareIntegration.value === 'Soft Restaurant'">
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Id externo de fee</ion-label>
-              <ion-input type="text" formControlName="softFeeId"></ion-input>
-            </ion-item>
+
+            <!-- SOFTRESTORAN -->
+            <div *ngIf="this.settingsForm.controls.softwareIntegration 
+                     && this.settingsForm.controls.softwareIntegration.value == storeIntegration.SOFTRESTORAN">
+              <ion-item>
+                <ion-label style="color:rgb(0, 0, 0);" stacked>Id externo de restaurante</ion-label>
+                <ion-input type="text" formControlName="softId"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label style="color:rgb(0, 0, 0);" stacked>Id externo de cubiertos</ion-label>
+                <ion-input type="text" formControlName="softCutleryId"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label style="color:rgb(0, 0, 0);" stacked>Id externo de fee</ion-label>
+                <ion-input type="text" formControlName="softFeeId"></ion-input>
+              </ion-item>
+            </div>
+            <!-- END SOFTRESTORAN -->
+
+            <!-- DELISOFT 1 -->
+            <div *ngIf="this.settingsForm.controls.softwareIntegration 
+                     && this.settingsForm.controls.softwareIntegration.value == storeIntegration.DELISOFT_1">
+              <ion-item>
+                <ion-label style="color:rgb(0, 0, 0);" stacked>Id Comercio:</ion-label>
+                <ion-input type="text" formControlName="ds1_idComercio"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label style="color:rgb(0, 0, 0);" stacked>Clave Comercio:</ion-label>
+                <ion-input type="text" formControlName="ds1_claveComercio"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label style="color:rgb(0, 0, 0);" stacked>Id App:</ion-label>
+                <ion-input type="text" formControlName="ds1_idApp"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label style="color:rgb(0, 0, 0);" stacked>Clave App:</ion-label>
+                <ion-input type="text" formControlName="ds1_claveApp"></ion-input>
+              </ion-item>
+            </div>
+            <!-- END DELISOFT 1 -->
+
           </ion-card-content>
         </ion-card>
       </ion-col>
