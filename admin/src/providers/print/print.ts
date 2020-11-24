@@ -145,9 +145,9 @@ export class PrintProvider {
     }
 
     getPrinter() {
-        return this.store.printer && this.store.printer !== 'default' ? 
-            new JSPM.InstalledPrinter(this.store.printer) :
-            new JSPM.DefaultPrinter();
+        // return this.store.printer && this.store.printer !== 'default' ? 
+        //     new JSPM.InstalledPrinter(this.store.printer) :
+        //     new JSPM.DefaultPrinter();
     }
 
     retryWithDelay() {

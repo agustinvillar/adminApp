@@ -229,35 +229,6 @@
             </ion-item>
 
             <hr>
-            <ion-item>
-              <ion-label stacked>Imprimir ordenes y reservas</ion-label>
-              <ion-toggle formControlName="allowPrinting" (click)="getPrinters()"></ion-toggle>
-            </ion-item>
-            <ion-item *ngIf="settingsForm.controls.allowPrinting.value">
-              <ion-label stacked>Impresora</ion-label>
-              <ion-select formControlName="printer" multiple="false" okText="Ok" cancelText="Cancelar">
-                <ion-option value="default">Predeterminada</ion-option>
-                <ion-option *ngFor="let printer of printers">{{ printer }}</ion-option>
-              </ion-select>
-            </ion-item>
-            <ion-item *ngIf="settingsForm.controls.allowPrinting.value" maring-bottom>
-              <ion-label floating>Tickets a imprimir</ion-label>
-              <ion-select 
-                selectedText="{{ restaurant.printEvents ? restaurant.printEvents.length+' seleccionado/s' : '' }}"
-                formControlName="printEvents" 
-                [(ngModel)]="restaurant.printEvents" 
-                class="ionSelectMultiple"
-                multiple="true" 
-                okText="Ok" 
-                cancelText="Cancelar"
-              >
-                <ion-option *ngFor="let printEvent of printEvents" value="{{ printEvent.label }}">
-                  {{ printEvent.label }}
-                </ion-option>
-              </ion-select>
-            </ion-item>
-
-            <hr>
             <ion-item *ngIf="isSuper">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Es restaurante
                 <ion-icon

@@ -34,10 +34,7 @@ import { IonicSelectableComponent } from 'ionic-selectable';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { OrderProvider } from '../../providers/order/order';
-import { PrintEvent } from '../../models/printEvent';
 declare var google: any;
-declare var JSPM: any;
-
 
 @Component({
   selector: 'page-setting',
@@ -74,8 +71,6 @@ export class SettingPage {
   sundayArrayPosition: number = 6;
   markets: Array<Market>;
   customYearValues: Array<number>;
-  printers: Array<string>;
-  printEvents: Array<{id: string, label: string}>;
 
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public userProvider: UserProvider,     
@@ -85,7 +80,6 @@ export class SettingPage {
     public logProvider: LogProvider, public events: Events, public modalCtrl: ModalController,
     public generalProvider:GeneralProvider, public orderProvider:OrderProvider
   ) {
-
     this.settingProvider.getServicesProvided().subscribe(ser => {
       this.servicesProvided = ser.Options;
     });
@@ -94,9 +88,6 @@ export class SettingPage {
     });
     this.settingProvider.getPublicInPlace().subscribe(publ => {
       this.publicInPlace = publ.Options;
-    });
-    this.settingProvider.getPrintEvents().subscribe((printEvents: PrintEvent) => {
-      this.printEvents = printEvents.events;
     });
 
 
@@ -202,8 +193,6 @@ export class SettingPage {
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       allowBookings: new FormControl(this.restaurant.disableBookings == false ? true : false),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
-      printer: new FormControl(this.restaurant.printer),
-      printEvents: new FormControl(this.restaurant.printEvents),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
@@ -213,7 +202,6 @@ export class SettingPage {
     this.toggleCutlery();
     this.toggleArtisticCutlery();
     this.initializeYears();
-    this.getPrinters();
   }
   ionViewWillEnter() {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
@@ -401,8 +389,6 @@ export class SettingPage {
         this.restaurant.publicInPlace = controls.publicInPlace.value;
         this.restaurant.allowNotifications = controls.allowNotifications.value;
         this.restaurant.allowPrinting = controls.allowPrinting.value;
-        this.restaurant.printer = controls.printer.value;
-        this.restaurant.printEvents = controls.printEvents.value;
         this.restaurant.services = controls.services.value;
         this.restaurant.printHostNumber = controls.printHostNumber.value;
         this.restaurant.softId = controls.softId.value;  
@@ -890,7 +876,7 @@ export class SettingPage {
            this.restaurant.disableBookings != controls.allowBookings.value && this.restaurant.printHostNumber == controls.printHostNumber.value &&
            this.restaurant.maxUsQty == controls.maxUsQty.value && this.restaurant.name == controls.name.value &&
            this.restaurant.cutlery == controls.cutlery.value && this.restaurant.culteryPrice == controls.cutleryPrice.value &&
-           this.restaurant.printer == controls.printer.value && this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
+           this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
            (controls.artisticCutlery && this.restaurant.artisticCutlery == controls.artisticCutlery.value);
   }
 
@@ -926,23 +912,6 @@ export class SettingPage {
         resolve(false);
       });
     });
-  }
-
-  async getPrinters() {
-    try {
-      if (!this.settingsForm.controls.allowPrinting.value) return;
-  
-      this.loadingProvider.present('Cargando impresoras...');
-      await JSPM.JSPrintManager.start();
-      this.printers = await JSPM.JSPrintManager.getPrinters();
-    } catch (e) {
-      this.settingsForm.controls.allowPrinting.setValue(false);
-      Swal({
-        type: 'error',
-        text: 'Error: Consulte al soporte técnico de Menoo para configurar su impresora.'
-      });
-    }
-    this.loadingProvider.dismiss();
   }
 
   openCalendar() {

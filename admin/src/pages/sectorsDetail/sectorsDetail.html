@@ -1,6 +1,7 @@
 <ion-header>
   <ion-navbar color="primary">
-    <header [pageTitle]="isEditing ? 'Edición de sectores' : 'Crear sector'" [submitAction]="'submitTables'"
+    <header 
+      [pageTitle]="isEditing ? 'Editar sector' : 'Crear sector'" 
       [showMenuButton]="false">
     </header>
   </ion-navbar>
@@ -8,64 +9,65 @@
 
 <ion-content padding>
   <ion-grid>
-    <ion-row>
-      <ion-col col-12 col-lg-6>
-        <ion-list class="list-no-border list-form">
-          <ion-item *ngIf="!addMultiple" [formGroup]="tablesDetailForm">
-            <ion-label stacked>Número de mesa</ion-label>
-            <ion-input type="number" formControlName="tableNumber" placeholder="Número"></ion-input>
+    <ion-list class="list-no-border list-form" [formGroup]="formGroup">
+      <ion-row margin-top>
+        <ion-col col-12 col-lg-4>
+          <ion-item>
+            <ion-label stacked>Nombre sector</ion-label>
+            <ion-input type="text" formControlName="name"></ion-input>
           </ion-item>
-          <div *ngIf="addMultiple">
-            <ion-item>
-              <ion-label stacked>De un número a otro número </ion-label>
-              <ion-toggle [(ngModel)]="addConsecutive" (ionChange)="addConsecutiveToggle(addConsecutive)"></ion-toggle>
-            </ion-item>
-            <ion-item>
-              <ion-label stacked> Números no consecutivos </ion-label>
-              <ion-toggle [(ngModel)]="addNonConsecutive" (ionChange)="addNonConsecutiveToggle(addNonConsecutive)">
-              </ion-toggle>
-            </ion-item>
-            <div *ngIf="addConsecutive" [formGroup]="tableConsecutiveForm">
-              <ion-item>
-                <ion-label stacked>Desde: </ion-label>
-                <ion-input type="number" formControlName="tableNumberFrom" placeholder="Número"></ion-input>
-              </ion-item>
-              <ion-item>
-                <ion-label stacked>Hasta: </ion-label>
-                <ion-input type="number" formControlName="tableNumberTo" placeholder="Número"></ion-input>
-              </ion-item>
-            </div>
-            <div *ngIf="addNonConsecutive">
-              <div *ngFor="let numToAdd of numbersToAdd; let i = index">
-                <ion-grid no-padding>
-                  <ion-row>
-                    <ion-label stacked>Número:</ion-label>
-                  </ion-row>
-                  <ion-row>
-                    <ion-col col-5>
-                      <ion-item>
-                        <ion-input type="number" [(ngModel)]="numToAdd.num" placeholder="Número"></ion-input>
-                      </ion-item>
-                    </ion-col>
-                    <ion-col col-2>
-                      <button ion-button no-margin color="danger" (click)="removeNum(i)">
-                        <ion-icon name="close" color="white"></ion-icon>
-                      </button>
-                    </ion-col>
-                  </ion-row>
-                </ion-grid>
-              </div>
-              <button ion-button no-margin color="primary" (click)="addNumber()">
-                Agregar número
-              </button>
-            </div>
-          </div>
-        </ion-list>
-        <br>
-        <ion-card *ngIf="table.qrCode && !addMultiple">
-          <img src="{{table.qrCode}}" alt="">
-        </ion-card>
-      </ion-col>
-    </ion-row>
+        </ion-col>
+        <ion-col col-lg-4></ion-col>
+        <ion-col col-12 col-lg-4>
+          <ion-item>
+            <ion-label *ngIf="formGroup.controls.allowPrinting.value">Impresión habilitada</ion-label>
+            <ion-label *ngIf="!formGroup.controls.allowPrinting.value">Impresión deshabilitada</ion-label>
+            <ion-toggle formControlName="allowPrinting" (click)="getPrinters()"></ion-toggle>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+
+      <ion-row margin-top>
+        <ion-col col-12 col-lg-4>
+          <ion-item>
+            <ion-label stacked>Impresora</ion-label>
+            <ion-select formControlName="printer" multiple="false" okText="Ok" cancelText="Cancelar">
+              <ion-option value="default">Predeterminada</ion-option>
+              <ion-option *ngFor="let printer of printers">{{ printer }}</ion-option>
+            </ion-select>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+
+      <ion-row margin-top>
+        <ion-col col-12>
+          <ion-item maring-bottom>
+            <ion-label stacked>Tickets a imprimir</ion-label>
+            <ion-select 
+              placeholder="{{ sector.printEvents || 'No hay eventos seleccionados' }}"
+              formControlName="printEvents" 
+              [(ngModel)]="sector.printEvents" 
+              class="ionSelectMultiple"
+              multiple="true" 
+              okText="Ok" 
+              cancelText="Cancelar"
+            >
+              <ion-option *ngFor="let printEvent of printEvents" value="{{ printEvent.label }}">
+                {{ printEvent.label }}
+              </ion-option>
+            </ion-select>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+
+      <hr>
+      <ion-row margin-top>
+        <ion-col col-12>
+          <button ion-button color="primary" (click)="save()">
+            GUARDAR
+          </button>
+        </ion-col>
+      </ion-row>
+    </ion-list>
   </ion-grid>
 </ion-content>
