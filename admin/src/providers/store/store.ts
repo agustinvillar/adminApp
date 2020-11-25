@@ -1028,4 +1028,10 @@ export class StoreProvider {
         });
     })
   }
+
+  getActiveSectors(store: Store): Sector[] {
+    return store.sectors ?
+      store.sectors.filter(sector => { return sector.allowPrinting }) :
+      [];
+  }
 }

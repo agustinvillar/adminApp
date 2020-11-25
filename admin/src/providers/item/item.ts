@@ -279,4 +279,17 @@ export class ItemProvider {
     }
     return batch;
   }
+
+  get(id: string) {
+    let item;
+    const collection = firebase.firestore().doc('items/' + id);
+
+    return new Promise((resolve, reject) => {
+      collection.get().then(doc => {
+        item = doc.data();
+        item.id = doc.id;
+        resolve(item);
+      });
+    });
+  }
 }

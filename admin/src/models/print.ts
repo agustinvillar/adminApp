@@ -7,4 +7,5 @@ export class Print{
   printBefore: string;
   expired: boolean;
   ticketType?: string;
+  itemId?: string;
 }

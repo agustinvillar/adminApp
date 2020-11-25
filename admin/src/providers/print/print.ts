@@ -1,21 +1,26 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from 'angularfire2/firestore';
-import { Print } from '../../models/print';
-import { Store } from '../../models/store';
-import { StoreProvider } from '../store/store';
-import { Subscription } from 'rxjs';
-import { GeneralProvider } from '../API/general/general';
 import { Events, ModalController } from 'ionic-angular';
-import { ToastProvider } from '../../providers/toast/toast';
-import { PRINT_ERROR } from '../../providers/errors';
+import { Subscription } from 'rxjs';
+
+import { Print } from '../../models/print';
+import { Sector } from '../../models/sector';
+import { Store } from '../../models/store';
+import { PRINT_ERROR } from '../errors';
+
+import { GeneralProvider } from '../API/general/general';
+import { ItemProvider } from '../item/item';
+import { StoreProvider } from '../store/store';
+import { ToastProvider } from '../toast/toast';
 import { UserProvider } from '../user/user';
-import { userType } from '../../app/enums';
+
 declare var JSPM: any;
 
 @Injectable()
 export class PrintProvider {        
     readonly LICENSE_URL = 'https://neodynamic.com/licenses/jspm/v3/menoo';
     readonly RETRY_DELAY = 30000; //30 seconds
+    readonly DEFAULT_PRINTER = 'default';
 
     printCollection: AngularFirestoreCollection<Print>;
     printItems: Array<Print> = [];
@@ -25,15 +30,17 @@ export class PrintProvider {
     isPrinting: boolean = false;
     errorMsgDisplayed: boolean = false;
     errorToast;
+    activeSectors: Sector[];
 
     constructor(
         public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events,
         public generalProvider: GeneralProvider, public modalCtrl: ModalController, 
-        public toastProvider: ToastProvider, public userProvider: UserProvider        
+        public toastProvider: ToastProvider, public userProvider: UserProvider,
+        public itemProvider: ItemProvider        
     ) { }
 
     init() {  
-        let user = this.userProvider.getCurrentUser();
+        const user = this.userProvider.getCurrentUser();
         if (user.isSuperUser || user.userType === userType.backoffice) return;
 
         this.store = this.storeProvider.getCurrent();
@@ -50,7 +57,8 @@ export class PrintProvider {
     }
 
     checkPrinting() {
-        if (this.store.allowPrinting) {   
+        this.activeSectors = this.storeProvider.getActiveSectors(this.store);
+        if (this.activeSectors) {   
             if (!this.isPrinting && (!this.printSubscription || this.printSubscription.closed)) { 
                 this.subscribeToPrint(); 
             }            
@@ -113,9 +121,9 @@ export class PrintProvider {
             //convert html to images
             this.events.publish('imageToPrint', ticketsToPrint);  
 
-            this.events.subscribe("printTicket", tickets => {
+            this.events.subscribe("printTicket", async tickets => {
                 this.events.unsubscribe("printTicket");
-                this.printImages(tickets);                
+                await this.printImages(tickets);                
                 this.isPrinting = false;
                 this.checkPrinting();
             });
@@ -126,28 +134,55 @@ export class PrintProvider {
         }               
     }
 
-    async printImages(tickets) {
-        var cpj = new JSPM.ClientPrintJob();        
-        cpj.clientPrinter = this.getPrinter();
+    async printImages(tickets) {                        
+        for (let index = 0; index < tickets.length; index++) {
+            const data = tickets[index];
+            const myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.URL, 'ticket.png', 1);
+            const printers = await this.getPrinters(data.ticket);
 
-        tickets.forEach(data => {                    
-            var myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.URL, 'ticket.png', 1);            
-            cpj.files.push(myImageFile);        
-        });
-        //Send print job to printer!
-        cpj.sendToClient();   
+            for (let i = 0; i < printers.length; i++) {                
+                const cpj = new JSPM.ClientPrintJob();     
+                cpj.clientPrinter = printers[i];
+                cpj.files.push(myImageFile);
+                await cpj.sendToClient();  //print ticket
+            }
+        }
         
         //update tickets
         for (let index = 0; index < tickets.length; index++) {
-            const data = tickets[index];            
-            await this.markAsPrinted(data.ticket);
+            await this.markAsPrinted(tickets[index].ticket);
         }
     }
 
-    getPrinter() {
-        // return this.store.printer && this.store.printer !== 'default' ? 
-        //     new JSPM.InstalledPrinter(this.store.printer) :
-        //     new JSPM.DefaultPrinter();
+    async getPrinters(ticket: Print) {
+        let printers = [];
+        let printedByItem = false;        
+
+        if (ticket.itemId) {
+            const item: any = await this.itemProvider.get(ticket.itemId);
+            if (item.sectors) {
+                printedByItem = true;
+                item.sectors.forEach(sector => {
+                    printers.push(this.getPrinter(sector.printer));
+                });
+            }
+        } 
+        
+        if (!printedByItem) {
+            this.activeSectors.forEach(sector => {
+                if (sector.printEvents.indexOf(ticket.ticketType) !== -1) { 
+                    printers.push(this.getPrinter(sector.printer));
+                }
+            });
+        }
+
+        return printers;
+    }
+
+    getPrinter(printer: string) {
+        return printer !== this.DEFAULT_PRINTER ? 
+            new JSPM.InstalledPrinter(printer) :
+            new JSPM.DefaultPrinter();
     }
 
     retryWithDelay() {
@@ -184,11 +219,6 @@ export class PrintProvider {
 
     updateTicket(ticket) {
         return this.afs.doc('print/' + ticket.id).update(ticket);
-    }
-
-    ionViewDidLeave() {
-        this.unsubscribeToPrint();
-        if (this.storeSubscription) { this.storeSubscription.unsubscribe() };
     }
 }
 
