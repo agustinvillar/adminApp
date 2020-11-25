@@ -45,7 +45,7 @@
               </div>
               <ion-card-header>
                 <h1>
-                  {{sect.customCatName}}
+                  {{sect.catName}}
                 </h1>
                 <div (click)="showContent(j)">
                   <h6 *ngIf="!hidden[j]"> ocultar</h6>
@@ -79,7 +79,7 @@
               <ion-item>
                 <ion-label>Categoría de Plato</ion-label>
                 <ionic-selectable item-content [(ngModel)]="selectedCustomCat" modalCssClass="searchRestoModal"
-                  headerColor="primary" [hasConfirmButton]="true" confirmButtonText="OK" [items]="customCategories"
+                  headerColor="primary" [hasConfirmButton]="true" confirmButtonText="OK" [items]="totalCategories"
                   [canSearch]="true" itemTextField="name" itemValueField="id" groupValueField="group"
                   groupTextField="group">
                 </ionic-selectable>

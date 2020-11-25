@@ -46,7 +46,7 @@ export class ModalMenuMappingPage {
     private viewCtrl: ViewController, private itemProvider: ItemProvider,
     public storeProvider: StoreProvider, private dragulaService: DragulaService,
     private commonProvider: CommonCodeProvider, private loadingProvider: LoadingProvider,
-    private generalProvider:GeneralProvider ) {
+    private generalProvider: GeneralProvider) {
     this.store = this.storeProvider.getCurrent();
     this.menu = this.navParams.get('menu');
     this.menuArray = this.navParams.get('menuArray');
@@ -119,7 +119,7 @@ export class ModalMenuMappingPage {
   deleteSection(sect) {
     this.commonProvider.showConfirmationSwal('¿Seguro que desea eliminar la sección?', () => {
       this.menu.categories = this.menu.categories.filter(cat => {
-        return cat.customCat != sect.customCat;
+        return cat.catId != sect.customCat;
       });
     });
   }
@@ -233,16 +233,15 @@ export class ModalMenuMappingPage {
   addSection() {
     if (!this.selectedCustomCat) {
       this.commonProvider.showErrorMsg('Seleccione una categoría')
-
     } else {
       let existsAlready = this.menu.categories.find(cat => {
-        return cat.customCat == this.selectedCustomCat.id;
+        return cat.catId == this.selectedCustomCat.id;
       })
       if (existsAlready) {
         this.commonProvider.showErrorMsg('La categoría ya existe')
       } else {
         this.menu.categories.push({
-          customCat: this.selectedCustomCat.id,
+          catId: this.selectedCustomCat.id,
           items: []
         });
         this.loadCustomCategoriesNames();
@@ -251,11 +250,11 @@ export class ModalMenuMappingPage {
   }
 
   loadCustomCategoriesNames() {
-    if (this.menu.categories && this.customCategories) {
+    if (this.menu.categories && this.totalCategories) {
       for (let cat of this.menu.categories) {
-        this.customCategories.forEach(cus => {
-          if (cus.id == cat.customCat) {
-            cat.customCatName = cus.name;
+        this.totalCategories.forEach(cus => {
+          if (cus.id == cat.catId) {
+            cat.catName = cus.name;
           }
         })
       }
