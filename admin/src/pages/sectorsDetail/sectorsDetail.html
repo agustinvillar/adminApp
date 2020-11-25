@@ -11,13 +11,13 @@
   <ion-grid>
     <ion-list class="list-no-border list-form" [formGroup]="formGroup">
       <ion-row margin-top>
-        <ion-col col-12 col-lg-4>
+        <ion-col col-12 col-lg-5>
           <ion-item>
             <ion-label stacked>Nombre sector</ion-label>
             <ion-input type="text" formControlName="name"></ion-input>
           </ion-item>
         </ion-col>
-        <ion-col col-lg-4></ion-col>
+        <ion-col col-lg-3></ion-col>
         <ion-col col-12 col-lg-4>
           <ion-item>
             <ion-label *ngIf="formGroup.controls.allowPrinting.value">Impresión habilitada</ion-label>
@@ -27,45 +27,57 @@
         </ion-col>
       </ion-row>
 
-      <ion-row margin-top *ngIf="formGroup.controls.allowPrinting.value">
-        <ion-col col-12 col-lg-4>
-          <ion-item>
-            <ion-label stacked>Impresora</ion-label>
-            <ion-select formControlName="printer" multiple="false" okText="Ok" cancelText="Cancelar">
-              <ion-option value="default">Predeterminada</ion-option>
-              <ion-option *ngFor="let printer of printers">{{ printer }}</ion-option>
-            </ion-select>
-          </ion-item>
-        </ion-col>
-        <ion-col col-1></ion-col>
-        <ion-col col-3 col-lg-1>
-          <ion-item>
-            <ion-label stacked>Copias</ion-label>
-            <ion-input type="number" formControlName="copies"></ion-input>
-          </ion-item>
-        </ion-col>
-      </ion-row>
-
-      <ion-row margin-top>
-        <ion-col col-12>
-          <ion-item maring-bottom>
-            <ion-label stacked>Tickets a imprimir</ion-label>
-            <ion-select 
-              placeholder="{{ sector.printEvents || 'No hay eventos seleccionados' }}"
-              formControlName="printEvents" 
-              [(ngModel)]="sector.printEvents" 
-              class="ionSelectMultiple"
-              multiple="true" 
-              okText="Ok" 
-              cancelText="Cancelar"
-            >
-              <ion-option *ngFor="let printEvent of printEvents" value="{{ printEvent.id }}">
-                {{ printEvent.label }}
-              </ion-option>
-            </ion-select>
-          </ion-item>
-        </ion-col>
-      </ion-row>
+      <div *ngIf="formGroup.controls.allowPrinting.value">
+        <ion-row margin-top>
+          <ion-col col-12 col-lg-5>
+            <ion-item>
+              <ion-label stacked>Impresora</ion-label>
+              <ion-select formControlName="printer" multiple="false" okText="Ok" cancelText="Cancelar">
+                <ion-option value="default">Predeterminada</ion-option>
+                <ion-option *ngFor="let printer of printers">{{ printer }}</ion-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+        
+        <ion-row margin-top>          
+          <ion-col col-3 col-lg-1>
+            <ion-item>
+              <ion-label stacked>Copias</ion-label>
+              <ion-input type="number" formControlName="copies"></ion-input>
+            </ion-item>
+          </ion-col>
+          <ion-col col-1></ion-col>
+          <ion-col col-8 col-lg-3>
+            <ion-item>
+              <ion-label *ngIf="formGroup.controls.printQR.value">Imprimir QR</ion-label>
+              <ion-label *ngIf="!formGroup.controls.printQR.value">No imprimir QR</ion-label>
+              <ion-toggle formControlName="printQR"></ion-toggle>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+  
+        <ion-row margin-top>
+          <ion-col col-12>
+            <ion-item maring-bottom>
+              <ion-label stacked>Tickets a imprimir</ion-label>
+              <ion-select
+                placeholder="{{ sector.printEvents || 'No hay eventos seleccionados' }}"
+                formControlName="printEvents"
+                [(ngModel)]="sector.printEvents"
+                class="ionSelectMultiple"
+                multiple="true"
+                okText="Ok"
+                cancelText="Cancelar"
+              >
+                <ion-option *ngFor="let printEvent of printEvents" value="{{ printEvent.id }}">
+                  {{ printEvent.label }}
+                </ion-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+      </div>
 
       <hr>
       <ion-row margin-top>

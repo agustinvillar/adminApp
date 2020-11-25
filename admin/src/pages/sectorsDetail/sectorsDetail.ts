@@ -24,7 +24,8 @@ export class SectorsDetailPage {
     name: '',
     allowPrinting: true,
     printer: 'default',
-    printEvents: null,
+    printEvents: [],
+    printQR: true,
     copies: 1
   };
   store: Store;
@@ -51,6 +52,7 @@ export class SectorsDetailPage {
       name: new FormControl(this.sector.name, Validators.compose([ Validators.required, this.checkNameExists() ])),
       copies: new FormControl(this.sector.copies, Validators.compose([ Validators.required, Validators.min(1), Validators.max(5) ])),
       allowPrinting: new FormControl(this.sector.allowPrinting),
+      printQR: new FormControl(this.sector.printQR),
       printer: new FormControl(this.sector.printer),
       printEvents: new FormControl(this.sector.printEvents)
     });    
@@ -89,6 +91,7 @@ export class SectorsDetailPage {
       this.sector.name = controls.name.value;
       this.sector.copies = controls.copies.value;
       this.sector.allowPrinting = controls.allowPrinting.value;
+      this.sector.printQR = controls.printQR.value;
       this.sector.printer = controls.printer.value;
       this.sector.printEvents = controls.printEvents.value;
     }

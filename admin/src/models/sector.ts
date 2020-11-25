@@ -5,6 +5,7 @@ export class Sector {
   printer: string;
   printEvents: Array<string>;
   copies: number;
+  printQR: boolean;
   updatedAt?: string;
 
   constructor() {}
