@@ -92,7 +92,7 @@
       </ng-container>
 
       <ng-container matColumnDef="Refund">
-        <mat-header-cell *matHeaderCellDef mat-sort-header>Devolucion</mat-header-cell>
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Devolución</mat-header-cell>
         <mat-cell *matCellDef="let element">
           <button [disabled]="!(element.Status == paymentStatus.APPROVED)" mat-button color="primary"
             (click)="refund(element)">Devolución</button>
@@ -117,7 +117,7 @@
       </ng-container>
 
       <ng-container matColumnDef="Total">
-        <mat-header-cell *matHeaderCellDef mat-sort-header>Total Consumido</mat-header-cell>
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Pago por Cliente</mat-header-cell>
         <mat-cell *matCellDef="let element"> $ {{element.TotalPayedByClient}} </mat-cell>
       </ng-container>
 
