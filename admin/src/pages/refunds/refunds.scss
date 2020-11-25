@@ -1,7 +1,16 @@
 page-refunds {
+  .table-container {
+    overflow-x: auto;
+  }
+
+  .table-container .mat-table.mat-table {
+    min-width: 1000px;
+  }
+
   .search {
     margin: 0px 20px;
   }
+
   .status {
     color: white;
     padding: 10px;
