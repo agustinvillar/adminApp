@@ -24,7 +24,8 @@ export class SectorsDetailPage {
     name: '',
     allowPrinting: true,
     printer: 'default',
-    printEvents: null
+    printEvents: null,
+    copies: 1
   };
   store: Store;
   formGroup: FormGroup;
@@ -48,6 +49,7 @@ export class SectorsDetailPage {
     
     this.formGroup = formBuilder.group({
       name: new FormControl(this.sector.name, Validators.compose([ Validators.required, this.checkNameExists() ])),
+      copies: new FormControl(this.sector.copies, Validators.compose([ Validators.required, Validators.min(1), Validators.max(5) ])),
       allowPrinting: new FormControl(this.sector.allowPrinting),
       printer: new FormControl(this.sector.printer),
       printEvents: new FormControl(this.sector.printEvents)
@@ -78,9 +80,14 @@ export class SectorsDetailPage {
       throw 'Ya existe un sector con ese nombre.';
     else if (controls.name.hasError('required'))
       throw 'El nombre de sector es requerido.';
+    else if (controls.copies.hasError('required'))
+      throw 'La cantidad de copias es requerida.';
+    else if (controls.copies.hasError('min') || controls.copies.hasError('max'))
+      throw 'La cantidad de copias debe ser entre 1 y 5.';  
 
     if (this.formGroup.valid) {
       this.sector.name = controls.name.value;
+      this.sector.copies = controls.copies.value;
       this.sector.allowPrinting = controls.allowPrinting.value;
       this.sector.printer = controls.printer.value;
       this.sector.printEvents = controls.printEvents.value;

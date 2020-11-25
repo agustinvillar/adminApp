@@ -3,6 +3,7 @@ import { AngularFirestore, AngularFirestoreCollection } from 'angularfire2/fires
 import { Events, ModalController } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 
+import { userType } from '../../app/enums';
 import { Print } from '../../models/print';
 import { Sector } from '../../models/sector';
 import { Store } from '../../models/store';
@@ -21,6 +22,7 @@ export class PrintProvider {
     readonly LICENSE_URL = 'https://neodynamic.com/licenses/jspm/v3/menoo';
     readonly RETRY_DELAY = 30000; //30 seconds
     readonly DEFAULT_PRINTER = 'default';
+    readonly TICKET_FILENAME = 'ticket.png';
 
     printCollection: AngularFirestoreCollection<Print>;
     printItems: Array<Print> = [];
@@ -137,13 +139,15 @@ export class PrintProvider {
     async printImages(tickets) {                        
         for (let index = 0; index < tickets.length; index++) {
             const data = tickets[index];
-            const myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.URL, 'ticket.png', 1);
             const printers = await this.getPrinters(data.ticket);
+            
+            for (let i = 0; i < printers.length; i++) {  
+                const printerData = printers[i];    
+                const cpj = new JSPM.ClientPrintJob();
+                const myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.URL, this.TICKET_FILENAME);
 
-            for (let i = 0; i < printers.length; i++) {                
-                const cpj = new JSPM.ClientPrintJob();     
-                cpj.clientPrinter = printers[i];
-                cpj.files.push(myImageFile);
+                for (let j = 0; j < printerData.copies; j++) { cpj.files.push(myImageFile); }
+                cpj.clientPrinter = printerData.printer;
                 await cpj.sendToClient();  //print ticket
             }
         }
@@ -162,16 +166,22 @@ export class PrintProvider {
             const item: any = await this.itemProvider.get(ticket.itemId);
             if (item.sectors) {
                 printedByItem = true;
-                item.sectors.forEach(sector => {
-                    printers.push(this.getPrinter(sector.printer));
+                item.sectors.forEach((sector: Sector) => {
+                    printers.push({
+                        printer: this.getPrinter(sector.printer),
+                        copies: sector.copies
+                    });
                 });
             }
         } 
         
         if (!printedByItem) {
-            this.activeSectors.forEach(sector => {
+            this.activeSectors.forEach((sector: Sector) => {
                 if (sector.printEvents.indexOf(ticket.ticketType) !== -1) { 
-                    printers.push(this.getPrinter(sector.printer));
+                    printers.push({
+                        printer: this.getPrinter(sector.printer),
+                        copies: sector.copies
+                    });
                 }
             });
         }
