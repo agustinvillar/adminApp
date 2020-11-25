@@ -632,7 +632,7 @@ export class StoreProvider {
     const storeRef = this.afs.doc<Store>('stores/' + store.id);
     batch.update(storeRef.ref, { sectors: store.sectors });
     
-    batch.commit();
+    await batch.commit();
     this.setCurrent(store);
   }
 
