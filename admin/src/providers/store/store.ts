@@ -608,22 +608,31 @@ export class StoreProvider {
     })
   }
 
-  async updateStoreSectors(store: Store, sector: Sector, action: Enums.Actions.UPDATE | Enums.Actions.DELETE) {
+  async updateStoreSectors(store: Store, sector: Sector, action: Enums.Actions.UPDATE | Enums.Actions.DELETE) {    
+    const newSector: boolean = sector.id ? false : true;
+
     if (action === Enums.Actions.DELETE) {
       store.sectors = store.sectors.filter(storeSector => { return storeSector.id !== sector.id });
     } else if (action === Enums.Actions.UPDATE) {
       if (!store.sectors) store.sectors = [];
   
-      sector.id ?
-        store.sectors = store.sectors.filter(storeSector => { return storeSector.id !== sector.id }) :
-        sector.id = uuid.v4();
+      newSector ?
+        sector.id = uuid.v4() :
+        store.sectors = store.sectors.filter(storeSector => { return storeSector.id !== sector.id });
       
       const time = await this.generalProvider.getServerTime();
       sector.updatedAt = moment(time, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
       store.sectors.push(sector);
-    }     
+    }    
 
-    await this.afs.doc('stores/' + store.id).update({ sectors: store.sectors });
+    let batch = newSector ? 
+      this.afs.firestore.batch() :
+      this.itemProvider.getItemsSectorBatch(sector, action);
+
+    const storeRef = this.afs.doc<Store>('stores/' + store.id);
+    batch.update(storeRef.ref, { sectors: store.sectors });
+    
+    batch.commit();
     this.setCurrent(store);
   }
 

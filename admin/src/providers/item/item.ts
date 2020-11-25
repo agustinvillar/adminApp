@@ -8,13 +8,9 @@ import moment from 'moment';
 import { User } from '../../models/user';
 import * as Enums from "../../app/enums";
 import { PendingItem } from '../../models/pendingItem';
+import { Sector } from '../../models/sector';
+import { CommonCodeProvider } from '../common-code/common-code';
 
-/*
- Generated class for the ItemProvider provider.
-
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class ItemProvider {
   private itemCollection: AngularFirestoreCollection<Item>;
@@ -40,7 +36,7 @@ export class ItemProvider {
   public allItems: Array<Item>;
   public currentItem: Item;
 
-  constructor(public afs: AngularFirestore) {
+  constructor(public afs: AngularFirestore, private commonCodeProvider: CommonCodeProvider) {
     this.currentItem = this.defaultItem;
   }
 
@@ -258,5 +254,29 @@ export class ItemProvider {
         })
       })
     })
+  }
+
+  getItemsSectorBatch(sector: Sector, action: Enums.Actions.UPDATE | Enums.Actions.DELETE) {
+    let items: Item[] = [];
+    this.allItems.forEach((item: Item) => {
+      if (item.sectors) {
+        for (let i = 0; i < item.sectors.length; i++) {
+          if (item.sectors[i].id === sector.id) {
+            action === Enums.Actions.UPDATE ?
+              item.sectors[i] = this.commonCodeProvider.cloneObject(sector) :
+              item.sectors = item.sectors.filter(itemSector => { return itemSector.id !== sector.id });
+            items.push(item);
+            break;
+          }
+        }
+      }
+    });
+
+    let batch = this.afs.firestore.batch();
+    for (let item of items) {
+      const itemRef = this.afs.doc<Item>('items/' + item.id);
+      batch.update(itemRef.ref, { sectors: item.sectors });
+    }
+    return batch;
   }
 }
