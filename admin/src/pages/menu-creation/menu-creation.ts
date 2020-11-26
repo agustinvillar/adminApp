@@ -145,9 +145,9 @@ export class MenuCreationPage {
   createMenu() {
     if (this.checkIfMenuExists(this.selectedMenu)) {
       this.commonProvider.showErrorMsg('El título ya exite');
-    } else if(this.selectedMenu.title == ""){
+    } else if (this.selectedMenu.title == "") {
       this.commonProvider.showErrorMsg('Ingrese un nombre para el menú');
-    }else{
+    } else {
       this.loadingProvider.present('creando menu...');
       this.menuArray.push(this.selectedMenu);
       this.storeProvider.updatePreLoadedMenus(this.menuArray).then(res => {
@@ -160,6 +160,7 @@ export class MenuCreationPage {
   copy(menu) {
     let menuCopy = this.commonProvider.cloneObject(menu);
     menuCopy.title += "_copia";
+    menuCopy = this.whileExists(menuCopy);
     menuCopy.id = Date.now();
     this.menuArray.push(menuCopy);
     this.loadingProvider.present('copiando menu...');
@@ -169,14 +170,24 @@ export class MenuCreationPage {
 
   }
 
+  whileExists(menuCopy) {
+    let exists = this.checkIfMenuExists(menuCopy);
+
+    while (exists) {
+      menuCopy.title += "_copia";
+      exists = this.checkIfMenuExists(menuCopy);
+    }
+    return menuCopy;
+  }
+
   delete(menu) {
     this.menuArray = this.menuArray.filter(m => {
-      return menu.title != m.title;
+      return menu.id != m.id;
     });
     this.loadingProvider.present('borrando menu...');
     this.storeProvider.updatePreLoadedMenus(this.menuArray).then(res => {
-      this.menuChecks();
       this.loadingProvider.dismiss();
+      this.menuChecks();
     })
   }
 
@@ -197,8 +208,8 @@ export class MenuCreationPage {
           menu.title = inputVal;
           this.loadingProvider.present('editando menu');
           this.storeProvider.updatePreLoadedMenus(this.menuArray).then(res => {
-            this.menuChecks();
             this.loadingProvider.dismiss();
+            this.menuChecks();
           })
         }
       }
