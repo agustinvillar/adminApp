@@ -290,7 +290,7 @@ export class MyApp {
             setInterval(() => {
               for(let cashConfirmation of this.confirmationCashOpenings){
                 let store = this.storeProvider.getCurrent();
-                if(store.allowNotifications){
+                if(this.soundsProvider.getOnOff()){
                   this.soundsProvider.addSoundNotification(store.id, Enums.SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_CASH,null, cashConfirmation.tableNumber);
                 }
               }
