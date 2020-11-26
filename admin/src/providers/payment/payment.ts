@@ -189,9 +189,7 @@ export class PaymentProvider {
           paymentType: pay.PaymentMethod,
           paymentId: data.paymentId,
           surcharge: pay.Surcharge,
-          discounts: data.tableOpening.discounts ? data.tableOpening.discounts.map(d => {
-            return { amount: d.Amount, name: d.Name }
-          }) : pay.Discounts.map(d => {
+          discounts: pay.Discounts.map(d => {
             return { amount: d.Amount, name: d.Name }
           })
         };
