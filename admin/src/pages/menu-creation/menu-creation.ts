@@ -145,7 +145,9 @@ export class MenuCreationPage {
   createMenu() {
     if (this.checkIfMenuExists(this.selectedMenu)) {
       this.commonProvider.showErrorMsg('El título ya exite');
-    } else {
+    } else if(this.selectedMenu.title == ""){
+      this.commonProvider.showErrorMsg('Ingrese un nombre para el menú');
+    }else{
       this.loadingProvider.present('creando menu...');
       this.menuArray.push(this.selectedMenu);
       this.storeProvider.updatePreLoadedMenus(this.menuArray).then(res => {
