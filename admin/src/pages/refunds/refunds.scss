@@ -1,8 +1,32 @@
 page-refunds {
-  .mailIcon{
+  .table-container {
+    overflow-x: auto;
+  }
+
+  .table-container .mat-table.mat-table {
+    min-width: 1000px;
+  }
+
+  .search {
+    margin: 0px 20px;
+  }
+
+  .status {
+    color: white;
+    padding: 10px;
+    border-radius: 100%;
+  }
+
+  .billed {
+    font-weight: bold;
+    font-size: 15px;
+  }
+
+  .mailIcon {
     margin-top: -2em;
     color: white;
   }
+
   .ngx-pagination .current {
     background: #f14c13;
     border-radius: 5px;
@@ -13,17 +37,15 @@ page-refunds {
   }
 
   .approved {
-    background-color: green;
-    color: white;
-    padding: 10px;
-    border-radius: 5px;
+    background-color: #27ae60;
   }
 
   .refunded {
-    background-color: cornflowerblue;
-    color: white;
-    padding: 10px;
-    border-radius: 5px;
+    background-color: #FF6F61;
+  }
+
+  .pending {
+    background-color: #00758F;
   }
 }
 

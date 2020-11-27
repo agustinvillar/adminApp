@@ -1,6 +1,7 @@
 
 export class ItemSoftRestaurant {
   id?: string;
+  orderId?: string;
   itemId?: string;
   name?: string;
   price?: number;

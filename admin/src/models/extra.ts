@@ -1,6 +1,7 @@
 import * as Enums from '../app/enums';
 
-export class Extra{
+export class Extra {
+  softId?: string;
   custom?: boolean;
   checked: boolean;
   id?: string;
