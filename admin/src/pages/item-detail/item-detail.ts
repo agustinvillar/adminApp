@@ -521,7 +521,7 @@ export class ItemDetailPage {
         this.createItemAndCategory();
     } catch (error) {
       this.loadingProvider.dismiss();
-      this.showErrorMsg(error);
+      this.commonCodeProvider.showErrorMsg(error);
       return;
     }
   }
@@ -703,21 +703,6 @@ export class ItemDetailPage {
     } else {
       this.nav.pop();
     }
-  }
-
-  showErrorMsg(error: string) {
-    Swal({
-      type: 'error',
-      title: 'Error',
-      html: error +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn = document.getElementById("btnGiveOptionsAccept");
-    btn.addEventListener("click", () => {
-      Swal.close();
-    });
   }
 
   addPromotion() {

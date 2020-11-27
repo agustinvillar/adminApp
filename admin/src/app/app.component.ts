@@ -56,6 +56,7 @@ import { Print } from '../models/print';
 import { Subscription } from 'rxjs';
 import swal from 'sweetalert2';
 import { SoundsProvider } from '../providers/sounds/sounds';
+import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
 
 declare var html2canvas: any;
 // end import pages
@@ -180,6 +181,12 @@ export class MyApp {
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: WaitersPage
+  };
+  public pageSubMenuCreator = {
+    title: 'Creador de Menu',
+    icon: ADMIN_PAGES.PAGE_ICON,
+    count: 0,
+    component: MenuCreationPage
   };
 
   public pages = [];
@@ -646,6 +653,7 @@ export class MyApp {
     switch (type) {
       case Enums.userType.admin:
         this.submenus.push(this.pageSubMenu);
+        this.submenus.push(this.pageSubMenuCreator);
         if (isResto) {
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
@@ -709,6 +717,7 @@ export class MyApp {
         break;
       default:
         this.submenus.push(this.pageSubMenu);
+        this.submenus.push(this.pageSubMenuCreator);
         if (isResto) {
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
