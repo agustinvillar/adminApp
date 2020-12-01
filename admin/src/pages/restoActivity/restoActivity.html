@@ -227,9 +227,10 @@
           </button>
           <div *ngIf="waiters && waiters.length > 0">
             <button *ngIf="!selectedMovement.closed && user && user.type != 'Mozo'" ion-button block outline
-              color="primary" (click)="assignTable()">Asignar mesa a</button>
+              color="primary" (click)="assignTable()">Asignar mozo</button>
             <div [hidden]="true">
-              <ion-select class="pull-right text-1xPrimary" [(ngModel)]="selectedWaiter" multiple="false" okText="Ok"
+              <ion-label>Elegir mozo</ion-label>
+              <ion-select class="pull-right text-1xPrimary" [selectOptions]="selectOptions" [(ngModel)]="selectedWaiter" multiple="false" okText="Ok"
                 cancelText="Cancelar" (ionChange)='changeWaiter()' #mySelect>
                 <ion-option *ngFor="let waiter of waiters" [value]="{waiter:waiter}" selected-text="waiter.name">
                   <p>{{waiter.name}}</p>

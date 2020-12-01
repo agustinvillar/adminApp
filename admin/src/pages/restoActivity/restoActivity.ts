@@ -66,6 +66,9 @@ export class RestoActivityPage {
   userTypes = Enums.userType;
   billingInfo: BillingInfo;
   waiters: Array<User>;
+  selectOptions = {
+    title: 'Mozos',      
+  };
 
   @HostListener('document:click', ['$event'])
   andClickEvent(event) {
