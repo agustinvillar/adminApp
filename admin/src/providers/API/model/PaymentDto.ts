@@ -21,6 +21,15 @@ export class PaymentDto {
     Provider: ProviderEnum;
     Service: number;
     Discount: Discount;
+    User: UserModel;
+    TotalBilled : number;
+    TotalPayedByClient : number;
+}
+
+export class UserModel {
+    Email: string;
+    Phone: string;
+    Name: string;
 }
 
 export class Discount {
