@@ -323,6 +323,10 @@ export class UserProvider {
       });
   }
 
+  getAllUsers(storeId){
+    return this.afs.collection<User>('admins', ref => ref.where('storeId', '==', storeId)).valueChanges();
+  }
+
   getCustomer(id) {
     return this.afs.doc<Customer>('customers/' + id).valueChanges();
   }
@@ -449,6 +453,14 @@ export class UserProvider {
       };
       const url = API_URL + 'api/Login/DeleteUser';
       return this.http.delete<any>(url, options).toPromise();
+    });
+  }
+
+  updateUserType(email, type) {
+    return firebase.firestore().collection('admins').where('email', '==', email).get().then((user) => {
+      user.forEach(us => {
+        return this.afs.doc<User>('admins/' + us.id).update({ 'userType': type });
+      });
     });
   }
 }

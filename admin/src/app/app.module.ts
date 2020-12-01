@@ -134,6 +134,7 @@ import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
 import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
 import { ModalMenuMappingPage } from '../pages/modal-menu-mapping/modal-menu-mapping';
 import { ModalCalendarPage } from '../pages/modal-calendar/modal-calendar';
+import { ModalusertypePage } from '../pages/modalusertype/modalusertype';
 
 
 // export const firebaseConfig = {
@@ -184,6 +185,7 @@ export const firebaseConfig = {
     SuperLoginPage,
     RegisterPage,
     RestoActivityPage,
+    ModalusertypePage,
     SettingPage,
     ExtraPage,
     PromotionsPage,
@@ -280,6 +282,7 @@ export const firebaseConfig = {
     ModalreasonsPage,
     PromotionsPage,
     ModalmessagesPage,
+    ModalusertypePage,
     TablepopoverPage,
     CustomCategoryPopOverPage,
     HomePage,
