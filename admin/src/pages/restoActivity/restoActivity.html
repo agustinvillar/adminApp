@@ -216,7 +216,7 @@
               *ngIf="store.artisticCutleryFlag && store.artisticCutlery && selectedMovement.artisticCutleryNumber">
               <span ion-text>Cubierto artístico: {{ selectedMovement.artisticCutleryNumber }}</span>
             </ion-item>
-            <button ion-button block outline color="primary" (click)="setCutlery()">
+            <button class="right-menu-buttons" ion-button block outline color="primary" (click)="setCutlery()">
               Cargar cubiertos
             </button>
           </div>
@@ -226,7 +226,7 @@
             Enviar mozo
           </button>
           <div *ngIf="waiters && waiters.length > 0">
-            <button *ngIf="!selectedMovement.closed && user && user.type != 'Mozo'" ion-button block outline
+            <button class="right-menu-buttons" *ngIf="!selectedMovement.closed && user && user.type != 'Mozo'" ion-button block outline
               color="primary" (click)="assignTable()">Asignar mozo</button>
             <div [hidden]="true">
               <ion-label>Elegir mozo</ion-label>
@@ -241,14 +241,14 @@
           <!-- <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary">Generar Factura</button>
                   <button *ngIf="selectedMovement.closed" ion-button block outline color="primary">Reimprimir Factura</button> -->
           <button *ngIf="(selectedOrderArray && selectedOrderArray.length>0)" ion-button block outline color="primary"
-            (click)="viewMovement()">
+            (click)="viewMovement()" class="right-menu-buttons">
             Ver órdenes
           </button>
-          <button *ngIf="!selectedMovement.closed" ion-button block color="primary" (click)="closeTable()">
+          <button *ngIf="!selectedMovement.closed" class="right-menu-buttons" ion-button block color="primary" (click)="closeTable()">
             Cerrar mesa
           </button>
 
-          <button *ngIf="canSwitchTables && !selectedMovement.closed" (click)="hide()" ion-button block outline
+          <button *ngIf="canSwitchTables && !selectedMovement.closed" class="right-menu-buttons" (click)="hide()" ion-button block outline
             color="primary">
             Cambiar usuario de mesa
           </button>
