@@ -50,6 +50,7 @@ export class ModalMenuMappingPage {
     this.store = this.storeProvider.getCurrent();
     this.menu = this.navParams.get('menu');
     this.menuArray = this.navParams.get('menuArray');
+    this.loadAllItemNames();
     this.customCategoryProvider.getAllCustomCategories().then(allcustom => {
       let aux: any = allcustom;
       this.customCategories = aux;
@@ -104,6 +105,23 @@ export class ModalMenuMappingPage {
 
     this.destroySecDrag();
     this.createSecDrag();
+  }
+
+  loadAllItemNames(){
+    if(this.menu && this.menu.categories && this.menu.categories.length >0){
+      let items = this.itemProvider.getAllItems();
+      let itemFound;
+      for(let cate of this.menu.categories){
+        for(let item of cate.items){
+          itemFound = items.find(it=>{
+            return item.id == it.id
+          })
+          if(itemFound) {
+            item.name = itemFound.name;
+          }
+        }
+      }
+    }
   }
 
   dragging(j) {
