@@ -5,6 +5,7 @@ import { UserProvider } from '../../providers/user/user';
 import { PromotionsProvider } from '../../providers/promotions/promotions';
 import { StoreProvider } from '../../providers/store/store';
 import swal from 'sweetalert2';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 @Component({
   selector: 'page-item-pop-over',
@@ -19,7 +20,8 @@ export class ItemPopOverPage {
     public navParams: NavParams, public viewCtrl: ViewController, public events: Events, 
     public userProvider: UserProvider, public itemProvider: ItemProvider, 
     public loadingCtrl: LoadingController, private promotionProvider: PromotionsProvider,
-    private storeProvider: StoreProvider, private alertCtrl: AlertController
+    private storeProvider: StoreProvider, private alertCtrl: AlertController,
+    private commonProvider:CommonCodeProvider
   ) {
     this.item = this.navParams.get('item');
     this.promotion = this.navParams.get('promotion');
@@ -58,7 +60,7 @@ export class ItemPopOverPage {
             this.viewCtrl.dismiss();
           }
           else{
-            this.showErrorMsg('Nombres no coinciden');
+            this.commonProvider.showErrorMsg('Nombres no coinciden');
           }
         }
       },
@@ -85,20 +87,5 @@ export class ItemPopOverPage {
       this.itemProvider.updatePendingIsActive(this.item.id, true);
     }
     this.viewCtrl.dismiss();
-  }
-
-  showErrorMsg(error: string) {
-    swal({
-      type: 'error',
-      title: 'Error',
-      html: error +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn = document.getElementById("btnGiveOptionsAccept");
-    btn.addEventListener("click", () => {
-      swal.close();
-    });
   }
 }

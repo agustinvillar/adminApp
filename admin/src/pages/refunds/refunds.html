@@ -38,75 +38,104 @@
         </ion-label>
       </ion-col>
     </ion-row>
+    <mat-progress-bar mode="indeterminate" *ngIf="this.waiting" color='warn'></mat-progress-bar>
   </ion-card>
 
-  <ion-row>
-    <ion-col text-center>
-      <pagination-controls (pageChange)="p = $event" previousLabel="Anterior" nextLabel="Siguiente"
-        *ngIf="this.payments && this.payments.length > 0">
-      </pagination-controls>
-    </ion-col>
-  </ion-row>
-
-  <ion-row *ngIf="this.payments && this.payments.length == 0" text-center>
+  <ion-row *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length == 0" text-center>
     <ion-col>
-      <img src="../assets/img/unavailabe_image.svg"/>
+      <img src="../assets/img/unavailabe_image.svg" />
       <div class="error-not-found">No se han encontrado pagos.</div>
     </ion-col>
   </ion-row>
 
   <ion-row *ngIf="this.hasError" text-center>
     <ion-col>
-      <img src="../assets/img/unavailabe_image.svg"/>
+      <img src="../assets/img/unavailabe_image.svg" />
       <div class="error-not-found">Ha ocurrido un error.</div>
     </ion-col>
   </ion-row>
 
+  <div class="table-container">
+    <mat-table *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length > 0" #table
+      [dataSource]="dataSource">
 
-  <ion-card *ngFor="let payment of this.payments | paginate: { itemsPerPage: 10, currentPage: p }">
-    <ion-card-content>
-      <ion-card-header>
-        <ion-card-title>
-          ${{payment.TransactionAmount}}
-        </ion-card-title>
-      </ion-card-header>
-      <ion-row>
-        <ion-col>
-          <ion-label color="primary">Cliente:</ion-label>{{payment.CustomerEmail}}
-        </ion-col>
-        <ion-col>
-          <ion-label color="primary">Método de pago:</ion-label>{{payment.MethodName}}
-        </ion-col>
-        <ion-col *ngIf="payment.Method !== paymentMethod.CASH">
-          <ion-label color="primary">Tarjeta:</ion-label><span
-            style="text-transform: uppercase;">{{payment.CardBrand}}</span>
-        </ion-col>
-        <ion-col>
-          <ion-label color="primary">Tipo:</ion-label>{{payment.TypeName}}
-        </ion-col>
-        <ion-col>
-          <ion-label color="primary">Estado:</ion-label><span
-            [ngClass]="payment.Status == paymentStatus.APPROVED  ? 'approved' : 'refunded'">{{payment.StatusName}}</span>
-        </ion-col>
-        <ion-col>
-          <ion-label color="primary">Fecha:</ion-label>{{payment.DateCreated}}
-        </ion-col>
-        <ion-col *ngIf="payment.Status == paymentStatus.APPROVED"><button ion-button color="primary"
-            (click)="refund(payment.PaymentId, payment.TransactionAmount, payment.EntityFirebaseId)">DEVOLUCIÓN</button>
-        </ion-col>
-        <ion-col>
-          <button ion-button color="primary" (click)="showItems(payment.PaymentId)">VER CONSUMO</button>
-        </ion-col>
-      </ion-row>
-    </ion-card-content>
-  </ion-card>
+      <ng-container matColumnDef="Method">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Método de pago</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{element.MethodName}} </mat-cell>
+      </ng-container>
 
-  <ion-row>
-    <ion-col text-center>
-      <pagination-controls (pageChange)="p = $event" previousLabel="Anterior" nextLabel="Siguiente"
-        *ngIf="this.payments && this.payments.length > 0">
-      </pagination-controls>
-    </ion-col>
-  </ion-row>
+      <ng-container matColumnDef="Card">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Tarjeta</mat-header-cell>
+        <mat-cell *matCellDef="let element"> <span style="text-transform: uppercase;">{{element.CardBrand}}</span>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Type">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Tipo</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{element.TypeName}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Status">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Estado</mat-header-cell>
+        <mat-cell *matCellDef="let element">
+          <span [ngClass]="element.Status == paymentStatus.APPROVED  ? 'status approved' 
+                       : element.Status == paymentStatus.PENDING ? 'status pending' 
+                       : 'status refunded'">
+            {{element.StatusName}}
+          </span>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="DateCreated">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Fecha</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{element.DateCreated}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Refund">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Devolución</mat-header-cell>
+        <mat-cell *matCellDef="let element">
+          <button [disabled]="!(element.Status == paymentStatus.APPROVED)" mat-button color="primary"
+            (click)="refund(element)">Devolución</button>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="ShowItems">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Consumo</mat-header-cell>
+        <mat-cell *matCellDef="let element">
+          <button mat-button color="primary" (click)="showItems(element.PaymentId)">
+            <ion-icon name="cart"></ion-icon>
+          </button>
+          <button mat-button color="primary" (click)="showUser(element.User)" [matTooltip]="element.User.Email">
+            <ion-icon name="person" color="primary"></ion-icon>
+          </button>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Billed">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Total Facturado</mat-header-cell>
+        <mat-cell *matCellDef="let element"><span class="billed"> $ {{element.TotalBilled}} </span></mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Total">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Pago por Cliente</mat-header-cell>
+        <mat-cell *matCellDef="let element"> $ {{element.TotalPayedByClient}} </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+
+    </mat-table>
+  </div>
 
 </ion-content>
+
+<ion-footer>
+  <mat-form-field class="search">
+    <mat-label>
+      <ion-icon name="search"></ion-icon> Buscar por cliente
+    </mat-label>
+    <input matInput placeholder="Nombre, teléfono y email del cliente..." (input)="onSearchChange($event.target.value)"
+      [(ngModel)]="this.searchTerm">
+  </mat-form-field>
+  <button mat-button color="primary" (click)="cleanSearch()"> Limpiar </button>
+</ion-footer>
