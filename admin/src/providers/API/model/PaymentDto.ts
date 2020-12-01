@@ -26,6 +26,11 @@ export class PaymentDto {
     TotalPayedByClient : number;
 }
 
+export enum GroupByField{
+    Status = 'Status',
+    CardBrand = 'CardBrand'
+}
+
 export class UserModel {
     Email: string;
     Phone: string;

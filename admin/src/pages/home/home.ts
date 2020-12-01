@@ -18,6 +18,7 @@ import { Subscription } from 'rxjs';
 import { ModalmessagesPage } from '../modalmessages/modalmessages';
 import { DiscountsPage } from '../discounts/discounts';
 import { CouponsPage } from '../coupons/coupons';
+import { FinancialPage } from '../financial/financial';
 
 export enum GRAPH_TYPE {
   ORDERS, MONEY
@@ -280,5 +281,9 @@ export class HomePage {
 
   ionViewWillLeave() {
     this.subscriptionsArray.forEach(sub => { if (sub) sub.unsubscribe() });
+  }
+
+  goToCardDetails(){
+    return this.nav.push(FinancialPage);
   }
 }
