@@ -8,6 +8,7 @@ import moment from 'moment';
 import { User } from '../../models/user';
 import * as Enums from "../../app/enums";
 import { PendingItem } from '../../models/pendingItem';
+import { CommonCodeProvider } from '../common-code/common-code';
 
 /*
  Generated class for the ItemProvider provider.
@@ -40,7 +41,7 @@ export class ItemProvider {
   public allItems: Array<Item>;
   public currentItem: Item;
 
-  constructor(public afs: AngularFirestore) {
+  constructor(public afs: AngularFirestore, private commonProvider:CommonCodeProvider) {
     this.currentItem = this.defaultItem;
   }
 
@@ -87,6 +88,12 @@ export class ItemProvider {
 
   getAllItems() {
     return this.allItems;
+  }
+
+  getAllItemsWithExtras(){
+    return this.commonProvider.cloneArray(this.allItems).filter(it=>{
+      return it.options && it.options.length > 0;
+    })
   }
   update(id, item: Item, priceModifiedHour) {
     item = this.convertPrice(item);

@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { NavController, NavParams, Navbar, Events } from 'ionic-angular';
+import { NavController, NavParams, Navbar, Events, Select } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import { ItemProvider } from "../../providers/item/item";
 import { StoreProvider } from "../../providers/store/store";
@@ -25,6 +25,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { ITEM_EDITING_SUCCESS_MSG, INVALID_NAME, INVALID_DESCRIPTION, INVALID_PRICE, INVALID_TA_PRICE, PICK_CATEGORY, INVALID_FORM, RECOMMENDED_DISH_NEED_PHOTO, PRICE_CANT_BE_ZERO, OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH, OPTIONS_MUST_HAVE_TITLE, OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY, OPTIONS_MIN_ACTIVE_QTY, OPTIONS_MAX_ACTIVE_QTY, OPTIONS_NAME_AND_PRICE, OPTIONS_AT_LEAST_ONE, OPTIONS_AT_LEAST_ONE_ACTIVE, OPTIONS_FIXED_QTY, OPTIONS_FIXED_QTY_IS_NOT_NUMBER, OPTIONS_MIN_QTY_IS_NOT_NUMBER, OPTIONS_MAX_QTY_IS_NOT_NUMBER, OPTIONS_NEED_MIN, OPTIONS_NEED_OPTION_CONFIGURATION, OPTIONS_FIXED_ACTIVE_QTY, OPTIONS_MUST_HAVE_NAME, OPTIONS_FIXED_QTY_OVER_ZERO, OPTIONS_MIN_QTY_OVER_ZERO, OPTIONS_MAX_QTY_OVER_ZERO } from '../../providers/errors';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from './../../providers/loading/loading';
+import { IonicSelectableComponent } from 'ionic-selectable';
 
 @Component({
   selector: 'page-item-detail',
@@ -32,8 +33,11 @@ import { LoadingProvider } from './../../providers/loading/loading';
 })
 export class ItemDetailPage {
   @ViewChild(Navbar) navBar: Navbar;
+  
   isEditing = false;
   item: Item;
+  items: Array<Item>;
+  selectedItemExtras:Item;
   hideProm: boolean = true;
   categoryStore: CategoryStore;
   priceModifiedHour: string;
@@ -53,7 +57,6 @@ export class ItemDetailPage {
   selectedCat: any;
   onlyLetters: RegExp = /[a-zA-Z]+/;
   onlyNumbers: RegExp = /^[0-9]+$/;
-  items: Array<Item>;
   discount: any;
   promName: string;
   promActive: boolean;
@@ -95,6 +98,7 @@ export class ItemDetailPage {
         this.hideProm = false;
       }
       this.itemFb = Object.assign({}, this.item);
+      this.items = this.itemProvider.getAllItemsWithExtras();
       this.categoryProvider.getAllCategorys().then(all=>{
         let allcat: any = all;
         this.customCategoryProvider.getAllCustomCategories().then(allcustom =>{
@@ -544,6 +548,15 @@ export class ItemDetailPage {
     } else {
       this.loadingProvider.dismiss();
       this.nav.pop();
+    }
+  }
+
+  copyExtras(){
+    if(this.selectedItemExtras){
+      this.commonCodeProvider.showConfirmationSwal('Seguro que desea copiar los extras de '+this.selectedItemExtras.name, ()=>{
+        if(!this.item.options) this.item.options = [];
+       this.commonCodeProvider.concatArray(this.item.options, this.selectedItemExtras.options);
+      });
     }
   }
 
