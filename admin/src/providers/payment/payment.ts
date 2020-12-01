@@ -284,5 +284,10 @@ export class PaymentProvider {
     });
   }
 
+  toCurrency(number : number) : string{
+    const currencyFormat = Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', });
+    return currencyFormat.format(number);
+  }
+
 
 }
