@@ -48,7 +48,7 @@ export class RefundsPage {
 
   find() {
     this.waiting = true;
-    this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
+    this.paymentProvider.getPaymentsByStore({from : this.from, to : this.to}).then(payments => {
       this.dataAux = payments;
       this.dataSource = new MatTableDataSource(payments);
       this.waiting = false;
@@ -170,7 +170,7 @@ export class RefundsPage {
       this.paymentProvider.refund(payment.PaymentId).then(response => {
         this.loading.dismiss();
         this.storeProvider.updateTakeAwayStatus(payment.EntityFirebaseId, Enums.orderStatus.Cancelado);
-        this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
+        this.paymentProvider.getPaymentsByStore({to : this.to, from : this.from}).then(payments => {
           Swal({ title: 'La devolución se ha generado correctamente.', type: 'success', showConfirmButton: true });
           this.dataSource = new MatTableDataSource(payments);
         }).catch(error => { throw error; });
