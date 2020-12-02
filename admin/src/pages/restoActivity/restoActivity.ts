@@ -2,8 +2,8 @@ import { BillingInfo } from './../../models/billingInfo';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentOrderType } from './../../app/enums';
 import { PaymentProvider } from './../../providers/payment/payment';
-import { Component, HostListener } from '@angular/core';
-import { NavController, ModalController, ToastController, Toast, AlertCmp, AlertController } from 'ionic-angular';
+import { Component, HostListener, ViewChild } from '@angular/core';
+import { NavController, ModalController, ToastController, Toast, AlertCmp, AlertController, Select } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
 import { Store } from "../../models/store";
@@ -36,6 +36,8 @@ import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 })
 
 export class RestoActivityPage {
+  @ViewChild('mySelect') selectRef: Select;
+
   orders: Array<Order>;
   tablesCollection: Array<TableOpening>;
   tablesCollectionFamily: Array<TableOpeningFamily>;
@@ -63,6 +65,10 @@ export class RestoActivityPage {
   listenToSubscription: boolean = true;
   userTypes = Enums.userType;
   billingInfo: BillingInfo;
+  waiters: Array<User>;
+  selectOptions = {
+    title: 'Mozos',      
+  };
 
   @HostListener('document:click', ['$event'])
   andClickEvent(event) {
@@ -115,6 +121,10 @@ export class RestoActivityPage {
             }
           }
         }
+        this.userProvider.getWaitersOnce(this.store.id).then(res => {
+          let aux: any = res;
+          this.waiters = aux;
+        });
       }
     });
     this.orderProvider.tableOrdersSubject.subscribe(orders => {
@@ -301,8 +311,8 @@ export class RestoActivityPage {
       if (res.value) {
         let inputVal: any = null;
         let inputVal2: any = null;
-        if(this.store.cutlery) inputVal = (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value;
-        if(this.store.artisticCutleryFlag) inputVal2 = (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value;
+        if (this.store.cutlery) inputVal = (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value;
+        if (this.store.artisticCutleryFlag) inputVal2 = (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value;
         try {
           this.validateCutlery(this.store.cutlery, inputVal);
           this.validateCutlery(this.store.artisticCutleryFlag, inputVal2);
@@ -317,17 +327,17 @@ export class RestoActivityPage {
         }
       }
     });
-    if(this.selectedMovement.cutlery) (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value = this.selectedMovement.cutlery.toString();
-    if(this.selectedMovement.artisticCutleryNumber) (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value = this.selectedMovement.artisticCutleryNumber.toString();
+    if (this.selectedMovement.cutlery) (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value = this.selectedMovement.cutlery.toString();
+    if (this.selectedMovement.artisticCutleryNumber) (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value = this.selectedMovement.artisticCutleryNumber.toString();
   }
 
-  validateCutlery(condition, input){
-    if(condition && !input){
+  validateCutlery(condition, input) {
+    if (condition && !input) {
       throw 'ingrese un valor'
-    }else if(input){
+    } else if (input) {
       input = Number(input);
     }
-    if (input && input < 0 ) {
+    if (input && input < 0) {
       throw 'El valor debe ser un número mayor o igual a cero'
     }
   }
@@ -375,16 +385,16 @@ export class RestoActivityPage {
           position: 'middle'
         });
         if (this.selectedMovement) {
-          this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement);
-          this.orderProvider.getFamilyOrders(this.selectedMovement).then(res => {
-            for (let to of this.selectedMovement.tableOpenings) {
-              if (!this.selectedMovement.pending && to.orders && to.orders.length > 0 && !to.paymentId) {
-                let pay = this.tableMovementsProvider.calculateTotalToPay(to);
-                if (pay > 0) {
-                  this.payWithCash(to);
-                }
+          this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement,null);
+          this.orderProvider.getFamilyOrders(this.selectedMovement);
+          for (let to of this.selectedMovement.tableOpenings) {
+            if (!this.selectedMovement.pending && ((to.orders && to.orders.length > 0)|| this.selectedMovement.hasActiveBookOrders ) && !to.paymentId) {
+              let pay = this.tableMovementsProvider.calculateTotalToPay(to, this.selectedMovement.hasActiveBookOrders);
+              if (pay > 0) {
+                this.payWithCash(to);
               }
             }
+          }
             this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
               this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement).then(res => {
                 try {
@@ -400,7 +410,6 @@ export class RestoActivityPage {
                 }
               });
             });
-          })
         } else {
           this.tableMovementsProvider.transactionFreeTableByNumber(this.selectedTable.numberId, false, false).then(res => {
             toast.present();
@@ -477,8 +486,8 @@ export class RestoActivityPage {
         let customer: any = cus;
         to.storeLogoImage = this.store.logoImage;
         this.paymentProvider.add({
-          user: customer, 
-          tableOpening: to, 
+          user: customer,
+          tableOpening: to,
           tableOpeningFamily: this.selectedMovement,
           paymentId: Number(paymentId)
         });
@@ -513,7 +522,7 @@ export class RestoActivityPage {
         }
       }
       if (flag) {
-        this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement);
+        this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement,null);
         this.tableMovementsProvider.calculateTotalToPayFamily(this.selectedMovement);
         this.tableMovementsProvider.flagTableAsPending(this.selectedMovement).then(res => {
           this.tableMovementsProvider.addPendingTable(this.selectedMovement).then(res => {
@@ -541,12 +550,16 @@ export class RestoActivityPage {
     this.tableMovementsProvider.addWaiter(this.selectedMovement);
     this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
   }
+
   changeWaiter() {
     if (this.selectedWaiter && (!this.selectedMovement.waiter || (this.selectedMovement.waiter && this.selectedMovement.waiter != this.selectedWaiter))) {
       this.selectedMovement.waiter = this.selectedWaiter.waiter;
       this.tableMovementsProvider.addWaiter(this.selectedMovement);
       this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
     }
+  }
+  assignTable() {
+    this.selectRef.open();
   }
 
   ionViewWillLeave() {
