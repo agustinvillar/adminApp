@@ -2,8 +2,8 @@ import { BillingInfo } from './../../models/billingInfo';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentOrderType } from './../../app/enums';
 import { PaymentProvider } from './../../providers/payment/payment';
-import { Component, HostListener } from '@angular/core';
-import { NavController, ModalController, ToastController, Toast, AlertCmp, AlertController } from 'ionic-angular';
+import { Component, HostListener, ViewChild } from '@angular/core';
+import { NavController, ModalController, ToastController, Toast, AlertCmp, AlertController, Select } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
 import { Store } from "../../models/store";
@@ -36,6 +36,8 @@ import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 })
 
 export class RestoActivityPage {
+  @ViewChild('mySelect') selectRef: Select;
+
   orders: Array<Order>;
   tablesCollection: Array<TableOpening>;
   tablesCollectionFamily: Array<TableOpeningFamily>;
@@ -63,6 +65,10 @@ export class RestoActivityPage {
   listenToSubscription: boolean = true;
   userTypes = Enums.userType;
   billingInfo: BillingInfo;
+  waiters: Array<User>;
+  selectOptions = {
+    title: 'Mozos',      
+  };
 
   @HostListener('document:click', ['$event'])
   andClickEvent(event) {
@@ -115,6 +121,10 @@ export class RestoActivityPage {
             }
           }
         }
+        this.userProvider.getWaitersOnce(this.store.id).then(res => {
+          let aux: any = res;
+          this.waiters = aux;
+        });
       }
     });
     this.orderProvider.tableOrdersSubject.subscribe(orders => {
@@ -600,12 +610,16 @@ export class RestoActivityPage {
     this.tableMovementsProvider.addWaiter(this.selectedMovement);
     this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
   }
+
   changeWaiter() {
     if (this.selectedWaiter && (!this.selectedMovement.waiter || (this.selectedMovement.waiter && this.selectedMovement.waiter != this.selectedWaiter))) {
       this.selectedMovement.waiter = this.selectedWaiter.waiter;
       this.tableMovementsProvider.addWaiter(this.selectedMovement);
       this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
     }
+  }
+  assignTable() {
+    this.selectRef.open();
   }
 
   ionViewWillLeave() {

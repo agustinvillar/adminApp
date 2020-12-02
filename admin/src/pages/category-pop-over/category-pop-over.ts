@@ -15,6 +15,7 @@ import { Subscription } from 'rxjs';
 import swal from 'sweetalert2';
 import { CategoryStore } from '../../models/categoryStore';
 import { CATEGORY_CANNOT_BE_THE_SAME } from '../../providers/errors';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 /**
  * Generated class for the CategoryPopOverPage page.
  *
@@ -43,7 +44,8 @@ export class CategoryPopOverPage {
     public storeProvider: StoreProvider, public events: Events, public userProvider: UserProvider,
     public itemProvider: ItemProvider, public categoryProvider: CategoryProvider,
     public logProvider: LogProvider, public generalProvider: GeneralProvider, public newCategoryProvider: NewCategoryProvider,
-    public alertCtrl: AlertController, public customCategoryProvider: CustomCategoryProvider) {
+    public alertCtrl: AlertController, public customCategoryProvider: CustomCategoryProvider,
+    public commonProvider:CommonCodeProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.category = this.navParams.get('category');
     this.store = this.navParams.get('store');
@@ -86,7 +88,7 @@ export class CategoryPopOverPage {
             });
             this.viewCtrl.dismiss();
           } else {
-            this.showErrorMsg('Nombres no coinciden');
+            this.commonProvider.showErrorMsg('Nombres no coinciden');
           }
         }
       },
@@ -97,21 +99,6 @@ export class CategoryPopOverPage {
       }]
     });
     alert.present();
-  }
-
-  showErrorMsg(error: string) {
-    Swal({
-      type: 'error',
-      title: 'Error',
-      html: error +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn = document.getElementById("btnGiveOptionsAccept");
-    btn.addEventListener("click", () => {
-      Swal.close();
-    });
   }
 
   deactivate(){
@@ -161,7 +148,7 @@ export class CategoryPopOverPage {
           this.viewCtrl.dismiss();
         });
       } else {
-        this.showErrorMsg(CATEGORY_CANNOT_BE_THE_SAME);
+        this.commonProvider.showErrorMsg(CATEGORY_CANNOT_BE_THE_SAME);
       }
     }
   }
