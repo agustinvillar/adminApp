@@ -119,7 +119,7 @@ export class ModalMenuMappingPage {
   deleteSection(sect) {
     this.commonProvider.showConfirmationSwal('¿Seguro que desea eliminar la sección?', () => {
       this.menu.categories = this.menu.categories.filter(cat => {
-        return cat.catId != sect.customCat;
+        return cat.catId != sect.catId;
       });
     });
   }
