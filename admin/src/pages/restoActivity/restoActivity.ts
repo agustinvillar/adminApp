@@ -29,6 +29,7 @@ import { LogProvider } from '../../providers/log/log';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { CAN_SWITCH_TABLE } from '../../providers/constants';
 import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
+import { ModalManualOpeningPage } from '../modal-manual-opening/modal-manual-opening';
 
 @Component({
   selector: 'page-restoActivity',
@@ -67,7 +68,7 @@ export class RestoActivityPage {
   billingInfo: BillingInfo;
   waiters: Array<User>;
   selectOptions = {
-    title: 'Mozos',      
+    title: 'Mozos',
   };
 
   @HostListener('document:click', ['$event'])
@@ -140,6 +141,15 @@ export class RestoActivityPage {
 
 
     // TODO report by most sale item
+  }
+
+  manualOpen() {
+    let modal = this.modalCtrl.create(ModalManualOpeningPage, {tableNumberId:this.selectedTable.numberId, tableNumberToShow: this.selectedTable.numberToShow?this.selectedTable.numberToShow:this.selectedTable.numberId });
+    modal.present();
+  }
+
+  administrateTable() {
+
   }
 
   ionViewDidEnter() {
@@ -385,31 +395,31 @@ export class RestoActivityPage {
           position: 'middle'
         });
         if (this.selectedMovement) {
-          this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement,null);
+          this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement, null);
           this.orderProvider.getFamilyOrders(this.selectedMovement);
           for (let to of this.selectedMovement.tableOpenings) {
-            if (!this.selectedMovement.pending && ((to.orders && to.orders.length > 0)|| this.selectedMovement.hasActiveBookOrders ) && !to.paymentId) {
+            if (!this.selectedMovement.pending && ((to.orders && to.orders.length > 0) || this.selectedMovement.hasActiveBookOrders) && !to.paymentId) {
               let pay = this.tableMovementsProvider.calculateTotalToPay(to, this.selectedMovement.hasActiveBookOrders);
               if (pay > 0) {
                 this.payWithCash(to);
               }
             }
           }
-            this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
-              this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement).then(res => {
-                try {
-                  this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement).then(() => {
-                    toast.present();
-                    table.isBusy = false;
-                    this.selectedMovement = null;
-                    this.listenToSubscription = true;
-                  })
-                } catch (err) {
+          this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
+            this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement).then(res => {
+              try {
+                this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement).then(() => {
+                  toast.present();
+                  table.isBusy = false;
+                  this.selectedMovement = null;
                   this.listenToSubscription = true;
-                  this.tableMovementsProvider.rollBackcloseTableOpeningTransaction(this.selectedMovement);
-                }
-              });
+                })
+              } catch (err) {
+                this.listenToSubscription = true;
+                this.tableMovementsProvider.rollBackcloseTableOpeningTransaction(this.selectedMovement);
+              }
             });
+          });
         } else {
           this.tableMovementsProvider.transactionFreeTableByNumber(this.selectedTable.numberId, false, false).then(res => {
             toast.present();
@@ -522,7 +532,7 @@ export class RestoActivityPage {
         }
       }
       if (flag) {
-        this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement,null);
+        this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement, null);
         this.tableMovementsProvider.calculateTotalToPayFamily(this.selectedMovement);
         this.tableMovementsProvider.flagTableAsPending(this.selectedMovement).then(res => {
           this.tableMovementsProvider.addPendingTable(this.selectedMovement).then(res => {

@@ -70,16 +70,16 @@ page-restoActivity {
     /* align vertical */
   }
 
-  .content .greyed {
-    background-color: rgb(134, 134, 133);
+  .content .BusyNoMovement {
+    background-color:#cccccc;
   }
 
-  .content .BusyNoMovement {
+  .content .BusyNoMovementManual {
     background-color: orange;
   }
 
   .content .HasWaiter {
-    background-color: #ae163e;
+    background-color: #ae163e!important;
     /* align vertical */
   }
 

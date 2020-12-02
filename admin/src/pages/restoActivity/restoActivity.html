@@ -10,9 +10,9 @@
       <div [attr.id]="i" class="square" (click)="selectTable(table); viewMovement();"
         *ngFor="let table of storeTables, let i = index">
         <div class="content" [ngClass]="{
-          BusyNoMovement: table.isBusy && !table.hasMovement, 
-          BusyHasMovement: table.isBusy && table.hasMovement,
-          HasWaiter: table.waiter!=null,
+          BusyNoMovementManual: table.isBusy && table.openedManually, 
+          BusyNoMovement: table.isBusy && !table.hasMovement && !table.openedManually, 
+          BusyHasMovement: table.isBusy && table.hasMovement && !table.openedManually,
           selected:selectedTable && table.numberId == selectedTable.numberId,
           notSelected:!selectedTable || table.numberId != selectedTable.numberId,
           blink: table.notification,
@@ -59,11 +59,11 @@
         </div>
         <hr *ngIf="selectedTable && selectedMovement && selectedTable.hasMovement">
         <div class="menuRightTop" *ngIf="selectedTable && (!selectedMovement || !selectedTable.hasMovement)">
-          <div class="menuRightTopContent" *ngIf="selectedTable.isBusy">
+          <div class="menuRightTopContent" *ngIf="selectedTable.isBusy && !selectedTable.openedManually">
             <button ion-button block outline color="primary" (click)="openClose(false)">Marcar como libre</button>
           </div>
           <div class="menuRightTopContent" *ngIf="!selectedTable.isBusy">
-            <button ion-button block outline color="primary" (click)="openClose(true)">Marcar como ocupada</button>
+            <button ion-button block outline color="primary" (click)="manualOpen()">Abrir manualmente</button>
           </div>
         </div>
         <div class="menuRightTop" *ngIf="!selectedTable && hasActivity == false">
@@ -172,14 +172,18 @@
               *ngIf="store.artisticCutleryFlag && store.artisticCutlery && selectedMovement.artisticCutleryNumber">
               <span ion-text>Cubierto artístico: {{ selectedMovement.artisticCutleryNumber }}</span>
             </ion-item>
-            <button class="right-menu-buttons" ion-button block outline color="primary" (click)="setCutlery()">
+            <!-- <button class="right-menu-buttons" ion-button block outline color="primary" (click)="setCutlery()">
               Cargar cubiertos
-            </button>
+            </button> -->
           </div>
-          <button
+          <!-- <button
             *ngIf="!selectedMovement.closed && this.selectedMovement.waiterNeeded && user.userType != userTypes.waiter"
             ion-button block outline color="primary" (click)="sendWaiter()">
             Enviar mozo
+          </button> -->
+          <button *ngIf="!selectedMovement.closed" class="right-menu-buttons" ion-button block outline color="primary"
+            (click)="administrateTable()">
+            Administrar mesa
           </button>
           <div *ngIf="waiters && waiters.length > 0">
             <button class="right-menu-buttons" *ngIf="!selectedMovement.closed && user && user.type != 'Mozo'"

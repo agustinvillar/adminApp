@@ -353,12 +353,14 @@ export class TableMovementsProvider {
           tableChange.isBusy = true;
           tableChange.hasMovement = true;
           tableChange.hasWaiter = tableOriginal.hasWaiter;
+          tableChange.openedManually = tableOriginal.openedManually==true;
           if (tableOriginal.mailWaiter) {
             tableChange.mailWaiter = tableOriginal.mailWaiter
           }
           tableOriginal.isBusy = false;
           tableOriginal.hasMovement = false;
           tableOriginal.hasWaiter = false;
+          tableOriginal.openedManually = false;
           return t.update(documentReference.ref, {
             updatedAt: incremental,
             tables: store.tables,
@@ -520,6 +522,7 @@ export class TableMovementsProvider {
         table.hasMovement = busy;
         this.rollBackHasWaiter = table.hasWaiter;
         table.hasWaiter = hasWaiter;
+        table.openedManually = false;
         return t.update(storeReference.ref, {
           tables: storeT.tables,
         });
@@ -639,18 +642,18 @@ export class TableMovementsProvider {
 
   //MANUAL TABLE OPENING
 
-  registerTableOpeningAndFamily(tableOpening, guestQty, bookId?) {
+  registerTableOpeningAndFamily(tableOpening, TableOpeningFamily, bookId?) {
     if (bookId) {
       // this.orderProvider.getBookingOrders(bookId).then(res => {
       //   this.registerNewFamily(tableOpening, bookId,openingObservations,this.checkIfActiveBookingOrders(res));
       // });
     } else {
-      return this.transactionRegisterTableOpeningFamily(tableOpening, guestQty, bookId ? bookId : null)
+      return this.transactionRegisterTableOpeningFamily(tableOpening, TableOpeningFamily, bookId ? bookId : null)
     }
   }
 
 
-  transactionRegisterTableOpeningFamily(tableOpening: TableOpening, guestQty, bookId?: string, ) {
+  transactionRegisterTableOpeningFamily(tableOpening: TableOpening,tableOpeningFamily:TableOpeningFamily, bookId?: string, ) {
     tableOpening.totalToPay = 0;
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<Store>('stores/' + tableOpening.storeId);
@@ -667,6 +670,7 @@ export class TableMovementsProvider {
           table.isBusy = true;
           table.hasMovement = true;
           table.hasWaiter = false;
+          table.openedManually = true;
           return t.update(documentReference.ref, {
             tables: store.tables,
           })
@@ -674,7 +678,6 @@ export class TableMovementsProvider {
           tableOpening.tableFamilyId = docRef.id;
           let tableOpenings = [];
           tableOpenings.push(tableOpening);
-          let tableOpeningFamily = new TableOpeningFamily();
           let data = JSON.parse(JSON.stringify(tableOpenings));
           tableOpeningFamily.storeId = tableOpening.storeId;
           if (bookId) {
@@ -696,7 +699,6 @@ export class TableMovementsProvider {
           tableOpeningFamily.tableNumberToShow = tableOpening.tableNumberToShow;
           tableOpeningFamily.totalToPay = 0;
           tableOpeningFamily.tableOpenings = data;
-          tableOpeningFamily.activeGuestQuantity = guestQty;
           tableOpeningFamily.id = docRef.id;
           tableOpeningFamily.waiterNeeded = false;
           tableOpeningFamily.openedManually = true;

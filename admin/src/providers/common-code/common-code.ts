@@ -22,8 +22,8 @@ export class CommonCodeProvider {
   zeroMoment = this.buildDateFromMoment(moment(), ZERO_HOURS);
   midnightMoment = this.buildDateFromMoment(moment(), TWENTY_FOUR);
 
-  constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events, 
-    public loadingProvider:LoadingProvider) {
+  constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events,
+    public loadingProvider: LoadingProvider) {
 
   }
 
@@ -547,10 +547,44 @@ export class CommonCodeProvider {
       callback();
     });
     let btn2 = document.getElementById("btnCashConfirmationCancel");
-    btn2.addEventListener("click", (e: Event) =>{
+    btn2.addEventListener("click", (e: Event) => {
       Swal.close();
       this.loadingProvider.dismiss();
     });
+  }
+
+
+  validateExists(field, fieldTitle?) {
+    if (!field) {
+      let errorText = 'ingrese un valor';
+      if (fieldTitle) errorText += ' para ' + fieldTitle;
+      throw errorText;
+    }
+  }
+
+  validatePositiveNumber(number, fieldTitle?) {
+    this.validateExists(number, fieldTitle);
+    if (number) {
+      number = Number(number);
+    }
+    if (number && number <= 0) {
+      throw 'El valor debe ser un número mayor a cero'
+    }
+  }
+  validateNaturalNumber(number, fieldTitle?) {
+    this.validateExists(number, fieldTitle);
+    if (number) {
+      number = Number(number);
+    }
+    if (number && number < 0) {
+      throw 'El valor debe ser un número mayor o igual a cero'
+    }
+  }
+
+  validateCutlery(condition, input, fieldTitle?) {
+    if (condition) {
+      this.validateNaturalNumber(input, fieldTitle);
+    }
   }
 
 }
