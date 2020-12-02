@@ -6,6 +6,7 @@ page-restoActivity {
   .scroll-content {
     display: flex;
     flex-direction: column;
+
     .content-row {
       flex-grow: 1;
     }
@@ -27,7 +28,7 @@ page-restoActivity {
     margin: 0px 15px;
   }
 
-  .mailIcon{
+  .mailIcon {
     margin-top: -2em;
     color: white;
   }
@@ -73,93 +74,29 @@ page-restoActivity {
     background-color: rgb(134, 134, 133);
   }
 
-  .content .BusyNoMove {
+  .content .BusyNoMovement {
     background-color: orange;
   }
 
-  .content .BusyWaiter {
+  .content .HasWaiter {
     background-color: #ae163e;
     /* align vertical */
   }
 
-  .content .BusyNoWaiter {
+  .content .BusyHasMovement {
     background-color: deeppink;
     /* align vertical */
   }
 
-  .selectedSquareBusyWaiter {
-    border-radius: 25px;
-    width: calc(100% - 5px);
-    height: calc(100% - 5px);
-    position: absolute;
-    color: white;
-    font-size: 2vw;
-    background-color: #ae163e;
-    // background-color: yellowgreen;
-    display: flex;
-    justify-content: center;
-    /* align horizontal */
-    align-items: center;
-    /* align vertical */
+  .selected {
     border-radius: 25px;
     border: 3px solid deepskyblue;
-
   }
 
-  .selectedSquareBusyNoWaiter {
-    border-radius: 25px;
-    width: calc(100% - 5px);
-    height: calc(100% - 5px);
-    position: absolute;
-    color: white;
-    font-size: 2vw;
-    background-color: deeppink;
-    // background-color: yellowgreen;
-    display: flex;
-    justify-content: center;
-    /* align horizontal */
-    align-items: center;
-    /* align vertical */
-    border-radius: 25px;
-    border: 3px solid deepskyblue;
-
+  .notSelected {
+    border: none;
   }
 
-  .selectedSquare {
-    border-radius: 25px;
-    width: calc(100% - 5px);
-    height: calc(100% - 5px);
-    position: absolute;
-    color: white;
-    font-size: 2vw;
-    background-color: #4abdac;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.26);
-    display: flex;
-    justify-content: center;
-    /* align horizontal */
-    align-items: center;
-    /* align vertical */
-    border-radius: 25px;
-    border: 3px solid orangered;
-  }
-
-  .selectedSquareBusyNoMove {
-    border-radius: 25px;
-    width: calc(100% - 5px);
-    height: calc(100% - 5px);
-    position: absolute;
-    color: white;
-    font-size: 2vw;
-    background-color: orange;
-    // background-color: yellowgreen;
-    display: flex;
-    justify-content: center;
-    /* align horizontal */
-    align-items: center;
-    /* align vertical */
-    border-radius: 25px;
-    border: 3px solid orangered;
-  }
 
   @keyframes blinking {
     100% {
@@ -177,6 +114,12 @@ page-restoActivity {
     /* NAME | TIME | ITERATION */
     animation: blinking 1s infinite;
   }
+
+  .noBlink {
+    /* NAME | TIME | ITERATION */
+    animation: none;
+  }
+
 
   @keyframes blinkingwithWaiter {
     100% {
@@ -255,15 +198,19 @@ page-restoActivity {
         margin-right: 0.8rem;
         border: 1px solid rgba(0, 0, 0, .2);
       }
+
       .busy {
         background: orange;
       }
+
       .notBusy {
         background: #4abdac;
       }
+
       .withWaiter {
         background: deeppink;
       }
+
       .info-label {
         vertical-align: middle;
       }
@@ -272,7 +219,7 @@ page-restoActivity {
 
   ion-grid {
     margin: 1.6rem 0;
-  }    
+  }
 
   .logNewOrder {
     margin: 2px;
@@ -341,10 +288,13 @@ page-restoActivity {
   .card {
     margin: 0.4rem;
     width: 100%;
+
     ion-item {
       padding: 0;
+
       .item-inner {
         padding: 0 0.6rem;
+
         ion-label {
           margin: 0;
         }
@@ -356,19 +306,20 @@ page-restoActivity {
     flex-direction: column;
     padding: 1rem 2rem 0 2rem;
     border-top: solid 1px color($colors, gray);
-    
+
     h4 {
       margin: 0;
       padding-bottom: 0;
       color: color($colors, primary);
     }
+
     ion-card {
       margin: 1rem 0;
     }
   }
 
-  .right-menu-buttons{
-    margin-top:20px;
+  .right-menu-buttons {
+    margin-top: 20px;
     height: 5rem;
   }
 }
