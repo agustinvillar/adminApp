@@ -36,6 +36,7 @@ export class WaitersPage {
     this.resto = this.storeProvider.getCurrent();
     this.userSubscription = this.userProvider.getAllUsers(this.resto.id).subscribe(async (users)=>{
       this.users = await users;
+      this.filteredUsers = this.users.filter(us=> {return us.userType == this.userTypeList});
     });
   }
 
