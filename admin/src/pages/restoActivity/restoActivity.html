@@ -9,46 +9,14 @@
     <ion-col *ngIf="store && tablesCollectionFamily" class="square-container">
       <div [attr.id]="i" class="square" (click)="selectTable(table); viewMovement();"
         *ngFor="let table of storeTables, let i = index">
-        <!-- Table is not selected -->
-        <!-- busy but no movement -->
-        <div class="content BusyNoMove"
-          *ngIf="table.isBusy && !table.notification && !table.hasMovement && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
-          {{table.numberToShow?table.numberToShow:table.numberId}}
-        </div>
-        <div class="content BusyNoMove blink"
-          *ngIf="table.isBusy && table.notification && !table.hasMovement && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
-          {{table.numberToShow?table.numberToShow:table.numberId}}
-        </div>
-
-        <!-- has movement no waiter -->
-        <div class="content BusyNoWaiter"
-          *ngIf="table.isBusy && !table.notification && table.hasMovement && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
-          {{table.numberToShow?table.numberToShow:table.numberId}}
-        </div>
-        <div class="content BusyNoWaiter blink"
-          *ngIf="table.isBusy && table.notification && table.hasMovement && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
-          {{table.numberToShow?table.numberToShow:table.numberId}}
-        </div>
-        <!-- table is not busy -->
-        <div class="content"
-          *ngIf="!table.isBusy && (!selectedTable || (selectedTable && table.numberId != selectedTable.numberId))">
-          {{table.numberToShow?table.numberToShow:table.numberId}}
-        </div>
-        <!-- Table is selected -->
-
-        <!-- table is not busy -->
-        <div class="selectedSquare"
-          *ngIf="!table.isBusy && !table.hasMovement && selectedTable && table.numberId == selectedTable.numberId">
-          {{table.numberToShow?table.numberToShow:table.numberId}}
-        </div>
-        <!-- busy no movement -->
-        <div class="selectedSquareBusyNoMove"
-          *ngIf="table.isBusy && !table.hasMovement  && selectedTable && table.numberId == selectedTable.numberId">
-          {{table.numberToShow?table.numberToShow:table.numberId}}
-        </div>
-        <!-- movement no waiter -->
-        <div class="selectedSquareBusyNoWaiter"
-          *ngIf="table.isBusy && table.hasMovement && selectedTable && table.numberId == selectedTable.numberId">
+        <div class="content" [ngClass]="{
+          BusyNoMovement: table.isBusy && !table.hasMovement, 
+          BusyHasMovement: table.isBusy && table.hasMovement,
+          HasWaiter: table.waiter!=null,
+          selected:selectedTable && table.numberId == selectedTable.numberId,
+          notSelected:!selectedTable || table.numberId != selectedTable.numberId,
+          blink: table.notification,
+          noBlink:!table.notification}">
           {{table.numberToShow?table.numberToShow:table.numberId}}
         </div>
       </div>
@@ -72,7 +40,6 @@
       </div>
       <div *ngIf="!searchingData">
         <div class="menuRightTop" *ngIf="selectedTable && selectedMovement && selectedTable.hasMovement">
-
           <div class="menuRightTopContent">
             <div class="detailsLeft" text-left>
               <p>Apertura de mesa</p>
@@ -119,7 +86,6 @@
           <div class="menuRightBot"></div>
         </div>
 
-
         <!-- CHANGE RESOLUTION -->
         <div style="height:10%;" *ngIf="hasActivity == true && !selectedTable">
           <ion-item>
@@ -128,7 +94,6 @@
           </ion-item>
         </div>
         <!-- END CHANGE RESOLUTION -->
-
 
         <!-- ACTIVIDAD DEL DIA -->
         <ion-grid *ngIf="hasActivity == true && !selectedTable">
@@ -172,26 +137,17 @@
           </ion-row>
         </ion-grid>
         <!-- FIN ACTIVIDAD DEL DIA -->
-
-
         <div class="menuRightMid" *ngIf="selectedMovement && selectedTable && selectedTable.hasMovement">
           <div class="menuRightLog" *ngIf="selectedMovement.activityLog && selectedMovement.activityLog.length>0">
             <div>
               <div *ngFor="let activity of selectedMovement.activityLog.slice().reverse(); let i = index"
                 (click)="viewLog()">
-                <div *ngIf="i<3 && activity.type=='newOrder'" class="logNewOrder">
-                  {{activity.message}}
-                </div>
-                <div *ngIf="i<3 && activity.type=='paidLeft'" class="logPaidleft">
-                  {{activity.message}}
-                </div>
-                <div *ngIf="i<3 && activity.type=='newUser'" class="logNewUser">
-                  {{activity.message}}
-                </div>
-                <div *ngIf="i<3 && activity.type=='waiter'" class="logWaiter">
-                  {{activity.message}}
-                </div>
-                <div *ngIf="i<3 && activity.type=='openingObservation'" class="logOpeningObservation">
+                <div *ngIf="i<3" [ngClass]="{
+                  logNewOrder: activity.type=='newOrder',
+                  logPaidleft:activity.type=='paidLeft',
+                  logNewUser:activity.type=='newUser',
+                  logWaiter:activity.type=='waiter',
+                  logOpeningObservation:activity.type=='openingObservation'}">
                   {{activity.message}}
                 </div>
               </div>
@@ -226,12 +182,12 @@
             Enviar mozo
           </button>
           <div *ngIf="waiters && waiters.length > 0">
-            <button class="right-menu-buttons" *ngIf="!selectedMovement.closed && user && user.type != 'Mozo'" ion-button block outline
-              color="primary" (click)="assignTable()">Asignar mozo</button>
+            <button class="right-menu-buttons" *ngIf="!selectedMovement.closed && user && user.type != 'Mozo'"
+              ion-button block outline color="primary" (click)="assignTable()">Asignar mozo</button>
             <div [hidden]="true">
               <ion-label>Elegir mozo</ion-label>
-              <ion-select class="pull-right text-1xPrimary" [selectOptions]="selectOptions" [(ngModel)]="selectedWaiter" multiple="false" okText="Ok"
-                cancelText="Cancelar" (ionChange)='changeWaiter()' #mySelect>
+              <ion-select class="pull-right text-1xPrimary" [selectOptions]="selectOptions" [(ngModel)]="selectedWaiter"
+                multiple="false" okText="Ok" cancelText="Cancelar" (ionChange)='changeWaiter()' #mySelect>
                 <ion-option *ngFor="let waiter of waiters" [value]="{waiter:waiter}" selected-text="waiter.name">
                   <p>{{waiter.name}}</p>
                 </ion-option>
@@ -244,12 +200,13 @@
             (click)="viewMovement()" class="right-menu-buttons">
             Ver órdenes
           </button>
-          <button *ngIf="!selectedMovement.closed" class="right-menu-buttons" ion-button block color="primary" (click)="closeTable()">
+          <button *ngIf="!selectedMovement.closed" class="right-menu-buttons" ion-button block color="primary"
+            (click)="closeTable()">
             Cerrar mesa
           </button>
 
-          <button *ngIf="canSwitchTables && !selectedMovement.closed" class="right-menu-buttons" (click)="hide()" ion-button block outline
-            color="primary">
+          <button *ngIf="canSwitchTables && !selectedMovement.closed" class="right-menu-buttons" (click)="hide()"
+            ion-button block outline color="primary">
             Cambiar usuario de mesa
           </button>
           <div id="hidethis" style="display: none">
@@ -304,7 +261,6 @@
             {{ this.billingInfo.TotalOnline }} </ion-item>
         </ion-card>
       </ion-col>
-
       <ion-col col-3>
         <ion-card>
           <ion-item text-center>
@@ -313,9 +269,7 @@
         </ion-card>
       </ion-col>
     </ion-row>
-
     <ion-row>
-
       <ion-col col-4>
         <ion-card>
           <ion-item text-center> Consumo en mesa: <ion-icon name="logo-usd" color="primary"></ion-icon>

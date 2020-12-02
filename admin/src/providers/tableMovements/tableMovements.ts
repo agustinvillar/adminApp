@@ -14,6 +14,8 @@ import { CommonCodeProvider } from '../common-code/common-code';
 import { CashConfirmation } from '../../models/cashConfirmation';
 import * as Enums from '../../app/enums';
 import { Order } from '../../models/order';
+import { ERROR_TRANSACTION_TABLE_BUSY } from '../errors';
+import { ActivityLog } from '../../models/activityLog';
 
 
 
@@ -584,7 +586,6 @@ export class TableMovementsProvider {
     return batch;
   }
 
-  // DO THIS NEXT TWO TOGETHER
   setTableOpeningCashConfirmed(tableOpening: TableOpening, batch) {
     let docRef = this.afs.collection('tableOpenings').doc(tableOpening.id);
     batch.update(docRef.ref, {
@@ -633,6 +634,86 @@ export class TableMovementsProvider {
   resolvePending(pendingMovId) {
     return firebase.firestore().doc('pendingTables/' + this.storeId).collection('pending').doc(pendingMovId).update({
       pending: false
+    });
+  }
+
+  //MANUAL TABLE OPENING
+
+  registerTableOpeningAndFamily(tableOpening, guestQty, bookId?) {
+    if (bookId) {
+      // this.orderProvider.getBookingOrders(bookId).then(res => {
+      //   this.registerNewFamily(tableOpening, bookId,openingObservations,this.checkIfActiveBookingOrders(res));
+      // });
+    } else {
+      return this.transactionRegisterTableOpeningFamily(tableOpening, guestQty, bookId ? bookId : null)
+    }
+  }
+
+
+  transactionRegisterTableOpeningFamily(tableOpening: TableOpening, guestQty, bookId?: string, ) {
+    tableOpening.totalToPay = 0;
+    return firebase.firestore().runTransaction(t => {
+      const documentReference = this.afs.doc<Store>('stores/' + tableOpening.storeId);
+      let docRef = this.afs.collection('tableOpeningFamily').ref.doc();
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let store = doc.data();
+          let table = store.tables.find(t => {
+            return t.numberId == tableOpening.tableNumber;
+          });
+          if (table.isBusy) {
+            throw ERROR_TRANSACTION_TABLE_BUSY
+          }
+          table.isBusy = true;
+          table.hasMovement = true;
+          table.hasWaiter = false;
+          return t.update(documentReference.ref, {
+            tables: store.tables,
+          })
+        }).then(t => {
+          tableOpening.tableFamilyId = docRef.id;
+          let tableOpenings = [];
+          tableOpenings.push(tableOpening);
+          let tableOpeningFamily = new TableOpeningFamily();
+          let data = JSON.parse(JSON.stringify(tableOpenings));
+          tableOpeningFamily.storeId = tableOpening.storeId;
+          if (bookId) {
+            tableOpeningFamily.bookingId = bookId;
+          }
+          tableOpeningFamily.hasActiveBookOrders = false
+          tableOpeningFamily.activityLog = new Array<ActivityLog>();
+          let mom = this.generalProvider.getCalculatedTime();
+          tableOpeningFamily.activityLog.push({
+            date: Date.now(),
+            message: mom.format('HH:mm') + ' ¡ha abierto la mesa manualmente!',
+            type: "newUser"
+          });
+          tableOpeningFamily.closed = false;
+          tableOpeningFamily.openedAt = tableOpening.openedAt;
+          tableOpeningFamily.openedAtNumber = moment(tableOpening.openedAt, 'YYYY-MM-DD HH:mm').unix();
+          tableOpeningFamily.hostUserId = null;
+          tableOpeningFamily.tableNumberId = tableOpening.tableNumber;
+          tableOpeningFamily.tableNumberToShow = tableOpening.tableNumberToShow;
+          tableOpeningFamily.totalToPay = 0;
+          tableOpeningFamily.tableOpenings = data;
+          tableOpeningFamily.activeGuestQuantity = guestQty;
+          tableOpeningFamily.id = docRef.id;
+          tableOpeningFamily.waiterNeeded = false;
+          tableOpeningFamily.openedManually = true;
+          let data2 = JSON.parse(JSON.stringify(tableOpeningFamily));
+          return t.set(docRef, data2);
+        }).then(t => {
+          if (bookId) {
+            let bookDocRef = this.afs.collection('bookings').doc(bookId);
+            return t.update(bookDocRef.ref, {
+              bookingState: Enums.bookingStatus.asistida,
+              stayConfirmed: true,
+              tableFamilyId: docRef.id,
+            });
+          } else {
+            return t;
+          }
+        })
     });
   }
 
