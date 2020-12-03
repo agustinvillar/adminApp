@@ -38,4 +38,5 @@ export class Order {
     name: string,
     logoImage?:string
   };
+  orderDiscounts: any;
 }
