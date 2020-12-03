@@ -20,5 +20,19 @@ page-booking {
     margin-top: -2em;
     color: white;
   }
+  .booking-cutlery-thumbnail{
+    float: right;
+    height: 45px;
+    width: 45px;
+    border-radius: 50%;
+    display: inline-block;
+    background-color: orangered;
+  }
+  .booking-cutlery-thumbnail img{
+    height: 25px;
+    width: 25px;
+    margin-top:10px;
+    margin-left:10px;
+  }
 }
 

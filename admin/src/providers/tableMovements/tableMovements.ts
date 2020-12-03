@@ -646,14 +646,8 @@ export class TableMovementsProvider {
 
   //MANUAL TABLE OPENING
 
-  registerTableOpeningAndFamily(tableOpening, TableOpeningFamily, bookId?) {
-    if (bookId) {
-      // this.orderProvider.getBookingOrders(bookId).then(res => {
-      //   this.registerNewFamily(tableOpening, bookId,openingObservations,this.checkIfActiveBookingOrders(res));
-      // });
-    } else {
-      return this.transactionRegisterTableOpeningFamily(tableOpening, TableOpeningFamily, bookId ? bookId : null)
-    }
+  registerTableOpeningAndFamily(tableOpening, TableOpeningFamily, book?) {
+    return this.transactionRegisterTableOpeningFamily(tableOpening, TableOpeningFamily, book ? book.id : null)
   }
 
 

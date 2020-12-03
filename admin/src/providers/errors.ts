@@ -44,5 +44,6 @@ export const ERROR_CANT_ADD_ORDER = 'No puede agregarle órdenes a la mesa porqu
 export const CALENDAR_WARNING = 'Al marcar un día como cerrado, cualquier reserva hecha para el mismo será cancelada y en el caso de haber un pre pedido se hará una devolución. Revise sus Take Away del día si desea cancelarlos. ';
 
 export const ERROR_TRANSACTION_TABLE_BUSY = "La mesa ya fue abierta por otra persona";
+export const ERROR_CHOOSE_TABLE_NUMBER = "Elija una mesa por favor";
 
 

@@ -45,6 +45,19 @@
             {{tableNumberToShow}}
           </ion-col>
         </ion-row>
+        <ion-row *ngIf="booking">
+          <ion-col col-5>
+            <ion-item>
+              <ion-label class="manual-opening-input-label">{{chooseTableText}}:</ion-label>
+            </ion-item>
+          </ion-col>
+          <ion-col style="display: inline-block">
+            <ion-select [(ngModel)]="chosenTable">
+              <ion-option *ngFor="let table of freeTables" [value]="table">Mesa Nro: {{ table.numberToShow }}
+              </ion-option>
+            </ion-select>
+          </ion-col>
+        </ion-row>
         <ion-row>
           <ion-col col-5>
             <ion-item>

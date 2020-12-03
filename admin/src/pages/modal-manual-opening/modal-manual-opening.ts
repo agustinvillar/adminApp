@@ -12,6 +12,9 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { LoadingProvider } from '../../providers/loading/loading';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
+import { Bookings } from '../../models/bookings';
+import { Table } from '../../models/table';
+import { ERROR_CHOOSE_TABLE_NUMBER } from '../../providers/errors';
 
 /**
  * Generated class for the ModalManualOpeningPage page.
@@ -25,14 +28,19 @@ import { UserProvider } from '../../providers/user/user';
 })
 export class ModalManualOpeningPage extends ModalPage {
 
+  chooseTableText = 'Elija la mesa';
   pplQtyText = 'Cantidad de personas';
   cutleryNumText = 'Cantidad de cubiertos a cobrar';
   artisticCutleryNumText = 'Cantidad de cubiertos artísticos a cobrar';
+
 
   user:User;
   tableNumberId: number;
   tableNumberToShow: number;
   store: Store;
+  freeTables:Array<Table>;
+  chosenTable:Table;
+  booking:Bookings;
   openingTime: string;
   tableOpening: TableOpening = {
     id: Date.now().toString(),
@@ -57,6 +65,7 @@ export class ModalManualOpeningPage extends ModalPage {
 
   ionViewDidLoad() {
     this.store = this.storeProvider.getCurrent();
+    this.freeTables = this.storeProvider.getFreeTables();
     this.user = this.userProvider.getCurrentUser();
     this.tableOpening.storeId = this.store.id;
     this.tableOpening.storeName = this.store.id;
@@ -65,6 +74,7 @@ export class ModalManualOpeningPage extends ModalPage {
     this.tableOpening.orders = [];
     this.tableOpening.totalToPay = 0;
     this.tableOpening.userEmail = "";
+    this.booking = this.navParams.get('booking');
     let time = this.generalProvider.getCalculatedTime();
     this.openingTime = time.format('DD-MM-YYYY HH:mm');
     this.tableOpening.openedAt = moment(time, moment.ISO_8601).format("YYYY-MM-DD HH:mm"),
@@ -78,7 +88,7 @@ export class ModalManualOpeningPage extends ModalPage {
       this.validateFields();
       this.commonProvider.validatePositiveNumber(this.tableFamily.guestQuantity, this.pplQtyText);
       this.loadingProvider.present('Abriendo mesa...');
-      this.tableProvider.registerTableOpeningAndFamily(this.tableOpening,this.tableFamily,null).then(res=>{
+      this.tableProvider.registerTableOpeningAndFamily(this.tableOpening,this.tableFamily,this.booking).then(res=>{
         this.dismiss();
         this.loadingProvider.dismiss();
       })
@@ -88,6 +98,12 @@ export class ModalManualOpeningPage extends ModalPage {
   }
 
   validateFields() {
+    if(this.booking){
+      if(!this.chosenTable) throw ERROR_CHOOSE_TABLE_NUMBER;
+      this.tableOpening.tableNumber= this.tableFamily.tableNumberId = this.tableNumberId = this.chosenTable.numberId;
+      this.tableOpening.tableNumberToShow = this.tableFamily.tableNumberToShow = this.tableNumberToShow = this.chosenTable.numberToShow;
+      this.tableFamily.bookingId = this.booking.id;
+    }
     this.commonProvider.validateCutlery(this.store.cutlery, this.tableFamily.cutlery, this.cutleryNumText);
     this.commonProvider.validateCutlery(this.store.artisticCutleryFlag, this.tableFamily.artisticCutleryNumber, this.artisticCutleryNumText);
     this.tableFamily.cutlery = Number(this.tableFamily.cutlery);

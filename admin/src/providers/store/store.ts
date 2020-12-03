@@ -321,7 +321,7 @@ export class StoreProvider {
     let tables = [];
     for (let i = 0; i < this.currentStore.tables.length; i++) {
       if (!this.currentStore.tables[i].isBusy) {
-        tables.push(this.currentStore.tables[i].numberId);
+        tables.push(this.currentStore.tables[i]);
       }
     }
     return tables;

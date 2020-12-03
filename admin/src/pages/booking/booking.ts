@@ -15,6 +15,7 @@ import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
+import { ModalManualOpeningPage } from '../modal-manual-opening/modal-manual-opening';
 
 
 @Component({
@@ -266,4 +267,11 @@ export class BookingPage {
       }
     });
   }
+
+  openTable(myEvent, booking){
+    let modal = this.modalCtrl.create(ModalManualOpeningPage,{booking:booking} );
+    modal.present({
+      ev: myEvent,
+    })
+  } 
 }

@@ -220,7 +220,7 @@
             <ion-item *ngIf="!selectedMovement.closed && freeTables">
               <ion-label style="color:black">Mesa Nro:{{selectedTable.numberId}}</ion-label>
               <ion-select [(ngModel)]="changeTableNum">
-                <ion-option *ngFor="let table of freeTables" [value]="table">Mesa Nro: {{ table }}</ion-option>
+                <ion-option *ngFor="let table of freeTables" [value]="table.numberId">Mesa Nro: {{ table.numberToShow }}</ion-option>
               </ion-select>
             </ion-item>
             <ion-item>
