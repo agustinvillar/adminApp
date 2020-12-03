@@ -203,8 +203,11 @@ export class SettingPage {
       printer: new FormControl(this.restaurant.printer),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
+      mandatoryGuestQty:new FormControl(this.restaurant.mandatoryGuestQty),
+      mandatoryWaiter:new FormControl(this.restaurant.mandatoryWaiter),
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
       class: new FormControl(this.restaurant.class),
+
     });
     if (this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
     this.toggleCutlery();
@@ -224,6 +227,8 @@ export class SettingPage {
       return pattern.test(control.value) && parseFloat(control.value) > 0 ? null : { 'invalid': 'Invalid input' };
     };
   }
+
+  
   toggleCutlery() {
     let cutlery: boolean = this.settingsForm.controls.cutlery.value;
     if (cutlery) {
@@ -365,6 +370,8 @@ export class SettingPage {
         this.restaurant.artisticCutlery = controls.artisticCutlery.value;
         this.restaurant.costPerPerson = controls.costPerPerson.value;
         this.restaurant.openTableMargin = controls.openTableMargin.value;
+        this.restaurant.mandatoryGuestQty = controls.mandatoryGuestQty.value;
+        this.restaurant.mandatoryWaiter = controls.mandatoryWaiter.value;
       } else {
         this.restaurant.cutlery = null;
         this.restaurant.culteryPrice = null;
@@ -887,6 +894,7 @@ export class SettingPage {
            this.restaurant.maxUsQty == controls.maxUsQty.value && this.restaurant.name == controls.name.value &&
            this.restaurant.cutlery == controls.cutlery.value && this.restaurant.culteryPrice == controls.cutleryPrice.value &&
            this.restaurant.printer == controls.printer.value && this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
+           this.restaurant.mandatoryGuestQty == controls.mandatoryGuestQty.value && this.restaurant.mandatoryWaiter == controls.mandatoryWaiter.value &&
            (controls.artisticCutlery && this.restaurant.artisticCutlery == controls.artisticCutlery.value);
   }
 

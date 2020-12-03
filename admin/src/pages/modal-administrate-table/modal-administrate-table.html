@@ -6,16 +6,102 @@
 -->
 <ion-header>
   <ion-navbar color="primary">
-    <ion-title>
-      Administrar mesa {{ tableNumber | tableNumberPipe }}
+    <ion-title *ngIf="tableFamily && tableFamily.tableNumberToShow">
+      Administrar mesa {{ tableFamily.tableNumberToShow | tableNumberPipe }}
     </ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
   </ion-navbar>
-  <button ion-button (click)="dismiss()">
-    <ion-icon name="close"></ion-icon>
-  </button>
 </ion-header>
 
 
 <ion-content padding>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        Ingrese los datos
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-grid padding *ngIf="tableFamily">
+        <ion-row *ngIf="openingTime">
+          <ion-col>
+            Fecha apertura:
+          </ion-col>
+          <ion-col>
+            {{openingTime}}
+          </ion-col>
+        </ion-row>
+        <ion-row *ngIf="tableFamily.tableNumberToShow">
+          <ion-col>
+            Mesa:
+          </ion-col>
+          <ion-col>
+            {{ tableFamily.tableNumberToShow}}
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col col-5>
+            <ion-item>
+              <ion-label class="manual-opening-input-label">{{pplQtyText}}:</ion-label>
+            </ion-item>
+          </ion-col>
+          <ion-col col-5>
+            <ion-item>
+              <ion-input type="number" [(ngModel)]="tableFamily.guestQuantity" placeholder="Cantidad"></ion-input>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+
+        <ion-row *ngIf="waiters && waiters.length > 0">
+          <ion-col col-5>
+            <ion-item>
+              <ion-label>Elegir mozo</ion-label>
+            </ion-item>
+          </ion-col>
+          <ion-col col-5>
+            <ion-select class="pull-right text-1xPrimary" [(ngModel)]="tableFamily.waiter" multiple="false" okText="Ok"
+              cancelText="Cancelar">
+              <ion-option *ngFor="let waiter of waiters" [value]="{id: waiter.id, email:waiter.email, name:waiter.name}"
+                selected-text="waiter.name">
+                <p>{{waiter.name}}</p>
+              </ion-option>
+            </ion-select>
+          </ion-col>
+        </ion-row>
+
+        <ion-row *ngIf="store && store.cutlery">
+          <ion-col col-5>
+            <ion-item>
+              <ion-label class="manual-opening-input-label">{{cutleryNumText}}:</ion-label>
+            </ion-item>
+          </ion-col>
+          <ion-col col-5>
+            <ion-item>
+              <ion-input type="number" [(ngModel)]="tableFamily.cutlery" placeholder="Cubiertos"></ion-input>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+        <ion-row *ngIf="store && store.artisticCutleryFlag">
+          <ion-col col-5>
+            <ion-item>
+              <ion-label class="manual-opening-input-label">{{artisticCutleryNumText}}:</ion-label>
+            </ion-item>
+          </ion-col>
+          <ion-col col-5>
+            <ion-item>
+              <ion-input type="number" [(ngModel)]="tableFamily.artisticCutleryNumber"
+                placeholder="Cubiertos artísticos">
+              </ion-input>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+
+  </ion-card>
 
 </ion-content>

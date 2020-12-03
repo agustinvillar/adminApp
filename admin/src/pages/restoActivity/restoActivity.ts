@@ -30,6 +30,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { CAN_SWITCH_TABLE } from '../../providers/constants';
 import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 import { ModalManualOpeningPage } from '../modal-manual-opening/modal-manual-opening';
+import { ModalAdministrateTablePage } from '../modal-administrate-table/modal-administrate-table';
 
 @Component({
   selector: 'page-restoActivity',
@@ -149,7 +150,8 @@ export class RestoActivityPage {
   }
 
   administrateTable() {
-
+    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: this.selectedMovement});
+    modal.present();
   }
 
   ionViewDidEnter() {

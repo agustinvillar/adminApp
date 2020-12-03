@@ -62,10 +62,12 @@
           <div class="menuRightTopContent" *ngIf="selectedTable.isBusy && !selectedTable.openedManually">
             <button ion-button block outline color="primary" (click)="openClose(false)">Marcar como libre</button>
           </div>
-          <div class="menuRightTopContent" *ngIf="!selectedTable.isBusy && store.softIntegrated && store.softName && store.softId">
+          <div class="menuRightTopContent"
+            *ngIf="!selectedTable.isBusy && store.softIntegrated && store.softName && store.softId">
             <button ion-button block outline color="primary" (click)="openClose(true)">Marcar como ocupada</button>
           </div>
-          <div class="menuRightTopContent" *ngIf="!selectedTable.isBusy && (!store.softIntegrated || !store.softName || !store.softId)">
+          <div class="menuRightTopContent"
+            *ngIf="!selectedTable.isBusy && (!store.softIntegrated || !store.softName || !store.softId)">
             <button ion-button block outline color="primary" (click)="manualOpen()">Abrir manualmente</button>
           </div>
         </div>
@@ -184,8 +186,9 @@
             ion-button block outline color="primary" (click)="sendWaiter()">
             Enviar mozo
           </button> -->
-          <button *ngIf="!selectedMovement.closed" class="right-menu-buttons" ion-button block outline color="primary"
-            (click)="administrateTable()">
+          <button
+            *ngIf="!selectedMovement.closed && (store.cutlery || store.artisticCutleryFlag || store.mandatoryGuestQty || store.mandatoryWaiter)"
+            class="right-menu-buttons" ion-button block outline color="primary" (click)="administrateTable()">
             Administrar mesa
           </button>
           <div *ngIf="waiters && waiters.length > 0">
@@ -220,7 +223,8 @@
             <ion-item *ngIf="!selectedMovement.closed && freeTables">
               <ion-label style="color:black">Mesa Nro:{{selectedTable.numberId}}</ion-label>
               <ion-select [(ngModel)]="changeTableNum">
-                <ion-option *ngFor="let table of freeTables" [value]="table.numberId">Mesa Nro: {{ table.numberToShow }}</ion-option>
+                <ion-option *ngFor="let table of freeTables" [value]="table.numberId">Mesa Nro: {{ table.numberToShow }}
+                </ion-option>
               </ion-select>
             </ion-item>
             <ion-item>

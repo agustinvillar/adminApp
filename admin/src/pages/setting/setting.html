@@ -122,6 +122,15 @@
               <ion-icon class="pull-right text-2x" name="ios-remove-circle-outline" color="primary"
                 (click)="decrement()"></ion-icon>
             </ion-item>
+            <ion-item>
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Costo por persona
+                <ion-icon
+                  (click)="informationBtn('Costo por persona', 'El costo por persona se refiere al costo promedio de comer en el restaurante, por persona.')"
+                  name="information-circle"></ion-icon>
+              </ion-label>
+              <ion-input type="number" formControlName="costPerPerson" oninput="this.value = Math.abs(this.value)">
+              </ion-input>
+            </ion-item>
           </ion-card-content>
         </ion-card>
         <!-- opciones antes -->
@@ -382,10 +391,26 @@
           <ion-card-header>
             <ion-card-title>
               <ion-icon name="ios-cash" color="primary" style="font-size: 30px;"></ion-icon>
-              Costos y pagos
+              Configuración
             </ion-card-title>
           </ion-card-header>
           <ion-card-content>
+            <ion-item *ngIf="settingsForm.controls.isResto.value">
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Pedir cantidad de comensales
+                <ion-icon
+                  (click)="informationBtn('Cantidad de comensales', 'Al marcar, cada vez que seleccione una mesa, se le pedirá que ingrese la cantidad de comensales obligatoriamente.')"
+                  name="information-circle"></ion-icon>
+              </ion-label>
+              <ion-toggle formControlName="mandatoryGuestQty"></ion-toggle>
+            </ion-item>
+            <ion-item *ngIf="settingsForm.controls.isResto.value">
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Asignación de mozo obligatoria
+                <ion-icon
+                  (click)="informationBtn('Asignar mozo obligatoriamente', 'Al marcar, cada vez que seleccione una mesa, se le pedirá asignar un mozo obligatoriamente.')"
+                  name="information-circle"></ion-icon>
+              </ion-label>
+              <ion-toggle formControlName="mandatoryWaiter"></ion-toggle>
+            </ion-item>
             <ion-item *ngIf="settingsForm.controls.isResto.value">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Costo por cubiertos
                 <ion-icon
@@ -408,15 +433,7 @@
                 oninput="this.value = Math.abs(this.value)" placeholder="cubierto artístico"></ion-input>
               <ion-toggle formControlName="artisticCutleryFlag" (ionChange)="toggleArtisticCutlery()"></ion-toggle>
             </ion-item>
-            <ion-item>
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Costo por persona
-                <ion-icon
-                  (click)="informationBtn('Costo por persona', 'El costo por persona se refiere al costo promedio de comer en el restaurante, por persona.')"
-                  name="information-circle"></ion-icon>
-              </ion-label>
-              <ion-input type="number" formControlName="costPerPerson" oninput="this.value = Math.abs(this.value)">
-              </ion-input>
-            </ion-item>
+
             <br>
           </ion-card-content>
         </ion-card>
