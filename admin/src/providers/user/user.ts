@@ -302,6 +302,25 @@ export class UserProvider {
         });
       });
   }
+
+  getWaitersOnce(storeId) {
+    let waiter;
+    let waiters = [];
+    let query = firebase.firestore().collection('admins').where('storeId', '==', storeId).where('userType', '==', 'Mozo');
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        if(!snapshot.empty){
+          snapshot.forEach(doc => {
+            waiter = doc.data();
+            waiter.id = doc.id;
+            waiters.push(waiter);
+          });
+        }
+        resolve(waiters);
+      });
+    });
+  }
+
   getAdmin(storeId) {
     return this.afs.collection<User>('admins',
       ref => ref.where('storeId', '==', storeId).where('userType', '==', 'Admin')).snapshotChanges().map(actions => {
