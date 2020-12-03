@@ -131,13 +131,12 @@ export class TableMovementsProvider {
     return tableOpening.totalToPay;
   }
 
-  async calculateTotalToPayFamily(family: TableOpeningFamily) {
+  calculateTotalToPayFamily(family: TableOpeningFamily) {
     let totalToPay = 0;
     let totalToPayWithPropina = 0;
     let totalPaidByClient = 0;
     let totalToPayWithSurcharge = 0;
     let propina = 0;
-    await this.orderProvider.getFamilyOrders(family);
     let someonePayingForAll = family.tableOpenings.find(to => {
       return to.payingForAll;
     });
@@ -326,7 +325,8 @@ export class TableMovementsProvider {
               to.paidByOther = false;
             }
           }
-          return this.calculateTotalToPayFamily(tableFamily).then(res => {
+          return this.orderProvider.getFamilyOrders(tableFamily).then(res => {
+            this.calculateTotalToPayFamily(tableFamily);
             return t.update(tFReference.ref, {
               tableOpenings: tableFamily.tableOpenings
             });
@@ -353,7 +353,7 @@ export class TableMovementsProvider {
           tableChange.isBusy = true;
           tableChange.hasMovement = true;
           tableChange.hasWaiter = tableOriginal.hasWaiter;
-          tableChange.openedManually = tableOriginal.openedManually==true;
+          tableChange.openedManually = tableOriginal.openedManually == true;
           if (tableOriginal.mailWaiter) {
             tableChange.mailWaiter = tableOriginal.mailWaiter
           }
@@ -386,7 +386,8 @@ export class TableMovementsProvider {
             to.closed = true;
             to.closedAt = closedAt;
           }
-          return this.calculateTotalToPayFamily(tableOpeningFamily).then(res => {
+          return this.orderProvider.getFamilyOrders(tableFamily).then(res => {
+            this.calculateTotalToPayFamily(tableFamily);
             return t.update(tFReference.ref, {
               closedAt: closedAt,
               closed: true,
@@ -444,7 +445,8 @@ export class TableMovementsProvider {
             return to.id != tOpening.id;
           });
           family.tableOpenings.push(tOpening);
-          return this.calculateTotalToPayFamily(family).then(res => {
+          return this.orderProvider.getFamilyOrders(family).then(res => {
+            this.calculateTotalToPayFamily(family);
             if (closed) {
               family.closedAt = closedAt;
               family.closed = closed;
@@ -610,7 +612,9 @@ export class TableMovementsProvider {
             to.closedAt = closedAt;
           }
           tableFamily = tf;
-          return this.calculateTotalToPayFamily(tableFamily).then(res => {
+          return this.orderProvider.getFamilyOrders(tableFamily).then(res => {
+            this.evaluateCulteryInFamily(tableFamily, null);
+            this.calculateTotalToPayFamily(tableFamily);
             return t.update(tFReference.ref, {
               pending: true,
               closedAt: closedAt,
@@ -653,7 +657,7 @@ export class TableMovementsProvider {
   }
 
 
-  transactionRegisterTableOpeningFamily(tableOpening: TableOpening,tableOpeningFamily:TableOpeningFamily, bookId?: string, ) {
+  transactionRegisterTableOpeningFamily(tableOpening: TableOpening, tableOpeningFamily: TableOpeningFamily, bookId?: string, ) {
     tableOpening.totalToPay = 0;
     return firebase.firestore().runTransaction(t => {
       const documentReference = this.afs.doc<Store>('stores/' + tableOpening.storeId);

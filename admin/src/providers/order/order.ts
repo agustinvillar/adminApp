@@ -417,6 +417,7 @@ export class OrderProvider {
   }) {
     try {
       const now = moment(data.incremental.Number, 'YYYY-MM-DD HH:mm');
+      let madeAt =  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
       const order = {
         userId: data.tableOpening.userId,
         address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
@@ -427,10 +428,10 @@ export class OrderProvider {
         orderType: orderType.Mesa,
         bookingId: "0",
         guestComment: "",
-        madeAt: now.format("YYYY-MM-DD HH:mm"),
+        madeAt: madeAt,
         userName: data.tableOpening.userName,
         updatedAt: data.incremental.Date,
-        orderDate: now.format("YYYY-MM-DD HH:mm"),
+        orderDate: madeAt,
         orderNumber: data.orderNum,
         status: Enums.orderStatus.Preparando,
         total: data.item.total,

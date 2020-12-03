@@ -79,6 +79,7 @@ export class ModalManualOpeningPage extends ModalPage {
       this.commonProvider.validatePositiveNumber(this.tableFamily.guestQuantity, this.pplQtyText);
       this.loadingProvider.present('Abriendo mesa...');
       this.tableProvider.registerTableOpeningAndFamily(this.tableOpening,this.tableFamily,null).then(res=>{
+        this.dismiss();
         this.loadingProvider.dismiss();
       })
     } catch (err) {
@@ -89,6 +90,9 @@ export class ModalManualOpeningPage extends ModalPage {
   validateFields() {
     this.commonProvider.validateCutlery(this.store.cutlery, this.tableFamily.cutlery, this.cutleryNumText);
     this.commonProvider.validateCutlery(this.store.artisticCutleryFlag, this.tableFamily.artisticCutleryNumber, this.artisticCutleryNumText);
+    this.tableFamily.cutlery = Number(this.tableFamily.cutlery);
+    this.tableFamily.artisticCutleryNumber = Number(this.tableFamily.artisticCutleryNumber);
+    this.tableOpening.artisticCutlery = this.store.artisticCutlery;
   }
 
 

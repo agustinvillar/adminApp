@@ -10,6 +10,7 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { Subscription } from 'rxjs';
 import { ERROR_CANT_ADD_ORDER } from '../../providers/errors';
 import Swal from 'sweetalert2';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 /**
  * Generated class for the ModalAddOrderPage page.
@@ -25,7 +26,7 @@ export class ModalAddOrderPage extends ModalPage {
   categoryStore: Array<CategoryStore>;
   itemsInCategories: Array<any>;
   tableOpening: TableOpening;
-  tableOpeningFamilyRef: string;
+  tableOpeningFamily: TableOpeningFamily;
   subscription: Subscription;
 
   constructor(public viewCtrl: ViewController, public events: Events, public navCtrl: NavController, public navParams: NavParams,
@@ -58,9 +59,9 @@ export class ModalAddOrderPage extends ModalPage {
     }
     this.fillItemsArrayAsync();
     this.tableOpening = this.navParams.get('tableOpening');
-    this.tableOpeningFamilyRef = this.navParams.get('tableOpeningFamilyRef');
+    this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
 
-    this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamilyRef).subscribe(res => {
+    this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamily.id).subscribe(res => {
       this.tableOpening = this.tableMovementsProvider.getTableOpeningFromFamily(res, this.tableOpening.userId);
       if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
         this.showErrorMessage(ERROR_CANT_ADD_ORDER);
@@ -93,7 +94,7 @@ export class ModalAddOrderPage extends ModalPage {
   }
 
   addItem(item) {
-    let modal = this.modalCtrl.create(ModalAddItemPage, { item: item, tableOpening: this.tableOpening, tableOpeningFamilyRef: this.tableOpeningFamilyRef });
+    let modal = this.modalCtrl.create(ModalAddItemPage, { item: item, tableOpening: this.tableOpening, tableOpeningFamily: this.tableOpeningFamily });
     modal.onDidDismiss((data) => {
       if (data && (data.addedItem || data.cantAddItem)) {
         this.dismiss();

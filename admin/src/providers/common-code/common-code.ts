@@ -531,11 +531,13 @@ export class CommonCodeProvider {
     });
   }
 
-  showConfirmationSwal(title, callback) {
+  showConfirmationSwal(title,text,callback) {
+    let htmlText = '';
+    if(text) htmlText += '<h6>'+text+'</h6>;'
     Swal({
       title: title,
       type: 'question',
-      html: '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+      html: '<div class="swalButtonContainer">'+htmlText+'<button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
         '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Proseguir' + '</button><br></div>',
       showCancelButton: false,
       allowOutsideClick: false,

@@ -117,7 +117,7 @@ export class ModalMenuMappingPage {
   }
 
   deleteSection(sect) {
-    this.commonProvider.showConfirmationSwal('¿Seguro que desea eliminar la sección?', () => {
+    this.commonProvider.showConfirmationSwal('¡Atención!','¿Seguro que desea eliminar la sección?', () => {
       this.menu.categories = this.menu.categories.filter(cat => {
         return cat.catId != sect.catId;
       });
@@ -172,7 +172,7 @@ export class ModalMenuMappingPage {
 
   save() {
     this.loadingProvider.present('guardando cambios');
-    this.commonProvider.showConfirmationSwal('Desea guardar los cambios?', () => {
+    this.commonProvider.showConfirmationSwal('¡Atención!','¿Está seguro que desea guardar los cambios?', () => {
       this.menu.dateModified = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
       this.storeProvider.updatePreLoadedMenus(this.menuArray).then(res => {
         this.loadingProvider.dismiss();

@@ -18,6 +18,7 @@ import { Subscription } from 'rxjs';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { Order } from '../../models/order';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 
 @Component({
   selector: 'page-modal-add-item',
@@ -33,7 +34,7 @@ export class ModalAddItemPage extends ModalPage {
   optionsToSave: Array<any>;
   priceTotal: number;
   tableOpening: TableOpening;
-  tableOpeningFamilyRef: string;
+  tableOpeningFamily: TableOpeningFamily;
   subscription: Subscription;
 
   constructor(
@@ -52,11 +53,11 @@ export class ModalAddItemPage extends ModalPage {
     this.loadActiveOptionsAndQty();
     this.priceTotal = this.item.price;
     this.tableOpening = this.navParams.get('tableOpening');
-    this.tableOpeningFamilyRef = this.navParams.get('tableOpeningFamilyRef');
-    this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamilyRef).subscribe(res => {
+    this.tableOpeningFamily = this.navParams.get('tableOpeningFamily');
+    this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamily.id).subscribe(res => {
       this.tableOpening = this.tableMovementsProvider.getTableOpeningFromFamily(res, this.tableOpening.userId);
       if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
-        this.showErrorMessage(ERROR_CANT_ADD_ORDER);
+        this.commonCodeProvider.showErrorMsg(ERROR_CANT_ADD_ORDER);
         this.viewCtrl.dismiss({ cantAddItem: true });
       }
     });
@@ -238,92 +239,51 @@ export class ModalAddItemPage extends ModalPage {
     this.viewCtrl.dismiss();
   }
 
-  async addItem() {
+  addItem() {
     try {
       this.updateOptions();
       this.updatePriceTotal();
       this.createCartItem();
-      Swal({
-        type: 'warning',
-        title: '¡Atención!',
-        html: '<div class="swalButtonContainer">'
-          + '<h6>Desea agregar este item a la mesa?</h6>'
-          + '<button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">'
-          + 'Confirmar' + '</button>'
-          + '<button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">'
-          + 'Cancelar' + '</button>'
-          + '</div>'
-        ,
-        showCancelButton: false,
-        allowOutsideClick: false,
-        showConfirmButton: false,
-      });
-      let btn = document.getElementById("btnGiveOptionsAccept");
-      btn.addEventListener("click", async (e: Event) => {
+      this.commonCodeProvider.showConfirmationSwal('¡Atención!','¿Está seguro que desea agregar este item a la mesa?', async () => {
         this.loadingProvider.present('Agregando orden manual');
         if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
-          return this.showErrorMessage(ERROR_CANT_ADD_ORDER);
+          return this.commonCodeProvider.showErrorMsg(ERROR_CANT_ADD_ORDER);
         }
-
         Swal.close();
         this.cartItem.total = this.cartItem.subTotal * this.cartItem.quantity;
         const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
         const increDate = await this.generalProvider.getServerIncrementalAndDate();
-
         const order: Order = await this.orderProvider.add({
-          item: this.cartItem,           
-          tableOpeningFamilyId: this.tableOpeningFamilyRef, 
-          tableOpening: this.tableOpening, 
+          item: this.cartItem,
+          tableOpeningFamilyId: this.tableOpeningFamily.id,
+          tableOpening: this.tableOpening,
           incremental: increDate,
           store: this.store,
           orderNum: orderNum
         });
         await this.orderProvider.addOrderFamily({
-          items: [ this.cartItem ], 
+          items: [this.cartItem],
           tableOpening: this.tableOpening,
-          tableOpeningFamilyId: this.tableOpeningFamilyRef, 
+          tableOpeningFamilyId: this.tableOpeningFamily.id,
           store: this.store,
           increDate
         });
-
         this.loadingProvider.dismiss();
-        this.viewCtrl.dismiss({ addedItem: true });      
-
-        if (this.srIntegrationProvider.isSRStore(this.store)) {
+        this.viewCtrl.dismiss({ addedItem: true });
+        if (!this.tableOpeningFamily.openedManually && this.srIntegrationProvider.isSRStore(this.store)) {
           this.srIntegrationProvider.sendOrdersToSoftRestaurant({
-            store: this.store, 
-            orders: [ order ], 
-            tableNumber: this.tableOpening.tableNumber, 
+            store: this.store,
+            orders: [order],
+            tableNumber: this.tableOpening.tableNumber,
             tableOpening: this.tableOpening
           });
         }
-      });
-
-      let btn2 = document.getElementById("btnGiveOptionsCancel");
-      btn2.addEventListener("click", (e: Event) => {
-        Swal.close();
-      });
+      })
     } catch (error) {
       const errorText = error === 'ErrorCart' ? ERROR_CART_ADD_ITEM_STORE : error;
-      this.showErrorMessage(errorText);
+      this.commonCodeProvider.showErrorMsg(errorText);
       this.loadingProvider.dismiss();
     }
-
-  }
-
-  showErrorMessage(message: string) {
-    Swal({
-      type: 'info',
-      title: 'Error',
-      html: message +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn3 = document.getElementById("btnGiveOptionsAccept");
-    btn3.addEventListener("click", (e: Event) => {
-      Swal.close();
-    });
   }
 
   createCartItem() {

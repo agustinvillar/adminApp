@@ -553,7 +553,7 @@ export class ItemDetailPage {
 
   copyExtras(){
     if(this.selectedItemExtras){
-      this.commonCodeProvider.showConfirmationSwal('Seguro que desea copiar los extras de '+this.selectedItemExtras.name, ()=>{
+      this.commonCodeProvider.showConfirmationSwal('¡Atención!','Seguro que desea copiar los extras de '+this.selectedItemExtras.name, ()=>{
         if(!this.item.options) this.item.options = [];
        this.commonCodeProvider.concatArray(this.item.options, this.selectedItemExtras.options);
       });

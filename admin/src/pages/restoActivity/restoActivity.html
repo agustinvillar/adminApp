@@ -62,7 +62,10 @@
           <div class="menuRightTopContent" *ngIf="selectedTable.isBusy && !selectedTable.openedManually">
             <button ion-button block outline color="primary" (click)="openClose(false)">Marcar como libre</button>
           </div>
-          <div class="menuRightTopContent" *ngIf="!selectedTable.isBusy">
+          <div class="menuRightTopContent" *ngIf="!selectedTable.isBusy && store.softIntegrated && store.softName && store.softId">
+            <button ion-button block outline color="primary" (click)="openClose(true)">Marcar como ocupada</button>
+          </div>
+          <div class="menuRightTopContent" *ngIf="!selectedTable.isBusy && (!store.softIntegrated || !store.softName || !store.softId)">
             <button ion-button block outline color="primary" (click)="manualOpen()">Abrir manualmente</button>
           </div>
         </div>

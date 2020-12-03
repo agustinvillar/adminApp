@@ -92,7 +92,7 @@ export class CategoryAdminPage {
   }
 
   updateStoreCustomCategories() {
-    this.commonCodeProvider.showConfirmationSwal('Desea proseguir con los cambios?', () => {
+    this.commonCodeProvider.showConfirmationSwal('¡Atención!','Desea proseguir con los cambios?', () => {
       if (this.isEditing) {
         if (this.prevCustomCategory.name != this.customCategory.name || this.prevCustomCategory.photo != this.customCategory.photo) {
           let id = this.customCategory.id;

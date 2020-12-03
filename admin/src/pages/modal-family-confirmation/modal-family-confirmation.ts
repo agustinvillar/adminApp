@@ -220,21 +220,23 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       this.tableFamily.pending = true;
       let flag = false;
       if (this.tableFamily && this.tableFamily.tableOpenings) {
-        this.tableMovementProvider.evaluateCulteryInFamily(this.tableFamily, this.tableOpening);
-        this.tableMovementProvider.calculateTotalToPayFamily(this.tableFamily);
-        this.tableMovementProvider.flagTableAsPending(this.tableFamily).then(res => {
-          this.tableMovementProvider.addPendingTable(this.tableFamily).then(res => {
-            this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
-              this.tableMovementProvider.batchSendOrdersToServedFam(this.tableFamily)
-              this.userProvider.batchRemoveCurrentFamilyFromUsers(this.tableFamily);
-              this.tableMovementProvider.transactionRejectCash(this.tableOpening, this.tableFamily, this.confirmationCash).then(res => {
-                this.dismiss();
+        this.orderProvider.getFamilyOrders(this.tableFamily).then(res => {
+          this.tableMovementsProvider.evaluateCulteryInFamily(this.tableFamily, this.tableOpening);
+          this.tableMovementsProvider.calculateTotalToPayFamily(this.tableFamily);
+          this.tableMovementProvider.flagTableAsPending(this.tableFamily).then(res => {
+            this.tableMovementProvider.addPendingTable(this.tableFamily).then(res => {
+              this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
+                this.tableMovementProvider.batchSendOrdersToServedFam(this.tableFamily)
+                this.userProvider.batchRemoveCurrentFamilyFromUsers(this.tableFamily);
+                this.tableMovementProvider.transactionRejectCash(this.tableOpening, this.tableFamily, this.confirmationCash).then(res => {
+                  this.dismiss();
+                });
               });
-            });
-          }, err => {
-            this.listenToSubscription = true;
-            this.loading.dismiss();
-          })
+            }, err => {
+              this.listenToSubscription = true;
+              this.loading.dismiss();
+            })
+          });
         });
       }
     })
@@ -283,7 +285,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   }
 
   showConfirmationSwal(title, callback) {
-    this.commonCodeProvider.showConfirmationSwal('¿Seguro que desea proseguir ' + title + '?', callback);
+    this.commonCodeProvider.showConfirmationSwal('¡Atención!','¿Seguro que desea proseguir ' + title + '?', callback);
   }
 
 }

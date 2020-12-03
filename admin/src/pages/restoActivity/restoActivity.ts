@@ -144,7 +144,7 @@ export class RestoActivityPage {
   }
 
   manualOpen() {
-    let modal = this.modalCtrl.create(ModalManualOpeningPage, {tableNumberId:this.selectedTable.numberId, tableNumberToShow: this.selectedTable.numberToShow?this.selectedTable.numberToShow:this.selectedTable.numberId });
+    let modal = this.modalCtrl.create(ModalManualOpeningPage, { tableNumberId: this.selectedTable.numberId, tableNumberToShow: this.selectedTable.numberToShow ? this.selectedTable.numberToShow : this.selectedTable.numberId });
     modal.present();
   }
 
@@ -532,19 +532,20 @@ export class RestoActivityPage {
         }
       }
       if (flag) {
-        this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement, null);
-        this.tableMovementsProvider.calculateTotalToPayFamily(this.selectedMovement);
-        this.tableMovementsProvider.flagTableAsPending(this.selectedMovement).then(res => {
-          this.tableMovementsProvider.addPendingTable(this.selectedMovement).then(res => {
-            this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
-              this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement)
-              this.userProvider.batchRemoveCurrentFamilyFromUsers(this.selectedMovement);
+        this.orderProvider.getFamilyOrders(this.selectedMovement).then(res => {
+          this.tableMovementsProvider.calculateTotalToPayFamily(this.selectedMovement);
+          this.tableMovementsProvider.flagTableAsPending(this.selectedMovement).then(res => {
+            this.tableMovementsProvider.addPendingTable(this.selectedMovement).then(res => {
+              this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
+                this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement)
+                this.userProvider.batchRemoveCurrentFamilyFromUsers(this.selectedMovement);
+                this.listenToSubscription = true;
+                this.loading.dismiss();
+              })
+            }, err => {
               this.listenToSubscription = true;
               this.loading.dismiss();
             })
-          }, err => {
-            this.listenToSubscription = true;
-            this.loading.dismiss();
           })
         })
       } else {
@@ -666,7 +667,7 @@ export class RestoActivityPage {
             this.nav.setRoot(OrderPage, { 'order': data.order });
           }
           if (data.createAddOrderModal) {
-            let modal = this.modalCtrl.create(ModalAddOrderPage, { tableOpening: data.tableOpening, tableOpeningFamilyRef: data.tableOpeningFamilyRef });
+            let modal = this.modalCtrl.create(ModalAddOrderPage, { tableOpening: data.tableOpening, tableOpeningFamily: data.tableOpeningFamily });
             modal.present();
           }
         }

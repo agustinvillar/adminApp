@@ -65,9 +65,11 @@ export class ModalRestoActivityPage extends ModalPage {
       this.totalToPay = this.tableOpeningFamily.totalToPay;
     } else {
       if (!this.tableOpeningFamily.closed) {
+       this.orderProvider.getFamilyOrders(this.tableOpeningFamily).then(res=>{
         this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily, null);
         this.tableMovementsProvider.calculateTotalToPayFamily(this.tableOpeningFamily);
         this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
+       })
       }
       this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
     }
@@ -80,7 +82,7 @@ export class ModalRestoActivityPage extends ModalPage {
       this.user = usu;
     });
     this.orderProvider.getOrdersByFamily(this.tableOpeningFamily).then(res => {
-      if(!this.pushedOrder){
+      if (!this.pushedOrder) {
         let orders: any = res;
         this.sortOrdersIntoFamily(orders);
         this.sortOrders();
@@ -170,7 +172,7 @@ export class ModalRestoActivityPage extends ModalPage {
       let evaluate: boolean = false;
       let cash = [];
       if (this.tableOpeningFamily.tableOpenings.length > 0) {
-        this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily,null);
+        this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily, null);
         for (let mov of this.tableOpeningFamily.tableOpenings) {
           evaluate = evaluate || mov.morose;
           if (mov.morose) {
@@ -232,20 +234,20 @@ export class ModalRestoActivityPage extends ModalPage {
     return ret;
   }
 
-  hasBookingOrders(tableOpening){
+  hasBookingOrders(tableOpening) {
     let hasBook = false;
-      tableOpening.orders.forEach(ord=>{
-        if(ord.isBooking){
-          hasBook = true;
-        }
-      });
+    tableOpening.orders.forEach(ord => {
+      if (ord.isBooking) {
+        hasBook = true;
+      }
+    });
     return hasBook;
   }
 
-  hasActualOrders(tableOpening){
+  hasActualOrders(tableOpening) {
     let hasActual = false;
-    tableOpening.orders.forEach(ord=>{
-      if(!ord.isBooking){
+    tableOpening.orders.forEach(ord => {
+      if (!ord.isBooking) {
         hasActual = true;
       }
     });
@@ -299,8 +301,8 @@ export class ModalRestoActivityPage extends ModalPage {
       this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
         let customer: any = cus;
         this.paymentProvider.add({
-          user: customer, 
-          tableOpening: to, 
+          user: customer,
+          tableOpening: to,
           tableOpeningFamily: this.tableOpeningFamily,
           paymentId: Number(paymentId)
         });
@@ -312,7 +314,7 @@ export class ModalRestoActivityPage extends ModalPage {
     if (toOpenings.length == 0) {
       return;
     } else {
-      this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily,null);
+      this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily, null);
       let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0], this.tableOpeningFamily.hasActiveBookOrders);
       if (pay > 0) {
         return this.payWithCash(toOpenings[0]).then(() => {
@@ -331,7 +333,23 @@ export class ModalRestoActivityPage extends ModalPage {
   }
 
   goToOrders(tableOpn) {
-    this.viewCtrl.dismiss({ createAddOrderModal: true, tableOpening: tableOpn, tableOpeningFamilyRef: this.tableOpeningFamily.id });
+    this.viewCtrl.dismiss({ createAddOrderModal: true, tableOpening: tableOpn, tableOpeningFamily: this.tableOpeningFamily });
+  }
+
+  calcelOrder(order) {
+    if (this.tableOpeningFamily.openedManually) {
+      this.commonCodeProvider.showConfirmationSwal('¡Atención!','¿Seguro de que desea cancelar la orden?', () => {
+        this.loadingProvider.present('cancelando orden');
+        this.generalProvider.getServerIncremental().then(incre => {
+          this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, incre, this.user.id, "", Enums.cancelSource.restaurant).then(res => {
+            this.viewCtrl.dismiss();
+            this.loadingProvider.dismiss();
+          }).catch(err => {
+            this.loadingProvider.dismiss();
+          })
+        })
+      })
+    }
   }
 
 }
