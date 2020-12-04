@@ -126,9 +126,9 @@
           <ion-item>
             <h5 class="pull-left"><strong>SUBTOTAL CONSUMIDO</strong></h5>
             <span *ngIf="tableOpening.totalToPayWithSurcharge!=null && tableOpening.totalToPayWithSurcharge!=undefined"
-              class="pull-right"><strong>${{ calculateTotalWithPreOrderDiscounts(tableOpening.totalToPayWithSurcharge) }}</strong></span>
+              class="pull-right"><strong>${{ calculateTotalWithPreOrderDiscountsCard(tableOpening.totalToPayWithSurcharge) }}</strong></span>
             <span *ngIf="!tableOpening.totalToPayWithSurcharge && tableOpening.totalToPayWithSurcharge"
-              class="pull-right"><strong>${{ calculateTotalWithPreOrderDiscounts(tableOpening.totalToPay) }}</strong></span>
+              class="pull-right"><strong>${{ calculateTotalWithPreOrderDiscountsCard(tableOpening.totalToPay) }}</strong></span>
           </ion-item>
           <ion-item>
             <h5 class="pull-left"><strong>SUBTOTAL FACTURADO</strong></h5>
@@ -148,9 +148,9 @@
       <ion-item *ngIf="!fromPending">
         <h5 class="pull-left" style="color:red"><strong>TOTAL CONSUMIDO</strong></h5>
         <span *ngIf="tableOpeningFamily.totalToPayWithSurcharge!=null && tableOpeningFamily.totalToPayWithSurcharge!=undefined" class="pull-right"
-          style="color:red"><strong>${{ calculateTotalWithPreOrderDiscounts(tableOpeningFamily.totalToPayWithSurcharge) }}</strong></span>
+          style="color:red"><strong>${{ calculateTotalWithPreOrderDiscountsCard(tableOpeningFamily.totalToPayWithSurcharge) }}</strong></span>
         <span *ngIf="(tableOpeningFamily.totalToPayWithSurcharge==null || tableOpeningFamily.totalToPayWithSurcharge==undefined)  && tableOpeningFamily.totalToPay" class="pull-right"
-          style="color:red"><strong>${{ calculateTotalWithPreOrderDiscounts(tableOpeningFamily.totalToPay) }}</strong></span>
+          style="color:red"><strong>${{ calculateTotalWithPreOrderDiscountsCard(tableOpeningFamily.totalToPay) }}</strong></span>
       </ion-item>
       <ion-item *ngIf="!fromPending">
         <h5 class="pull-left"><strong>TOTAL FACTURADO</strong></h5>
