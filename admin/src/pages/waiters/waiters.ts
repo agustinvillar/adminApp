@@ -1,12 +1,13 @@
 import { RegisterPage } from './../register/register';
 import { Component } from '@angular/core';
-import { NavController, Events, NavParams } from 'ionic-angular';
+import { NavController, Events, NavParams, ModalController } from 'ionic-angular';
 import { Store } from "../../models/store";
 import { StoreProvider } from "../../providers/store/store";
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import Swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
+import { ModalusertypePage } from '../modalusertype/modalusertype';
 
 @Component({
   selector: 'page-waiters',
@@ -14,15 +15,16 @@ import * as Enums from '../../app/enums';
 })
 export class WaitersPage {
   resto: Store;
-  waiters: Array<User>;
-  casheers: Array<User>;
   searchTerm: String;
+  users: Array<User>;
+  filteredUsers: Array<User>;
   userTypeList: string;
   restoType: any;
+  userSubscription;
 
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public navParams: NavParams,
-    public userProvider: UserProvider, public events: Events
+    public userProvider: UserProvider, public events: Events, private modalCtrl: ModalController
   ) {
     this.restoType = this.userProvider.getTypeOfRestaurant();
     this.searchTerm = "";
@@ -32,13 +34,23 @@ export class WaitersPage {
       this.userTypeList = Enums.userType.waiter;
     }
     this.resto = this.storeProvider.getCurrent();
-    this.userProvider.getWaiters(this.resto.id).subscribe(res => {
-      this.waiters = res;
+    this.userSubscription = this.userProvider.getAllUsers(this.resto.id).subscribe(async (users)=>{
+      this.users = await users;
+      this.filteredUsers = this.users.filter(us=> {return us.userType == this.userTypeList});
     });
-    this.userProvider.getCajero(this.resto.id).subscribe(res => {
-      this.casheers = res;
-    });
+  }
 
+  segmentChanged(){
+    console.log(this.users);
+    if(this.userTypeList == Enums.userType.waiter){
+     this.filteredUsers = this.users.filter(us=> {return us.userType == Enums.userType.waiter})
+    }
+    else if(this.userTypeList == Enums.userType.cahseer){
+     this.filteredUsers = this.users.filter(us=>{ return us.userType == Enums.userType.cahseer})
+    }
+    else{
+      this.filteredUsers = this.users.filter(us=>{ return us.userType == Enums.userType.admin});
+    }
   }
 
   newUser() {
@@ -70,5 +82,16 @@ export class WaitersPage {
     btn2.addEventListener("click", (e: Event) => {
       Swal.close();
     })
+  }
+
+  editUserRol(user: User){
+    let modal = this.modalCtrl.create(ModalusertypePage, {user: user})
+    modal.present();
+  }
+
+  ionViewDidLeave(){
+    if(this.userSubscription){
+      this.userSubscription.unsubscribe();
+    }
   }
 }
