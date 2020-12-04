@@ -55,6 +55,7 @@ export class ModalManualOpeningPage extends ModalPage {
     tableNumberId: null,
     tableNumberToShow: null,
   };
+  waiters: Array<User>
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public viewCtrl: ViewController, public events: Events,private loadingProvider:LoadingProvider,
@@ -74,6 +75,10 @@ export class ModalManualOpeningPage extends ModalPage {
 
   ionViewDidLoad() {
     this.store = this.storeProvider.getCurrent();
+    this.userProvider.getWaitersOnce(this.store.id).then(res => {
+      let aux: any = res;
+      this.waiters = aux;
+    });
     this.freeTables = this.storeProvider.getFreeTables();
     this.user = this.userProvider.getCurrentUser();
     this.tableOpening.storeId = this.store.id;
@@ -111,6 +116,9 @@ export class ModalManualOpeningPage extends ModalPage {
       this.tableOpening.tableNumber= this.tableFamily.tableNumberId = this.tableNumberId = this.chosenTable.numberId;
       this.tableOpening.tableNumberToShow = this.tableFamily.tableNumberToShow = this.tableNumberToShow = this.chosenTable.numberToShow;
       this.tableFamily.bookingId = this.booking.id;
+    }
+    if (this.store.mandatoryWaiter && !this.tableFamily.waiter && this.waiters && this.waiters.length) {
+      throw error.SELECT_WAITER;
     }
     this.commonProvider.validatePositiveNumber(this.tableFamily.guestQuantity, this.pplQtyText);
     this.commonProvider.validateCutlery(this.store.cutlery, this.tableFamily.cutlery, this.cutleryNumText);

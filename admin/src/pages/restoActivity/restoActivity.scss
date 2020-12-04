@@ -71,7 +71,7 @@ page-restoActivity {
   }
 
   .content .BusyNoMovement {
-    background-color:#cccccc;
+    background-color: #cccccc;
   }
 
   .content .BusyNoMovementManual {
@@ -79,7 +79,7 @@ page-restoActivity {
   }
 
   .content .HasWaiter {
-    background-color: #ae163e!important;
+    background-color: #ae163e !important;
     /* align vertical */
   }
 
@@ -132,6 +132,8 @@ page-restoActivity {
       border: 5px solid #c5c3e0;
     }
   }
+
+
 
   .blink .isWaiter {
     animation: blinkingwithWaiter 1s infinite;
@@ -323,10 +325,28 @@ page-restoActivity {
     height: 5rem;
   }
 
-  .alert-table-sign{
+  .alert-table-sign {
     height: 1.3em;
-    top:5%;;
-    right:0px;
+    top: 5%;
+    right: 0px;
     position: absolute;
+    border:white;
   }
+
+  @keyframes blinkingSign {
+    100% {
+      color:transparent;
+    }
+
+    50% {
+      color: white;
+    }
+  }
+
+  .alert-animate {
+    animation: blinkingSign 1.5s infinite;
+  }
+
+
+
 }

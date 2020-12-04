@@ -127,6 +127,7 @@ export class RestoActivityPage {
           let aux: any = res;
           this.waiters = aux;
         });
+        this.sortMovementsIntoTables();
       }
     });
     this.orderProvider.tableOrdersSubject.subscribe(orders => {
@@ -150,9 +151,14 @@ export class RestoActivityPage {
     modal.present();
   }
 
-  administrateTable() {
+  administrateTable(callBack?) {
     let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: this.selectedMovement}, {enableBackdropDismiss: true});
+    modal.onDidDismiss(res=>{
+      if(callBack) callBack();
+      this.sortMovementsIntoTables();
+    });
     modal.present();
+    return modal;
   }
 
   ionViewDidEnter() {
@@ -191,11 +197,13 @@ export class RestoActivityPage {
 
   sortMovementsIntoTables(){
     let foundTable;
-    for(let mov of this.tablesCollectionFamily){
-      foundTable = this.storeTables.find(t=>{
-       return t.numberId == mov.tableNumberId;
-      });
-      if(foundTable) foundTable.movement = foundTable.movement?mov.openedAt>foundTable.movement.openedAt?mov:foundTable.movement:mov;
+    if(this.tablesCollectionFamily && this.storeTables){
+      for(let mov of this.tablesCollectionFamily){
+        foundTable = this.storeTables.find(t=>{
+         return t.numberId == mov.tableNumberId;
+        });
+        if(foundTable) foundTable.movement = foundTable.movement?mov.openedAt>=foundTable.movement.openedAt?mov:foundTable.movement:mov;
+      }
     }
   }
 
@@ -313,42 +321,6 @@ export class RestoActivityPage {
     btn3.addEventListener("click", (e: Event) => {
       Swal.close();
     });
-  }
-
-  setCutlery() {
-    if ((!this.store.cutlery || !this.store.culteryPrice) && !this.store.artisticCutleryFlag) return;
-    let html = "";
-    if (this.store.cutlery) html = '<div style="margin-top:1%; font-size: 2rem!important;"><label>Cantidad de cubiertos: <label><input id="swal-cutlery-price" style="margin-left:2%;"></div>';
-    if (this.store.artisticCutleryFlag) html += '<div style="margin-top:1%; font-size: 2rem!important;"><br><label>Cubierto artístico: <label><input id="swal-artistic-cutlery-amount"></div>';
-    Swal({
-      title: 'Mesa ' + this.commonCodeProvider.getTableNumberToShow(this.selectedMovement),
-      text: 'Cantidad de cubiertos',
-      html: html,
-      showCancelButton: true,
-      cancelButtonText: 'CANCELAR',
-      confirmButtonText: 'GUARDAR',
-    }).then(res => {
-      if (res.value) {
-        let inputVal: any = null;
-        let inputVal2: any = null;
-        if (this.store.cutlery) inputVal = (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value;
-        if (this.store.artisticCutleryFlag) inputVal2 = (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value;
-        try {
-          this.validateCutlery(this.store.cutlery, inputVal);
-          this.validateCutlery(this.store.artisticCutleryFlag, inputVal2);
-          this.tableMovementsProvider.updateTableCutlery(this.selectedMovement, Number(inputVal), inputVal2 ? this.store.artisticCutlery : null, inputVal2 ? inputVal2 : null);
-        } catch (err) {
-          let alert = this.alertCtrl.create({
-            title: 'Error',
-            message: err,
-            buttons: ['OK']
-          });
-          return alert.present();
-        }
-      }
-    });
-    if (this.selectedMovement.cutlery) (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value = this.selectedMovement.cutlery.toString();
-    if (this.selectedMovement.artisticCutleryNumber) (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value = this.selectedMovement.artisticCutleryNumber.toString();
   }
 
   validateCutlery(condition, input) {
@@ -666,26 +638,44 @@ export class RestoActivityPage {
 
   async viewMovement() {
     if (this.selectedMovement && this.selectedTable && this.selectedTable.hasMovement) {
-      let modal = this.modalCtrl.create(
-        ModalRestoActivityPage,
-        { tableOpeningFamily: this.selectedMovement },
-        { cssClass: 'modal-align-left' }
-      );
-      modal.onDidDismiss(data => {
-        if (data != null) {
-          if (data.goToOrders == true) {
-            this.nav.setRoot(OrderPage, { 'order': data.order });
-          }
-          if (data.createAddOrderModal) {
-            let modal = this.modalCtrl.create(ModalAddOrderPage, { tableOpening: data.tableOpening, tableOpeningFamily: data.tableOpeningFamily });
-            modal.present();
-          }
-        }
-      });
-      modal.present();
-
-      if (!(this.selectedMovement.cutlery >= 0)) this.setCutlery()
+      if(this.hasMissingData()){
+        let modal = this.administrateTable(()=>{
+          this.openOrdersModal();
+        });
+      }else{
+        this.openOrdersModal();
+      }
     }
+  }
+
+  openOrdersModal(){
+    let modal = this.modalCtrl.create(
+      ModalRestoActivityPage,
+      { tableOpeningFamily: this.selectedMovement },
+      { cssClass: 'modal-align-left' }
+    );
+    modal.onDidDismiss(data => {
+      if (data != null) {
+        if (data.goToOrders == true) {
+          this.nav.setRoot(OrderPage, { 'order': data.order });
+        }
+        if (data.createAddOrderModal) {
+          let modal = this.modalCtrl.create(ModalAddOrderPage, { tableOpening: data.tableOpening, tableOpeningFamily: data.tableOpeningFamily });
+          modal.present();
+        }
+      }
+    });
+    modal.present();
+  }
+
+  hasMissingData(){
+    if(this.selectedMovement){
+      return (this.store.cutlery && this.selectedMovement.cutlery== undefined) || 
+      (this.store.artisticCutleryFlag && this.selectedMovement.artisticCutleryNumber== undefined) ||
+      (this.store.mandatoryGuestQty && !this.selectedMovement.guestQuantity) || 
+      (this.store.mandatoryWaiter && (this.selectedMovement.waiter== undefined || this.selectedMovement.waiter== null));
+    }
+    return false;
   }
 
   viewLog() {
