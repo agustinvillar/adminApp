@@ -152,7 +152,6 @@ export class RestoActivityPage {
 
   administrateTable() {
     let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: this.selectedMovement}, {enableBackdropDismiss: true});
-    
     modal.present();
   }
 
@@ -196,7 +195,7 @@ export class RestoActivityPage {
       foundTable = this.storeTables.find(t=>{
        return t.numberId == mov.tableNumberId;
       });
-      if(foundTable) foundTable.movement = mov;
+      if(foundTable) foundTable.movement = foundTable.movement?mov.openedAt>foundTable.movement.openedAt?mov:foundTable.movement:mov;
     }
   }
 

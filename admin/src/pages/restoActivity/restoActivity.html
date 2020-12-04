@@ -20,10 +20,10 @@
           noBlink:!table.notification}">
           
           {{table.numberToShow?table.numberToShow:table.numberId}}
-          <img *ngIf="table.isBusy && table.hasMovement && table.movement && ((store.cutlery && !table.movement.cutlery) || 
-          (store.artisticCutleryFlag && !table.movement.artisticCutleryNumber) ||
+          <img *ngIf="table.isBusy && table.hasMovement && table.movement && ((store.cutlery && table.movement.cutlery== undefined) || 
+          (store.artisticCutleryFlag && table.movement.artisticCutleryNumber== undefined) ||
           (store.mandatoryGuestQty && !table.movement.guestQuantity) || 
-          (store.mandatoryWaiter && !table.movement.waiter))" class="alert-table-sign" src="assets/icon/red-alert.svg"/>
+          (store.mandatoryWaiter && (table.movement.waiter== undefined || table.movement.waiter== null)))" class="alert-table-sign" src="assets/icon/red-alert.svg"/>
         </div>
       </div>
       
