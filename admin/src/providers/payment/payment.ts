@@ -24,7 +24,8 @@ export class PaymentProvider {
   paymentCollection: AngularFirestoreCollection<Payment>;
   payments: Payment[];
 
-  constructor(public afs: AngularFirestore, private http: HttpClient, private storeProvider: StoreProvider, private generalProvider: GeneralProvider) {
+  constructor(public afs: AngularFirestore, private http: HttpClient, private storeProvider: StoreProvider, 
+    private generalProvider: GeneralProvider) {
   }
 
   all() {
@@ -132,19 +133,6 @@ export class PaymentProvider {
     });
   }
 
-  getPaymentItems(paymentId, tipo: 'TAKE_AWAY' | 'TABLE_OPENING') {
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/Info';
-      const type = (tipo == 'TAKE_AWAY' ? "1" : tipo == 'TABLE_OPENING' ? "2" : "3");
-      const options = {
-        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
-        params: { paymentId: paymentId, tipo: type }
-      };
-      return this.http.get<any>(url, options).toPromise();
-    });
-  }
-
-
   getPaymentItemsFirebase(paymentId) {
     let payment;
     const db = firebase.firestore();
@@ -204,9 +192,7 @@ export class PaymentProvider {
           paymentType: pay.PaymentMethod,
           paymentId: data.paymentId,
           surcharge: pay.Surcharge,
-          discounts: data.tableOpening.discounts ? data.tableOpening.discounts.map(d => {
-            return { amount: d.Amount, name: d.Name }
-          }) : pay.Discounts.map(d => {
+          discounts: pay.Discounts.map(d => {
             return { amount: d.Amount, name: d.Name }
           })
         };
@@ -274,18 +260,19 @@ export class PaymentProvider {
         options.params = options.params.append('to', to.toISOString());
       else
         options.params = options.params.append('to', undefined);
-
+      
       return this.http.get<any>(url, options).toPromise();
     });
   }
 
-  getDiscountsCard(total: number, bin: string, storeId: string) {
+  getDiscountsCard(total: number, bin: string, storeId: string, type:number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + '/api/Payments/Discounts';
       const options = {
         headers: new HttpHeaders().append('Authorization', token),
         params: new HttpParams().append('total', total.toString()).append('bin', bin).append('storeId', storeId)
       };
+      options.params = options.params.append('type', type.toString());
       return this.http.get<Discount[]>(url, options).toPromise();
     });
   }

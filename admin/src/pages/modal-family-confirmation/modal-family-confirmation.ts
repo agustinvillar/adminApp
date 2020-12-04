@@ -47,7 +47,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   listenToSubscription: boolean = true;
   discountPicked: any = -1;
   store: Store;
-  originalPayByClient:number;
+  originalPayByClient: number;
   cardDiscounts = [];
 
   constructor(
@@ -55,7 +55,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     public viewCtrl: ViewController, public tableMovementProvider: TableMovementsProvider, public paymentProvider: PaymentProvider,
     public orderProvider: OrderProvider, public generalProvider: GeneralProvider, public loadingCtrl: LoadingController,
     public events: Events, public customerNotificationProvider: CustomerNotificationProvider, public settingsProvider: SettingProvider,
-    public bookingProvider: BookingProvider, public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider, 
+    public bookingProvider: BookingProvider, public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
     public srIntegrationProvider: SRIntegrationProvider, public tableMovementsProvider: TableMovementsProvider,
     public loadingProvider: LoadingProvider
   ) {
@@ -69,7 +69,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       let aux: any = res;
       if (this.listenToSubscription) {
         this.tableFamily = aux;
-        if (this.tableFamily) {          
+        if (this.tableFamily) {
           this.orderProvider.getFamilyOrders(this.tableFamily);
           this.tableOpening = this.tableFamily.tableOpenings.find(to => {
             return to.userId == this.confirmationCash.userId && !to.closed;
@@ -119,7 +119,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     if (Number(this.discountPicked) >= 0) {
       this.loadingProvider.present('Cargando descuento');
       let cardDiscount = this.store.cardDiscounts[this.discountPicked];
-      this.paymentProvider.getDiscountsCard(this.originalPayByClient, cardDiscount.number, this.store.id).then(res => {
+      this.paymentProvider.getDiscountsCard(this.originalPayByClient, cardDiscount.number, this.store.id, 1).then(res => {
         let discounts = res;
         this.tableOpening.discounts = discounts;
         this.tableMovementProvider.calculateTotalToPay(this.tableOpening);
@@ -133,7 +133,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
 
   getDiscounts() {
     let canPush;
-    if(this.store.cardDiscounts){
+    if (this.store.cardDiscounts) {
       for (let i = 0; i < this.store.cardDiscounts.length; i++) {
         canPush = true;
         for (let n = 0; n < this.cardDiscounts.length; n++) {
@@ -250,10 +250,10 @@ export class ModalFamilyConfirmationPage extends ModalPage {
           this.userProvider.getCustomer(this.tableOpening.userId).take(1).subscribe((customer: any) => {
             this.tableOpening.storeLogoImage = store.logoImage;
             this.paymentProvider.add({
-              user: customer, 
-              tableOpening: this.tableOpening, 
+              user: customer,
+              tableOpening: this.tableOpening,
               tableOpeningFamily: this.tableFamily,
-              paymentId: Number(paymentId), 
+              paymentId: Number(paymentId),
               paidAll: this.ordersToPayAll
             });
             this.loading.dismiss();
@@ -283,22 +283,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   }
 
   showConfirmationSwal(title, callback) {
-    Swal({
-      title: '¿Seguro que desea proseguir ' + title + '?',
-      type: 'question',
-      html: '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-        '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Proseguir' + '</button><br></div>',
-      showCancelButton: false,
-      allowOutsideClick: false,
-      showConfirmButton: false,
-    });
-    let btn = document.getElementById("btnCashConfirmationOk");
-    btn.addEventListener("click", (e: Event) => {
-      Swal.close();
-      callback();
-    });
-    let btn2 = document.getElementById("btnCashConfirmationCancel");
-    btn2.addEventListener("click", (e: Event) => Swal.close());
+    this.commonCodeProvider.showConfirmationSwal('¿Seguro que desea proseguir ' + title + '?', callback);
   }
 
 }
