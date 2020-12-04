@@ -71,6 +71,12 @@ export class TableMovementsProvider {
     });
   }
 
+  updateGuestQty(tableOpeningFamily: TableOpeningFamily) {
+    return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
+      guestQuantity: Number(tableOpeningFamily.guestQuantity),
+    });
+  }
+
   calculateTotalToPay(tableOpening: TableOpening, hasActiveBookOrders: boolean) {
     let totalToPay = 0;
     for (let i = 0; i < tableOpening.orders.length; i++) {

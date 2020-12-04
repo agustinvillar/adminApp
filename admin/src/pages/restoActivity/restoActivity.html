@@ -9,6 +9,7 @@
     <ion-col *ngIf="store && tablesCollectionFamily" class="square-container">
       <div [attr.id]="i" class="square" (click)="selectTable(table); viewMovement();"
         *ngFor="let table of storeTables, let i = index">
+      
         <div class="content" [ngClass]="{
           BusyNoMovementManual: table.isBusy && table.openedManually, 
           BusyNoMovement: table.isBusy && !table.hasMovement && !table.openedManually, 
@@ -17,9 +18,15 @@
           notSelected:!selectedTable || table.numberId != selectedTable.numberId,
           blink: table.notification,
           noBlink:!table.notification}">
+          
           {{table.numberToShow?table.numberToShow:table.numberId}}
+          <img *ngIf="table.isBusy && table.hasMovement && table.movement && ((store.cutlery && !table.movement.cutlery) || 
+          (store.artisticCutleryFlag && !table.movement.artisticCutleryNumber) ||
+          (store.mandatoryGuestQty && !table.movement.guestQuantity) || 
+          (store.mandatoryWaiter && !table.movement.waiter))" class="alert-table-sign" src="assets/icon/red-alert.svg"/>
         </div>
       </div>
+      
     </ion-col>
     <ion-col class="menuRight">
       <div *ngIf="!selectedTable">

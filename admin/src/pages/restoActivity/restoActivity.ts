@@ -135,6 +135,7 @@ export class RestoActivityPage {
     });
     this.tableMovementsProvider.tableSubject.subscribe((tableOpeningFamilyArray) => {
       this.tablesCollectionFamily = tableOpeningFamilyArray;
+      this.sortMovementsIntoTables();
       if (this.selectedTable && this.listenToSubscription) {
         this.checkIfMovement();
       }
@@ -150,7 +151,8 @@ export class RestoActivityPage {
   }
 
   administrateTable() {
-    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: this.selectedMovement});
+    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: this.selectedMovement}, {enableBackdropDismiss: true});
+    
     modal.present();
   }
 
@@ -187,6 +189,19 @@ export class RestoActivityPage {
       return (n1.numberToShow ? n1.numberToShow : n1.numberId) - (n2.numberToShow ? n2.numberToShow : n2.numberId)
     });
   }
+
+  sortMovementsIntoTables(){
+    let foundTable;
+    for(let mov of this.tablesCollectionFamily){
+      foundTable = this.storeTables.find(t=>{
+       return t.numberId == mov.tableNumberId;
+      });
+      if(foundTable) foundTable.movement = mov;
+    }
+  }
+
+
+
   ionViewDidLeave() {
     clearInterval(this.timerInterval);
   }
@@ -209,13 +224,7 @@ export class RestoActivityPage {
   }
 
   convertToStoreTables() {
-    let newArray = [];
-    if (this.store.tables) {
-      for (let table of this.store.tables) {
-        newArray.push(table);
-      }
-    }
-    this.storeTables = newArray;
+    this.storeTables = this.commonCodeProvider.cloneArray(this.store.tables);
     this.sortTables();
   }
 

@@ -65,7 +65,7 @@ export class ModalManualOpeningPage extends ModalPage {
   }
 
   ngAfterViewChecked() {
-    if(!this.loseFocus) this.ionInput.setFocus()
+    if(!this.loseFocus && this.ionInput) this.ionInput.setFocus()
   }
 
   canLoseFocus(){

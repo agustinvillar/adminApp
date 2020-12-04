@@ -51,25 +51,8 @@
           </ion-col>
           <ion-col col-5>
             <ion-item>
-              <ion-input type="number" [(ngModel)]="tableFamily.guestQuantity" placeholder="Cantidad"></ion-input>
+              <ion-input type="number" [(ngModel)]="tableFamily.guestQuantity" placeholder="Cantidad" (ionChange)="canLoseFocus()" #inputGuesQty></ion-input>
             </ion-item>
-          </ion-col>
-        </ion-row>
-
-        <ion-row *ngIf="waiters && waiters.length > 0">
-          <ion-col col-5>
-            <ion-item>
-              <ion-label>Elegir mozo</ion-label>
-            </ion-item>
-          </ion-col>
-          <ion-col col-5>
-            <ion-select class="pull-right text-1xPrimary" [(ngModel)]="tableFamily.waiter" multiple="false" okText="Ok"
-              cancelText="Cancelar">
-              <ion-option *ngFor="let waiter of waiters" [value]="{id: waiter.id, email:waiter.email, name:waiter.name}"
-                selected-text="waiter.name">
-                <p>{{waiter.name}}</p>
-              </ion-option>
-            </ion-select>
           </ion-col>
         </ion-row>
 
@@ -99,6 +82,23 @@
             </ion-item>
           </ion-col>
         </ion-row>
+
+        <ion-row *ngIf="waiters && waiters.length > 0">
+            <ion-col col-5>
+              <ion-item>
+                <ion-label>Elegir mozo</ion-label>
+              </ion-item>
+            </ion-col>
+            <ion-col col-5>
+              <ion-select class="pull-right text-1xPrimary" [(ngModel)]="tableFamily.waiter" multiple="false" okText="Ok"
+                cancelText="Cancelar">
+                <ion-option *ngFor="let waiter of waiters" [value]="{id: waiter.id, email:waiter.email, name:waiter.name}"
+                  selected-text="waiter.name">
+                  <p>{{waiter.name}}</p>
+                </ion-option>
+              </ion-select>
+            </ion-col>
+          </ion-row>
       </ion-grid>
     </ion-card-content>
 
