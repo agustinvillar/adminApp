@@ -340,31 +340,36 @@ export class ModalRestoActivityPage extends ModalPage {
       for (let n = 0; n < taop.orders.length; n++) {
         const ord = taop.orders[n];
         if(ord.orderDiscounts){
-          for (let x = 0; x < ord.orderDiscounts.length; x++) {
-            const ordD = ord.orderDiscounts[x];
-            total = total - ordD.Amount;
-          }
-        }
-      }
-    }
-    return total;
-  }
-
-  calculateTotalWithPreOrderDiscountsCard(total: number){
-    let asd = "hola";
-    for (let i = 0; i < this.tableOpeningFamily.tableOpenings.length; i++) {
-      const taop = this.tableOpeningFamily.tableOpenings[i];
-      for (let n = 0; n < taop.orders.length; n++) {
-        const ord = taop.orders[n];
-        if(ord.orderDiscounts){
-          for (let x = 0; x < ord.orderDiscounts.length; x++) {
-            const ordD = ord.orderDiscounts[x];
-            if(!ordD.Name.includes("IVA")){
+          if(ord.isBooking){
+            for (let x = 0; x < ord.orderDiscounts.length; x++) {
+              const ordD = ord.orderDiscounts[x];
               total = total - ordD.Amount;
             }
           }
         }
       }
+      total = total + taop.surcharge;
+    }
+    return total;
+  }
+
+  calculateTotalWithPreOrderDiscountsCard(total: number){
+    for (let i = 0; i < this.tableOpeningFamily.tableOpenings.length; i++) {
+      const taop = this.tableOpeningFamily.tableOpenings[i];
+      for (let n = 0; n < taop.orders.length; n++) {
+        const ord = taop.orders[n];
+        if(ord.orderDiscounts){
+          if(ord.isBooking){
+            for (let x = 0; x < ord.orderDiscounts.length; x++) {
+              const ordD = ord.orderDiscounts[x];
+              if(!ordD.Name.includes("IVA")){
+                total = total - ordD.Amount;
+              }
+            }
+          }
+        }
+      }
+      total = total + taop.surcharge;
     }
     return total;
   }

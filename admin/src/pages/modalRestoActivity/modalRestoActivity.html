@@ -44,6 +44,12 @@
               <div class="clear"></div>
             </div>
           </ion-item>
+          <div *ngIf="!tableOpening.paidByOther && tableOpening.surcharge > 0">
+            <ion-item>
+              <h5 class="pull-left">Adicional por servicio</h5>
+              <span class="pull-right">${{ tableOpening.surcharge }}</span>
+            </ion-item>
+          </div>
           <ion-item *ngIf="order.orderDiscounts && order.orderDiscounts.length > 0">
             <div>
               <ion-item *ngFor="let discount of order.orderDiscounts">
