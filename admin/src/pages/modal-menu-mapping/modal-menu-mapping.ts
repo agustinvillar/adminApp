@@ -39,6 +39,7 @@ export class ModalMenuMappingPage {
   customCategories: Array<CustomCategory>;
   selectedCustomCat: any;
   changesSaved: boolean = false;
+  itemSubscription: Subscription;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -62,7 +63,7 @@ export class ModalMenuMappingPage {
         }
         return 0;
       });
-      this.loadCustomCategoriesNames();
+      this.validateMenuData();
     });
     this.totalCategories = this.store.categoryStore;
     this.totalCategories.sort(function(a, b) {
@@ -114,6 +115,10 @@ export class ModalMenuMappingPage {
 
   showContent(j) {
     this.hidden[j] = !this.hidden[j];
+  }
+
+  validateMenu() {
+
   }
 
   deleteSection(sect) {
@@ -215,7 +220,8 @@ export class ModalMenuMappingPage {
 
   selectCat($event) {
     this.items = [];
-    this.itemProvider.findByCategory(this.selectedCat.id).subscribe(async items => {
+    if (this.itemSubscription) this.itemSubscription.unsubscribe();
+    this.itemSubscription = this.itemProvider.findByCategory(this.selectedCat.id).subscribe(async items => {
       this.items = items;
       this.items.sort((a, b) => {
         if (a.name > b.name) {
@@ -244,21 +250,51 @@ export class ModalMenuMappingPage {
           catId: this.selectedCustomCat.id,
           items: []
         });
-        this.loadCustomCategoriesNames();
+        this.validateMenuData();
       }
     }
   }
 
-  loadCustomCategoriesNames() {
-    if (this.menu.categories && this.totalCategories) {
-      for (let cat of this.menu.categories) {
-        this.totalCategories.forEach(cus => {
-          if (cus.id == cat.catId) {
-            cat.catName = cus.name;
+  validateMenuData() {
+    let found;
+    let cleanCateogries = [];
+    this.loadingProvider.present('cargando carta...');
+    this.itemProvider.findByStoreOnce(this.store.id).then(res=>{
+      let items:any = res;
+      if (this.menu.categories && this.totalCategories) {
+        for (let cat of this.menu.categories) {
+          found = false;
+          this.totalCategories.forEach(cus => {
+            if (cus.id == cat.catId) {
+              found = true;
+              cat.catName = cus.name;
+            }
+          })
+          if (found) {
+            cat = this.cleanDeletedItems(cat, items);
+            cleanCateogries.push(cat);
           }
-        })
+        }
+      }
+      this.menu.categories = cleanCateogries;
+      this.loadingProvider.dismiss();
+    });
+  }
+
+  cleanDeletedItems(cat, items) {
+    let found;
+    let cleanItems = [];
+    for (let it of cat.items) {
+      found = items.find(i => {
+        return i.id == it.id;
+      })
+      if (found) {
+        it.name = found.name;
+        cleanItems.push(it);
       }
     }
+    cat.items = cleanItems;
+    return cat;
   }
 
 }

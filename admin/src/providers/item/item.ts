@@ -211,6 +211,23 @@ export class ItemProvider {
     });
   }
 
+    findByStoreOnce(storeId) {
+    let items = [];
+    const db = firebase.firestore();
+    const collection = db.collection('items');
+    let query = collection.where('storeId', '==', storeId)
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          let item = doc.data();
+          item.id = doc.id;
+          items.push(item);
+        });
+        resolve(items);
+      });
+    });
+  }
+
   findByCustomCategory(catId, storeId) {
     return this.afs.collection<Item>('items', ref =>
       ref.where('categoryId', '==', catId)
