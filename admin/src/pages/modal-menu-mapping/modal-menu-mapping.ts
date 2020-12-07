@@ -16,6 +16,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { Events } from 'ionic-angular';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { MSG_MENU_MISSING_ITEMS } from '../../providers/errors';
 /**
  * Generated class for the ModalMenuMappingPage page.
  *
@@ -258,6 +259,7 @@ export class ModalMenuMappingPage {
   validateMenuData() {
     let found;
     let cleanCateogries = [];
+    let missingItems = false;
     this.loadingProvider.present('cargando carta...');
     this.itemProvider.findByStoreOnce(this.store.id).then(res=>{
       let items:any = res;
@@ -271,19 +273,31 @@ export class ModalMenuMappingPage {
             }
           })
           if (found) {
-            cat = this.cleanDeletedItems(cat, items);
+            let result = this.cleanDeletedItems(cat, items);
+            cat = result.cat;
+            if(!missingItems) missingItems = result.missingItems;
             cleanCateogries.push(cat);
+          }else{
+            missingItems = true;
           }
         }
       }
       this.menu.categories = cleanCateogries;
-      this.loadingProvider.dismiss();
+      if(missingItems){
+        this.commonProvider.showErrorMsg(MSG_MENU_MISSING_ITEMS);
+        this.storeProvider.updatePreLoadedMenus(this.menuArray).then(res => {
+          this.loadingProvider.dismiss();
+        });
+      }else{
+        this.loadingProvider.dismiss();
+      }
     });
   }
 
   cleanDeletedItems(cat, items) {
     let found;
     let cleanItems = [];
+    let missingItems = false;
     for (let it of cat.items) {
       found = items.find(i => {
         return i.id == it.id;
@@ -291,10 +305,12 @@ export class ModalMenuMappingPage {
       if (found) {
         it.name = found.name;
         cleanItems.push(it);
+      }else{
+        missingItems = true;
       }
     }
     cat.items = cleanItems;
-    return cat;
+    return {cat:cat, missingItems:missingItems};
   }
 
 }

@@ -43,4 +43,4 @@ export const ERROR_CART_ADD_ITEM_STORE = 'Tiene productos de otro restaurante.';
 export const ERROR_CANT_ADD_ORDER = 'No puede agregarle órdenes a la mesa porque está en proceso de pago o cerrada';
 export const CALENDAR_WARNING = 'Al marcar un día como cerrado, cualquier reserva hecha para el mismo será cancelada y en el caso de haber un pre pedido se hará una devolución. Revise sus Take Away del día si desea cancelarlos. ';
 
-
+export const MSG_MENU_MISSING_ITEMS = 'Algunos productos o categorias fueron eliminados y por lo tanto ya no aparecerán en el menú';
