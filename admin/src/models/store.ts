@@ -36,7 +36,6 @@ export class Store {
   costPerPersonSign?: string;
   culteryPrice?:number;
   artisticCutlery?:number;
-  customDates?:Array<CustomDate>;
   cutlery?: boolean;
   artisticCutleryFlag?:boolean;
   daysSchedule?:Array<DaySchedule>;
@@ -95,6 +94,7 @@ export class Store {
   IMMAuthorization?: string;
   class?: string;
   offerCupons?: Array<OfferCupon>;
+  closedDaysCalendar?:Array<any>;
 
   constructor() {
   }
