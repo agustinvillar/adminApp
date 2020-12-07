@@ -5,4 +5,20 @@ page-modalRestoActivity{
     .noOrders{
         color:color($colors, primary);
     }
+    @keyframes blinkingBadge {
+        100% {
+          background-color: white;
+        }
+    
+        50% {
+          background-color: #79AA00;
+        }
+      }
+    
+      .blinkBadge {
+        /* NAME | TIME | ITERATION */
+        animation: blinkingBadge 1s infinite;
+      }
+    
+
 }
