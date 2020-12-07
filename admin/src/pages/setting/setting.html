@@ -243,6 +243,14 @@
 
             <hr>
             <ion-item *ngIf="isSuper">
+              <ion-label style="color:rgb(0, 0, 0);" stacked>No mostrar precio de menu en reservas
+                <ion-icon
+                  (click)="informationBtn('Mostrar precio de menu en reservas', 'Si se esta opción el precio de su menu en el apartado reservas no se mostrará')"
+                  name="information-circle"></ion-icon>
+              </ion-label>
+              <ion-toggle formControlName="priceBooking"></ion-toggle>
+            </ion-item>
+            <ion-item *ngIf="isSuper">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Es restaurante
                 <ion-icon
                   (click)="informationBtn('Es restaurante', 'Si se marca como restaurante, el mismo aparecerá para los usuarios visible en la opción de abrir mesa y se habilitarán opciones de crear mesas, y de aceptar reservas.')"
