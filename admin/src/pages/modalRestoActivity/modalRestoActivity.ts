@@ -101,10 +101,6 @@ export class ModalRestoActivityPage extends ModalPage {
     }
 
     this.timeInTable = differenceInHours + ":" + differenceInMinutes;
-    if(this.tableOpeningFamily && this.tableOpeningFamily.closed){
-      this.calculateTotalWithPreOrderDiscounts();
-      this.calculateTotalWithPreOrderDiscountsCard();
-    }
   }
 
   sortOrders() {
@@ -338,55 +334,43 @@ export class ModalRestoActivityPage extends ModalPage {
     this.viewCtrl.dismiss({ createAddOrderModal: true, tableOpening: tableOpn, tableOpeningFamilyRef: this.tableOpeningFamily.id });
   }
 
-  calculateTotalWithPreOrderDiscounts(){
-    let hasPre: boolean
+  calculateTotalWithPreOrderDiscounts(total: number){
     for (let i = 0; i < this.tableOpeningFamily.tableOpenings.length; i++) {
-       hasPre = false;
       const taop = this.tableOpeningFamily.tableOpenings[i];
       for (let n = 0; n < taop.orders.length; n++) {
         const ord = taop.orders[n];
         if(ord.orderDiscounts){
           if(ord.isBooking){
-            hasPre = true;
             for (let x = 0; x < ord.orderDiscounts.length; x++) {
               const ordD = ord.orderDiscounts[x];
-              this.tableOpeningFamily.totalPaidByClient = this.tableOpeningFamily.totalPaidByClient - ordD.Amount;
-              this.tableOpeningFamily.totalToPayWithPropina = this.tableOpeningFamily.totalToPayWithPropina - ordD.Amount;
+              total = total - ordD.Amount;
             }
           }
         }
       }
-      if(taop.surcharge && hasPre){
-        this.tableOpeningFamily.totalPaidByClient += taop.surcharge;
-        this.tableOpeningFamily.totalToPayWithPropina += taop.surcharge;
-      }
+      total = total + taop.surcharge;
     }
+    return total;
   }
 
-  calculateTotalWithPreOrderDiscountsCard(){
-    let hasPre: boolean;
+  calculateTotalWithPreOrderDiscountsCard(total: number){
     for (let i = 0; i < this.tableOpeningFamily.tableOpenings.length; i++) {
-      hasPre = false;
       const taop = this.tableOpeningFamily.tableOpenings[i];
       for (let n = 0; n < taop.orders.length; n++) {
         const ord = taop.orders[n];
         if(ord.orderDiscounts){
           if(ord.isBooking){
-            hasPre = true;
             for (let x = 0; x < ord.orderDiscounts.length; x++) {
               const ordD = ord.orderDiscounts[x];
               if(!ordD.Name.includes("IVA")){
-                this.tableOpeningFamily.totalToPay = this.tableOpeningFamily.totalToPay - ordD.Amount;
-                this.tableOpeningFamily.totalToPayWithSurcharge = this.tableOpeningFamily.totalToPayWithSurcharge - ordD.Amount;
+                total = total - ordD.Amount;
               }
             }
           }
         }
       }
-      if(taop.surcharge && hasPre){
-        this.tableOpeningFamily.totalToPay = this.tableOpeningFamily.totalToPay + taop.surcharge;
-        this.tableOpeningFamily.totalToPayWithSurcharge = this.tableOpeningFamily.totalToPayWithSurcharge + taop.surcharge;
-      }
+      total = total + taop.surcharge;
     }
+    return total;
   }
 }
