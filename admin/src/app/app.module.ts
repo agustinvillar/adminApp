@@ -14,7 +14,7 @@ import { NativeGeocoder } from '@ionic-native/native-geocoder';
 import { BrMaskerModule } from 'brmasker-ionic-3';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule, MatTableModule, MatMenuModule, MatButtonModule } from '@angular/material';
+import { MatInputModule, MatTableModule, MatMenuModule, MatButtonModule, MatTooltipModule } from '@angular/material';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
@@ -131,9 +131,13 @@ import { DiscountsPage } from '../pages/discounts/discounts';
 import { CouponsPage } from '../pages/coupons/coupons';
 import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
 import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
+import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
+import { ModalMenuMappingPage } from '../pages/modal-menu-mapping/modal-menu-mapping';
 import { ModalCalendarPage } from '../pages/modal-calendar/modal-calendar';
 import { SectorsPage } from '../pages/sectors/sectors';
 import { SectorsDetailPage } from '../pages/sectorsDetail/sectorsDetail';
+import { ModalusertypePage } from '../pages/modalusertype/modalusertype';
+import { FinancialPage } from '../pages/financial/financial';
 
 
 // export const firebaseConfig = {
@@ -184,6 +188,7 @@ export const firebaseConfig = {
     SuperLoginPage,
     RegisterPage,
     RestoActivityPage,
+    ModalusertypePage,
     SettingPage,
     ExtraPage,
     PromotionsPage,
@@ -216,9 +221,12 @@ export const firebaseConfig = {
     CouponsPage,
     ModalAddOrderPage,
     ModalAddItemPage,
-    ModalCalendarPage,
     SectorsPage,
-    SectorsDetailPage
+    SectorsDetailPage,
+    MenuCreationPage,
+    ModalMenuMappingPage,
+    ModalCalendarPage,
+    FinancialPage
     /* import pages */
   ],
   imports: [
@@ -254,6 +262,7 @@ export const firebaseConfig = {
     MatTableModule,
     MatMenuModule,
     MatButtonModule,
+    MatTooltipModule,
     TooltipsModule.forRoot(),
     IonicStorageModule.forRoot({
       name: '__menoo',
@@ -279,6 +288,7 @@ export const firebaseConfig = {
     ModalreasonsPage,
     PromotionsPage,
     ModalmessagesPage,
+    ModalusertypePage,
     TablepopoverPage,
     CustomCategoryPopOverPage,
     HomePage,
@@ -319,9 +329,12 @@ export const firebaseConfig = {
     CouponsPage,
     ModalAddOrderPage,
     ModalAddItemPage,
-    ModalCalendarPage,
     SectorsPage,
-    SectorsDetailPage
+    SectorsDetailPage,
+    MenuCreationPage,
+    ModalMenuMappingPage,
+    ModalCalendarPage,
+    FinancialPage
     /* import pages */
   ],
   providers: [

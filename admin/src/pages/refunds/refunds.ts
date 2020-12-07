@@ -1,3 +1,4 @@
+import { UserModel } from './../../providers/API/model/PaymentDto';
 import { ErrorLog } from './../../models/errorlog';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentDto, StatusEnum, MethodEnum } from '../../providers/API/model/PaymentDto';
@@ -13,6 +14,7 @@ import { Store } from '../../models/store';
 import * as Enums from '../../app/enums';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { OrderProvider } from '../../providers/order/order';
+import { MatTableDataSource } from '@angular/material';
 
 @Component({
   selector: 'page-refunds',
@@ -21,32 +23,38 @@ import { OrderProvider } from '../../providers/order/order';
 export class RefundsPage {
   get paymentStatus() { return StatusEnum; }
   get paymentMethod() { return MethodEnum; }
-  payments: PaymentDto[];
   from: Date;
   to: Date;
   store: Store;
   hasError: boolean;
   lastUpdated: string;
+  dataAux: PaymentDto[];
+  searchTerm: string;
   orders: any;
+  dataSource: MatTableDataSource<PaymentDto>;
+  displayedColumns = ['Method', 'Card', 'Type', 'Status', 'DateCreated', 'Refund', 'ShowItems', 'Total', 'Billed'];
+  waiting = false;
 
   constructor(
     private paymentProvider: PaymentProvider, private loading: LoadingProvider, public events: Events, public userProvider: UserProvider,
     public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider,
     public tableMovementsProvider: TableMovementsProvider, public orderProvider: OrderProvider
-  ) {    
+  ) {
     this.store = storeProvider.getCurrent();
     this.from = new Date();
     this.to = new Date();
+    this.find();
   }
 
   find() {
-    this.loading.present('Cargando ...');
-    this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
-      this.payments = payments;
-      this.loading.dismiss();
+    this.waiting = true;
+    this.paymentProvider.getPaymentsByStore({from : this.from, to : this.to}).then(payments => {
+      this.dataAux = payments;
+      this.dataSource = new MatTableDataSource(payments);
+      this.waiting = false;
       this.lastUpdated = this.generalProvider.getCalculatedTime().format('DD/MM/YYYY HH:mm');
     }).catch(e => {
-      this.loading.dismiss();
+      this.waiting = false;
       this.hasError = true;
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -62,19 +70,20 @@ export class RefundsPage {
   }
 
   showItems(paymentId) {
-    this.loading.present('Cargando ...');
+    this.waiting = true;
     this.paymentProvider.getPaymentItemsFirebase(paymentId).then(res => {
+      this.waiting = false;
       const payment = res.payment;
       const tOpening: any = res.entity;
       tOpening.orders ? this.orders = tOpening.orders : this.orders = [];
       this.createDetailToShow(tOpening, payment);
-    }).catch(err => {
+    }).catch(() => {
+      this.waiting = false;
       Swal({
         type: 'error',
         title: 'No se pudo cargar los datos del pago',
         confirmButtonClass: 'swal-ok'
       });
-      this.loading.dismiss();
     })
   }
 
@@ -100,7 +109,7 @@ export class RefundsPage {
       <td>$ ${tOpening.propina}</td>
      </tr>`
     }
-    if (tOpening.culteryPrice && tOpening.culteryPrice > 0 && (!tOpening.cutleryPriceTotal || tOpening.cutleryPriceTotal == 0))  {
+    if (tOpening.culteryPrice && tOpening.culteryPrice > 0 && (!tOpening.cutleryPriceTotal || tOpening.cutleryPriceTotal == 0)) {
       html += `<tr>
       <td>Cubiertos:</td>
       <td>$ ${tOpening.culteryPrice}</td>
@@ -139,12 +148,11 @@ export class RefundsPage {
       title: 'Detalle',
       confirmButtonClass: 'swal-ok'
     });
-    this.loading.dismiss();
   }
 
-  refund(paymentId, amount, entityFirebaseId) {
+  refund(payment: PaymentDto) {
     Swal({
-      title: 'Devolución $' + amount,
+      title: 'Devolución',
       html: '<p>¿Confirma devolución?</p><div class="swalButtonContainer"><button id="btnCancelRefund" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
         '<button id="btnConfirmRefund" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Confirmar Devolución' + '</button><br></div>',
       showCancelButton: false,
@@ -159,12 +167,12 @@ export class RefundsPage {
     btnConfirm.addEventListener('click', () => {
       this.loading.present('Devolucion en proceso ...');
       Swal.close();
-      this.paymentProvider.refund(paymentId).then(response => {
+      this.paymentProvider.refund(payment.PaymentId).then(response => {
         this.loading.dismiss();
-        this.storeProvider.updateTakeAwayStatus(entityFirebaseId, Enums.orderStatus.Cancelado);
-        this.paymentProvider.getPaymentsByStore(this.from, this.to).then(payments => {
+        this.storeProvider.updateTakeAwayStatus(payment.EntityFirebaseId, Enums.orderStatus.Cancelado);
+        this.paymentProvider.getPaymentsByStore({to : this.to, from : this.from}).then(payments => {
           Swal({ title: 'La devolución se ha generado correctamente.', type: 'success', showConfirmButton: true });
-          this.payments = payments;
+          this.dataSource = new MatTableDataSource(payments);
         }).catch(error => { throw error; });
       }).catch(e => {
         const error: ErrorLog = {
@@ -189,12 +197,35 @@ export class RefundsPage {
         code: tOpening.offerCupon.code,
         amount: tOpening.discountAmmount
       }
-    } else if (tOpening.payingForAll && payment.tableOpeningFamily &&  payment.tableOpeningFamily.offerCupon) {
+    } else if (tOpening.payingForAll && payment.tableOpeningFamily && payment.tableOpeningFamily.offerCupon) {
       return {
         code: payment.tableOpeningFamily.offerCupon.code,
         amount: payment.tableOpeningFamily.discountAmmount
       }
     }
     return null;
+  }
+  cleanSearch(): void {
+    this.searchTerm = '';
+    this.dataSource = new MatTableDataSource(this.dataAux);
+  }
+  onSearchChange() {
+    const search = this.searchTerm.trim();
+    if (search == '') return this.cleanSearch();
+    const result = this.dataAux.filter(d => {
+      return (d.User && d.User.Email && d.User.Email.includes(search))
+        || (d.User && d.User.Name && d.User.Name.includes(search))
+        || (d.User && d.User.Phone && d.User.Phone.includes(search))
+    });
+    this.dataSource = new MatTableDataSource(result);
+  }
+  showUser(user: UserModel) {
+    return Swal({
+      title: 'Cliente',
+      html: `<p>Email: ${user.Email}</p><p>Teléfono: ${user.Phone}</p><p>Nombre: ${user.Name}</p>`,
+      type: 'info',
+      showConfirmButton: true,
+      confirmButtonText: 'OK'
+    });
   }
 }

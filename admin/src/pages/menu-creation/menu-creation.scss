@@ -1,0 +1,43 @@
+page-menu-creation {
+  .menu_creation_left {
+    float: left;
+    width: 48%;
+    height: 100%;
+    padding-right: 2%;
+    border-right: 1px lightgrey solid;
+
+  }
+
+  .menu_creation_right {
+    float: left;
+    padding-left: 2%;
+    width: 48%;
+  }
+
+  .toggleColumns {
+    padding-left: 2%;
+  }
+
+  .toggleMenu {
+    padding-right: 2%;
+  }
+
+  .menu-card {
+    border-radius: 10px;
+    padding: 2%;
+  }
+
+  .menu_creation_left h2 {
+    color: color($colors, primary);
+    padding: 5%;
+  }
+
+  .menu_creation_left button {
+    float: right;
+  }
+
+  .item-cover {
+    width: 0;
+    height: 0;
+  }
+}

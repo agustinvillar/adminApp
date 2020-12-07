@@ -1,17 +1,14 @@
 <ion-header>
   <ion-navbar color="primary">
-    <header 
-      [pageTitle]="isEditing ? 'Detalle de plato' : 'Agregar plato'" 
-      [submitAction]="'saveItemDetail'"
-      [showMenuButton]="false"
-      >
+    <header [pageTitle]="isEditing ? 'Detalle de plato' : 'Agregar plato'" [submitAction]="'saveItemDetail'"
+      [showMenuButton]="false">
     </header>
   </ion-navbar>
 </ion-header>
 
 <div class="blockOverlay" padding [hidden]="!item.pendingAproval">
   <div class="ItemBlocked">
-    <h1>El plato esta siendo evaluado por el equipo de Menoo.</h1>
+    <h1>La categoría está siendo evaluada por el equipo de Menoo.</h1>
     <button class="itemButtons" ion-button no-margin color="danger" full (click)="goBack()">Volver</button>
   </div>
 </div>
@@ -55,8 +52,8 @@
               </ion-input>
             </ion-item>
             <ion-item>
-              <ion-textarea spellcheck=“true” type="text" formControlName="description"
-                [(ngModel)]="item.description" placeholder="Descripción"></ion-textarea>
+              <ion-textarea spellcheck=“true” type="text" formControlName="description" [(ngModel)]="item.description"
+                placeholder="Descripción"></ion-textarea>
             </ion-item>
             <ion-item>
               <ion-input type="number" formControlName="price" [(ngModel)]="item.price" placeholder="Precio"
@@ -90,6 +87,24 @@
             </ion-item>
           </ion-list>
         </form>
+      </ion-col>
+    </ion-row>
+    <ion-row class="copyExtrasRow">
+      <ion-col>
+        <ion-label> Copiar extras de otro ítem</ion-label>
+      </ion-col>
+      <ion-col class="extraSelect">
+        <ionic-selectable item-content [(ngModel)]="selectedItemExtras" modalCssClass="extraSelect"
+          headerColor="primary" [hasConfirmButton]="true" confirmButtonText="OK" [items]="items" [canSearch]="true"
+          itemTextField="name" itemValueField="id" groupValueField="group" groupTextField="group"
+          (onChange)="copyExtras()">
+          <ng-template ionicSelectableTitleTemplate>
+            Port
+          </ng-template>
+          <ng-template ionicSelectablePlaceholderTemplate>
+            elegir ítem
+          </ng-template>
+        </ionic-selectable>
       </ion-col>
     </ion-row>
     <ion-row>
@@ -130,7 +145,7 @@
                   </ion-item>
                 </ion-col>
                 <ion-col>
-                  <ion-label *ngIf="option.allowsRepetition" color="primary">elegir misma opción mas de una vez
+                  <ion-label *ngIf="option.allowsRepetition" color="primary">elegir misma opción más de una vez
                   </ion-label>
                   <ion-label *ngIf="!option.allowsRepetition" color="medium">elegir misma opción solo una vez
                   </ion-label>

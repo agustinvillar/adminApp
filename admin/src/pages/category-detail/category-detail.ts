@@ -16,6 +16,7 @@ import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ToastProvider } from '../../providers/toast/toast';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 @Component({
   selector: 'page-category-detail',
@@ -58,8 +59,10 @@ export class CategoryDetailPage {
     public itemProvider: ItemProvider, public commonCodeProvider: CommonCodeProvider,
     public storeProvider: StoreProvider, public events: Events,
     public userProvider: UserProvider, public popoverCtrl: PopoverController, public logProvider: LogProvider,
-    public generalProvider: GeneralProvider, private loadingCtrl: LoadingController, private toastProvider: ToastProvider
+    public generalProvider: GeneralProvider, private loadingCtrl: LoadingController, private toastProvider: ToastProvider,
+    public loadingProvider:LoadingProvider
   ) {    
+    this.loadingProvider.present('cargando...');
     this.searchTerm = "";
     this.store = this.storeProvider.getCurrent();
     if (navParams.get('category')) {
@@ -82,8 +85,9 @@ export class CategoryDetailPage {
           }
           return 0;
         });
-        this.searchByWord();
         this.itemsFiltered = this.items;
+        this.loadingProvider.dismiss();
+        this.searchByWord();
       });
       if (this.categoryStore.promotions && !this.categoryStore.promotions.name) {
         this.categoryStore.promotions = {

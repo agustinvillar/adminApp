@@ -652,6 +652,7 @@ export class StoreProvider {
       extras: store.extras,
     });
   }
+  
   updateBlacklist(blacklist: Array<BlacklistedCustomer>) {
     let store = this.getCurrent();
     store.blacklist = blacklist;
@@ -889,10 +890,47 @@ export class StoreProvider {
     });
   }
 
+  updateRestoMenu(menu) {
+    let restoMenu = { restoMenu: JSON.parse(JSON.stringify(menu))};
+    return this.afs.doc('restoMenu/' + this.currentStore.id).set(restoMenu);
+  }
 
-  //NEW BOOKING MODULE 
+  getRestoMenusOnce() {
+    let menus;
+    const db = firebase.firestore();
+    const doc = db.collection('restoMenu').doc(this.currentStore.id);
+    return new Promise((resolve, reject) => {
+      doc.get().then(doc => {
+        if(doc.data()){
+          menus = doc.data().restoMenu;
+          resolve(menus);
+        }else{
+          resolve(null);
+        }
+      });
+    });
+  }
 
+  updatePreLoadedMenus(PreLoadedMenu) {
+    let array = { menu: JSON.parse(JSON.stringify(PreLoadedMenu)) };
+    return this.afs.doc('preLoadedMenus/' + this.currentStore.id).set(array);
+  }
 
+  getPreLoadedMenusOnce() {
+    let menus;
+    const db = firebase.firestore();
+    const doc = db.collection('preLoadedMenus').doc(this.currentStore.id);
+    return new Promise((resolve, reject) => {
+      doc.get().then(doc => {
+        if(doc.data()){
+          menus = doc.data();
+          resolve(menus);
+        }else{
+          resolve(null);
+        }
+      });
+    });
+  }
 
   setStoreEditing(storeId: string, editing: boolean) {
     return this.generalProvider.getServerIncremental().then(time => {

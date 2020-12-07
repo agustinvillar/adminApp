@@ -84,6 +84,12 @@ export class ItemProvider {
   getAllItems() {
     return this.allItems;
   }
+
+  getAllItemsWithExtras(){
+    return this.commonCodeProvider.cloneArray(this.allItems).filter(it=>{
+      return it.options && it.options.length > 0;
+    })
+  }
   update(id, item: Item, priceModifiedHour) {
     item = this.convertPrice(item);
     item = this.setThumbnail(item);

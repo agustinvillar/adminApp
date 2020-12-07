@@ -1,4 +1,4 @@
-import { MethodEnum, Discount } from './../API/model/PaymentDto';
+import { MethodEnum, Discount, ProviderEnum, StatusEnum, GroupByField } from './../API/model/PaymentDto';
 import { Payment } from './../../models/payment';
 import { GeneralProvider } from './../API/general/general';
 import { BillingInfo } from './../../models/billingInfo';
@@ -15,7 +15,6 @@ import { PaymentForEmail } from '../API/model/PaymentForEmail';
 import * as Enums from '../../app/enums';
 import { PaymentOrderType } from '../../app/enums';
 import { User } from '../../models/user';
-import { PaymentDto } from '../API/model/PaymentDto';
 import { Order } from '../../models/order';
 
 @Injectable()
@@ -24,7 +23,7 @@ export class PaymentProvider {
   paymentCollection: AngularFirestoreCollection<Payment>;
   payments: Payment[];
 
-  constructor(public afs: AngularFirestore, private http: HttpClient, private storeProvider: StoreProvider, 
+  constructor(public afs: AngularFirestore, private http: HttpClient, private storeProvider: StoreProvider,
     private generalProvider: GeneralProvider) {
   }
 
@@ -53,16 +52,27 @@ export class PaymentProvider {
     })
   }
 
-  getPaymentsByStore(from: Date, to: Date) {
+  getPaymentsByStore(args: { from?: Date, to?: Date, provider?: ProviderEnum, status?: StatusEnum, groupBy?: GroupByField }) {
+    if (!args) throw new Error("object 'params' is undefinded");
     return this.generalProvider.getJsonWebToken().then(token => {
       const storeId = this.storeProvider.getCurrent().id;
       if (storeId) {
+
+        let params = new HttpParams().append('storeId', storeId);
+        if(args.from) params = params.append('from',args.from.toISOString())
+        if(args.to) params = params.append('to',args.to.toISOString())
+        if(args.provider) params = params.append('provider',args.provider.toString())
+        if(args.status) params = params.append('status',args.status.toString())
+        if(args.groupBy) params = params.append('groupBy',args.groupBy.toString())
+
         const url = API_URL + '/api/Payments/GetPaymentByStore';
         const options = {
-          headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
-          params: { storeId: storeId, from: from.toISOString(), to: to.toISOString() }
+          headers: new HttpHeaders().append('Content-Type', 'application/json')
+            .append('Authorization', token),
+          params: params
         };
-        return this.http.get<PaymentDto[]>(url, options).toPromise();
+
+        return this.http.get<any>(url, options).toPromise();
       }
     });
   }
@@ -88,10 +98,10 @@ export class PaymentProvider {
     });
   }
 
-  payWithCash(to: TableOpening, amount: number, tipo: PaymentOrderType, tableFamily: TableOpeningFamily, cardBin? : string) {
+  payWithCash(to: TableOpening, amount: number, tipo: PaymentOrderType, tableFamily: TableOpeningFamily, cardBin?: string) {
     let offerCupons = [];
-    if (to.offerCupon || (to.payingForAll && tableFamily.offerCupon)) { 
-      offerCupons.push(tableFamily.offerCupon.id); 
+    if (to.offerCupon || (to.payingForAll && tableFamily.offerCupon)) {
+      offerCupons.push(tableFamily.offerCupon.id);
     }
 
     return this.generalProvider.getJsonWebToken().then(token => {
@@ -105,7 +115,7 @@ export class PaymentProvider {
         EntityId: to.id,
         Method: to.payWithPOS ? MethodEnum.POS : MethodEnum.CASH,
         OfferCupons: JSON.stringify(offerCupons),
-        CardBin : cardBin
+        CardBin: cardBin
       };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       return this.http.post(url, body, options).toPromise();
@@ -129,19 +139,6 @@ export class PaymentProvider {
       return this.http.post<any>(url, body, options).toPromise();
     });
   }
-
-  getPaymentItems(paymentId, tipo: 'TAKE_AWAY' | 'TABLE_OPENING') {
-    return this.generalProvider.getJsonWebToken().then(token => {
-      const url = API_URL + 'api/Payments/Info';
-      const type = (tipo == 'TAKE_AWAY' ? "1" : tipo == 'TABLE_OPENING' ? "2" : "3");
-      const options = {
-        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
-        params: { paymentId: paymentId, tipo: type }
-      };
-      return this.http.get<any>(url, options).toPromise();
-    });
-  }
-
 
   getPaymentItemsFirebase(paymentId) {
     let payment;
@@ -168,10 +165,10 @@ export class PaymentProvider {
 
   add(
     data: {
-      user: User, 
+      user: User,
       tableOpening: TableOpening,
-      tableOpeningFamily: TableOpeningFamily, 
-      paymentId: number, 
+      tableOpeningFamily: TableOpeningFamily,
+      paymentId: number,
       paidAll?: Array<Order>,
       rut?: string
     }
@@ -185,7 +182,7 @@ export class PaymentProvider {
     let topening = JSON.parse(JSON.stringify(data.tableOpening));
 
     this.getPaymentItemsFirebase(data.paymentId).then(() => {
-    }, err => {
+    }, () => {
       this.getPaymentInfo(data.paymentId).then(pay => {
         let payment: Payment = {
           userId: data.tableOpening.userId,
@@ -202,9 +199,7 @@ export class PaymentProvider {
           paymentType: pay.PaymentMethod,
           paymentId: data.paymentId,
           surcharge: pay.Surcharge,
-          discounts: data.tableOpening.discounts ? data.tableOpening.discounts.map(d => {
-            return { amount: d.Amount, name: d.Name }
-          }) : pay.Discounts.map(d => {
+          discounts: pay.Discounts.map(d => {
             return { amount: d.Amount, name: d.Name }
           })
         };
@@ -272,12 +267,12 @@ export class PaymentProvider {
         options.params = options.params.append('to', to.toISOString());
       else
         options.params = options.params.append('to', undefined);
-      
+
       return this.http.get<any>(url, options).toPromise();
     });
   }
 
-  getDiscountsCard(total: number, bin: string, storeId: string, type:number) {
+  getDiscountsCard(total: number, bin: string, storeId: string, type: number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + '/api/Payments/Discounts';
       const options = {
@@ -287,6 +282,11 @@ export class PaymentProvider {
       options.params = options.params.append('type', type.toString());
       return this.http.get<Discount[]>(url, options).toPromise();
     });
+  }
+
+  toCurrency(number : number) : string{
+    const currencyFormat = Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', });
+    return currencyFormat.format(number);
   }
 
 

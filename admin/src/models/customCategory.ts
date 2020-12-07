@@ -7,6 +7,8 @@ export class CustomCategory{
   systemCategories: Array<NewCategory>;
   photo?: string;
   resizedPhoto?: string;
+  pending?:boolean;
+  previous?:CustomCategory;
 
   constructor() { }
 }

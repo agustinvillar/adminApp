@@ -46,6 +46,7 @@ import { PendingTablesPage } from '../pages/pendingTables/pendingTables';
 import { SectorsPage } from '../pages/sectors/sectors';
 import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
 import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
+import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
 
 // import models
 import { User } from "../models/user";
@@ -187,6 +188,12 @@ export class MyApp {
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: SectorsPage
+  };
+  public pageSubMenuCreator = {
+    title: 'Creador de Menu',
+    icon: ADMIN_PAGES.PAGE_ICON,
+    count: 0,
+    component: MenuCreationPage
   };
 
   public pages = [];
@@ -653,6 +660,7 @@ export class MyApp {
     switch (type) {
       case Enums.userType.admin:
         this.submenus.push(this.pageSubMenu);
+        this.submenus.push(this.pageSubMenuCreator);
         if (isResto) {
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
@@ -687,6 +695,7 @@ export class MyApp {
       case Enums.userType.cahseer:
         if (isResto) {
           this.pages.push(this.pageActivity);
+          this.submenus.push(this.pageSubMenu);
           this.submenus.push(this.pageSubTables);
           if (hasBookings) {
             this.pages.push(this.pageBook);
@@ -716,6 +725,7 @@ export class MyApp {
         break;
       default:
         this.submenus.push(this.pageSubMenu);
+        this.submenus.push(this.pageSubMenuCreator);
         if (isResto) {
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
