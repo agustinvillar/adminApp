@@ -61,6 +61,7 @@ import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
 declare var html2canvas: any;
 // end import pages
 
+
 @Component({
   templateUrl: 'app.html',
   queries: {
@@ -78,6 +79,7 @@ export class MyApp {
   name: string = 'Administración';
   shownGroup = null;
   allBadges: number;
+  isSubscribed: boolean;
   mozoStore: any;
   databononac: string;
   bookNonAc: Array<Bookings>;
@@ -207,6 +209,7 @@ export class MyApp {
     public soundsProvider:SoundsProvider,
   ) {
     platform.ready().then(() => {
+      generalProvider.initializePush();
       this.intervalsProvider.init();
       this.generalProvider.getServerTime().then(res => {
         this.generalProvider.setServerTime(res);
@@ -339,6 +342,10 @@ export class MyApp {
       })
     });
   }
+
+
+
+
 
   userLoginSubscribeNotificationsAndBadges() {
     this.events.subscribe('GotStore', store => {
