@@ -1,3 +1,4 @@
+import { StoreIntegration, SoftwareIntegration } from './../../app/enums';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ViewChild } from '@angular/core';
@@ -45,6 +46,7 @@ declare var JSPM: any;
 })
 export class SettingPage {
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
+  get storeIntegration() { return StoreIntegration };
   readonly DEFAULT_ITEM_THUMB = DEFAULT_ITEM_THUMB;
   jsonData: any;
   restaurant: Store;
@@ -75,6 +77,7 @@ export class SettingPage {
   customYearValues: Array<number>;
   printers: Array<string>;
   calendarModal: Modal;
+  credentials : any;
 
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public userProvider: UserProvider,     
@@ -205,6 +208,12 @@ export class SettingPage {
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
       class: new FormControl(this.restaurant.class),
+
+      //Delisoft1 Credentials
+      ds1_idComercio: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.idComercio : ''),
+      ds1_claveComercio: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.claveComercio : ''),
+      ds1_idApp: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.idApp : ''),
+      ds1_claveApp: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.claveApp : ''),
     });
     if (this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
     this.toggleCutlery();
@@ -524,6 +533,7 @@ export class SettingPage {
         this.loadingProvider.present(
           'Actualizando restaurante, por favor no cierre esta ventana ...'
         );
+        this.setCredentials(this.restaurant);
         this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name)
         this.storeProvider.update(this.restaurant).then(() => {
           this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
@@ -947,6 +957,33 @@ export class SettingPage {
     modal.onDidDismiss(() => {
      
     });
+  }
+
+  setCredentials(store: Store): void {
+    if (this.settingsForm.controls.softwareIntegration.value == StoreIntegration.DELISOFT_1) {
+      return this.setDelisoftCredentials(store);
+    }
+  }
+
+  setDelisoftCredentials(store: Store): void {
+
+    const idComercio = this.settingsForm.controls.ds1_idComercio.value;
+    const claveComercio = this.settingsForm.controls.ds1_claveComercio.value;
+    const idApp = this.settingsForm.controls.ds1_idApp.value;
+    const claveApp = this.settingsForm.controls.ds1_claveApp.value;
+
+    if (idComercio && claveComercio && idApp && claveApp) {
+      const credentials = {
+        idComercio: Number(idComercio),
+        claveComercio: claveComercio,
+        idApp: idApp,
+        claveApp: claveApp,
+      };
+      store.credentials = credentials;
+    }
+  }
+  storeIntegrationIterable() : string[] {
+    return Object.keys(StoreIntegration).map(key => StoreIntegration[key]);
   }
 
 }
