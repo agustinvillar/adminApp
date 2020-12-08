@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { NavController } from 'ionic-angular';
 import { MatTableDataSource } from '@angular/material';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 
@@ -11,6 +12,7 @@ import { LogProvider } from '../../providers/log/log';
 import { StoreProvider } from '../../providers/store/store';
 
 import Swal from 'sweetalert2';
+import { AdminOrderDetailPage } from '../adminOrderDetail/AdminOrderDetail';
 
 @Component({
   selector: 'page-adminorder',
@@ -27,7 +29,8 @@ export class AdminOrderPage {
   userPhone: string;
 
   constructor (
-    public formBuilder: FormBuilder, public storeProvider: StoreProvider, private logProvider: LogProvider
+    public formBuilder: FormBuilder, public nav: NavController, 
+    public storeProvider: StoreProvider, private logProvider: LogProvider
   ) {
     this.adminForm = formBuilder.group({
       userAddress: new FormControl(this.userAddress, Validators.compose([Validators.pattern('^[a-zA-Z ]*$')])),
@@ -45,7 +48,7 @@ export class AdminOrderPage {
   }
 
   add() {
-
+    this.nav.push(AdminOrderDetailPage);    
   }
 
   validateForm() {
