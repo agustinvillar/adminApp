@@ -1,0 +1,40 @@
+<ion-header color="primary">
+  <ion-navbar color="primary">
+    <header [pageTitle]="'Pedidos'"></header>
+  </ion-navbar>
+</ion-header>
+
+<ion-content>
+  <div class="menuSticky">
+    <ion-segment [(ngModel)]="currentSegment" (ionChange)="filterManualOrders($event)">
+      <ion-segment-button value="{{ segments.TAKE_AWAY }}">{{ segments.TAKE_AWAY }}</ion-segment-button>
+      <ion-segment-button value="{{ segments.DELIVERY }}">{{ segments.DELIVERY }}</ion-segment-button>
+    </ion-segment >
+  </div>
+
+  <form [formGroup]="manualForm" (ngSubmit)="find()" margin-bottom>
+    <ion-row>      
+      <ion-col>
+        <ion-item>
+          <ion-label floating>Teléfono</ion-label>
+          <ion-input type="tel" maxlength="9" formControlName="userPhone"></ion-input>
+        </ion-item>
+      </ion-col>
+      <ion-col>
+        <ion-item>
+          <ion-label floating>Dirección</ion-label>
+          <ion-input type="text" formControlName="userAddress"></ion-input>
+        </ion-item>
+      </ion-col>
+      <ion-col align-self-end>
+        <button ion-button type="submit" color="primary">Buscar</button>
+      </ion-col>
+    </ion-row>
+  </form>
+
+  <ion-fab right bottom>
+    <button ion-fab color="primary" (click)="add()">
+      <ion-icon name="add"></ion-icon>
+    </button>
+  </ion-fab>
+</ion-content>

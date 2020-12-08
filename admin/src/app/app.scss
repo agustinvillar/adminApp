@@ -562,3 +562,11 @@ ion-modal ion-backdrop {
     height: 30% !important;
   }
 }
+
+.menuSticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background-color: white;
+  margin-top: 0%;
+}

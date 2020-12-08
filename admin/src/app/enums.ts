@@ -121,3 +121,8 @@ export enum UpdateType {
   ADD = 'ADD',
   CANCEL = 'CANCEL'
 }
+
+export enum ManualOrder {
+  TAKE_AWAY = "TakeAway",
+  DELIVERY = "Delivery"
+}

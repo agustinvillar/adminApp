@@ -23,6 +23,7 @@ import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
 import { TablesPage } from '../pages/tables/tables';
 import { OrderPage } from '../pages/order/order';
 import { BookingPage } from '../pages/booking/booking';
+import { ManualOrderPage } from '../pages/manualOrder/manualOrder';
 import { ExtraPage } from '../pages/extra/extra';
 import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { LoginPage } from "../pages/login/login";
@@ -37,7 +38,6 @@ import { SettingProvider } from '../providers/setting/setting';
 import Swal from 'sweetalert2'
 import { WaitersPage } from '../pages/waiters/waiters';
 import { PendingTablesPage } from '../pages/pendingTables/pendingTables';
-import { PromotionsPage } from '../pages/promotions/promotions';
 import { TableOpeningFamily } from '../models/tableOpeningFamily';
 import moment from 'moment';
 import { Bookings } from '../models/bookings';
@@ -54,7 +54,6 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
 import { PrintProvider } from '../providers/print/print';
 import { Print } from '../models/print';
 import { Subscription } from 'rxjs';
-import swal from 'sweetalert2';
 import { SoundsProvider } from '../providers/sounds/sounds';
 import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
 
@@ -121,6 +120,12 @@ export class MyApp {
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: OrderPage
+  };
+  public pageManualOrder = {
+    title: 'Pedidos',
+    icon: ADMIN_PAGES.PAGE_ICON,
+    count: 0,
+    component: ManualOrderPage
   };
   public pageSearch = {
     title: 'Histórico de Mesas',
@@ -657,7 +662,6 @@ export class MyApp {
         if (isResto) {
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
-          this.pages.push(this.pageOrder);
           if (hasBookings) {
             this.pages.push(this.pageBook);
             if (hastA) {
@@ -671,14 +675,14 @@ export class MyApp {
             this.orderPageNav = Enums.typeOfRestaurant.onlyTo
           }
           this.pages.push(this.pageSearch);
+          this.pages.push(this.pageMorose);
         } else {
-          this.pages.push(this.pageOrder);
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
+        this.pages.push(this.pageOrder);
+        this.pages.push(this.pageManualOrder);
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
-        if (isResto)
-          this.pages.push(this.pageMorose);
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
@@ -705,6 +709,7 @@ export class MyApp {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
+        this.pages.push(this.pageManualOrder);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
         break;
@@ -721,7 +726,6 @@ export class MyApp {
         if (isResto) {
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
-          this.pages.push(this.pageOrder);
           if (hasBookings) {
             this.pages.push(this.pageBook);
             if (hastA) {
@@ -735,14 +739,14 @@ export class MyApp {
             this.orderPageNav = Enums.typeOfRestaurant.onlyTo
           }
           this.pages.push(this.pageSearch);
+          this.pages.push(this.pageMorose);
         } else {
-          this.pages.push(this.pageOrder);
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
+        this.pages.push(this.pageOrder);
+        this.pages.push(this.pageManualOrder);
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
-        if (isResto)
-          this.pages.push(this.pageMorose);
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
