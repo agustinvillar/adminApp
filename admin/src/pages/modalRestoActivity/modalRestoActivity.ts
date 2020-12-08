@@ -41,6 +41,10 @@ export class ModalRestoActivityPage extends ModalPage {
   debts: Array<MoroseDebt>
   pending: any;
   totalToPay: number;
+  totalToPayWithPropina: number;
+  totalToPayWithSurcharge: number;
+  totalToPayTF: number;
+  totalPaidByClient: number;
   surcharge: number;
   booking: Bookings;
   pushedOrder: boolean;
@@ -102,6 +106,7 @@ export class ModalRestoActivityPage extends ModalPage {
 
     this.timeInTable = differenceInHours + ":" + differenceInMinutes;
     if(this.tableOpeningFamily && this.tableOpeningFamily.closed){
+      this.setPreOrderPrice();
       this.calculateTotalWithPreOrderDiscounts();
       this.calculateTotalWithPreOrderDiscountsCard();
     }
@@ -338,6 +343,43 @@ export class ModalRestoActivityPage extends ModalPage {
     this.viewCtrl.dismiss({ createAddOrderModal: true, tableOpening: tableOpn, tableOpeningFamilyRef: this.tableOpeningFamily.id });
   }
 
+  setPreOrderPrice(){
+    let setPrice = true;
+    this.totalPaidByClient = this.tableOpeningFamily.totalPaidByClient;
+    this.totalToPayWithPropina = this.tableOpeningFamily.totalToPayWithPropina;
+    this.totalToPayTF = this.tableOpeningFamily.totalToPay;
+    this.totalToPayWithSurcharge = this.tableOpeningFamily.totalToPayWithSurcharge;
+    for (let i = 0; i < this.tableOpeningFamily.tableOpenings.length; i++) {
+     const taop = this.tableOpeningFamily.tableOpenings[i];
+     for (let n = 0; n < taop.orders.length; n++) {
+       const ord = taop.orders[n];
+       if(!ord.isBooking){
+        setPrice = false;
+       }
+     }
+    }
+    this.totalPaidByClient = this.tableOpeningFamily.totalPaidByClient;
+    this.totalToPayWithPropina = this.tableOpeningFamily.totalToPayWithPropina;
+    this.totalToPayTF = this.tableOpeningFamily.totalToPay;
+    this.totalToPayWithSurcharge = this.tableOpeningFamily.totalToPayWithSurcharge;
+    for (let i = 0; i < this.tableOpeningFamily.tableOpenings.length; i++) {
+     const taop = this.tableOpeningFamily.tableOpenings[i];
+     for (let n = 0; n < taop.orders.length; n++) {
+       const ord = taop.orders[n];
+       if(setPrice){
+        this.totalToPayWithPropina += ord.total;
+        this.totalToPayTF += ord.total;
+        this.totalPaidByClient += ord.total;
+        this.totalToPayWithSurcharge += ord.total;
+       }
+       else{
+        this.totalToPayWithPropina += ord.total;
+        this.totalToPayTF += ord.total;
+       }
+     }
+    }
+  }
+
   calculateTotalWithPreOrderDiscounts(){
     let hasPre: boolean
     for (let i = 0; i < this.tableOpeningFamily.tableOpenings.length; i++) {
@@ -350,15 +392,15 @@ export class ModalRestoActivityPage extends ModalPage {
             hasPre = true;
             for (let x = 0; x < ord.orderDiscounts.length; x++) {
               const ordD = ord.orderDiscounts[x];
-              this.tableOpeningFamily.totalPaidByClient = this.tableOpeningFamily.totalPaidByClient - ordD.Amount;
-              this.tableOpeningFamily.totalToPayWithPropina = this.tableOpeningFamily.totalToPayWithPropina - ordD.Amount;
+              this.totalPaidByClient -= ordD.Amount;
+              this.totalToPayWithPropina -= ordD.Amount;
             }
           }
         }
       }
       if(taop.surcharge && hasPre){
-        this.tableOpeningFamily.totalPaidByClient += taop.surcharge;
-        this.tableOpeningFamily.totalToPayWithPropina += taop.surcharge;
+        this.totalPaidByClient += taop.surcharge;
+        this.totalToPayWithPropina += taop.surcharge;
       }
     }
   }
@@ -376,16 +418,16 @@ export class ModalRestoActivityPage extends ModalPage {
             for (let x = 0; x < ord.orderDiscounts.length; x++) {
               const ordD = ord.orderDiscounts[x];
               if(!ordD.Name.includes("IVA")){
-                this.tableOpeningFamily.totalToPay = this.tableOpeningFamily.totalToPay - ordD.Amount;
-                this.tableOpeningFamily.totalToPayWithSurcharge = this.tableOpeningFamily.totalToPayWithSurcharge - ordD.Amount;
+                this.totalToPayTF -= ordD.Amount;
+                this.totalToPayWithSurcharge -= ordD.Amount;
               }
             }
           }
         }
       }
       if(taop.surcharge && hasPre){
-        this.tableOpeningFamily.totalToPay = this.tableOpeningFamily.totalToPay + taop.surcharge;
-        this.tableOpeningFamily.totalToPayWithSurcharge = this.tableOpeningFamily.totalToPayWithSurcharge + taop.surcharge;
+        this.totalToPayTF += taop.surcharge;
+        this.totalToPayWithSurcharge += taop.surcharge;
       }
     }
   }
