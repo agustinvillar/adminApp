@@ -139,54 +139,19 @@ export class PrintProvider {
     async printImages(tickets) {                        
         for (let index = 0; index < tickets.length; index++) {
             const data = tickets[index];
-            const printers = await this.getPrinters(data.ticket);
             
-            for (let i = 0; i < printers.length; i++) {  
-                const printerData = printers[i];    
-                const cpj = new JSPM.ClientPrintJob();
-                const myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.URL, this.TICKET_FILENAME);
+            const cpj = new JSPM.ClientPrintJob();
+            const myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.URL, this.TICKET_FILENAME);
 
-                for (let j = 0; j < printerData.copies; j++) { cpj.files.push(myImageFile); }
-                cpj.clientPrinter = printerData.printer;
-                await cpj.sendToClient();  //print ticket
-            }
+            for (let j = 0; j < data.ticket.copies; j++) { cpj.files.push(myImageFile); }
+            cpj.clientPrinter = this.getPrinter(data.ticket.printer);
+            await cpj.sendToClient();  //print ticket
         }
         
         //update tickets
         for (let index = 0; index < tickets.length; index++) {
             await this.markAsPrinted(tickets[index].ticket);
         }
-    }
-
-    async getPrinters(ticket: Print) {
-        let printers = [];
-        let printedByItem = false;        
-
-        if (ticket.itemId) {
-            const item: any = await this.itemProvider.get(ticket.itemId);
-            if (item.sectors) {
-                printedByItem = true;
-                item.sectors.forEach((sector: Sector) => {
-                    printers.push({
-                        printer: this.getPrinter(sector.printer),
-                        copies: sector.copies
-                    });
-                });
-            }
-        } 
-        
-        if (!printedByItem) {
-            this.activeSectors.forEach((sector: Sector) => {
-                if (sector.printEvents.indexOf(ticket.ticketType) !== -1) { 
-                    printers.push({
-                        printer: this.getPrinter(sector.printer),
-                        copies: sector.copies
-                    });
-                }
-            });
-        }
-
-        return printers;
     }
 
     getPrinter(printer: string) {
