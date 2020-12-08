@@ -23,7 +23,7 @@ import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
 import { TablesPage } from '../pages/tables/tables';
 import { OrderPage } from '../pages/order/order';
 import { BookingPage } from '../pages/booking/booking';
-import { ManualOrderPage } from '../pages/manualOrder/manualOrder';
+import { AdminOrderPage } from '../pages/adminOrder/adminOrder';
 import { ExtraPage } from '../pages/extra/extra';
 import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { LoginPage } from "../pages/login/login";
@@ -121,11 +121,11 @@ export class MyApp {
     count: 0,
     component: OrderPage
   };
-  public pageManualOrder = {
+  public pageAdminOrder = {
     title: 'Pedidos',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
-    component: ManualOrderPage
+    component: AdminOrderPage
   };
   public pageSearch = {
     title: 'Histórico de Mesas',
@@ -680,7 +680,7 @@ export class MyApp {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
-        this.pages.push(this.pageManualOrder);
+        this.pages.push(this.pageAdminOrder);
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
         this.pages.push(this.pageSettings);
@@ -709,7 +709,7 @@ export class MyApp {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
-        this.pages.push(this.pageManualOrder);
+        this.pages.push(this.pageAdminOrder);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
         break;
@@ -744,7 +744,7 @@ export class MyApp {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
-        this.pages.push(this.pageManualOrder);
+        this.pages.push(this.pageAdminOrder);
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
         this.pages.push(this.pageSettings);

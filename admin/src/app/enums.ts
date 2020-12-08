@@ -122,7 +122,7 @@ export enum UpdateType {
   CANCEL = 'CANCEL'
 }
 
-export enum ManualOrder {
+export enum AdminOrderType {
   TAKE_AWAY = "TakeAway",
   DELIVERY = "Delivery"
 }

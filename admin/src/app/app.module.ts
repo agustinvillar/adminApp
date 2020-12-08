@@ -136,7 +136,7 @@ import { ModalMenuMappingPage } from '../pages/modal-menu-mapping/modal-menu-map
 import { ModalCalendarPage } from '../pages/modal-calendar/modal-calendar';
 import { ModalusertypePage } from '../pages/modalusertype/modalusertype';
 import { FinancialPage } from '../pages/financial/financial';
-import { ManualOrderPage } from '../pages/manualOrder/manualOrder';
+import { AdminOrderPage } from '../pages/adminOrder/adminOrder';
 
 
 // export const firebaseConfig = {
@@ -224,7 +224,7 @@ export const firebaseConfig = {
     ModalMenuMappingPage,
     ModalCalendarPage,
     FinancialPage,
-    ManualOrderPage
+    AdminOrderPage
     /* import pages */
   ],
   imports: [
@@ -331,7 +331,7 @@ export const firebaseConfig = {
     ModalMenuMappingPage,
     ModalCalendarPage,
     FinancialPage,
-    ManualOrderPage
+    AdminOrderPage
     /* import pages */
   ],
   providers: [
