@@ -29,6 +29,7 @@ import { MSG_MENU_MISSING_ITEMS } from '../../providers/errors';
 })
 export class ModalMenuMappingPage {
   totalCategories: Array<NewCategory>;
+  categoriesWithItems: Array<NewCategory>;
   subscription: Subscription;
   selectedCat: any;
   items: any = [];
@@ -37,7 +38,6 @@ export class ModalMenuMappingPage {
   menu: PreLoadedMenu;
   hidden: Array<boolean> = [];
   addingTitle: string;
-  customCategories: Array<CustomCategory>;
   selectedCustomCat: any;
   changesSaved: boolean = false;
   itemSubscription: Subscription;
@@ -52,29 +52,10 @@ export class ModalMenuMappingPage {
     this.store = this.storeProvider.getCurrent();
     this.menu = this.navParams.get('menu');
     this.menuArray = this.navParams.get('menuArray');
-    this.customCategoryProvider.getAllCustomCategories().then(allcustom => {
-      let aux: any = allcustom;
-      this.customCategories = aux;
-      this.customCategories.sort(function(a, b) {
-        if (a.name > b.name) {
-          return 1;
-        }
-        if (a.name < b.name) {
-          return -1;
-        }
-        return 0;
-      });
+    this.categoryProvider.returnAllCats().then(all => {
+      this.totalCategories = all;
+      this.sortCategoriesWithItems();
       this.validateMenuData();
-    });
-    this.totalCategories = this.store.categoryStore;
-    this.totalCategories.sort(function(a, b) {
-      if (a.name > b.name) {
-        return 1;
-      }
-      if (a.name < b.name) {
-        return -1;
-      }
-      return 0;
     });
     this.dragulaService.destroy("menuDrag");
     this.dragulaService.createGroup('menuDrag', {
@@ -103,9 +84,17 @@ export class ModalMenuMappingPage {
         }
       }
     });
-
     this.destroySecDrag();
     this.createSecDrag();
+  }
+
+  sortCategoriesWithItems() {
+    this.categoriesWithItems = [];
+    for (let category of this.totalCategories) {
+      for (let cat of this.store.categoryStore) {
+        if (category.id == cat.id) this.categoriesWithItems.push(category);
+      }
+    }
   }
 
   dragging(j) {
@@ -116,10 +105,6 @@ export class ModalMenuMappingPage {
 
   showContent(j) {
     this.hidden[j] = !this.hidden[j];
-  }
-
-  validateMenu() {
-
   }
 
   deleteSection(sect) {
@@ -218,7 +203,6 @@ export class ModalMenuMappingPage {
     }
   }
 
-
   selectCat($event) {
     this.items = [];
     if (this.itemSubscription) this.itemSubscription.unsubscribe();
@@ -235,7 +219,6 @@ export class ModalMenuMappingPage {
       });
     });
   }
-
 
   addSection() {
     if (!this.selectedCustomCat) {
@@ -257,60 +240,19 @@ export class ModalMenuMappingPage {
   }
 
   validateMenuData() {
-    let found;
-    let cleanCateogries = [];
-    let missingItems = false;
     this.loadingProvider.present('cargando carta...');
-    this.itemProvider.findByStoreOnce(this.store.id).then(res=>{
-      let items:any = res;
-      if (this.menu.categories && this.totalCategories) {
-        for (let cat of this.menu.categories) {
-          found = false;
-          this.totalCategories.forEach(cus => {
-            if (cus.id == cat.catId) {
-              found = true;
-              cat.catName = cus.name;
-            }
-          })
-          if (found) {
-            let result = this.cleanDeletedItems(cat, items);
-            cat = result.cat;
-            if(!missingItems) missingItems = result.missingItems;
-            cleanCateogries.push(cat);
-          }else{
-            missingItems = true;
-          }
-        }
-      }
-      this.menu.categories = cleanCateogries;
-      if(missingItems){
+    this.itemProvider.findByStoreOnce(this.store.id).then(res => {
+      let items: any = res;
+      let missingItems = this.itemProvider.validateMenuData(this.menu, this.totalCategories, items)
+      if (missingItems) {
         this.commonProvider.showErrorMsg(MSG_MENU_MISSING_ITEMS);
         this.storeProvider.updatePreLoadedMenus(this.menuArray).then(res => {
           this.loadingProvider.dismiss();
         });
-      }else{
+      } else {
         this.loadingProvider.dismiss();
       }
     });
-  }
-
-  cleanDeletedItems(cat, items) {
-    let found;
-    let cleanItems = [];
-    let missingItems = false;
-    for (let it of cat.items) {
-      found = items.find(i => {
-        return i.id == it.id;
-      })
-      if (found) {
-        it.name = found.name;
-        cleanItems.push(it);
-      }else{
-        missingItems = true;
-      }
-    }
-    cat.items = cleanItems;
-    return {cat:cat, missingItems:missingItems};
   }
 
 }
