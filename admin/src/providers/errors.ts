@@ -1,4 +1,4 @@
-export const ITEM_EDITING_SUCCESS_MSG = '¡Solicitúd en proceso, el equipo de Menoo procesara los cambios en breve!'
+export const ITEM_EDITING_SUCCESS_MSG = '¡Solicitúd en proceso. El equipo de Menoo procesará los cambios proximamente!'
 export const PRINT_ERROR = '¡Error de impresión! Verifique la conexión de su impresora.';
 
 export const CANT_CREATE_MARKET = 'No se ha podido generar el código QR, contáctese con soporte técnico'
@@ -40,12 +40,12 @@ export const CANT_EDIT_TABLE_WHEN_BUSY = 'No puede editar una mesa mientras la m
 
 export const ERROR_CART_ADD_ITEM_STORE = 'Tiene productos de otro restaurante.';
 
-export const ERROR_CANT_ADD_ORDER = 'No puede agregarle órdenes a la mesa porque está en proceso de pago o cerrada';
+export const ERROR_CANT_ADD_ORDER = 'No puede agregarle órdenes a la mesa porque está en proceso de pago o cerrada.';
 export const CALENDAR_WARNING = 'Al marcar un día como cerrado, cualquier reserva hecha para el mismo será cancelada y en el caso de haber un pre pedido se hará una devolución. Revise sus Take Away del día si desea cancelarlos. ';
 
-export const MSG_MENU_MISSING_ITEMS = 'Algunos productos o categorias fueron eliminados y por lo tanto ya no aparecerán en el menú';
-export const MSG_MENU_DELTE_ITEM_WARNING = 'Este ítem está incluido en alguna de sus cartas personalizadas, borrarlo implica que ya no este disponible en la misma. Seguro que desea borrarlo?'
-export const MSG_MENU_DELTE_CAT_WARNING = 'Esta categoría está incluida en alguna de sus cartas personalizadas, borrarla implica que ya no este disponible en la misma. Seguro que desea borrarla?'
+export const MSG_MENU_MISSING_ITEMS = 'Algunos productos o categorías fueron eliminados y por lo tanto ya no aparecerán en el menú';
+export const MSG_MENU_DELTE_ITEM_WARNING = 'Este ítem está incluido en alguna de sus cartas personalizadas, borrarlo implica que ya no esté disponible en la misma. Seguro que desea borrarlo?'
+export const MSG_MENU_DELTE_CAT_WARNING = 'Esta categoría está incluida en alguna de sus cartas personalizadas, borrarla implica que ya no esté disponible en la misma. Seguro que desea borrarla?'
 
 export const MY_CATEGORY_TITLE = 'Mis categorías';
 export const SYSTEM_CATEGORY_TITLE = 'Categorías Menoo';
