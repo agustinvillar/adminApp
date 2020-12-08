@@ -16,6 +16,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { Events } from 'ionic-angular';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { MSG_MENU_MISSING_ITEMS } from '../../providers/errors';
 /**
  * Generated class for the ModalMenuMappingPage page.
  *
@@ -28,6 +29,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 })
 export class ModalMenuMappingPage {
   totalCategories: Array<NewCategory>;
+  categoriesWithItems: Array<NewCategory>;
   subscription: Subscription;
   selectedCat: any;
   items: any = [];
@@ -36,9 +38,9 @@ export class ModalMenuMappingPage {
   menu: PreLoadedMenu;
   hidden: Array<boolean> = [];
   addingTitle: string;
-  customCategories: Array<CustomCategory>;
   selectedCustomCat: any;
   changesSaved: boolean = false;
+  itemSubscription: Subscription;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -50,29 +52,10 @@ export class ModalMenuMappingPage {
     this.store = this.storeProvider.getCurrent();
     this.menu = this.navParams.get('menu');
     this.menuArray = this.navParams.get('menuArray');
-    this.customCategoryProvider.getAllCustomCategories().then(allcustom => {
-      let aux: any = allcustom;
-      this.customCategories = aux;
-      this.customCategories.sort(function(a, b) {
-        if (a.name > b.name) {
-          return 1;
-        }
-        if (a.name < b.name) {
-          return -1;
-        }
-        return 0;
-      });
-      this.loadCustomCategoriesNames();
-    });
-    this.totalCategories = this.store.categoryStore;
-    this.totalCategories.sort(function(a, b) {
-      if (a.name > b.name) {
-        return 1;
-      }
-      if (a.name < b.name) {
-        return -1;
-      }
-      return 0;
+    this.categoryProvider.returnAllCats().then(all => {
+      this.totalCategories = all;
+      this.sortCategoriesWithItems();
+      this.validateMenuData();
     });
     this.dragulaService.destroy("menuDrag");
     this.dragulaService.createGroup('menuDrag', {
@@ -101,9 +84,17 @@ export class ModalMenuMappingPage {
         }
       }
     });
-
     this.destroySecDrag();
     this.createSecDrag();
+  }
+
+  sortCategoriesWithItems() {
+    this.categoriesWithItems = [];
+    for (let category of this.totalCategories) {
+      for (let cat of this.store.categoryStore) {
+        if (category.id == cat.id) this.categoriesWithItems.push(category);
+      }
+    }
   }
 
   dragging(j) {
@@ -212,10 +203,10 @@ export class ModalMenuMappingPage {
     }
   }
 
-
   selectCat($event) {
     this.items = [];
-    this.itemProvider.findByCategory(this.selectedCat.id).subscribe(async items => {
+    if (this.itemSubscription) this.itemSubscription.unsubscribe();
+    this.itemSubscription = this.itemProvider.findByCategory(this.selectedCat.id).subscribe(async items => {
       this.items = items;
       this.items.sort((a, b) => {
         if (a.name > b.name) {
@@ -228,7 +219,6 @@ export class ModalMenuMappingPage {
       });
     });
   }
-
 
   addSection() {
     if (!this.selectedCustomCat) {
@@ -244,21 +234,25 @@ export class ModalMenuMappingPage {
           catId: this.selectedCustomCat.id,
           items: []
         });
-        this.loadCustomCategoriesNames();
+        this.validateMenuData();
       }
     }
   }
 
-  loadCustomCategoriesNames() {
-    if (this.menu.categories && this.totalCategories) {
-      for (let cat of this.menu.categories) {
-        this.totalCategories.forEach(cus => {
-          if (cus.id == cat.catId) {
-            cat.catName = cus.name;
-          }
-        })
+  validateMenuData() {
+    this.loadingProvider.present('cargando carta...');
+    this.itemProvider.findByStoreOnce(this.store.id).then(res => {
+      let items: any = res;
+      let missingItems = this.itemProvider.validateMenuData(this.menu, this.totalCategories, items)
+      if (missingItems) {
+        this.commonProvider.showErrorMsg(MSG_MENU_MISSING_ITEMS);
+        this.storeProvider.updatePreLoadedMenus(this.menuArray).then(res => {
+          this.loadingProvider.dismiss();
+        });
+      } else {
+        this.loadingProvider.dismiss();
       }
-    }
+    });
   }
 
 }

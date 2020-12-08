@@ -100,7 +100,7 @@
     <ion-item>
       <ion-label>Categoría de Plato</ion-label>
       <ionic-selectable item-content [(ngModel)]="selectedCat" modalCssClass="searchRestoModal" headerColor="primary"
-        [hasConfirmButton]="true" confirmButtonText="OK" [items]="totalCategories" [canSearch]="true"
+        [hasConfirmButton]="true" confirmButtonText="OK" [items]="categoriesWithItems" [canSearch]="true"
         itemTextField="name" itemValueField="id" groupValueField="group" groupTextField="group"
         (onChange)="selectCat($event)">
       </ionic-selectable>
