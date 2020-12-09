@@ -166,6 +166,14 @@ export class SearchPage {
                     movement.tableOpenings[0].totalToPayWithSurcharge += movement.tableOpenings[0].surcharge;
                     movement.totalToPayWithSurcharge += movement.tableOpenings[0].surcharge;
                   }
+                  if(ord.orderDiscounts){
+                    ord.orderDiscounts.forEach((ordD)=>{
+                      if(!ordD.Name.includes("IVA")){
+                        movement.tableOpenings[0].totalToPayWithSurcharge -= ordD.Amount
+                        movement.totalToPayWithSurcharge -= ordD.Amount;
+                      }
+                    });
+                  }
                 }
                 else{
                   movement.tableOpenings[0].totalToPay += ord.total;
@@ -173,6 +181,12 @@ export class SearchPage {
                   if(movement.tableOpenings[0].surcharge){
                     movement.tableOpenings[0].totalToPay += movement.tableOpenings[0].surcharge;
                     movement.totalToPay += movement.tableOpenings[0].surcharge;
+                  }
+                  if(ord.orderDiscounts){
+                    ord.orderDiscounts.forEach((ordD)=>{
+                      movement.tableOpenings[0].totalToPay -= ordD.Amount
+                      movement.totalToPay -= ordD.Amount;
+                    });
                   }
                 }
                 if(movement.totalPaidByClient!=null && movement.totalPaidByClient!=undefined){
@@ -182,6 +196,12 @@ export class SearchPage {
                     movement.tableOpenings[0].totalPaidByClient += movement.tableOpenings[0].surcharge;
                     movement.totalPaidByClient += movement.tableOpenings[0].surcharge;
                   }
+                  if(ord.orderDiscounts){
+                    ord.orderDiscounts.forEach((ordD)=>{
+                      movement.tableOpenings[0].totalPaidByClient -= ordD.Amount
+                      movement.totalPaidByClient -= ordD.Amount;
+                    });
+                  }
                 }
                 else{
                   movement.tableOpenings[0].totalToPayWithPropina += ord.total;
@@ -190,12 +210,53 @@ export class SearchPage {
                     movement.tableOpenings[0].totalToPayWithPropina += movement.tableOpenings[0].surcharge;
                     movement.totalToPayWithPropina += movement.tableOpenings[0].surcharge;
                   }
+                  if(ord.orderDiscounts){
+                    ord.orderDiscounts.forEach((ordD)=>{
+
+                      movement.tableOpenings[0].totalToPayWithPropina -= ordD.Amount
+                      movement.totalToPayWithPropina -= ordD.Amount;
+                    });
+                  }
                 }
               }
             });
           }
-        });
+        })
       }
+      movement.tableOpenings[0].orders.forEach(ord=>{
+        if(ord.status != orderStatus.Cancelado){
+          if(!ord.isBooking){
+          if(movement.totalToPayWithSurcharge!=null && movement.totalToPayWithSurcharge!=undefined){
+              movement.tableOpenings[0].discounts.forEach((ordD)=>{
+                if(!ordD.Name.includes("IVA")){
+                  movement.tableOpenings[0].totalToPayWithSurcharge -= ordD.Amount
+                  movement.totalToPayWithSurcharge -= ordD.Amount;
+                }
+              });
+          }
+          else{
+              movement.tableOpenings[0].discounts.forEach((ordD)=>{
+                movement.tableOpenings[0].totalToPay -= ordD.Amount
+                movement.totalToPay -= ordD.Amount;
+              });
+          }
+          if(movement.totalPaidByClient!=null && movement.totalPaidByClient!=undefined){
+              movement.tableOpenings[0].discounts.forEach((ordD)=>{
+                if(!ordD.Name.includes("IVA")){
+                  movement.tableOpenings[0].totalPaidByClient -= ordD.Amount
+                  movement.totalPaidByClient -= ordD.Amount;
+                  }
+              });
+          }
+          else{
+              movement.tableOpenings[0].discounts.forEach((ordD)=>{
+                movement.tableOpenings[0].totalToPayWithPropina -= ordD.Amount
+                movement.totalToPayWithPropina -= ordD.Amount;
+              });
+          }
+        }
+        }
+    });
     });
   }
 

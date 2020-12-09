@@ -368,11 +368,6 @@ export class ModalRestoActivityPage extends ModalPage {
         if(ord.orderDiscounts){
           if(ord.isBooking){
             hasPre = true;
-            for (let x = 0; x < ord.orderDiscounts.length; x++) {
-              const ordD = ord.orderDiscounts[x];
-              this.totalPaidByClient -= ordD.Amount;
-              this.totalToPayWithPropina -= ordD.Amount;
-            }
           }
         }
       }
@@ -392,13 +387,6 @@ export class ModalRestoActivityPage extends ModalPage {
         if(ord.orderDiscounts){
           if(ord.isBooking){
             hasPre = true;
-            for (let x = 0; x < ord.orderDiscounts.length; x++) {
-              const ordD = ord.orderDiscounts[x];
-              if(!ordD.Name.includes("IVA")){
-                this.totalToPayTF -= ordD.Amount;
-                this.totalToPayWithSurcharge -= ordD.Amount;
-              }
-            }
           }
         }
       }
