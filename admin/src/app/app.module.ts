@@ -139,6 +139,7 @@ import { ModalCalendarPage } from '../pages/modal-calendar/modal-calendar';
 import { ModalusertypePage } from '../pages/modalusertype/modalusertype';
 import { FinancialPage } from '../pages/financial/financial';
 import { AdminOrderPage } from '../pages/adminOrder/adminOrder';
+import { AdminOrderAddPage } from '../pages/adminOrderAdd/adminOrderAdd';
 import { AdminOrderDetailPage } from '../pages/adminOrderDetail/AdminOrderDetail';
 
 
@@ -228,6 +229,7 @@ export const firebaseConfig = {
     ModalCalendarPage,
     FinancialPage,
     AdminOrderPage,
+    AdminOrderAddPage,
     AdminOrderDetailPage
     /* import pages */
   ],
@@ -336,6 +338,7 @@ export const firebaseConfig = {
     ModalCalendarPage,
     FinancialPage,
     AdminOrderPage,
+    AdminOrderAddPage,
     AdminOrderDetailPage
     /* import pages */
   ],

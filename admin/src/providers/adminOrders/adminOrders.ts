@@ -20,7 +20,7 @@ export class AdminOrdersProvider {
   }
 
   all(storeId: string) {
-    return this.afs.collection<AdminOrder>('orders', ref => 
+    return this.afs.collection<AdminOrder>('adminOrders', ref => 
       ref.where('store.id', '==', storeId)
         .orderBy('orderDate', 'asc')
     ).snapshotChanges().map(actions => {
@@ -34,20 +34,25 @@ export class AdminOrdersProvider {
 
   async getOrders(data: {
     storeId: string,
-    phone?: string,
-    address?: string
-  }) {
-    return this.afs.collection<AdminOrder>('orders', ref => {
-      ref.where('store.id', '==', data.storeId);
-      if (data.phone) { ref.where('adminCustomer.phone', '==', data.phone); }
-      if (data.address) { ref.where('adminCustomer.address', '==', data.address); }
-      return ref.orderBy('orderDate', 'asc');
-    }).snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as AdminOrder;
-        const id = a.payload.doc.id;
-        return { id, ...data };
-      });
-    }).toPromise();
+    phone?: string
+  }): Promise<AdminOrder[]> {
+    let ordersRef = this.afs.collection<AdminOrder>('adminOrders').ref;
+
+    const query = data.phone ?
+      ordersRef.where('store.id', '==', data.storeId)
+        .where('adminCustomer.phone', '==', data.phone)
+        .orderBy('orderDate', 'asc') :
+      ordersRef.where('store.id', '==', data.storeId)
+        .orderBy('orderDate', 'asc');
+
+    const querySnapshot = await query.get();
+
+    let orders: AdminOrder[] = [];
+    querySnapshot.forEach(doc => {
+      let order: AdminOrder = doc.data() as AdminOrder;
+      order.id = doc.id;
+      orders.push(order);
+    });
+    return orders;
   }
 }

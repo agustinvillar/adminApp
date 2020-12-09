@@ -1,72 +1,28 @@
 import { Component } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { NavParams, ViewController } from 'ionic-angular';
 
-import { ErrorLog } from '../../models/errorlog';
 import { Store } from '../../models/store';
-
-import { LogProvider } from '../../providers/log/log';
 import { StoreProvider } from '../../providers/store/store';
 
 import Swal from 'sweetalert2';
+import { AdminOrder } from '../../models/adminOrder';
 
 @Component({
   selector: 'page-adminorderdetail',
   templateUrl: 'adminOrderDetail.html',
 })
 export class AdminOrderDetailPage {
-  adminForm: FormGroup;
+  order: AdminOrder;
 
   store: Store;
   userAddress: string;
   userPhone: string;
 
   constructor (
-    public formBuilder: FormBuilder, public storeProvider: StoreProvider, private logProvider: LogProvider
+    public viewCtrl: ViewController, public navParams: NavParams, public storeProvider: StoreProvider
   ) {
-    this.adminForm = formBuilder.group({
-      userAddress: new FormControl(this.userAddress, Validators.compose([Validators.pattern('^[a-zA-Z ]*$')])),
-      userPhone: new FormControl(this.userPhone, Validators.compose([Validators.minLength(7), Validators.maxLength(9), Validators.pattern('^[0-9]+$')]))
-    });
-
+    this.order = navParams.get('order');
     this.store = this.storeProvider.getCurrent();
-    this.userAddress = '';
-    this.userPhone = '';
-    this.search();
-  }
-
-  validateForm() {
-    let controls = this.adminForm.controls;
-    if (!this.adminForm.valid) {
-      if (!controls.userPhone.valid)
-        throw 'Teléfono no válido';
-      else if (!controls.userAddress.valid)
-        throw 'Dirección no válida';
-    }
-    this.userPhone = controls.userPhone.value;
-    this.userAddress = controls.userAddress.value;
-  }
-
-  search() {
-    try {
-      this.validateForm();
-    }
-    catch (e) {
-      this.errorSwal(e);
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        extraData: this.store.id,
-        page: "AdminOrderPage",
-        function: "search S241",
-        module: "adminApp"
-      }
-      this.logProvider.addError(error);
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
-    }
-  }
-
-  addClient() {
-    
   }
 
   errorSwal(error: string) {
@@ -75,5 +31,9 @@ export class AdminOrderDetailPage {
       title: 'Error',
       text: error
     });
+  }
+
+  dismiss() {
+    this.viewCtrl.dismiss();
   }
 }

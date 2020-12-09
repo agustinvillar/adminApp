@@ -7,6 +7,21 @@ page-adminorder {
     overflow-x: auto;
     .mat-table.mat-table {
       min-width: 100%;
+
+      .mat-header-row {
+        background-color: color($colors, primary);
+        .mat-header-cell {
+          color: color($colors, white);
+          font-weight: 600;
+          font-size: 1.3rem;
+        }
+      }      
+      .mat-row {
+        cursor: pointer;
+      }
+      .mat-row:hover {
+        background-color: color($colors, gray);
+      }
     }  
   }
 }

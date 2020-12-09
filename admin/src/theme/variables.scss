@@ -45,6 +45,7 @@ $font-path: "../assets";
 $colors: (
   //primary: #3095C8,
   primary: #f14c13,
+  primary-light: #F27B53,
   secondary: #4abdac,
   danger: #f53d3d,
   light: #f4f4f4,
@@ -63,6 +64,9 @@ $colors: (
   cancelada: #A1002A,
   caducada: #5c1f36,
   asistida:#25D366,
+  print: #847CC5,
+  billing: #44C3B8,
+  pay: #75B749
 );
 
 // colors for report grid

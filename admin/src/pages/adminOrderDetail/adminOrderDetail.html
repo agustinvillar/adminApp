@@ -1,62 +1,70 @@
-<ion-header color="primary">
-  <ion-navbar color="primary">
-    <header [pageTitle]="'Nuevo pedido'"></header>
+<ion-header>
+  <ion-navbar color="white">
+    <ion-title text-center>#{{ order.orderNumber }}</ion-title>
+    <ion-buttons end>
+      <button (click)="dismiss()" color="white" ion-button icon-only>
+        <ion-icon name="close" color="dark"></ion-icon>
+      </button>
+    </ion-buttons>
   </ion-navbar>
 </ion-header>
 
-<ion-content>
-  <form [formGroup]="adminForm" margin-bottom>
-    <ion-row>      
-      <ion-col>
-        <ion-row>      
-          <ion-col>
-            <ion-item>
-              <ion-label floating>Teléfono</ion-label>
-              <ion-input type="tel" maxlength="9" formControlName="userPhone"></ion-input>
-            </ion-item>
-          </ion-col>
-          <ion-col>
-            <ion-item>
-              <ion-label floating>Hora</ion-label>
-              <ion-input type="text" formControlName="userAddress"></ion-input>
-            </ion-item>
-          </ion-col>      
-        </ion-row>
-    
-        <ion-row>
-          <ion-col>
-            <ion-item>
-              <ion-label floating>Dirección</ion-label>
-              <ion-input type="text" formControlName="userAddress"></ion-input>
-            </ion-item>
-          </ion-col>
-        </ion-row>
-    
-        <ion-row>      
-          <ion-col>
-            <ion-item>
-              <ion-label floating>Nombre</ion-label>
-              <ion-input type="text" formControlName="userAddress"></ion-input>
-            </ion-item>
-          </ion-col>
-          <ion-col>
-            <ion-item>
-              <ion-label floating>RUT</ion-label>
-              <ion-input type="text" formControlName="userAddress"></ion-input>
-            </ion-item>
-          </ion-col>      
-        </ion-row>
-      </ion-col>
+<ion-content padding>
+  <ion-row>
+    <ion-col>
+      <b>Nombre: </b>
+      <span>{{ order.adminCustomer.name }}</span>
+    </ion-col>
+    <ion-col>
+      <b>Fecha: </b>
+      <span>{{ order.orderDate | datePipe: 'DD/MM/YYYY HH:mm' }}</span>
+    </ion-col>
+  </ion-row>
+  <ion-row>
+    <ion-col>
+      <b>Dirección: </b>
+      <span>{{ order.adminCustomer.address }}</span>
+    </ion-col>
+  </ion-row>
+  <ion-row>
+    <ion-col>
+      <b>Teléfono: </b>
+      <span>{{ order.adminCustomer.phone }}</span>
+    </ion-col>
+    <ion-col *ngIf="order.adminCustomer.rut">
+      <b>RUT: </b>
+      <span>{{ order.adminCustomer.rut }}</span>
+    </ion-col>
+  </ion-row>
+  <hr>
 
-      <ion-col class="buttons-col">
-        <div>
-          <button ion-button (click)="addClient()" color="primary">Agregar cliente</button>
-        </div>
-        <div>
-          <button ion-button (click)="search()" color="primary">Buscar</button>
-        </div>
-      </ion-col>
-    </ion-row>
-
-  </form>
+  <ion-row>
+    <ion-col>
+      <b>Estado: </b>
+      <ion-badge color="{{ order.status }}">{{ order.status }}</ion-badge>
+    </ion-col>
+    <ion-col>
+      <b>Total: </b>
+      <span>${{ order.total }}</span>
+    </ion-col>
+  </ion-row>
+  <ion-row>
+    <ion-col>
+      <b>Items: </b>
+    </ion-col>
+  </ion-row>
+  <ion-row *ngFor="let item of order.items">
+    <ion-col padding-left>
+      - {{ item.name }}
+    </ion-col>
+    <ion-col>
+      ${{ item.price }}
+    </ion-col>
+  </ion-row>
 </ion-content>
+
+<ion-footer padding>
+  <button ion-button block color="print">Reimprimir</button>
+  <button ion-button block color="billing">Factura</button>
+  <button ion-button block color="pay">Pagar</button>
+</ion-footer>

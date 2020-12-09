@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
+import { ModalController, NavController } from 'ionic-angular';
 import { MatTableDataSource } from '@angular/material';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 
@@ -13,6 +13,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
 import { StoreProvider } from '../../providers/store/store';
 
+import { AdminOrderAddPage } from '../adminOrderAdd/adminOrderAdd';
 import { AdminOrderDetailPage } from '../adminOrderDetail/AdminOrderDetail';
 import Swal from 'sweetalert2';
 
@@ -24,21 +25,26 @@ export class AdminOrderPage {
   segments = AdminOrderType;
   currentSegment: AdminOrderType = AdminOrderType.TAKE_AWAY;
   adminForm: FormGroup;
-  dataSource: MatTableDataSource<AdminOrder>;
   allOrders: AdminOrder[];
   ordersToShow: AdminOrder[];
   searchingOrders: boolean = false;
+  
+  dataSource: MatTableDataSource<AdminOrder>;
+  displayedColumns: string[] = [
+    'orderNumber', 'date', 'hour', 'phone', 'address', 'status', 'total'
+  ];
 
   store: Store;
   address: string = '';
   phone: string = '';
 
   constructor (
-    public formBuilder: FormBuilder, public nav: NavController, private adminOrdersProvider: AdminOrdersProvider,
-    public storeProvider: StoreProvider, public loadingProvider: LoadingProvider, private logProvider: LogProvider
+    public formBuilder: FormBuilder, public nav: NavController, public modalCtrl: ModalController,
+    private adminOrdersProvider: AdminOrdersProvider, public storeProvider: StoreProvider, 
+    public loadingProvider: LoadingProvider, private logProvider: LogProvider
   ) {
     this.adminForm = formBuilder.group({
-      address: new FormControl(this.address, Validators.compose([Validators.pattern('^[a-zA-Z ]*$')])),
+      address: new FormControl(this.address, Validators.compose([Validators.pattern('^[a-zA-Z 0-9]*$')])),
       phone: new FormControl(this.phone, Validators.compose([Validators.minLength(7), Validators.maxLength(9), Validators.pattern('^[0-9]+$')]))
     });
 
@@ -47,14 +53,19 @@ export class AdminOrderPage {
   }
   
   ionViewWillEnter() {
+    this.loadingProvider.present('Cargando órdenes...');
     this.adminOrdersProvider.adminOrdersSubject.subscribe(orders => {
       this.allOrders = orders;   
       if (!this.searchingOrders) { this.showAllOrders(); }
+      this.loadingProvider.dismiss();
     }); 
   }
 
   add() {
-    this.nav.push(AdminOrderDetailPage);    
+    this.nav.push(AdminOrderAddPage);    
+  }
+  view(order: AdminOrder) {
+    this.modalCtrl.create(AdminOrderDetailPage, { order: order }).present();
   }
 
   showAllOrders() {
@@ -62,12 +73,22 @@ export class AdminOrderPage {
     this.filterAdminOrders();
   }
 
-  async searchOrders() {    
-    this.ordersToShow = await this.adminOrdersProvider.getOrders({
-      storeId: this.store.id,
-      phone: this.phone,
-      address: this.address
-    });
+  async searchOrders() {  
+    if (this.phone) {
+      this.ordersToShow = await this.adminOrdersProvider.getOrders({
+        storeId: this.store.id,
+        phone: this.phone
+      });
+    } else {
+      this.ordersToShow = this.allOrders;
+    }
+      
+    if (this.address) {
+      this.ordersToShow = this.ordersToShow.filter(
+        order => order.adminCustomer.address.includes(this.address)
+      );
+    }
+    
     this.filterAdminOrders();
   }
 

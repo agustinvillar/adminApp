@@ -5,13 +5,6 @@
 </ion-header>
 
 <ion-content>
-  <div class="menuSticky">
-    <ion-segment [(ngModel)]="currentSegment" (ionChange)="filterAdminOrders($event)">
-      <ion-segment-button value="{{ segments.TAKE_AWAY }}">{{ segments.TAKE_AWAY }}</ion-segment-button>
-      <ion-segment-button value="{{ segments.DELIVERY }}">{{ segments.DELIVERY }}</ion-segment-button>
-    </ion-segment >
-  </div>
-
   <form [formGroup]="adminForm" (ngSubmit)="search()" margin-bottom>
     <ion-row>      
       <ion-col>
@@ -31,6 +24,14 @@
       </ion-col>
     </ion-row>
   </form>
+  <hr>
+
+  <div class="menuSticky">
+    <ion-segment [(ngModel)]="currentSegment" (ionChange)="filterAdminOrders()">
+      <ion-segment-button value="{{ segments.TAKE_AWAY }}">{{ segments.TAKE_AWAY }}</ion-segment-button>
+      <ion-segment-button value="{{ segments.DELIVERY }}">{{ segments.DELIVERY }}</ion-segment-button>
+    </ion-segment >
+  </div>
 
   <ion-row 
     *ngIf="!this.dataSource || !this.dataSource.data || this.dataSource.data.length === 0" 
@@ -43,16 +44,45 @@
     </ion-col>
   </ion-row>
 
-  <div class="table-container">
+  <div class="table-container" padding>
     <mat-table 
       #table 
       *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length > 0" 
       [dataSource]="dataSource"
     >
-      <ng-container matColumnDef="Method">
-        <mat-header-cell *matHeaderCellDef mat-sort-header>Método de pago</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{element.MethodName}} </mat-cell>
+      <ng-container matColumnDef="orderNumber">
+        <mat-header-cell *matHeaderCellDef mat-sort-header># Orden</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{ element.orderNumber }} </mat-cell>
       </ng-container>
+      <ng-container matColumnDef="date">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Fecha</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{ element.orderDate | datePipe: 'DD/MM/YYYY' }} </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="hour">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Hora</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{ element.orderDate | datePipe: 'HH:mm' }} </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="phone">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Teléfono</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{ element.adminCustomer.phone }} </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="address">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Dirección</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{ element.adminCustomer.address }} </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Estado</mat-header-cell>
+        <mat-cell *matCellDef="let element"> 
+          <ion-badge color="{{ element.status }}">{{ element.status }}</ion-badge>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="total">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Total</mat-header-cell>
+        <mat-cell *matCellDef="let element"> ${{ element.total }} </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns;" (click)="view(row)"></mat-row>
     </mat-table>  
   </div>
 
