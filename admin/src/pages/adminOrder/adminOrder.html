@@ -17,13 +17,13 @@
       <ion-col>
         <ion-item>
           <ion-label floating>Teléfono</ion-label>
-          <ion-input type="tel" maxlength="9" formControlName="userPhone"></ion-input>
+          <ion-input type="tel" maxlength="9" formControlName="phone"></ion-input>
         </ion-item>
       </ion-col>
       <ion-col>
         <ion-item>
           <ion-label floating>Dirección</ion-label>
-          <ion-input type="text" formControlName="userAddress"></ion-input>
+          <ion-input type="text" formControlName="address"></ion-input>
         </ion-item>
       </ion-col>
       <ion-col align-self-end>
@@ -33,7 +33,7 @@
   </form>
 
   <ion-row 
-    *ngIf="!this.dataSource || !this.dataSource.data || !this.dataSource.data.length === 0" 
+    *ngIf="!this.dataSource || !this.dataSource.data || this.dataSource.data.length === 0" 
     text-center 
     class="error-container"
   >

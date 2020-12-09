@@ -63,6 +63,8 @@ import { CustomerNotificationProvider } from '../providers/customerNotification/
 import { MessagesProvider } from '../providers/messages/messages';
 import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
 import { ApiStoreProvider } from '../providers/API/apiStoreProvider';
+import { AdminOrdersProvider } from '../providers/adminOrders/adminOrders';
+import { AdminCustomersProvider } from '../providers/adminOrders/adminCustomers';
 
 import { NgxPaginationModule } from 'ngx-pagination';
 import { TooltipsModule } from 'ionic-tooltips';
@@ -376,7 +378,9 @@ export const firebaseConfig = {
     PrintProvider,
     MessagesProvider,
     ApiStoreProvider,
-    SRIntegrationProvider
+    SRIntegrationProvider,
+    AdminOrdersProvider,
+    AdminCustomersProvider
     /* import services */
   ]
 })

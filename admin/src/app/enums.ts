@@ -122,6 +122,13 @@ export enum UpdateType {
   CANCEL = 'CANCEL'
 }
 
+export enum AdminOrderStatus {
+  PENDIENTE = 'pendiente',
+  PREPARANDO = 'preparando',
+  PAGO = 'pago',
+  ENTREGADO = 'entregado',
+  CANCELADO = 'cancelado'
+}
 export enum AdminOrderType {
   TAKE_AWAY = "TakeAway",
   DELIVERY = "Delivery"
