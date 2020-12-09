@@ -17,6 +17,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { ToastProvider } from '../../providers/toast/toast';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { CATEGORY_DELETED } from '../../providers/errors';
 
 @Component({
   selector: 'page-category-detail',
@@ -112,7 +113,7 @@ export class CategoryDetailPage {
       if (exists.length == 0) {
         Swal({
           title: 'Categoría eliminada',
-          text: 'Otro usuario ha borrado la categoría.',
+          text: CATEGORY_DELETED,
           type: 'info',
           showConfirmButton: true,
           onClose: () => {

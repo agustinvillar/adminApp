@@ -49,3 +49,5 @@ export const MSG_MENU_DELTE_CAT_WARNING = 'Esta categoría está incluida en alg
 
 export const MY_CATEGORY_TITLE = 'Mis categorías';
 export const SYSTEM_CATEGORY_TITLE = 'Categorías Menoo';
+
+export const CATEGORY_DELETED = 'Una categoría ha sido borrada de platos';
