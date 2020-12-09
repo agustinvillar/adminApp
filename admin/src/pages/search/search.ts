@@ -159,21 +159,37 @@ export class SearchPage {
           if(orders){
             orders.forEach(ord=>{
               if(ord.status != orderStatus.Cancelado){
-                if(movement.totalToPayWithSurcharge){
+                if(movement.totalToPayWithSurcharge!=null && movement.totalToPayWithSurcharge!=undefined){
                   movement.tableOpenings[0].totalToPayWithSurcharge += ord.total;
                   movement.totalToPayWithSurcharge += ord.total;
+                  if(movement.tableOpenings[0].surcharge){
+                    movement.tableOpenings[0].totalToPayWithSurcharge += movement.tableOpenings[0].surcharge;
+                    movement.totalToPayWithSurcharge += movement.tableOpenings[0].surcharge;
+                  }
                 }
                 else{
                   movement.tableOpenings[0].totalToPay += ord.total;
                   movement.totalToPay += ord.total
+                  if(movement.tableOpenings[0].surcharge){
+                    movement.tableOpenings[0].totalToPay += movement.tableOpenings[0].surcharge;
+                    movement.totalToPay += movement.tableOpenings[0].surcharge;
+                  }
                 }
-                if(movement.totalPaidByClient){
+                if(movement.totalPaidByClient!=null && movement.totalPaidByClient!=undefined){
                   movement.tableOpenings[0].totalPaidByClient += ord.total;
                   movement.totalPaidByClient += ord.total;
+                  if(movement.tableOpenings[0].surcharge){
+                    movement.tableOpenings[0].totalPaidByClient += movement.tableOpenings[0].surcharge;
+                    movement.totalPaidByClient += movement.tableOpenings[0].surcharge;
+                  }
                 }
                 else{
                   movement.tableOpenings[0].totalToPayWithPropina += ord.total;
                   movement.totalToPayWithPropina += ord.total;
+                  if(movement.tableOpenings[0].surcharge){
+                    movement.tableOpenings[0].totalToPayWithPropina += movement.tableOpenings[0].surcharge;
+                    movement.totalToPayWithPropina += movement.tableOpenings[0].surcharge;
+                  }
                 }
               }
             });

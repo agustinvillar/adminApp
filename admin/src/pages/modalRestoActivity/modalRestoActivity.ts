@@ -344,7 +344,6 @@ export class ModalRestoActivityPage extends ModalPage {
   }
 
   setPreOrderPrice(){
-    let setPrice = true;
     this.totalPaidByClient = this.tableOpeningFamily.totalPaidByClient;
     this.totalToPayWithPropina = this.tableOpeningFamily.totalToPayWithPropina;
     this.totalToPayTF = this.tableOpeningFamily.totalToPay;
@@ -353,29 +352,8 @@ export class ModalRestoActivityPage extends ModalPage {
      const taop = this.tableOpeningFamily.tableOpenings[i];
      for (let n = 0; n < taop.orders.length; n++) {
        const ord = taop.orders[n];
-       if(!ord.isBooking){
-        setPrice = false;
-       }
-     }
-    }
-    this.totalPaidByClient = this.tableOpeningFamily.totalPaidByClient;
-    this.totalToPayWithPropina = this.tableOpeningFamily.totalToPayWithPropina;
-    this.totalToPayTF = this.tableOpeningFamily.totalToPay;
-    this.totalToPayWithSurcharge = this.tableOpeningFamily.totalToPayWithSurcharge;
-    for (let i = 0; i < this.tableOpeningFamily.tableOpenings.length; i++) {
-     const taop = this.tableOpeningFamily.tableOpenings[i];
-     for (let n = 0; n < taop.orders.length; n++) {
-       const ord = taop.orders[n];
-       if(setPrice){
         this.totalToPayWithPropina += ord.total;
         this.totalToPayTF += ord.total;
-        this.totalPaidByClient += ord.total;
-        this.totalToPayWithSurcharge += ord.total;
-       }
-       else{
-        this.totalToPayWithPropina += ord.total;
-        this.totalToPayTF += ord.total;
-       }
      }
     }
   }
@@ -399,7 +377,6 @@ export class ModalRestoActivityPage extends ModalPage {
         }
       }
       if(taop.surcharge && hasPre){
-        this.totalPaidByClient += taop.surcharge;
         this.totalToPayWithPropina += taop.surcharge;
       }
     }
@@ -427,7 +404,6 @@ export class ModalRestoActivityPage extends ModalPage {
       }
       if(taop.surcharge && hasPre){
         this.totalToPayTF += taop.surcharge;
-        this.totalToPayWithSurcharge += taop.surcharge;
       }
     }
   }
