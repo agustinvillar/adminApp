@@ -57,15 +57,16 @@ export class ApiStoreProvider {
       const url = API_URL + 'api/SoftRest/CancelOrder';
       const body = { 
         storeId: Number(store.softId), 
-        tableNumber: tableNumber, 
-        idOrden: orderId
+        tableNumber: tableNumber.toString(), 
+        orderId: orderId
       };
       const options = {
         headers: new HttpHeaders()
           .append('Content-Type', 'application/json')
-          .append('Authorization', token)
+          .append('Authorization', token),
+        body: body
       };
-      return this.http.post<any>(url, body, options).toPromise();
+      return this.http.delete<any>(url, options).toPromise();
 
     } catch(e) {        
       const error: ErrorLog = {
