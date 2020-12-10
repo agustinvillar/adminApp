@@ -194,6 +194,7 @@ export class SettingPage {
       isResto: new FormControl(this.restaurant.isResto),
       isMarket: new FormControl(this.restaurant.isMarket),
       market: new FormControl(),
+      marketTableNum:new FormControl(this.restaurant.marketAskTableNumber),
       isCeliac: new FormControl(this.restaurant.isCeliac),
       isTakeAway: new FormControl(this.restaurant.isTakeAway),
       services: new FormControl(this.servicesProvided),
@@ -360,6 +361,7 @@ export class SettingPage {
       }
       this.restaurant.isResto = controls.isResto.value;
       this.restaurant.isMarket = controls.isMarket.value;
+      this.restaurant.marketAskTableNumber = controls.marketTableNum.value;
       this.restaurant.disableBookings = !controls.allowBookings.value;
       if (!this.restaurant.disableBookings) {
         this.restaurant.bookingGuestQty = controls.bookingGuestQty.value;
@@ -891,6 +893,7 @@ export class SettingPage {
            this.restaurant.softCutleryId == controls.softCutleryId.value && this.restaurant.softFeeId == controls.softFeeId.value &&
            this.restaurant.paymentProvider == controls.paymentProvider.value && this.restaurant.merchantId == controls.merchantId.value &&
            this.restaurant.isResto == controls.isResto.value && this.restaurant.isMarket == controls.isMarket.value &&
+           this.restaurant.marketAskTableNumber == controls.marketAskTableNumber.value &&
            this.restaurant.isCeliac == controls.isCeliac.value && this.restaurant.isTakeAway == controls.isTakeAway.value &&
            this.restaurant.isDiabetic == controls.isDiabetic.value && this.restaurant.isHyperTense == controls.isHyperTense.value &&
            this.restaurant.disableBookings != controls.allowBookings.value && this.restaurant.printHostNumber == controls.printHostNumber.value &&

@@ -96,6 +96,7 @@ export class Store {
   offerCupons?: Array<OfferCupon>;
   closedDaysCalendar?:Array<any>;
   credentials? : any;
+  marketAskTableNumber?:boolean;
 
   constructor() {
   }
