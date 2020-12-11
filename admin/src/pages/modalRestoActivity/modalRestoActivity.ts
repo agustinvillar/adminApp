@@ -23,6 +23,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { BookingProvider } from '../../providers/booking/booking';
 import { Bookings } from '../../models/bookings';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 
 @Component({
   selector: 'page-modalRestoActivity',
@@ -49,13 +50,14 @@ export class ModalRestoActivityPage extends ModalPage {
   booking: Bookings;
   pushedOrder: boolean;
 
-  constructor(public viewCtrl: ViewController, public navParams: NavParams,
-    public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider,
-    public settingsProvider: SettingProvider, public events: Events,
-    public tableMovementsProvider: TableMovementsProvider,
-    public paymentProvider: PaymentProvider, public commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore,
-    public orderProvider: OrderProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
-    public bookingProvider: BookingProvider) {
+  constructor(
+    public viewCtrl: ViewController, public navParams: NavParams, public alertCtrl: AlertController, 
+    public storeProvider: StoreProvider, public userProvider: UserProvider, public settingsProvider: SettingProvider, 
+    public events: Events, public tableMovementsProvider: TableMovementsProvider, public paymentProvider: PaymentProvider, 
+    public commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore, public orderProvider: OrderProvider, 
+    public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, public bookingProvider: BookingProvider,
+    public srIntegrationProvider: SRIntegrationProvider
+  ) {
     super(viewCtrl, events)
     this.loadingProvider.present("cargando...");
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -302,8 +304,9 @@ export class ModalRestoActivityPage extends ModalPage {
     const total = to.totalToPayWithPropina;
     return this.paymentProvider.payWithCash(
       to, total, PaymentOrderType.TABLE_OPENING, this.tableOpeningFamily
-    ).then(paymentId => {
-      this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true, to.payWithPOS);
+    ).then(async (paymentId) => {
+      const tableFamily = await this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true, to.payWithPOS);
+      this.srIntegrationProvider.checkSoftRestPayment(this.store, to, tableFamily);
       this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
       this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
         let customer: any = cus;
