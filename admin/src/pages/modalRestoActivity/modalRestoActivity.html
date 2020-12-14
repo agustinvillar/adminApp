@@ -28,7 +28,7 @@
           <img *ngIf="!tableOpeningFamily.closed && !tableOpening.closed && !fromPending"
             (click)="goToOrders(tableOpening)" src="assets/icon/add_icon.svg" item-right>
           <div *ngIf="tableOpeningFamily.closed && !fromPending">
-            <span *ngIf="tableOpening.paidByOther">pago por: {{personPayingForAll.userName}}</span>
+            <span *ngIf="tableOpening.paidByOther">pagado por: {{personPayingForAll.userName}}</span>
             <span *ngIf="tableOpening.payingForAll">pagó por otros</span>
             <span *ngIf="!tableOpening.paidByOther && !tableOpening.payingForAll">pagó por sí mismo</span>
           </div>
