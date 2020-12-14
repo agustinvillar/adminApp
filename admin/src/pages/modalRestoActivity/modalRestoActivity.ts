@@ -48,7 +48,6 @@ export class ModalRestoActivityPage extends ModalPage {
   totalPaidByClient: number;
   surcharge: number;
   booking: Bookings;
-  pushedOrder: boolean;
 
   constructor(
     public viewCtrl: ViewController, public navParams: NavParams, public alertCtrl: AlertController, 
@@ -62,7 +61,6 @@ export class ModalRestoActivityPage extends ModalPage {
     this.loadingProvider.present("cargando...");
     this.surcharge = this.settingsProvider.getSurcharge();
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
-    this.pushedOrder = navParams.get('pushedOrder');
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
     this.pending = navParams.get('pending');
@@ -86,11 +84,6 @@ export class ModalRestoActivityPage extends ModalPage {
       this.user = usu;
     });
     this.orderProvider.getOrdersByFamily(this.tableOpeningFamily).then(res => {
-      if(!this.pushedOrder){
-        let orders: any = res;
-        this.sortOrdersIntoFamily(orders);
-        this.sortOrders();
-      }
       this.loadingProvider.dismiss();
     });
     // Sets the Time in Table with how many hours passed since it opened
@@ -107,11 +100,10 @@ export class ModalRestoActivityPage extends ModalPage {
     }
 
     this.timeInTable = differenceInHours + ":" + differenceInMinutes;
-    if(this.tableOpeningFamily && this.tableOpeningFamily.closed){
-      this.setPreOrderPrice();
-      this.calculateTotalWithPreOrderDiscounts();
-      this.calculateTotalWithPreOrderDiscountsCard();
-    }
+    // if(this.tableOpeningFamily && this.tableOpeningFamily.closed){
+    //   this.setPreOrderPrice();
+    //   this.calculateTotalWithPreOrderDiscounts();
+    // }
   }
 
   sortOrders() {
@@ -357,6 +349,9 @@ export class ModalRestoActivityPage extends ModalPage {
        const ord = taop.orders[n];
         this.totalToPayWithPropina += ord.total;
         this.totalToPayTF += ord.total;
+        taop.totalToPayWithSurcharge += ord.total;
+        taop.totalPaidByClient += ord.total;
+        taop.totalToPayWithPropina += ord.total;
      }
     }
   }
@@ -376,26 +371,9 @@ export class ModalRestoActivityPage extends ModalPage {
       }
       if(taop.surcharge && hasPre){
         this.totalToPayWithPropina += taop.surcharge;
-      }
-    }
-  }
-
-  calculateTotalWithPreOrderDiscountsCard(){
-    let hasPre: boolean;
-    for (let i = 0; i < this.tableOpeningFamily.tableOpenings.length; i++) {
-      hasPre = false;
-      const taop = this.tableOpeningFamily.tableOpenings[i];
-      for (let n = 0; n < taop.orders.length; n++) {
-        const ord = taop.orders[n];
-        if(ord.orderDiscounts){
-          if(ord.isBooking){
-            hasPre = true;
-          }
-        }
-      }
-      if(taop.surcharge && hasPre){
         this.totalToPayTF += taop.surcharge;
       }
     }
   }
+  
 }

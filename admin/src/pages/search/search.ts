@@ -15,6 +15,10 @@ import { ErrorLog } from '../../models/errorlog';
 import { OrderProvider } from '../../providers/order/order';
 import { Order } from '../../models/order';
 import { orderStatus } from '../../app/enums';
+import { BookingProvider } from '../../providers/booking/booking';
+import { SettingProvider } from '../../providers/setting/setting';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 @Component({
   selector: 'page-search',
@@ -42,8 +46,10 @@ export class SearchPage {
 
   constructor(
     public tableMovementsProvider: TableMovementsProvider, public events: Events, public modalCtrl: ModalController,
-    public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider, 
-    public storeProvider: StoreProvider, private orderProvider: OrderProvider
+    public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
+    public storeProvider: StoreProvider, private orderProvider: OrderProvider, private bookingProvider: BookingProvider,
+    public settingsProvider: SettingProvider, public loadingProvider: LoadingProvider, 
+    public commonCodeProvider:CommonCodeProvider
   ) {
     this.store = this.storeProvider.getCurrent();
     this.init();
@@ -119,7 +125,7 @@ export class SearchPage {
         moment(this.dateFrom).unix(),
         moment(this.dateTo).unix()
       ).then(tables => {
-        this.tablesCollectionFamily = tables;
+        this.tablesCollectionFamily = this.commonCodeProvider.cloneArray(tables);
         this.waiting = false;
         if (this.tablesCollectionFamily.length == 0) {
           this.hasResults = false;
@@ -127,6 +133,7 @@ export class SearchPage {
         else {
           this.hasResults = true;
         }
+        this.loadingProvider.present('Cargando datos...');
         this.getBookingTotalWithPreOrders();
       });
     } catch (e) {
@@ -149,147 +156,62 @@ export class SearchPage {
     modal.present();
   }
   async viewMovement(movement: TableOpeningFamily) {
-    this.getBookingPreOrdersAndPush(movement);
-  }
-
-  getBookingTotalWithPreOrders(){
-    this.tablesCollectionFamily.forEach((movement)=>{
-      let hasPre = false;
-      if(movement.bookingId){
-        this.orderProvider.getOrderByBookingId(movement.bookingId).then((orders: Order[])=>{
-          if(orders){
-            orders.forEach(ord=>{
-              if(ord.orderDiscounts){
-                hasPre = true;
-              }
-                if(ord.status != orderStatus.Cancelado){
-                  if(movement.totalToPayWithSurcharge!=null && movement.totalToPayWithSurcharge!=undefined){
-                    movement.tableOpenings[0].totalToPayWithSurcharge += ord.total;
-                    movement.totalToPayWithSurcharge += ord.total;
-                    if(movement.tableOpenings[0].surcharge && hasPre){
-                      movement.tableOpenings[0].totalToPayWithSurcharge += movement.tableOpenings[0].surcharge;
-                      movement.totalToPayWithSurcharge += movement.tableOpenings[0].surcharge;
-                    }
-                    if(ord.orderDiscounts){
-                      ord.orderDiscounts.forEach((ordD)=>{
-                        if(!ordD.Name.includes("IVA")){
-                          movement.tableOpenings[0].totalToPayWithSurcharge -= ordD.Amount
-                          movement.totalToPayWithSurcharge -= ordD.Amount;
-                        }
-                      });
-                    }
-                  }
-                  else{
-                    movement.tableOpenings[0].totalToPay += ord.total;
-                    movement.totalToPay += ord.total
-                    if(movement.tableOpenings[0].surcharge && hasPre){
-                      movement.tableOpenings[0].totalToPay += movement.tableOpenings[0].surcharge;
-                      movement.totalToPay += movement.tableOpenings[0].surcharge;
-                    }
-                    if(ord.orderDiscounts){
-                      ord.orderDiscounts.forEach((ordD)=>{
-                        movement.tableOpenings[0].totalToPay -= ordD.Amount
-                        movement.totalToPay -= ordD.Amount;
-                      });
-                    }
-                  }
-                  if(movement.totalPaidByClient!=null && movement.totalPaidByClient!=undefined){
-                    movement.tableOpenings[0].totalPaidByClient += ord.total;
-                    movement.totalPaidByClient += ord.total;
-                    if(movement.tableOpenings[0].surcharge && hasPre){
-                      movement.tableOpenings[0].totalPaidByClient += movement.tableOpenings[0].surcharge;
-                      movement.totalPaidByClient += movement.tableOpenings[0].surcharge;
-                    }
-                    if(ord.orderDiscounts){
-                      ord.orderDiscounts.forEach((ordD)=>{
-                        movement.tableOpenings[0].totalPaidByClient -= ordD.Amount
-                        movement.totalPaidByClient -= ordD.Amount;
-                      });
-                    }
-                  }
-                  else{
-                    movement.tableOpenings[0].totalToPayWithPropina += ord.total;
-                    movement.totalToPayWithPropina += ord.total;
-                    if(movement.tableOpenings[0].surcharge && hasPre){
-                      movement.tableOpenings[0].totalToPayWithPropina += movement.tableOpenings[0].surcharge;
-                      movement.totalToPayWithPropina += movement.tableOpenings[0].surcharge;
-                    }
-                    if(ord.orderDiscounts){
-                      ord.orderDiscounts.forEach((ordD)=>{
-                        movement.tableOpenings[0].totalToPayWithPropina -= ordD.Amount
-                        movement.totalToPayWithPropina -= ordD.Amount;
-                      });
-                    }
-                  }
-                }
-            });
-          }
-        })
-      }
-      if(hasPre){
-        movement.tableOpenings[0].orders.forEach(ord=>{
-          if(ord.status != orderStatus.Cancelado){
-            if(!ord.isBooking){
-            if(movement.totalToPayWithSurcharge!=null && movement.totalToPayWithSurcharge!=undefined){
-                movement.tableOpenings[0].discounts.forEach((ordD)=>{
-                  if(!ordD.Name.includes("IVA")){
-                    movement.tableOpenings[0].totalToPayWithSurcharge -= ordD.Amount
-                    movement.totalToPayWithSurcharge -= ordD.Amount;
-                  }
-                });
-            }
-            else{
-                movement.tableOpenings[0].discounts.forEach((ordD)=>{
-                  movement.tableOpenings[0].totalToPay -= ordD.Amount
-                  movement.totalToPay -= ordD.Amount;
-                });
-            }
-            if(movement.totalPaidByClient!=null && movement.totalPaidByClient!=undefined){
-                movement.tableOpenings[0].discounts.forEach((ordD)=>{
-                  if(!ordD.Name.includes("IVA")){
-                    movement.tableOpenings[0].totalPaidByClient -= ordD.Amount
-                    movement.totalPaidByClient -= ordD.Amount;
-                    }
-                });
-            }
-            else{
-                movement.tableOpenings[0].discounts.forEach((ordD)=>{
-                  movement.tableOpenings[0].totalToPayWithPropina -= ordD.Amount
-                  movement.totalToPayWithPropina -= ordD.Amount;
-                });
-            }
-          }
-          }
-      });
-      }
+    let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement });
+    modal.onDidDismiss(data => {
     });
+    modal.present();
   }
 
-  getBookingPreOrdersAndPush(movement){
-    let pushedOrd: boolean = false;
-    if (movement.bookingId) {
-      this.orderProvider.getOrderByBookingId(movement.bookingId).then((orders: Order[]) => {
+  async getBookingTotalWithPreOrders() {
+    let tableOp;
+    let surcharge = this.settingsProvider.getSurcharge();
+    for (let movement of this.tablesCollectionFamily) {
+      if (movement.bookingId) {
+        let book = this.bookingProvider.getBookingByIdMemory(movement.bookingId);
+        let orders: any = await this.orderProvider.getOrderByBookingId(movement.bookingId);
         if (orders) {
-          pushedOrd = true;
           orders.forEach(ord => {
-            ord.isBooking = true;
-            if (!movement.tableOpenings[0].orders.find(order => order.orderNumber == ord.orderNumber)) {
-              movement.tableOpenings[0].orders.push(ord);
+            if (ord.status != orderStatus.Cancelado) {
+              if (book) {
+                tableOp = movement.tableOpenings.find(to => {
+                  return to.userId == book.userId;
+                });
+                if (tableOp) {
+                  ord.isBooking = true;
+                  tableOp.orders.push(ord);
+                  tableOp.totalToPayWithSurcharge != null && tableOp.totalToPayWithSurcharge != undefined ? tableOp.totalToPayWithSurcharge += ord.total : tableOp.totalToPayWithPropina += ord.total;
+                  tableOp.totalPaidByClient != null && tableOp.totalPaidByClient != undefined ? tableOp.totalPaidByClient += ord.total : tableOp.totalToPay += ord.total;
+                }
+              }
+              movement.totalToPayWithSurcharge != null && movement.totalToPayWithSurcharge != undefined ? movement.totalToPayWithSurcharge += ord.total : movement.totalToPayWithPropina += ord.total;
+              movement.totalPaidByClient != null && movement.totalPaidByClient != undefined ? movement.totalPaidByClient += ord.total : movement.totalToPay += ord.total;
+              if (ord.orderDiscounts) {
+                ord.orderDiscounts.forEach((ordD) => {
+                  if (tableOp) {
+                    tableOp.totalPaidByClient != null && tableOp.totalPaidByClient != undefined ? tableOp.totalPaidByClient -= ordD.Amount : tableOp.totalToPay -= ordD.Amount;
+                    if (ordD.Type == 1) {
+                      tableOp.totalToPayWithSurcharge != null && tableOp.totalToPayWithSurcharge != undefined ? tableOp.totalToPayWithSurcharge -= ordD.Amount : tableOp.totalToPayWithPropina -= ordD.Amount;
+                    }
+                  }
+                  movement.totalPaidByClient != null && movement.totalPaidByClient != undefined ? movement.totalPaidByClient -= ordD.Amount : movement.totalToPay -= ordD.Amount;
+                  if (ordD.Type == 1) {
+                    movement.totalToPayWithSurcharge != null && movement.totalToPayWithSurcharge != undefined ? movement.totalToPayWithSurcharge -= ordD.Amount : movement.totalToPayWithPropina -= ordD.Amount;
+                  }
+                });
+              }
             }
-          })
+          });
+          if (tableOp) {
+            tableOp.surcharge = surcharge;
+            tableOp.totalToPayWithSurcharge != null && tableOp.totalToPayWithSurcharge != undefined ? tableOp.totalToPayWithSurcharge += surcharge : tableOp.totalToPayWithPropina += surcharge;
+            tableOp.totalPaidByClient != null && tableOp.totalPaidByClient != undefined ? tableOp.totalPaidByClient += surcharge : tableOp.totalToPay += surcharge;
+            movement.totalToPayWithSurcharge != null && movement.totalToPayWithSurcharge != undefined ? movement.totalToPayWithSurcharge += surcharge : movement.totalToPayWithPropina += surcharge;
+            movement.totalPaidByClient != null && movement.totalPaidByClient != undefined ? movement.totalPaidByClient += surcharge : movement.totalToPay += surcharge;
+          }
         }
-        let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement, pushedOrder: pushedOrd });
-        modal.onDidDismiss(data => {
-        });
-        modal.present();
-      });
+      }
     }
-    else {
-      let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: movement, pushedOrder: pushedOrd });
-      modal.onDidDismiss(data => {
-      });
-      modal.present();
-    }
+    this.loadingProvider.dismiss();
   }
 
   alert(mensaje) {

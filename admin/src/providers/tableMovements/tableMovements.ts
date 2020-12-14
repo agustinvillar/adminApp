@@ -142,9 +142,15 @@ export class TableMovementsProvider {
     if (someonePayingForAll) {
       totalToPayWithPropina = someonePayingForAll.totalToPayWithPropina;
       totalToPay = someonePayingForAll.totalToPay;
-      totalPaidByClient = someonePayingForAll.totalPaidByClient;
+      totalPaidByClient = someonePayingForAll.totalToPayWithSurcharge;
       totalToPayWithSurcharge = someonePayingForAll.totalToPayWithSurcharge;
       propina = someonePayingForAll.propina;
+      if (someonePayingForAll.discounts) {
+        for (let discount of someonePayingForAll.discounts) {
+          totalPaidByClient -= discount.Amount;
+        }
+      }
+      someonePayingForAll.totalPaidByClient = totalPaidByClient;
     }
     for (let tableOpening of family.tableOpenings) {
       if (family.artisticCutlery) tableOpening.artisticCutlery = Number(family.artisticCutlery);
