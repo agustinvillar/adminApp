@@ -191,6 +191,7 @@ export class SettingPage {
       softFeeId: new FormControl(this.restaurant.softFeeId),
       paymentProvider: new FormControl(this.restaurant.paymentProvider),
       merchantId: new FormControl(this.restaurant.merchantId),
+      priceBooking: new FormControl(this.restaurant.notShowPriceBooking),
       isResto: new FormControl(this.restaurant.isResto),
       isMarket: new FormControl(this.restaurant.isMarket),
       market: new FormControl(),
@@ -374,6 +375,7 @@ export class SettingPage {
         this.restaurant.artisticCutlery = controls.artisticCutlery.value;
         this.restaurant.costPerPerson = controls.costPerPerson.value;
         this.restaurant.openTableMargin = controls.openTableMargin.value;
+        this.restaurant.notShowPriceBooking = controls.priceBooking.value;
       } else {
         this.restaurant.cutlery = null;
         this.restaurant.culteryPrice = null;
