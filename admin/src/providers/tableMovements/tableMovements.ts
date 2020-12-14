@@ -71,6 +71,7 @@ export class TableMovementsProvider {
 
   calculateTotalToPay(tableOpening: TableOpening, hasActiveBookOrders: boolean) {
     let totalToPay = 0;
+    let totalToPayWithPropina = 0;
     for (let i = 0; i < tableOpening.orders.length; i++) {
       if (tableOpening.orders[i].items.length > 0 && this.orderTaken(tableOpening.orders[i])) {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
@@ -106,22 +107,23 @@ export class TableMovementsProvider {
         totalToPay = 0;
       }
     }
-    tableOpening.totalToPayWithPropina = totalToPay;
     if (tableOpening.tipAmount) {
       tableOpening.propina = Number(tableOpening.tipAmount);
-      tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.tipAmount;
+      totalToPayWithPropina = tableOpening.totalToPay + tableOpening.tipAmount;
     } else if (tableOpening.tipPercentage) {
       tableOpening.propina = Number((tableOpening.totalToPay * (tableOpening.tipPercentage / 100)).toFixed(2));
-      tableOpening.totalToPayWithPropina = tableOpening.totalToPay + tableOpening.propina;
+      totalToPayWithPropina = tableOpening.totalToPay + tableOpening.propina;
     }
-    tableOpening.totalPaidByClient = tableOpening.totalToPayWithPropina;
-    if (tableOpening.surcharge) tableOpening.totalPaidByClient += tableOpening.surcharge;
+    if (tableOpening.surcharge){
+      totalToPay += tableOpening.surcharge;
+      totalToPayWithPropina += tableOpening.surcharge;
+    }
     tableOpening.totalToPay = totalToPay;
+    tableOpening.totalPaidByClient = totalToPayWithPropina;
+    tableOpening.totalToPayWithPropina = totalToPayWithPropina;
     tableOpening.totalToPayWithSurcharge = totalToPay;
     if (tableOpening.discounts) {
       for (let discount of tableOpening.discounts) {
-        tableOpening.totalToPay -= discount.Amount;
-        tableOpening.totalToPayWithPropina -= discount.Amount;
         tableOpening.totalPaidByClient -= discount.Amount;
         if (discount.Type == 1) tableOpening.totalToPayWithSurcharge -= discount.Amount;
       }
@@ -142,14 +144,19 @@ export class TableMovementsProvider {
     if (someonePayingForAll) {
       totalToPayWithPropina = someonePayingForAll.totalToPayWithPropina;
       totalToPay = someonePayingForAll.totalToPay;
-      totalPaidByClient = someonePayingForAll.totalToPayWithSurcharge;
-      totalToPayWithSurcharge = someonePayingForAll.totalToPayWithSurcharge;
+      totalPaidByClient = someonePayingForAll.totalToPayWithPropina;
+      totalToPayWithSurcharge = someonePayingForAll.totalToPay;
       propina = someonePayingForAll.propina;
       if (someonePayingForAll.discounts) {
         for (let discount of someonePayingForAll.discounts) {
+          totalToPay -= discount.Amount;
           totalPaidByClient -= discount.Amount;
+          if (discount.Type == 1) {
+            totalToPayWithSurcharge -= discount.Amount;
+          }
         }
       }
+      someonePayingForAll.totalToPayWithSurcharge = totalToPayWithSurcharge;
       someonePayingForAll.totalPaidByClient = totalPaidByClient;
     }
     for (let tableOpening of family.tableOpenings) {

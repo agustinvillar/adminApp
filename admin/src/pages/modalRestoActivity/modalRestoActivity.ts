@@ -48,6 +48,7 @@ export class ModalRestoActivityPage extends ModalPage {
   totalPaidByClient: number;
   surcharge: number;
   booking: Bookings;
+  personPayingForAll:TableOpening;
 
   constructor(
     public viewCtrl: ViewController, public navParams: NavParams, public alertCtrl: AlertController, 
@@ -72,6 +73,8 @@ export class ModalRestoActivityPage extends ModalPage {
         this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily, null);
         this.tableMovementsProvider.calculateTotalToPayFamily(this.tableOpeningFamily);
         this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
+      }else{
+        this.sortTableOpeningsIntoFamily();
       }
       this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
     }
@@ -98,12 +101,7 @@ export class ModalRestoActivityPage extends ModalPage {
     if (Number(differenceInMinutes) < 10) {
       differenceInMinutes = "0" + differenceInMinutes;
     }
-
     this.timeInTable = differenceInHours + ":" + differenceInMinutes;
-    // if(this.tableOpeningFamily && this.tableOpeningFamily.closed){
-    //   this.setPreOrderPrice();
-    //   this.calculateTotalWithPreOrderDiscounts();
-    // }
   }
 
   sortOrders() {
@@ -127,6 +125,30 @@ export class ModalRestoActivityPage extends ModalPage {
   // dismiss modal
   dismiss() {
     this.viewCtrl.dismiss();
+  }
+
+  sortTableOpeningsIntoFamily(){
+    let newOrder = [];
+    let lastIndependentPayIndex = 0;
+    let lastPaidByOtherIndex = 1;
+    this.personPayingForAll = this.tableOpeningFamily.tableOpenings.find(t=>{
+      return t.payingForAll;
+    })
+    if(this.personPayingForAll){
+      for(let top of this.tableOpeningFamily.tableOpenings){
+        if(!top.paidByOther && !top.payingForAll){
+          newOrder.splice(lastIndependentPayIndex, 0, top)
+          lastIndependentPayIndex++;
+          lastPaidByOtherIndex++;
+        }else if(top.paidByOther){
+          newOrder.splice(lastPaidByOtherIndex, 0, top)
+          lastPaidByOtherIndex++;
+        }else if(top.payingForAll){
+          newOrder.splice(lastPaidByOtherIndex, 0, top)
+        }
+      }
+      this.tableOpeningFamily.tableOpenings = newOrder;
+    }
   }
 
   sortOrdersIntoFamily(orders) {
@@ -336,44 +358,6 @@ export class ModalRestoActivityPage extends ModalPage {
 
   goToOrders(tableOpn) {
     this.viewCtrl.dismiss({ createAddOrderModal: true, tableOpening: tableOpn, tableOpeningFamilyRef: this.tableOpeningFamily.id });
-  }
-
-  setPreOrderPrice(){
-    this.totalPaidByClient = this.tableOpeningFamily.totalPaidByClient;
-    this.totalToPayWithPropina = this.tableOpeningFamily.totalToPayWithPropina;
-    this.totalToPayTF = this.tableOpeningFamily.totalToPay;
-    this.totalToPayWithSurcharge = this.tableOpeningFamily.totalToPayWithSurcharge;
-    for (let i = 0; i < this.tableOpeningFamily.tableOpenings.length; i++) {
-     const taop = this.tableOpeningFamily.tableOpenings[i];
-     for (let n = 0; n < taop.orders.length; n++) {
-       const ord = taop.orders[n];
-        this.totalToPayWithPropina += ord.total;
-        this.totalToPayTF += ord.total;
-        taop.totalToPayWithSurcharge += ord.total;
-        taop.totalPaidByClient += ord.total;
-        taop.totalToPayWithPropina += ord.total;
-     }
-    }
-  }
-
-  calculateTotalWithPreOrderDiscounts(){
-    let hasPre: boolean
-    for (let i = 0; i < this.tableOpeningFamily.tableOpenings.length; i++) {
-       hasPre = false;
-      const taop = this.tableOpeningFamily.tableOpenings[i];
-      for (let n = 0; n < taop.orders.length; n++) {
-        const ord = taop.orders[n];
-        if(ord.orderDiscounts){
-          if(ord.isBooking){
-            hasPre = true;
-          }
-        }
-      }
-      if(taop.surcharge && hasPre){
-        this.totalToPayWithPropina += taop.surcharge;
-        this.totalToPayTF += taop.surcharge;
-      }
-    }
   }
   
 }

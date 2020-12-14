@@ -177,10 +177,17 @@ export class SearchPage {
                   return to.userId == book.userId;
                 });
                 if (tableOp) {
-                  ord.isBooking = true;
-                  tableOp.orders.push(ord);
-                  tableOp.totalToPayWithSurcharge != null && tableOp.totalToPayWithSurcharge != undefined ? tableOp.totalToPayWithSurcharge += ord.total : tableOp.totalToPayWithPropina += ord.total;
-                  tableOp.totalPaidByClient != null && tableOp.totalPaidByClient != undefined ? tableOp.totalPaidByClient += ord.total : tableOp.totalToPay += ord.total;
+                  if(tableOp.paidByOther){
+                    ord.isBooking = true;
+                    tableOp.orders.push(ord);
+                    tableOp = movement.tableOpenings.find(to => {
+                      return to.payingForAll;
+                    });
+                  }else{
+                    ord.isBooking = true;
+                    tableOp.orders.push(ord);
+                  }
+                  this.setPreOrdersToTableOp(tableOp, ord);
                 }
               }
               movement.totalToPayWithSurcharge != null && movement.totalToPayWithSurcharge != undefined ? movement.totalToPayWithSurcharge += ord.total : movement.totalToPayWithPropina += ord.total;
@@ -202,7 +209,7 @@ export class SearchPage {
             }
           });
           if (tableOp) {
-            tableOp.surcharge = surcharge;
+            tableOp.bookingPreOrderSurcharge = surcharge;
             tableOp.totalToPayWithSurcharge != null && tableOp.totalToPayWithSurcharge != undefined ? tableOp.totalToPayWithSurcharge += surcharge : tableOp.totalToPayWithPropina += surcharge;
             tableOp.totalPaidByClient != null && tableOp.totalPaidByClient != undefined ? tableOp.totalPaidByClient += surcharge : tableOp.totalToPay += surcharge;
             movement.totalToPayWithSurcharge != null && movement.totalToPayWithSurcharge != undefined ? movement.totalToPayWithSurcharge += surcharge : movement.totalToPayWithPropina += surcharge;
@@ -212,6 +219,11 @@ export class SearchPage {
       }
     }
     this.loadingProvider.dismiss();
+  }
+
+  setPreOrdersToTableOp(tableOp,ord){
+    tableOp.totalToPayWithSurcharge != null && tableOp.totalToPayWithSurcharge != undefined ? tableOp.totalToPayWithSurcharge += ord.total : tableOp.totalToPayWithPropina += ord.total;
+    tableOp.totalPaidByClient != null && tableOp.totalPaidByClient != undefined ? tableOp.totalPaidByClient += ord.total : tableOp.totalToPay += ord.total;
   }
 
   alert(mensaje) {
