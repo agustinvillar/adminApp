@@ -531,6 +531,21 @@ export class CommonCodeProvider {
     });
   }
 
+  showInfoMsg(warning: string) {
+    Swal({
+      type: 'warning',
+      title: 'Atención!',
+      html: warning +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnGiveOptionsAccept");
+    btn.addEventListener("click", () => {
+      Swal.close();
+    });
+  }
+
   showConfirmationSwal(title, callback) {
     Swal({
       title: title,

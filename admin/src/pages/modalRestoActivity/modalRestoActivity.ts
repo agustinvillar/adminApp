@@ -23,6 +23,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { BookingProvider } from '../../providers/booking/booking';
 import { Bookings } from '../../models/bookings';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 
 @Component({
   selector: 'page-modalRestoActivity',
@@ -41,17 +42,22 @@ export class ModalRestoActivityPage extends ModalPage {
   debts: Array<MoroseDebt>
   pending: any;
   totalToPay: number;
+  totalToPayWithPropina: number;
+  totalToPayWithSurcharge: number;
+  totalToPayTF: number;
+  totalPaidByClient: number;
   surcharge: number;
   booking: Bookings;
   pushedOrder: boolean;
 
-  constructor(public viewCtrl: ViewController, public navParams: NavParams,
-    public alertCtrl: AlertController, public storeProvider: StoreProvider, public userProvider: UserProvider,
-    public settingsProvider: SettingProvider, public events: Events,
-    public tableMovementsProvider: TableMovementsProvider,
-    public paymentProvider: PaymentProvider, public commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore,
-    public orderProvider: OrderProvider, public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider,
-    public bookingProvider: BookingProvider) {
+  constructor(
+    public viewCtrl: ViewController, public navParams: NavParams, public alertCtrl: AlertController, 
+    public storeProvider: StoreProvider, public userProvider: UserProvider, public settingsProvider: SettingProvider, 
+    public events: Events, public tableMovementsProvider: TableMovementsProvider, public paymentProvider: PaymentProvider, 
+    public commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore, public orderProvider: OrderProvider, 
+    public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, public bookingProvider: BookingProvider,
+    public srIntegrationProvider: SRIntegrationProvider
+  ) {
     super(viewCtrl, events)
     this.loadingProvider.present("cargando...");
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -101,6 +107,11 @@ export class ModalRestoActivityPage extends ModalPage {
     }
 
     this.timeInTable = differenceInHours + ":" + differenceInMinutes;
+    if(this.tableOpeningFamily && this.tableOpeningFamily.closed){
+      this.setPreOrderPrice();
+      this.calculateTotalWithPreOrderDiscounts();
+      this.calculateTotalWithPreOrderDiscountsCard();
+    }
   }
 
   sortOrders() {
@@ -293,8 +304,9 @@ export class ModalRestoActivityPage extends ModalPage {
     const total = to.totalToPayWithPropina;
     return this.paymentProvider.payWithCash(
       to, total, PaymentOrderType.TABLE_OPENING, this.tableOpeningFamily
-    ).then(paymentId => {
-      this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true, to.payWithPOS);
+    ).then(async (paymentId) => {
+      const tableFamily = await this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true, to.payWithPOS);
+      this.srIntegrationProvider.checkSoftRestPayment(this.store, to, tableFamily);
       this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
       this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
         let customer: any = cus;
@@ -334,4 +346,56 @@ export class ModalRestoActivityPage extends ModalPage {
     this.viewCtrl.dismiss({ createAddOrderModal: true, tableOpening: tableOpn, tableOpeningFamilyRef: this.tableOpeningFamily.id });
   }
 
+  setPreOrderPrice(){
+    this.totalPaidByClient = this.tableOpeningFamily.totalPaidByClient;
+    this.totalToPayWithPropina = this.tableOpeningFamily.totalToPayWithPropina;
+    this.totalToPayTF = this.tableOpeningFamily.totalToPay;
+    this.totalToPayWithSurcharge = this.tableOpeningFamily.totalToPayWithSurcharge;
+    for (let i = 0; i < this.tableOpeningFamily.tableOpenings.length; i++) {
+     const taop = this.tableOpeningFamily.tableOpenings[i];
+     for (let n = 0; n < taop.orders.length; n++) {
+       const ord = taop.orders[n];
+        this.totalToPayWithPropina += ord.total;
+        this.totalToPayTF += ord.total;
+     }
+    }
+  }
+
+  calculateTotalWithPreOrderDiscounts(){
+    let hasPre: boolean
+    for (let i = 0; i < this.tableOpeningFamily.tableOpenings.length; i++) {
+       hasPre = false;
+      const taop = this.tableOpeningFamily.tableOpenings[i];
+      for (let n = 0; n < taop.orders.length; n++) {
+        const ord = taop.orders[n];
+        if(ord.orderDiscounts){
+          if(ord.isBooking){
+            hasPre = true;
+          }
+        }
+      }
+      if(taop.surcharge && hasPre){
+        this.totalToPayWithPropina += taop.surcharge;
+      }
+    }
+  }
+
+  calculateTotalWithPreOrderDiscountsCard(){
+    let hasPre: boolean;
+    for (let i = 0; i < this.tableOpeningFamily.tableOpenings.length; i++) {
+      hasPre = false;
+      const taop = this.tableOpeningFamily.tableOpenings[i];
+      for (let n = 0; n < taop.orders.length; n++) {
+        const ord = taop.orders[n];
+        if(ord.orderDiscounts){
+          if(ord.isBooking){
+            hasPre = true;
+          }
+        }
+      }
+      if(taop.surcharge && hasPre){
+        this.totalToPayTF += taop.surcharge;
+      }
+    }
+  }
 }

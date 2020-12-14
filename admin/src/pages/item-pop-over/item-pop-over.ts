@@ -6,6 +6,10 @@ import { PromotionsProvider } from '../../providers/promotions/promotions';
 import { StoreProvider } from '../../providers/store/store';
 import swal from 'sweetalert2';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { Store } from '../../models/store';
+import { MSG_MENU_DELTE_ITEM_WARNING } from '../../providers/errors';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { CategoryProvider } from '../../providers/category/category';
 
 @Component({
   selector: 'page-item-pop-over',
@@ -15,19 +19,22 @@ export class ItemPopOverPage {
   item: any;
   promotion: any;
   categoryStore: any;
+  store: Store;
 
   constructor(
-    public navParams: NavParams, public viewCtrl: ViewController, public events: Events, 
-    public userProvider: UserProvider, public itemProvider: ItemProvider, 
+    public navParams: NavParams, public viewCtrl: ViewController, public events: Events,
+    public userProvider: UserProvider, public itemProvider: ItemProvider,
     public loadingCtrl: LoadingController, private promotionProvider: PromotionsProvider,
     private storeProvider: StoreProvider, private alertCtrl: AlertController,
-    private commonProvider:CommonCodeProvider
+    private commonProvider: CommonCodeProvider, private loadingProvider: LoadingProvider,
+    private categoryProvider: CategoryProvider
   ) {
     this.item = this.navParams.get('item');
     this.promotion = this.navParams.get('promotion');
+    this.store = this.storeProvider.getCurrent();
   }
 
-  deletePromotion(){
+  deletePromotion() {
     let loader = this.loadingCtrl.create({
       content: 'Borrando promoción ...',
     })
@@ -36,54 +43,100 @@ export class ItemPopOverPage {
     loader.dismiss();
     this.viewCtrl.dismiss();
   }
-  deleteItem() {
+  
+  validateMenus() {
+    let missingItems;
+    this.storeProvider.getPreLoadedMenusOnce().then(res => {
+      let allMenus: any = res;
+      if(allMenus){
+        allMenus = allMenus.menu;
+      }
+      if (allMenus) {
+        this.itemProvider.findByStoreOnce(this.store.id).then(res => {
+          let items: any = res;
+          items = items.filter(it => {
+            return it.id != this.item.id;
+          })
+          let i = 0;
+          let menu;
+          this.categoryProvider.returnAllCats().then(all => {
+            let categories = all;
+            while (i < allMenus.length && !missingItems) {
+              menu = allMenus[i]
+              missingItems = this.itemProvider.validateMenuData(menu, categories, items);
+              i++;
+            }
+            if (missingItems) {
+              this.commonProvider.showConfirmationSwal(MSG_MENU_DELTE_ITEM_WARNING, () => {
+                this.continueDeleteItemFlow(allMenus);
+              })
+            } else {
+              this.continueDeleteItemFlow(null);
+            }
+          });
+        });
+      } else {
+        this.continueDeleteItemFlow(null);
+      }
+    });
+  }
+
+  continueDeleteItemFlow(allMenus) {
     const alert = this.alertCtrl.create({
       title: 'Atencion!',
       subTitle: 'Borrar item ' + this.item.name,
       message: 'Para confirmar el borrado escriba el nombre del item',
-      inputs: [{type: 'text', placeholder: 'nombre', name: 'item'}],
+      inputs: [{ type: 'text', placeholder: 'nombre', name: 'item' }],
       buttons: [{
-        text: 'Borrar', handler: e=>{
-          if(e.item.trim() === this.item.name.trim()){
-            let loader = this.loadingCtrl.create({
-              content: 'Borrando ítem ...',
-            });
-            loader.present();
-            if(this.item.pendingAproval){
-             let cat = this.storeProvider.getCategories().find(cs => cs.id == this.item.categoryId)
-             cat.pendingItems -= 1
-             this.storeProvider.updateCategoryStore(cat);
-             this.itemProvider.removePending(this.item.id);
+        text: 'Borrar', handler: e => {
+          if (e.item.trim() === this.item.name.trim()) {
+            if (this.item.pendingAproval) {
+              let cat = this.storeProvider.getCategories().find(cs => cs.id == this.item.categoryId)
+              cat.pendingItems -= 1
+              this.storeProvider.updateCategoryStore(cat);
+              this.itemProvider.removePending(this.item.id);
             }
-            this.itemProvider.remove(this.item.id);
-            loader.dismiss();
-            this.viewCtrl.dismiss();
+            this.itemProvider.remove(this.item.id).then(res => {
+              this.loadingProvider.dismiss();
+              if (allMenus) {
+                this.storeProvider.updatePreLoadedMenus(allMenus);
+              }
+            })
           }
-          else{
+          else {
             this.commonProvider.showErrorMsg('Nombres no coinciden');
+            this.loadingProvider.dismiss();
           }
         }
       },
       {
         text: 'Cancelar',
         role: 'cancel',
-        handler: () =>{}
+        handler: () => {
+          this.loadingProvider.dismiss();
+        }
       }]
     });
     alert.present();
   }
 
-  deactivate(){
+
+  deleteItem() {
+    this.loadingProvider.present('Borrando ítem...');
+    this.validateMenus();
+  }
+
+  deactivate() {
     this.itemProvider.updateActive(this.item.id, false);
-    if(this.item.pendingAproval){
+    if (this.item.pendingAproval) {
       this.itemProvider.updatePendingIsActive(this.item.id, false);
     }
     this.viewCtrl.dismiss();
   }
 
-  activate(){
+  activate() {
     this.itemProvider.updateActive(this.item.id, true);
-    if(this.item.pendingAproval){
+    if (this.item.pendingAproval) {
       this.itemProvider.updatePendingIsActive(this.item.id, true);
     }
     this.viewCtrl.dismiss();

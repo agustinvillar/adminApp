@@ -3,6 +3,8 @@ import { Category } from "../../models/category";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Observable } from "rxjs/Observable";
 import firebase from 'firebase';
+import { CustomCategoryProvider } from '../customCategory/customCategory';
+import { SYSTEM_CATEGORY_TITLE, MY_CATEGORY_TITLE } from '../errors';
 
 /*
   Generated class for the CategoryProvider provider.
@@ -16,7 +18,7 @@ export class CategoryProvider {
   private categoryCollection: AngularFirestoreCollection<Category>;
   categories: Observable<Category>;
 
-  constructor(public afs: AngularFirestore) {
+  constructor(public afs: AngularFirestore, private customCategoryProvider: CustomCategoryProvider) {
   }
 
   // get all categories
@@ -27,6 +29,39 @@ export class CategoryProvider {
         const id = a.payload.doc.id;
         return { id, ...data };
       });
+    });
+  }
+
+  async returnAllCats() {
+    let totalCategories = [];
+    await this.getAllCategorys().then(async all => {
+      let allcat: any = all;
+      await this.customCategoryProvider.getAllCustomCategories().then(allcustom => {
+        let allcatCustom: any = allcustom
+        allcatCustom.map(customCat => {
+          customCat.group = MY_CATEGORY_TITLE;
+          customCat.customCategory = true;
+        });
+        this.sortCats(allcustom);
+        allcat.map(systemCat => {
+          systemCat.group = SYSTEM_CATEGORY_TITLE;
+        });
+        this.sortCats(allcat);
+        totalCategories = [...allcatCustom, ...allcat];
+      });
+    });
+    return totalCategories;
+  }
+
+  sortCats(categories){
+    categories.sort(function(a, b) {
+      if (a.name > b.name) {
+        return 1;
+      }
+      if (a.name < b.name) {
+        return -1;
+      }
+      return 0;
     });
   }
 
@@ -83,7 +118,7 @@ export class CategoryProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           const category = doc.data();
-          if(!category) throw 'error';
+          if (!category) throw 'error';
           if (category.storesWithCat == undefined) {
             category.storesWithCat = [];
           } else {
@@ -107,7 +142,7 @@ export class CategoryProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           const cat = doc.data();
-          if(!cat) throw 'error'
+          if (!cat) throw 'error'
           cat.storesWithCat = cat.storesWithCat.filter(store => {
             return store != this.storeId
           })
