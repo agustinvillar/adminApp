@@ -122,12 +122,12 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       this.paymentProvider.getDiscountsCard(this.originalPayByClient, cardDiscount.number, this.store.id, 1).then(res => {
         let discounts = res;
         this.tableOpening.discounts = discounts;
-        this.tableMovementProvider.calculateTotalToPay(this.tableOpening);
+        this.tableMovementProvider.calculateTotalToPayFamily(this.tableFamily);
         this.loadingProvider.dismiss();
       })
     } else {
       this.tableOpening.discounts = null;
-      this.tableMovementProvider.calculateTotalToPay(this.tableOpening);
+      this.tableMovementProvider.calculateTotalToPayFamily(this.tableFamily);
     }
   }
 
@@ -220,7 +220,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       this.tableFamily.pending = true;
       let flag = false;
       if (this.tableFamily && this.tableFamily.tableOpenings) {
-        this.tableMovementProvider.evaluateCulteryInFamily(this.tableFamily);
+        this.tableMovementProvider.evaluateCulteryInFamily(this.tableFamily, this.tableOpening);
         this.tableMovementProvider.calculateTotalToPayFamily(this.tableFamily);
         this.tableMovementProvider.flagTableAsPending(this.tableFamily).then(res => {
           this.tableMovementProvider.addPendingTable(this.tableFamily).then(res => {

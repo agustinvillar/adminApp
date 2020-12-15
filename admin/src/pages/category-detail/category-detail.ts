@@ -16,6 +16,8 @@ import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ToastProvider } from '../../providers/toast/toast';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { CATEGORY_DELETED } from '../../providers/errors';
 
 @Component({
   selector: 'page-category-detail',
@@ -23,7 +25,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 })
 export class CategoryDetailPage {
   readonly DEFAULT_ITEM_THUMB = DEFAULT_ITEM_THUMB;
-  
+
   items: any;
   store: Store;
   category: Category;
@@ -58,14 +60,16 @@ export class CategoryDetailPage {
     public itemProvider: ItemProvider, public commonCodeProvider: CommonCodeProvider,
     public storeProvider: StoreProvider, public events: Events,
     public userProvider: UserProvider, public popoverCtrl: PopoverController, public logProvider: LogProvider,
-    public generalProvider: GeneralProvider, private loadingCtrl: LoadingController, private toastProvider: ToastProvider
-  ) {    
+    public generalProvider: GeneralProvider, private loadingCtrl: LoadingController, private toastProvider: ToastProvider,
+    public loadingProvider: LoadingProvider,
+  ) {
+    this.loadingProvider.present('cargando...');
     this.searchTerm = "";
     this.store = this.storeProvider.getCurrent();
     if (navParams.get('category')) {
       this.isEditing = true;
       this.categoryStore = navParams.get('category');
-      if(this.categoryStore.promotions && this.categoryStore.promotions.name){
+      if (this.categoryStore.promotions && this.categoryStore.promotions.name) {
         this.hideProm = false;
       }
       let catId;
@@ -82,8 +86,9 @@ export class CategoryDetailPage {
           }
           return 0;
         });
-        this.searchByWord();
         this.itemsFiltered = this.items;
+        this.loadingProvider.dismiss();
+        this.searchByWord();
       });
       if (this.categoryStore.promotions && !this.categoryStore.promotions.name) {
         this.categoryStore.promotions = {
@@ -108,7 +113,7 @@ export class CategoryDetailPage {
       if (exists.length == 0) {
         Swal({
           title: 'Categoría eliminada',
-          text: 'Otro usuario ha borrado la categoría.',
+          text: CATEGORY_DELETED,
           type: 'info',
           showConfirmButton: true,
           onClose: () => {
@@ -123,23 +128,23 @@ export class CategoryDetailPage {
 
   ionViewWillLeave() {
     this.subjectSubscription.unsubscribe();
-    if(this.pendingSubscription){
+    if (this.pendingSubscription) {
       this.pendingSubscription.unsubscribe();
     }
     this.events.unsubscribe('saveCategoryDetail');
   }
 
-  subscribeToPending(){
-    this.pendingSubscription = this.storeProvider.storeSubject.subscribe(st=>{
-      for(let cat of st.categoryStore){
-        if(cat.id == this.categoryStore.id){
-          cat.pendingItems? this.categoryStore.pendingItems = cat.pendingItems:  this.categoryStore.pendingItems=0;
+  subscribeToPending() {
+    this.pendingSubscription = this.storeProvider.storeSubject.subscribe(st => {
+      for (let cat of st.categoryStore) {
+        if (cat.id == this.categoryStore.id) {
+          cat.pendingItems ? this.categoryStore.pendingItems = cat.pendingItems : this.categoryStore.pendingItems = 0;
         }
       }
     })
   }
 
-  ionViewDidEnter(){
+  ionViewDidEnter() {
     this.subscribeToPending();
   }
   submit() {
@@ -216,32 +221,6 @@ export class CategoryDetailPage {
     this.nav.push(ItemDetailPage, { item: item });
   }
 
-  // show options
-  showOptions(item) {
-    let actionSheet = this.actionSheetCtrl.create({
-      title: 'Acción',
-      buttons: [
-        {
-          text: 'Eliminar',
-          role: 'destructive',
-          handler: () => {
-            this.itemProvider.remove(item.id);
-            this.categoryStore.itemCount--;
-            if (this.categoryStore.itemCount == 0) {
-              this.nav.pop();
-            }
-          }
-        }, {
-          text: 'Cancelar',
-          role: 'cancel',
-          handler: () => {
-          }
-        }
-      ]
-    });
-    actionSheet.present();
-  }
-
   addPromotion() {
     this.hideProm = false;
     this.click = 1;
@@ -292,16 +271,16 @@ export class CategoryDetailPage {
       throw "Por favor, ingrese un nombre de categoría";
 
     let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
-      const promo = this.categoryStore.promotions;
-      if(!this.hideProm){
-        if (promo.name.trim().length == 0)
+    const promo = this.categoryStore.promotions;
+    if (!this.hideProm) {
+      if (promo.name.trim().length == 0)
         throw `Nombre de promoción incorrecto: ${promo.name}`;
       if (!regexNumber.test(promo.discount + ''))
         throw `Promoción tiene un descuento no valido.`;
 
       //Pass all validations
       promo.name = promo.name.trim();
-      }
+    }
   }
   presentPopover(myEvent, item) {
     let popover = this.popoverCtrl.create(ItemPopOverPage, { item: item });
@@ -337,7 +316,7 @@ export class CategoryDetailPage {
     for (let i = 0; i < this.items.length; i++) {
       let item = this.items[i];
       if (item.thumbnail && item.thumbnail != DEFAULT_ITEM_THUMB) {
-        item.resizedThumbnail = await this.commonCodeProvider.getResizedImg(item.thumbnail, 200);        
+        item.resizedThumbnail = await this.commonCodeProvider.getResizedImg(item.thumbnail, 200);
       }
     }
   }

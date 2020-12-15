@@ -22,6 +22,7 @@ import { SettingProvider } from '../../providers/setting/setting';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
 import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_SERV_TIME, BOOKING_ORDER_SERVE_LIMIT } from '../../providers/constants';
 import { SoundsProvider } from '../../providers/sounds/sounds';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 const MINUTES_TO_CANCEL_TA_ORDER = 15;
 
 
@@ -77,7 +78,8 @@ export class OrderPage {
     public notificationBadgesProvider: NotificationBadgesProvider, public events: Events, public bookingProvider: BookingProvider,   
     public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, 
-    public settingsProvider: SettingProvider, public pushNotificationProvider: PushNotificationProvider, public soundProvider: SoundsProvider
+    public settingsProvider: SettingProvider, public pushNotificationProvider: PushNotificationProvider, public soundProvider: SoundsProvider,
+    public srIntegrationProvider: SRIntegrationProvider
   ) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
 
@@ -236,6 +238,7 @@ export class OrderPage {
                 this.cancelTableBookOrderRefactor().then(res => {
                   if (!res.dismiss) {
                     this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant);
+                    this.srIntegrationProvider.checkCancelSR(this.store, value.item);
                   } else {
                     this.revertOnSource(value, inc, userId);
                   }
@@ -250,6 +253,7 @@ export class OrderPage {
               this.cancelTableBookOrderRefactor().then(res => {
                 if (!res.dismiss) {
                   this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant);
+                  this.srIntegrationProvider.checkCancelSR(this.store, value.item);
                 } else {
                   this.revertOnSource(value, inc, userId);
                 }
@@ -376,6 +380,7 @@ export class OrderPage {
                 if (!motive.dismiss) {
                   this.paymentProvider.refundByOrder(value.item.id).then(res => {
                     this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, motive.value, Enums.cancelSource.restaurant);
+                    this.srIntegrationProvider.checkCancelSR(this.store, value.item);
                   }).catch(error => {
                     this.revertOnSource(value, inc, userId);
                     loader.dismiss();

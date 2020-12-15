@@ -95,6 +95,8 @@ export class Store {
   class?: string;
   offerCupons?: Array<OfferCupon>;
   closedDaysCalendar?:Array<any>;
+  notShowPriceBooking?: boolean;
+  credentials? : any;
 
   constructor() {
   }

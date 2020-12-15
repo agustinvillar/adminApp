@@ -136,9 +136,9 @@ export class CategoryPopOverPage {
               for (let i = 0; i < items.length; i++) {
                 this.updateItemCategory(items[i]);
                 await this.itemProvider.updateWithoutTime(items[i].id, items[i]);
-                swal.close();
-                this.viewCtrl.dismiss();
               }
+              swal.close();
+              this.viewCtrl.dismiss();
             }
           });
         });
@@ -189,9 +189,12 @@ export class CategoryPopOverPage {
   }
 
   setCategoryValues() {
+    if(this.selectedCat.storesWithCat) this.selectedCat.storesWithCat.push(this.store.id);
+    else this.selectedCat.storesWithCat = [this.store.id];
     this.categoryStore = this.selectedCat;
     this.categoryStore.categoryId = this.selectedCat.id;
     this.categoryStore.id = this.selectedCat.id;
+
     let items = this.itemProvider.getAllItems().filter(it => {
       return it.categoryId == this.selectedCat.id;
     })
