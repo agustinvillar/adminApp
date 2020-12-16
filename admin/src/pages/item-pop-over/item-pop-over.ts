@@ -27,7 +27,7 @@ export class ItemPopOverPage {
     public loadingCtrl: LoadingController, private promotionProvider: PromotionsProvider,
     private storeProvider: StoreProvider, private alertCtrl: AlertController,
     private commonProvider: CommonCodeProvider, private loadingProvider: LoadingProvider,
-    private categoryProvider: CategoryProvider
+    private categoryProvider: CategoryProvider,
   ) {
     this.item = this.navParams.get('item');
     this.promotion = this.navParams.get('promotion');
@@ -42,6 +42,10 @@ export class ItemPopOverPage {
     this.promotionProvider.remove(this.promotion.id);
     loader.dismiss();
     this.viewCtrl.dismiss();
+  }
+
+  modify(){
+   this.viewCtrl.dismiss({pushToItemPage:true});
   }
   
   validateMenus() {

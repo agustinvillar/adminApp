@@ -1,0 +1,57 @@
+page-collpased-categories {
+  display: flex;
+
+  .categories-content {
+    font-family: Poppins;
+    font-size: 1.6rem;
+    font-weight: 400;
+  }
+
+  .categries-col-left {
+    min-width: 50%;
+    padding-left: 2%;
+    float: left;
+
+  }
+
+  .categries-col-right {
+    min-width: 50%;
+    padding-left: 2%;
+    float: left;
+  }
+
+  .category-card-title {
+    border: 1px orange solid;
+  }
+
+  .category-card-title ion-card-title {
+    font-size: 1.5rem;
+    padding: 2px !important;
+  }
+
+  .category-card-title ion-card-title img {
+    float: right;
+  }
+
+  .categories-card {
+    border-radius: 12px 12px 0px 0px;
+    border: 1px orange solid;
+  }
+
+  .categories-trash-icon {
+    width: 1.5rem;
+  }
+
+  .categories-add-icon {
+    margin-right: 3px;
+    width: 2rem;
+  }
+
+  .categories-swap-icon {
+    width: 2.2rem;
+  }
+
+  .category-options{
+    float: right;
+  }
+}

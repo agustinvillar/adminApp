@@ -227,7 +227,6 @@
               <ion-label stacked>Código de comercio de GEO Pay</ion-label>
               <ion-input type="text" formControlName="merchantId"></ion-input>
             </ion-item>
-
             <hr>
             <ion-item>
               <ion-label stacked>Imprimir órdenes y reservas</ion-label>
@@ -337,10 +336,6 @@
               <ion-toggle formControlName="isCeliac"></ion-toggle>
             </ion-item>
             <ion-item>
-              <ion-label stacked>Permitir notificaciones</ion-label>
-              <ion-toggle formControlName="allowNotifications"></ion-toggle>
-            </ion-item>
-            <ion-item>
               <button ion-button block color="primary" (click)="resetPassword()">Cambiar contraseña</button>
             </ion-item>
           </ion-card-content>
@@ -426,6 +421,27 @@
               </ion-input>
             </ion-item>
             <br>
+          </ion-card-content>
+        </ion-card>
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="ios-close-circle" style="font-size: 30px;"></ion-icon>
+              Ajustes de Restaurante
+              <ion-icon
+                (click)="informationBtn('Lista negra de reservas', 'Los usuarios que se agreguen aquí no podrán realizar más reservas desde la aplicación.')"
+                name="information-circle"></ion-icon>
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-item>
+              <ion-label stacked>Permitir notificaciones</ion-label>
+              <ion-toggle formControlName="allowNotifications"></ion-toggle>
+            </ion-item>
+            <ion-item>
+              <ion-label stacked>Colapsar categorías</ion-label>
+              <ion-toggle formControlName="collapseCategories"></ion-toggle>
+            </ion-item>
           </ion-card-content>
         </ion-card>
         <!-- reservas -->

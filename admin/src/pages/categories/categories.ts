@@ -17,6 +17,7 @@ import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { Store } from '../../models/store';
+import { CollpasedCategoriesPage } from '../collpased-categories/collpased-categories';
 
 
 @Component({
@@ -123,6 +124,15 @@ export class CategoriesPage {
     popover.present({
       ev: myEvent,
     })
+  }
+
+  ionViewCanEnter(){
+    this.store = this.storeProvider.getCurrent();
+    if(this.store.collapseCategories) {
+      this.nav.setRoot(CollpasedCategoriesPage);
+    }else{
+      return true;
+    }
   }
 
   ionViewWillEnter() {
