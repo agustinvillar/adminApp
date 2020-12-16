@@ -103,10 +103,8 @@ export class TableMovementsProvider {
         tableOpening.discountAmmount = Math.min(totalToPay, discountAmmount);
         totalToPay = totalToPay - tableOpening.discountAmmount;
       }
-      if (totalToPay < 0) {
-        totalToPay = 0;
-      }
     }
+    totalToPayWithPropina = totalToPay;
     if (tableOpening.tipAmount) {
       tableOpening.propina = Number(tableOpening.tipAmount);
       totalToPayWithPropina = tableOpening.totalToPay + tableOpening.tipAmount;
@@ -114,7 +112,7 @@ export class TableMovementsProvider {
       tableOpening.propina = Number((tableOpening.totalToPay * (tableOpening.tipPercentage / 100)).toFixed(2));
       totalToPayWithPropina = tableOpening.totalToPay + tableOpening.propina;
     }
-    if (tableOpening.surcharge){
+    if (tableOpening.surcharge) {
       totalToPay += tableOpening.surcharge;
       totalToPayWithPropina += tableOpening.surcharge;
     }
@@ -128,7 +126,15 @@ export class TableMovementsProvider {
         if (discount.Type == 1) tableOpening.totalToPayWithSurcharge -= discount.Amount;
       }
     }
+    this.setToPositive(tableOpening);
     return tableOpening.totalToPay;
+  }
+
+  setToPositive(tableOpening) {
+    if (tableOpening.totalToPay < 0) tableOpening.totalToPay = 0;
+    if (tableOpening.totalPaidByClient < 0) tableOpening.totalPaidByClient = 0;
+    if (tableOpening.totalToPayWithPropina < 0) tableOpening.totalToPayWithPropina = 0;
+    if (tableOpening.totalToPayWithSurcharge < 0) tableOpening.totalToPayWithSurcharge = 0;
   }
 
   async calculateTotalToPayFamily(family: TableOpeningFamily) {
