@@ -58,6 +58,10 @@ export class CategoryPopOverPage {
     })
   }
 
+  addItem(){
+    this.viewCtrl.dismiss({addItemToCat:true});
+  }
+
   deleteCategory() {
     const alert = this.alertCtrl.create({
       title: 'Atención!',

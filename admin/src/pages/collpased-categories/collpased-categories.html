@@ -1,0 +1,78 @@
+<!--
+  Generated template for the CollpasedCategoriesPage page.
+
+  See http://ionicframework.com/docs/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header color="primary">
+  <ion-navbar color="primary">
+    <header [pageTitle]="'Mis categorías'"></header>
+  </ion-navbar>
+</ion-header>
+
+
+<ion-content padding>
+  <div class="categories-content">
+    <div class="categries-col-left">
+      <div *ngFor="let cat of categoryStore; let i = index;">
+        <ion-row *ngIf="(i%2)==0">
+          <ion-card class="categories-card">
+            <ion-card-header class="category-card-title" (click)="showHideItems(cat)">
+              <ion-card-title> {{cat.categoryStore.name}}
+                <div (click)="presentPopover($event, cat);$event.stopPropagation()" class="category-options" item-right>
+                  <ion-badge color="orangered">opciones <ion-icon name="ios-arrow-down"></ion-icon>
+                  </ion-badge>
+                </div>
+              </ion-card-title>
+            </ion-card-header>
+            <ion-card-content *ngIf="cat.showItems">
+              <div *ngFor="let item of cat.items">
+                <ion-item>
+                  {{item.name}}
+                  <div (click)="presentItemPopover($event, item);$event.stopPropagation()" class="category-options"
+                    item-right>
+                    <ion-badge color="orangered">opciones <ion-icon name="ios-arrow-down"></ion-icon>
+                    </ion-badge>
+                  </div>
+                </ion-item>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ion-row>
+      </div>
+    </div>
+    <div class="categries-col-right">
+      <div *ngFor="let cat of categoryStore; let i = index;">
+        <ion-row *ngIf="(i%2)!=0">
+          <ion-card (click)="showHideItems(cat)" class="categories-card">
+            <ion-card-header class="category-card-title">
+              <ion-card-title> {{cat.categoryStore.name}}
+                <div (click)="presentPopover($event, cat);$event.stopPropagation()" class="category-options" item-right>
+                  <ion-badge color="orangered">opciones <ion-icon name="ios-arrow-down"></ion-icon>
+                  </ion-badge>
+                </div>
+              </ion-card-title>
+            </ion-card-header>
+            <ion-card-content *ngIf="cat.showItems">
+              <div *ngFor="let item of cat.items">
+                <ion-item>
+                  {{item.name}}
+                  <div (click)="presentItemPopover($event, item);$event.stopPropagation()" class="category-options"
+                    item-right>
+                    <ion-badge color="orangered">opciones <ion-icon name="ios-arrow-down"></ion-icon>
+                    </ion-badge>
+                  </div>
+                </ion-item>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ion-row>
+      </div>
+    </div>
+  </div>
+  <ion-fab right bottom style="margin-bottom: 80px; margin-right: 23px; position: absolute;">
+    <button ion-fab color="primary" (click)="addCat()">
+      <ion-icon name="add"></ion-icon>
+    </button>
+  </ion-fab>
+</ion-content>

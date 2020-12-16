@@ -1,5 +1,5 @@
 <ion-list style="padding-top:5%">
-  <button ion-item (click)="deleteCategory()">Eliminar</button>
+  <button *ngIf="store.collapseCategories" ion-item (click)="addItem()">Agregar Plato</button>
   <button *ngIf="category.isActive != false" ion-item (click)="deactivate()">Inactivar</button>
   <button *ngIf="category.isActive === false" ion-item (click)="activate()">Activar</button>
   <ion-item>
@@ -10,4 +10,5 @@
       itemTextField="name" itemValueField="id" groupValueField="group" groupTextField="group" (onChange)="moveItems($event)">
     </ionic-selectable>
   </ion-item>
+  <button ion-item (click)="deleteCategory()">Eliminar</button>
 </ion-list>
