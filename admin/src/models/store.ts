@@ -11,6 +11,7 @@ import { DaySchedule } from "./daySchedule";
 import { Market } from "./market";
 import { Cities } from "./cities";
 import { OfferCupon } from "./offerCupon";
+import { Locality } from "./locality";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -97,6 +98,7 @@ export class Store {
   closedDaysCalendar?:Array<any>;
   notShowPriceBooking?: boolean;
   credentials? : any;
+  locality?: Locality;
 
   constructor() {
   }
