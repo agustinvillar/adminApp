@@ -81,11 +81,9 @@
                       x {{ item.quantity }}</span>
                     <div class="clear"></div>
                   </div>
-                  <div>
+                  <div padding-left>
                     <span class="text-sm" *ngFor="let option of item.options, let i = index">
-                      <span class="text-sm" *ngFor="let opt of option.options, let j = index">
-                        <span ion-text color="light-dark">{{ opt.name }}</span>
-                      </span>
+                        <span ion-text color="primary">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
                     </span>
                   </div>
                   <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
