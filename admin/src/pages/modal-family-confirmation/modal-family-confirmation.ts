@@ -76,31 +76,32 @@ export class ModalFamilyConfirmationPage extends ModalPage {
           });
           if (!this.tableOpening) {
             this.dismiss();
+          }else{
+            if (this.tableOpening.closed) {
+              endTime = moment(this.tableOpening.closedAt, "DD-MM-YYYY HH:mm:ss");
+            }
+            if (this.tableOpening.payingForAll) {
+              this.tableMovementsProvider.calculateTotalToPayFamily(this.tableFamily);
+              this.ordersToPayAll = [];
+              this.tableFamily.tableOpenings.forEach(to => {
+                if (!to.closed && (to.paidByOther || to.payingForAll) && to.orders) {
+                  this.commonCodeProvider.concatArray(this.ordersToPayAll, to.orders);
+                }
+              });
+            }
+            this.originalPayByClient = this.tableOpening.totalPaidByClient;
+            this.canSendToPending = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, false);
+            // Sets the Time in Table with how many hours passed since it opened
+            var rightNow = this.generalProvider.getCalculatedTime();
+            var endTime = rightNow;
+            var startedAt = moment(this.tableOpening.openedAt, "YYYY-MM-DD HH:mm:ss");
+            var differenceInHours = Math.floor((endTime.diff(startedAt, 'minutes', true) / 60));
+            var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
+            if (Number(differenceInMinutes) < 10) {
+              differenceInMinutes = "0" + differenceInMinutes;
+            }
+            this.timeInTable = differenceInHours + ":" + differenceInMinutes;
           }
-          if (this.tableOpening.closed) {
-            endTime = moment(this.tableOpening.closedAt, "DD-MM-YYYY HH:mm:ss");
-          }
-          if (this.tableOpening.payingForAll) {
-            this.tableMovementsProvider.calculateTotalToPayFamily(this.tableFamily);
-            this.ordersToPayAll = [];
-            this.tableFamily.tableOpenings.forEach(to => {
-              if (!to.closed && (to.paidByOther || to.payingForAll) && to.orders) {
-                this.commonCodeProvider.concatArray(this.ordersToPayAll, to.orders);
-              }
-            });
-          }
-          this.originalPayByClient = this.tableOpening.totalPaidByClient;
-          this.canSendToPending = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, false);
-          // Sets the Time in Table with how many hours passed since it opened
-          var rightNow = this.generalProvider.getCalculatedTime();
-          var endTime = rightNow;
-          var startedAt = moment(this.tableOpening.openedAt, "YYYY-MM-DD HH:mm:ss");
-          var differenceInHours = Math.floor((endTime.diff(startedAt, 'minutes', true) / 60));
-          var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
-          if (Number(differenceInMinutes) < 10) {
-            differenceInMinutes = "0" + differenceInMinutes;
-          }
-          this.timeInTable = differenceInHours + ":" + differenceInMinutes;
         } else {
           this.dismiss();
         }
