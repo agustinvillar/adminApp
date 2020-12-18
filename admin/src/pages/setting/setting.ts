@@ -264,12 +264,14 @@ export class SettingPage {
   }
 
   getNeighbourhoods() {
+    if(this.restaurant.locality){
       this.neighborhoods = this.restaurant.locality.cities[0].neighborhoods;
       this.neighborhoods.sort(function(a, b) {
         if (a.name > b.name) { return 1 }
         if (a.name < b.name) { return -1 }
         return 0;
       });
+    }
   }
 
   getLocalities(){
@@ -278,7 +280,8 @@ export class SettingPage {
     })
   }
   getCities(){
-    this.citiesArray = this.restaurant.locality.cities;
+    if(this.restaurant.locality)
+      this.citiesArray = this.restaurant.locality.cities;
   }
 
   emptyValidator(): ValidatorFn {
