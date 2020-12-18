@@ -200,7 +200,7 @@ export class SettingPage {
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
       class: new FormControl(this.restaurant.class),
-      locality: new FormControl(this.restaurant.locality),
+      locality: new FormControl(this.restaurant.locality, Validators.compose([Validators.required])),
 
       //Delisoft1 Credentials
       ds1_idComercio: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.idComercio : ''),
@@ -434,6 +434,8 @@ export class SettingPage {
         throw 'Barrio no es válido';
       else if (!controls.city.valid)
         throw 'Ciudad no es válida';
+      else if (!controls.locality.valid)
+        throw 'Localidad no es válida';
       else if (!controls.phone.valid)
         throw 'Teléfono no es válido';
       else if (!controls.speciality.valid)
