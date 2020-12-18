@@ -97,6 +97,7 @@ export class Store {
   closedDaysCalendar?:Array<any>;
   notShowPriceBooking?: boolean;
   credentials? : any;
+  collapseCategories?:boolean;
 
   constructor() {
   }
