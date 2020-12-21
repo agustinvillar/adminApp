@@ -1,0 +1,26 @@
+:root {
+  --width-dividend: 4;
+  --heigth-dividend: 13;
+}
+
+page-modal-category-photo-picker {
+
+  .cat-image-container {
+    width: calc(100% / var(--width-dividend))!important;
+    height: calc(100% / var(--heigth-dividend))!important;
+    float: left;
+   
+    text-align: center;
+    
+    img{
+        max-width: 95%;
+        padding:5%;
+        border: 1px orangered solid;
+        border-radius: 12px 12px 12px 12px;
+    }
+  }
+  .catImageSelected{
+      background-color: #ffb3b3;
+  }
+
+}
