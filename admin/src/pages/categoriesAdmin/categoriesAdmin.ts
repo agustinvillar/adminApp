@@ -13,6 +13,7 @@ import { CustomCategoryPopOverPage } from '../customCategoryPopOver/customCatego
 import { PopoverController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { CATEGORY_IMAGES_PATH } from '../../providers/constants';
 
 @Component({
   selector: 'page-categories-admin',
@@ -22,6 +23,7 @@ export class CategoriesAdminPage {
   customCategories: Array<CustomCategory>;
   catsSub: Subscription;
   store: Store;
+  path = CATEGORY_IMAGES_PATH;
 
   constructor(
     public userProvider:UserProvider, public storeProvider: StoreProvider, public popoverCtrl: PopoverController,

@@ -48,10 +48,8 @@ export class ItemPopOverPage {
     let missingItems;
     this.storeProvider.getPreLoadedMenusOnce().then(res => {
       let allMenus: any = res;
-      if(allMenus){
+      if (allMenus && allMenus.menu) {
         allMenus = allMenus.menu;
-      }
-      if (allMenus) {
         this.itemProvider.findByStoreOnce(this.store.id).then(res => {
           let items: any = res;
           items = items.filter(it => {
