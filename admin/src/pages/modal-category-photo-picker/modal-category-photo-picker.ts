@@ -24,7 +24,7 @@ export class ModalCategoryPhotoPickerPage {
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public viewCtrl: ViewController, private commonProvider: CommonCodeProvider,
-    private customCatProvider: CustomCategoryProvider, private loadingProvider:LoadingProvider) {
+    private customCatProvider: CustomCategoryProvider, private loadingProvider: LoadingProvider) {
 
     this.cloneArrayAndSort();
     this.customCat = this.navParams.get('customCat')
@@ -40,10 +40,14 @@ export class ModalCategoryPhotoPickerPage {
     if (this.selectedImageName) {
       this.loadingProvider.present('guardando foto...');
       this.customCat.fileName = this.selectedImageName;
-      this.customCatProvider.update(this.customCat.id, this.customCat, false).then(res=>{
+      if (this.customCat.id) {
+        this.customCatProvider.update(this.customCat.id, this.customCat, false).then(res => {
+          this.loadingProvider.dismiss();
+          this.dismiss();
+        })
+      } else {
         this.loadingProvider.dismiss();
-        this.dismiss();
-      })
+      }
     }
   }
 
@@ -68,6 +72,5 @@ export class ModalCategoryPhotoPickerPage {
   }
 
   ionViewDidLoad() {
-    console.log('ionViewDidLoad ModalCategoryPhotoPickerPage');
   }
 }

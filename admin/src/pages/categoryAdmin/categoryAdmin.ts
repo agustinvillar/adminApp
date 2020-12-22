@@ -34,7 +34,7 @@ export class CategoryAdminPage {
   catsSub: Subscription;
   isEditing: boolean;
   prevCustomCategory: CustomCategory;
-  user:User;
+  user: User;
   path = CATEGORY_IMAGES_PATH;
 
   constructor(
@@ -77,6 +77,7 @@ export class CategoryAdminPage {
     try {
       if (!this.categoryForm.valid) {
         let controls = this.categoryForm.controls;
+        if (!this.customCategory.fileName) { throw 'Por favor elija una imagen.' }
         if (!controls.name.valid) { throw 'Por favor ingrese un nombre de categoría correcto.' }
         if (!controls.systemCategories.valid) { throw 'Por favor seleccione al menos una categoría para filtro.'; }
       }
@@ -152,7 +153,7 @@ export class CategoryAdminPage {
   }
 
   chooseFile() {
-    let modal = this.modalCtrl.create(ModalCategoryPhotoPickerPage, {customCat:this.customCategory})
+    let modal = this.modalCtrl.create(ModalCategoryPhotoPickerPage, { customCat: this.customCategory })
     modal.present();
   }
 
