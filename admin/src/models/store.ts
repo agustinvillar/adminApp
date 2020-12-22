@@ -1,4 +1,3 @@
-
 import { Table } from "./table";
 import { Extra } from "./extra";
 import { CategoryStore } from "./categoryStore";
@@ -95,7 +94,8 @@ export class Store {
   offerCupons?: Array<OfferCupon>;
   closedDaysCalendar?: Array<any>;
   sectors?: Array<Sector>;
+  notShowPriceBooking?: boolean;
+  credentials? : any;
 
-  constructor() {
-  }
+  constructor() {}
 }

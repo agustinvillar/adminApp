@@ -43,12 +43,13 @@ export enum cancelSource {
   pending = 'pendiente'
 }
 
-export enum integrSoftware {
-  softRestaurant = 'SoftRestaurant',
-  delisoft = 'Delisoft',
-  icg = 'ICG',
-  none = ""
-}
+export enum StoreIntegration {
+  NONE = "Ninguno",
+  SOFTRESTORAN = "SoftRestaurant",
+  DELISOFT_1 = "Delisoft 1",
+  DELISOFT_2 = "Delisoft 2",
+  ICG = "ICG",
+} 
 
 export enum typeOfRestaurant {
   all = 'all',

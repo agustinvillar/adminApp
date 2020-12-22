@@ -206,6 +206,23 @@ export class ItemProvider {
     });
   }
 
+  findByStoreOnce(storeId) {
+    let items = [];
+    const db = firebase.firestore();
+    const collection = db.collection('items');
+    let query = collection.where('storeId', '==', storeId)
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          let item = doc.data();
+          item.id = doc.id;
+          items.push(item);
+        });
+        resolve(items);
+      });
+    });
+  }
+
   findByCustomCategory(catId, storeId) {
     return this.afs.collection<Item>('items', ref =>
       ref.where('categoryId', '==', catId)
@@ -236,7 +253,7 @@ export class ItemProvider {
         discount: '',
         activated: false,
       },
-      options:[],
+      options: [],
       isActive: true,
       recommended: false
     };
@@ -248,11 +265,11 @@ export class ItemProvider {
     item.price *= 1;
     return item;
   }
-  
+
   updatePendingIsActive(id, isActive) {
     let documentReference = this.afs.doc<PendingItem>('pendingItems/' + id);
-    firebase.firestore().runTransaction(transaction=>{
-      return transaction.get(documentReference.ref).then(doc=>{
+    firebase.firestore().runTransaction(transaction => {
+      return transaction.get(documentReference.ref).then(doc => {
         const pItem = doc.data();
         pItem.newItem.isActive = isActive
         transaction.update(documentReference.ref, {
@@ -297,5 +314,51 @@ export class ItemProvider {
         resolve(item);
       });
     });
+  }
+
+  cleanDeletedItems(cat, items) {
+    let found;
+    let cleanItems = [];
+    let missingItems = false;
+    for (let it of cat.items) {
+      found = items.find(i => {
+        return i.id == it.id;
+      })
+      if (found) {
+        it.name = found.name;
+        cleanItems.push(it);
+      } else {
+        missingItems = true;
+      }
+    }
+    cat.items = cleanItems;
+    return { cat: cat, missingItems: missingItems };
+  }
+
+  validateMenuData(menu, totalCategories, items) {
+    let found;
+    let cleanCateogries = [];
+    let missingItems = false;
+    if (menu.categories && totalCategories) {
+      for (let cat of menu.categories) {
+        found = false;
+        totalCategories.forEach(cus => {
+          if (cus.id == cat.catId) {
+            found = true;
+            cat.catName = cus.name;
+          }
+        })
+        if (found) {
+          let result = this.cleanDeletedItems(cat, items);
+          cat = result.cat;
+          if (!missingItems) missingItems = result.missingItems;
+          cleanCateogries.push(cat);
+        } else {
+          missingItems = true;
+        }
+      }
+    }
+    menu.categories = cleanCateogries;
+    return missingItems;
   }
 }

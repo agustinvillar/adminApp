@@ -22,7 +22,7 @@ import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import * as Enums from '../../app/enums';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { ITEM_EDITING_SUCCESS_MSG, INVALID_NAME, INVALID_DESCRIPTION, INVALID_PRICE, INVALID_TA_PRICE, PICK_CATEGORY, INVALID_FORM, RECOMMENDED_DISH_NEED_PHOTO, PRICE_CANT_BE_ZERO, OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH, OPTIONS_MUST_HAVE_TITLE, OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY, OPTIONS_MIN_ACTIVE_QTY, OPTIONS_MAX_ACTIVE_QTY, OPTIONS_NAME_AND_PRICE, OPTIONS_AT_LEAST_ONE, OPTIONS_AT_LEAST_ONE_ACTIVE, OPTIONS_FIXED_QTY, OPTIONS_FIXED_QTY_IS_NOT_NUMBER, OPTIONS_MIN_QTY_IS_NOT_NUMBER, OPTIONS_MAX_QTY_IS_NOT_NUMBER, OPTIONS_NEED_MIN, OPTIONS_NEED_OPTION_CONFIGURATION, OPTIONS_FIXED_ACTIVE_QTY, OPTIONS_MUST_HAVE_NAME, OPTIONS_FIXED_QTY_OVER_ZERO, OPTIONS_MIN_QTY_OVER_ZERO, OPTIONS_MAX_QTY_OVER_ZERO } from '../../providers/errors';
+import { ITEM_EDITING_SUCCESS_MSG, INVALID_NAME, INVALID_DESCRIPTION, INVALID_PRICE, INVALID_TA_PRICE, PICK_CATEGORY, INVALID_FORM, RECOMMENDED_DISH_NEED_PHOTO, PRICE_CANT_BE_ZERO, OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH, OPTIONS_MUST_HAVE_TITLE, OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY, OPTIONS_MIN_ACTIVE_QTY, OPTIONS_MAX_ACTIVE_QTY, OPTIONS_NAME_AND_PRICE, OPTIONS_AT_LEAST_ONE, OPTIONS_AT_LEAST_ONE_ACTIVE, OPTIONS_FIXED_QTY, OPTIONS_FIXED_QTY_IS_NOT_NUMBER, OPTIONS_MIN_QTY_IS_NOT_NUMBER, OPTIONS_MAX_QTY_IS_NOT_NUMBER, OPTIONS_NEED_MIN, OPTIONS_NEED_OPTION_CONFIGURATION, OPTIONS_FIXED_ACTIVE_QTY, OPTIONS_MUST_HAVE_NAME, OPTIONS_FIXED_QTY_OVER_ZERO, OPTIONS_MIN_QTY_OVER_ZERO, OPTIONS_MAX_QTY_OVER_ZERO, MY_CATEGORY_TITLE, SYSTEM_CATEGORY_TITLE, CATEGORY_DELETED } from '../../providers/errors';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { IonicSelectableComponent } from 'ionic-selectable';
@@ -33,11 +33,11 @@ import { IonicSelectableComponent } from 'ionic-selectable';
 })
 export class ItemDetailPage {
   @ViewChild(Navbar) navBar: Navbar;
-  
+
   isEditing = false;
   item: Item;
   items: Array<Item>;
-  selectedItemExtras:Item;
+  selectedItemExtras: Item;
   hideProm: boolean = true;
   categoryStore: CategoryStore;
   priceModifiedHour: string;
@@ -60,8 +60,8 @@ export class ItemDetailPage {
   discount: any;
   promName: string;
   promActive: boolean;
-  myCategoriesTitle = 'Mis categorías';
-  menooCategoriesTitle = 'Categorías Menoo';
+  myCategoriesTitle = MY_CATEGORY_TITLE
+  menooCategoriesTitle = SYSTEM_CATEGORY_TITLE
   subjectSubscription: Subscription;
   itemSubscription: Subscription;
   amDeleting: boolean = false;
@@ -92,32 +92,24 @@ export class ItemDetailPage {
     });
 
     // set current editing item
+    this.categoryProvider.returnAllCats().then(all => {
+      this.totalCategories = all;
+      if (this.navParams.get('item')) {
+        this.selectedCat = this.totalCategories.find(cat => {
+          return cat.id ? cat.id == this.item.categoryId : cat.categoryId == this.item.categoryId;
+        })
+        this.itemForm.controls.category.setValue(this.selectedCat);
+      }
+    });
     if (navParams.get('item')) {
       this.isEditing = true;
       this.item = navParams.get('item');
-      if(this.item.promotions && this.item.promotions.name){
+      if (this.item.promotions && this.item.promotions.name) {
         this.hideProm = false;
       }
       this.itemFb = Object.assign({}, this.item);
       this.items = this.itemProvider.getAllItemsWithExtras();
-      this.categoryProvider.getAllCategorys().then(all=>{
-        let allcat: any = all;
-        this.customCategoryProvider.getAllCustomCategories().then(allcustom =>{
-          let allcatCustom: any = allcustom
-          this.totalCategories = [...allcatCustom, ...allcat];
-          this.totalCategories.sort(function(a, b) {
-            if (a.name > b.name) {
-              return 1;
-            }
-            if (a.name < b.name) {
-              return -1;
-            }
-            return 0;
-          });
-        })
-      });
       this.prevItem = this.commonCodeProvider.cloneObject(this.item);
-      this.setAvailableCategories();
       this.itemFb = Object.assign({}, this.item);
       if (!this.item.promotions) {
         this.item.promotions = {
@@ -165,13 +157,12 @@ export class ItemDetailPage {
       }
       else {
         this.categoryStore = this.storeProvider.defaultcategoryStore;
-        this.setAvailableCategories();
       }
     }
 
     this.events.subscribe('saveItemDetail', () => { this.submit(); });
   }
-  
+
   ionViewWillLeave() {
     if (this.itemSubscription) this.itemSubscription.unsubscribe();
     if (this.subjectSubscription) {
@@ -179,34 +170,6 @@ export class ItemDetailPage {
     }
     if (this.catsSub) { this.catsSub.unsubscribe(); }
     this.events.unsubscribe('saveItemDetail');
-  }
-
-  setAvailableCategories() {
-    this.newCategoryProvider.getAll().then(res => {
-      let aux: any = res;
-      let systemCategories = aux;
-      this.catsSub = this.customCategoryProvider.all().subscribe(cats => {
-        if (cats.length === 0) {
-          this.totalCategories = systemCategories;
-        } else {
-          let customCategories: any = cats;
-          customCategories.map(customCat => {
-            customCat.group = this.myCategoriesTitle;
-            customCat.customCategory = true;
-          });
-          systemCategories.map(systemCat => {
-            systemCat.group = this.menooCategoriesTitle;
-          });
-          this.totalCategories = [...customCategories, ...systemCategories];
-        }
-        if (this.navParams.get('item')) {
-          this.selectedCat = this.totalCategories.find(cat => {
-            return cat.id ? cat.id == this.item.categoryId : cat.categoryId == this.item.categoryId;
-          })
-          this.itemForm.controls.category.setValue(this.selectedCat);
-        }
-      });
-    });
   }
 
   subscribeIfNecesary(categoryId) {
@@ -218,7 +181,7 @@ export class ItemDetailPage {
       if (exists.length == 0 && !this.amDeleting) {
         Swal({
           title: 'La categoría fue eliminada',
-          text: 'Otro usuario ha borrado la categoría',
+          text: CATEGORY_DELETED,
           type: 'info',
           showConfirmButton: true,
           onClose: () => {
@@ -269,12 +232,12 @@ export class ItemDetailPage {
   }
 
   upload() {
-    this.loadingProvider.present('subiendo imagen ...');    
+    this.loadingProvider.present('subiendo imagen ...');
     try {
       let storageRef = firebase.storage().ref();
       let file: File = (<HTMLInputElement>document.getElementById('item-thumb')).files[0];
       let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
-  
+
       if (!supported.some(t => t == file.type.trim().toLowerCase())) {
         this.loadingProvider.dismiss();
         return Swal({
@@ -341,7 +304,7 @@ export class ItemDetailPage {
         }
         this.optionActiveHasOpts = false;
         for (let op of opt.options) {
-          if(!op.name || op.name == "") 
+          if (!op.name || op.name == "")
             throw OPTIONS_MUST_HAVE_NAME;
           if (opt.active) {
             if (op.active) {
@@ -349,7 +312,7 @@ export class ItemDetailPage {
               activeOptions.push(op);
             }
           }
-          
+
         }
         if (opt.selectMinQty) opt.selectMinQty = Math.abs(opt.selectMinQty);
         if (opt.selectMaxQty) opt.selectMaxQty = Math.abs(opt.selectMaxQty);
@@ -372,19 +335,19 @@ export class ItemDetailPage {
             throw OPTIONS_NAME_AND_PRICE;
           }
           if (!this.validatePrice(Number(op.price)))
-            throw 'Precio del extra ' +op.name + ' incorrecto.';
+            throw 'Precio del extra ' + op.name + ' incorrecto.';
 
           if (Number(op.price) == 0) zeroAmount++;
 
           if (this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT && (!op.softId || op.softId == "")) {
             op.softId = null;
-          } 
+          }
 
         });
         let neededNumber;
         opt.selectMultiple ? opt.fixedQty ? neededNumber = opt.fixedQty : opt.selectMinQty ? neededNumber = opt.selectMinQty : neededNumber = 1 : neededNumber = 1;
         let neededText = neededNumber > 1 ? 'opciones' : 'opción';
-        if (!opt.optionalSelect && !opt.allowsRepetition && neededNumber > zeroAmount) throw 'Por ser de elección obligatoria sin repetición, al menos ' + neededNumber +' '+ neededText + ' de ' + opt.title + ' debe tener valor cero.';
+        if (!opt.optionalSelect && !opt.allowsRepetition && neededNumber > zeroAmount) throw 'Por ser de elección obligatoria sin repetición, al menos ' + neededNumber + ' ' + neededText + ' de ' + opt.title + ' debe tener valor cero.';
         if (opt.options.length == 0) {
           throw OPTIONS_AT_LEAST_ONE;
         }
@@ -392,7 +355,7 @@ export class ItemDetailPage {
           throw OPTIONS_AT_LEAST_ONE_ACTIVE;
         }
       });
-      if(this.item.promotions){
+      if (this.item.promotions) {
         this.validatePromo(this.item.promotions);
       }
       if (!this.item.sectors && !controls.sectors.value) { this.item.sectors = [] };
@@ -417,7 +380,7 @@ export class ItemDetailPage {
               } catch (err) {
                 throw OPTIONS_FIXED_QTY_IS_NOT_NUMBER;
               }
-              if(opt.fixedQty < 1) throw OPTIONS_FIXED_QTY_OVER_ZERO;
+              if (opt.fixedQty < 1) throw OPTIONS_FIXED_QTY_OVER_ZERO;
               if (opt.selectMinQty) opt.selectMinQty = null;
               if (opt.selectMaxQty) opt.selectMaxQty = null;
               opt.selectMultiple = opt.fixedQty != 1;
@@ -432,13 +395,13 @@ export class ItemDetailPage {
               } catch (err) {
                 throw OPTIONS_MIN_QTY_IS_NOT_NUMBER;
               }
-              if(opt.selectMinQty < 1) throw OPTIONS_MIN_QTY_OVER_ZERO;
+              if (opt.selectMinQty < 1) throw OPTIONS_MIN_QTY_OVER_ZERO;
               try {
                 if (opt.selectMaxQty) opt.selectMaxQty = Math.abs(Number(opt.selectMaxQty));
               } catch (err) {
                 throw OPTIONS_MAX_QTY_IS_NOT_NUMBER;
               }
-              if(opt.selectMaxQty && opt.selectMaxQty < 1) throw OPTIONS_MAX_QTY_OVER_ZERO;
+              if (opt.selectMaxQty && opt.selectMaxQty < 1) throw OPTIONS_MAX_QTY_OVER_ZERO;
               break;
             case 4:
               opt.optionalSelect = true;
@@ -453,7 +416,7 @@ export class ItemDetailPage {
               } catch (err) {
                 throw OPTIONS_MAX_QTY_IS_NOT_NUMBER;
               }
-              if(opt.selectMaxQty && opt.selectMaxQty < 1) throw OPTIONS_MAX_QTY_OVER_ZERO;
+              if (opt.selectMaxQty && opt.selectMaxQty < 1) throw OPTIONS_MAX_QTY_OVER_ZERO;
               break;
           }
         } else {
@@ -479,7 +442,7 @@ export class ItemDetailPage {
   }
 
   validateName(name: string) {
-    if(name){
+    if (name) {
       name = name.trim();
       let pattern: RegExp = /^[a-zA-Z0-9,.!? ]*$/;
       return pattern.test(name)
@@ -504,9 +467,9 @@ export class ItemDetailPage {
   }
 
   validatePromo(promo: Promotion) {
-    if(!this.hideProm){
+    if (!this.hideProm) {
       let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
-        if (promo.name.trim().length == 0)
+      if (promo.name.trim().length == 0)
         throw `Nombre de promoción no es correcta ${promo.name}`;
       if (!regexNumber.test(promo.discount + ''))
         throw `Promoción tiene descuento incorrecto`;
@@ -553,11 +516,11 @@ export class ItemDetailPage {
     }
   }
 
-  copyExtras(){
-    if(this.selectedItemExtras){
-      this.commonCodeProvider.showConfirmationSwal('Seguro que desea copiar los extras de '+this.selectedItemExtras.name, ()=>{
-        if(!this.item.options) this.item.options = [];
-       this.commonCodeProvider.concatArray(this.item.options, this.selectedItemExtras.options);
+  copyExtras() {
+    if (this.selectedItemExtras) {
+      this.commonCodeProvider.showConfirmationSwal('Seguro que desea copiar los extras de ' + this.selectedItemExtras.name, () => {
+        if (!this.item.options) this.item.options = [];
+        this.commonCodeProvider.concatArray(this.item.options, this.selectedItemExtras.options);
       });
     }
   }
@@ -608,18 +571,18 @@ export class ItemDetailPage {
     this.item.categoryId = this.selectedCat.id;
   }
 
-  calculatePriceIfDiscount(){
-    if(this.item.promotions){
-      if(this.item.promotions.activated){
+  calculatePriceIfDiscount() {
+    if (this.item.promotions) {
+      if (this.item.promotions.activated) {
         return (this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100))
       }
     }
     return this.item.price;
   }
 
-  calculatePriceIfDiscountTA(){
-    if(this.item.promotions){
-      if(this.item.promotions.activated){
+  calculatePriceIfDiscountTA() {
+    if (this.item.promotions) {
+      if (this.item.promotions.activated) {
         return (this.item.priceTA - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.priceTA) / 100))
       }
     }
@@ -663,7 +626,7 @@ export class ItemDetailPage {
     }
   }
 
-  setPriceIfDiscount(){
+  setPriceIfDiscount() {
     this.item.priceWithDiscount = this.calculatePriceIfDiscount();
     this.item.priceWithDiscountTA = this.calculatePriceIfDiscountTA();
   }
@@ -836,7 +799,7 @@ export class ItemDetailPage {
         && option.selectMultiple == prevOption.selectMultiple
         && option.selectMaxQty == prevOption.selectMaxQty
         && option.selectMinQty == prevOption.selectMinQty
-        && option.fixedQty == prevOption.fixedQty 
+        && option.fixedQty == prevOption.fixedQty
         && option.description == prevOption.description
       if (isSame) {
         for (let j = 0; j < option.options.length && isSame; j++) {

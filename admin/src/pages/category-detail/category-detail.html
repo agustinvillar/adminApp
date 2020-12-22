@@ -49,7 +49,7 @@
             categoryStore.photo ) + ')' + 
           ', url(' + item.thumbnail + ')'
         }"
-        (click)="viewItem(item)" (press)="showOptions(item)">
+        (click)="viewItem(item)">
         <div class="bg">
           <div class="align-bottom">
             <ion-badge *ngIf="item.isActive === false" color="light">Inactivo</ion-badge>
