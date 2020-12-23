@@ -1,8 +1,9 @@
 page-category-admin {
   .float-right {
-    float:right;
+    float: right;
   }
-  .category-thumb{
+
+  .category-thumb {
     opacity: 1;
     display: block;
     width: 100%;
@@ -10,9 +11,24 @@ page-category-admin {
     transition: .5s ease;
     backface-visibility: hidden;
   }
+
   .middle {
+    transition: .5s ease;
+    opacity: 0;
+    position: absolute;
     top: 50%;
     left: 50%;
+    transform: translate(-50%, -50%);
+    -ms-transform: translate(-50%, -50%);
+    text-align: center;
+  }
+
+  .col-thumb:hover .item-thumb {
+    opacity: 0.1;
+  }
+
+  .col-thumb:hover .middle {
+    opacity: 1;
   }
 
   .text {
@@ -20,9 +36,11 @@ page-category-admin {
     font-size: 16px;
     padding: 16px 32px;
   }
+
   .list-form .item.ng-invalid {
     border: none;
   }
+
   .list-form .item {
     margin-bottom: 20px;
   }
@@ -31,21 +49,25 @@ page-category-admin {
     position: fixed;
     width: 100%;
     height: 100%;
-    background: rgba(0,0,0,0.7);
+    background: rgba(0, 0, 0, 0.7);
     z-index: 20;
     top: 0;
     left: 0;
   }
-  .ItemBlocked{
+
+  .ItemBlocked {
     text-align: center;
-    margin-top:20%;
-    color:white;
+    margin-top: 20%;
+    color: white;
   }
-  .ItemBlocked button{
-    margin-left:40%;
-    width:20%;
+
+  .ItemBlocked button {
+    margin-left: 40%;
+    width: 20%;
   }
-  .ItemBlocked h1{
-    -webkit-text-stroke: 0.5px red; /* width and color */
+
+  .ItemBlocked h1 {
+    -webkit-text-stroke: 0.5px red;
+    /* width and color */
   }
 }
