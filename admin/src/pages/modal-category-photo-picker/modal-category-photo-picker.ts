@@ -5,6 +5,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
 import { CustomCategory } from '../../models/customCategory';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { ERROR_PICK_IMAGE } from '../../providers/errors';
 
 /**
  * Generated class for the ModalCategoryPhotoPickerPage page.
@@ -48,6 +49,8 @@ export class ModalCategoryPhotoPickerPage {
       } else {
         this.loadingProvider.dismiss();
       }
+    }else{
+      this.commonProvider.showErrorMsg(ERROR_PICK_IMAGE);
     }
   }
 

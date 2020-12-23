@@ -51,3 +51,4 @@ export const MY_CATEGORY_TITLE = 'Mis categorías';
 export const SYSTEM_CATEGORY_TITLE = 'Categorías Menoo';
 
 export const CATEGORY_DELETED = 'Una categoría ha sido borrada de platos';
+export const ERROR_PICK_IMAGE ='Por favor elija una imagen para poder guardar'
