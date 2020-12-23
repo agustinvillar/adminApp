@@ -1,13 +1,12 @@
 :root {
   --width-dividend: 4;
-  --heigth-dividend: 13;
 }
 
 page-modal-category-photo-picker {
 
   .cat-image-container {
     width: calc(100% / var(--width-dividend))!important;
-    height: calc(100% / var(--heigth-dividend))!important;
+    height: 10%;
     float: left;
    
     text-align: center;
