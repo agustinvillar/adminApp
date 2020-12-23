@@ -255,6 +255,23 @@ export class StoreProvider {
     })
   }
 
+  getLocalities(){
+    let locality;
+    let localities = [];
+    const db = firebase.firestore();
+    const collection = db.collection('localities');
+    return new Promise((resolve)=>{
+      collection.get().then(snapshot=>{
+        snapshot.forEach(doc=>{
+          locality = doc.data();
+          locality.id = doc.data().id;
+          localities.push(locality);
+        });
+      });
+      resolve(localities);
+    });
+  }
+
 
   add(store: Store) {
     return this.generalProvider.getServerIncremental().then(time => {
