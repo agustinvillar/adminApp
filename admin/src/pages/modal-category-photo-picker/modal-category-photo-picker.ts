@@ -48,6 +48,7 @@ export class ModalCategoryPhotoPickerPage {
         })
       } else {
         this.loadingProvider.dismiss();
+          this.dismiss();
       }
     }else{
       this.commonProvider.showErrorMsg(ERROR_PICK_IMAGE);
