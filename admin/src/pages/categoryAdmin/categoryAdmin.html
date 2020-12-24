@@ -29,7 +29,7 @@
         <form *ngIf="customCategory" [formGroup]="categoryForm">
           <ion-list class="list-no-border list-form">
             <ion-item>
-              <ion-input spellcheck=“true” maxlength="40" type="text" formControlName="name"
+              <ion-input spellcheck=“true” maxlength="25" type="text" formControlName="name"
                 [(ngModel)]="customCategory.name" placeholder="Nombre"></ion-input>
             </ion-item>
             <ion-item>
