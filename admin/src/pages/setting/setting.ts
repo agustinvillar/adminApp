@@ -101,11 +101,6 @@ export class SettingPage {
     this.settingProvider.getPublicInPlace().subscribe(publ => {
       this.publicInPlace = publ.Options;
     });
-
-
-    this.storeProvider.marketSubject.subscribe(res => {
-      this.markets = res;
-    });
     userProvider.authenticated.subscribe(user => {
       this.isSuper = user.isSuperUser;
     })
@@ -208,7 +203,10 @@ export class SettingPage {
       ds1_idApp: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.idApp : ''),
       ds1_claveApp: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.claveApp : ''),
     });
-    if (this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
+    this.storeProvider.marketSubject.subscribe(res => {
+      this.markets = res;
+      if (this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
+    });
     this.toggleCutlery();
     this.toggleArtisticCutlery();
     this.initializeYears();

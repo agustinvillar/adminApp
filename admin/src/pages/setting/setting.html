@@ -266,7 +266,7 @@
               </ion-label>
               <ion-toggle formControlName="isResto"></ion-toggle>
             </ion-item>
-            <ion-item *ngIf="isSuper  && markets && markets.length>0">
+            <ion-item *ngIf="isSuper && markets && markets.length>0">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Es mercado
                 <ion-icon
                   (click)="informationBtn('Mercado ', 'Si se une a un mercado su local se verá en la lista de restaurantes del mercado, permitiendole al usuario pedir por la app escaneando el código QR del mercado.')"
