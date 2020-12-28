@@ -1,33 +1,20 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
 <ion-header>
-
   <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu">
-        <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
-      </ion-icon>
-    </button>
-    <ion-title>Detalle de categoría</ion-title>
-    <ion-buttons end>
-      <button ion-button (click)="submit()">
-        <ion-icon name="md-checkmark"></ion-icon> Guardar
-      </button>
-    </ion-buttons>
+    <header 
+      [pageTitle]="'Detalle de categoría'" 
+      [submitAction]="'saveCategoryDetail'" 
+      [showMenuButton]="false"
+    >
+    </header>
   </ion-navbar>
-
 </ion-header>
-
 
 <ion-content padding>
   <ion-grid>
     <ion-row>
       <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block"
-        [ngStyle]="{'background-image': 'url(' + categoryStore.photo + ')'}">
+        [ngStyle]="{'background-image': 'url(' + categoryStore.photo + ')'}"
+      >
         <div class="bg">
           <div class="align-bottom">
             <h6 ion-text color="white">{{ categoryStore.name }}</h6>
@@ -55,13 +42,19 @@
   <ion-grid>
     <ion-row>
       <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let item of itemsFiltered"
-        [ngStyle]="{'background-image': 'url(' + (item.thumbnail && item.thumbnail !='assets/img/default-thumbnail.jpg' ? item.thumbnail : categoryStore.photo )+ ')'}"
-        (click)="viewItem(item)" (press)="showOptions(item)">
+        [ngStyle]="{
+          'background-image': 'url(' + 
+          (item.thumbnail && item.thumbnail != this.DEFAULT_ITEM_THUMB ? 
+            item.resizedThumbnail : 
+            categoryStore.photo ) + ')' + 
+          ', url(' + item.thumbnail + ')'
+        }"
+        (click)="viewItem(item)">
         <div class="bg">
           <div class="align-bottom">
             <ion-badge *ngIf="item.isActive === false" color="light">Inactivo</ion-badge>
             <ion-badge *ngIf="item.pendingAproval" color="primary" style="width:33%;"> Pendiente</ion-badge>
-            <h6 ion-text color="white">{{ item.name }}</h6>
+            <h6 ion-text color="white">{{ (item.name | slice:0:30) + (item.name.length > 30 ? '...' : '') }}</h6>
             <span ion-text color="white" class="pull-right">${{ item.price }}</span>
           </div>
           <div style="position:absolute; top:0px; right:0px; "
@@ -72,28 +65,27 @@
       </ion-col>
     </ion-row>
   </ion-grid>
-  <div class="padding-xs">Promociones</div>
+  <div class="padding-xs">Promoción</div>
   <ion-row>
     <ion-col col-lg-6 col-12>
-      <ion-list class="list-no-border list-form">
-        <ion-item *ngFor="let promotion of categoryStore.promotions, let i = index">
+      <ion-list *ngIf="!hideProm" class="list-no-border list-form">
+        <ion-item>
           <ion-grid no-padding>
             <ion-row>
               <ion-col col-5>
                 <ion-item>
-                  <ion-input type="text" maxlength="40" spellcheck=“true” [(ngModel)]="promotion.name"
-                    placeholder="Nombre"></ion-input>
+                  <ion-input type="text" [(ngModel)]="categoryStore.promotions.name" placeholder="Nombre"></ion-input>
                 </ion-item>
               </ion-col>
               <ion-col col-5>
                 <ion-item>
-                  <ion-input type="text" name="percent" placeholder="% Descuento" [(ngModel)]="promotion.discount"
-                    (ionBlur)='promotion.discount = this.discountInput($event.value)'></ion-input>
-                  <ion-toggle [(ngModel)]="promotion.activated"></ion-toggle>
+                  <ion-input type="text" name="percent" placeholder="% Descuento" [(ngModel)]="categoryStore.promotions.discount"
+                    (ionBlur)='categoryStore.promotions.discount = this.discountInput($event.value)'></ion-input>
+                  <ion-toggle [(ngModel)]="categoryStore.promotions.activated"></ion-toggle>
                 </ion-item>
               </ion-col>
               <ion-col col-2>
-                <button ion-button no-margin color="danger" (click)="removePromotion(i)">
+                <button ion-button no-margin color="danger" (click)="removePromotion()">
                   <ion-icon name="close" color="white"></ion-icon>
                 </button>
               </ion-col>
@@ -101,7 +93,7 @@
           </ion-grid>
         </ion-item>
       </ion-list>
-      <button ion-button color="primary" (click)="addPromotion()">
+      <button *ngIf="hideProm" ion-button color="primary" (click)="addPromotion()">
         <ion-icon name="add" color="white"></ion-icon>
       </button>
     </ion-col>

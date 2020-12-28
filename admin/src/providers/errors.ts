@@ -1,4 +1,5 @@
-export const ITEM_EDITING_SUCCESS_MSG = '¡Solicitúd en proceso, el equipo de Menoo procesara los cambios en breve!'
+export const ITEM_EDITING_SUCCESS_MSG = '¡Solicitúd en proceso. El equipo de Menoo procesará los cambios proximamente!'
+export const PRINT_ERROR = '¡Error de impresión! Verifique la conexión de su impresora.';
 
 export const CANT_CREATE_MARKET = 'No se ha podido generar el código QR, contáctese con soporte técnico'
 
@@ -13,6 +14,7 @@ export const RECOMMENDED_DISH_NEED_PHOTO = 'Debe ingresar una foto para el plato
 export const PRICE_CANT_BE_ZERO = 'El precio debe ser un número mayor a cero.';
 export const OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH = 'La cantidad de opciones agregadas debe ser igual a la cantidad mínima seleccionada.';
 export const OPTIONS_MUST_HAVE_TITLE = 'Debe ingresar un título para la opción.';
+export const OPTIONS_MUST_HAVE_NAME = 'Debe ingresar un nombre para la opción.';
 export const OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY = 'La cantidad mínima no puede ser mayor o igual a la cantidad máxima.';
 export const OPTIONS_MIN_ACTIVE_QTY = 'La cantidad de opciones agregadas y activas debe ser igual o mayor a la cantidad mínima de opciones permitidas.';
 export const OPTIONS_MAX_ACTIVE_QTY = 'La cantidad de opciones agregadas y activas debe ser igual o mayor a la cantidad máxima de opciones permitidas.';
@@ -22,10 +24,30 @@ export const OPTIONS_AT_LEAST_ONE = 'Debe tener al menos una opción.';
 export const OPTIONS_AT_LEAST_ONE_ACTIVE = 'Al activar una opción, se debe activar al menos una selección para continuar.';
 export const OPTIONS_FIXED_QTY = 'Ingrese una cantidad fija.';
 export const OPTIONS_FIXED_QTY_IS_NOT_NUMBER = 'La cantidad fija debe ser un número.';
+export const OPTIONS_FIXED_QTY_OVER_ZERO = 'La cantidad fija debe ser mayor a cero.';
 export const OPTIONS_MIN_QTY_IS_NOT_NUMBER = 'El mínimo debe ser un número.';
 export const OPTIONS_MAX_QTY_IS_NOT_NUMBER = 'El máximo debe ser un número.';
+export const OPTIONS_MIN_QTY_OVER_ZERO = 'El mínimo debe ser mayor a cero.';
+export const OPTIONS_MAX_QTY_OVER_ZERO = 'El máximo debe ser mayor a cero.';
 export const OPTIONS_NEED_MIN = 'Ingrese un mínimo.';
 export const OPTIONS_NEED_OPTION_CONFIGURATION = 'Debe elegir una configuración para la lista de extras.';
 
 export const PAY_WITH_CASH_CONTACT_SUPPORT = 'Hubo un problema para procesar el pago en efectivo. Por favor contáctese con soporte técnico';
 export const PAY_WITH_CASH_PAYMENT_ALREADY_EXISTS = 'El pago ya fue concretado por otro usuario.';
+
+export const CATEGORY_CANNOT_BE_THE_SAME = 'La categoría de origen no puede ser igual que la de destino.';
+export const CANT_EDIT_TABLE_WHEN_BUSY = 'No puede editar una mesa mientras la misma esté ocupada';
+
+export const ERROR_CART_ADD_ITEM_STORE = 'Tiene productos de otro restaurante.';
+
+export const ERROR_CANT_ADD_ORDER = 'No puede agregarle órdenes a la mesa porque está en proceso de pago o cerrada.';
+export const CALENDAR_WARNING = 'Al marcar un día como cerrado, cualquier reserva hecha para el mismo será cancelada y en el caso de haber un pre pedido se hará una devolución. Revise sus Take Away del día si desea cancelarlos. ';
+
+export const MSG_MENU_MISSING_ITEMS = 'Algunos productos o categorías fueron eliminados y por lo tanto ya no aparecerán en el menú';
+export const MSG_MENU_DELTE_ITEM_WARNING = 'Este ítem está incluido en alguna de sus cartas personalizadas, borrarlo implica que ya no esté disponible en la misma. Seguro que desea borrarlo?'
+export const MSG_MENU_DELTE_CAT_WARNING = 'Esta categoría está incluida en alguna de sus cartas personalizadas, borrarla implica que ya no esté disponible en la misma. Seguro que desea borrarla?'
+
+export const MY_CATEGORY_TITLE = 'Mis categorías';
+export const SYSTEM_CATEGORY_TITLE = 'Categorías Menoo';
+
+export const CATEGORY_DELETED = 'Una categoría ha sido borrada de platos';

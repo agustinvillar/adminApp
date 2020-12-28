@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { MenuController, Events, NavParams, Navbar, NavController } from 'ionic-angular';
+import { Events, NavParams, Navbar, NavController } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import Swal from 'sweetalert2';
 import * as firebase from 'firebase'
@@ -15,11 +15,10 @@ import { CategoriesAdminPage } from '../categoriesAdmin/categoriesAdmin';
 import { ToastProvider } from '../../providers/toast/toast';
 import { ItemProvider } from '../../providers/item/item';
 import { LogProvider } from '../../providers/log/log';
-import moment from 'moment';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { GeneralProvider } from '../../providers/API/general/general';
-
-const LETTERS_OR_NUMBERS: RegExp = /^[a-zA-Z0-9 ]+$/;
+import { User } from '../../models/user';
+import { userType } from '../../app/enums';
 
 @Component({
   selector: 'page-category-admin',
@@ -29,26 +28,31 @@ export class CategoryAdminPage {
   @ViewChild(Navbar) navBar: Navbar;
   categories: Array<NewCategory>;
   customCategory: CustomCategory;
-  pinMenu: boolean;
   categoryForm: FormGroup;
   catsSub: Subscription;
   isEditing: boolean;
   prevCustomCategory: CustomCategory;
+  user:User;
 
-  constructor(public navParams: NavParams, public formBuilder: FormBuilder, public nav: NavController,
-    public newCategoryProvider: NewCategoryProvider, public userProvider: UserProvider, public toastProvider: ToastProvider,
-    public customCategoryProvider: CustomCategoryProvider, public menu: MenuController, public storeProvider: StoreProvider,
-    public itemProvider: ItemProvider, public events: Events, public logProvider: LogProvider, public commonCodeProvider: CommonCodeProvider,
-    public generalProvider:GeneralProvider) {
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
+  constructor(
+    public navParams: NavParams, public formBuilder: FormBuilder, public nav: NavController,
+    public newCategoryProvider: NewCategoryProvider, public userProvider: UserProvider,
+    public customCategoryProvider: CustomCategoryProvider, public storeProvider: StoreProvider,
+    public itemProvider: ItemProvider, public events: Events, public logProvider: LogProvider,
+    public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider,
+    public toastProvider: ToastProvider
+  ) {
     this.initCustomCategory();
     this.catsSub = newCategoryProvider.all().subscribe(categories => {
       this.categories = categories;
     });
+    this.user = this.userProvider.getCurrentUser();
     this.initForm();
+    this.events.subscribe('saveCategoryAdmin', () => { this.submit(); });
+  }
+
+  ionViewWillLeave() {
+    this.events.unsubscribe('saveCategoryAdmin');
   }
 
   initCustomCategory() {
@@ -60,6 +64,10 @@ export class CategoryAdminPage {
       name: new FormControl('', Validators.compose([Validators.required])),
       systemCategories: new FormControl('', Validators.compose([Validators.required]))
     });
+  }
+
+  goBack() {
+    this.nav.pop();
   }
 
   validate() {
@@ -84,24 +92,27 @@ export class CategoryAdminPage {
   }
 
   updateStoreCustomCategories() {
-    if (this.isEditing) {
-      if(this.prevCustomCategory.name != this.customCategory.name || this.prevCustomCategory.photo != this.customCategory.photo){
-        let id = this.customCategory.id;
-        this.customCategoryProvider.update(id, this.customCategory).then(() => {
-          this.updateCategoryStore(id).then(() => {
-            this.toastProvider.show('¡Categoría actualizada!');
-            this.nav.pop();
+    this.commonCodeProvider.showConfirmationSwal('Desea proseguir con los cambios?', () => {
+      if (this.isEditing) {
+        if (this.prevCustomCategory.name != this.customCategory.name || this.prevCustomCategory.photo != this.customCategory.photo) {
+          let id = this.customCategory.id;
+          this.customCategory.previous = this.prevCustomCategory;
+          this.customCategoryProvider.update(id, this.customCategory, this.user.userType != userType.backoffice).then(() => {
+            this.updateCategoryStore(id).then(() => {
+              this.toastProvider.show('¡Categoría actualizada!');
+              this.nav.pop();
+            });
           });
+        } else {
+          this.nav.pop();
+        }
+      } else {
+        this.customCategoryProvider.add(this.customCategory, this.user.userType != userType.backoffice).then(() => {
+          this.toastProvider.show('¡Categoría creada!');
+          this.nav.pop();
         });
-      }else{
-        this.nav.pop();
       }
-    } else {
-      this.customCategoryProvider.add(this.customCategory).then(() => {
-        this.toastProvider.show('¡Categoría creada!');
-        this.nav.pop();
-      });
-    }
+    });
   }
 
   updateCategoryStore(customCategoryId: string) {
@@ -127,7 +138,6 @@ export class CategoryAdminPage {
   }
 
   updateItems(categoryStore: CategoryStore) {
-    let store = this.storeProvider.getCurrent();
     let sub = this.itemProvider.findByCategory(categoryStore.categoryId).subscribe(items => {
       sub.unsubscribe();
       items.forEach(item => {
@@ -164,7 +174,8 @@ export class CategoryAdminPage {
     }
 
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('category-thumb')).files[0]]) {
-      let path = '/images/' + new Date().getTime() + '-' + selectedFile.name;
+      const filename = this.commonCodeProvider.cleanFileName(selectedFile.name)
+      let path = '/images/' + new Date().getTime() + '-' + filename;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.customCategory.photo = snapshot.downloadURL;
@@ -219,10 +230,6 @@ export class CategoryAdminPage {
         Swal.close();
       });
     };
-  }
-
-  openMenu() {
-    this.menu.open();
   }
 
   ngOnDestroy() {

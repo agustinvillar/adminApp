@@ -2,6 +2,7 @@ import { TableOpening } from "./tableOpening";
 import { ActivityLog } from "./activityLog";
 
 import { User } from "./user";
+import { OfferCupon } from "./offerCupon";
 
 export class TableOpeningFamily {
     id?:string;
@@ -20,6 +21,7 @@ export class TableOpeningFamily {
     totalToPay?:number;
     totalToPayWithPropina?:number;
     tableNumberId?:number;
+    tableNumberToShow?:number;
     tableCapacity?:number;
     waiterNeeded?:boolean;
     waiter:User;
@@ -32,4 +34,14 @@ export class TableOpeningFamily {
     confirmationReceipt?:boolean;
     receiptNumber?:string;
     selectedByWaiter?: boolean;
+    totalPaidByClient?:number;
+    propina?:number;
+    cutlery?: number;
+    culteryYetToPay?:number;
+    artisticCutlery?:number;
+    artisticCutleryNumber?:number;
+    totalToPayWithSurcharge?:number;
+    hasActiveBookOrders?:boolean;
+    offerCupon?: OfferCupon;
+    discountAmmount?: number;
 }

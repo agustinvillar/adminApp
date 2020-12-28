@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ActionSheetController, MenuController, Events, Loading, LoadingController, ModalController } from 'ionic-angular';
+import { NavController, ActionSheetController, Events, Loading, LoadingController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { Table } from "../../models/table";
 import { Store } from "../../models/store";
@@ -8,10 +8,9 @@ import { PopoverController } from 'ionic-angular';
 import { TablepopoverPage } from '../tablepopover/tablepopover';
 import { UserProvider } from '../../providers/user/user';
 import { Subscription } from 'rxjs';
-import { ModalmessagesPage } from '../modalmessages/modalmessages';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import Swal from 'sweetalert2'
+import { userType } from '../../app/enums';
 
- 
 @Component({
   selector: 'page-tables',
   templateUrl: 'tables.html',
@@ -21,51 +20,67 @@ export class TablesPage {
   tables: Array<Table>;
   table: Table
   tablesCount: any;
-  messageBadge: number = 0;
-  pinMenu: boolean;
-  allBadges: any;
-  subjectSubscription:Subscription;
-  loading:Loading;
+  subjectSubscription: Subscription;
+  loading: Loading;
+  userType: any;
 
   constructor(
     public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public storeProvider: StoreProvider, public popoverCtrl: PopoverController,
-    public menu: MenuController, public loadingCtrl: LoadingController,
-    public events: Events, public userProvider: UserProvider, private commonCodeProvider: CommonCodeProvider,
-    private modalCtrl: ModalController
+    public loadingCtrl: LoadingController, public events: Events, public userProvider: UserProvider
   ) {
-    this.events.subscribe('badges', (allbadges)=>{
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
     this.store = storeProvider.getCurrent();
-    this.getNewMessages();
   }
 
-
-  ionViewDidLeave(){
+  ionViewDidLeave() {
     this.subjectSubscription.unsubscribe();
   }
-  ionViewWillEnter(){
-    this.subjectSubscription =this.storeProvider.tableSubject.subscribe(res=>{
+  ionViewWillEnter() {
+    this.subjectSubscription = this.storeProvider.tableSubject.subscribe(res => {
       this.tables = res;
+      this.tables.sort((n1, n2) => {
+        return (n1.numberToShow ? n1.numberToShow : n1.numberId) - (n2.numberToShow ? n2.numberToShow : n2.numberId)
+      });
     });
+    this.userType = this.userProvider.getCurrentUser().userType;
   }
 
   // view table detail
-  viewCat(cat) {
+  viewTable(cat) {
     this.nav.push(TablesDetailPage, { table: cat });
     this.tables = this.storeProvider.getTables();
   }
 
   // go to add table page
-  addCat() {
-    this.nav.push(TablesDetailPage, { tables: this.tables });
-    this.tables = this.storeProvider.getTables();
+  addTable() {
+    if (this.userType == userType.backoffice || this.userType == userType.admin) {
+      Swal({
+        title: '¿Desea agregar una mesa o varias?',
+        type: 'question',
+        html: '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Multiples Mesas' + '</button>' +
+          '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Una Mesa' + '</button><br></div>',
+        showCancelButton: false,
+        allowOutsideClick: true,
+        showConfirmButton: false,
+        showCloseButton:true,
+      
+      });
+      let btn = document.getElementById("btnCashConfirmationOk");
+      btn.addEventListener("click", (e: Event) => {
+        this.nav.push(TablesDetailPage, { tables: this.tables, multiple: false });
+        this.tables = this.storeProvider.getTables();
+        Swal.close();
+      });
+      let btn2 = document.getElementById("btnCashConfirmationCancel");
+      btn2.addEventListener("click", (e: Event) => {
+        this.nav.push(TablesDetailPage, { tables: this.tables, multiple: true });
+        this.tables = this.storeProvider.getTables();
+        Swal.close();
+      });
+    } else {
+      this.nav.push(TablesDetailPage, { tables: this.tables, multiple: false });
+      this.tables = this.storeProvider.getTables();
+    }
   }
 
   // show options
@@ -83,7 +98,7 @@ export class TablesPage {
               duration: 2000,
             });
             this.loading.present();
-            this.storeProvider.removeTable(table).then(res=>{
+            this.storeProvider.removeTable(table).then(res => {
               this.loading.dismiss();
             })
             this.tables = this.storeProvider.getTables();
@@ -105,27 +120,4 @@ export class TablesPage {
       ev: myEvent,
     })
   }
-
-  openMenu() {
-    this.menu.open();
-  }
-
-  getNewMessages(){
-    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
-      this.messageBadge = m.length;
-    })
-  }
-
-  showMessages(){
-    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
-      let messages: any = m
-      messages.forEach(mess=>{
-        this.commonCodeProvider.updateMessageRead(mess);
-      });
-    });
-    this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
-    modalMessages.present();
-  }
-
 }

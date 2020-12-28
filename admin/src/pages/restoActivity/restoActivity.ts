@@ -1,8 +1,9 @@
-import { SettingProvider } from './../../providers/setting/setting';
+import { BillingInfo } from './../../models/billingInfo';
+import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentOrderType } from './../../app/enums';
 import { PaymentProvider } from './../../providers/payment/payment';
-import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, ToastController, Select, LoadingController, MenuController, Toast, Loading } from 'ionic-angular';
+import { Component, HostListener, ViewChild } from '@angular/core';
+import { NavController, ModalController, ToastController, Toast, AlertCmp, AlertController, Select } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
 import { Store } from "../../models/store";
@@ -27,7 +28,8 @@ import * as Enums from '../../app/enums';
 import { LogProvider } from '../../providers/log/log';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { CAN_SWITCH_TABLE } from '../../providers/constants';
-import { ModalmessagesPage } from '../modalmessages/modalmessages';
+import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 
 @Component({
   selector: 'page-restoActivity',
@@ -35,6 +37,8 @@ import { ModalmessagesPage } from '../modalmessages/modalmessages';
 })
 
 export class RestoActivityPage {
+  @ViewChild('mySelect') selectRef: Select;
+
   orders: Array<Order>;
   tablesCollection: Array<TableOpening>;
   tablesCollectionFamily: Array<TableOpeningFamily>;
@@ -43,74 +47,68 @@ export class RestoActivityPage {
   selectedTable: Table;
   store: Store;
   user: User;
-  waiters: Array<User>;
   selectedWaiter: any;
   changeTableNum: number;
   freeTables: Array<Table> = null;
-  messageBadge: number = 0;
   changedTable: boolean = false;
   timeInTable: string;
   resValue: number;
   firstInit: boolean = false;
-  allBadges: any;
   selectedOrderArray: Array<Order>;
   searchingData: boolean;
   hasActivity: boolean = true;
-  numberTableOpening: number = -1;
-  numberTakeAway: number = -1;
-  numberBooking: number = -1;
-  totalFromTableOpening: number = -1;
-  totalFromTakeAway: number = -1;
-  totalFromWaiterService: number = -1;
-  totalToCloseDay: number = -1;
-  loadingTotals: boolean = true;
-  loading: Loading;
-  pinMenu: boolean;
-  selectedByWaiter: boolean;
   selected: boolean;
   toast: Toast;
   canSwitchTables: boolean = CAN_SWITCH_TABLE;
-  surcharge : number;
+  surcharge: number;
   public reloadTimer: any = 0;
   timerInterval;
+  listenToSubscription: boolean = true;
+  userTypes = Enums.userType;
+  billingInfo: BillingInfo;
+  waiters: Array<User>;
+  selectOptions = {
+    title: 'Mozos',      
+  };
 
-  @ViewChild('mySelect') selectRef: Select;
+  @HostListener('document:click', ['$event'])
+  andClickEvent(event) {
+    if (event.srcElement.classList.contains('square-container')) { this.selectTable(null); }
+  }
 
-  constructor(public nav: NavController, public tableMovementsProvider: TableMovementsProvider,
+  constructor(
+    public nav: NavController, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController, public events: Events, public userProvider: UserProvider,
-    public storeProvider: StoreProvider, public afs: AngularFirestore,
-    public bookingProvider: BookingProvider,
+    public storeProvider: StoreProvider, public afs: AngularFirestore, public bookingProvider: BookingProvider,
     public toastCtrl: ToastController, public commonCodeProvider: CommonCodeProvider,
-    public orderProvider: OrderProvider,
-    public loadingCtrl: LoadingController, private generalProvider: GeneralProvider,
-    public menu: MenuController, public notificationBadgesProvider: NotificationBadgesProvider,
-    private paymentProvider: PaymentProvider, public logProvider: LogProvider, private settingProvider : SettingProvider) {
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
-    
+    public loading: LoadingProvider, private generalProvider: GeneralProvider,
+    public notificationBadgesProvider: NotificationBadgesProvider, private paymentProvider: PaymentProvider,
+    public logProvider: LogProvider, public orderProvider: OrderProvider,
+    public alertCtrl: AlertController, public srIntegrationProvider: SRIntegrationProvider
+  ) {
+    this.billingInfo = {
+      CountBooking: 0, CountTableOpening: 0, CountTakeAway: 0,
+      TotalCash: 0, TotalDay: 0, TotalOnline: 0, TotalPOS: 0,
+      TotalTableOpenings: 0, TotalTakeAway: 0, TotalTips: 0
+    };
+
     this.toast = this.toastCtrl.create({
       message: '¡Cambios Guardados!',
       duration: 3000,
       position: 'middle'
     });
-    this.surcharge = this.settingProvider.getSurcharge();
     this.selectedTable = null;
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
+
     this.userProvider.authenticated.subscribe(res => {
       this.user = res;
     });
     this.tablesCollectionFamily = this.tableMovementsProvider.getFamilyInitiated();
+
     this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
         this.store = store;
         this.getActivity();
         this.convertToStoreTables();
-        this.getNewMessages();
         this.firstInit = true;
         this.freeTables = this.storeProvider.getFreeTables();
         if (this.selectedTable) {
@@ -124,40 +122,37 @@ export class RestoActivityPage {
             }
           }
         }
-        this.userProvider.getWaiters(this.store.id).subscribe(res => {
-          this.waiters = res;
+        this.userProvider.getWaitersOnce(this.store.id).then(res => {
+          let aux: any = res;
+          this.waiters = aux;
         });
-        this.getWaiters();
       }
     });
-
     this.orderProvider.tableOrdersSubject.subscribe(orders => {
       this.orders = orders;
       this.getFamilyOrders();
     });
-
     this.tableMovementsProvider.tableSubject.subscribe((tableOpeningFamilyArray) => {
       this.tablesCollectionFamily = tableOpeningFamilyArray;
-      if (this.selectedTable) {
+      if (this.selectedTable && this.listenToSubscription) {
         this.checkIfMovement();
       }
-      this.getWaiters();
     });
 
 
     // TODO report by most sale item
   }
 
-  ionViewDidEnter(){
-    this.nav.viewDidEnter.subscribe((view)=>{
-      if(view.instance.constructor.name !== "CategoriesPage" && view.instance.constructor.name !== "CategoryDetailPage" && view.instance.constructor.name !== "ItemDetailPage"){
-        document.addEventListener('visibilitychange', change => {
+  ionViewDidEnter() {
+    this.nav.viewDidEnter.subscribe((view) => {
+      document.addEventListener('visibilitychange', change => {
+        if (view.instance && view.instance.constructor && view.instance.constructor.name != "CategoriesPage" && view.instance.constructor.name != "CategoryDetailPage" && view.instance.constructor.name != "ItemDetailPage" && view.instance.constructor.name != "ModalMenuMappingPage" && view.instance.constructor.name != "MenuCreationPage") {
           if (change) {
             if (document.visibilityState === 'hidden') {
               this.setTimer();
             }
             if (document.visibilityState === 'visible') {
-              if (this.reloadTimer > 60 * 60) {
+              if (this.reloadTimer > 60 * 100) {
                 location.reload();
               }
               else {
@@ -165,40 +160,32 @@ export class RestoActivityPage {
               }
             }
           }
-        });
-      }
+        }
+      });
     })
   }
 
-  setTimer(){
-  this.timerInterval = setInterval(x => {
+  setTimer() {
+    this.timerInterval = setInterval(x => {
       this.reloadTimer += 1;
     }, 1000);
   }
 
-  ionViewDidLeave(){
+  sortTables() {
+    this.storeTables.sort((n1, n2) => {
+      return (n1.numberToShow ? n1.numberToShow : n1.numberId) - (n2.numberToShow ? n2.numberToShow : n2.numberId)
+    });
+  }
+  ionViewDidLeave() {
     clearInterval(this.timerInterval);
   }
-  
-  reloadTimerFunc(){
-    this.reloadTimer = 0;
-  }
 
-  getNewMessages(){
-    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
-      this.messageBadge = m.length;
-    })
+  reloadTimerFunc() {
+    this.reloadTimer = 0;
   }
   getActivity() {
     this.paymentProvider.getBillingInfo(this.store).then(info => {
-      this.numberTableOpening = info.CountTableOpening;
-      this.numberTakeAway = info.CountTakeAway;
-      this.numberBooking = info.CountBooking;
-      this.totalFromTableOpening = info.TotalTableOpenings;
-      this.totalFromTakeAway = info.TotalTakeAway;
-      this.totalFromWaiterService = info.TotalTips;
-      this.totalToCloseDay = info.TotalDay;
-      this.loadingTotals = false;
+      this.billingInfo = info;
     }).catch(error => {
       this.logProvider.logErrors({
         error: JSON.stringify(error),
@@ -218,6 +205,7 @@ export class RestoActivityPage {
       }
     }
     this.storeTables = newArray;
+    this.sortTables();
   }
 
   hide() {
@@ -231,11 +219,8 @@ export class RestoActivityPage {
   }
 
   changeTable() {
-    let loader = this.loadingCtrl.create({
-      content: 'Cambiando la mesa'
-    })
-    loader.present();
     if (this.changeTableNum != this.selectedTable.numberId) {
+      this.loading.present('Cambiando la mesa');
       Swal({
         type: 'info',
         title: 'Mover mesa',
@@ -252,14 +237,15 @@ export class RestoActivityPage {
           let tables = this.storeProvider.getTables();
           this.tableMovementsProvider.changeTableTransaction(date, this.store, this.changeTableNum, this.selectedTable.numberId, this.selectedMovement.id, incremental).then(res => {
             //success
-            this.changeTableHappyOutcome(tables, loader);
+            this.changeTableHappyOutcome(tables);
+            this.loading.dismiss();
           }, err => {
             Swal({
               type: 'error',
               title: 'Lo sentimos, no se pudo cambiar la mesa',
               showConfirmButton: true,
             });
-            loader.dismiss();
+            this.loading.dismiss();
           });
           Swal.close();
         });
@@ -268,6 +254,12 @@ export class RestoActivityPage {
       btn2.addEventListener("click", (e: Event) => {
         Swal.close();
       })
+    } else {
+      Swal({
+        type: 'error',
+        title: 'La mesa de destino no puede ser la misma que la actual.',
+        showConfirmButton: true,
+      });
     }
   }
 
@@ -279,11 +271,10 @@ export class RestoActivityPage {
     });
   }
 
-  changeTableHappyOutcome(tables, loader) {
+  changeTableHappyOutcome(tables) {
     this.selectedMovement.tableNumberId = this.changeTableNum;
     this.freeTables = this.storeProvider.getFreeTables();
     this.selectedTable = tables[this.changeTableNum - 1];
-    loader.dismiss();
     this.toast.present();
     this.changedTable = true;
   }
@@ -305,15 +296,57 @@ export class RestoActivityPage {
     });
   }
 
-  openClose(open) {
-    let loadCont = "Liberando la mesa";
-    if (open) {
-      loadCont = "Ocupando la mesa";
-    }
-    this.loading = this.loadingCtrl.create({
-      content: loadCont,
+  setCutlery() {
+    if ((!this.store.cutlery || !this.store.culteryPrice) && !this.store.artisticCutleryFlag) return;
+    let html = "";
+    if (this.store.cutlery) html = '<div style="margin-top:1%; font-size: 2rem!important;"><label>Cantidad de cubiertos: <label><input id="swal-cutlery-price" style="margin-left:2%;"></div>';
+    if (this.store.artisticCutleryFlag) html += '<div style="margin-top:1%; font-size: 2rem!important;"><br><label>Cubierto artístico: <label><input id="swal-artistic-cutlery-amount"></div>';
+    Swal({
+      title: 'Mesa ' + this.commonCodeProvider.getTableNumberToShow(this.selectedMovement),
+      text: 'Cantidad de cubiertos',
+      html: html,
+      showCancelButton: true,
+      cancelButtonText: 'CANCELAR',
+      confirmButtonText: 'GUARDAR',
+    }).then(res => {
+      if (res.value) {
+        let inputVal: any = null;
+        let inputVal2: any = null;
+        if (this.store.cutlery) inputVal = (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value;
+        if (this.store.artisticCutleryFlag) inputVal2 = (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value;
+        try {
+          this.validateCutlery(this.store.cutlery, inputVal);
+          this.validateCutlery(this.store.artisticCutleryFlag, inputVal2);
+          this.tableMovementsProvider.updateTableCutlery(this.selectedMovement, Number(inputVal), inputVal2 ? this.store.artisticCutlery : null, inputVal2 ? inputVal2 : null);
+        } catch (err) {
+          let alert = this.alertCtrl.create({
+            title: 'Error',
+            message: err,
+            buttons: ['OK']
+          });
+          return alert.present();
+        }
+      }
     });
-    this.loading.present();
+    if (this.selectedMovement.cutlery) (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value = this.selectedMovement.cutlery.toString();
+    if (this.selectedMovement.artisticCutleryNumber) (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value = this.selectedMovement.artisticCutleryNumber.toString();
+  }
+
+  validateCutlery(condition, input) {
+    if (condition && !input) {
+      throw 'ingrese un valor'
+    } else if (input) {
+      input = Number(input);
+    }
+    if (input && input < 0) {
+      throw 'El valor debe ser un número mayor o igual a cero'
+    }
+  }
+
+  openClose(open) {
+    const loadCont = open ? "Ocupando la mesa" : "Liberando la mesa";
+    this.loading.present(loadCont);
+
     let table = this.selectedTable;
     this.generalProvider.getServerIncremental().then(incremental => {
       if (open) {
@@ -321,8 +354,10 @@ export class RestoActivityPage {
           table.isBusy = false;
           this.selectedMovement = null;
           table.isBusy = true;
+          this.listenToSubscription = true;
           this.loading.dismiss();
         }, err => {
+          this.listenToSubscription = true;
           this.loading.dismiss();
           Swal({
             type: 'error',
@@ -342,7 +377,6 @@ export class RestoActivityPage {
         if (this.selectedMovement != null) {
           day = moment(this.selectedMovement.openedAt, "DD-MM-YYYY HH:mm").format('YYYY-MM-DD HH:mm')
         }
-
         this.loading.dismiss();
         let toast = this.toastCtrl.create({
           message: '¡Cambios guardados!',
@@ -350,26 +384,27 @@ export class RestoActivityPage {
           position: 'middle'
         });
         if (this.selectedMovement) {
+          this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement,null);
           this.orderProvider.getFamilyOrders(this.selectedMovement);
-          let book;
-          if (this.selectedMovement.bookingId) book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
           for (let to of this.selectedMovement.tableOpenings) {
-            if (!this.selectedMovement.pending && to.orders && to.orders.length > 0 && !to.paymentId) {
-              let pay = this.tableMovementsProvider.calculateTotalToPay(to, book && book.cutleryPriceCharged && book.userId == to.userId);
+            if (!this.selectedMovement.pending && ((to.orders && to.orders.length > 0)|| this.selectedMovement.hasActiveBookOrders ) && !to.paymentId) {
+              let pay = this.tableMovementsProvider.calculateTotalToPay(to, this.selectedMovement.hasActiveBookOrders);
               if (pay > 0) {
                 this.payWithCash(to);
               }
             }
           }
           this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
-            this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement, book).then(res => {
+            this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement).then(res => {
               try {
                 this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement).then(() => {
                   toast.present();
                   table.isBusy = false;
                   this.selectedMovement = null;
+                  this.listenToSubscription = true;
                 })
               } catch (err) {
+                this.listenToSubscription = true;
                 this.tableMovementsProvider.rollBackcloseTableOpeningTransaction(this.selectedMovement);
               }
             });
@@ -378,6 +413,7 @@ export class RestoActivityPage {
           this.tableMovementsProvider.transactionFreeTableByNumber(this.selectedTable.numberId, false, false).then(res => {
             toast.present();
             table.isBusy = false;
+            this.listenToSubscription = true;
             this.selectedMovement = null;
           });
         }
@@ -386,6 +422,35 @@ export class RestoActivityPage {
   }
 
   closeTable() {
+    let isPayingForAll = false;
+    for (let tops of this.selectedMovement.tableOpenings) {
+      if (tops.payingForAll) {
+        isPayingForAll = true;
+        Swal({
+          type: 'warning',
+          title: '¿Desea cerrar la mesa?',
+          html: 'El cliente que se encuentra en esta mesa esta en proceso de pago, ¿esta seguro de que desea cerrar esta mesa?.' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Aceptar' + '</button>' +
+            '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancelar' + '</button><br></div>',
+          showCancelButton: false,
+          showConfirmButton: false
+        });
+        let btn = document.getElementById("btnGiveOptionsOk");
+        btn.addEventListener("click", (e: Event) => {
+          Swal.close();
+          this.pendingOrCloseSwal();
+        });
+        let btn2 = document.getElementById("btnGiveOptionsCancel");
+        btn2.addEventListener("click", (e: Event) => {
+          Swal.close();
+        });
+      }
+    }
+    if (!isPayingForAll)
+      this.pendingOrCloseSwal();
+  }
+
+  pendingOrCloseSwal() {
     Swal({
       type: 'warning',
       title: '¿Desea cerrar la mesa?',
@@ -400,47 +465,55 @@ export class RestoActivityPage {
     btn.addEventListener("click", (e: Event) => {
       //CLOSE TABLE AND CLOSE TABLE OPENING
       this.openClose(false);
+      this.srIntegrationProvider.closeTable(this.store, this.selectedMovement, true);
       Swal.close();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
-      this.loading = this.loadingCtrl.create({
-        content: "Moviendo mesa a pendientes",
-      });
-      this.loading.present();
+      this.loading.present("Moviendo mesa a pendientes");
       this.sendToPending();
+      this.srIntegrationProvider.closeTable(this.store, this.selectedMovement, true);
       Swal.close();
     });
   }
 
   payWithCash(to: TableOpening) {
-    const total = to.totalToPayWithPropina + this.surcharge;
-    this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.propina)
-      .then(paymentId => {
-        this.paymentProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
-        this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
-          let customer: any = cus;
-          this.paymentProvider.add(customer, to, "", null, Number(paymentId));
+    const total = to.totalToPayWithPropina;
+    this.paymentProvider.payWithCash(
+      to, total, PaymentOrderType.TABLE_OPENING, this.selectedMovement
+    ).then(paymentId => {
+      this.srIntegrationProvider.checkSoftRestPayment(this.store, to, this.selectedMovement);
+      this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
+      this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
+        let customer: any = cus;
+        to.storeLogoImage = this.store.logoImage;
+        this.paymentProvider.add({
+          user: customer,
+          tableOpening: to,
+          tableOpeningFamily: this.selectedMovement,
+          paymentId: Number(paymentId)
         });
-      }).catch(e => {
-        const error = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "CloseTableCheckoutPage",
-          function: "payWithCash L101",
-          module: "adminApp",
-        }
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
       });
+    }).catch(e => {
+      const error = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "CloseTableCheckoutPage",
+        function: "payWithCash L101",
+        module: "adminApp",
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+    });
   }
 
-  sendToPending() {
+  async sendToPending() {
+    this.listenToSubscription = false;
     this.selectedMovement.pending = true;
     let flag = false;
     if (this.selectedMovement && this.selectedMovement.tableOpenings) {
-      this.orderProvider.getFamilyOrders(this.selectedMovement);
+      await this.orderProvider.getFamilyOrders(this.selectedMovement);
       for (let mov of this.selectedMovement.tableOpenings) {
         if (mov.orders) {
           for (let order of mov.orders) {
@@ -451,16 +524,18 @@ export class RestoActivityPage {
         }
       }
       if (flag) {
-        let book;
-        if (this.selectedMovement.bookingId)  book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
-        this.tableMovementsProvider.flagTableAsPending(this.selectedMovement, book).then(res => {
+        this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement,null);
+        this.tableMovementsProvider.calculateTotalToPayFamily(this.selectedMovement);
+        this.tableMovementsProvider.flagTableAsPending(this.selectedMovement).then(res => {
           this.tableMovementsProvider.addPendingTable(this.selectedMovement).then(res => {
             this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
               this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement)
               this.userProvider.batchRemoveCurrentFamilyFromUsers(this.selectedMovement);
+              this.listenToSubscription = true;
               this.loading.dismiss();
             })
           }, err => {
+            this.listenToSubscription = true;
             this.loading.dismiss();
           })
         })
@@ -477,6 +552,7 @@ export class RestoActivityPage {
     this.tableMovementsProvider.addWaiter(this.selectedMovement);
     this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
   }
+
   changeWaiter() {
     if (this.selectedWaiter && (!this.selectedMovement.waiter || (this.selectedMovement.waiter && this.selectedMovement.waiter != this.selectedWaiter))) {
       this.selectedMovement.waiter = this.selectedWaiter.waiter;
@@ -494,15 +570,12 @@ export class RestoActivityPage {
 
   selectTable(table) {
     this.notificationBadgesProvider.resetBadge('tableActivity');
-    if (this.selectedTable && this.selectedTable.numberId == table.numberId) {
-      this.selectedTable = null;
-    } else {
-      this.selectedTable = table;
-      this.checkIfMovement();
-    }
+    this.selectedTable = table;
+    this.checkIfMovement();
   }
 
-  checkIfMovement() {
+  async checkIfMovement() {
+    if (!this.selectedTable) return;
     this.searchingData = this.selectedTable.hasMovement ? true : false;
     if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
       let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
@@ -513,7 +586,7 @@ export class RestoActivityPage {
       });
       if (mov && mov[0] && !mov[0].closed) {
         this.selectedMovement = mov[0];
-        this.getFamilyOrders();
+        await this.getFamilyOrders();
         this.searchingData = false;
         if (this.selectedTable && this.selectedTable.notification) {
           return this.generalProvider.getServerIncremental().then(incremental => {
@@ -563,25 +636,37 @@ export class RestoActivityPage {
     }
   }
 
-  getFamilyOrders() {
+  async getFamilyOrders() {
     if (this.selectedMovement) {
       this.selectedOrderArray = this.orders.filter(o => {
         return o.tableOpeningFamilyId == this.selectedMovement.id;
       });
-      this.orderProvider.getFamilyOrders(this.selectedMovement);
+      await this.orderProvider.getFamilyOrders(this.selectedMovement);
     }
   }
 
   async viewMovement() {
-    let modal = this.modalCtrl.create(ModalRestoActivityPage, { tableOpeningFamily: this.selectedMovement });
-    modal.onDidDismiss(data => {
-      if (data != null) {
-        if (data.goToOrders == true) {
-          this.nav.setRoot(OrderPage, { 'order': data.order });
+    if (this.selectedMovement && this.selectedTable && this.selectedTable.hasMovement) {
+      let modal = this.modalCtrl.create(
+        ModalRestoActivityPage,
+        { tableOpeningFamily: this.selectedMovement },
+        { cssClass: 'modal-align-left' }
+      );
+      modal.onDidDismiss(data => {
+        if (data != null) {
+          if (data.goToOrders == true) {
+            this.nav.setRoot(OrderPage, { 'order': data.order });
+          }
+          if (data.createAddOrderModal) {
+            let modal = this.modalCtrl.create(ModalAddOrderPage, { tableOpening: data.tableOpening, tableOpeningFamilyRef: data.tableOpeningFamilyRef });
+            modal.present();
+          }
         }
-      }
-    });
-    modal.present();
+      });
+      modal.present();
+
+      if (!(this.selectedMovement.cutlery >= 0)) this.setCutlery()
+    }
   }
 
   viewLog() {
@@ -599,10 +684,6 @@ export class RestoActivityPage {
 
   goToOrders(order) {
     this.nav.push(OrderPage, { order: order });
-  }
-
-  openMenu() {
-    this.menu.open();
   }
 
   getWaiters() {
@@ -623,17 +704,5 @@ export class RestoActivityPage {
         movementRet = movement;
     })
     return movementRet;
-  }
-
-  showMessages(){
-    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
-      let messages: any = m
-      messages.forEach(mess=>{
-        this.commonCodeProvider.updateMessageRead(mess);
-      });
-    });
-    this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
-    modalMessages.present();
   }
 }

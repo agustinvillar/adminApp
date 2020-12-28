@@ -1,16 +1,13 @@
-import { LoadingProvider } from './../../providers/loading/loading';
 import { RegisterPage } from './../register/register';
 import { Component } from '@angular/core';
-import { NavController, MenuController, Events, NavParams, ModalController } from 'ionic-angular';
+import { NavController, Events, NavParams, ModalController } from 'ionic-angular';
 import { Store } from "../../models/store";
 import { StoreProvider } from "../../providers/store/store";
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import Swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { ModalmessagesPage } from '../modalmessages/modalmessages';
-
+import { ModalusertypePage } from '../modalusertype/modalusertype';
 
 @Component({
   selector: 'page-waiters',
@@ -18,45 +15,42 @@ import { ModalmessagesPage } from '../modalmessages/modalmessages';
 })
 export class WaitersPage {
   resto: Store;
-  waiters: Array<User>;
-  casheers: Array<User>;
   searchTerm: String;
+  users: Array<User>;
+  filteredUsers: Array<User>;
   userTypeList: string;
-  allBadges: any;
-  pinMenu: boolean;
-  messageBadge: number = 0;
   restoType: any;
+  userSubscription;
 
-  constructor(public nav: NavController, public storeProvider: StoreProvider,
-    public userProvider: UserProvider, public menu: MenuController, public events: Events,
-    public navParams: NavParams, private modalCtrl: ModalController, private commonCodeProvider: CommonCodeProvider) {
+  constructor(
+    public nav: NavController, public storeProvider: StoreProvider, public navParams: NavParams,
+    public userProvider: UserProvider, public events: Events, private modalCtrl: ModalController
+  ) {
     this.restoType = this.userProvider.getTypeOfRestaurant();
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
-
     this.searchTerm = "";
-
-
     if (this.restoType == Enums.typeOfRestaurant.onlyTa) {
       this.userTypeList = Enums.userType.cahseer;
     } else {
       this.userTypeList = Enums.userType.waiter;
     }
     this.resto = this.storeProvider.getCurrent();
-    this.getNewMessages();
-    this.userProvider.getWaiters(this.resto.id).subscribe(res => {
-      this.waiters = res;
+    this.userSubscription = this.userProvider.getAllUsers(this.resto.id).subscribe(async (users)=>{
+      this.users = await users;
+      this.filteredUsers = this.users.filter(us=> {return us.userType == this.userTypeList});
     });
-    this.userProvider.getCajero(this.resto.id).subscribe(res => {
-      this.casheers = res;
-    });
+  }
 
+  segmentChanged(){
+    console.log(this.users);
+    if(this.userTypeList == Enums.userType.waiter){
+     this.filteredUsers = this.users.filter(us=> {return us.userType == Enums.userType.waiter})
+    }
+    else if(this.userTypeList == Enums.userType.cahseer){
+     this.filteredUsers = this.users.filter(us=>{ return us.userType == Enums.userType.cahseer})
+    }
+    else{
+      this.filteredUsers = this.users.filter(us=>{ return us.userType == Enums.userType.admin});
+    }
   }
 
   newUser() {
@@ -90,25 +84,14 @@ export class WaitersPage {
     })
   }
 
-  openMenu() {
-    this.menu.open();
+  editUserRol(user: User){
+    let modal = this.modalCtrl.create(ModalusertypePage, {user: user})
+    modal.present();
   }
 
-  getNewMessages(){
-    this.commonCodeProvider.getNewMessages(this.resto.id).subscribe(m=>{
-      this.messageBadge = m.length;
-    })
-  }
-
-  showMessages(){
-    this.commonCodeProvider.getUnreadMessagesForStore(this.resto.id).then(m=>{
-      let messages: any = m
-      messages.forEach(mess=>{
-        this.commonCodeProvider.updateMessageRead(mess);
-      });
-    });
-    this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.resto.id})
-    modalMessages.present();
+  ionViewDidLeave(){
+    if(this.userSubscription){
+      this.userSubscription.unsubscribe();
+    }
   }
 }

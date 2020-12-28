@@ -1,26 +1,6 @@
 <ion-header color="primary">
   <ion-navbar color="primary">
-    <ion-row>
-      <ion-col col-5 *ngIf="!pinMenu">
-        <ion-buttons left>
-          <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
-            <ion-icon name="menu">
-              <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
-            </ion-icon>
-          </button>
-        </ion-buttons>
-      </ion-col>
-      <ion-col col-5>
-        <ion-title text-left>Platos</ion-title>
-        <ion-buttons class="mailIcon" [style.margin-left]="pinMenu ? '230%' : '130%'">
-          <button ion-button icon-only (click)="showMessages()" tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
-            <ion-icon name="mail">
-              <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
-            </ion-icon>
-          </button>
-        </ion-buttons>
-      </ion-col>
-    </ion-row>
+    <header [pageTitle]="'Platos'"></header>
   </ion-navbar>
 </ion-header>
 
@@ -28,7 +8,9 @@
   <ion-grid>
     <ion-row>
       <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let cat of categoryStore"
-        [ngStyle]="{'background-image': 'url(' + cat.photo + ')'}" (click)="viewCat(cat)">
+        (click)="viewCat(cat)"
+        [ngStyle]="{'background-image': 'url(' + cat.photo + ')'}"
+        >
         <div class="bg">
           <div class="align-top">
             <ion-badge color="primary" style="width:40%;" *ngIf="cat.pendingItems && cat.pendingItems>0">

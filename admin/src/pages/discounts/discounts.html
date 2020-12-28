@@ -1,0 +1,135 @@
+<ion-header color="primary">
+  <ion-navbar color="primary">
+    <header [pageTitle]="'Descuentos'" [showMenuButton]="false"></header>
+  </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+
+  <ion-card>
+    <ion-card-content>
+      <ion-row>
+
+        <ion-col>
+          <mat-form-field (click)="picker.open()">
+            <input matInput [matDatepicker]="picker" placeholder="Desde" [(ngModel)]="this.from">
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
+          </mat-form-field>
+        </ion-col>
+
+        <ion-col>
+          <mat-form-field (click)="picker2.open()">
+            <input matInput [matDatepicker]="picker2" placeholder="Hasta" [(ngModel)]="this.to">
+            <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
+            <mat-datepicker touchUi #picker2 disabled="false"></mat-datepicker>
+          </mat-form-field>
+        </ion-col>
+
+        <ion-col>
+          <button mat-button color="primary" (click)="this.getDiscounts()">Buscar</button>
+        </ion-col>
+
+      </ion-row>
+
+      <ion-row>
+        <div *ngIf="dataSource && dataSource.data && dataSource.data.length == 0" class="center">
+          <img src="../assets/img/unavailabe_image.svg" class="not-found center"/>
+          <div class="error-not-found center">No se han encontrado datos para las fechas seleccionadas.
+          </div>
+        </div>
+      </ion-row>
+
+    </ion-card-content>
+  </ion-card>
+
+
+  <ion-card *ngIf="dataSource && dataSource.data && dataSource.data.length >0">
+    <ion-card-content>
+      <ion-row>
+        <ion-col>
+          <mat-table #table [dataSource]="dataSource" style="width: 100%;">
+
+            <ng-container matColumnDef="Name">
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Descuento</mat-header-cell>
+              <mat-cell *matCellDef="let element">{{ element.Name }}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="Total">
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Total</mat-header-cell>
+              <mat-cell *matCellDef="let element">$ {{ element.TotalAmount }}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="Cantidad">
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Cantidad</mat-header-cell>
+              <mat-cell *matCellDef="let element">{{ element.Discounts.length }}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="Detalle">
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Detalle</mat-header-cell>
+              <mat-cell *matCellDef="let element">
+                <button mat-button (click)="this.seeDetail(element.Discounts)" color="primary">Ver Detalle</button>
+              </mat-cell>
+            </ng-container>
+
+            <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+            <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+
+          </mat-table>
+        </ion-col>
+      </ion-row>
+    </ion-card-content>
+  </ion-card>
+
+
+  <ion-card *ngIf="dataSourceAux && dataSourceAux.data && this.showDetail">
+
+    <ion-card-header>
+      <button mat-button color="primary" (click)="this.showDetail = false;" right>Ocultar</button>
+    </ion-card-header>
+
+    <ion-card-content>
+
+      <ion-row>
+        <ion-col>
+          <mat-table #table [dataSource]="dataSourceAux" style="width: 100%;">
+
+            <ng-container matColumnDef="Name">
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Descuento</mat-header-cell>
+              <mat-cell *matCellDef="let element">{{ element.Name }}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="Amount">
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Monto</mat-header-cell>
+              <mat-cell *matCellDef="let element">$ {{ element.Amount }}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="ClientAmount">
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Monto pagado</mat-header-cell>
+              <mat-cell *matCellDef="let element">$ {{ element.ClientAmount }}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="CardBrand">
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Tarjeta</mat-header-cell>
+              <mat-cell *matCellDef="let element">{{ element.CardBrand }}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="ConsumptionType">
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Tipo de consumo</mat-header-cell>
+              <mat-cell *matCellDef="let element">{{ element.ConsumptionType }}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="Date">
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Fecha</mat-header-cell>
+              <mat-cell *matCellDef="let element">{{ element.Date }}</mat-cell>
+            </ng-container>
+
+            <mat-header-row *matHeaderRowDef="displayedColumnsAux"></mat-header-row>
+            <mat-row *matRowDef="let row; columns: displayedColumnsAux;"></mat-row>
+
+          </mat-table>
+        </ion-col>
+      </ion-row>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

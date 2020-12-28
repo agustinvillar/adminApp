@@ -4,31 +4,26 @@ import { Store } from '../../models/store';
 import { AngularFirestore } from 'angularfire2/firestore';
 import firebase from 'firebase';
 import { GeneralProvider } from '../API/general/general';
-import { DaySchedule } from '../../models/daySchedule';
 import { Events } from 'ionic-angular';
-import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR } from './../../providers/constants';
-import { SIXTY_MINUTES } from './../../providers/constants';
-import { TableOpening } from '../../models/tableOpening';
+import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, RESIZED_IMG_FOLDER } from './../../providers/constants';
 import { Order } from '../../models/order';
 import * as Enums from '../../app/enums';
-import { MenooMessages } from '../../models/menooMessages';
-/*
-  Generated class for the ChatProvider provider.
+import { firebaseConfig } from '../../app/app.module';
+import Swal from 'sweetalert2';
+import { LoadingProvider } from '../loading/loading';
 
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class CommonCodeProvider {
+  readonly STORAGE_URL = 'https://firebasestorage.googleapis.com/v0/b/' + firebaseConfig.storageBucket + '/o/';
 
-  allBadges: any;
   sundayArrayPosition = 0
   saturdayArrayPosition = 6;
   interval;
   zeroMoment = this.buildDateFromMoment(moment(), ZERO_HOURS);
   midnightMoment = this.buildDateFromMoment(moment(), TWENTY_FOUR);
 
-  constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events) {
+  constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events, 
+    public loadingProvider:LoadingProvider) {
 
   }
 
@@ -39,7 +34,10 @@ export class CommonCodeProvider {
       return t.get(documentReference.ref)
         .then(doc => {
           let store = doc.data();
-          store.tables[tableNum - 1].hasWaiter = true;
+          let table = store.tables.find(t => {
+            return t.numberId == tableNum;
+          });
+          table.hasWaiter = true;
           return this.generalProvider.getServerIncremental().then(time => {
             t.update(documentReference.ref, {
               updatedAt: time,
@@ -138,7 +136,7 @@ export class CommonCodeProvider {
     let secondCloses;
     if (daySchedule.open) {
       if (daySchedule.open24Hours) {
-        return { open: this.zeroMoment, closes: this.midnightMoment, secondOpen: null, secondCloses: null, currentOpen:  this.generalProvider.getCalculatedTime().subtract(12, 'hours'), currentCloses:  this.generalProvider.getCalculatedTime().add(12, 'hours') }
+        return { open: this.zeroMoment, closes: this.midnightMoment, secondOpen: null, secondCloses: null, currentOpen: this.generalProvider.getCalculatedTime().subtract(12, 'hours'), currentCloses: this.generalProvider.getCalculatedTime().add(12, 'hours') }
       }
       open = this.buildDateFromMoment(now, daySchedule.firstOpen);
       closes = this.buildDateFromMoment(now, daySchedule.firstCloses);
@@ -165,13 +163,13 @@ export class CommonCodeProvider {
   }
 
   getCurrentShift(store) {
-    let result = this.checkShift(store,  this.generalProvider.getCalculatedTime());
+    let result = this.checkShift(store, this.generalProvider.getCalculatedTime());
     let currentOpen = result.currentOpen;
     let currentCloses = result.currentCloses;
     let currentlyCloses = false;
     if (currentOpen == null) {
-      currentOpen =  this.generalProvider.getCalculatedTime().subtract(12, 'hours');
-      currentCloses =  this.generalProvider.getCalculatedTime().add(12, 'hours')
+      currentOpen = this.generalProvider.getCalculatedTime().subtract(12, 'hours');
+      currentCloses = this.generalProvider.getCalculatedTime().add(12, 'hours')
       currentlyCloses = true;
     }
     return { open: currentOpen, closes: currentCloses, currentlyCloses: currentlyCloses };
@@ -291,66 +289,8 @@ export class CommonCodeProvider {
     }
   }
 
-  setInterval(callback, delay) {
-    var dateNow = Date.now,
-      requestAnimation = window.requestAnimationFrame,
-      start = dateNow(),
-      stop,
-      intervalFunc = function() {
-        dateNow() - start < delay || (start += delay, callback());
-        stop || requestAnimation(intervalFunc)
-      }
-    requestAnimation(intervalFunc);
-    return {
-      clear: function() { stop = 1 }
-    }
-  }
-
   storeIsOpen(store, time) {
     return this.checkIfDateIsValid(store, time);
-  }
-
-  getAllBadges() {
-    return this.allBadges;
-  }
-  setAllBadges(allbadges) {
-    this.allBadges = allbadges;
-    this.events.publish('badges', this.allBadges)
-  }
-  
-  getNewMessages(storeId){
-    return this.afs.collection<MenooMessages>('MenooMessages', ref=> ref.where('storeId', '==', storeId).where('read', '==', false))
-    .snapshotChanges().map(actions =>{
-      return actions.map(a =>{
-        const data = a.payload.doc.data() as MenooMessages
-        const id = a.payload.doc.id;
-        return { id, ...data };
-      })
-    })
-  }
-
-  getUnreadMessagesForStore(storeId){
-    let mes;
-    let messages = [];
-    const db = firebase.firestore();
-    const collection  = db.collection('MenooMessages');
-    let query = collection.where('storeId', '==', storeId).where('read', '==', false)
-    return new Promise((resolve, reject)=>{
-      query.get().then(snapshot=>{
-        snapshot.forEach(doc=>{
-          mes = doc.data();
-          mes.id = doc.id;
-          messages.push(mes);
-        });
-        resolve(messages);
-      });
-    });
-  }
-
-  updateMessageRead(message){
-    return this.afs.doc<MenooMessages>('MenooMessages/' + message.id).update({
-      read: true
-    })
   }
 
   validateBookingHours(restaurant: Store) {
@@ -378,7 +318,7 @@ export class CommonCodeProvider {
           if (!bookQty && !day.bookingGuestQty) {
             throw 'Si deja la cantidad genérica de cubiertos vacía, debe especificarla para el día ' + day.name;
           }
-          let now =  this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
+          let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
           let valueMin = moment(now + ' ' + day.bookingMinTime, 'YYYY-MM-DD HH:mm');
           let valueMax = moment(now + ' ' + day.bookingMaxTime, 'YYYY-MM-DD HH:mm');
           let firstOpen = moment(now + ' ' + day.firstOpen, 'YYYY-MM-DD HH:mm');
@@ -510,8 +450,8 @@ export class CommonCodeProvider {
     return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system);
   }
 
-  cancelPendingOrders(to: TableOpening) {
-    for (let order of to.orders) {
+  cancelPendingOrders(orders) {
+    for (let order of orders) {
       if (order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando) {
         if (order.status == Enums.orderStatus.Preparando) {
           order.status = Enums.orderStatus.Servido;
@@ -528,28 +468,103 @@ export class CommonCodeProvider {
     return result;
   }
 
+  cleanFileName(name) {
+    return name.replace(' ', '_').replace(/[^A-Za-z_.-]/g, "");
+  }
+
   checkIfCodeExists(code, codes) {
     for (let co of codes) {
       if (co.trim(" ") == code.trim(" ")) return false;
     }
     return true;
   }
-  
-  getMessagesByStore(storeId){
-    let mes;
-    let messages = [];
-    const db = firebase.firestore();
-    const collection = db.collection('MenooMessages');
-    let query = collection.where('storeId', '==', storeId);
-    return new Promise((resolve, reject)=>{
-      query.get().then(snapshot =>{
-        snapshot.forEach(doc=>{
-          mes = doc.data()
-          mes.id = doc.id;
-          messages.push(mes);
-        });
-        resolve(messages);
-      });
+
+  sleep(duration) {
+    return new Promise(resolve => {
+      setTimeout(() => {
+        resolve()
+      }, duration * 1000)
+    })
+  }
+
+  async getResizedImg(imgUrl, size) {
+    try {
+      if (imgUrl.startsWith("data:")) { return imgUrl; }
+
+      let imageRef = imgUrl.split('?')[0]; //remove parameters
+      imageRef = decodeURIComponent(imageRef).replace(this.STORAGE_URL, '');
+
+      const fileSize = size + 'x' + size;
+      const directory = imageRef.substring(0, imageRef.lastIndexOf('/'));
+      const ext = '.' + imageRef.split('.').pop();
+      let filename = imageRef.split("/").pop().replace(ext, '');
+
+      const resizedImageUrl = directory + '/' + RESIZED_IMG_FOLDER + '/' + filename + '_' + fileSize + ext;
+
+      let storageRef = firebase.storage().ref(resizedImageUrl);
+      return await storageRef.getDownloadURL();
+    } catch (e) {
+      return Promise.resolve(imgUrl);
+    }
+  }
+
+  getTableNumberToShow(table) {
+    if (table.tableNumberToShow) return table.tableNumberToShow;
+    else if (table.numberToShow) return table.numberToShow;
+    else if (table.tableNumber) return table.tableNumber;
+    else return table.tableNumberId;
+  }
+
+
+  showErrorMsg(error: string) {
+    Swal({
+      type: 'error',
+      title: 'Error',
+      html: error +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnGiveOptionsAccept");
+    btn.addEventListener("click", () => {
+      Swal.close();
+    });
+  }
+
+  showInfoMsg(warning: string) {
+    Swal({
+      type: 'warning',
+      title: 'Atención!',
+      html: warning +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnGiveOptionsAccept");
+    btn.addEventListener("click", () => {
+      Swal.close();
+    });
+  }
+
+  showConfirmationSwal(title, callback) {
+    Swal({
+      title: title,
+      type: 'question',
+      html: '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+        '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Proseguir' + '</button><br></div>',
+      showCancelButton: false,
+      allowOutsideClick: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnCashConfirmationOk");
+    btn.addEventListener("click", (e: Event) => {
+      Swal.close();
+      callback();
+    });
+    let btn2 = document.getElementById("btnCashConfirmationCancel");
+    btn2.addEventListener("click", (e: Event) =>{
+      Swal.close();
+      this.loadingProvider.dismiss();
     });
   }
 

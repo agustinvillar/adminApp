@@ -12,15 +12,12 @@ import { ModalforgotpasswordPage } from '../modalforgotpassword/modalforgotpassw
 export class LoginPage {
   email: any;
   password: any;
-  pinMenu: boolean;
 
-  constructor(public userProvider: UserProvider, public loadingProvider: LoadingProvider,public events:Events,
-    public nav: NavController) {
-      this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
-  }
+  constructor(
+    public userProvider: UserProvider, public loadingProvider: LoadingProvider,public events:Events, 
+    public nav: NavController
+  ) { }
+
   resetPassword(){
     this.nav.push(ModalforgotpasswordPage);
   }

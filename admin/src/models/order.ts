@@ -32,4 +32,11 @@ export class Order {
   userName?:string;
   closed?:boolean;
   timerToCancel?:number;
+  guestComment?: string;
+  store: {
+    id: string,
+    name: string,
+    logoImage?:string
+  };
+  orderDiscounts?: any;
 }

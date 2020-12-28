@@ -1,6 +1,6 @@
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
-import { ModalController, NavParams, Events, MenuController, LoadingController } from 'ionic-angular';
+import { ModalController, NavParams, Events, LoadingController } from 'ionic-angular';
 import { ModalOrderPage } from "../modal-order/modal-order";
 import { OrderProvider } from "../../providers/order/order";
 import { Order } from "../../models/order";
@@ -21,8 +21,9 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
 import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_SERV_TIME, BOOKING_ORDER_SERVE_LIMIT } from '../../providers/constants';
-import { ModalmessagesPage } from '../modalmessages/modalmessages';
-const TEN = 10;
+import { SoundsProvider } from '../../providers/sounds/sounds';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
+const MINUTES_TO_CANCEL_TA_ORDER = 15;
 
 
 
@@ -55,13 +56,10 @@ export class OrderPage {
   orderStatus: Enums.orderStatus;
   closed: boolean;
   dragulaGroup: Group;
-  cancelMotive: string;
-  messageBadge: number = 0;
+  cancelMotive: string;  
   badgeTa: number = 0;
   badgeTo: number = 0;
   badgeBook: number = 0;
-  allBadges: any;
-  pinMenu: boolean;
   tableSubscription: Subscription;
   takeAwaySubscription: Subscription;
   bookingSubscription: Subscription;
@@ -72,27 +70,20 @@ export class OrderPage {
   col2Height: any;
   col3Height: any;
   col4Height: any;
+  interval: any;
 
   constructor(
     public modalCtrl: ModalController, public navParams: NavParams, public generalProvider: GeneralProvider,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events,    
-    public menu: MenuController, public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider,
-    private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, public storeProvider: StoreProvider,
-    public bookingProvider: BookingProvider, public settingsProvider: SettingProvider, public commonProvider: CommonCodeProvider,
-    public pushNotificationProvider: PushNotificationProvider
+    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events, public bookingProvider: BookingProvider,   
+    public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
+    private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, 
+    public settingsProvider: SettingProvider, public pushNotificationProvider: PushNotificationProvider, public soundProvider: SoundsProvider,
+    public srIntegrationProvider: SRIntegrationProvider
   ) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
 
     this.store = this.storeProvider.getCurrent();
-    this.getNewMessages();
     this.orderTAListPend = new Array<Order>();
     this.orderTOListPrep = new Array<Order>();
     this.orderBookListPrep = new Array<Order>();
@@ -159,6 +150,11 @@ export class OrderPage {
       this.segmentChanged();
     });
     this.events.subscribe('IntervalOneMinute', () => {
+      this.interval = setInterval(() => {
+        if (this.orderTAListPend && this.orderTAListPend.length > 0) {
+          this.soundProvider.playPendingTaSound();
+        }
+      }, 15000);
       this.addTimerToTa();
       this.segmentChanged();
       this.generateSortedOrderListsTakeAway();
@@ -167,7 +163,6 @@ export class OrderPage {
 
   addTimerToTa() {
     if (this.orderTAListPend && this.orderTAListPend.length > 0) {
-      let wasOpen;
       let result;
       let now = this.generalProvider.getCalculatedTime();
       this.orderTAListPend.forEach(taOrder => {
@@ -182,11 +177,13 @@ export class OrderPage {
           this.addTimerToCancel(taOrder, taOrder.madeAt);
         }
       });
+    }else{
+      clearInterval(this.interval);
     }
   }
 
   addTimerToCancel(taOrder, time) {
-    let orderAceptLimit = moment(moment(time).add(TEN, 'minutes').format('YYYY-MM-DD HH:mm'));
+    let orderAceptLimit = moment(moment(time).add(MINUTES_TO_CANCEL_TA_ORDER, 'minutes').format('YYYY-MM-DD HH:mm'));
     let diff = orderAceptLimit.diff(this.generalProvider.getCalculatedTime(), 'minutes');
     if (diff >= 0) {
       taOrder.timerToCancel = diff;
@@ -212,7 +209,7 @@ export class OrderPage {
     this.subscription = this.dragulaService.dropModel().subscribe((value) => {
       this.resetBadge();
       loader = this.loadingCtrl.create({
-        content: 'Moviendo órden ...',
+        content: 'Moviendo orden ...',
       });
       loader.present();
       this.generalProvider.getServerIncremental().then(inc => {
@@ -235,13 +232,15 @@ export class OrderPage {
                   '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Volver' + '</button>',
                 showCancelButton: false,
                 showConfirmButton: false,
-                allowOutsideClick: false,
               });
               let btn = document.getElementById("btnGiveOptionsAccept");
               btn.addEventListener("click", (e: Event) => {
                 this.cancelTableBookOrderRefactor().then(res => {
                   if (!res.dismiss) {
                     this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant);
+                    this.srIntegrationProvider.checkCancelSR(this.store, value.item);
+                  } else {
+                    this.revertOnSource(value, inc, userId);
                   }
                 });
               });
@@ -254,6 +253,9 @@ export class OrderPage {
               this.cancelTableBookOrderRefactor().then(res => {
                 if (!res.dismiss) {
                   this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant);
+                  this.srIntegrationProvider.checkCancelSR(this.store, value.item);
+                } else {
+                  this.revertOnSource(value, inc, userId);
                 }
               });
             }
@@ -284,7 +286,7 @@ export class OrderPage {
                 else {
                   swal({
                     title: 'Error',
-                    html: 'Solo se puede cancelar la órden de una reserva hasta ' + this.settingsProvider.getConstantBookingCancelLimit() + ' minutos antes de la misma',
+                    html: 'Solo se puede cancelar la orden de una reserva hasta ' + this.settingsProvider.getConstantBookingCancelLimit() + ' minutos antes de la misma',
                     type: 'error'
                   });
                   this.revertOnSource(value, inc, userId);
@@ -296,7 +298,7 @@ export class OrderPage {
                 } else {
                   swal({
                     title: 'Error',
-                    html: 'No puede servir la órden de una reserva hasta ' + BOOKING_ORDER_SERVE_LIMIT + ' minutos antes de la misma',
+                    html: 'No puede servir la orden de una reserva hasta ' + BOOKING_ORDER_SERVE_LIMIT + ' minutos antes de la misma',
                     type: 'error'
                   });
                   this.revertOnSource(value, inc, userId);
@@ -314,7 +316,7 @@ export class OrderPage {
                   this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId, true);
                 }).catch(() => {
                   swal({
-                    title: 'Error al confirmar órden',
+                    title: 'Error al confirmar orden',
                     html: 'No se ha podido confirmar el pago del cliente.',
                     type: 'error'
                   });
@@ -323,8 +325,8 @@ export class OrderPage {
               }
               else {
                 swal({
-                  title: 'Error al actualizar órden',
-                  html: 'Para poder pasar la órden a servido, se debe estar a 15 minutos o menos de la hora de retiro',
+                  title: 'Error al actualizar orden',
+                  html: 'Para poder pasar la orden a servido, se debe estar a 15 minutos o menos de la hora de retiro',
                   type: 'error'
                 });
                 this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false);
@@ -345,14 +347,14 @@ export class OrderPage {
           }
           if (value.target.id == "CancTA") {
             let today = this.generalProvider.getCalculatedTime();
-            let todayday = this.commonProvider.getYesterday(today.day());
+            let todayday = this.commonCodeProvider.getYesterday(today.day());
             let now = this.generalProvider.getCalculatedTime();
             let startMoment;
             let orderDate = moment(value.item.madeAt, 'YYYY-MM-DD HH:mm');
             if (this.store.daysSchedule[todayday].open24Hours) {
               startMoment = now;
             } else {
-              let shift = this.commonProvider.checkShift(this.store, today);
+              let shift = this.commonCodeProvider.checkShift(this.store, today);
               if (!shift.currentOpen || shift.currentOpen <= now && shift.currentCloses >= now) {
                 startMoment = now;
               } else if (shift.currentOpen) {
@@ -365,7 +367,7 @@ export class OrderPage {
                 input: 'textarea',
                 allowEnterKey: false,
                 allowEscapeKey: false,
-                allowOutsideClick: false,
+                showCancelButton: true,
                 inputAttributes: {
                   maxLength: '100'
                 },
@@ -378,11 +380,15 @@ export class OrderPage {
                 if (!motive.dismiss) {
                   this.paymentProvider.refundByOrder(value.item.id).then(res => {
                     this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, motive.value, Enums.cancelSource.restaurant);
+                    this.srIntegrationProvider.checkCancelSR(this.store, value.item);
                   }).catch(error => {
                     this.revertOnSource(value, inc, userId);
                     loader.dismiss();
                     swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolución', 'warning');
                   });
+                } else {
+                  this.revertOnSource(value, inc, userId);
+                  loader.dismiss();
                 }
               })
             } else {
@@ -471,7 +477,7 @@ export class OrderPage {
       input: 'textarea',
       allowEnterKey: false,
       allowEscapeKey: false,
-      allowOutsideClick: false,
+      showCancelButton: true,
       inputAttributes: {
         maxLength: '100'
       },
@@ -687,26 +693,4 @@ export class OrderPage {
     if (order.extras) { order.extras.forEach(extra => { total += Number(extra.price); }); }
     return total;
   }
-
-  openMenu() {
-    this.menu.open();
-  }
-  getNewMessages() {
-    this.commonProvider.getNewMessages(this.store.id).subscribe(m => {
-      this.messageBadge = m.length;
-    })
-  }
-
-  showMessages() {
-    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
-      let messages: any = m
-      messages.forEach(mess=>{
-        this.commonCodeProvider.updateMessageRead(mess);
-      });
-    });
-    this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
-    modalMessages.present();
-  }
-
 }

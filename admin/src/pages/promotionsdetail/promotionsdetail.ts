@@ -45,22 +45,12 @@ export class PromotionsdetailPage {
   promotionForm: FormGroup;
   promotions: Array<Promotions>;
   store: Store;
-  pinMenu: boolean;
-  allBadges: any;
 
   constructor(
     public navParams: NavParams, public nav: NavController, public formBuilder: FormBuilder, public storeProvider: StoreProvider,
     public modalCtrl: ModalController, public events: Events, public logProvider:LogProvider,
     public userProvider: UserProvider, public generalProvider:GeneralProvider, public commonCodeProvider: CommonCodeProvider
   ) {
-    this.events.subscribe('badges', (allbadges)=>{
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
     if (navParams.get('promotion')) {
       this.isEditing = true;
       this.promotion = navParams.get('promotion');
@@ -87,6 +77,8 @@ export class PromotionsdetailPage {
       active: new FormControl(''),
       discount: new FormControl('', Validators.compose([Validators.required])),
     });
+
+    this.events.subscribe('submitPromoDetail', () => { this.submit(); });    
   }
 
   chooseFile() {
@@ -117,7 +109,8 @@ export class PromotionsdetailPage {
     }
 
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('promotion-thumb')).files[0]]) {
-      let path = '/images/'+ new Date().getTime() + '-' + selectedFile.name;
+      const filename = this.commonCodeProvider.cleanFileName(selectedFile.name)
+      let path = '/images/' + new Date().getTime() + '-' + filename;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.promotion.thumbnail = snapshot.downloadURL;
@@ -147,21 +140,6 @@ export class PromotionsdetailPage {
     try {
       this.validateForm();
     if (this.isEditing) {
-      if (this.promotion.thumbnail == 'assets/img/default-thumbnail.jpg') {
-        Swal({
-          type: 'info',
-          title: 'Imagen',
-          html: 'Seleccione una imagen' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
-        let btn3 = document.getElementById("btnGiveOptionsAccept");
-        btn3.addEventListener("click", (e: Event) => {
-          Swal.close();
-        });
-      }
-      else {
         this.storeProvider.updatePromotion(this.promotion);
         this.logProvider.addError({
           newStore:this.storeProvider.getCurrent(),
@@ -173,25 +151,8 @@ export class PromotionsdetailPage {
         });
         this.nav.pop()
         this.storeProvider.getPromotions();
-      }
-
     }
     else {
-      if (this.promotion.thumbnail == 'assets/img/default-thumbnail.jpg') {
-        Swal({
-          type: 'info',
-          title: 'Imagen',
-          html: 'Seleccione una imagen' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
-        });
-        let btn3 = document.getElementById("btnGiveOptionsAccept");
-        btn3.addEventListener("click", (e: Event) => {
-          Swal.close();
-        });
-      }
-      else {
         this.promotion.status = Enums.promotionStatus.porAprobar;
         if (this.promotion.platforms == "") {
           this.promotion.platforms = "Android, iOS";
@@ -199,7 +160,6 @@ export class PromotionsdetailPage {
         this.storeProvider.addPromotion(this.promotion);
         this.nav.pop()
         this.storeProvider.getPromotions();
-      }
     }
  } catch (error) {
       Swal({
@@ -227,12 +187,9 @@ export class PromotionsdetailPage {
       porcentaje = porcentaje.replace(".00", "");
     return porcentaje;
   }
-  openCalendar() {
-    this._daysConfig = this.storeProvider.calculateOpenDaysForShowingCalendar(this.store);
-    let today =  this.generalProvider.getCalculatedTime();
-    let currentYear = today.year();
-    let currentMonth = today.month() + 1;
-    let nextMonth = currentMonth + 1;
+
+  async openCalendar() {
+    this._daysConfig = await this.storeProvider.calculateOpenDays(this.store);
     const options: CalendarModalOptions = {
       monthFormat: 'MMM YYYY',
       weekdays: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
@@ -245,7 +202,6 @@ export class PromotionsdetailPage {
       closeIcon: true,
       doneLabel: "Seleccionar"
     };
-
     let myCalendar = this.modalCtrl.create(CalendarModal, {
       options: options
     });

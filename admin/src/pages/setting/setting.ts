@@ -1,7 +1,8 @@
+import { StoreIntegration, SoftwareIntegration } from './../../app/enums';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, LoadingController, MenuController, NavParams } from 'ionic-angular';
+import { NavController, ModalController, LoadingController, MenuController, NavParams, Modal } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { BookingProvider } from '../../providers/booking/booking';
@@ -19,24 +20,30 @@ import { ErrorLog } from '../../models/errorlog';
 import { MultiFileUploadComponent } from '../../components/multi-file-upload/multi-file-upload';
 import { FileUploader } from "ng2-file-upload";
 import { SettingProvider } from '../../providers/setting/setting';
+import { LoadingProvider } from '../../providers/loading/loading';
 import { HttpClient } from '@angular/common/http';
 import { Neighbourhoods } from '../../models/neighbourhoods';
-import { IonicSelectableComponent } from 'ionic-selectable';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { CategoriesPage } from '../categories/categories';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
-import { MIN_COST_PER_PERSON } from '../../providers/constants';
 import { CustomCategory } from '../../models/customCategory';
 import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
 import { NewCategory } from '../../models/newCategory';
 import { Subscription } from 'rxjs';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
+import { MIN_COST_PER_PERSON, DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import { Market } from '../../models/market';
 import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
 import { CANT_CREATE_MARKET } from '../../providers/errors';
-import { ModalmessagesPage } from '../modalmessages/modalmessages';
 import moment from 'moment';
+import { IonicSelectableComponent } from 'ionic-selectable';
+import { CalendarModalOptions, CalendarModal, CalendarResult, DayConfig } from 'ion2-calendar';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
+import { OrderProvider } from '../../providers/order/order';
+import { Locality } from '../../models/locality';
 declare var google: any;
+declare var JSPM: any;
 
 
 @Component({
@@ -45,22 +52,18 @@ declare var google: any;
 })
 export class SettingPage {
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
+  get storeIntegration() { return StoreIntegration };
+  readonly DEFAULT_ITEM_THUMB = DEFAULT_ITEM_THUMB;
   jsonData: any;
   restaurant: Store;
   prevResto: Store;
   isSuper: boolean;
   notificationChange: boolean;
   settingsForm: FormGroup;
-  currentClosedDays: string[];
-  formerClosedDaysArray: number[];
-  closedDaysArray: number[];
-  pinMenu: boolean;
   comPer: any;
-  allBadges: any;
   textMood: string = '';
   textServices: string = '';
   uploadForm: FormGroup;
-  messageBadge: number = 0;
   store: Store;
   localLogo: string;
   localPhoto: string;
@@ -73,6 +76,7 @@ export class SettingPage {
   cities: any;
   neighborhood: Neighbourhoods;
   neighborhoods: Neighbourhoods[];
+  citiesArray = [];
   intervalsArray: any;
   sundayArrayPosition: number = 6;
   categories: Array<NewCategory>;
@@ -82,13 +86,19 @@ export class SettingPage {
   markets: Array<Market>;
   customYearValues: Array<number>;
   categorySelected: NewCategory[];
+  printers: Array<string>;
+  calendarModal: Modal;
+  credentials : any;
+  localitiesArray: Locality[];
 
   constructor(public navParams: NavParams, public newCategoryProvider: NewCategoryProvider, public nav: NavController,
     public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
-    public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
-    public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
-    public commonCodeProvider: CommonCodeProvider, public loadingCtrl: LoadingController, public menu: MenuController, public logProvider: LogProvider,
-    public modalCtrl: ModalController, public customCategoryProvider: CustomCategoryProvider, public settingsProvider: SettingProvider) {
+    public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient, 
+    public loadingCtrl: LoadingController, public menu: MenuController, public modalCtrl: ModalController, public customCategoryProvider: CustomCategoryProvider,
+    public settingsProvider: SettingProvider, public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
+    public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider, public logProvider: LogProvider,
+    public generalProvider:GeneralProvider, public orderProvider:OrderProvider
+  ) {
 
     this.settingProvider.getServicesProvided().subscribe(ser => {
       this.servicesProvided = ser.Options;
@@ -101,30 +111,9 @@ export class SettingPage {
     this.settingProvider.getPublicInPlace().subscribe(publ => {
       this.publicInPlace = publ.Options;
     });
-
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
-    this.storeProvider.getNeighbourhoods().subscribe(city => {
-      this.cities = city;
-      this.neighborhoods = this.getNeighbourhoods();
-      this.neighborhoods.sort(function(a, b) {
-        if (a.name > b.name) { return 1 }
-        if (a.name < b.name) { return -1 }
-        return 0;
-      });
-    });
-    this.storeProvider.marketSubject.subscribe(res => {
-      this.markets = res;
-    });
     userProvider.authenticated.subscribe(user => {
       this.isSuper = user.isSuperUser;
     })
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
     events.subscribe('restostatus', (restostatus) => {
       if (restostatus == false) {
         this.userProvider.logout();
@@ -143,8 +132,6 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
-
-    this.getNewMessages();
     if (this.restaurant.moodInPlace) {
       this.textMood = this.restaurant.moodInPlace.toString();
     }
@@ -179,7 +166,7 @@ export class SettingPage {
 
     this.notificationChange = this.restaurant.allowNotifications;
     this.settingsForm = formBuilder.group({
-      city: new FormControl(this.restaurant.city, Validators.compose([Validators.required, this.cityValidator()])),
+      city: new FormControl(this.restaurant.city, Validators.compose([Validators.required])),
       name: new FormControl(this.restaurant.name, Validators.compose([Validators.required, this.emptyValidator()])),
       address: new FormControl(this.restaurant.address, Validators.compose([Validators.required, this.emptyValidator()])),
       description: new FormControl(this.restaurant.description, Validators.compose([Validators.required, this.emptyValidator()])),
@@ -192,10 +179,14 @@ export class SettingPage {
       takeAwayMargin: new FormControl(this.restaurant.takeAwayMargin),
       takeAwayBeforeClose: new FormControl(this.restaurant.takeAwayBeforeClose),
       cutlery: new FormControl(this.restaurant.cutlery),
+      artisticCutleryFlag: new FormControl(this.restaurant.artisticCutleryFlag),
       softwareIntegration: new FormControl(this.restaurant.softName),
       softId: new FormControl(this.restaurant.softId),
+      softCutleryId: new FormControl(this.restaurant.softCutleryId),
+      softFeeId: new FormControl(this.restaurant.softFeeId),
       paymentProvider: new FormControl(this.restaurant.paymentProvider),
       merchantId: new FormControl(this.restaurant.merchantId),
+      priceBooking: new FormControl(this.restaurant.notShowPriceBooking),
       isResto: new FormControl(this.restaurant.isResto),
       isMarket: new FormControl(this.restaurant.isMarket),
       market: new FormControl(),
@@ -208,16 +199,32 @@ export class SettingPage {
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       allowBookings: new FormControl(this.restaurant.disableBookings == false ? true : false),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
+      printer: new FormControl(this.restaurant.printer),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
       systemCategories: new FormControl('', Validators.compose([Validators.required])),
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
       class: new FormControl(this.restaurant.class),
+      locality: new FormControl(this.restaurant.locality, Validators.compose([Validators.required])),
+
+      //Delisoft1 Credentials
+      ds1_idComercio: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.idComercio : ''),
+      ds1_claveComercio: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.claveComercio : ''),
+      ds1_idApp: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.idApp : ''),
+      ds1_claveApp: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.claveApp : ''),
     });
-    if (this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
+    this.storeProvider.marketSubject.subscribe(res => {
+      this.markets = res;
+      if (this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
+    });
     this.toggleCutlery();
     this.setAvailableCategories();
+    this.toggleArtisticCutlery();
     this.initializeYears();
+    this.getPrinters();
+    this.getLocalities();
+    this.getCities();
+    this.getNeighbourhoods();
   }
 
   setAvailableCategories() {
@@ -271,10 +278,20 @@ export class SettingPage {
     }
   }
 
+  toggleArtisticCutlery() {
+    let artisticCutlery: boolean = this.settingsForm.controls.artisticCutleryFlag.value;
+    if (artisticCutlery) {
+      this.settingsForm.removeControl('artisticCutlery');
+      this.settingsForm.addControl('artisticCutlery', new FormControl(this.restaurant.artisticCutlery, Validators.compose([Validators.required, this.numberValidator(), this.cutleryPriceValidator()])));
+    } else {
+      this.settingsForm.removeControl('artisticCutlery');
+      this.settingsForm.addControl('artisticCutlery', new FormControl(this.restaurant.artisticCutlery));
+    }
+  }
+
   resetPassword() {
     this.nav.push(ResetpasswordPage);
   }
-  neighbourhoodChange() { }
 
   onlyLetters(): ValidatorFn {
     //Validates input has letters
@@ -284,20 +301,25 @@ export class SettingPage {
     };
   }
 
-  getGroupText(neighborhood: Neighbourhoods, neighIndex: number, neighborhoods: Neighbourhoods[]) {
-    if (neighIndex === 0 || neighborhood.city.id !== neighborhoods[neighIndex - 1].city.id) {
-      return neighborhood.city.name;
-    }
-    return null;
-  }
   getNeighbourhoods() {
-    let neighborhoods = [];
-    this.cities.forEach(city => {
-      city.neighborhoods.forEach(neighborhood => {
-        neighborhoods.push(neighborhood);
+    if(this.restaurant.locality){
+      this.neighborhoods = this.restaurant.locality.cities[0].neighborhoods;
+      this.neighborhoods.sort(function(a, b) {
+        if (a.name > b.name) { return 1 }
+        if (a.name < b.name) { return -1 }
+        return 0;
       });
-    });
-    return neighborhoods
+    }
+  }
+
+  getLocalities(){
+    this.storeProvider.getLocalities().then((localities: any)=>{
+      this.localitiesArray = localities;
+    })
+  }
+  getCities(){
+    if(this.restaurant.locality)
+      this.citiesArray = this.restaurant.locality.cities;
   }
 
   emptyValidator(): ValidatorFn {
@@ -307,14 +329,7 @@ export class SettingPage {
       return pattern.test(control.value) ? null : { 'invalid': 'Invalid input' };
     };
   }
-  cityValidator(): ValidatorFn {
-    //Validates input has letters
-    let pattern: RegExp = /^[a-zA-Z ]+$/
-    return (control: AbstractControl): { [key: string]: any } => {
-      let value: string = control.value ? control.value : "";
-      return pattern.test(value.trim()) ? null : { 'city': 'Invalid city' };
-    };
-  }
+
   numberValidator(): ValidatorFn {
     //Validates input is only numbers
     let pattern: RegExp = /^[0-9]+$/;
@@ -332,6 +347,14 @@ export class SettingPage {
     // }
   }
 
+  localityChange(){
+    this.getCities();
+  }
+
+  cityChange(){
+    this.getNeighbourhoods();
+  }
+
   validateForm() {
     let controls = this.settingsForm.controls;
     if (controls.isTakeAway.value && !controls.takeAwayMargin.value)
@@ -342,6 +365,8 @@ export class SettingPage {
       throw 'Ingrese costo por persona.';
     if (controls.isResto.value && (controls.cutlery.value) && !controls.cutleryPrice.value)
       throw 'Ingrese costo por cubiertos.';
+      if (controls.isResto.value && (controls.artisticCutleryFlag.value) && !controls.artisticCutlery.value)
+      throw 'Ingrese costo por cubierto artístico.';
     if (controls.isResto.value && controls.allowBookings.value) {
       if (!controls.maxUsQty.value)
         throw 'Ingrese un número máximo de usuarios para reserva'
@@ -360,7 +385,6 @@ export class SettingPage {
     // }
     if (this.settingsForm.valid) {
       this.restaurant.name = controls.name.value;
-      this.restaurant.city = controls.city.value;
       this.restaurant.phone = controls.phone.value;
       this.restaurant.class = controls.class.value;
       if (controls.paymentProvider.value) {
@@ -394,8 +418,11 @@ export class SettingPage {
       if (this.restaurant.isResto) {
         this.restaurant.cutlery = controls.cutlery.value;
         this.restaurant.culteryPrice = controls.cutleryPrice.value;
+        this.restaurant.artisticCutleryFlag = controls.artisticCutleryFlag.value;
+        this.restaurant.artisticCutlery = controls.artisticCutlery.value;
         this.restaurant.costPerPerson = controls.costPerPerson.value;
         this.restaurant.openTableMargin = controls.openTableMargin.value;
+        this.restaurant.notShowPriceBooking = controls.priceBooking.value;
       } else {
         this.restaurant.cutlery = null;
         this.restaurant.culteryPrice = null;
@@ -434,12 +461,17 @@ export class SettingPage {
         this.restaurant.moodInPlace = controls.moodInPlace.value;
         this.restaurant.isHyperTense = controls.isHyperTense.value;
         this.restaurant.neighborhood = controls.neighborhood.value;
+        this.restaurant.city = controls.city.value;
+        this.restaurant.locality = controls.locality.value;
         this.restaurant.publicInPlace = controls.publicInPlace.value;
         this.restaurant.allowNotifications = controls.allowNotifications.value;
         this.restaurant.allowPrinting = controls.allowPrinting.value;
+        this.restaurant.printer = controls.printer.value;
         this.restaurant.services = controls.services.value;
         this.restaurant.printHostNumber = controls.printHostNumber.value;
         this.restaurant.softId = controls.softId.value;  
+        this.restaurant.softCutleryId = controls.softCutleryId.value;  
+        this.restaurant.softFeeId = controls.softFeeId.value;  
               
       } else if (!controls.name.valid)
         throw 'Nombre no es válido';
@@ -449,6 +481,8 @@ export class SettingPage {
         throw 'Barrio no es válido';
       else if (!controls.city.valid)
         throw 'Ciudad no es válida';
+      else if (!controls.locality.valid)
+        throw 'Localidad no es válida';
       else if (!controls.phone.valid)
         throw 'Teléfono no es válido';
       else if (!controls.systemCategories.valid)
@@ -462,6 +496,8 @@ export class SettingPage {
         throw 'Descripción no es válida';
       else if (!controls.cutleryPrice.valid)
         throw 'Precio de cubiertos no es válido';
+        else if (!controls.artisticCutlery.valid)
+        throw 'Precio de cubierto artístico no es válido';
       else if (!controls.publicInPlace.valid)
         throw 'Publico Objetivo no es válido';
       else if (!controls.openTableMargin.valid)
@@ -555,14 +591,14 @@ export class SettingPage {
         this.events.publish('notiAllowChange');
       }
       if (this.settingsForm.valid) {
-        let loading = this.loadingCtrl.create({
-          content: 'Actualizando restaurante, por favor no cierre esta ventana ...'
-        });
-        loading.present();
+        this.loadingProvider.present(
+          'Actualizando restaurante, por favor no cierre esta ventana ...'
+        );
+        this.setCredentials(this.restaurant);
         this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name)
         this.storeProvider.update(this.restaurant).then(() => {
           this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-          loading.dismiss();
+          this.loadingProvider.dismiss();
           Swal({
             title: '¡Cambios Guardados!',
             type: 'success',
@@ -578,10 +614,9 @@ export class SettingPage {
   }
 
   updateIntervalsAndCheckBookings() {
-    let loading = this.loadingCtrl.create({
-      content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
-    });
-    loading.present();
+    this.loadingProvider.present(
+      'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
+    );
     let day;
     let tomorrowPos;
     this.intervalsArray = [];
@@ -610,10 +645,10 @@ export class SettingPage {
     }
     this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
     this.storeProvider.update(this.restaurant).then(() => {
-      this.storeProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(() => {
+      this.bookingProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(() => {
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-        this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'el restuarante cambió sus horarios' }).then(() => {
-          loading.dismiss();
+        this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'el restuarante cambió sus horarios' }).then(() => {
+          this.loadingProvider.dismiss();
           this.storeProvider.setStoreEditing(this.restaurant.id, false);
           Swal({
             title: '¡Cambios Guardados!',
@@ -700,7 +735,8 @@ export class SettingPage {
 
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('logoFile')).files[0]]) {
-      let path = '/images/' + new Date().getTime() + '-' + selectedFile.name;
+      const filename = this.commonCodeProvider.cleanFileName(selectedFile.name)
+      let path = '/images/' + new Date().getTime() + '-' + filename;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.localLogo = snapshot.downloadURL;
@@ -735,7 +771,8 @@ export class SettingPage {
 
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
-      let path = '/images/' + new Date().getTime() + '-' + selectedFile.name;
+      const filename = this.commonCodeProvider.cleanFileName(selectedFile.name)
+      let path = '/images/' + new Date().getTime() + '-' + filename;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.localPhoto = snapshot.downloadURL;
@@ -802,9 +839,6 @@ export class SettingPage {
     let modal = this.modalCtrl.create(BlacklistModal);
     modal.present();
   }
-  openMenu() {
-    this.menu.open();
-  }
   adjustTime(type) {
     try {
       const modal = this.modalController.create(ModalTimePage, { "resto": this.restaurant, 'type': Number(type) });
@@ -867,16 +901,15 @@ export class SettingPage {
           if (impactTimeTable) {
             this.updateIntervalsAndCheckBookings()
           } else {
-            let loading = this.loadingCtrl.create({
-              content: 'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
-            });
-            loading.present();
+            this.loadingProvider.present(
+              'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
+            );
             this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
             this.storeProvider.update(this.restaurant).then(() => {
               this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-              this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(() => {
+              this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(() => {
                 this.storeProvider.setStoreEditing(this.restaurant.id, false);
-                loading.dismiss();
+                this.loadingProvider.dismiss();
                 Swal({
                   title: '¡Cambios Guardados!',
                   type: 'success',
@@ -900,28 +933,100 @@ export class SettingPage {
       this.updateIntervalsAndCheckBookings();
     }
   }
-  getNewMessages() {
-    this.commonCodeProvider.getNewMessages(this.restaurant.id).subscribe(m => {
-      this.messageBadge = m.length;
-    })
-  }
-
-  showMessages() {
-    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m => {
-      let messages: any = m
-      messages.forEach(mess => {
-        this.commonCodeProvider.updateMessageRead(mess);
-      });
-    });
-    this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, { storeId: this.store.id })
-    modalMessages.present();
-  }
 
   private initializeYears() {
     this.customYearValues = new Array<number>();
     for (let i = 0; i < 30; i++) {
       this.customYearValues.push(moment().add(i, 'years').year());
+    }
+  }
+
+  verifyChanges(){
+    let controls = this.settingsForm.controls;
+    return this.restaurant.IMMAuthorization == controls.IMMAuthorizationDate.value && 
+           this.restaurant.address == controls.address.value && this.restaurant.allowNotifications == controls.allowNotifications.value && 
+           this.restaurant.allowPrinting == controls.allowPrinting.value && this.restaurant.bookingGuestQty == controls.bookingGuestQty.value &&
+           this.restaurant.city == controls.city.value && this.restaurant.class == controls.class.value &&
+           this.restaurant.speciality == controls.speciality.value && this.restaurant.description == controls.description.value &&
+           this.restaurant.neighborhood == controls.neighborhood.value && this.restaurant.phone == controls.phone.value &&
+           this.restaurant.costPerPerson == controls.costPerPerson.value &&
+           this.restaurant.openTableMargin == controls.openTableMargin.value && this.restaurant.takeAwayMargin == controls.takeAwayMargin.value &&
+           this.restaurant.takeAwayBeforeClose == controls.takeAwayBeforeClose.value && this.restaurant.cutlery == controls.cutlery.value &&
+           this.restaurant.softName == controls.softwareIntegration.value && this.restaurant.softId == controls.softId.value &&
+           this.restaurant.softCutleryId == controls.softCutleryId.value && this.restaurant.softFeeId == controls.softFeeId.value &&
+           this.restaurant.paymentProvider == controls.paymentProvider.value && this.restaurant.merchantId == controls.merchantId.value &&
+           this.restaurant.isResto == controls.isResto.value && this.restaurant.isMarket == controls.isMarket.value &&
+           this.restaurant.isCeliac == controls.isCeliac.value && this.restaurant.isTakeAway == controls.isTakeAway.value &&
+           this.restaurant.isDiabetic == controls.isDiabetic.value && this.restaurant.isHyperTense == controls.isHyperTense.value &&
+           this.restaurant.disableBookings != controls.allowBookings.value && this.restaurant.printHostNumber == controls.printHostNumber.value &&
+           this.restaurant.maxUsQty == controls.maxUsQty.value && this.restaurant.name == controls.name.value &&
+           this.restaurant.cutlery == controls.cutlery.value && this.restaurant.culteryPrice == controls.cutleryPrice.value &&
+           this.restaurant.printer == controls.printer.value && this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
+           (controls.artisticCutlery && this.restaurant.artisticCutlery == controls.artisticCutlery.value);
+  }
+
+
+  async ionViewCanLeave(){
+    let leave = true;
+    if (!this.verifyChanges()) {
+      leave = await this.pageLeaveSwal();
+    }
+    return leave;
+  }
+
+  pageLeaveSwal(): Promise<boolean> {
+    return new Promise((resolve) => {
+      Swal({
+        title: 'Atención',
+        html: 'Usted ha realizado cambios en los ajustes del restaurante, ¿está seguro de que desea salir de esta página? Dichos cambios no se guardarán.' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+        showConfirmButton: false,
+        allowOutsideClick: false,
+        allowEnterKey: false,
+        allowEscapeKey: false
+      });
+      let btn = document.getElementById("btnGiveOptionsAccept");
+      btn.addEventListener("click", () => {
+        Swal.close();
+        resolve(true);
+      });
+      let btn2 = document.getElementById("btnGiveOptionsCancel");
+      btn2.addEventListener("click", () => {
+        Swal.close();
+        resolve(false);
+      });
+    });
+  }
+
+  async getPrinters() {
+    try {
+      if (!this.settingsForm.controls.allowPrinting.value) return;
+  
+      this.loadingProvider.present('Cargando impresoras...');
+      await JSPM.JSPrintManager.start();
+      this.printers = await JSPM.JSPrintManager.getPrinters();
+    } catch (e) {
+      this.settingsForm.controls.allowPrinting.setValue(false);
+      Swal({
+        type: 'error',
+        text: 'Error: Consulte al soporte técnico de Menoo para configurar su impresora.'
+      });
+    }
+    this.loadingProvider.dismiss();
+  }
+
+  openCalendar() {
+    let modal = this.modalController.create(ModalCalendarPage);
+    modal.present();
+    modal.onDidDismiss(() => {
+     
+    });
+  }
+
+  setCredentials(store: Store): void {
+    if (this.settingsForm.controls.softwareIntegration.value == StoreIntegration.DELISOFT_1) {
+      return this.setDelisoftCredentials(store);
     }
   }
 
@@ -931,4 +1036,27 @@ export class SettingPage {
       event.component._selectedItems.pop();
     }
   }
+
+  setDelisoftCredentials(store: Store): void {
+
+    const idComercio = this.settingsForm.controls.ds1_idComercio.value;
+    const claveComercio = this.settingsForm.controls.ds1_claveComercio.value;
+    const idApp = this.settingsForm.controls.ds1_idApp.value;
+    const claveApp = this.settingsForm.controls.ds1_claveApp.value;
+
+    if (idComercio && claveComercio && idApp && claveApp) {
+      const credentials = {
+        idComercio: Number(idComercio),
+        claveComercio: claveComercio,
+        idApp: idApp,
+        claveApp: claveApp,
+      };
+      store.credentials = credentials;
+    }
+  }
+  
+  storeIntegrationIterable() : string[] {
+    return Object.keys(StoreIntegration).map(key => StoreIntegration[key]);
+  }
+
 }

@@ -1,0 +1,34 @@
+<ion-row>
+  <ion-col col-2 *ngIf="!pinMenu && showMenuButton">
+    <ion-buttons left>
+      <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
+        <ion-icon name="menu">
+          <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
+        </ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-col>
+
+  <ion-col 
+    class="page-title"
+    [attr.col-8]="!pinMenu && showMenuButton ? '' : null" 
+    [attr.col-10]="pinMenu || !showMenuButton ? '' : null"
+  >
+    <ion-title text-left>{{ pageTitle }}</ion-title>
+  </ion-col>
+  
+  <ion-col col-2>      
+    <ion-buttons end>
+      <button *ngIf="!submitAction" (click)="showMessages()" class="mail-button" ion-button icon-only tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
+        <ion-icon name="mail">
+          <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
+        </ion-icon>
+      </button>
+
+      <button *ngIf="submitAction" ion-button (click)="submit()" [disabled]="submitDisabled">
+        <ion-icon name="md-checkmark"></ion-icon>
+        <span class="submit-text-button">Guardar</span>
+      </button>
+    </ion-buttons>
+    </ion-col>
+</ion-row>

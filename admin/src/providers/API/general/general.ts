@@ -2,24 +2,19 @@ import { API_URL } from './../../constants';
 import { Injectable } from '@angular/core';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
-import { interval } from 'rxjs/observable/interval'
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { JsonWebToken } from '../../../models/jwt';
 import { Storage } from '@ionic/storage';
+import { Observable } from 'rxjs';
 
-/*
-  Generated class for the ChatProvider provider.
 
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class GeneralProvider {
   private dontShowServerDate = false;
   private serverTime: string;
   store: any;
 
-  constructor(private http: HttpClient, public events: Events, private storage: Storage ) {
+  constructor(private http: HttpClient, public events: Events, private storage: Storage) {
     this.events.subscribe("StoreUpdated", (store) =>{
       this.store = store;
     })
@@ -41,6 +36,30 @@ export class GeneralProvider {
       const url = API_URL + 'api/Utils/Date';
       return this.http.get(url, options).toPromise();
     }
+  }
+
+  getServerIncrementalAndDate(): Promise<any> {
+    return this.getJsonWebToken().then(token => {
+      const options = {
+        headers: new HttpHeaders()
+          .append("Content-Type", "application/json")
+          .append("Authorization", token)
+      };
+      const url = API_URL + "api/Utils/CreateId";
+      const body = {};
+      return this.http.post(url, body, options).toPromise();
+    });
+  }
+  getImage(qrUrl): Observable<Blob>{
+    const url = "https://api.qrserver.com/v1/create-qr-code/?data=" + qrUrl + "&size=300x300";
+    return this.http.get(url, {responseType: 'blob'})
+  }
+  
+  getServerMoment(dateFormat = "DD-MM-YYYY HH:mm") {
+    return this.getServerTime().then(time => {
+      let now = moment(time, 'YYYY-MM-DD HH:mm');
+      return moment(now.format(), moment.ISO_8601).format(dateFormat);
+    });
   }
 
   getFinanceDataGraphics() {

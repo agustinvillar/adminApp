@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { NavController, NavParams, Navbar, Events, Loading, LoadingController } from 'ionic-angular';
+import { NavController, NavParams, Navbar, Events, Select } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import { ItemProvider } from "../../providers/item/item";
 import { StoreProvider } from "../../providers/store/store";
@@ -10,22 +10,22 @@ import * as firebase from 'firebase'
 import { Promotion } from '../../models/promotion';
 import { CategoriesPage } from '../categories/categories';
 import Swal from 'sweetalert2';
-import moment from 'moment';
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
 import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
 import { Subscription } from 'rxjs';
 import { ToastProvider } from '../../providers/toast/toast';
 import { CategoryProvider } from '../../providers/category/category';
-import { Category } from '../../models/category';
 import { Store } from '../../models/store';
 import { User } from '../../models/user';
 import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import * as Enums from '../../app/enums';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { ITEM_EDITING_SUCCESS_MSG, INVALID_NAME, INVALID_DESCRIPTION, INVALID_PRICE, INVALID_TA_PRICE, PICK_CATEGORY, INVALID_FORM, RECOMMENDED_DISH_NEED_PHOTO, PRICE_CANT_BE_ZERO, OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH, OPTIONS_MUST_HAVE_TITLE, OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY, OPTIONS_MIN_ACTIVE_QTY, OPTIONS_MAX_ACTIVE_QTY, OPTIONS_NAME_AND_PRICE, OPTIONS_AT_LEAST_ONE, OPTIONS_AT_LEAST_ONE_ACTIVE, OPTIONS_FIXED_QTY, OPTIONS_FIXED_QTY_IS_NOT_NUMBER, OPTIONS_MIN_QTY_IS_NOT_NUMBER, OPTIONS_MAX_QTY_IS_NOT_NUMBER, OPTIONS_NEED_MIN, OPTIONS_NEED_OPTION_CONFIGURATION, OPTIONS_FIXED_ACTIVE_QTY } from '../../providers/errors';
+import { ITEM_EDITING_SUCCESS_MSG, INVALID_NAME, INVALID_DESCRIPTION, INVALID_PRICE, INVALID_TA_PRICE, PICK_CATEGORY, INVALID_FORM, RECOMMENDED_DISH_NEED_PHOTO, PRICE_CANT_BE_ZERO, OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH, OPTIONS_MUST_HAVE_TITLE, OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY, OPTIONS_MIN_ACTIVE_QTY, OPTIONS_MAX_ACTIVE_QTY, OPTIONS_NAME_AND_PRICE, OPTIONS_AT_LEAST_ONE, OPTIONS_AT_LEAST_ONE_ACTIVE, OPTIONS_FIXED_QTY, OPTIONS_FIXED_QTY_IS_NOT_NUMBER, OPTIONS_MIN_QTY_IS_NOT_NUMBER, OPTIONS_MAX_QTY_IS_NOT_NUMBER, OPTIONS_NEED_MIN, OPTIONS_NEED_OPTION_CONFIGURATION, OPTIONS_FIXED_ACTIVE_QTY, OPTIONS_MUST_HAVE_NAME, OPTIONS_FIXED_QTY_OVER_ZERO, OPTIONS_MIN_QTY_OVER_ZERO, OPTIONS_MAX_QTY_OVER_ZERO, MY_CATEGORY_TITLE, SYSTEM_CATEGORY_TITLE, CATEGORY_DELETED } from '../../providers/errors';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { LoadingProvider } from './../../providers/loading/loading';
+import { IonicSelectableComponent } from 'ionic-selectable';
 
 @Component({
   selector: 'page-item-detail',
@@ -33,8 +33,12 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 })
 export class ItemDetailPage {
   @ViewChild(Navbar) navBar: Navbar;
+
   isEditing = false;
   item: Item;
+  items: Array<Item>;
+  selectedItemExtras: Item;
+  hideProm: boolean = true;
   categoryStore: CategoryStore;
   priceModifiedHour: string;
   itemForm: FormGroup;
@@ -47,41 +51,38 @@ export class ItemDetailPage {
   user: User;
   currentNewCat: any;
   isFromCategoryCreated = false;
+  click = 0;
   totalCategories: Array<NewCategory>;
-  pinMenu: boolean;
   catsSub: Subscription;
   selectedCat: any;
-  loading: Loading;
   onlyLetters: RegExp = /[a-zA-Z]+/;
   onlyNumbers: RegExp = /^[0-9]+$/;
-  items: Array<Item>;
-
-  myCategoriesTitle = 'Mis categorías';
-  menooCategoriesTitle = 'Categorías Menoo';
+  discount: any;
+  promName: string;
+  promActive: boolean;
+  myCategoriesTitle = MY_CATEGORY_TITLE
+  menooCategoriesTitle = SYSTEM_CATEGORY_TITLE
   subjectSubscription: Subscription;
   itemSubscription: Subscription;
   amDeleting: boolean = false;
   prevItem: Item;
   priceTA: number;
 
-  constructor(public nav: NavController, public navParams: NavParams, public navCtrl: NavController, public formBuilder: FormBuilder,
+  constructor(
+    public nav: NavController, public navParams: NavParams, public navCtrl: NavController, public formBuilder: FormBuilder,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
     public events: Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
-    public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController,
+    public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider,
     public newCategoryProvider: NewCategoryProvider, public generalProvider: GeneralProvider,
-    public commonCodeProvider: CommonCodeProvider) {
-
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
+    public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider
+  ) {
     this.store = storeProvider.getCurrent();
     this.user = userProvider.getCurrentUser();
 
     // define form validator
     this.itemForm = formBuilder.group({
       name: new FormControl('', Validators.compose([Validators.required])),
-      description: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyLetters)])),
+      description: new FormControl('', Validators.compose([Validators.pattern(this.onlyLetters)])),
       price: new FormControl('', Validators.compose([Validators.required, Validators.pattern(this.onlyNumbers)])),
       priceTA: new FormControl('', Validators.compose([Validators.pattern(this.onlyNumbers)])),
       category: new FormControl('', Validators.compose([Validators.required])),
@@ -90,14 +91,31 @@ export class ItemDetailPage {
     });
 
     // set current editing item
+    this.categoryProvider.returnAllCats().then(all => {
+      this.totalCategories = all;
+      if (this.navParams.get('item')) {
+        this.selectedCat = this.totalCategories.find(cat => {
+          return cat.id ? cat.id == this.item.categoryId : cat.categoryId == this.item.categoryId;
+        })
+        this.itemForm.controls.category.setValue(this.selectedCat);
+      }
+    });
     if (navParams.get('item')) {
       this.isEditing = true;
       this.item = navParams.get('item');
+      if (this.item.promotions && this.item.promotions.name) {
+        this.hideProm = false;
+      }
+      this.itemFb = Object.assign({}, this.item);
+      this.items = this.itemProvider.getAllItemsWithExtras();
       this.prevItem = this.commonCodeProvider.cloneObject(this.item);
-      this.setAvailableCategories();
       this.itemFb = Object.assign({}, this.item);
       if (!this.item.promotions) {
-        this.item.promotions = [];
+        this.item.promotions = {
+          name: '',
+          discount: '',
+          activated: false,
+        }
       }
       if (!this.item.options) {
         this.item.options = [];
@@ -138,37 +156,19 @@ export class ItemDetailPage {
       }
       else {
         this.categoryStore = this.storeProvider.defaultcategoryStore;
-        this.setAvailableCategories();
       }
     }
+
+    this.events.subscribe('saveItemDetail', () => { this.submit(); });
   }
 
-  setAvailableCategories() {
-    this.newCategoryProvider.getAll().then(res => {
-      let aux: any = res;
-      let systemCategories = aux;
-      this.catsSub = this.customCategoryProvider.all().subscribe(cats => {
-        if (cats.length === 0) {
-          this.totalCategories = systemCategories;
-        } else {
-          let customCategories: any = cats;
-          customCategories.map(customCat => {
-            customCat.group = this.myCategoriesTitle;
-            customCat.customCategory = true;
-          });
-          systemCategories.map(systemCat => {
-            systemCat.group = this.menooCategoriesTitle;
-          });
-          this.totalCategories = [...customCategories, ...systemCategories];
-        }
-        if (this.navParams.get('item')) {
-          this.selectedCat = this.totalCategories.find(cat => {
-            return cat.id ? cat.id == this.item.categoryId : cat.categoryId == this.item.categoryId;
-          })
-          this.itemForm.controls.category.setValue(this.selectedCat);
-        }
-      });
-    });
+  ionViewWillLeave() {
+    if (this.itemSubscription) this.itemSubscription.unsubscribe();
+    if (this.subjectSubscription) {
+      this.subjectSubscription.unsubscribe();
+    }
+    if (this.catsSub) { this.catsSub.unsubscribe(); }
+    this.events.unsubscribe('saveItemDetail');
   }
 
   subscribeIfNecesary(categoryId) {
@@ -180,7 +180,7 @@ export class ItemDetailPage {
       if (exists.length == 0 && !this.amDeleting) {
         Swal({
           title: 'La categoría fue eliminada',
-          text: 'Otro usuario ha borrado la categoría',
+          text: CATEGORY_DELETED,
           type: 'info',
           showConfirmButton: true,
           onClose: () => {
@@ -231,30 +231,36 @@ export class ItemDetailPage {
   }
 
   upload() {
-    let storageRef = firebase.storage().ref();
-    let file: File = (<HTMLInputElement>document.getElementById('item-thumb')).files[0];
-    let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
-    if (!supported.some(t => t == file.type.trim().toLowerCase())) {
-      Swal({
+    this.loadingProvider.present('subiendo imagen ...');
+    try {
+      let storageRef = firebase.storage().ref();
+      let file: File = (<HTMLInputElement>document.getElementById('item-thumb')).files[0];
+      let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
+
+      if (!supported.some(t => t == file.type.trim().toLowerCase())) {
+        this.loadingProvider.dismiss();
+        return Swal({
+          type: 'info',
+          title: 'Problema con imagen',
+          html: 'La imagen sólo puede ser de tipo JPEG, JPG o PNG'
+        });
+      }
+
+      for (let selectedFile of [(<HTMLInputElement>document.getElementById('item-thumb')).files[0]]) {
+        const filename = this.commonCodeProvider.cleanFileName(selectedFile.name)
+        let path = '/images/' + new Date().getTime() + '-' + filename;
+        let iRef = storageRef.child(path);
+        iRef.put(selectedFile).then((snapshot) => {
+          this.item.thumbnail = snapshot.downloadURL;
+          this.loadingProvider.dismiss();
+        });
+      }
+    } catch (e) {
+      this.loadingProvider.dismiss();
+      return Swal({
         type: 'info',
         title: 'Problema con imagen',
-        html: 'La imagen sólo puede ser de tipo JPEG, JPG o PNG' +
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
-      let btn3 = document.getElementById("btnGiveOptionsAccept");
-      btn3.addEventListener("click", (e: Event) => {
-        Swal.close();
-      });
-      return;
-    }
-
-    for (let selectedFile of [(<HTMLInputElement>document.getElementById('item-thumb')).files[0]]) {
-      let path = '/images/' + new Date().getTime() + '-' + selectedFile.name;
-      let iRef = storageRef.child(path);
-      iRef.put(selectedFile).then((snapshot) => {
-        this.item.thumbnail = snapshot.downloadURL;
+        text: e
       });
     }
   }
@@ -292,17 +298,20 @@ export class ItemDetailPage {
         if (opt.selectMultiple && opt.selectMinQty && opt.options.length < opt.selectMinQty) {
           throw OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH;
         }
-        if (!opt.title) {
+        if (!opt.title || opt.title == "") {
           throw OPTIONS_MUST_HAVE_TITLE;
         }
         this.optionActiveHasOpts = false;
         for (let op of opt.options) {
+          if (!op.name || op.name == "")
+            throw OPTIONS_MUST_HAVE_NAME;
           if (opt.active) {
             if (op.active) {
               this.optionActiveHasOpts = true;
               activeOptions.push(op);
             }
           }
+
         }
         if (opt.selectMinQty) opt.selectMinQty = Math.abs(opt.selectMinQty);
         if (opt.selectMaxQty) opt.selectMaxQty = Math.abs(opt.selectMaxQty);
@@ -325,17 +334,19 @@ export class ItemDetailPage {
             throw OPTIONS_NAME_AND_PRICE;
           }
           if (!this.validatePrice(Number(op.price)))
-            throw `Precio del extra ${op.name} no es correcto`;
+            throw 'Precio del extra ' + op.name + ' incorrecto.';
 
           if (Number(op.price) == 0) zeroAmount++;
+
           if (this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT && (!op.softId || op.softId == "")) {
-            throw 'Debe ingresar un id de softRestaurant para la opción ${op.name}';
+            op.softId = null;
           }
+
         });
         let neededNumber;
         opt.selectMultiple ? opt.fixedQty ? neededNumber = opt.fixedQty : opt.selectMinQty ? neededNumber = opt.selectMinQty : neededNumber = 1 : neededNumber = 1;
         let neededText = neededNumber > 1 ? 'opciones' : 'opción';
-        if (!opt.optionalSelect && neededNumber > zeroAmount) throw 'Por ser de elección obligatoria, al menos ' + neededNumber +' '+ neededText + ' de ' + opt.title + ' debe tener valor cero.';
+        if (!opt.optionalSelect && !opt.allowsRepetition && neededNumber > zeroAmount) throw 'Por ser de elección obligatoria sin repetición, al menos ' + neededNumber + ' ' + neededText + ' de ' + opt.title + ' debe tener valor cero.';
         if (opt.options.length == 0) {
           throw OPTIONS_AT_LEAST_ONE;
         }
@@ -343,9 +354,9 @@ export class ItemDetailPage {
           throw OPTIONS_AT_LEAST_ONE_ACTIVE;
         }
       });
-      this.item.promotions.forEach(function(promo, i, array) {
-        this.validatePromo(promo);
-      }.bind(this));
+      if (this.item.promotions) {
+        this.validatePromo(this.item.promotions);
+      }
     }
   }
 
@@ -367,6 +378,7 @@ export class ItemDetailPage {
               } catch (err) {
                 throw OPTIONS_FIXED_QTY_IS_NOT_NUMBER;
               }
+              if (opt.fixedQty < 1) throw OPTIONS_FIXED_QTY_OVER_ZERO;
               if (opt.selectMinQty) opt.selectMinQty = null;
               if (opt.selectMaxQty) opt.selectMaxQty = null;
               opt.selectMultiple = opt.fixedQty != 1;
@@ -381,6 +393,13 @@ export class ItemDetailPage {
               } catch (err) {
                 throw OPTIONS_MIN_QTY_IS_NOT_NUMBER;
               }
+              if (opt.selectMinQty < 1) throw OPTIONS_MIN_QTY_OVER_ZERO;
+              try {
+                if (opt.selectMaxQty) opt.selectMaxQty = Math.abs(Number(opt.selectMaxQty));
+              } catch (err) {
+                throw OPTIONS_MAX_QTY_IS_NOT_NUMBER;
+              }
+              if (opt.selectMaxQty && opt.selectMaxQty < 1) throw OPTIONS_MAX_QTY_OVER_ZERO;
               break;
             case 4:
               opt.optionalSelect = true;
@@ -395,6 +414,7 @@ export class ItemDetailPage {
               } catch (err) {
                 throw OPTIONS_MAX_QTY_IS_NOT_NUMBER;
               }
+              if (opt.selectMaxQty && opt.selectMaxQty < 1) throw OPTIONS_MAX_QTY_OVER_ZERO;
               break;
           }
         } else {
@@ -420,9 +440,11 @@ export class ItemDetailPage {
   }
 
   validateName(name: string) {
-    name = name.trim();
-    let pattern: RegExp = /^[a-zA-Z0-9,.!? ]*$/;
-    return pattern.test(name)
+    if (name) {
+      name = name.trim();
+      let pattern: RegExp = /^[a-zA-Z0-9,.!? ]*$/;
+      return pattern.test(name)
+    }
   }
   validatePrice(price: number) {
     try {
@@ -443,20 +465,19 @@ export class ItemDetailPage {
   }
 
   validatePromo(promo: Promotion) {
-    let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
-    if (promo.name.trim().length == 0)
-      throw `Nombre de promoción no es correcta ${promo.name}`;
-    if (!regexNumber.test(promo.discount + ''))
-      throw `Promoción tiene descuento incorrecto`;
-    //Pass all validations
-    promo.name = promo.name.trim();
+    if (!this.hideProm) {
+      let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
+      if (promo.name.trim().length == 0)
+        throw `Nombre de promoción no es correcta ${promo.name}`;
+      if (!regexNumber.test(promo.discount + ''))
+        throw `Promoción tiene descuento incorrecto`;
+      //Pass all validations
+      promo.name = promo.name.trim();
+    }
   }
 
   submit() {
-    this.loading = this.loadingCtrl.create({
-      content: 'guardando cambios ...',
-    });
-    this.loading.present();
+    this.loadingProvider.present('guardando cambios ...');
     try {
       this.validateForm();
       if (this.isEditing)
@@ -466,28 +487,39 @@ export class ItemDetailPage {
       else
         this.createItemAndCategory();
     } catch (error) {
-      this.loading.dismiss();
-      this.showErrorMsg(error);
+      this.loadingProvider.dismiss();
+      this.commonCodeProvider.showErrorMsg(error);
       return;
     }
   }
 
   updateItem() {
-    if (!this.user.isSuperUser && !this.isSame()) {
+    if (this.user.userType != Enums.userType.backoffice && !this.isSame()) {
       this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?', () => {
         this.updateItemCategory();
+        this.item.priceWithDiscount = this.calculatePriceIfDiscount();
+        this.item.priceWithDiscountTA = this.calculatePriceIfDiscountTA();
         this.itemProvider.updatePending(this.item.id, this.item, this.user).then(() => {
           this.addPendingItemCountToCategory();
-          this.loading.dismiss();
+          this.loadingProvider.dismiss();
           this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
         });
       });
     }
-    else if (this.user.isSuperUser || !this.optionsAreSame()) {
+    else if (this.user.userType == Enums.userType.backoffice || !this.optionsAreSame()) {
       this.evaluateCategoryAndUpdateAccordingly();
     } else {
-      this.loading.dismiss();
+      this.loadingProvider.dismiss();
       this.nav.pop();
+    }
+  }
+
+  copyExtras() {
+    if (this.selectedItemExtras) {
+      this.commonCodeProvider.showConfirmationSwal('Seguro que desea copiar los extras de ' + this.selectedItemExtras.name, () => {
+        if (!this.item.options) this.item.options = [];
+        this.commonCodeProvider.concatArray(this.item.options, this.selectedItemExtras.options);
+      });
     }
   }
 
@@ -500,8 +532,9 @@ export class ItemDetailPage {
 
   evaluateCategoryAndUpdateAccordingly() {
     if (this.selectedCat && this.selectedCat.id == this.item.categoryId) {
+      this.setPriceIfDiscount();
       this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
-        this.loading.dismiss();
+        this.loadingProvider.dismiss();
         this.showSuccessMsg('¡Plato actualizado!');
       });
     }
@@ -513,12 +546,13 @@ export class ItemDetailPage {
       if (catToChange.itemCount <= 0) {
         this.amDeleting = true;
       }
+      this.setPriceIfDiscount();
       this.storeProvider.updateCategoryStore(catToChange).then(res => {
         this.updateItemCategory();
         this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
           this.storeProvider.updateCategoryStore(this.selectedCat)
           this.categoryProvider.updateStoreInCategory(this.selectedCat.id);
-          this.loading.dismiss();
+          this.loadingProvider.dismiss();
           this.showSuccessMsg('¡Plato actualizado!');
         });
       });
@@ -535,38 +569,64 @@ export class ItemDetailPage {
     this.item.categoryId = this.selectedCat.id;
   }
 
+  calculatePriceIfDiscount() {
+    if (this.item.promotions) {
+      if (this.item.promotions.activated) {
+        return (this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100))
+      }
+    }
+    return this.item.price;
+  }
+
+  calculatePriceIfDiscountTA() {
+    if (this.item.promotions) {
+      if (this.item.promotions.activated) {
+        return (this.item.priceTA - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.priceTA) / 100))
+      }
+    }
+    return this.item.priceTA;
+  }
+
   createItem() {
     this.setCategoryToItem();
-    if (!this.user.isSuperUser) {
+    if (this.user.userType != Enums.userType.backoffice) {
+      this.setPriceIfDiscount();
       this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE).then(res => {
         this.addPendingItemCountToCategory();
-        this.loading.dismiss();
+        this.loadingProvider.dismiss();
         this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
       })
     } else {
+      this.setPriceIfDiscount();
       this.itemProvider.add(this.item).then(() => {
-        this.loading.dismiss();
+        this.loadingProvider.dismiss();
         this.showSuccessMsg('¡Plato creado!');
       });
     }
   }
 
   createItemAndCategory() {
+    this.setPriceIfDiscount();
     this.setCategoryValues();
     this.setCategoryToItem();
-    if (!this.user.isSuperUser) {
+    if (this.user.userType != Enums.userType.backoffice) {
       this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE_NEW_CATEGORY).then(res => {
         this.addPendingItemCountToCategory();
-        this.loading.dismiss();
+        this.loadingProvider.dismiss();
         this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
       })
     } else {
       this.storeProvider.addItem(this.categoryStore, this.item).then(() => {
         this.categoryProvider.updateStoreInCategory(this.categoryStore.categoryId);
-        this.loading.dismiss();
+        this.loadingProvider.dismiss();
         this.showSuccessMsg('¡Plato creado!');
       });
     }
+  }
+
+  setPriceIfDiscount() {
+    this.item.priceWithDiscount = this.calculatePriceIfDiscount();
+    this.item.priceWithDiscountTA = this.calculatePriceIfDiscountTA();
   }
 
   setCategoryValues() {
@@ -607,7 +667,7 @@ export class ItemDetailPage {
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", () => {
-      this.loading.dismiss();
+      this.loadingProvider.dismiss();
       Swal.close();
     });
   }
@@ -621,31 +681,24 @@ export class ItemDetailPage {
     }
   }
 
-  showErrorMsg(error: string) {
-    Swal({
-      type: 'error',
-      title: 'Error',
-      html: error +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn = document.getElementById("btnGiveOptionsAccept");
-    btn.addEventListener("click", () => {
-      Swal.close();
-    });
-  }
-
   addPromotion() {
-    this.item.promotions.push({
+    this.hideProm = false;
+    this.click = 1;
+    this.item.promotions = {
       name: '',
-      discount: 0,
-      activated: false
-    })
+      discount: '0',
+      activated: false,
+    }
   }
 
-  removePromotion(index) {
-    this.item.promotions.splice(index, 1);
+  removePromotion() {
+    this.click = 0;
+    this.item.promotions = {
+      name: '',
+      discount: '0',
+      activated: false,
+    }
+    this.hideProm = true;
   }
 
   // // add item variation
@@ -662,7 +715,7 @@ export class ItemDetailPage {
   addSubOption(index) {
     this.item.options[index].options.push({
       name: undefined,
-      price: undefined,
+      price: 0,
       active: true,
       softId: this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT ? undefined : '',
     });
@@ -696,17 +749,6 @@ export class ItemDetailPage {
 
     return porcentaje;
   }
-
-  ngOnDestroy() {
-    if (this.catsSub) { this.catsSub.unsubscribe(); }
-  }
-
-  ionViewWillLeave() {
-    if (this.itemSubscription) this.itemSubscription.unsubscribe();
-    if (this.subjectSubscription) {
-      this.subjectSubscription.unsubscribe();
-    }
-  }
   ionViewWillEnter() {
     this.amDeleting = false;
   }
@@ -723,7 +765,10 @@ export class ItemDetailPage {
       && this.item.priceTA == this.prevItem.priceTA
       && this.item.options.length == this.prevItem.options.length
       && this.selectedCat.id == this.item.categoryId
-      && ((this.prevItem.recommended == undefined && !this.item.recommended) || this.item.recommended == this.prevItem.recommended)
+      && this.item.recommended == this.prevItem.recommended
+      && this.item.promotions.discount == this.prevItem.promotions.discount
+      && this.item.promotions.name == this.prevItem.promotions.name
+      && this.item.promotions.activated == this.prevItem.promotions.activated
     return baseItem ? this.isOptionsSame() : false;
   }
 
@@ -743,7 +788,7 @@ export class ItemDetailPage {
         && option.selectMultiple == prevOption.selectMultiple
         && option.selectMaxQty == prevOption.selectMaxQty
         && option.selectMinQty == prevOption.selectMinQty
-        && option.fixedQty == prevOption.fixedQty 
+        && option.fixedQty == prevOption.fixedQty
         && option.description == prevOption.description
       if (isSame) {
         for (let j = 0; j < option.options.length && isSame; j++) {

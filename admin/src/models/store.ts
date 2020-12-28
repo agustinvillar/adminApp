@@ -9,6 +9,9 @@ import { Promotions } from "./promotions";
 import { BlacklistedCustomer } from "./blacklistedCustomer";
 import { DaySchedule } from "./daySchedule";
 import { Market } from "./market";
+import { Cities } from "./cities";
+import { OfferCupon } from "./offerCupon";
+import { Locality } from "./locality";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -19,20 +22,23 @@ export class Store {
   address: string;
   allowNotifications?:boolean;
   allowPrinting?: boolean;
+  printer?: string;
   availability?:boolean;
   blacklist?:Array<BlacklistedCustomer>;
   bookingGuestQty?:number;
   maxUsQty?: number;
+  cardDiscounts?:any;
   categoryStore?: Array<CategoryStore>;
-  city?: string;
+  city?: Cities;
   closes?: string;
   comissionPercentage?: number;
   commentNumber?: number;
   costPerPerson?: number;
   costPerPersonSign?: string;
   culteryPrice?:number;
-  customDates?:Array<CustomDate>;
+  artisticCutlery?:number;
   cutlery?: boolean;
+  artisticCutleryFlag?:boolean;
   daysSchedule?:Array<DaySchedule>;
   description?:string;
   disableBookings?: boolean;
@@ -68,10 +74,12 @@ export class Store {
   publicInPlace?: string;
   rating?: number;
   services?: Array<string>;
-  softId?: string;
   softIntegrated?: boolean;
   softName?: string;
   speciality?: any;
+  softId?: string;
+  softFeeId?: string;
+  softCutleryId?: string;
   stay?: number;
   storeFeedbacks?: Array<StoreFeedback>;
   tables?: Array<Table>;
@@ -86,6 +94,11 @@ export class Store {
   takeAwayCode?:string;
   IMMAuthorization?: string;
   class?: string;
+  offerCupons?: Array<OfferCupon>;
+  closedDaysCalendar?:Array<any>;
+  notShowPriceBooking?: boolean;
+  credentials? : any;
+  locality?: Locality;
 
   constructor() {
   }

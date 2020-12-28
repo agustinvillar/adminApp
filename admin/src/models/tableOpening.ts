@@ -22,11 +22,24 @@ export class TableOpening {
   payWithPOS?: boolean;
   orders?: Array<Order>;
   tableNumber?: number;
+  tableNumberToShow?:number;
   morose?:boolean;
   paymentId?:string;
   culteryPrice?:number;
-  promotionalCode?:OfferCupon;
   tipAmount?:number;
   tipPercentage?:number;
-  surcharge? : number;
+  paidByOther?:boolean;
+  payingForAll?:boolean;
+  culteryPriceAmount?:number;
+  cutleryPriceTotal?:number;
+  surcharge?:number;
+  discounts?:any;
+  totalPaidByClient?:number;
+  isPayingFlow?:boolean;
+  tableFamilyId?:string;
+  artisticCutlery?:number;
+  artisticCutleryTotal?:number;
+  artisticCutleryNumber?:number;
+  totalToPayWithSurcharge?:number;
+  bookingPreOrderSurcharge?:number;
 }

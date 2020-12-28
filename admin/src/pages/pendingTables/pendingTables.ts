@@ -1,51 +1,38 @@
 import { Component } from '@angular/core';
-import { NavController, ModalController, Events, MenuController, Loading, LoadingController } from 'ionic-angular';
+import { NavController, ModalController, Events, Loading, LoadingController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { OrderPage } from '../order/order';
-import { TableOpening } from '../../models/tableOpening';
 import { UserProvider } from '../../providers/user/user';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { ModalmessagesPage } from '../modalmessages/modalmessages';
-
-/**
- * Generated class for the PreviewRestoModalPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
+import moment from 'moment';
+import swal from 'sweetalert2';
+import { TableOpening } from '../../models/tableOpening';
+import { PaymentOrderType } from '../../app/enums';
+import { PaymentProvider } from '../../providers/payment/payment';
+import { BookingProvider } from '../../providers/booking/booking';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 
 @Component({
   selector: 'page-pendingTables',
   templateUrl: 'pendingTables.html',
 })
 export class PendingTablesPage {
-
   public store: Store;
   public pendingTables;
-  pinMenu: boolean;
-  allBadges: any;
   loading: Loading;
-  messageBadge: number = 0;
+  booking;
 
   constructor(
     public navCtrl: NavController, public storeProvider: StoreProvider, public tableMovementsProvider: TableMovementsProvider,
-    public modalCtrl: ModalController, public events: Events, public menu: MenuController, public loadingCtrl: LoadingController,
-    public userProvider: UserProvider, private commonCodeProvider: CommonCodeProvider
-  ) {
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
+    public modalCtrl: ModalController, public events: Events, public loadingCtrl: LoadingController,
+    public userProvider: UserProvider, private paymentProvider: PaymentProvider, private bookingProvider: BookingProvider,
+    private loadingProvider: LoadingProvider, public srIntegrationProvider: SRIntegrationProvider
+  ) {    
     this.store = this.storeProvider.getCurrent();
-    this.getNewMessages();
     this.loading = this.loadingCtrl.create({
       content: 'Cargando mesas ...',
     });
@@ -55,7 +42,14 @@ export class PendingTablesPage {
 
   async filterTheCorrectPendings() {
     this.storeProvider.getPendingTables().subscribe(res => {
-      this.pendingTables = res;
+      this.pendingTables = res.sort((a, b) => {
+        if(moment(a.family.openedAt) > moment(b.family.openedAt))
+          return 1;
+        if (moment(a.family.openedAt) < moment(b.family.openedAt))
+          return -1;
+        return 0;
+      });
+
     })
     this.loading.dismiss();
   }
@@ -72,25 +66,87 @@ export class PendingTablesPage {
     modal.present();
   }
 
-  openMenu() {
-    this.menu.open();
-  }
-
-  getNewMessages(){
-    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m=>{
-      this.messageBadge = m.length;
-    })
-  }
-
-  showMessages(){
-    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
-      let messages: any = m
-      messages.forEach(mess=>{
-        this.commonCodeProvider.updateMessageRead(mess);
-      });
+  confirmAllOk(){
+    swal({
+      type: 'info',
+      title: '¿Desea confirmar regularidad en todas las mesas?',
+      html: 'Si confirma regularidad no se generará deuda y las mesas serán marcadas como regulares.' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Confirmar' + '</button><br></div>',
+      showCancelButton: false,
+      showConfirmButton: false,
     });
-    this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
-    modalMessages.present();
+    let btn = document.getElementById("btnGiveOptionsOk");
+    btn.addEventListener("click", () => {
+      this.loadingProvider.present('confirmando...');
+      swal.close();
+      for(let pend of this.pendingTables){
+        pend.family.pending = false;
+        let cash = [];
+  
+        for (let to of pend.family.tableOpenings) {
+          if (((!to.paymentId) || (to.confirmationCash && !to.cashPaymentConfirmed))) {
+            cash.push(to);
+          }
+        }
+        if (cash.length > 0) {
+          this.payWithCashArray(cash, pend).then(() => {
+            this.tableMovementsProvider.resolvePending(pend.id);
+          })
+        } else {
+          this.tableMovementsProvider.resolvePending(pend.id);
+        }
+      }
+      this.loadingProvider.dismiss();
+    });
+    let btn2 = document.getElementById("btnGiveOptionsCancel");
+    btn2.addEventListener("click", (e: Event) => {
+      swal.close();
+    });
+  }
+
+  payWithCashArray(toOpenings, pend) {
+    if (toOpenings.length == 0) {
+      return;
+    } else {
+      if (pend.family.bookingId) {
+        this.booking = this.bookingProvider.getBookingByIdMemory(pend.family.bookingId);
+      }
+      this.tableMovementsProvider.evaluateCulteryInFamily(pend.family,null);
+      let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0], pend.family.hasActiveBookOrders);
+      if (pay > 0) {
+        return this.payWithCash(toOpenings[0], pend).then(() => {
+          toOpenings = toOpenings.filter(a => {
+            return a.id != toOpenings[0].id;
+          });
+          this.payWithCashArray(toOpenings, pend);
+        })
+      } else {
+        toOpenings = toOpenings.filter(a => {
+          return a.id != toOpenings[0].id;
+        });
+        this.payWithCashArray(toOpenings, pend);
+      }
+    }
+  }
+
+  payWithCash(to: TableOpening, pend) {
+    const total = to.totalToPayWithPropina;
+    return this.paymentProvider.payWithCash(
+      to, total, PaymentOrderType.TABLE_OPENING, pend.family
+    ).then(async (paymentId) => {
+      const tableFamily = await this.tableMovementsProvider.transactionCloseTableOpeningCash(pend.family, to, paymentId, true, to.payWithPOS);
+      this.srIntegrationProvider.checkSoftRestPayment(this.store, to, tableFamily);
+      this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, pend.family.id, to.id);
+      this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
+        let customer: any = cus;
+        this.paymentProvider.add({
+          user: customer, 
+          tableOpening: to, 
+          tableOpeningFamily: pend.family,
+          paymentId: Number(paymentId)
+        });
+      });
+    })
   }
 }

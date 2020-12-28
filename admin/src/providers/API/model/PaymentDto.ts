@@ -21,6 +21,20 @@ export class PaymentDto {
     Provider: ProviderEnum;
     Service: number;
     Discount: Discount;
+    User: UserModel;
+    TotalBilled : number;
+    TotalPayedByClient : number;
+}
+
+export enum GroupByField{
+    Status = 'Status',
+    CardBrand = 'CardBrand'
+}
+
+export class UserModel {
+    Email: string;
+    Phone: string;
+    Name: string;
 }
 
 export class Discount {
@@ -49,7 +63,8 @@ export enum MethodEnum {
     DEBIT_CARD = 5,
     PREPAID_CARD = 6,
     CASH = 7,
-    NONE = 8
+    NONE = 8,
+    POS = 9
 }
 
 export enum TypeEnum {

@@ -1,5 +1,32 @@
-page-modalRestoActivity{
-    .userName:first-letter{
-        text-transform: capitalize
+page-modalRestoActivity {
+  .userName:first-letter {
+    text-transform: capitalize
+  }
+
+  .noOrders {
+    color: color($colors, primary);
+  }
+
+  @keyframes blinkingBadge {
+    100% {
+      background-color: white;
     }
+
+    50% {
+      background-color: #79AA00;
+    }
+  }
+
+  .blinkBadge {
+    /* NAME | TIME | ITERATION */
+    animation: blinkingBadge 1s infinite;
+  }
+
+  .tableOpening-name-header {
+      border:1px orangered dotted;
+  }
+  .tableOpening-name-body{
+    border:1px orangered dotted;
+    margin-bottom:5%;
+  }
 }

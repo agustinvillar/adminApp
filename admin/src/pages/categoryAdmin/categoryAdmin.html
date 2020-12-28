@@ -1,21 +1,25 @@
 <ion-header>
   <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-buttons end>
-      <button ion-button (click)="submit()">
-        <ion-icon name="md-checkmark"></ion-icon>
-      </button>
-    </ion-buttons>
-    <ion-title>{{ isEditing ? 'Detalle de categoría' : 'Agregar categoría'}}</ion-title>
+    <header 
+      [pageTitle]="isEditing ? 'Detalle de categoría' : 'Agregar categoría'" 
+      [submitAction]="'saveCategoryAdmin'" 
+      [showMenuButton]="false"
+    >
+    </header>
   </ion-navbar>
 </ion-header>
+
+<div class="blockOverlay" padding [hidden]="!customCategory.pending">
+  <div class="ItemBlocked">
+    <h1>El plato esta siendo evaluado por el equipo de Menoo.</h1>
+    <button class="itemButtons" ion-button no-margin color="danger" full (click)="goBack()">Volver</button>
+  </div>
+</div>
 <ion-content>
   <ion-grid>
     <ion-row>        
       <ion-col col-12 col-lg-6 class="col-thumb" (click)="chooseFile()">
-        <img class="category-thumb" src="{{ customCategory.photo }}" alt="Thumbnail">
+        <img class="item-thumb" src="{{ customCategory.photo }}" alt="category-thumb">
         <div class="middle">
           <div class="text">Click para cambiar imagen</div>
         </div>

@@ -1,90 +1,120 @@
-<!--
-  Generated template for the ProfilePage page.
-
-  See http://ionicframework.com/docs/v2/components/#navigation for more info on
-  Ionic pages and navigation.
--->
 <ion-header>
-
   <ion-navbar color="primary">
-    <ion-title *ngIf="tableFamily && tableOpening">Mesa {{ tableOpening.tableNumber }}</ion-title>
+    <ion-title *ngIf="tableFamily && tableOpening">
+      Mesa {{ tableOpening | tableNumberPipe }} - 
+      <span *ngIf="!tableOpening.payWithPOS">Confirmación de pago en efectivo</span>
+      <span *ngIf="tableOpening.payWithPOS">Confirmación de pago con POS</span>
+    </ion-title>
   </ion-navbar>
-
 </ion-header>
 
-
 <ion-content padding>
-<div *ngIf="tableFamily && tableOpening">
-  <div class="pull-left" text-left>
-    <p>Apertura de mesa</p>
-    <!--             <p >Cantidad de Personas</p> -->
-    <p>Tiempo en mesa</p>
-
-    <p>Mozo</p>
-  </div>
-
-  <div class="pull-right" text-right>
-    <p class="text-1xPrimary">{{ tableOpening.openedAt }}</p>
-    <p class="text-1xPrimary">{{ timeInTable }} hrs</p>
-    <p *ngIf="tableFamily.waiter" class="text-1xPrimary">{{ tableFamily.waiter.name }}</p>
-    <p *ngIf="!tableFamily.waiter" class="text-1xPrimary">No asignado</p>
-    <p *ngIf="tableOpening.payWithPOS" class="text-1xPrimary">Usuario solicita pago con POS</p>
-  </div>
-
-  <div class="clear"></div>
-  <h5 style="font-size: 1.1em; color: primary;">Pedidos</h5>
-  <ion-list>
-    <ion-item *ngIf="tableOpening.orders && tableOpening.orders.length>0">
-      <ion-label style="color: primary;">{{tableOpening.userName}}:</ion-label>
-    </ion-item>
-    <div *ngFor="let order of tableOpening.orders">
-      <ion-item (click)="goToOrders(order)">
-        <div>
-          <span class="pull-left" *ngIf="order.items.length > 0"><span ion-text
-              color="primary">{{ order.items[0].name }} </span>x {{ order.items[0].quantity }} unidades &nbsp;</span>
-          <ion-badge *ngIf="order.status == 'pendiente'" color="pendiente"> {{ order.status.toUpperCase() }}
-          </ion-badge>
-          <ion-badge *ngIf="order.status == 'preparando'" color="preparando"> {{ order.status.toUpperCase() }}
-          </ion-badge>
-          <ion-badge *ngIf="order.status == 'servido'" color="servido"> {{ order.status.toUpperCase() }}</ion-badge>
-          <ion-badge *ngIf="order.status == 'cancelado'" color="cancelado">{{ order.status.toUpperCase() }}
-          </ion-badge>
-          <span class="pull-right" *ngIf="order.items.length > 0">${{ order.items[0].total }}</span>
-          <div class="clear"></div>
-        </div>
-        <div padding-left *ngIf="order.items.length > 0">
-          <span class="text-sm" *ngFor="let option of order.items[0].options, let i = index">
-              <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
-          </span>
-        </div>
-      </ion-item>
+  <div *ngIf="tableFamily && tableOpening">
+    <div class="pull-left" text-left>
+      <p>Apertura de mesa</p>
+      <!--             <p >Cantidad de Personas</p> -->
+      <p>Tiempo en mesa</p>
     </div>
-      <div *ngIf="tableOpening.culteryPrice && tableOpening.culteryPrice>0">
+
+    <div class="pull-right" text-right>
+      <p class="text-1xPrimary">{{ tableOpening.openedAt }}</p>
+      <p class="text-1xPrimary">{{ timeInTable }} hrs</p>
+      <p *ngIf="tableOpening.payWithPOS" class="text-1xPrimary">Usuario solicita pago con POS</p>
+    </div>
+
+    <div class="clear"></div>
+    <h5 style="font-size: 1.1em; color: primary;">Pedidos</h5>
+    <ion-list>
+      <div *ngFor="let tableOp of tableFamily.tableOpenings">
+        <div
+          *ngIf="!tableOp.closed && (tableOp.id == tableOpening.id || ( tableOpening.payingForAll && tableOp.paidByOther))">
+          <ion-item *ngIf="tableOp.orders && tableOp.orders.length>0">
+            <ion-label *ngIf="tableOp.userName" style="color: primary;">{{ tableOp.userName }}:</ion-label>
+          </ion-item>
+          <div *ngFor="let order of tableOp.orders">
+            <ion-item (click)="goToOrders(order)">
+              <div>
+                <span class="pull-left" *ngIf="order.items.length > 0"><span ion-text
+                    color="primary">{{ order.items[0].name }} </span>x {{ order.items[0].quantity }} unidades
+                  &nbsp;</span>
+                <ion-badge *ngIf="order.status == 'pendiente'" color="pendiente"> {{ order.status.toUpperCase() }}
+                </ion-badge>
+                <ion-badge *ngIf="order.status == 'preparando'" color="preparando"> {{ order.status.toUpperCase() }}
+                </ion-badge>
+                <ion-badge *ngIf="order.status == 'servido'" color="servido"> {{ order.status.toUpperCase() }}
+                </ion-badge>
+                <ion-badge *ngIf="order.status == 'cancelado'" color="cancelado">{{ order.status.toUpperCase() }}
+                </ion-badge>
+                <span class="pull-right" *ngIf="order.items.length > 0">${{ order.items[0].total }}</span>
+                <div class="clear"></div>
+              </div>
+              <div padding-left *ngIf="order.items.length > 0">
+                <span class="text-sm" *ngFor="let option of order.items[0].options, let i = index">
+                  <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1">
+                    x{{option.qty}}
+                  </span>
+                </span>
+              </div>
+            </ion-item>
+          </div>
+        </div>
+
+      </div>
+      <div *ngIf="tableOpening.cutleryPriceTotal && tableOpening.cutleryPriceTotal>0">
         <ion-item>
-          <h5 class="pull-left">Costo de cubierto</h5>
-          <span class="pull-right">${{ tableOpening.culteryPrice}}</span>
+          <h5 class="pull-left">Costo de cubierto x{{tableOpening.culteryPriceAmount}}
+          </h5>
+          <span class="pull-right">${{ tableOpening.cutleryPriceTotal}} </span>
         </ion-item>
       </div>
-      <div *ngIf="this.surchargeEnabled">
-        <ion-item>
-          <h5 class="pull-left">Adicional por servicio</h5>
-          <span class="pull-right">${{ this.surcharge }}</span>
+      <div>
+        <ion-item *ngIf="tableOpening.artisticCutleryTotal">
+          <h5 class="pull-left">Costo de cubierto artístico x{{tableOpening.artisticCutleryNumber}}
+          </h5>
+          <span class="pull-right">${{ tableOpening.artisticCutleryTotal}} </span>
         </ion-item>
       </div>
-    <div *ngIf="tableOpening.propina">
+      <div *ngIf="tableOpening.offerCupon || (tableOpening.payingForAll && tableFamily.offerCupon)">
+        <ion-item>
+          <h5 class="pull-left">Cupón descuento: {{ tableFamily.offerCupon.code }}</h5>
+          <span class="pull-right">- ${{ tableFamily.discountAmmount || tableFamily.offerCupon.discountNumber }}</span>
+        </ion-item>
+      </div>
+      <div *ngIf="tableOpening.discounts">
+        <ion-item *ngFor="let discount of tableOpening.discounts">
+          <h5 class="pull-left"><strong>{{discount.Name}}</strong></h5>
+          <span class="pull-right"><strong>-${{ discount.Amount }}</strong></span>
+        </ion-item>
+      </div>
+      <div *ngIf="tableOpening.propina">
+        <ion-item>
+          <h5 class="pull-left"><strong>Servicio del local</strong></h5>
+          <span class="pull-right"><strong>${{ tableOpening.propina}}</strong></span>
+        </ion-item>
+      </div>
       <ion-item>
-        <h5 class="pull-left"><strong>Servicio del local</strong></h5>
-        <span class="pull-right"><strong>${{ tableOpening.propina}}</strong></span>
+        <h5 class="pull-left"><strong>TOTAL</strong></h5>
+        <span *ngIf="tableOpening.totalPaidByClient"
+          class="pull-right"><strong>${{ tableOpening.totalPaidByClient.toFixed(2) }}</strong></span>
+        <span *ngIf="!tableOpening.totalPaidByClient"
+          class="pull-right"><strong>${{ tableOpening.totalToPayWithPropina.toFixed(2) }}</strong></span>
       </ion-item>
+    </ion-list>
+    <div *ngIf="tableOpening.payWithPOS && store.cardDiscounts && store.cardDiscounts.length > 0" class="confirmationPOSdiscount">
+      <ion-label class="pull-left"><strong>Descuento por tarjeta:</strong></ion-label>
+      <ion-select class="pull-right" [(ngModel)]="discountPicked" (ionChange)='calculatePosDiscount()'>
+        <ion-option [value]="-1" [selected]='true'> ninguno </ion-option>
+        <ion-option *ngFor="let cardDiscount of cardDiscounts; let i=index" [value]="i">{{ cardDiscount.acquirer}}
+          - {{ cardDiscount.issuer}}: {{ cardDiscount.discountPercent}}% </ion-option>
+      </ion-select>
     </div>
-    <ion-item>
-      <h5 class="pull-left"><strong>TOTAL</strong></h5>
-      <span *ngIf="!tableOpening.propina" class="pull-right"><strong>${{ tableOpening.totalToPay + this.surcharge }}</strong></span>
-      <span *ngIf="tableOpening.propina" class="pull-right"><strong>${{ tableOpening.totalToPayWithPropina + this.surcharge }}</strong></span>
-    </ion-item>
-  </ion-list>
-  <button ion-button block outline color="primary" (click)="confirmPayment()">Confirmar</button>
-  <button ion-button block outline color="primary" (click)="rejectPayment()">Rechazar</button>
-  <button *ngIf="canSendToPending" ion-button block outline color="primary" (click)="sendToPending()">Mandar a mesas pendientes</button>
-</div>
+    <button ion-button block outline color="primary" (click)="confirmPayment()">      
+      <span *ngIf="!tableOpening.payWithPOS">Confirmar pago en efectivo</span>
+      <span *ngIf="tableOpening.payWithPOS">Confirmar pago con POS</span>
+    </button>
+    <button ion-button block outline color="primary" (click)="rejectPayment()">Rechazar pago</button>
+    <button *ngIf="canSendToPending" ion-button block outline color="primary" (click)="sendToPending()">Mandar a mesas
+      pendientes</button>
+  </div>
+
 </ion-content>

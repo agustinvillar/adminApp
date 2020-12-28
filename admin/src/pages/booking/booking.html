@@ -1,27 +1,7 @@
 <ion-header color="primary">
-    <ion-navbar color="primary">
-      <ion-row>
-       <ion-col col-5  *ngIf="!pinMenu">
-        <ion-buttons left>
-          <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
-            <ion-icon name="menu">
-              <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
-            </ion-icon>
-          </button>
-        </ion-buttons>
-       </ion-col>
-       <ion-col col-5>
-        <ion-title text-left>Reservas</ion-title>
-        <ion-buttons class="mailIcon" [style.margin-left]="pinMenu ? '230%' : '130%'">
-          <button ion-button icon-only (click)="showMessages()" tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
-            <ion-icon name="mail">
-              <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
-            </ion-icon>
-          </button>
-        </ion-buttons>
-       </ion-col>
-      </ion-row> 
-    </ion-navbar>
+  <ion-navbar color="primary">
+    <header [pageTitle]="'Reservas'"></header>
+  </ion-navbar>
 </ion-header>
 
 <ion-content>
@@ -59,7 +39,7 @@
                 {{ booking.bookingState }}
               </ion-badge>
               <h4 ion-text color="primary">Mesa Para {{ booking.guestQuantity }}</h4>
-              <div style="font-size: 0.8em">Cliente: {{booking.userName}}</div>                          
+              <div style="font-size: 0.8em">Cliente: {{ booking.userName || booking.userEmail }}</div>                          
               <div *ngIf="booking.lightStatus == 'Green'" class="green-light"></div>
               <div *ngIf="booking.lightStatus == 'Yellow'" class="yellow-light"></div>
               <div *ngIf="booking.lightStatus == 'Red'" class="red-light"></div>

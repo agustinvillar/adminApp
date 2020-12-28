@@ -30,7 +30,6 @@ import { GeneralProvider } from '../API/general/general';
 import { Events } from 'ionic-angular';
 import { LogProvider } from '../log/log';
 import { Store } from '../../models/store';
-import { ErrorLog } from '../../models/errorlog';
 import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
 import { HttpHeaders } from '@angular/common/http';
 import { JsonWebToken } from '../../models/jwt';
@@ -38,12 +37,9 @@ import { Storage } from '@ionic/storage';
 import swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-/*
- Generated class for the UserProvider provider.
+import { MessagesProvider } from '../messages/messages';
 
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
+
 @Injectable()
 export class UserProvider {
   private userCollection: AngularFirestoreCollection<User>;
@@ -57,7 +53,8 @@ export class UserProvider {
   store: Store;
   typeOfRestaurant: Enums.typeOfRestaurant;
 
-  constructor(public afAuth: AngularFireAuth, public afs: AngularFirestore,
+  constructor(
+    public afAuth: AngularFireAuth, public afs: AngularFirestore,
     public storeProvider: StoreProvider, public generalProvider: GeneralProvider,
     public itemProvider: ItemProvider, public orderProvider: OrderProvider,
     public notiProvider: NotificationProvider, public reportProvider: ReportProvider,
@@ -66,7 +63,8 @@ export class UserProvider {
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
     public soundsProvider: SoundsProvider, public events: Events, public logProvider: LogProvider, public pushProvider: PushNotificationProvider,
     private loading: LoadingProvider, private http: HttpClient, private storage: Storage,
-    public customCategoryProvider: CustomCategoryProvider) {
+    public customCategoryProvider: CustomCategoryProvider, public messagesProvider: MessagesProvider
+  ) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
     this.secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
@@ -185,7 +183,7 @@ export class UserProvider {
   }
 
   updateAdminName(restoId: string, newName: string){
-    return this.afs.collection('admins/', ref=> ref.where('storeId', '==', restoId)).snapshotChanges()
+    return this.afs.collection('admins/', ref=> ref.where('storeId', '==', restoId)).snapshotChanges().take(1)
     .subscribe(actions =>{
       actions.forEach(action =>{
         this.afs.doc('admins/' + action.payload.doc.id).update({
@@ -244,8 +242,8 @@ export class UserProvider {
     this.getCurrent().take(1).subscribe(user => {
       if (user) {
         this.pinUnPin = user.pinMenu;
-        this.soundsProvider.init(user);
         if (!user.isSuperUser) {
+          this.soundsProvider.init(user, user.storeId);
           this.itemProvider.init(user.storeId);
           this.bookingProvider.init(user.storeId);
           this.orderProvider.init(user.storeId);
@@ -260,6 +258,7 @@ export class UserProvider {
           this.tableProvider.init(user.storeId);
           this.tableMovementsProvider.init(user.storeId);
           this.authenticated.next(user);
+          this.messagesProvider.init(user.storeId);
         }
         else {
           this.authenticated.next(user);
@@ -273,7 +272,7 @@ export class UserProvider {
   initProvidersSuperUser(storeId) {
     // set current user
     // let storeName = this.storeProvider.init(storeId);
-
+    this.soundsProvider.init(this.currentUser, storeId.id);
     this.itemProvider.init(storeId.id);
     this.bookingProvider.init(storeId.id);
     this.orderProvider.init(storeId.id);
@@ -286,6 +285,7 @@ export class UserProvider {
     this.tableProvider.init(storeId.id);
     this.tableMovementsProvider.init(storeId.id);
     this.storeProvider.init(storeId.id, true, this.currentUser);
+    this.messagesProvider.init(storeId.id);
   }
 
   isEmailUsed(email) {
@@ -302,6 +302,25 @@ export class UserProvider {
         });
       });
   }
+
+  getWaitersOnce(storeId) {
+    let waiter;
+    let waiters = [];
+    let query = firebase.firestore().collection('admins').where('storeId', '==', storeId).where('userType', '==', 'Mozo');
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        if(!snapshot.empty){
+          snapshot.forEach(doc => {
+            waiter = doc.data();
+            waiter.id = doc.id;
+            waiters.push(waiter);
+          });
+        }
+        resolve(waiters);
+      });
+    });
+  }
+
   getAdmin(storeId) {
     return this.afs.collection<User>('admins',
       ref => ref.where('storeId', '==', storeId).where('userType', '==', 'Admin')).snapshotChanges().map(actions => {
@@ -321,6 +340,10 @@ export class UserProvider {
           return { id, ...data };
         });
       });
+  }
+
+  getAllUsers(storeId){
+    return this.afs.collection<User>('admins', ref => ref.where('storeId', '==', storeId)).valueChanges();
   }
 
   getCustomer(id) {
@@ -449,6 +472,14 @@ export class UserProvider {
       };
       const url = API_URL + 'api/Login/DeleteUser';
       return this.http.delete<any>(url, options).toPromise();
+    });
+  }
+
+  updateUserType(email, type) {
+    return firebase.firestore().collection('admins').where('email', '==', email).get().then((user) => {
+      user.forEach(us => {
+        return this.afs.doc<User>('admins/' + us.id).update({ 'userType': type });
+      });
     });
   }
 }

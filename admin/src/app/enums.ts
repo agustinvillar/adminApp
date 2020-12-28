@@ -32,7 +32,8 @@ export enum orderStatus {
 export enum userType {
   cahseer = 'Cajero',
   waiter = 'Mozo',
-  admin = 'admin'
+  admin = 'admin',
+  backoffice = 'backoffice'
 }
 
 export enum cancelSource {
@@ -42,12 +43,13 @@ export enum cancelSource {
   pending = 'pendiente'
 }
 
-export enum integrSoftware {
-  softRestaurant = 'SoftRestaurant',
-  delisoft = 'Delisoft',
-  icg = 'ICG',
-  none = ""
-}
+export enum StoreIntegration {
+  NONE = "Ninguno",
+  SOFTRESTORAN = "SoftRestaurant",
+  DELISOFT_1 = "Delisoft 1",
+  DELISOFT_2 = "Delisoft 2",
+  ICG = "ICG",
+} 
 
 export enum typeOfRestaurant {
   all = 'all',
@@ -74,9 +76,14 @@ export enum PaymentType {
   TABLE_OPENING = 'tableOpening',
 }
 
+export enum PaymentStatus {
+  CONFIRMED = 'Confirmed'
+}
+
 export enum PaymentMethod {
   TARJETA = 'TARJETA',
-  EFECTIVO = 'EFECTIVO'
+  EFECTIVO = 'EFECTIVO',
+  POS = 'POS'
 }
 
 export enum SoftwareIntegration {
@@ -99,3 +106,19 @@ export enum ReservationLightStatus {
   RED = 'Red'
 }
 
+export enum SoundNotificationType {
+  TABLE_OPENED = 'tableOpening', 
+  WAITER_CALLED = 'waiterCalled',
+  NEW_ORDER = 'newOrder',
+  CANCELED_ORDER = 'canceledOrder',
+  PAYMENT_CONFIRMATION_NEEDED_CASH = 'paymentConfirmationNeededCash',
+  PAYMENT_CONFIRMATION_NEEDED_POS = 'paymentConfirmationNeededPos',
+  PAYMENT_RECIEVED = 'paymentReceived',
+  NEW_BOOKING = 'newBooking',
+  CANCELED_BOOKING = 'canceledBooking',
+}
+
+export enum UpdateType {
+  ADD = 'ADD',
+  CANCEL = 'CANCEL'
+}

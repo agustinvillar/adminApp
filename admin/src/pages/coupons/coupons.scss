@@ -1,0 +1,28 @@
+page-coupons {
+  .table-container {
+    width: 100%;
+    margin-bottom: 2.4rem;
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      th, td {
+        text-align: left;
+        padding: 0.8rem;
+      }
+    
+      tr:nth-child(even) {
+        background-color: color($colors, light);
+      }
+    
+      th {
+        background-color: color($colors, primary);
+        color: color($colors, white);
+      }
+      tbody {
+        tr:hover {
+          background-color: color($colors, gray);
+        }
+      }
+    }
+  }
+}

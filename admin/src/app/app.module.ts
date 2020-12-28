@@ -1,3 +1,4 @@
+import { InvoicesPage } from './../pages/invoices/invoices';
 import { PaymentProvider } from './../providers/payment/payment';
 import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
@@ -13,7 +14,7 @@ import { NativeGeocoder } from '@ionic-native/native-geocoder';
 import { BrMaskerModule } from 'brmasker-ionic-3';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material';
+import { MatInputModule, MatTableModule, MatMenuModule, MatButtonModule, MatTooltipModule } from '@angular/material';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
@@ -59,12 +60,14 @@ import { ExtraProvider } from '../providers/extra/extra';
 import { SoundsProvider } from '../providers/sounds/sounds';
 import { GeneralProvider } from '../providers/API/general/general';
 import { CustomerNotificationProvider } from '../providers/customerNotification/customerNotification';
+import { MessagesProvider } from '../providers/messages/messages';
+import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
+import { ApiStoreProvider } from '../providers/API/apiStoreProvider';
 
 import { NgxPaginationModule } from 'ngx-pagination';
 import { TooltipsModule } from 'ionic-tooltips';
 
 // import pages ModalBookingPage
-import { ItemsPage } from '../pages/items/items';
 import { ItemDetailPage } from '../pages/item-detail/item-detail';
 import { CategoriesPage } from '../pages/categories/categories';
 import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
@@ -76,7 +79,6 @@ import { OrderPage } from '../pages/order/order';
 import { BookingPage } from '../pages/booking/booking';
 import { HomePage } from '../pages/home/home';
 import { CategoryDetailPage } from '../pages/category-detail/category-detail';
-import { KeysPipe } from "../pipes/keys";
 import { ModalOrderPage } from '../pages/modal-order/modal-order';
 import { ModalRestoActivityPage } from '../pages/modalRestoActivity/modalRestoActivity';
 import { LoginPage } from "../pages/login/login";
@@ -117,20 +119,34 @@ import { ModalPaymentsinfoPage } from '../pages/modal-paymentsinfo/modal-payment
 import { ModaltakeawaytimePage } from '../pages/modaltakeawaytime/modaltakeawaytime';
 import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
 import { IntervalsProvider } from '../providers/intervals/intervals';
+import { PrintProvider } from '../providers/print/print';
 import { PromotionPopOverPage } from '../pages/promotion-pop-over/promotionPopOver';
 import { ModalViewQRPage } from '../pages/modalViewQR/modalViewQR';
 import { ModalmessagesPage } from '../pages/modalmessages/modalmessages';
+import { PaymentsInvoicePage } from '../pages/payments-invoice/payments-invoice';
+import { HeaderComponent } from '../components/header/header';
+import { PipesModule } from '../pipes/pipes.module';
+import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
+import { DiscountsPage } from '../pages/discounts/discounts';
+import { CouponsPage } from '../pages/coupons/coupons';
+import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
+import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
+import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
+import { ModalMenuMappingPage } from '../pages/modal-menu-mapping/modal-menu-mapping';
+import { ModalCalendarPage } from '../pages/modal-calendar/modal-calendar';
+import { ModalusertypePage } from '../pages/modalusertype/modalusertype';
+import { FinancialPage } from '../pages/financial/financial';
 
 
- /*export const firebaseConfig = {
-  apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
-  authDomain: "comemosya.firebaseapp.com",
-  databaseURL: "https://comemosya.firebaseio.com",
-  projectId: "comemosya",
-  storageBucket: "comemosya.appspot.com",
-  messagingSenderId: "713407117701"
-};*/
- 
+// export const firebaseConfig = {
+//  apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
+//  authDomain: "comemosya.firebaseapp.com",
+//  databaseURL: "https://comemosya.firebaseio.com",
+//  projectId: "comemosya",
+//  storageBucket: "comemosya.appspot.com",
+//  messagingSenderId: "713407117701"
+// };
+
 export const firebaseConfig = {
   apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
   authDomain: "menootest-9fa5a.firebaseapp.com",
@@ -147,8 +163,6 @@ export const firebaseConfig = {
   ],
   declarations: [
     MyApp,
-    KeysPipe,
-    ItemsPage,
     ItemDetailPage,
     CategoriesPage,
     CategoriesAdminPage,
@@ -172,6 +186,7 @@ export const firebaseConfig = {
     SuperLoginPage,
     RegisterPage,
     RestoActivityPage,
+    ModalusertypePage,
     SettingPage,
     ExtraPage,
     PromotionsPage,
@@ -195,7 +210,19 @@ export const firebaseConfig = {
     ItemPopOverPage,
     ModalPaymentsinfoPage,
     ConnectionLostPage,
-    ModalViewQRPage
+    InvoicesPage,
+    PaymentsInvoicePage,
+    ModalViewQRPage,
+    HeaderComponent,
+    ResizableImageComponent,
+    DiscountsPage,
+    CouponsPage,
+    ModalAddOrderPage,
+    ModalAddItemPage,
+    MenuCreationPage,
+    ModalMenuMappingPage,
+    ModalCalendarPage,
+    FinancialPage
     /* import pages */
   ],
   imports: [
@@ -228,16 +255,20 @@ export const firebaseConfig = {
     HttpClientModule,
     MatCardModule,
     NgxPaginationModule,
+    MatTableModule,
+    MatMenuModule,
+    MatButtonModule,
+    MatTooltipModule,
     TooltipsModule.forRoot(),
     IonicStorageModule.forRoot({
       name: '__menoo',
       driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage']
-    })
+    }),
+    PipesModule
   ],
   bootstrap: [IonicApp],
   entryComponents: [
     MyApp,
-    ItemsPage,
     ItemDetailPage,
     MultiFileUploadComponent,
     CategoriesPage,
@@ -253,6 +284,7 @@ export const firebaseConfig = {
     ModalreasonsPage,
     PromotionsPage,
     ModalmessagesPage,
+    ModalusertypePage,
     TablepopoverPage,
     CustomCategoryPopOverPage,
     HomePage,
@@ -284,7 +316,19 @@ export const firebaseConfig = {
     ItemPopOverPage,
     ModalPaymentsinfoPage,
     ConnectionLostPage,
-    ModalViewQRPage
+    InvoicesPage,
+    PaymentsInvoicePage,
+    ModalViewQRPage,
+    HeaderComponent,
+    ResizableImageComponent,
+    DiscountsPage,
+    CouponsPage,
+    ModalAddOrderPage,
+    ModalAddItemPage,
+    MenuCreationPage,
+    ModalMenuMappingPage,
+    ModalCalendarPage,
+    FinancialPage
     /* import pages */
   ],
   providers: [
@@ -323,6 +367,10 @@ export const firebaseConfig = {
     BatchesProvider,
     PushNotificationProvider,
     IntervalsProvider,
+    PrintProvider,
+    MessagesProvider,
+    ApiStoreProvider,
+    SRIntegrationProvider
     /* import services */
   ]
 })

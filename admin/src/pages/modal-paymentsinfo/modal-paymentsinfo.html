@@ -1,15 +1,10 @@
-<ion-header>
+<ion-header color="primary">
   <ion-navbar color="primary">
-    <button ion-button menuToggle>
-      <ion-icon name="menu"></ion-icon>
-    </button>
-    <ion-title>Listado de pagos</ion-title>
+    <header [pageTitle]="'Listado de pagos'" [showMenuButton]="false"></header>
   </ion-navbar>
 </ion-header>
 
-
 <ion-content padding>
-
   <ion-row>
     <ion-col>
       <ion-item>
@@ -29,7 +24,7 @@
         <ion-select [(ngModel)]="PaymentTypeFriendly">
           <ion-option>Tarjeta de crédito</ion-option>
           <ion-option>Tarjeta de débito</ion-option>
-          <ion-option>Efectivo</ion-option>
+          <ion-option>Efectivo - POS</ion-option>
           <ion-option>Dinero en cuenta</ion-option>
           <ion-option>Todo</ion-option>
         </ion-select>
@@ -37,8 +32,6 @@
     </ion-col>
   </ion-row>
   <ion-row>
-
-
     <ion-col>
       <ion-item>
         <ion-label>Estado</ion-label>
@@ -106,7 +99,7 @@
           <ion-label color="primary">Estado:</ion-label>{{payment.StatusName}}
         </ion-col>
         <ion-col *ngIf="payment.Method == paymentMethod.CASH">
-          <ion-label color="primary">Tipo de pago:</ion-label>Efectivo
+          <ion-label color="primary">Tipo de pago:</ion-label>Efectivo - POS
         </ion-col>
         <ion-col *ngIf="payment.Method != paymentMethod.CASH">
           <ion-label color="primary">Tipo de pago:</ion-label>{{payment.MethodName}}

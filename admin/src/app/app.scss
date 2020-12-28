@@ -183,7 +183,9 @@
   border-width: thin;
   background: transparent;
 }
-
+.alert-ios .alert-radio-label{ white-space: pre-line;}
+.alert-md .alert-radio-label{ white-space: pre-line;}
+.alert-wp .alert-radio-label{ white-space: pre-line;}
 // badge style
 ion-badge {
   &.square {
@@ -219,6 +221,20 @@ ion-badge {
 }
 
 // navbar style
+ion-navbar {
+  .badge {
+    position: absolute;
+    top: 1.6rem;
+    left: 2rem;
+
+    padding: 0.3rem 0.4rem;
+    border-radius: 4px;
+    font-size: 1.1rem;
+    font-family: 'Open sans', sans-serif;
+    background-color: color($colors, secondary);
+  }
+}
+
 ion-navbar.no-border {
 
   .toolbar-background {
@@ -408,13 +424,6 @@ input[type="file"] {
   filter: alpha(opacity=20);
 }
 
-.swal2-content {
-  font-family: 'Open sans', sans-serif;
-}
-
-.swal2-header {
-  font-family: 'Open sans', sans-serif;
-}
 
 .customSwalBtnGreen {
   background-color: rgb(74, 189, 172);
@@ -463,13 +472,37 @@ input[type="file"] {
 }
 
 ion-modal ion-backdrop {
-  visibility: hidden;
+  opacity: 0.1 !important;
 }
 
 .swal2-container.swal-shown {
   background-color: transparent;
   opacity: 100%;
-
+}
+.swal2-popup {
+  .swal2-content {
+    font-family: 'Open sans', sans-serif;
+  }
+  .swal2-header {
+    font-family: 'Open sans', sans-serif;
+  }
+  .swal2-actions {
+    font-family: 'Open sans', sans-serif;
+    background-color: color($colors, white);
+    .swal2-styled.swal2-confirm {
+      background: none;
+      background-color: color($colors, primary);
+      margin: 0;
+      padding: 1em 2em;
+    }
+    .swal2-styled.swal2-cancel {
+      margin-left: 1rem;
+      padding: 1em 2em;
+    }
+    .swal2-styled:focus {
+      box-shadow: none;
+    }
+  }
 }
 
 .km-fullscreen-image-modal {
@@ -488,4 +521,51 @@ ion-modal ion-backdrop {
   font-size: 18px;
   color: orangered;
   text-align: center; 
+}
+
+.hidden-modal {
+  overflow: hidden; 
+  height: 0;
+}
+.modal-align-left {
+  .modal-wrapper {
+    left: 5%;
+  }
+} 
+
+.print-div {
+  .logoImg {
+    text-align: center;
+    img {
+      width: 25%;
+      height: 25%;
+    }
+    margin-bottom: 5%;
+  }
+  .title {
+    text-align: center;    
+    font-size: 90px;
+  }
+  .content {
+    font-size: 75px;
+    margin-left: 5%;
+    margin-right: 5%;
+  }
+  .top 
+  {
+    margin-top: 5%;
+  }
+}
+
+.userTypeModal{
+  .modal-wrapper{
+    position: absolute;
+    top: 0 !important;
+    left: 0 !important;
+    display: block;
+    margin-left: 40% !important;
+    margin-top: 10% !important;
+    width: 30% !important;
+    height: 30% !important;
+  }
 }

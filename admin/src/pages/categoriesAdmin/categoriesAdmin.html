@@ -1,26 +1,6 @@
 <ion-header color="primary">
   <ion-navbar color="primary">
-    <ion-row>
-      <ion-col col-5 *ngIf="!pinMenu">
-        <ion-buttons left>
-          <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
-            <ion-icon name="menu">
-              <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
-            </ion-icon>
-          </button>
-        </ion-buttons>
-      </ion-col>
-      <ion-col col-5>
-        <ion-title text-left>Mis categorías</ion-title>
-        <ion-buttons class="mailIcon" [style.margin-left]="pinMenu ? '230%' : '130%'">
-          <button ion-button icon-only (click)="showMessages()" tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
-            <ion-icon name="mail">
-              <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
-            </ion-icon>
-          </button>
-        </ion-buttons>
-      </ion-col>
-    </ion-row>
+    <header [pageTitle]="'Mis categorías'"></header>
   </ion-navbar>
 </ion-header>
 
@@ -28,8 +8,9 @@
   <ion-grid>
     <ion-row>
       <ion-col *ngFor="let customCategory of customCategories" col-12 col-sm-6 col-md-4 col-lg-3 class="item-block"
-        [ngStyle]="{'background-image': 'url(' + customCategory.photo + ')'}" (click)="viewCat(customCategory)"
-        (press)="showOptions(customCategory)">
+        (press)="showOptions(customCategory)" (click)="viewCat(customCategory)" [ngStyle]="{'background-image': 
+        'url(' + customCategory.resizedPhoto + '),' +
+        'url(' + customCategory.photo + ')'}">
         <div class="bg">
           <div class="align-bottom">
             <ion-badge *ngIf="customCategory.isActive === false" color="light">Inactivo</ion-badge>
@@ -37,7 +18,12 @@
           </div>
           <div style="position:absolute; top:0px; right:0px; "
             (click)="presentPopover($event, customCategory);$event.stopPropagation()">
-            <ion-badge color="light">opciones <ion-icon name="ios-arrow-down"></ion-icon></ion-badge>
+            <ion-badge color="light">opciones <ion-icon name="ios-arrow-down"></ion-icon>
+            </ion-badge>
+          </div>
+          <div class="align-bottom">
+            <ion-badge color="primary" style="width:60%;" *ngIf="customCategory.pending"> aprobación pendiente
+            </ion-badge>
           </div>
         </div>
       </ion-col>

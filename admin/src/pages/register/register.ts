@@ -16,6 +16,8 @@ import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ErrorLog } from '../../models/errorlog';
 import * as Enums from '../../app/enums';
+import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 @Component({
   selector: 'page-register',
@@ -35,19 +37,16 @@ export class RegisterPage {
   selectedUserType: Enums.userType;
   userToEdit: User;
   registerForm: FormGroup;
-  pinMenu: boolean;
   restoType: Enums.typeOfRestaurant;
 
-  constructor(public nav: NavController, public userProvider: UserProvider,
+  constructor(
+    public nav: NavController, public userProvider: UserProvider, public logProvider: LogProvider,
     public loadingProvider: LoadingProvider, public navParams: NavParams, public storeProvider: StoreProvider,
-    public settingsProvider: SettingProvider, public formBuilder: FormBuilder, public events: Events, public logProvider: LogProvider,
-    public generalProvider: GeneralProvider) {
+    public settingsProvider: SettingProvider, public formBuilder: FormBuilder, public events: Events,
+    public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider
+  ) {
     this.restoType = this.userProvider.getTypeOfRestaurant();
     this.store = storeProvider.getCurrent()
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
     let emailPattern: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
     let namePattern: RegExp = /^(([a-zA-Z]+)([ ]+)?)+$/;
 
@@ -98,7 +97,7 @@ export class RegisterPage {
         });
     }
 
-    this.photo = "../../assets/img/default-thumbnail.jpg";
+    this.photo = "../../" + DEFAULT_ITEM_THUMB;
   }
 
   // nav back button action
@@ -329,7 +328,8 @@ export class RegisterPage {
     }
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
-      let path = '/images/' + new Date().getTime() + '-' + selectedFile.name;
+      const filename = this.commonCodeProvider.cleanFileName(selectedFile.name)
+      let path = '/images/' + new Date().getTime() + '-' + filename;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         if (this.userToEdit) {

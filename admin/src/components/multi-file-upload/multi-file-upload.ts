@@ -9,6 +9,7 @@ import { LogProvider } from '../../providers/log/log';
 import { UserProvider } from '../../providers/user/user';
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 @Component({
   selector: 'app-multi-file-upload',
   templateUrl: 'multi-file-upload.html'
@@ -20,9 +21,12 @@ export class MultiFileUploadComponent {
   public store: Store;
   public counter: number = 0;
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
-  constructor(private storeProvider: StoreProvider, public popoverCtrl: PopoverController, 
+
+  constructor(
+    private storeProvider: StoreProvider, public popoverCtrl: PopoverController, 
     public viewCtrl: ViewController, public logProvider:LogProvider, public userProvider:UserProvider, 
-    private generalProvider:GeneralProvider) { 
+    private generalProvider:GeneralProvider, public commonCodeProvider: CommonCodeProvider
+  ) { 
     this.store = storeProvider.getCurrent()
     this.photoArray = [];
     if (!this.store.photos) { this.store.photos = []; }
@@ -80,7 +84,8 @@ export class MultiFileUploadComponent {
       let storageRef = firebase.storage().ref();
 
       if(element.file.type == "image/jpeg" || element.file.type == "image/png"){
-        let path = '/images/' + new Date().getTime() + '-' + element.file.name;
+        const filename = this.commonCodeProvider.cleanFileName(element.file.name)
+        let path = '/images/' + new Date().getTime() + '-' + filename;
         let iRef = storageRef.child(path);
         iRef.put(element._file).then((snapshot) => {
           this.store.photos.push(snapshot.downloadURL)

@@ -1,7 +1,6 @@
-import { PaymentProvider } from './../../providers/payment/payment';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Component } from '@angular/core';
-import { Events, ModalController, MenuController } from 'ionic-angular';
+import { Events, ModalController } from 'ionic-angular';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { ModalOrderPage } from '../modal-order/modal-order';
@@ -13,9 +12,13 @@ import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import moment from 'moment';
 import { ErrorLog } from '../../models/errorlog';
-import { Payment } from '../../models/payment';
+import { OrderProvider } from '../../providers/order/order';
+import { Order } from '../../models/order';
+import { orderStatus } from '../../app/enums';
+import { BookingProvider } from '../../providers/booking/booking';
+import { SettingProvider } from '../../providers/setting/setting';
+import { LoadingProvider } from '../../providers/loading/loading';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { ModalmessagesPage } from '../modalmessages/modalmessages';
 
 @Component({
   selector: 'page-search',
@@ -34,34 +37,21 @@ export class SearchPage {
   hasResults: boolean;
   minDateFrom: Date;
   maxDateFrom: Date;
-  messageBadge: number = 0;
   minDateTo: Date;
   maxDateTo: Date;
   fromHours: any;
-  allBadges: any;
   toHours: any;
-  pinMenu: boolean;
   store: Store;
-  payments: Payment[];
+  notShowNoConsumption: boolean = true;
 
   constructor(
-    public tableMovementsProvider: TableMovementsProvider, public events: Events, public modalCtrl: ModalController, public menu: MenuController,
+    public tableMovementsProvider: TableMovementsProvider, public events: Events, public modalCtrl: ModalController,
     public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
-    public storeProvider: StoreProvider, private commonCodeProvider: CommonCodeProvider, private paymentProvider: PaymentProvider
+    public storeProvider: StoreProvider, private orderProvider: OrderProvider, private bookingProvider: BookingProvider,
+    public settingsProvider: SettingProvider, public loadingProvider: LoadingProvider, 
+    public commonCodeProvider:CommonCodeProvider
   ) {
-    this.paymentProvider.getAll().then(payments => {
-      this.payments = payments;
-    });
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
     this.store = this.storeProvider.getCurrent();
-    this.getNewMessages();
     this.init();
   }
 
@@ -135,34 +125,17 @@ export class SearchPage {
         moment(this.dateFrom).unix(),
         moment(this.dateTo).unix()
       ).then(tables => {
-        this.tablesCollectionFamily = tables;
+        this.tablesCollectionFamily = this.commonCodeProvider.cloneArray(tables);
         this.waiting = false;
         if (this.tablesCollectionFamily.length == 0) {
           this.hasResults = false;
         }
         else {
           this.hasResults = true;
-          this.tablesCollectionFamily.forEach(t => {
-            const payments = this.payments.filter(p => p.paymentId == Number(t.tableOpenings[0].paymentId));
-            if (payments.length == 1) {
-              const payment = payments[0];
-              t.totalToPay = payment.totalToPay;
-              t.totalToPayWithPropina = payment.totalToPay;
-              if (payment.discounts && payment.discounts.length > 0) {
-                let discountAmount = 0;
-                for (const discount of payment.discounts) {
-                  discountAmount += discount.amount;
-                }
-                t.tableOpenings[0].discountAmmount = discountAmount;
-              }
-              if (payment.surcharge && payment.surcharge > 0) {
-                t.tableOpenings[0].surcharge = payment.surcharge;
-              }
-            }
-          });
         }
+        this.loadingProvider.present('Cargando datos...');
+        this.getBookingTotalWithPreOrders();
       });
-
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -189,6 +162,70 @@ export class SearchPage {
     modal.present();
   }
 
+  async getBookingTotalWithPreOrders() {
+    let tableOp;
+    let surcharge = this.settingsProvider.getSurcharge();
+    for (let movement of this.tablesCollectionFamily) {
+      if (movement.bookingId) {
+        let book = this.bookingProvider.getBookingByIdMemory(movement.bookingId);
+        let orders: any = await this.orderProvider.getOrderByBookingId(movement.bookingId);
+        if (orders) {
+          orders.forEach(ord => {
+            if (ord.status != orderStatus.Cancelado) {
+              if (book) {
+                tableOp = movement.tableOpenings.find(to => {
+                  return to.userId == book.userId;
+                });
+                if (tableOp) {
+                  if(tableOp.paidByOther){
+                    ord.isBooking = true;
+                    tableOp.orders.push(ord);
+                    tableOp = movement.tableOpenings.find(to => {
+                      return to.payingForAll;
+                    });
+                  }else{
+                    ord.isBooking = true;
+                    tableOp.orders.push(ord);
+                  }
+                  this.setPreOrdersToTableOp(tableOp, ord);
+                }
+              }
+              movement.totalToPayWithSurcharge != null && movement.totalToPayWithSurcharge != undefined ? movement.totalToPayWithSurcharge += ord.total : movement.totalToPayWithPropina += ord.total;
+              movement.totalPaidByClient != null && movement.totalPaidByClient != undefined ? movement.totalPaidByClient += ord.total : movement.totalToPay += ord.total;
+              if (ord.orderDiscounts) {
+                ord.orderDiscounts.forEach((ordD) => {
+                  if (tableOp) {
+                    tableOp.totalPaidByClient != null && tableOp.totalPaidByClient != undefined ? tableOp.totalPaidByClient -= ordD.Amount : tableOp.totalToPay -= ordD.Amount;
+                    if (ordD.Type == 1) {
+                      tableOp.totalToPayWithSurcharge != null && tableOp.totalToPayWithSurcharge != undefined ? tableOp.totalToPayWithSurcharge -= ordD.Amount : tableOp.totalToPayWithPropina -= ordD.Amount;
+                    }
+                  }
+                  movement.totalPaidByClient != null && movement.totalPaidByClient != undefined ? movement.totalPaidByClient -= ordD.Amount : movement.totalToPay -= ordD.Amount;
+                  if (ordD.Type == 1) {
+                    movement.totalToPayWithSurcharge != null && movement.totalToPayWithSurcharge != undefined ? movement.totalToPayWithSurcharge -= ordD.Amount : movement.totalToPayWithPropina -= ordD.Amount;
+                  }
+                });
+              }
+            }
+          });
+          if (tableOp) {
+            tableOp.bookingPreOrderSurcharge = surcharge;
+            tableOp.totalToPayWithSurcharge != null && tableOp.totalToPayWithSurcharge != undefined ? tableOp.totalToPayWithSurcharge += surcharge : tableOp.totalToPayWithPropina += surcharge;
+            tableOp.totalPaidByClient != null && tableOp.totalPaidByClient != undefined ? tableOp.totalPaidByClient += surcharge : tableOp.totalToPay += surcharge;
+            movement.totalToPayWithSurcharge != null && movement.totalToPayWithSurcharge != undefined ? movement.totalToPayWithSurcharge += surcharge : movement.totalToPayWithPropina += surcharge;
+            movement.totalPaidByClient != null && movement.totalPaidByClient != undefined ? movement.totalPaidByClient += surcharge : movement.totalToPay += surcharge;
+          }
+        }
+      }
+    }
+    this.loadingProvider.dismiss();
+  }
+
+  setPreOrdersToTableOp(tableOp,ord){
+    tableOp.totalToPayWithSurcharge != null && tableOp.totalToPayWithSurcharge != undefined ? tableOp.totalToPayWithSurcharge += ord.total : tableOp.totalToPayWithPropina += ord.total;
+    tableOp.totalPaidByClient != null && tableOp.totalPaidByClient != undefined ? tableOp.totalPaidByClient += ord.total : tableOp.totalToPay += ord.total;
+  }
+
   alert(mensaje) {
     Swal({
       type: 'info',
@@ -203,7 +240,37 @@ export class SearchPage {
       Swal.close();
     });
   }
+
+  getTotalTip(movement) {
+    let totalTip = 0;
+    movement.tableOpenings.forEach(taOp => {
+      totalTip += taOp.propina
+    });
+    if (!isNaN(totalTip)) {
+      return totalTip;
+    }
+    return 0;
+  }
+
+  getSubTotal(movement) {
+    let subTotal = 0;
+    movement.tableOpenings.forEach(taOp => {
+      if (!taOp.paidByOther) subTotal += taOp.totalToPay
+    });
+    return subTotal;
+  }
+
+  getTotal(movement) {
+    let total = 0;
+    movement.tableOpenings.forEach(taOp => {
+      if (!taOp.paidByOther) total += taOp.totalToPayWithPropina
+    });
+    return total;
+  }
+
   initDates() {
+    this.dateFrom = new Date();
+    this.dateTo = new Date();
     this.minDateFrom = new Date(2018, 1, 1);
     this.maxDateFrom = new Date();
     this.minDateTo = new Date(2018, 1, 1);
@@ -249,27 +316,5 @@ export class SearchPage {
   refreshHours() {
     this.hourFromChange(this.fromHour);
     this.hourToChange(this.toHour);
-  }
-
-  openMenu() {
-    this.menu.open();
-  }
-
-  getNewMessages() {
-    this.commonCodeProvider.getNewMessages(this.store.id).subscribe(m => {
-      this.messageBadge = m.length;
-    })
-  }
-
-  showMessages() {
-    this.commonCodeProvider.getUnreadMessagesForStore(this.store.id).then(m=>{
-      let messages: any = m
-      messages.forEach(mess=>{
-        this.commonCodeProvider.updateMessageRead(mess);
-      });
-    });
-    this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage, {storeId: this.store.id})
-    modalMessages.present();
   }
 }

@@ -8,6 +8,7 @@ import moment from 'moment';
 import { User } from '../../models/user';
 import * as Enums from "../../app/enums";
 import { PendingItem } from '../../models/pendingItem';
+import { CommonCodeProvider } from '../common-code/common-code';
 
 /*
  Generated class for the ItemProvider provider.
@@ -29,14 +30,18 @@ export class ItemProvider {
     stock: null,
     thumbnail: DEFAULT_ITEM_THUMB,
     images: [],
-    promotions: [],
+    promotions: {
+      name: '',
+      discount: '',
+      activated: false
+    },
     isActive: true
   };
   public itemSubject: BehaviorSubject<Array<Item>> = new BehaviorSubject<Array<Item>>([]);
   public allItems: Array<Item>;
   public currentItem: Item;
 
-  constructor(public afs: AngularFirestore) {
+  constructor(public afs: AngularFirestore, private commonProvider: CommonCodeProvider) {
     this.currentItem = this.defaultItem;
   }
 
@@ -83,6 +88,12 @@ export class ItemProvider {
 
   getAllItems() {
     return this.allItems;
+  }
+
+  getAllItemsWithExtras() {
+    return this.commonProvider.cloneArray(this.allItems).filter(it => {
+      return it.options && it.options.length > 0;
+    })
   }
   update(id, item: Item, priceModifiedHour) {
     item = this.convertPrice(item);
@@ -200,6 +211,23 @@ export class ItemProvider {
     });
   }
 
+  findByStoreOnce(storeId) {
+    let items = [];
+    const db = firebase.firestore();
+    const collection = db.collection('items');
+    let query = collection.where('storeId', '==', storeId)
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          let item = doc.data();
+          item.id = doc.id;
+          items.push(item);
+        });
+        resolve(items);
+      });
+    });
+  }
+
   findByCustomCategory(catId, storeId) {
     return this.afs.collection<Item>('items', ref =>
       ref.where('categoryId', '==', catId)
@@ -225,7 +253,11 @@ export class ItemProvider {
       stock: null,
       thumbnail: DEFAULT_ITEM_THUMB,
       images: [],
-      promotions: [],
+      promotions: {
+        name: '',
+        discount: '',
+        activated: false,
+      },
       options: [],
       isActive: true,
       recommended: false
@@ -238,4 +270,68 @@ export class ItemProvider {
     item.price *= 1;
     return item;
   }
+
+  updatePendingIsActive(id, isActive) {
+    let documentReference = this.afs.doc<PendingItem>('pendingItems/' + id);
+    firebase.firestore().runTransaction(transaction => {
+      return transaction.get(documentReference.ref).then(doc => {
+        const pItem = doc.data();
+        pItem.newItem.isActive = isActive
+        transaction.update(documentReference.ref, {
+          newItem: pItem.newItem
+        })
+      })
+    })
+  }
+
+  cleanDeletedItems(cat, items) {
+    let found;
+    let cleanItems = [];
+    let missingItems = false;
+    for (let it of cat.items) {
+      found = items.find(i => {
+        return i.id == it.id;
+      })
+      if (found) {
+        it.name = found.name;
+        cleanItems.push(it);
+      } else {
+        missingItems = true;
+      }
+    }
+    cat.items = cleanItems;
+    return { cat: cat, missingItems: missingItems };
+  }
+
+  validateMenuData(menu, totalCategories, items) {
+    let found;
+    let cleanCateogries = [];
+    let missingItems = false;
+    if (menu.categories && totalCategories) {
+      for (let cat of menu.categories) {
+        found = false;
+        totalCategories.forEach(cus => {
+          if (cus.id == cat.catId) {
+            found = true;
+            cat.catName = cus.name;
+          }
+        })
+        if (found) {
+          let result = this.cleanDeletedItems(cat, items);
+          cat = result.cat;
+          if (!missingItems) missingItems = result.missingItems;
+          cleanCateogries.push(cat);
+        } else {
+          missingItems = true;
+        }
+      }
+    }
+    menu.categories = cleanCateogries;
+    return missingItems;
+  }
+
+
+
+
+
 }

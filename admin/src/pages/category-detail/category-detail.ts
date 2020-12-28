@@ -1,6 +1,5 @@
-import { CategoriesPage } from './../categories/categories';
 import { Component } from '@angular/core';
-import { NavController, NavParams, ActionSheetController, Events, PopoverController, Searchbar, LoadingController } from 'ionic-angular';
+import { NavController, NavParams, ActionSheetController, Events, PopoverController, LoadingController } from 'ionic-angular';
 import { ItemDetailPage } from "../item-detail/item-detail";
 import * as firebase from 'firebase';
 import { ItemProvider } from "../../providers/item/item";
@@ -8,29 +7,30 @@ import { Category } from "../../models/category";
 import { CategoryStore } from "../../models/categoryStore";
 import { StoreProvider } from "../../providers/store/store";
 import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
-import { FormBuilder } from '@angular/forms';
-import { Promotion } from '../../models/promotion';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
 import { UserProvider } from '../../providers/user/user';
 import { Subscription } from 'rxjs';
 import { ItemPopOverPage } from '../item-pop-over/item-pop-over';
 import { LogProvider } from '../../providers/log/log';
-import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { IonicSelectableComponent } from 'ionic-selectable';
 import { ToastProvider } from '../../providers/toast/toast';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { CATEGORY_DELETED } from '../../providers/errors';
 
 @Component({
   selector: 'page-category-detail',
   templateUrl: 'category-detail.html',
 })
 export class CategoryDetailPage {
+  readonly DEFAULT_ITEM_THUMB = DEFAULT_ITEM_THUMB;
+
   items: any;
   store: Store;
   category: Category;
   categoryForm: any;
+  click = 0;
   isEditing = false;
   promotionForm = [];
   loading;
@@ -40,11 +40,15 @@ export class CategoryDetailPage {
     name: '',
     thumbnail: DEFAULT_ITEM_THUMB,
     itemCount: 0,
-    promotions: new Array<Promotion>()
-  };
+    promotions: {
+      name: '',
+      activated: false,
+      discount: '0%'
+    }
+
+  }
   categoryStore: CategoryStore;
-  allBadges: any;
-  pinMenu: boolean;
+  hideProm: boolean = true;
   subjectSubscription: Subscription;
   imageToShow: string = DEFAULT_ITEM_THUMB;
   searchTerm: string;
@@ -56,26 +60,23 @@ export class CategoryDetailPage {
     public itemProvider: ItemProvider, public commonCodeProvider: CommonCodeProvider,
     public storeProvider: StoreProvider, public events: Events,
     public userProvider: UserProvider, public popoverCtrl: PopoverController, public logProvider: LogProvider,
-    public generalProvider: GeneralProvider, private loadingCtrl: LoadingController, private toastProvider: ToastProvider
+    public generalProvider: GeneralProvider, private loadingCtrl: LoadingController, private toastProvider: ToastProvider,
+    public loadingProvider: LoadingProvider,
   ) {
+    this.loadingProvider.present('cargando...');
     this.searchTerm = "";
-    this.events.subscribe('badges', (allbadges) => {
-      this.allBadges = allbadges;
-    });
-    this.allBadges = this.commonCodeProvider.getAllBadges();
-    this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
-      this.pinMenu = value;
-    });
     this.store = this.storeProvider.getCurrent();
     if (navParams.get('category')) {
       this.isEditing = true;
       this.categoryStore = navParams.get('category');
+      if (this.categoryStore.promotions && this.categoryStore.promotions.name) {
+        this.hideProm = false;
+      }
       let catId;
       this.categoryStore.id ? catId = this.categoryStore.id : catId = this.categoryStore.categoryId;
-      itemProvider.findByCategory(catId).subscribe(items => {
+      itemProvider.findByCategory(catId).subscribe(async items => {
         this.items = items;
-        this.itemsFiltered = this.items;
+        await this.loadResizedImgs();
         this.items.sort((a, b) => {
           if (a.name > b.name) {
             return 1;
@@ -85,10 +86,16 @@ export class CategoryDetailPage {
           }
           return 0;
         });
+        this.itemsFiltered = this.items;
+        this.loadingProvider.dismiss();
         this.searchByWord();
       });
-      if (this.categoryStore && !this.categoryStore.promotions) {
-        this.categoryStore.promotions = [];
+      if (this.categoryStore.promotions && !this.categoryStore.promotions.name) {
+        this.categoryStore.promotions = {
+          name: '',
+          discount: '0',
+          activated: false
+        }
       }
     } else {
       this.category = this.defaultCategory;
@@ -106,7 +113,7 @@ export class CategoryDetailPage {
       if (exists.length == 0) {
         Swal({
           title: 'Categoría eliminada',
-          text: 'Otro usuario ha borrado la categoría.',
+          text: CATEGORY_DELETED,
           type: 'info',
           showConfirmButton: true,
           onClose: () => {
@@ -115,25 +122,29 @@ export class CategoryDetailPage {
         })
       }
     });
+
+    this.events.subscribe('saveCategoryDetail', () => { this.submit(); });
   }
 
-  ionViewDidLeave(){
-    if(this.pendingSubscription){
+  ionViewWillLeave() {
+    this.subjectSubscription.unsubscribe();
+    if (this.pendingSubscription) {
       this.pendingSubscription.unsubscribe();
     }
+    this.events.unsubscribe('saveCategoryDetail');
   }
 
-  subscribeToPending(){
-    this.pendingSubscription = this.storeProvider.storeSubject.subscribe(st=>{
-      for(let cat of st.categoryStore){
-        if(cat.id == this.categoryStore.id){
-          cat.pendingItems? this.categoryStore.pendingItems = cat.pendingItems:  this.categoryStore.pendingItems=0;
+  subscribeToPending() {
+    this.pendingSubscription = this.storeProvider.storeSubject.subscribe(st => {
+      for (let cat of st.categoryStore) {
+        if (cat.id == this.categoryStore.id) {
+          cat.pendingItems ? this.categoryStore.pendingItems = cat.pendingItems : this.categoryStore.pendingItems = 0;
         }
       }
     })
   }
 
-  ionViewDidEnter(){
+  ionViewDidEnter() {
     this.subscribeToPending();
   }
   submit() {
@@ -161,6 +172,7 @@ export class CategoryDetailPage {
     }
     this.storeProvider.setCurrent(this.store);
     this.storeProvider.updateCategoryStore(this.categoryStore).then(() => {
+      this.calculatePriceIfDiscount();
       this.nav.pop();
     });
     this.loading.dismiss();
@@ -190,7 +202,8 @@ export class CategoryDetailPage {
 
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [(<HTMLInputElement>document.getElementById('file')).files[0]]) {
-      let path = '/images/' + new Date().getTime() + '-' + selectedFile.name;
+      const filename = this.commonCodeProvider.cleanFileName(selectedFile.name)
+      let path = '/images/' + new Date().getTime() + '-' + filename;
       let iRef = storageRef.child(path);
       iRef.put(selectedFile).then((snapshot) => {
         this.category.thumbnail = snapshot.downloadURL;
@@ -208,45 +221,38 @@ export class CategoryDetailPage {
     this.nav.push(ItemDetailPage, { item: item });
   }
 
-  ionViewWillLeave() {
-    this.subjectSubscription.unsubscribe();
-  }
-
-  // show options
-  showOptions(item) {
-    let actionSheet = this.actionSheetCtrl.create({
-      title: 'Acción',
-      buttons: [
-        {
-          text: 'Eliminar',
-          role: 'destructive',
-          handler: () => {
-            this.itemProvider.remove(item.id);
-            this.categoryStore.itemCount--;
-            if (this.categoryStore.itemCount == 0) {
-              this.nav.pop();
-            }
-          }
-        }, {
-          text: 'Cancelar',
-          role: 'cancel',
-          handler: () => {
-          }
-        }
-      ]
-    });
-    actionSheet.present();
-  }
-
   addPromotion() {
-    this.categoryStore.promotions.push({
+    this.hideProm = false;
+    this.click = 1;
+    this.categoryStore.promotions = {
       name: '',
-      discount: 0,
+      discount: '0',
       activated: false
-    })
+    };
+
   }
-  removePromotion(index) {
-    this.categoryStore.promotions.splice(index, 1);
+  removePromotion() {
+    this.click = 0;
+    this.categoryStore.promotions = {
+      name: '',
+      discount: '0',
+      activated: false,
+    }
+    this.hideProm = true;
+  }
+
+  calculatePriceIfDiscount() {
+    for (let item of this.items) {
+      if (this.categoryStore.promotions && this.categoryStore.promotions.activated) {
+        item.priceWithDiscount = (item.price - ((Number(this.categoryStore.promotions.discount.replace('%', '')) * item.price) / 100));
+        item.priceWithDiscountTA = (item.priceTA - ((Number(this.categoryStore.promotions.discount.replace('%', '')) * item.priceTA) / 100));
+      }
+      else {
+        item.priceWithDiscount = item.price;
+        item.priceWithDiscountTA = item.priceTA;
+      }
+      this.itemProvider.updateWithoutTime(item.id, item);
+    }
   }
 
   discountInput(input) {
@@ -265,11 +271,10 @@ export class CategoryDetailPage {
       throw "Por favor, ingrese un nombre de categoría";
 
     let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
-
-    for (let i = 0; i < this.categoryStore.promotions.length; i++) {
-      const promo = this.categoryStore.promotions[i];
+    const promo = this.categoryStore.promotions;
+    if (!this.hideProm) {
       if (promo.name.trim().length == 0)
-        throw `Nombre de promoción no es correcta: ${promo.name}`;
+        throw `Nombre de promoción incorrecto: ${promo.name}`;
       if (!regexNumber.test(promo.discount + ''))
         throw `Promoción tiene un descuento no valido.`;
 
@@ -307,4 +312,12 @@ export class CategoryDetailPage {
     this.searchByWord();
   }
 
+  async loadResizedImgs() {
+    for (let i = 0; i < this.items.length; i++) {
+      let item = this.items[i];
+      if (item.thumbnail && item.thumbnail != DEFAULT_ITEM_THUMB) {
+        item.resizedThumbnail = await this.commonCodeProvider.getResizedImg(item.thumbnail, 200);
+      }
+    }
+  }
 }

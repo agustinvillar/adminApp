@@ -8,6 +8,14 @@ import moment from 'moment';
 import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import Swal from 'sweetalert2';
+import { NewCategory } from '../../models/newCategory';
+import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
+import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
+import { Subscription } from 'rxjs';
+import swal from 'sweetalert2';
+import { CategoryStore } from '../../models/categoryStore';
+import { CATEGORY_CANNOT_BE_THE_SAME } from '../../providers/errors';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 /**
  * Generated class for the CategoryPopOverPage page.
  *
@@ -23,19 +31,31 @@ export class CategoryPopOverPage {
   category: any;
   store: any;
   pinMenu: boolean;
+  selectedCat: any;
+  totalCategories: Array<NewCategory>;
+  myCategoriesTitle = 'Mis categorías';
+  menooCategoriesTitle = 'Categorías Menoo';
+  catsSub: Subscription;
+  categoryStore: CategoryStore;
+  isSuper: boolean;
 
-  constructor(public navParams: NavParams, public viewCtrl: ViewController,
+  constructor(
+    public navParams: NavParams, public viewCtrl: ViewController, public loadingCtrl: LoadingController,
     public storeProvider: StoreProvider, public events: Events, public userProvider: UserProvider,
-    public itemProvider: ItemProvider, public categoryProvider: CategoryProvider, public loadingCtrl: LoadingController,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider,
-    public alertCtrl: AlertController) {
+    public itemProvider: ItemProvider, public categoryProvider: CategoryProvider,
+    public logProvider: LogProvider, public generalProvider: GeneralProvider, public newCategoryProvider: NewCategoryProvider,
+    public alertCtrl: AlertController, public customCategoryProvider: CustomCategoryProvider,
+    public commonProvider:CommonCodeProvider) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.category = this.navParams.get('category');
     this.store = this.navParams.get('store');
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
-
+    this.setAvailableCategories();
+    userProvider.authenticated.subscribe(user => {
+      this.isSuper = user.isSuperUser;
+    })
   }
 
   deleteCategory() {
@@ -68,7 +88,7 @@ export class CategoryPopOverPage {
             });
             this.viewCtrl.dismiss();
           } else {
-            this.showErrorMsg('Nombres no coinciden');
+            this.commonProvider.showErrorMsg('Nombres no coinciden');
           }
         }
       },
@@ -81,21 +101,6 @@ export class CategoryPopOverPage {
     alert.present();
   }
 
-  showErrorMsg(error: string) {
-    Swal({
-      type: 'error',
-      title: 'Error',
-      html: error +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn = document.getElementById("btnGiveOptionsAccept");
-    btn.addEventListener("click", () => {
-      Swal.close();
-    });
-  }
-
   deactivate(){
     this.storeProvider.updateActive(this.category, false);
     this.viewCtrl.dismiss();
@@ -104,5 +109,97 @@ export class CategoryPopOverPage {
   activate(){
     this.storeProvider.updateActive(this.category, true);
     this.viewCtrl.dismiss();
+  }
+
+  moveItems(event) {
+    if(event && event.component && event.component.value && this.selectedCat){
+      if(this.category.id != this.selectedCat.id) {
+        swal({
+          type: 'question',
+          title: '¿Seguro quiere mover todos los items de la categoría ' + this.category.name + ' a la categoría ' + this.selectedCat.name + '?',
+          html: 
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
+          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancell" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn = document.getElementById("btnGiveOptionsAccept");
+        btn.addEventListener("click", () => {
+          let sub = this.itemProvider.findByCategory(this.category.id).subscribe(async items => {
+            sub.unsubscribe();
+            if(items && items.length > 0){
+              let categoryStoreToRemove = new CategoryStore();
+              categoryStoreToRemove.id = this.category.id;
+              await this.storeProvider.removeCategory(categoryStoreToRemove);
+              this.setCategoryValues();
+              await this.storeProvider.updateCategoryStore(this.categoryStore);
+              for (let i = 0; i < items.length; i++) {
+                this.updateItemCategory(items[i]);
+                await this.itemProvider.updateWithoutTime(items[i].id, items[i]);
+              }
+              swal.close();
+              this.viewCtrl.dismiss();
+            }
+          });
+        });
+        let btn1 = document.getElementById("btnGiveOptionsCancell");
+        btn1.addEventListener("click", () => {
+          swal.close();
+          this.viewCtrl.dismiss();
+        });
+      } else {
+        this.commonProvider.showErrorMsg(CATEGORY_CANNOT_BE_THE_SAME);
+      }
+    }
+  }
+
+  setAvailableCategories() {
+    this.newCategoryProvider.getAll().then(res => {
+      let systemCategories: any = res;
+      this.catsSub = this.customCategoryProvider.all().subscribe(cats => {
+        if (cats.length === 0) {
+          this.totalCategories = systemCategories;
+        } else {
+          let customCategories: any = cats;
+          customCategories.map(customCat => {
+            customCat.group = this.myCategoriesTitle;
+            customCat.customCategory = true;
+          });
+          systemCategories.map(systemCat => {
+            systemCat.group = this.menooCategoriesTitle;
+          });
+          this.totalCategories = [...customCategories, ...systemCategories];
+        }
+      });
+    });
+  }
+
+  ngOnDestroy() {
+    if (this.catsSub) { this.catsSub.unsubscribe(); }
+  }
+
+  updateItemCategory(item) {
+    item.category = this.selectedCat.name;
+    item.categoryFilters[0].id = this.selectedCat.id;
+    item.categoryFilters[0].name = this.selectedCat.name;
+    item.categoryFilters[0].fileName = this.selectedCat.photo;
+    item.categoryFilters[0].categoryId = this.selectedCat.id;
+    item.categoryFilters[0].group = this.selectedCat.group;
+    item.categoryId = this.selectedCat.id;
+  }
+
+  setCategoryValues() {
+    if(this.selectedCat.storesWithCat) this.selectedCat.storesWithCat.push(this.store.id);
+    else this.selectedCat.storesWithCat = [this.store.id];
+    this.categoryStore = this.selectedCat;
+    this.categoryStore.categoryId = this.selectedCat.id;
+    this.categoryStore.id = this.selectedCat.id;
+
+    let items = this.itemProvider.getAllItems().filter(it => {
+      return it.categoryId == this.selectedCat.id;
+    })
+    this.categoryStore.itemCount = items.length;
+    if(this.category.itemCount) this.categoryStore.itemCount += Number(this.category.itemCount);
+    if (this.selectedCat.group && this.selectedCat.group === this.myCategoriesTitle) { this.categoryStore.customCategory = true; }
   }
 }
