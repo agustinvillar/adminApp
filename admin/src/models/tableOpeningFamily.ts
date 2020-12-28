@@ -2,6 +2,7 @@ import { TableOpening } from "./tableOpening";
 import { ActivityLog } from "./activityLog";
 
 import { User } from "./user";
+import { OfferCupon } from "./offerCupon";
 
 export class TableOpeningFamily {
     id?:string;
@@ -42,4 +43,7 @@ export class TableOpeningFamily {
     totalToPayWithSurcharge?:number;
     storeDiscountType?:string;
     storeDiscountAmount?:number;
+    hasActiveBookOrders?:boolean;
+    offerCupon?: OfferCupon;
+    discountAmmount?: number;
 }

@@ -74,6 +74,12 @@
           <span class="pull-right">${{ tableOpening.artisticCutleryTotal}} </span>
         </ion-item>
       </div>
+      <div *ngIf="tableOpening.offerCupon || (tableOpening.payingForAll && tableFamily.offerCupon)">
+        <ion-item>
+          <h5 class="pull-left">Cupón descuento: {{ tableFamily.offerCupon.code }}</h5>
+          <span class="pull-right">- ${{ tableFamily.discountAmmount || tableFamily.offerCupon.discountNumber }}</span>
+        </ion-item>
+      </div>
       <div *ngIf="tableOpening.discounts">
         <ion-item *ngFor="let discount of tableOpening.discounts">
           <h5 class="pull-left"><strong>{{discount.Name}}</strong></h5>
@@ -99,12 +105,12 @@
       <ion-item>
         <h5 class="pull-left"><strong>TOTAL</strong></h5>
         <span *ngIf="tableOpening.totalPaidByClient"
-          class="pull-right"><strong>${{ tableOpening.totalPaidByClient}}</strong></span>
+          class="pull-right"><strong>${{ tableOpening.totalPaidByClient.toFixed(2) }}</strong></span>
         <span *ngIf="!tableOpening.totalPaidByClient"
-          class="pull-right"><strong>${{ tableOpening.totalToPayWithPropina }}</strong></span>
+          class="pull-right"><strong>${{ tableOpening.totalToPayWithPropina.toFixed(2) }}</strong></span>
       </ion-item>
     </ion-list>
-    <div *ngIf="tableOpening.payWithPOS" class="confirmationPOSdiscount">
+    <div *ngIf="tableOpening.payWithPOS && store.cardDiscounts && store.cardDiscounts.length > 0" class="confirmationPOSdiscount">
       <ion-label class="pull-left"><strong>Descuento por tarjeta:</strong></ion-label>
       <ion-select class="pull-right" [(ngModel)]="discountPicked" (ionChange)='calculatePosDiscount()'>
         <ion-option [value]="-1" [selected]='true'> ninguno </ion-option>

@@ -2,8 +2,8 @@ import { BillingInfo } from './../../models/billingInfo';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentOrderType } from './../../app/enums';
 import { PaymentProvider } from './../../providers/payment/payment';
-import { Component, HostListener } from '@angular/core';
-import { NavController, ModalController, ToastController, Toast, AlertCmp, AlertController } from 'ionic-angular';
+import { Component, HostListener, ViewChild } from '@angular/core';
+import { NavController, ModalController, ToastController, Toast, AlertCmp, AlertController, Select } from 'ionic-angular';
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
 import { Store } from "../../models/store";
@@ -30,6 +30,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { CAN_SWITCH_TABLE } from '../../providers/constants';
 import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 import { ERROR_PERCENT_MAX } from '../../providers/errors';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 
 @Component({
   selector: 'page-restoActivity',
@@ -37,6 +38,8 @@ import { ERROR_PERCENT_MAX } from '../../providers/errors';
 })
 
 export class RestoActivityPage {
+  @ViewChild('mySelect') selectRef: Select;
+
   orders: Array<Order>;
   tablesCollection: Array<TableOpening>;
   tablesCollectionFamily: Array<TableOpeningFamily>;
@@ -64,6 +67,10 @@ export class RestoActivityPage {
   listenToSubscription: boolean = true;
   userTypes = Enums.userType;
   billingInfo: BillingInfo;
+  waiters: Array<User>;
+  selectOptions = {
+    title: 'Mozos',      
+  };
 
   @HostListener('document:click', ['$event'])
   andClickEvent(event) {
@@ -78,7 +85,7 @@ export class RestoActivityPage {
     public loading: LoadingProvider, private generalProvider: GeneralProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, private paymentProvider: PaymentProvider,
     public logProvider: LogProvider, public orderProvider: OrderProvider,
-    public alertCtrl: AlertController
+    public alertCtrl: AlertController, public srIntegrationProvider: SRIntegrationProvider
   ) {
     this.billingInfo = {
       CountBooking: 0, CountTableOpening: 0, CountTakeAway: 0,
@@ -116,14 +123,16 @@ export class RestoActivityPage {
             }
           }
         }
+        this.userProvider.getWaitersOnce(this.store.id).then(res => {
+          let aux: any = res;
+          this.waiters = aux;
+        });
       }
     });
-
     this.orderProvider.tableOrdersSubject.subscribe(orders => {
       this.orders = orders;
       this.getFamilyOrders();
     });
-
     this.tableMovementsProvider.tableSubject.subscribe((tableOpeningFamilyArray) => {
       this.tablesCollectionFamily = tableOpeningFamilyArray;
       if (this.selectedTable && this.listenToSubscription) {
@@ -138,7 +147,7 @@ export class RestoActivityPage {
   ionViewDidEnter() {
     this.nav.viewDidEnter.subscribe((view) => {
       document.addEventListener('visibilitychange', change => {
-        if (view.instance && view.instance.constructor && view.instance.constructor.name != "CategoriesPage" && view.instance.constructor.name != "CategoryDetailPage" && view.instance.constructor.name != "ItemDetailPage") {
+        if (view.instance && view.instance.constructor && view.instance.constructor.name != "CategoriesPage" && view.instance.constructor.name != "CategoryDetailPage" && view.instance.constructor.name != "ItemDetailPage" && view.instance.constructor.name != "ModalMenuMappingPage" && view.instance.constructor.name != "MenuCreationPage") {
           if (change) {
             if (document.visibilityState === 'hidden') {
               this.setTimer();
@@ -373,11 +382,9 @@ export class RestoActivityPage {
   }
 
   openClose(open) {
-    let loadCont = "Liberando la mesa";
-    if (open) {
-      loadCont = "Ocupando la mesa";
-    }
+    const loadCont = open ? "Ocupando la mesa" : "Liberando la mesa";
     this.loading.present(loadCont);
+
     let table = this.selectedTable;
     this.generalProvider.getServerIncremental().then(incremental => {
       if (open) {
@@ -415,12 +422,10 @@ export class RestoActivityPage {
           position: 'middle'
         });
         if (this.selectedMovement) {
-          this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement);
+          this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement,null);
           this.orderProvider.getFamilyOrders(this.selectedMovement);
-          let book;
-          if (this.selectedMovement.bookingId) book = this.bookingProvider.getBookingByIdMemory(this.selectedMovement.bookingId);
           for (let to of this.selectedMovement.tableOpenings) {
-            if (!this.selectedMovement.pending && to.orders && to.orders.length > 0 && !to.paymentId) {
+            if (!this.selectedMovement.pending && ((to.orders && to.orders.length > 0)|| this.selectedMovement.hasActiveBookOrders ) && !to.paymentId) {
               let pay = this.tableMovementsProvider.calculateTotalToPay(to, this.selectedMovement);
               if (pay > 0) {
                 this.payWithCash(to);
@@ -498,46 +503,55 @@ export class RestoActivityPage {
     btn.addEventListener("click", (e: Event) => {
       //CLOSE TABLE AND CLOSE TABLE OPENING
       this.openClose(false);
+      this.srIntegrationProvider.closeTable(this.store, this.selectedMovement, true);
       Swal.close();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
       this.loading.present("Moviendo mesa a pendientes");
       this.sendToPending();
+      this.srIntegrationProvider.closeTable(this.store, this.selectedMovement, true);
       Swal.close();
     });
   }
 
   payWithCash(to: TableOpening) {
     const total = to.totalToPayWithPropina;
-    this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.payWithPOS, to.propina)
-      .then(paymentId => {
-        this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
-        this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
-          let customer: any = cus;
-          to.storeLogoImage = this.store.logoImage;
-          this.paymentProvider.add(customer, to, "", null, Number(paymentId));
+    this.paymentProvider.payWithCash(
+      to, total, PaymentOrderType.TABLE_OPENING, this.selectedMovement
+    ).then(paymentId => {
+      this.srIntegrationProvider.checkSoftRestPayment(this.store, to, this.selectedMovement);
+      this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
+      this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
+        let customer: any = cus;
+        to.storeLogoImage = this.store.logoImage;
+        this.paymentProvider.add({
+          user: customer,
+          tableOpening: to,
+          tableOpeningFamily: this.selectedMovement,
+          paymentId: Number(paymentId)
         });
-      }).catch(e => {
-        const error = {
-          error: JSON.stringify(e),
-          userId: this.user.email,
-          page: "CloseTableCheckoutPage",
-          function: "payWithCash L101",
-          module: "adminApp",
-        }
-        this.logProvider.addError(error)
-        this.logProvider.logErrors(error);
-        this.logProvider.sendErrorViaEmail(error);
       });
+    }).catch(e => {
+      const error = {
+        error: JSON.stringify(e),
+        userId: this.user.email,
+        page: "CloseTableCheckoutPage",
+        function: "payWithCash L101",
+        module: "adminApp",
+      }
+      this.logProvider.addError(error)
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+    });
   }
 
-  sendToPending() {
+  async sendToPending() {
     this.listenToSubscription = false;
     this.selectedMovement.pending = true;
     let flag = false;
     if (this.selectedMovement && this.selectedMovement.tableOpenings) {
-      this.orderProvider.getFamilyOrders(this.selectedMovement);
+      await this.orderProvider.getFamilyOrders(this.selectedMovement);
       for (let mov of this.selectedMovement.tableOpenings) {
         if (mov.orders) {
           for (let order of mov.orders) {
@@ -548,7 +562,7 @@ export class RestoActivityPage {
         }
       }
       if (flag) {
-        this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement);
+        this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement,null);
         this.tableMovementsProvider.calculateTotalToPayFamily(this.selectedMovement);
         this.tableMovementsProvider.flagTableAsPending(this.selectedMovement).then(res => {
           this.tableMovementsProvider.addPendingTable(this.selectedMovement).then(res => {
@@ -576,12 +590,16 @@ export class RestoActivityPage {
     this.tableMovementsProvider.addWaiter(this.selectedMovement);
     this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
   }
+
   changeWaiter() {
     if (this.selectedWaiter && (!this.selectedMovement.waiter || (this.selectedMovement.waiter && this.selectedMovement.waiter != this.selectedWaiter))) {
       this.selectedMovement.waiter = this.selectedWaiter.waiter;
       this.tableMovementsProvider.addWaiter(this.selectedMovement);
       this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
     }
+  }
+  assignTable() {
+    this.selectRef.open();
   }
 
   ionViewWillLeave() {
@@ -594,7 +612,7 @@ export class RestoActivityPage {
     this.checkIfMovement();
   }
 
-  checkIfMovement() {
+  async checkIfMovement() {
     if (!this.selectedTable) return;
     this.searchingData = this.selectedTable.hasMovement ? true : false;
     if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
@@ -606,7 +624,7 @@ export class RestoActivityPage {
       });
       if (mov && mov[0] && !mov[0].closed) {
         this.selectedMovement = mov[0];
-        this.getFamilyOrders();
+        await this.getFamilyOrders();
         this.searchingData = false;
         if (this.selectedTable && this.selectedTable.notification) {
           return this.generalProvider.getServerIncremental().then(incremental => {
@@ -656,12 +674,12 @@ export class RestoActivityPage {
     }
   }
 
-  getFamilyOrders() {
+  async getFamilyOrders() {
     if (this.selectedMovement) {
       this.selectedOrderArray = this.orders.filter(o => {
         return o.tableOpeningFamilyId == this.selectedMovement.id;
       });
-      this.orderProvider.getFamilyOrders(this.selectedMovement);
+      await this.orderProvider.getFamilyOrders(this.selectedMovement);
     }
   }
 

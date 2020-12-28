@@ -17,9 +17,10 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Events } from 'ionic-angular';
 import { TWELVE_NUMBER } from '../constants';
 import swal from 'sweetalert2';
-import { Item } from '../../models/item';
 import { CartItem } from '../../models/cart-item';
 import { OrderFamily } from '../../models/orderFamily';
+import { PaymentProvider } from '../payment/payment';
+import { orderType } from '../../app/enums';
 const FOUR_HOURS = 4;
 
 /*
@@ -46,7 +47,8 @@ export class OrderProvider {
 
   constructor(public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,
     public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider, public logProvider: LogProvider,
-    public commonCodeProvider: CommonCodeProvider, public events: Events) {
+    public commonCodeProvider: CommonCodeProvider, public events: Events,
+    public paymentProvider: PaymentProvider) {
 
   }
 
@@ -206,12 +208,33 @@ export class OrderProvider {
     });
   }
 
+  getOrderByBookingId(bookId) {
+    let order;
+    let orders = [];
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('bookingId', '==', bookId);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          order = doc.data();
+          order.id = doc.id;
+          orders.push(order);
+        });
+        resolve(orders);
+      })
+    })
+  }
+
   getFamilyOrders(family: TableOpeningFamily) {
-    for (let to of family.tableOpenings) {
-      to.orders = this.tableOrders.filter(o => {
-        return o.tableOpeningId == to.id && o.status != Enums.orderStatus.Cancelado;
-      });
-    }
+    return this.getOrdersByFamily(family).then(res => {
+      let orders: any = res;
+      for (let to of family.tableOpenings) {
+        to.orders = orders.filter(o => {
+          return o.tableOpeningId == to.id && o.status != Enums.orderStatus.Cancelado;
+        });
+      }
+    })
   }
   sortOrdersIntoFamilyOpenings(family: TableOpeningFamily, orders: Array<Order>) {
     for (let to of family.tableOpenings) {
@@ -229,11 +252,13 @@ export class OrderProvider {
     let query = collection.where('store.id', '==', this.storeId).where('tableOpeningFamilyId', "==", family.id);
     return new Promise((resolve, reject) => {
       query.get().then(snapshot => {
-        snapshot.forEach(doc => {
-          order = doc.data();
-          order.id = doc.id;
-          orders.push(order);
-        });
+        if (!snapshot.empty) {
+          snapshot.forEach(doc => {
+            order = doc.data();
+            order.id = doc.id;
+            orders.push(order);
+          });
+        }
         resolve(orders);
       });
     });
@@ -382,89 +407,94 @@ export class OrderProvider {
     });
   }
 
-  add(item: CartItem, address: string, tableOpeningFamilyId: string, tableOpeningId: string, orderType: string, takeAwayHour: string,
-    isBooking: boolean, bookingId: any, bookingDate: any, userName: string, guestComment: any,
-    incremental, time, storeId, storeName, logoImage, orderNum, userId) {
-    bookingId = bookingId ? bookingId : 0;
-    let orderDate;
-    let now = moment(time, 'YYYY-MM-DD HH:mm');
-    let nowString = now.format("YYYY-MM-DD");
-    let nowStringHours = now.format("YYYY-MM-DD HH:mm");
-    if (orderType == Enums.orderType.Mesa) {
-      takeAwayHour = "Resto";
-      orderDate = nowStringHours;
-    } else {
-      nowString = moment(bookingDate).format("YYYY-MM-DD");
-      let orderMoment = moment(nowString + " " + takeAwayHour, "YYYY-MM-DD HH:mm");
-      orderDate = orderMoment.format("YYYY-MM-DD HH:mm");
-    }
-    let items = [];
-    items.push(item);
-    return this.afs.collection<Order>('orders').add({
-      userId: userId,
-      address: address,
-      tableOpeningFamilyId: tableOpeningFamilyId,
-      tableOpeningId: tableOpeningId,
-      items: items,
-      takeAwayHour: takeAwayHour,
-      orderType: orderType,
-      bookingId: bookingId,
-      guestComment: guestComment,
-      madeAt: nowStringHours,
-      userName: userName,
-      updatedAt: incremental,
-      orderDate: orderDate,
-      orderNumber: orderNum,
-      status: Enums.orderStatus.Preparando,
-      total: item.total,
-      store: {
-        id: storeId,
-        name: storeName,
-        logoImage: logoImage ? logoImage : "",
+  async add(data: {
+    item: CartItem, 
+    tableOpeningFamilyId: string, 
+    tableOpening: TableOpening, 
+    incremental: any, 
+    store: Store, 
+    orderNum: any
+  }) {
+    try {
+      const now = moment(data.incremental.Number, 'YYYY-MM-DD HH:mm');
+      const order = {
+        userId: data.tableOpening.userId,
+        address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
+        tableOpeningFamilyId: data.tableOpeningFamilyId,
+        tableOpeningId: data.tableOpening.id,
+        items: [ data.item ],
+        takeAwayHour: "Resto",
+        orderType: orderType.Mesa,
+        bookingId: "0",
+        guestComment: "",
+        madeAt: now.format("YYYY-MM-DD HH:mm"),
+        userName: data.tableOpening.userName,
+        updatedAt: data.incremental.Date,
+        orderDate: now.format("YYYY-MM-DD HH:mm"),
+        orderNumber: data.orderNum,
+        status: Enums.orderStatus.Preparando,
+        total: data.item.total,
+        store: {
+          id: data.store.id,
+          name: data.store.name,
+          logoImage: data.store.logoImage || "",
+        }
+      };
+      await this.afs.collection<Order>('orders').add(order)
+      return Promise.resolve(order);
+    } catch(e) {
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        extraData: data.tableOpeningFamilyId,
+        page: "OrderProvider",
+        function: "add A422",
+        module: "adminApp"
       }
-    })
+      this.logProvider.addError(error);
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+      throw(e);
+    }
   }
 
-  async addOrderFamily(
-    items: Array<CartItem>, address: string, tableOpeningFamilyId: string, orderType: string, userId: string, userName: string,
-    storeId: string, storeName: string, increDate: any
-  ) {
+  async addOrderFamily(data: {
+    items: Array<CartItem>, 
+    tableOpening: TableOpening,
+    tableOpeningFamilyId: string, 
+    store: Store,
+    increDate: any
+  }) {
     try {
-      let orderDate;
-      const now = moment(increDate.Date, 'YYYY-MM-DD HH:mm');
-      const nowStringHours = now.format("YYYY-MM-DD HH:mm");
-      const time = now.toDate().valueOf();
-      orderDate = nowStringHours;
+      const now = moment(data.increDate.Date, 'YYYY-MM-DD HH:mm');      
       await this.afs.collection<OrderFamily>('orderFamily').add({
-        userId: userId,
-        address: address,
-        tableOpeningFamilyId: tableOpeningFamilyId,
+        userId: data.tableOpening.userId,
+        address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
+        tableOpeningFamilyId: data.tableOpeningFamilyId,
         takeAwayHour: null,
-        orderType: orderType,
+        orderType: orderType.Mesa,
         bookingId: null,
-        madeAt: nowStringHours,
-        userName: userName,
-        createdAt: time,
-        orderDate: orderDate,
+        madeAt: now.format("YYYY-MM-DD HH:mm"),
+        userName: data.tableOpening.userName,
+        createdAt: now.toDate().valueOf(),
+        orderDate: now.format("YYYY-MM-DD HH:mm"),
         total: 0,
-        items: items,
-        storeId: storeId,
-        storeName: storeName,
+        items: data.items,
+        storeId: data.store.id,
+        storeName: data.store.name,
         printed: false,
-        incremental: increDate.Number,
+        incremental: data.increDate.Number,
       });
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
-        extraData: tableOpeningFamilyId,
+        extraData: data.tableOpeningFamilyId,
         page: "OrderProvider",
         function: "addOrderFamily A423",
-        module: "mobileApp"
+        module: "adminApp"
       }
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
     }
   }
-
 }

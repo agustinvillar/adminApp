@@ -14,6 +14,7 @@ import { PaymentOrderType } from '../../app/enums';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { BookingProvider } from '../../providers/booking/booking';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 
 @Component({
   selector: 'page-pendingTables',
@@ -29,7 +30,7 @@ export class PendingTablesPage {
     public navCtrl: NavController, public storeProvider: StoreProvider, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController, public events: Events, public loadingCtrl: LoadingController,
     public userProvider: UserProvider, private paymentProvider: PaymentProvider, private bookingProvider: BookingProvider,
-    private loadingProvider: LoadingProvider
+    private loadingProvider: LoadingProvider, public srIntegrationProvider: SRIntegrationProvider
   ) {    
     this.store = this.storeProvider.getCurrent();
     this.loading = this.loadingCtrl.create({
@@ -111,8 +112,8 @@ export class PendingTablesPage {
       if (pend.family.bookingId) {
         this.booking = this.bookingProvider.getBookingByIdMemory(pend.family.bookingId);
       }
-      this.tableMovementsProvider.evaluateCulteryInFamily(pend.family);
-      let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0], pend.family);
+      this.tableMovementsProvider.evaluateCulteryInFamily(pend.family,null);
+      let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0], pend.family.hasActiveBookOrders);
       if (pay > 0) {
         return this.payWithCash(toOpenings[0], pend).then(() => {
           toOpenings = toOpenings.filter(a => {
@@ -131,14 +132,21 @@ export class PendingTablesPage {
 
   payWithCash(to: TableOpening, pend) {
     const total = to.totalToPayWithPropina;
-    return this.paymentProvider.payWithCash(to.userEmail, total, this.store.id, PaymentOrderType.TABLE_OPENING, to.id, to.payWithPOS, to.propina)
-      .then(paymentId => {
-        this.tableMovementsProvider.transactionCloseTableOpeningCash(pend.family, to, paymentId, true, to.payWithPOS);
-        this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, pend.family.id, to.id);
-        this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
-          let customer: any = cus;
-          this.paymentProvider.add(customer, to, "", null, Number(paymentId));
+    return this.paymentProvider.payWithCash(
+      to, total, PaymentOrderType.TABLE_OPENING, pend.family
+    ).then(async (paymentId) => {
+      const tableFamily = await this.tableMovementsProvider.transactionCloseTableOpeningCash(pend.family, to, paymentId, true, to.payWithPOS);
+      this.srIntegrationProvider.checkSoftRestPayment(this.store, to, tableFamily);
+      this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, pend.family.id, to.id);
+      this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
+        let customer: any = cus;
+        this.paymentProvider.add({
+          user: customer, 
+          tableOpening: to, 
+          tableOpeningFamily: pend.family,
+          paymentId: Number(paymentId)
         });
-      })
+      });
+    })
   }
 }

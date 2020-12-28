@@ -10,6 +10,8 @@ import { BlacklistedCustomer } from "./blacklistedCustomer";
 import { DaySchedule } from "./daySchedule";
 import { Market } from "./market";
 import { Cities } from "./cities";
+import { OfferCupon } from "./offerCupon";
+import { Locality } from "./locality";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -35,7 +37,6 @@ export class Store {
   costPerPersonSign?: string;
   culteryPrice?:number;
   artisticCutlery?:number;
-  customDates?:Array<CustomDate>;
   cutlery?: boolean;
   artisticCutleryFlag?:boolean;
   daysSchedule?:Array<DaySchedule>;
@@ -93,6 +94,11 @@ export class Store {
   takeAwayCode?:string;
   IMMAuthorization?: string;
   class?: string;
+  offerCupons?: Array<OfferCupon>;
+  closedDaysCalendar?:Array<any>;
+  notShowPriceBooking?: boolean;
+  credentials? : any;
+  locality?: Locality;
 
   constructor() {
   }

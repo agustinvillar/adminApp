@@ -43,12 +43,13 @@ export enum cancelSource {
   pending = 'pendiente'
 }
 
-export enum integrSoftware {
-  softRestaurant = 'SoftRestaurant',
-  delisoft = 'Delisoft',
-  icg = 'ICG',
-  none = ""
-}
+export enum StoreIntegration {
+  NONE = "Ninguno",
+  SOFTRESTORAN = "SoftRestaurant",
+  DELISOFT_1 = "Delisoft 1",
+  DELISOFT_2 = "Delisoft 2",
+  ICG = "ICG",
+} 
 
 export enum typeOfRestaurant {
   all = 'all',
@@ -73,6 +74,10 @@ export enum PaymentOrderType {
 export enum PaymentType {
   TAKE_AWAY = 'takeAway',
   TABLE_OPENING = 'tableOpening',
+}
+
+export enum PaymentStatus {
+  CONFIRMED = 'Confirmed'
 }
 
 export enum PaymentMethod {
@@ -113,3 +118,7 @@ export enum SoundNotificationType {
   CANCELED_BOOKING = 'canceledBooking',
 }
 
+export enum UpdateType {
+  ADD = 'ADD',
+  CANCEL = 'CANCEL'
+}

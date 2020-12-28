@@ -26,7 +26,6 @@ export class TableOpening {
   morose?:boolean;
   paymentId?:string;
   culteryPrice?:number;
-  promotionalCode?:OfferCupon;
   tipAmount?:number;
   tipPercentage?:number;
   paidByOther?:boolean;
@@ -44,4 +43,5 @@ export class TableOpening {
   totalToPayWithSurcharge?:number;
   storeDiscountType?:string;
   storeDiscountAmount?:number;
+  bookingPreOrderSurcharge?:number;
 }

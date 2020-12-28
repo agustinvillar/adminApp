@@ -47,7 +47,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   listenToSubscription: boolean = true;
   discountPicked: any = -1;
   store: Store;
-  originalPayByClient:number;
+  originalPayByClient: number;
   cardDiscounts = [];
 
   constructor(
@@ -55,8 +55,8 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     public viewCtrl: ViewController, public tableMovementProvider: TableMovementsProvider, public paymentProvider: PaymentProvider,
     public orderProvider: OrderProvider, public generalProvider: GeneralProvider, public loadingCtrl: LoadingController,
     public events: Events, public customerNotificationProvider: CustomerNotificationProvider, public settingsProvider: SettingProvider,
-    public bookingProvider: BookingProvider, public commonCodeProvider: CommonCodeProvider,
-    public storeProvider: StoreProvider, public srIntegrationProvider: SRIntegrationProvider,
+    public bookingProvider: BookingProvider, public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
+    public srIntegrationProvider: SRIntegrationProvider, public tableMovementsProvider: TableMovementsProvider,
     public loadingProvider: LoadingProvider
   ) {
     super(viewCtrl, events)
@@ -76,30 +76,32 @@ export class ModalFamilyConfirmationPage extends ModalPage {
           });
           if (!this.tableOpening) {
             this.dismiss();
+          }else{
+            if (this.tableOpening.closed) {
+              endTime = moment(this.tableOpening.closedAt, "DD-MM-YYYY HH:mm:ss");
+            }
+            if (this.tableOpening.payingForAll) {
+              this.tableMovementsProvider.calculateTotalToPayFamily(this.tableFamily);
+              this.ordersToPayAll = [];
+              this.tableFamily.tableOpenings.forEach(to => {
+                if (!to.closed && (to.paidByOther || to.payingForAll) && to.orders) {
+                  this.commonCodeProvider.concatArray(this.ordersToPayAll, to.orders);
+                }
+              });
+            }
+            this.originalPayByClient = this.tableOpening.totalPaidByClient;
+            this.canSendToPending = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, false);
+            // Sets the Time in Table with how many hours passed since it opened
+            var rightNow = this.generalProvider.getCalculatedTime();
+            var endTime = rightNow;
+            var startedAt = moment(this.tableOpening.openedAt, "YYYY-MM-DD HH:mm:ss");
+            var differenceInHours = Math.floor((endTime.diff(startedAt, 'minutes', true) / 60));
+            var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
+            if (Number(differenceInMinutes) < 10) {
+              differenceInMinutes = "0" + differenceInMinutes;
+            }
+            this.timeInTable = differenceInHours + ":" + differenceInMinutes;
           }
-          if (this.tableOpening.closed) {
-            endTime = moment(this.tableOpening.closedAt, "DD-MM-YYYY HH:mm:ss");
-          }
-          if (this.tableOpening.payingForAll) {
-            this.ordersToPayAll = [];
-            this.tableFamily.tableOpenings.forEach(to => {
-              if (!to.closed && (to.paidByOther || to.payingForAll) && to.orders) {
-                this.commonCodeProvider.concatArray(this.ordersToPayAll, to.orders);
-              }
-            });
-          }
-          this.originalPayByClient = this.tableOpening.totalPaidByClient;
-          this.canSendToPending = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, false);
-          // Sets the Time in Table with how many hours passed since it opened
-          var rightNow = this.generalProvider.getCalculatedTime();
-          var endTime = rightNow;
-          var startedAt = moment(this.tableOpening.openedAt, "YYYY-MM-DD HH:mm:ss");
-          var differenceInHours = Math.floor((endTime.diff(startedAt, 'minutes', true) / 60));
-          var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
-          if (Number(differenceInMinutes) < 10) {
-            differenceInMinutes = "0" + differenceInMinutes;
-          }
-          this.timeInTable = differenceInHours + ":" + differenceInMinutes;
         } else {
           this.dismiss();
         }
@@ -118,30 +120,36 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     if (Number(this.discountPicked) >= 0) {
       this.loadingProvider.present('Cargando descuento');
       let cardDiscount = this.store.cardDiscounts[this.discountPicked];
-      this.paymentProvider.getDiscountsCard(this.originalPayByClient, cardDiscount.number, this.store.id).then(res => {
+      this.paymentProvider.getDiscountsCard(this.originalPayByClient, cardDiscount.number, this.store.id, 1).then(res => {
         let discounts = res;
         this.tableOpening.discounts = discounts;
+        //REVISAR
         this.tableMovementProvider.calculateTotalToPay(this.tableOpening, this.tableFamily);
+        this.tableMovementProvider.calculateTotalToPayFamily(this.tableFamily);
         this.loadingProvider.dismiss();
       })
     } else {
       this.tableOpening.discounts = null;
+       //REVISAR
       this.tableMovementProvider.calculateTotalToPay(this.tableOpening, this.tableFamily);
+      this.tableMovementProvider.calculateTotalToPayFamily(this.tableFamily);
     }
   }
 
   getDiscounts() {
     let canPush;
-    for (let i = 0; i < this.store.cardDiscounts.length; i++) {
-      canPush = true;
-      for (let n = 0; n < this.cardDiscounts.length; n++) {
-        if (this.store.cardDiscounts[i].acquirer == this.cardDiscounts[n].acquirer &&
-          this.store.cardDiscounts[i].discountPercent == this.cardDiscounts[n].discountPercent) {
-          canPush = false;
+    if (this.store.cardDiscounts) {
+      for (let i = 0; i < this.store.cardDiscounts.length; i++) {
+        canPush = true;
+        for (let n = 0; n < this.cardDiscounts.length; n++) {
+          if (this.store.cardDiscounts[i].acquirer == this.cardDiscounts[n].acquirer &&
+            this.store.cardDiscounts[i].discountPercent == this.cardDiscounts[n].discountPercent) {
+            canPush = false;
+          }
         }
-      }
-      if (canPush) {
-        this.cardDiscounts.push(this.store.cardDiscounts[i]);
+        if (canPush) {
+          this.cardDiscounts.push(this.store.cardDiscounts[i]);
+        }
       }
     }
   }
@@ -154,13 +162,16 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       });
       this.tableOpening.cashPaymentConfirmed = true;
       this.loading.present();
-      const total = this.tableOpening.totalPaidByClient ? this.tableOpening.totalPaidByClient : this.tableOpening.totalToPayWithPropina;
-      this.paymentProvider.payWithCash(this.tableOpening.userEmail, total, this.tableOpening.storeId, PaymentOrderType.TABLE_OPENING, this.tableOpening.id, this.tableOpening.payWithPOS, this.tableOpening.propina).then(paymentId => {
+      const total = this.originalPayByClient;
+      const cardBin = this.cardDiscounts[this.discountPicked] ? this.cardDiscounts[this.discountPicked].number : undefined;
+      this.paymentProvider.payWithCash(
+        this.tableOpening, total, PaymentOrderType.TABLE_OPENING, this.tableFamily, cardBin
+      ).then(paymentId => {
         let closed = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, this.tableOpening.payingForAll);
         if (closed) {
           this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
             this.executeCloseTableTransaction(closed, paymentId, this.tableOpening.payWithPOS);
-          }, err => {
+          }, () => {
             this.listenToSubscription = true;
             this.showErrorSwal('Error', 'Hubo un problema al intentar liberar la mesa', "error");
             this.loading.dismiss();
@@ -214,7 +225,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       this.tableFamily.pending = true;
       let flag = false;
       if (this.tableFamily && this.tableFamily.tableOpenings) {
-        this.tableMovementProvider.evaluateCulteryInFamily(this.tableFamily);
+        this.tableMovementProvider.evaluateCulteryInFamily(this.tableFamily, this.tableOpening);
         this.tableMovementProvider.calculateTotalToPayFamily(this.tableFamily);
         this.tableMovementProvider.flagTableAsPending(this.tableFamily).then(res => {
           this.tableMovementProvider.addPendingTable(this.tableFamily).then(res => {
@@ -243,7 +254,13 @@ export class ModalFamilyConfirmationPage extends ModalPage {
         this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id, this.tableOpening.payingForAll ? this.ordersToPayAll : this.tableOpening.orders).then(() => {
           this.userProvider.getCustomer(this.tableOpening.userId).take(1).subscribe((customer: any) => {
             this.tableOpening.storeLogoImage = store.logoImage;
-            this.paymentProvider.add(customer, this.tableOpening, "", null, Number(paymentId), this.ordersToPayAll);
+            this.paymentProvider.add({
+              user: customer,
+              tableOpening: this.tableOpening,
+              tableOpeningFamily: this.tableFamily,
+              paymentId: Number(paymentId),
+              paidAll: this.ordersToPayAll
+            });
             this.loading.dismiss();
             this.dismiss(this.confirmationCash.id);
           });
@@ -271,22 +288,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   }
 
   showConfirmationSwal(title, callback) {
-    Swal({
-      title: '¿Seguro que desea proseguir ' + title + '?',
-      type: 'question',
-      html: '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-        '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Proseguir' + '</button><br></div>',
-      showCancelButton: false,
-      allowOutsideClick: false,
-      showConfirmButton: false,
-    });
-    let btn = document.getElementById("btnCashConfirmationOk");
-    btn.addEventListener("click", (e: Event) => {
-      Swal.close();
-      callback();
-    });
-    let btn2 = document.getElementById("btnCashConfirmationCancel");
-    btn2.addEventListener("click", (e: Event) => Swal.close());
+    this.commonCodeProvider.showConfirmationSwal('¿Seguro que desea proseguir ' + title + '?', callback);
   }
 
 }

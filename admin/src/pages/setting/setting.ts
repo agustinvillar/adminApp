@@ -1,7 +1,8 @@
+import { StoreIntegration, SoftwareIntegration } from './../../app/enums';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController } from 'ionic-angular';
+import { NavController, ModalController, Modal } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { BookingProvider } from '../../providers/booking/booking';
@@ -31,6 +32,11 @@ import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
 import { CANT_CREATE_MARKET } from '../../providers/errors';
 import moment from 'moment';
 import { IonicSelectableComponent } from 'ionic-selectable';
+import { CalendarModalOptions, CalendarModal, CalendarResult, DayConfig } from 'ion2-calendar';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
+import { OrderProvider } from '../../providers/order/order';
+import { Locality } from '../../models/locality';
 declare var google: any;
 declare var JSPM: any;
 
@@ -41,6 +47,7 @@ declare var JSPM: any;
 })
 export class SettingPage {
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
+  get storeIntegration() { return StoreIntegration };
   readonly DEFAULT_ITEM_THUMB = DEFAULT_ITEM_THUMB;
   jsonData: any;
   restaurant: Store;
@@ -48,9 +55,6 @@ export class SettingPage {
   isSuper: boolean;
   notificationChange: boolean;
   settingsForm: FormGroup;
-  currentClosedDays: string[];
-  formerClosedDaysArray: number[];
-  closedDaysArray: number[];
   comPer: any;
   textMood: string = '';
   textServices: string = '';
@@ -73,13 +77,17 @@ export class SettingPage {
   markets: Array<Market>;
   customYearValues: Array<number>;
   printers: Array<string>;
+  calendarModal: Modal;
+  credentials : any;
+  localitiesArray: Locality[];
 
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public userProvider: UserProvider,     
     public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
-    public logProvider: LogProvider, public events: Events, public modalCtrl: ModalController
+    public logProvider: LogProvider, public events: Events, public modalCtrl: ModalController,
+    public generalProvider:GeneralProvider, public orderProvider:OrderProvider
   ) {
 
     this.settingProvider.getServicesProvided().subscribe(ser => {
@@ -119,17 +127,6 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
-    if(this.restaurant.city){
-      if(this.restaurant.city.name){
-        this.getNeighbourhoods(this.restaurant.city.name);
-      }
-      else{
-        this.getNeighbourhoods(this.restaurant.city);
-      }
-    }
-    this.storeProvider.getCities().then((cities: any)=>{
-      this.citiesArray = cities;
-      });
     if (this.restaurant.moodInPlace) {
       this.textMood = this.restaurant.moodInPlace.toString();
     }
@@ -185,6 +182,7 @@ export class SettingPage {
       softFeeId: new FormControl(this.restaurant.softFeeId),
       paymentProvider: new FormControl(this.restaurant.paymentProvider),
       merchantId: new FormControl(this.restaurant.merchantId),
+      priceBooking: new FormControl(this.restaurant.notShowPriceBooking),
       isResto: new FormControl(this.restaurant.isResto),
       isMarket: new FormControl(this.restaurant.isMarket),
       market: new FormControl(),
@@ -202,12 +200,22 @@ export class SettingPage {
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
       class: new FormControl(this.restaurant.class),
+      locality: new FormControl(this.restaurant.locality, Validators.compose([Validators.required])),
+
+      //Delisoft1 Credentials
+      ds1_idComercio: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.idComercio : ''),
+      ds1_claveComercio: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.claveComercio : ''),
+      ds1_idApp: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.idApp : ''),
+      ds1_claveApp: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.claveApp : ''),
     });
     if (this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
     this.toggleCutlery();
     this.toggleArtisticCutlery();
     this.initializeYears();
     this.getPrinters();
+    this.getLocalities();
+    this.getCities();
+    this.getNeighbourhoods();
   }
   ionViewWillEnter() {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
@@ -255,15 +263,25 @@ export class SettingPage {
     };
   }
 
-  getNeighbourhoods(cityName) {
-    this.storeProvider.getNeighbourhoods(cityName).then((city: any) => {
-      this.neighborhoods = city.neighborhoods;
+  getNeighbourhoods() {
+    if(this.restaurant.locality){
+      this.neighborhoods = this.restaurant.locality.cities[0].neighborhoods;
       this.neighborhoods.sort(function(a, b) {
         if (a.name > b.name) { return 1 }
         if (a.name < b.name) { return -1 }
         return 0;
       });
-    });
+    }
+  }
+
+  getLocalities(){
+    this.storeProvider.getLocalities().then((localities: any)=>{
+      this.localitiesArray = localities;
+    })
+  }
+  getCities(){
+    if(this.restaurant.locality)
+      this.citiesArray = this.restaurant.locality.cities;
   }
 
   emptyValidator(): ValidatorFn {
@@ -291,8 +309,12 @@ export class SettingPage {
     // }
   }
 
-  cityChange(event: {component: IonicSelectableComponent, value: any}){
-    this.getNeighbourhoods(event.value.name);
+  localityChange(){
+    this.getCities();
+  }
+
+  cityChange(){
+    this.getNeighbourhoods();
   }
 
   validateForm() {
@@ -362,6 +384,7 @@ export class SettingPage {
         this.restaurant.artisticCutlery = controls.artisticCutlery.value;
         this.restaurant.costPerPerson = controls.costPerPerson.value;
         this.restaurant.openTableMargin = controls.openTableMargin.value;
+        this.restaurant.notShowPriceBooking = controls.priceBooking.value;
       } else {
         this.restaurant.cutlery = null;
         this.restaurant.culteryPrice = null;
@@ -392,6 +415,7 @@ export class SettingPage {
         this.restaurant.isHyperTense = controls.isHyperTense.value;
         this.restaurant.neighborhood = controls.neighborhood.value;
         this.restaurant.city = controls.city.value;
+        this.restaurant.locality = controls.locality.value;
         this.restaurant.publicInPlace = controls.publicInPlace.value;
         this.restaurant.allowNotifications = controls.allowNotifications.value;
         this.restaurant.allowPrinting = controls.allowPrinting.value;
@@ -410,6 +434,8 @@ export class SettingPage {
         throw 'Barrio no es válido';
       else if (!controls.city.valid)
         throw 'Ciudad no es válida';
+      else if (!controls.locality.valid)
+        throw 'Localidad no es válida';
       else if (!controls.phone.valid)
         throw 'Teléfono no es válido';
       else if (!controls.speciality.valid)
@@ -521,6 +547,7 @@ export class SettingPage {
         this.loadingProvider.present(
           'Actualizando restaurante, por favor no cierre esta ventana ...'
         );
+        this.setCredentials(this.restaurant);
         this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name)
         this.storeProvider.update(this.restaurant).then(() => {
           this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
@@ -571,9 +598,9 @@ export class SettingPage {
     }
     this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
     this.storeProvider.update(this.restaurant).then(() => {
-      this.storeProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(() => {
+      this.bookingProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(() => {
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-        this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'el restuarante cambió sus horarios' }).then(() => {
+        this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'el restuarante cambió sus horarios' }).then(() => {
           this.loadingProvider.dismiss();
           this.storeProvider.setStoreEditing(this.restaurant.id, false);
           Swal({
@@ -829,7 +856,7 @@ export class SettingPage {
             this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
             this.storeProvider.update(this.restaurant).then(() => {
               this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-              this.storeProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(() => {
+              this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(() => {
                 this.storeProvider.setStoreEditing(this.restaurant.id, false);
                 this.loadingProvider.dismiss();
                 Swal({
@@ -922,11 +949,55 @@ export class SettingPage {
   }
 
   async getPrinters() {
-    if (!this.settingsForm.controls.allowPrinting.value) return;
-
-    this.loadingProvider.present('Cargando impresoras...');
-    await JSPM.JSPrintManager.start();
-    this.printers = await JSPM.JSPrintManager.getPrinters();
+    try {
+      if (!this.settingsForm.controls.allowPrinting.value) return;
+  
+      this.loadingProvider.present('Cargando impresoras...');
+      await JSPM.JSPrintManager.start();
+      this.printers = await JSPM.JSPrintManager.getPrinters();
+    } catch (e) {
+      this.settingsForm.controls.allowPrinting.setValue(false);
+      Swal({
+        type: 'error',
+        text: 'Error: Consulte al soporte técnico de Menoo para configurar su impresora.'
+      });
+    }
     this.loadingProvider.dismiss();
   }
+
+  openCalendar() {
+    let modal = this.modalController.create(ModalCalendarPage);
+    modal.present();
+    modal.onDidDismiss(() => {
+     
+    });
+  }
+
+  setCredentials(store: Store): void {
+    if (this.settingsForm.controls.softwareIntegration.value == StoreIntegration.DELISOFT_1) {
+      return this.setDelisoftCredentials(store);
+    }
+  }
+
+  setDelisoftCredentials(store: Store): void {
+
+    const idComercio = this.settingsForm.controls.ds1_idComercio.value;
+    const claveComercio = this.settingsForm.controls.ds1_claveComercio.value;
+    const idApp = this.settingsForm.controls.ds1_idApp.value;
+    const claveApp = this.settingsForm.controls.ds1_claveApp.value;
+
+    if (idComercio && claveComercio && idApp && claveApp) {
+      const credentials = {
+        idComercio: Number(idComercio),
+        claveComercio: claveComercio,
+        idApp: idApp,
+        claveApp: claveApp,
+      };
+      store.credentials = credentials;
+    }
+  }
+  storeIntegrationIterable() : string[] {
+    return Object.keys(StoreIntegration).map(key => StoreIntegration[key]);
+  }
+
 }

@@ -8,6 +8,8 @@ import { GeneralProvider } from '../API/general/general';
 import { Events, ModalController } from 'ionic-angular';
 import { ToastProvider } from '../../providers/toast/toast';
 import { PRINT_ERROR } from '../../providers/errors';
+import { UserProvider } from '../user/user';
+import { userType } from '../../app/enums';
 declare var JSPM: any;
 
 @Injectable()
@@ -26,10 +28,14 @@ export class PrintProvider {
 
     constructor(
         public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events,
-        public generalProvider: GeneralProvider, public modalCtrl: ModalController, public toastProvider: ToastProvider
+        public generalProvider: GeneralProvider, public modalCtrl: ModalController, 
+        public toastProvider: ToastProvider, public userProvider: UserProvider        
     ) { }
 
     init() {  
+        let user = this.userProvider.getCurrentUser();
+        if (user.isSuperUser || user.userType === userType.backoffice) return;
+
         this.store = this.storeProvider.getCurrent();
         this.printCollection = this.afs.collection<Print>(
             'print', 

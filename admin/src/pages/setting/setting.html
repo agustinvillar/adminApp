@@ -69,11 +69,19 @@
               <ion-input [disabled]="!isSuper" maxlength="70" type="text" formControlName="address"></ion-input>
             </ion-item>
             <ion-item>
+              <ion-label style="color(0, 0, 0);" stacked>Localidad</ion-label>
+              <ionic-selectable item-content formControlName="locality" [(ngModel)]="restaurant.locality" [items]="localitiesArray"
+              [hasConfirmButton]="true" [canSearch]="true" confirmButtonText="OK" modalCssClass="searchRestoModal"
+              headerColor="primary" itemTextField="name" itemValueField="id" [hasVirtualScroll]="true"
+              (onChange)="localityChange()">
+              </ionic-selectable>
+            </ion-item>
+            <ion-item *ngIf="citiesArray">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Ciudad</ion-label>
               <ionic-selectable item-content formControlName="city" [(ngModel)]="restaurant.city" [items]="citiesArray"
                 [hasConfirmButton]="true" [canSearch]="true" confirmButtonText="OK" modalCssClass="searchRestoModal"
                 headerColor="primary" itemTextField="name" itemValueField="id" [hasVirtualScroll]="true"
-                (onChange)="cityChange($event)">
+                (onChange)="cityChange()">
               </ionic-selectable>
             </ion-item>
             <ion-item *ngIf="neighborhoods">
@@ -186,6 +194,12 @@
               <button ion-button block color="primary" *ngIf="!restaurant.availability" (click)="openCloseResto()">Abrir
                 restaurante</button>
             </ion-item>
+            <ion-item>
+              <button ion-button block color="white" (click)="openCalendar()">
+                <ion-icon name="ios-calendar" color="primary" style="font-size: 23px;">&nbsp; </ion-icon>
+                &nbsp;&nbsp;Calendario de días cerrados
+              </button>
+            </ion-item>
           </ion-card-content>
         </ion-card>
       </ion-col>
@@ -224,7 +238,7 @@
 
             <hr>
             <ion-item>
-              <ion-label stacked>Imprimir ordenes y reservas</ion-label>
+              <ion-label stacked>Imprimir órdenes y reservas</ion-label>
               <ion-toggle formControlName="allowPrinting" (click)="getPrinters()"></ion-toggle>
             </ion-item>
             <ion-item *ngIf="settingsForm.controls.allowPrinting.value">
@@ -236,6 +250,14 @@
             </ion-item>
 
             <hr>
+            <ion-item *ngIf="isSuper">
+              <ion-label style="color:rgb(0, 0, 0);" stacked>No mostrar costo de menú en reservas
+                <ion-icon
+                  (click)="informationBtn('Mostrar costo de menú en reservas', 'Si se activa ésta opción, el costo de su menú en el apartado reservas no se mostrará')"
+                  name="information-circle"></ion-icon>
+              </ion-label>
+              <ion-toggle formControlName="priceBooking"></ion-toggle>
+            </ion-item>
             <ion-item *ngIf="isSuper">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Es restaurante
                 <ion-icon
@@ -445,25 +467,50 @@
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Software de gestión</ion-label>
               <ion-select formControlName="softwareIntegration" multiple="false" okText="Ok" cancelText="Cancelar">
-                <ion-option>Ninguno</ion-option>
-                <ion-option>Soft Restaurant</ion-option>
-                <ion-option>Delisoft</ion-option>
-                <ion-option>ICG</ion-option>
-                <ion-option>Otro</ion-option>
+                <ion-option *ngFor="let integration of storeIntegrationIterable()">{{integration}}</ion-option>
               </ion-select>
             </ion-item>
-            <ion-item>
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Id externo de restaurante</ion-label>
-              <ion-input type="text" formControlName="softId"></ion-input>
-            </ion-item>
-            <ion-item *ngIf="settingsForm.controls.softwareIntegration.value === 'Soft Restaurant'">
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Id externo de cubiertos</ion-label>
-              <ion-input type="text" formControlName="softCutleryId"></ion-input>
-            </ion-item>
-            <ion-item *ngIf="settingsForm.controls.softwareIntegration.value === 'Soft Restaurant'">
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Id externo de fee</ion-label>
-              <ion-input type="text" formControlName="softFeeId"></ion-input>
-            </ion-item>
+
+            <!-- SOFTRESTORAN -->
+            <div *ngIf="this.settingsForm.controls.softwareIntegration 
+                     && this.settingsForm.controls.softwareIntegration.value == storeIntegration.SOFTRESTORAN">
+              <ion-item>
+                <ion-label style="color:rgb(0, 0, 0);" stacked>Id externo de restaurante</ion-label>
+                <ion-input type="text" formControlName="softId"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label style="color:rgb(0, 0, 0);" stacked>Id externo de cubiertos</ion-label>
+                <ion-input type="text" formControlName="softCutleryId"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label style="color:rgb(0, 0, 0);" stacked>Id externo de fee</ion-label>
+                <ion-input type="text" formControlName="softFeeId"></ion-input>
+              </ion-item>
+            </div>
+            <!-- END SOFTRESTORAN -->
+
+            <!-- DELISOFT 1 -->
+            <div *ngIf="this.settingsForm.controls.softwareIntegration 
+                     && this.settingsForm.controls.softwareIntegration.value == storeIntegration.DELISOFT_1">
+              <ion-item>
+                <ion-label style="color:rgb(0, 0, 0);" stacked>Id Comercio:</ion-label>
+                <ion-input type="text" formControlName="ds1_idComercio"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label style="color:rgb(0, 0, 0);" stacked>Clave Comercio:</ion-label>
+                <ion-input type="text" formControlName="ds1_claveComercio"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label style="color:rgb(0, 0, 0);" stacked>Id App:</ion-label>
+                <ion-input type="text" formControlName="ds1_idApp"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label style="color:rgb(0, 0, 0);" stacked>Clave App:</ion-label>
+                <ion-input type="text" formControlName="ds1_claveApp"></ion-input>
+              </ion-item>
+            </div>
+            <!-- END DELISOFT 1 -->
+
           </ion-card-content>
         </ion-card>
       </ion-col>

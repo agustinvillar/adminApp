@@ -1,8 +1,11 @@
+import { TableOpeningFamily } from "./tableOpeningFamily";
+
 export class Payment {
   id?: string;
   userId?: string;
   user?: any;
   tableOpening?: any;
+  tableOpeningFamily?: TableOpeningFamily;
   taOpening?: any;
   totalToPay?: number;
   payMethod?: string;
