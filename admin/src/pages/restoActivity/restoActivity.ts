@@ -69,7 +69,7 @@ export class RestoActivityPage {
   billingInfo: BillingInfo;
   waiters: Array<User>;
   selectOptions = {
-    title: 'Mozos',      
+    title: 'Mozos',
   };
 
   @HostListener('document:click', ['$event'])
@@ -298,10 +298,8 @@ export class RestoActivityPage {
   }
 
   addStoreDiscount() {
-    let html = '<div style="margin-top:1%; font-size: 2rem!important;"><label>Tipo: <label> <select name="tipo" id="store-discount-type">' +
-      ' <option value="'+Enums.StoreDiscountType.PERCENT+'">Porcentaje</option>' +
-      '<option value="'+Enums.StoreDiscountType.AMOUNT+'">Monto</option>' +
-      '</select></div>' +
+    let html = '<div style="margin-top:1%; font-size: 2rem!important;"><label>Tipo: <label> Porcentaje ' +
+      '</label></div>' +
       '<div style="margin-top:1%; font-size: 2rem!important;"><label>Valor: <label><input id="swal-house-discount" style="margin-left:2%;"></div>';
     Swal({
       title: 'Mesa ' + this.commonCodeProvider.getTableNumberToShow(this.selectedMovement),
@@ -312,13 +310,11 @@ export class RestoActivityPage {
       confirmButtonText: 'GUARDAR',
     }).then(res => {
       if (res.value) {
-        let discountType: any = (<HTMLInputElement>document.getElementById("store-discount-type")).value;
         let discountVal: any = (<HTMLInputElement>document.getElementById("swal-house-discount")).value;
         try {
           this.validateNumberSwalInput(true, discountVal);
-        let discountType: any = (<HTMLInputElement>document.getElementById("store-discount-type")).value;
-        if(discountType == 'percent' && discountVal > 100) throw ERROR_PERCENT_MAX;
-          this.tableMovementsProvider.updateTableDiscount(this.selectedMovement,discountType,discountVal);
+          if (discountVal > 100) throw ERROR_PERCENT_MAX;
+          this.tableMovementsProvider.updateTableDiscount(this.selectedMovement, discountVal);
         } catch (err) {
           let alert = this.alertCtrl.create({
             title: 'Error',
@@ -329,8 +325,7 @@ export class RestoActivityPage {
         }
       }
     });
-    if(this.selectedMovement.storeDiscountType)(<HTMLInputElement>document.getElementById("store-discount-type")).value = this.selectedMovement.storeDiscountType;
-    if(this.selectedMovement.storeDiscountAmount)(<HTMLInputElement>document.getElementById("swal-house-discount")).value = this.selectedMovement.storeDiscountAmount.toString();
+    if (this.selectedMovement.storeDiscountAmount) (<HTMLInputElement>document.getElementById("swal-house-discount")).value = this.selectedMovement.storeDiscountAmount.toString();
   }
 
   setCutlery() {
@@ -421,10 +416,10 @@ export class RestoActivityPage {
           position: 'middle'
         });
         if (this.selectedMovement) {
-          this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement,null);
+          this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement, null);
           this.orderProvider.getFamilyOrders(this.selectedMovement);
           for (let to of this.selectedMovement.tableOpenings) {
-            if (!this.selectedMovement.pending && ((to.orders && to.orders.length > 0)|| this.selectedMovement.hasActiveBookOrders ) && !to.paymentId) {
+            if (!this.selectedMovement.pending && ((to.orders && to.orders.length > 0) || this.selectedMovement.hasActiveBookOrders) && !to.paymentId) {
               let pay = this.tableMovementsProvider.calculateTotalToPay(to, this.selectedMovement);
               if (pay > 0) {
                 this.payWithCash(to);
@@ -561,7 +556,7 @@ export class RestoActivityPage {
         }
       }
       if (flag) {
-        this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement,null);
+        this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement, null);
         this.tableMovementsProvider.calculateTotalToPayFamily(this.selectedMovement);
         this.tableMovementsProvider.flagTableAsPending(this.selectedMovement).then(res => {
           this.tableMovementsProvider.addPendingTable(this.selectedMovement).then(res => {

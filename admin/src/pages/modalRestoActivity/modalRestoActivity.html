@@ -71,17 +71,6 @@
                   <span class="pull-right">-${{ discount.Amount}}</span>
                 </ion-item>
               </div>
-              <div
-                *ngIf="!tableOpening.paidByOther && tableOpening.storeDiscountAmount && tableOpening.storeDiscountAmount>0">
-                <ion-item>
-                  <h5 class="pull-left">Descuento de la casa<span *ngIf="tableOpening.storeDiscountType == 'percent'">%
-                      {{tableOpening.storeDiscountAmount}}</span></h5>
-                  <span class="pull-right"
-                    *ngIf="tableOpening.storeDiscountType == 'amount'">-${{ tableOpening.storeDiscountAmount }}</span>
-                  <span class="pull-right"
-                    *ngIf="tableOpening.storeDiscountType == 'percent'">-${{ tableOpening.storeDiscountAmountCalculated }}</span>
-                </ion-item>
-              </div>
               <ion-item *ngIf="order.guestComment">
                 <h5>Comentarios: {{ order.guestComment }}</h5>
               </ion-item>
@@ -130,6 +119,13 @@
               <span class="pull-right">${{ tableOpening.artisticCutleryTotal}} </span>
             </ion-item>
           </div>
+          <div
+            *ngIf="!tableOpening.paidByOther && tableOpening.storeDiscountAmount && tableOpening.storeDiscountAmount>0">
+            <ion-item>
+              <h5 class="pull-left">Descuento de la casa {{tableOpening.storeDiscountAmount}}% </h5>
+              <span class="pull-right">-${{ tableOpening.storeDiscountAmountCalculated }}</span>
+            </ion-item>
+          </div>
           <div *ngIf="tableOpening.offerCupon || tableOpening.discountAmmount">
             <ion-item>
               <h5 class="pull-left" *ngIf="tableOpening.offerCupon">
@@ -141,16 +137,16 @@
                 ${{ tableOpening.discountAmmount || tableOpening.offerCupon.discountNumber }}</span>
             </ion-item>
           </div>
-          <div *ngIf="!tableOpening.paidByOther && tableOpening.surcharge > 0">
-            <ion-item>
-              <h5 class="pull-left">Adicional por servicio</h5>
-              <span class="pull-right">${{ tableOpening.surcharge }}</span>
-            </ion-item>
-          </div>
           <div *ngIf="!tableOpening.paidByOther && tableOpening.discounts && tableOpening.discounts.length > 0">
             <ion-item *ngFor="let discount of tableOpening.discounts">
               <h5 class="pull-left">{{discount.Name}}</h5>
               <span class="pull-right">-${{ discount.Amount}}</span>
+            </ion-item>
+          </div>
+          <div *ngIf="!tableOpening.paidByOther && tableOpening.surcharge > 0">
+            <ion-item>
+              <h5 class="pull-left">Adicional por servicio</h5>
+              <span class="pull-right">${{ tableOpening.surcharge }}</span>
             </ion-item>
           </div>
           <div *ngIf="!tableOpening.paidByOther && tableOpening.propina">

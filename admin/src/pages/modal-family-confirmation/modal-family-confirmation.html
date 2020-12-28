@@ -88,12 +88,8 @@
       </div>
       <div *ngIf="!tableOpening.paidByOther && tableOpening.storeDiscountAmount && tableOpening.storeDiscountAmount>0">
         <ion-item>
-          <h5 class="pull-left">Descuento de la casa<span *ngIf="tableOpening.storeDiscountType == 'percent'">%
-              {{tableOpening.storeDiscountAmount}}</span></h5>
-          <span class="pull-right"
-            *ngIf="tableOpening.storeDiscountType == 'amount'">-${{ tableOpening.storeDiscountAmount }}</span>
-          <span class="pull-right"
-            *ngIf="tableOpening.storeDiscountType == 'percent'">-${{ tableOpening.storeDiscountAmountCalculated }}</span>
+          <h5 class="pull-left">Descuento de la casa {{tableOpening.storeDiscountAmount}}%</h5>
+          <span class="pull-right">-${{ tableOpening.storeDiscountAmountCalculated }}</span>
         </ion-item>
       </div>
       <div *ngIf="tableOpening.propina">
