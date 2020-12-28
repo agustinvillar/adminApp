@@ -42,4 +42,6 @@ export class TableOpening {
   artisticCutleryNumber?:number;
   totalToPayWithSurcharge?:number;
   bookingPreOrderSurcharge?:number;
+  storeDiscountAmount?:number;
+  storeDiscountAmountCalculated?:number;
 }

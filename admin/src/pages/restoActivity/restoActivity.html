@@ -220,18 +220,22 @@
               Cargar cubiertos
             </button>
           </div>
+          <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary"
+            (click)="addStoreDiscount()">
+            Agregar Descuento de la casa
+          </button>
           <button
             *ngIf="!selectedMovement.closed && this.selectedMovement.waiterNeeded && user.userType != userTypes.waiter"
             ion-button block outline color="primary" (click)="sendWaiter()">
             Enviar mozo
           </button>
           <div *ngIf="waiters && waiters.length > 0">
-            <button class="right-menu-buttons" *ngIf="!selectedMovement.closed && user && user.type != 'Mozo'" ion-button block outline
-              color="primary" (click)="assignTable()">Asignar mozo</button>
+            <button class="right-menu-buttons" *ngIf="!selectedMovement.closed && user && user.type != 'Mozo'"
+              ion-button block outline color="primary" (click)="assignTable()">Asignar mozo</button>
             <div [hidden]="true">
               <ion-label>Elegir mozo</ion-label>
-              <ion-select class="pull-right text-1xPrimary" [selectOptions]="selectOptions" [(ngModel)]="selectedWaiter" multiple="false" okText="Ok"
-                cancelText="Cancelar" (ionChange)='changeWaiter()' #mySelect>
+              <ion-select class="pull-right text-1xPrimary" [selectOptions]="selectOptions" [(ngModel)]="selectedWaiter"
+                multiple="false" okText="Ok" cancelText="Cancelar" (ionChange)='changeWaiter()' #mySelect>
                 <ion-option *ngFor="let waiter of waiters" [value]="{waiter:waiter}" selected-text="waiter.name">
                   <p>{{waiter.name}}</p>
                 </ion-option>
@@ -244,12 +248,13 @@
             (click)="viewMovement()" class="right-menu-buttons">
             Ver órdenes
           </button>
-          <button *ngIf="!selectedMovement.closed" class="right-menu-buttons" ion-button block color="primary" (click)="closeTable()">
+          <button *ngIf="!selectedMovement.closed" class="right-menu-buttons" ion-button block color="primary"
+            (click)="closeTable()">
             Cerrar mesa
           </button>
 
-          <button *ngIf="canSwitchTables && !selectedMovement.closed" class="right-menu-buttons" (click)="hide()" ion-button block outline
-            color="primary">
+          <button *ngIf="canSwitchTables && !selectedMovement.closed" class="right-menu-buttons" (click)="hide()"
+            ion-button block outline color="primary">
             Cambiar usuario de mesa
           </button>
           <div id="hidethis" style="display: none">
