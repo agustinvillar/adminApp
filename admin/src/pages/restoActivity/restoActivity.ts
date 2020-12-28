@@ -29,6 +29,7 @@ import { LogProvider } from '../../providers/log/log';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { CAN_SWITCH_TABLE } from '../../providers/constants';
 import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
+import { ERROR_PERCENT_MAX } from '../../providers/errors';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 
 @Component({
@@ -296,6 +297,43 @@ export class RestoActivityPage {
     });
   }
 
+
+  addStoreDiscount() {
+    let html = '<div style="margin-top:1%; font-size: 2rem!important;"><label>Tipo: <label> <select name="tipo" id="store-discount-type">' +
+      ' <option value="percent">Porcentaje</option>' +
+      '<option value="amount">Monto</option>' +
+      '</select></div>' +
+      '<div style="margin-top:1%; font-size: 2rem!important;"><label>Valor: <label><input id="swal-house-discount" style="margin-left:2%;"></div>';
+    Swal({
+      title: 'Mesa ' + this.commonCodeProvider.getTableNumberToShow(this.selectedMovement),
+      text: 'Descuento de la casa',
+      html: html,
+      showCancelButton: true,
+      cancelButtonText: 'CANCELAR',
+      confirmButtonText: 'GUARDAR',
+    }).then(res => {
+      if (res.value) {
+        let discountType: any = (<HTMLInputElement>document.getElementById("store-discount-type")).value;
+        let discountVal: any = (<HTMLInputElement>document.getElementById("swal-house-discount")).value;
+        try {
+          this.validateNumberSwalInput(true, discountVal);
+        let discountType: any = (<HTMLInputElement>document.getElementById("store-discount-type")).value;
+        if(discountType == 'percent' && discountVal > 100) throw ERROR_PERCENT_MAX;
+          this.tableMovementsProvider.updateTableDiscount(this.selectedMovement,discountType,discountVal);
+        } catch (err) {
+          let alert = this.alertCtrl.create({
+            title: 'Error',
+            message: err,
+            buttons: ['OK']
+          });
+          return alert.present();
+        }
+      }
+    });
+    if(this.selectedMovement.storeDiscountType)(<HTMLInputElement>document.getElementById("store-discount-type")).value = this.selectedMovement.storeDiscountType;
+    if(this.selectedMovement.storeDiscountAmount)(<HTMLInputElement>document.getElementById("swal-house-discount")).value = this.selectedMovement.storeDiscountAmount.toString();
+  }
+
   setCutlery() {
     if ((!this.store.cutlery || !this.store.culteryPrice) && !this.store.artisticCutleryFlag) return;
     let html = "";
@@ -315,8 +353,8 @@ export class RestoActivityPage {
         if (this.store.cutlery) inputVal = (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value;
         if (this.store.artisticCutleryFlag) inputVal2 = (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value;
         try {
-          this.validateCutlery(this.store.cutlery, inputVal);
-          this.validateCutlery(this.store.artisticCutleryFlag, inputVal2);
+          this.validateNumberSwalInput(this.store.cutlery, inputVal);
+          this.validateNumberSwalInput(this.store.artisticCutleryFlag, inputVal2);
           this.tableMovementsProvider.updateTableCutlery(this.selectedMovement, Number(inputVal), inputVal2 ? this.store.artisticCutlery : null, inputVal2 ? inputVal2 : null);
         } catch (err) {
           let alert = this.alertCtrl.create({
@@ -332,7 +370,7 @@ export class RestoActivityPage {
     if (this.selectedMovement.artisticCutleryNumber) (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value = this.selectedMovement.artisticCutleryNumber.toString();
   }
 
-  validateCutlery(condition, input) {
+  validateNumberSwalInput(condition, input) {
     if (condition && !input) {
       throw 'ingrese un valor'
     } else if (input) {
@@ -388,7 +426,7 @@ export class RestoActivityPage {
           this.orderProvider.getFamilyOrders(this.selectedMovement);
           for (let to of this.selectedMovement.tableOpenings) {
             if (!this.selectedMovement.pending && ((to.orders && to.orders.length > 0)|| this.selectedMovement.hasActiveBookOrders ) && !to.paymentId) {
-              let pay = this.tableMovementsProvider.calculateTotalToPay(to, this.selectedMovement.hasActiveBookOrders);
+              let pay = this.tableMovementsProvider.calculateTotalToPay(to, this.selectedMovement);
               if (pay > 0) {
                 this.payWithCash(to);
               }
