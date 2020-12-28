@@ -122,3 +122,8 @@ export enum UpdateType {
   ADD = 'ADD',
   CANCEL = 'CANCEL'
 }
+
+export enum StoreDiscountType {
+  AMOUNT = 'amount',
+  PERCENT = 'percent'
+}

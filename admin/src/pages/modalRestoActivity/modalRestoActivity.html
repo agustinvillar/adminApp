@@ -71,6 +71,17 @@
                   <span class="pull-right">-${{ discount.Amount}}</span>
                 </ion-item>
               </div>
+              <div
+                *ngIf="!tableOpening.paidByOther && tableOpening.storeDiscountAmount && tableOpening.storeDiscountAmount>0">
+                <ion-item>
+                  <h5 class="pull-left">Descuento de la casa<span *ngIf="tableOpening.storeDiscountType == 'percent'">%
+                      {{tableOpening.storeDiscountAmount}}</span></h5>
+                  <span class="pull-right"
+                    *ngIf="tableOpening.storeDiscountType == 'amount'">-${{ tableOpening.storeDiscountAmount }}</span>
+                  <span class="pull-right"
+                    *ngIf="tableOpening.storeDiscountType == 'percent'">-${{ tableOpening.storeDiscountAmountCalculated }}</span>
+                </ion-item>
+              </div>
               <ion-item *ngIf="order.guestComment">
                 <h5>Comentarios: {{ order.guestComment }}</h5>
               </ion-item>
@@ -125,7 +136,7 @@
                 Cupón descuento: {{ tableOpening.offerCupon.code }}
               </h5>
               <h5 class="pull-left" *ngIf="!tableOpening.offerCupon">Cupón devuelto</h5>
-              
+
               <span class="pull-right">-
                 ${{ tableOpening.discountAmmount || tableOpening.offerCupon.discountNumber }}</span>
             </ion-item>
