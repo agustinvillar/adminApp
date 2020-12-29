@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { Events, NavParams, Navbar, NavController } from 'ionic-angular';
+import { Events, NavParams, Navbar, NavController, ModalController } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import Swal from 'sweetalert2';
 import * as firebase from 'firebase'
@@ -19,6 +19,8 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { User } from '../../models/user';
 import { userType } from '../../app/enums';
+import { ModalCategoryPhotoPickerPage } from '../modal-category-photo-picker/modal-category-photo-picker';
+import { CATEGORY_IMAGES_PATH } from '../../providers/constants';
 
 @Component({
   selector: 'page-category-admin',
@@ -32,7 +34,8 @@ export class CategoryAdminPage {
   catsSub: Subscription;
   isEditing: boolean;
   prevCustomCategory: CustomCategory;
-  user:User;
+  user: User;
+  path = CATEGORY_IMAGES_PATH;
 
   constructor(
     public navParams: NavParams, public formBuilder: FormBuilder, public nav: NavController,
@@ -40,7 +43,7 @@ export class CategoryAdminPage {
     public customCategoryProvider: CustomCategoryProvider, public storeProvider: StoreProvider,
     public itemProvider: ItemProvider, public events: Events, public logProvider: LogProvider,
     public commonCodeProvider: CommonCodeProvider, public generalProvider: GeneralProvider,
-    public toastProvider: ToastProvider
+    public toastProvider: ToastProvider, public modalCtrl: ModalController
   ) {
     this.initCustomCategory();
     this.catsSub = newCategoryProvider.all().subscribe(categories => {
@@ -74,6 +77,7 @@ export class CategoryAdminPage {
     try {
       if (!this.categoryForm.valid) {
         let controls = this.categoryForm.controls;
+        if (!this.customCategory.fileName) { throw 'Por favor elija una imagen.' }
         if (!controls.name.valid) { throw 'Por favor ingrese un nombre de categoría correcto.' }
         if (!controls.systemCategories.valid) { throw 'Por favor seleccione al menos una categoría para filtro.'; }
       }
@@ -149,38 +153,13 @@ export class CategoryAdminPage {
   }
 
   chooseFile() {
-    document.getElementById('category-thumb').click();
+    let modal = this.modalCtrl.create(ModalCategoryPhotoPickerPage, { customCat: this.customCategory })
+    modal.present();
   }
 
   upload() {
-    let storageRef = firebase.storage().ref();
 
-    let file: File = (<HTMLInputElement>document.getElementById('category-thumb')).files[0];
-    let supported: string[] = ['image/jpeg', 'image/jpg', 'image/png'];
-    if (!supported.some(t => t == file.type.trim().toLowerCase())) {
-      Swal({
-        type: 'info',
-        title: 'Problema con imagen',
-        html: 'La imagen sólo puede ser del tipo JPEG, JPG o PNG' +
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
-      let btn3 = document.getElementById("btnGiveOptionsAccept");
-      btn3.addEventListener("click", () => {
-        Swal.close();
-      });
-      return;
-    }
 
-    for (let selectedFile of [(<HTMLInputElement>document.getElementById('category-thumb')).files[0]]) {
-      const filename = this.commonCodeProvider.cleanFileName(selectedFile.name)
-      let path = '/images/' + new Date().getTime() + '-' + filename;
-      let iRef = storageRef.child(path);
-      iRef.put(selectedFile).then((snapshot) => {
-        this.customCategory.photo = snapshot.downloadURL;
-      });
-    }
   }
 
   alert(msg) {

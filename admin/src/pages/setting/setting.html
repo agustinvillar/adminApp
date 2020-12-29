@@ -345,10 +345,6 @@
               <ion-toggle formControlName="isCeliac"></ion-toggle>
             </ion-item>
             <ion-item>
-              <ion-label stacked>Permitir notificaciones</ion-label>
-              <ion-toggle formControlName="allowNotifications"></ion-toggle>
-            </ion-item>
-            <ion-item>
               <button ion-button block color="primary" (click)="resetPassword()">Cambiar contraseña</button>
             </ion-item>
           </ion-card-content>
@@ -437,6 +433,24 @@
           </ion-card-content>
         </ion-card>
         <!-- reservas -->
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="cog" color="primary" style="font-size: 30px;"></ion-icon>
+              Ajustes del Restaurante
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-item>
+              <ion-label stacked>Permitir notificaciones</ion-label>
+              <ion-toggle formControlName="allowNotifications"></ion-toggle>
+            </ion-item>
+            <ion-item>
+              <ion-label stacked>Colapsar categorías</ion-label>
+              <ion-toggle formControlName="collapseCategories"></ion-toggle>
+            </ion-item>
+          </ion-card-content>
+        </ion-card>
         <ion-card *ngIf="settingsForm.controls.isResto.value && settingsForm.controls.allowBookings.value">
           <ion-card-header>
             <ion-card-title>
