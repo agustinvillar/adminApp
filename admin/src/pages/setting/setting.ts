@@ -36,6 +36,7 @@ import { CalendarModalOptions, CalendarModal, CalendarResult, DayConfig } from '
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { OrderProvider } from '../../providers/order/order';
+import { Locality } from '../../models/locality';
 declare var google: any;
 declare var JSPM: any;
 
@@ -78,6 +79,7 @@ export class SettingPage {
   printers: Array<string>;
   calendarModal: Modal;
   credentials: any;
+  localitiesArray: Locality[];
 
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public userProvider: UserProvider,
@@ -98,11 +100,6 @@ export class SettingPage {
 
     this.settingProvider.getPublicInPlace().subscribe(publ => {
       this.publicInPlace = publ.Options;
-    });
-
-
-    this.storeProvider.marketSubject.subscribe(res => {
-      this.markets = res;
     });
     userProvider.authenticated.subscribe(user => {
       this.isSuper = user.isSuperUser;
@@ -125,17 +122,6 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
-    if (this.restaurant.city) {
-      if (this.restaurant.city.name) {
-        this.getNeighbourhoods(this.restaurant.city.name);
-      }
-      else {
-        this.getNeighbourhoods(this.restaurant.city);
-      }
-    }
-    this.storeProvider.getCities().then((cities: any) => {
-      this.citiesArray = cities;
-    });
     if (this.restaurant.moodInPlace) {
       this.textMood = this.restaurant.moodInPlace.toString();
     }
@@ -210,6 +196,7 @@ export class SettingPage {
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
       class: new FormControl(this.restaurant.class),
+      locality: new FormControl(this.restaurant.locality, Validators.compose([Validators.required])),
 
       //Delisoft1 Credentials
       ds1_idComercio: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.idComercio : ''),
@@ -217,11 +204,17 @@ export class SettingPage {
       ds1_idApp: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.idApp : ''),
       ds1_claveApp: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.claveApp : ''),
     });
-    if (this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
+    this.storeProvider.marketSubject.subscribe(res => {
+      this.markets = res;
+      if (this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
+    });
     this.toggleCutlery();
     this.toggleArtisticCutlery();
     this.initializeYears();
     this.getPrinters();
+    this.getLocalities();
+    this.getCities();
+    this.getNeighbourhoods();
   }
   ionViewWillEnter() {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
@@ -269,15 +262,25 @@ export class SettingPage {
     };
   }
 
-  getNeighbourhoods(cityName) {
-    this.storeProvider.getNeighbourhoods(cityName).then((city: any) => {
-      this.neighborhoods = city.neighborhoods;
+  getNeighbourhoods() {
+    if (this.restaurant.locality) {
+      this.neighborhoods = this.restaurant.locality.cities[0].neighborhoods;
       this.neighborhoods.sort(function(a, b) {
         if (a.name > b.name) { return 1 }
         if (a.name < b.name) { return -1 }
         return 0;
       });
-    });
+    }
+  }
+
+  getLocalities() {
+    this.storeProvider.getLocalities().then((localities: any) => {
+      this.localitiesArray = localities;
+    })
+  }
+  getCities() {
+    if (this.restaurant.locality)
+      this.citiesArray = this.restaurant.locality.cities;
   }
 
   emptyValidator(): ValidatorFn {
@@ -305,8 +308,12 @@ export class SettingPage {
     // }
   }
 
-  cityChange(event: { component: IonicSelectableComponent, value: any }) {
-    this.getNeighbourhoods(event.value.name);
+  localityChange() {
+    this.getCities();
+  }
+
+  cityChange() {
+    this.getNeighbourhoods();
   }
 
   validateForm() {
@@ -408,6 +415,7 @@ export class SettingPage {
       this.restaurant.isHyperTense = controls.isHyperTense.value;
       this.restaurant.neighborhood = controls.neighborhood.value;
       this.restaurant.city = controls.city.value;
+      this.restaurant.locality = controls.locality.value;
       this.restaurant.publicInPlace = controls.publicInPlace.value;
       this.restaurant.allowNotifications = controls.allowNotifications.value;
       this.restaurant.allowPrinting = controls.allowPrinting.value;
@@ -426,6 +434,8 @@ export class SettingPage {
       throw 'Barrio no es válido';
     else if (!controls.city.valid)
       throw 'Ciudad no es válida';
+    else if (!controls.locality.valid)
+      throw 'Localidad no es válida';
     else if (!controls.phone.valid)
       throw 'Teléfono no es válido';
     else if (!controls.speciality.valid)
@@ -901,7 +911,7 @@ export class SettingPage {
       this.restaurant.maxUsQty == controls.maxUsQty.value && this.restaurant.name == controls.name.value &&
       this.restaurant.cutlery == controls.cutlery.value && this.restaurant.culteryPrice == controls.cutleryPrice.value &&
       this.restaurant.printer == controls.printer.value && this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
-      this.restaurant.collapseCategories == controls.collapseCategories.value && 
+      this.restaurant.collapseCategories == controls.collapseCategories.value &&
       (controls.artisticCutlery && this.restaurant.artisticCutlery == controls.artisticCutlery.value);
   }
 
