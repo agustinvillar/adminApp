@@ -66,9 +66,6 @@ export class StoreProvider {
     this.storesCollection = afs.collection<Store>('stores');
     this.stores = this.storesCollection.valueChanges();
     this.store = this.getCurrent();
-    this.allMarkets().subscribe(res => {
-      this.marketSubject.next(res);
-    })
   }
 
 
@@ -135,6 +132,9 @@ export class StoreProvider {
   init(storeId, isSuperUser, user) {
     this.storeId = storeId;
     this.user = user;
+    this.allMarkets().subscribe(res => {
+      this.marketSubject.next(res);
+    })
     this.afs.firestore.doc('stores/' + storeId).get().then(storeSnap => {
       if (!storeSnap.exists) {
         if (!isSuperUser) {
@@ -248,6 +248,23 @@ export class StoreProvider {
         resolve(cities);
       })
     })
+  }
+
+  getLocalities(){
+    let locality;
+    let localities = [];
+    const db = firebase.firestore();
+    const collection = db.collection('localities');
+    return new Promise((resolve)=>{
+      collection.get().then(snapshot=>{
+        snapshot.forEach(doc=>{
+          locality = doc.data();
+          locality.id = doc.data().id;
+          localities.push(locality);
+        });
+      });
+      resolve(localities);
+    });
   }
 
 

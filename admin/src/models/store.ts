@@ -10,6 +10,7 @@ import { Market } from "./market";
 import { Cities } from "./cities";
 import { OfferCupon } from "./offerCupon";
 import { Sector } from "./sector";
+import { Locality } from "./locality";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -96,6 +97,8 @@ export class Store {
   sectors?: Array<Sector>;
   notShowPriceBooking?: boolean;
   credentials? : any;
+  collapseCategories?:boolean;
+  locality?: Locality;
 
   constructor() {}
 }

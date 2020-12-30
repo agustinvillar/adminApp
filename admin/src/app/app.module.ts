@@ -138,6 +138,7 @@ import { SectorsPage } from '../pages/sectors/sectors';
 import { SectorsDetailPage } from '../pages/sectorsDetail/sectorsDetail';
 import { ModalusertypePage } from '../pages/modalusertype/modalusertype';
 import { FinancialPage } from '../pages/financial/financial';
+import { ModalCategoryPhotoPickerPage } from '../pages/modal-category-photo-picker/modal-category-photo-picker';
 
 
 // export const firebaseConfig = {
@@ -226,7 +227,8 @@ export const firebaseConfig = {
     MenuCreationPage,
     ModalMenuMappingPage,
     ModalCalendarPage,
-    FinancialPage
+    FinancialPage,
+    ModalCategoryPhotoPickerPage,
     /* import pages */
   ],
   imports: [
@@ -334,7 +336,8 @@ export const firebaseConfig = {
     MenuCreationPage,
     ModalMenuMappingPage,
     ModalCalendarPage,
-    FinancialPage
+    FinancialPage,
+    ModalCategoryPhotoPickerPage
     /* import pages */
   ],
   providers: [
