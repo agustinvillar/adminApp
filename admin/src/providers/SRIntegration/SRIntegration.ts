@@ -14,7 +14,7 @@ import { ExternalOrder } from '../../models/ExternalOrder';
 import { Order } from '../../models/order';
 import { ItemVariableDetail } from '../../models/itemVariableDetail';
 import { CartItem } from '../../models/cart-item';
-import { PaymentMethod, orderType, UpdateType } from '../../app/enums';
+import { PaymentMethod, orderType, UpdateType, StoreIntegration } from '../../app/enums';
 
 @Injectable()
 export class SRIntegrationProvider {
@@ -35,7 +35,7 @@ export class SRIntegrationProvider {
   }
 
   isSRStore(store: Store): boolean {
-    return Boolean(store.softIntegrated && store.softName && store.softId);
+    return Boolean(store.softIntegrated && store.softName == StoreIntegration.SOFTRESTORAN && store.softId);
   }
 
   getExternalTableOpening(tableFamilyId: string) {

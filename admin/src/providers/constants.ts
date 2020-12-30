@@ -4,6 +4,7 @@ export let DEFAULT_AVATAR = 'https://i.imgur.com/NvB4Mhc.png';
 export let DEFAULT_ITEM_THUMB = 'assets/img/default-thumbnail.jpg';
 export let DEFAULT_STORE_LOGO = './assets/img/Menoo_Logo-Final_color-3.png';
 export let RESIZED_IMG_FOLDER = 'resized';
+export let CATEGORY_IMAGES_PATH = 'assets/img/categories/';
 // export let ORDER_STATUS_pendiente = 'pendiente';
 export let ORDER_STATUS_DELIVERING = 'delivering';
 export let ORDER_STATUS_servido = 'servido';
@@ -50,4 +51,54 @@ export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';
 export let ADMIN_PAGES = { PLACE_ACTIVITY_PAGE: 'RestoActivityPage', BOOKINGS_PAGE: 'BookingPage', ORDER_PAGE: 'OrderPage', SEARCH_TABLE_HIST_PAGE: 'SearchPage', FINANCES_PAGE: 'HomePage', MOROSE_PAGE: 'PendingTablesPage', SETTINGS_PAGE: 'SettingPage', REFUNDS_PAGE: 'RefundsPage', PROMOS_PAGE: 'PromotionsPage', CATEGORIES_PAGE: 'CategoriesPage', TABLES_PAGE: 'TablesPage', CATEGORIES_ADMIN_PAGE: 'CategoriesAdminPage', EXTRA_PAGE: 'ExtraPage', WAITERS_PAGE: 'WaitersPage', PAGE_ICON: 'ios-home-outline' }
 // export const API_URL = 'https://menooservices.com/';
 export const API_URL = 'https://testing.menooservices.com/';
+
+
+export const category_images = [
+    {fileName: 'americana.png'},
+    {fileName: 'armenia.png'},
+    {fileName: 'bebidas alcoholicas.png'},
+    {fileName: 'bebidas.png'},
+    {fileName: 'brunch.png'},
+    {fileName: 'cafe.png'},
+    {fileName: 'calzone.png'},
+    {fileName: 'carnes.png'},
+    {fileName: 'Cena.png'},
+    {fileName: 'cerveza.png'},
+    {fileName: 'comida_congelada.png'},
+    {fileName: 'Desayuno.png'},
+    {fileName: 'empanadas.png'},
+    {fileName: 'ensaladas.png'},
+    {fileName: 'Entrada.png'},
+    {fileName: 'falafel.png'},
+    {fileName: 'hamburguesas.png'},
+    {fileName: 'helados.png'},
+    {fileName: 'hindú.png'},
+    {fileName: 'internacional.png'},
+    {fileName: 'lemenyun.png'},
+    {fileName: 'Mediteranea.png'},
+    {fileName: 'menu infantil.png'},
+    {fileName: 'meriendas.png'},
+    {fileName: 'Mexicana.png'},
+    {fileName: 'minutas.png'},
+    {fileName: 'panchos.png'},
+    {fileName: 'parrilla.png'},
+    {fileName: 'pasta.png'},
+    {fileName: 'peruano.png'},
+    {fileName: 'pescados y mariscos.png'},
+    {fileName: 'picada.png'},
+    {fileName: 'pizzas.png'},
+    {fileName: 'pollo.png'},
+    {fileName: 'postres.png'},
+    {fileName: 'ramen _asiatica.png'},
+    {fileName: 'sandwiches.png'},
+    {fileName: 'shushi.png'},
+    {fileName: 'sin gluten.png'},
+    {fileName: 'tapas.png'},
+    {fileName: 'tartas.png'},
+    {fileName: 'tortillas.png'},
+    {fileName: 'vegano.png'},
+    {fileName: 'venezolana.png'},
+    {fileName: 'vinos.png'},
+    {fileName: 'wraps.png'},
+]
 

@@ -141,6 +141,7 @@ import { FinancialPage } from '../pages/financial/financial';
 import { AdminOrderPage } from '../pages/adminOrder/adminOrder';
 import { AdminOrderAddPage } from '../pages/adminOrderAdd/adminOrderAdd';
 import { AdminOrderDetailPage } from '../pages/adminOrderDetail/AdminOrderDetail';
+import { ModalCategoryPhotoPickerPage } from '../pages/modal-category-photo-picker/modal-category-photo-picker';
 
 
 // export const firebaseConfig = {
@@ -230,7 +231,8 @@ export const firebaseConfig = {
     FinancialPage,
     AdminOrderPage,
     AdminOrderAddPage,
-    AdminOrderDetailPage
+    AdminOrderDetailPage,
+    ModalCategoryPhotoPickerPage
     /* import pages */
   ],
   imports: [
@@ -339,7 +341,8 @@ export const firebaseConfig = {
     FinancialPage,
     AdminOrderPage,
     AdminOrderAddPage,
-    AdminOrderDetailPage
+    AdminOrderDetailPage,
+    ModalCategoryPhotoPickerPage
     /* import pages */
   ],
   providers: [

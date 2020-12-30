@@ -29,6 +29,7 @@ import { LogProvider } from '../../providers/log/log';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { CAN_SWITCH_TABLE } from '../../providers/constants';
 import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 
 @Component({
   selector: 'page-restoActivity',
@@ -83,7 +84,7 @@ export class RestoActivityPage {
     public loading: LoadingProvider, private generalProvider: GeneralProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, private paymentProvider: PaymentProvider,
     public logProvider: LogProvider, public orderProvider: OrderProvider,
-    public alertCtrl: AlertController
+    public alertCtrl: AlertController, public srIntegrationProvider: SRIntegrationProvider
   ) {
     this.billingInfo = {
       CountBooking: 0, CountTableOpening: 0, CountTakeAway: 0,
@@ -145,7 +146,7 @@ export class RestoActivityPage {
   ionViewDidEnter() {
     this.nav.viewDidEnter.subscribe((view) => {
       document.addEventListener('visibilitychange', change => {
-        if (view.instance && view.instance.constructor && view.instance.constructor.name != "CategoriesPage" && view.instance.constructor.name != "CategoryDetailPage" && view.instance.constructor.name != "ItemDetailPage") {
+        if (view.instance && view.instance.constructor && view.instance.constructor.name != "CategoriesPage" && view.instance.constructor.name != "CategoryDetailPage" && view.instance.constructor.name != "ItemDetailPage" && view.instance.constructor.name != "ModalMenuMappingPage" && view.instance.constructor.name != "MenuCreationPage") {
           if (change) {
             if (document.visibilityState === 'hidden') {
               this.setTimer();
@@ -343,11 +344,9 @@ export class RestoActivityPage {
   }
 
   openClose(open) {
-    let loadCont = "Liberando la mesa";
-    if (open) {
-      loadCont = "Ocupando la mesa";
-    }
+    const loadCont = open ? "Ocupando la mesa" : "Liberando la mesa";
     this.loading.present(loadCont);
+
     let table = this.selectedTable;
     this.generalProvider.getServerIncremental().then(incremental => {
       if (open) {
@@ -395,21 +394,21 @@ export class RestoActivityPage {
               }
             }
           }
-            this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
-              this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement).then(res => {
-                try {
-                  this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement).then(() => {
-                    toast.present();
-                    table.isBusy = false;
-                    this.selectedMovement = null;
-                    this.listenToSubscription = true;
-                  })
-                } catch (err) {
+          this.tableMovementsProvider.transactionFreeTable(this.selectedMovement, false, false).then(res => {
+            this.tableMovementsProvider.closeTableOpeningTransaction(this.selectedMovement).then(res => {
+              try {
+                this.tableMovementsProvider.batchSendOrdersToServedFam(this.selectedMovement).then(() => {
+                  toast.present();
+                  table.isBusy = false;
+                  this.selectedMovement = null;
                   this.listenToSubscription = true;
-                  this.tableMovementsProvider.rollBackcloseTableOpeningTransaction(this.selectedMovement);
-                }
-              });
+                })
+              } catch (err) {
+                this.listenToSubscription = true;
+                this.tableMovementsProvider.rollBackcloseTableOpeningTransaction(this.selectedMovement);
+              }
             });
+          });
         } else {
           this.tableMovementsProvider.transactionFreeTableByNumber(this.selectedTable.numberId, false, false).then(res => {
             toast.present();
@@ -466,12 +465,14 @@ export class RestoActivityPage {
     btn.addEventListener("click", (e: Event) => {
       //CLOSE TABLE AND CLOSE TABLE OPENING
       this.openClose(false);
+      this.srIntegrationProvider.closeTable(this.store, this.selectedMovement, true);
       Swal.close();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
       this.loading.present("Moviendo mesa a pendientes");
       this.sendToPending();
+      this.srIntegrationProvider.closeTable(this.store, this.selectedMovement, true);
       Swal.close();
     });
   }
@@ -481,6 +482,7 @@ export class RestoActivityPage {
     this.paymentProvider.payWithCash(
       to, total, PaymentOrderType.TABLE_OPENING, this.selectedMovement
     ).then(paymentId => {
+      this.srIntegrationProvider.checkSoftRestPayment(this.store, to, this.selectedMovement);
       this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
       this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
         let customer: any = cus;

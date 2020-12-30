@@ -7,6 +7,11 @@ import { CustomCategoryProvider } from '../../providers/customCategory/customCat
 import Swal from 'sweetalert2'
 import { ToastProvider } from '../../providers/toast/toast';
 import { CategoryStore } from '../../models/categoryStore';
+import { ItemProvider } from '../../providers/item/item';
+import { Store } from '../../models/store';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { MSG_MENU_DELTE_CAT_WARNING } from '../../providers/errors';
+import { CategoryProvider } from '../../providers/category/category';
 
 @Component({
   selector: 'page-customCategoryPopOver',
@@ -15,37 +20,81 @@ import { CategoryStore } from '../../models/categoryStore';
 export class CustomCategoryPopOverPage {
   categories: Array<CustomCategory>;
   category: any;
+  store: Store;
 
   constructor(
-    public navParams: NavParams, public viewCtrl: ViewController, public storeProvider: StoreProvider, 
-    public events: Events, public userProvider:UserProvider, public toastProvider: ToastProvider,
-    public customCategoryProvider: CustomCategoryProvider
+    public navParams: NavParams, public viewCtrl: ViewController, public storeProvider: StoreProvider,
+    public events: Events, public userProvider: UserProvider, public toastProvider: ToastProvider,
+    public customCategoryProvider: CustomCategoryProvider,
+    private itemProvider: ItemProvider,
+    private commonProvider: CommonCodeProvider,
+    private categoryProvider:CategoryProvider
   ) {
     this.category = this.navParams.get('category');
+    this.store = this.storeProvider.getCurrent();
+  }
+
+  validateMenus() {
+    let missingItems;
+    this.storeProvider.getPreLoadedMenusOnce().then(res => {
+      let allMenus: any = res;
+      if (allMenus && allMenus.menu) {
+        allMenus = allMenus.menu;
+        this.itemProvider.findByStoreOnce(this.store.id).then(res => {
+          let items: any = res;
+          let i = 0;
+          let menu;
+          this.categoryProvider.returnAllCats().then(all=>{
+            let categories = all;
+            categories = categories.filter(cat => {
+              return cat.id != this.category.id;
+            })
+            while (i < allMenus.length && !missingItems) {
+              menu = allMenus[i]
+              missingItems = this.itemProvider.validateMenuData(menu, categories, items);
+              i++;
+            }
+            if (missingItems) {
+              this.commonProvider.showConfirmationSwal(MSG_MENU_DELTE_CAT_WARNING, () => {
+                this.continueDeleteCategoryFlow(allMenus);
+              })
+            } else {
+              this.continueDeleteCategoryFlow(null);
+            }
+          });
+        });
+      } else {
+        this.continueDeleteCategoryFlow(null);
+      }
+    });
+  }
+
+  continueDeleteCategoryFlow(allMenus) {
+    this.deleteCategory(allMenus);
   }
 
   confirmDelete() {
     this.events.publish('CatDeleted');
-    if(!this.hasItems()){
+    if (!this.hasItems()) {
       let msg = '¿Está seguro que desea eliminar? Esta acción es irreversible.';
       Swal({
         type: 'warning',
-          title: '¡Atención!',
-          html: '<div class="swalButtonContainer">'
-            + '<h6>' + msg + '</h6>'
-            + '<button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">'
-            + 'Confirmar' + '</button>'
-            + '<button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">'
-            + 'Cancelar' + '</button>'
-            + '</div>'
-          ,
-          showCancelButton: false,
-          allowOutsideClick: false,
-          showConfirmButton: false,
+        title: '¡Atención!',
+        html: '<div class="swalButtonContainer">'
+          + '<h6>' + msg + '</h6>'
+          + '<button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">'
+          + 'Confirmar' + '</button>'
+          + '<button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">'
+          + 'Cancelar' + '</button>'
+          + '</div>'
+        ,
+        showCancelButton: false,
+        allowOutsideClick: false,
+        showConfirmButton: false,
       });
       let btn = document.getElementById("btnGiveOptionsAccept");
       btn.addEventListener("click", (e: Event) => {
-        this.deleteCategory();
+        this.validateMenus();
         Swal.close();
       });
       let btn2 = document.getElementById("btnGiveOptionsCancel");
@@ -55,8 +104,11 @@ export class CustomCategoryPopOverPage {
     }
   }
 
-  deleteCategory() {
+  deleteCategory(allMenus) {
     this.customCategoryProvider.remove(this.category.id).then(() => {
+      if (allMenus) {
+        this.storeProvider.updatePreLoadedMenus(allMenus);
+      }
       this.toastProvider.show('¡Categoría eliminada!');
     });
   }
