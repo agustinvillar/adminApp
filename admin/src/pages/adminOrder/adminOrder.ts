@@ -16,12 +16,14 @@ import { StoreProvider } from '../../providers/store/store';
 import { AdminOrderAddPage } from '../adminOrderAdd/adminOrderAdd';
 import { AdminOrderDetailPage } from '../adminOrderDetail/AdminOrderDetail';
 import Swal from 'sweetalert2';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'page-adminorder',
   templateUrl: 'adminOrder.html',
 })
 export class AdminOrderPage {
+  subscriptions: Subscription[] = [];
   segments = AdminOrderType;
   currentSegment: AdminOrderType = AdminOrderType.TAKE_AWAY;
   adminForm: FormGroup;
@@ -45,7 +47,7 @@ export class AdminOrderPage {
   ) {
     this.adminForm = formBuilder.group({
       address: new FormControl(this.address, Validators.compose([Validators.pattern('^[a-zA-Z 0-9]*$')])),
-      phone: new FormControl(this.phone, Validators.compose([Validators.minLength(7), Validators.maxLength(9), Validators.pattern('^[0-9]+$')]))
+      phone: new FormControl(this.phone, Validators.compose([Validators.pattern('^[0-9]+$')]))
     });
 
     this.store = this.storeProvider.getCurrent();
@@ -53,12 +55,11 @@ export class AdminOrderPage {
   }
   
   ionViewWillEnter() {
-    this.loadingProvider.present('Cargando órdenes...');
-    this.adminOrdersProvider.adminOrdersSubject.subscribe(orders => {
+    const sub = this.adminOrdersProvider.adminOrdersSubject.subscribe(async orders => {
       this.allOrders = orders;   
-      if (!this.searchingOrders) { this.showAllOrders(); }
-      this.loadingProvider.dismiss();
+      this.allOrders.length ? this.getOrders() : this.ordersToShow = [];
     }); 
+    this.subscriptions.push(sub);
   }
 
   add() {
@@ -68,28 +69,25 @@ export class AdminOrderPage {
     this.modalCtrl.create(AdminOrderDetailPage, { order: order }).present();
   }
 
-  showAllOrders() {
+  async getOrders() {
+    this.loadingProvider.present('Cargando órdenes...');
     this.ordersToShow = this.allOrders;
+    if (this.searchingOrders) await this.searchOrders();
     this.filterAdminOrders();
+    this.loadingProvider.dismiss();
   }
 
-  async searchOrders() {  
-    if (this.phone) {
-      this.ordersToShow = await this.adminOrdersProvider.getOrders({
-        storeId: this.store.id,
-        phone: this.phone
-      });
-    } else {
-      this.ordersToShow = this.allOrders;
-    }
-      
+  searchOrders() {
     if (this.address) {
-      this.ordersToShow = this.ordersToShow.filter(
-        order => order.adminCustomer.address.includes(this.address)
+      this.ordersToShow = this.ordersToShow.filter((order: AdminOrder) => 
+        order.adminCustomer.address.toUpperCase().includes(this.address.toUpperCase())
       );
     }
-    
-    this.filterAdminOrders();
+    if (this.phone) {
+      this.ordersToShow = this.ordersToShow.filter((order: AdminOrder) => 
+        order.adminCustomer.phone.toString().includes(this.phone.toString())
+      );      
+    }    
   }
 
   filterAdminOrders() {
@@ -113,10 +111,9 @@ export class AdminOrderPage {
 
   async search() {
     try {
-      this.loadingProvider.present('Cargando órdenes...');
       this.validateForm();
       this.searchingOrders = Boolean(this.phone || this.address);
-      this.searchingOrders ? await this.searchOrders() : this.showAllOrders();       
+      this.getOrders();
     } catch (e) {
       this.errorSwal(e);
       const error: ErrorLog = {
@@ -139,5 +136,9 @@ export class AdminOrderPage {
       title: 'Error',
       text: error
     });
+  }
+
+  ionViewWillLeave() {    
+    this.subscriptions.forEach(sub => sub.unsubscribe());
   }
 }

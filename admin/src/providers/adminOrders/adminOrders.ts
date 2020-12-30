@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subscription } from 'rxjs';
 
 import { AdminOrder } from '../../models/adminOrder';
 import { LogProvider } from '../log/log';
 
 @Injectable()
 export class AdminOrdersProvider {
+  private subscribeAll: Subscription;
   public adminOrdersSubject: BehaviorSubject<Array<AdminOrder>> = new BehaviorSubject<Array<AdminOrder>>([]);
 
   constructor(
@@ -14,9 +15,11 @@ export class AdminOrdersProvider {
   ) {}
 
   async initOrderListeners(storeId: string) {
-    this.all(storeId).subscribe(orders => 
-      this.adminOrdersSubject.next(orders)
-    );
+    if (!this.subscribeAll) {
+      this.subscribeAll = this.all(storeId).subscribe(orders => 
+        this.adminOrdersSubject.next(orders)
+      );
+    }
   }
 
   all(storeId: string) {
