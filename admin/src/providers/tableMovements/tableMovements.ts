@@ -69,9 +69,26 @@ export class TableMovementsProvider {
     });
   }
 
+  calculateCupon(tableOpening, offerCupon, totalToPay) {
+    if (offerCupon.discountNumber) {
+      tableOpening.discountAmmount = Math.min(totalToPay, offerCupon.discountNumber);
+    } else if (offerCupon.discountPercent && offerCupon.discountPercent > 0 && offerCupon.discountPercent < 100) {
+      tableOpening.discountAmmount = totalToPay * offerCupon.discountPercent / 100;
+    }
+  }
+
+  setToPositive(tableOpening) {
+    if (tableOpening.totalToPay < 0) tableOpening.totalToPay = 0;
+    if (tableOpening.totalPaidByClient < 0) tableOpening.totalPaidByClient = 0;
+    if (tableOpening.totalToPayWithPropina < 0) tableOpening.totalToPayWithPropina = 0;
+    if (tableOpening.totalToPayWithSurcharge < 0) tableOpening.totalToPayWithSurcharge = 0;
+  }
+
   calculateTotalToPay(tableOpening: TableOpening, hasActiveBookOrders: boolean) {
     let totalToPay = 0;
     let totalToPayWithPropina = 0;
+    let amountToDiscountByCupon = 0;
+    debugger;
     for (let i = 0; i < tableOpening.orders.length; i++) {
       if (tableOpening.orders[i].items.length > 0 && this.orderTaken(tableOpening.orders[i])) {
         totalToPay = totalToPay + tableOpening.orders[i].items[0].total;
@@ -93,7 +110,7 @@ export class TableMovementsProvider {
       } else if (tableOpening.artisticCutleryTotal) {
         totalToPay += tableOpening.artisticCutleryTotal;
       }
-      if (tableOpening.offerCupon) {
+      if (!tableOpening.payingForAll && !tableOpening.paidByOther && tableOpening.offerCupon) {
         let discountAmmount = 0;
         if (tableOpening.offerCupon.discountNumber) {
           discountAmmount = tableOpening.offerCupon.discountNumber;
@@ -101,7 +118,7 @@ export class TableMovementsProvider {
           discountAmmount = totalToPay * (tableOpening.offerCupon.discountPercent / 100);
         }
         tableOpening.discountAmmount = Math.min(totalToPay, discountAmmount);
-        totalToPay = totalToPay - tableOpening.discountAmmount;
+        amountToDiscountByCupon = tableOpening.discountAmmount;
       }
     }
     totalToPayWithPropina = totalToPay;
@@ -119,7 +136,7 @@ export class TableMovementsProvider {
     tableOpening.totalToPay = totalToPay;
     tableOpening.totalPaidByClient = totalToPayWithPropina;
     tableOpening.totalToPayWithPropina = totalToPayWithPropina;
-    tableOpening.totalToPayWithSurcharge = totalToPay;
+    tableOpening.totalToPayWithSurcharge = (totalToPay - amountToDiscountByCupon);
     if (tableOpening.discounts) {
       for (let discount of tableOpening.discounts) {
         tableOpening.totalPaidByClient -= discount.Amount;
@@ -128,13 +145,6 @@ export class TableMovementsProvider {
     }
     this.setToPositive(tableOpening);
     return tableOpening.totalToPay;
-  }
-
-  setToPositive(tableOpening) {
-    if (tableOpening.totalToPay < 0) tableOpening.totalToPay = 0;
-    if (tableOpening.totalPaidByClient < 0) tableOpening.totalPaidByClient = 0;
-    if (tableOpening.totalToPayWithPropina < 0) tableOpening.totalToPayWithPropina = 0;
-    if (tableOpening.totalToPayWithSurcharge < 0) tableOpening.totalToPayWithSurcharge = 0;
   }
 
   async calculateTotalToPayFamily(family: TableOpeningFamily) {
@@ -147,23 +157,28 @@ export class TableMovementsProvider {
     let someonePayingForAll = family.tableOpenings.find(to => {
       return to.payingForAll;
     });
+    debugger;
     if (someonePayingForAll) {
-      totalToPayWithPropina = someonePayingForAll.totalToPayWithPropina;
-      totalToPay = someonePayingForAll.totalToPay;
-      totalPaidByClient = someonePayingForAll.totalToPayWithPropina;
-      totalToPayWithSurcharge = someonePayingForAll.totalToPay;
+      someonePayingForAll.totalPaidByClient = someonePayingForAll.totalToPayWithPropina;
+      someonePayingForAll.totalToPayWithSurcharge = someonePayingForAll.totalToPay;
       propina = someonePayingForAll.propina;
       if (someonePayingForAll.discounts) {
         for (let discount of someonePayingForAll.discounts) {
-          totalToPay -= discount.Amount;
-          totalPaidByClient -= discount.Amount;
+          someonePayingForAll.totalPaidByClient -= discount.Amount;
           if (discount.Type == 1) {
-            totalToPayWithSurcharge -= discount.Amount;
+            someonePayingForAll.totalToPayWithSurcharge -= discount.Amount;
           }
         }
       }
-      someonePayingForAll.totalToPayWithSurcharge = totalToPayWithSurcharge;
-      someonePayingForAll.totalPaidByClient = totalPaidByClient;
+      if(someonePayingForAll.surcharge){
+        someonePayingForAll.totalPaidByClient += someonePayingForAll.surcharge;
+        someonePayingForAll.totalToPayWithSurcharge += someonePayingForAll.surcharge;
+      }
+      if(someonePayingForAll.discountAmmount) someonePayingForAll.totalToPayWithSurcharge += someonePayingForAll.discountAmmount;
+      totalToPayWithPropina = someonePayingForAll.totalToPayWithPropina;
+      totalToPay = someonePayingForAll.totalToPay;
+      totalPaidByClient = someonePayingForAll.totalPaidByClient;
+      totalToPayWithSurcharge = someonePayingForAll.totalToPayWithSurcharge;
     }
     for (let tableOpening of family.tableOpenings) {
       if (family.artisticCutlery) tableOpening.artisticCutlery = Number(family.artisticCutlery);
@@ -173,8 +188,8 @@ export class TableMovementsProvider {
         totalPaidByClient += tableOpening.totalPaidByClient ? tableOpening.totalPaidByClient : tableOpening.totalToPayWithPropina;
         totalToPayWithSurcharge += tableOpening.totalToPayWithSurcharge;
         propina += tableOpening.propina;
+        if (tableOpening.discountAmmount > 0) { family.discountAmmount = tableOpening.discountAmmount; }
       }
-      if (tableOpening.discountAmmount > 0) { family.discountAmmount = tableOpening.discountAmmount; }
     }
     family.totalToPayWithPropina = totalToPayWithPropina;
     family.totalToPay = totalToPay;
