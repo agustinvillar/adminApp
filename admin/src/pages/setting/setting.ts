@@ -841,6 +841,7 @@ export class SettingPage {
     this.restaurant.availability = !this.restaurant.availability;
     let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevResto, this.restaurant);
     let closeResto = this.bookingProvider.isRestoClosed(this.prevResto, this.restaurant);
+    if(!this.settingsForm.controls.locality.value || this.settingsForm.controls.locality.value == '') this.restaurant.locality = null;
     if (closeResto) {
       let modal = this.modalCtrl.create(ModalreasonsPage, { source: 'calendar' });
       modal.onDidDismiss(reasons => {
