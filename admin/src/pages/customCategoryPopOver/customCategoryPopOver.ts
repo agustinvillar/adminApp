@@ -38,8 +38,8 @@ export class CustomCategoryPopOverPage {
     let missingItems;
     this.storeProvider.getPreLoadedMenusOnce().then(res => {
       let allMenus: any = res;
-      allMenus = allMenus.menu;
-      if (allMenus) {
+      if (allMenus && allMenus.menu) {
+        allMenus = allMenus.menu;
         this.itemProvider.findByStoreOnce(this.store.id).then(res => {
           let items: any = res;
           let i = 0;
