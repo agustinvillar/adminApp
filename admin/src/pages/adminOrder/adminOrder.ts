@@ -101,9 +101,9 @@ export class AdminOrderPage {
     let controls = this.adminForm.controls;
     if (!this.adminForm.valid) {
       if (!controls.phone.valid)
-        throw 'Teléfono no válido';
+        throw { msg: 'Teléfono no válido', dontLog: true };
       else if (!controls.address.valid)
-        throw 'Dirección no válida';
+        throw { msg: 'Dirección no válida', dontLog: true };
     }
     this.phone = controls.phone.value;
     this.address = controls.address.value;
@@ -115,6 +115,8 @@ export class AdminOrderPage {
       this.searchingOrders = Boolean(this.phone || this.address);
       this.getOrders();
     } catch (e) {
+      if (e.dontLog) return this.errorSwal(e.msg);
+
       this.errorSwal(e);
       const error: ErrorLog = {
         error: JSON.stringify(e),
