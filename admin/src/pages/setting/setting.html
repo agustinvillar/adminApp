@@ -148,7 +148,24 @@
             </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Especialidad de restaurante</ion-label>
-              <ion-input spellcheck=“true” [disabled]="!isSuper" type="text" formControlName="speciality"></ion-input>
+              <ionic-selectable  
+                  #portComponent
+                  item-content 
+                  formControlName="systemCategories"
+                  [(ngModel)]="categorySelected" 
+                  [items]="categories" 
+                  [isMultiple]="true"
+                  [hasConfirmButton]="true" 
+                  [canSearch]="true" 
+                  confirmButtonText="OK" 
+                  modalCssClass="searchRestoModal" 
+                  headerColor="primary" 
+                  itemTextField="name"
+                  itemValueField="name"
+                  groupTextField="group"
+                  groupValueField="group"
+                  (onSelect)="selectionChanged($event)">
+                </ionic-selectable>
             </ion-item>
             <ion-item>
               <ion-label floating>Público objetivo</ion-label>
