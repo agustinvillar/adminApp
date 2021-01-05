@@ -14,7 +14,7 @@ export class AdminOrder {
   notes: string;
   adminCustomer: AdminCustomer;
   adminUser:User;
-  timeOfCreation: string;
+  openedAt:string;
   timeOflastStatusChanged: string;
   payment?: AdminPayment;
   items: Array<CartItem>;

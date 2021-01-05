@@ -563,6 +563,25 @@ export class TableMovementsProvider {
     });
   }
 
+  transactionManualOpen(numberId) {
+    return firebase.firestore().runTransaction(t => {
+      const storeReference = this.afs.doc<Store>('stores/' + this.storeId);
+      return t.get(storeReference.ref).then(doc => {
+        let storeT = doc.data();
+        let table = storeT.tables.find(t => {
+          return t.numberId == numberId;
+        })
+        table.isBusy = true;
+        table.hasMovement = true;
+        table.hasWaiter = false;
+        table.openedManually = true;
+        return t.update(storeReference.ref, {
+          tables: storeT.tables,
+        });
+      });
+    });
+  }
+
   batchSendOrdersToServedFam(tableOpeningFamily) {
     let batch = this.afs.firestore.batch();
     for (let to of tableOpeningFamily.tableOpenings) {

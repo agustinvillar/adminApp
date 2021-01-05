@@ -5,8 +5,8 @@ import { AdminCustomer } from "./adminCustomer";
 import { User } from "./user";
 
 export class AdminTableOrder extends AdminOrder{
-
-    tablenNumberId?:number;
+    closed?:boolean;
+    tableNumberId?:number;
     tableNumberToShow?:number;
     servicePerson?:User;
     timeOnTable?:string;

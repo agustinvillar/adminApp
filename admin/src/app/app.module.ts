@@ -138,8 +138,9 @@ import { ModalCategoryPhotoPickerPage } from '../pages/modal-category-photo-pick
 import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
 import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
 import { ModalPayOrderPage } from '../pages/modal-pay-order/modal-pay-order';
-import { AdminOrderProvider } from '../providers/adminOrder/adminOrder';
 import { ModalAdministrateTablePage } from '../pages/modal-administrate-table/modal-administrate-table';
+import { AdminOrdersProvider } from '../providers/adminOrders/adminOrders';
+import { ModalManualTablePage } from '../pages/modal-manual-table/modal-manual-table';
 
 
 // export const firebaseConfig = {
@@ -229,7 +230,8 @@ export const firebaseConfig = {
     FinancialPage,
     ModalCategoryPhotoPickerPage,
     ModalPayOrderPage,
-    ModalAdministrateTablePage
+    ModalAdministrateTablePage,
+    ModalManualTablePage
     /* import pages */
   ],
   imports: [
@@ -338,7 +340,8 @@ export const firebaseConfig = {
     FinancialPage,
     ModalCategoryPhotoPickerPage,
     ModalPayOrderPage,
-    ModalAdministrateTablePage
+    ModalAdministrateTablePage,
+    ModalManualTablePage
     /* import pages */
   ],
   providers: [
@@ -381,7 +384,7 @@ export const firebaseConfig = {
     MessagesProvider,
     ApiStoreProvider,
     SRIntegrationProvider,
-    AdminOrderProvider,
+    AdminOrdersProvider,
     /* import services */
   ]
 })

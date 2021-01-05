@@ -11,7 +11,7 @@ import { Subscription } from 'rxjs';
 import { ERROR_CANT_ADD_ORDER } from '../../providers/errors';
 import Swal from 'sweetalert2';
 import { AdminOrder } from '../../models/adminOrder';
-import { AdminTableOrder } from '../../models/adminTableOpening';
+import { AdminTableOrder } from '../../models/adminTableOrder';
 
 /**
  * Generated class for the ModalAddOrderPage page.

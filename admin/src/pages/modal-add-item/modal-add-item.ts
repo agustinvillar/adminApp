@@ -19,9 +19,9 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { Order } from '../../models/order';
 import { AdminOrder } from '../../models/adminOrder';
-import { AdminOrderProvider } from '../../providers/adminOrder/adminOrder';
 import { AdminOrderStatus } from '../../app/enums';
 import { UserProvider } from '../../providers/user/user';
+import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 
 @Component({
   selector: 'page-modal-add-item',
@@ -47,7 +47,7 @@ export class ModalAddItemPage extends ModalPage {
     private commonCodeProvider: CommonCodeProvider, private storeProvider: StoreProvider, private orderProvider: OrderProvider,
     private settingsProvider: SettingProvider, public generalProvider: GeneralProvider, public loadingProvider: LoadingProvider,
     private tableMovementsProvider: TableMovementsProvider, private srIntegrationProvider: SRIntegrationProvider,
-    private adminOrderProvider: AdminOrderProvider, private userProvider: UserProvider
+    private adminOrderProvider: AdminOrdersProvider, private userProvider: UserProvider
   ) {
     super(viewCtrl, events)
   }

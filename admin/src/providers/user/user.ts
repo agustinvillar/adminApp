@@ -38,7 +38,7 @@ import swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { MessagesProvider } from '../messages/messages';
-import { AdminOrderProvider } from '../adminOrder/adminOrder';
+import { AdminOrdersProvider } from '../adminOrders/adminOrders';
 
 
 @Injectable()
@@ -65,7 +65,7 @@ export class UserProvider {
     public soundsProvider: SoundsProvider, public events: Events, public logProvider: LogProvider, public pushProvider: PushNotificationProvider,
     private loading: LoadingProvider, private http: HttpClient, private storage: Storage,
     public customCategoryProvider: CustomCategoryProvider, public messagesProvider: MessagesProvider, 
-    public adminOrderProvider:AdminOrderProvider
+    public adminOrderProvider:AdminOrdersProvider
   ) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
@@ -73,9 +73,6 @@ export class UserProvider {
     this.store = this.storeProvider.getCurrent();
     this.logoutDotNet();
   }
-
-
-
 
   // login by email and pw
   login(email, password) {
