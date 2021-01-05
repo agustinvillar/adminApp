@@ -27,7 +27,6 @@ export class AdminOrderAddPage {
   }
 
   setCustomer(adminCustomer: AdminCustomer) {
-    console.log('adminCustomer FEDE: ', adminCustomer)
     this.adminCustomer = adminCustomer;
   }
 
