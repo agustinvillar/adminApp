@@ -108,7 +108,6 @@ export class ModalAddOrderPage extends ModalPage {
       params.tableOpening = this.tableOpening;
       params.tableOpeningFamilyRef = this.tableOpeningFamilyRef;
     } else {
-      if (this.order instanceof AdminTableOrder) console.log("soy si");
       params.order = this.order;
     }
     let modal = this.modalCtrl.create(ModalAddItemPage, params);
