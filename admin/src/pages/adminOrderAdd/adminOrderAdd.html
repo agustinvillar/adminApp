@@ -5,58 +5,18 @@
 </ion-header>
 
 <ion-content>
-  <form [formGroup]="adminForm" margin-bottom>
+  <adminCustomerForm (setAdminCustomer)="setCustomer($event)"></adminCustomerForm>
+
+  <hr>
+  <form [formGroup]="orderForm" margin-bottom>
     <ion-row>      
-      <ion-col>    
-        <ion-row>      
-          <ion-col>
-            <ion-item>
-              <ion-label floating>Nombre</ion-label>
-              <ion-input type="text" formControlName="name"></ion-input>
-            </ion-item>
-          </ion-col>
-          <ion-col>
-            <ion-item>
-              <ion-label floating>RUT</ion-label>
-              <ion-input type="number" formControlName="rut"></ion-input>
-            </ion-item>
-          </ion-col>      
-        </ion-row>
-
-        <ion-row>      
-          <ion-col>
-            <ion-item>
-              <ion-label floating>Teléfono</ion-label>
-              <ion-input type="number" maxlength="9" formControlName="phone"></ion-input>
-            </ion-item>
-          </ion-col>
-          <ion-col>
-            <ion-item>
-              <ion-label floating>Hora</ion-label>
-              <ion-input type="text" formControlName="address"></ion-input>
-            </ion-item>
-          </ion-col>      
-        </ion-row>
-    
-        <ion-row>
-          <ion-col>
-            <ion-item>
-              <ion-label floating>Dirección</ion-label>
-              <ion-input type="text" formControlName="address"></ion-input>
-            </ion-item>
-          </ion-col>
-        </ion-row>
-      </ion-col>
-
-      <ion-col class="buttons-col">
-        <div>
-          <button ion-button (click)="addClient()" color="primary">Agregar cliente</button>
-        </div>
-        <div>
-          <button ion-button (click)="search()" color="primary">Buscar</button>
-        </div>
+      <ion-col col-2>
+        <ion-item>
+          <ion-label floating>Hora</ion-label>
+          <ion-input type="text" formControlName="hour"></ion-input>
+        </ion-item>
       </ion-col>
     </ion-row>
-
   </form>
+
 </ion-content>

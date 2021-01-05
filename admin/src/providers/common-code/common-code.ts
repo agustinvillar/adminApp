@@ -468,6 +468,10 @@ export class CommonCodeProvider {
     return result;
   }
 
+  normalizeString(string: string) {
+    return string.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+  }
+
   cleanFileName(name) {
     return name.replace(' ', '_').replace(/[^A-Za-z_.-]/g, "");
   }
@@ -482,7 +486,7 @@ export class CommonCodeProvider {
   sleep(duration) {
     return new Promise(resolve => {
       setTimeout(() => {
-        resolve()
+        resolve(null)
       }, duration * 1000)
     })
   }

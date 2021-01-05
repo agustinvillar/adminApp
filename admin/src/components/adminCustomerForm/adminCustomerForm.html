@@ -1,0 +1,56 @@
+<form [formGroup]="adminForm" margin-bottom>
+  <ion-row>      
+    <ion-col>    
+      <ion-row>      
+        <ion-col>
+          <ion-item>
+            <ion-label floating>Nombre</ion-label>
+            <ion-input type="text" formControlName="name" [disabled]="formDisabled"></ion-input>
+          </ion-item>
+        </ion-col>
+        <ion-col>
+          <ion-item>
+            <ion-label floating>RUT</ion-label>
+            <ion-input type="number" formControlName="rut" [disabled]="formDisabled"></ion-input>
+          </ion-item>
+        </ion-col>      
+      </ion-row>
+      
+      <ion-row>
+        <ion-col>
+          <ion-item>
+            <ion-label floating>Dirección</ion-label>
+            <ion-input type="text" formControlName="address" [disabled]="formDisabled"></ion-input>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+
+      <ion-row>      
+        <ion-col>
+          <ion-item>
+            <ion-label floating>Teléfono</ion-label>
+            <ion-input type="number" maxlength="9" formControlName="phone" [disabled]="formDisabled"></ion-input>
+          </ion-item>
+        </ion-col>  
+      </ion-row>
+    </ion-col>
+
+    <ion-col class="buttons-col" *ngIf="!formDisabled">
+      <div>
+        <button ion-button (click)="addClient()" color="primary">Agregar cliente</button>
+      </div>
+      <div>
+        <button ion-button (click)="search()" color="primary">Buscar</button>
+      </div>
+    </ion-col>
+
+    <ion-col class="buttons-col" *ngIf="formDisabled">
+      <div>
+        <button ion-button (click)="reset()" color="primary">Buscar de nuevo</button>
+      </div>
+      <div>
+        <button ion-button (click)="delete()" color="primary">Borrar cliente</button>
+      </div>
+    </ion-col>
+  </ion-row>
+</form>
