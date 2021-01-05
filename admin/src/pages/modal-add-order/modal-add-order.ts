@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { IonicPage, NavController, NavParams, ViewController, ModalController, Events } from 'ionic-angular';
 import { CategoryStore } from '../../models/categoryStore';
 import { StoreProvider } from '../../providers/store/store';
@@ -10,6 +10,8 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { Subscription } from 'rxjs';
 import { ERROR_CANT_ADD_ORDER } from '../../providers/errors';
 import Swal from 'sweetalert2';
+import { AdminOrder } from '../../models/adminOrder';
+import { AdminTableOrder } from '../../models/adminTableOpening';
 
 /**
  * Generated class for the ModalAddOrderPage page.
@@ -22,10 +24,11 @@ import Swal from 'sweetalert2';
   templateUrl: 'modal-add-order.html',
 })
 export class ModalAddOrderPage extends ModalPage {
+  tableOpeningFamilyRef: string;
+  tableOpening: TableOpening;
+  order: AdminOrder;
   categoryStore: Array<CategoryStore>;
   itemsInCategories: Array<any>;
-  tableOpening: TableOpening;
-  tableOpeningFamilyRef: string;
   subscription: Subscription;
 
   constructor(public viewCtrl: ViewController, public events: Events, public navCtrl: NavController, public navParams: NavParams,
@@ -56,17 +59,24 @@ export class ModalAddOrderPage extends ModalPage {
       category = this.categoryStore[i];
       this.itemsInCategories.push({ catId: category.id, catName: category.name, photo: category.photo, items: null, show: false })
     }
-    this.fillItemsArrayAsync();
     this.tableOpening = this.navParams.get('tableOpening');
     this.tableOpeningFamilyRef = this.navParams.get('tableOpeningFamilyRef');
+    this.order = this.navParams.get('order');
+    this.fillItemsArrayAsync();
+    if (this.tableOpening) {
+      this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamilyRef).subscribe(res => {
+        this.tableOpening = this.tableMovementsProvider.getTableOpeningFromFamily(res, this.tableOpening.userId);
+        if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
+          this.showErrorMessage(ERROR_CANT_ADD_ORDER);
+          this.dismiss();
+        }
+      });
+    } else if (this.order) {
 
-    this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamilyRef).subscribe(res => {
-      this.tableOpening = this.tableMovementsProvider.getTableOpeningFromFamily(res, this.tableOpening.userId);
-      if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
-        this.showErrorMessage(ERROR_CANT_ADD_ORDER);
-        this.dismiss();
-      }
-    });
+    } else return;
+
+
+
   }
 
   ionViewDidLeave() {
@@ -93,7 +103,15 @@ export class ModalAddOrderPage extends ModalPage {
   }
 
   addItem(item) {
-    let modal = this.modalCtrl.create(ModalAddItemPage, { item: item, tableOpening: this.tableOpening, tableOpeningFamilyRef: this.tableOpeningFamilyRef });
+    let params: any = { item: item };
+    if (this.tableOpening) {
+      params.tableOpening = this.tableOpening;
+      params.tableOpeningFamilyRef = this.tableOpeningFamilyRef;
+    } else {
+      if (this.order instanceof AdminTableOrder) console.log("soy si");
+      params.order = this.order;
+    }
+    let modal = this.modalCtrl.create(ModalAddItemPage, params);
     modal.onDidDismiss((data) => {
       if (data && (data.addedItem || data.cantAddItem)) {
         this.dismiss();

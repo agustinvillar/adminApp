@@ -122,3 +122,29 @@ export enum UpdateType {
   ADD = 'ADD',
   CANCEL = 'CANCEL'
 }
+
+export enum AdminOrderStatus{
+    OPEN = 'Abierto',
+    PRINTED = 'Impreso', 
+    PAYED = 'Pago',
+    CLOSED = 'cerrado',
+}
+
+export enum AdminOrderType{
+  TABLE = 'Mesa',
+  TAKE_AWAY = 'Take Away', 
+  DELIVERY = 'Delivery',
+}
+
+export enum AdminOrderActions{
+  ADD_ITEM = 'Agregar item',
+  REMOVE_ITEM = 'Sacar item', 
+  OPEN = 'Abrir',
+  PRINT = 'Imprimir',
+  ADD_USER = 'Agregar usuario',
+  ADD_DISCOUNT = 'Agregar descuento', 
+  REMOVE_DISCOUNT = 'Quitar descuento', 
+  SET_PAY_AMOUNT = 'Setear monto',
+  PAY = 'Pagar',
+  CLOSE = 'Cerrar'
+}

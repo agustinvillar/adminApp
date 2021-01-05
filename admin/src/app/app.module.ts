@@ -129,14 +129,17 @@ import { PipesModule } from '../pipes/pipes.module';
 import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
 import { DiscountsPage } from '../pages/discounts/discounts';
 import { CouponsPage } from '../pages/coupons/coupons';
-import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
-import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
 import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
 import { ModalMenuMappingPage } from '../pages/modal-menu-mapping/modal-menu-mapping';
 import { ModalCalendarPage } from '../pages/modal-calendar/modal-calendar';
 import { ModalusertypePage } from '../pages/modalusertype/modalusertype';
 import { FinancialPage } from '../pages/financial/financial';
 import { ModalCategoryPhotoPickerPage } from '../pages/modal-category-photo-picker/modal-category-photo-picker';
+import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
+import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
+import { ModalPayOrderPage } from '../pages/modal-pay-order/modal-pay-order';
+import { AdminOrderProvider } from '../providers/adminOrder/adminOrder';
+import { ModalAdministrateTablePage } from '../pages/modal-administrate-table/modal-administrate-table';
 
 
 // export const firebaseConfig = {
@@ -225,6 +228,8 @@ export const firebaseConfig = {
     ModalCalendarPage,
     FinancialPage,
     ModalCategoryPhotoPickerPage,
+    ModalPayOrderPage,
+    ModalAdministrateTablePage
     /* import pages */
   ],
   imports: [
@@ -331,7 +336,9 @@ export const firebaseConfig = {
     ModalMenuMappingPage,
     ModalCalendarPage,
     FinancialPage,
-    ModalCategoryPhotoPickerPage
+    ModalCategoryPhotoPickerPage,
+    ModalPayOrderPage,
+    ModalAdministrateTablePage
     /* import pages */
   ],
   providers: [
@@ -373,7 +380,8 @@ export const firebaseConfig = {
     PrintProvider,
     MessagesProvider,
     ApiStoreProvider,
-    SRIntegrationProvider
+    SRIntegrationProvider,
+    AdminOrderProvider,
     /* import services */
   ]
 })

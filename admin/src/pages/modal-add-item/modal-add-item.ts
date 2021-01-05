@@ -18,6 +18,10 @@ import { Subscription } from 'rxjs';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { Order } from '../../models/order';
+import { AdminOrder } from '../../models/adminOrder';
+import { AdminOrderProvider } from '../../providers/adminOrder/adminOrder';
+import { AdminOrderStatus } from '../../app/enums';
+import { UserProvider } from '../../providers/user/user';
 
 @Component({
   selector: 'page-modal-add-item',
@@ -34,13 +38,16 @@ export class ModalAddItemPage extends ModalPage {
   priceTotal: number;
   tableOpening: TableOpening;
   tableOpeningFamilyRef: string;
+  order: AdminOrder;
   subscription: Subscription;
+
 
   constructor(
     public viewCtrl: ViewController, public events: Events, private navCtrl: NavController, private navParams: NavParams,
     private commonCodeProvider: CommonCodeProvider, private storeProvider: StoreProvider, private orderProvider: OrderProvider,
     private settingsProvider: SettingProvider, public generalProvider: GeneralProvider, public loadingProvider: LoadingProvider,
-    private tableMovementsProvider: TableMovementsProvider, private srIntegrationProvider: SRIntegrationProvider
+    private tableMovementsProvider: TableMovementsProvider, private srIntegrationProvider: SRIntegrationProvider,
+    private adminOrderProvider: AdminOrderProvider, private userProvider: UserProvider
   ) {
     super(viewCtrl, events)
   }
@@ -53,13 +60,16 @@ export class ModalAddItemPage extends ModalPage {
     this.priceTotal = this.item.price;
     this.tableOpening = this.navParams.get('tableOpening');
     this.tableOpeningFamilyRef = this.navParams.get('tableOpeningFamilyRef');
-    this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamilyRef).subscribe(res => {
-      this.tableOpening = this.tableMovementsProvider.getTableOpeningFromFamily(res, this.tableOpening.userId);
-      if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
-        this.showErrorMessage(ERROR_CANT_ADD_ORDER);
-        this.viewCtrl.dismiss({ cantAddItem: true });
-      }
-    });
+    this.order = this.navParams.get('order');
+    if (this.tableOpening) {
+      this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamilyRef).subscribe(res => {
+        this.tableOpening = this.tableMovementsProvider.getTableOpeningFromFamily(res, this.tableOpening.userId);
+        if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
+          this.showErrorMessage(ERROR_CANT_ADD_ORDER);
+          this.viewCtrl.dismiss({ cantAddItem: true });
+        }
+      });
+    }
     this.updatePriceTotal();
   }
 
@@ -238,6 +248,52 @@ export class ModalAddItemPage extends ModalPage {
     this.viewCtrl.dismiss();
   }
 
+  async addToTableOpening() {
+    if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
+      return this.showErrorMessage(ERROR_CANT_ADD_ORDER);
+    }
+    Swal.close();
+    this.cartItem.total = this.cartItem.subTotal * this.cartItem.quantity;
+    const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
+    const increDate = await this.generalProvider.getServerIncrementalAndDate();
+
+    const order: Order = await this.orderProvider.add({
+      item: this.cartItem,
+      tableOpeningFamilyId: this.tableOpeningFamilyRef,
+      tableOpening: this.tableOpening,
+      incremental: increDate,
+      store: this.store,
+      orderNum: orderNum
+    });
+    await this.orderProvider.addOrderFamily({
+      items: [this.cartItem],
+      tableOpening: this.tableOpening,
+      tableOpeningFamilyId: this.tableOpeningFamilyRef,
+      store: this.store,
+      increDate
+    });
+
+    this.loadingProvider.dismiss();
+    this.viewCtrl.dismiss({ addedItem: true });
+
+    if (this.srIntegrationProvider.isSRStore(this.store)) {
+      this.srIntegrationProvider.sendOrdersToSoftRestaurant({
+        store: this.store,
+        orders: [order],
+        tableNumber: this.tableOpening.tableNumber,
+        tableOpening: this.tableOpening
+      });
+    }
+  }
+
+  addToAdminOrder() {
+    this.order.items.push(this.cartItem);
+    this.adminOrderProvider.updateOrder(this.order).then(res => {
+      this.loadingProvider.dismiss();
+      this.viewCtrl.dismiss({ addedItem: true });
+    })
+  }
+
   async addItem() {
     try {
       this.updateOptions();
@@ -261,42 +317,8 @@ export class ModalAddItemPage extends ModalPage {
       let btn = document.getElementById("btnGiveOptionsAccept");
       btn.addEventListener("click", async (e: Event) => {
         this.loadingProvider.present('Agregando orden manual');
-        if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
-          return this.showErrorMessage(ERROR_CANT_ADD_ORDER);
-        }
-
-        Swal.close();
-        this.cartItem.total = this.cartItem.subTotal * this.cartItem.quantity;
-        const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
-        const increDate = await this.generalProvider.getServerIncrementalAndDate();
-
-        const order: Order = await this.orderProvider.add({
-          item: this.cartItem,           
-          tableOpeningFamilyId: this.tableOpeningFamilyRef, 
-          tableOpening: this.tableOpening, 
-          incremental: increDate,
-          store: this.store,
-          orderNum: orderNum
-        });
-        await this.orderProvider.addOrderFamily({
-          items: [ this.cartItem ], 
-          tableOpening: this.tableOpening,
-          tableOpeningFamilyId: this.tableOpeningFamilyRef, 
-          store: this.store,
-          increDate
-        });
-
-        this.loadingProvider.dismiss();
-        this.viewCtrl.dismiss({ addedItem: true });      
-
-        if (this.srIntegrationProvider.isSRStore(this.store)) {
-          this.srIntegrationProvider.sendOrdersToSoftRestaurant({
-            store: this.store, 
-            orders: [ order ], 
-            tableNumber: this.tableOpening.tableNumber, 
-            tableOpening: this.tableOpening
-          });
-        }
+        if (this.tableOpening) await this.addToTableOpening();
+        else this.addToAdminOrder();
       });
 
       let btn2 = document.getElementById("btnGiveOptionsCancel");
