@@ -701,9 +701,12 @@ export class BookingProvider {
       let evaluateIsClosedDay;
       let today = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
       evaluateIsClosedDay = today == bookDateSimple && !resto.availability
-      if (!evaluateIsClosedDay) evaluateIsClosedDay = this.storeProvider.getCurrent().closedDaysCalendar.find(date => {
-        return moment(date, 'YYYY-MM-DD').format('YYYY-MM-DD') == bookDateSimple;
-      });
+      if (!evaluateIsClosedDay) {
+        let aux = this.storeProvider.getCurrent().closedDaysCalendar;
+        if(aux) evaluateIsClosedDay = aux.find(date => {
+          return moment(date, 'YYYY-MM-DD').format('YYYY-MM-DD') == bookDateSimple;
+        });
+      } 
       if (!evaluateIsClosedDay) {
         return this.createBookingTransaction(date, book.guestQuantity, this.storeProvider.getCurrent()).then(res => {
           resolve();
