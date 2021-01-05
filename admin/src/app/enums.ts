@@ -124,11 +124,9 @@ export enum UpdateType {
 }
 
 export enum AdminOrderStatus {
-  PENDIENTE = 'pendiente',
-  PREPARANDO = 'preparando',
-  PAGO = 'pago',
-  ENTREGADO = 'entregado',
-  CANCELADO = 'cancelado'
+  ABIERTO = 'abierto',
+  IMPRESO = 'impreso',
+  CERRADO = 'cerrado'
 }
 export enum AdminOrderType {
   TAKE_AWAY = "TakeAway",

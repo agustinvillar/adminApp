@@ -8,7 +8,7 @@ import { LogProvider } from '../log/log';
 @Injectable()
 export class AdminOrdersProvider {
   private subscribeAll: Subscription;
-  public adminOrdersSubject: BehaviorSubject<Array<AdminOrder>> = new BehaviorSubject<Array<AdminOrder>>([]);
+  public adminOrdersSubject: BehaviorSubject<AdminOrder[]> = new BehaviorSubject<AdminOrder[]>([]);
 
   constructor(
     public afs: AngularFirestore, public logProvider: LogProvider
@@ -23,9 +23,8 @@ export class AdminOrdersProvider {
   }
 
   all(storeId: string) {
-    return this.afs.collection<AdminOrder>('adminOrders', ref => 
-      ref.where('store.id', '==', storeId)
-        .orderBy('orderDate', 'asc')
+    return this.afs.collection<AdminOrder>(`adminOrders/${storeId}/orders`, ref => 
+      ref.orderBy('orderDate', 'asc')
     ).snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as AdminOrder;
@@ -33,29 +32,5 @@ export class AdminOrdersProvider {
         return { id, ...data };
       });
     });
-  }
-
-  async getOrders(data: {
-    storeId: string,
-    phone?: string
-  }): Promise<AdminOrder[]> {
-    let ordersRef = this.afs.collection<AdminOrder>('adminOrders').ref;
-
-    const query = data.phone ?
-      ordersRef.where('store.id', '==', data.storeId)
-        .where('adminCustomer.phone', '==', data.phone)
-        .orderBy('orderDate', 'asc') :
-      ordersRef.where('store.id', '==', data.storeId)
-        .orderBy('orderDate', 'asc');
-
-    const querySnapshot = await query.get();
-
-    let orders: AdminOrder[] = [];
-    querySnapshot.forEach(doc => {
-      let order: AdminOrder = doc.data() as AdminOrder;
-      order.id = doc.id;
-      orders.push(order);
-    });
-    return orders;
   }
 }

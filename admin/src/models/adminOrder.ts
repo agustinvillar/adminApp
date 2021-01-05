@@ -4,17 +4,18 @@ import { Item } from './item';
 
 export class AdminOrder {
   id?: string;
+  storeName: string;
+  status: AdminOrderStatus;
+  type: AdminOrderType;
   orderNumber: string;
   orderDate: string;
-  store: {
-    id: string,
-    name: string
-  };
-  type: AdminOrderType;
+  notes: string;
   adminCustomer: AdminCustomer;
-  status: AdminOrderStatus;
-  total: number;
+  timeOfCreation: string;
+  timeOfLastStatusChanged: string;
+  // payment?: AdminPayment;
   items: Item[];
+  total: number;
 
   constructor() {}
 }
