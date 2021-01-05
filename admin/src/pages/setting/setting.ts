@@ -203,7 +203,7 @@ export class SettingPage {
       printer: new FormControl(this.restaurant.printer),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
-      systemCategories: new FormControl('', Validators.compose([Validators.required])),
+      systemCategories: new FormControl(''),
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
       class: new FormControl(this.restaurant.class),
       locality: new FormControl(this.restaurant.locality, Validators.compose([Validators.required])),
@@ -368,6 +368,8 @@ export class SettingPage {
       throw 'Ingrese costo por cubiertos.';
     if (controls.isResto.value && (controls.artisticCutleryFlag.value) && !controls.artisticCutlery.value)
       throw 'Ingrese costo por cubierto artístico.';
+    if (!this.categorySelected || this.categorySelected.length == 0 && (!this.restaurant.speciality || this.restaurant.speciality == ''))
+      throw 'Las especialidades no son válidas';
     if (controls.isResto.value && controls.allowBookings.value) {
       if (!controls.maxUsQty.value)
         throw 'Ingrese un número máximo de usuarios para reserva'
@@ -450,7 +452,7 @@ export class SettingPage {
       this.restaurant.isCeliac = controls.isCeliac.value;
       this.restaurant.isDiabetic = controls.isDiabetic.value;
       if(this.categorySelected && this.categorySelected.length > 0){
-        let aux: any = [];
+        let aux = [];
         this.categorySelected.forEach(cat => {
           if(cat.name)
             aux.push(cat.name);
@@ -487,8 +489,6 @@ export class SettingPage {
       throw 'Localidad no es válida';
     else if (!controls.phone.valid)
       throw 'Teléfono no es válido';
-    else if (!controls.speciality.valid)
-      throw 'Especialidades no son válidas';
     else if (!controls.costPerPerson.valid)
       throw 'Precio por persona no es válido, debe ser un número mayor a ' + MIN_COST_PER_PERSON;
 
@@ -516,7 +516,7 @@ export class SettingPage {
     let controls = this.settingsForm.controls;
     resto.isTakeAway = controls.isTakeAway.value;
     resto.disableBookings = !controls.allowBookings.value;
-    resto.speciality = controls.systemCategories.value;
+    resto.speciality = this.categorySelected;
     resto.name = controls.name.value;
     resto.address = controls.address.value;
     resto.city = controls.city.value;
@@ -949,7 +949,7 @@ export class SettingPage {
       this.restaurant.address == controls.address.value && this.restaurant.allowNotifications == controls.allowNotifications.value &&
       this.restaurant.allowPrinting == controls.allowPrinting.value && this.restaurant.bookingGuestQty == controls.bookingGuestQty.value &&
       this.restaurant.city == controls.city.value && this.restaurant.class == controls.class.value &&
-      this.restaurant.speciality == controls.speciality.value && this.restaurant.description == controls.description.value &&
+      this.restaurant.speciality == this.categorySelected && this.restaurant.description == controls.description.value &&
       this.restaurant.neighborhood == controls.neighborhood.value && this.restaurant.phone == controls.phone.value &&
       this.restaurant.costPerPerson == controls.costPerPerson.value &&
       this.restaurant.openTableMargin == controls.openTableMargin.value && this.restaurant.takeAwayMargin == controls.takeAwayMargin.value &&
