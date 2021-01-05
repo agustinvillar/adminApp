@@ -29,8 +29,8 @@
       </ion-card-title>
     </ion-card-header>
     <ion-card-content>
-      <ion-item *ngIf="tableOrder && tableOrder.items">
-        <div *ngFor="let item of tableOrder.items">
+      <ion-item *ngIf="adminTableOrder && adminTableOrder.items">
+        <div *ngFor="let item of adminTableOrder.items">
           {{item.name}} - {{item.price}}
         </div>
       </ion-item>

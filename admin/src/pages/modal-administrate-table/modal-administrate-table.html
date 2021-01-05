@@ -5,8 +5,8 @@
 -->
 <ion-header>
   <ion-navbar color="primary">
-    <ion-title *ngIf="tableFamily && tableFamily.tableNumberToShow">
-      Administrar mesa {{ tableFamily.tableNumberToShow | tableNumberPipe }}
+    <ion-title *ngIf="tableToEvaluate && tableToEvaluate.tableNumberToShow">
+      Administrar mesa {{ tableToEvaluate.tableNumberToShow | tableNumberPipe }}
     </ion-title>
     <ion-buttons end>
       <button ion-button (click)="dismiss()">
@@ -25,7 +25,7 @@
       </ion-card-title>
     </ion-card-header>
     <ion-card-content>
-      <ion-grid padding *ngIf="tableFamily">
+      <ion-grid padding *ngIf="tableToEvaluate">
         <ion-row *ngIf="openingTime">
           <ion-col>
             Fecha apertura:
@@ -34,12 +34,12 @@
             {{openingTime}}
           </ion-col>
         </ion-row>
-        <ion-row *ngIf="tableFamily.tableNumberToShow">
+        <ion-row *ngIf="tableToEvaluate.tableNumberToShow">
           <ion-col>
             Mesa:
           </ion-col>
           <ion-col>
-            {{ tableFamily.tableNumberToShow}}
+            {{ tableToEvaluate.tableNumberToShow}}
           </ion-col>
         </ion-row>
         <ion-row>
@@ -50,7 +50,7 @@
           </ion-col>
           <ion-col col-5>
             <ion-item>
-              <ion-input type="number" [(ngModel)]="tableFamily.guestQuantity" placeholder="Cantidad" (ionChange)="canLoseFocus()" #inputGuesQty></ion-input>
+              <ion-input type="number" [(ngModel)]="tableToEvaluate.guestQuantity" placeholder="Cantidad" (ionChange)="canLoseFocus()" #inputGuesQty></ion-input>
             </ion-item>
           </ion-col>
         </ion-row>
@@ -63,7 +63,7 @@
           </ion-col>
           <ion-col col-5>
             <ion-item>
-              <ion-input type="number" [(ngModel)]="tableFamily.cutlery" placeholder="Cubiertos"></ion-input>
+              <ion-input type="number" [(ngModel)]="tableToEvaluate.cutlery" placeholder="Cubiertos"></ion-input>
             </ion-item>
           </ion-col>
         </ion-row>
@@ -75,7 +75,7 @@
           </ion-col>
           <ion-col col-5>
             <ion-item>
-              <ion-input type="number" [(ngModel)]="tableFamily.artisticCutleryNumber"
+              <ion-input type="number" [(ngModel)]="tableToEvaluate.artisticCutleryNumber"
                 placeholder="Cubiertos artísticos">
               </ion-input>
             </ion-item>
@@ -89,7 +89,7 @@
               </ion-item>
             </ion-col>
             <ion-col col-5>
-              <ion-select class="pull-right text-1xPrimary" [(ngModel)]="tableFamily.waiter" multiple="false" okText="Ok"
+              <ion-select class="pull-right text-1xPrimary" [(ngModel)]="tableToEvaluate.waiter" multiple="false" okText="Ok"
                 cancelText="Cancelar">
                 <ion-option *ngFor="let waiter of waiters" [value]="{id: waiter.id, email:waiter.email, name:waiter.name}"
                   selected-text="waiter.name">

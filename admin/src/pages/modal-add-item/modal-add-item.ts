@@ -38,7 +38,7 @@ export class ModalAddItemPage extends ModalPage {
   priceTotal: number;
   tableOpening: TableOpening;
   tableOpeningFamilyRef: string;
-  order: AdminOrder;
+  adminTableOrder: AdminOrder;
   subscription: Subscription;
 
 
@@ -60,7 +60,7 @@ export class ModalAddItemPage extends ModalPage {
     this.priceTotal = this.item.price;
     this.tableOpening = this.navParams.get('tableOpening');
     this.tableOpeningFamilyRef = this.navParams.get('tableOpeningFamilyRef');
-    this.order = this.navParams.get('order');
+    this.adminTableOrder = this.navParams.get('adminTableOrder');
     if (this.tableOpening) {
       this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamilyRef).subscribe(res => {
         this.tableOpening = this.tableMovementsProvider.getTableOpeningFromFamily(res, this.tableOpening.userId);
@@ -287,8 +287,8 @@ export class ModalAddItemPage extends ModalPage {
   }
 
   addToAdminOrder() {
-    this.order.items.push(this.cartItem);
-    this.adminOrderProvider.updateOrder(this.order).then(res => {
+    this.adminTableOrder.items.push(this.cartItem);
+    this.adminOrderProvider.updateOrder(this.adminTableOrder).then(res => {
       this.loadingProvider.dismiss();
       this.viewCtrl.dismiss({ addedItem: true });
     })

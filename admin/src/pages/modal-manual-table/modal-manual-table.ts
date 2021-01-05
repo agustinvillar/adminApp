@@ -11,6 +11,7 @@ import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { AdminTableOrder } from '../../models/adminTableOrder';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
+import { Table } from '../../models/table';
 
 /**
  * Generated class for the ModalManualTablePage page.
@@ -24,8 +25,8 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
   templateUrl: 'modal-manual-table.html',
 })
 export class ModalManualTablePage extends ModalPage {
-  tableOrder: AdminTableOrder;
-  tableNumber:number;
+  adminTableOrder: AdminTableOrder;
+  table:Table;
   store: Store;
 
 
@@ -36,11 +37,11 @@ export class ModalManualTablePage extends ModalPage {
     public tableProvider:TableMovementsProvider) {
     super(viewCtrl, events)
     this.loadingProvider.present('aasda');
-    this.tableOrder = this.navParams.get('tableOrder');
-    this.tableNumber = this.navParams.get('tableNumber');
+    this.adminTableOrder = this.navParams.get('tableOrder');
+    this.table = this.navParams.get('table');
     this.store = this.storeProvider.getCurrent();
-    if (!this.tableOrder && this.tableNumber) {
-      this.tableOrder = {
+    if (!this.adminTableOrder && this.table) {
+      this.adminTableOrder = {
         storeId: this.store.id,
         storeName: this.store.name,
         closed:false,
@@ -53,16 +54,17 @@ export class ModalManualTablePage extends ModalPage {
         adminUser: this.userProvider.getCurrentUser(),
         timeOflastStatusChanged: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
         items: [], 
-        tableNumberId: this.tableNumber,
+        tableNumberId: this.table.numberId,
+        tableNumberToShow: this.table.numberToShow,
       }
     }
     this.loadingProvider.dismiss();
   }
 
   save(){
-    if(this.tableOrder){
-      this.tableProvider.transactionManualOpen(this.tableNumber).then(res=>{
-        this.adminOrdersProvider.addOrder(this.tableOrder);
+    if(this.adminTableOrder){
+      this.adminOrdersProvider.createOrCloseTableOrder(this.table.numberId, true, this.adminTableOrder).then(res=>{
+        this.dismiss();
       })
     }
   }

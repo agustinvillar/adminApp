@@ -10,6 +10,10 @@ export class AdminTableOrder extends AdminOrder{
     tableNumberToShow?:number;
     servicePerson?:User;
     timeOnTable?:string;
+    guestQuantity?: number;
+    cutlery?: number;
+    artisticCutlery?:number;
+    artisticCutleryNumber?:number;
     
     constructor() {
         super()

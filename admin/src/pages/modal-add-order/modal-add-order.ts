@@ -26,7 +26,7 @@ import { AdminTableOrder } from '../../models/adminTableOrder';
 export class ModalAddOrderPage extends ModalPage {
   tableOpeningFamilyRef: string;
   tableOpening: TableOpening;
-  order: AdminOrder;
+  adminTableOrder: AdminOrder;
   categoryStore: Array<CategoryStore>;
   itemsInCategories: Array<any>;
   subscription: Subscription;
@@ -61,7 +61,7 @@ export class ModalAddOrderPage extends ModalPage {
     }
     this.tableOpening = this.navParams.get('tableOpening');
     this.tableOpeningFamilyRef = this.navParams.get('tableOpeningFamilyRef');
-    this.order = this.navParams.get('order');
+    this.adminTableOrder = this.navParams.get('adminTableOrder');
     this.fillItemsArrayAsync();
     if (this.tableOpening) {
       this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamilyRef).subscribe(res => {
@@ -71,9 +71,7 @@ export class ModalAddOrderPage extends ModalPage {
           this.dismiss();
         }
       });
-    } else if (this.order) {
-
-    } else return;
+    } else if (!this.adminTableOrder) return;
 
 
 
@@ -108,7 +106,7 @@ export class ModalAddOrderPage extends ModalPage {
       params.tableOpening = this.tableOpening;
       params.tableOpeningFamilyRef = this.tableOpeningFamilyRef;
     } else {
-      params.order = this.order;
+      params.adminTableOrder = this.adminTableOrder;
     }
     let modal = this.modalCtrl.create(ModalAddItemPage, params);
     modal.onDidDismiss((data) => {
