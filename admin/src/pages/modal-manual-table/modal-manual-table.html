@@ -29,11 +29,34 @@
       </ion-card-title>
     </ion-card-header>
     <ion-card-content>
-      <ion-item *ngIf="adminTableOrder && adminTableOrder.items">
-        <div *ngFor="let item of adminTableOrder.items">
-          {{item.name}} - {{item.price}}
+
+    </ion-card-content>
+  </ion-card>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        Pedidos
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list>
+        <div *ngIf="adminTableOrder && adminTableOrder.items">
+          <div *ngFor="let item of adminTableOrder.items">
+            <ion-item>
+              <br>
+              <div>
+                <span class="pull-left">
+                  <span ion-text color="primary">{{ item.name }} </span>
+                  x {{ item.quantity }} unidades &nbsp;
+                </span>
+                <span class="pull-right">${{ item.total }}</span>
+                <div class="clear"></div>
+              </div>
+            </ion-item>
+          </div>
         </div>
-      </ion-item>
+      </ion-list>
+
     </ion-card-content>
 
   </ion-card>
