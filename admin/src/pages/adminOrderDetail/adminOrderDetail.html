@@ -1,9 +1,19 @@
 <ion-header>
-  <ion-navbar color="white">
+  <ion-navbar color="white">    
+    <ion-buttons left>
+      <button (click)="edit()" color="white" ion-button icon-only>
+        <ion-icon name="md-create" color="dark"></ion-icon>
+      </button>
+      <button (click)="delete()" color="white" ion-button icon-only>
+        <ion-icon name="md-trash" color="dark"></ion-icon>
+      </button>
+    </ion-buttons>
+    
     <ion-title text-center>#{{ order.orderNumber }}</ion-title>
+
     <ion-buttons end>
       <button (click)="dismiss()" color="white" ion-button icon-only>
-        <ion-icon name="close" color="dark"></ion-icon>
+        <ion-icon name="md-close" color="dark"></ion-icon>
       </button>
     </ion-buttons>
   </ion-navbar>

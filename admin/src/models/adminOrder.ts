@@ -19,6 +19,7 @@ export class AdminOrder {
   payment?: AdminPayment;
   items: CartItem[];
   total?: number;
+  isDeleted?: boolean;
 
   constructor() {}
 }

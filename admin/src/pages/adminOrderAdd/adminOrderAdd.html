@@ -1,6 +1,11 @@
 <ion-header color="primary">
   <ion-navbar color="primary">
-    <header [pageTitle]="'Nuevo pedido'" [showMenuButton]="false"></header>
+    <header 
+      [pageTitle]="order ? 'Orden #'+order.orderNumber : 'Nuevo pedido'" 
+      [showMenuButton]="false" 
+      [submitAction]="'submitAddOrder'"
+    >
+    </header>
   </ion-navbar>
 </ion-header>
 
@@ -9,33 +14,47 @@
 
   <hr>
   
-  <ion-row padding-right padding-left>      
-    <ion-col col-3>
-      <mat-form-field class="example-full-width" (click)="picker.open()">
-        <input matInput 
-          [matDatepicker]="picker" 
-          placeholder="Fecha" 
-          [(ngModel)]="date" 
-          [min]="minDate"
-          [max]="maxDate"
-          disabled
-        >
-        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-        <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
-      </mat-form-field>
-    </ion-col>
-
-    <ion-col col-2>
-      <mat-input-hour (setHour)="setHour($event)"></mat-input-hour>
-    </ion-col>
-
-    <ion-col col-7 text-right>
-      <button ion-button (click)="addOrder()" color="primary">
-        <ion-icon name="md-add" margin-right></ion-icon>
-        Agregar orden
-      </button>
-    </ion-col>
-  </ion-row>
+  <div padding-right padding-left margin-top>
+    <ion-row>      
+      <ion-col col-4>
+        <ion-select [(ngModel)]="type" placeholder="Tipo de orden">
+          <ion-option [value]="adminOrderTypes.TAKE_AWAY">Take Away</ion-option>
+          <ion-option [value]="adminOrderTypes.DELIVERY">Delivery</ion-option>        
+        </ion-select>
+      </ion-col>
   
-
+      <ion-col col-3>
+        <mat-form-field class="example-full-width" (click)="picker.open()">
+          <input matInput 
+            [matDatepicker]="picker" 
+            placeholder="Fecha" 
+            [(ngModel)]="date" 
+            [min]="minDate"
+            [max]="maxDate"
+            disabled
+          >
+          <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
+        </mat-form-field>
+      </ion-col>
+  
+      <ion-col col-2>
+        <mat-input-hour (setHour)="setHour($event)" [value]="hour"></mat-input-hour>
+      </ion-col>
+  
+      <ion-col col-3 text-right>
+        <button ion-button (click)="addOrder()" color="primary">
+          <ion-icon name="md-add" margin-right></ion-icon>
+          Agregar orden
+        </button>
+      </ion-col>
+    </ion-row>
+  
+    <ion-row>
+      <ion-col>
+        <h5>PRODUCTOS</h5>
+      </ion-col>
+    </ion-row>
+  </div>
+  
 </ion-content>

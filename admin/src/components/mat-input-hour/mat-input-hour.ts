@@ -6,12 +6,12 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 })
 export class MatInputHourComponent {
   availableHours: { text: string, value: string }[];
-  hour: number;
 
+  @Input() value: string;
   @Input() fromHour: number = 0;
   @Input() toHour: number = 23;
   @Input() intervals: string[] = ['00', '15', '30', '45'];
-  @Output() setHour = new EventEmitter<number>();
+  @Output() setHour = new EventEmitter<string>();
 
   constructor() {
     this.availableHours = this.fillHours(this.fromHour, this.toHour);
@@ -29,6 +29,6 @@ export class MatInputHourComponent {
   }
 
   emit() {
-    this.setHour.emit(this.hour);
+    this.setHour.emit(this.value);
   }
 }

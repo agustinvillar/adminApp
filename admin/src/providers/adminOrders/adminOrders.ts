@@ -41,7 +41,9 @@ export class AdminOrdersProvider {
     return this.afs.collection<AdminOrder>(`adminOrders/${storeId}/orders`, ref => 
       ref.orderBy('orderDate', 'asc')
     ).snapshotChanges().map(actions => {
-      return actions.map(a => {
+      return actions.filter(a => {
+        return !a.payload.doc.data().isDeleted;
+      }).map(a => {
         const data = a.payload.doc.data() as AdminOrder;
         const id = a.payload.doc.id;
         return { id, ...data };
@@ -62,11 +64,16 @@ export class AdminOrdersProvider {
   }
 
   addOrder(order: AdminOrder) {
-    return this.afs.collection('adminOrders/' + this.storeId + '/orders').add(order);
+    return this.afs.collection(`adminOrders/${this.storeId}/orders`).add(order);
   }
-
   updateOrder(order: AdminOrder) {
-    return this.afs.collection('adminOrders/' + this.storeId + '/orders/').doc(order.id).update(order);
+    return this.afs.doc(`adminOrders/${this.storeId}/orders/${order.id}`).update(order)
+  }
+  deleteOrder(orderId: string) {
+    console.log(this.storeId,orderId)
+    return this.afs.doc(`adminOrders/${this.storeId}/orders/${orderId}`).update({
+      isDeleted: true
+    })
   }
 
   createOrCloseTableOrder(numberId, busy, order) {
