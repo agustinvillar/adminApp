@@ -1,56 +1,71 @@
-<form [formGroup]="adminForm" margin-bottom>
-  <ion-row>      
-    <ion-col>    
-      <ion-row>      
-        <ion-col>
-          <ion-item>
-            <ion-label floating>Nombre</ion-label>
-            <ion-input type="text" formControlName="name" [disabled]="formDisabled"></ion-input>
-          </ion-item>
-        </ion-col>
-        <ion-col>
-          <ion-item>
-            <ion-label floating>RUT</ion-label>
-            <ion-input type="number" formControlName="rut" [disabled]="formDisabled"></ion-input>
-          </ion-item>
-        </ion-col>      
-      </ion-row>
-      
-      <ion-row>
-        <ion-col>
-          <ion-item>
-            <ion-label floating>Dirección</ion-label>
-            <ion-input type="text" formControlName="address" [disabled]="formDisabled"></ion-input>
-          </ion-item>
-        </ion-col>
-      </ion-row>
-
-      <ion-row>      
-        <ion-col>
-          <ion-item>
-            <ion-label floating>Teléfono</ion-label>
-            <ion-input type="number" maxlength="9" formControlName="phone" [disabled]="formDisabled"></ion-input>
-          </ion-item>
-        </ion-col>  
-      </ion-row>
+<ion-item *ngIf="adminOrder" class="information-header">
+  <ion-row>
+    <ion-col>
+      #{{adminOrder.orderNumber}}
     </ion-col>
-
-    <ion-col class="buttons-col" *ngIf="!formDisabled">
-      <div>
-        <button ion-button (click)="addClient()" color="primary">Agregar cliente</button>
+    <ion-col>
+      <div *ngIf="adminOrder.type == 'Mesa'">
+        Fecha: {{adminOrder.openedAt}}
       </div>
-      <div>
-        <button ion-button (click)="search()" color="primary">Buscar</button>
-      </div>
-    </ion-col>
-
-    <ion-col class="buttons-col" *ngIf="formDisabled">
-      <div>
-        <button ion-button (click)="reset()" color="primary">Buscar de nuevo</button>
-      </div>
-      <div>
-        <button ion-button (click)="delete()" color="primary">Borrar cliente</button>
+      <div *ngIf="adminOrder.type != 'Mesa'">
+        Fecha: {{adminOrder.orderDate}}
       </div>
     </ion-col>
   </ion-row>
+  <ion-row *ngIf="adminOrder.type == 'Mesa'">
+    <ion-col>
+      <div>
+        Mesa: {{adminOrder.tableNumberToShow}}
+      </div>
+    </ion-col>
+    <ion-col>
+      <div *ngIf="adminOrder.waiter">
+        Mozo: {{adminOrder.waiter.name}}
+      </div>
+    </ion-col>
+  </ion-row>
+</ion-item>
+
+<form [formGroup]="adminForm" margin-bottom>
+  <ion-grid class="form-body">
+    <ion-row>
+      <ion-col class="col-left">
+        <ion-label>Total: </ion-label>
+      </ion-col>
+      <ion-col class="col-right">
+        <ion-label> {{adminOrder.total?'$ '+adminOrder.total:'calculando...'}} </ion-label>
+      </ion-col>
+    </ion-row>
+    <ion-row>
+      <ion-col class="col-left">
+        <ion-label>Propina: </ion-label>
+      </ion-col>
+      <ion-col class="col-right">
+        <ion-input type="number" formControlName="tip" placeholder="ingrese propina..."></ion-input>
+      </ion-col>
+    </ion-row>
+    <ion-row>
+      <ion-col class="col-left">
+        <ion-label>Cuenta: </ion-label>
+      </ion-col>
+      <ion-col class="col-right">
+        <ion-select *ngIf="store" okText="Ok" cancelText="Salir" formControlName="payMethod"
+          [placeholder]="payMethod ? payMethod : 'Elija un método ...'">
+          <ion-option *ngFor="let card of store.payMethods" [value]="{cash:card.cash, acquirer:card.acquirer,
+            method:card.method, cardName:card.cardName?card.cardName:null}">
+            <span *ngIf="card.cash"> Efectivo </span>
+            <div *ngIf="!card.cash">
+              {{card.acquirer}}<span *ngIf="card.cardName"> - {{card.cardName}}</span> - {{card.method}}
+            </div>
+          </ion-option>
+        </ion-select>
+      </ion-col>
+    </ion-row>
+    <ion-row class="payment-button">
+      <button [disabled]="!adminOrder.total" (click)="pay()" ion-button>
+        Confirmar Pago
+      </button>
+    </ion-row>
+  </ion-grid>
+
 </form>

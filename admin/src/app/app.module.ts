@@ -143,11 +143,12 @@ import { AdminOrderDetailPage } from '../pages/adminOrderDetail/AdminOrderDetail
 import { ModalCategoryPhotoPickerPage } from '../pages/modal-category-photo-picker/modal-category-photo-picker';
 import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
 import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
-import { ModalPayOrderPage } from '../pages/modal-pay-order/modal-pay-order';
 import { ModalAdministrateTablePage } from '../pages/modal-administrate-table/modal-administrate-table';
 import { ModalManualTablePage } from '../pages/modal-manual-table/modal-manual-table';
 import { PayMethodsPage } from '../pages/pay-methods/pay-methods';
 import { AdminPaymentFormComponent } from '../components/adminPaymentForm/adminPaymentForm';
+import { ModalPayAdminOrderPage } from '../pages/modal-pay-admin-order/modal-pay-admin-order';
+import { AdminPaymentsProvider } from '../providers/adminOrders/adminPayments';
 
 
 // export const firebaseConfig = {
@@ -240,11 +241,11 @@ export const firebaseConfig = {
     AdminOrderAddPage,
     AdminOrderDetailPage,
     ModalCategoryPhotoPickerPage,
-    ModalPayOrderPage,
     ModalAdministrateTablePage,
     ModalManualTablePage,
     PayMethodsPage,
     AdminPaymentFormComponent,
+    ModalPayAdminOrderPage,
     /* import pages */
   ],
   imports: [
@@ -356,11 +357,11 @@ export const firebaseConfig = {
     AdminOrderAddPage,
     AdminOrderDetailPage,
     ModalCategoryPhotoPickerPage,
-    ModalPayOrderPage,
     ModalAdministrateTablePage,
     ModalManualTablePage,
     PayMethodsPage,
     AdminPaymentFormComponent,
+    ModalPayAdminOrderPage,
     /* import pages */
   ],
   providers: [
@@ -404,7 +405,8 @@ export const firebaseConfig = {
     ApiStoreProvider,
     SRIntegrationProvider,
     AdminOrdersProvider,
-    AdminCustomersProvider
+    AdminCustomersProvider,
+    AdminPaymentsProvider
     /* import services */
   ]
 })

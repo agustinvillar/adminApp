@@ -1,199 +1,106 @@
-import { Component, Output, EventEmitter } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-
-import { AdminCustomer } from '../../models/adminCustomer';
-import { ErrorLog } from '../../models/errorlog';
-import { Store } from '../../models/store';
-
-import { AdminCustomersProvider } from '../../providers/adminOrders/adminCustomers';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { LogProvider } from '../../providers/log/log';
 import { StoreProvider } from '../../providers/store/store';
+import { AdminOrder } from '../../models/adminOrder';
+import { Store } from '../../models/store';
+import { DiscountType, AdminOrderType } from '../../app/enums';
+import { AdminTableOrder } from '../../models/adminTableOrder';
+import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
+import { User } from '../../models/user';
+import { UserProvider } from '../../providers/user/user';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { AdminPayment } from '../../models/adminPayment';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { Events } from 'ionic-angular';
 
-import Swal from 'sweetalert2';
 
 @Component({
   selector: 'adminPaymentForm',
   templateUrl: 'adminPaymentForm.html',
 })
 export class AdminPaymentFormComponent {
+  @Input() adminOrder: AdminOrder;
   adminForm: FormGroup;
   formDisabled: boolean = false;
-
   store: Store;
-  name: string = '';
-  rut: string = '';
-  address: string = '';
-  phone: string = '';
-  adminCustomer: AdminCustomer;
-  
-  @Output() setAdminCustomer = new EventEmitter<AdminCustomer>();
+  tip: number = 0;
+  payMethod: string;
+  user: User;
 
-  constructor (
-    public formBuilder: FormBuilder, private adminCustomersProvider: AdminCustomersProvider, 
-    private storeProvider: StoreProvider, private commonCodeProvider: CommonCodeProvider, 
-    private logProvider: LogProvider
+
+
+  constructor(
+    public formBuilder: FormBuilder,
+    private storeProvider: StoreProvider, private userProvider: UserProvider,
+    private loadingProvider: LoadingProvider, public adminPaymentsProvider: AdminPaymentsProvider,
+    private generalProvider: GeneralProvider, private commonProvider: CommonCodeProvider,
+    public events: Events
   ) {
-    this.adminForm = formBuilder.group({
-      name: new FormControl(this.name),
-      rut: new FormControl(this.rut, Validators.compose([Validators.pattern('^[0-9]*$')])),
-      address: new FormControl(this.address),
-      phone: new FormControl(this.phone)
-    });
     this.store = this.storeProvider.getCurrent();
+    if(!this.store.payMethods || this.store.payMethods.length ==0) this.store.payMethods = [{cash:true, acquirer:null, method:null}];
+    this.user = this.userProvider.getCurrentUser();
+    this.adminForm = formBuilder.group({
+      tip: new FormControl(this.tip, Validators.compose([Validators.required, Validators.pattern('^[0-9]+$')])),
+      payMethod: new FormControl(this.payMethod, Validators.compose([Validators.required])),
+    });
   }
 
-  emit() {
-    this.setAdminCustomer.emit(this.adminCustomer);
+  ngOnInit() {
+    setTimeout(() => {
+      if (this.adminOrder) this.calculateTotal();
+    }, 500);
   }
 
-  unsetRequiredValidators() {
-    this.adminForm.controls.name.setValidators(Validators.compose(
-      [Validators.pattern('^[a-zA-Z ]*$')])
-    );    
-    this.adminForm.controls.address.setValidators(Validators.compose(
-      [Validators.pattern('^[0-9a-zA-Z ]*$')])
-    );
-    this.adminForm.controls.phone.setValidators(Validators.compose(
-      [Validators.minLength(7), Validators.maxLength(9), Validators.pattern('^[0-9]+$')])
-    );
-    this.updateValidators();
-  }
-  setRequiredValidators() {
-    this.adminForm.controls.name.setValidators(Validators.compose(
-      [Validators.required, Validators.pattern('^[a-zA-Z ]*$')])
-    );
-    this.adminForm.controls.address.setValidators(Validators.compose(
-      [Validators.required, Validators.pattern('^[0-9a-zA-Z ]*$')])
-    );
-    this.adminForm.controls.phone.setValidators(Validators.compose(
-      [Validators.required, Validators.minLength(7), Validators.maxLength(9), Validators.pattern('^[0-9]+$')])
-    );
-    this.updateValidators();
-  }
-  updateValidators() {
-    this.adminForm.controls.name.updateValueAndValidity();
-    this.adminForm.controls.address.updateValueAndValidity();
-    this.adminForm.controls.phone.updateValueAndValidity();
-  }
-
-  validateForm() {
-    let controls = this.adminForm.controls;
-    if (!this.adminForm.valid) {
-      if (!controls.name.valid)
-        throw { msg: 'Nombre no válido', dontLog: true };    
-      else if (!controls.rut.valid)
-        throw { msg: 'RUT no válido', dontLog: true };    
-      else if (!controls.phone.valid)
-        throw { msg: 'Teléfono no válido', dontLog: true };    
-      else if (!controls.address.valid)
-        throw { msg: 'Dirección no válida', dontLog: true };
-    }
-    this.adminCustomer = {
-      name: this.commonCodeProvider.normalizeString(controls.name.value),
-      rut: controls.rut.value,
-      phone: controls.phone.value,
-      address: this.commonCodeProvider.normalizeString(controls.address.value)      
-    }
-  }
-
-  setFormData() {
-    this.adminForm.controls.name.setValue(this.adminCustomer.name || '');
-    this.adminForm.controls.rut.setValue(this.adminCustomer.rut || '');
-    this.adminForm.controls.phone.setValue(this.adminCustomer.phone || '');
-    this.adminForm.controls.address.setValue(this.adminCustomer.address || '');
-  }
-
-  reset() {
-    this.adminCustomer = new AdminCustomer();
-    this.setFormData();
-    this.emit();
-    this.formDisabled = false;
-  }
-
-  async clientExists(): Promise<AdminCustomer> {
-    return await this.adminCustomersProvider.get(this.adminCustomer);
-  }
-
-  async search() {
+  pay() {
     try {
-      this.unsetRequiredValidators();
-      this.validateForm();
-      this.adminCustomer = await this.clientExists();      
-      if (!this.adminCustomer) throw({ msg: 'El cliente no existe.', dontLog: true });
-      this.setFormData();
-      this.formDisabled = true;
-      this.emit();
-    } catch (e) {
-      if (e.dontLog) return this.errorSwal(e.msg);
-
-      this.errorSwal(e);
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        extraData: this.store.id,
-        page: "AdminCustomerFormComponent",
-        function: "search S645",
-        module: "adminApp"
+      let controls = this.adminForm.controls;
+      if (this.adminForm.valid) {
+        this.loadingProvider.present("creando pago...");
+        let payment: AdminPayment = {
+          adminOrder: this.adminOrder,
+          subTotal: this.adminOrder.subTotal,
+          total: this.adminOrder.total,
+          paymentDate: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+          adminUser: this.user,
+          tip: Number(controls.tip.value),
+          payMethod:controls.payMethod.value,
+        };
+        this.adminPaymentsProvider.transactionCreatePayment(payment).then(res=>{
+          this.events.publish('adminPayment',res);
+        })
+      } else {
+        if (!controls.tip.valid) throw 'Ingrese propina';
+        if (!controls.payMethod.valid) throw 'Seleccione un método de pago';
       }
-      this.logProvider.addError(error);
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
+    } catch (err) {
+      this.commonProvider.showErrorMsg(err);
     }
   }
 
-  async addClient() {
-    try {      
-      this.setRequiredValidators();
-      this.validateForm();
-      this.formDisabled = true;
-      
-      const adminCustomer = await this.clientExists();
-      if (adminCustomer) {
-        this.adminCustomer = adminCustomer;
-        this.setFormData();
-        this.emit();
-        throw({ msg: 'El cliente ya existe.', dontLog: true });
-      }
 
-      await this.adminCustomersProvider.add(this.adminCustomer);
-      Swal({ type: 'success', text: 'Cliente agregado' });   
-      this.emit();
-    } catch (e) {
-      if (e.dontLog) return this.errorSwal(e.msg);
-
-      this.errorSwal(e);
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        extraData: this.store.id,
-        page: "AdminCustomerFormComponent",
-        function: "addClient S646",
-        module: "adminApp"
-      }
-      this.logProvider.addError(error);
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
+  calculateTotal() {
+    let subTotal = 0;
+    let total = 0;
+    for (let item of this.adminOrder.items) {
+      subTotal += item.total * item.quantity;
     }
+    total = subTotal;
+    if (this.adminOrder.discounts) {
+      for (let discount of this.adminOrder.discounts) {
+        if (discount.type == DiscountType.AMOUNT) total -= discount.number;
+        if (discount.type == DiscountType.PERCENT) total -= ((total * discount.number) / 100)
+      }
+    }
+    if (this.adminOrder.type == AdminOrderType.TABLE) {
+      let adminTableOrder: AdminTableOrder = this.adminOrder;
+      if (adminTableOrder.cutlery) total += adminTableOrder.cutlery * this.store.culteryPrice;
+      if (adminTableOrder.artisticCutlery) total += adminTableOrder.artisticCutleryNumber * this.store.artisticCutlery;
+    }
+
+    this.adminOrder.subTotal = subTotal;
+    this.adminOrder.total = total;
   }
 
-  async delete() {
-    const swal = await Swal({
-      type: 'warning',
-      title: '¿Seguro que desea eliminar el cliente?',
-      confirmButtonText: 'Eliminar',
-      cancelButtonText: 'Cancelar',
-      showCancelButton: true
-    });
-    if (!swal.value) return;
-    await this.adminCustomersProvider.remove(this.adminCustomer);
-    Swal({ type: 'success', text: 'Cliente eliminado' });
-    this.reset();
-  }
 
-  errorSwal(error: string) {
-    return Swal({
-      type: 'error',
-      title: 'Error',
-      text: error
-    });
-  }
 }

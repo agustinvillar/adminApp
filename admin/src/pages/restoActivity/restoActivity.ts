@@ -35,6 +35,7 @@ import { AdminOrder } from '../../models/adminOrder';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { AdminTableOrder } from '../../models/adminTableOrder';
 import { ModalAdministrateTablePage } from '../modal-administrate-table/modal-administrate-table';
+import { ModalPayAdminOrderPage } from '../modal-pay-admin-order/modal-pay-admin-order';
 
 @Component({
   selector: 'page-restoActivity',
@@ -430,16 +431,21 @@ export class RestoActivityPage {
       }
     });
   }
-
+  printTable(){
+    let modal = this.modalCtrl.create(ModalPayAdminOrderPage, { adminOrder: this.selectedMovement });
+    modal.onDidDismiss(res => {
+      this.checkIfMovement();
+    });
+    modal.present();
+  }
   closeTable() {
     let isPayingForAll = false;
     if (this.selectedTable.openedManually) {
-        this.loading.present("cerrando mesa...");
-      this.adminOrdersProvider.createOrCloseTableOrder(this.selectedTable.numberId, false, this.selectedMovement).then(res=>{
+      this.loading.present("cerrando mesa...");
+      this.adminOrdersProvider.createOrCloseTableOrder(this.selectedTable.numberId, false, this.selectedMovement).then(res => {
         this.loading.dismiss();
-      }).catch(err=>{
+      }).catch(err => {
         this.loading.dismiss();
-        
       })
     } else {
       for (let tops of this.selectedMovement.tableOpenings) {
@@ -568,6 +574,9 @@ export class RestoActivityPage {
 
   manualOpen() {
     let modal = this.modalCtrl.create(ModalManualTablePage, { table: this.selectedTable });
+    modal.onDidDismiss(res=>{
+      this.checkIfMovement();
+    })
     modal.present();
   }
 
@@ -616,7 +625,7 @@ export class RestoActivityPage {
   async checkIfMovement() {
     if (!this.selectedTable) return;
     this.searchingData = this.selectedTable.hasMovement ? true : false;
-    
+
     if (this.selectedTable.hasMovement) {
       if (this.selectedTable.openedManually) {
         if (this.adminOrders && this.adminOrders.length > 0) {
