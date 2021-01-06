@@ -572,7 +572,7 @@ export class RestoActivityPage {
   }
 
   addOrder() {
-    let modal = this.modalCtrl.create(ModalAddOrderPage, { order: this.selectedMovement, });
+    let modal = this.modalCtrl.create(ModalAddOrderPage, { adminTableOrder: this.selectedMovement, });
     modal.present();
   }
 

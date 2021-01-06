@@ -1,0 +1,27 @@
+page-pay-methods {
+    .payMethod-content{
+        display: flex;
+      }
+    
+      .payMethod_left {
+        flex: 2;
+        font-family: Poppins;
+        font-size: 1.6rem;
+        font-weight: 400;
+        min-width: 50%;
+        height: 87vh;
+        padding-right: 2%;
+        padding-top: 1%;
+        border-right: 1px lightgrey solid;
+        overflow: scroll;
+    
+      }
+    
+      .payMethod_right {
+        padding-left: 2%;
+        width: 48vh;
+        flex: 10;
+        height: 87vh;
+        overflow: scroll;
+      }
+}

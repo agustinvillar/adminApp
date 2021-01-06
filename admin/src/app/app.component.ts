@@ -56,6 +56,7 @@ import { Print } from '../models/print';
 import { Subscription } from 'rxjs';
 import { SoundsProvider } from '../providers/sounds/sounds';
 import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
+import { PayMethodsPage } from '../pages/pay-methods/pay-methods';
 
 declare var html2canvas: any;
 // end import pages
@@ -193,6 +194,12 @@ export class MyApp {
     count: 0,
     component: MenuCreationPage
   };
+  public pageSubPayMethod = {
+    title: 'Cuentas',
+    icon: ADMIN_PAGES.PAGE_ICON,
+    count: 0,
+    component: PayMethodsPage
+  }
 
   public pages = [];
   private orderPageNav: Enums.typeOfRestaurant;
@@ -688,6 +695,7 @@ export class MyApp {
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
+        this.submenus.push(this.pageSubPayMethod);
         this.submenus.push(this.pageSubUsers);
         break;
       case Enums.userType.cahseer:
@@ -751,6 +759,7 @@ export class MyApp {
         this.pages.push(this.pageRefunds);
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
+        this.submenus.push(this.pageSubPayMethod);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubUsers);
         break;

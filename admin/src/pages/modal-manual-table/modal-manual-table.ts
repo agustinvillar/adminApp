@@ -63,6 +63,7 @@ export class ModalManualTablePage extends ModalPage {
 
   save(){
     if(this.adminTableOrder){
+      debugger;
       this.adminOrdersProvider.createOrCloseTableOrder(this.table.numberId, true, this.adminTableOrder).then(res=>{
         this.dismiss();
       })

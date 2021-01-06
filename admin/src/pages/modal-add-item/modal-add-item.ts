@@ -287,6 +287,7 @@ export class ModalAddItemPage extends ModalPage {
   }
 
   addToAdminOrder() {
+    Swal.close();
     this.adminTableOrder.items.push(this.cartItem);
     this.adminOrderProvider.updateOrder(this.adminTableOrder).then(res => {
       this.loadingProvider.dismiss();

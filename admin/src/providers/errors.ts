@@ -57,6 +57,9 @@ export const ERROR_TRANSACTION_TABLE_BUSY = "La mesa ya fue abierta por otra per
 export const ERROR_CHOOSE_TABLE_NUMBER = "Elija una mesa por favor";
 export const SELECT_WAITER = "Asigne un mozo a la mesa";
 
+export const ERROR_SELECT_ACQUIRER = 'Seleccione un sello';
+export const ERROR_SELECT_METHOD = 'Seleccione un método';
+
 export const pplQtyText = 'Cantidad de personas';
 export const cutleryNumText = 'Cantidad de cubiertos a cobrar';
 export const artisticCutleryNumText = 'Cantidad de cubiertos artísticos a cobrar';

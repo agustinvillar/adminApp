@@ -1,0 +1,81 @@
+<!--
+  Generated template for the PayMethodsPage page.
+
+  See http://ionicframework.com/docs/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header color="primary">
+  <ion-navbar color="primary">
+    <header [pageTitle]="'Cuentas'"></header>
+  </ion-navbar>
+</ion-header>
+
+
+<ion-content padding>
+  <div class="payMethod-content">
+    <div class="payMethod_left">
+      <div *ngIf="store && store.payMethods">
+        <ion-item *ngFor="let card of store.payMethods, let i = index">
+          <span *ngIf="card.cash"> Efectivo </span>
+          <div *ngIf="!card.cash">
+            <div class="pull-left">
+              {{card.acquirer}}<span *ngIf="card.cardName"> - {{card.cardName}}</span> - {{card.method}}
+            </div>
+            <div class="pull-right">
+              <ion-icon name="close-circle" color="primary" (click)="delete(i)"></ion-icon>
+            </div>
+          </div>
+        </ion-item>
+      </div>
+
+    </div>
+    <div class="payMethod_right">
+      <h1>Agregar nuevo</h1>
+      <ion-grid>
+        <ion-row>
+          <ion-col class="pull-left">
+            Sello:
+          </ion-col>
+          <ion-col class="pull-right">
+            <div *ngIf="cardAcquirers">
+              <ion-select okText="Ok" cancelText="Salir" [(ngModel)]="selectedCardAcquirer"
+                [placeholder]="selectedCardAcquirer ? selectedCardAcquirer : 'Elija un sello ...'">
+                <ion-option *ngFor="let acquirer of cardAcquirers" [value]="acquirer">
+                  {{acquirer}}
+                </ion-option>
+              </ion-select>
+            </div>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col class="pull-left">
+            Nombre de la tarjeta: (opcional)
+          </ion-col>
+          <ion-col class="pull-right">
+            <ion-input type="text" [(ngModel)]="cardName" placeholder="ingresa el nombre"></ion-input>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col class="pull-left">
+            Ingrese el método de pago:
+          </ion-col>
+          <ion-col class="pull-right">
+            <ion-select okText="Ok" cancelText="Salir" [(ngModel)]="payMethod"
+              [placeholder]="payMethod ? payMethod : 'Elija un método ...'">
+              <ion-option *ngFor="let method of methods" [value]="method">
+                {{method}}
+              </ion-option>
+            </ion-select>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <button (click)="addCard()" ion-button>
+            Agregar
+          </button>
+        </ion-row>
+      </ion-grid>
+
+    </div>
+  </div>
+
+</ion-content>
