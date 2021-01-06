@@ -124,16 +124,16 @@ export enum UpdateType {
 }
 
 export enum AdminOrderStatus{
-    OPEN = 'Abierto',
-    PRINTED = 'Impreso', 
-    PAYED = 'Pago',
-    CLOSED = 'Cerrado',
+  OPEN = 'Abierto',
+  PRINTED = 'Impreso', 
+  PAYED = 'Pago',
+  CLOSED = 'Cerrado'
 }
 
 export enum AdminOrderType{
   TABLE = 'Mesa',
-  TAKE_AWAY = 'Take Away', 
-  DELIVERY = 'Delivery',
+  TAKE_AWAY = 'TakeAway', 
+  DELIVERY = 'Delivery'
 }
 
 export enum AdminOrderActions{
