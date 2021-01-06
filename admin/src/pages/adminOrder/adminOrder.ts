@@ -6,12 +6,10 @@ import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms'
 import { AdminOrderType } from '../../app/enums';
 import { AdminOrder } from '../../models/adminOrder';
 import { ErrorLog } from '../../models/errorlog';
-import { Store } from '../../models/store';
 
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
-import { StoreProvider } from '../../providers/store/store';
 
 import { AdminOrderAddPage } from '../adminOrderAdd/adminOrderAdd';
 import { AdminOrderDetailPage } from '../adminOrderDetail/AdminOrderDetail';
@@ -36,22 +34,20 @@ export class AdminOrderPage {
     'orderNumber', 'date', 'hour', 'phone', 'address', 'status', 'total'
   ];
 
-  store: Store;
   address: string = '';
   phone: string = '';
 
   constructor (
     public formBuilder: FormBuilder, public nav: NavController, public modalCtrl: ModalController,
-    private adminOrdersProvider: AdminOrdersProvider, public storeProvider: StoreProvider, 
-    public loadingProvider: LoadingProvider, private logProvider: LogProvider
+    private adminOrdersProvider: AdminOrdersProvider, public loadingProvider: LoadingProvider, 
+    private logProvider: LogProvider
   ) {
     this.adminForm = formBuilder.group({
       address: new FormControl(this.address, Validators.compose([Validators.pattern('^[a-zA-Z 0-9]*$')])),
       phone: new FormControl(this.phone, Validators.compose([Validators.pattern('^[0-9]+$')]))
     });
 
-    this.store = this.storeProvider.getCurrent();
-    this.adminOrdersProvider.initOrderListeners(this.store.id);
+    this.adminOrdersProvider.initOrderListeners();
   }
   
   ionViewWillEnter() {
@@ -120,7 +116,6 @@ export class AdminOrderPage {
       this.errorSwal(e);
       const error: ErrorLog = {
         error: JSON.stringify(e),
-        extraData: this.store.id,
         page: "AdminOrderPage",
         function: "search S241",
         module: "adminApp"

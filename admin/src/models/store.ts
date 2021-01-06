@@ -100,6 +100,8 @@ export class Store {
   credentials? : any;
   collapseCategories?:boolean;
   locality?: Locality;
+  mandatoryGuestQty?:boolean;
+  mandatoryWaiter?:boolean;
 
   constructor() {
   }

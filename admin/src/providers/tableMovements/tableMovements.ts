@@ -655,4 +655,10 @@ export class TableMovementsProvider {
     });
   }
 
+  updateGuestQty(tableOpeningFamily: TableOpeningFamily) {
+    return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
+      guestQuantity: Number(tableOpeningFamily.guestQuantity),
+    });
+  }
+
 }

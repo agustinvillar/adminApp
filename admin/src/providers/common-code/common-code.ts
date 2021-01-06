@@ -572,4 +572,37 @@ export class CommonCodeProvider {
     });
   }
 
+  validateExists(field, fieldTitle?) {
+    if (!field) {
+      let errorText = 'ingrese un valor';
+      if (fieldTitle) errorText += ' para ' + fieldTitle;
+      throw errorText;
+    }
+  }
+
+  validatePositiveNumber(number, fieldTitle?) {
+    this.validateExists(number, fieldTitle);
+    if (number) {
+      number = Number(number);
+    }
+    if (number && number <= 0) {
+      throw 'El valor debe ser un número mayor a cero'
+    }
+  }
+  validateNaturalNumber(number, fieldTitle?) {
+    this.validateExists(number, fieldTitle);
+    if (number) {
+      number = Number(number);
+    }
+    if (number && number < 0) {
+      throw 'El valor debe ser un número mayor o igual a cero'
+    }
+  }
+
+  validateCutlery(condition, input, fieldTitle?) {
+    if (condition) {
+      this.validateNaturalNumber(input, fieldTitle);
+    }
+  }
+
 }
