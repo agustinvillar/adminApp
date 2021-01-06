@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 
 import { AdminCustomer } from '../../models/adminCustomer';
 import { Store } from '../../models/store';
@@ -12,18 +11,28 @@ import Swal from 'sweetalert2';
   templateUrl: 'adminOrderAdd.html',
 })
 export class AdminOrderAddPage {
-  orderForm: FormGroup;
   store: Store;
   adminCustomer: AdminCustomer;
+  date: Date;
+  minDate: Date;
+  maxDate: Date;
   hour: string;
 
   constructor (
-    public formBuilder: FormBuilder, public storeProvider: StoreProvider
+    public storeProvider: StoreProvider
   ) {
-    this.orderForm = formBuilder.group({
-      hour: new FormControl(this.hour, Validators.compose([Validators.required])),      
-    });
     this.store = this.storeProvider.getCurrent();
+    this.initDates();
+  }
+
+  initDates() {
+    this.date = new Date();
+    const currentDate = this.date.getDate();
+    const currentMonth = this.date.getMonth();
+    const currentYear = this.date.getFullYear();
+
+    this.minDate = new Date(currentYear, currentMonth - 1, currentDate);
+    this.maxDate = new Date(currentYear + 1, currentMonth, currentDate);
   }
 
   setCustomer(adminCustomer: AdminCustomer) {
@@ -32,6 +41,11 @@ export class AdminOrderAddPage {
 
   setHour(hour: string) {
     this.hour = hour;
+    console.log('date: ', this.date)
+  }
+
+  addOrder() {
+
   }
 
   errorSwal(error: string) {

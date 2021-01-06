@@ -8,27 +8,34 @@
   <adminCustomerForm (setAdminCustomer)="setCustomer($event)"></adminCustomerForm>
 
   <hr>
-  <form [formGroup]="orderForm" margin-bottom>
-    <ion-row>      
-      <ion-col col-3>
-        <ion-item>
-          <ion-label floating>Fecha</ion-label>
-          <ion-input type="text" formControlName="hour"></ion-input>
-        </ion-item>
-      </ion-col>
+  
+  <ion-row padding-right padding-left>      
+    <ion-col col-3>
+      <mat-form-field class="example-full-width" (click)="picker.open()">
+        <input matInput 
+          [matDatepicker]="picker" 
+          placeholder="Fecha" 
+          [(ngModel)]="date" 
+          [min]="minDate"
+          [max]="maxDate"
+          disabled
+        >
+        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
+      </mat-form-field>
+    </ion-col>
 
-      <ion-col col-3>
-        <mat-input-hour (setHour)="setHour($event)"></mat-input-hour>
-      </ion-col>
+    <ion-col col-2>
+      <mat-input-hour (setHour)="setHour($event)"></mat-input-hour>
+    </ion-col>
 
-      <ion-col col-4></ion-col>
-      <ion-col col-2>
-        <ion-item>
-          <ion-label floating>Fecha</ion-label>
-          <ion-input type="text" formControlName="hour"></ion-input>
-        </ion-item>
-      </ion-col>
-    </ion-row>
-  </form>
+    <ion-col col-7 text-right>
+      <button ion-button (click)="addOrder()" color="primary">
+        <ion-icon name="md-add" margin-right></ion-icon>
+        Agregar orden
+      </button>
+    </ion-col>
+  </ion-row>
+  
 
 </ion-content>
