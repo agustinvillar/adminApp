@@ -7,6 +7,7 @@ import { Store } from '../../models/store';
 
 import { AdminCustomersProvider } from '../../providers/adminOrders/adminCustomers';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
 import { StoreProvider } from '../../providers/store/store';
 
@@ -32,7 +33,7 @@ export class AdminCustomerFormComponent {
   constructor (
     public formBuilder: FormBuilder, private adminCustomersProvider: AdminCustomersProvider, 
     private storeProvider: StoreProvider, private commonCodeProvider: CommonCodeProvider, 
-    private logProvider: LogProvider
+    private loadingProvider: LoadingProvider, private logProvider: LogProvider
   ) {
     this.adminForm = formBuilder.group({
       name: new FormControl(this.name),
@@ -119,11 +120,14 @@ export class AdminCustomerFormComponent {
     try {
       this.unsetRequiredValidators();
       this.validateForm();
+
+      await this.loadingProvider.present('Buscando...');
       this.adminCustomer = await this.clientExists();      
       if (!this.adminCustomer) throw({ msg: 'El cliente no existe.', dontLog: true });
+
       this.setFormData();
       this.formDisabled = true;
-      this.emit();
+      this.emit();      
     } catch (e) {
       if (e.dontLog) return this.errorSwal(e.msg);
 
@@ -139,6 +143,7 @@ export class AdminCustomerFormComponent {
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
     }
+    this.loadingProvider.dismiss();
   }
 
   async addClient() {
@@ -147,6 +152,7 @@ export class AdminCustomerFormComponent {
       this.validateForm();
       this.formDisabled = true;
       
+      await this.loadingProvider.present('Guardando...');
       const adminCustomer = await this.clientExists();
       if (adminCustomer) {
         this.adminCustomer = adminCustomer;
@@ -173,27 +179,47 @@ export class AdminCustomerFormComponent {
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
     }
+    this.loadingProvider.dismiss();
   }
 
   async delete() {
-    const swal = await Swal({
-      type: 'warning',
-      title: '¿Seguro que desea eliminar el cliente?',
-      confirmButtonText: 'Eliminar',
-      cancelButtonText: 'Cancelar',
-      showCancelButton: true
-    });
-    if (!swal.value) return;
-    await this.adminCustomersProvider.remove(this.adminCustomer);
-    Swal({ type: 'success', text: 'Cliente eliminado' });
-    this.reset();
+    try {
+      const swal = await Swal({
+        type: 'warning',
+        title: '¿Seguro que desea eliminar el cliente?',
+        confirmButtonText: 'Eliminar',
+        cancelButtonText: 'Cancelar',
+        showCancelButton: true
+      });
+      if (!swal.value) return;
+  
+      await this.loadingProvider.present('Borrando...');
+      await this.adminCustomersProvider.remove(this.adminCustomer);
+      Swal({ type: 'success', text: 'Cliente eliminado' });
+      this.reset();
+    
+    } catch(e) {
+      this.errorSwal(e);
+      const error: ErrorLog = {
+        error: JSON.stringify(e),
+        extraData: this.store.id,
+        page: "AdminCustomerFormComponent",
+        function: "delete S647",
+        module: "adminApp"
+      }
+      this.logProvider.addError(error);
+      this.logProvider.logErrors(error);
+      this.logProvider.sendErrorViaEmail(error);
+    }
+    this.loadingProvider.dismiss();
   }
 
   errorSwal(error: string) {
-    return Swal({
+    Swal({
       type: 'error',
       title: 'Error',
       text: error
     });
+    return this.loadingProvider.dismiss();
   }
 }

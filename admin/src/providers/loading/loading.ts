@@ -20,7 +20,7 @@ export class LoadingProvider {
     this.loading = this.loadingCtrl.create({
       content: message
     });
-    this.loading.present();
+    return this.loading.present();
   }
 
   // hide the loading
