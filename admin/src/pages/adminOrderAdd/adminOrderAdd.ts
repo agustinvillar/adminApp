@@ -1,7 +1,11 @@
 import { Component } from '@angular/core';
+import { ModalController } from 'ionic-angular';
 
 import { AdminCustomer } from '../../models/adminCustomer';
 import { Store } from '../../models/store';
+
+import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
+
 import { StoreProvider } from '../../providers/store/store';
 
 import Swal from 'sweetalert2';
@@ -19,7 +23,7 @@ export class AdminOrderAddPage {
   hour: string;
 
   constructor (
-    public storeProvider: StoreProvider
+    public storeProvider: StoreProvider, public modalCtrl: ModalController
   ) {
     this.store = this.storeProvider.getCurrent();
     this.initDates();
@@ -45,7 +49,7 @@ export class AdminOrderAddPage {
   }
 
   addOrder() {
-
+    this.modalCtrl.create(ModalAddOrderPage, {}).present();
   }
 
   errorSwal(error: string) {
