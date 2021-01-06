@@ -1,0 +1,8 @@
+<mat-form-field>
+  <mat-label>Hora</mat-label>
+  <mat-select [(ngModel)]="hour" (selectionChange)="emit()">
+    <mat-option *ngFor="let h of availableHours" [value]="h.value">
+      {{h.text}}
+    </mat-option>
+  </mat-select>
+</mat-form-field>

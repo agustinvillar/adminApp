@@ -30,6 +30,10 @@ export class AdminOrderAddPage {
     this.adminCustomer = adminCustomer;
   }
 
+  setHour(hour: string) {
+    this.hour = hour;
+  }
+
   errorSwal(error: string) {
     return Swal({
       type: 'error',
