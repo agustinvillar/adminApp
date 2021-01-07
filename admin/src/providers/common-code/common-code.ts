@@ -469,7 +469,7 @@ export class CommonCodeProvider {
   }
 
   normalizeString(string: string) {
-    return string.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+    return string.replace(/[^a-zA-Z0-9 ]/g, "").toUpperCase();
   }
 
   cleanFileName(name) {
