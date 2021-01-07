@@ -16,11 +16,14 @@
   
   <div padding-right padding-left margin-top>
     <ion-row>      
-      <ion-col col-4>
-        <ion-select [(ngModel)]="type" placeholder="Tipo de orden">
-          <ion-option [value]="adminOrderTypes.TAKE_AWAY">Take Away</ion-option>
-          <ion-option [value]="adminOrderTypes.DELIVERY">Delivery</ion-option>        
-        </ion-select>
+      <ion-col col-3>
+        <mat-form-field>
+          <mat-label>Tipo de orden</mat-label>
+          <mat-select [(ngModel)]="type">
+            <mat-option [value]="adminOrderTypes.TAKE_AWAY">Take Away</mat-option>
+            <mat-option [value]="adminOrderTypes.DELIVERY">Delivery</mat-option>  
+          </mat-select>
+        </mat-form-field>
       </ion-col>
   
       <ion-col col-3>
@@ -42,7 +45,7 @@
         <mat-input-hour (setHour)="setHour($event)" [value]="hour"></mat-input-hour>
       </ion-col>
   
-      <ion-col col-3 text-right>
+      <ion-col col-4 text-right>
         <button ion-button (click)="addOrder()" color="primary">
           <ion-icon name="md-add" margin-right></ion-icon>
           Agregar orden
