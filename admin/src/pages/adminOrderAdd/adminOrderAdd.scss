@@ -13,4 +13,8 @@ page-adminorderadd {
   .buttons-col {
     flex-grow: 0.3;
   }
+
+  .mat-input-element:disabled {
+    color: black;
+  }
 }

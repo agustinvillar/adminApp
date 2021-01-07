@@ -59,10 +59,18 @@ export class AdminOrderPage {
   }
 
   add() {
-    this.nav.push(AdminOrderAddPage);    
+    this.nav.push(AdminOrderAddPage);
   }
+
   view(order: AdminOrder) {
-    this.modalCtrl.create(AdminOrderDetailPage, { order: order }).present();
+    const modal = this.modalCtrl.create(AdminOrderDetailPage, { order: order });
+    modal.present();
+    modal.onDidDismiss(data => {
+      if (data) {
+        if (data.filter) this.getOrders();
+        else if (data.edit) this.nav.push(AdminOrderAddPage, { order: order });
+      }
+    });
   }
 
   async getOrders() {

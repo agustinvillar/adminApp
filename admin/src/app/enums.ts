@@ -128,17 +128,17 @@ export enum DiscountType{
   AMOUNT = "amount",
 }
 
-export enum AdminOrderStatus {
+export enum AdminOrderStatus{
   OPEN = 'Abierto',
-  PRINTED = 'Impreso',
+  PRINTED = 'Impreso', 
   PAYED = 'Pago',
-  CLOSED = 'Cerrado',
+  CLOSED = 'Cerrado'
 }
 
 export enum AdminOrderType {
   TABLE = 'Mesa',
-  TAKE_AWAY = 'Take Away',
-  DELIVERY = 'Delivery',
+  TAKE_AWAY = 'TakeAway', 
+  DELIVERY = 'Delivery'
 }
 
 export enum AdminOrderActions {

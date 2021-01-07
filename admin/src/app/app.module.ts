@@ -128,6 +128,7 @@ import { ModalmessagesPage } from '../pages/modalmessages/modalmessages';
 import { PaymentsInvoicePage } from '../pages/payments-invoice/payments-invoice';
 import { HeaderComponent } from '../components/header/header';
 import { AdminCustomerFormComponent } from '../components/adminCustomerForm/adminCustomerForm';
+import { MatInputHourComponent } from '../components/mat-input-hour/mat-input-hour';
 import { PipesModule } from '../pipes/pipes.module';
 import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
 import { DiscountsPage } from '../pages/discounts/discounts';
@@ -228,6 +229,7 @@ export const firebaseConfig = {
     ModalViewQRPage,
     HeaderComponent,
     AdminCustomerFormComponent,
+    MatInputHourComponent,
     ResizableImageComponent,
     DiscountsPage,
     CouponsPage,
@@ -344,6 +346,7 @@ export const firebaseConfig = {
     ModalViewQRPage,
     HeaderComponent,
     AdminCustomerFormComponent,
+    MatInputHourComponent,
     ResizableImageComponent,
     DiscountsPage,
     CouponsPage,
