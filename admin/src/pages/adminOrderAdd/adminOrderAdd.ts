@@ -9,9 +9,9 @@ import { CartItem } from '../../models/cart-item';
 import { ErrorLog } from '../../models/errorlog';
 
 import { AdminOrderType } from '../../app/enums';
-import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 import { LogProvider } from '../../providers/log/log';
 import { StoreProvider } from '../../providers/store/store';
+import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 
 @Component({
   selector: 'page-adminorderadd',

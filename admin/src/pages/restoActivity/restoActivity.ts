@@ -29,13 +29,13 @@ import { LogProvider } from '../../providers/log/log';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { CAN_SWITCH_TABLE } from '../../providers/constants';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
-import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 import { ModalManualTablePage } from '../modal-manual-table/modal-manual-table';
 import { AdminOrder } from '../../models/adminOrder';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { AdminTableOrder } from '../../models/adminTableOrder';
 import { ModalAdministrateTablePage } from '../modal-administrate-table/modal-administrate-table';
 import { ModalPayAdminOrderPage } from '../modal-pay-admin-order/modal-pay-admin-order';
+import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 
 @Component({
   selector: 'page-restoActivity',

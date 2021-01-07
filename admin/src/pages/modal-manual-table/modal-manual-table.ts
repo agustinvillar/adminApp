@@ -12,6 +12,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { AdminTableOrder } from '../../models/adminTableOrder';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Table } from '../../models/table';
+import { CartItem } from '../../models/cart-item';
 
 /**
  * Generated class for the ModalManualTablePage page.
@@ -28,6 +29,9 @@ export class ModalManualTablePage extends ModalPage {
   adminTableOrder: AdminTableOrder;
   table:Table;
   store: Store;
+  wasModified:boolean;
+  itemList: Array<CartItem>;
+  newList: Array<CartItem>;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -38,6 +42,7 @@ export class ModalManualTablePage extends ModalPage {
     super(viewCtrl, events)
     this.loadingProvider.present('aasda');
     this.adminTableOrder = this.navParams.get('tableOrder');
+    if(this.adminTableOrder) this.itemList = this.adminTableOrder.items;
     this.table = this.navParams.get('table');
     this.store = this.storeProvider.getCurrent();
     if (!this.adminTableOrder && this.table) {
@@ -67,6 +72,26 @@ export class ModalManualTablePage extends ModalPage {
         this.dismiss();
       })
     }
+  }
+
+  administrateTable(){
+
+  }
+
+  assignWaiter(){
+
+  }
+
+  printTable(){
+    
+  }
+
+  itemListWasModified(modified) {
+    this.wasModified = modified;
+  }
+
+  setNewList(newList) {
+    this.newList = newList;
   }
 
   dismiss() {

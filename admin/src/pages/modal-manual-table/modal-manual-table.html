@@ -22,43 +22,19 @@
 
 
 <ion-content padding>
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title>
-        Ingrese los datos
-      </ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-
-    </ion-card-content>
-  </ion-card>
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title>
-        Pedidos
-      </ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <ion-list>
-        <div *ngIf="adminTableOrder && adminTableOrder.items">
-          <div *ngFor="let item of adminTableOrder.items">
-            <ion-item>
-              <br>
-              <div>
-                <span class="pull-left">
-                  <span ion-text color="primary">{{ item.name }} </span>
-                  x {{ item.quantity }} unidades &nbsp;
-                </span>
-                <span class="pull-right">${{ item.total }}</span>
-                <div class="clear"></div>
-              </div>
-            </ion-item>
-          </div>
-        </div>
-      </ion-list>
-
-    </ion-card-content>
-
-  </ion-card>
-
+ 
 </ion-content>
+<div class="action-header">
+  <button (click)="administrateTable()" ion-button>
+    Administrar mesa
+  </button>
+  <button (click)="assignWaiter()" ion-button>
+    Asignar Mozo
+  </button>
+  <button (click)="printTable()" ion-button>
+    Imprimir
+  </button>
+</div>
+<div class="cart-content">
+  <cart [itemList]="itemList" (itemListToAdd)="setNewList($event)" (wasModified)="itemListWasModified($event)"></cart>
+</div>

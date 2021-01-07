@@ -1,27 +1,14 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController, Events } from 'ionic-angular';
+import { NavParams, ViewController, Events } from 'ionic-angular';
 import { ItemVariable } from '../../models/itemVariable';
 import { Store } from '../../models/store';
 import { Item } from '../../models/item';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { StoreProvider } from '../../providers/store/store';
 import { ModalPage } from '../abstracts/modal';
-import Swal from 'sweetalert2';
-import { ERROR_CART_ADD_ITEM_STORE, ERROR_CANT_ADD_ORDER } from '../../providers/errors';
-import { OrderProvider } from '../../providers/order/order';
-import { CartItem } from '../../models/cart-item';
-import { TableOpening } from '../../models/tableOpening';
-import { SettingProvider } from '../../providers/setting/setting';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { Subscription } from 'rxjs';
-import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
-import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
-import { Order } from '../../models/order';
-import { AdminOrder } from '../../models/adminOrder';
-import { AdminOrderStatus } from '../../app/enums';
-import { UserProvider } from '../../providers/user/user';
-import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
+import { CartItem } from '../../models/cart-item';
 
 @Component({
   selector: 'page-modal-add-item',
@@ -36,18 +23,12 @@ export class ModalAddItemPage extends ModalPage {
   quantity: number = 1;
   optionsToSave: Array<any>;
   priceTotal: number;
-  tableOpening: TableOpening;
-  tableOpeningFamilyRef: string;
-  adminTableOrder: AdminOrder;
-  subscription: Subscription;
 
 
   constructor(
-    public viewCtrl: ViewController, public events: Events, private navCtrl: NavController, private navParams: NavParams,
-    private commonCodeProvider: CommonCodeProvider, private storeProvider: StoreProvider, private orderProvider: OrderProvider,
-    private settingsProvider: SettingProvider, public generalProvider: GeneralProvider, public loadingProvider: LoadingProvider,
-    private tableMovementsProvider: TableMovementsProvider, private srIntegrationProvider: SRIntegrationProvider,
-    private adminOrderProvider: AdminOrdersProvider, private userProvider: UserProvider
+    public viewCtrl: ViewController, public events: Events, private navParams: NavParams,
+    private commonCodeProvider: CommonCodeProvider, private storeProvider: StoreProvider,
+    public generalProvider: GeneralProvider, public loadingProvider: LoadingProvider,
   ) {
     super(viewCtrl, events)
   }
@@ -58,24 +39,9 @@ export class ModalAddItemPage extends ModalPage {
     this.store = this.storeProvider.getCurrent();
     this.loadActiveOptionsAndQty();
     this.priceTotal = this.item.price;
-    this.tableOpening = this.navParams.get('tableOpening');
-    this.tableOpeningFamilyRef = this.navParams.get('tableOpeningFamilyRef');
-    this.adminTableOrder = this.navParams.get('adminTableOrder');
-    if (this.tableOpening) {
-      this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamilyRef).subscribe(res => {
-        this.tableOpening = this.tableMovementsProvider.getTableOpeningFromFamily(res, this.tableOpening.userId);
-        if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
-          this.showErrorMessage(ERROR_CANT_ADD_ORDER);
-          this.viewCtrl.dismiss({ cantAddItem: true });
-        }
-      });
-    }
     this.updatePriceTotal();
   }
 
-  ionViewDidLeave() {
-    if (this.subscription) this.subscription.unsubscribe();
-  }
 
   loadActiveOptionsAndQty() {
     for (let opt of this.itemOptions) {
@@ -249,104 +215,100 @@ export class ModalAddItemPage extends ModalPage {
   }
 
   async addToTableOpening() {
-    if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
-      return this.showErrorMessage(ERROR_CANT_ADD_ORDER);
-    }
-    Swal.close();
-    this.cartItem.total = this.cartItem.subTotal * this.cartItem.quantity;
-    const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
-    const increDate = await this.generalProvider.getServerIncrementalAndDate();
+    // if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
+    //   return this.showErrorMessage(ERROR_CANT_ADD_ORDER);
+    // }
+    // Swal.close();
+    // this.cartItem.total = this.cartItem.subTotal * this.cartItem.quantity;
+    // const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
+    // const increDate = await this.generalProvider.getServerIncrementalAndDate();
 
-    const order: Order = await this.orderProvider.add({
-      item: this.cartItem,
-      tableOpeningFamilyId: this.tableOpeningFamilyRef,
-      tableOpening: this.tableOpening,
-      incremental: increDate,
-      store: this.store,
-      orderNum: orderNum
-    });
-    await this.orderProvider.addOrderFamily({
-      items: [this.cartItem],
-      tableOpening: this.tableOpening,
-      tableOpeningFamilyId: this.tableOpeningFamilyRef,
-      store: this.store,
-      increDate
-    });
+    // const order: Order = await this.orderProvider.add({
+    //   item: this.cartItem,
+    //   tableOpeningFamilyId: this.tableOpeningFamilyRef,
+    //   tableOpening: this.tableOpening,
+    //   incremental: increDate,
+    //   store: this.store,
+    //   orderNum: orderNum
+    // });
+    // await this.orderProvider.addOrderFamily({
+    //   items: [this.cartItem],
+    //   tableOpening: this.tableOpening,
+    //   tableOpeningFamilyId: this.tableOpeningFamilyRef,
+    //   store: this.store,
+    //   increDate
+    // });
 
-    this.loadingProvider.dismiss();
-    this.viewCtrl.dismiss({ addedItem: true });
+    // this.loadingProvider.dismiss();
+    // this.viewCtrl.dismiss({ addedItem: true });
 
-    if (this.srIntegrationProvider.isSRStore(this.store)) {
-      this.srIntegrationProvider.sendOrdersToSoftRestaurant({
-        store: this.store,
-        orders: [order],
-        tableNumber: this.tableOpening.tableNumber,
-        tableOpening: this.tableOpening
-      });
-    }
+    // if (this.srIntegrationProvider.isSRStore(this.store)) {
+    //   this.srIntegrationProvider.sendOrdersToSoftRestaurant({
+    //     store: this.store,
+    //     orders: [order],
+    //     tableNumber: this.tableOpening.tableNumber,
+    //     tableOpening: this.tableOpening
+    //   });
+    // }
   }
 
-  addToAdminOrder() {
-    Swal.close();
-    this.adminTableOrder.items.push(this.cartItem);
-    this.adminOrderProvider.updateOrder(this.adminTableOrder).then(res => {
-      this.loadingProvider.dismiss();
-      this.viewCtrl.dismiss({ addedItem: true });
-    })
-  }
+  // addToAdminOrder() {
+  //   Swal.close();
+  //   this.adminTableOrder.items.push(this.cartItem);
+  //   this.adminOrderProvider.updateOrder(this.adminTableOrder).then(res => {
+  //     this.loadingProvider.dismiss();
+  //     this.viewCtrl.dismiss({ addedItem: true });
+  //   })
+  // }
 
-  async addItem() {
+  // async addItem() {
+  //   try {
+  //     this.updateOptions();
+  //     this.updatePriceTotal();
+  //     this.createCartItem();
+  //     Swal({
+  //       type: 'warning',
+  //       title: '¡Atención!',
+  //       html: '<div class="swalButtonContainer">'
+  //         + '<h6>Desea agregar este item a la mesa?</h6>'
+  //         + '<button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">'
+  //         + 'Confirmar' + '</button>'
+  //         + '<button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">'
+  //         + 'Cancelar' + '</button>'
+  //         + '</div>'
+  //       ,
+  //       showCancelButton: false,
+  //       allowOutsideClick: false,
+  //       showConfirmButton: false,
+  //     });
+  //     let btn = document.getElementById("btnGiveOptionsAccept");
+  //     btn.addEventListener("click", async (e: Event) => {
+  //       this.loadingProvider.present('Agregando orden manual');
+  //       if (this.tableOpening) await this.addToTableOpening();
+  //       else this.addToAdminOrder();
+  //     });
+
+  //     let btn2 = document.getElementById("btnGiveOptionsCancel");
+  //     btn2.addEventListener("click", (e: Event) => {
+  //       Swal.close();
+  //     });
+  //   } catch (error) {
+  //     const errorText = error === 'ErrorCart' ? ERROR_CART_ADD_ITEM_STORE : error;
+  //     this.showErrorMessage(errorText);
+  //     this.loadingProvider.dismiss();
+  //   }
+
+  // }
+
+  addItem() {
     try {
       this.updateOptions();
       this.updatePriceTotal();
       this.createCartItem();
-      Swal({
-        type: 'warning',
-        title: '¡Atención!',
-        html: '<div class="swalButtonContainer">'
-          + '<h6>Desea agregar este item a la mesa?</h6>'
-          + '<button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">'
-          + 'Confirmar' + '</button>'
-          + '<button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">'
-          + 'Cancelar' + '</button>'
-          + '</div>'
-        ,
-        showCancelButton: false,
-        allowOutsideClick: false,
-        showConfirmButton: false,
-      });
-      let btn = document.getElementById("btnGiveOptionsAccept");
-      btn.addEventListener("click", async (e: Event) => {
-        this.loadingProvider.present('Agregando orden manual');
-        if (this.tableOpening) await this.addToTableOpening();
-        else this.addToAdminOrder();
-      });
-
-      let btn2 = document.getElementById("btnGiveOptionsCancel");
-      btn2.addEventListener("click", (e: Event) => {
-        Swal.close();
-      });
-    } catch (error) {
-      const errorText = error === 'ErrorCart' ? ERROR_CART_ADD_ITEM_STORE : error;
-      this.showErrorMessage(errorText);
-      this.loadingProvider.dismiss();
+      this.viewCtrl.dismiss({ cartItem: this.cartItem })
+    } catch (err) {
+      this.commonCodeProvider.showErrorMsg(err);
     }
-
-  }
-
-  showErrorMessage(message: string) {
-    Swal({
-      type: 'info',
-      title: 'Error',
-      html: message +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn3 = document.getElementById("btnGiveOptionsAccept");
-    btn3.addEventListener("click", (e: Event) => {
-      Swal.close();
-    });
   }
 
   createCartItem() {

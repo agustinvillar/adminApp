@@ -11,14 +11,16 @@ import { Subscription } from 'rxjs';
 import { ERROR_CANT_ADD_ORDER } from '../../providers/errors';
 import Swal from 'sweetalert2';
 import { AdminOrder } from '../../models/adminOrder';
-import { AdminTableOrder } from '../../models/adminTableOrder';
+import { CartItem } from '../../models/cart-item';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 /**
- * Generated class for the ModalAddOrderPage page.
+ * Generated class for the ModalAddAdminOrderPage page.
  *
  * See https://ionicframework.com/docs/components/#navigation for more info on
  * Ionic pages and navigation.
  */
+
 @Component({
   selector: 'page-modal-add-order',
   templateUrl: 'modal-add-order.html',
@@ -28,42 +30,26 @@ export class ModalAddOrderPage extends ModalPage {
   tableOpening: TableOpening;
   adminTableOrder: AdminOrder;
   categoryStore: Array<CategoryStore>;
-  itemsInCategories: Array<any>;
   subscription: Subscription;
+  itemList: Array<CartItem>;
+  newList: Array<CartItem>;
+  wasModified: boolean = false;
+  canLeave:boolean = false;
 
   constructor(public viewCtrl: ViewController, public events: Events, public navCtrl: NavController, public navParams: NavParams,
     public storeProvider: StoreProvider, public itemProvider: ItemProvider,
-    public modalCtrl: ModalController, public tableMovementsProvider: TableMovementsProvider) {
+    public modalCtrl: ModalController, public tableMovementsProvider: TableMovementsProvider,
+    public commonProvider:CommonCodeProvider) {
     super(viewCtrl, events)
   }
 
 
   ionViewDidLoad() {
-    this.itemsInCategories = [];
-    this.categoryStore = this.storeProvider.getCategories();
-    this.categoryStore = this.categoryStore.sort(function(a, b) {
-      let nameA = a.name.toUpperCase(); // ignore upper and lowercase
-      let nameB = b.name.toUpperCase(); // ignore upper and lowercase
-      if (nameA < nameB) {
-        return -1;
-      }
-      if (nameA > nameB) {
-        return 1;
-      }
-      return 0;
-    }).filter(cat => {
-      return cat.isActive != false;
-    });
-    let category;
-    for (let i = 0; i < this.categoryStore.length; i++) {
-      category = this.categoryStore[i];
-      this.itemsInCategories.push({ catId: category.id, catName: category.name, photo: category.photo, items: null, show: false })
-    }
     this.tableOpening = this.navParams.get('tableOpening');
     this.tableOpeningFamilyRef = this.navParams.get('tableOpeningFamilyRef');
     this.adminTableOrder = this.navParams.get('adminTableOrder');
-    this.fillItemsArrayAsync();
     if (this.tableOpening) {
+      this.itemList = null;
       this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamilyRef).subscribe(res => {
         this.tableOpening = this.tableMovementsProvider.getTableOpeningFromFamily(res, this.tableOpening.userId);
         if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
@@ -71,50 +57,32 @@ export class ModalAddOrderPage extends ModalPage {
           this.dismiss();
         }
       });
-    } else if (!this.adminTableOrder) return;
+    } else if (this.adminTableOrder) {
+      this.itemList = this.adminTableOrder.items && this.adminTableOrder.items.length > 0 ? this.adminTableOrder.items : null;
+    } else return;
+  }
 
+  itemListWasModified(modified) {
+    this.wasModified = modified;
+  }
 
+  setNewList(newList) {
+    this.newList = newList;
+  }
 
+  ionViewCanLeave(){
+    if(this.wasModified && !this.newList && !this.canLeave){
+      this.commonProvider.showConfirmationSwal('Desea descartar el carrito?', ()=>{
+        this.canLeave = true;
+        this.dismiss();
+      });
+      return false;
+    }
+    return true;
   }
 
   ionViewDidLeave() {
     if (this.subscription) this.subscription.unsubscribe();
-  }
-
-  async fillItemsArrayAsync() {
-    let items;
-    let storeId = this.storeProvider.getCurrent().id;
-    let category;
-    for (let i = 0; i < this.itemsInCategories.length; i++) {
-      category = this.itemsInCategories[i];
-      items = await this.itemProvider.findByCategoryOnce(category.catId, storeId);
-      category.items = items;
-    }
-  }
-
-  toggleViewItems(i) {
-    this.itemsInCategories[i].show = !this.itemsInCategories[i].show;
-  }
-
-  dismiss() {
-    this.viewCtrl.dismiss();
-  }
-
-  addItem(item) {
-    let params: any = { item: item };
-    if (this.tableOpening) {
-      params.tableOpening = this.tableOpening;
-      params.tableOpeningFamilyRef = this.tableOpeningFamilyRef;
-    } else {
-      params.adminTableOrder = this.adminTableOrder;
-    }
-    let modal = this.modalCtrl.create(ModalAddItemPage, params);
-    modal.onDidDismiss((data) => {
-      if (data && (data.addedItem || data.cantAddItem)) {
-        this.dismiss();
-      }
-    });
-    modal.present();
   }
 
   showErrorMessage(message: string) {
@@ -131,7 +99,5 @@ export class ModalAddOrderPage extends ModalPage {
       Swal.close();
     });
   }
-
-
 
 }
