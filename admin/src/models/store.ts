@@ -98,6 +98,7 @@ export class Store {
   closedDaysCalendar?:Array<any>;
   notShowPriceBooking?: boolean;
   credentials? : any;
+  marketAskTableNumber?:boolean;
   collapseCategories?:boolean;
   locality?: Locality;
 
