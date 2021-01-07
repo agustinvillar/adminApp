@@ -35,15 +35,19 @@
     <br>
     <hr size="5px">
     <br>
+
     <ion-grid>
-      <ion-row>
-        <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let photo of photoArray" (click)="updateCheck(photo)"
-        [ngStyle]="{'background-image':'url(' + photo.photoUrl + ')'}">
-        <div class="bg">
+      <ion-row 
+        [dragula]='"first-bag"' 
+        [dragulaModel]='photoArray'>
+        <ion-col *ngFor="let photo of photoArray" 
+        id="{{ photo.photoUrl }}"
+        col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" [ngStyle]="{'background-image':'url(' + photo.photoUrl + ')'}">
+          <div class="bg">
             <ion-checkbox  style="float: right;" (click)="updateCheckCheck(photo)"  [(ngModel)]="photo.checked">
             </ion-checkbox>
           </div>
-      </ion-col>
+        </ion-col>
       </ion-row>
     </ion-grid>
 </ion-content> 

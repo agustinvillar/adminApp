@@ -1,15 +1,16 @@
-import { Component, NgModule, ViewChild } from '@angular/core';
-import { FileUploader, FileLikeObject } from 'ng2-file-upload'; 
+import { Component, ViewChild } from '@angular/core';
+import { FileUploader } from 'ng2-file-upload'; 
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import Swal from 'sweetalert2';
-import { PopoverController, ViewController } from 'ionic-angular';
+import { NavController, PopoverController, ViewController } from 'ionic-angular';
 import firebase from 'firebase';
 import { LogProvider } from '../../providers/log/log';
 import { UserProvider } from '../../providers/user/user';
-import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { DragulaService } from 'ng2-dragula';
+
 @Component({
   selector: 'app-multi-file-upload',
   templateUrl: 'multi-file-upload.html'
@@ -23,9 +24,9 @@ export class MultiFileUploadComponent {
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
 
   constructor(
-    private storeProvider: StoreProvider, public popoverCtrl: PopoverController, 
+    private storeProvider: StoreProvider, public popoverCtrl: PopoverController,
     public viewCtrl: ViewController, public logProvider:LogProvider, public userProvider:UserProvider, 
-    private generalProvider:GeneralProvider, public commonCodeProvider: CommonCodeProvider
+    private generalProvider:GeneralProvider, public commonCodeProvider: CommonCodeProvider, private drag : DragulaService
   ) { 
     this.store = storeProvider.getCurrent()
     this.photoArray = [];
@@ -36,7 +37,32 @@ export class MultiFileUploadComponent {
         checked: false,
       });
     }
+
+    this.drag.drop().subscribe((val) =>
+      {
+         this.onDrop(val.target);
+      });
   }
+
+  onDrop(val : any) : void
+   {
+
+      this.photoArray = [];
+
+      val.childNodes.forEach((item) =>
+      {
+         if(item.id !== undefined)
+         {
+            this.photoArray.push({checked: false, photoUrl: item.id});
+            
+         }
+      });
+      this.store.photos = [];
+      this.photoArray.forEach(photo => {
+        this.store.photos.push(photo.photoUrl)
+      });
+      this.storeProvider.updatePhotos(this.store);
+   }
 
   fileOverBase(ev): void {
     this.hasBaseDropZoneOver = ev;
