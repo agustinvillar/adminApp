@@ -2,4 +2,8 @@ adminCustomerForm {
   .buttons-col {
     flex-grow: 0.3;
   }
+  .mat-form-field {
+    width: 100%;
+    padding-left: 1em;
+  }
 }

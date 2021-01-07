@@ -15,6 +15,7 @@ import { AdminOrderAddPage } from '../adminOrderAdd/adminOrderAdd';
 import { AdminOrderDetailPage } from '../adminOrderDetail/AdminOrderDetail';
 import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 @Component({
   selector: 'page-adminorder',
@@ -40,10 +41,11 @@ export class AdminOrderPage {
   constructor (
     public formBuilder: FormBuilder, public nav: NavController, public modalCtrl: ModalController,
     private adminOrdersProvider: AdminOrdersProvider, public loadingProvider: LoadingProvider, 
-    private logProvider: LogProvider
+    private logProvider: LogProvider, private commonCodeProvider: CommonCodeProvider
   ) {
+    const alphaNumericRegEx = this.commonCodeProvider.alphaNumericRegEx();
     this.adminForm = formBuilder.group({
-      address: new FormControl(this.address, Validators.compose([Validators.pattern('^[a-zA-Z 0-9]*$')])),
+      address: new FormControl(this.address, Validators.compose([Validators.pattern(alphaNumericRegEx)])),
       phone: new FormControl(this.phone, Validators.compose([Validators.pattern('^[0-9]+$')]))
     });
 
@@ -82,16 +84,16 @@ export class AdminOrderPage {
   }
 
   searchOrders() {
-    if (this.address) {
-      this.ordersToShow = this.ordersToShow.filter((order: AdminOrder) => 
-        order.adminCustomer.address.toUpperCase().includes(this.address.toUpperCase())
-      );
-    }
     if (this.phone) {
       this.ordersToShow = this.ordersToShow.filter((order: AdminOrder) => 
-        order.adminCustomer.phone.toString().includes(this.phone.toString())
+      order.adminCustomer.phone.toString().includes(this.phone.toString())
       );      
     }    
+    if (this.address) {
+      this.ordersToShow = this.ordersToShow.filter((order: AdminOrder) => 
+        order.adminCustomer.address.includes(this.commonCodeProvider.normalizeString(this.address))
+      );
+    }
   }
 
   filterAdminOrders() {

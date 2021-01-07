@@ -1,41 +1,38 @@
-<form [formGroup]="adminForm" margin-bottom>
+<form [formGroup]="adminForm" margin-top>
   <ion-row>      
     <ion-col>    
       <ion-row>      
         <ion-col>
-          <ion-item>
-            <ion-label floating>Nombre</ion-label>
-            <ion-input type="text" formControlName="name" [disabled]="formDisabled"></ion-input>
-          </ion-item>
+          <mat-form-field>
+            <mat-label>Nombre</mat-label>
+            <input matInput formControlName="name">
+          </mat-form-field>
         </ion-col>
         <ion-col>
-          <ion-item>
-            <ion-label floating>RUT</ion-label>
-            <ion-input type="number" formControlName="rut" [disabled]="formDisabled"></ion-input>
-          </ion-item>
+          <mat-form-field>
+            <mat-label>RUT</mat-label>
+            <input matInput formControlName="rut" [maxlength]="RUT_LENGTH">
+          </mat-form-field>
         </ion-col>      
       </ion-row>
       
       <ion-row>
         <ion-col>
-          <ion-item>
-            <ion-label floating>Dirección</ion-label>
-            <ion-input type="text" formControlName="address" [disabled]="formDisabled"></ion-input>
-          </ion-item>
-        </ion-col>
-      </ion-row>
-
-      <ion-row>      
+          <mat-form-field>
+            <mat-label>Dirección</mat-label>
+            <input matInput formControlName="address">
+          </mat-form-field>
+        </ion-col>   
         <ion-col>
-          <ion-item>
-            <ion-label floating>Teléfono</ion-label>
-            <ion-input type="number" maxlength="9" formControlName="phone" [disabled]="formDisabled"></ion-input>
-          </ion-item>
+          <mat-form-field>
+            <mat-label>Teléfono</mat-label>
+            <input matInput type="number" formControlName="phone">
+          </mat-form-field>
         </ion-col>  
       </ion-row>
     </ion-col>
 
-    <ion-col class="buttons-col" *ngIf="!formDisabled">
+    <ion-col class="buttons-col" *ngIf="!formDisabled" padding-left>
       <div>
         <button ion-button (click)="addClient()" color="primary">
           <ion-icon name="md-add" margin-right></ion-icon>
@@ -50,7 +47,7 @@
       </div>
     </ion-col>
 
-    <ion-col class="buttons-col" *ngIf="formDisabled">
+    <ion-col class="buttons-col" *ngIf="formDisabled" padding-left>
       <div>
         <button ion-button (click)="reset()" color="primary">
           <ion-icon name="md-search" margin-right></ion-icon>

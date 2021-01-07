@@ -23,6 +23,11 @@ export class AdminCustomerFormComponent {
   rut: string = '';
   address: string = '';
   phone: string = '';  
+
+  alphaNumericRegEx: string;
+  readonly RUT_LENGTH = 9;
+  readonly PHONE_MIN = 1000000;
+  readonly PHONE_MAX = 999999999;
   
   @Input() adminCustomer: AdminCustomer;
   @Output() setAdminCustomer = new EventEmitter<AdminCustomer>();
@@ -34,17 +39,25 @@ export class AdminCustomerFormComponent {
   ) {
     this.adminForm = formBuilder.group({
       name: new FormControl(this.name),
-      rut: new FormControl(this.rut, Validators.compose([Validators.pattern('^[0-9]*$')])),
+      rut: new FormControl(
+        this.rut, 
+        Validators.compose([
+          Validators.minLength(this.RUT_LENGTH), 
+          Validators.maxLength(this.RUT_LENGTH), 
+          Validators.pattern('^[0-9]*$')
+        ])
+      ),
       address: new FormControl(this.address),
       phone: new FormControl(this.phone)
     });
+
+    this.alphaNumericRegEx = this.commonCodeProvider.alphaNumericRegEx();
   }
 
   ngOnInit() {
     if (this.adminCustomer) {
       this.setFormData();
-      this.formDisabled = true;
-      console.log(this.adminCustomer)
+      this.disableForm();
     }
   }
 
@@ -52,27 +65,42 @@ export class AdminCustomerFormComponent {
     this.setAdminCustomer.emit(this.adminCustomer);
   }
 
+  enableForm() {
+    this.formDisabled = false;
+    this.adminForm.controls['name'].enable();
+    this.adminForm.controls['rut'].enable();
+    this.adminForm.controls['address'].enable();
+    this.adminForm.controls['phone'].enable();
+  }
+  disableForm() {
+    this.formDisabled = true;
+    this.adminForm.controls['name'].disable();
+    this.adminForm.controls['rut'].disable();
+    this.adminForm.controls['address'].disable();
+    this.adminForm.controls['phone'].disable();
+  }
+
   unsetRequiredValidators() {
     this.adminForm.controls.name.setValidators(Validators.compose(
-      [Validators.pattern('^[a-zA-Z ]*$')])
+      [Validators.pattern(this.alphaNumericRegEx)])
     );    
     this.adminForm.controls.address.setValidators(Validators.compose(
-      [Validators.pattern('^[0-9a-zA-Z ]*$')])
+      [Validators.pattern(this.alphaNumericRegEx)])
     );
     this.adminForm.controls.phone.setValidators(Validators.compose(
-      [Validators.minLength(7), Validators.maxLength(9), Validators.pattern('^[0-9]+$')])
+      [Validators.min(this.PHONE_MIN), Validators.max(this.PHONE_MAX), Validators.pattern('^[0-9]+$')])
     );
     this.updateValidators();
   }
   setRequiredValidators() {
     this.adminForm.controls.name.setValidators(Validators.compose(
-      [Validators.required, Validators.pattern('^[a-zA-Z ]*$')])
+      [Validators.required, Validators.pattern(this.alphaNumericRegEx)])
     );
     this.adminForm.controls.address.setValidators(Validators.compose(
-      [Validators.required, Validators.pattern('^[0-9a-zA-Z ]*$')])
+      [Validators.required, Validators.pattern(this.alphaNumericRegEx)])
     );
     this.adminForm.controls.phone.setValidators(Validators.compose(
-      [Validators.required, Validators.minLength(7), Validators.maxLength(9), Validators.pattern('^[0-9]+$')])
+      [Validators.required, Validators.min(this.PHONE_MIN), Validators.max(this.PHONE_MAX), Validators.pattern('^[0-9]+$')])
     );
     this.updateValidators();
   }
@@ -89,10 +117,10 @@ export class AdminCustomerFormComponent {
         throw { msg: 'Nombre no válido', dontLog: true };    
       else if (!controls.rut.valid)
         throw { msg: 'RUT no válido', dontLog: true };    
-      else if (!controls.phone.valid)
-        throw { msg: 'Teléfono no válido', dontLog: true };    
       else if (!controls.address.valid)
         throw { msg: 'Dirección no válida', dontLog: true };
+      else if (!controls.phone.valid)
+        throw { msg: 'Teléfono no válido', dontLog: true };    
     }
     this.adminCustomer = {
       name: this.commonCodeProvider.normalizeString(controls.name.value),
@@ -113,7 +141,7 @@ export class AdminCustomerFormComponent {
     this.adminCustomer = new AdminCustomer();
     this.setFormData();
     this.emit();
-    this.formDisabled = false;
+    this.enableForm();
   }
 
   async clientExists(): Promise<AdminCustomer> {
@@ -130,7 +158,7 @@ export class AdminCustomerFormComponent {
       if (!this.adminCustomer) throw({ msg: 'El cliente no existe.', dontLog: true });
 
       this.setFormData();
-      this.formDisabled = true;
+      this.disableForm();
       this.emit();      
     } catch (e) {
       if (e.dontLog) return this.errorSwal(e.msg);
@@ -153,19 +181,19 @@ export class AdminCustomerFormComponent {
     try {      
       this.setRequiredValidators();
       this.validateForm();
-      this.formDisabled = true;
+      this.disableForm();
       
       await this.loadingProvider.present('Guardando...');
       const adminCustomer = await this.clientExists();
-      if (adminCustomer) {
+      if (!adminCustomer) {
+        await this.adminCustomersProvider.add(this.adminCustomer);
+        Swal({ type: 'success', text: 'Cliente agregado' }); 
+      } else {
         this.adminCustomer = adminCustomer;
-        this.setFormData();
-        this.emit();
-        throw({ msg: 'El cliente ya existe.', dontLog: true });
+        this.errorSwal('El cliente ya existe.');
       }
 
-      await this.adminCustomersProvider.add(this.adminCustomer);
-      Swal({ type: 'success', text: 'Cliente agregado' });   
+      this.setFormData();
       this.emit();
     } catch (e) {
       if (e.dontLog) return this.errorSwal(e.msg);
