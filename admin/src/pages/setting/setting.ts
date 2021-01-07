@@ -36,6 +36,7 @@ import { CalendarModalOptions, CalendarModal, CalendarResult, DayConfig } from '
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { OrderProvider } from '../../providers/order/order';
+import { Locality } from '../../models/locality';
 declare var google: any;
 declare var JSPM: any;
 
@@ -77,15 +78,16 @@ export class SettingPage {
   customYearValues: Array<number>;
   printers: Array<string>;
   calendarModal: Modal;
-  credentials : any;
+  credentials: any;
+  localitiesArray: Locality[];
 
   constructor(
-    public nav: NavController, public storeProvider: StoreProvider, public userProvider: UserProvider,     
+    public nav: NavController, public storeProvider: StoreProvider, public userProvider: UserProvider,
     public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
     public logProvider: LogProvider, public events: Events, public modalCtrl: ModalController,
-    public generalProvider:GeneralProvider, public orderProvider:OrderProvider
+    public generalProvider: GeneralProvider, public orderProvider: OrderProvider
   ) {
 
     this.settingProvider.getServicesProvided().subscribe(ser => {
@@ -98,11 +100,6 @@ export class SettingPage {
 
     this.settingProvider.getPublicInPlace().subscribe(publ => {
       this.publicInPlace = publ.Options;
-    });
-
-
-    this.storeProvider.marketSubject.subscribe(res => {
-      this.markets = res;
     });
     userProvider.authenticated.subscribe(user => {
       this.isSuper = user.isSuperUser;
@@ -125,17 +122,6 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
-    if(this.restaurant.city){
-      if(this.restaurant.city.name){
-        this.getNeighbourhoods(this.restaurant.city.name);
-      }
-      else{
-        this.getNeighbourhoods(this.restaurant.city);
-      }
-    }
-    this.storeProvider.getCities().then((cities: any)=>{
-      this.citiesArray = cities;
-      });
     if (this.restaurant.moodInPlace) {
       this.textMood = this.restaurant.moodInPlace.toString();
     }
@@ -205,11 +191,13 @@ export class SettingPage {
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       allowBookings: new FormControl(this.restaurant.disableBookings == false ? true : false),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
+      collapseCategories: new FormControl(this.restaurant.collapseCategories),
       printer: new FormControl(this.restaurant.printer),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
       class: new FormControl(this.restaurant.class),
+      locality: new FormControl(this.restaurant.locality, Validators.compose([Validators.required])),
 
       //Delisoft1 Credentials
       ds1_idComercio: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.idComercio : ''),
@@ -217,11 +205,17 @@ export class SettingPage {
       ds1_idApp: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.idApp : ''),
       ds1_claveApp: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.claveApp : ''),
     });
-    if (this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
+    this.storeProvider.marketSubject.subscribe(res => {
+      this.markets = res;
+      if (this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
+    });
     this.toggleCutlery();
     this.toggleArtisticCutlery();
     this.initializeYears();
     this.getPrinters();
+    this.getLocalities();
+    this.getCities();
+    this.getNeighbourhoods();
   }
   ionViewWillEnter() {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
@@ -269,15 +263,25 @@ export class SettingPage {
     };
   }
 
-  getNeighbourhoods(cityName) {
-    this.storeProvider.getNeighbourhoods(cityName).then((city: any) => {
-      this.neighborhoods = city.neighborhoods;
+  getNeighbourhoods() {
+    if (this.restaurant.locality) {
+      this.neighborhoods = this.restaurant.locality.cities[0].neighborhoods;
       this.neighborhoods.sort(function(a, b) {
         if (a.name > b.name) { return 1 }
         if (a.name < b.name) { return -1 }
         return 0;
       });
-    });
+    }
+  }
+
+  getLocalities() {
+    this.storeProvider.getLocalities().then((localities: any) => {
+      this.localitiesArray = localities;
+    })
+  }
+  getCities() {
+    if (this.restaurant.locality)
+      this.citiesArray = this.restaurant.locality.cities;
   }
 
   emptyValidator(): ValidatorFn {
@@ -305,8 +309,12 @@ export class SettingPage {
     // }
   }
 
-  cityChange(event: {component: IonicSelectableComponent, value: any}){
-    this.getNeighbourhoods(event.value.name);
+  localityChange() {
+    this.getCities();
+  }
+
+  cityChange() {
+    this.getNeighbourhoods();
   }
 
   validateForm() {
@@ -319,7 +327,7 @@ export class SettingPage {
       throw 'Ingrese costo por persona.';
     if (controls.isResto.value && (controls.cutlery.value) && !controls.cutleryPrice.value)
       throw 'Ingrese costo por cubiertos.';
-      if (controls.isResto.value && (controls.artisticCutleryFlag.value) && !controls.artisticCutlery.value)
+    if (controls.isResto.value && (controls.artisticCutleryFlag.value) && !controls.artisticCutlery.value)
       throw 'Ingrese costo por cubierto artístico.';
     if (controls.isResto.value && controls.allowBookings.value) {
       if (!controls.maxUsQty.value)
@@ -399,56 +407,60 @@ export class SettingPage {
           return controls.market.value.id == mark.id;
         })
       }
-        this.restaurant.address = controls.address.value;
-        this.restaurant.isCeliac = controls.isCeliac.value;
-        this.restaurant.isDiabetic = controls.isDiabetic.value;
-        this.restaurant.speciality = controls.speciality.value;
-        this.restaurant.description = controls.description.value;
-        this.restaurant.moodInPlace = controls.moodInPlace.value;
-        this.restaurant.isHyperTense = controls.isHyperTense.value;
-        this.restaurant.neighborhood = controls.neighborhood.value;
-        this.restaurant.city = controls.city.value;
-        this.restaurant.publicInPlace = controls.publicInPlace.value;
-        this.restaurant.allowNotifications = controls.allowNotifications.value;
-        this.restaurant.allowPrinting = controls.allowPrinting.value;
-        this.restaurant.printer = controls.printer.value;
-        this.restaurant.services = controls.services.value;
-        this.restaurant.printHostNumber = controls.printHostNumber.value;
-        this.restaurant.softId = controls.softId.value;  
-        this.restaurant.softCutleryId = controls.softCutleryId.value;  
-        this.restaurant.softFeeId = controls.softFeeId.value;  
-              
-      } else if (!controls.name.valid)
-        throw 'Nombre no es válido';
-      else if (!controls.address.valid)
-        throw 'Dirección no es válida';
-      else if (!controls.neighborhood.valid)
-        throw 'Barrio no es válido';
-      else if (!controls.city.valid)
-        throw 'Ciudad no es válida';
-      else if (!controls.phone.valid)
-        throw 'Teléfono no es válido';
-      else if (!controls.speciality.valid)
-        throw 'Especialidades no son válidas';
-      else if (!controls.costPerPerson.valid)
-        throw 'Precio por persona no es válido, debe ser un número mayor a ' + MIN_COST_PER_PERSON;
+      this.restaurant.collapseCategories = controls.collapseCategories.value;
+      this.restaurant.address = controls.address.value;
+      this.restaurant.isCeliac = controls.isCeliac.value;
+      this.restaurant.isDiabetic = controls.isDiabetic.value;
+      this.restaurant.speciality = controls.speciality.value;
+      this.restaurant.description = controls.description.value;
+      this.restaurant.moodInPlace = controls.moodInPlace.value;
+      this.restaurant.isHyperTense = controls.isHyperTense.value;
+      this.restaurant.neighborhood = controls.neighborhood.value;
+      this.restaurant.city = controls.city.value;
+      this.restaurant.locality = controls.locality.value;
+      this.restaurant.publicInPlace = controls.publicInPlace.value;
+      this.restaurant.allowNotifications = controls.allowNotifications.value;
+      this.restaurant.allowPrinting = controls.allowPrinting.value;
+      this.restaurant.printer = controls.printer.value;
+      this.restaurant.services = controls.services.value;
+      this.restaurant.printHostNumber = controls.printHostNumber.value;
+      this.restaurant.softId = controls.softId.value;
+      this.restaurant.softCutleryId = controls.softCutleryId.value;
+      this.restaurant.softFeeId = controls.softFeeId.value;
 
-      else if (!controls.bookingGuestQty.valid)
-        throw 'El número de cubiertos para reservas no es válido';
-      else if (!controls.description.valid)
-        throw 'Descripción no es válida';
-      else if (!controls.cutleryPrice.valid)
-        throw 'Precio de cubiertos no es válido';
-        else if (!controls.artisticCutlery.valid)
-        throw 'Precio de cubierto artístico no es válido';
-      else if (!controls.publicInPlace.valid)
-        throw 'Publico Objetivo no es válido';
-      else if (!controls.openTableMargin.valid)
-        throw 'Margen de Apertura de Mesa no es válida';
-      else if (!controls.services.valid)
-        throw 'Servicios no son válidos';
-      else if (!controls.printHostNumber.valid)
-        throw 'Ingrese un número de impresión correcto';
+    } else if (!controls.name.valid)
+      throw 'Nombre no es válido';
+    else if (!controls.address.valid)
+      throw 'Dirección no es válida';
+    else if (!controls.neighborhood.valid)
+      throw 'Barrio no es válido';
+    else if (!controls.city.valid)
+      throw 'Ciudad no es válida';
+    else if (!controls.locality.valid)
+      throw 'Localidad no es válida';
+    else if (!controls.phone.valid)
+      throw 'Teléfono no es válido';
+    else if (!controls.speciality.valid)
+      throw 'Especialidades no son válidas';
+    else if (!controls.costPerPerson.valid)
+      throw 'Precio por persona no es válido, debe ser un número mayor a ' + MIN_COST_PER_PERSON;
+
+    else if (!controls.bookingGuestQty.valid)
+      throw 'El número de cubiertos para reservas no es válido';
+    else if (!controls.description.valid)
+      throw 'Descripción no es válida';
+    else if (!controls.cutleryPrice.valid)
+      throw 'Precio de cubiertos no es válido';
+    else if (!controls.artisticCutlery.valid)
+      throw 'Precio de cubierto artístico no es válido';
+    else if (!controls.publicInPlace.valid)
+      throw 'Publico Objetivo no es válido';
+    else if (!controls.openTableMargin.valid)
+      throw 'Margen de Apertura de Mesa no es válida';
+    else if (!controls.services.valid)
+      throw 'Servicios no son válidos';
+    else if (!controls.printHostNumber.valid)
+      throw 'Ingrese un número de impresión correcto';
     this.checkDays();
   }
 
@@ -833,6 +845,7 @@ export class SettingPage {
     this.restaurant.availability = !this.restaurant.availability;
     let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevResto, this.restaurant);
     let closeResto = this.bookingProvider.isRestoClosed(this.prevResto, this.restaurant);
+    if(!this.settingsForm.controls.locality.value || this.settingsForm.controls.locality.value == '') this.restaurant.locality = null;
     if (closeResto) {
       let modal = this.modalCtrl.create(ModalreasonsPage, { source: 'calendar' });
       modal.onDidDismiss(reasons => {
@@ -880,7 +893,7 @@ export class SettingPage {
     }
   }
 
-  verifyChanges(){
+  verifyChanges() {
     let controls = this.settingsForm.controls;
     return this.restaurant.IMMAuthorization == controls.IMMAuthorizationDate.value && 
            this.restaurant.address == controls.address.value && this.restaurant.allowNotifications == controls.allowNotifications.value && 
@@ -902,6 +915,7 @@ export class SettingPage {
            this.restaurant.maxUsQty == controls.maxUsQty.value && this.restaurant.name == controls.name.value &&
            this.restaurant.cutlery == controls.cutlery.value && this.restaurant.culteryPrice == controls.cutleryPrice.value &&
            this.restaurant.printer == controls.printer.value && this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
+           this.restaurant.collapseCategories == controls.collapseCategories.value &&
            (controls.artisticCutlery && this.restaurant.artisticCutlery == controls.artisticCutlery.value);
   }
 
@@ -942,7 +956,7 @@ export class SettingPage {
   async getPrinters() {
     try {
       if (!this.settingsForm.controls.allowPrinting.value) return;
-  
+
       this.loadingProvider.present('Cargando impresoras...');
       await JSPM.JSPrintManager.start();
       this.printers = await JSPM.JSPrintManager.getPrinters();
@@ -960,7 +974,7 @@ export class SettingPage {
     let modal = this.modalController.create(ModalCalendarPage);
     modal.present();
     modal.onDidDismiss(() => {
-     
+
     });
   }
 
@@ -987,7 +1001,7 @@ export class SettingPage {
       store.credentials = credentials;
     }
   }
-  storeIntegrationIterable() : string[] {
+  storeIntegrationIterable(): string[] {
     return Object.keys(StoreIntegration).map(key => StoreIntegration[key]);
   }
 

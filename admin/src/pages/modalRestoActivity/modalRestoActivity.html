@@ -34,8 +34,6 @@
           </div>
         </ion-item>
         <div class="tableOpening-name-body">
-
-
           <ion-item *ngIf="hasBookingOrders(tableOpening)">
             <span><strong>PEDIDOS POR RESERVA:</strong></span>
           </ion-item>
@@ -121,9 +119,13 @@
               <span class="pull-right">${{ tableOpening.artisticCutleryTotal}} </span>
             </ion-item>
           </div>
-          <div *ngIf="tableOpening.offerCupon">
+          <div *ngIf="tableOpening.offerCupon || tableOpening.discountAmmount">
             <ion-item>
-              <h5 class="pull-left">Cupón descuento: {{ tableOpening.offerCupon.code }}</h5>
+              <h5 class="pull-left" *ngIf="tableOpening.offerCupon">
+                Cupón descuento: {{ tableOpening.offerCupon.code }}
+              </h5>
+              <h5 class="pull-left" *ngIf="!tableOpening.offerCupon">Cupón devuelto</h5>
+              
               <span class="pull-right">-
                 ${{ tableOpening.discountAmmount || tableOpening.offerCupon.discountNumber }}</span>
             </ion-item>

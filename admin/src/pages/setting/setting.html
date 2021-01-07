@@ -69,11 +69,19 @@
               <ion-input [disabled]="!isSuper" maxlength="70" type="text" formControlName="address"></ion-input>
             </ion-item>
             <ion-item>
+              <ion-label style="color(0, 0, 0);" stacked>Localidad</ion-label>
+              <ionic-selectable item-content formControlName="locality" [(ngModel)]="restaurant.locality" [items]="localitiesArray"
+              [hasConfirmButton]="true" [canSearch]="true" confirmButtonText="OK" modalCssClass="searchRestoModal"
+              headerColor="primary" itemTextField="name" itemValueField="id" [hasVirtualScroll]="true"
+              (onChange)="localityChange()">
+              </ionic-selectable>
+            </ion-item>
+            <ion-item *ngIf="citiesArray">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Ciudad</ion-label>
               <ionic-selectable item-content formControlName="city" [(ngModel)]="restaurant.city" [items]="citiesArray"
                 [hasConfirmButton]="true" [canSearch]="true" confirmButtonText="OK" modalCssClass="searchRestoModal"
                 headerColor="primary" itemTextField="name" itemValueField="id" [hasVirtualScroll]="true"
-                (onChange)="cityChange($event)">
+                (onChange)="cityChange()">
               </ionic-selectable>
             </ion-item>
             <ion-item *ngIf="neighborhoods">
@@ -258,7 +266,7 @@
               </ion-label>
               <ion-toggle formControlName="isResto"></ion-toggle>
             </ion-item>
-            <ion-item *ngIf="isSuper  && markets && markets.length>0">
+            <ion-item *ngIf="isSuper && markets && markets.length>0">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Es mercado
                 <ion-icon
                   (click)="informationBtn('Mercado ', 'Si se une a un mercado su local se verá en la lista de restaurantes del mercado, permitiendole al usuario pedir por la app escaneando el código QR del mercado.')"
@@ -343,10 +351,6 @@
             <ion-item *ngIf="isSuper">
               <ion-label stacked>Celíacos</ion-label>
               <ion-toggle formControlName="isCeliac"></ion-toggle>
-            </ion-item>
-            <ion-item>
-              <ion-label stacked>Permitir notificaciones</ion-label>
-              <ion-toggle formControlName="allowNotifications"></ion-toggle>
             </ion-item>
             <ion-item>
               <button ion-button block color="primary" (click)="resetPassword()">Cambiar contraseña</button>
@@ -437,6 +441,24 @@
           </ion-card-content>
         </ion-card>
         <!-- reservas -->
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="cog" color="primary" style="font-size: 30px;"></ion-icon>
+              Ajustes del Restaurante
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-item>
+              <ion-label stacked>Permitir notificaciones</ion-label>
+              <ion-toggle formControlName="allowNotifications"></ion-toggle>
+            </ion-item>
+            <ion-item>
+              <ion-label stacked>Colapsar categorías</ion-label>
+              <ion-toggle formControlName="collapseCategories"></ion-toggle>
+            </ion-item>
+          </ion-card-content>
+        </ion-card>
         <ion-card *ngIf="settingsForm.controls.isResto.value && settingsForm.controls.allowBookings.value">
           <ion-card-header>
             <ion-card-title>
