@@ -1,20 +1,13 @@
 page-adminorderadd {
-  .error-container {
-    margin-top: 6rem;
-  }
-
-  .table-container {
-    overflow-x: auto;
-    .mat-table.mat-table {
-      min-width: 100%;
-    }  
-  }
-
-  .buttons-col {
-    flex-grow: 0.3;
-  }
-
-  .mat-input-element:disabled {
-    color: black;
+  .order-data {
+    .mat-input-element:disabled {
+      color: black;
+    }
+    .mat-form-field {
+      width: 100%;
+    }
+    .margin-right-lg {
+      padding-right: 4.5em;
+    }
   }
 }

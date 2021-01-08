@@ -468,12 +468,20 @@ export class CommonCodeProvider {
     return result;
   }
 
+  //remueve tildes, elimina caracteres no alfanuméricos y pasa a mayúsculas
   normalizeString(string: string) {
-    return string.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+    return string.normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9 ]/g, "")
+      .toUpperCase();
   }
 
   cleanFileName(name) {
     return name.replace(' ', '_').replace(/[^A-Za-z_.-]/g, "");
+  }
+
+  alphaNumericRegEx() {
+    return '^[0-9a-zA-ZñÑáéíóúÁÉÍÓÚ ]*$';
   }
 
   checkIfCodeExists(code, codes) {

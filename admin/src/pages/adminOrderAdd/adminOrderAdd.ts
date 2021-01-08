@@ -20,6 +20,7 @@ import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 export class AdminOrderAddPage {
   adminCustomer: AdminCustomer;
   adminOrderTypes = AdminOrderType;
+  cartChanges: boolean = false;
   date: Date;
   hour: string;
   minDate: Date;
@@ -76,6 +77,15 @@ export class AdminOrderAddPage {
 
   addOrder() {
     this.modalCtrl.create(ModalAddOrderPage, {}).present();
+  }
+
+  cartConfirmed(items: CartItem[]) {
+    this.items = items;
+    console.log(this.items)
+  }
+  cartModified(cartChanges: boolean) {
+    this.cartChanges = cartChanges;
+    console.log(this.cartChanges)
   }
 
   submit() {

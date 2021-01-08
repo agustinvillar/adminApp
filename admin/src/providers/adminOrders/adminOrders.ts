@@ -70,7 +70,6 @@ export class AdminOrdersProvider {
     return this.afs.doc(`adminOrders/${this.storeId}/orders/${order.id}`).update(order)
   }
   deleteOrder(orderId: string) {
-    console.log(this.storeId,orderId)
     return this.afs.doc(`adminOrders/${this.storeId}/orders/${orderId}`).update({
       isDeleted: true
     })
