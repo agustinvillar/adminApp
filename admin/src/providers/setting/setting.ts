@@ -30,6 +30,7 @@ export class SettingProvider {
   private bookingTimeLimitFromNow: number;
   private surcharge: number;
   private surchargeEnabled: boolean;
+  private cardAcquirers:Array<string>;
   constructor(public afs: AngularFirestore, public events: Events,
     public commonCodeProvider:CommonCodeProvider) {
     this.listenConstants();
@@ -39,6 +40,18 @@ export class SettingProvider {
     this.afs.collection('settings').doc<Constants>('constants').valueChanges().subscribe(res => {
       this.surcharge = res.surcharge;
       this.surchargeEnabled = res.surchargeEnabled;
+    });
+  }
+
+  getCardAcquirers() {
+    let data;
+    const db = firebase.firestore();
+    const doc = db.collection('settings').doc('cardAcquirers');
+    return new Promise((resolve, reject) => {
+      doc.get().then(docu => {
+        data = docu.data();
+        resolve(data.cards);
+      });
     });
   }
 

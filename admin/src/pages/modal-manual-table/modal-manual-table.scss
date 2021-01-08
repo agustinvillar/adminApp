@@ -1,3 +1,22 @@
 page-modal-manual-table {
+  .cart-content {
+    overflow: scroll;
+    max-height: 50vh;
+    min-height: 50vh;
+    display: flex;
+    width: 100%;
+
+    cart{
+      width: 100%;
+    }
+  }
+
+  .action-header {
+    margin-top:6vh;
+    padding:3vh;
+    text-align: center;
+    position: sticky;
+    border-bottom: 1px lightgrey solid;
+  }
 
 }

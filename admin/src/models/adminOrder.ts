@@ -1,4 +1,4 @@
-import { AdminOrderStatus, AdminOrderType } from '../app/enums';
+import { AdminOrderStatus, AdminOrderType, DiscountType } from '../app/enums';
 import { AdminCustomer } from './adminCustomer';
 import { AdminPayment } from "./adminPayment";
 import { User } from "./user";
@@ -18,8 +18,14 @@ export class AdminOrder {
   timeOfLastStatusChanged: string;
   payment?: AdminPayment;
   items: CartItem[];
+  discounts?: Array<{
+    name: string,
+    type: DiscountType,
+    number: number;
+  }>;
+  subTotal?:number;
   total?: number;
   isDeleted?: boolean;
 
-  constructor() {}
+  constructor() { }
 }

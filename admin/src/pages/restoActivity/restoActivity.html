@@ -216,9 +216,13 @@
             outline color="primary">
             Agregar orden
           </button>
-          <button *ngIf="!selectedMovement.closed" class="right-menu-buttons" ion-button block color="primary"
+          <button *ngIf="!selectedMovement.closed && (!selectedTable.openedManually || selectedMovement.payment)" class="right-menu-buttons" ion-button block color="primary"
             (click)="closeTable()">
             Cerrar mesa
+          </button>
+          <button *ngIf="selectedTable.openedManually && !selectedMovement.payment " class="right-menu-buttons"
+            ion-button block color="primary" (click)="printTable()">
+            Imprimir mesa
           </button>
           <button *ngIf="canSwitchTables && !selectedMovement.closed" class="right-menu-buttons" (click)="hide()"
             ion-button block outline color="primary">

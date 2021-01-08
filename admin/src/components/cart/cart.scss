@@ -1,0 +1,35 @@
+cart {
+  .cart-items {
+    height: 80% !important;
+    overflow: scroll;
+
+    .item-name-col {
+      min-width: 70%;
+    }
+
+    .item-qty-col {
+        min-width: 20%;
+    }
+
+    .item-price-col {
+        min-width: 10%;
+    }
+  }
+
+  .cart-footer {
+    position: sticky;
+    margin-top: 2%;
+
+    ion-card {
+      text-align: center;
+      padding: 1%;
+    }
+
+  }
+
+  .image-container {
+    margin-top: 5%;
+    justify-content: center;
+  }
+
+}

@@ -97,7 +97,7 @@ export class AdminOrdersProvider {
           t.set(orderRef, order);
         } else {
           orderRef = this.afs.doc(`adminOrders/${this.storeId}/orders/${order.id}`);
-          t.update(orderRef, {
+          t.update(orderRef.ref, {
             closed: true
           });
         }

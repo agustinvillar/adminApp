@@ -1,0 +1,42 @@
+<div class="cart-items">
+  <div *ngIf="newItemList">
+    <div *ngFor="let item of newItemList, let i = index">
+      <ion-item>
+        <br>
+        <div>
+          <ion-row>
+            <ion-col class="item-name-col">
+              <span class="pull-left">
+                <span ion-text color="primary">{{ item.name }} </span>
+              </span>
+            </ion-col>
+            <ion-col class="item-qty-col">
+              <img (click)="substractQuantity(i)" src="assets/icon/substract_icon.svg" tappable>
+              <span>{{ item.quantity }}</span>
+              <img (click)="addQuantity(i)" src="assets/icon/add_icon.svg" tappable>
+            </ion-col>
+            <ion-col class="item-price-col">
+              <span class="pull-right">${{ item.total }}</span>
+            </ion-col>
+            <div class="clear"></div>
+          </ion-row>
+        </div>
+      </ion-item>
+    </div>
+  </div>
+  <div *ngIf="!newItemList || newItemList.length == 0" class="image-container">
+    <img src="assets/img/unavailabe_image.svg" />
+    <span> No tiene órdenes aún.</span>
+  </div>
+</div>
+
+<div class="cart-footer">
+  <ion-card>
+    <button (click)="seeCategoriesModal()" ion-button>
+      Agregar mas items
+    </button>
+    <button (click)="confirmOrder()" ion-button>
+      Confirmar Orden
+    </button>
+  </ion-card>
+</div>

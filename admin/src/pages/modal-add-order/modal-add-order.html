@@ -1,5 +1,5 @@
 <!--
-  Generated template for the ModalAddOrderPage page.
+  Generated template for the ModalAddAdminOrderPage page.
 
   See http://ionicframework.com/docs/components/#navigation for more info on
   Ionic pages and navigation.
@@ -19,31 +19,5 @@
 
 
 <ion-content padding>
-  <ion-list class="list-full-border">
-    <div *ngIf="itemsInCategories">
-      <div *ngFor="let cat of itemsInCategories; let i = index">
-        <ion-item ion-item>
-          <ion-thumbnail item-start>
-            <img [src]="cat.photo ? cat.photo : '../assets/img/menu/imagen_de_carga.png'" style="border-radius: 15%">
-          </ion-thumbnail>
-          <h2 (click)="toggleViewItems(i)" class="catName">
-            {{ cat.catName }}
-          </h2>
-        </ion-item>
-        <div *ngIf="cat.show">
-          <ion-item *ngIf="!cat.items">
-            <span> Cargando items...</span>
-          </ion-item>
-          <ion-item *ngIf="cat.items && cat.items.length == 0">
-            <span> No hay items...</span>
-          </ion-item>
-          <ion-item *ngFor="let item of cat.items" (click)="addItem(item)" class="itemName">
-            <h2 >
-              <ion-icon name="add-circle" color="primary"> </ion-icon> - {{item.name}}
-            </h2>
-          </ion-item>
-        </div>
-      </div>
-    </div>
-  </ion-list>
+  <cart [itemList]="itemList" (itemListToAdd)="setNewList($event)" (wasModified)="itemListWasModified($event)"></cart>
 </ion-content>

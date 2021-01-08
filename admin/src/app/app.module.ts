@@ -142,11 +142,16 @@ import { AdminOrderPage } from '../pages/adminOrder/adminOrder';
 import { AdminOrderAddPage } from '../pages/adminOrderAdd/adminOrderAdd';
 import { AdminOrderDetailPage } from '../pages/adminOrderDetail/AdminOrderDetail';
 import { ModalCategoryPhotoPickerPage } from '../pages/modal-category-photo-picker/modal-category-photo-picker';
-import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
-import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
-import { ModalPayOrderPage } from '../pages/modal-pay-order/modal-pay-order';
 import { ModalAdministrateTablePage } from '../pages/modal-administrate-table/modal-administrate-table';
 import { ModalManualTablePage } from '../pages/modal-manual-table/modal-manual-table';
+import { PayMethodsPage } from '../pages/pay-methods/pay-methods';
+import { AdminPaymentFormComponent } from '../components/adminPaymentForm/adminPaymentForm';
+import { ModalPayAdminOrderPage } from '../pages/modal-pay-admin-order/modal-pay-admin-order';
+import { AdminPaymentsProvider } from '../providers/adminOrders/adminPayments';
+import { CartComponent } from '../components/cart/cart';
+import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
+import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
+import { ModalSeeCategoriesPage } from '../pages/modal-see-categories/modal-see-categories';
 
 
 // export const firebaseConfig = {
@@ -230,7 +235,7 @@ export const firebaseConfig = {
     ResizableImageComponent,
     DiscountsPage,
     CouponsPage,
-    ModalAddOrderPage,
+    ModalSeeCategoriesPage,
     ModalAddItemPage,
     MenuCreationPage,
     ModalMenuMappingPage,
@@ -240,9 +245,13 @@ export const firebaseConfig = {
     AdminOrderAddPage,
     AdminOrderDetailPage,
     ModalCategoryPhotoPickerPage,
-    ModalPayOrderPage,
     ModalAdministrateTablePage,
-    ModalManualTablePage
+    ModalManualTablePage,
+    PayMethodsPage,
+    AdminPaymentFormComponent,
+    ModalPayAdminOrderPage,
+    CartComponent,
+    ModalAddOrderPage,
     /* import pages */
   ],
   imports: [
@@ -345,7 +354,7 @@ export const firebaseConfig = {
     ResizableImageComponent,
     DiscountsPage,
     CouponsPage,
-    ModalAddOrderPage,
+    ModalSeeCategoriesPage,
     ModalAddItemPage,
     MenuCreationPage,
     ModalMenuMappingPage,
@@ -355,9 +364,13 @@ export const firebaseConfig = {
     AdminOrderAddPage,
     AdminOrderDetailPage,
     ModalCategoryPhotoPickerPage,
-    ModalPayOrderPage,
     ModalAdministrateTablePage,
-    ModalManualTablePage
+    ModalManualTablePage,
+    PayMethodsPage,
+    AdminPaymentFormComponent,
+    ModalPayAdminOrderPage,
+    CartComponent,
+    ModalAddOrderPage,
     /* import pages */
   ],
   providers: [
@@ -401,7 +414,8 @@ export const firebaseConfig = {
     ApiStoreProvider,
     SRIntegrationProvider,
     AdminOrdersProvider,
-    AdminCustomersProvider
+    AdminCustomersProvider,
+    AdminPaymentsProvider
     /* import services */
   ]
 })

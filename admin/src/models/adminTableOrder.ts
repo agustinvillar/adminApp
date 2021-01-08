@@ -1,10 +1,13 @@
 
 import { AdminOrder } from "./adminOrder";
-import { AdminOrderStatus, AdminOrderType } from "../app/enums";
+import { AdminOrderStatus, AdminOrderType, DiscountType } from "../app/enums";
 import { AdminCustomer } from "./adminCustomer";
 import { User } from "./user";
+import { AdminPayment } from "./adminPayment";
+import { CartItem } from "./cart-item";
 
 export class AdminTableOrder extends AdminOrder{
+
     closed?:boolean;
     tableNumberId?:number;
     tableNumberToShow?:number;

@@ -22,20 +22,19 @@
 
 
 <ion-content padding>
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title>
-        Ingrese los datos
-      </ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <ion-item *ngIf="adminTableOrder && adminTableOrder.items">
-        <div *ngFor="let item of adminTableOrder.items">
-          {{item.name}} - {{item.price}}
-        </div>
-      </ion-item>
-    </ion-card-content>
-
-  </ion-card>
-
+ 
 </ion-content>
+<div class="action-header">
+  <button (click)="administrateTable()" ion-button>
+    Administrar mesa
+  </button>
+  <button (click)="assignWaiter()" ion-button>
+    Asignar Mozo
+  </button>
+  <button (click)="printTable()" ion-button>
+    Imprimir
+  </button>
+</div>
+<div class="cart-content">
+  <cart [itemList]="itemList" (itemListToAdd)="setNewList($event)" (wasModified)="itemListWasModified($event)"></cart>
+</div>

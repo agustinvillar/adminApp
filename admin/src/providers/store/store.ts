@@ -207,6 +207,12 @@ export class StoreProvider {
     });
   }
 
+  updatePayMethods(array){
+    return this.afs.doc('stores/' + this.storeId).update({
+      payMethods: array,
+    });
+  }
+
   getStore(id) {
     let store;
     const db = firebase.firestore();

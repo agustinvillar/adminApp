@@ -181,6 +181,7 @@ export class SettingPage {
       isResto: new FormControl(this.restaurant.isResto),
       isMarket: new FormControl(this.restaurant.isMarket),
       market: new FormControl(),
+      marketTableNum:new FormControl(this.restaurant.marketAskTableNumber),
       isCeliac: new FormControl(this.restaurant.isCeliac),
       isTakeAway: new FormControl(this.restaurant.isTakeAway),
       services: new FormControl(this.servicesProvided),
@@ -369,6 +370,7 @@ export class SettingPage {
       }
       this.restaurant.isResto = controls.isResto.value;
       this.restaurant.isMarket = controls.isMarket.value;
+      this.restaurant.marketAskTableNumber = controls.marketTableNum.value;
       this.restaurant.disableBookings = !controls.allowBookings.value;
       if (!this.restaurant.disableBookings) {
         this.restaurant.bookingGuestQty = controls.bookingGuestQty.value;
@@ -843,6 +845,7 @@ export class SettingPage {
     this.restaurant.availability = !this.restaurant.availability;
     let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevResto, this.restaurant);
     let closeResto = this.bookingProvider.isRestoClosed(this.prevResto, this.restaurant);
+    if(!this.settingsForm.controls.locality.value || this.settingsForm.controls.locality.value == '') this.restaurant.locality = null;
     if (closeResto) {
       let modal = this.modalCtrl.create(ModalreasonsPage, { source: 'calendar' });
       modal.onDidDismiss(reasons => {
@@ -892,31 +895,32 @@ export class SettingPage {
 
   verifyChanges() {
     let controls = this.settingsForm.controls;
-    return this.restaurant.IMMAuthorization == controls.IMMAuthorizationDate.value &&
-      this.restaurant.address == controls.address.value && this.restaurant.allowNotifications == controls.allowNotifications.value &&
-      this.restaurant.allowPrinting == controls.allowPrinting.value && this.restaurant.bookingGuestQty == controls.bookingGuestQty.value &&
-      this.restaurant.city == controls.city.value && this.restaurant.class == controls.class.value &&
-      this.restaurant.speciality == controls.speciality.value && this.restaurant.description == controls.description.value &&
-      this.restaurant.neighborhood == controls.neighborhood.value && this.restaurant.phone == controls.phone.value &&
-      this.restaurant.costPerPerson == controls.costPerPerson.value &&
-      this.restaurant.openTableMargin == controls.openTableMargin.value && this.restaurant.takeAwayMargin == controls.takeAwayMargin.value &&
-      this.restaurant.takeAwayBeforeClose == controls.takeAwayBeforeClose.value && this.restaurant.cutlery == controls.cutlery.value &&
-      this.restaurant.softName == controls.softwareIntegration.value && this.restaurant.softId == controls.softId.value &&
-      this.restaurant.softCutleryId == controls.softCutleryId.value && this.restaurant.softFeeId == controls.softFeeId.value &&
-      this.restaurant.paymentProvider == controls.paymentProvider.value && this.restaurant.merchantId == controls.merchantId.value &&
-      this.restaurant.isResto == controls.isResto.value && this.restaurant.isMarket == controls.isMarket.value &&
-      this.restaurant.isCeliac == controls.isCeliac.value && this.restaurant.isTakeAway == controls.isTakeAway.value &&
-      this.restaurant.isDiabetic == controls.isDiabetic.value && this.restaurant.isHyperTense == controls.isHyperTense.value &&
-      this.restaurant.disableBookings != controls.allowBookings.value && this.restaurant.printHostNumber == controls.printHostNumber.value &&
-      this.restaurant.maxUsQty == controls.maxUsQty.value && this.restaurant.name == controls.name.value &&
-      this.restaurant.cutlery == controls.cutlery.value && this.restaurant.culteryPrice == controls.cutleryPrice.value &&
-      this.restaurant.printer == controls.printer.value && this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
-      this.restaurant.collapseCategories == controls.collapseCategories.value &&
-      (controls.artisticCutlery && this.restaurant.artisticCutlery == controls.artisticCutlery.value);
+    return this.restaurant.IMMAuthorization == controls.IMMAuthorizationDate.value && 
+           this.restaurant.address == controls.address.value && this.restaurant.allowNotifications == controls.allowNotifications.value && 
+           this.restaurant.allowPrinting == controls.allowPrinting.value && this.restaurant.bookingGuestQty == controls.bookingGuestQty.value &&
+           this.restaurant.city == controls.city.value && this.restaurant.class == controls.class.value &&
+           this.restaurant.speciality == controls.speciality.value && this.restaurant.description == controls.description.value &&
+           this.restaurant.neighborhood == controls.neighborhood.value && this.restaurant.phone == controls.phone.value &&
+           this.restaurant.costPerPerson == controls.costPerPerson.value &&
+           this.restaurant.openTableMargin == controls.openTableMargin.value && this.restaurant.takeAwayMargin == controls.takeAwayMargin.value &&
+           this.restaurant.takeAwayBeforeClose == controls.takeAwayBeforeClose.value && this.restaurant.cutlery == controls.cutlery.value &&
+           this.restaurant.softName == controls.softwareIntegration.value && this.restaurant.softId == controls.softId.value &&
+           this.restaurant.softCutleryId == controls.softCutleryId.value && this.restaurant.softFeeId == controls.softFeeId.value &&
+           this.restaurant.paymentProvider == controls.paymentProvider.value && this.restaurant.merchantId == controls.merchantId.value &&
+           this.restaurant.isResto == controls.isResto.value && this.restaurant.isMarket == controls.isMarket.value &&
+           this.restaurant.marketAskTableNumber == controls.marketTableNum.value &&
+           this.restaurant.isCeliac == controls.isCeliac.value && this.restaurant.isTakeAway == controls.isTakeAway.value &&
+           this.restaurant.isDiabetic == controls.isDiabetic.value && this.restaurant.isHyperTense == controls.isHyperTense.value &&
+           this.restaurant.disableBookings != controls.allowBookings.value && this.restaurant.printHostNumber == controls.printHostNumber.value &&
+           this.restaurant.maxUsQty == controls.maxUsQty.value && this.restaurant.name == controls.name.value &&
+           this.restaurant.cutlery == controls.cutlery.value && this.restaurant.culteryPrice == controls.cutleryPrice.value &&
+           this.restaurant.printer == controls.printer.value && this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
+           this.restaurant.collapseCategories == controls.collapseCategories.value &&
+           (controls.artisticCutlery && this.restaurant.artisticCutlery == controls.artisticCutlery.value);
   }
 
 
-  async ionViewCanLeave() {
+  async ionViewCanLeave(){
     let leave = true;
     if (!this.verifyChanges()) {
       leave = await this.pageLeaveSwal();

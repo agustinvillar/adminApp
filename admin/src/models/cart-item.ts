@@ -4,7 +4,7 @@ import { ItemVariableDetail } from "./itemVariableDetail";
 import { CategoryPromotions } from "./categoryPromotions";
 
 export class CartItem {
-  id?: string;
+  id: string;
   name: string;
   price: number;
   categoryId?: string;

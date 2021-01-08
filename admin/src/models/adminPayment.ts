@@ -1,15 +1,17 @@
 import { AdminOrder } from "./adminOrder";
 import { User } from "./user";
-import { AdminOrderType } from "../app/enums";
+import { PayMethod } from "./payMethod";
 
 
 export class AdminPayment {
     id?: string;
     adminOrder:AdminOrder;
-    type:AdminOrderType;
-    total:string;
+    subTotal:number;
+    total:number;
     paymentDate:string;
     adminUser:User;
+    tip:number;
+    payMethod:PayMethod;
 
     constructor() {
     }
