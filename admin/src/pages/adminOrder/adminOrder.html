@@ -20,7 +20,10 @@
         </mat-form-field>
       </ion-col>
       <ion-col class="padding-material" padding-left>
-        <button ion-button type="submit" color="primary">Buscar</button>
+        <button ion-button type="submit" color="print">
+          <ion-icon name="md-search" margin-right></ion-icon>
+          Buscar
+        </button>
       </ion-col>
     </ion-row>
   </form>
@@ -51,33 +54,33 @@
       [dataSource]="dataSource"
     >
       <ng-container matColumnDef="orderNumber">
-        <mat-header-cell *matHeaderCellDef mat-sort-header># Orden</mat-header-cell>
+        <mat-header-cell *matHeaderCellDef mat-sort-header># ORDEN</mat-header-cell>
         <mat-cell *matCellDef="let element"> {{ element.orderNumber }} </mat-cell>
       </ng-container>
       <ng-container matColumnDef="date">
-        <mat-header-cell *matHeaderCellDef mat-sort-header>Fecha</mat-header-cell>
+        <mat-header-cell *matHeaderCellDef mat-sort-header>FECHA</mat-header-cell>
         <mat-cell *matCellDef="let element"> {{ element.orderDate | datePipe: 'DD/MM/YYYY' }} </mat-cell>
       </ng-container>
       <ng-container matColumnDef="hour">
-        <mat-header-cell *matHeaderCellDef mat-sort-header>Hora</mat-header-cell>
+        <mat-header-cell *matHeaderCellDef mat-sort-header>HORA</mat-header-cell>
         <mat-cell *matCellDef="let element"> {{ element.orderDate | datePipe: 'HH:mm' }} </mat-cell>
       </ng-container>
       <ng-container matColumnDef="phone">
-        <mat-header-cell *matHeaderCellDef mat-sort-header>Teléfono</mat-header-cell>
+        <mat-header-cell *matHeaderCellDef mat-sort-header>TELÉFONO</mat-header-cell>
         <mat-cell *matCellDef="let element"> {{ element.adminCustomer.phone }} </mat-cell>
       </ng-container>
       <ng-container matColumnDef="address">
-        <mat-header-cell *matHeaderCellDef mat-sort-header>Dirección</mat-header-cell>
+        <mat-header-cell *matHeaderCellDef mat-sort-header>DIRECCIÓN</mat-header-cell>
         <mat-cell *matCellDef="let element"> {{ element.adminCustomer.address }} </mat-cell>
       </ng-container>
       <ng-container matColumnDef="status">
-        <mat-header-cell *matHeaderCellDef mat-sort-header>Estado</mat-header-cell>
+        <mat-header-cell *matHeaderCellDef mat-sort-header>ESTADO</mat-header-cell>
         <mat-cell *matCellDef="let element"> 
           <ion-badge color="{{ element.status }}">{{ element.status }}</ion-badge>
         </mat-cell>
       </ng-container>
       <ng-container matColumnDef="total">
-        <mat-header-cell *matHeaderCellDef mat-sort-header>Total</mat-header-cell>
+        <mat-header-cell *matHeaderCellDef mat-sort-header>TOTAL</mat-header-cell>
         <mat-cell *matCellDef="let element"> ${{ element.total }} </mat-cell>
       </ng-container>
 
