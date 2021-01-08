@@ -27,29 +27,29 @@ import { CartItem } from '../../models/cart-item';
 })
 export class ModalManualTablePage extends ModalPage {
   adminTableOrder: AdminTableOrder;
-  table:Table;
+  table: Table;
   store: Store;
-  wasModified:boolean;
+  wasModified: boolean;
   itemList: Array<CartItem>;
   newList: Array<CartItem>;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public viewCtrl: ViewController, public events: Events, public storeProvider: StoreProvider,
-    public userProvider: UserProvider, public generalProvider: GeneralProvider, 
-    public adminOrdersProvider:AdminOrdersProvider, public loadingProvider:LoadingProvider, 
-    public tableProvider:TableMovementsProvider) {
+    public userProvider: UserProvider, public generalProvider: GeneralProvider,
+    public adminOrdersProvider: AdminOrdersProvider, public loadingProvider: LoadingProvider,
+    public tableProvider: TableMovementsProvider, public adminOrderProvider: AdminOrdersProvider) {
     super(viewCtrl, events)
-    this.loadingProvider.present('aasda');
+    this.loadingProvider.present('Cargando datos...');
     this.adminTableOrder = this.navParams.get('tableOrder');
-    if(this.adminTableOrder) this.itemList = this.adminTableOrder.items;
+    if (this.adminTableOrder) this.itemList = this.adminTableOrder.items;
     this.table = this.navParams.get('table');
     this.store = this.storeProvider.getCurrent();
     if (!this.adminTableOrder && this.table) {
       this.adminTableOrder = {
         storeId: this.store.id,
         storeName: this.store.name,
-        closed:false,
+        closed: false,
         status: AdminOrderStatus.OPEN,
         type: AdminOrderType.TABLE,
         openedAt: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
@@ -58,7 +58,7 @@ export class ModalManualTablePage extends ModalPage {
         adminCustomer: null,
         adminUser: this.userProvider.getCurrentUser(),
         timeOfLastStatusChanged: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
-        items: [], 
+        items: [],
         tableNumberId: this.table.numberId,
         tableNumberToShow: this.table.numberToShow
       }
@@ -66,24 +66,24 @@ export class ModalManualTablePage extends ModalPage {
     this.loadingProvider.dismiss();
   }
 
-  save(){
-    if(this.adminTableOrder){
-      this.adminOrdersProvider.createOrCloseTableOrder(this.table.numberId, true, this.adminTableOrder).then(res=>{
+  save() {
+    if (this.adminTableOrder) {
+      this.adminOrdersProvider.createOrCloseTableOrder(this.table.numberId, true, this.adminTableOrder).then(res => {
         this.dismiss();
       })
     }
   }
 
-  administrateTable(){
+  administrateTable() {
 
   }
 
-  assignWaiter(){
+  assignWaiter() {
 
   }
 
-  printTable(){
-    
+  printTable() {
+
   }
 
   itemListWasModified(modified) {
@@ -92,7 +92,18 @@ export class ModalManualTablePage extends ModalPage {
 
   setNewList(newList) {
     this.newList = newList;
+    this.addToAdminOrder();
   }
+
+
+  addToAdminOrder() {
+    this.loadingProvider.present('guardando orden...')
+    this.adminTableOrder.items = this.newList;
+    this.adminOrderProvider.updateOrder(this.adminTableOrder).then(res => {
+      this.loadingProvider.dismiss();
+    })
+  }
+
 
   dismiss() {
     this.viewCtrl.dismiss();

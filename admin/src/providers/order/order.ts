@@ -408,44 +408,54 @@ export class OrderProvider {
   }
 
   async add(data: {
-    item: CartItem, 
-    tableOpeningFamilyId: string, 
-    tableOpening: TableOpening, 
-    incremental: any, 
-    store: Store, 
+    items: Array<CartItem>,
+    tableOpeningFamilyId: string,
+    tableOpening: TableOpening,
+    incremental: any,
+    store: Store,
     orderNum: any
   }) {
     try {
-      const now = moment(data.incremental.Number, 'YYYY-MM-DD HH:mm');
-      const order = {
-        userId: data.tableOpening.userId,
-        address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
-        tableOpeningFamilyId: data.tableOpeningFamilyId,
-        tableOpeningId: data.tableOpening.id,
-        items: [ data.item ],
-        takeAwayHour: "Resto",
-        orderType: orderType.Mesa,
-        bookingId: "0",
-        guestComment: "",
-        madeAt: now.format("YYYY-MM-DD HH:mm"),
-        userName: data.tableOpening.userName,
-        updatedAt: data.incremental.Date,
-        orderDate: now.format("YYYY-MM-DD HH:mm"),
-        orderNumber: data.orderNum,
-        status: Enums.orderStatus.Preparando,
-        total: data.item.total,
-        store: {
-          id: data.store.id,
-          name: data.store.name,
-          logoImage: data.store.logoImage || "",
-        }
-      };
-      await this.afs.collection<Order>('orders').add(order)
-      return Promise.resolve(order);
-    } catch(e) {
+      let batch = firebase.firestore().batch();
+      let orderRef;
+      let orders: Order[] = [];
+      const now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
+      for (let i of data.items) {
+        orderRef = this.afs.collection<Order>('orders').ref.doc();
+        let order = {
+          id: orderRef.id,
+          userId: data.tableOpening.userId,
+          address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
+          tableOpeningFamilyId: data.tableOpeningFamilyId,
+          tableOpeningId: data.tableOpening.id,
+          items: [i],
+          takeAwayHour: "Resto",
+          orderType: orderType.Mesa,
+          bookingId: "0",
+          guestComment: "",
+          madeAt: now,
+          userName: data.tableOpening.userName,
+          updatedAt: data.incremental.Date,
+          orderDate: now,
+          orderNumber: data.orderNum,
+          status: Enums.orderStatus.Preparando,
+          total: i.total,
+          store: {
+            id: data.store.id,
+            name: data.store.name,
+            logoImage: data.store.logoImage || "",
+          }
+        };
+        orders.push(order);
+        batch.set(orderRef, order);
+      }
+      await batch.commit();
+      return Promise.resolve(orders);
+
+    } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
-        extraData: data.tableOpeningFamilyId,
+        extraData: data?data.tableOpeningFamilyId:null,
         page: "OrderProvider",
         function: "add A422",
         module: "adminApp"
@@ -453,19 +463,19 @@ export class OrderProvider {
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
-      throw(e);
+      throw (e);
     }
   }
 
   async addOrderFamily(data: {
-    items: Array<CartItem>, 
+    items: Array<CartItem>,
     tableOpening: TableOpening,
-    tableOpeningFamilyId: string, 
+    tableOpeningFamilyId: string,
     store: Store,
     increDate: any
   }) {
     try {
-      const now = moment(data.increDate.Date, 'YYYY-MM-DD HH:mm');      
+      const now = moment(data.increDate.Date, 'YYYY-MM-DD HH:mm');
       await this.afs.collection<OrderFamily>('orderFamily').add({
         userId: data.tableOpening.userId,
         address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),

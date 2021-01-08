@@ -104,6 +104,8 @@ export class Store {
   locality?: Locality;
   mandatoryGuestQty?:boolean;
   mandatoryWaiter?:boolean;
+  mandatoryArtisticCutlery?:boolean;
+  mandatoryCutlery?:boolean;
   payMethods?:Array<PayMethod>;
 
   constructor() {

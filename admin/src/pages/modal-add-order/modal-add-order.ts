@@ -13,6 +13,13 @@ import Swal from 'sweetalert2';
 import { AdminOrder } from '../../models/adminOrder';
 import { CartItem } from '../../models/cart-item';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { SettingProvider } from '../../providers/setting/setting';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { OrderProvider } from '../../providers/order/order';
+import { Store } from '../../models/store';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
+import { Order } from '../../models/order';
 
 /**
  * Generated class for the ModalAddAdminOrderPage page.
@@ -26,6 +33,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
   templateUrl: 'modal-add-order.html',
 })
 export class ModalAddOrderPage extends ModalPage {
+  store: Store;
   tableOpeningFamilyRef: string;
   tableOpening: TableOpening;
   adminTableOrder: AdminOrder;
@@ -34,20 +42,24 @@ export class ModalAddOrderPage extends ModalPage {
   itemList: Array<CartItem>;
   newList: Array<CartItem>;
   wasModified: boolean = false;
-  canLeave:boolean = false;
+  canLeave: boolean = false;
 
   constructor(public viewCtrl: ViewController, public events: Events, public navCtrl: NavController, public navParams: NavParams,
     public storeProvider: StoreProvider, public itemProvider: ItemProvider,
     public modalCtrl: ModalController, public tableMovementsProvider: TableMovementsProvider,
-    public commonProvider:CommonCodeProvider) {
+    public commonProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
+    public settingsProvider: SettingProvider, public generalProvider: GeneralProvider,
+    public orderProvider: OrderProvider, public srIntegrationProvider: SRIntegrationProvider) {
     super(viewCtrl, events)
+    this.store = this.storeProvider.getCurrent();
+    this.tableOpening = this.navParams.get('tableOpening');
+    this.tableOpeningFamilyRef = this.navParams.get('tableOpeningFamilyRef');
+    this.adminTableOrder = this.navParams.get('adminTableOrder');
+
   }
 
 
   ionViewDidLoad() {
-    this.tableOpening = this.navParams.get('tableOpening');
-    this.tableOpeningFamilyRef = this.navParams.get('tableOpeningFamilyRef');
-    this.adminTableOrder = this.navParams.get('adminTableOrder');
     if (this.tableOpening) {
       this.itemList = null;
       this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamilyRef).subscribe(res => {
@@ -67,12 +79,54 @@ export class ModalAddOrderPage extends ModalPage {
   }
 
   setNewList(newList) {
+    this.loadingProvider.present('creando orden...');
     this.newList = newList;
+    if (this.tableOpening) {
+      this.addToTableOpening();
+    } else {
+
+    }
   }
 
-  ionViewCanLeave(){
-    if(this.wasModified && !this.newList && !this.canLeave){
-      this.commonProvider.showConfirmationSwal('Desea descartar el carrito?', ()=>{
+  async addToTableOpening() {
+    if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
+      return this.showErrorMessage(ERROR_CANT_ADD_ORDER);
+    }
+    const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
+    const increDate = await this.generalProvider.getServerIncrementalAndDate();
+    let orders: Order[] = await this.orderProvider.add({
+      items: this.newList,
+      tableOpeningFamilyId: this.tableOpeningFamilyRef,
+      tableOpening: this.tableOpening,
+      incremental: increDate,
+      store: this.store,
+      orderNum: orderNum
+    });
+    await this.orderProvider.addOrderFamily({
+      items: this.newList,
+      tableOpening: this.tableOpening,
+      tableOpeningFamilyId: this.tableOpeningFamilyRef,
+      store: this.store,
+      increDate
+    });
+
+    this.viewCtrl.dismiss({ addedItem: true });
+
+    if (this.srIntegrationProvider.isSRStore(this.store)) {
+      this.srIntegrationProvider.sendOrdersToSoftRestaurant({
+        store: this.store,
+        orders: orders,
+        tableNumber: this.tableOpening.tableNumber,
+        tableOpening: this.tableOpening
+      });
+    }
+    this.dismiss();
+    this.loadingProvider.dismiss();
+  }
+
+  ionViewCanLeave() {
+    if (this.wasModified && !this.newList && !this.canLeave) {
+      this.commonProvider.showConfirmationSwal('Desea descartar el carrito?', () => {
         this.canLeave = true;
         this.dismiss();
       });

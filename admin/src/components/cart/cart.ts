@@ -37,6 +37,7 @@ export class CartComponent {
     modal.onDidDismiss((data) => {
       if (data && data.cartItem) {
         this.wasModified.emit(true);
+        data.cartItem.total = data.cartItem.subTotal * data.cartItem.quantity
         this.newItemList.push(data.cartItem);
       }
     });
