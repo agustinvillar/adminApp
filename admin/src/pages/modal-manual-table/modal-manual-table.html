@@ -7,15 +7,15 @@
 <ion-header>
   <ion-navbar color="primary">
     <ion-title>
-      Crear mesa
+      Ver Mesa
     </ion-title>
     <ion-buttons end>
       <button ion-button (click)="dismiss()">
         <ion-icon name="close"></ion-icon>
       </button>
-      <button ion-button (click)="save()">
+      <!-- <button ion-button (click)="save()">
         <ion-icon name="checkmark"></ion-icon>
-      </button>
+      </button> -->
     </ion-buttons>
   </ion-navbar>
 </ion-header>
@@ -23,18 +23,33 @@
 
 <ion-content class="manual-table-content">
   <div class="action-header">
-    <button (click)="administrateTable()" ion-button>
-      Administrar mesa
-    </button>
-    <button (click)="assignWaiter()" ion-button>
-      Asignar Mozo
-    </button>
-    <button (click)="printTable()" ion-button>
-      Imprimir
-    </button>
+    <ion-row>
+      <button (click)="administrateTable()" class="action-buttons">
+        ADMINISTRAR MESA
+      </button>
+      <button (click)="assignWaiter()" class="action-buttons">
+        ASIGNAR MOZO
+      </button>
+      <button (click)="printTable()" class="action-buttons">
+        IMPRIMIR
+      </button>
+    </ion-row>
+    <ion-row *ngIf="adminTableOrder && adminTableOrder.total">
+      <ion-col *ngIf="artisticCutleryTotal">
+        Cubierto artístico: ${{artisticCutleryTotal}}
+      </ion-col>
+      <ion-col *ngIf="cutleryTotal">
+        Costo Cubierto: ${{cutleryTotal}}
+      </ion-col>
+      <ion-col *ngIf="discountTotal">
+        Total en Descuentos: ${{discountTotal}}
+      </ion-col>
+      <ion-col>
+        Total: ${{adminTableOrder.total}}
+      </ion-col>
+    </ion-row>
   </div>
-  <div class="cart-content">
+  <div class="cart-content" *ngIf="itemList">
     <cart [itemList]="itemList" (itemListToAdd)="setNewList($event)" (wasModified)="itemListWasModified($event)"></cart>
   </div>
 </ion-content>
-

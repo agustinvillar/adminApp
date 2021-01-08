@@ -384,12 +384,22 @@ export class RestoActivityPage {
       }
     });
   }
-  printTable(){
-    let modal = this.modalCtrl.create(ModalPayAdminOrderPage, { adminOrder: this.selectedMovement });
-    modal.onDidDismiss(res => {
-      this.checkIfMovement();
-    });
-    modal.present();
+  printTable() {
+    this.commonCodeProvider.calculateAdminOrderTotal(this.selectedMovement, this.store);
+    if (this.selectedMovement.total && this.selectedMovement.total > 0) {
+      let modal = this.modalCtrl.create(ModalPayAdminOrderPage, { adminOrder: this.selectedMovement });
+      modal.onDidDismiss(res => {
+        this.checkIfMovement();
+      });
+      modal.present();
+    } else {
+      this.commonCodeProvider.showConfirmationSwal('No tiene ningun consumo para pagar, si prosigue se cerrará la mesa', () => {
+        this.loading.present('cerrando...');
+        this.adminOrdersProvider.createOrCloseTableOrder(this.selectedTable.numberId, false, this.selectedMovement).then(res => {
+          this.loading.dismiss();
+        })
+      })
+    }
   }
   closeTable() {
     let isPayingForAll = false;
@@ -526,11 +536,12 @@ export class RestoActivityPage {
   }
 
   manualOpen() {
-    let modal = this.modalCtrl.create(ModalManualTablePage, { table: this.selectedTable });
-    modal.onDidDismiss(res=>{
-      this.checkIfMovement();
+    this.loading.present('abriendo mesa');
+    let order = this.adminOrdersProvider.createNewTableOrder(this.selectedTable, this.user,
+      this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'), this.store);
+    this.adminOrdersProvider.createOrCloseTableOrder(this.selectedTable.numberId, true, order).then(res => {
+      this.loading.dismiss();
     })
-    modal.present();
   }
 
   addOrder() {

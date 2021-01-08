@@ -61,7 +61,7 @@ export class ModalAddOrderPage extends ModalPage {
 
   ionViewDidLoad() {
     if (this.tableOpening) {
-      this.itemList = null;
+      this.itemList = [];
       this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamilyRef).subscribe(res => {
         this.tableOpening = this.tableMovementsProvider.getTableOpeningFromFamily(res, this.tableOpening.userId);
         if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
@@ -70,7 +70,7 @@ export class ModalAddOrderPage extends ModalPage {
         }
       });
     } else if (this.adminTableOrder) {
-      this.itemList = this.adminTableOrder.items && this.adminTableOrder.items.length > 0 ? this.adminTableOrder.items : null;
+      this.itemList = this.adminTableOrder.items && this.adminTableOrder.items.length > 0 ? this.adminTableOrder.items : [];
     } else return;
   }
 

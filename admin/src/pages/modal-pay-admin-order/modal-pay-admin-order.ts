@@ -23,16 +23,12 @@ export class ModalPayAdminOrderPage extends ModalPage{
     public viewCtrl: ViewController, public events: Events, 
     public loadingProvider:LoadingProvider) {
     super(viewCtrl, events)
-   this.events.subscribe('adminPayment', (res)=>{
-    this.dismiss();
-    this.loadingProvider.dismiss();
-    this.events.unsubscribe('adminPayment');
-    });
     this.adminOrder = this.navParams.get('adminOrder');
   }
 
-  ionViewWillLeave() {
-    this.events.unsubscribe('adminPayment');
+  paymentConfirmation($event){
+    this.dismiss();
+    this.loadingProvider.dismiss();
   }
 
   dismiss(){

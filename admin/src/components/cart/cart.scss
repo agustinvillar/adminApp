@@ -1,18 +1,32 @@
 cart {
   .cart-items {
-    height: 80% !important;
+    height: 76% !important;
     overflow: scroll;
 
     .item-name-col {
       min-width: 70%;
     }
-
+    .item-add-col {
+      min-width: 7%;
+    }
+    .item-subs-col {
+      min-width: 7%;
+    }
     .item-qty-col {
-        min-width: 20%;
+      min-width: 3%;
     }
 
     .item-price-col {
-        min-width: 10%;
+      min-width: 10%;
+    }
+
+    .item {
+      border-bottom: 1px lightgrey solid;
+      text-align: center;
+
+      img{
+        height: 70%;
+      }
     }
   }
 

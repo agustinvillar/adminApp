@@ -13,6 +13,7 @@ import { AdminTableOrder } from '../../models/adminTableOrder';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Table } from '../../models/table';
 import { CartItem } from '../../models/cart-item';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 /**
  * Generated class for the ModalManualTablePage page.
@@ -32,47 +33,30 @@ export class ModalManualTablePage extends ModalPage {
   wasModified: boolean;
   itemList: Array<CartItem>;
   newList: Array<CartItem>;
+  artisticCutleryTotal: number;
+  cutleryTotal: number;
+  discountTotal: number;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public viewCtrl: ViewController, public events: Events, public storeProvider: StoreProvider,
     public userProvider: UserProvider, public generalProvider: GeneralProvider,
     public adminOrdersProvider: AdminOrdersProvider, public loadingProvider: LoadingProvider,
-    public tableProvider: TableMovementsProvider, public adminOrderProvider: AdminOrdersProvider) {
+    public tableProvider: TableMovementsProvider, public adminOrderProvider: AdminOrdersProvider,
+    public commonProvider: CommonCodeProvider) {
     super(viewCtrl, events)
     this.loadingProvider.present('Cargando datos...');
     this.adminTableOrder = this.navParams.get('tableOrder');
     if (this.adminTableOrder) this.itemList = this.adminTableOrder.items;
     this.table = this.navParams.get('table');
     this.store = this.storeProvider.getCurrent();
-    if (!this.adminTableOrder && this.table) {
-      this.adminTableOrder = {
-        storeId: this.store.id,
-        storeName: this.store.name,
-        closed: false,
-        status: AdminOrderStatus.OPEN,
-        type: AdminOrderType.TABLE,
-        openedAt: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
-        orderNumber: Date.now() + '',
-        notes: "",
-        adminCustomer: null,
-        adminUser: this.userProvider.getCurrentUser(),
-        timeOfLastStatusChanged: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
-        items: [],
-        tableNumberId: this.table.numberId,
-        tableNumberToShow: this.table.numberToShow
-      }
-    }
+    if (this.adminTableOrder.artisticCutleryNumber) this.artisticCutleryTotal = this.store.artisticCutlery * this.adminTableOrder.artisticCutleryNumber;
+    if (this.adminTableOrder.cutlery) this.cutleryTotal = this.store.culteryPrice * this.adminTableOrder.cutlery;
+    this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder, this.store);
+    if (this.adminTableOrder.discounts) this.discountTotal = this.commonProvider.getDiscountTotal(this.adminTableOrder, this.adminTableOrder.subTotal);
     this.loadingProvider.dismiss();
   }
 
-  save() {
-    if (this.adminTableOrder) {
-      this.adminOrdersProvider.createOrCloseTableOrder(this.table.numberId, true, this.adminTableOrder).then(res => {
-        this.dismiss();
-      })
-    }
-  }
 
   administrateTable() {
 
@@ -95,11 +79,12 @@ export class ModalManualTablePage extends ModalPage {
     this.addToAdminOrder();
   }
 
-
   addToAdminOrder() {
     this.loadingProvider.present('guardando orden...')
     this.adminTableOrder.items = this.newList;
     this.adminOrderProvider.updateOrder(this.adminTableOrder).then(res => {
+      this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder, this.store);
+      if (this.adminTableOrder.discounts) this.discountTotal = this.commonProvider.getDiscountTotal(this.adminTableOrder, this.adminTableOrder.subTotal);
       this.loadingProvider.dismiss();
     })
   }

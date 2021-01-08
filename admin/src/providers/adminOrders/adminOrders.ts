@@ -7,6 +7,7 @@ import { Store } from '../../models/store';
 import { AdminOrder } from '../../models/adminOrder';
 import { AdminTableOrder } from '../../models/adminTableOrder';
 import { LogProvider } from '../log/log';
+import { AdminOrderStatus, AdminOrderType } from '../../app/enums';
 
 @Injectable()
 export class AdminOrdersProvider {
@@ -18,7 +19,7 @@ export class AdminOrdersProvider {
 
   constructor(
     public afs: AngularFirestore, public logProvider: LogProvider
-  ) {}
+  ) { }
 
   init(storeId: string) {
     this.storeId = storeId;
@@ -31,14 +32,14 @@ export class AdminOrdersProvider {
 
   async initOrderListeners() {
     if (!this.subscribeAll) {
-      this.subscribeAll = this.all(this.storeId).subscribe(orders => 
+      this.subscribeAll = this.all(this.storeId).subscribe(orders =>
         this.adminOrdersSubject.next(orders)
       );
     }
   }
 
   all(storeId: string) {
-    return this.afs.collection<AdminOrder>(`adminOrders/${storeId}/orders`, ref => 
+    return this.afs.collection<AdminOrder>(`adminOrders/${storeId}/orders`, ref =>
       ref.orderBy('orderDate', 'asc')
     ).snapshotChanges().map(actions => {
       return actions.filter(a => {
@@ -69,12 +70,36 @@ export class AdminOrdersProvider {
   updateOrder(order: AdminOrder) {
     return this.afs.doc(`adminOrders/${this.storeId}/orders/${order.id}`).update(order)
   }
+  updateStatus(orderId, status) {
+    return this.afs.doc(`adminOrders/${this.storeId}/orders/${orderId}`).update({
+      status: status,
+    })
+  }
   deleteOrder(orderId: string) {
     return this.afs.doc(`adminOrders/${this.storeId}/orders/${orderId}`).update({
       isDeleted: true
     })
   }
 
+  createNewTableOrder(table, user, time, store){
+    return {
+      storeId: store.id,
+      storeName: store.name,
+      closed: false,
+      status: AdminOrderStatus.OPEN,
+      type: AdminOrderType.TABLE,
+      openedAt: time,
+      orderNumber: Date.now() + '',
+      notes: "",
+      adminCustomer: null,
+      adminUser: user,
+      timeOfLastStatusChanged: time,
+      items: [],
+      tableNumberId: table.numberId,
+      tableNumberToShow: table.numberToShow
+    }
+  }
+  
   createOrCloseTableOrder(numberId, busy, order) {
     return firebase.firestore().runTransaction(t => {
       const storeReference = this.afs.doc<Store>('stores/' + this.storeId);
@@ -86,19 +111,20 @@ export class AdminOrdersProvider {
         table.isBusy = busy;
         table.hasMovement = busy;
         table.hasWaiter = false;
-        table.openedManually = busy;        
+        table.openedManually = busy;
         return t.update(storeReference.ref, {
           tables: storeT.tables,
         });
       }).then(() => {
-        let orderRef;        
+        let orderRef;
         if (busy) {
           orderRef = this.afs.collection(`adminOrders/${this.storeId}/orders/`).ref.doc();
           t.set(orderRef, order);
         } else {
           orderRef = this.afs.doc(`adminOrders/${this.storeId}/orders/${order.id}`);
           t.update(orderRef.ref, {
-            closed: true
+            closed: true,
+            status:AdminOrderStatus.CLOSED,
           });
         }
       });

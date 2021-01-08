@@ -1,27 +1,28 @@
 <div class="cart-items">
   <div *ngIf="newItemList">
     <div *ngFor="let item of newItemList, let i = index">
-      <ion-item>
-        <br>
-        <div>
-          <ion-row>
-            <ion-col class="item-name-col">
-              <span class="pull-left">
-                <span ion-text color="primary">{{ item.name }} </span>
-              </span>
-            </ion-col>
-            <ion-col class="item-qty-col">
-              <img (click)="substractQuantity(i)" src="assets/icon/substract_icon.svg" tappable>
-              <span>{{ item.quantity }}</span>
-              <img (click)="addQuantity(i)" src="assets/icon/add_icon.svg" tappable>
-            </ion-col>
-            <ion-col class="item-price-col">
-              <span class="pull-right">${{ item.total }}</span>
-            </ion-col>
-            <div class="clear"></div>
-          </ion-row>
-        </div>
-      </ion-item>
+      <div class="item">
+        <ion-row>
+          <ion-col class="item-name-col">
+            <span class="pull-left">
+              <span ion-text color="primary">{{ item.name }} </span>
+            </span>
+          </ion-col>
+          <ion-col class="item-add-col">
+            <img (click)="substractQuantity(i)" src="assets/icon/substract_icon.svg" tappable>
+          </ion-col>
+          <ion-col class="item-qty-col">
+              {{ item.quantity }}
+          </ion-col>
+          <ion-col class="item-subs-col">
+            <img (click)="addQuantity(i)" src="assets/icon/add_icon.svg" tappable>
+          </ion-col>
+          <ion-col class="item-price-col">
+            <span class="pull-right">${{ item.total }}</span>
+          </ion-col>
+          <div class="clear"></div>
+        </ion-row>
+      </div>
     </div>
   </div>
   <div *ngIf="!newItemList || newItemList.length == 0">
@@ -38,10 +39,10 @@
 
 <div class="cart-footer">
   <ion-card>
-    <button (click)="seeCategoriesModal()" ion-button>
+    <button (click)="seeCategoriesModal()" ion-button color="print">
       Agregar mas items
     </button>
-    <button (click)="confirmOrder()" ion-button>
+    <button (click)="confirmOrder()" ion-button color="pay">
       Confirmar Orden
     </button>
   </ion-card>

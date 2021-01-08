@@ -1,29 +1,44 @@
 page-modal-manual-table {
   .cart-content {
     overflow: scroll;
-    min-height: 75%;
-    max-height: 75%;
+    min-height: 80%;
+    max-height: 80%;
     display: flex;
     width: 100%;
     overflow-y: hidden;
 
-    cart{
+    cart {
       width: 100%;
     }
   }
 
-  .manual-table-content{
+  .manual-table-content {
     overflow-x: hidden;
     overflow-y: hidden;
     height: 100%;
   }
 
   .action-header {
-    margin-top:2%;
-    padding:2%;
-    text-align: center;
+    max-height: 20%;
+    padding: 1%;
     position: sticky;
     border-bottom: 1px lightgrey solid;
+
+    ion-row {
+      margin-top: 0.5%;
+      text-align: center;
+      justify-content: center;
+    }
+  }
+
+  .action-buttons{
+    background-color: white;
+    color:orangered;
+    border: 1px orangered solid;
+    padding:1.5%;
+    font-size: 1.3rem;
+    margin-left:1%;
+    margin-right: 2%;
   }
 
 }

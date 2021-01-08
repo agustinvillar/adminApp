@@ -26,7 +26,7 @@ export class CartComponent {
   }
 
   ngOnInit() {
-    this.newItemList = this.commonProvider.cloneArray(this.itemList);
+    if(this.itemList) this.newItemList = this.commonProvider.cloneArray(this.itemList);
     this.loadingProvider.dismiss();
   }
 

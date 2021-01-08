@@ -11,6 +11,7 @@ import * as Enums from '../../app/enums';
 import { firebaseConfig } from '../../app/app.module';
 import Swal from 'sweetalert2';
 import { LoadingProvider } from '../loading/loading';
+import { AdminTableOrder } from '../../models/adminTableOrder';
 
 @Injectable()
 export class CommonCodeProvider {
@@ -611,6 +612,34 @@ export class CommonCodeProvider {
     if (condition) {
       this.validateNaturalNumber(input, fieldTitle);
     }
+  }
+
+  calculateAdminOrderTotal(adminOrder, store) {
+    let subTotal = 0;
+    let total = 0;
+    for (let item of adminOrder.items) {
+      subTotal += item.total * item.quantity;
+    }
+    total = subTotal;
+    if (adminOrder.discounts) {
+      total -= this.getDiscountTotal(adminOrder,total);
+    }
+    if (adminOrder.type == Enums.AdminOrderType.TABLE) {
+      let adminTableOrder: AdminTableOrder = adminOrder;
+      if (adminTableOrder.cutlery) total += adminTableOrder.cutlery * store.culteryPrice;
+      if (adminTableOrder.artisticCutlery) total += adminTableOrder.artisticCutleryNumber * store.artisticCutlery;
+    }
+    adminOrder.subTotal = subTotal;
+    adminOrder.total = total;
+  }
+
+  getDiscountTotal(adminOrder, total){
+    let totalToDiscount = 0;
+    for (let discount of adminOrder.discounts) {
+      if (discount.type == Enums.DiscountType.AMOUNT) totalToDiscount += discount.number;
+      if (discount.type == Enums.DiscountType.PERCENT) totalToDiscount += ((total * discount.number) / 100)
+    }
+    return totalToDiscount;
   }
 
 }

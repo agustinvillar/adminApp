@@ -6,6 +6,7 @@ import { LogProvider } from '../log/log';
 import { AdminPayment } from '../../models/adminPayment';
 import { AdminOrder } from '../../models/adminOrder';
 import { CommonCodeProvider } from '../common-code/common-code';
+import { AdminOrderStatus } from '../../app/enums';
 
 @Injectable()
 export class AdminPaymentsProvider {
@@ -52,6 +53,7 @@ export class AdminPaymentsProvider {
         paymentToSave.adminOrder = null;
         return t.update(orderRef.ref, {
           payment: paymentToSave,
+          status: AdminOrderStatus.PAYED,
         });
       }).then(() => {
         return t.set(paymentRef, payment);

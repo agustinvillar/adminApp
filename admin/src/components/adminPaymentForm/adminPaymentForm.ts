@@ -1,11 +1,9 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { StoreProvider } from '../../providers/store/store';
 import { AdminOrder } from '../../models/adminOrder';
 import { Store } from '../../models/store';
-import { DiscountType, AdminOrderType } from '../../app/enums';
-import { AdminTableOrder } from '../../models/adminTableOrder';
 import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
@@ -21,6 +19,7 @@ import { Events } from 'ionic-angular';
 })
 export class AdminPaymentFormComponent {
   @Input() adminOrder: AdminOrder;
+  @Output() payment = new EventEmitter<any>();
   adminForm: FormGroup;
   formDisabled: boolean = false;
   store: Store;
@@ -48,7 +47,7 @@ export class AdminPaymentFormComponent {
 
   ngOnInit() {
     setTimeout(() => {
-      if (this.adminOrder) this.calculateTotal();
+      if (this.adminOrder) this.commonProvider.calculateAdminOrderTotal(this.adminOrder, this.store);
     }, 500);
   }
 
@@ -67,7 +66,7 @@ export class AdminPaymentFormComponent {
           payMethod:controls.payMethod.value,
         };
         this.adminPaymentsProvider.transactionCreatePayment(payment).then(res=>{
-          this.events.publish('adminPayment',res);
+         this.payment.emit(res);
         })
       } else {
         if (!controls.tip.valid) throw 'Ingrese propina';
@@ -79,28 +78,7 @@ export class AdminPaymentFormComponent {
   }
 
 
-  calculateTotal() {
-    let subTotal = 0;
-    let total = 0;
-    for (let item of this.adminOrder.items) {
-      subTotal += item.total * item.quantity;
-    }
-    total = subTotal;
-    if (this.adminOrder.discounts) {
-      for (let discount of this.adminOrder.discounts) {
-        if (discount.type == DiscountType.AMOUNT) total -= discount.number;
-        if (discount.type == DiscountType.PERCENT) total -= ((total * discount.number) / 100)
-      }
-    }
-    if (this.adminOrder.type == AdminOrderType.TABLE) {
-      let adminTableOrder: AdminTableOrder = this.adminOrder;
-      if (adminTableOrder.cutlery) total += adminTableOrder.cutlery * this.store.culteryPrice;
-      if (adminTableOrder.artisticCutlery) total += adminTableOrder.artisticCutleryNumber * this.store.artisticCutlery;
-    }
 
-    this.adminOrder.subTotal = subTotal;
-    this.adminOrder.total = total;
-  }
 
 
 }
