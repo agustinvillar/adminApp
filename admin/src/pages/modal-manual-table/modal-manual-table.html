@@ -24,15 +24,34 @@
 <ion-content class="manual-table-content">
   <div class="action-header">
     <ion-row>
-      <button (click)="administrateTable()" class="action-buttons">
-        ADMINISTRAR MESA
-      </button>
-      <button (click)="assignWaiter()" class="action-buttons">
-        ASIGNAR MOZO
-      </button>
-      <button (click)="printTable()" class="action-buttons">
-        IMPRIMIR
-      </button>
+      <ion-col>
+        <button (click)="administrateTable()" class="action-buttons" block>
+          ADMINISTRAR MESA
+        </button>
+      </ion-col>
+      <ion-col>
+        <button (click)="assignCustomer()" class="action-buttons" block>
+          ASIGNAR CLIENTE
+        </button>
+      </ion-col>
+      <ion-col *ngIf="adminTableOrder && adminTableOrder.status == 'Abierto'" block>
+        <button (click)="payTable()" class="action-buttons">
+          PAGAR
+        </button>
+      </ion-col>
+      <ion-col *ngIf="adminTableOrder && adminTableOrder.status == 'Pago'" block>
+        <button (click)="closeTable()" class="action-buttons">
+          CERRAR
+        </button>
+      </ion-col>
+    </ion-row>
+    <ion-row *ngIf="adminTableOrder">
+      <ion-col *ngIf="adminTableOrder.adminCustomer">
+        Cliente: {{adminTableOrder.adminCustomer.name}}
+      </ion-col>
+      <ion-col *ngIf="adminTableOrder.adminCustomer && adminTableOrder.adminCustomer.rut">
+        RUT: {{adminTableOrder.adminCustomer.rut}}
+      </ion-col>
     </ion-row>
     <ion-row *ngIf="adminTableOrder && adminTableOrder.total">
       <ion-col *ngIf="artisticCutleryTotal">
@@ -44,7 +63,7 @@
       <ion-col *ngIf="discountTotal">
         Total en Descuentos: ${{discountTotal}}
       </ion-col>
-      <ion-col>
+      <ion-col class="total-text">
         Total: ${{adminTableOrder.total}}
       </ion-col>
     </ion-row>

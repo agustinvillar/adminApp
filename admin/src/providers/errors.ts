@@ -60,6 +60,8 @@ export const SELECT_WAITER = "Asigne un mozo a la mesa";
 export const ERROR_SELECT_ACQUIRER = 'Seleccione un sello';
 export const ERROR_SELECT_METHOD = 'Seleccione un método';
 
+export const MSG_NO_CONSUMPTION_WARNING = 'No tiene ningun consumo para pagar, si prosigue se cerrará la mesa';
+
 export const pplQtyText = 'Cantidad de personas';
 export const cutleryNumText = 'Cantidad de cubiertos a cobrar';
 export const artisticCutleryNumText = 'Cantidad de cubiertos artísticos a cobrar';

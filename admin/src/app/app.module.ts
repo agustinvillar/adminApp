@@ -152,6 +152,7 @@ import { CartComponent } from '../components/cart/cart';
 import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
 import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
 import { ModalSeeCategoriesPage } from '../pages/modal-see-categories/modal-see-categories';
+import { ModalAddAdminCustomerPage } from '../pages/modal-add-admin-customer/modal-add-admin-customer';
 
 
 // export const firebaseConfig = {
@@ -252,6 +253,7 @@ export const firebaseConfig = {
     ModalPayAdminOrderPage,
     CartComponent,
     ModalAddOrderPage,
+    ModalAddAdminCustomerPage,
     /* import pages */
   ],
   imports: [
@@ -371,6 +373,7 @@ export const firebaseConfig = {
     ModalPayAdminOrderPage,
     CartComponent,
     ModalAddOrderPage,
+    ModalAddAdminCustomerPage
     /* import pages */
   ],
   providers: [

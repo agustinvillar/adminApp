@@ -36,6 +36,7 @@ import { AdminTableOrder } from '../../models/adminTableOrder';
 import { ModalAdministrateTablePage } from '../modal-administrate-table/modal-administrate-table';
 import { ModalPayAdminOrderPage } from '../modal-pay-admin-order/modal-pay-admin-order';
 import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
+import { MSG_NO_CONSUMPTION_WARNING } from '../../providers/errors';
 
 @Component({
   selector: 'page-restoActivity',
@@ -384,7 +385,7 @@ export class RestoActivityPage {
       }
     });
   }
-  printTable() {
+  payTable() {
     this.commonCodeProvider.calculateAdminOrderTotal(this.selectedMovement, this.store);
     if (this.selectedMovement.total && this.selectedMovement.total > 0) {
       let modal = this.modalCtrl.create(ModalPayAdminOrderPage, { adminOrder: this.selectedMovement });
@@ -393,7 +394,7 @@ export class RestoActivityPage {
       });
       modal.present();
     } else {
-      this.commonCodeProvider.showConfirmationSwal('No tiene ningun consumo para pagar, si prosigue se cerrará la mesa', () => {
+      this.commonCodeProvider.showConfirmationSwal(MSG_NO_CONSUMPTION_WARNING, () => {
         this.loading.present('cerrando...');
         this.adminOrdersProvider.createOrCloseTableOrder(this.selectedTable.numberId, false, this.selectedMovement).then(res => {
           this.loading.dismiss();

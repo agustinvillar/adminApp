@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ViewController, Events } from 'ionic-angular';
+import { IonicPage, NavController, NavParams, ViewController, Events, ModalController } from 'ionic-angular';
 import { ModalPage } from '../abstracts/modal';
 import { AdminOrder } from '../../models/adminOrder';
 import { StoreProvider } from '../../providers/store/store';
@@ -14,6 +14,10 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { Table } from '../../models/table';
 import { CartItem } from '../../models/cart-item';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { ModalAdministrateTablePage } from '../modal-administrate-table/modal-administrate-table';
+import { ModalPayAdminOrderPage } from '../modal-pay-admin-order/modal-pay-admin-order';
+import { MSG_NO_CONSUMPTION_WARNING } from '../../providers/errors';
+import { ModalAddAdminCustomerPage } from '../modal-add-admin-customer/modal-add-admin-customer';
 
 /**
  * Generated class for the ModalManualTablePage page.
@@ -43,7 +47,7 @@ export class ModalManualTablePage extends ModalPage {
     public userProvider: UserProvider, public generalProvider: GeneralProvider,
     public adminOrdersProvider: AdminOrdersProvider, public loadingProvider: LoadingProvider,
     public tableProvider: TableMovementsProvider, public adminOrderProvider: AdminOrdersProvider,
-    public commonProvider: CommonCodeProvider) {
+    public commonProvider: CommonCodeProvider, private modalCtrl: ModalController) {
     super(viewCtrl, events)
     this.loadingProvider.present('Cargando datos...');
     this.adminTableOrder = this.navParams.get('tableOrder');
@@ -59,16 +63,46 @@ export class ModalManualTablePage extends ModalPage {
 
 
   administrateTable() {
+    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: this.adminTableOrder, manual: true }, { enableBackdropDismiss: true });
+    modal.onDidDismiss(res => {
 
+    });
+    modal.present();
   }
 
-  assignWaiter() {
-
+  assignCustomer() {
+    let modal = this.modalCtrl.create(ModalAddAdminCustomerPage, { adminOrder: this.adminTableOrder }, { enableBackdropDismiss: true });
+    modal.onDidDismiss(res => {
+      if (res && res.adminOrder) {
+        this.adminTableOrder = res.adminOrder;
+      }
+    });
+    modal.present();
   }
 
-  printTable() {
-
+  payTable() {
+    this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder, this.store);
+    if (this.adminTableOrder.total && this.adminTableOrder.total > 0) {
+      let modal = this.modalCtrl.create(ModalPayAdminOrderPage, { adminOrder: this.adminTableOrder });
+      modal.onDidDismiss(res => {
+      });
+      modal.present();
+    } else {
+      this.commonProvider.showConfirmationSwal(MSG_NO_CONSUMPTION_WARNING, () => {
+        this.closeTable();
+      })
+    }
   }
+
+  closeTable() {
+    this.loadingProvider.present('cerrando mesa...');
+    this.adminOrdersProvider.createOrCloseTableOrder(this.adminTableOrder.tableNumberId, false, this.adminTableOrder).then(res => {
+      this.loadingProvider.dismiss();
+    }).catch(err => {
+      this.loadingProvider.dismiss();
+    });
+  }
+
 
   itemListWasModified(modified) {
     this.wasModified = modified;

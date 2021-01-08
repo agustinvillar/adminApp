@@ -67,6 +67,13 @@ export class AdminOrdersProvider {
   addOrder(order: AdminOrder) {
     return this.afs.collection(`adminOrders/${this.storeId}/orders`).add(order);
   }
+
+  updateCustomer(order: AdminOrder) {
+    return this.afs.doc(`adminOrders/${this.storeId}/orders/${order.id}`).update({
+      adminCustomer: order.adminCustomer,
+    })
+  }
+
   updateOrder(order: AdminOrder) {
     return this.afs.doc(`adminOrders/${this.storeId}/orders/${order.id}`).update(order)
   }
@@ -81,7 +88,7 @@ export class AdminOrdersProvider {
     })
   }
 
-  createNewTableOrder(table, user, time, store){
+  createNewTableOrder(table, user, time, store) {
     return {
       storeId: store.id,
       storeName: store.name,
@@ -99,7 +106,7 @@ export class AdminOrdersProvider {
       tableNumberToShow: table.numberToShow
     }
   }
-  
+
   createOrCloseTableOrder(numberId, busy, order) {
     return firebase.firestore().runTransaction(t => {
       const storeReference = this.afs.doc<Store>('stores/' + this.storeId);
@@ -124,7 +131,7 @@ export class AdminOrdersProvider {
           orderRef = this.afs.doc(`adminOrders/${this.storeId}/orders/${order.id}`);
           t.update(orderRef.ref, {
             closed: true,
-            status:AdminOrderStatus.CLOSED,
+            status: AdminOrderStatus.CLOSED,
           });
         }
       });
