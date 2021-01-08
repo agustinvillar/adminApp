@@ -44,20 +44,11 @@
       <ion-col col-2>
         <mat-input-hour (setHour)="setHour($event)" [value]="hour"></mat-input-hour>
       </ion-col>
-  
-      <ion-col col-4 text-right>
-        <button ion-button (click)="addOrder()" color="primary">
-          <ion-icon name="md-add" margin-right></ion-icon>
-          Agregar orden
-        </button>
-      </ion-col>
+      
+      <ion-col col-4></ion-col>
     </ion-row>
   
-    <ion-row>
-      <ion-col>
-        <h5>PRODUCTOS</h5>
-      </ion-col>
-    </ion-row>
+    <cart></cart>
   </div>
   
 </ion-content>
