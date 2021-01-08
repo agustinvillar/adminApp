@@ -24,12 +24,17 @@
       </ion-item>
     </div>
   </div>
-  <div *ngIf="!newItemList || newItemList.length == 0" class="image-container">
-    <img src="assets/img/unavailabe_image.svg" />
-    <span> No tiene órdenes aún.</span>
-  </div>
 </div>
-
+  <div *ngIf="!newItemList || newItemList.length == 0">
+    <div class="image-container">
+      <ion-row justify-content-center>
+        <img src="assets/img/unavailabe_image.svg" />
+      </ion-row>
+      <ion-row>
+        <span> No tiene órdenes aún.</span>
+      </ion-row>
+    </div>
+  </div>
 <div class="cart-footer">
   <ion-card>
     <button (click)="seeCategoriesModal()" ion-button>

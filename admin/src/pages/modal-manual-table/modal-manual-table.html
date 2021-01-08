@@ -21,20 +21,20 @@
 </ion-header>
 
 
-<ion-content padding>
- 
+<ion-content class="manual-table-content">
+  <div class="action-header">
+    <button (click)="administrateTable()" ion-button>
+      Administrar mesa
+    </button>
+    <button (click)="assignWaiter()" ion-button>
+      Asignar Mozo
+    </button>
+    <button (click)="printTable()" ion-button>
+      Imprimir
+    </button>
+  </div>
+  <div class="cart-content">
+    <cart [itemList]="itemList" (itemListToAdd)="setNewList($event)" (wasModified)="itemListWasModified($event)"></cart>
+  </div>
 </ion-content>
-<div class="action-header">
-  <button (click)="administrateTable()" ion-button>
-    Administrar mesa
-  </button>
-  <button (click)="assignWaiter()" ion-button>
-    Asignar Mozo
-  </button>
-  <button (click)="printTable()" ion-button>
-    Imprimir
-  </button>
-</div>
-<div class="cart-content">
-  <cart [itemList]="itemList" (itemListToAdd)="setNewList($event)" (wasModified)="itemListWasModified($event)"></cart>
-</div>
+
