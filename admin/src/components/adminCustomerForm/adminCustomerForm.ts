@@ -1,15 +1,13 @@
-import { Component, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 
 import { AdminCustomer } from '../../models/adminCustomer';
 import { ErrorLog } from '../../models/errorlog';
-import { Store } from '../../models/store';
 
 import { AdminCustomersProvider } from '../../providers/adminOrders/adminCustomers';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
-import { StoreProvider } from '../../providers/store/store';
 
 import Swal from 'sweetalert2';
 
@@ -21,19 +19,18 @@ export class AdminCustomerFormComponent {
   adminForm: FormGroup;
   formDisabled: boolean = false;
 
-  store: Store;
   name: string = '';
   rut: string = '';
   address: string = '';
-  phone: string = '';
-  adminCustomer: AdminCustomer;
+  phone: string = '';  
   
+  @Input() adminCustomer: AdminCustomer;
   @Output() setAdminCustomer = new EventEmitter<AdminCustomer>();
 
   constructor (
     public formBuilder: FormBuilder, private adminCustomersProvider: AdminCustomersProvider, 
-    private storeProvider: StoreProvider, private commonCodeProvider: CommonCodeProvider, 
-    private loadingProvider: LoadingProvider, private logProvider: LogProvider
+    private commonCodeProvider: CommonCodeProvider, private loadingProvider: LoadingProvider, 
+    private logProvider: LogProvider
   ) {
     this.adminForm = formBuilder.group({
       name: new FormControl(this.name),
@@ -41,7 +38,14 @@ export class AdminCustomerFormComponent {
       address: new FormControl(this.address),
       phone: new FormControl(this.phone)
     });
-    this.store = this.storeProvider.getCurrent();
+  }
+
+  ngOnInit() {
+    if (this.adminCustomer) {
+      this.setFormData();
+      this.formDisabled = true;
+      console.log(this.adminCustomer)
+    }
   }
 
   emit() {
@@ -134,7 +138,6 @@ export class AdminCustomerFormComponent {
       this.errorSwal(e);
       const error: ErrorLog = {
         error: JSON.stringify(e),
-        extraData: this.store.id,
         page: "AdminCustomerFormComponent",
         function: "search S645",
         module: "adminApp"
@@ -170,7 +173,6 @@ export class AdminCustomerFormComponent {
       this.errorSwal(e);
       const error: ErrorLog = {
         error: JSON.stringify(e),
-        extraData: this.store.id,
         page: "AdminCustomerFormComponent",
         function: "addClient S646",
         module: "adminApp"
@@ -202,7 +204,6 @@ export class AdminCustomerFormComponent {
       this.errorSwal(e);
       const error: ErrorLog = {
         error: JSON.stringify(e),
-        extraData: this.store.id,
         page: "AdminCustomerFormComponent",
         function: "delete S647",
         module: "adminApp"

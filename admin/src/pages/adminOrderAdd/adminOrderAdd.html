@@ -10,7 +10,7 @@
 </ion-header>
 
 <ion-content>
-  <adminCustomerForm (setAdminCustomer)="setCustomer($event)"></adminCustomerForm>
+  <adminCustomerForm [adminCustomer]="adminCustomer" (setAdminCustomer)="setCustomer($event)"></adminCustomerForm>
 
   <hr>
   
