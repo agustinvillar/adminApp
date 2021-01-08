@@ -3,5 +3,11 @@ page-adminorderadd {
     .mat-input-element:disabled {
       color: black;
     }
+    .mat-form-field {
+      width: 100%;
+    }
+    .margin-right-lg {
+      padding-right: 4.5em;
+    }
   }
 }

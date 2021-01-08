@@ -16,7 +16,7 @@
   
   <div padding-right padding-left margin-top class="order-data">
     <ion-row>      
-      <ion-col col-3>
+      <ion-col col-3 class="margin-right-lg">
         <mat-form-field>
           <mat-label>Tipo de orden</mat-label>
           <mat-select [(ngModel)]="type">
@@ -26,8 +26,8 @@
         </mat-form-field>
       </ion-col>
   
-      <ion-col col-3>
-        <mat-form-field class="example-full-width" (click)="picker.open()">
+      <ion-col col-2>
+        <mat-form-field (click)="picker.open()" padding-right>
           <input matInput 
             [matDatepicker]="picker" 
             placeholder="Fecha" 
@@ -42,13 +42,13 @@
       </ion-col>
   
       <ion-col col-2>
-        <mat-input-hour (setHour)="setHour($event)" [value]="hour"></mat-input-hour>
+        <mat-input-hour (setHour)="setHour($event)" [value]="hour" padding-right></mat-input-hour>
       </ion-col>
       
-      <ion-col col-4></ion-col>
+      <ion-col col-7></ion-col>
     </ion-row>
   
-    <cart></cart>
+    <cart [itemList]="items" (itemListToAdd)="cartConfirmed($event)" (wasModified)="cartModified($event)"></cart>
   </div>
   
 </ion-content>
