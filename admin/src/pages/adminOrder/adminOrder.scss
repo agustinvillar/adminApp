@@ -16,18 +16,17 @@ page-adminorder {
       min-width: 100%;
 
       .mat-header-row {
-        background-color: color($colors, primary);
         .mat-header-cell {
-          color: color($colors, white);
+          color: color($colors, medium-dark);
           font-weight: 600;
-          font-size: 1.3rem;
+          font-size: 1.2rem;
         }
       }      
       .mat-row {
         cursor: pointer;
       }
       .mat-row:hover {
-        background-color: color($colors, gray);
+        background-color: color($colors, light);
       }
     }  
   }
