@@ -9,6 +9,7 @@ import { UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
+import { DiscountType } from '../../app/enums';
 
 /**
  * Generated class for the ModalAdministrateTablePage page.
@@ -21,8 +22,6 @@ import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
   templateUrl: 'modal-administrate-table.html',
 })
 export class ModalAdministrateTablePage extends ModalPage {
-  @ViewChild('inputGuesQty') guestInput;
-
   pplQtyText = error.pplQtyText;
   cutleryNumText = error.cutleryNumText;
   artisticCutleryNumText = error.artisticCutleryNumText;
@@ -31,6 +30,12 @@ export class ModalAdministrateTablePage extends ModalPage {
   tableToEvaluate: any;
   store: Store;
   waiters: Array<User>;
+  discountArray: Array<
+  {
+    name: string,
+    type: DiscountType,
+    number: number,
+  }> = [];
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -42,11 +47,11 @@ export class ModalAdministrateTablePage extends ModalPage {
   }
 
   ngAfterViewChecked() {
-    if (this.tableToEvaluate && !this.loseFocus) {
-      if (this.guestInput) {
-        this.guestInput.setFocus()
-      }
-    }
+    // if (this.tableToEvaluate && !this.loseFocus) {
+    //   if (this.guestInput) {
+    //     this.guestInput.setFocus()
+    //   }
+    // }
   }
 
   canLoseFocus() {
