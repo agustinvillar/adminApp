@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
-import { ModalController, NavParams } from 'ionic-angular';
+import { ModalController, NavController, NavParams } from 'ionic-angular';
+
+import moment from 'moment';
 import Swal from 'sweetalert2';
 
 import { AdminCustomer } from '../../models/adminCustomer';
@@ -9,9 +11,12 @@ import { CartItem } from '../../models/cart-item';
 import { ErrorLog } from '../../models/errorlog';
 
 import { AdminOrderType } from '../../app/enums';
+import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
+
+import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
+import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
 import { StoreProvider } from '../../providers/store/store';
-import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 
 @Component({
   selector: 'page-adminorderadd',
@@ -31,13 +36,14 @@ export class AdminOrderAddPage {
   items: CartItem[] = [];
 
   constructor (
-    private storeProvider: StoreProvider, private logProvider: LogProvider, 
-    private navParams: NavParams, private modalCtrl: ModalController
+    private navParams: NavParams, public nav: NavController, private modalCtrl: ModalController,
+    private storeProvider: StoreProvider, private adminOrdersProvider: AdminOrdersProvider,
+    private logProvider: LogProvider, private loadingProvider: LoadingProvider    
   ) {
     this.store = this.storeProvider.getCurrent();
     this.initDates();
     this.order = this.navParams.get('order');
-    if (this.order) this.setOrderData();
+    if (this.order) this.initOrderData();
   }
 
   initDates() {
@@ -50,13 +56,26 @@ export class AdminOrderAddPage {
     this.maxDate = new Date(currentYear + 1, currentMonth, currentDate);
   }
 
-  setOrderData() {
-    this.adminCustomer = this.order.adminCustomer;
+  initOrderData() {
     const date = new Date(this.order.orderDate);
     this.date = date;
-    this.hour = `${date.getHours()}:${date.getMinutes()}`;
+    
+    const hour = ("0" + date.getHours()).slice(-2);
+    const minutes = ("0" + date.getMinutes()).slice(-2);
+    this.hour = `${hour}:${minutes}`;
+
+    this.adminCustomer = this.order.adminCustomer;
     this.type = this.order.type as AdminOrderType.TAKE_AWAY | AdminOrderType.DELIVERY;
     this.items = this.order.items;
+  }
+  setOrderData() {
+    if (!this.order) this.order = {} as AdminOrder;
+    
+    const date = moment(this.date).format('YYYY-MM-DD');
+    this.order.orderDate = `${date} ${this.hour}`;
+    this.order.adminCustomer = this.adminCustomer;
+    this.order.type = this.type;
+    this.order.items = this.items;
   }
 
   setCustomer(adminCustomer: AdminCustomer) {
@@ -80,16 +99,27 @@ export class AdminOrderAddPage {
 
   cartConfirmed(items: CartItem[]) {
     this.items = items;
-    console.log(this.items)
+    this.submit();
   }
   cartModified(cartChanges: boolean) {
     this.cartChanges = cartChanges;
     console.log(this.cartChanges)
   }
 
-  submit() {
+  async submit() {
     try {
       this.validateOrder();
+      this.setOrderData();
+
+      this.loadingProvider.present('Guardando orden...');      
+      this.order.id ? 
+        await this.adminOrdersProvider.updateOrder(this.order) :
+        await this.adminOrdersProvider.addOrder(this.order);
+      this.loadingProvider.dismiss();
+
+      Swal({ type: 'success', title: '¡Orden guardada!' });
+      this.nav.pop();
+
     } catch (e) {
       if (e.dontLog) return this.errorSwal(e.msg);
 

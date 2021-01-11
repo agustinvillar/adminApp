@@ -259,7 +259,7 @@ export class UserProvider {
           this.tableMovementsProvider.init(user.storeId);
           this.authenticated.next(user);
           this.messagesProvider.init(user.storeId);
-          this.adminOrderProvider.init(user.storeId);
+          this.adminOrderProvider.init(user, user.storeId);
           this.adminPaymentsProvider.init(user.storeId);
         }
         else {
@@ -288,7 +288,7 @@ export class UserProvider {
     this.tableMovementsProvider.init(storeId.id);
     this.storeProvider.init(storeId.id, true, this.currentUser);
     this.messagesProvider.init(storeId.id);
-    this.adminOrderProvider.init(storeId.id);
+    this.adminOrderProvider.init(this.getCurrentUser(), storeId.id);
     this.adminPaymentsProvider.init(storeId.id);
   }
 

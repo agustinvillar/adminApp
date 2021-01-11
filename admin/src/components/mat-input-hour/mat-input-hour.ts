@@ -21,8 +21,9 @@ export class MatInputHourComponent {
     let hours = [];
     for (let i = from; i <= to; i++) {
       this.intervals.forEach(interval => {
-        const hour = `${i}:${interval}`;
-        hours.push({ text: hour, value: hour });
+        const hour = ("0" + i).slice(-2);
+        const hourMinute = `${hour}:${interval}`;
+        hours.push({ text: hourMinute, value: hourMinute });
       });
     }
     return hours;

@@ -11,11 +11,11 @@ export class AdminOrder {
   type: AdminOrderType;
   orderNumber: string;
   orderDate?: string;
-  notes: string;
+  notes?: string;
   adminCustomer: AdminCustomer;
   adminUser: User;
   openedAt: string;
-  timeOfLastStatusChanged: string;
+  timeOfLastStatusChanged?: string;
   payment?: AdminPayment;
   items: CartItem[];
   discounts?: Array<{

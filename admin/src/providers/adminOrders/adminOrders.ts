@@ -1,28 +1,33 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
-import firebase from 'firebase';
 import { BehaviorSubject, Subscription } from 'rxjs';
+import firebase from 'firebase';
+import moment from 'moment';
 
-import { Store } from '../../models/store';
 import { AdminOrder } from '../../models/adminOrder';
 import { AdminTableOrder } from '../../models/adminTableOrder';
-import { LogProvider } from '../log/log';
+import { Store } from '../../models/store';
+import { User } from '../../models/user';
+
+import { StoreProvider } from '../store/store';
 import { AdminOrderStatus, AdminOrderType } from '../../app/enums';
 
 @Injectable()
 export class AdminOrdersProvider {
   private storeId;
+  private user: User  
   private subscribeAll: Subscription;
   private subscribeToTable: Subscription;
   public adminOrdersSubject: BehaviorSubject<AdminOrder[]> = new BehaviorSubject<AdminOrder[]>([]);
   public adminTableOrdersSubject: BehaviorSubject<AdminTableOrder[]> = new BehaviorSubject<AdminTableOrder[]>([]);
 
   constructor(
-    public afs: AngularFirestore, public logProvider: LogProvider
+    public afs: AngularFirestore, private storeProvider: StoreProvider
   ) { }
 
-  init(storeId: string) {
+  init(user: User, storeId: string) {
     this.storeId = storeId;
+    this.user = user;
     if (!this.subscribeToTable) {
       this.subscribeToTable = this.allTableOrders(storeId).subscribe(orders =>
         this.adminTableOrdersSubject.next(orders)
@@ -65,6 +70,13 @@ export class AdminOrdersProvider {
   }
 
   addOrder(order: AdminOrder) {
+    order.status = AdminOrderStatus.OPEN;
+    order.openedAt = moment().format('YYYY-MM-DD HH:mm');
+    order.adminUser = this.user;
+    order.storeId = this.storeId;
+    order.storeName = this.storeProvider.getCurrent().name;
+    // order.orderNumber;
+
     return this.afs.collection(`adminOrders/${this.storeId}/orders`).add(order);
   }
 
