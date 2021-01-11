@@ -34,13 +34,13 @@
 
     <ion-col class="buttons-col" *ngIf="!formDisabled" padding-left>
       <div>
-        <button ion-button (click)="addClient()" color="pay">
+        <button ion-button (click)="addClient()" color="pay" block margin-bottom>
           <ion-icon name="md-add" margin-right></ion-icon>
           Guardar cliente
         </button>
       </div>
       <div>
-        <button ion-button (click)="search()" color="white">
+        <button ion-button (click)="search()" color="white" block>
           <ion-icon name="md-search" margin-right></ion-icon>
           Buscar cliente
         </button>
@@ -49,13 +49,13 @@
 
     <ion-col class="buttons-col" *ngIf="formDisabled" padding-left>
       <div>
-        <button ion-button (click)="delete()" color="danger">
+        <button ion-button (click)="delete()" color="danger" block margin-bottom>
           <ion-icon name="md-trash" margin-right></ion-icon>
           Borrar cliente
         </button>
       </div>
       <div>
-        <button ion-button (click)="reset()" color="white">
+        <button ion-button (click)="reset()" color="white" block>
           <ion-icon name="md-search" margin-right></ion-icon>
           Buscar de nuevo
         </button>
