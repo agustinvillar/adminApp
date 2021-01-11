@@ -1,49 +1,50 @@
-<div class="cart-items">
-  <div *ngIf="newItemList">
-    <div *ngFor="let item of newItemList, let i = index">
-      <div class="item">
+<ion-row class="cart-items">
+  <ion-col>
+    <ion-row *ngIf="!newItemList || newItemList.length == 0" class="image-container" align-items-center>
+      <ion-col>
         <ion-row>
-          <ion-col class="item-name-col">
-            <span class="pull-left">
-              <span ion-text color="primary">{{ item.name }} </span>
-            </span>
-          </ion-col>
-          <ion-col class="item-add-col">
-            <img (click)="substractQuantity(i)" src="assets/icon/substract_icon.svg" tappable>
-          </ion-col>
-          <ion-col class="item-qty-col">
-              {{ item.quantity }}
-          </ion-col>
-          <ion-col class="item-subs-col">
-            <img (click)="addQuantity(i)" src="assets/icon/add_icon.svg" tappable>
-          </ion-col>
-          <ion-col class="item-price-col">
-            <span class="pull-right">${{ item.total }}</span>
-          </ion-col>
-          <div class="clear"></div>
+          <img src="assets/img/unavailabe_image.svg" />
         </ion-row>
+        <ion-row>
+          <span>No tiene órdenes aún.</span>
+        </ion-row>
+      </ion-col>
+    </ion-row>
+      
+    <div *ngIf="newItemList">
+      <div *ngFor="let item of newItemList, let i = index">
+        <div class="item">
+          <ion-row>
+            <ion-col class="item-name-col">
+              <span class="pull-left">
+                <span ion-text color="primary">{{ item.name }} </span>
+              </span>
+            </ion-col>
+            <ion-col class="item-add-col">
+              <img (click)="substractQuantity(i)" src="assets/icon/substract_icon.svg" tappable>
+            </ion-col>
+            <ion-col class="item-qty-col">
+                {{ item.quantity }}
+            </ion-col>
+            <ion-col class="item-subs-col">
+              <img (click)="addQuantity(i)" src="assets/icon/add_icon.svg" tappable>
+            </ion-col>
+            <ion-col class="item-price-col">
+              <span class="pull-right">${{ item.total }}</span>
+            </ion-col>
+            <div class="clear"></div>
+          </ion-row>
+        </div>
       </div>
-    </div>
-  </div>
-  <div *ngIf="!newItemList || newItemList.length == 0">
-    <div class="image-container">
-      <ion-row justify-content-center>
-        <img src="assets/img/unavailabe_image.svg" />
-      </ion-row>
-      <ion-row>
-        <span> No tiene órdenes aún.</span>
-      </ion-row>
-    </div>
-  </div>
-</div>
+    </div>    
+  </ion-col>
+</ion-row>
 
-<div class="cart-footer">
-  <ion-card>
-    <button (click)="seeCategoriesModal()" ion-button color="print">
-      Agregar mas items
-    </button>
-    <button (click)="confirmOrder()" ion-button color="pay">
-      Confirmar Orden
-    </button>
-  </ion-card>
-</div>
+<ion-footer>
+  <button (click)="seeCategoriesModal()" ion-button color="print">
+    Agregar mas items
+  </button>
+  <button (click)="confirmOrder()" ion-button color="pay">
+    Confirmar Orden
+  </button>
+</ion-footer>

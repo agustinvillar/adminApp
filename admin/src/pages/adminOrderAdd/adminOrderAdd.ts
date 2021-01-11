@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Events, ModalController, NavParams } from 'ionic-angular';
+import { ModalController, NavParams } from 'ionic-angular';
 import Swal from 'sweetalert2';
 
 import { AdminCustomer } from '../../models/adminCustomer';
@@ -32,11 +32,10 @@ export class AdminOrderAddPage {
 
   constructor (
     private storeProvider: StoreProvider, private logProvider: LogProvider, 
-    private navParams: NavParams, private modalCtrl: ModalController, private events: Events
+    private navParams: NavParams, private modalCtrl: ModalController
   ) {
     this.store = this.storeProvider.getCurrent();
     this.initDates();
-    this.events.subscribe('submitAddOrder', () => this.submit());
     this.order = this.navParams.get('order');
     if (this.order) this.setOrderData();
   }
