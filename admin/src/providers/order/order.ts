@@ -416,7 +416,7 @@ export class OrderProvider {
     orderNum: any
   }) {
     try {
-      const now = moment(data.incremental.Number, 'YYYY-MM-DD HH:mm');
+      const now = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD HH:mm");
       const order = {
         userId: data.tableOpening.userId,
         address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
@@ -427,10 +427,10 @@ export class OrderProvider {
         orderType: orderType.Mesa,
         bookingId: "0",
         guestComment: "",
-        madeAt: this.generalProvider.getCalculatedTime().format("YYYY-MM-DD HH:mm"),
+        madeAt: now,
         userName: data.tableOpening.userName,
         updatedAt: data.incremental.Date,
-        orderDate: this.generalProvider.getCalculatedTime().format("YYYY-MM-DD HH:mm"),
+        orderDate: now,
         orderNumber: data.orderNum,
         status: Enums.orderStatus.Preparando,
         total: data.item.total,
@@ -465,7 +465,8 @@ export class OrderProvider {
     increDate: any
   }) {
     try {
-      const now = moment(data.increDate.Date, 'YYYY-MM-DD HH:mm');      
+      const now = moment(data.increDate.Date, 'YYYY-MM-DD HH:mm');   
+      const dateToShow =  this.generalProvider.getCalculatedTime().format("YYYY-MM-DD HH:mm");   
       await this.afs.collection<OrderFamily>('orderFamily').add({
         userId: data.tableOpening.userId,
         address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
@@ -473,10 +474,10 @@ export class OrderProvider {
         takeAwayHour: null,
         orderType: orderType.Mesa,
         bookingId: null,
-        madeAt: now.format("YYYY-MM-DD HH:mm"),
+        madeAt: dateToShow,
         userName: data.tableOpening.userName,
         createdAt: now.toDate().valueOf(),
-        orderDate: now.format("YYYY-MM-DD HH:mm"),
+        orderDate: dateToShow,
         total: 0,
         items: data.items,
         storeId: data.store.id,
