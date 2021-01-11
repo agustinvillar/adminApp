@@ -1,4 +1,4 @@
-page-modal-add-order {
+page-modal-see-categories {
   .catName {
       font-style: bold;
       padding: 3%;
@@ -7,5 +7,8 @@ page-modal-add-order {
   .itemName{
     padding: 5%;
     margin-left:100px!important;
+  }
+  ion-item {
+    cursor: pointer;
   }
 }

@@ -22,11 +22,11 @@
   <ion-list class="list-full-border">
     <div *ngIf="itemsInCategories">
       <div *ngFor="let cat of itemsInCategories; let i = index">
-        <ion-item ion-item>
+        <ion-item ion-item (click)="toggleViewItems(i)">
           <ion-thumbnail item-start>
             <img [src]="cat.photo ? cat.photo : '../assets/img/menu/imagen_de_carga.png'" style="border-radius: 15%">
           </ion-thumbnail>
-          <h2 (click)="toggleViewItems(i)" class="catName">
+          <h2 class="catName">
             {{ cat.catName }}
           </h2>
         </ion-item>

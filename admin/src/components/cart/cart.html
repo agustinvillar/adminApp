@@ -11,7 +11,10 @@
       </ion-col>
     </ion-row>
       
-    <div *ngIf="newItemList">
+    <div *ngIf="newItemList && newItemList.length > 0">
+      <ion-row>
+        <h6 margin-bottom>ITEMS</h6>
+      </ion-row>
       <div *ngFor="let item of newItemList, let i = index">
         <div class="item">
           <ion-row>
