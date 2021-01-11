@@ -1,0 +1,7 @@
+<div *ngIf="discounts && discounts.length > 0">
+  <div *ngFor="let discount of discounts">
+    {{discount.name}} - <span *ngIf="discount.type=='amount'">$</span>
+    {{discount.amount}}
+    <span *ngIf="discount.type=='percent'">%</span>
+  </div>
+</div>
