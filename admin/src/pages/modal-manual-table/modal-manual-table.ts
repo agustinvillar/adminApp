@@ -18,6 +18,7 @@ import { ModalAdministrateTablePage } from '../modal-administrate-table/modal-ad
 import { ModalPayAdminOrderPage } from '../modal-pay-admin-order/modal-pay-admin-order';
 import { MSG_NO_CONSUMPTION_WARNING } from '../../providers/errors';
 import { ModalAddAdminCustomerPage } from '../modal-add-admin-customer/modal-add-admin-customer';
+import { Subscription } from 'rxjs';
 
 /**
  * Generated class for the ModalManualTablePage page.
@@ -40,6 +41,7 @@ export class ModalManualTablePage extends ModalPage {
   artisticCutleryTotal: number;
   cutleryTotal: number;
   discountTotal: number;
+  subscription: Subscription;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -51,20 +53,24 @@ export class ModalManualTablePage extends ModalPage {
     super(viewCtrl, events)
     this.loadingProvider.present('Cargando datos...');
     this.adminTableOrder = this.navParams.get('tableOrder');
-    if (this.adminTableOrder) this.itemList = this.adminTableOrder.items;
     this.table = this.navParams.get('table');
     this.store = this.storeProvider.getCurrent();
-    if (this.adminTableOrder.artisticCutleryNumber) this.artisticCutleryTotal = this.store.artisticCutlery * this.adminTableOrder.artisticCutleryNumber;
-    if (this.adminTableOrder.cutlery) this.cutleryTotal = this.store.culteryPrice * this.adminTableOrder.cutlery;
-    this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder, this.store);
-    if (this.adminTableOrder.discounts) this.discountTotal = this.commonProvider.getDiscountTotal(this.adminTableOrder, this.adminTableOrder.subTotal);
+    if (this.adminTableOrder) this.itemList = this.adminTableOrder.items;
+    this.updateTotals();
     this.loadingProvider.dismiss();
+    if (this.adminTableOrder) {
+      this.subscription = this.adminOrderProvider.getAdminOrder(this.adminTableOrder).subscribe(res => {
+        let aux: any = res;
+        this.adminTableOrder = aux;
+        this.updateTotals();
+      });
+    }
   }
 
 
   administrateTable() {
     let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: this.adminTableOrder, manual: true }, { enableBackdropDismiss: true });
-    modal.onDidDismiss(res => {
+    modal.onDidDismiss(data => {
 
     });
     modal.present();
@@ -99,6 +105,7 @@ export class ModalManualTablePage extends ModalPage {
     this.adminOrdersProvider.createOrCloseTableOrder(this.adminTableOrder.tableNumberId, false, this.adminTableOrder).then(res => {
       this.loadingProvider.dismiss();
     }).catch(err => {
+      this.dismiss();
       this.loadingProvider.dismiss();
     });
   }
@@ -113,6 +120,13 @@ export class ModalManualTablePage extends ModalPage {
     this.addToAdminOrder();
   }
 
+  updateTotals() {
+    if (this.adminTableOrder.artisticCutleryNumber) this.artisticCutleryTotal = this.store.artisticCutlery * this.adminTableOrder.artisticCutleryNumber;
+    if (this.adminTableOrder.cutlery) this.cutleryTotal = this.store.culteryPrice * this.adminTableOrder.cutlery;
+    this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder, this.store);
+    if (this.adminTableOrder.discounts) this.discountTotal = this.commonProvider.getDiscountTotal(this.adminTableOrder, this.adminTableOrder.subTotal);
+  }
+
   addToAdminOrder() {
     this.loadingProvider.present('guardando orden...')
     this.adminTableOrder.items = this.newList;
@@ -123,8 +137,8 @@ export class ModalManualTablePage extends ModalPage {
     })
   }
 
-
   dismiss() {
+    if (this.subscription) this.subscription.unsubscribe();
     this.viewCtrl.dismiss();
   }
 

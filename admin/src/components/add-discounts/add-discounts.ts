@@ -49,7 +49,8 @@ export class AddDiscountsComponent {
         name: this.discountName,
         type: this.discountType,
         number: Number(this.discountValue),
-      })
+      });
+      this.setDiscounts.emit(this.discounts);
     } catch (err) {
       this.commonProvider.showErrorMsg(err);
     }
@@ -57,5 +58,6 @@ export class AddDiscountsComponent {
 
   removeDiscount(i) {
     this.discounts.splice(i, 1);
+    this.setDiscounts.emit(this.discounts);
   }
 }

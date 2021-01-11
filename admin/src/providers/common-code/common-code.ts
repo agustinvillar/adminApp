@@ -618,16 +618,17 @@ export class CommonCodeProvider {
     let subTotal = 0;
     let total = 0;
     for (let item of adminOrder.items) {
-      subTotal += item.total * item.quantity;
-    }
-    total = subTotal;
-    if (adminOrder.discounts) {
-      total -= this.getDiscountTotal(adminOrder,total);
+      subTotal += item.total;
     }
     if (adminOrder.type == Enums.AdminOrderType.TABLE) {
       let adminTableOrder: AdminTableOrder = adminOrder;
-      if (adminTableOrder.cutlery) total += adminTableOrder.cutlery * store.culteryPrice;
-      if (adminTableOrder.artisticCutlery) total += adminTableOrder.artisticCutleryNumber * store.artisticCutlery;
+      if (adminTableOrder.cutlery) subTotal += adminTableOrder.cutlery * store.culteryPrice;
+      if (adminTableOrder.artisticCutleryNumber) subTotal += adminTableOrder.artisticCutleryNumber * store.artisticCutlery;
+    }
+    if(subTotal<0) subTotal = 0;
+    total = subTotal;
+    if (adminOrder.discounts) {
+      total -= this.getDiscountTotal(adminOrder,total);
     }
     adminOrder.subTotal = subTotal;
     adminOrder.total = total;

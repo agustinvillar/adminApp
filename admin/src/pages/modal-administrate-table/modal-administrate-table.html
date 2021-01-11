@@ -18,7 +18,7 @@
 
 
 <ion-content padding>
-    <addDiscounts *ngIf="discountArray" [discounts]="discountArray" (setDiscounts)="setDiscounts($event)"></addDiscounts>
+    <addDiscounts *ngIf="manualTable && discountArray" [discounts]="discountArray" (setDiscounts)="setDiscounts($event)"></addDiscounts>
   <ion-card>
     <ion-card-header>
       <ion-card-title>
