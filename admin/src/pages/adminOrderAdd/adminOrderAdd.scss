@@ -3,7 +3,7 @@ page-adminorderadd {
     height: 100%;
 
     .negative-margin-top {
-      margin-top: -2.8rem;
+      margin-top: -1.8rem;
     }
 
     .order-data {
@@ -20,6 +20,10 @@ page-adminorderadd {
 
     .cart-row {
       height: 100%;
+    }
+
+    ion-item-divider {
+      min-height: 0;
     }
   }
 }
