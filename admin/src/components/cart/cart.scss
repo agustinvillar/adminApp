@@ -1,6 +1,7 @@
 cart {
   .cart-items {
-    height: 76% !important;
+    height: calc(100% - 4rem);
+    // align-content: center;
     overflow: scroll;
 
     .item-name-col {
@@ -23,26 +24,21 @@ cart {
     .item {
       border-bottom: 1px lightgrey solid;
       text-align: center;
+    }
 
-      img{
-        height: 70%;
+    .image-container {
+      height: 100%;
+      ion-row {
+        margin: auto;
+        margin-bottom: 2rem;
+        width: 30%;
+        justify-content: center;
       }
     }
   }
 
-  .cart-footer {
-    position: sticky;
-    margin-top: 2%;
-
-    ion-card {
-      text-align: center;
-      padding: 1%;
-    }
+  ion-footer {    
+    text-align: center;
+    padding: 1%;
   }
-
-  .image-container ion-row {
-    margin-top: 5%;
-    justify-content: center;
-  }
-
 }

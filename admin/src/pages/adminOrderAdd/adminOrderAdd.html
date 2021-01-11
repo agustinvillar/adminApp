@@ -9,45 +9,60 @@
 </ion-header>
 
 <ion-content>
-  <adminCustomerForm [adminCustomer]="adminCustomer" (setAdminCustomer)="setCustomer($event)"></adminCustomerForm>
-
-  <hr>
-  
-  <div padding-right padding-left margin-top class="order-data">
-    <ion-row>      
-      <ion-col col-3 class="margin-right-lg">
-        <mat-form-field>
-          <mat-label>Tipo de orden</mat-label>
-          <mat-select [(ngModel)]="type">
-            <mat-option [value]="adminOrderTypes.TAKE_AWAY">Take Away</mat-option>
-            <mat-option [value]="adminOrderTypes.DELIVERY">Delivery</mat-option>  
-          </mat-select>
-        </mat-form-field>
+  <ion-grid>
+    <ion-row>
+      <ion-col>
+        <adminCustomerForm [adminCustomer]="adminCustomer" (setAdminCustomer)="setCustomer($event)"></adminCustomerForm>
       </ion-col>
-  
-      <ion-col col-2>
-        <mat-form-field (click)="picker.open()" padding-right>
-          <input matInput 
-            [matDatepicker]="picker" 
-            placeholder="Fecha" 
-            [(ngModel)]="date" 
-            [min]="minDate"
-            [max]="maxDate"
-            disabled
-          >
-          <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-          <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
-        </mat-form-field>
-      </ion-col>
-  
-      <ion-col col-2>
-        <mat-input-hour (setHour)="setHour($event)" [value]="hour" padding-right></mat-input-hour>
-      </ion-col>
-      
-      <ion-col col-7></ion-col>
     </ion-row>
   
-    <cart [itemList]="items" (itemListToAdd)="cartConfirmed($event)" (wasModified)="cartModified($event)"></cart>
-  </div>
+    <ion-item-divider></ion-item-divider>
   
+    <ion-row>
+      <ion-col>
+        <div padding-right padding-left margin-top class="order-data">
+          <ion-row>      
+            <ion-col col-3 class="margin-right-lg">
+              <mat-form-field>
+                <mat-label>Tipo de orden</mat-label>
+                <mat-select [(ngModel)]="type">
+                  <mat-option [value]="adminOrderTypes.TAKE_AWAY">Take Away</mat-option>
+                  <mat-option [value]="adminOrderTypes.DELIVERY">Delivery</mat-option>  
+                </mat-select>
+              </mat-form-field>
+            </ion-col>
+        
+            <ion-col col-2>
+              <mat-form-field (click)="picker.open()" padding-right>
+                <input matInput 
+                  [matDatepicker]="picker" 
+                  placeholder="Fecha" 
+                  [(ngModel)]="date" 
+                  [min]="minDate"
+                  [max]="maxDate"
+                  disabled
+                >
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
+              </mat-form-field>
+            </ion-col>
+        
+            <ion-col col-2>
+              <mat-input-hour (setHour)="setHour($event)" [value]="hour" padding-right></mat-input-hour>
+            </ion-col>
+            
+            <ion-col col-7></ion-col>
+          </ion-row>
+        </div>
+      </ion-col>
+    </ion-row>
+    
+    <ion-item-divider class="negative-margin-top"></ion-item-divider>
+  
+    <ion-row class="cart-row">
+      <ion-col>
+        <cart [itemList]="items" (itemListToAdd)="cartConfirmed($event)" (wasModified)="cartModified($event)"></cart>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
 </ion-content>
