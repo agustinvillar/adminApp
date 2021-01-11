@@ -360,8 +360,6 @@ export class MyApp {
 
   checkInternetConection() {
     setInterval(() => {
-      this.checkPendingcashConfirmation();
-      this.checkNewClosedTables();
       this.generalProvider.getServerTime().then(res => {
         this.generalProvider.setServerTime(res);
         if (!this.connected) {
@@ -381,6 +379,8 @@ export class MyApp {
           }
           this.connected = false;
         })
+      this.checkPendingcashConfirmation();
+      this.checkNewClosedTables();
     }, 30000);
   }
 
