@@ -1,16 +1,23 @@
 cart {
   .cart-items {
-    height: calc(100% - 4rem);
-    // align-content: center;
+    height: calc(100% - 6rem);
     overflow: scroll;
 
+    .item {
+      border-bottom: 1px lightgrey solid;
+      padding: 0.6rem 0;
+    }
     .item-name-col {
       min-width: 70%;
     }
     .item-add-col {
+      padding-top: 0;
+      padding-bottom: 0;
       min-width: 7%;
     }
     .item-subs-col {
+      padding-top: 0;
+      padding-bottom: 0;
       min-width: 7%;
     }
     .item-qty-col {
@@ -21,12 +28,7 @@ cart {
     }    
     .item-total-col {
       min-width: 90%;
-    }
-
-    .item {
-      border-bottom: 1px lightgrey solid;
-      text-align: center;
-    }
+    }  
 
     .image-container {
       height: 100%;
@@ -40,7 +42,8 @@ cart {
   }
 
   ion-footer {    
-    text-align: center;
+    height: 6rem;
     padding: 1%;
+    text-align: center;
   }
 }
