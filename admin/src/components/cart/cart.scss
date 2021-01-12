@@ -3,6 +3,7 @@ cart {
     height: calc(100% - 4rem);
     // align-content: center;
     overflow: scroll;
+    padding-bottom: 2rem;
 
     .item-name-col {
       min-width: 70%;
@@ -42,5 +43,6 @@ cart {
   ion-footer {    
     text-align: center;
     padding: 1%;
+    background-color: white;
   }
 }
