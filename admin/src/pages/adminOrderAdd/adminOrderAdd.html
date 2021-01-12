@@ -25,7 +25,7 @@
             <ion-col col-3 class="margin-right-lg">
               <mat-form-field>
                 <mat-label>Tipo de orden</mat-label>
-                <mat-select [(ngModel)]="type">
+                <mat-select [(ngModel)]="type" (change)="setChanges()">
                   <mat-option [value]="adminOrderTypes.TAKE_AWAY">Take Away</mat-option>
                   <mat-option [value]="adminOrderTypes.DELIVERY">Delivery</mat-option>  
                 </mat-select>
@@ -37,9 +37,10 @@
                 <input matInput 
                   [matDatepicker]="picker" 
                   placeholder="Fecha" 
-                  [(ngModel)]="date" 
+                  [(ngModel)]="date"                  
                   [min]="minDate"
                   [max]="maxDate"
+                  (dateChange)="setChanges()"
                   disabled
                 >
                 <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>

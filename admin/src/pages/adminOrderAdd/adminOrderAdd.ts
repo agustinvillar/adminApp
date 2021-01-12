@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { ModalController, NavController, NavParams } from 'ionic-angular';
+import { Component, ViewChild } from '@angular/core';
+import { ModalController, Navbar, NavController, NavParams } from 'ionic-angular';
 
 import moment from 'moment';
 import Swal from 'sweetalert2';
@@ -23,9 +23,11 @@ import { StoreProvider } from '../../providers/store/store';
   templateUrl: 'adminOrderAdd.html',
 })
 export class AdminOrderAddPage {
+  @ViewChild(Navbar) navBar: Navbar;
+
   adminCustomer: AdminCustomer;
   adminOrderTypes = AdminOrderType;
-  cartChanges: boolean = false;
+  orderChanges: boolean = false;
   date: Date;
   hour: string;
   minDate: Date;
@@ -45,6 +47,21 @@ export class AdminOrderAddPage {
     this.initDates();
     this.order = this.navParams.get('order');
     if (this.order) this.initOrderData();
+  }
+
+  async ionViewCanLeave(): Promise<boolean> {
+    if (!this.orderChanges) return true;
+
+    const swal = await Swal({
+      type: 'warning',
+      title: '¡Atención!',
+      text: 'Si regresa los cambios no se guardarán.',
+      showCancelButton: true,
+      confirmButtonText: 'Confirmar',
+      cancelButtonText: 'Cancelar'
+    });
+    Swal.close();
+    return swal.value ? true : false;
   }
 
   initDates() {
@@ -83,9 +100,14 @@ export class AdminOrderAddPage {
 
   setCustomer(adminCustomer: AdminCustomer) {
     this.adminCustomer = adminCustomer;
+    this.setChanges();
   }
   setHour(hour: string) {
     this.hour = hour;
+    this.setChanges();
+  }
+  setChanges() {
+    this.orderChanges = true;
   }
 
   validateOrder() {
@@ -94,10 +116,6 @@ export class AdminOrderAddPage {
     if (!this.date) throw { msg: 'Ingrese la fecha', dontLog: true };
     if (!this.hour) throw { msg: 'Ingrese la hora', dontLog: true };
     if (!this.items.length) throw { msg: 'La orden no tiene productos', dontLog: true };
-  }
-
-  addOrder() {
-    this.modalCtrl.create(ModalAddOrderPage, {}).present();
   }
 
   cartConfirmed(data: {
@@ -109,8 +127,7 @@ export class AdminOrderAddPage {
     this.submit();
   }
   cartModified(cartChanges: boolean) {
-    this.cartChanges = cartChanges;
-    console.log(this.cartChanges)
+    if (cartChanges) this.setChanges();
   }
 
   async submit() {
@@ -125,6 +142,7 @@ export class AdminOrderAddPage {
       this.loadingProvider.dismiss();
 
       Swal({ type: 'success', title: '¡Orden guardada!' });
+      this.orderChanges = false;
       this.nav.pop();
 
     } catch (e) {

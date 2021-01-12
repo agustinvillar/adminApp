@@ -63,14 +63,21 @@
       <b>Items: </b>
     </ion-col>
   </ion-row>
-  <ion-row *ngFor="let item of order.items">
-    <ion-col padding-left>
-      - {{ item.name }}
-    </ion-col>
-    <ion-col>
-      ${{ item.price }}
-    </ion-col>
-  </ion-row>
+
+  <div *ngFor="let item of order.items">
+    <ion-row>
+      <ion-col padding-left>
+        <b>&bull;</b> {{ item.name }} 
+        <b *ngIf="item.quantity > 1" class="text-sm"> (x{{item.quantity}})</b>
+      </ion-col>
+      <ion-col>
+        ${{ item.total }}
+      </ion-col>
+    </ion-row>
+    <ion-row *ngFor="let option of item.options" padding-left>
+      <ion-col padding-left>- {{ option.name }}</ion-col>
+    </ion-row>
+  </div>
 </ion-content>
 
 <ion-footer padding>
