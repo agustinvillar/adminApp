@@ -26,6 +26,7 @@ export class AdminPaymentFormComponent {
   tip: number = 0;
   payMethod: string;
   user: User;
+  discountTotal: number;
 
 
 
@@ -48,6 +49,7 @@ export class AdminPaymentFormComponent {
   ngOnInit() {
     setTimeout(() => {
       if (this.adminOrder) this.commonProvider.calculateAdminOrderTotal(this.adminOrder, this.store);
+      if (this.adminOrder.discounts) this.discountTotal = this.commonProvider.getDiscountTotal(this.adminOrder, this.adminOrder.subTotal);
     }, 500);
   }
 

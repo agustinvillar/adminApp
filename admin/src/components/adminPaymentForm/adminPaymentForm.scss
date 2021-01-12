@@ -34,8 +34,15 @@ AdminPaymentForm{
       }
     }
     .payment-button{
+      height: 6rem;
+      padding-left: 3%;
+      padding-right: 3%;
+      text-align: center;
+      position: absolute;
+      bottom:0;
+      left: 0;
       min-width: 100%;
-      padding: 10%;
+      
 
       button{
         min-width: 100%;
