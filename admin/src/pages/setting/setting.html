@@ -181,6 +181,46 @@
           <ion-card-header>
             <ion-card-title>
               <ion-icon name="ios-time" color="primary" style="font-size: 30px;"></ion-icon>
+              Feedback de los usuarios
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-item>
+              <ion-col class="icon-col">Calificacion del restaurante</ion-col>
+              <ion-col class="icon-col" *ngIf="restaurant.rating > 0">
+                <span>{{ restaurant.rating }}</span>
+              </ion-col>
+            </ion-item>
+            <ion-item>
+              <ion-col class="icon-col">Calidad de la comida</ion-col>
+              <ion-col class="icon-col">
+                <span>{{ foodAverage }}</span>
+              </ion-col>
+            </ion-item>
+            <ion-item>
+              <ion-col class="icon-col">Calidad del servicio</ion-col>
+              <ion-col class="icon-col">
+                <span>{{ serviceAverage }}</span>
+              </ion-col>
+            </ion-item>
+            <ion-item>
+              <ion-col class="icon-col">Precio</ion-col>
+              <ion-col class="icon-col">
+                <span>{{ priceAverage }}</span>
+              </ion-col>
+            </ion-item>
+            <ion-item>
+              <ion-col class="icon-col">Higiene del restaurante</ion-col>
+              <ion-col class="icon-col">
+                <span>{{ hygieneAverage }}</span>
+              </ion-col>
+            </ion-item>
+          </ion-card-content>
+        </ion-card>
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="ios-time" color="primary" style="font-size: 30px;"></ion-icon>
               Abrir o cerrar restaurante
             </ion-card-title>
           </ion-card-header>

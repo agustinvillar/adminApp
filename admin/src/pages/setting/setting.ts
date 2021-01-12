@@ -1,4 +1,4 @@
-import { StoreIntegration, SoftwareIntegration } from './../../app/enums';
+import { StoreIntegration } from './../../app/enums';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ViewChild } from '@angular/core';
@@ -31,8 +31,6 @@ import { Market } from '../../models/market';
 import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
 import { CANT_CREATE_MARKET } from '../../providers/errors';
 import moment from 'moment';
-import { IonicSelectableComponent } from 'ionic-selectable';
-import { CalendarModalOptions, CalendarModal, CalendarResult, DayConfig } from 'ion2-calendar';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { OrderProvider } from '../../providers/order/order';
@@ -80,6 +78,11 @@ export class SettingPage {
   calendarModal: Modal;
   credentials: any;
   localitiesArray: Locality[];
+
+  foodAverage: number = 0;
+  serviceAverage: number = 0;
+  priceAverage: number = 0;
+  hygieneAverage: number = 0;
 
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public userProvider: UserProvider,
@@ -216,7 +219,9 @@ export class SettingPage {
     this.getLocalities();
     this.getCities();
     this.getNeighbourhoods();
+    this.initializeFeedback();
   }
+  
   ionViewWillEnter() {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
       this.restaurant.stay = 15;
@@ -1003,6 +1008,21 @@ export class SettingPage {
   }
   storeIntegrationIterable(): string[] {
     return Object.keys(StoreIntegration).map(key => StoreIntegration[key]);
+  }
+
+  initializeFeedback() {
+    if(this.restaurant && this.restaurant.storeFeedbacks && this.restaurant.storeFeedbacks.length > 0) {
+      this.restaurant.storeFeedbacks.forEach(feedback => {
+        this.foodAverage += feedback.foodQuality;
+        this.serviceAverage += feedback.serviceSpeed;
+        this.priceAverage += feedback.price;
+        this.hygieneAverage +=feedback.storeHygiene;
+      });
+      this.foodAverage = Number((this.foodAverage / this.restaurant.storeFeedbacks.length).toFixed(2));
+      this.serviceAverage = Number((this.serviceAverage / this.restaurant.storeFeedbacks.length).toFixed(2));
+      this.priceAverage = Number((this.priceAverage / this.restaurant.storeFeedbacks.length).toFixed(2));
+      this.hygieneAverage = Number((this.hygieneAverage / this.restaurant.storeFeedbacks.length).toFixed(2));
+    }
   }
 
 }
