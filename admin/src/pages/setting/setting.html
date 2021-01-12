@@ -270,9 +270,17 @@
               </ionic-selectable>
             </ion-item>
             <ion-item *ngIf="settingsForm.controls.isMarket.value && markets && markets.length>0">
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Pedir número de mesa
+                <ion-icon
+                  (click)="informationBtn('Pedir número de mesa', 'Al marcar esta opción se le pedirá al usuario ingresar su número de mesa antes de cada pedido')"
+                  name="information-circle"></ion-icon>
+              </ion-label>
+              <ion-toggle formControlName="marketTableNum"></ion-toggle>
+            </ion-item>
+            <ion-item *ngIf="settingsForm.controls.isMarket.value && markets && markets.length>0">
               <ion-label style="color:rgb(0, 0, 0);" stacked>QR de Mercado
                 <ion-icon
-                  (click)="informationBtn('Tiene Take Away', 'Código QR perteneciente al mercado por el cual los usuarios puede acceder al mismo.')"
+                  (click)="informationBtn('QR de mercado', 'Escaneando éste codigo QR los usuarios acceden al mercado.')"
                   name="information-circle"></ion-icon>
               </ion-label>
             </ion-item>

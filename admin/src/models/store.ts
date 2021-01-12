@@ -97,6 +97,7 @@ export class Store {
   sectors?: Array<Sector>;
   notShowPriceBooking?: boolean;
   credentials? : any;
+  marketAskTableNumber?:boolean;
   collapseCategories?:boolean;
   locality?: Locality;
 
