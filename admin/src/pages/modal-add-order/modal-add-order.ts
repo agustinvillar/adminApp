@@ -89,6 +89,7 @@ export class ModalAddOrderPage extends ModalPage {
     if (this.tableOpening) {
       this.addToTableOpening();
     } else {
+      this.wasModified = false;
       this.adminTableOrder.items = this.newList;
       this.adminOrderProvider.updateOrder(this.adminTableOrder).then(res => {
         this.loadingProvider.dismiss();
@@ -133,7 +134,7 @@ export class ModalAddOrderPage extends ModalPage {
   }
 
   ionViewCanLeave() {
-    if (this.wasModified && !this.newList && !this.canLeave) {
+    if (this.wasModified && !this.canLeave) {
       this.commonProvider.showConfirmationSwal('Desea descartar el carrito?', () => {
         this.canLeave = true;
         this.dismiss();

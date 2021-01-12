@@ -42,6 +42,7 @@ export class ModalManualTablePage extends ModalPage {
   cutleryTotal: number;
   discountTotal: number;
   subscription: Subscription;
+  canLeave: boolean = false;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -65,6 +66,17 @@ export class ModalManualTablePage extends ModalPage {
         this.updateTotals();
       });
     }
+  }
+
+  ionViewCanLeave() {
+    if (this.wasModified && !this.canLeave) {
+      this.commonProvider.showConfirmationSwal('Desea descartar el carrito?', () => {
+        this.canLeave = true;
+        this.dismiss();
+      });
+      return false;
+    }
+    return true;
   }
 
 
@@ -119,6 +131,7 @@ export class ModalManualTablePage extends ModalPage {
     items: CartItem[],
     total: number
   }) {
+    this.wasModified = false;
     this.newList = data.items;
     this.addToAdminOrder();
   }
