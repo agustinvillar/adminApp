@@ -15,12 +15,13 @@
       <ion-row>
         <h6 margin-bottom>ITEMS</h6>
       </ion-row>
-      <div *ngFor="let item of newItemList, let i = index">
-        <div class="item">
-          <ion-row>
+
+      <div *ngFor="let item of newItemList, let i = index" class="item">
+        <div text-center>
+          <ion-row align-end>
             <ion-col class="item-name-col">
               <span class="pull-left">
-                <span ion-text color="primary">{{ item.name }} </span>
+                <span ion-text color="primary">{{ item.name }}</span>
               </span>
             </ion-col>
             <ion-col class="item-add-col">
@@ -38,6 +39,10 @@
             <div class="clear"></div>
           </ion-row>
         </div>
+
+        <ion-row *ngFor="let option of item.options">
+          <ion-col padding-left>- {{ option.name }}</ion-col>
+        </ion-row>
       </div>
       
       <ion-row margin-top>
