@@ -18,15 +18,12 @@
 
 
 <ion-content padding>
-    <addDiscounts *ngIf="manualTable && discountArray" [discounts]="discountArray" (setDiscounts)="setDiscounts($event)"></addDiscounts>
   <ion-card>
     <ion-card-header>
-      <ion-card-title>
-        Ingrese los datos
-      </ion-card-title>
+      Ingrese los datos
     </ion-card-header>
     <ion-card-content>
-      <ion-grid padding *ngIf="tableToEvaluate">
+      <div padding *ngIf="tableToEvaluate">
         <ion-row *ngIf="openingTime">
           <ion-col>
             Fecha apertura:
@@ -44,61 +41,68 @@
           </ion-col>
         </ion-row>
         <ion-row>
-          <ion-col col-5>
-            <ion-item>
-              <ion-label class="manual-opening-input-label">{{pplQtyText}}:</ion-label>
-            </ion-item>
+          <ion-col class="admin-label-col">
+            <ion-label class="manual-opening-input-label">{{pplQtyText}}:</ion-label>
           </ion-col>
-          <ion-col col-5>
-            <ion-item>
-              <ion-input type="number" [(ngModel)]="tableToEvaluate.guestQuantity" placeholder="Cantidad" (ionChange)="canLoseFocus()" #inputGuesQty></ion-input>
-            </ion-item>
+          <ion-col class="admin-add-col">
+            <img (click)="substractGuestQuantity()" src="assets/icon/substract_icon.svg" tappable>
+          </ion-col>
+          <ion-col class="admin-input-col">
+            <ion-input type="text" [(ngModel)]="guestQty" (keyup)="guestIonChange()" placeholder="Cantidad"  #inputGuesQty></ion-input>
+          </ion-col>
+          <ion-col class="admin-subs-col">
+            <img (click)="addGuestQuantity()" src="assets/icon/add_icon.svg" tappable>
           </ion-col>
         </ion-row>
 
         <ion-row *ngIf="store && store.cutlery">
-          <ion-col col-5>
-            <ion-item>
-              <ion-label class="manual-opening-input-label">{{cutleryNumText}}:</ion-label>
-            </ion-item>
+          <ion-col class="admin-label-col">
+            <ion-label class="manual-opening-input-label">{{cutleryNumText}}:</ion-label>
           </ion-col>
-          <ion-col col-5>
-            <ion-item>
-              <ion-input type="number" [(ngModel)]="tableToEvaluate.cutlery" placeholder="Cubiertos"></ion-input>
-            </ion-item>
+          <ion-col class="admin-add-col">
+            <img (click)="substractCutleryQuantity()" src="assets/icon/substract_icon.svg" tappable>
+          </ion-col>
+          <ion-col class="admin-input-col">
+            <ion-input type="text" [(ngModel)]="cutleryNum" (keyup)="cutleryIonChange()" placeholder="Cantidad"></ion-input>
+          </ion-col>
+          <ion-col class="admin-subs-col">
+            <img (click)="addCutleryQuantity()" src="assets/icon/add_icon.svg" tappable>
           </ion-col>
         </ion-row>
+
         <ion-row *ngIf="store && store.artisticCutleryFlag">
-          <ion-col col-5>
-            <ion-item>
-              <ion-label class="manual-opening-input-label">{{artisticCutleryNumText}}:</ion-label>
-            </ion-item>
+          <ion-col class="admin-label-col">
+            <ion-label class="manual-opening-input-label">{{artisticCutleryNumText}}:</ion-label>
           </ion-col>
-          <ion-col col-5>
-            <ion-item>
-              <ion-input type="number" [(ngModel)]="tableToEvaluate.artisticCutleryNumber"
-                placeholder="Cubiertos artísticos">
-              </ion-input>
-            </ion-item>
+          <ion-col class="admin-add-col">
+            <img (click)="substractArtisticQuantity()" src="assets/icon/substract_icon.svg" tappable>
+          </ion-col>
+          <ion-col class="admin-input-col">
+            <ion-input type="text" [(ngModel)]="artisticCutleryNum" (keyup)="artisticIonChange()" placeholder="Cantidad">
+            </ion-input>
+          </ion-col>
+          <ion-col class="admin-subs-col">
+            <img (click)="addArtisticQuantity()" src="assets/icon/add_icon.svg" tappable>
           </ion-col>
         </ion-row>
+
         <ion-row *ngIf="waiters && waiters.length > 0">
-            <ion-col col-5>
-              <ion-item>
-                <ion-label>Elegir mozo</ion-label>
-              </ion-item>
-            </ion-col>
-            <ion-col col-5>
-              <ion-select class="pull-right text-1xPrimary" [(ngModel)]="tableToEvaluate.waiter" multiple="false" okText="Ok"
-                cancelText="Cancelar">
-                <ion-option *ngFor="let waiter of waiters" [value]="{id: waiter.id, email:waiter.email, name:waiter.name}"
-                  selected-text="waiter.name">
-                  <p>{{waiter.name}}</p>
-                </ion-option>
-              </ion-select>
-            </ion-col>
-          </ion-row>
-      </ion-grid>
+          <ion-col class="admin-label-col">
+            <ion-label>Elegir mozo</ion-label>
+          </ion-col>
+          <ion-col class="admin-select-col">
+              <ion-select class="pull-right text-1xPrimary" [(ngModel)]="tableToEvaluate.waiter" multiple="false"
+              okText="Ok" cancelText="Cancelar">
+              <ion-option *ngFor="let waiter of waiters" [value]="{id: waiter.id, email:waiter.email, name:waiter.name}"
+                selected-text="waiter.name">
+                <p>{{waiter.name}}</p>
+              </ion-option>
+            </ion-select>
+          </ion-col>
+        </ion-row>
+      </div>
     </ion-card-content>
   </ion-card>
+  <addDiscounts *ngIf="manualTable && discountArray" [discounts]="discountArray" (setDiscounts)="setDiscounts($event)">
+  </addDiscounts>
 </ion-content>
