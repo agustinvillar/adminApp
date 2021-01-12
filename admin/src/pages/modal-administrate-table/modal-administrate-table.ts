@@ -9,6 +9,8 @@ import { UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
+import { DiscountType } from '../../app/enums';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 /**
  * Generated class for the ModalAdministrateTablePage page.
@@ -21,8 +23,6 @@ import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
   templateUrl: 'modal-administrate-table.html',
 })
 export class ModalAdministrateTablePage extends ModalPage {
-  @ViewChild('inputGuesQty') guestInput;
-
   pplQtyText = error.pplQtyText;
   cutleryNumText = error.cutleryNumText;
   artisticCutleryNumText = error.artisticCutleryNumText;
@@ -31,22 +31,30 @@ export class ModalAdministrateTablePage extends ModalPage {
   tableToEvaluate: any;
   store: Store;
   waiters: Array<User>;
+  discountArray: Array<
+    {
+      name: string,
+      type: DiscountType,
+      number: number,
+    }>;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public viewCtrl: ViewController, public events: Events,
     private storeProvider: StoreProvider, private commonProvider: CommonCodeProvider,
-    private userProvider: UserProvider, private tableProvider: TableMovementsProvider, 
-    private adminOrdersProvider:AdminOrdersProvider) {
+    private userProvider: UserProvider, private tableProvider: TableMovementsProvider,
+    private adminOrdersProvider: AdminOrdersProvider, public loadingProvider:LoadingProvider) {
     super(viewCtrl, events)
   }
 
-  ngAfterViewChecked() {
-    if (this.tableToEvaluate && !this.loseFocus) {
-      if (this.guestInput) {
-        this.guestInput.setFocus()
-      }
-    }
+  setDiscounts(discounts) {
+    this.loadingProvider.present('guardando descuentos...');
+    this.tableToEvaluate.discounts = discounts;
+    this.adminOrdersProvider.updateDiscounts(this.tableToEvaluate).then(res=>{
+      this.loadingProvider.dismiss();
+    }).catch(err=>{
+      this.loadingProvider.dismiss();
+    })
   }
 
   canLoseFocus() {
@@ -57,6 +65,7 @@ export class ModalAdministrateTablePage extends ModalPage {
     this.store = this.storeProvider.getCurrent();
     this.tableToEvaluate = this.navParams.get('tableFamily');
     this.manualTable = this.navParams.get('manual');
+    if (this.manualTable) this.discountArray = this.tableToEvaluate.discounts ? this.tableToEvaluate.discounts : [];
     this.userProvider.getWaitersOnce(this.store.id).then(res => {
       let aux: any = res;
       this.waiters = aux;
@@ -64,17 +73,18 @@ export class ModalAdministrateTablePage extends ModalPage {
   }
 
   validateFields() {
-    this.commonProvider.validateCutlery(this.store.cutlery, this.tableToEvaluate.cutlery, error.cutleryNumText);
-    this.commonProvider.validateCutlery(this.store.artisticCutleryFlag, this.tableToEvaluate.artisticCutleryNumber, error.artisticCutleryNumText);
+    this.commonProvider.validateCutlery(this.store.mandatoryCutlery, this.tableToEvaluate.cutlery, error.cutleryNumText);
+    this.commonProvider.validateCutlery(this.store.mandatoryArtisticCutlery, this.tableToEvaluate.artisticCutleryNumber, error.artisticCutleryNumText);
     if (this.store.mandatoryGuestQty) {
       this.commonProvider.validatePositiveNumber(this.tableToEvaluate.guestQuantity, error.pplQtyText);
+      this.tableToEvaluate.guestQuantity = Number(this.tableToEvaluate.guestQuantity);
     }
     if (this.store.mandatoryWaiter && !this.tableToEvaluate.waiter && this.waiters && this.waiters.length) {
       throw error.SELECT_WAITER;
     }
-    this.tableToEvaluate.cutlery = Number(this.tableToEvaluate.cutlery);
-    this.tableToEvaluate.artisticCutlery = this.store.artisticCutlery;
-    this.tableToEvaluate.artisticCutleryNumber = Number(this.tableToEvaluate.artisticCutleryNumber);
+    if(this.tableToEvaluate.cutlery) this.tableToEvaluate.cutlery = Number(this.tableToEvaluate.cutlery);
+    if(this.store.artisticCutlery)this.tableToEvaluate.artisticCutlery = this.store.artisticCutlery;
+    if(this.tableToEvaluate.artisticCutleryNumber) this.tableToEvaluate.artisticCutleryNumber = Number(this.tableToEvaluate.artisticCutleryNumber);
   }
 
   dismiss() {
@@ -85,10 +95,14 @@ export class ModalAdministrateTablePage extends ModalPage {
     try {
       this.validateFields();
       if (!this.manualTable) {
-        this.tableProvider.updateTableCutlery(this.tableToEvaluate, this.tableToEvaluate.cutlery, this.tableToEvaluate.artisticCutlery, this.tableToEvaluate.artisticCutleryNumber);
-        this.tableProvider.addWaiter(this.tableToEvaluate);
-        this.tableProvider.updateGuestQty(this.tableToEvaluate);
+        this.tableProvider.updateTableCutlery(this.tableToEvaluate, 
+          this.tableToEvaluate.cutlery?this.tableToEvaluate.cutlery:null, 
+          this.tableToEvaluate.artisticCutlery?this.tableToEvaluate.artisticCutlery:null, 
+          this.tableToEvaluate.artisticCutleryNumber?this.tableToEvaluate.artisticCutleryNumber:null);
+        if(this.tableToEvaluate.waiter) this.tableProvider.addWaiter(this.tableToEvaluate);
+        if(this.tableToEvaluate.guestQuantity) this.tableProvider.updateGuestQty(this.tableToEvaluate);
       } else {
+        if(this.tableToEvaluate.waiter!=null || this.tableToEvaluate.guestQuantity!=null || this.tableToEvaluate.artisticCutlery!=null || this.tableToEvaluate.cutlery!=null) 
         this.adminOrdersProvider.updateOrder(this.tableToEvaluate);
       }
       return true;

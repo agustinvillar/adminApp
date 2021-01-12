@@ -69,6 +69,14 @@ export class AdminOrdersProvider {
     });
   }
 
+  getAdminOrder(order) {
+    return this.afs.doc(`adminOrders/${this.storeId}/orders/${order.id}`).snapshotChanges().map(a => {
+      const data = a.payload.data() as AdminOrder;
+      const id = a.payload.id;
+      return { id, ...data };
+    });
+  }
+
   addOrder(order: AdminOrder) {
     order.status = AdminOrderStatus.OPEN;
     order.openedAt = moment().format('YYYY-MM-DD HH:mm');
@@ -83,6 +91,12 @@ export class AdminOrdersProvider {
   updateCustomer(order: AdminOrder) {
     return this.afs.doc(`adminOrders/${this.storeId}/orders/${order.id}`).update({
       adminCustomer: order.adminCustomer,
+    })
+  }
+
+  updateDiscounts(order: AdminOrder) {
+    return this.afs.doc(`adminOrders/${this.storeId}/orders/${order.id}`).update({
+      discounts: order.discounts,
     })
   }
 
