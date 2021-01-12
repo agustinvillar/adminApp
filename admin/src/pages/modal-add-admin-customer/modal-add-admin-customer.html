@@ -18,8 +18,13 @@
 </ion-header>
 
 
-<ion-content padding >
+<ion-content padding>
   <div *ngIf="adminOrder">
-      <adminCustomerForm [adminCustomer]="adminCustomer" (setAdminCustomer)="setCustomer($event)"></adminCustomerForm>
+    <adminCustomerForm [adminCustomer]="adminCustomer" (setAdminCustomer)="setCustomer($event)"></adminCustomerForm>
   </div>
+  <ion-footer class="add-customer-footer">
+    <button ion-button block outline color="primary" (click)="saveCustomer()">
+      Guardar cliente
+    </button>
+  </ion-footer>
 </ion-content>
