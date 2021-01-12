@@ -77,8 +77,6 @@ export class ModalSeeCategoriesPage extends ModalPage {
     modal.onDidDismiss((data) => {
       if (data && data.cartItem) {
         this.viewCtrl.dismiss({ cartItem: data.cartItem })
-      }else{
-        this.dismiss();
       }
     });
     modal.present();

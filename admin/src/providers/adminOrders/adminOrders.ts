@@ -11,6 +11,7 @@ import { User } from '../../models/user';
 
 import { StoreProvider } from '../store/store';
 import { AdminOrderStatus, AdminOrderType } from '../../app/enums';
+import { SettingProvider } from '../setting/setting';
 
 @Injectable()
 export class AdminOrdersProvider {
@@ -22,7 +23,7 @@ export class AdminOrdersProvider {
   public adminTableOrdersSubject: BehaviorSubject<AdminTableOrder[]> = new BehaviorSubject<AdminTableOrder[]>([]);
 
   constructor(
-    public afs: AngularFirestore, private storeProvider: StoreProvider
+    public afs: AngularFirestore, private storeProvider: StoreProvider, private settingsProvider:SettingProvider
   ) { }
 
   init(user: User, storeId: string) {
@@ -77,14 +78,13 @@ export class AdminOrdersProvider {
     });
   }
 
-  addOrder(order: AdminOrder) {
+  async addOrder(order: AdminOrder) {
     order.status = AdminOrderStatus.OPEN;
     order.openedAt = moment().format('YYYY-MM-DD HH:mm');
     order.adminUser = this.user;
     order.storeId = this.storeId;
     order.storeName = this.storeProvider.getCurrent().name;
-    // order.orderNumber;
-
+    order.orderNumber = await this.settingsProvider.getOrderNumber();
     return this.afs.collection(`adminOrders/${this.storeId}/orders`).add(order);
   }
 
@@ -122,7 +122,7 @@ export class AdminOrdersProvider {
       status: AdminOrderStatus.OPEN,
       type: AdminOrderType.TABLE,
       openedAt: time,
-      orderNumber: Date.now() + '',
+      orderNumber: null,
       notes: "",
       adminCustomer: null,
       adminUser: user,
@@ -148,10 +148,11 @@ export class AdminOrdersProvider {
         return t.update(storeReference.ref, {
           tables: storeT.tables,
         });
-      }).then(() => {
+      }).then(async () => {
         let orderRef;
         if (busy) {
           orderRef = this.afs.collection(`adminOrders/${this.storeId}/orders/`).ref.doc();
+          order.orderNumber = await this.settingsProvider.getOrderNumber();
           t.set(orderRef, order);
         } else {
           orderRef = this.afs.doc(`adminOrders/${this.storeId}/orders/${order.id}`);

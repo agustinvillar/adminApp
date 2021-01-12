@@ -20,6 +20,7 @@ import { OrderProvider } from '../../providers/order/order';
 import { Store } from '../../models/store';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { Order } from '../../models/order';
+import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 
 /**
  * Generated class for the ModalAddAdminOrderPage page.
@@ -49,7 +50,8 @@ export class ModalAddOrderPage extends ModalPage {
     public modalCtrl: ModalController, public tableMovementsProvider: TableMovementsProvider,
     public commonProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
     public settingsProvider: SettingProvider, public generalProvider: GeneralProvider,
-    public orderProvider: OrderProvider, public srIntegrationProvider: SRIntegrationProvider) {
+    public orderProvider: OrderProvider, public srIntegrationProvider: SRIntegrationProvider, 
+    public adminOrderProvider:AdminOrdersProvider) {
     super(viewCtrl, events)
     this.store = this.storeProvider.getCurrent();
     this.tableOpening = this.navParams.get('tableOpening');
@@ -87,7 +89,11 @@ export class ModalAddOrderPage extends ModalPage {
     if (this.tableOpening) {
       this.addToTableOpening();
     } else {
-
+      this.wasModified = false;
+      this.adminTableOrder.items = this.newList;
+      this.adminOrderProvider.updateOrder(this.adminTableOrder).then(res => {
+        this.loadingProvider.dismiss();
+      })
     }
   }
 
@@ -128,7 +134,7 @@ export class ModalAddOrderPage extends ModalPage {
   }
 
   ionViewCanLeave() {
-    if (this.wasModified && !this.newList && !this.canLeave) {
+    if (this.wasModified && !this.canLeave) {
       this.commonProvider.showConfirmationSwal('Desea descartar el carrito?', () => {
         this.canLeave = true;
         this.dismiss();
