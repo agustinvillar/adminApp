@@ -35,6 +35,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { OrderProvider } from '../../providers/order/order';
 import { Locality } from '../../models/locality';
+import { ReviewsModalPage } from '../modal-reviews/modalreviews';
 declare var google: any;
 declare var JSPM: any;
 
@@ -1023,6 +1024,11 @@ export class SettingPage {
       this.priceAverage = Number((this.priceAverage / this.restaurant.storeFeedbacks.length).toFixed(2));
       this.hygieneAverage = Number((this.hygieneAverage / this.restaurant.storeFeedbacks.length).toFixed(2));
     }
+  }
+
+  showReviews(){
+    const modal = this.modalController.create(ReviewsModalPage, { "feedbacks": this.restaurant.storeFeedbacks });
+    return modal.present();
   }
 
 }

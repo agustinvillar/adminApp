@@ -180,13 +180,13 @@
         <ion-card>
           <ion-card-header>
             <ion-card-title>
-              <ion-icon name="ios-time" color="primary" style="font-size: 30px;"></ion-icon>
+              <ion-icon name="ios-filing" color="primary" style="font-size: 30px;"></ion-icon>
               Feedback de los usuarios
             </ion-card-title>
           </ion-card-header>
           <ion-card-content>
             <ion-item>
-              <ion-col class="icon-col">Calificacion del restaurante</ion-col>
+              <ion-col class="icon-col">Calificacion del restaurante</ion-col><ion-icon name="ios-star" color="primary" style="font-size: 30px;"></ion-icon>
               <ion-col class="icon-col" *ngIf="restaurant.rating > 0">
                 <span>{{ restaurant.rating }}</span>
               </ion-col>
@@ -213,6 +213,11 @@
               <ion-col class="icon-col">Higiene del restaurante</ion-col>
               <ion-col class="icon-col">
                 <span>{{ hygieneAverage }}</span>
+              </ion-col>
+            </ion-item>
+            <ion-item>
+              <ion-col class="icon-col">
+                <button ion-button block color="primary" (click)="showReviews()">Ver calificaciones</button>
               </ion-col>
             </ion-item>
           </ion-card-content>
