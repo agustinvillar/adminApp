@@ -142,6 +142,7 @@ export class AdminOrderAddPage {
       this.loadingProvider.dismiss();
 
       Swal({ type: 'success', title: '¡Orden guardada!' });
+      this.orderChanges = false;
       this.nav.pop();
 
     } catch (e) {
