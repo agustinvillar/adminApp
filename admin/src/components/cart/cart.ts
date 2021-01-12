@@ -14,8 +14,12 @@ import Swal from 'sweetalert2';
 export class CartComponent {
   @Input() itemList: Array<CartItem> = [];
   newItemList: Array<CartItem> = new Array<CartItem>();
+  total: number = 0;
 
-  @Output() itemListToAdd = new EventEmitter<Array<CartItem>>();
+  @Output() cartData = new EventEmitter<{
+    items: CartItem[],
+    total: number
+  }>();
   @Output() wasModified = new EventEmitter<boolean>();
 
   constructor(
@@ -24,9 +28,12 @@ export class CartComponent {
   ) {
     this.loadingProvider.present("cargando...");
   }
-
+  
   ngOnInit() {
-    if(this.itemList) this.newItemList = this.commonProvider.cloneArray(this.itemList);
+    if (this.itemList) {
+      this.newItemList = this.commonProvider.cloneArray(this.itemList);
+      this.calculateTotal();
+    }
     this.loadingProvider.dismiss();
   }
 
@@ -34,9 +41,10 @@ export class CartComponent {
     let modal = this.modalCtrl.create(ModalSeeCategoriesPage);
     modal.onDidDismiss((data) => {
       if (data && data.cartItem) {
-        this.wasModified.emit(true);
         data.cartItem.total = data.cartItem.subTotal * data.cartItem.quantity
         this.newItemList.push(data.cartItem);
+        this.wasModified.emit(true);
+        this.calculateTotal();
       }
     });
     modal.present();
@@ -45,23 +53,36 @@ export class CartComponent {
   async substractQuantity(i) {
     let itemToModify = this.newItemList[i];
     if (itemToModify.quantity == 1) {
-      if (await this.showDeleteItemConfirm()) this.newItemList.splice(i, 1);
+      if (!(await this.showDeleteItemConfirm())) return;
+      this.newItemList.splice(i, 1);
     } else {
       itemToModify.quantity--;
       itemToModify.total = itemToModify.subTotal * itemToModify.quantity
     }
+    this.calculateTotal();
     this.wasModified.emit(true);
   }
 
   addQuantity(i) {
     let itemToModify = this.newItemList[i];
     itemToModify.quantity++;
-    itemToModify.total = itemToModify.subTotal * itemToModify.quantity
+    itemToModify.total = itemToModify.subTotal * itemToModify.quantity;
+    this.calculateTotal();
     this.wasModified.emit(true);
   }
 
   confirmOrder() {
-    this.itemListToAdd.emit(this.newItemList);
+    this.cartData.emit({
+      items: this.newItemList,
+      total: this.total
+    });
+  }
+
+  calculateTotal() {
+    this.total = 0;
+    this.newItemList.forEach((item: CartItem) => {
+      this.total += item.total;
+    });
   }
 
   async showDeleteItemConfirm() {

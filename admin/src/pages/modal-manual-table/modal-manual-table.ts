@@ -115,8 +115,11 @@ export class ModalManualTablePage extends ModalPage {
     this.wasModified = modified;
   }
 
-  setNewList(newList) {
-    this.newList = newList;
+  setNewList(data: {
+    items: CartItem[],
+    total: number
+  }) {
+    this.newList = data.items;
     this.addToAdminOrder();
   }
 

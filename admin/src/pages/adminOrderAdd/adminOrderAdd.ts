@@ -32,6 +32,7 @@ export class AdminOrderAddPage {
   maxDate: Date;
   order: AdminOrder;
   store: Store;
+  total: number;
   type: AdminOrderType.TAKE_AWAY | AdminOrderType.DELIVERY;
   items: CartItem[] = [];
 
@@ -76,6 +77,8 @@ export class AdminOrderAddPage {
     this.order.adminCustomer = this.adminCustomer;
     this.order.type = this.type;
     this.order.items = this.items;
+    this.order.subTotal = this.total;
+    this.order.total = this.total;
   }
 
   setCustomer(adminCustomer: AdminCustomer) {
@@ -97,8 +100,12 @@ export class AdminOrderAddPage {
     this.modalCtrl.create(ModalAddOrderPage, {}).present();
   }
 
-  cartConfirmed(items: CartItem[]) {
-    this.items = items;
+  cartConfirmed(data: {
+    items: CartItem[],
+    total: number
+  }) {
+    this.items = data.items;
+    this.total = data.total;
     this.submit();
   }
   cartModified(cartChanges: boolean) {

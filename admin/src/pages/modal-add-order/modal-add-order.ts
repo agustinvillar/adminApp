@@ -78,9 +78,12 @@ export class ModalAddOrderPage extends ModalPage {
     this.wasModified = modified;
   }
 
-  setNewList(newList) {
+  setNewList(data: {
+    items: CartItem[],
+    total: number
+  }) {
     this.loadingProvider.present('creando orden...');
-    this.newList = newList;
+    this.newList = data.items;
     if (this.tableOpening) {
       this.addToTableOpening();
     } else {
