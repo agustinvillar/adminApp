@@ -589,8 +589,8 @@ export class RestoActivityPage {
 
   async checkIfMovement() {
     if (!this.selectedTable) return;
+    this.selectedMovement = null;
     this.searchingData = this.selectedTable.hasMovement ? true : false;
-
     if (this.selectedTable.hasMovement) {
       if (this.selectedTable.openedManually) {
         if (this.adminOrders && this.adminOrders.length > 0) {
