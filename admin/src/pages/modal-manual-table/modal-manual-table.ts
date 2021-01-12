@@ -116,6 +116,7 @@ export class ModalManualTablePage extends ModalPage {
     this.loadingProvider.present('cerrando mesa...');
     this.adminOrdersProvider.createOrCloseTableOrder(this.adminTableOrder.tableNumberId, false, this.adminTableOrder).then(res => {
       this.loadingProvider.dismiss();
+      this.dismiss();
     }).catch(err => {
       this.dismiss();
       this.loadingProvider.dismiss();

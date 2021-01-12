@@ -28,6 +28,22 @@
 
 <form [formGroup]="adminForm" margin-bottom>
   <ion-grid class="form-body">
+    <ion-row *ngIf="adminOrder.discounts || adminOrder.cutlery || adminOrder.artisticCutleryNumber">
+      <ion-col class="col-left">
+        <ion-label>Subtotal: </ion-label>
+      </ion-col>
+      <ion-col class="col-right">
+        <ion-label> {{adminOrder.subTotal?'$ '+adminOrder.subTotal:'calculando...'}} </ion-label>
+      </ion-col>
+    </ion-row>
+    <ion-row *ngIf="adminOrder && adminOrder.discounts">
+      <ion-col class="col-left">
+        <ion-label>Descuentos: </ion-label>
+      </ion-col>
+      <ion-col class="col-right">
+        <ion-label color="primary"> {{discountTotal?'-$'+discountTotal:'calculando...'}} </ion-label>
+      </ion-col>
+    </ion-row>
     <ion-row>
       <ion-col class="col-left">
         <ion-label>Total: </ion-label>
