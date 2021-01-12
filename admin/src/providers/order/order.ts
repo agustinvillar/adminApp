@@ -416,7 +416,7 @@ export class OrderProvider {
     orderNum: any
   }) {
     try {
-      const now = moment(data.incremental.Number, 'YYYY-MM-DD HH:mm');
+      const now = moment(data.incremental.Date);
       const order = {
         userId: data.tableOpening.userId,
         address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
@@ -465,7 +465,7 @@ export class OrderProvider {
     increDate: any
   }) {
     try {
-      const now = moment(data.increDate.Date, 'YYYY-MM-DD HH:mm');      
+      const now = moment(data.increDate.Date);      
       await this.afs.collection<OrderFamily>('orderFamily').add({
         userId: data.tableOpening.userId,
         address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
