@@ -1,25 +1,3 @@
-<ion-card *ngIf="discounts && discounts.length > 0">
-  <ion-card-header>
-    Descuentos:
-  </ion-card-header>
-  <ion-card-content>
-    <div>
-      <div *ngFor="let discount of discounts; let i=index">
-        <div class="discount-details">
-          <span>
-            {{discount.name}} -
-            <span *ngIf="discount.type=='amount'">$</span>
-            {{discount.number}}
-            <span *ngIf="discount.type=='percent'">%</span>
-          </span>
-          <div class="discount-close" (click)="removeDiscount(i)">
-            <ion-icon name="close-circle"></ion-icon>
-          </div>
-        </div>
-      </div>
-    </div>
-  </ion-card-content>
-</ion-card>
 <ion-card>
   <div class="discount-fields-left">
     <ion-row>
@@ -55,4 +33,26 @@
       Agregar descuento
     </button>
   </div>
+</ion-card>
+<ion-card *ngIf="discounts && discounts.length > 0">
+  <ion-card-header>
+    Descuentos:
+  </ion-card-header>
+  <ion-card-content>
+    <div>
+      <div *ngFor="let discount of discounts; let i=index">
+        <div class="discount-details">
+          <span>
+            {{discount.name}} -
+            <span *ngIf="discount.type=='amount'">$</span>
+            {{discount.number}}
+            <span *ngIf="discount.type=='percent'">%</span>
+          </span>
+          <div class="discount-close" (click)="removeDiscount(i)">
+            <ion-icon name="close-circle"></ion-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ion-card-content>
 </ion-card>

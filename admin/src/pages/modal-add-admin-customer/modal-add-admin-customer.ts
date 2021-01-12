@@ -32,12 +32,14 @@ export class ModalAddAdminCustomerPage extends ModalPage {
 
   setCustomer(adminCustomer: AdminCustomer) {
     this.loadingProvider.dismiss();
-    this.loadingProvider.present('guardando...')
-    this.adminOrder.adminCustomer = adminCustomer;
-    this.adminOrderProvider.updateCustomer(this.adminOrder).then(res => {
-      this.viewCtrl.dismiss({ adminOrder: this.adminOrder });
-      this.loadingProvider.dismiss();
-    })
+    if (adminCustomer) {
+      this.loadingProvider.present('guardando...');
+      this.adminOrder.adminCustomer = adminCustomer;
+      this.adminOrderProvider.updateCustomer(this.adminOrder).then(res => {
+        this.viewCtrl.dismiss({ adminOrder: this.adminOrder });
+        this.loadingProvider.dismiss();
+      })
+    }
   }
 
   dismiss() {
