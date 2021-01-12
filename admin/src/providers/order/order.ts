@@ -419,7 +419,7 @@ export class OrderProvider {
       let batch = firebase.firestore().batch();
       let orderRef;
       let orders: Order[] = [];
-      const now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
+      const now = moment(data.incremental.Date);
       for (let i of data.items) {
         orderRef = this.afs.collection<Order>('orders').ref.doc();
         let order = {
@@ -433,10 +433,10 @@ export class OrderProvider {
           orderType: orderType.Mesa,
           bookingId: "0",
           guestComment: "",
-          madeAt: now,
+          madeAt: now.format("YYYY-MM-DD HH:mm"),
           userName: data.tableOpening.userName,
           updatedAt: data.incremental.Date,
-          orderDate: now,
+          orderDate: now.format("YYYY-MM-DD HH:mm"),
           orderNumber: data.orderNum,
           status: Enums.orderStatus.Preparando,
           total: i.total,
@@ -475,7 +475,7 @@ export class OrderProvider {
     increDate: any
   }) {
     try {
-      const now = moment(data.increDate.Date, 'YYYY-MM-DD HH:mm');
+      const now = moment(data.increDate.Date);      
       await this.afs.collection<OrderFamily>('orderFamily').add({
         userId: data.tableOpening.userId,
         address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
