@@ -140,6 +140,7 @@ export class AdminCustomerFormComponent {
   reset() {
     this.adminCustomer = new AdminCustomer();
     this.setFormData();
+    this.adminCustomer = null;
     this.emit();
     this.enableForm();
   }
