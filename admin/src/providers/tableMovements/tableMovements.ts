@@ -612,6 +612,31 @@ export class TableMovementsProvider {
     });
   }
 
+  removePayForAll(tf: TableOpeningFamily) {
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tf.id)
+      return t.get(tFReference.ref)
+        .then(doc => {
+          let tableFamily: any = doc.data();
+          let payingForAll = tableFamily.tableOpenings.find(to => {
+            return to.payingForAll;
+          });
+          if (payingForAll && !payingForAll.closed && !payingForAll.confirmationCash &&
+            !payingForAll.isPayingFlow) {
+            for (let to of tableFamily.tableOpenings) {
+              if (to.payingForAll) to.payingForAll = false;
+              if (to.paidByOther) to.paidByOther = false;
+            }
+          }
+           t.update(tFReference.ref, {
+            tableOpenings: tableFamily.tableOpenings,
+          });
+          return tableFamily;
+        });
+    });
+  }
+
   flagTableAsPending(tf: TableOpeningFamily) {
     // running the transaction
     return firebase.firestore().runTransaction(t => {

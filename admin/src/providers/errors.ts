@@ -52,3 +52,5 @@ export const SYSTEM_CATEGORY_TITLE = 'Categorías Menoo';
 
 export const CATEGORY_DELETED = 'Una categoría ha sido borrada de platos';
 export const ERROR_PICK_IMAGE ='Por favor elija una imagen para poder guardar'
+
+export const ERROR_TABLE_IS_ON_PAY_FLOW = 'Hay un proceso de pago en efectivo pendiente! confirmelo o rechazelo antes de cerrar la mesa';
