@@ -177,7 +177,7 @@
             </ion-item>
           </ion-card-content>
         </ion-card>
-        <ion-card>
+        <ion-card *ngIf="restaurant.storeFeedbacks && restaurant.storeFeedbacks.length > 0">
           <ion-card-header>
             <ion-card-title>
               <ion-icon name="ios-filing" color="primary" style="font-size: 30px;"></ion-icon>
@@ -186,9 +186,9 @@
           </ion-card-header>
           <ion-card-content>
             <ion-item>
-              <ion-col class="icon-col">Calificacion del restaurante</ion-col><ion-icon name="ios-star" color="primary" style="font-size: 30px;"></ion-icon>
+              <ion-col class="icon-col">Calificacion del restaurante</ion-col>
               <ion-col class="icon-col" *ngIf="restaurant.rating > 0">
-                <span>{{ restaurant.rating }}</span>
+                <span>{{ restaurant.rating }} </span><ion-icon name="ios-star" color="primary" style="font-size: 30px;"></ion-icon>
               </ion-col>
             </ion-item>
             <ion-item>
