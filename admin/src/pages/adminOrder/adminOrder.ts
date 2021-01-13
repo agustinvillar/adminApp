@@ -5,7 +5,6 @@ import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms'
 
 import { AdminOrderType } from '../../app/enums';
 import { AdminOrder } from '../../models/adminOrder';
-import { ErrorLog } from '../../models/errorlog';
 
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -122,17 +121,8 @@ export class AdminOrderPage {
       this.getOrders();
     } catch (e) {
       if (e.dontLog) return this.errorSwal(e.msg);
-
       this.errorSwal(e);
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        page: "AdminOrderPage",
-        function: "search S241",
-        module: "adminApp"
-      }
-      this.logProvider.addError(error);
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
+      this.logProvider.logAdminError("AdminOrderPage", "search S241", e);
     }
     this.loadingProvider.dismiss();
   }

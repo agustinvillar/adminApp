@@ -1,12 +1,14 @@
 import { Component } from '@angular/core';
-import { NavParams, ViewController } from 'ionic-angular';
+import { ModalController, NavParams, ViewController } from 'ionic-angular';
 import Swal from 'sweetalert2';
 
 import { AdminOrder } from '../../models/adminOrder';
-import { ErrorLog } from '../../models/errorlog';
 import { Store } from '../../models/store';
-import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 
+import { AdminOrderStatus } from '../../app/enums';
+import { AdminOrderPayPage } from '../adminOrderPay/adminOrderPay';
+
+import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
 import { StoreProvider } from '../../providers/store/store';
@@ -17,6 +19,7 @@ import { StoreProvider } from '../../providers/store/store';
 })
 export class AdminOrderDetailPage {
   order: AdminOrder;
+  status = AdminOrderStatus;
 
   store: Store;
   userAddress: string;
@@ -25,7 +28,7 @@ export class AdminOrderDetailPage {
   constructor (
     private adminOrdersProvider: AdminOrdersProvider, private storeProvider: StoreProvider, 
     private navParams: NavParams, private viewCtrl: ViewController, private logProvider: LogProvider, 
-    private loadingProvider: LoadingProvider    
+    public modalCtrl: ModalController, private loadingProvider: LoadingProvider    
   ) {
     this.order = this.navParams.get('order');
     this.store = this.storeProvider.getCurrent();
@@ -52,16 +55,37 @@ export class AdminOrderDetailPage {
       this.loadingProvider.dismiss();
     } catch(e) {
       this.errorSwal(e);
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        page: "AdminOrderDetailPage",
-        function: "delete D441",
-        module: "adminApp"
-      }
-      this.logProvider.addError(error);
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
+      this.logProvider.logAdminError("AdminOrderDetailPage", "delete D441", e);
     }    
+  }
+
+  pay() {
+    const modal = this.modalCtrl.create(AdminOrderPayPage, { order: this.order });
+    modal.present();
+    modal.onDidDismiss(data => {
+      if (data.closeModal) this.dismiss();
+    });
+  }
+
+  async reopen() {
+    const swal = await Swal({
+      type: 'warning',
+      title: '¿Desea reabrir el pedido?',
+      showCancelButton: true,
+      confirmButtonText: 'Reabrir',
+      cancelButtonText: 'Cancelar'
+    });
+    if (!swal.value) return;
+
+    try {
+      await this.loadingProvider.present('Reabriendo pedido...');    
+      await this.adminOrdersProvider.updateStatus(this.order.id, this.status.OPEN);
+      this.order.status = this.status.OPEN;
+    } catch(e) {
+      this.errorSwal(e);
+      this.logProvider.logAdminError("AdminOrderDetailPage", "reopen R443", e);
+    }
+    this.loadingProvider.dismiss();
   }
 
   errorSwal(error: string) {

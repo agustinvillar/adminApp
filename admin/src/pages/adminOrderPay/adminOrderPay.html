@@ -1,0 +1,18 @@
+<ion-header>
+  <ion-navbar color="white">            
+    <ion-title text-center>{{ order.type }} - #{{ order.orderNumber }}</ion-title>
+
+    <ion-buttons end>
+      <button (click)="dismiss()" color="white" ion-button icon-only>
+        <ion-icon name="md-close" color="dark"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+</ion-header>
+
+
+<ion-content padding>  
+  <addDiscounts [discounts]="discounts" (setDiscounts)="setDiscounts($event)"></addDiscounts>
+  
+  <adminPaymentForm [adminOrder]="order" (payment)="paymentConfirmation($event)"></adminPaymentForm>
+</ion-content>

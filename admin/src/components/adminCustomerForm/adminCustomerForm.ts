@@ -2,7 +2,6 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 
 import { AdminCustomer } from '../../models/adminCustomer';
-import { ErrorLog } from '../../models/errorlog';
 
 import { AdminCustomersProvider } from '../../providers/adminOrders/adminCustomers';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
@@ -161,19 +160,11 @@ export class AdminCustomerFormComponent {
       this.setFormData();
       this.disableForm();
       this.emit();      
+
     } catch (e) {
       if (e.dontLog) return this.errorSwal(e.msg);
-
       this.errorSwal(e);
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        page: "AdminCustomerFormComponent",
-        function: "search S645",
-        module: "adminApp"
-      }
-      this.logProvider.addError(error);
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
+      this.logProvider.logAdminError("AdminCustomerFormComponent", "search S645", e);
     }
     this.loadingProvider.dismiss();
   }
@@ -196,19 +187,11 @@ export class AdminCustomerFormComponent {
 
       this.setFormData();
       this.emit();
+
     } catch (e) {
       if (e.dontLog) return this.errorSwal(e.msg);
-
       this.errorSwal(e);
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        page: "AdminCustomerFormComponent",
-        function: "addClient S646",
-        module: "adminApp"
-      }
-      this.logProvider.addError(error);
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
+      this.logProvider.logAdminError("AdminCustomerFormComponent", "addClient S646", e);
     }
     this.loadingProvider.dismiss();
   }
@@ -231,15 +214,7 @@ export class AdminCustomerFormComponent {
     
     } catch(e) {
       this.errorSwal(e);
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        page: "AdminCustomerFormComponent",
-        function: "delete S647",
-        module: "adminApp"
-      }
-      this.logProvider.addError(error);
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
+      this.logProvider.logAdminError("AdminCustomerFormComponent", "delete S647", e);
     }
     this.loadingProvider.dismiss();
   }

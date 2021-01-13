@@ -17,6 +17,7 @@ export class LoadingProvider {
 
   // show the loading
   present(message: string) {
+    if (this.loading) return;
     this.loading = this.loadingCtrl.create({
       content: message
     });
@@ -25,6 +26,9 @@ export class LoadingProvider {
 
   // hide the loading
   dismiss() {
-    if(this.loading) this.loading.dismiss();
+    if (this.loading) {
+      this.loading.dismiss();
+      this.loading = null;
+    };
   }
 }

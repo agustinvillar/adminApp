@@ -8,10 +8,8 @@ import { AdminCustomer } from '../../models/adminCustomer';
 import { AdminOrder } from '../../models/adminOrder';
 import { Store } from '../../models/store';
 import { CartItem } from '../../models/cart-item';
-import { ErrorLog } from '../../models/errorlog';
 
 import { AdminOrderType } from '../../app/enums';
-import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -147,18 +145,8 @@ export class AdminOrderAddPage {
 
     } catch (e) {
       if (e.dontLog) return this.errorSwal(e.msg);
-
       this.errorSwal(e);
-      const error: ErrorLog = {
-        error: JSON.stringify(e),
-        extraData: this.store.id,
-        page: "AdminOrderAddPage",
-        function: "submit S762",
-        module: "adminApp"
-      }
-      this.logProvider.addError(error);
-      this.logProvider.logErrors(error);
-      this.logProvider.sendErrorViaEmail(error);
+      this.logProvider.logAdminError("AdminOrderAddPage", "submit S762", e);
     }
   }
 

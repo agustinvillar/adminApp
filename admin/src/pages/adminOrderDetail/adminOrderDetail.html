@@ -83,5 +83,6 @@
 <ion-footer padding>
   <button ion-button block color="print">Reimprimir</button>
   <button ion-button block color="billing">Factura</button>
-  <button ion-button block color="pay">Pagar</button>
+  <button *ngIf="order.status !== status.OPEN" (click)="reopen()" ion-button block color="pay">Reabrir</button>
+  <button *ngIf="order.status == status.OPEN" (click)="pay()" ion-button block color="pay">Pagar</button>
 </ion-footer>
