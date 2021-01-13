@@ -14,6 +14,7 @@ import { ItemProvider } from '../item/item';
 import { StoreProvider } from '../store/store';
 import { ToastProvider } from '../toast/toast';
 import { UserProvider } from '../user/user';
+import moment from 'moment';
 
 declare var JSPM: any;
 
@@ -42,6 +43,7 @@ export class PrintProvider {
     ) { }
 
     init() {  
+        console.log(':::: INIT PRINT', moment().format('YYYY-MM-DD HH:mm:ss'))
         const user = this.userProvider.getCurrentUser();
         if (user.isSuperUser || user.userType === userType.backoffice) return;
 
@@ -53,14 +55,18 @@ export class PrintProvider {
                 .where('expired', '==', false)
         );
         this.storeSubscription = this.storeProvider.getStoreSubject().subscribe(store => {
+            console.log(':::: storeSubscription')
             if (store) this.store = store;
             this.checkPrinting();
         });
     }
 
     checkPrinting() {
+        console.log(':::: checkPrinting')
         this.activeSectors = this.storeProvider.getActiveSectors(this.store);
+        console.log(':::: this.activeSectors', this.activeSectors)
         if (this.activeSectors) {   
+            console.log(':::: checkPrinting conditions: ', this.isPrinting, this.printSubscription)
             if (!this.isPrinting && (!this.printSubscription || this.printSubscription.closed)) { 
                 this.subscribeToPrint(); 
             }            
@@ -74,6 +80,7 @@ export class PrintProvider {
     }
 
     subscribeToPrint() {
+        console.log(':::: subscribeToPrint')
         this.printSubscription = this.printCollection.snapshotChanges().map(actions => {
             return actions.map(a => {
                 const data = a.payload.doc.data() as Print;
@@ -82,6 +89,7 @@ export class PrintProvider {
             });
         }).subscribe(docs => {
             this.printItems = docs;
+            console.log(':::: subscribeToPrint printItems', docs)
             if (this.printItems.length > 0) {
                 this.unsubscribeToPrint();
                 this.print();            
@@ -93,7 +101,9 @@ export class PrintProvider {
         try {
             JSPM.JSPrintManager.license_url = this.LICENSE_URL;
             JSPM.JSPrintManager.auto_reconnect = true;
+            console.log(':::: JSPM')
             await JSPM.JSPrintManager.start();
+            console.log(':::: JSPM start')
             if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
                 throw('JSPrintManager (JSPM) is not installed or not running! Download JSPM Client App from https://neodynamic.com/downloads/jspm');
             else if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Blocked)
@@ -107,8 +117,11 @@ export class PrintProvider {
 
     async print() {
         try {
+            console.log(':::: print()')
             await this.jspmWSStart();
+            console.log(':::: jspmWSStart()')
             this.isPrinting = true;
+            console.log(':::: isPrinting ', this.printItems)
             this.hideErrorMsg();
             let ticketsToPrint = [];
             for (let index = 0; index < this.printItems.length; index++) {
@@ -119,33 +132,42 @@ export class PrintProvider {
                 } else if (!ticket.printed) {    
                     ticketsToPrint.push(ticket);
                 }
-            }          
+            }  
+            console.log(':::: ticketsToPrint: ', ticketsToPrint)
+
             //convert html to images
             this.events.publish('imageToPrint', ticketsToPrint);  
+            console.log(':::: imageToPrint: ')
 
             this.events.subscribe("printTicket", async tickets => {
+                console.log(':::: event printTicket ')
                 this.events.unsubscribe("printTicket");
                 await this.printImages(tickets);                
                 this.isPrinting = false;
                 this.checkPrinting();
             });
         } catch(error) {
-            console.log('Print error: ', error);
+            console.log(':::: Print error: ', error);
             this.showErrorMsg();            
             this.retryWithDelay();
         }               
     }
 
-    async printImages(tickets) {                        
+    async printImages(tickets) {   
+        console.log(':::: printImages ', tickets)                     
         for (let index = 0; index < tickets.length; index++) {
             const data = tickets[index];
             
+            console.log(':::: ClientPrintJob')
             const cpj = new JSPM.ClientPrintJob();
             const myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.URL, this.TICKET_FILENAME);
 
+            console.log(':::: PrintFile')
             for (let j = 0; j < data.ticket.copies; j++) { cpj.files.push(myImageFile); }
             cpj.clientPrinter = this.getPrinter(data.ticket.printer);
+            console.log(':::: getPrinter ', cpj.clientPrinter)
             await cpj.sendToClient();  //print ticket
+            console.log(':::: sendToClient')
         }
         
         //update tickets
