@@ -11,7 +11,7 @@ export class ReviewsModalPage {
   constructor(
     public navCtrl: NavController, public navParams: NavParams, private viewCtrl: ViewController
   ) {
-    this.storeReviews = this.navParams.get("feedbacks");
+    this.storeReviews = this.navParams.get("feedbacks").reverse();
   }
 
   dismiss(){
