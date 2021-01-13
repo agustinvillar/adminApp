@@ -37,6 +37,9 @@
                 <ion-option *ngFor="let printer of printers">{{ printer }}</ion-option>
               </ion-select>
             </ion-item>
+            <p *ngIf="this.sector.printer" class="actual-printer-info">
+              (Actual: {{ this.sector.printer == 'default' ? 'Predeterminada' : this.sector.printer }})
+            </p>
           </ion-col>
         </ion-row>
         
