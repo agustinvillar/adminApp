@@ -5,7 +5,7 @@ import Swal from 'sweetalert2';
 import { AdminOrder } from '../../models/adminOrder';
 import { Store } from '../../models/store';
 
-import { AdminOrderStatus } from '../../app/enums';
+import { AdminOrderStatus, DiscountType } from '../../app/enums';
 import { AdminOrderPayPage } from '../adminOrderPay/adminOrderPay';
 
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
@@ -18,6 +18,7 @@ import { StoreProvider } from '../../providers/store/store';
   templateUrl: 'adminOrderDetail.html',
 })
 export class AdminOrderDetailPage {
+  discountTypes = DiscountType;
   order: AdminOrder;
   status = AdminOrderStatus;
 

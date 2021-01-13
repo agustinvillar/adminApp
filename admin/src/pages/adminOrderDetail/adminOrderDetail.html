@@ -1,7 +1,7 @@
 <ion-header>
   <ion-navbar color="white">    
     <ion-buttons left>
-      <button (click)="edit()" color="white" ion-button icon-only>
+      <button *ngIf="order.status == status.OPEN" (click)="edit()" color="white" ion-button icon-only>
         <ion-icon name="md-create" color="dark"></ion-icon>
       </button>
       <button (click)="delete()" color="white" ion-button icon-only>
@@ -54,16 +54,28 @@
       <ion-badge color="{{ order.status }}">{{ order.status }}</ion-badge>
     </ion-col>
     <ion-col>
-      <b>Total: </b>
+      <b>Subtotal: </b>
       <span>${{ order.total }}</span>
     </ion-col>
   </ion-row>
+  <ion-row *ngIf="order.payment">    
+    <ion-col>
+      <b>Método: </b>
+      <span *ngIf="order.payment.payMethod.cash">Efectivo</span>
+      <span *ngIf="!order.payment.payMethod.cash">${{ order.payment.payMethod.cardName }}</span>
+    </ion-col>
+    <ion-col>
+      <b>Total: </b>
+      <span>${{ order.payment.total }}</span>
+    </ion-col>
+  </ion-row>
+  <hr>
+
   <ion-row>
     <ion-col>
       <b>Items: </b>
     </ion-col>
   </ion-row>
-
   <div *ngFor="let item of order.items">
     <ion-row>
       <ion-col padding-left>
@@ -77,6 +89,28 @@
     <ion-row *ngFor="let option of item.options" padding-left>
       <ion-col padding-left>- {{ option.name }}</ion-col>
     </ion-row>
+  </div>
+
+  <div *ngIf="order.payment && order.payment.tip">
+    <ion-row color="cancelado">
+      <ion-col padding-left>Propina</ion-col>
+      <ion-col>${{ order.payment.tip }}</ion-col>      
+    </ion-row>
+  </div>
+
+  <div *ngIf="order.discounts && order.discounts.length" class="discounts-div">
+    <ion-row>
+      <ion-col>
+        <b>Descuentos: </b>
+      </ion-col>
+    </ion-row>
+    <div *ngFor="let discount of order.discounts">
+      <ion-row>
+        <ion-col padding-left>- {{ discount.name }}</ion-col>
+        <ion-col *ngIf="discount.type == discountTypes.AMOUNT">-${{ discount.number }}</ion-col>
+        <ion-col *ngIf="discount.type == discountTypes.PERCENT">-{{ discount.number }}%</ion-col>
+      </ion-row>
+    </div>
   </div>
 </ion-content>
 
