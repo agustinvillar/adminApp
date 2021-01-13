@@ -75,12 +75,10 @@ export class CategoryAdminPage {
 
   validate() {
     try {
-      if (!this.categoryForm.valid) {
-        let controls = this.categoryForm.controls;
-        if (!this.customCategory.fileName) { throw 'Por favor elija una imagen.' }
-        if (!controls.name.valid) { throw 'Por favor ingrese un nombre de categoría correcto.' }
-        if (!controls.systemCategories.valid) { throw 'Por favor seleccione al menos una categoría para filtro.'; }
-      }
+      let controls = this.categoryForm.controls;
+      if (!this.customCategory.fileName) { throw 'Por favor elija una imagen.' }
+      if (!controls.name.valid) { throw 'Por favor ingrese un nombre de categoría correcto.' }
+      if (!controls.systemCategories.valid) { throw 'Por favor seleccione al menos una categoría para filtro.'; }
     } catch (error) {
       throw (error);
     }
