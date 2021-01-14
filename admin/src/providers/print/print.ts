@@ -20,7 +20,7 @@ declare var JSPM: any;
 @Injectable()
 export class PrintProvider {        
     readonly LICENSE_URL = 'https://neodynamic.com/licenses/jspm/v3/menoo';
-    readonly RETRY_DELAY = 30000; //30 seconds
+    readonly RETRY_DELAY = 10000; //10 seconds
     readonly DEFAULT_PRINTER = 'default';
     readonly TICKET_FILENAME = 'ticket.png';
 
