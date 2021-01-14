@@ -33,6 +33,7 @@ export class PrintProvider {
     errorMsgDisplayed: boolean = false;
     errorToast;
     activeSectors: Sector[];
+    printers: string[];
 
     constructor(
         public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events,
@@ -43,7 +44,7 @@ export class PrintProvider {
 
     init() {  
         const user = this.userProvider.getCurrentUser();
-        if (user.isSuperUser || user.userType === userType.backoffice) return;
+        // if (user.isSuperUser || user.userType === userType.backoffice) return;
 
         this.store = this.storeProvider.getCurrent();
         this.printCollection = this.afs.collection<Print>(
@@ -116,19 +117,22 @@ export class PrintProvider {
                 let now =  this.generalProvider.getCalculatedTime().format('YYYY/MM/DD HH:mm');            
                 if (ticket.printBefore < now) {
                     this.markAsExpired(ticket);
-                } else if (!ticket.printed) {    
+                } else if (!ticket.printed && await this.printerInstalled(ticket.printer)) {    
                     ticketsToPrint.push(ticket);
                 }
-            }          
-            //convert html to images
-            this.events.publish('imageToPrint', ticketsToPrint);  
-
-            this.events.subscribe("printTicket", async tickets => {
-                this.events.unsubscribe("printTicket");
-                await this.printImages(tickets);                
-                this.isPrinting = false;
-                this.checkPrinting();
-            });
+            }     
+            
+            if (ticketsToPrint.length) {
+                //convert html to images
+                this.events.publish('imageToPrint', ticketsToPrint);  
+    
+                this.events.subscribe("printTicket", async tickets => {
+                    this.events.unsubscribe("printTicket");
+                    await this.printImages(tickets);                
+                    this.isPrinting = false;
+                    this.checkPrinting();
+                });
+            }
         } catch(error) {
             console.log('Print error: ', error);
             this.showErrorMsg();            
@@ -158,6 +162,14 @@ export class PrintProvider {
         return printer !== this.DEFAULT_PRINTER ? 
             new JSPM.InstalledPrinter(printer) :
             new JSPM.DefaultPrinter();
+    }
+
+    async printerInstalled(printer: string) {
+        this.printers = this.printers || await JSPM.JSPrintManager.getPrinters();
+        console.log('printers: ', this.printers, printer)
+        if (printer === this.DEFAULT_PRINTER && this.printers.length) return true;
+        if (this.printers.indexOf(printer) !== -1) return true;
+        return false;
     }
 
     retryWithDelay() {
