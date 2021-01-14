@@ -80,7 +80,10 @@ export class PrintProvider {
     }
 
     unsubscribeToPrint() {        
-        if (this.printSubscription) { this.printSubscription.unsubscribe(); }
+        if (this.printSubscription) { 
+            this.printSubscription.unsubscribe(); 
+            this.printSubscription = null;
+        }
     }
 
     subscribeToPrint() {
