@@ -9,6 +9,7 @@ export const INVALID_PRICE = 'Precio es incorrecto';
 export const INVALID_TA_PRICE = 'Precio de take away es incorrecto';
 export const INVALID_FORM = 'Formulario inválido';
 export const PICK_CATEGORY = 'Ingrese una categoría';
+export const INVALID_SOFTID = 'Ingrese un identificador de software';
 
 export const RECOMMENDED_DISH_NEED_PHOTO = 'Debe ingresar una foto para el plato si quiere recomendar el mismo!';
 export const PRICE_CANT_BE_ZERO = 'El precio debe ser un número mayor a cero.';
