@@ -142,7 +142,9 @@ export class PrintProvider {
             }  
             console.log(':::: ticketsToPrint: ', ticketsToPrint)   
             
-            if (ticketsToPrint.length) {
+            if (!ticketsToPrint.length) {
+                this.retryWithDelay();          
+            } else {
                 //convert html to images
                 this.events.publish('imageToPrint', ticketsToPrint); 
                 console.log(':::: imageToPrint: ', ticketsToPrint) 
