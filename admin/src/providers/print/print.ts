@@ -44,7 +44,7 @@ export class PrintProvider {
 
     init() {  
         const user = this.userProvider.getCurrentUser();
-        // if (user.isSuperUser || user.userType === userType.backoffice) return;
+        if (user.isSuperUser || user.userType === userType.backoffice) return;
 
         this.store = this.storeProvider.getCurrent();
         this.printCollection = this.afs.collection<Print>(
@@ -166,7 +166,7 @@ export class PrintProvider {
 
     async printerInstalled(printer: string) {
         this.printers = this.printers || await JSPM.JSPrintManager.getPrinters();
-        console.log('printers: ', this.printers, printer)
+                
         if (printer === this.DEFAULT_PRINTER && this.printers.length) return true;
         if (this.printers.indexOf(printer) !== -1) return true;
         return false;
