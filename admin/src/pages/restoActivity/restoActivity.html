@@ -169,6 +169,50 @@
                 </ion-item>
               </ion-card>
             </ion-col>
+            <ion-col col-12>
+              <ion-card *ngIf="store.storeFeedbacks && store.storeFeedbacks.length > 0">
+
+                <ion-item (click)="showFeedback=!showFeedback" tappable>
+                  <ion-icon name="ios-filing-outline" color="primary" class="customIcon" style="padding-right: 10px;"></ion-icon>
+                   Calificación: <span>{{ store.rating }} </span><ion-icon name="ios-star" color="primary" style="font-size: large;"></ion-icon>
+                        <ion-icon *ngIf="showFeedback" name="ios-arrow-up"></ion-icon>
+                        <ion-icon *ngIf="!showFeedback" name="ios-arrow-down"></ion-icon>
+                </ion-item>
+                <ion-item text-center *ngIf="showFeedback">
+                  <ion-card-content >
+                    <ion-item>
+                      <ion-col class="icon-col">Comida</ion-col>
+                      <ion-col class="icon-col">
+                        <span>{{ foodAverage }}</span>
+                      </ion-col>
+                    </ion-item>
+                    <ion-item>
+                      <ion-col class="icon-col">Servicio</ion-col>
+                      <ion-col class="icon-col">
+                        <span>{{ serviceAverage }}</span>
+                      </ion-col>
+                    </ion-item>
+                    <ion-item>
+                      <ion-col class="icon-col">Precio</ion-col>
+                      <ion-col class="icon-col">
+                        <span>{{ priceAverage }}</span>
+                      </ion-col>
+                    </ion-item>
+                    <ion-item>
+                      <ion-col class="icon-col">Higiene</ion-col>
+                      <ion-col class="icon-col">
+                        <span>{{ hygieneAverage }}</span>
+                      </ion-col>
+                    </ion-item>
+                    <ion-item>
+                      <ion-col class="icon-col">
+                        <button ion-button block color="primary" (click)="showReviews()">Ver calificaciones</button>
+                      </ion-col>
+                    </ion-item>
+                  </ion-card-content>
+                </ion-item>
+              </ion-card>
+            </ion-col>
           </ion-row>
         </ion-grid>
         <!-- FIN ACTIVIDAD DEL DIA -->

@@ -35,7 +35,6 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { OrderProvider } from '../../providers/order/order';
 import { Locality } from '../../models/locality';
-import { ReviewsModalPage } from '../modal-reviews/modalreviews';
 declare var google: any;
 declare var JSPM: any;
 
@@ -79,11 +78,6 @@ export class SettingPage {
   calendarModal: Modal;
   credentials: any;
   localitiesArray: Locality[];
-
-  foodAverage: number = 0;
-  serviceAverage: number = 0;
-  priceAverage: number = 0;
-  hygieneAverage: number = 0;
 
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public userProvider: UserProvider,
@@ -220,7 +214,6 @@ export class SettingPage {
     this.getLocalities();
     this.getCities();
     this.getNeighbourhoods();
-    this.initializeFeedback();
   }
   
   ionViewWillEnter() {
@@ -1010,25 +1003,4 @@ export class SettingPage {
   storeIntegrationIterable(): string[] {
     return Object.keys(StoreIntegration).map(key => StoreIntegration[key]);
   }
-
-  initializeFeedback() {
-    if(this.restaurant && this.restaurant.storeFeedbacks && this.restaurant.storeFeedbacks.length > 0) {
-      this.restaurant.storeFeedbacks.forEach(feedback => {
-        this.foodAverage += feedback.foodQuality;
-        this.serviceAverage += feedback.serviceSpeed;
-        this.priceAverage += feedback.price;
-        this.hygieneAverage +=feedback.storeHygiene;
-      });
-      this.foodAverage = Number((this.foodAverage / this.restaurant.storeFeedbacks.length).toFixed(2));
-      this.serviceAverage = Number((this.serviceAverage / this.restaurant.storeFeedbacks.length).toFixed(2));
-      this.priceAverage = Number((this.priceAverage / this.restaurant.storeFeedbacks.length).toFixed(2));
-      this.hygieneAverage = Number((this.hygieneAverage / this.restaurant.storeFeedbacks.length).toFixed(2));
-    }
-  }
-
-  showReviews(){
-    const modal = this.modalController.create(ReviewsModalPage, { "feedbacks": this.restaurant.storeFeedbacks });
-    return modal.present();
-  }
-
 }
