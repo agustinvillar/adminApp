@@ -88,31 +88,42 @@ export class PrintProvider {
             this.printItems = docs;
             if (this.printItems.length > 0) {
                 this.unsubscribeToPrint();
-                this.print();            
+                try {
+                    this.jspmWSStart();            
+                } catch(error) {
+                    this.printError(error);
+                }
             }
         });
     }
 
-    async jspmWSStart() {
-        try {
-            JSPM.JSPrintManager.license_url = this.LICENSE_URL;
-            JSPM.JSPrintManager.auto_reconnect = true;
-            await JSPM.JSPrintManager.start();
-            if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
-                throw('JSPrintManager (JSPM) is not installed or not running! Download JSPM Client App from https://neodynamic.com/downloads/jspm');
-            else if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Blocked)
-                throw('JSPM has blocked this website!');
-            else if (JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open)
-                throw('JSPM error');
-        } catch(error) {
-            throw (error)
+    jspmWSStart() {
+        this.isPrinting = true;
+        JSPM.JSPrintManager.license_url = this.LICENSE_URL;
+        JSPM.JSPrintManager.auto_reconnect = true;
+        JSPM.JSPrintManager.start();
+
+        JSPM.JSPrintManager.WS.onStatusChanged = () => {
+            try {
+                console.log('::::: onStatusChanged')
+                if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
+                    throw('JSPrintManager (JSPM) is not installed or not running! Download JSPM Client App from https://neodynamic.com/downloads/jspm');
+                else if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Blocked)
+                    throw('JSPM has blocked this website!');
+                else if (JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open)
+                    throw('JSPM error');
+                else {
+                    console.log(':::::: JSPM.WSStatus.Open')
+                    this.print();
+                }
+            } catch(error) {
+                this.printError(error);
+            }
         }
     }
 
     async print() {
-        try {
-            await this.jspmWSStart();
-            this.isPrinting = true;
+        try {       
             this.hideErrorMsg();
             let ticketsToPrint = [];
             for (let index = 0; index < this.printItems.length; index++) {
@@ -139,9 +150,7 @@ export class PrintProvider {
                 });
             }
         } catch(error) {
-            console.log('Print error: ', error);
-            this.showErrorMsg();            
-            this.retryWithDelay();
+            this.printError(error);
         }               
     }
 
@@ -175,6 +184,12 @@ export class PrintProvider {
         if (printer === this.DEFAULT_PRINTER && this.printers.length) return true;
         if (this.printers.indexOf(printer) !== -1) return true;
         return false;
+    }
+
+    printError(error) {
+        console.log('Print error: ', error);
+        this.showErrorMsg();            
+        this.retryWithDelay();
     }
 
     retryWithDelay() {
