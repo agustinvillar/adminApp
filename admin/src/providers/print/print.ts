@@ -111,6 +111,11 @@ export class PrintProvider {
     jspmWSStart() {
         console.log(':::: jspmWSStart()')
         this.isPrinting = true;
+        if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open) {
+            console.log(':::: JSPM Already Open')
+            return this.print();
+        }
+
         JSPM.JSPrintManager.license_url = this.LICENSE_URL;
         JSPM.JSPrintManager.auto_reconnect = true;
         console.log(':::: JSPM')
@@ -172,27 +177,31 @@ export class PrintProvider {
         }               
     }
 
-    async printImages(tickets) {   
-        console.log(':::: printImages ', tickets)                     
-        for (let index = 0; index < tickets.length; index++) {
-            const data = tickets[index];
-            
-            console.log(':::: ClientPrintJob')
-            const cpj = new JSPM.ClientPrintJob();
-            const myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.URL, this.TICKET_FILENAME);
+    async printImages(tickets) {  
+        try {      
+            console.log(':::: printImages ', tickets)                    
+            for (let index = 0; index < tickets.length; index++) {
+                const data = tickets[index];
+                
+                console.log(':::: ClientPrintJob')
+                const cpj = new JSPM.ClientPrintJob();
+                const myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.URL, this.TICKET_FILENAME);
 
-            console.log(':::: PrintFile')
-            for (let j = 0; j < data.ticket.copies; j++) { cpj.files.push(myImageFile); }
-            cpj.clientPrinter = this.getPrinter(data.ticket.printer);
-            console.log(':::: getPrinter ', cpj.clientPrinter)
-            await cpj.sendToClient();  //print ticket
-            console.log(':::: sendToClient')
-        }
-        
-        //update tickets
-        for (let index = 0; index < tickets.length; index++) {
-            await this.markAsPrinted(tickets[index].ticket);
-        }
+                console.log(':::: PrintFile')
+                for (let j = 0; j < data.ticket.copies; j++) { cpj.files.push(myImageFile); }
+                cpj.clientPrinter = this.getPrinter(data.ticket.printer);
+                console.log(':::: getPrinter ', cpj.clientPrinter)
+                await cpj.sendToClient();  //print ticket
+                console.log(':::: sendToClient')
+            }
+            
+            //update tickets
+            for (let index = 0; index < tickets.length; index++) {
+                await this.markAsPrinted(tickets[index].ticket);
+            }
+        } catch(error) {
+            this.printError(error);
+        }   
     }
 
     getPrinter(printer: string) {
