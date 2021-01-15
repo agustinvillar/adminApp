@@ -154,22 +154,26 @@ export class PrintProvider {
         }               
     }
 
-    async printImages(tickets) {                        
-        for (let index = 0; index < tickets.length; index++) {
-            const data = tickets[index];
-            
-            const cpj = new JSPM.ClientPrintJob();
-            const myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.URL, this.TICKET_FILENAME);
+    async printImages(tickets) {  
+        try {                      
+            for (let index = 0; index < tickets.length; index++) {
+                const data = tickets[index];
+                
+                const cpj = new JSPM.ClientPrintJob();
+                const myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.URL, this.TICKET_FILENAME);
 
-            for (let j = 0; j < data.ticket.copies; j++) { cpj.files.push(myImageFile); }
-            cpj.clientPrinter = this.getPrinter(data.ticket.printer);
-            await cpj.sendToClient();  //print ticket
-        }
-        
-        //update tickets
-        for (let index = 0; index < tickets.length; index++) {
-            await this.markAsPrinted(tickets[index].ticket);
-        }
+                for (let j = 0; j < data.ticket.copies; j++) { cpj.files.push(myImageFile); }
+                cpj.clientPrinter = this.getPrinter(data.ticket.printer);
+                await cpj.sendToClient();  //print ticket
+            }
+            
+            //update tickets
+            for (let index = 0; index < tickets.length; index++) {
+                await this.markAsPrinted(tickets[index].ticket);
+            }
+        } catch(error) {
+            this.printError(error);
+        }   
     }
 
     getPrinter(printer: string) {
