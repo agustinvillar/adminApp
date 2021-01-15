@@ -251,7 +251,7 @@ export class TableMovementsProvider {
         found = fam.tableOpenings.filter(to => {
           return to.userId == userId;
         });
-        found = found.sort(function(a, b) {
+        found = found.sort(function (a, b) {
           return a.openedAt > b.openedAt
         })[0];
       }
@@ -280,6 +280,19 @@ export class TableMovementsProvider {
           });
           resolve(movements);
         });
+    });
+  }
+
+  getTableMovementsWithWaiter(){
+    return this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
+    ref => ref.where('storeId', '==', this.storeId)
+    .where('closed', '==', false)
+    .orderBy('waiter', 'desc')).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as TableOpeningFamily;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
     });
   }
 
