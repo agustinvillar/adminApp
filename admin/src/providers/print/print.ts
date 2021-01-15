@@ -99,7 +99,7 @@ export class PrintProvider {
 
     jspmWSStart() {
         this.isPrinting = true;
-        if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open) {
+        if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
             return this.print();
         }
 
