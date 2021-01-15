@@ -99,6 +99,10 @@ export class PrintProvider {
 
     jspmWSStart() {
         this.isPrinting = true;
+        if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open) {
+            return this.print();
+        }
+
         JSPM.JSPrintManager.license_url = this.LICENSE_URL;
         JSPM.JSPrintManager.auto_reconnect = true;
         JSPM.JSPrintManager.start();
