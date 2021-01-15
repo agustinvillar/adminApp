@@ -719,8 +719,12 @@ export class MyApp {
       case Enums.userType.waiter:
         if (isResto) {
           this.pages.push(this.pageActivity);
+          if (hasBookings) {
+            this.orderPageNav = Enums.typeOfRestaurant.allButTa;
+          }else{
+            this.orderPageNav = Enums.typeOfRestaurant.onlyTo;
+          }
         }
-        this.orderPageNav = Enums.typeOfRestaurant.onlyTo;
         this.pages.push(this.pageOrder);
         break;
       default:
