@@ -111,7 +111,7 @@ export class PrintProvider {
     jspmWSStart() {
         console.log(':::: jspmWSStart()')
         this.isPrinting = true;
-        if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open) {
+        if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
             console.log(':::: JSPM Already Open')
             return this.print();
         }
