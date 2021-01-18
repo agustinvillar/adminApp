@@ -474,14 +474,15 @@ export class StoreProvider {
   }
 
   addItem(category: CategoryStore, item: Item) {
-    if (!this.categoryExists(category)) {
-      this.addCategoryStore(category);
-      this.currentStore.categoryStore.push(category);
-      item.storeId = this.storeId;
-      return this.itemProvider.add(item);
-    }
     item.storeId = this.storeId;
     return this.itemProvider.add(item);
+  }
+
+  addCategoryStoreWithPendingItem(category: CategoryStore){
+    if(!this.categoryExists(category)){
+      this.addCategoryStore(category);
+      this.currentStore.categoryStore.push(category);
+    }
   }
 
   removeTable(table: Table) {

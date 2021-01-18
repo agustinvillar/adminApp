@@ -266,7 +266,6 @@ export class ItemDetailPage {
   }
 
   validateForm() {
-    debugger;
     let controls = this.itemForm.controls;
     if (!this.itemForm.valid) {
       if (!controls.name.valid)
@@ -480,7 +479,6 @@ export class ItemDetailPage {
   submit() {
     this.loadingProvider.present('guardando cambios ...');
     try {
-      debugger;
       this.validateForm();
       if (this.isEditing)
         this.updateItem();
@@ -612,6 +610,7 @@ export class ItemDetailPage {
     this.setCategoryValues();
     this.setCategoryToItem();
     if (this.user.userType != Enums.userType.backoffice) {
+      this.storeProvider.addCategoryStoreWithPendingItem(this.categoryStore);
       this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE_NEW_CATEGORY).then(res => {
         this.addPendingItemCountToCategory();
         this.loadingProvider.dismiss();
