@@ -266,7 +266,6 @@ export class ItemDetailPage {
   }
 
   validateForm() {
-    debugger;
     let controls = this.itemForm.controls;
     if (!this.itemForm.valid) {
       if (!controls.name.valid)
@@ -480,7 +479,6 @@ export class ItemDetailPage {
   submit() {
     this.loadingProvider.present('guardando cambios ...');
     try {
-      debugger;
       this.validateForm();
       if (this.isEditing)
         this.updateItem();
