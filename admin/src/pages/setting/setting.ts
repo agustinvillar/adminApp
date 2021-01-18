@@ -552,6 +552,7 @@ export class SettingPage {
         this.setCredentials(this.restaurant);
         this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name)
         this.storeProvider.update(this.restaurant).then(() => {
+          this.storeProvider.setStoreEditing(this.restaurant.id, false);
           this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
           this.loadingProvider.dismiss();
           Swal({
@@ -562,7 +563,6 @@ export class SettingPage {
             showCancelButton: false,
             showConfirmButton: false,
           })
-          this.storeProvider.setStoreEditing(this.restaurant.id, false);
         })
       }
     }
@@ -601,10 +601,10 @@ export class SettingPage {
     this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
     this.storeProvider.update(this.restaurant).then(() => {
       this.bookingProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(() => {
+        this.storeProvider.setStoreEditing(this.restaurant.id, false);
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
         this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'el restuarante cambió sus horarios' }).then(() => {
           this.loadingProvider.dismiss();
-          this.storeProvider.setStoreEditing(this.restaurant.id, false);
           Swal({
             title: '¡Cambios Guardados!',
             type: 'success',
@@ -858,9 +858,9 @@ export class SettingPage {
             );
             this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
             this.storeProvider.update(this.restaurant).then(() => {
+              this.storeProvider.setStoreEditing(this.restaurant.id, false);
               this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
               this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(() => {
-                this.storeProvider.setStoreEditing(this.restaurant.id, false);
                 this.loadingProvider.dismiss();
                 Swal({
                   title: '¡Cambios Guardados!',
