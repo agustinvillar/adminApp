@@ -2,7 +2,7 @@ import { StoreIntegration, SoftwareIntegration } from './../../app/enums';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, Modal } from 'ionic-angular';
+import { NavController, ModalController, LoadingController, MenuController, NavParams, Modal } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { BookingProvider } from '../../providers/booking/booking';
@@ -26,6 +26,11 @@ import { Neighbourhoods } from '../../models/neighbourhoods';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { CategoriesPage } from '../categories/categories';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
+import { CustomCategory } from '../../models/customCategory';
+import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
+import { NewCategory } from '../../models/newCategory';
+import { Subscription } from 'rxjs';
+import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
 import { MIN_COST_PER_PERSON, DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import { Market } from '../../models/market';
 import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
@@ -74,20 +79,25 @@ export class SettingPage {
   citiesArray = [];
   intervalsArray: any;
   sundayArrayPosition: number = 6;
+  categories: Array<NewCategory>;
+  catsSub: Subscription;
+  myCategoriesTitle = 'Mis categorías';
+  menooCategoriesTitle = 'Categorías Menoo';
   markets: Array<Market>;
   customYearValues: Array<number>;
+  categorySelected: NewCategory[];
   printers: Array<string>;
   calendarModal: Modal;
   credentials: any;
   localitiesArray: Locality[];
 
-  constructor(
-    public nav: NavController, public storeProvider: StoreProvider, public userProvider: UserProvider,
-    public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient,
-    public settingProvider: SettingProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider,
-    public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
-    public logProvider: LogProvider, public events: Events, public modalCtrl: ModalController,
-    public generalProvider: GeneralProvider, public orderProvider: OrderProvider
+  constructor(public navParams: NavParams, public newCategoryProvider: NewCategoryProvider, public nav: NavController,
+    public storeProvider: StoreProvider, public userProvider: UserProvider, public events: Events,
+    public formBuilder: FormBuilder, public modalController: ModalController, public http: HttpClient, 
+    public loadingCtrl: LoadingController, public menu: MenuController, public modalCtrl: ModalController, public customCategoryProvider: CustomCategoryProvider,
+    public settingsProvider: SettingProvider, public settingProvider: SettingProvider, public bookingProvider: BookingProvider,
+    public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider, public logProvider: LogProvider,
+    public generalProvider:GeneralProvider, public orderProvider:OrderProvider
   ) {
 
     this.settingProvider.getServicesProvided().subscribe(ser => {
@@ -159,7 +169,6 @@ export class SettingPage {
       city: new FormControl(this.restaurant.city, Validators.compose([Validators.required])),
       name: new FormControl(this.restaurant.name, Validators.compose([Validators.required, this.emptyValidator()])),
       address: new FormControl(this.restaurant.address, Validators.compose([Validators.required, this.emptyValidator()])),
-      speciality: new FormControl(this.restaurant.speciality, Validators.compose([Validators.required, this.emptyValidator()])),
       description: new FormControl(this.restaurant.description, Validators.compose([Validators.required, this.emptyValidator()])),
       neighborhood: new FormControl(this.restaurant.neighborhood, Validators.compose([Validators.required, this.emptyValidator()])),
       phone: new FormControl(this.restaurant.phone, Validators.compose([Validators.required, this.numberValidator()])),
@@ -195,6 +204,7 @@ export class SettingPage {
       printer: new FormControl(this.restaurant.printer),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
+      systemCategories: new FormControl(''),
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
       class: new FormControl(this.restaurant.class),
       locality: new FormControl(this.restaurant.locality, Validators.compose([Validators.required])),
@@ -210,6 +220,7 @@ export class SettingPage {
       if (this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
     });
     this.toggleCutlery();
+    this.setAvailableCategories();
     this.toggleArtisticCutlery();
     this.initializeYears();
     this.getPrinters();
@@ -217,6 +228,35 @@ export class SettingPage {
     this.getCities();
     this.getNeighbourhoods();
   }
+
+  setAvailableCategories() {
+    this.catsSub = this.newCategoryProvider.all().subscribe(categories => {
+    let systemCategories: any = categories;
+    this.catsSub = this.customCategoryProvider.all().subscribe(cats => {
+      if (cats.length === 0) {
+        this.categories = systemCategories;
+      } else {
+        let customCategories: any = cats;
+        customCategories.map(customCat => {
+          customCat.group = this.myCategoriesTitle;
+          customCat.customCategory = true;
+        });
+        systemCategories.map(systemCat => {
+          systemCat.group = this.menooCategoriesTitle;
+        });
+        this.categories = [...customCategories, ...systemCategories];
+      }
+      if(this.restaurant.speciality != ""){
+        try {
+          this.categorySelected = this.categories.filter(c => this.restaurant.speciality.length && this.restaurant.speciality.find(s => s == c.name));
+        } catch (e) {
+          this.categorySelected = [];
+        }
+      }
+    });
+  });
+  }
+
   ionViewWillEnter() {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
       this.restaurant.stay = 15;
@@ -329,6 +369,8 @@ export class SettingPage {
       throw 'Ingrese costo por cubiertos.';
     if (controls.isResto.value && (controls.artisticCutleryFlag.value) && !controls.artisticCutlery.value)
       throw 'Ingrese costo por cubierto artístico.';
+    if (!this.categorySelected || this.categorySelected.length == 0 && (!this.restaurant.speciality || this.restaurant.speciality == ''))
+      throw 'Las especialidades no son válidas';
     if (controls.isResto.value && controls.allowBookings.value) {
       if (!controls.maxUsQty.value)
         throw 'Ingrese un número máximo de usuarios para reserva'
@@ -411,7 +453,16 @@ export class SettingPage {
       this.restaurant.address = controls.address.value;
       this.restaurant.isCeliac = controls.isCeliac.value;
       this.restaurant.isDiabetic = controls.isDiabetic.value;
-      this.restaurant.speciality = controls.speciality.value;
+      if(this.categorySelected && this.categorySelected.length > 0){
+        let aux = [];
+        this.categorySelected.forEach(cat => {
+          if(cat.name)
+            aux.push(cat.name);
+          else 
+            aux.push(cat);
+        });
+        this.restaurant.speciality = aux;
+      }
       this.restaurant.description = controls.description.value;
       this.restaurant.moodInPlace = controls.moodInPlace.value;
       this.restaurant.isHyperTense = controls.isHyperTense.value;
@@ -440,8 +491,6 @@ export class SettingPage {
       throw 'Localidad no es válida';
     else if (!controls.phone.valid)
       throw 'Teléfono no es válido';
-    else if (!controls.speciality.valid)
-      throw 'Especialidades no son válidas';
     else if (!controls.costPerPerson.valid)
       throw 'Precio por persona no es válido, debe ser un número mayor a ' + MIN_COST_PER_PERSON;
 
@@ -469,7 +518,7 @@ export class SettingPage {
     let controls = this.settingsForm.controls;
     resto.isTakeAway = controls.isTakeAway.value;
     resto.disableBookings = !controls.allowBookings.value;
-    resto.speciality = controls.speciality.value;
+    resto.speciality = this.categorySelected;
     resto.name = controls.name.value;
     resto.address = controls.address.value;
     resto.city = controls.city.value;
@@ -812,6 +861,10 @@ export class SettingPage {
     this.nav.push(CategoriesPage);
   }
 
+  ngOnDestroy() {
+    this.catsSub.unsubscribe();
+  }
+
   showQr() {
     if (this.restaurant.takeAwayQR) {
       this.modalController.create(ModalViewQRPage, { qr: this.restaurant.takeAwayQR }).present();
@@ -891,7 +944,7 @@ export class SettingPage {
       this.restaurant.address == controls.address.value && this.restaurant.allowNotifications == controls.allowNotifications.value &&
       this.restaurant.allowPrinting == controls.allowPrinting.value && this.restaurant.bookingGuestQty == controls.bookingGuestQty.value &&
       this.restaurant.city == controls.city.value && this.restaurant.class == controls.class.value &&
-      this.restaurant.speciality == controls.speciality.value && this.restaurant.description == controls.description.value &&
+      this.restaurant.speciality == this.categorySelected && this.restaurant.description == controls.description.value &&
       this.restaurant.neighborhood == controls.neighborhood.value && this.restaurant.phone == controls.phone.value &&
       this.restaurant.costPerPerson == controls.costPerPerson.value &&
       this.restaurant.openTableMargin == controls.openTableMargin.value && this.restaurant.takeAwayMargin == controls.takeAwayMargin.value &&
@@ -976,6 +1029,13 @@ export class SettingPage {
     }
   }
 
+  selectionChanged(event) {
+    if(event && event.component && event.component._selectedItems && event.component._selectedItems.length > 3){
+      this.errorSwal("No se puede seleccionar más de tres especialidades");
+      event.component._selectedItems.pop();
+    }
+  }
+
   setDelisoftCredentials(store: Store): void {
 
     const idComercio = this.settingsForm.controls.ds1_idComercio.value;
@@ -993,7 +1053,8 @@ export class SettingPage {
       store.credentials = credentials;
     }
   }
-  storeIntegrationIterable(): string[] {
+  
+  storeIntegrationIterable() : string[] {
     return Object.keys(StoreIntegration).map(key => StoreIntegration[key]);
   }
 

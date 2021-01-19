@@ -76,10 +76,10 @@ export class Store {
   services?: Array<string>;
   softIntegrated?: boolean;
   softName?: string;
+  speciality?: any;
   softId?: string;
   softFeeId?: string;
   softCutleryId?: string;
-  speciality?: string;
   stay?: number;
   storeFeedbacks?: Array<StoreFeedback>;
   tables?: Array<Table>;
