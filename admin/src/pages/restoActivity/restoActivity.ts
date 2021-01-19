@@ -30,7 +30,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { CAN_SWITCH_TABLE } from '../../providers/constants';
 import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
-import { ERROR_TABLE_IS_ON_PAY_FLOW } from '../../providers/errors';
+import { ERROR_TABLE_IS_ON_PAY_FLOW, WARNING_TABLE_ALREADY_HAS_WAITER } from '../../providers/errors';
 
 @Component({
   selector: 'page-restoActivity',
@@ -576,8 +576,16 @@ export class RestoActivityPage {
       this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
     }
   }
+
   assignTable() {
-    this.selectRef.open();
+    if(this.selectedMovement.waiter){
+      this.commonCodeProvider.showConfirmationSwal(WARNING_TABLE_ALREADY_HAS_WAITER, ()=>{
+        this.selectRef.open();
+      })
+    }else{
+      this.selectRef.open();
+    }
+   
   }
 
   ionViewWillLeave() {
