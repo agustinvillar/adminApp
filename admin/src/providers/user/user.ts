@@ -84,17 +84,24 @@ export class UserProvider {
           this.currentUser = authData;
           observer.next();
         }).catch(e => {
+          this.wrongPasswordSwal();
+          this.loading.dismiss();
           this.storage.remove('token');
         });
       }).catch(error => {
-        swal({
-          type: 'error',
-          html: '<p>El usuario o la contraseña ingresados no son correctos</p>',
-          showConfirmButton: true,
-          title: 'Login Incorrecto'
-        });
+        this.wrongPasswordSwal();
         this.loading.dismiss();
       });;
+    });
+  }
+
+
+  wrongPasswordSwal(){
+    swal({
+      type: 'error',
+      html: '<p>El usuario o la contraseña ingresados no son correctos</p>',
+      showConfirmButton: true,
+      title: 'Login Incorrecto'
     });
   }
 
