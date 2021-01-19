@@ -295,8 +295,10 @@ export class MyApp {
             }, 5000 * 60);
 
             setInterval(() => {
-              for(let cashConfirmation of this.confirmationCashOpenings){
-                this.soundsProvider.addSoundNotification(this.storeProvider.getCurrent().id, Enums.SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_CASH,null, cashConfirmation.tableNumberToShow?cashConfirmation.tableNumberToShow:cashConfirmation.tableNumber);
+              if(this.confirmationCashOpenings){
+                for(let cashConfirmation of this.confirmationCashOpenings){
+                  this.soundsProvider.addSoundNotification(this.storeProvider.getCurrent().id, Enums.SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_CASH,null, cashConfirmation.tableNumberToShow?cashConfirmation.tableNumberToShow:cashConfirmation.tableNumber);
+                }
               }
             }, 1000 * 15);
             this.settingsProvider.adminStatus();          
@@ -386,7 +388,7 @@ export class MyApp {
 
   setIsAlive(){
     setInterval(() => {
-      this.storeProvider.setIsAlive(this.restaurant.name);
+      if(this.restaurant)  this.storeProvider.setIsAlive(this.restaurant.name);
     }, 1000 * 60 * 2);
   }
 
