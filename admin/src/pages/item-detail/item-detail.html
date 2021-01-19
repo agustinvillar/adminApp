@@ -281,6 +281,14 @@
               </ion-row>
             </ion-grid>
           </ion-item>
+          <ion-item>
+            <ion-label>Para TakeAway</ion-label>
+            <ion-toggle [(ngModel)]="item.promotions.takeAway"></ion-toggle>
+          </ion-item>
+          <ion-item>
+            <ion-label>Para Mesa</ion-label>
+            <ion-toggle [(ngModel)]="item.promotions.table"></ion-toggle>
+          </ion-item>
         </ion-list>
         <button *ngIf="hideProm" ion-button color="primary" (click)=addPromotion()>
           <ion-icon name="add" color="white"></ion-icon>

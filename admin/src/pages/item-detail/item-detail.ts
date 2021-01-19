@@ -266,7 +266,6 @@ export class ItemDetailPage {
   }
 
   validateForm() {
-    debugger;
     let controls = this.itemForm.controls;
     if (!this.itemForm.valid) {
       if (!controls.name.valid)
@@ -480,7 +479,6 @@ export class ItemDetailPage {
   submit() {
     this.loadingProvider.present('guardando cambios ...');
     try {
-      debugger;
       this.validateForm();
       if (this.isEditing)
         this.updateItem();
@@ -771,6 +769,8 @@ export class ItemDetailPage {
       && this.item.promotions.discount == this.prevItem.promotions.discount
       && this.item.promotions.name == this.prevItem.promotions.name
       && this.item.promotions.activated == this.prevItem.promotions.activated
+      && this.item.promotions.takeAway == this.prevItem.promotions.takeAway
+      && this.item.promotions.table == this.prevItem.promotions.table
     return baseItem ? this.isOptionsSame() : false;
   }
 
