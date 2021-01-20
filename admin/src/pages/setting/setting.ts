@@ -889,7 +889,7 @@ export class SettingPage {
     let controls = this.settingsForm.controls;
     return this.restaurant.IMMAuthorization == controls.IMMAuthorizationDate.value &&
       this.restaurant.address == controls.address.value && this.restaurant.allowNotifications == controls.allowNotifications.value &&
-      this.restaurant.allowPrinting == controls.allowPrinting.value && this.restaurant.bookingGuestQty == controls.bookingGuestQty.value &&
+      this.restaurant.allowPrinting == this.prevResto.allowPrinting && this.restaurant.bookingGuestQty == controls.bookingGuestQty.value &&
       this.restaurant.city == controls.city.value && this.restaurant.class == controls.class.value &&
       this.restaurant.speciality == controls.speciality.value && this.restaurant.description == controls.description.value &&
       this.restaurant.neighborhood == controls.neighborhood.value && this.restaurant.phone == controls.phone.value &&
@@ -912,7 +912,8 @@ export class SettingPage {
       this.prevResto.locality.id == this.restaurant.locality.id && this.prevResto.city.id == this.restaurant.city.id &&
       this.prevResto.neighborhood.id == this.restaurant.neighborhood.id && this.restaurant.notShowPriceBooking == controls.priceBooking.value &&
       this.prevResto.stay == this.restaurant.stay && this.prevResto.publicInPlace == this.restaurant.publicInPlace &&
-      this.arraysAreEqual(this.prevResto.moodInPlace, this.restaurant.moodInPlace) && this.arraysAreEqual(this.prevResto.services, this.restaurant.services);
+      this.arraysAreEqual(this.prevResto.moodInPlace, this.restaurant.moodInPlace) && this.arraysAreEqual(this.prevResto.services, this.restaurant.services) &&
+      JSON.stringify(this.prevResto.daysSchedule) == JSON.stringify(this.restaurant.daysSchedule);
   }
 
   arraysAreEqual(a,b){
