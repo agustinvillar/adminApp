@@ -15,7 +15,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { CashConfirmation } from '../../models/cashConfirmation';
 import { ModalPage } from '../abstracts/modal';
-import { PaymentOrderType } from '../../app/enums';
+import { PaymentOrderType, userType } from '../../app/enums';
 import { CustomerNotificationProvider } from '../../providers/customerNotification/customerNotification';
 import { BookingProvider } from '../../providers/booking/booking';
 import { Order } from '../../models/order';
@@ -49,6 +49,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   store: Store;
   originalPayByClient: number;
   cardDiscounts = [];
+  isWaiter:boolean = true;
 
   constructor(
     public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
@@ -60,6 +61,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     public loadingProvider: LoadingProvider
   ) {
     super(viewCtrl, events)
+    this.isWaiter = this.userProvider.getCurrentUser().userType == userType.waiter;
     this.surcharge = this.settingsProvider.getSurcharge();
     this.surchargeEnabled = this.settingsProvider.getSurchargeEnabled();
     this.confirmationCash = navParams.get('toConfirm');
