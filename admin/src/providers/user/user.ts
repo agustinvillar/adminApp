@@ -205,7 +205,11 @@ export class UserProvider {
   }
 
   delete(user: User) {
-    return this.afs.doc<User>('admins/' + user.id).delete();
+    return firebase.firestore().collection('admins').where('email', '==', user.email).get().then((userSnap) => {
+      userSnap.forEach(us => {
+        return this.afs.doc<User>('admins/' + us.id).delete();
+      });
+    });
   }
 
   getCurrent() {
