@@ -909,7 +909,7 @@ export class SettingPage {
       this.restaurant.disableBookings != controls.allowBookings.value && this.restaurant.printHostNumber == controls.printHostNumber.value &&
       this.restaurant.maxUsQty == controls.maxUsQty.value && this.restaurant.name == controls.name.value &&
       this.restaurant.cutlery == controls.cutlery.value && this.restaurant.culteryPrice == controls.cutleryPrice.value &&
-      this.restaurant.printer == controls.printer.value && this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
+      this.restaurant.printer == this.prevResto.printer && this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
       this.restaurant.collapseCategories == controls.collapseCategories.value &&
       (controls.artisticCutlery && this.restaurant.artisticCutlery == controls.artisticCutlery.value) &&
       this.prevResto.locality.id == this.restaurant.locality.id && this.prevResto.city.id == this.restaurant.city.id &&
