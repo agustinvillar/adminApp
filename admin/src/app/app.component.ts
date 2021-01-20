@@ -104,6 +104,7 @@ export class MyApp {
   private paramsBeforeConnectionLost;
   private pinUpMenuState: boolean;
   private homePage: any;
+  private isSuperUser: boolean;
   public pageActivity = {
     title: 'Actividad del Lugar',
     icon: ADMIN_PAGES.PAGE_ICON,
@@ -207,16 +208,16 @@ export class MyApp {
   private subscriptionsArray: Array<Subscription> = [];
 
   constructor(
-    platform: Platform, statusBar: StatusBar, public events: Events, public afAuth: AngularFireAuth, 
+    platform: Platform, statusBar: StatusBar, public events: Events, public afAuth: AngularFireAuth,
     public notificationProvider: NotificationProvider, public storeProvider: StoreProvider,
     public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider,
     public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider, public toastCtrl: ToastController,
     public menu: MenuController, public batchesProvider: BatchesProvider, public userProvider: UserProvider,
     public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
-    public generalProvider: GeneralProvider, private app: App, public commonCodeProvider: CommonCodeProvider, 
+    public generalProvider: GeneralProvider, private app: App, public commonCodeProvider: CommonCodeProvider,
     public intervalsProvider: IntervalsProvider, public printProvider: PrintProvider,
-    public soundsProvider:SoundsProvider,
+    public soundsProvider: SoundsProvider,
   ) {
     platform.ready().then(() => {
       this.intervalsProvider.init();
@@ -232,7 +233,7 @@ export class MyApp {
           this.checkInternetConection();
           // if user logged in
           if (authData) {
-            userProvider.initProviders(authData);                        
+            userProvider.initProviders(authData);
             this.events.subscribe("LogOut", res => {
               Swal({
                 type: 'error',
@@ -307,12 +308,12 @@ export class MyApp {
             }, 5000 * 60);
             setInterval(() => {
               if (this.confirmationCashOpenings) {
-                for(let cashConfirmation of this.confirmationCashOpenings){
-                  this.soundsProvider.addSoundNotification(this.storeProvider.getCurrent().id, Enums.SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_CASH,null, cashConfirmation.tableNumberToShow?cashConfirmation.tableNumberToShow:cashConfirmation.tableNumber);
+                for (let cashConfirmation of this.confirmationCashOpenings) {
+                  this.soundsProvider.addSoundNotification(this.storeProvider.getCurrent().id, Enums.SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_CASH, null, cashConfirmation.tableNumberToShow ? cashConfirmation.tableNumberToShow : cashConfirmation.tableNumber);
                 }
               }
             }, 1000 * 15);
-            this.settingsProvider.adminStatus();          
+            this.settingsProvider.adminStatus();
             events.subscribe('restostatus', (restostatus) => {
               if (restostatus == false) {
                 this.logout();
@@ -335,12 +336,13 @@ export class MyApp {
               }
             });
             if (user.isSuperUser) {
+              this.isSuperUser = true;
               this.pagesBuilder(Enums.userType.admin, true, true, true);
               this.nav.setRoot(SuperLoginPage);
             } else {
               this.userLoginSubscribeNotificationsAndBadges();
               // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
-            }            
+            }
             //subscribes normal user to notifications and initializes badges
           } else if (user === false) {
             this.unSubNoti();
@@ -355,7 +357,7 @@ export class MyApp {
 
   userLoginSubscribeNotificationsAndBadges() {
     this.events.subscribe('GotStore', store => {
-      this.restaurant = store;      
+      this.restaurant = store;
       this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway || (store.isMarket && store.market))
       if (this.firstLoad) {
         this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav });
@@ -367,7 +369,7 @@ export class MyApp {
         this.updateBadge(res);
       });
       //set unread notifications on login
-      this.updateBadge(this.notificationBadgesProvider.getNotificationBadges());      
+      this.updateBadge(this.notificationBadgesProvider.getNotificationBadges());
     })
   }
 
@@ -397,9 +399,9 @@ export class MyApp {
     }, 30000);
   }
 
-  setIsAlive(){
+  setIsAlive() {
     setInterval(() => {
-      this.storeProvider.setIsAlive(this.restaurant.name);
+      if (!this.isSuperUser && this.restaurant) this.storeProvider.setIsAlive(this.restaurant.name);
     }, 1000 * 60 * 2);
   }
 
@@ -614,12 +616,12 @@ export class MyApp {
     Swal({
       title: 'Salir de Menoo',
       html: '¿Está seguro de que desea salir de Menoo?' +
-      '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
-      '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
       showConfirmButton: false
     });
     let btn = document.getElementById('btnGiveOptionsAccept');
-    btn.addEventListener('click', ()=>{
+    btn.addEventListener('click', () => {
       Swal.close();
       let loader = this.loadingCtrl.create({
         content: 'Cerrando sesión ...',
@@ -631,7 +633,7 @@ export class MyApp {
       })
     })
     let btn2 = document.getElementById('btnGiveOptionsCancel');
-    btn2.addEventListener('click', ()=>{
+    btn2.addEventListener('click', () => {
       Swal.close();
     })
   }
@@ -725,8 +727,12 @@ export class MyApp {
       case Enums.userType.waiter:
         if (isResto) {
           this.pages.push(this.pageActivity);
+          if (hasBookings) {
+            this.orderPageNav = Enums.typeOfRestaurant.allButTa;
+          } else {
+            this.orderPageNav = Enums.typeOfRestaurant.onlyTo;
+          }
         }
-        this.orderPageNav = Enums.typeOfRestaurant.onlyTo;
         this.pages.push(this.pageOrder);
         break;
       default:
@@ -779,14 +785,14 @@ export class MyApp {
   suscribeToPrinting() {
     this.events.subscribe("imageToPrint", async tickets => {
       let ticketsToPrint = [];
-      
+
       //convert html to images
-      for (let index = 0; index < tickets.length; index++) {    
+      for (let index = 0; index < tickets.length; index++) {
         this.ticketToPrint = tickets[index].printData;
         //delay 4secs to render html
         await this.commonCodeProvider.sleep(4);
         let canvas = await html2canvas(this.html2canvas.nativeElement);
-        ticketsToPrint.push({ ticket: tickets[index], image: canvas.toDataURL ("image / png", 1) });
+        ticketsToPrint.push({ ticket: tickets[index], image: canvas.toDataURL("image / png", 1) });
       }
       //send to print
       this.events.publish('printTicket', ticketsToPrint);

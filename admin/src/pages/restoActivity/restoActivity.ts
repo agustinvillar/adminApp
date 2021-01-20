@@ -37,6 +37,7 @@ import { ModalAdministrateTablePage } from '../modal-administrate-table/modal-ad
 import { ModalPayAdminOrderPage } from '../modal-pay-admin-order/modal-pay-admin-order';
 import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 import { MSG_NO_CONSUMPTION_WARNING } from '../../providers/errors';
+import { ERROR_TABLE_IS_ON_PAY_FLOW, WARNING_TABLE_ALREADY_HAS_WAITER } from '../../providers/errors';
 
 @Component({
   selector: 'page-restoActivity',
@@ -412,31 +413,44 @@ export class RestoActivityPage {
         this.loading.dismiss();
       })
     } else {
-      for (let tops of this.selectedMovement.tableOpenings) {
-        if (tops.payingForAll) {
-          isPayingForAll = true;
-          Swal({
-            type: 'warning',
-            title: '¿Desea cerrar la mesa?',
-            html: 'El cliente que se encuentra en esta mesa esta en proceso de pago, ¿esta seguro de que desea cerrar esta mesa?.' +
-              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Aceptar' + '</button>' +
-              '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancelar' + '</button><br></div>',
-            showCancelButton: false,
-            showConfirmButton: false
-          });
-          let btn = document.getElementById("btnGiveOptionsOk");
-          btn.addEventListener("click", (e: Event) => {
+      let confirmationCashInProcess;
+      let someonPayingForAll;
+      this.selectedMovement.tableOpenings.forEach(to => {
+        if (to.confirmationCash) confirmationCashInProcess = true;
+        if (to.payingForAll) someonPayingForAll = to.payingForAll;
+      });
+      if (confirmationCashInProcess) {
+        this.commonCodeProvider.showErrorMsg(ERROR_TABLE_IS_ON_PAY_FLOW);
+        return;
+      }
+      if (someonPayingForAll && !someonPayingForAll.closed) {
+        isPayingForAll = true;
+        Swal({
+          type: 'warning',
+          title: '¿Desea cerrar la mesa?',
+          html: 'El cliente que se encuentra en esta mesa está en proceso de pago, ¿Está seguro de que desea cerrar ésta mesa?.' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Aceptar' + '</button>' +
+            '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancelar' + '</button><br></div>',
+          showCancelButton: false,
+          showConfirmButton: false
+        });
+        let btn = document.getElementById("btnGiveOptionsOk");
+        btn.addEventListener("click", (e: Event) => {
+          this.loading.present('actualizando datos...');
+          this.tableMovementsProvider.removePayForAll(this.selectedMovement).then(res => {
+            let tableFamily: any = res;
+            tableFamily.id = this.selectedMovement.id;
+            this.selectedMovement = tableFamily;
             Swal.close();
             this.pendingOrCloseSwal();
+            this.loading.dismiss();
           });
-          let btn2 = document.getElementById("btnGiveOptionsCancel");
-          btn2.addEventListener("click", (e: Event) => {
-            Swal.close();
-          });
-        }
+        });
+        let btn2 = document.getElementById("btnGiveOptionsCancel");
+        btn2.addEventListener("click", (e: Event) => {
+          Swal.close();
+        });
       }
-      if (!isPayingForAll)
-        this.pendingOrCloseSwal();
     }
   }
 
@@ -573,8 +587,16 @@ export class RestoActivityPage {
       this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
     }
   }
+
   assignTable() {
-    this.selectRef.open();
+    if (this.selectedMovement.waiter) {
+      this.commonCodeProvider.showConfirmationSwal(WARNING_TABLE_ALREADY_HAS_WAITER, () => {
+        this.selectRef.open();
+      })
+    } else {
+      this.selectRef.open();
+    }
+
   }
 
   ionViewWillLeave() {
@@ -595,7 +617,7 @@ export class RestoActivityPage {
       if (this.selectedTable.openedManually) {
         if (this.adminOrders && this.adminOrders.length > 0) {
           let mov = this.adminOrders.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
-          mov.sort(function(a, b) {
+          mov.sort(function (a, b) {
             if (a.openedAt < b.openedAt) { return 1; }
             if (a.openedAt > b.openedAt) { return -1; }
             return 0;
@@ -612,7 +634,7 @@ export class RestoActivityPage {
       } else {
         if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
           let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
-          mov.sort(function(a, b) {
+          mov.sort(function (a, b) {
             if (a.openedAt < b.openedAt) { return 1; }
             if (a.openedAt > b.openedAt) { return -1; }
             return 0;

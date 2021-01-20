@@ -251,7 +251,7 @@ export class TableMovementsProvider {
         found = fam.tableOpenings.filter(to => {
           return to.userId == userId;
         });
-        found = found.sort(function(a, b) {
+        found = found.sort(function (a, b) {
           return a.openedAt > b.openedAt
         })[0];
       }
@@ -280,6 +280,19 @@ export class TableMovementsProvider {
           });
           resolve(movements);
         });
+    });
+  }
+
+  getTableMovementsWithWaiter(){
+    return this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
+    ref => ref.where('storeId', '==', this.storeId)
+    .where('closed', '==', false)
+    .orderBy('waiter', 'desc')).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as TableOpeningFamily;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
     });
   }
 
@@ -609,6 +622,31 @@ export class TableMovementsProvider {
     batch.update(docRef.ref, {
       cashPaymentConfirmed: true,
       confirmationCash: false
+    });
+  }
+
+  removePayForAll(tf: TableOpeningFamily) {
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tf.id)
+      return t.get(tFReference.ref)
+        .then(doc => {
+          let tableFamily: any = doc.data();
+          let payingForAll = tableFamily.tableOpenings.find(to => {
+            return to.payingForAll;
+          });
+          if (payingForAll && !payingForAll.closed && !payingForAll.confirmationCash &&
+            !payingForAll.isPayingFlow) {
+            for (let to of tableFamily.tableOpenings) {
+              if (to.payingForAll) to.payingForAll = false;
+              if (to.paidByOther) to.paidByOther = false;
+            }
+          }
+           t.update(tFReference.ref, {
+            tableOpenings: tableFamily.tableOpenings,
+          });
+          return tableFamily;
+        });
     });
   }
 
