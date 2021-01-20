@@ -80,6 +80,7 @@ export class SettingPage {
   calendarModal: Modal;
   credentials: any;
   localitiesArray: Locality[];
+  changesSaved: boolean;
 
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public userProvider: UserProvider,
@@ -89,7 +90,7 @@ export class SettingPage {
     public logProvider: LogProvider, public events: Events, public modalCtrl: ModalController,
     public generalProvider: GeneralProvider, public orderProvider: OrderProvider
   ) {
-
+    this.changesSaved = false;
     this.settingProvider.getServicesProvided().subscribe(ser => {
       this.servicesProvided = ser.Options;
     });
@@ -545,6 +546,7 @@ export class SettingPage {
         this.storeProvider.setStoreEditing(this.restaurant.id, false);
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
         this.loadingProvider.dismiss();
+        this.changesSaved = true;
         Swal({
           title: '¡Cambios Guardados!',
           type: 'success',
@@ -597,6 +599,7 @@ export class SettingPage {
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
         this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'el restuarante cambió sus horarios' }).then(() => {
           this.loadingProvider.dismiss();
+          this.changesSaved = true;
           Swal({
             title: '¡Cambios Guardados!',
             type: 'success',
@@ -930,7 +933,7 @@ export class SettingPage {
 
   async ionViewCanLeave() {
     let leave = true;
-    if (!this.verifyChanges()) {
+    if (!this.verifyChanges() && !this.changesSaved) {
       leave = await this.pageLeaveSwal();
     }
     return leave;
