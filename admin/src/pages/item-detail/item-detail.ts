@@ -614,6 +614,7 @@ export class ItemDetailPage {
       this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE_NEW_CATEGORY).then(res => {
         this.addPendingItemCountToCategory();
         this.loadingProvider.dismiss();
+        this.storeProvider.addedCategoryFirstTime = false;
         this.showSuccessMsg(errors.ITEM_EDITING_SUCCESS_MSG);
       })
     } else {
