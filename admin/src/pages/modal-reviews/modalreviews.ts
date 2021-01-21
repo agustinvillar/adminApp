@@ -15,6 +15,7 @@ export class ReviewsModalPage {
   }
 
   dismiss(){
+    this.navParams.get("feedbacks").reverse();
     this.viewCtrl.dismiss();
   }
 

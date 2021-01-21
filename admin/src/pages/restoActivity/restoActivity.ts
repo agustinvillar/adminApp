@@ -729,7 +729,7 @@ export class RestoActivityPage {
     }
   }
 
-  showReviews(){
+  showReviews() {
     const modal = this.modalCtrl.create(ReviewsModalPage, { "feedbacks": this.store.storeFeedbacks });
     return modal.present();
   }
