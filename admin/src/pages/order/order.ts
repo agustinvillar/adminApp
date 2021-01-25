@@ -23,6 +23,8 @@ import { PushNotificationProvider } from '../../providers/pushNotifications/push
 import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_SERV_TIME, BOOKING_ORDER_SERVE_LIMIT } from '../../providers/constants';
 import { SoundsProvider } from '../../providers/sounds/sounds';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
+import { User } from '../../models/user';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 const MINUTES_TO_CANCEL_TA_ORDER = 15;
 
 
@@ -56,7 +58,7 @@ export class OrderPage {
   orderStatus: Enums.orderStatus;
   closed: boolean;
   dragulaGroup: Group;
-  cancelMotive: string;  
+  cancelMotive: string;
   badgeTa: number = 0;
   badgeTo: number = 0;
   badgeBook: number = 0;
@@ -64,6 +66,7 @@ export class OrderPage {
   takeAwaySubscription: Subscription;
   bookingSubscription: Subscription;
   subscription: Subscription;
+  movementSubscription: Subscription;
   store: Store;
   typeOfRestaurant: Enums.typeOfRestaurant;
   col1Height: any;
@@ -71,13 +74,15 @@ export class OrderPage {
   col3Height: any;
   col4Height: any;
   interval: any;
+  user: User;
+  tableFamiliesWithWaiter: Array<TableOpeningFamily>;
 
   constructor(
     public modalCtrl: ModalController, public navParams: NavParams, public generalProvider: GeneralProvider,
     public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events, public bookingProvider: BookingProvider,   
+    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events, public bookingProvider: BookingProvider,
     public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
-    private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider, 
+    private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider,
     public settingsProvider: SettingProvider, public pushNotificationProvider: PushNotificationProvider, public soundProvider: SoundsProvider,
     public srIntegrationProvider: SRIntegrationProvider
   ) {
@@ -98,6 +103,7 @@ export class OrderPage {
     this.order = this.navParams.get('order');
     this.typeOfRestaurant == Enums.typeOfRestaurant.onlyTa ? this.orderType = Enums.orderType.TakeAway : this.orderType = Enums.orderType.Mesa;
     this.segmentChanged();
+    this.user = this.userProvider.getCurrentUser();
     this.startSubjectSubscriptions();
     this.closed = false;
     if (this.order) {
@@ -130,14 +136,15 @@ export class OrderPage {
 
 
   startSubjectSubscriptions() {
-    this.tableSubscription = this.orderProvider.tableOrdersSubject.subscribe(res => {
-      this.tableOrders = res;
-      this.tableOrders = this.tableOrders.filter(o => {
-        return !o.closed;
-      });
-      this.generateSortedOrderListsResto();
-      this.segmentChanged();
-    });
+    if (this.user.userType == Enums.userType.waiter) {
+     this.movementSubscription = this.tableOpeningProvider.getTableMovementsWithWaiter().subscribe(movements => {
+        this.tableFamiliesWithWaiter = movements.filter(mov => {
+          return mov.waiter && mov.waiter.id == this.user.id;
+        });
+        this.generateSortedOrderListsResto();
+        this.segmentChanged();
+      })
+    }
     this.takeAwaySubscription = this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
       this.takeAwayOrders = res;
       this.generateSortedOrderListsTakeAway();
@@ -147,6 +154,14 @@ export class OrderPage {
     this.bookingSubscription = this.orderProvider.bookingOrdersSubject.subscribe(res => {
       this.bookingOrders = res;
       this.generateSortedOrderListsBookings();
+      this.segmentChanged();
+    });
+    this.tableSubscription = this.orderProvider.tableOrdersSubject.subscribe(res => {
+      this.tableOrders = res;
+      this.tableOrders = this.tableOrders.filter(o => {
+        return !o.closed;
+      });
+      this.generateSortedOrderListsResto();
       this.segmentChanged();
     });
     this.events.subscribe('IntervalOneMinute', () => {
@@ -177,7 +192,7 @@ export class OrderPage {
           this.addTimerToCancel(taOrder, taOrder.madeAt);
         }
       });
-    }else{
+    } else {
       clearInterval(this.interval);
     }
   }
@@ -195,6 +210,7 @@ export class OrderPage {
     if (this.takeAwaySubscription) this.takeAwaySubscription.unsubscribe();
     if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
     if (this.subscription) this.subscription.unsubscribe();
+    if(this.movementSubscription) this.movementSubscription.unsubscribe();
     this.events.unsubscribe('IntervalOneMinute');
   }
 
@@ -621,10 +637,10 @@ export class OrderPage {
         return (order.status == Enums.orderStatus.Pronto && order.orderType == Enums.orderType.TakeAway && now.diff(moment(order.orderDate), 'minutes') < 30);
       });
 
-      auxList.sort((function(a, b) {
+      auxList.sort((function (a, b) {
         return now.diff(moment(a.orderDate), 'minutes') > now.diff(moment(b.orderDate), 'minutes') ? -1 : 1;
       }));
-      auxList.sort((function(a, b) {
+      auxList.sort((function (a, b) {
         return now.diff(moment(a.orderDate), 'minutes') <= 0 && now.diff(moment(b.orderDate), 'minutes') > 0 ? -1 : 1;
       }));
       this.orderTAListPron = auxList;
@@ -640,15 +656,33 @@ export class OrderPage {
     }
   }
 
+
+  filterOrdersByWaiter(){
+    let ordersWithWaiter = [];
+    if (this.user.userType == Enums.userType.waiter && this.tableOrders) {
+      if(this.tableFamiliesWithWaiter){
+        for(let mov of this.tableFamiliesWithWaiter){
+          let result = this.tableOrders.filter(o=>{
+            return o.tableOpeningFamilyId == mov.id;
+          })
+          ordersWithWaiter = this.commonCodeProvider.concatArray(ordersWithWaiter, result);
+        }
+      }
+      return ordersWithWaiter;
+    }
+    return this.tableOrders;
+  }
+
   generateSortedOrderListsResto() {
-    if (this.tableOrders && this.tableOrders.length > 0) {
-      this.orderTOListPrep = this.tableOrders.filter((order) => {
+    let listToFilter = this.filterOrdersByWaiter();
+    if (listToFilter && listToFilter.length > 0) {
+      this.orderTOListPrep = listToFilter.filter((order) => {
         return (order.status == Enums.orderStatus.Preparando && order.orderType == Enums.orderType.Mesa);
       });
-      this.orderTOListServ = this.tableOrders.filter((order) => {
+      this.orderTOListServ = listToFilter.filter((order) => {
         return (order.status == Enums.orderStatus.Servido && order.orderType == Enums.orderType.Mesa);
       });
-      this.orderTOListCanc = this.tableOrders.filter((order) => {
+      this.orderTOListCanc = listToFilter.filter((order) => {
         return (order.status == Enums.orderStatus.Cancelado && order.orderType == Enums.orderType.Mesa);
       });
     } else {
@@ -677,7 +711,7 @@ export class OrderPage {
   }
 
   orderByTakeAwayHour(list) {
-    list.sort(function(a, b) {
+    list.sort(function (a, b) {
       if (a.takeAwayHour < b.takeAwayHour) {
         return -1;
       }

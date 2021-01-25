@@ -22,7 +22,7 @@ import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import * as Enums from '../../app/enums';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { ITEM_EDITING_SUCCESS_MSG, INVALID_NAME, INVALID_DESCRIPTION, INVALID_PRICE, INVALID_TA_PRICE, PICK_CATEGORY, INVALID_FORM, RECOMMENDED_DISH_NEED_PHOTO, PRICE_CANT_BE_ZERO, OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH, OPTIONS_MUST_HAVE_TITLE, OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY, OPTIONS_MIN_ACTIVE_QTY, OPTIONS_MAX_ACTIVE_QTY, OPTIONS_NAME_AND_PRICE, OPTIONS_AT_LEAST_ONE, OPTIONS_AT_LEAST_ONE_ACTIVE, OPTIONS_FIXED_QTY, OPTIONS_FIXED_QTY_IS_NOT_NUMBER, OPTIONS_MIN_QTY_IS_NOT_NUMBER, OPTIONS_MAX_QTY_IS_NOT_NUMBER, OPTIONS_NEED_MIN, OPTIONS_NEED_OPTION_CONFIGURATION, OPTIONS_FIXED_ACTIVE_QTY, OPTIONS_MUST_HAVE_NAME, OPTIONS_FIXED_QTY_OVER_ZERO, OPTIONS_MIN_QTY_OVER_ZERO, OPTIONS_MAX_QTY_OVER_ZERO, MY_CATEGORY_TITLE, SYSTEM_CATEGORY_TITLE, CATEGORY_DELETED } from '../../providers/errors';
+import * as errors from '../../providers/errors';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { IonicSelectableComponent } from 'ionic-selectable';
@@ -60,8 +60,8 @@ export class ItemDetailPage {
   discount: any;
   promName: string;
   promActive: boolean;
-  myCategoriesTitle = MY_CATEGORY_TITLE
-  menooCategoriesTitle = SYSTEM_CATEGORY_TITLE
+  myCategoriesTitle = errors.MY_CATEGORY_TITLE
+  menooCategoriesTitle = errors.SYSTEM_CATEGORY_TITLE
   subjectSubscription: Subscription;
   itemSubscription: Subscription;
   amDeleting: boolean = false;
@@ -180,7 +180,7 @@ export class ItemDetailPage {
       if (exists.length == 0 && !this.amDeleting) {
         Swal({
           title: 'La categoría fue eliminada',
-          text: CATEGORY_DELETED,
+          text: errors.CATEGORY_DELETED,
           type: 'info',
           showConfirmButton: true,
           onClose: () => {
@@ -269,42 +269,44 @@ export class ItemDetailPage {
     let controls = this.itemForm.controls;
     if (!this.itemForm.valid) {
       if (!controls.name.valid)
-        throw INVALID_NAME;
+        throw errors.INVALID_NAME;
       else if (!controls.description.valid)
-        throw INVALID_DESCRIPTION;
+        throw errors.INVALID_DESCRIPTION;
       else if (!controls.price.valid)
-        throw INVALID_PRICE;
+        throw errors.INVALID_PRICE;
       else if (!controls.priceTA.valid)
-        throw INVALID_TA_PRICE;
+        throw errors.INVALID_TA_PRICE;
       else if (!controls.category.valid)
-        throw PICK_CATEGORY;
+        throw errors.PICK_CATEGORY;
       else
-        throw INVALID_FORM;
+        throw errors.INVALID_FORM;
     } else {
+      if (this.store.softIntegrated && this.store.softId && (controls.softId.value == null || controls.softId.value == ""))
+        throw errors.INVALID_SOFTID;
       this.setVariationByFalvor();
       if (!this.priceTA || this.priceTA <= 0)
         this.priceTA = this.item.price;
       this.item.priceTA = Number(this.priceTA);
       this.item.recommended = controls.recommended.value;
       if (this.item.recommended && (this.item.thumbnail == DEFAULT_ITEM_THUMB || !this.item.thumbnail)) {
-        throw RECOMMENDED_DISH_NEED_PHOTO;
+        throw errors.RECOMMENDED_DISH_NEED_PHOTO;
       }
       this.selectedCat = controls.category.value;
       if (!this.validatePriceNoZero(controls.price.value)) {
-        throw PRICE_CANT_BE_ZERO;
+        throw errors.PRICE_CANT_BE_ZERO;
       }
       this.item.options.forEach((opt, i, array) => {
         let activeOptions = [];
         if (opt.selectMultiple && opt.selectMinQty && opt.options.length < opt.selectMinQty) {
-          throw OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH;
+          throw errors.OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH;
         }
         if (!opt.title || opt.title == "") {
-          throw OPTIONS_MUST_HAVE_TITLE;
+          throw errors.OPTIONS_MUST_HAVE_TITLE;
         }
         this.optionActiveHasOpts = false;
         for (let op of opt.options) {
           if (!op.name || op.name == "")
-            throw OPTIONS_MUST_HAVE_NAME;
+            throw errors.OPTIONS_MUST_HAVE_NAME;
           if (opt.active) {
             if (op.active) {
               this.optionActiveHasOpts = true;
@@ -317,41 +319,39 @@ export class ItemDetailPage {
         if (opt.selectMaxQty) opt.selectMaxQty = Math.abs(opt.selectMaxQty);
 
         if (opt.selectMultiple && opt.selectMinQty && opt.selectMaxQty && Number(opt.selectMaxQty) <= Number(opt.selectMinQty)) {
-          throw OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY;
+          throw errors.OPTIONS_MIN_QTY_BIGGER_THAN_MAX_QTY;
         }
         if (opt.selectMultiple && !opt.allowsRepetition && opt.selectMinQty && activeOptions.length < opt.selectMinQty && opt.active) {
-          throw OPTIONS_MIN_ACTIVE_QTY;
+          throw errors.OPTIONS_MIN_ACTIVE_QTY;
         }
         if (opt.selectMultiple && !opt.allowsRepetition && opt.fixedQty && activeOptions.length < opt.fixedQty && opt.active) {
-          throw OPTIONS_FIXED_ACTIVE_QTY;
+          throw errors.OPTIONS_FIXED_ACTIVE_QTY;
         }
         if (opt.selectMultiple && !opt.allowsRepetition && opt.selectMaxQty && activeOptions.length < opt.selectMaxQty && opt.active) {
-          throw OPTIONS_MAX_ACTIVE_QTY;
+          throw errors.OPTIONS_MAX_ACTIVE_QTY;
         }
         let zeroAmount = 0;
         opt.options.forEach((op, j, array) => {
           if (!op.name && !op.price) {
-            throw OPTIONS_NAME_AND_PRICE;
+            throw errors.OPTIONS_NAME_AND_PRICE;
           }
           if (!this.validatePrice(Number(op.price)))
             throw 'Precio del extra ' + op.name + ' incorrecto.';
 
           if (Number(op.price) == 0) zeroAmount++;
-
           if (this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT && (!op.softId || op.softId == "")) {
             op.softId = null;
           }
-
         });
         let neededNumber;
         opt.selectMultiple ? opt.fixedQty ? neededNumber = opt.fixedQty : opt.selectMinQty ? neededNumber = opt.selectMinQty : neededNumber = 1 : neededNumber = 1;
         let neededText = neededNumber > 1 ? 'opciones' : 'opción';
         if (!opt.optionalSelect && !opt.allowsRepetition && neededNumber > zeroAmount) throw 'Por ser de elección obligatoria sin repetición, al menos ' + neededNumber + ' ' + neededText + ' de ' + opt.title + ' debe tener valor cero.';
         if (opt.options.length == 0) {
-          throw OPTIONS_AT_LEAST_ONE;
+          throw errors.OPTIONS_AT_LEAST_ONE;
         }
         if (!this.optionActiveHasOpts && opt.active) {
-          throw OPTIONS_AT_LEAST_ONE_ACTIVE;
+          throw errors.OPTIONS_AT_LEAST_ONE_ACTIVE;
         }
       });
       if (this.item.promotions) {
@@ -372,13 +372,13 @@ export class ItemDetailPage {
               break;
             case 2:
               opt.optionalSelect = false;
-              if (!opt.fixedQty) throw OPTIONS_FIXED_QTY;
+              if (!opt.fixedQty) throw errors.OPTIONS_FIXED_QTY;
               try {
                 opt.fixedQty = Math.abs(Number(opt.fixedQty));
               } catch (err) {
-                throw OPTIONS_FIXED_QTY_IS_NOT_NUMBER;
+                throw errors.OPTIONS_FIXED_QTY_IS_NOT_NUMBER;
               }
-              if (opt.fixedQty < 1) throw OPTIONS_FIXED_QTY_OVER_ZERO;
+              if (opt.fixedQty < 1) throw errors.OPTIONS_FIXED_QTY_OVER_ZERO;
               if (opt.selectMinQty) opt.selectMinQty = null;
               if (opt.selectMaxQty) opt.selectMaxQty = null;
               opt.selectMultiple = opt.fixedQty != 1;
@@ -387,19 +387,19 @@ export class ItemDetailPage {
               opt.optionalSelect = false;
               opt.selectMultiple = true;
               if (opt.fixedQty) opt.fixedQty = null;
-              if (!opt.selectMinQty) throw OPTIONS_NEED_MIN;
+              if (!opt.selectMinQty) throw errors.OPTIONS_NEED_MIN;
               try {
                 opt.selectMinQty = Math.abs(Number(opt.selectMinQty));
               } catch (err) {
-                throw OPTIONS_MIN_QTY_IS_NOT_NUMBER;
+                throw errors.OPTIONS_MIN_QTY_IS_NOT_NUMBER;
               }
-              if (opt.selectMinQty < 1) throw OPTIONS_MIN_QTY_OVER_ZERO;
+              if (opt.selectMinQty < 1) throw errors.OPTIONS_MIN_QTY_OVER_ZERO;
               try {
                 if (opt.selectMaxQty) opt.selectMaxQty = Math.abs(Number(opt.selectMaxQty));
               } catch (err) {
-                throw OPTIONS_MAX_QTY_IS_NOT_NUMBER;
+                throw errors.OPTIONS_MAX_QTY_IS_NOT_NUMBER;
               }
-              if (opt.selectMaxQty && opt.selectMaxQty < 1) throw OPTIONS_MAX_QTY_OVER_ZERO;
+              if (opt.selectMaxQty && opt.selectMaxQty < 1) throw errors.OPTIONS_MAX_QTY_OVER_ZERO;
               break;
             case 4:
               opt.optionalSelect = true;
@@ -412,13 +412,13 @@ export class ItemDetailPage {
               try {
                 if (opt.selectMaxQty) opt.selectMaxQty = Math.abs(Number(opt.selectMaxQty));
               } catch (err) {
-                throw OPTIONS_MAX_QTY_IS_NOT_NUMBER;
+                throw errors.OPTIONS_MAX_QTY_IS_NOT_NUMBER;
               }
-              if (opt.selectMaxQty && opt.selectMaxQty < 1) throw OPTIONS_MAX_QTY_OVER_ZERO;
+              if (opt.selectMaxQty && opt.selectMaxQty < 1) throw errors.OPTIONS_MAX_QTY_OVER_ZERO;
               break;
           }
         } else {
-          throw OPTIONS_NEED_OPTION_CONFIGURATION;
+          throw errors.OPTIONS_NEED_OPTION_CONFIGURATION;
         }
       });
     }
@@ -502,7 +502,7 @@ export class ItemDetailPage {
         this.itemProvider.updatePending(this.item.id, this.item, this.user).then(() => {
           this.addPendingItemCountToCategory();
           this.loadingProvider.dismiss();
-          this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
+          this.showSuccessMsg(errors.ITEM_EDITING_SUCCESS_MSG);
         });
       });
     }
@@ -594,7 +594,7 @@ export class ItemDetailPage {
       this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE).then(res => {
         this.addPendingItemCountToCategory();
         this.loadingProvider.dismiss();
-        this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
+        this.showSuccessMsg(errors.ITEM_EDITING_SUCCESS_MSG);
       })
     } else {
       this.setPriceIfDiscount();
@@ -610,10 +610,12 @@ export class ItemDetailPage {
     this.setCategoryValues();
     this.setCategoryToItem();
     if (this.user.userType != Enums.userType.backoffice) {
+      this.storeProvider.addCategoryStoreWithPendingItem(this.categoryStore);
       this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE_NEW_CATEGORY).then(res => {
         this.addPendingItemCountToCategory();
         this.loadingProvider.dismiss();
-        this.showSuccessMsg(ITEM_EDITING_SUCCESS_MSG);
+        this.storeProvider.addedCategoryFirstTime = false;
+        this.showSuccessMsg(errors.ITEM_EDITING_SUCCESS_MSG);
       })
     } else {
       this.storeProvider.addItem(this.categoryStore, this.item).then(() => {
@@ -717,7 +719,7 @@ export class ItemDetailPage {
       name: undefined,
       price: 0,
       active: true,
-      softId: this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT ? undefined : '',
+      softId: this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT ? null : '',
     });
   }
   // remove variation from list
