@@ -265,7 +265,7 @@ export class SettingPage {
 
   getNeighbourhoods() {
     if (this.restaurant.locality) {
-      this.neighborhoods = this.restaurant.locality.cities[0].neighborhoods;
+      this.neighborhoods = this.restaurant.city.neighborhoods;
       this.neighborhoods.sort(function (a, b) {
         if (a.name > b.name) { return 1 }
         if (a.name < b.name) { return -1 }
