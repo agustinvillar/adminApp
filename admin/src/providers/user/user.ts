@@ -186,7 +186,11 @@ export class UserProvider {
   }
 
   update(user: User) {
-    return this.afs.doc<User>('admins/' + user.id).update(user);
+    return firebase.firestore().collection('admins').where('email', '==', user.email).get().then((userSnap) => {
+      userSnap.forEach(us => {
+        return this.afs.doc<User>('admins/' + us.id).update({ 'name': user.name });
+      });
+    });
   }
 
   updateAdminName(restoId: string, newName: string){
