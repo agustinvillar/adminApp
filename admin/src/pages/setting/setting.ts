@@ -80,6 +80,7 @@ export class SettingPage {
   calendarModal: Modal;
   credentials: any;
   localitiesArray: Locality[];
+  changesSaved: boolean;
 
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public userProvider: UserProvider,
@@ -89,7 +90,7 @@ export class SettingPage {
     public logProvider: LogProvider, public events: Events, public modalCtrl: ModalController,
     public generalProvider: GeneralProvider, public orderProvider: OrderProvider
   ) {
-
+    this.changesSaved = false;
     this.settingProvider.getServicesProvided().subscribe(ser => {
       this.servicesProvided = ser.Options;
     });
@@ -545,6 +546,7 @@ export class SettingPage {
         this.storeProvider.setStoreEditing(this.restaurant.id, false);
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
         this.loadingProvider.dismiss();
+        this.changesSaved = true;
         Swal({
           title: '¡Cambios Guardados!',
           type: 'success',
@@ -597,6 +599,7 @@ export class SettingPage {
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
         this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'el restuarante cambió sus horarios' }).then(() => {
           this.loadingProvider.dismiss();
+          this.changesSaved = true;
           Swal({
             title: '¡Cambios Guardados!',
             type: 'success',
@@ -889,7 +892,7 @@ export class SettingPage {
     let controls = this.settingsForm.controls;
     return this.restaurant.IMMAuthorization == controls.IMMAuthorizationDate.value &&
       this.restaurant.address == controls.address.value && this.restaurant.allowNotifications == controls.allowNotifications.value &&
-      this.restaurant.allowPrinting == controls.allowPrinting.value && this.restaurant.bookingGuestQty == controls.bookingGuestQty.value &&
+      this.restaurant.allowPrinting == this.prevResto.allowPrinting && this.restaurant.bookingGuestQty == controls.bookingGuestQty.value &&
       this.restaurant.city == controls.city.value && this.restaurant.class == controls.class.value &&
       this.restaurant.speciality == controls.speciality.value && this.restaurant.description == controls.description.value &&
       this.restaurant.neighborhood == controls.neighborhood.value && this.restaurant.phone == controls.phone.value &&
@@ -906,15 +909,31 @@ export class SettingPage {
       this.restaurant.disableBookings != controls.allowBookings.value && this.restaurant.printHostNumber == controls.printHostNumber.value &&
       this.restaurant.maxUsQty == controls.maxUsQty.value && this.restaurant.name == controls.name.value &&
       this.restaurant.cutlery == controls.cutlery.value && this.restaurant.culteryPrice == controls.cutleryPrice.value &&
-      this.restaurant.printer == controls.printer.value && this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
+      this.restaurant.printer == this.prevResto.printer && this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
       this.restaurant.collapseCategories == controls.collapseCategories.value &&
-      (controls.artisticCutlery && this.restaurant.artisticCutlery == controls.artisticCutlery.value);
+      (controls.artisticCutlery && this.restaurant.artisticCutlery == controls.artisticCutlery.value) &&
+      this.prevResto.locality.id == this.restaurant.locality.id && this.prevResto.city.id == this.restaurant.city.id &&
+      this.prevResto.neighborhood.id == this.restaurant.neighborhood.id && this.restaurant.notShowPriceBooking == controls.priceBooking.value &&
+      this.prevResto.stay == this.restaurant.stay && this.prevResto.publicInPlace == this.restaurant.publicInPlace &&
+      this.arraysAreEqual(this.prevResto.moodInPlace, this.restaurant.moodInPlace) && this.arraysAreEqual(this.prevResto.services, this.restaurant.services) &&
+      JSON.stringify(this.prevResto.daysSchedule) == JSON.stringify(this.restaurant.daysSchedule);
+  }
+
+  arraysAreEqual(a,b){
+    if (a === b) return true;
+    if (a == null || b == null) return false;
+    if (a.length !== b.length) return false;
+
+    for (var i = 0; i < a.length; ++i) {
+      if (a[i] !== b[i]) return false;
+    }
+    return true;
   }
 
 
   async ionViewCanLeave() {
     let leave = true;
-    if (!this.verifyChanges()) {
+    if (!this.verifyChanges() && !this.changesSaved) {
       leave = await this.pageLeaveSwal();
     }
     return leave;
