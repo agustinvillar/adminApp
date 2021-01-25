@@ -610,9 +610,11 @@ export class ItemDetailPage {
     this.setCategoryValues();
     this.setCategoryToItem();
     if (this.user.userType != Enums.userType.backoffice) {
+      this.storeProvider.addCategoryStoreWithPendingItem(this.categoryStore);
       this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE_NEW_CATEGORY).then(res => {
         this.addPendingItemCountToCategory();
         this.loadingProvider.dismiss();
+        this.storeProvider.addedCategoryFirstTime = false;
         this.showSuccessMsg(errors.ITEM_EDITING_SUCCESS_MSG);
       })
     } else {
