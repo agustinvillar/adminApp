@@ -1,4 +1,4 @@
-import { StoreIntegration, SoftwareIntegration } from './../../app/enums';
+import { StoreIntegration } from './../../app/enums';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ViewChild } from '@angular/core';
@@ -31,8 +31,6 @@ import { Market } from '../../models/market';
 import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
 import { CANT_CREATE_MARKET } from '../../providers/errors';
 import moment from 'moment';
-import { IonicSelectableComponent } from 'ionic-selectable';
-import { CalendarModalOptions, CalendarModal, CalendarResult, DayConfig } from 'ion2-calendar';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { OrderProvider } from '../../providers/order/order';
@@ -218,6 +216,7 @@ export class SettingPage {
     this.getCities();
     this.getNeighbourhoods();
   }
+  
   ionViewWillEnter() {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
       this.restaurant.stay = 15;
@@ -1015,5 +1014,4 @@ export class SettingPage {
   storeIntegrationIterable(): string[] {
     return Object.keys(StoreIntegration).map(key => StoreIntegration[key]);
   }
-
 }

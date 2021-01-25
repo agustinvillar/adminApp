@@ -1,0 +1,29 @@
+<ion-header>
+  <ion-navbar color="primary">
+    <ion-title>Calificaciones de usuarios</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+  <ion-list>
+    <ion-card text-wrap class="review" *ngFor="let review of storeReviews">
+      <div class="revDiv">
+        <ion-row>
+          <ion-col style="padding: 0px;"><ion-label *ngIf="review && review.date" class="rev"><ion-icon name="ios-calendar" color="primary" style="font-size: 20px;"></ion-icon> Fecha {{ review.date }}</ion-label></ion-col>
+          <ion-col style="text-align: right; padding: 0px;">{{ review.storeScore }} <ion-icon name="ios-star" color="primary" style="font-size: large"></ion-icon></ion-col>
+        </ion-row>
+        <ion-label class="rev">Calidad de la comida: {{ review.foodQuality }}</ion-label>
+        <ion-label class="rev">Calidad del servicio:  {{ review.serviceSpeed }}</ion-label>
+        <ion-label class="rev">Precio:  {{ review.price }}</ion-label>
+        <ion-label class="rev">Higiene del restaurante: {{ review.storeHygiene }}</ion-label>
+        <ion-label *ngIf="review && review.customberObservations && review.customberObservations != ''" class="rev">Observaciones:</ion-label>
+        <ion-label *ngIf="review && review.customberObservations && review.customberObservations != ''" class="obs">{{ review.customberObservations }}</ion-label>
+      </div>
+    </ion-card>
+  </ion-list>
+</ion-content>
