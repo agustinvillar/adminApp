@@ -61,7 +61,7 @@ export class CategoriesPage {
         })
         count = items.length;
         cat.itemCount = count;
-        if (cat.itemCount == 0) {
+        if (cat.itemCount == 0 && cat.pendingItems == 0) {
           this.storeProvider.removeCategory(cat);
           this.categoryStore = this.storeProvider.getCategories();
         }

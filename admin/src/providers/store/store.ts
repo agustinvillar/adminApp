@@ -52,6 +52,7 @@ export class StoreProvider {
   user: User;
   qrCodeImg: any;
   qrSubscription;
+  addedCategoryFirstTime: boolean = false;
   public cashConfirmations: Array<CashConfirmation>;
   public cashConfirmationsSubject: BehaviorSubject<Array<CashConfirmation>> = new BehaviorSubject<Array<CashConfirmation>>([]);
   public closedTables: Array<ClosedTables>;
@@ -469,14 +470,19 @@ export class StoreProvider {
   }
 
   addItem(category: CategoryStore, item: Item) {
-    if (!this.categoryExists(category)) {
+    if(!this.categoryExists(category)){
       this.addCategoryStore(category);
-      this.currentStore.categoryStore.push(category);
       item.storeId = this.storeId;
       return this.itemProvider.add(item);
     }
-    item.storeId = this.storeId;
-    return this.itemProvider.add(item);
+  }
+
+  addCategoryStoreWithPendingItem(category: CategoryStore){
+    if(!this.categoryExists(category)){
+      this.addedCategoryFirstTime = true;
+      this.addCategoryStore(category);
+      this.currentStore.categoryStore.push(category);
+    }
   }
 
   removeTable(table: Table) {
@@ -722,7 +728,7 @@ export class StoreProvider {
           const store = doc.data();
           store.id = doc.id;
           store.categoryStore = store.categoryStore.filter(cat => {
-            return !(category.id == cat.id || category.categoryId == cat.id) && cat.itemCount > 0;
+            return !(category.id == cat.id || category.categoryId == cat.id) && (cat.itemCount > 0 || cat.pendingItems > 0);
           });
           store.categoryStore.push(category);
           if (store.services == undefined) {
@@ -745,27 +751,52 @@ export class StoreProvider {
   }
 
   updateCategoryPending(category: CategoryStore) {
-    const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      // returning the transaction function
-      return t.get(documentReference.ref)
-        .then(doc => {
-          const store = doc.data();
-          store.id = doc.id;
-          store.categoryStore = store.categoryStore.filter(cat => {
-            return !((category.id && category.id == cat.id) || category.categoryId == cat.id) && cat.itemCount > 0;
+    if(this.addedCategoryFirstTime){
+      const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
+      // running the transaction
+      return firebase.firestore().runTransaction(t => {
+        // returning the transaction function
+        return t.get(documentReference.ref)
+          .then(doc => {
+            const store = doc.data();
+            store.id = doc.id;
+            store.categoryStore = store.categoryStore.filter(cat => {
+              return !((category.id && category.id == cat.id) || category.categoryId == cat.id) && (cat.itemCount > 0 || cat.pendingItems > 0);
+            });
+            category.pendingItems = 1;
+            store.categoryStore.push(category);
+            if (store.services == undefined) {
+              store.services = [];
+            }
+            t.update(documentReference.ref, {
+              categoryStore: store.categoryStore,
+            });
           });
-          category.pendingItems ? category.pendingItems++ : category.pendingItems = 1;
-          store.categoryStore.push(category);
-          if (store.services == undefined) {
-            store.services = [];
-          }
-          t.update(documentReference.ref, {
-            categoryStore: store.categoryStore,
+      })
+    }
+    else{
+      const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
+      // running the transaction
+      return firebase.firestore().runTransaction(t => {
+        // returning the transaction function
+        return t.get(documentReference.ref)
+          .then(doc => {
+            const store = doc.data();
+            store.id = doc.id;
+            store.categoryStore = store.categoryStore.filter(cat => {
+              return !((category.id && category.id == cat.id) || category.categoryId == cat.id) && (cat.itemCount > 0 || cat.pendingItems > 0);
+            });
+            category.pendingItems ? category.pendingItems++ : category.pendingItems = 1;
+            store.categoryStore.push(category);
+            if (store.services == undefined) {
+              store.services = [];
+            }
+            t.update(documentReference.ref, {
+              categoryStore: store.categoryStore,
+            });
           });
-        });
-    })
+      })
+    }
   }
 
   removeCategory(category: CategoryStore) {

@@ -30,7 +30,9 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { CAN_SWITCH_TABLE } from '../../providers/constants';
 import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
-import { ERROR_TABLE_IS_ON_PAY_FLOW } from '../../providers/errors';
+import { ReviewsModalPage } from '../modal-reviews/modalreviews';
+import { ERROR_TABLE_IS_ON_PAY_FLOW, WARNING_TABLE_ALREADY_HAS_WAITER } from '../../providers/errors';
+
 
 @Component({
   selector: 'page-restoActivity',
@@ -68,6 +70,13 @@ export class RestoActivityPage {
   userTypes = Enums.userType;
   billingInfo: BillingInfo;
   waiters: Array<User>;
+
+  foodAverage: number = 0;
+  serviceAverage: number = 0;
+  priceAverage: number = 0;
+  hygieneAverage: number = 0;
+  showFeedback: boolean = false;
+
   selectOptions = {
     title: 'Mozos',
   };
@@ -139,7 +148,7 @@ export class RestoActivityPage {
         this.checkIfMovement();
       }
     });
-
+    this.initializeFeedback();
 
     // TODO report by most sale item
   }
@@ -576,8 +585,16 @@ export class RestoActivityPage {
       this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
     }
   }
+
   assignTable() {
-    this.selectRef.open();
+    if(this.selectedMovement.waiter){
+      this.commonCodeProvider.showConfirmationSwal(WARNING_TABLE_ALREADY_HAS_WAITER, ()=>{
+        this.selectRef.open();
+      })
+    }else{
+      this.selectRef.open();
+    }
+   
   }
 
   ionViewWillLeave() {
@@ -720,5 +737,25 @@ export class RestoActivityPage {
         movementRet = movement;
     })
     return movementRet;
+  }
+
+  initializeFeedback() {
+    if(this.store && this.store.storeFeedbacks && this.store.storeFeedbacks.length > 0) {
+      this.store.storeFeedbacks.forEach(feedback => {
+        this.foodAverage += feedback.foodQuality;
+        this.serviceAverage += feedback.serviceSpeed;
+        this.priceAverage += feedback.price;
+        this.hygieneAverage +=feedback.storeHygiene;
+      });
+      this.foodAverage = Number((this.foodAverage / this.store.storeFeedbacks.length).toFixed(2));
+      this.serviceAverage = Number((this.serviceAverage / this.store.storeFeedbacks.length).toFixed(2));
+      this.priceAverage = Number((this.priceAverage / this.store.storeFeedbacks.length).toFixed(2));
+      this.hygieneAverage = Number((this.hygieneAverage / this.store.storeFeedbacks.length).toFixed(2));
+    }
+  }
+
+  showReviews() {
+    const modal = this.modalCtrl.create(ReviewsModalPage, { "feedbacks": this.store.storeFeedbacks });
+    return modal.present();
   }
 }

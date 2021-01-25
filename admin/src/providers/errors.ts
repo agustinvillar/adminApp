@@ -9,8 +9,9 @@ export const INVALID_PRICE = 'Precio es incorrecto';
 export const INVALID_TA_PRICE = 'Precio de take away es incorrecto';
 export const INVALID_FORM = 'Formulario inválido';
 export const PICK_CATEGORY = 'Ingrese una categoría';
+export const INVALID_SOFTID = 'Ingrese un identificador de software';
 
-export const RECOMMENDED_DISH_NEED_PHOTO = 'Debe ingresar una foto para el plato si quiere recomendar el mismo!';
+export const RECOMMENDED_DISH_NEED_PHOTO = '¡Debe ingresar una foto para el plato si quiere recomendar el mismo!';
 export const PRICE_CANT_BE_ZERO = 'El precio debe ser un número mayor a cero.';
 export const OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH = 'La cantidad de opciones agregadas debe ser igual a la cantidad mínima seleccionada.';
 export const OPTIONS_MUST_HAVE_TITLE = 'Debe ingresar un título para la opción.';
@@ -44,8 +45,8 @@ export const ERROR_CANT_ADD_ORDER = 'No puede agregarle órdenes a la mesa porqu
 export const CALENDAR_WARNING = 'Al marcar un día como cerrado, cualquier reserva hecha para el mismo será cancelada y en el caso de haber un pre pedido se hará una devolución. Revise sus Take Away del día si desea cancelarlos. ';
 
 export const MSG_MENU_MISSING_ITEMS = 'Algunos productos o categorías fueron eliminados y por lo tanto ya no aparecerán en el menú';
-export const MSG_MENU_DELTE_ITEM_WARNING = 'Este ítem está incluido en alguna de sus cartas personalizadas, borrarlo implica que ya no esté disponible en la misma. Seguro que desea borrarlo?'
-export const MSG_MENU_DELTE_CAT_WARNING = 'Esta categoría está incluida en alguna de sus cartas personalizadas, borrarla implica que ya no esté disponible en la misma. Seguro que desea borrarla?'
+export const MSG_MENU_DELTE_ITEM_WARNING = 'Este ítem está incluido en alguna de sus cartas personalizadas, borrarlo implica que ya no esté disponible en la misma. ¿Seguro que desea borrarlo?'
+export const MSG_MENU_DELTE_CAT_WARNING = 'Esta categoría está incluida en alguna de sus cartas personalizadas, borrarla implica que ya no esté disponible en la misma. ¿Seguro que desea borrarla?'
 
 export const MY_CATEGORY_TITLE = 'Mis categorías';
 export const SYSTEM_CATEGORY_TITLE = 'Categorías Menoo';
@@ -54,3 +55,4 @@ export const CATEGORY_DELETED = 'Una categoría ha sido borrada de platos';
 export const ERROR_PICK_IMAGE ='Por favor elija una imagen para poder guardar'
 
 export const ERROR_TABLE_IS_ON_PAY_FLOW = 'Hay un proceso de pago en efectivo pendiente! confirmelo o rechazelo antes de cerrar la mesa';
+export const WARNING_TABLE_ALREADY_HAS_WAITER = 'La mesa ya tiene un mozo asignado. ¿Desea cambiarlo?'
