@@ -2,7 +2,7 @@ import { StoreIntegration } from './../../app/enums';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, Modal } from 'ionic-angular';
+import { NavController, ModalController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { BookingProvider } from '../../providers/booking/booking';
@@ -36,8 +36,6 @@ import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { OrderProvider } from '../../providers/order/order';
 import { Locality } from '../../models/locality';
 declare var google: any;
-declare var JSPM: any;
-
 
 @Component({
   selector: 'page-setting',
@@ -47,6 +45,7 @@ export class SettingPage {
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
   get storeIntegration() { return StoreIntegration };
   readonly DEFAULT_ITEM_THUMB = DEFAULT_ITEM_THUMB;
+
   jsonData: any;
   restaurant: Store;
   prevResto: Store;
@@ -74,8 +73,6 @@ export class SettingPage {
   sundayArrayPosition: number = 6;
   markets: Array<Market>;
   customYearValues: Array<number>;
-  printers: Array<string>;
-  calendarModal: Modal;
   credentials: any;
   localitiesArray: Locality[];
   changesSaved: boolean;
@@ -92,11 +89,9 @@ export class SettingPage {
     this.settingProvider.getServicesProvided().subscribe(ser => {
       this.servicesProvided = ser.Options;
     });
-
     this.settingProvider.getMoodInPlace().subscribe(mood => {
       this.moodInPlace = mood.Options;
     });
-
     this.settingProvider.getPublicInPlace().subscribe(publ => {
       this.publicInPlace = publ.Options;
     });
@@ -191,7 +186,6 @@ export class SettingPage {
       allowBookings: new FormControl(this.restaurant.disableBookings == false ? true : false),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
       collapseCategories: new FormControl(this.restaurant.collapseCategories),
-      printer: new FormControl(this.restaurant.printer),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
@@ -211,7 +205,6 @@ export class SettingPage {
     this.toggleCutlery();
     this.toggleArtisticCutlery();
     this.initializeYears();
-    this.getPrinters();
     this.getLocalities();
     this.getCities();
     this.getNeighbourhoods();
@@ -421,7 +414,6 @@ export class SettingPage {
       this.restaurant.publicInPlace = controls.publicInPlace.value;
       this.restaurant.allowNotifications = controls.allowNotifications.value;
       this.restaurant.allowPrinting = controls.allowPrinting.value;
-      this.restaurant.printer = controls.printer.value;
       this.restaurant.services = controls.services.value;
       this.restaurant.printHostNumber = controls.printHostNumber.value;
       this.restaurant.softId = controls.softId.value;
@@ -908,7 +900,7 @@ export class SettingPage {
       this.restaurant.disableBookings != controls.allowBookings.value && this.restaurant.printHostNumber == controls.printHostNumber.value &&
       this.restaurant.maxUsQty == controls.maxUsQty.value && this.restaurant.name == controls.name.value &&
       this.restaurant.cutlery == controls.cutlery.value && this.restaurant.culteryPrice == controls.cutleryPrice.value &&
-      this.restaurant.printer == this.prevResto.printer && this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
+      this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
       this.restaurant.collapseCategories == controls.collapseCategories.value &&
       (controls.artisticCutlery && this.restaurant.artisticCutlery == controls.artisticCutlery.value) &&
       this.prevResto.locality.id == this.restaurant.locality.id && this.prevResto.city.id == this.restaurant.city.id &&
@@ -961,23 +953,6 @@ export class SettingPage {
         resolve(false);
       });
     });
-  }
-
-  async getPrinters() {
-    try {
-      if (!this.settingsForm.controls.allowPrinting.value) return;
-
-      this.loadingProvider.present('Cargando impresoras...');
-      await JSPM.JSPrintManager.start();
-      this.printers = await JSPM.JSPrintManager.getPrinters();
-    } catch (e) {
-      this.settingsForm.controls.allowPrinting.setValue(false);
-      Swal({
-        type: 'error',
-        text: 'Error: Consulte al soporte técnico de Menoo para configurar su impresora.'
-      });
-    }
-    this.loadingProvider.dismiss();
   }
 
   openCalendar() {

@@ -134,6 +134,8 @@ import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
 import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
 import { ModalMenuMappingPage } from '../pages/modal-menu-mapping/modal-menu-mapping';
 import { ModalCalendarPage } from '../pages/modal-calendar/modal-calendar';
+import { SectorsPage } from '../pages/sectors/sectors';
+import { SectorsDetailPage } from '../pages/sectorsDetail/sectorsDetail';
 import { ModalusertypePage } from '../pages/modalusertype/modalusertype';
 import { FinancialPage } from '../pages/financial/financial';
 import { ModalCategoryPhotoPickerPage } from '../pages/modal-category-photo-picker/modal-category-photo-picker';
@@ -221,6 +223,8 @@ export const firebaseConfig = {
     CouponsPage,
     ModalAddOrderPage,
     ModalAddItemPage,
+    SectorsPage,
+    SectorsDetailPage,
     MenuCreationPage,
     ModalMenuMappingPage,
     ModalCalendarPage,
@@ -329,6 +333,8 @@ export const firebaseConfig = {
     CouponsPage,
     ModalAddOrderPage,
     ModalAddItemPage,
+    SectorsPage,
+    SectorsDetailPage,
     MenuCreationPage,
     ModalMenuMappingPage,
     ModalCalendarPage,

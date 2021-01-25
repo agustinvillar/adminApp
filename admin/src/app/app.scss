@@ -533,6 +533,12 @@ ion-modal ion-backdrop {
   }
 } 
 
+ion-fab {
+  position: absolute;
+  margin-bottom: 80px; 
+  margin-right: 23px; 
+}
+
 .print-div {
   .logoImg {
     text-align: center;
@@ -540,13 +546,23 @@ ion-modal ion-backdrop {
       width: 25%;
       height: 25%;
     }
+    margin-bottom: 5%;
   }
-  h1 {
-    text-align: center;
+  .title {
+    text-align: center;    
     font-size: 90px;
   }
-  h3 {
+  .content {
     font-size: 75px;
+    margin-left: 5%;
+    margin-right: 5%;
+  }
+  .top 
+  {
+    margin-top: 5%;
+  }
+  .center {
+    text-align: center !important;
   }
 }
 
