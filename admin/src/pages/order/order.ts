@@ -137,7 +137,7 @@ export class OrderPage {
 
   startSubjectSubscriptions() {
     if (this.user.userType == Enums.userType.waiter) {
-     this.movementSubscription = this.tableOpeningProvider.getTableMovementsWithWaiter().subscribe(movements => {
+      this.movementSubscription = this.tableOpeningProvider.getTableMovementsWithWaiter().subscribe(movements => {
         this.tableFamiliesWithWaiter = movements.filter(mov => {
           return mov.waiter && mov.waiter.id == this.user.id;
         });
@@ -148,8 +148,9 @@ export class OrderPage {
     this.takeAwaySubscription = this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
       this.takeAwayOrders = res;
       this.generateSortedOrderListsTakeAway();
-      this.addTimerToTa();
-      this.segmentChanged();
+      this.addTimerToTa().then(res=>{
+        this.segmentChanged();
+      });
     });
     this.bookingSubscription = this.orderProvider.bookingOrdersSubject.subscribe(res => {
       this.bookingOrders = res;
@@ -164,37 +165,43 @@ export class OrderPage {
       this.generateSortedOrderListsResto();
       this.segmentChanged();
     });
-    this.events.subscribe('IntervalOneMinute', () => {
-      this.interval = setInterval(() => {
-        if (this.orderTAListPend && this.orderTAListPend.length > 0) {
-          this.soundProvider.playPendingTaSound();
-        }
-      }, 15000);
-      this.addTimerToTa();
-      this.segmentChanged();
+
+    this.interval = setInterval(() => {
+      if (this.orderTAListPend && this.orderTAListPend.length > 0) {
+        this.soundProvider.playPendingTaSound();
+      }
       this.generateSortedOrderListsTakeAway();
-    })
+      this.addTimerToTa().then(res=>{
+        this.segmentChanged();
+      });
+    }, 1000 * 60);
   }
 
   addTimerToTa() {
-    if (this.orderTAListPend && this.orderTAListPend.length > 0) {
-      let result;
-      let now = this.generalProvider.getCalculatedTime();
-      this.orderTAListPend.forEach(taOrder => {
-        result = this.commonCodeProvider.checkShift(this.store, moment(taOrder.madeAt));
-        if (!result.currentOpen) {
-          if (result.open && result.open > now) {
-            this.addTimerToCancel(taOrder, result.open);
-          } else if (result.secondOpen && result.secondOpen > now) {
-            this.addTimerToCancel(taOrder, result.secondOpen);
-          }
-        } else {
-          this.addTimerToCancel(taOrder, taOrder.madeAt);
-        }
-      });
-    } else {
-      clearInterval(this.interval);
-    }
+    return new Promise<void>((resolve) => {
+      if (this.orderTAListPend && this.orderTAListPend.length > 0) {
+        let result;
+        return this.generalProvider.getServerTime().then(time => {
+          let now = moment(time, 'YYYY-MM-DD HH:mm:ss');
+          this.orderTAListPend.forEach(taOrder => {
+            result = this.commonCodeProvider.checkShift(this.store, moment(taOrder.madeAt));
+            if (!result.currentOpen) {
+              if (result.open && result.open > now) {
+                this.addTimerToCancel(taOrder, result.open);
+              } else if (result.secondOpen && result.secondOpen > now) {
+                this.addTimerToCancel(taOrder, result.secondOpen);
+              }
+            } else {
+              this.addTimerToCancel(taOrder, taOrder.madeAt);
+            }
+          });
+          resolve();
+        })
+      } else {
+        clearInterval(this.interval);
+        resolve();
+      }
+    })
   }
 
   addTimerToCancel(taOrder, time) {
@@ -210,7 +217,7 @@ export class OrderPage {
     if (this.takeAwaySubscription) this.takeAwaySubscription.unsubscribe();
     if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
     if (this.subscription) this.subscription.unsubscribe();
-    if(this.movementSubscription) this.movementSubscription.unsubscribe();
+    if (this.movementSubscription) this.movementSubscription.unsubscribe();
     this.events.unsubscribe('IntervalOneMinute');
   }
 
@@ -657,12 +664,12 @@ export class OrderPage {
   }
 
 
-  filterOrdersByWaiter(){
+  filterOrdersByWaiter() {
     let ordersWithWaiter = [];
     if (this.user.userType == Enums.userType.waiter && this.tableOrders) {
-      if(this.tableFamiliesWithWaiter){
-        for(let mov of this.tableFamiliesWithWaiter){
-          let result = this.tableOrders.filter(o=>{
+      if (this.tableFamiliesWithWaiter) {
+        for (let mov of this.tableFamiliesWithWaiter) {
+          let result = this.tableOrders.filter(o => {
             return o.tableOpeningFamilyId == mov.id;
           })
           ordersWithWaiter = this.commonCodeProvider.concatArray(ordersWithWaiter, result);

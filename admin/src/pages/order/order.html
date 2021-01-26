@@ -57,8 +57,10 @@
           <ion-card *ngFor="let order of orderTAListPend" (click)="viewOrder(order)">
             <div class="cardDiv">
               <div class="padding-xs">
-                <ion-badge *ngIf="order.timerToCancel && order.timerToCancel>0" class='timerToCancel' style="width:33%;">
-                  CADUCA EN {{ order.timerToCancel }}
+                <ion-badge *ngIf="order.timerToCancel!=null && order.timerToCancel!=undefined" class='timerToCancel'
+                  style="width:33%;">
+                  <span *ngIf="order.timerToCancel>0"> CADUCA EN {{ order.timerToCancel }}</span>
+                  <span *ngIf="!(order.timerToCancel>0)"> CADUCA PRONTO</span>
                   <span *ngIf="order.timerToCancel>1">MINUTOS</span>
                   <span *ngIf="order.timerToCancel==1">MINUTO</span>
                 </ion-badge>
@@ -72,18 +74,21 @@
                   </ion-col>
                 </ion-row>
                 <ion-row>
-                  <div *ngIf="order.userName" ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
+                  <div *ngIf="order.userName" ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{
+                    order.userName }}</div>
                 </ion-row>
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
                   <div>
                     <span class="pull-left" ion-text color="primary"
-                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name }}
+                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name
+                      }}
                       x {{ item.quantity }}</span>
                     <div class="clear"></div>
                   </div>
                   <div padding-left>
                     <span class="text-sm" *ngFor="let option of item.options, let i = index">
-                        <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
+                      <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1">
+                        x{{option.qty}} </span>
                     </span>
                   </div>
                   <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
@@ -106,7 +111,7 @@
               </div>
               <div class="light-bg padding-xs">
                 <span class="pull-left">TOTAL</span>
-                <strong class="pull-right">${{ order.total + addExtrasTotal(order)  }}</strong>
+                <strong class="pull-right">${{ order.total + addExtrasTotal(order) }}</strong>
                 <div class="clear"></div>
               </div>
             </div>
@@ -131,18 +136,21 @@
                   </ion-col>
                 </ion-row>
                 <ion-row>
-                  <div *ngIf="order.userName" ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
+                  <div *ngIf="order.userName" ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{
+                    order.userName }}</div>
                 </ion-row>
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
                   <div>
                     <span class="pull-left" ion-text color="primary"
-                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name }}
+                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name
+                      }}
                       x {{ item.quantity }}</span>
                     <div class="clear"></div>
                   </div>
                   <div padding-left>
                     <span class="text-sm" *ngFor="let option of item.options, let i = index">
-                        <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
+                      <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1">
+                        x{{option.qty}} </span>
                     </span>
                   </div>
                   <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
@@ -189,18 +197,21 @@
                   </ion-col>
                 </ion-row>
                 <ion-row>
-                  <div *ngIf="order.userName" ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
+                  <div *ngIf="order.userName" ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{
+                    order.userName }}</div>
                 </ion-row>
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
                   <div>
                     <span class="pull-left" ion-text color="primary"
-                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name }}
+                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name
+                      }}
                       x {{ item.quantity }}</span>
                     <div class="clear"></div>
                   </div>
                   <div padding-left>
                     <span class="text-sm" *ngFor="let option of item.options, let i = index">
-                        <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
+                      <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1">
+                        x{{option.qty}} </span>
                     </span>
                   </div>
                   <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
@@ -246,18 +257,21 @@
                   </ion-col>
                 </ion-row>
                 <ion-row>
-                  <div *ngIf="order.userName" ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
+                  <div *ngIf="order.userName" ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{
+                    order.userName }}</div>
                 </ion-row>
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
                   <div>
                     <span class="pull-left" ion-text color="primary"
-                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name }}
+                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name
+                      }}
                       x {{ item.quantity }}</span>
                     <div class="clear"></div>
                   </div>
                   <div padding-left>
                     <span class="text-sm" *ngFor="let option of item.options, let i = index">
-                        <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
+                      <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1">
+                        x{{option.qty}} </span>
                     </span>
                   </div>
                   <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
@@ -309,18 +323,21 @@
                   </ion-col>
                 </ion-row>
                 <ion-row>
-                  <div *ngIf="order.userName" ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
+                  <div *ngIf="order.userName" ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{
+                    order.userName }}</div>
                 </ion-row>
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
                   <div>
                     <span class="pull-left" ion-text color="primary"
-                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name }}
+                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name
+                      }}
                       x {{ item.quantity }}</span>
                     <div class="clear"></div>
                   </div>
                   <div padding-left>
                     <span class="text-sm" *ngFor="let option of item.options, let i = index">
-                        <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
+                      <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1">
+                        x{{option.qty}} </span>
                     </span>
                   </div>
                   <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
@@ -369,18 +386,21 @@
                   </ion-col>
                 </ion-row>
                 <ion-row>
-                  <div *ngIf="order.userName" ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
+                  <div *ngIf="order.userName" ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{
+                    order.userName }}</div>
                 </ion-row>
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
                   <div>
                     <span class="pull-left" ion-text color="primary"
-                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name }}
+                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name
+                      }}
                       x {{ item.quantity }}</span>
                     <div class="clear"></div>
                   </div>
                   <div padding-left>
                     <span class="text-sm" *ngFor="let option of item.options, let i = index">
-                        <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
+                      <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1">
+                        x{{option.qty}} </span>
                     </span>
                   </div>
                   <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
@@ -429,18 +449,21 @@
                   </ion-col>
                 </ion-row>
                 <ion-row>
-                  <div *ngIf="order.userName" ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ order.userName }}</div>
+                  <div *ngIf="order.userName" ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{
+                    order.userName }}</div>
                 </ion-row>
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
                   <div>
                     <span class="pull-left" ion-text color="primary"
-                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name }}
+                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name
+                      }}
                       x {{ item.quantity }}</span>
                     <div class="clear"></div>
                   </div>
                   <div padding-left>
                     <span class="text-sm" *ngFor="let option of item.options, let i = index">
-                        <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
+                      <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1">
+                        x{{option.qty}} </span>
                     </span>
                   </div>
                   <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
@@ -499,13 +522,15 @@
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
                   <div>
                     <span class="pull-left" ion-text color="primary"
-                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name }}
+                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name
+                      }}
                       x {{ item.quantity }}</span>
                     <div class="clear"></div>
                   </div>
                   <div padding-left>
                     <span class="text-sm" *ngFor="let option of item.options, let i = index">
-                        <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
+                      <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1">
+                        x{{option.qty}} </span>
                     </span>
                   </div>
                   <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
@@ -562,13 +587,15 @@
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
                   <div>
                     <span class="pull-left" ion-text color="primary"
-                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name }}
+                      style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name
+                      }}
                       x {{ item.quantity }}</span>
                     <div class="clear"></div>
                   </div>
                   <div padding-left>
                     <span class="text-sm" *ngFor="let option of item.options, let i = index">
-                        <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
+                      <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1">
+                        x{{option.qty}} </span>
                     </span>
                   </div>
                   <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
@@ -624,13 +651,15 @@
                   <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">
                     <div>
                       <span class="pull-left" ion-text color="primary"
-                        style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name }}
+                        style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name
+                        }}
                         x {{ item.quantity }}</span>
                       <div class="clear"></div>
                     </div>
                     <div padding-left>
                       <span class="text-sm" *ngFor="let option of item.options, let i = index">
-                          <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
+                        <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1">
+                          x{{option.qty}} </span>
                       </span>
                     </div>
                     <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
