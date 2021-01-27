@@ -484,7 +484,7 @@ export class SettingPage {
     }
     try {
       let geocoder = new google.maps.Geocoder();
-      let dirToQuery = this.restaurant.address + ',' + this.restaurant.city;
+      let dirToQuery = this.restaurant.city ? this.restaurant.address + ', ' + this.restaurant.city.name : this.restaurant.address;
       if (geocoder) {
         geocoder.geocode({ 'address': dirToQuery }, (result, status) => {
           if (status == "OK") {
