@@ -1,4 +1,3 @@
-import { ErrorLog } from './../../models/errorlog';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Store } from "../../models/store";
@@ -11,9 +10,7 @@ import { Promotions } from '../../models/promotions';
 import firebase from 'firebase';
 import { RestoCloseReasons } from '../../models/restoCloseReasons';
 import moment from 'moment';
-import Swal from 'sweetalert2';
 import { GeneralProvider } from '../API/general/general';
-import { Bookings } from '../../models/bookings';
 import { LogProvider } from '../log/log';
 import * as Enums from '../../app/enums';
 import { BlacklistedCustomer } from '../../models/blacklistedCustomer';
@@ -21,17 +18,15 @@ import { BehaviorSubject } from 'rxjs';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { Order } from '../../models/order';
 import { Events } from 'ionic-angular';
-import { Neighbourhoods } from '../../models/neighbourhoods';
-import { Interval } from '../../models/interval';
-import { Extra } from '../../models/extra';
-import { ZERO_HOURS, INTERVAL_MINUTES, QR_ACTION_OPEN_TABLE, MENOO_DOWNLOAD_URL, QR_ACTION_TAKE_AWAY_ON_DEMAND, ALPHA_NUMERIC_ALPHABET } from './../../providers/constants';
+import { ZERO_HOURS, QR_ACTION_OPEN_TABLE, MENOO_DOWNLOAD_URL, QR_ACTION_TAKE_AWAY_ON_DEMAND, ALPHA_NUMERIC_ALPHABET } from './../../providers/constants';
 import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
-import { TWENTY_FOUR } from './../../providers/constants';
 import { CashConfirmation } from '../../models/cashConfirmation';
 import { User } from '../../models/user';
 import { ClosedTables } from '../../models/closedTables';
 import { Market } from '../../models/market';
 import { SettingProvider } from '../setting/setting';
+import { Sector } from '../../models/sector';
+import * as uuid from 'uuid';
 
 @Injectable()
 export class StoreProvider {
@@ -57,6 +52,7 @@ export class StoreProvider {
   user: User;
   qrCodeImg: any;
   qrSubscription;
+  addedCategoryFirstTime: boolean = false;
   public cashConfirmations: Array<CashConfirmation>;
   public cashConfirmationsSubject: BehaviorSubject<Array<CashConfirmation>> = new BehaviorSubject<Array<CashConfirmation>>([]);
   public closedTables: Array<ClosedTables>;
@@ -480,14 +476,19 @@ export class StoreProvider {
   }
 
   addItem(category: CategoryStore, item: Item) {
-    if (!this.categoryExists(category)) {
+    if(!this.categoryExists(category)){
       this.addCategoryStore(category);
-      this.currentStore.categoryStore.push(category);
       item.storeId = this.storeId;
       return this.itemProvider.add(item);
     }
-    item.storeId = this.storeId;
-    return this.itemProvider.add(item);
+  }
+
+  addCategoryStoreWithPendingItem(category: CategoryStore){
+    if(!this.categoryExists(category)){
+      this.addedCategoryFirstTime = true;
+      this.addCategoryStore(category);
+      this.currentStore.categoryStore.push(category);
+    }
   }
 
   removeTable(table: Table) {
@@ -636,6 +637,34 @@ export class StoreProvider {
     })
   }
 
+  async updateStoreSectors(store: Store, sector: Sector, action: Enums.Actions.UPDATE | Enums.Actions.DELETE) {    
+    const newSector: boolean = sector.id ? false : true;
+
+    if (action === Enums.Actions.DELETE) {
+      store.sectors = store.sectors.filter(storeSector => { return storeSector.id !== sector.id });
+    } else if (action === Enums.Actions.UPDATE) {
+      if (!store.sectors) store.sectors = [];
+  
+      newSector ?
+        sector.id = uuid.v4() :
+        store.sectors = store.sectors.filter(storeSector => { return storeSector.id !== sector.id });
+      
+      const time = await this.generalProvider.getServerTime();
+      sector.updatedAt = moment(time, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
+      store.sectors.push(sector);
+    }    
+
+    let batch = newSector ? 
+      this.afs.firestore.batch() :
+      this.itemProvider.getItemsSectorBatch(sector, action);
+
+    const storeRef = this.afs.doc<Store>('stores/' + store.id);
+    batch.update(storeRef.ref, { sectors: store.sectors });
+    
+    await batch.commit();
+    this.setCurrent(store);
+  }
+
   updateExtras(store) {
     if (this.currentStore.services == undefined) {
       this.currentStore.services = [];
@@ -705,7 +734,7 @@ export class StoreProvider {
           const store = doc.data();
           store.id = doc.id;
           store.categoryStore = store.categoryStore.filter(cat => {
-            return !(category.id == cat.id || category.categoryId == cat.id) && cat.itemCount > 0;
+            return !(category.id == cat.id || category.categoryId == cat.id) && (cat.itemCount > 0 || cat.pendingItems > 0);
           });
           store.categoryStore.push(category);
           if (store.services == undefined) {
@@ -728,27 +757,52 @@ export class StoreProvider {
   }
 
   updateCategoryPending(category: CategoryStore) {
-    const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      // returning the transaction function
-      return t.get(documentReference.ref)
-        .then(doc => {
-          const store = doc.data();
-          store.id = doc.id;
-          store.categoryStore = store.categoryStore.filter(cat => {
-            return !((category.id && category.id == cat.id) || category.categoryId == cat.id) && cat.itemCount > 0;
+    if(this.addedCategoryFirstTime){
+      const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
+      // running the transaction
+      return firebase.firestore().runTransaction(t => {
+        // returning the transaction function
+        return t.get(documentReference.ref)
+          .then(doc => {
+            const store = doc.data();
+            store.id = doc.id;
+            store.categoryStore = store.categoryStore.filter(cat => {
+              return !((category.id && category.id == cat.id) || category.categoryId == cat.id) && (cat.itemCount > 0 || cat.pendingItems > 0);
+            });
+            category.pendingItems = 1;
+            store.categoryStore.push(category);
+            if (store.services == undefined) {
+              store.services = [];
+            }
+            t.update(documentReference.ref, {
+              categoryStore: store.categoryStore,
+            });
           });
-          category.pendingItems ? category.pendingItems++ : category.pendingItems = 1;
-          store.categoryStore.push(category);
-          if (store.services == undefined) {
-            store.services = [];
-          }
-          t.update(documentReference.ref, {
-            categoryStore: store.categoryStore,
+      })
+    }
+    else{
+      const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
+      // running the transaction
+      return firebase.firestore().runTransaction(t => {
+        // returning the transaction function
+        return t.get(documentReference.ref)
+          .then(doc => {
+            const store = doc.data();
+            store.id = doc.id;
+            store.categoryStore = store.categoryStore.filter(cat => {
+              return !((category.id && category.id == cat.id) || category.categoryId == cat.id) && (cat.itemCount > 0 || cat.pendingItems > 0);
+            });
+            category.pendingItems ? category.pendingItems++ : category.pendingItems = 1;
+            store.categoryStore.push(category);
+            if (store.services == undefined) {
+              store.services = [];
+            }
+            t.update(documentReference.ref, {
+              categoryStore: store.categoryStore,
+            });
           });
-        });
-    })
+      })
+    }
   }
 
   removeCategory(category: CategoryStore) {
@@ -1065,5 +1119,11 @@ export class StoreProvider {
           });
         });
     })
+  }
+
+  getActiveSectors(store: Store): Sector[] {
+    return store.sectors ?
+      store.sectors.filter(sector => { return sector.allowPrinting }) :
+      [];
   }
 }

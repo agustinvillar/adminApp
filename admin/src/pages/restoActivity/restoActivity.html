@@ -147,6 +147,50 @@
                 </ion-item>
               </ion-card>
             </ion-col>
+            <ion-col col-12>
+              <ion-card *ngIf="store.storeFeedbacks && store.storeFeedbacks.length > 0">
+                <ion-item text-center (click)="showFeedback=!showFeedback" tappable>
+                  <ion-icon name="ios-star-outline" color="primary" class="customIcon"></ion-icon>
+                  <span class="counter">{{ store.rating }}</span>
+                  Calificación promedio
+                  <ion-icon style="float: right; padding-top: 10px;" *ngIf="showFeedback" name="ios-arrow-up"></ion-icon>
+                  <ion-icon style="float: right; padding-top: 10px;" *ngIf="!showFeedback" name="ios-arrow-down"></ion-icon>
+                </ion-item>
+                <ion-item text-center *ngIf="showFeedback">
+                  <ion-card-content >
+                    <ion-item>
+                      <ion-col class="icon-col">Promedio en Comida: </ion-col>
+                      <ion-col class="icon-col">
+                        <span>{{ foodAverage }}</span>
+                      </ion-col>
+                    </ion-item>
+                    <ion-item>
+                      <ion-col class="icon-col">Promedio en Servicio: </ion-col>
+                      <ion-col class="icon-col">
+                        <span>{{ serviceAverage }}</span>
+                      </ion-col>
+                    </ion-item>
+                    <ion-item>
+                      <ion-col class="icon-col">Promedio en Precio: </ion-col>
+                      <ion-col class="icon-col">
+                        <span>{{ priceAverage }}</span>
+                      </ion-col>
+                    </ion-item>
+                    <ion-item>
+                      <ion-col class="icon-col">Promedio en Higiene: </ion-col>
+                      <ion-col class="icon-col">
+                        <span>{{ hygieneAverage }}</span>
+                      </ion-col>
+                    </ion-item>
+                    <ion-item>
+                      <ion-col class="icon-col">
+                        <button ion-button block color="primary" (click)="showReviews()">Ver detalle</button>
+                      </ion-col>
+                    </ion-item>
+                  </ion-card-content>
+                </ion-item>
+              </ion-card>
+            </ion-col>
           </ion-row>
         </ion-grid>
         <!-- FIN ACTIVIDAD DEL DIA -->

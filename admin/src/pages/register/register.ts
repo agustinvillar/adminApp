@@ -361,6 +361,7 @@ export class RegisterPage {
     this.loadingProvider.present('Guardando...');
     this.userToEdit.userType = this.selectedUserType;
     this.userToEdit.name = this.storeName;
+    this.userToEdit.id = this.currentUser.id;
     if (this.register()) {
       this.userProvider.update(this.userToEdit);
       Swal({

@@ -1,9 +1,7 @@
-
 import { Table } from "./table";
 import { Extra } from "./extra";
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./storeFeedback";
-import { CustomDate } from "./customDate";
 import { TableOpeningFamily } from "./tableOpeningFamily";
 import { Promotions } from "./promotions";
 import { BlacklistedCustomer } from "./blacklistedCustomer";
@@ -11,6 +9,7 @@ import { DaySchedule } from "./daySchedule";
 import { Market } from "./market";
 import { Cities } from "./cities";
 import { OfferCupon } from "./offerCupon";
+import { Sector } from "./sector";
 import { Locality } from "./locality";
 import { PayMethod } from "./payMethod";
 
@@ -23,7 +22,6 @@ export class Store {
   address: string;
   allowNotifications?:boolean;
   allowPrinting?: boolean;
-  printer?: string;
   availability?:boolean;
   blacklist?:Array<BlacklistedCustomer>;
   bookingGuestQty?:number;
@@ -96,7 +94,8 @@ export class Store {
   IMMAuthorization?: string;
   class?: string;
   offerCupons?: Array<OfferCupon>;
-  closedDaysCalendar?:Array<any>;
+  closedDaysCalendar?: Array<any>;
+  sectors?: Array<Sector>;
   notShowPriceBooking?: boolean;
   credentials? : any;
   marketAskTableNumber?:boolean;
@@ -108,6 +107,5 @@ export class Store {
   mandatoryCutlery?:boolean;
   payMethods?:Array<PayMethod>;
 
-  constructor() {
-  }
+  constructor() {}
 }

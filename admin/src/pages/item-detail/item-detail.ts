@@ -87,6 +87,7 @@ export class ItemDetailPage {
       priceTA: new FormControl('', Validators.compose([Validators.pattern(this.onlyNumbers)])),
       category: new FormControl('', Validators.compose([Validators.required])),
       softId: new FormControl('', Validators.compose([Validators.nullValidator])),
+      sectors: new FormControl('', Validators.compose([Validators.nullValidator])),
       recommended: new FormControl('')
     });
 
@@ -357,6 +358,7 @@ export class ItemDetailPage {
       if (this.item.promotions) {
         this.validatePromo(this.item.promotions);
       }
+      if (!this.item.sectors && !controls.sectors.value) { this.item.sectors = [] };
     }
   }
 
@@ -610,9 +612,11 @@ export class ItemDetailPage {
     this.setCategoryValues();
     this.setCategoryToItem();
     if (this.user.userType != Enums.userType.backoffice) {
+      this.storeProvider.addCategoryStoreWithPendingItem(this.categoryStore);
       this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE_NEW_CATEGORY).then(res => {
         this.addPendingItemCountToCategory();
         this.loadingProvider.dismiss();
+        this.storeProvider.addedCategoryFirstTime = false;
         this.showSuccessMsg(errors.ITEM_EDITING_SUCCESS_MSG);
       })
     } else {
@@ -769,7 +773,16 @@ export class ItemDetailPage {
       && this.item.promotions.discount == this.prevItem.promotions.discount
       && this.item.promotions.name == this.prevItem.promotions.name
       && this.item.promotions.activated == this.prevItem.promotions.activated
-    return baseItem ? this.isOptionsSame() : false;
+    return baseItem ? this.isOptionsSame() && this.isSectorsSame() : false;
+  }
+
+  isSectorsSame() {
+    if (this.item.sectors.length !== this.prevItem.sectors.length) return false;
+
+    for (let i = 0; i < this.item.sectors.length; i++) {
+      if (this.item.sectors[i].id !== this.prevItem.sectors[i].id) return false;
+    }
+    return true;
   }
 
   isOptionsSame() {

@@ -1,10 +1,13 @@
 export class Print{
-  id?: string;
+  id: string;
   storeId: string;
   printData: any;
+  copies: number;
+  printer: string;
   printed: boolean;
   printedAt: string;
   printBefore: string;
   expired: boolean;
-  ticketType?: string;
+  ticketType: string;
+  itemId?: string;
 }

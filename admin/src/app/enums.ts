@@ -118,6 +118,11 @@ export enum SoundNotificationType {
   CANCELED_BOOKING = 'canceledBooking',
 }
 
+export enum Actions {
+  UPDATE = 'update',
+  DELETE = 'delete'
+}
+
 export enum UpdateType {
   ADD = 'ADD',
   CANCEL = 'CANCEL'
