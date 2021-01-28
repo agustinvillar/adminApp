@@ -158,3 +158,8 @@ export enum AdminOrderActions {
   PAY = 'Pagar',
   CLOSE = 'Cerrar'
 }
+
+export enum AdminModulesIds {
+  PEDIDOS = 'PEDIDOS',
+  MESAS = 'MESAS'
+}

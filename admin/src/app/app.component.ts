@@ -346,7 +346,7 @@ export class MyApp {
             });
             if (user.isSuperUser) {
               this.isSuperUser = true;
-              this.pagesBuilder(Enums.userType.admin, true, true, true);
+              this.pagesBuilder({ type: Enums.userType.admin, isSuperUser: true });
               this.nav.setRoot(SuperLoginPage);
             } else {
               this.userLoginSubscribeNotificationsAndBadges();
@@ -367,7 +367,7 @@ export class MyApp {
   userLoginSubscribeNotificationsAndBadges() {
     this.events.subscribe('GotStore', store => {
       this.restaurant = store;
-      this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway || (store.isMarket && store.market))
+      this.pagesBuilder({ type: this.user.userType, store })
       if (this.firstLoad) {
         this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav });
         this.suscribeToPrinting();
@@ -671,10 +671,18 @@ export class MyApp {
     });
   }
 
-  pagesBuilder(type: Enums.userType, isResto: boolean, hasBookings: boolean, hastA: boolean) {
+  pagesBuilder(data: {
+    type: Enums.userType,
+    store?: Store,
+    isSuperUser?: boolean
+  }) {
+    const isResto = data.isSuperUser ? true : data.store.isResto;
+    const hasBookings = data.isSuperUser ? true : !data.store.disableBookings;
+    const hastA = data.isSuperUser ? true : data.store.isTakeAway || (data.store.isMarket && data.store.market);
+
     this.pages = [];
     this.submenus = [];
-    switch (type) {
+    switch (data.type) {
       case Enums.userType.admin:
         this.submenus.push(this.pageSubMenu);
         this.submenus.push(this.pageSubMenuCreator);
@@ -699,7 +707,9 @@ export class MyApp {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
-        this.pages.push(this.pageAdminOrder);
+        if (this.hasAdminModule(data.store, Enums.AdminModulesIds.PEDIDOS)) {
+          this.pages.push(this.pageAdminOrder);
+        }
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
         this.pages.push(this.pageSettings);
@@ -730,9 +740,11 @@ export class MyApp {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
-        this.pages.push(this.pageAdminOrder);
+        if (this.hasAdminModule(data.store, Enums.AdminModulesIds.PEDIDOS)) {
+          this.pages.push(this.pageAdminOrder);
+        }
         this.submenus.push(this.pageSubCategories);
-        this.submenus.push(this.pageSubExtras);
+        this.submenus.push(this.pageSubExtras);        
         break;
       case Enums.userType.waiter:
         if (isResto) {
@@ -769,7 +781,9 @@ export class MyApp {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
-        this.pages.push(this.pageAdminOrder);
+        if (this.hasAdminModule(data.store, Enums.AdminModulesIds.PEDIDOS)) {
+          this.pages.push(this.pageAdminOrder);
+        }
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
         this.pages.push(this.pageSettings);
@@ -791,6 +805,15 @@ export class MyApp {
       }
     }
     this.userProvider.setTypeOfRestaurant(this.orderPageNav);
+  }
+
+  hasAdminModule(store: Store, moduleId: string): boolean {
+    if (!store || !store.adminModules) return false;
+
+    for (let i = 0; i < store.adminModules.length; i++) {
+      if (store.adminModules[i].id === moduleId) return true;       
+    }
+    return false;
   }
 
   suscribeToPrinting() {

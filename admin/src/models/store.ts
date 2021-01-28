@@ -106,6 +106,14 @@ export class Store {
   mandatoryArtisticCutlery?:boolean;
   mandatoryCutlery?:boolean;
   payMethods?:Array<PayMethod>;
+  adminModules?: Array<AdminModule>;
+
+  constructor() {}
+}
+
+export class AdminModule {
+  id: string;
+  name: string;
 
   constructor() {}
 }
