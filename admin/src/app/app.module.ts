@@ -140,6 +140,7 @@ import { ModalusertypePage } from '../pages/modalusertype/modalusertype';
 import { FinancialPage } from '../pages/financial/financial';
 import { ModalCategoryPhotoPickerPage } from '../pages/modal-category-photo-picker/modal-category-photo-picker';
 import { ReviewsModalPage } from '../pages/modal-reviews/modalreviews';
+import { AuditProvider } from '../providers/audit/audit';
 
 
 // export const firebaseConfig = {
@@ -382,7 +383,8 @@ export const firebaseConfig = {
     PrintProvider,
     MessagesProvider,
     ApiStoreProvider,
-    SRIntegrationProvider
+    SRIntegrationProvider,
+    AuditProvider,
     /* import services */
   ]
 })

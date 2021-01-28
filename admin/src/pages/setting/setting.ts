@@ -35,6 +35,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { OrderProvider } from '../../providers/order/order';
 import { Locality } from '../../models/locality';
+import { AuditProvider } from '../../providers/audit/audit';
 declare var google: any;
 
 @Component({
@@ -83,7 +84,8 @@ export class SettingPage {
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
     public logProvider: LogProvider, public events: Events, public modalCtrl: ModalController,
-    public generalProvider: GeneralProvider, public orderProvider: OrderProvider
+    public generalProvider: GeneralProvider, public orderProvider: OrderProvider,
+    public auditProider: AuditProvider
   ) {
     this.changesSaved = false;
     this.settingProvider.getServicesProvided().subscribe(ser => {
@@ -209,7 +211,7 @@ export class SettingPage {
     this.getCities();
     this.getNeighbourhoods();
   }
-  
+
   ionViewWillEnter() {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
       this.restaurant.stay = 15;
@@ -585,6 +587,8 @@ export class SettingPage {
     }
     this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
     this.storeProvider.update(this.restaurant).then(() => {
+                    let user = this.userProvider.getCurrentUser();
+              this.auditProider.saveRecord(this.prevResto, this.restaurant, user);
       this.bookingProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(() => {
         this.storeProvider.setStoreEditing(this.restaurant.id, false);
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
@@ -844,6 +848,8 @@ export class SettingPage {
             );
             this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
             this.storeProvider.update(this.restaurant).then(() => {
+              let user = this.userProvider.getCurrentUser();
+              this.auditProider.saveRecord(this.prevResto, this.restaurant, user);
               this.storeProvider.setStoreEditing(this.restaurant.id, false);
               this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
               this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(() => {
@@ -910,7 +916,7 @@ export class SettingPage {
       JSON.stringify(this.prevResto.daysSchedule) == JSON.stringify(this.restaurant.daysSchedule);
   }
 
-  arraysAreEqual(a,b){
+  arraysAreEqual(a, b) {
     if (a === b) return true;
     if (a == null || b == null) return false;
     if (a.length !== b.length) return false;
