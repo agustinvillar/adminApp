@@ -82,6 +82,8 @@ export class RestoActivityPage {
   priceAverage: number = 0;
   hygieneAverage: number = 0;
   showFeedback: boolean = false;
+  hasTableModule:boolean = false;
+
 
   selectOptions = {
     title: 'Mozos',
@@ -125,6 +127,7 @@ export class RestoActivityPage {
     this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
         this.store = store;
+        this.hasTableModule = this.commonCodeProvider.hasAdminModule(this.store,  Enums.AdminModulesIds.MESAS);
         this.getActivity();
         this.convertToStoreTables();
         this.firstInit = true;
@@ -218,6 +221,7 @@ export class RestoActivityPage {
       });
     });
   }
+
 
   convertToStoreTables() {
     let newArray = [];

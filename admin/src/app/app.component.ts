@@ -707,7 +707,7 @@ export class MyApp {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
-        if (this.hasAdminModule(data.store, Enums.AdminModulesIds.PEDIDOS)) {
+        if (this.commonCodeProvider.hasAdminModule(data.store, Enums.AdminModulesIds.PEDIDOS)) {
           this.pages.push(this.pageAdminOrder);
         }
         this.pages.push(this.pageFinances);
@@ -740,7 +740,7 @@ export class MyApp {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
-        if (this.hasAdminModule(data.store, Enums.AdminModulesIds.PEDIDOS)) {
+        if (this.commonCodeProvider.hasAdminModule(data.store, Enums.AdminModulesIds.PEDIDOS)) {
           this.pages.push(this.pageAdminOrder);
         }
         this.submenus.push(this.pageSubCategories);
@@ -781,7 +781,7 @@ export class MyApp {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
-        if (this.hasAdminModule(data.store, Enums.AdminModulesIds.PEDIDOS)) {
+        if (this.commonCodeProvider.hasAdminModule(data.store, Enums.AdminModulesIds.PEDIDOS)) {
           this.pages.push(this.pageAdminOrder);
         }
         this.pages.push(this.pageFinances);
@@ -805,15 +805,6 @@ export class MyApp {
       }
     }
     this.userProvider.setTypeOfRestaurant(this.orderPageNav);
-  }
-
-  hasAdminModule(store: Store, moduleId: string): boolean {
-    if (!store || !store.adminModules) return false;
-
-    for (let i = 0; i < store.adminModules.length; i++) {
-      if (store.adminModules[i].id === moduleId) return true;       
-    }
-    return false;
   }
 
   suscribeToPrinting() {

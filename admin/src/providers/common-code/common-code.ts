@@ -262,6 +262,15 @@ export class CommonCodeProvider {
     throw new Error("Tipo no soportado; no se puede realizar la copia.");
   }
 
+  hasAdminModule(store: Store, moduleId: string): boolean {
+    if (!store || !store.adminModules) return false;
+    
+    for (let i = 0; i < store.adminModules.length; i++) {
+      if (store.adminModules[i].id === moduleId) return true;       
+    }
+    return false;
+  }
+
   getTomorrow(num) {
     if (num == this.saturdayArrayPosition) {
       return this.sundayArrayPosition;
