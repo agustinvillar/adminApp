@@ -777,7 +777,7 @@ export class ItemDetailPage {
   }
 
   isSectorsSame() {
-    if (this.item.sectors && (!this.prevItem.sectors || this.item.sectors.length !== this.prevItem.sectors.length)) return false;
+    if (this.item.sectors && this.item.sectors.length>0 && (!this.prevItem.sectors || this.item.sectors.length !== this.prevItem.sectors.length)) return false;
 
     for (let i = 0; i < this.item.sectors.length; i++) {
       if (this.item.sectors[i].id !== this.prevItem.sectors[i].id) return false;
