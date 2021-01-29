@@ -148,8 +148,9 @@ export class OrderPage {
     this.takeAwaySubscription = this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
       this.takeAwayOrders = res;
       this.generateSortedOrderListsTakeAway();
-      this.addTimerToTa();
-      this.segmentChanged();
+      this.addTimerToTa().then(res=>{
+        this.segmentChanged();
+      });
     });
     this.bookingSubscription = this.orderProvider.bookingOrdersSubject.subscribe(res => {
       this.bookingOrders = res;
@@ -164,37 +165,43 @@ export class OrderPage {
       this.generateSortedOrderListsResto();
       this.segmentChanged();
     });
-    this.events.subscribe('IntervalOneMinute', () => {
-      this.interval = setInterval(() => {
-        if (this.orderTAListPend && this.orderTAListPend.length > 0) {
-          this.soundProvider.playPendingTaSound();
-        }
-      }, 15000);
-      this.addTimerToTa();
-      this.segmentChanged();
+
+    this.interval = setInterval(() => {
+      if (this.orderTAListPend && this.orderTAListPend.length > 0) {
+        this.soundProvider.playPendingTaSound();
+      }
       this.generateSortedOrderListsTakeAway();
-    })
+      this.addTimerToTa().then(res=>{
+        this.segmentChanged();
+      });
+    }, 1000 * 60);
   }
 
   addTimerToTa() {
-    if (this.orderTAListPend && this.orderTAListPend.length > 0) {
-      let result;
-      let now = this.generalProvider.getCalculatedTime();
-      this.orderTAListPend.forEach(taOrder => {
-        result = this.commonCodeProvider.checkShift(this.store, moment(taOrder.madeAt));
-        if (!result.currentOpen) {
-          if (result.open && result.open > now) {
-            this.addTimerToCancel(taOrder, result.open);
-          } else if (result.secondOpen && result.secondOpen > now) {
-            this.addTimerToCancel(taOrder, result.secondOpen);
-          }
-        } else {
-          this.addTimerToCancel(taOrder, taOrder.madeAt);
-        }
-      });
-    } else {
-      clearInterval(this.interval);
-    }
+    return new Promise<void>((resolve) => {
+      if (this.orderTAListPend && this.orderTAListPend.length > 0) {
+        let result;
+        return this.generalProvider.getServerTime().then(time => {
+          let now = moment(time, 'YYYY-MM-DD HH:mm:ss');
+          this.orderTAListPend.forEach(taOrder => {
+            result = this.commonCodeProvider.checkShift(this.store, moment(taOrder.madeAt));
+            if (!result.currentOpen) {
+              if (result.open && result.open > now) {
+                this.addTimerToCancel(taOrder, result.open);
+              } else if (result.secondOpen && result.secondOpen > now) {
+                this.addTimerToCancel(taOrder, result.secondOpen);
+              }
+            } else {
+              this.addTimerToCancel(taOrder, taOrder.madeAt);
+            }
+          });
+          resolve();
+        })
+      } else {
+        clearInterval(this.interval);
+        resolve();
+      }
+    })
   }
 
   addTimerToCancel(taOrder, time) {
