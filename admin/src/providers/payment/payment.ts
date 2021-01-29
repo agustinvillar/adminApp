@@ -287,6 +287,17 @@ export class PaymentProvider {
     });
   }
 
+  getStoreCoupons(storeId: string) {
+    return this.generalProvider.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Store/Cupons';
+      const options = {
+        headers: new HttpHeaders().append('Authorization', token),
+        params: new HttpParams().append('storeId', storeId)
+      };
+      return this.http.get<any>(url, options).toPromise();
+    });
+  }
+
   toCurrency(number : number) : string{
     const currencyFormat = Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', });
     return currencyFormat.format(number);
