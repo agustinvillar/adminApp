@@ -20,7 +20,7 @@ import moment from 'moment';
 import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
-import { TAKEAWAY_CANCEL_GRACE, TAKEAWAY_SERV_TIME, BOOKING_ORDER_SERVE_LIMIT } from '../../providers/constants';
+import { TAKEAWAY_SERV_TIME, BOOKING_ORDER_SERVE_LIMIT } from '../../providers/constants';
 import { SoundsProvider } from '../../providers/sounds/sounds';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { User } from '../../models/user';
@@ -137,7 +137,7 @@ export class OrderPage {
 
   startSubjectSubscriptions() {
     if (this.user.userType == Enums.userType.waiter) {
-     this.movementSubscription = this.tableOpeningProvider.getTableMovementsWithWaiter().subscribe(movements => {
+      this.movementSubscription = this.tableOpeningProvider.getTableMovementsWithWaiter().subscribe(movements => {
         this.tableFamiliesWithWaiter = movements.filter(mov => {
           return mov.waiter && mov.waiter.id == this.user.id;
         });
@@ -210,7 +210,7 @@ export class OrderPage {
     if (this.takeAwaySubscription) this.takeAwaySubscription.unsubscribe();
     if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
     if (this.subscription) this.subscription.unsubscribe();
-    if(this.movementSubscription) this.movementSubscription.unsubscribe();
+    if (this.movementSubscription) this.movementSubscription.unsubscribe();
     this.events.unsubscribe('IntervalOneMinute');
   }
 
@@ -362,60 +362,35 @@ export class OrderPage {
             });
           }
           if (value.target.id == "CancTA") {
-            let today = this.generalProvider.getCalculatedTime();
-            let todayday = this.commonCodeProvider.getYesterday(today.day());
-            let now = this.generalProvider.getCalculatedTime();
-            let startMoment;
-            let orderDate = moment(value.item.madeAt, 'YYYY-MM-DD HH:mm');
-            if (this.store.daysSchedule[todayday].open24Hours) {
-              startMoment = now;
-            } else {
-              let shift = this.commonCodeProvider.checkShift(this.store, today);
-              if (!shift.currentOpen || shift.currentOpen <= now && shift.currentCloses >= now) {
-                startMoment = now;
-              } else if (shift.currentOpen) {
-                startMoment = shift.currentOpen;
-              }
-            }
-            if (startMoment.diff(orderDate, 'minutes') < TAKEAWAY_CANCEL_GRACE || moment(value.item.orderDate, 'YYYY-MM-DD HH:mm').diff(today, 'minutes') > this.settingsProvider.getConstantTakeAwayLimit()) {
-              swal({
-                title: 'Ingrese motivo de cancelación',
-                input: 'textarea',
-                allowEnterKey: false,
-                allowEscapeKey: false,
-                showCancelButton: true,
-                inputAttributes: {
-                  maxLength: '100'
-                },
-                inputValidator: (value) => {
-                  if (!value) {
-                    return 'Debe ingresar un motivo'
-                  }
+            swal({
+              title: 'Ingrese motivo de cancelación',
+              input: 'textarea',
+              allowEnterKey: false,
+              allowEscapeKey: false,
+              showCancelButton: true,
+              inputAttributes: {
+                maxLength: '100'
+              },
+              inputValidator: (value) => {
+                if (!value) {
+                  return 'Debe ingresar un motivo'
                 }
-              }).then(motive => {
-                if (!motive.dismiss) {
-                  this.paymentProvider.refundByOrder(value.item.id).then(res => {
-                    this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, motive.value, Enums.cancelSource.restaurant);
-                    this.srIntegrationProvider.checkCancelSR(this.store, value.item);
-                  }).catch(error => {
-                    this.revertOnSource(value, inc, userId);
-                    loader.dismiss();
-                    swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolución', 'warning');
-                  });
-                } else {
+              }
+            }).then(motive => {
+              if (!motive.dismiss) {
+                this.paymentProvider.refundByOrder(value.item.id).then(res => {
+                  this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, motive.value, Enums.cancelSource.restaurant);
+                  this.srIntegrationProvider.checkCancelSR(this.store, value.item);
+                }).catch(error => {
                   this.revertOnSource(value, inc, userId);
                   loader.dismiss();
-                }
-              })
-            } else {
-              swal({
-                title: 'Error',
-                html: 'El TakeAway solo puede ser cancelado antes de ' + TAKEAWAY_CANCEL_GRACE + ' minutos luego de haber sido creado, y antes de ' + this.settingsProvider.getConstantTakeAwayLimit() + ' minutos de la hora de retiro. ',
-                type: 'error'
-              });
-              this.revertOnSource(value, inc, userId);
-              loader.dismiss();
-            }
+                  swal('Error', 'No se puede cancelar, hubo un problema al realizar la devolución', 'warning');
+                });
+              } else {
+                this.revertOnSource(value, inc, userId);
+                loader.dismiss();
+              }
+            })
           }
         }
         this.segmentChanged();
@@ -657,12 +632,12 @@ export class OrderPage {
   }
 
 
-  filterOrdersByWaiter(){
+  filterOrdersByWaiter() {
     let ordersWithWaiter = [];
     if (this.user.userType == Enums.userType.waiter && this.tableOrders) {
-      if(this.tableFamiliesWithWaiter){
-        for(let mov of this.tableFamiliesWithWaiter){
-          let result = this.tableOrders.filter(o=>{
+      if (this.tableFamiliesWithWaiter) {
+        for (let mov of this.tableFamiliesWithWaiter) {
+          let result = this.tableOrders.filter(o => {
             return o.tableOpeningFamilyId == mov.id;
           })
           ordersWithWaiter = this.commonCodeProvider.concatArray(ordersWithWaiter, result);
