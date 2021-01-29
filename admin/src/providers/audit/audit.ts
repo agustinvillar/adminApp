@@ -37,7 +37,7 @@ export class AuditProvider {
             },
             newStore: {
                 daysSchedule: newStore.daysSchedule ? newStore.daysSchedule : null,
-                closedDaysCalendar: newStore.closedDaysCalendar ? newStore.closedDaysCalendar : null,,
+                closedDaysCalendar: newStore.closedDaysCalendar ? newStore.closedDaysCalendar : null,
                 availability: newStore.availability,
             },
             date: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm')
