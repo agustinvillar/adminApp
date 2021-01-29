@@ -31,13 +31,13 @@ export class AuditProvider {
             action: 'Update',
             source: 'Admin',
             prevStore: {
-                daysSchedule: prevStore.daysSchedule,
-                closedDaysCalendar: prevStore.closedDaysCalendar,
+                daysSchedule: prevStore.daysSchedule ? prevStore.daysSchedule : null,
+                closedDaysCalendar: prevStore.closedDaysCalendar ? prevStore.closedDaysCalendar : null,
                 availability: prevStore.availability,
             },
             newStore: {
-                daysSchedule: newStore.daysSchedule,
-                closedDaysCalendar: newStore.closedDaysCalendar,
+                daysSchedule: newStore.daysSchedule ? newStore.daysSchedule : null,
+                closedDaysCalendar: newStore.closedDaysCalendar ? newStore.closedDaysCalendar : null,,
                 availability: newStore.availability,
             },
             date: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm')
