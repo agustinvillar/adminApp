@@ -402,7 +402,7 @@ export class MyApp {
   }
 
   checkPendingcashConfirmation() {
-    this.confirmationCashOpenings = this.storeProvider.getCashConfirmations();
+    this.confirmationCashOpenings = this.commonCodeProvider.cloneArray(this.storeProvider.getCashConfirmations());
     if (!this.modalInProcess && this.confirmationCashOpenings && this.confirmationCashOpenings.length > 0) {
       this.openModal();
       this.modalInProcess = true;
@@ -428,15 +428,31 @@ export class MyApp {
   }
 
   openModal() {
+    if(this.confirmationCashOpenings.length == 0) return;
     let conf = this.confirmationCashOpenings[0];
     let tableFamily = this.tableMovementsProvider.getFamilyById(conf.tableOpeningFamilyId)
     if (tableFamily) {
-      if (this.tableMovementsProvider.getFamilyInitiated() && this.tableMovementsProvider.getFamilyInitiated().length > 0) {
-        this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: conf });
-        this.modal.present();
+      if(this.user){
+        if(this.user.userType == Enums.userType.waiter){
+          if(tableFamily && tableFamily.waiter && tableFamily.waiter.id == this.user.id){
+            this.openConfirmationModal(conf);
+          }else{
+            this.confirmationCashOpenings.splice(0,1); 
+            this.openModal();
+          }
+        }else{
+          this.openConfirmationModal(conf);
+        }
       }
     } else {
       this.tableMovementsProvider.deleteBrokenConfirmation(conf.id);
+    }
+  }
+
+  openConfirmationModal(conf){
+    if (this.tableMovementsProvider.getFamilyInitiated() && this.tableMovementsProvider.getFamilyInitiated().length > 0) {
+      this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: conf });
+      this.modal.present();
     }
   }
 
