@@ -31,8 +31,9 @@ export class SettingProvider {
   private bookingTimeLimitFromNow: number;
   private surcharge: number;
   private surchargeEnabled: boolean;
+  private cardAcquirers: Array<string>;
   constructor(public afs: AngularFirestore, public events: Events,
-    public commonCodeProvider:CommonCodeProvider) {
+    public commonCodeProvider: CommonCodeProvider) {
     this.listenConstants();
   }
 
@@ -40,6 +41,37 @@ export class SettingProvider {
     this.afs.collection('settings').doc<Constants>('constants').valueChanges().subscribe(res => {
       this.surcharge = res.surcharge;
       this.surchargeEnabled = res.surchargeEnabled;
+    });
+  }
+
+
+  getOrderNumber() {
+    let documentReference = this.afs.collection('settings').doc<Constants>('order');
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let order = doc.data();
+          if (!order.adminOrderNumber) {
+            order.adminOrderNumber = 10000;
+          }
+          let valueToReturn = order.adminOrderNumber;
+          t.update(documentReference.ref, {
+            adminOrderNumber: order.adminOrderNumber + 1,
+          });
+          return valueToReturn;
+        });
+    });
+  }
+
+  getCardAcquirers() {
+    let data;
+    const db = firebase.firestore();
+    const doc = db.collection('settings').doc('cardAcquirers');
+    return new Promise((resolve, reject) => {
+      doc.get().then(docu => {
+        data = docu.data();
+        resolve(data.cards);
+      });
     });
   }
 
@@ -88,7 +120,7 @@ export class SettingProvider {
     if (this.surchargeEnabled == false) return 0;
     return this.surcharge;
   }
-  
+
   getSurchargeEnabled() {
     return this.surchargeEnabled;
   }

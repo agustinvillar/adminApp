@@ -1,0 +1,66 @@
+addDiscounts {
+
+  .discount-details {
+    padding: 2%;
+    border-bottom: 1px lightgrey solid;
+  }
+
+  .discount-close{
+      float:right;
+      color: orangered;
+  }
+
+  .discount-fields-left {
+    float: left;
+    width: 60%;
+    margin-top:3%;
+    margin-bottom: 3%;
+  }
+
+  .discount-fields-right {
+    float: left;
+    width: 40%;
+    vertical-align: middle;
+    justify-content: center;
+    padding-top: 5%;
+  }
+
+  ion-row {
+    margin-left: 5%;
+    margin-top: 2%;
+    margin-bottom: 2%;
+    max-height: 10%;
+  }
+
+  .item-cover {
+    width: 0;
+    height: 0;
+  }
+
+  .col-field-name {
+    min-width: 20%;
+    float: left;
+  }
+
+  .col-input {
+    float: left;
+    border: 1px orangered solid;
+
+    ion-input input {
+      margin: 0px !important;
+      padding: 2%;
+    }
+  }
+
+  .col-select {
+    float: left;
+    border: 1px orangered solid;
+
+    ion-select {
+      min-width: 100% !important;
+      padding: 5px 8px 5px 16px;
+    }
+  }
+
+
+}

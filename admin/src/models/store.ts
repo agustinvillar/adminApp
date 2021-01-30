@@ -11,6 +11,7 @@ import { Cities } from "./cities";
 import { OfferCupon } from "./offerCupon";
 import { Sector } from "./sector";
 import { Locality } from "./locality";
+import { PayMethod } from "./payMethod";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -100,6 +101,19 @@ export class Store {
   marketAskTableNumber?:boolean;
   collapseCategories?:boolean;
   locality?: Locality;
+  mandatoryGuestQty?:boolean;
+  mandatoryWaiter?:boolean;
+  mandatoryArtisticCutlery?:boolean;
+  mandatoryCutlery?:boolean;
+  payMethods?:Array<PayMethod>;
+  adminModules?: Array<AdminModule>;
+
+  constructor() {}
+}
+
+export class AdminModule {
+  id: string;
+  name: string;
 
   constructor() {}
 }

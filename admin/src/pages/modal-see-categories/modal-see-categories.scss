@@ -1,0 +1,14 @@
+page-modal-see-categories {
+  .catName {
+      font-style: bold;
+      padding: 3%;
+  }
+
+  .itemName{
+    padding: 5%;
+    margin-left:100px!important;
+  }
+  ion-item {
+    cursor: pointer;
+  }
+}

@@ -1,0 +1,65 @@
+<form [formGroup]="adminForm" margin-top>
+  <ion-row>      
+    <ion-col>    
+      <ion-row>      
+        <ion-col>
+          <mat-form-field>
+            <mat-label>Nombre</mat-label>
+            <input matInput formControlName="name">
+          </mat-form-field>
+        </ion-col>
+        <ion-col>
+          <mat-form-field>
+            <mat-label>RUT</mat-label>
+            <input matInput formControlName="rut" [maxlength]="RUT_LENGTH">
+          </mat-form-field>
+        </ion-col>      
+      </ion-row>
+      
+      <ion-row>
+        <ion-col>
+          <mat-form-field>
+            <mat-label>Dirección</mat-label>
+            <input matInput formControlName="address">
+          </mat-form-field>
+        </ion-col>   
+        <ion-col>
+          <mat-form-field>
+            <mat-label>Teléfono</mat-label>
+            <input matInput type="number" formControlName="phone">
+          </mat-form-field>
+        </ion-col>  
+      </ion-row>
+    </ion-col>
+
+    <ion-col class="buttons-col" *ngIf="!formDisabled" padding-left>
+      <div>
+        <button ion-button (click)="addClient()" color="primary" block margin-bottom>
+          <ion-icon name="md-add" margin-right></ion-icon>
+          Guardar cliente
+        </button>
+      </div>
+      <div>
+        <button ion-button (click)="search()" color="white" block>
+          <ion-icon name="md-search" margin-right></ion-icon>
+          Buscar cliente
+        </button>
+      </div>
+    </ion-col>
+
+    <ion-col class="buttons-col" *ngIf="formDisabled" padding-left>
+      <div>
+        <button ion-button (click)="delete()" color="danger" block margin-bottom>
+          <ion-icon name="md-trash" margin-right></ion-icon>
+          Borrar cliente
+        </button>
+      </div>
+      <div>
+        <button ion-button (click)="reset()" color="white" block>
+          <ion-icon name="md-search" margin-right></ion-icon>
+          Buscar de nuevo
+        </button>
+      </div>
+    </ion-col>
+  </ion-row>
+</form>

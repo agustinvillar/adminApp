@@ -38,6 +38,8 @@ import swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { MessagesProvider } from '../messages/messages';
+import { AdminOrdersProvider } from '../adminOrders/adminOrders';
+import { AdminPaymentsProvider } from '../adminOrders/adminPayments';
 
 
 @Injectable()
@@ -63,7 +65,8 @@ export class UserProvider {
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
     public soundsProvider: SoundsProvider, public events: Events, public logProvider: LogProvider, public pushProvider: PushNotificationProvider,
     private loading: LoadingProvider, private http: HttpClient, private storage: Storage,
-    public customCategoryProvider: CustomCategoryProvider, public messagesProvider: MessagesProvider
+    public customCategoryProvider: CustomCategoryProvider, public messagesProvider: MessagesProvider, 
+    public adminOrderProvider:AdminOrdersProvider, public adminPaymentsProvider:AdminPaymentsProvider
   ) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
@@ -71,9 +74,6 @@ export class UserProvider {
     this.store = this.storeProvider.getCurrent();
     this.logoutDotNet();
   }
-
-
-
 
   // login by email and pw
   login(email, password) {
@@ -270,6 +270,8 @@ export class UserProvider {
           this.tableMovementsProvider.init(user.storeId);
           this.authenticated.next(user);
           this.messagesProvider.init(user.storeId);
+          this.adminOrderProvider.init(user, user.storeId);
+          this.adminPaymentsProvider.init(user.storeId);
         }
         else {
           this.authenticated.next(user);
@@ -297,6 +299,8 @@ export class UserProvider {
     this.tableMovementsProvider.init(storeId.id);
     this.storeProvider.init(storeId.id, true, this.currentUser);
     this.messagesProvider.init(storeId.id);
+    this.adminOrderProvider.init(this.getCurrentUser(), storeId.id);
+    this.adminPaymentsProvider.init(storeId.id);
   }
 
   isEmailUsed(email) {

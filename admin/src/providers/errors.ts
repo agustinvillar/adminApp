@@ -54,5 +54,19 @@ export const SYSTEM_CATEGORY_TITLE = 'Categorías Menoo';
 export const CATEGORY_DELETED = 'Una categoría ha sido borrada de platos';
 export const ERROR_PICK_IMAGE ='Por favor elija una imagen para poder guardar'
 
+export const ERROR_TRANSACTION_TABLE_BUSY = "La mesa ya fue abierta por otra persona";
+export const ERROR_CHOOSE_TABLE_NUMBER = "Elija una mesa por favor";
+export const SELECT_WAITER = "Asigne un mozo a la mesa";
+
+export const ERROR_SELECT_ACQUIRER = 'Seleccione un sello';
+export const ERROR_SELECT_METHOD = 'Seleccione un método';
+
+export const MSG_NO_CONSUMPTION_WARNING = 'No tiene ningun consumo para pagar, si prosigue se cerrará la mesa';
+
+export const pplQtyText = 'Cantidad de personas';
+export const cutleryNumText = 'Cantidad de cubiertos a cobrar';
+export const artisticCutleryNumText = 'Cantidad de cubiertos artísticos a cobrar';
+export const chooseTableText = 'Elija la mesa';
+
 export const ERROR_TABLE_IS_ON_PAY_FLOW = 'Hay un proceso de pago en efectivo pendiente! confirmelo o rechazelo antes de cerrar la mesa';
 export const WARNING_TABLE_ALREADY_HAS_WAITER = 'La mesa ya tiene un mozo asignado. ¿Desea cambiarlo?'

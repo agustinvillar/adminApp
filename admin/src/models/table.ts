@@ -11,6 +11,7 @@ export class Table {
   myTable?:boolean;
   hasMovement?:boolean;
   notification?:boolean;
+  openedManually?:boolean;
 
   constructor() {
   }

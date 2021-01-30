@@ -5,6 +5,7 @@ export class TableOpening {
   id?: string;
   userId?: string;
   storeId?: string;
+  storeName?:string;
   userName?: string;
   userEmail?: string;
   openedAt?: string;

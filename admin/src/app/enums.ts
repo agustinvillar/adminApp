@@ -49,7 +49,7 @@ export enum StoreIntegration {
   DELISOFT_1 = "Delisoft 1",
   DELISOFT_2 = "Delisoft 2",
   ICG = "ICG",
-} 
+}
 
 export enum typeOfRestaurant {
   all = 'all',
@@ -107,7 +107,7 @@ export enum ReservationLightStatus {
 }
 
 export enum SoundNotificationType {
-  TABLE_OPENED = 'tableOpening', 
+  TABLE_OPENED = 'tableOpening',
   WAITER_CALLED = 'waiterCalled',
   NEW_ORDER = 'newOrder',
   CANCELED_ORDER = 'canceledOrder',
@@ -126,4 +126,40 @@ export enum Actions {
 export enum UpdateType {
   ADD = 'ADD',
   CANCEL = 'CANCEL'
+}
+
+export enum DiscountType{
+  PERCENT = "percent",
+  AMOUNT = "amount",
+}
+
+export enum AdminOrderStatus{
+  OPEN = 'Abierto',
+  PRINTED = 'Impreso', 
+  PAYED = 'Pago',
+  CLOSED = 'Cerrado'
+}
+
+export enum AdminOrderType {
+  TABLE = 'Mesa',
+  TAKE_AWAY = 'TakeAway', 
+  DELIVERY = 'Delivery'
+}
+
+export enum AdminOrderActions {
+  ADD_ITEM = 'Agregar item',
+  REMOVE_ITEM = 'Sacar item',
+  OPEN = 'Abrir',
+  PRINT = 'Imprimir',
+  ADD_USER = 'Agregar usuario',
+  ADD_DISCOUNT = 'Agregar descuento',
+  REMOVE_DISCOUNT = 'Quitar descuento',
+  SET_PAY_AMOUNT = 'Setear monto',
+  PAY = 'Pagar',
+  CLOSE = 'Cerrar'
+}
+
+export enum AdminModulesIds {
+  PEDIDOS = 'PEDIDOS',
+  MESAS = 'MESAS'
 }

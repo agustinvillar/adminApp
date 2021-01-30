@@ -1,0 +1,30 @@
+<!--
+  Generated template for the ModalAddAdminCustomerPage page.
+
+  See http://ionicframework.com/docs/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header>
+
+  <ion-navbar color="primary">
+    <ion-title>Agregar cliente</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+  <div *ngIf="adminOrder">
+    <adminCustomerForm [adminCustomer]="adminCustomer" (setAdminCustomer)="setCustomer($event)"></adminCustomerForm>
+  </div>
+  <ion-footer class="add-customer-footer">
+    <button ion-button block outline color="primary" (click)="saveCustomer()">
+      Guardar cliente
+    </button>
+  </ion-footer>
+</ion-content>

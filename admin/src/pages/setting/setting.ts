@@ -191,6 +191,10 @@ export class SettingPage {
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
       class: new FormControl(this.restaurant.class),
       locality: new FormControl(this.restaurant.locality, Validators.compose([Validators.required])),
+      mandatoryGuestQty:new FormControl(this.restaurant.mandatoryGuestQty),
+      mandatoryWaiter:new FormControl(this.restaurant.mandatoryWaiter),
+      mandatoryArtisticCutlery:new FormControl(this.restaurant.mandatoryArtisticCutlery),
+      mandatoryCutlery:new FormControl(this.restaurant.mandatoryCutlery),
 
       //Delisoft1 Credentials
       ds1_idComercio: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.idComercio : ''),
@@ -379,6 +383,10 @@ export class SettingPage {
         this.restaurant.costPerPerson = controls.costPerPerson.value;
         this.restaurant.openTableMargin = controls.openTableMargin.value;
         this.restaurant.notShowPriceBooking = controls.priceBooking.value;
+        this.restaurant.mandatoryGuestQty = controls.mandatoryGuestQty.value;
+        this.restaurant.mandatoryWaiter = controls.mandatoryWaiter.value;
+        this.restaurant.mandatoryArtisticCutlery = controls.mandatoryArtisticCutlery.value;
+        this.restaurant.mandatoryCutlery = controls.mandatoryCutlery.value;
       } else {
         this.restaurant.cutlery = null;
         this.restaurant.culteryPrice = null;
@@ -902,6 +910,9 @@ export class SettingPage {
       this.restaurant.cutlery == controls.cutlery.value && this.restaurant.culteryPrice == controls.cutleryPrice.value &&
       this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
       this.restaurant.collapseCategories == controls.collapseCategories.value &&
+      this.restaurant.mandatoryArtisticCutlery  == controls.mandatoryArtisticCutlery.value &&
+      this.restaurant.mandatoryCutlery  == controls.mandatoryCutlery.value &&
+      this.restaurant.mandatoryGuestQty == controls.mandatoryGuestQty.value && this.restaurant.mandatoryWaiter == controls.mandatoryWaiter.value &&
       (controls.artisticCutlery && this.restaurant.artisticCutlery == controls.artisticCutlery.value) &&
       this.prevResto.locality.id == this.restaurant.locality.id && this.prevResto.city.id == this.restaurant.city.id &&
       this.prevResto.neighborhood.id == this.restaurant.neighborhood.id && this.restaurant.notShowPriceBooking == controls.priceBooking.value &&

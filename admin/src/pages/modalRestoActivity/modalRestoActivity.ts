@@ -1,6 +1,6 @@
 import { PaymentOrderType } from './../../app/enums';
 import { Component } from '@angular/core';
-import { ViewController, NavParams, AlertController, Events } from 'ionic-angular';
+import { ViewController, NavParams, AlertController, Events, ModalController } from 'ionic-angular';
 import * as moment from 'moment';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Table } from '../../models/table';
@@ -24,6 +24,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { BookingProvider } from '../../providers/booking/booking';
 import { Bookings } from '../../models/bookings';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
+import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 
 @Component({
   selector: 'page-modalRestoActivity',
@@ -56,7 +57,7 @@ export class ModalRestoActivityPage extends ModalPage {
     public events: Events, public tableMovementsProvider: TableMovementsProvider, public paymentProvider: PaymentProvider, 
     public commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore, public orderProvider: OrderProvider, 
     public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, public bookingProvider: BookingProvider,
-    public srIntegrationProvider: SRIntegrationProvider
+    public srIntegrationProvider: SRIntegrationProvider, public modalCtrl:ModalController
   ) {
     super(viewCtrl, events)
     this.loadingProvider.present("cargando...");
@@ -357,7 +358,8 @@ export class ModalRestoActivityPage extends ModalPage {
   }
 
   goToOrders(tableOpn) {
-    this.viewCtrl.dismiss({ createAddOrderModal: true, tableOpening: tableOpn, tableOpeningFamilyRef: this.tableOpeningFamily.id });
+    let modal = this.modalCtrl.create(ModalAddOrderPage, {tableOpening: tableOpn, tableOpeningFamilyRef: this.tableOpeningFamily.id});
+    modal.present();
   }
   
 }

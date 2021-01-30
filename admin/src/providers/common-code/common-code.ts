@@ -11,6 +11,7 @@ import * as Enums from '../../app/enums';
 import { firebaseConfig } from '../../app/app.module';
 import Swal from 'sweetalert2';
 import { LoadingProvider } from '../loading/loading';
+import { AdminTableOrder } from '../../models/adminTableOrder';
 
 @Injectable()
 export class CommonCodeProvider {
@@ -468,8 +469,20 @@ export class CommonCodeProvider {
     return result;
   }
 
+  //remueve tildes, elimina caracteres no alfanuméricos y pasa a mayúsculas
+  normalizeString(string: string) {
+    return string.normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9 ]/g, "")
+      .toUpperCase();
+  }
+
   cleanFileName(name) {
     return name.replace(' ', '_').replace(/[^A-Za-z_.-]/g, "");
+  }
+
+  alphaNumericRegEx() {
+    return '^[0-9a-zA-ZñÑáéíóúÁÉÍÓÚ ]*$';
   }
 
   checkIfCodeExists(code, codes) {
@@ -482,7 +495,7 @@ export class CommonCodeProvider {
   sleep(duration) {
     return new Promise(resolve => {
       setTimeout(() => {
-        resolve()
+        resolve(null)
       }, duration * 1000)
     })
   }
@@ -566,6 +579,68 @@ export class CommonCodeProvider {
       Swal.close();
       this.loadingProvider.dismiss();
     });
+  }
+
+  validateExists(field, fieldTitle?) {
+    if (!field) {
+      let errorText = 'ingrese un valor';
+      if (fieldTitle) errorText += ' para ' + fieldTitle;
+      throw errorText;
+    }
+  }
+
+  validatePositiveNumber(number, fieldTitle?) {
+    this.validateExists(number, fieldTitle);
+    if (number) {
+      number = Number(number);
+    }
+    if (number && number <= 0) {
+      throw 'El valor debe ser un número mayor a cero'
+    }
+  }
+  validateNaturalNumber(number, fieldTitle?) {
+    this.validateExists(number, fieldTitle);
+    if (number) {
+      number = Number(number);
+    }
+    if (number && number < 0) {
+      throw 'El valor debe ser un número mayor o igual a cero'
+    }
+  }
+
+  validateCutlery(condition, input, fieldTitle?) {
+    if (condition) {
+      this.validateNaturalNumber(input, fieldTitle);
+    }
+  }
+
+  calculateAdminOrderTotal(adminOrder, store) {
+    let subTotal = 0;
+    let total = 0;
+    for (let item of adminOrder.items) {
+      subTotal += item.total;
+    }
+    if (adminOrder.type == Enums.AdminOrderType.TABLE) {
+      let adminTableOrder: AdminTableOrder = adminOrder;
+      if (adminTableOrder.cutlery) subTotal += adminTableOrder.cutlery * store.culteryPrice;
+      if (adminTableOrder.artisticCutleryNumber) subTotal += adminTableOrder.artisticCutleryNumber * store.artisticCutlery;
+    }
+    if(subTotal<0) subTotal = 0;
+    total = subTotal;
+    if (adminOrder.discounts) {
+      total -= this.getDiscountTotal(adminOrder,total);
+    }
+    adminOrder.subTotal = subTotal;
+    adminOrder.total = total;
+  }
+
+  getDiscountTotal(adminOrder, total){
+    let totalToDiscount = 0;
+    for (let discount of adminOrder.discounts) {
+      if (discount.type == Enums.DiscountType.AMOUNT) totalToDiscount += discount.number;
+      if (discount.type == Enums.DiscountType.PERCENT) totalToDiscount += ((total * discount.number) / 100)
+    }
+    return totalToDiscount;
   }
 
 }

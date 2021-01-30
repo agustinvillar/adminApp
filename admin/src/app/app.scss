@@ -72,7 +72,7 @@
 }
 
 .text-sm {
-  font-size: 0.7em;
+  font-size: 0.85em;
 }
 
 .bold {
@@ -577,4 +577,12 @@ ion-fab {
     width: 30% !important;
     height: 30% !important;
   }
+}
+
+.menuSticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background-color: white;
+  margin-top: 0%;
 }

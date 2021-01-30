@@ -63,6 +63,8 @@ import { CustomerNotificationProvider } from '../providers/customerNotification/
 import { MessagesProvider } from '../providers/messages/messages';
 import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
 import { ApiStoreProvider } from '../providers/API/apiStoreProvider';
+import { AdminOrdersProvider } from '../providers/adminOrders/adminOrders';
+import { AdminCustomersProvider } from '../providers/adminOrders/adminCustomers';
 
 import { NgxPaginationModule } from 'ngx-pagination';
 import { TooltipsModule } from 'ionic-tooltips';
@@ -125,12 +127,12 @@ import { ModalViewQRPage } from '../pages/modalViewQR/modalViewQR';
 import { ModalmessagesPage } from '../pages/modalmessages/modalmessages';
 import { PaymentsInvoicePage } from '../pages/payments-invoice/payments-invoice';
 import { HeaderComponent } from '../components/header/header';
+import { AdminCustomerFormComponent } from '../components/adminCustomerForm/adminCustomerForm';
+import { MatInputHourComponent } from '../components/mat-input-hour/mat-input-hour';
 import { PipesModule } from '../pipes/pipes.module';
 import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
 import { DiscountsPage } from '../pages/discounts/discounts';
 import { CouponsPage } from '../pages/coupons/coupons';
-import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
-import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
 import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
 import { ModalMenuMappingPage } from '../pages/modal-menu-mapping/modal-menu-mapping';
 import { ModalCalendarPage } from '../pages/modal-calendar/modal-calendar';
@@ -138,7 +140,23 @@ import { SectorsPage } from '../pages/sectors/sectors';
 import { SectorsDetailPage } from '../pages/sectorsDetail/sectorsDetail';
 import { ModalusertypePage } from '../pages/modalusertype/modalusertype';
 import { FinancialPage } from '../pages/financial/financial';
+import { AdminOrderPage } from '../pages/adminOrder/adminOrder';
+import { AdminOrderAddPage } from '../pages/adminOrderAdd/adminOrderAdd';
+import { AdminOrderPayPage } from '../pages/adminOrderPay/adminOrderPay';
+import { AdminOrderDetailPage } from '../pages/adminOrderDetail/AdminOrderDetail';
 import { ModalCategoryPhotoPickerPage } from '../pages/modal-category-photo-picker/modal-category-photo-picker';
+import { ModalAdministrateTablePage } from '../pages/modal-administrate-table/modal-administrate-table';
+import { ModalManualTablePage } from '../pages/modal-manual-table/modal-manual-table';
+import { PayMethodsPage } from '../pages/pay-methods/pay-methods';
+import { AdminPaymentFormComponent } from '../components/adminPaymentForm/adminPaymentForm';
+import { ModalPayAdminOrderPage } from '../pages/modal-pay-admin-order/modal-pay-admin-order';
+import { AdminPaymentsProvider } from '../providers/adminOrders/adminPayments';
+import { CartComponent } from '../components/cart/cart';
+import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
+import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
+import { ModalSeeCategoriesPage } from '../pages/modal-see-categories/modal-see-categories';
+import { ModalAddAdminCustomerPage } from '../pages/modal-add-admin-customer/modal-add-admin-customer';
+import { AddDiscountsComponent } from '../components/add-discounts/add-discounts';
 import { ReviewsModalPage } from '../pages/modal-reviews/modalreviews';
 
 
@@ -218,10 +236,12 @@ export const firebaseConfig = {
     PaymentsInvoicePage,
     ModalViewQRPage,
     HeaderComponent,
+    AdminCustomerFormComponent,
+    MatInputHourComponent,
     ResizableImageComponent,
     DiscountsPage,
     CouponsPage,
-    ModalAddOrderPage,
+    ModalSeeCategoriesPage,
     ModalAddItemPage,
     SectorsPage,
     SectorsDetailPage,
@@ -229,7 +249,20 @@ export const firebaseConfig = {
     ModalMenuMappingPage,
     ModalCalendarPage,
     FinancialPage,
+    AdminOrderPage,
+    AdminOrderAddPage,
+    AdminOrderPayPage,
+    AdminOrderDetailPage,
     ModalCategoryPhotoPickerPage,
+    ModalAdministrateTablePage,
+    ModalManualTablePage,
+    PayMethodsPage,
+    AdminPaymentFormComponent,
+    ModalPayAdminOrderPage,
+    CartComponent,
+    ModalAddOrderPage,
+    ModalAddAdminCustomerPage,
+    AddDiscountsComponent,
     ReviewsModalPage
     /* import pages */
   ],
@@ -328,10 +361,12 @@ export const firebaseConfig = {
     PaymentsInvoicePage,
     ModalViewQRPage,
     HeaderComponent,
+    AdminCustomerFormComponent,
+    MatInputHourComponent,
     ResizableImageComponent,
     DiscountsPage,
     CouponsPage,
-    ModalAddOrderPage,
+    ModalSeeCategoriesPage,
     ModalAddItemPage,
     SectorsPage,
     SectorsDetailPage,
@@ -339,7 +374,20 @@ export const firebaseConfig = {
     ModalMenuMappingPage,
     ModalCalendarPage,
     FinancialPage,
+    AdminOrderPage,
+    AdminOrderAddPage,
+    AdminOrderPayPage,
+    AdminOrderDetailPage,
     ModalCategoryPhotoPickerPage,
+    ModalAdministrateTablePage,
+    ModalManualTablePage,
+    PayMethodsPage,
+    AdminPaymentFormComponent,
+    ModalPayAdminOrderPage,
+    CartComponent,
+    ModalAddOrderPage,
+    ModalAddAdminCustomerPage,
+    AddDiscountsComponent,
     ReviewsModalPage
     /* import pages */
   ],
@@ -382,7 +430,10 @@ export const firebaseConfig = {
     PrintProvider,
     MessagesProvider,
     ApiStoreProvider,
-    SRIntegrationProvider
+    SRIntegrationProvider,
+    AdminOrdersProvider,
+    AdminCustomersProvider,
+    AdminPaymentsProvider
     /* import services */
   ]
 })
