@@ -35,6 +35,8 @@ export class ModalAdministrateTablePage extends ModalPage {
   prevGuestQty: any = 0;
   guestQty: any = 0;
   manualTable: boolean;
+  createNewManual: boolean;
+  closeWithoutCreating: boolean;
   loseFocus: boolean = false;
   tableToEvaluate: any;
   store: Store;
@@ -82,10 +84,13 @@ export class ModalAdministrateTablePage extends ModalPage {
     this.store = this.storeProvider.getCurrent();
     this.tableToEvaluate = this.navParams.get('tableFamily');
     this.manualTable = this.navParams.get('manual');
-    if (this.tableToEvaluate.cutlery) this.cutleryNum = this.prevCutleryNum = this.commonProvider.cloneObject(this.tableToEvaluate.cutlery);
-    if (this.tableToEvaluate.guestQuantity) this.guestQty = this.prevGuestQty = this.commonProvider.cloneObject(this.tableToEvaluate.guestQuantity);
-    if (this.tableToEvaluate.artisticCutleryNumber) this.artisticCutleryNum = this.prevArtisticCutleryNum = this.commonProvider.cloneObject(this.tableToEvaluate.artisticCutleryNumber);
-    if (this.manualTable) this.discountArray = this.tableToEvaluate.discounts ? this.tableToEvaluate.discounts : [];
+    this.createNewManual = this.navParams.get('createNew');
+    if (!this.createNewManual) {
+      if (this.tableToEvaluate.cutlery) this.cutleryNum = this.prevCutleryNum = this.commonProvider.cloneObject(this.tableToEvaluate.cutlery);
+      if (this.tableToEvaluate.guestQuantity) this.guestQty = this.prevGuestQty = this.commonProvider.cloneObject(this.tableToEvaluate.guestQuantity);
+      if (this.tableToEvaluate.artisticCutleryNumber) this.artisticCutleryNum = this.prevArtisticCutleryNum = this.commonProvider.cloneObject(this.tableToEvaluate.artisticCutleryNumber);
+      if (this.manualTable) this.discountArray = this.tableToEvaluate.discounts ? this.tableToEvaluate.discounts : [];
+    }
     this.userProvider.getWaitersOnce(this.store.id).then(res => {
       let aux: any = res;
       this.waiters = aux;
@@ -108,10 +113,19 @@ export class ModalAdministrateTablePage extends ModalPage {
   }
 
   dismiss() {
+    this.closeWithoutCreating = false;
+    this.commonProvider.showConfirmationSwal(error.WARNING_LEAVE_TABLE_CREATION, () => {
+      this.closeWithoutCreating = true;
+      this.viewCtrl.dismiss();
+    })
+  }
+
+  confirm() {
     this.viewCtrl.dismiss();
   }
 
   ionViewCanLeave() {
+    if (this.createNewManual && this.closeWithoutCreating) return true;
     try {
       this.validateFields();
       if (!this.manualTable) {
@@ -123,8 +137,14 @@ export class ModalAdministrateTablePage extends ModalPage {
         if (this.tableToEvaluate.guestQuantity) this.tableProvider.updateGuestQty(this.tableToEvaluate);
       } else {
         if (this.tableToEvaluate.waiter != null || this.tableToEvaluate.guestQuantity != null || this.tableToEvaluate.artisticCutlery != null || this.tableToEvaluate.cutlery != null)
-          console.log(this.tableToEvaluate);
-          this.adminOrdersProvider.updateOrder(this.tableToEvaluate);
+          if (this.createNewManual) {
+            this.loadingProvider.present('abriendo mesa');
+            this.adminOrdersProvider.createOrCloseTableOrder(this.tableToEvaluate.tableNumberId, true, this.tableToEvaluate).then(res => {
+              this.loadingProvider.dismiss();
+            })
+          } else {
+            this.adminOrdersProvider.updateOrder(this.tableToEvaluate);
+          }
       }
       return true;
     } catch (err) {
@@ -171,18 +191,18 @@ export class ModalAdministrateTablePage extends ModalPage {
 
   guestIonChange() {
     if (isNaN(this.guestQty) || this.guestQty < 0) this.guestQty = this.prevGuestQty;
-    else if (this.guestQty && this.guestQty !="") this.prevGuestQty = this.guestQty;
+    else if (this.guestQty && this.guestQty != "") this.prevGuestQty = this.guestQty;
   }
 
   cutleryIonChange() {
     if (isNaN(this.cutleryNum) || this.cutleryNum < 0) this.cutleryNum = this.prevCutleryNum;
-    else if (this.cutleryNum && this.cutleryNum!="") this.prevCutleryNum = this.cutleryNum;
+    else if (this.cutleryNum && this.cutleryNum != "") this.prevCutleryNum = this.cutleryNum;
   }
 
   artisticIonChange() {
-  
+
     if (isNaN(this.artisticCutleryNum) || this.artisticCutleryNum < 0) this.artisticCutleryNum = this.prevArtisticCutleryNum;
-    else if (this.artisticCutleryNum && this.artisticCutleryNum!="") this.prevArtisticCutleryNum = this.artisticCutleryNum;
+    else if (this.artisticCutleryNum && this.artisticCutleryNum != "") this.prevArtisticCutleryNum = this.artisticCutleryNum;
   }
 
 }

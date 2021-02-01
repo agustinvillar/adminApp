@@ -57,6 +57,7 @@ export const ERROR_PICK_IMAGE ='Por favor elija una imagen para poder guardar'
 export const ERROR_TRANSACTION_TABLE_BUSY = "La mesa ya fue abierta por otra persona";
 export const ERROR_CHOOSE_TABLE_NUMBER = "Elija una mesa por favor";
 export const SELECT_WAITER = "Asigne un mozo a la mesa";
+export const WARNING_LEAVE_TABLE_CREATION = 'Desea salir sin abrir la mesa?'
 
 export const ERROR_SELECT_ACQUIRER = 'Seleccione un sello';
 export const ERROR_SELECT_METHOD = 'Seleccione un método';

@@ -82,7 +82,7 @@ export class RestoActivityPage {
   priceAverage: number = 0;
   hygieneAverage: number = 0;
   showFeedback: boolean = false;
-  hasTableModule:boolean = false;
+  hasTableModule: boolean = false;
 
 
   selectOptions = {
@@ -127,7 +127,7 @@ export class RestoActivityPage {
     this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
         this.store = store;
-        this.hasTableModule = this.commonCodeProvider.hasAdminModule(this.store,  Enums.AdminModulesIds.MESAS);
+        this.hasTableModule = this.commonCodeProvider.hasAdminModule(this.store, Enums.AdminModulesIds.MESAS);
         this.getActivity();
         this.convertToStoreTables();
         this.firstInit = true;
@@ -140,6 +140,8 @@ export class RestoActivityPage {
             this.selectedTable = filter[0];
             if (!this.selectedTable.hasMovement) {
               this.searchingData = false;
+            }else{
+              this.checkIfMovement();
             }
           }
         }
@@ -564,12 +566,14 @@ export class RestoActivityPage {
   }
 
   manualOpen() {
-    this.loading.present('abriendo mesa');
     let order = this.adminOrdersProvider.createNewTableOrder(this.selectedTable, this.user,
       this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'), this.store);
-    this.adminOrdersProvider.createOrCloseTableOrder(this.selectedTable.numberId, true, order).then(res => {
-      this.loading.dismiss();
-    })
+    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: order, createNew: true, manual: true }, { enableBackdropDismiss: true });
+    modal.onDidDismiss(res => {
+      this.checkIfMovement();
+    });
+    modal.present();
+    return modal;
   }
 
   addOrder() {
@@ -808,12 +812,12 @@ export class RestoActivityPage {
   }
 
   initializeFeedback() {
-    if(this.store && this.store.storeFeedbacks && this.store.storeFeedbacks.length > 0) {
+    if (this.store && this.store.storeFeedbacks && this.store.storeFeedbacks.length > 0) {
       this.store.storeFeedbacks.forEach(feedback => {
         this.foodAverage += feedback.foodQuality;
         this.serviceAverage += feedback.serviceSpeed;
         this.priceAverage += feedback.price;
-        this.hygieneAverage +=feedback.storeHygiene;
+        this.hygieneAverage += feedback.storeHygiene;
       });
       this.foodAverage = Number((this.foodAverage / this.store.storeFeedbacks.length).toFixed(2));
       this.serviceAverage = Number((this.serviceAverage / this.store.storeFeedbacks.length).toFixed(2));
