@@ -6,6 +6,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { OfferCupon } from '../../models/offerCupon';
 import { Store } from '../../models/store';
 import moment from 'moment';
+import { PaymentProvider } from '../../providers/payment/payment';
 
 @Component({
   selector: 'page-coupons',
@@ -18,8 +19,8 @@ export class CouponsPage {
   subscriptionsArray: Array<Subscription> = [];
 
   constructor(
-    public storeProvider: StoreProvider, public loadingProvider: LoadingProvider, 
-    public generalProvider: GeneralProvider
+    private storeProvider: StoreProvider, private paymentProvider: PaymentProvider,
+    private loadingProvider: LoadingProvider, private generalProvider: GeneralProvider
   ) {    
     this.loadingProvider.present('Cargando...');
     let sub = this.storeProvider.storeSubject.subscribe(async (store: Store) => {
@@ -28,8 +29,17 @@ export class CouponsPage {
       this.coupons = [];
       this.activeCoupons = [];
       this.inactiveCoupons = [];
-
+      
+      const usedCoupons = await this.paymentProvider.getStoreCoupons(store.id);
       store.offerCupons.forEach(coupon => {
+        coupon.payments = { amount: 0, quantity: 0 };
+        usedCoupons[0].cupones.forEach(usedCoupon => {
+          if (usedCoupon.id === coupon.id) {
+            coupon.payments.amount += +usedCoupon.discountAmount;
+            coupon.payments.quantity++;
+          }
+        });
+
         this.isActive(coupon, now) ?
           this.activeCoupons.push(coupon) :
           this.inactiveCoupons.push(coupon);
