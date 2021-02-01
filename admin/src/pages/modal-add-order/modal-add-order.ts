@@ -44,6 +44,7 @@ export class ModalAddOrderPage extends ModalPage {
   newList: Array<CartItem>;
   wasModified: boolean = false;
   canLeave: boolean = false;
+  addingItems:boolean = false;
 
   constructor(public viewCtrl: ViewController, public events: Events, public navCtrl: NavController, public navParams: NavParams,
     public storeProvider: StoreProvider, public itemProvider: ItemProvider,
@@ -133,8 +134,12 @@ export class ModalAddOrderPage extends ModalPage {
     this.loadingProvider.dismiss();
   }
 
+  isAddingItems(value){
+    this.addingItems = value;
+  }
+
   ionViewCanLeave() {
-    if (this.wasModified && !this.canLeave) {
+    if (this.wasModified && !this.canLeave && !this.addingItems) {
       this.commonProvider.showConfirmationSwal('Desea descartar el carrito?', () => {
         this.canLeave = true;
         this.dismiss();

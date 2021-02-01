@@ -19,5 +19,5 @@
 
 
 <ion-content padding>
-  <cart *ngIf="itemList" [itemList]="itemList" (cartData)="setNewList($event)" (wasModified)="itemListWasModified($event)"></cart>
+  <cart *ngIf="itemList" [itemList]="itemList" (cartData)="setNewList($event)" (wasModified)="itemListWasModified($event)" (isAddingItems)="isAddingItems($event)"></cart>
 </ion-content>

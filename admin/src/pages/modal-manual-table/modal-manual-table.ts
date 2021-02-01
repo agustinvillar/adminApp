@@ -43,6 +43,7 @@ export class ModalManualTablePage extends ModalPage {
   discountTotal: number;
   subscription: Subscription;
   canLeave: boolean = false;
+  addingItems:boolean = false;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -69,7 +70,7 @@ export class ModalManualTablePage extends ModalPage {
   }
 
   ionViewCanLeave() {
-    if (this.wasModified && !this.canLeave) {
+    if (this.wasModified && !this.canLeave && !this.addingItems) {
       this.commonProvider.showConfirmationSwal('Desea descartar el carrito?', () => {
         this.canLeave = true;
         this.dismiss();
@@ -96,6 +97,10 @@ export class ModalManualTablePage extends ModalPage {
       }
     });
     modal.present();
+  }
+
+  isAddingItems(value){
+    this.addingItems = value;
   }
 
   payTable() {

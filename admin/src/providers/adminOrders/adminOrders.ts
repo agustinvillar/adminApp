@@ -129,7 +129,7 @@ export class AdminOrdersProvider {
       timeOfLastStatusChanged: time,
       items: [],
       tableNumberId: table.numberId,
-      tableNumberToShow: table.numberToShow
+      tableNumberToShow: table.numberToShow?table.numberToShow:table.numberId,
     }
   }
 

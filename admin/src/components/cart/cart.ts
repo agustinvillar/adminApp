@@ -21,6 +21,7 @@ export class CartComponent {
     total: number
   }>();
   @Output() wasModified = new EventEmitter<boolean>();
+  @Output() isAddingItems = new EventEmitter<boolean>();
 
   constructor(
     private loadingProvider: LoadingProvider, private commonProvider: CommonCodeProvider,
@@ -38,6 +39,7 @@ export class CartComponent {
   }
 
   seeCategoriesModal() {
+    this.isAddingItems.emit(true);
     let modal = this.modalCtrl.create(ModalSeeCategoriesPage);
     modal.onDidDismiss((data) => {
       if (data && data.cartItem) {
@@ -46,6 +48,7 @@ export class CartComponent {
         this.wasModified.emit(true);
         this.calculateTotal();
       }
+      this.isAddingItems.emit(false);
     });
     modal.present();
   }
