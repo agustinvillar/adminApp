@@ -19,5 +19,32 @@
 
 
 <ion-content padding>
-  <adminPaymentForm [adminOrder]="adminOrder" (payment)="paymentConfirmation($event)"></adminPaymentForm>
+  <ion-item>
+    <ion-row>
+      <ion-col *ngIf="adminTableOrder.adminCustomer" class="clientData">
+        <ion-row>
+          <ion-col>
+            Cliente:
+          </ion-col>
+          <ion-col>
+            {{adminTableOrder.adminCustomer.name}}
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col *ngIf="adminTableOrder.adminCustomer && adminTableOrder.adminCustomer.rut">
+            RUT:
+          </ion-col>
+          <ion-col>
+            {{adminTableOrder.adminCustomer.rut}}
+          </ion-col>
+        </ion-row>
+      </ion-col>
+      <ion-col>
+        <button (click)="assignCustomer()" class="action-buttons" block>
+          ASIGNAR CLIENTE
+        </button>
+      </ion-col>
+    </ion-row>
+  </ion-item>
+  <adminPaymentForm [adminOrder]="adminTableOrder" (payment)="paymentConfirmation($event)"></adminPaymentForm>
 </ion-content>

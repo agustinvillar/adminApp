@@ -26,17 +26,12 @@
           ADMINISTRAR MESA
         </button>
       </ion-col>
-      <ion-col>
-        <button (click)="assignCustomer()" class="action-buttons" block>
-          ASIGNAR CLIENTE
-        </button>
-      </ion-col>
       <ion-col *ngIf="adminTableOrder && adminTableOrder.status == 'Abierto'" block>
         <button (click)="payTable()" class="action-buttons">
           PAGAR
         </button>
       </ion-col>
-      <ion-col *ngIf="adminTableOrder && adminTableOrder.status == 'Pago'" block>
+      <ion-col *ngIf="adminTableOrder && adminTableOrder.canClose" block>
         <button (click)="closeTable()" class="action-buttons">
           CERRAR
         </button>

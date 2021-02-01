@@ -10,7 +10,12 @@ import { UserProvider } from '../../providers/user/user';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { AdminPayment } from '../../models/adminPayment';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { Events } from 'ionic-angular';
+import { Events, ModalController } from 'ionic-angular';
+import { CartItem } from '../../models/cart-item';
+import { AdminOrderType } from '../../app/enums';
+import { AdminTableOrder } from '../../models/adminTableOrder';
+import { ModalSelectItemsToPayPage } from '../../pages/modal-select-items-to-pay/modal-select-items-to-pay';
+import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 
 
 @Component({
@@ -20,6 +25,8 @@ import { Events } from 'ionic-angular';
 export class AdminPaymentFormComponent {
   @Input() adminOrder: AdminOrder;
   @Output() payment = new EventEmitter<any>();
+  oldItemList: Array<CartItem> = [];
+  itemsToPay: Array<CartItem> = [];
   adminForm: FormGroup;
   formDisabled: boolean = false;
   store: Store;
@@ -27,6 +34,7 @@ export class AdminPaymentFormComponent {
   payMethod: string;
   user: User;
   discountTotal: number;
+  adminOrderTable: AdminTableOrder;
 
 
 
@@ -35,27 +43,62 @@ export class AdminPaymentFormComponent {
     private storeProvider: StoreProvider, private userProvider: UserProvider,
     private loadingProvider: LoadingProvider, public adminPaymentsProvider: AdminPaymentsProvider,
     private generalProvider: GeneralProvider, private commonProvider: CommonCodeProvider,
-    public events: Events
+    public events: Events, private modalCtrl: ModalController,
+    private adminOrdersProvider: AdminOrdersProvider,
   ) {
     this.store = this.storeProvider.getCurrent();
-    if(!this.store.payMethods || this.store.payMethods.length ==0) this.store.payMethods = [{cash:true, acquirer:null, method:null}];
+    if (!this.store.payMethods || this.store.payMethods.length == 0) this.store.payMethods = [{ cash: true, acquirer: null, method: null }];
     this.user = this.userProvider.getCurrentUser();
     this.adminForm = formBuilder.group({
       tip: new FormControl(this.tip, Validators.compose([Validators.required, Validators.pattern('^[0-9]+$')])),
       payMethod: new FormControl(this.payMethod, Validators.compose([Validators.required])),
+      parcialPayment: new FormControl(this.adminOrderTable ? this.adminOrderTable.partialPayment : null),
     });
+  }
+
+
+  selectItemsToPay() {
+    let modal = this.modalCtrl.create(ModalSelectItemsToPayPage, { itemList: this.oldItemList.length == 0 ? this.adminOrderTable.items : this.oldItemList, itemsToPay: this.itemsToPay }, { enableBackdropDismiss: true });
+    modal.onDidDismiss(res => {
+      if (res) {
+        if (res.oldItemList) this.oldItemList = res.oldItemList;
+        if (res.itemsToPay) this.itemsToPay = res.itemsToPay;
+        this.calculateTotals();
+      }
+    });
+    modal.present();
   }
 
   ngOnInit() {
     setTimeout(() => {
-      if (this.adminOrder) this.commonProvider.calculateAdminOrderTotal(this.adminOrder, this.store);
-      if (this.adminOrder.discounts) this.discountTotal = this.commonProvider.getDiscountTotal(this.adminOrder, this.adminOrder.subTotal);
+      if (this.adminOrder) {
+        if (this.adminOrder.type == AdminOrderType.TABLE) {
+          this.adminOrderTable = this.adminOrder;
+        }
+        this.itemsToPay = this.adminOrder.items;
+        this.calculateTotals();
+      }
     }, 500);
+  }
+
+  calculateTotals() {
+    this.commonProvider.calculateAdminOrderTotal(this.adminOrder, this.itemsToPay, this.store);
+    if (this.adminOrder.discounts) this.discountTotal = this.commonProvider.getDiscountTotal(this.adminOrder, this.adminOrder.subTotal);
+  }
+
+  changePartialPayment() {
+    if (this.adminForm.controls.parcialPayment.value) this.itemsToPay = [];
+    else this.itemsToPay = this.adminOrder.items;
+    this.calculateTotals();
   }
 
   pay() {
     try {
       let controls = this.adminForm.controls;
+      if (this.adminOrderTable) {
+        this.adminOrderTable.partialPayment = controls.parcialPayment.value;
+        if (this.adminOrderTable.partialPayment && (!this.itemsToPay || this.itemsToPay.length == 0)) throw 'Seleccione items a pagar';
+      }
       if (this.adminForm.valid) {
         this.loadingProvider.present("creando pago...");
         let payment: AdminPayment = {
@@ -65,11 +108,27 @@ export class AdminPaymentFormComponent {
           paymentDate: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
           adminUser: this.user,
           tip: Number(controls.tip.value),
-          payMethod:controls.payMethod.value,
+          payMethod: controls.payMethod.value,
+          partialPayment: this.adminOrderTable && this.adminOrderTable.partialPayment,
         };
-        this.adminPaymentsProvider.transactionCreatePayment(payment).then(res=>{
-         this.payment.emit(res);
-        })
+        if (this.adminOrderTable && this.adminOrderTable.partialPayment) {
+          this.adminPaymentsProvider.transactionCreatePaymentMultiple(payment, this.oldItemList, this.itemsToPay).then(res => {
+            this.payment.emit(res);
+          }).catch(err => {
+            this.commonProvider.showErrorMsg(err);
+            this.adminOrdersProvider.getAdminOrder(this.adminOrder).take(1).subscribe(res => {
+              this.itemsToPay = [];
+              this.oldItemList = [];
+              this.adminOrder = res;
+              if (this.adminOrderTable) this.adminOrderTable = res;
+              this.loadingProvider.dismiss();
+            })
+          })
+        } else {
+          this.adminPaymentsProvider.transactionCreatePayment(payment).then(res => {
+            this.payment.emit(res);
+          })
+        }
       } else {
         if (!controls.tip.valid) throw 'Ingrese propina';
         if (!controls.payMethod.valid) throw 'Seleccione un método de pago';

@@ -43,7 +43,7 @@ export class ModalManualTablePage extends ModalPage {
   discountTotal: number;
   subscription: Subscription;
   canLeave: boolean = false;
-  addingItems:boolean = false;
+  addingItems: boolean = false;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -89,22 +89,12 @@ export class ModalManualTablePage extends ModalPage {
     modal.present();
   }
 
-  assignCustomer() {
-    let modal = this.modalCtrl.create(ModalAddAdminCustomerPage, { adminOrder: this.adminTableOrder }, { enableBackdropDismiss: true });
-    modal.onDidDismiss(res => {
-      if (res && res.adminOrder) {
-        this.adminTableOrder = res.adminOrder;
-      }
-    });
-    modal.present();
-  }
-
-  isAddingItems(value){
+  isAddingItems(value) {
     this.addingItems = value;
   }
 
   payTable() {
-    this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder, this.store);
+    this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder, this.adminTableOrder.items, this.store);
     if (this.adminTableOrder.total && this.adminTableOrder.total > 0) {
       let modal = this.modalCtrl.create(ModalPayAdminOrderPage, { adminOrder: this.adminTableOrder });
       modal.onDidDismiss(res => {
@@ -145,15 +135,17 @@ export class ModalManualTablePage extends ModalPage {
   updateTotals() {
     if (this.adminTableOrder.artisticCutleryNumber) this.artisticCutleryTotal = this.store.artisticCutlery * this.adminTableOrder.artisticCutleryNumber;
     if (this.adminTableOrder.cutlery) this.cutleryTotal = this.store.culteryPrice * this.adminTableOrder.cutlery;
-    this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder, this.store);
+    this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder, this.adminTableOrder.items, this.store);
     if (this.adminTableOrder.discounts) this.discountTotal = this.commonProvider.getDiscountTotal(this.adminTableOrder, this.adminTableOrder.subTotal);
   }
 
   addToAdminOrder() {
     this.loadingProvider.present('guardando orden...')
     this.adminTableOrder.items = this.newList;
+    this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder, this.adminTableOrder.items, this.store);
+    this.adminTableOrder.canClose = false;
+    this.adminTableOrder.status = AdminOrderStatus.OPEN;
     this.adminOrderProvider.updateOrder(this.adminTableOrder).then(res => {
-      this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder, this.store);
       if (this.adminTableOrder.discounts) this.discountTotal = this.commonProvider.getDiscountTotal(this.adminTableOrder, this.adminTableOrder.subTotal);
       this.loadingProvider.dismiss();
     })

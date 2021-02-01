@@ -68,8 +68,7 @@
           <div class="menuRightTopContent" *ngIf="selectedTable.isBusy && !selectedTable.openedManually">
             <button ion-button block outline color="primary" (click)="openClose(false)">Marcar como libre</button>
           </div>
-          <div class="menuRightTopContent"
-            *ngIf="!selectedTable.isBusy">
+          <div class="menuRightTopContent" *ngIf="!selectedTable.isBusy">
             <button ion-button block outline color="primary" (click)="openClose(true)">Marcar como ocupada</button>
           </div>
           <div class="menuRightTopContent"
@@ -153,11 +152,13 @@
                   <ion-icon name="ios-star-outline" color="primary" class="customIcon"></ion-icon>
                   <span class="counter">{{ store.rating }}</span>
                   Calificación promedio
-                  <ion-icon style="float: right; padding-top: 10px;" *ngIf="showFeedback" name="ios-arrow-up"></ion-icon>
-                  <ion-icon style="float: right; padding-top: 10px;" *ngIf="!showFeedback" name="ios-arrow-down"></ion-icon>
+                  <ion-icon style="float: right; padding-top: 10px;" *ngIf="showFeedback" name="ios-arrow-up">
+                  </ion-icon>
+                  <ion-icon style="float: right; padding-top: 10px;" *ngIf="!showFeedback" name="ios-arrow-down">
+                  </ion-icon>
                 </ion-item>
                 <ion-item text-center *ngIf="showFeedback">
-                  <ion-card-content >
+                  <ion-card-content>
                     <ion-item>
                       <ion-col class="icon-col">Promedio en Comida: </ion-col>
                       <ion-col class="icon-col">
@@ -260,12 +261,12 @@
             outline color="primary">
             Agregar orden
           </button>
-          <button *ngIf="!selectedMovement.closed && (!selectedTable.openedManually || selectedMovement.payment)" class="right-menu-buttons" ion-button block color="primary"
-            (click)="closeTable()">
+          <button *ngIf="!selectedMovement.closed && (!selectedTable.openedManually || selectedMovement.canClose)"
+            class="right-menu-buttons" ion-button block color="primary" (click)="closeTable()">
             Cerrar mesa
           </button>
-          <button *ngIf="selectedTable.openedManually && !selectedMovement.payment " class="right-menu-buttons"
-            ion-button block color="primary" (click)="payTable()">
+          <button *ngIf="selectedTable.openedManually && selectedMovement.status == 'Abierto' "
+            class="right-menu-buttons" ion-button block color="primary" (click)="payTable()">
             Pagar mesa
           </button>
           <button *ngIf="canSwitchTables && !selectedMovement.closed" class="right-menu-buttons" (click)="hide()"

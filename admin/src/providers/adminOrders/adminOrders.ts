@@ -16,14 +16,14 @@ import { SettingProvider } from '../setting/setting';
 @Injectable()
 export class AdminOrdersProvider {
   private storeId;
-  private user: User  
+  private user: User
   private subscribeAll: Subscription;
   private subscribeToTable: Subscription;
   public adminOrdersSubject: BehaviorSubject<AdminOrder[]> = new BehaviorSubject<AdminOrder[]>([]);
   public adminTableOrdersSubject: BehaviorSubject<AdminTableOrder[]> = new BehaviorSubject<AdminTableOrder[]>([]);
 
   constructor(
-    public afs: AngularFirestore, private storeProvider: StoreProvider, private settingsProvider:SettingProvider
+    public afs: AngularFirestore, private storeProvider: StoreProvider, private settingsProvider: SettingProvider
   ) { }
 
   init(user: User, storeId: string) {
@@ -68,6 +68,12 @@ export class AdminOrdersProvider {
         return { id, ...data };
       });
     });
+  }
+  
+  addItems(id, items) {
+    return this.afs.doc(`adminOrders/${this.storeId}/orders/${id}`).update({
+      items: items,
+    })
   }
 
   getAdminOrder(order) {
@@ -129,7 +135,7 @@ export class AdminOrdersProvider {
       timeOfLastStatusChanged: time,
       items: [],
       tableNumberId: table.numberId,
-      tableNumberToShow: table.numberToShow?table.numberToShow:table.numberId,
+      tableNumberToShow: table.numberToShow ? table.numberToShow : table.numberId,
     }
   }
 

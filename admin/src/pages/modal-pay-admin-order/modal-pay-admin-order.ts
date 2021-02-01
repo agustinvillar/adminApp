@@ -1,9 +1,12 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController, Events } from 'ionic-angular';
+import { NavController, NavParams, ViewController, Events, ModalController } from 'ionic-angular';
 import { ModalPage } from '../abstracts/modal';
 import { AdminOrder } from '../../models/adminOrder';
 import { Store } from '../../models/store';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { ModalAddAdminCustomerPage } from '../modal-add-admin-customer/modal-add-admin-customer';
+import { AdminTableOrder } from '../../models/adminTableOrder';
+import { CartItem } from '../../models/cart-item';
 
 /**
  * Generated class for the ModalPayAdminOrderPage page.
@@ -15,24 +18,38 @@ import { LoadingProvider } from '../../providers/loading/loading';
   selector: 'page-modal-pay-admin-order',
   templateUrl: 'modal-pay-admin-order.html',
 })
-export class ModalPayAdminOrderPage extends ModalPage{
-  adminOrder:AdminOrder;
-  store:Store;
+export class ModalPayAdminOrderPage extends ModalPage {
+  adminTableOrder: AdminTableOrder;
+  store: Store;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
-    public viewCtrl: ViewController, public events: Events, 
-    public loadingProvider:LoadingProvider) {
+    public viewCtrl: ViewController, public events: Events,
+    public loadingProvider: LoadingProvider, private modalCtrl: ModalController) {
     super(viewCtrl, events)
-    this.adminOrder = this.navParams.get('adminOrder');
+    this.adminTableOrder = this.navParams.get('adminOrder');
   }
 
-  paymentConfirmation($event){
+  paymentConfirmation($event) {
     this.dismiss();
     this.loadingProvider.dismiss();
   }
 
-  dismiss(){
+  dismiss() {
     this.viewCtrl.dismiss();
+  }
+
+  selectItemsToPay(){
+
+  }
+
+  assignCustomer() {
+    let modal = this.modalCtrl.create(ModalAddAdminCustomerPage, { adminOrder: this.adminTableOrder }, { enableBackdropDismiss: true });
+    modal.onDidDismiss(res => {
+      if (res && res.adminOrder) {
+        this.adminTableOrder = res.adminOrder;
+      }
+    });
+    modal.present();
   }
 
 }

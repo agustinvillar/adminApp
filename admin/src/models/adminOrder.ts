@@ -12,9 +12,9 @@ export class AdminOrder {
   orderNumber: string;
   orderDate?: string;
   notes?: string;
-  adminCustomer: AdminCustomer;
   adminUser: User;
   openedAt: string;
+  adminCustomer?: AdminCustomer;
   timeOfLastStatusChanged?: string;
   payment?: AdminPayment;
   items: CartItem[];
@@ -23,7 +23,7 @@ export class AdminOrder {
     type: DiscountType,
     number: number;
   }>;
-  subTotal?:number;
+  subTotal?: number;
   total?: number;
   isDeleted?: boolean;
 

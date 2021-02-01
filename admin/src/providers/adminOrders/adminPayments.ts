@@ -7,6 +7,7 @@ import { AdminPayment } from '../../models/adminPayment';
 import { AdminOrder } from '../../models/adminOrder';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { AdminOrderStatus } from '../../app/enums';
+import { ERROR_CANT_PAY_ALL_CART } from '../errors';
 
 @Injectable()
 export class AdminPaymentsProvider {
@@ -15,7 +16,7 @@ export class AdminPaymentsProvider {
   public adminPaymentsSubject: BehaviorSubject<AdminPayment[]> = new BehaviorSubject<AdminPayment[]>([]);
 
   constructor(
-    public afs: AngularFirestore, public logProvider: LogProvider, public commonProvider:CommonCodeProvider
+    public afs: AngularFirestore, public logProvider: LogProvider, public commonProvider: CommonCodeProvider
   ) { }
 
   init(storeId: string) {
@@ -54,6 +55,33 @@ export class AdminPaymentsProvider {
         return t.update(orderRef.ref, {
           payment: paymentToSave,
           status: AdminOrderStatus.PAYED,
+          canClose: true,
+        });
+      }).then(() => {
+        return t.set(paymentRef, payment);
+      });
+    });
+  }
+
+  transactionCreatePaymentMultiple(payment, oldItemList, itemsToPay) {
+    let paymentRef = this.afs.collection(`adminPayments/${this.storeId}/payments/`).ref.doc();
+    payment.id = paymentRef.id;
+    return firebase.firestore().runTransaction(t => {
+      const orderRef = this.afs.doc<AdminOrder>('adminOrders/' + this.storeId + '/orders/' + payment.adminOrder.id);
+      return t.get(orderRef.ref).then(doc => {
+        let adminOrder = doc.data();
+        if (!this.commonProvider.checkCanPayAll(adminOrder.items, itemsToPay)) throw ERROR_CANT_PAY_ALL_CART;
+        let paymentToSave = this.commonProvider.cloneObject(payment);
+        paymentToSave.adminOrder = null;
+        if (!adminOrder.payments) adminOrder.payments = [];
+        adminOrder.payments.push(paymentToSave);
+        let list = this.commonProvider.concatArray(oldItemList, itemsToPay);
+        let canClose = this.commonProvider.checkIfListIsPaid(list);
+        return t.update(orderRef.ref, {
+          payments: adminOrder.payments,
+          items: list,
+          status: canClose ? AdminOrderStatus.PAYED : AdminOrderStatus.OPEN,
+          canClose: canClose,
         });
       }).then(() => {
         return t.set(paymentRef, payment);

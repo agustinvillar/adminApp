@@ -158,6 +158,7 @@ import { ModalSeeCategoriesPage } from '../pages/modal-see-categories/modal-see-
 import { ModalAddAdminCustomerPage } from '../pages/modal-add-admin-customer/modal-add-admin-customer';
 import { AddDiscountsComponent } from '../components/add-discounts/add-discounts';
 import { ReviewsModalPage } from '../pages/modal-reviews/modalreviews';
+import { ModalSelectItemsToPayPage } from '../pages/modal-select-items-to-pay/modal-select-items-to-pay';
 
 
 // export const firebaseConfig = {
@@ -263,7 +264,8 @@ export const firebaseConfig = {
     ModalAddOrderPage,
     ModalAddAdminCustomerPage,
     AddDiscountsComponent,
-    ReviewsModalPage
+    ReviewsModalPage,
+    ModalSelectItemsToPayPage,
     /* import pages */
   ],
   imports: [
@@ -388,7 +390,8 @@ export const firebaseConfig = {
     ModalAddOrderPage,
     ModalAddAdminCustomerPage,
     AddDiscountsComponent,
-    ReviewsModalPage
+    ReviewsModalPage,
+    ModalSelectItemsToPayPage,
     /* import pages */
   ],
   providers: [

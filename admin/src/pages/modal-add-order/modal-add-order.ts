@@ -1,16 +1,14 @@
-import { Component, Input } from '@angular/core';
-import { IonicPage, NavController, NavParams, ViewController, ModalController, Events } from 'ionic-angular';
+import { Component } from '@angular/core';
+import { NavController, NavParams, ViewController, ModalController, Events } from 'ionic-angular';
 import { CategoryStore } from '../../models/categoryStore';
 import { StoreProvider } from '../../providers/store/store';
 import { ItemProvider } from '../../providers/item/item';
-import { ModalAddItemPage } from '../modal-add-item/modal-add-item';
 import { ModalPage } from '../abstracts/modal';
 import { TableOpening } from '../../models/tableOpening';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Subscription } from 'rxjs';
 import { ERROR_CANT_ADD_ORDER } from '../../providers/errors';
 import Swal from 'sweetalert2';
-import { AdminOrder } from '../../models/adminOrder';
 import { CartItem } from '../../models/cart-item';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -21,6 +19,8 @@ import { Store } from '../../models/store';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { Order } from '../../models/order';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
+import { AdminTableOrder } from '../../models/adminTableOrder';
+import { AdminOrderStatus } from '../../app/enums';
 
 /**
  * Generated class for the ModalAddAdminOrderPage page.
@@ -37,22 +37,22 @@ export class ModalAddOrderPage extends ModalPage {
   store: Store;
   tableOpeningFamilyRef: string;
   tableOpening: TableOpening;
-  adminTableOrder: AdminOrder;
+  adminTableOrder: AdminTableOrder;
   categoryStore: Array<CategoryStore>;
   subscription: Subscription;
   itemList: Array<CartItem>;
   newList: Array<CartItem>;
   wasModified: boolean = false;
   canLeave: boolean = false;
-  addingItems:boolean = false;
+  addingItems: boolean = false;
 
   constructor(public viewCtrl: ViewController, public events: Events, public navCtrl: NavController, public navParams: NavParams,
     public storeProvider: StoreProvider, public itemProvider: ItemProvider,
     public modalCtrl: ModalController, public tableMovementsProvider: TableMovementsProvider,
     public commonProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
     public settingsProvider: SettingProvider, public generalProvider: GeneralProvider,
-    public orderProvider: OrderProvider, public srIntegrationProvider: SRIntegrationProvider, 
-    public adminOrderProvider:AdminOrdersProvider) {
+    public orderProvider: OrderProvider, public srIntegrationProvider: SRIntegrationProvider,
+    public adminOrderProvider: AdminOrdersProvider) {
     super(viewCtrl, events)
     this.store = this.storeProvider.getCurrent();
     this.tableOpening = this.navParams.get('tableOpening');
@@ -92,6 +92,8 @@ export class ModalAddOrderPage extends ModalPage {
     } else {
       this.wasModified = false;
       this.adminTableOrder.items = this.newList;
+      this.adminTableOrder.canClose = false;
+      this.adminTableOrder.status = AdminOrderStatus.OPEN;
       this.adminOrderProvider.updateOrder(this.adminTableOrder).then(res => {
         this.loadingProvider.dismiss();
       })
@@ -134,7 +136,7 @@ export class ModalAddOrderPage extends ModalPage {
     this.loadingProvider.dismiss();
   }
 
-  isAddingItems(value){
+  isAddingItems(value) {
     this.addingItems = value;
   }
 

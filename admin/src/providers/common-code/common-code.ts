@@ -12,6 +12,7 @@ import { firebaseConfig } from '../../app/app.module';
 import Swal from 'sweetalert2';
 import { LoadingProvider } from '../loading/loading';
 import { AdminTableOrder } from '../../models/adminTableOrder';
+import { CartItem } from '../../models/cart-item';
 
 @Injectable()
 export class CommonCodeProvider {
@@ -23,8 +24,8 @@ export class CommonCodeProvider {
   zeroMoment = this.buildDateFromMoment(moment(), ZERO_HOURS);
   midnightMoment = this.buildDateFromMoment(moment(), TWENTY_FOUR);
 
-  constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events, 
-    public loadingProvider:LoadingProvider) {
+  constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events,
+    public loadingProvider: LoadingProvider) {
 
   }
 
@@ -264,9 +265,9 @@ export class CommonCodeProvider {
 
   hasAdminModule(store: Store, moduleId: string): boolean {
     if (!store || !store.adminModules) return false;
-    
+
     for (let i = 0; i < store.adminModules.length; i++) {
-      if (store.adminModules[i].id === moduleId) return true;       
+      if (store.adminModules[i].id === moduleId) return true;
     }
     return false;
   }
@@ -290,12 +291,12 @@ export class CommonCodeProvider {
       requestAnimation = window.requestAnimationFrame,
       start = dateNow(),
       stop,
-      timeoutFunc = function() {
+      timeoutFunc = function () {
         dateNow() - start < delay ? stop || requestAnimation(timeoutFunc) : callback()
       };
     requestAnimation(timeoutFunc);
     return {
-      clear: function() { stop = 1 }
+      clear: function () { stop = 1 }
     }
   }
 
@@ -584,7 +585,7 @@ export class CommonCodeProvider {
       callback();
     });
     let btn2 = document.getElementById("btnCashConfirmationCancel");
-    btn2.addEventListener("click", (e: Event) =>{
+    btn2.addEventListener("click", (e: Event) => {
       Swal.close();
       this.loadingProvider.dismiss();
     });
@@ -623,33 +624,73 @@ export class CommonCodeProvider {
     }
   }
 
-  calculateAdminOrderTotal(adminOrder, store) {
+  calculateAdminOrderTotal(adminOrder, items, store) {
     let subTotal = 0;
     let total = 0;
-    for (let item of adminOrder.items) {
-      subTotal += item.total;
+    if (items && items.length > 0) {
+      for (let item of items) {
+        subTotal += item.total;
+      }
     }
     if (adminOrder.type == Enums.AdminOrderType.TABLE) {
       let adminTableOrder: AdminTableOrder = adminOrder;
       if (adminTableOrder.cutlery) subTotal += adminTableOrder.cutlery * store.culteryPrice;
       if (adminTableOrder.artisticCutleryNumber) subTotal += adminTableOrder.artisticCutleryNumber * store.artisticCutlery;
     }
-    if(subTotal<0) subTotal = 0;
+    if (subTotal < 0) subTotal = 0;
     total = subTotal;
     if (adminOrder.discounts) {
-      total -= this.getDiscountTotal(adminOrder,total);
+      total -= this.getDiscountTotal(adminOrder, total);
     }
     adminOrder.subTotal = subTotal;
     adminOrder.total = total;
   }
 
-  getDiscountTotal(adminOrder, total){
+  getDiscountTotal(adminOrder, total) {
     let totalToDiscount = 0;
     for (let discount of adminOrder.discounts) {
       if (discount.type == Enums.DiscountType.AMOUNT) totalToDiscount += discount.number;
-      if (discount.type == Enums.DiscountType.PERCENT) totalToDiscount += ((total * discount.number) / 100)
+      if (discount.type == Enums.DiscountType.PERCENT) totalToDiscount += ((total * discount.number) > 0 ? ((total * discount.number) / 100) : 0);
     }
     return totalToDiscount;
+  }
+
+  isSameItemAndVariations(it1: CartItem, it2: CartItem) {
+    if (it1.id != it2.id) return false;
+    if (it1.options && it2.options) {
+      if (it1.options.length != it2.options.length) return false;
+      for (let i = 0; i < it1.options.length; i++) {
+        if (it1.options[i].name != it2.options[i].name || it1.options[i].qty != it2.options[i].qty) return false;
+      }
+      return true;
+    }
+    return (!it1.options && !it2.options);
+  }
+
+
+  checkCanPayAll(prevList: Array<CartItem>, newList: Array<CartItem>) {
+    let itemsToDiscount;
+    let totalQty = 0;
+    for (let item of newList) {
+      itemsToDiscount = prevList.filter(it => {
+        return this.isSameItemAndVariations(it, item);
+      });
+      if (itemsToDiscount) {
+        totalQty = 0;
+        for (let itemDisc of itemsToDiscount) {
+          if (!itemDisc.isPaid) totalQty += itemDisc.quantity;
+        }
+        if (totalQty - item.quantity < 0) return false;
+      }
+    }
+    return true;
+  }
+
+  checkIfListIsPaid(list: Array<CartItem>) {
+    for (let item of list) {
+      if (!item.isPaid) return false;
+    }
+    return true;
   }
 
 }
