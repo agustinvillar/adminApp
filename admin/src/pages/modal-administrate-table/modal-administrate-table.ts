@@ -83,7 +83,7 @@ export class ModalAdministrateTablePage extends ModalPage {
     this.tableToEvaluate = this.navParams.get('tableFamily');
     this.manualTable = this.navParams.get('manual');
     if (this.tableToEvaluate.cutlery) this.cutleryNum = this.prevCutleryNum = this.commonProvider.cloneObject(this.tableToEvaluate.cutlery);
-    if (this.tableToEvaluate.guestQty) this.guestQty = this.prevGuestQty = this.commonProvider.cloneObject(this.tableToEvaluate.guestQty);
+    if (this.tableToEvaluate.guestQuantity) this.guestQty = this.prevGuestQty = this.commonProvider.cloneObject(this.tableToEvaluate.guestQuantity);
     if (this.tableToEvaluate.artisticCutleryNumber) this.artisticCutleryNum = this.prevArtisticCutleryNum = this.commonProvider.cloneObject(this.tableToEvaluate.artisticCutleryNumber);
     if (this.manualTable) this.discountArray = this.tableToEvaluate.discounts ? this.tableToEvaluate.discounts : [];
     this.userProvider.getWaitersOnce(this.store.id).then(res => {
@@ -102,9 +102,9 @@ export class ModalAdministrateTablePage extends ModalPage {
     if (this.store.mandatoryWaiter && !this.tableToEvaluate.waiter && this.waiters && this.waiters.length) {
       throw error.SELECT_WAITER;
     }
-    if (this.tableToEvaluate.cutlery) this.tableToEvaluate.cutlery = Number(this.cutleryNum);
+    if (this.cutleryNum) this.tableToEvaluate.cutlery = Number(this.cutleryNum);
     if (this.store.artisticCutlery) this.tableToEvaluate.artisticCutlery = this.store.artisticCutlery;
-    if (this.tableToEvaluate.artisticCutleryNumber) this.tableToEvaluate.artisticCutleryNumber = Number(this.artisticCutleryNum);
+    if (this.artisticCutleryNum) this.tableToEvaluate.artisticCutleryNumber = Number(this.artisticCutleryNum);
   }
 
   dismiss() {
@@ -123,6 +123,7 @@ export class ModalAdministrateTablePage extends ModalPage {
         if (this.tableToEvaluate.guestQuantity) this.tableProvider.updateGuestQty(this.tableToEvaluate);
       } else {
         if (this.tableToEvaluate.waiter != null || this.tableToEvaluate.guestQuantity != null || this.tableToEvaluate.artisticCutlery != null || this.tableToEvaluate.cutlery != null)
+          console.log(this.tableToEvaluate);
           this.adminOrdersProvider.updateOrder(this.tableToEvaluate);
       }
       return true;
