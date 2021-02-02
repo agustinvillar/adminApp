@@ -209,7 +209,7 @@ export class SettingPage {
     this.getCities();
     this.getNeighbourhoods();
   }
-  
+
   ionViewWillEnter() {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
       this.restaurant.stay = 15;
@@ -333,11 +333,11 @@ export class SettingPage {
     if (controls.isMarket.value && !controls.market.value) {
       throw 'Seleccione un mercado'
     }
-    // if (!controls.paymentProvider.value) {
-    //   throw 'Debe especificar un procesador de Pagos'
-    // } else if (controls.paymentProvider.value == 'GEO Pay' && !controls.merchantId.value) {
-    //   throw 'Debe ingresar el código de comercio registrado en GEO Pay'
-    // }
+    if (!controls.paymentProvider.value) {
+      throw 'Debe especificar un procesador de Pagos'
+    } else if (controls.paymentProvider.value == 'GEO Pay' && !controls.merchantId.value) {
+      throw 'Debe ingresar el código de comercio registrado en GEO Pay'
+    }
     if (this.settingsForm.valid) {
       this.restaurant.name = controls.name.value;
       this.restaurant.phone = controls.phone.value;
@@ -910,7 +910,7 @@ export class SettingPage {
       JSON.stringify(this.prevResto.daysSchedule) == JSON.stringify(this.restaurant.daysSchedule);
   }
 
-  arraysAreEqual(a,b){
+  arraysAreEqual(a, b) {
     if (a === b) return true;
     if (a == null || b == null) return false;
     if (a.length !== b.length) return false;
