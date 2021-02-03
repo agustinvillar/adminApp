@@ -35,6 +35,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { OrderProvider } from '../../providers/order/order';
 import { Locality } from '../../models/locality';
+import { User } from '../../models/user';
 declare var google: any;
 
 @Component({
@@ -334,7 +335,8 @@ export class SettingPage {
       throw 'Seleccione un mercado'
     }
     if (!controls.paymentProvider.value) {
-      throw 'Debe especificar un procesador de Pagos'
+      if(this.isSuper) throw 'Debe especificar un procesador de Pagos'
+      else throw 'Información de procesador de pagos incompleta. Por favor contacte soporte técnico al respecto'
     } else if (controls.paymentProvider.value == 'GEO Pay' && !controls.merchantId.value) {
       throw 'Debe ingresar el código de comercio registrado en GEO Pay'
     }
