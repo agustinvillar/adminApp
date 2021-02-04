@@ -175,11 +175,13 @@
                   <ion-icon name="ios-star-outline" color="primary" class="customIcon"></ion-icon>
                   <span class="counter">{{ store.rating }}</span>
                   Calificación promedio
-                  <ion-icon style="float: right; padding-top: 10px;" *ngIf="showFeedback" name="ios-arrow-up"></ion-icon>
-                  <ion-icon style="float: right; padding-top: 10px;" *ngIf="!showFeedback" name="ios-arrow-down"></ion-icon>
+                  <ion-icon style="float: right; padding-top: 10px;" *ngIf="showFeedback" name="ios-arrow-up">
+                  </ion-icon>
+                  <ion-icon style="float: right; padding-top: 10px;" *ngIf="!showFeedback" name="ios-arrow-down">
+                  </ion-icon>
                 </ion-item>
                 <ion-item text-center *ngIf="showFeedback">
-                  <ion-card-content >
+                  <ion-card-content>
                     <ion-item>
                       <ion-col class="icon-col">Promedio en Comida: </ion-col>
                       <ion-col class="icon-col">
@@ -252,7 +254,7 @@
           </div>
 
           <div class="menuRightLog"
-            *ngIf="(store.cutlery && store.culteryPrice) || (store.artisticCutleryFlag && store.artisticCutlery)">
+            *ngIf="hasGifts || (store.cutlery && store.culteryPrice) || (store.artisticCutleryFlag && store.artisticCutlery)">
             <ion-item *ngIf="selectedMovement.cutlery">
               <span ion-text>Cubiertos: {{ selectedMovement.cutlery }}</span>
             </ion-item>
@@ -261,7 +263,15 @@
               <span ion-text>Cubierto artístico: {{ selectedMovement.artisticCutleryNumber }}</span>
             </ion-item>
             <button class="right-menu-buttons" ion-button block outline color="primary" (click)="setCutlery()">
-              Cargar cubiertos
+              <span> Cargar
+                <span *ngIf="hasGifts"> regalos </span>
+                <span
+                  *ngIf="hasGifts && ( (store.cutlery && store.culteryPrice) || (store.artisticCutleryFlag && store.artisticCutlery))">
+                  y </span>
+                <span
+                  *ngIf=" (store.cutlery && store.culteryPrice) || (store.artisticCutleryFlag && store.artisticCutlery)">
+                  cubiertos </span>
+              </span>
             </button>
           </div>
           <button
@@ -270,12 +280,12 @@
             Enviar mozo
           </button>
           <div *ngIf="waiters && waiters.length > 0">
-            <button class="right-menu-buttons" *ngIf="!selectedMovement.closed && user && user.type != 'Mozo'" ion-button block outline
-              color="primary" (click)="assignTable()">Asignar mozo</button>
+            <button class="right-menu-buttons" *ngIf="!selectedMovement.closed && user && user.type != 'Mozo'"
+              ion-button block outline color="primary" (click)="assignTable()">Asignar mozo</button>
             <div [hidden]="true">
               <ion-label>Elegir mozo</ion-label>
-              <ion-select class="pull-right text-1xPrimary" [selectOptions]="selectOptions" [(ngModel)]="selectedWaiter" multiple="false" okText="Ok"
-                cancelText="Cancelar" (ionChange)='changeWaiter()' #mySelect>
+              <ion-select class="pull-right text-1xPrimary" [selectOptions]="selectOptions" [(ngModel)]="selectedWaiter"
+                multiple="false" okText="Ok" cancelText="Cancelar" (ionChange)='changeWaiter()' #mySelect>
                 <ion-option *ngFor="let waiter of waiters" [value]="{waiter:waiter}" selected-text="waiter.name">
                   <p>{{waiter.name}}</p>
                 </ion-option>
@@ -285,15 +295,16 @@
           <!-- <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary">Generar Factura</button>
                   <button *ngIf="selectedMovement.closed" ion-button block outline color="primary">Reimprimir Factura</button> -->
           <button *ngIf="(selectedOrderArray && selectedOrderArray.length>0)" ion-button block outline color="primary"
-            (click)="viewMovement()" class="right-menu-buttons">
+            (click)="setGiftAmount()" class="right-menu-buttons">
             Ver órdenes
           </button>
-          <button *ngIf="!selectedMovement.closed" class="right-menu-buttons" ion-button block color="primary" (click)="closeTable()">
+          <button *ngIf="!selectedMovement.closed" class="right-menu-buttons" ion-button block color="primary"
+            (click)="closeTable()">
             Cerrar mesa
           </button>
 
-          <button *ngIf="canSwitchTables && !selectedMovement.closed" class="right-menu-buttons" (click)="hide()" ion-button block outline
-            color="primary">
+          <button *ngIf="canSwitchTables && !selectedMovement.closed" class="right-menu-buttons" (click)="hide()"
+            ion-button block outline color="primary">
             Cambiar usuario de mesa
           </button>
           <div id="hidethis" style="display: none">
