@@ -58,6 +58,20 @@
 
               <ion-row *ngIf="!hidden[j]" class="PreLoadedMenu-section-content">
                 <ion-list [dragula]='"menuDrag"' [dragulaModel]="sect.items" id="{{ j }}">
+                  <ion-item *ngIf="!sect.promotions">
+                    <ion-input type="text" name="percent" placeholder="% Descuento" [(ngModel)]="discount"
+                      (ionBlur)='discount = this.discountInput($event.value)'></ion-input>
+                    <ion-toggle [(ngModel)]="activated"></ion-toggle>
+                  </ion-item>
+                  <button *ngIf="!sect.promotions" pull-right ion-button color="primary" (click)="savePromotion(sect)">Guardar descuento</button>
+                  <ion-item *ngIf="sect.promotions">
+                    <span>Promocion: </span>
+                    <span>{{sect.promotions.discount}}</span>
+                    <span>{{sect.promotions.activated ? 'Activa' : 'Inactiva'}}</span>
+                    <button class="prom-delete-button" ion-button icon-only (click)="deletePromotion(sect)"><ion-icon class="prom-delete-icon" name="trash"></ion-icon></button>
+                  </ion-item>
+                  <br *ngIf="!sect.promotions">
+                  <br>
                   <span class="drag-here"> Arrastre los platos aquí ←</span>
                   <ion-item *ngFor="let item of sect.items;">
                     <ion-label value="{{item.id}}">{{item.name}} <ion-icon class="delete-item" name="close"

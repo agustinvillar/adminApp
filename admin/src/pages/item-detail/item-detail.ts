@@ -499,8 +499,6 @@ export class ItemDetailPage {
     if (this.user.userType != Enums.userType.backoffice && !this.isSame()) {
       this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?', () => {
         this.updateItemCategory();
-        this.item.priceWithDiscount = this.calculatePriceIfDiscount();
-        this.item.priceWithDiscountTA = this.calculatePriceIfDiscountTA();
         this.itemProvider.updatePending(this.item.id, this.item, this.user).then(() => {
           this.addPendingItemCountToCategory();
           this.loadingProvider.dismiss();
@@ -534,7 +532,6 @@ export class ItemDetailPage {
 
   evaluateCategoryAndUpdateAccordingly() {
     if (this.selectedCat && this.selectedCat.id == this.item.categoryId) {
-      this.setPriceIfDiscount();
       this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
         this.loadingProvider.dismiss();
         this.showSuccessMsg('¡Plato actualizado!');
@@ -548,7 +545,6 @@ export class ItemDetailPage {
       if (catToChange.itemCount <= 0) {
         this.amDeleting = true;
       }
-      this.setPriceIfDiscount();
       this.storeProvider.updateCategoryStore(catToChange).then(res => {
         this.updateItemCategory();
         this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
@@ -571,35 +567,15 @@ export class ItemDetailPage {
     this.item.categoryId = this.selectedCat.id;
   }
 
-  calculatePriceIfDiscount() {
-    if (this.item.promotions) {
-      if (this.item.promotions.activated) {
-        return (this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100))
-      }
-    }
-    return this.item.price;
-  }
-
-  calculatePriceIfDiscountTA() {
-    if (this.item.promotions) {
-      if (this.item.promotions.activated) {
-        return (this.item.priceTA - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.priceTA) / 100))
-      }
-    }
-    return this.item.priceTA;
-  }
-
   createItem() {
     this.setCategoryToItem();
     if (this.user.userType != Enums.userType.backoffice) {
-      this.setPriceIfDiscount();
       this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE).then(res => {
         this.addPendingItemCountToCategory();
         this.loadingProvider.dismiss();
         this.showSuccessMsg(errors.ITEM_EDITING_SUCCESS_MSG);
       })
     } else {
-      this.setPriceIfDiscount();
       this.itemProvider.add(this.item).then(() => {
         this.loadingProvider.dismiss();
         this.showSuccessMsg('¡Plato creado!');
@@ -608,7 +584,6 @@ export class ItemDetailPage {
   }
 
   createItemAndCategory() {
-    this.setPriceIfDiscount();
     this.setCategoryValues();
     this.setCategoryToItem();
     if (this.user.userType != Enums.userType.backoffice) {
@@ -626,11 +601,6 @@ export class ItemDetailPage {
         this.showSuccessMsg('¡Plato creado!');
       });
     }
-  }
-
-  setPriceIfDiscount() {
-    this.item.priceWithDiscount = this.calculatePriceIfDiscount();
-    this.item.priceWithDiscountTA = this.calculatePriceIfDiscountTA();
   }
 
   setCategoryValues() {

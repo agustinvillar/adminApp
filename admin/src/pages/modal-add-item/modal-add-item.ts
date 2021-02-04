@@ -191,15 +191,6 @@ export class ModalAddItemPage extends ModalPage {
   }
   updatePriceTotal() {
     this.priceTotal = this.item.price;
-    if (this.item.promotions && this.item.promotions.activated) {
-      this.priceTotal = this.item.priceWithDiscount;
-    }
-    else {
-      let cat = this.store.categoryStore.find(c => c.id == this.item.categoryId);
-      if (cat.promotions && cat.promotions.activated) {
-        this.priceTotal = this.item.priceWithDiscount;
-      }
-    }
     this.priceTotal = Number(this.priceTotal);
     this.itemOptions.forEach(options => {
       if (options.selectMultiple) {
@@ -327,28 +318,11 @@ export class ModalAddItemPage extends ModalPage {
   }
 
   createCartItem() {
-    if (!this.item.priceWithDiscount) {
-      this.item.priceWithDiscount = this.item.price;
-    }
-    if (!this.item.priceWithDiscountTA) {
-      this.item.priceWithDiscountTA = this.item.priceTA;
-    }
     this.optionsToSave = (this.optionsToSave && this.optionsToSave.length) ? this.optionsToSave : null;
 
     let subtotal;
 
     subtotal = this.item.price;
-    if (this.item.promotions && this.item.promotions.activated) {
-      subtotal = this.item.priceWithDiscount;
-    }
-    else {
-      if (this.store && this.store.categoryStore) {
-        let cat = this.store.categoryStore.find(cate => cate.id == this.item.categoryId);
-        if (cat.promotions && cat.promotions.activated) {
-          subtotal = this.item.priceWithDiscount
-        }
-      }
-    }
     if (this.optionsToSave && this.optionsToSave.length) {
       this.optionsToSave.forEach(opt => {
         subtotal += (Number(opt.price) * Number(opt.qty));

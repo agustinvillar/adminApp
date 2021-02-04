@@ -41,6 +41,8 @@ export class ModalMenuMappingPage {
   selectedCustomCat: any;
   changesSaved: boolean = false;
   itemSubscription: Subscription;
+  discount: string;
+  activated: boolean;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -173,6 +175,20 @@ export class ModalMenuMappingPage {
     })
   }
 
+  savePromotion(category){
+    this.discount = this.discountInput(this.discount);
+    category.promotions = {
+      activated: this.activated,
+      discount: this.discount
+    }
+    this.commonProvider.showSuccessMsg('Promocion guardada con exito!');
+  }
+
+  deletePromotion(category){
+    category.promotions = null;
+    this.commonProvider.showSuccessMsg('Promocion eliminada con éxito');
+  }
+
   async ionViewCanLeave() {
     let resolveLeaving;
     if (!this.changesSaved) {
@@ -253,6 +269,18 @@ export class ModalMenuMappingPage {
         this.loadingProvider.dismiss();
       }
     });
+  }
+
+  discountInput(input) {
+    let porcentajes: RegExpExecArray = new RegExp(/[1-9][0-9]?(\.[0-9]{1,2})?/).exec(input);
+    if (!porcentajes)
+      return "";
+    let porcentaje: string = porcentajes.length > 0 && Number(porcentajes[0]) <= 100 && Number(porcentajes[0]) > 0 ? porcentajes[0] + "%" : "";
+
+    if (porcentaje.includes(".00"))
+      porcentaje = porcentaje.replace(".00", "");
+
+    return porcentaje;
   }
 
 }
