@@ -64,6 +64,7 @@ export class ModalManualTablePage extends ModalPage {
       this.subscription = this.adminOrderProvider.getAdminOrder(this.adminTableOrder).subscribe(res => {
         let aux: any = res;
         this.adminTableOrder = aux;
+        this.itemList = this.adminTableOrder.items;
         this.updateTotals();
       });
     }

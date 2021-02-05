@@ -16,6 +16,16 @@ cart {
         font-size: 1.2rem;
         font-weight: 600;
       }
+      .isPaid{
+        opacity: 0.5;
+      }
+
+      .isPaidChip{
+        color:white;
+        background-color: orangered;
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
     }
     .item-name-col {
       min-width: 70%;

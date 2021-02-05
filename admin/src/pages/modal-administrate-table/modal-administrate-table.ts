@@ -36,7 +36,7 @@ export class ModalAdministrateTablePage extends ModalPage {
   guestQty: any = 0;
   manualTable: boolean;
   createNewManual: boolean;
-  closeWithoutCreating: boolean;
+  leaveWithoutSaving:boolean;
   loseFocus: boolean = false;
   tableToEvaluate: any;
   store: Store;
@@ -113,42 +113,50 @@ export class ModalAdministrateTablePage extends ModalPage {
   }
 
   dismiss() {
-    this.closeWithoutCreating = false;
-    this.commonProvider.showConfirmationSwal(error.WARNING_LEAVE_TABLE_CREATION, () => {
-      this.closeWithoutCreating = true;
+    if (this.createNewManual) {
+      this.leaveWithoutSaving = false;
+      this.commonProvider.showConfirmationSwal(error.WARNING_LEAVE_TABLE_CREATION, () => {
+        this.leaveWithoutSaving = true;
+        this.viewCtrl.dismiss();
+      })
+    } else {
+      this.leaveWithoutSaving = true;
       this.viewCtrl.dismiss();
-    })
+    }
   }
 
   confirm() {
     this.viewCtrl.dismiss();
   }
 
-  ionViewCanLeave() {
-    if (this.createNewManual && this.closeWithoutCreating) return true;
+  async ionViewCanLeave() {
+    if (this.leaveWithoutSaving) return true;
     try {
+      this.loadingProvider.present('guardando...');
       this.validateFields();
       if (!this.manualTable) {
-        this.tableProvider.updateTableCutlery(this.tableToEvaluate,
+        await this.tableProvider.updateTableCutlery(this.tableToEvaluate,
           this.tableToEvaluate.cutlery ? this.tableToEvaluate.cutlery : null,
           this.tableToEvaluate.artisticCutlery ? this.tableToEvaluate.artisticCutlery : null,
           this.tableToEvaluate.artisticCutleryNumber ? this.tableToEvaluate.artisticCutleryNumber : null);
-        if (this.tableToEvaluate.waiter) this.tableProvider.addWaiter(this.tableToEvaluate);
-        if (this.tableToEvaluate.guestQuantity) this.tableProvider.updateGuestQty(this.tableToEvaluate);
+        if (this.tableToEvaluate.waiter) await this.tableProvider.addWaiter(this.tableToEvaluate);
+        if (this.tableToEvaluate.guestQuantity) await this.tableProvider.updateGuestQty(this.tableToEvaluate)
+        this.loadingProvider.dismiss();
       } else {
         if (this.tableToEvaluate.waiter != null || this.tableToEvaluate.guestQuantity != null || this.tableToEvaluate.artisticCutlery != null || this.tableToEvaluate.cutlery != null)
           if (this.createNewManual) {
             this.loadingProvider.present('abriendo mesa');
-            this.adminOrdersProvider.createOrCloseTableOrder(this.tableToEvaluate.tableNumberId, true, this.tableToEvaluate).then(res => {
-              this.loadingProvider.dismiss();
-            })
+            await this.adminOrdersProvider.createOrCloseTableOrder(this.tableToEvaluate.tableNumberId, true, this.tableToEvaluate);
+            this.loadingProvider.dismiss();
           } else {
-            this.adminOrdersProvider.updateOrder(this.tableToEvaluate);
+            await this.adminOrdersProvider.updateOrder(this.tableToEvaluate);
+            this.loadingProvider.dismiss();
           }
       }
       return true;
     } catch (err) {
       this.commonProvider.showErrorMsg(err);
+      this.loadingProvider.dismiss();
       return false;
     }
   }

@@ -31,9 +31,20 @@ export class CartComponent {
     this.loadingProvider.present("cargando...");
   }
 
-  ngOnInit() {
+
+  sortList(){
+    this.newItemList.sort(function (a, b) {
+      if (a.isPaid && !b.isPaid) { return 1 }
+      if (!a.isPaid && b.isPaid) { return -1 }
+      return 0;
+    });
+  }
+
+
+  ngOnChanges(){
     if (this.itemList) {
       this.newItemList = this.commonProvider.cloneArray(this.itemList);
+      this.sortList();
       this.calculateTotal();
     }
     this.loadingProvider.dismiss();
@@ -59,7 +70,7 @@ export class CartComponent {
     let findIfExists = this.newItemList.find(it => {
       return it.isPaid == newItem.isPaid && this.commonProvider.isSameItemAndVariations(it, newItem);
     });
-    if (findIfExists) {
+    if (findIfExists && !findIfExists.isPaid) {
       findIfExists.quantity++;
       findIfExists.total = findIfExists.subTotal * findIfExists.quantity;
       if (!findIfExists.offset) findIfExists.offset = 0;
@@ -67,6 +78,7 @@ export class CartComponent {
       findIfExists.wasModified = true;
     } else {
       this.newItemList.push(newItem);
+      this.sortList();
       newItem.isNew = true;
     }
   }
