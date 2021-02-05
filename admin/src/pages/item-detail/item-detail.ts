@@ -108,7 +108,6 @@ export class ItemDetailPage {
         this.hideProm = false;
       }
       this.itemFb = Object.assign({}, this.item);
-      this.items = this.itemProvider.getAllItemsWithExtras();
       this.prevItem = this.commonCodeProvider.cloneObject(this.item);
       this.itemFb = Object.assign({}, this.item);
       if (!this.item.promotions) {
@@ -159,6 +158,7 @@ export class ItemDetailPage {
         this.categoryStore = this.storeProvider.defaultcategoryStore;
       }
     }
+    this.items = this.itemProvider.getAllItemsWithExtras();
 
     this.events.subscribe('saveItemDetail', () => { this.submit(); });
   }
