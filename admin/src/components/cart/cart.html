@@ -10,25 +10,28 @@
         </ion-row>
       </ion-col>
     </ion-row>
-      
+
     <div *ngIf="newItemList && newItemList.length > 0">
       <ion-row>
         <h6 margin-bottom>ITEMS</h6>
       </ion-row>
 
-      <div *ngFor="let item of newItemList, let i = index" class="item">
-        <div text-center>
-          <ion-row align-end>
+      <div *ngFor="let item of newItemList, let i = index"  class="item">
+        <div text-center [ngClass]="{isModified:item.wasModified && !item.isNew && item.offset}">
+          <ion-row align-end >
             <ion-col class="item-name-col">
               <span class="pull-left">
-                <span ion-text color="primary">{{ item.name }}</span>
+                <span ion-text>{{ item.name }}</span>
+                <ion-chip class="isNew">
+                  <ion-label *ngIf="item.isNew">NUEVO!</ion-label>
+                </ion-chip>
               </span>
             </ion-col>
             <ion-col class="item-add-col">
               <img (click)="substractQuantity(i)" src="assets/icon/substract_icon.svg" tappable>
             </ion-col>
             <ion-col class="item-qty-col">
-                {{ item.quantity }}
+              {{ item.quantity }}
             </ion-col>
             <ion-col class="item-subs-col">
               <img (click)="addQuantity(i)" src="assets/icon/add_icon.svg" tappable>
@@ -44,7 +47,7 @@
           <ion-col padding-left>- {{ option.name }}</ion-col>
         </ion-row>
       </div>
-      
+
       <ion-row margin-top>
         <ion-col class="item-total-col">
           <b class="pull-right">TOTAL: </b>
@@ -53,7 +56,7 @@
           <b class="pull-right">${{ total }}</b>
         </ion-col>
       </ion-row>
-    </div>    
+    </div>
   </ion-col>
 </ion-row>
 
@@ -61,7 +64,7 @@
   <button (click)="seeCategoriesModal()" ion-button color="white">
     Agregar mas items
   </button>
-  <button (click)="confirmOrder()" ion-button color="primary">
+  <button [disabled]='!canConfirm' (click)="confirmOrder()" ion-button color="primary">
     Confirmar Orden
   </button>
 </ion-footer>

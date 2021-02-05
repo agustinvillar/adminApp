@@ -13,8 +13,9 @@ import Swal from 'sweetalert2';
 })
 export class CartComponent {
   @Input() itemList: Array<CartItem> = [];
-  newItemList: Array<CartItem> = new Array<CartItem>();
+  newItemList: Array<any> = new Array<CartItem>();
   total: number = 0;
+  canConfirm: boolean;
 
   @Output() cartData = new EventEmitter<{
     items: CartItem[],
@@ -29,7 +30,7 @@ export class CartComponent {
   ) {
     this.loadingProvider.present("cargando...");
   }
-  
+
   ngOnInit() {
     if (this.itemList) {
       this.newItemList = this.commonProvider.cloneArray(this.itemList);
@@ -44,7 +45,8 @@ export class CartComponent {
     modal.onDidDismiss((data) => {
       if (data && data.cartItem) {
         data.cartItem.total = data.cartItem.subTotal * data.cartItem.quantity
-        this.newItemList.push(data.cartItem);
+        this.evaluateIfExists(data.cartItem);
+        this.canConfirm = true;
         this.wasModified.emit(true);
         this.calculateTotal();
       }
@@ -53,16 +55,38 @@ export class CartComponent {
     modal.present();
   }
 
+  evaluateIfExists(newItem) {
+    let findIfExists = this.newItemList.find(it => {
+      return it.isPaid == newItem.isPaid && this.commonProvider.isSameItemAndVariations(it, newItem);
+    });
+    if (findIfExists) {
+      findIfExists.quantity++;
+      findIfExists.total = findIfExists.subTotal * findIfExists.quantity;
+      if (!findIfExists.offset) findIfExists.offset = 0;
+      findIfExists.offset++;
+      findIfExists.wasModified = true;
+    } else {
+      this.newItemList.push(newItem);
+      newItem.isNew = true;
+    }
+  }
+
+
+
   async substractQuantity(i) {
     let itemToModify = this.newItemList[i];
     if (itemToModify.quantity == 1) {
       if (!(await this.showDeleteItemConfirm())) return;
       this.newItemList.splice(i, 1);
     } else {
+      if (!itemToModify.offset) itemToModify.offset = 0;
+      itemToModify.offset--;
       itemToModify.quantity--;
       itemToModify.total = itemToModify.subTotal * itemToModify.quantity
+      itemToModify.wasModified = true;
     }
     this.calculateTotal();
+    this.canConfirm = true;
     this.wasModified.emit(true);
   }
 
@@ -70,11 +94,21 @@ export class CartComponent {
     let itemToModify = this.newItemList[i];
     itemToModify.quantity++;
     itemToModify.total = itemToModify.subTotal * itemToModify.quantity;
+    if (!itemToModify.offset) itemToModify.offset = 0;
+    itemToModify.offset++;
+    itemToModify.wasModified = true;
     this.calculateTotal();
+    this.canConfirm = true;
     this.wasModified.emit(true);
   }
 
   confirmOrder() {
+    this.canConfirm = false;
+    this.newItemList.forEach(item => {
+      item.wasModified = false;
+      item.offset = 0;
+      item.isNew = false;
+    })
     this.cartData.emit({
       items: this.newItemList,
       total: this.total
@@ -89,8 +123,8 @@ export class CartComponent {
   }
 
   async showDeleteItemConfirm() {
-    const swal = await Swal({ 
-      type: 'question', 
+    const swal = await Swal({
+      type: 'question',
       title: '¿Desea quitar el producto?',
       showCancelButton: true,
       cancelButtonText: 'Cancelar',

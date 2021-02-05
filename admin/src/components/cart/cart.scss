@@ -6,22 +6,33 @@ cart {
 
     .item {
       border-bottom: 1px lightgrey solid;
-      padding: 0.6rem 0;
+
+      .isModified{
+        background-color: #FFEBE2;
+      }
+      .isNew{
+        color:white;
+        background-color: #30C678;
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
     }
     .item-name-col {
       min-width: 70%;
     }
     .item-add-col {
-      padding-top: 0;
+      padding-top: 0.5;
       padding-bottom: 0;
       min-width: 7%;
     }
     .item-subs-col {
-      padding-top: 0;
+      padding-top: 0.5;
       padding-bottom: 0;
       min-width: 7%;
     }
     .item-qty-col {
+      margin-top: 1%;
+      padding-bottom: 0;
       min-width: 3%;
     }
     .item-price-col {
@@ -41,6 +52,7 @@ cart {
       }
     }
   }
+  
 
   ion-footer {    
     height: 6rem;
