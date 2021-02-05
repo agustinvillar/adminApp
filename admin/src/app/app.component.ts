@@ -1,22 +1,35 @@
-import { RefundsPage } from './../pages/refunds/refunds';
-import { SearchPage } from './../pages/search/search';
 import { Component, ElementRef } from '@angular/core';
 import { Platform, ToastController, MenuController, ModalController, LoadingController, Modal } from 'ionic-angular';
 import { ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
-import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION, DEPLOY_VERSION, ADMIN_PAGES } from "../providers/constants";
+import { App } from 'ionic-angular';
+import { Events } from 'ionic-angular';
+import { Subscription } from 'rxjs';
+import { BehaviorSubject } from "rxjs/BehaviorSubject";
+import moment from 'moment';
+import Swal from 'sweetalert2'
 
 // import providers
 import { AngularFireAuth } from "angularfire2/auth/auth";
-
+import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION, DEPLOY_VERSION, ADMIN_PAGES } from "../providers/constants";
 import { NotificationProvider } from "../providers/notification/notification";
 import { UserProvider } from "../providers/user/user";
 import { StoreProvider } from "../providers/store/store";
 import { OrderProvider } from "../providers/order/order";
 import { TableMovementsProvider } from "../providers/tableMovements/tableMovements";
 import { BookingProvider } from "../providers/booking/booking";
+import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
+import { SettingProvider } from '../providers/setting/setting';
+import { BatchesProvider } from '../providers/batches/batches';
+import { CommonCodeProvider } from '../providers/common-code/common-code';
+import { GeneralProvider } from '../providers/API/general/general';
+import { IntervalsProvider } from '../providers/intervals/intervals';
+import { PrintProvider } from '../providers/print/print';
+import { SoundsProvider } from '../providers/sounds/sounds';
 
 // import pages
+import { RefundsPage } from './../pages/refunds/refunds';
+import { SearchPage } from './../pages/search/search';
 import { HomePage } from '../pages/home/home';
 import { CategoriesPage } from '../pages/categories/categories';
 import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
@@ -28,35 +41,23 @@ import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { LoginPage } from "../pages/login/login";
 import { SuperLoginPage } from "../pages/superLogin/superLogin";
 import { SettingPage } from '../pages/setting/setting';
-import { User } from "../models/user";
-import { BehaviorSubject } from "rxjs/BehaviorSubject";
-import { Events } from 'ionic-angular';
-import { Store } from '../models/store';
-import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
-import { SettingProvider } from '../providers/setting/setting';
-import Swal from 'sweetalert2'
 import { WaitersPage } from '../pages/waiters/waiters';
 import { PendingTablesPage } from '../pages/pendingTables/pendingTables';
-import { PromotionsPage } from '../pages/promotions/promotions';
+import { SectorsPage } from '../pages/sectors/sectors';
+import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
+import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
+import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
+
+// import models
+import { User } from "../models/user";
+import { Store } from '../models/store';
 import { TableOpeningFamily } from '../models/tableOpeningFamily';
-import moment from 'moment';
 import { Bookings } from '../models/bookings';
 import { TakeAwayOpening } from '../models/takeAwayOpening';
-import { BatchesProvider } from '../providers/batches/batches';
-import { CommonCodeProvider } from '../providers/common-code/common-code';
-import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
 import { TableOpening } from '../models/tableOpening';
-import * as Enums from '../app/enums';
-import { GeneralProvider } from '../providers/API/general/general';
-import { App } from 'ionic-angular';
-import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
-import { IntervalsProvider } from '../providers/intervals/intervals';
-import { PrintProvider } from '../providers/print/print';
 import { Print } from '../models/print';
-import { Subscription } from 'rxjs';
-import swal from 'sweetalert2';
-import { SoundsProvider } from '../providers/sounds/sounds';
-import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
+
+import * as Enums from '../app/enums';
 
 declare var html2canvas: any;
 // end import pages
@@ -104,6 +105,7 @@ export class MyApp {
   private paramsBeforeConnectionLost;
   private pinUpMenuState: boolean;
   private homePage: any;
+  private isSuperUser: boolean;
   public pageActivity = {
     title: 'Actividad del Lugar',
     icon: ADMIN_PAGES.PAGE_ICON,
@@ -182,6 +184,12 @@ export class MyApp {
     count: 0,
     component: WaitersPage
   };
+  public pageSubSectors = {
+    title: 'Sistema de Impresión',
+    icon: ADMIN_PAGES.PAGE_ICON,
+    count: 0,
+    component: SectorsPage
+  };
   public pageSubMenuCreator = {
     title: 'Creador de Menu',
     icon: ADMIN_PAGES.PAGE_ICON,
@@ -195,16 +203,16 @@ export class MyApp {
   private subscriptionsArray: Array<Subscription> = [];
 
   constructor(
-    platform: Platform, statusBar: StatusBar, public events: Events, public afAuth: AngularFireAuth, 
+    platform: Platform, statusBar: StatusBar, public events: Events, public afAuth: AngularFireAuth,
     public notificationProvider: NotificationProvider, public storeProvider: StoreProvider,
     public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider,
     public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider, public toastCtrl: ToastController,
     public menu: MenuController, public batchesProvider: BatchesProvider, public userProvider: UserProvider,
     public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
-    public generalProvider: GeneralProvider, private app: App, public commonCodeProvider: CommonCodeProvider, 
+    public generalProvider: GeneralProvider, private app: App, public commonCodeProvider: CommonCodeProvider,
     public intervalsProvider: IntervalsProvider, public printProvider: PrintProvider,
-    public soundsProvider:SoundsProvider,
+    public soundsProvider: SoundsProvider,
   ) {
     platform.ready().then(() => {
       this.intervalsProvider.init();
@@ -220,7 +228,7 @@ export class MyApp {
           this.checkInternetConection();
           // if user logged in
           if (authData) {
-            userProvider.initProviders(authData);                        
+            userProvider.initProviders(authData);
             this.events.subscribe("LogOut", res => {
               Swal({
                 type: 'error',
@@ -295,11 +303,13 @@ export class MyApp {
             }, 5000 * 60);
 
             setInterval(() => {
-              for(let cashConfirmation of this.confirmationCashOpenings){
-                this.soundsProvider.addSoundNotification(this.storeProvider.getCurrent().id, Enums.SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_CASH,null, cashConfirmation.tableNumberToShow?cashConfirmation.tableNumberToShow:cashConfirmation.tableNumber);
+              if (this.confirmationCashOpenings) {
+                for (let cashConfirmation of this.confirmationCashOpenings) {
+                  this.soundsProvider.addSoundNotification(this.storeProvider.getCurrent().id, Enums.SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_CASH, null, cashConfirmation.tableNumberToShow ? cashConfirmation.tableNumberToShow : cashConfirmation.tableNumber);
+                }
               }
             }, 1000 * 15);
-            this.settingsProvider.adminStatus();          
+            this.settingsProvider.adminStatus();
             events.subscribe('restostatus', (restostatus) => {
               if (restostatus == false) {
                 this.logout();
@@ -322,12 +332,13 @@ export class MyApp {
               }
             });
             if (user.isSuperUser) {
+              this.isSuperUser = true;
               this.pagesBuilder(Enums.userType.admin, true, true, true);
               this.nav.setRoot(SuperLoginPage);
             } else {
               this.userLoginSubscribeNotificationsAndBadges();
               // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
-            }            
+            }
             //subscribes normal user to notifications and initializes badges
           } else if (user === false) {
             this.unSubNoti();
@@ -342,7 +353,7 @@ export class MyApp {
 
   userLoginSubscribeNotificationsAndBadges() {
     this.events.subscribe('GotStore', store => {
-      this.restaurant = store;      
+      this.restaurant = store;
       this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway || (store.isMarket && store.market))
       if (this.firstLoad) {
         this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav });
@@ -354,7 +365,7 @@ export class MyApp {
         this.updateBadge(res);
       });
       //set unread notifications on login
-      this.updateBadge(this.notificationBadgesProvider.getNotificationBadges());      
+      this.updateBadge(this.notificationBadgesProvider.getNotificationBadges());
     })
   }
 
@@ -384,14 +395,14 @@ export class MyApp {
     }, 30000);
   }
 
-  setIsAlive(){
+  setIsAlive() {
     setInterval(() => {
-      this.storeProvider.setIsAlive(this.restaurant.name);
+      if (!this.isSuperUser && this.restaurant) this.storeProvider.setIsAlive(this.restaurant.name);
     }, 1000 * 60 * 2);
   }
 
   checkPendingcashConfirmation() {
-    this.confirmationCashOpenings = this.storeProvider.getCashConfirmations();
+    this.confirmationCashOpenings = this.commonCodeProvider.cloneArray(this.storeProvider.getCashConfirmations());
     if (!this.modalInProcess && this.confirmationCashOpenings && this.confirmationCashOpenings.length > 0) {
       this.openModal();
       this.modalInProcess = true;
@@ -417,15 +428,31 @@ export class MyApp {
   }
 
   openModal() {
+    if(this.confirmationCashOpenings.length == 0) return;
     let conf = this.confirmationCashOpenings[0];
     let tableFamily = this.tableMovementsProvider.getFamilyById(conf.tableOpeningFamilyId)
     if (tableFamily) {
-      if (this.tableMovementsProvider.getFamilyInitiated() && this.tableMovementsProvider.getFamilyInitiated().length > 0) {
-        this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: conf });
-        this.modal.present();
+      if(this.user){
+        if(this.user.userType == Enums.userType.waiter){
+          if(tableFamily && tableFamily.waiter && tableFamily.waiter.id == this.user.id){
+            this.openConfirmationModal(conf);
+          }else{
+            this.confirmationCashOpenings.splice(0,1); 
+            this.openModal();
+          }
+        }else{
+          this.openConfirmationModal(conf);
+        }
       }
     } else {
       this.tableMovementsProvider.deleteBrokenConfirmation(conf.id);
+    }
+  }
+
+  openConfirmationModal(conf){
+    if (this.tableMovementsProvider.getFamilyInitiated() && this.tableMovementsProvider.getFamilyInitiated().length > 0) {
+      this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: conf });
+      this.modal.present();
     }
   }
 
@@ -601,12 +628,12 @@ export class MyApp {
     Swal({
       title: 'Salir de Menoo',
       html: '¿Está seguro de que desea salir de Menoo?' +
-      '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
-      '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
       showConfirmButton: false
     });
     let btn = document.getElementById('btnGiveOptionsAccept');
-    btn.addEventListener('click', ()=>{
+    btn.addEventListener('click', () => {
       Swal.close();
       let loader = this.loadingCtrl.create({
         content: 'Cerrando sesión ...',
@@ -618,7 +645,7 @@ export class MyApp {
       })
     })
     let btn2 = document.getElementById('btnGiveOptionsCancel');
-    btn2.addEventListener('click', ()=>{
+    btn2.addEventListener('click', () => {
       Swal.close();
     })
   }
@@ -683,6 +710,7 @@ export class MyApp {
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubUsers);
+        this.submenus.push(this.pageSubSectors);
         break;
       case Enums.userType.cahseer:
         if (isResto) {
@@ -713,7 +741,7 @@ export class MyApp {
           this.pages.push(this.pageActivity);
           if (hasBookings) {
             this.orderPageNav = Enums.typeOfRestaurant.allButTa;
-          }else{
+          } else {
             this.orderPageNav = Enums.typeOfRestaurant.onlyTo;
           }
         }
@@ -751,6 +779,7 @@ export class MyApp {
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubUsers);
+        this.submenus.push(this.pageSubSectors);
         break;
     }
     switch (this.orderPageNav) {
@@ -769,14 +798,14 @@ export class MyApp {
   suscribeToPrinting() {
     this.events.subscribe("imageToPrint", async tickets => {
       let ticketsToPrint = [];
-      
+
       //convert html to images
-      for (let index = 0; index < tickets.length; index++) {    
+      for (let index = 0; index < tickets.length; index++) {
         this.ticketToPrint = tickets[index].printData;
         //delay 4secs to render html
         await this.commonCodeProvider.sleep(4);
         let canvas = await html2canvas(this.html2canvas.nativeElement);
-        ticketsToPrint.push({ ticket: tickets[index], image: canvas.toDataURL ("image / png", 1) });
+        ticketsToPrint.push({ ticket: tickets[index], image: canvas.toDataURL("image / png", 1) });
       }
       //send to print
       this.events.publish('printTicket', ticketsToPrint);

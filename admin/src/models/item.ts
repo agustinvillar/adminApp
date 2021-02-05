@@ -2,6 +2,7 @@ import { Image } from "./image";
 import { Promotion } from "./promotion";
 import { NewCategory } from "./newCategory";
 import { ItemVariable } from "./itemVariable";
+import { Sector } from "./sector";
 
 export class Item {
   id?: string;
@@ -28,6 +29,7 @@ export class Item {
   isActive: boolean;
   options?:Array<ItemVariable>;
   pendingAproval?:boolean;
+  sectors?: Array<Sector>;
   constructor() {
   }
 }
