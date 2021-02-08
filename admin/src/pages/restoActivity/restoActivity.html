@@ -262,6 +262,9 @@
               *ngIf="store.artisticCutleryFlag && store.artisticCutlery && selectedMovement.artisticCutleryNumber">
               <span ion-text>Cubierto artístico: {{ selectedMovement.artisticCutleryNumber }}</span>
             </ion-item>
+            <ion-item *ngIf="selectedMovement.giftsQty">
+              <span ion-text>Platos de regalo: {{ selectedMovement.giftsQty }}</span>
+            </ion-item>
             <button class="right-menu-buttons" ion-button block outline color="primary" (click)="setCutlery()">
               <span> Cargar
                 <span *ngIf="hasGifts"> regalos </span>
