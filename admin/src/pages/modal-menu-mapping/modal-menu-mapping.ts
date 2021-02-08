@@ -179,7 +179,10 @@ export class ModalMenuMappingPage {
     this.discount = this.discountInput(this.discount);
     category.promotions = {
       activated: this.activated,
-      discount: this.discount
+      discount: this.discount,
+      takeAway: true,
+      table: true,
+      storeId: this.store.id
     }
     this.commonProvider.showSuccessMsg('Promocion guardada con exito!');
   }
