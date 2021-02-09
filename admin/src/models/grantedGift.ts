@@ -1,8 +1,8 @@
-import { GiftedProduct } from "./giftedProduct";
 
 export class GrantedGift {
-
-    gift: GiftedProduct;
+    id?:string;
+    giftId?:string;
+    storeId:string;
     date: string;
     amount: number;
     tableFamilyId:string;

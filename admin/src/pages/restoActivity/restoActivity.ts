@@ -188,6 +188,7 @@ export class RestoActivityPage {
         if (gift.active && gift.validUntil >= now) return gift;
       }
     }
+    debugger;
     return null;
   }
 
@@ -349,15 +350,22 @@ export class RestoActivityPage {
           this.validateCutlery(this.hasGifts, inputVal3);
           this.tableMovementsProvider.updateTableCutlery(this.selectedMovement, Number(inputVal),
             inputVal2 ? this.store.artisticCutlery : null,
-            inputVal2 ? inputVal2 : null, inputVal3 ? inputVal3 : null).then(res => {
+            inputVal2 ? inputVal2 : null, inputVal3 ? inputVal3 : null).then(async res => {
               if (inputVal3) {
-                let grantedGift = {
-                  gift: this.giftUsed,
-                  date: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD'),
-                  amount: inputVal3,
-                  tableFamilyId: this.selectedMovement.id,
+                let grantedGift:any = await this.storeProvider.getGrantedGift(this.selectedMovement.id);
+                debugger;
+                if(grantedGift){
+                  this.storeProvider.updateGrantedGift(grantedGift.id, inputVal3)
+                }else{
+                  grantedGift = {
+                    storeId: this.store.id,
+                    giftId: this.giftUsed.id,
+                    date: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD'),
+                    amount: inputVal3,
+                    tableFamilyId: this.selectedMovement.id,
+                  }
+                  this.storeProvider.addGrantedGift(grantedGift);
                 }
-                this.storeProvider.updateGrantedGifts(this.store, grantedGift)
               }
             })
         } catch (err) {

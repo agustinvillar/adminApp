@@ -198,26 +198,29 @@ export class StoreProvider {
     });
   }
 
-  updateGrantedGifts(store, grantedGift: GrantedGift) {
-    const documentReference = this.afs.doc<Store>('stores/' + this.currentStore.id);
-    // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          store.id = doc.id;
-          if (!store.grantedGifs) {
-            store.grantedGifs = [grantedGift];
-          } else {
-            store.grantedGifs = store.grantedGifs.filter(gg => {
-              return gg.tableFamilyId != grantedGift.tableFamilyId;
-            });
-            store.grantedGifs.push(grantedGift);
-          }
-          t.update(documentReference.ref, {
-            grantedGifs: store.grantedGifs,
-          });
+  getGrantedGift(famId){
+    let gift;
+    const db = firebase.firestore();
+    const collection = db.collection('grantedGifts');
+    let query = collection.where('tableFamilyId', '==', famId)
+    return new Promise((resolve) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          gift = doc.data();
+          gift.id = doc.id;
         });
+        resolve(gift);
+      });
+    });
+  }
+
+  addGrantedGift(grantedGift: GrantedGift) {
+    return this.afs.collection('grantedGifts').add(grantedGift);
+  }
+
+  updateGrantedGift(id, qty) {
+    return this.afs.doc('grantedGifts/'+id).update({
+      amount:qty
     });
   }
 
