@@ -188,7 +188,6 @@ export class RestoActivityPage {
         if (gift.active && gift.validUntil >= now) return gift;
       }
     }
-    debugger;
     return null;
   }
 
@@ -353,7 +352,6 @@ export class RestoActivityPage {
             inputVal2 ? inputVal2 : null, inputVal3 ? inputVal3 : null).then(async res => {
               if (inputVal3) {
                 let grantedGift:any = await this.storeProvider.getGrantedGift(this.selectedMovement.id);
-                debugger;
                 if(grantedGift){
                   this.storeProvider.updateGrantedGift(grantedGift.id, inputVal3)
                 }else{
