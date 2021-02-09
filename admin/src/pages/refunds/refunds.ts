@@ -100,7 +100,7 @@ export class RefundsPage {
     for (const item of items) {
       html += `<tr>
                       <td>${item.name}</td>
-                      <td>$ ${item.subTotal} ${item.quantity == 1 ? '' : 'X'} ${item.quantity == 1 ? '' : item.quantity}</td>
+                      <td>$ ${Number(item.subTotal).toFixed(2)} ${item.quantity == 1 ? '' : 'X'} ${item.quantity == 1 ? '' : item.quantity}</td>
                  </tr>`
     }
     if (tOpening.propina) {
