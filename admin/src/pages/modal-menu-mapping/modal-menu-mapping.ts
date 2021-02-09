@@ -43,6 +43,8 @@ export class ModalMenuMappingPage {
   itemSubscription: Subscription;
   discount: string;
   activated: boolean;
+  table: boolean;
+  takeAway: boolean;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -176,12 +178,15 @@ export class ModalMenuMappingPage {
   }
 
   savePromotion(category){
+    if(this.discount == "" || Number(this.discount) < 1 || !this.discount || !(this.discount.length > 0)){
+     return this.commonProvider.showErrorMsg('Debe ingresar un descuento válido');
+    }
     this.discount = this.discountInput(this.discount);
     category.promotions = {
       activated: this.activated,
       discount: this.discount,
-      takeAway: true,
-      table: true,
+      takeAway: this.takeAway,
+      table: this.table,
       storeId: this.store.id
     }
     this.commonProvider.showSuccessMsg('Promocion guardada con exito!');
