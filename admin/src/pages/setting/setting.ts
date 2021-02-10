@@ -905,8 +905,10 @@ export class SettingPage {
       this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
       this.restaurant.collapseCategories == controls.collapseCategories.value &&
       (controls.artisticCutlery && this.restaurant.artisticCutlery == controls.artisticCutlery.value) &&
-      this.prevResto.locality.id == this.restaurant.locality.id && this.prevResto.city.id == this.restaurant.city.id &&
-      this.prevResto.neighborhood.id == this.restaurant.neighborhood.id && this.restaurant.notShowPriceBooking == controls.priceBooking.value &&
+      ((!this.prevResto.locality && !this.restaurant.locality) || (this.prevResto.locality && this.restaurant.locality && this.prevResto.locality.id == this.restaurant.locality.id)) &&
+      ((!this.prevResto.city && !this.restaurant.city) || (this.prevResto.city && this.restaurant.city && this.prevResto.city.id == this.restaurant.city.id)) &&
+      ((!this.prevResto.neighborhood && !this.restaurant.neighborhood) || (this.prevResto.neighborhood && this.restaurant.neighborhood && this.prevResto.neighborhood.id == this.restaurant.neighborhood.id)) &&
+      this.restaurant.notShowPriceBooking == controls.priceBooking.value &&
       this.prevResto.stay == this.restaurant.stay && this.prevResto.publicInPlace == this.restaurant.publicInPlace &&
       this.arraysAreEqual(this.prevResto.moodInPlace, this.restaurant.moodInPlace) && this.arraysAreEqual(this.prevResto.services, this.restaurant.services) &&
       JSON.stringify(this.prevResto.daysSchedule) == JSON.stringify(this.restaurant.daysSchedule);
