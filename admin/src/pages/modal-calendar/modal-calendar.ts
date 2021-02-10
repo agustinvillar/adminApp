@@ -24,7 +24,8 @@ import { OrderProvider } from '../../providers/order/order';
 export class ModalCalendarPage {
   dateMulti: string[];
   optionsMulti: CalendarComponentOptions = {
-    pickMode: 'multi'
+    pickMode: 'multi',
+    from: new Date(),
   };
   restaurant: Store;
 
@@ -42,9 +43,10 @@ export class ModalCalendarPage {
 
   getCalendar() {
     this.dateMulti = [];
+    let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
     if (this.restaurant.closedDaysCalendar) {
       for (let day of this.restaurant.closedDaysCalendar) {
-        this.dateMulti.push(day);
+        if(now<=day) this.dateMulti.push(day);
       }
     }
   }
