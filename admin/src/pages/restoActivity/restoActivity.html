@@ -224,7 +224,7 @@
           </div>
 
           <div class="menuRightLog"
-            *ngIf="(store.cutlery && store.culteryPrice) || (store.artisticCutleryFlag && store.artisticCutlery)">
+            *ngIf="hasGifts || (store.cutlery && store.culteryPrice) || (store.artisticCutleryFlag && store.artisticCutlery)">
             <ion-item *ngIf="selectedMovement.cutlery">
               <span ion-text>Cubiertos: {{ selectedMovement.cutlery }}</span>
             </ion-item>
@@ -232,6 +232,20 @@
               *ngIf="store.artisticCutleryFlag && store.artisticCutlery && selectedMovement.artisticCutleryNumber">
               <span ion-text>Cubierto artístico: {{ selectedMovement.artisticCutleryNumber }}</span>
             </ion-item>
+            <ion-item *ngIf="selectedMovement.giftsQty">
+              <span ion-text>Platos de regalo: {{ selectedMovement.giftsQty }}</span>
+            </ion-item>
+            <button class="right-menu-buttons" ion-button block outline color="primary" (click)="setCutlery()">
+              <span> Cargar
+                <span *ngIf="hasGifts"> regalos </span>
+                <span
+                  *ngIf="hasGifts && ( (store.cutlery && store.culteryPrice) || (store.artisticCutleryFlag && store.artisticCutlery))">
+                  y </span>
+                <span
+                  *ngIf=" (store.cutlery && store.culteryPrice) || (store.artisticCutleryFlag && store.artisticCutlery)">
+                  cubiertos </span>
+              </span>
+            </button>
           </div>
           <button
             *ngIf="!selectedMovement.closed && (store.cutlery || store.artisticCutleryFlag || store.mandatoryGuestQty || store.mandatoryWaiter)"
@@ -254,7 +268,7 @@
           <!-- <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary">Generar Factura</button>
                   <button *ngIf="selectedMovement.closed" ion-button block outline color="primary">Reimprimir Factura</button> -->
           <button *ngIf="(selectedOrderArray && selectedOrderArray.length>0)" ion-button block outline color="primary"
-            (click)="viewMovement()" class="right-menu-buttons">
+            (click)="setGiftAmount()" class="right-menu-buttons">
             Ver órdenes
           </button>
           <button *ngIf="selectedTable.openedManually" class="right-menu-buttons" (click)="addOrder()" ion-button block

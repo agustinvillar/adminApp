@@ -38,6 +38,7 @@ import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 import { MSG_NO_CONSUMPTION_WARNING } from '../../providers/errors';
 import { ReviewsModalPage } from '../modal-reviews/modalreviews';
 import { ERROR_TABLE_IS_ON_PAY_FLOW, WARNING_TABLE_ALREADY_HAS_WAITER } from '../../providers/errors';
+import { GiftedProduct } from '../../models/giftedProduct';
 
 
 @Component({
@@ -84,6 +85,8 @@ export class RestoActivityPage {
   showFeedback: boolean = false;
   hasTableModule: boolean = false;
 
+  hasGifts: boolean = false;
+  giftUsed: GiftedProduct;
 
   selectOptions = {
     title: 'Mozos',
@@ -128,6 +131,8 @@ export class RestoActivityPage {
       if (store) {
         this.store = store;
         this.hasTableModule = this.commonCodeProvider.hasAdminModule(this.store, Enums.AdminModulesIds.MESAS);
+        this.giftUsed = this.checkActiveGiftedProducts();
+        this.hasGifts = this.giftUsed != null;
         this.getActivity();
         this.convertToStoreTables();
         this.firstInit = true;
@@ -190,6 +195,17 @@ export class RestoActivityPage {
         }
       });
     })
+  }
+
+
+  checkActiveGiftedProducts() {
+    let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
+    if (this.store && this.store.giftedProducts && this.store.giftedProducts.length > 0) {
+      for (let gift of this.store.giftedProducts) {
+        if (gift.active && gift.validUntil >= now) return gift;
+      }
+    }
+    return null;
   }
 
   setTimer() {
@@ -322,6 +338,76 @@ export class RestoActivityPage {
     btn3.addEventListener("click", (e: Event) => {
       Swal.close();
     });
+  }
+
+  // setCutlery() {
+  //   if (((!this.store.cutlery || !this.store.culteryPrice) && !this.store.artisticCutleryFlag) && !this.hasGifts) return;
+  //   let html = "";
+  //   if (this.store.cutlery) html = '<div style="margin-top:1%; font-size: 2rem!important;"><label>Cantidad de cubiertos: <label><input id="swal-cutlery-price" style="margin-left:2%;"></div>';
+  //   if (this.store.artisticCutleryFlag) html += '<div style="margin-top:1%; font-size: 2rem!important;"><br><label>Cubierto artístico: <label><input id="swal-artistic-cutlery-amount"></div>';
+  //   if (this.hasGifts) html += '<div style="margin-top:1%; font-size: 2rem!important;"><br><label>Cantidad de regalos: <label><input id="swal-gift-amount" style="margin-left:2%;"></div>';
+  //   Swal({
+  //     title: 'Mesa ' + this.commonCodeProvider.getTableNumberToShow(this.selectedMovement),
+  //     text: 'Ingrese estos valores',
+  //     html: html,
+  //     showCancelButton: true,
+  //     cancelButtonText: 'CANCELAR',
+  //     confirmButtonText: 'GUARDAR',
+  //   }).then(res => {
+  //     if (res.value) {
+  //       let inputVal: any = null;
+  //       let inputVal2: any = null;
+  //       let inputVal3: any = null;
+  //       if (this.store.cutlery) inputVal = (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value;
+  //       if (this.store.artisticCutleryFlag) inputVal2 = (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value;
+  //       if (this.hasGifts) inputVal3 = (<HTMLInputElement>document.getElementById("swal-gift-amount")).value;
+  //       try {
+  //         this.validateCutlery(this.store.cutlery, inputVal);
+  //         this.validateCutlery(this.store.artisticCutleryFlag, inputVal2);
+  //         this.validateCutlery(this.hasGifts, inputVal3);
+  //         this.tableMovementsProvider.updateTableCutlery(this.selectedMovement, Number(inputVal),
+  //           inputVal2 ? this.store.artisticCutlery : null,
+  //           inputVal2 ? inputVal2 : null, inputVal3 ? inputVal3 : null).then(async res => {
+  //             if (inputVal3) {
+  //               let grantedGift:any = await this.storeProvider.getGrantedGift(this.selectedMovement.id);
+  //               if(grantedGift){
+  //                 this.storeProvider.updateGrantedGift(grantedGift.id, inputVal3)
+  //               }else{
+  //                 grantedGift = {
+  //                   storeId: this.store.id,
+  //                   giftId: this.giftUsed.id,
+  //                   date: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD'),
+  //                   amount: inputVal3,
+  //                   tableFamilyId: this.selectedMovement.id,
+  //                 }
+  //                 this.storeProvider.addGrantedGift(grantedGift);
+  //               }
+  //             }
+  //           })
+  //       } catch (err) {
+  //         let alert = this.alertCtrl.create({
+  //           title: 'Error',
+  //           message: err,
+  //           buttons: ['OK']
+  //         });
+  //         return alert.present();
+  //       }
+  //     }
+  //   });
+  //   if (this.selectedMovement.cutlery) (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value = this.selectedMovement.cutlery.toString();
+  //   if (this.selectedMovement.artisticCutleryNumber) (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value = this.selectedMovement.artisticCutleryNumber.toString();
+  //   if (this.selectedMovement.giftsQty) (<HTMLInputElement>document.getElementById("swal-gift-amount")).value = this.selectedMovement.giftsQty.toString();
+  // }
+
+  validateCutlery(condition, input) {
+    if (condition && !input) {
+      throw 'ingrese un valor'
+    } else if (input) {
+      input = Number(input);
+    }
+    if (isNaN(input) || (input && input < 0)) {
+      throw 'El valor debe ser un número mayor o igual a cero'
+    }
   }
 
   openClose(open) {

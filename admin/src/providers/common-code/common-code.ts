@@ -309,6 +309,7 @@ export class CommonCodeProvider {
     let tomorrowPos;
     let tomorrow;
     let tomorrowBookMin;
+    let enteredOnce = false;
     let bookQty = restaurant.bookingGuestQty && restaurant.bookingGuestQty != 0;
     for (let i = 0; i < restaurant.daysSchedule.length; i++) {
       day = restaurant.daysSchedule[i];
@@ -321,55 +322,59 @@ export class CommonCodeProvider {
           tomorrowBookMin = '00:00';
         }
       }
-      if (day.open && !day.disableBookings) {
-        if (day.bookingMinTime || day.bookingMaxTime) {
-          if (!day.bookingMinTime || !day.bookingMaxTime) {
-            throw 'Debe completar todos los campos o dejarlos vacíos.';
-          }
-          if (!bookQty && !day.bookingGuestQty) {
-            throw 'Si deja la cantidad genérica de cubiertos vacía, debe especificarla para el día ' + day.name;
-          }
-          let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
-          let valueMin = moment(now + ' ' + day.bookingMinTime, 'YYYY-MM-DD HH:mm');
-          let valueMax = moment(now + ' ' + day.bookingMaxTime, 'YYYY-MM-DD HH:mm');
-          let firstOpen = moment(now + ' ' + day.firstOpen, 'YYYY-MM-DD HH:mm');
-          let firstCloses = moment(now + ' ' + day.firstCloses, 'YYYY-MM-DD HH:mm');
-          if (this.checkIfIneedToAddOneDay(day.firstOpen, day.firstCloses)) {
-            firstCloses.add(1, 'days');
-          }
-          if (this.checkIfIneedToAddOneDay(day.bookingMinTime, day.bookingMaxTime)) {
-            valueMax.add(1, 'days');
-          }
-          if (!day.open24Hours && day.secondShift) {
-            let secondOpen = moment(now + ' ' + day.secondOpen, 'YYYY-MM-DD HH:mm');
-            let secondCloses = moment(now + ' ' + day.secondCloses, 'YYYY-MM-DD HH:mm');
-            if (this.checkIfIneedToAddOneDay(day.secondOpen, day.secondCloses)) {
-              secondCloses.add(1, 'days');
+      if (day.open ) {
+        if(!day.disableBookings){
+          enteredOnce = true;
+          if (day.bookingMinTime || day.bookingMaxTime) {
+            if (!day.bookingMinTime || !day.bookingMaxTime) {
+              throw 'Debe completar todos los campos o dejarlos vacíos.';
             }
-            if ((valueMin < firstOpen && valueMin < secondOpen) || (valueMax > secondCloses && valueMax > firstCloses)) {
-              throw 'El horario mínimo de reserva debe estar comprendido en alguno de los dos horarios especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses + " o " + day.secondOpen + " y " + day.secondCloses;
+            if (!bookQty && !day.bookingGuestQty) {
+              throw 'Si deja la cantidad genérica de cubiertos vacía, debe especificarla para el día ' + day.name;
             }
-          } else if (!day.open24Hours) {
-            if (valueMin < firstOpen || valueMax > firstCloses) {
-              throw 'El horario mínimo de reserva debe estar comprendido en alguno de los dos horarios especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses;
+            let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
+            let valueMin = moment(now + ' ' + day.bookingMinTime, 'YYYY-MM-DD HH:mm');
+            let valueMax = moment(now + ' ' + day.bookingMaxTime, 'YYYY-MM-DD HH:mm');
+            let firstOpen = moment(now + ' ' + day.firstOpen, 'YYYY-MM-DD HH:mm');
+            let firstCloses = moment(now + ' ' + day.firstCloses, 'YYYY-MM-DD HH:mm');
+            if (this.checkIfIneedToAddOneDay(day.firstOpen, day.firstCloses)) {
+              firstCloses.add(1, 'days');
             }
-          }
-          if (day.bookingMinTime == day.bookingMaxTime) {
-            throw 'Los horarios de reserva para el ' + day.name + ' no pueden ser iguales';
-          }
-          if (!restaurant.stay) {
-            throw 'Debe marcar una estadía promedio en mesa antes de poder definir horarios';
-          }
-          let diff = valueMin.diff(valueMax, 'minutes');
-          if (valueMax.diff(valueMin, 'minutes') < restaurant.stay) {
-            throw 'La diferencia entre los horarios para el ' + day.name + ' tiene que ser mayor a la estadía promedio en mesa';
-          }
-          if (day.bookingMinTime > day.bookingMaxTime && (tomorrowBookMin && day.bookingMaxTime >= tomorrowBookMin)) {
-            throw 'El horario máximo de reserva para el ' + day.name + ' ' + day.bookingMaxTime + ' se superpone con el horario mínimo de reservas del ' + tomorrow.name + ' ' + tomorrowBookMin;
+            if (this.checkIfIneedToAddOneDay(day.bookingMinTime, day.bookingMaxTime)) {
+              valueMax.add(1, 'days');
+            }
+            if (!day.open24Hours && day.secondShift) {
+              let secondOpen = moment(now + ' ' + day.secondOpen, 'YYYY-MM-DD HH:mm');
+              let secondCloses = moment(now + ' ' + day.secondCloses, 'YYYY-MM-DD HH:mm');
+              if (this.checkIfIneedToAddOneDay(day.secondOpen, day.secondCloses)) {
+                secondCloses.add(1, 'days');
+              }
+              if ((valueMin < firstOpen && valueMin < secondOpen) || (valueMax > secondCloses && valueMax > firstCloses)) {
+                throw 'El horario mínimo de reserva debe estar comprendido en alguno de los dos horarios especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses + " o " + day.secondOpen + " y " + day.secondCloses;
+              }
+            } else if (!day.open24Hours) {
+              if (valueMin < firstOpen || valueMax > firstCloses) {
+                throw 'El horario mínimo de reserva debe estar comprendido en alguno de los dos horarios especificado para el ' + day.name + " entre: " + day.firstOpen + " y " + day.firstCloses;
+              }
+            }
+            if (day.bookingMinTime == day.bookingMaxTime) {
+              throw 'Los horarios de reserva para el ' + day.name + ' no pueden ser iguales';
+            }
+            if (!restaurant.stay) {
+              throw 'Debe marcar una estadía promedio en mesa antes de poder definir horarios';
+            }
+            let diff = valueMin.diff(valueMax, 'minutes');
+            if (valueMax.diff(valueMin, 'minutes') < restaurant.stay) {
+              throw 'La diferencia entre los horarios para el ' + day.name + ' tiene que ser mayor a la estadía promedio en mesa';
+            }
+            if (day.bookingMinTime > day.bookingMaxTime && (tomorrowBookMin && day.bookingMaxTime >= tomorrowBookMin)) {
+              throw 'El horario máximo de reserva para el ' + day.name + ' ' + day.bookingMaxTime + ' se superpone con el horario mínimo de reservas del ' + tomorrow.name + ' ' + tomorrowBookMin;
+            }
           }
         }
       }
     }
+    if(!enteredOnce) throw 'Debe habilitar las reservas para al menos un día';
   }
 
   public validateForm(restaurant) {

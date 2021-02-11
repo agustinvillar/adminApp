@@ -44,4 +44,5 @@ export class TableOpeningFamily {
     hasActiveBookOrders?:boolean;
     offerCupon?: OfferCupon;
     discountAmmount?: number;
+    giftsQty?:number;
 }
