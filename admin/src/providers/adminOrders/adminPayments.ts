@@ -82,6 +82,7 @@ export class AdminPaymentsProvider {
           items: list,
           status: canClose ? AdminOrderStatus.PAYED : AdminOrderStatus.OPEN,
           canClose: canClose,
+          partialPayment:true,
         });
       }).then(() => {
         return t.set(paymentRef, payment);

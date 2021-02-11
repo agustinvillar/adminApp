@@ -17,6 +17,7 @@ export class AdminOrder {
   adminCustomer?: AdminCustomer;
   timeOfLastStatusChanged?: string;
   payment?: AdminPayment;
+  payments?: Array<AdminPayment>;
   items: CartItem[];
   discounts?: Array<{
     name: string,

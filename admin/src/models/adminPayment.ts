@@ -2,20 +2,28 @@ import { AdminOrder } from "./adminOrder";
 import { User } from "./user";
 import { PayMethod } from "./payMethod";
 import { AdminCustomer } from "./adminCustomer";
+import { DiscountType } from "../app/enums";
 
 
 export class AdminPayment {
-    id?: string;
-    adminOrder:AdminOrder;
-    subTotal:number;
-    total:number;
-    paymentDate:string;
-    adminUser:User;
-    tip:number;
-    payMethod:PayMethod;
-    partialPayment?:boolean;
-    adminCustomer?: AdminCustomer;
+  id?: string;
+  adminOrder: AdminOrder;
+  subTotal: number;
+  total: number;
+  paymentDate: string;
+  adminUser: User;
+  tip: number;
+  payMethod: PayMethod;
+  artisticCutlery?: number;
+  artisticCutleryNumber?: number;
+  discounts?: Array<{
+    name: string,
+    type: DiscountType,
+    number: number;
+  }>;
+  partialPayment?: boolean;
+  adminCustomer?: AdminCustomer;
 
-    constructor() {
-    }
+  constructor() {
   }
+}

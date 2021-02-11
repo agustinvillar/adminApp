@@ -634,8 +634,8 @@ export class CommonCodeProvider {
     }
     if (adminOrder.type == Enums.AdminOrderType.TABLE) {
       let adminTableOrder: AdminTableOrder = adminOrder;
-      if (adminTableOrder.cutlery) subTotal += adminTableOrder.cutlery * store.culteryPrice;
-      if (adminTableOrder.artisticCutleryNumber) subTotal += adminTableOrder.artisticCutleryNumber * store.artisticCutlery;
+      // if (adminTableOrder.cutlery) subTotal += adminTableOrder.cutlery * store.culteryPrice;
+      // if (adminTableOrder.artisticCutleryNumber) subTotal += adminTableOrder.artisticCutleryNumber * store.artisticCutlery;
     }
     if (subTotal < 0) subTotal = 0;
     total = subTotal;

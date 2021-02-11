@@ -7,6 +7,8 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { ModalAddAdminCustomerPage } from '../modal-add-admin-customer/modal-add-admin-customer';
 import { AdminTableOrder } from '../../models/adminTableOrder';
 import { CartItem } from '../../models/cart-item';
+import { DiscountType } from '../../app/enums';
+import { ModalDiscountsPage } from '../modal-discounts/modal-discounts';
 
 /**
  * Generated class for the ModalPayAdminOrderPage page.
@@ -48,6 +50,16 @@ export class ModalPayAdminOrderPage extends ModalPage {
       if (res && res.adminOrder) {
         this.adminTableOrder = res.adminOrder;
       }
+    });
+    modal.present();
+  }
+
+  addDiscounts(){
+    let modal = this.modalCtrl.create(ModalDiscountsPage, { enableBackdropDismiss: true });
+    modal.onDidDismiss(res => {
+      // if (res && res.adminOrder) {
+      //   this.adminTableOrder = res.adminOrder;
+      // }
     });
     modal.present();
   }

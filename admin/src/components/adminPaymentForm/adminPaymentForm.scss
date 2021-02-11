@@ -1,7 +1,6 @@
 adminpaymentform{
   display: flex;
   flex-direction: column;
-  height: 100%;
 
   .buttons-col {
     flex-grow: 0.3;
@@ -9,28 +8,25 @@ adminpaymentform{
 
   .information-header {
     font-size: 1.3rem !important;
-
   }
 
   form {
-    height: 100%;
+
     .form-body {
-      height: 100%;
+
       ion-row {  
         ion-col{
-          height: 100%!important;
-          max-height: 100%!important;
           margin-bottom: 2px;
         }
   
         .col-left{
-          margin-left: 5%;
-          max-width: 20% !important;
+          margin-left: 1%;
+          max-width: 40% !important;
         }
   
         .col-right{
-          margin-left: 15%;
-          max-width: 60% !important;
+          margin-left: 5%;
+          max-width: 50% !important;
           border-bottom: 1px orangered solid;
   
           ion-select{
@@ -41,9 +37,9 @@ adminpaymentform{
       .payment-button{
         flex: 1;
         height: 6rem;
+        padding-top: 2%;
         padding-left: 3%;
         padding-right: 3%;
-        align-content: flex-end;
         text-align: center;
         min-width: 100%;      
   

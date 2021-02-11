@@ -16,6 +16,7 @@ import { AdminOrderType } from '../../app/enums';
 import { AdminTableOrder } from '../../models/adminTableOrder';
 import { ModalSelectItemsToPayPage } from '../../pages/modal-select-items-to-pay/modal-select-items-to-pay';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
+import * as error from '../../providers/errors';
 
 
 @Component({
@@ -35,6 +36,11 @@ export class AdminPaymentFormComponent {
   user: User;
   discountTotal: number;
   adminOrderTable: AdminTableOrder;
+  prevCutleryNum: any = 0;
+  cutleryNum: any = 0;
+  prevArtisticCutleryNum: any = 0;
+  artisticCutleryNum: any = 0;
+  preEstablishedAsPartial:boolean;
 
 
 
@@ -74,6 +80,8 @@ export class AdminPaymentFormComponent {
       if (this.adminOrder) {
         if (this.adminOrder.type == AdminOrderType.TABLE) {
           this.adminOrderTable = this.adminOrder;
+          this.preEstablishedAsPartial = this.adminOrderTable.partialPayment;
+          this.adminForm.controls.parcialPayment.setValue(this.adminOrderTable.partialPayment);
         }
         this.itemsToPay = this.adminOrder.items;
         this.calculateTotals();
@@ -98,19 +106,12 @@ export class AdminPaymentFormComponent {
       if (this.adminOrderTable) {
         this.adminOrderTable.partialPayment = controls.parcialPayment.value;
         if (this.adminOrderTable.partialPayment && (!this.itemsToPay || this.itemsToPay.length == 0)) throw 'Seleccione items a pagar';
+        this.commonProvider.validateCutlery(this.store.mandatoryCutlery, this.cutleryNum, error.cutleryNumText);
+        this.commonProvider.validateCutlery(this.store.mandatoryArtisticCutlery, this.artisticCutleryNum, error.artisticCutleryNumText);
       }
       if (this.adminForm.valid) {
         this.loadingProvider.present("creando pago...");
-        let payment: AdminPayment = {
-          adminOrder: this.adminOrder,
-          subTotal: this.adminOrder.subTotal,
-          total: this.adminOrder.total,
-          paymentDate: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
-          adminUser: this.user,
-          tip: Number(controls.tip.value),
-          payMethod: controls.payMethod.value,
-          partialPayment: this.adminOrderTable && this.adminOrderTable.partialPayment,
-        };
+        let payment = this.createPayment(controls, this.adminOrder.total, this.adminOrder.subTotal);
         if (this.adminOrderTable && this.adminOrderTable.partialPayment) {
           this.adminPaymentsProvider.transactionCreatePaymentMultiple(payment, this.oldItemList, this.itemsToPay).then(res => {
             this.payment.emit(res);
@@ -138,7 +139,28 @@ export class AdminPaymentFormComponent {
     }
   }
 
+  createPayment(controls, total, subtotal) {
+    return {
+      adminOrder: this.adminOrder,
+      subTotal: subtotal,
+      total: total,
+      paymentDate: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+      adminUser: this.user,
+      tip: Number(controls.tip.value),
+      payMethod: controls.payMethod.value,
+      partialPayment: this.adminOrderTable && this.adminOrderTable.partialPayment,
+    };
+  }
 
+  cutleryIonChange() {
+    if (isNaN(this.cutleryNum) || this.cutleryNum < 0) this.cutleryNum = this.prevCutleryNum;
+    else if (this.cutleryNum && this.cutleryNum != "") this.prevCutleryNum = this.cutleryNum;
+  }
+
+  artisticIonChange() {
+    if (isNaN(this.artisticCutleryNum) || this.artisticCutleryNum < 0) this.artisticCutleryNum = this.prevArtisticCutleryNum;
+    else if (this.artisticCutleryNum && this.artisticCutleryNum != "") this.prevArtisticCutleryNum = this.artisticCutleryNum;
+  }
 
 
 

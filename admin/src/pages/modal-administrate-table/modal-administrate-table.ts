@@ -89,7 +89,7 @@ export class ModalAdministrateTablePage extends ModalPage {
       if (this.tableToEvaluate.cutlery) this.cutleryNum = this.prevCutleryNum = this.commonProvider.cloneObject(this.tableToEvaluate.cutlery);
       if (this.tableToEvaluate.guestQuantity) this.guestQty = this.prevGuestQty = this.commonProvider.cloneObject(this.tableToEvaluate.guestQuantity);
       if (this.tableToEvaluate.artisticCutleryNumber) this.artisticCutleryNum = this.prevArtisticCutleryNum = this.commonProvider.cloneObject(this.tableToEvaluate.artisticCutleryNumber);
-      if (this.manualTable) this.discountArray = this.tableToEvaluate.discounts ? this.tableToEvaluate.discounts : [];
+      // if (this.manualTable) this.discountArray = this.tableToEvaluate.discounts ? this.tableToEvaluate.discounts : [];
     }
     this.userProvider.getWaitersOnce(this.store.id).then(res => {
       let aux: any = res;
@@ -98,8 +98,6 @@ export class ModalAdministrateTablePage extends ModalPage {
   }
 
   validateFields() {
-    this.commonProvider.validateCutlery(this.store.mandatoryCutlery, this.cutleryNum, error.cutleryNumText);
-    this.commonProvider.validateCutlery(this.store.mandatoryArtisticCutlery, this.artisticCutleryNum, error.artisticCutleryNumText);
     if (this.store.mandatoryGuestQty) {
       this.commonProvider.validatePositiveNumber(this.guestQty, error.pplQtyText);
       this.tableToEvaluate.guestQuantity = Number(this.guestQty);
@@ -107,9 +105,13 @@ export class ModalAdministrateTablePage extends ModalPage {
     if (this.store.mandatoryWaiter && !this.tableToEvaluate.waiter && this.waiters && this.waiters.length) {
       throw error.SELECT_WAITER;
     }
-    if (this.cutleryNum) this.tableToEvaluate.cutlery = Number(this.cutleryNum);
-    if (this.store.artisticCutlery) this.tableToEvaluate.artisticCutlery = this.store.artisticCutlery;
-    if (this.artisticCutleryNum) this.tableToEvaluate.artisticCutleryNumber = Number(this.artisticCutleryNum);
+    if(!this.manualTable){
+      this.commonProvider.validateCutlery(this.store.mandatoryCutlery, this.cutleryNum, error.cutleryNumText);
+      this.commonProvider.validateCutlery(this.store.mandatoryArtisticCutlery, this.artisticCutleryNum, error.artisticCutleryNumText);
+      if (this.cutleryNum) this.tableToEvaluate.cutlery = Number(this.cutleryNum);
+      if (this.store.artisticCutlery) this.tableToEvaluate.artisticCutlery = this.store.artisticCutlery;
+      if (this.artisticCutleryNum) this.tableToEvaluate.artisticCutleryNumber = Number(this.artisticCutleryNum);
+    }
   }
 
   dismiss() {
