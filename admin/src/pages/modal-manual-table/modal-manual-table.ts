@@ -97,7 +97,8 @@ export class ModalManualTablePage extends ModalPage {
   payTable() {
     this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder, this.adminTableOrder.items, this.store);
     if (this.adminTableOrder.total && this.adminTableOrder.total > 0) {
-      let modal = this.modalCtrl.create(ModalPayAdminOrderPage, { adminOrder: this.adminTableOrder });
+      let modal = this.modalCtrl.create(ModalPayAdminOrderPage, { adminOrder: this.adminTableOrder },
+        { cssClass: 'modal-align-center-larger' });
       modal.onDidDismiss(res => {
       });
       modal.present();

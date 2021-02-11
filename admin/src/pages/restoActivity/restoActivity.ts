@@ -404,7 +404,8 @@ export class RestoActivityPage {
   payTable() {
     this.commonCodeProvider.calculateAdminOrderTotal(this.selectedMovement,this.selectedMovement.items, this.store);
     if (this.selectedMovement.total && this.selectedMovement.total > 0) {
-      let modal = this.modalCtrl.create(ModalPayAdminOrderPage, { adminOrder: this.selectedMovement });
+      let modal = this.modalCtrl.create(ModalPayAdminOrderPage, { adminOrder: this.selectedMovement },
+        { cssClass: 'modal-align-center-larger' });
       modal.onDidDismiss(res => {
         this.checkIfMovement();
       });
@@ -737,7 +738,7 @@ export class RestoActivityPage {
       modal = this.modalCtrl.create(
         ModalManualTablePage,
         { tableOrder: this.selectedMovement },
-        { cssClass: 'modal-align-left' }
+        { cssClass: 'modal-align-left-larger' }
       );
     } else {
       modal = this.modalCtrl.create(

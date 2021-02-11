@@ -36,7 +36,7 @@
             <ion-col class="item-qty-col">
               {{ item.quantity }}
             </ion-col>
-            <ion-col class="item-subs-col">
+            <ion-col class="item-add-col">
               <img (click)="item.isPaid ? $event.stopPropagation() : addQuantity(i)" src="assets/icon/add_icon.svg" tappable>
             </ion-col>
             <ion-col class="item-price-col">
@@ -45,7 +45,6 @@
             <div class="clear"></div>
           </ion-row>
         </div>
-
         <ion-row *ngFor="let option of item.options" [ngClass]="{isModified:item.wasModified && !item.isNew && item.offset, isPaid:item.isPaid}">
           <ion-col padding-left>- {{ option.name }}</ion-col>
         </ion-row>

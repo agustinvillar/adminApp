@@ -92,8 +92,8 @@
   position: relative;
 }
 
-.green-light{
-  position:relative; 
+.green-light {
+  position: relative;
   left: 80%;
   flex: 1;
   padding: 12px;
@@ -103,8 +103,8 @@
   display: inline-block;
 }
 
-.yellow-light{
-  position:relative; 
+.yellow-light {
+  position: relative;
   left: 80%;
   flex: 1;
   padding: 12px;
@@ -114,8 +114,8 @@
   display: inline-block;
 }
 
-.red-light{
-  position:relative; 
+.red-light {
+  position: relative;
   left: 80%;
   flex: 1;
   padding: 12px;
@@ -126,18 +126,19 @@
 }
 
 
-.green-nav{
+.green-nav {
   background-color: #75B749;
   border-radius: 10px 10px 10px 10px;
   padding: 1.5%;
   width: 100%;
   height: 60%;
 }
-.toolbar-title{
+
+.toolbar-title {
   color: white;
 }
 
-.yellow-nav{
+.yellow-nav {
   background-color: #EF9701;
   border-radius: 10px 10px 10px 10px;
   padding: 1.5%;
@@ -145,7 +146,7 @@
   height: 60%;
 }
 
-.red-nav{
+.red-nav {
   background-color: #f53d3d;
   border-radius: 10px 10px 10px 10px;
   padding: 1.5%;
@@ -162,10 +163,11 @@
   bottom: 0;
   width: 100%;
 }
+
 .align-top {
   position: absolute;
   top: 0;
-  width:100%;
+  width: 100%;
 }
 
 .border-bottom {
@@ -183,9 +185,19 @@
   border-width: thin;
   background: transparent;
 }
-.alert-ios .alert-radio-label{ white-space: pre-line;}
-.alert-md .alert-radio-label{ white-space: pre-line;}
-.alert-wp .alert-radio-label{ white-space: pre-line;}
+
+.alert-ios .alert-radio-label {
+  white-space: pre-line;
+}
+
+.alert-md .alert-radio-label {
+  white-space: pre-line;
+}
+
+.alert-wp .alert-radio-label {
+  white-space: pre-line;
+}
+
 // badge style
 ion-badge {
   &.square {
@@ -198,13 +210,13 @@ ion-badge {
   border: none;
   background: none;
   -webkit-box-shadow: none;
-	-moz-box-shadow: none;
-	box-shadow: none;
+  -moz-box-shadow: none;
+  box-shadow: none;
 }
 
-.menuIcons{
-  float:right; 
-  margin-right: 6px; 
+.menuIcons {
+  float: right;
+  margin-right: 6px;
   font-size: 2rem;
 }
 
@@ -479,26 +491,32 @@ ion-modal ion-backdrop {
   background-color: transparent;
   opacity: 100%;
 }
+
 .swal2-popup {
   .swal2-content {
     font-family: 'Open sans', sans-serif;
   }
+
   .swal2-header {
     font-family: 'Open sans', sans-serif;
   }
+
   .swal2-actions {
     font-family: 'Open sans', sans-serif;
     background-color: color($colors, white);
+
     .swal2-styled.swal2-confirm {
       background: none;
       background-color: color($colors, primary);
       margin: 0;
       padding: 1em 2em;
     }
+
     .swal2-styled.swal2-cancel {
       margin-left: 1rem;
       padding: 1em 2em;
     }
+
     .swal2-styled:focus {
       box-shadow: none;
     }
@@ -516,58 +534,84 @@ ion-modal ion-backdrop {
   position: unset !important;
 }
 
-.error-not-found{
+.error-not-found {
   font-family: 'Open sans', sans-serif;
   font-size: 18px;
   color: orangered;
-  text-align: center; 
+  text-align: center;
 }
 
 .hidden-modal {
-  overflow: hidden; 
+  overflow: hidden;
   height: 0;
 }
+
 .modal-align-left {
   .modal-wrapper {
     left: 5%;
   }
-} 
+}
+
+.modal-align-left-larger {
+
+  .modal-wrapper {
+    top: 5%;
+    height: 90%;
+    width: 60%;
+    left: 5%;
+  }
+}
+
+.modal-align-center-larger {
+
+  .modal-wrapper {
+    top: 5%;
+    height: 90%;
+    width: 60%;
+    left:20%;
+  }
+}
 
 ion-fab {
   position: absolute;
-  margin-bottom: 80px; 
-  margin-right: 23px; 
+  margin-bottom: 80px;
+  margin-right: 23px;
 }
 
 .print-div {
   .logoImg {
     text-align: center;
+
     img {
       width: 25%;
       height: 25%;
     }
+
     margin-bottom: 5%;
   }
+
   .title {
-    text-align: center;    
+    text-align: center;
     font-size: 90px;
   }
+
   .content {
     font-size: 75px;
     margin-left: 5%;
     margin-right: 5%;
   }
-  .top 
-  {
+
+  .top {
     margin-top: 5%;
   }
+
   .center {
     text-align: center !important;
   }
 }
 
-.userTypeModal{
-  .modal-wrapper{
+.userTypeModal {
+  .modal-wrapper {
     position: absolute;
     top: 0 !important;
     left: 0 !important;
