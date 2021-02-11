@@ -26,7 +26,6 @@ export class ImgCropperPage {
     public viewCtrl: ViewController) {
     this.myImg = this.navParams.get('img');
     this.imgCopy = this.navParams.get('img');
-    console.log(this.imgCopy);
   }
 
   async ngOnInit(){
