@@ -45,7 +45,7 @@ export class MultiFileUploadComponent {
   }
 
   editImage(file, index){
-    let modalEdit = this.modalCtrl.create(ImgCropperPage, { img: file });
+    let modalEdit = this.modalCtrl.create(ImgCropperPage, { img: file }, { enableBackdropDismiss: false});
     modalEdit.present();
     modalEdit.onDidDismiss((data)=>{
       this.uploader.queue[index].file = data;
