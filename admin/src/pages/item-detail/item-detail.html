@@ -307,6 +307,10 @@
             <ion-label>Para Mesa</ion-label>
             <ion-toggle [(ngModel)]="item.promotions.table"></ion-toggle>
           </ion-item>
+          <ion-item>
+            <ion-label>Para Mercado</ion-label>
+            <ion-toggle [(ngModel)]="item.promotions.market"></ion-toggle>
+          </ion-item>
         </ion-list>
         <button *ngIf="hideProm" ion-button color="primary" (click)=addPromotion()>
           <ion-icon name="add" color="white"></ion-icon>

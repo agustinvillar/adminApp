@@ -4,6 +4,7 @@ export class Promotion {
   activated: boolean;
   takeAway?: boolean;
   table?: boolean;
+  market?: boolean;
   constructor() {
   }
 }
