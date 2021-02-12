@@ -45,6 +45,7 @@ export class ModalMenuMappingPage {
   activated: boolean;
   table: boolean;
   takeAway: boolean;
+  market: boolean;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -187,6 +188,7 @@ export class ModalMenuMappingPage {
       discount: this.discount,
       takeAway: this.takeAway,
       table: this.table,
+      market: this.market,
       storeId: this.store.id
     }
     this.commonProvider.showSuccessMsg('Promocion guardada con exito!');

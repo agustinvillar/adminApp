@@ -72,6 +72,10 @@
                     <ion-label>Mesa</ion-label>
                     <ion-toggle [(ngModel)]="table"></ion-toggle>
                   </ion-item>
+                  <ion-item *ngIf="!sect.promotions">
+                    <ion-label>Mercado</ion-label>
+                    <ion-toggle [(ngModel)]="market"></ion-toggle>
+                  </ion-item>
                   <button *ngIf="!sect.promotions" pull-right ion-button color="primary" (click)="savePromotion(sect)">Guardar descuento</button>
                   <ion-item *ngIf="sect.promotions">
                     <span>Promocion: </span>
@@ -79,6 +83,7 @@
                     <span>{{sect.promotions.activated ? 'Activa' : 'Inactiva'}}</span>
                     <span *ngIf="sect.promotions.table">, Mesa</span>
                     <span *ngIf="sect.promotions.takeAway">, TakeAway</span>
+                    <span *ngIf="sect.promotions.market">, Mercado</span>
                     <button class="prom-delete-button" ion-button icon-only (click)="deletePromotion(sect)"><ion-icon class="prom-delete-icon" name="trash"></ion-icon></button>
                   </ion-item>
                   <br *ngIf="!sect.promotions">
