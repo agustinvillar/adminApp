@@ -94,8 +94,8 @@
             <ion-label>Subtotal: </ion-label>
           </ion-col>
           <ion-col class="col-right">
-            <ion-label> {{adminOrder.subTotal!=null &&adminOrder.subTotal!=undefined ?'$
-              '+adminOrder.subTotal:'calculando...'}} </ion-label>
+            <ion-label> {{subTotal!=null && subTotal!=undefined ?'$
+              '+subTotal:'calculando...'}} </ion-label>
           </ion-col>
         </ion-row>
         <ion-row *ngIf="adminOrder && adminOrder.discounts">
@@ -111,7 +111,8 @@
             <ion-label>Total: </ion-label>
           </ion-col>
           <ion-col class="col-right">
-            <ion-label class="total-text"> {{adminOrder.total?'$ '+adminOrder.total:'calculando...'}} </ion-label>
+            <ion-label class="total-text"> {{total!=null && total!=undefined ?'$
+              '+total:'calculando...'}} </ion-label>
           </ion-col>
         </ion-row>
       </ion-col>

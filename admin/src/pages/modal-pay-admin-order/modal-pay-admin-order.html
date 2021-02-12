@@ -51,5 +51,5 @@
       </ion-col>
     </ion-row>
   </ion-item>
-  <adminPaymentForm [adminOrder]="adminTableOrder" (payment)="paymentConfirmation($event)"></adminPaymentForm>
+  <adminPaymentForm [adminOrder]="adminTableOrder" [discounts]="discounts" (payment)="paymentConfirmation($event)"></adminPaymentForm>
 </ion-content>

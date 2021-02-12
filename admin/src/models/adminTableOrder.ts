@@ -12,6 +12,8 @@ export class AdminTableOrder extends AdminOrder{
     guestQuantity?: number;
     partialPayment?:boolean;
     canClose?:boolean;
+    totalCutlery?: number;
+    totalArtisticCutlery?: number;
     
     constructor() {
         super()

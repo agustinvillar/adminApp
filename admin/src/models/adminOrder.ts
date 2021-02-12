@@ -26,6 +26,7 @@ export class AdminOrder {
   }>;
   subTotal?: number;
   total?: number;
+  totalDiscounts?: number;
   isDeleted?: boolean;
 
   constructor() { }

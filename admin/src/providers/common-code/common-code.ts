@@ -322,8 +322,8 @@ export class CommonCodeProvider {
           tomorrowBookMin = '00:00';
         }
       }
-      if (day.open ) {
-        if(!day.disableBookings){
+      if (day.open) {
+        if (!day.disableBookings) {
           enteredOnce = true;
           if (day.bookingMinTime || day.bookingMaxTime) {
             if (!day.bookingMinTime || !day.bookingMaxTime) {
@@ -374,7 +374,7 @@ export class CommonCodeProvider {
         }
       }
     }
-    if(!enteredOnce) throw 'Debe habilitar las reservas para al menos un día';
+    if (!enteredOnce) throw 'Debe habilitar las reservas para al menos un día';
   }
 
   public validateForm(restaurant) {
@@ -629,31 +629,62 @@ export class CommonCodeProvider {
     }
   }
 
-  calculateAdminOrderTotal(adminOrder, items, store) {
+
+  calculatePartialPaymentTotal(items, store?: Store, cutlery?, artisticCtulery?, discounts?) {
     let subTotal = 0;
     let total = 0;
+    let discount = 0;
+    let cutleryTotal = 0;
+    let artisticTotal = 0;
     if (items && items.length > 0) {
       for (let item of items) {
-        subTotal += item.total;
+       subTotal += item.total;
       }
+    }
+    if (store.culteryPrice && cutlery) cutleryTotal = store.culteryPrice * cutlery;
+    if (store.artisticCutlery && artisticCtulery) artisticTotal = store.artisticCutlery * artisticCtulery;
+
+    subTotal += cutleryTotal + artisticTotal;
+
+    if (discounts) {
+      discount += this.getDiscountTotal(discounts, subTotal);
+    }
+    total = subTotal - discount;
+    return { total: total, 
+      subTotal: subTotal, 
+      discount: discount, 
+      cutleryTotal: cutleryTotal, 
+      artisticTotal: artisticTotal };
+  }
+
+  calculateAdminOrderTotal(adminOrder) {
+    let subTotal = 0;
+    let discount = 0;
+    if (adminOrder.items && adminOrder.items.length > 0) {
+      for (let item of adminOrder.items) {
+        if (!item.isPaid) subTotal += item.total;
+      }
+    }
+    if (subTotal < 0) subTotal = 0;
+    if (adminOrder.discounts) {
+      discount += this.getDiscountTotal(adminOrder.discounts, subTotal);
     }
     if (adminOrder.type == Enums.AdminOrderType.TABLE) {
       let adminTableOrder: AdminTableOrder = adminOrder;
-      // if (adminTableOrder.cutlery) subTotal += adminTableOrder.cutlery * store.culteryPrice;
-      // if (adminTableOrder.artisticCutleryNumber) subTotal += adminTableOrder.artisticCutleryNumber * store.artisticCutlery;
-    }
-    if (subTotal < 0) subTotal = 0;
-    total = subTotal;
-    if (adminOrder.discounts) {
-      total -= this.getDiscountTotal(adminOrder, total);
+      if (adminTableOrder.payments && adminTableOrder.payments.length) {
+        for (let payment of adminTableOrder.payments) {
+          subTotal += payment.subTotal;
+          discount += payment.totalDiscounts?payment.totalDiscounts:0;
+        }
+      }
     }
     adminOrder.subTotal = subTotal;
-    adminOrder.total = total;
+    adminOrder.total = subTotal - discount;
   }
 
-  getDiscountTotal(adminOrder, total) {
+  getDiscountTotal(discounts, total) {
     let totalToDiscount = 0;
-    for (let discount of adminOrder.discounts) {
+    for (let discount of discounts) {
       if (discount.type == Enums.DiscountType.AMOUNT) totalToDiscount += discount.number;
       if (discount.type == Enums.DiscountType.PERCENT) totalToDiscount += ((total * discount.number) > 0 ? ((total * discount.number) / 100) : 0);
     }

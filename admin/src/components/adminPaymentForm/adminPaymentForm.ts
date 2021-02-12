@@ -12,7 +12,7 @@ import { AdminPayment } from '../../models/adminPayment';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { Events, ModalController } from 'ionic-angular';
 import { CartItem } from '../../models/cart-item';
-import { AdminOrderType } from '../../app/enums';
+import { AdminOrderType, DiscountType } from '../../app/enums';
 import { AdminTableOrder } from '../../models/adminTableOrder';
 import { ModalSelectItemsToPayPage } from '../../pages/modal-select-items-to-pay/modal-select-items-to-pay';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
@@ -25,6 +25,12 @@ import * as error from '../../providers/errors';
 })
 export class AdminPaymentFormComponent {
   @Input() adminOrder: AdminOrder;
+  @Input() discounts: Array<
+    {
+      name: string,
+      type: DiscountType,
+      number: number,
+    }> = [];
   @Output() payment = new EventEmitter<any>();
   oldItemList: Array<CartItem> = [];
   itemsToPay: Array<CartItem> = [];
@@ -40,7 +46,11 @@ export class AdminPaymentFormComponent {
   cutleryNum: any = 0;
   prevArtisticCutleryNum: any = 0;
   artisticCutleryNum: any = 0;
-  preEstablishedAsPartial:boolean;
+  preEstablishedAsPartial: boolean;
+  subTotal: number;
+  total: number;
+  cutleryTotal: number;
+  artistiCutleryTotal: number;
 
 
 
@@ -62,13 +72,13 @@ export class AdminPaymentFormComponent {
     });
   }
 
-
   selectItemsToPay() {
-    let modal = this.modalCtrl.create(ModalSelectItemsToPayPage, { itemList: this.oldItemList.length == 0 ? this.adminOrderTable.items : this.oldItemList, itemsToPay: this.itemsToPay }, { enableBackdropDismiss: true });
+    let modal = this.modalCtrl.create(ModalSelectItemsToPayPage, { itemList: this.oldItemList, itemsToPay: this.itemsToPay }, { enableBackdropDismiss: true });
     modal.onDidDismiss(res => {
       if (res) {
         if (res.oldItemList) this.oldItemList = res.oldItemList;
         if (res.itemsToPay) this.itemsToPay = res.itemsToPay;
+
         this.calculateTotals();
       }
     });
@@ -83,15 +93,33 @@ export class AdminPaymentFormComponent {
           this.preEstablishedAsPartial = this.adminOrderTable.partialPayment;
           this.adminForm.controls.parcialPayment.setValue(this.adminOrderTable.partialPayment);
         }
-        this.itemsToPay = this.adminOrder.items;
+        this.changePartialPayment();
+        this.oldItemList = this.adminOrder.items.filter(it => {
+          return !it.isPaid;
+        })
         this.calculateTotals();
       }
     }, 500);
   }
 
+  ngOnChanges() {
+    if (this.adminOrder) this.calculateTotals();
+  }
+
   calculateTotals() {
-    this.commonProvider.calculateAdminOrderTotal(this.adminOrder, this.itemsToPay, this.store);
-    if (this.adminOrder.discounts) this.discountTotal = this.commonProvider.getDiscountTotal(this.adminOrder, this.adminOrder.subTotal);
+    if (this.adminOrder.type == AdminOrderType.TABLE) {
+      let result = this.commonProvider.calculatePartialPaymentTotal(this.itemsToPay, this.store, this.cutleryNum, this.artisticCutleryNum, this.discounts);
+      this.total = result.total;
+      this.subTotal = result.subTotal;
+      this.discountTotal = result.discount;
+      this.cutleryTotal = result.cutleryTotal;
+      this.artistiCutleryTotal = result.artisticTotal;
+    } else {
+      this.commonProvider.calculateAdminOrderTotal(this.adminOrder);
+      this.total = this.adminOrder.total;
+      this.subTotal = this.adminOrder.subTotal;
+      if (this.adminOrder.discounts) this.discountTotal = this.commonProvider.getDiscountTotal(this.adminOrder.discounts, this.adminOrder.subTotal);
+    }
   }
 
   changePartialPayment() {
@@ -103,32 +131,13 @@ export class AdminPaymentFormComponent {
   pay() {
     try {
       let controls = this.adminForm.controls;
-      if (this.adminOrderTable) {
-        this.adminOrderTable.partialPayment = controls.parcialPayment.value;
-        if (this.adminOrderTable.partialPayment && (!this.itemsToPay || this.itemsToPay.length == 0)) throw 'Seleccione items a pagar';
-        this.commonProvider.validateCutlery(this.store.mandatoryCutlery, this.cutleryNum, error.cutleryNumText);
-        this.commonProvider.validateCutlery(this.store.mandatoryArtisticCutlery, this.artisticCutleryNum, error.artisticCutleryNumText);
-      }
       if (this.adminForm.valid) {
+        let payment;
         this.loadingProvider.present("creando pago...");
-        let payment = this.createPayment(controls, this.adminOrder.total, this.adminOrder.subTotal);
-        if (this.adminOrderTable && this.adminOrderTable.partialPayment) {
-          this.adminPaymentsProvider.transactionCreatePaymentMultiple(payment, this.oldItemList, this.itemsToPay).then(res => {
-            this.payment.emit(res);
-          }).catch(err => {
-            this.commonProvider.showErrorMsg(err);
-            this.adminOrdersProvider.getAdminOrder(this.adminOrder).take(1).subscribe(res => {
-              this.itemsToPay = [];
-              this.oldItemList = [];
-              this.adminOrder = res;
-              if (this.adminOrderTable) this.adminOrderTable = res;
-              this.loadingProvider.dismiss();
-            })
-          })
+        if (this.adminOrderTable) {
+          this.tablePayment(controls);
         } else {
-          this.adminPaymentsProvider.transactionCreatePayment(payment).then(res => {
-            this.payment.emit(res);
-          })
+          this.orderPayment(controls);
         }
       } else {
         if (!controls.tip.valid) throw 'Ingrese propina';
@@ -136,30 +145,73 @@ export class AdminPaymentFormComponent {
       }
     } catch (err) {
       this.commonProvider.showErrorMsg(err);
+      this.loadingProvider.dismiss();
     }
   }
 
-  createPayment(controls, total, subtotal) {
-    return {
+  tablePayment(controls) {
+    this.adminOrderTable.partialPayment = controls.parcialPayment.value;
+    if (this.adminOrderTable.partialPayment && (!this.itemsToPay || this.itemsToPay.length == 0)) throw 'Seleccione items a pagar';
+    this.commonProvider.validateCutlery(this.store.mandatoryCutlery, this.cutleryNum, error.cutleryNumText);
+    this.commonProvider.validateCutlery(this.store.mandatoryArtisticCutlery, this.artisticCutleryNum, error.artisticCutleryNumText);
+
+    let payment = this.createPayment(controls);
+    this.adminPaymentsProvider.transactionCreatePaymentMultiple(payment, this.oldItemList, this.itemsToPay).then(res => {
+      this.payment.emit(res);
+    }).catch(err => {
+      this.commonProvider.showErrorMsg(err);
+      this.adminOrdersProvider.getAdminOrder(this.adminOrder).take(1).subscribe(res => {
+        this.itemsToPay = [];
+        this.oldItemList = [];
+        this.adminOrder = res;
+        if (this.adminOrderTable) this.adminOrderTable = res;
+        this.loadingProvider.dismiss();
+      })
+    })
+  }
+
+  orderPayment(controls) {
+    let payment = this.createPayment(controls);
+    this.adminPaymentsProvider.transactionCreatePayment(payment).then(res => {
+      this.payment.emit(res);
+    })
+  }
+
+  createPayment(controls) {
+    let payment: AdminPayment = {
       adminOrder: this.adminOrder,
-      subTotal: subtotal,
-      total: total,
+      subTotal: this.subTotal,
+      total: this.total,
       paymentDate: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
       adminUser: this.user,
       tip: Number(controls.tip.value),
       payMethod: controls.payMethod.value,
       partialPayment: this.adminOrderTable && this.adminOrderTable.partialPayment,
     };
+    if (this.adminOrderTable) {
+      payment.totalCutlery = this.cutleryTotal;
+      payment.totalArtisticCutlery = this.artistiCutleryTotal;
+      payment.cutlery = this.cutleryNum;
+      payment.artisticCutlery = this.artisticCutleryNum;
+      payment.totalDiscounts = this.discountTotal;
+      payment.discounts = this.discounts;
+    } else {
+      payment.discounts = this.adminOrder.discounts;
+      payment.totalDiscounts = this.discountTotal;
+    }
+    return payment;
   }
 
   cutleryIonChange() {
     if (isNaN(this.cutleryNum) || this.cutleryNum < 0) this.cutleryNum = this.prevCutleryNum;
     else if (this.cutleryNum && this.cutleryNum != "") this.prevCutleryNum = this.cutleryNum;
+    this.calculateTotals();
   }
 
   artisticIonChange() {
     if (isNaN(this.artisticCutleryNum) || this.artisticCutleryNum < 0) this.artisticCutleryNum = this.prevArtisticCutleryNum;
     else if (this.artisticCutleryNum && this.artisticCutleryNum != "") this.prevArtisticCutleryNum = this.artisticCutleryNum;
+    this.calculateTotals();
   }
 
 

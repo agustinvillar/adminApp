@@ -80,6 +80,11 @@ export class AdminPaymentsProvider {
         return t.update(orderRef.ref, {
           payments: adminOrder.payments,
           items: list,
+          subTotal: adminOrder.subTotal?adminOrder.subTotal+payment.subTotal:payment.subTotal,
+          total: adminOrder.total?adminOrder.total+payment.total:payment.total,
+          totalDiscounts: adminOrder.totalDiscounts?adminOrder.totalDiscounts+payment.totalDiscounts:payment.totalDiscounts,
+          totalCutlery: adminOrder.totalCutlery?adminOrder.totalCutlery+payment.totalCutlery:payment.totalCutlery,
+          totalArtisticCutlery: adminOrder.totalArtisticCutlery?adminOrder.totalArtisticCutlery+payment.totalArtisticCutlery:payment.totalArtisticCutlery,
           status: canClose ? AdminOrderStatus.PAYED : AdminOrderStatus.OPEN,
           canClose: canClose,
           partialPayment:true,

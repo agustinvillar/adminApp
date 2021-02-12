@@ -9,6 +9,7 @@ import { AdminTableOrder } from '../../models/adminTableOrder';
 import { CartItem } from '../../models/cart-item';
 import { DiscountType } from '../../app/enums';
 import { ModalDiscountsPage } from '../modal-discounts/modal-discounts';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 /**
  * Generated class for the ModalPayAdminOrderPage page.
@@ -23,10 +24,17 @@ import { ModalDiscountsPage } from '../modal-discounts/modal-discounts';
 export class ModalPayAdminOrderPage extends ModalPage {
   adminTableOrder: AdminTableOrder;
   store: Store;
+  discounts: Array<
+  {
+    name: string,
+    type: DiscountType,
+    number: number,
+  }> = [];
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public viewCtrl: ViewController, public events: Events,
-    public loadingProvider: LoadingProvider, private modalCtrl: ModalController) {
+    public loadingProvider: LoadingProvider, private modalCtrl: ModalController, 
+    private commonProvider:CommonCodeProvider) {
     super(viewCtrl, events)
     this.adminTableOrder = this.navParams.get('adminOrder');
   }
@@ -55,11 +63,11 @@ export class ModalPayAdminOrderPage extends ModalPage {
   }
 
   addDiscounts(){
-    let modal = this.modalCtrl.create(ModalDiscountsPage, { enableBackdropDismiss: true });
+    let modal = this.modalCtrl.create(ModalDiscountsPage, {discounts:this.discounts}, { enableBackdropDismiss: true });
     modal.onDidDismiss(res => {
-      // if (res && res.adminOrder) {
-      //   this.adminTableOrder = res.adminOrder;
-      // }
+      if (res && res.discounts) {
+        this.discounts = this.commonProvider.cloneArray(res.discounts);
+      }
     });
     modal.present();
   }

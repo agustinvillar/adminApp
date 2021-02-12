@@ -28,7 +28,8 @@ export class ModalDiscountsPage extends ModalPage{
   }
 
   ionViewDidLoad() {
-    console.log('ionViewDidLoad ModalDiscountsPage');
+    let getDiscounts = this.navParams.get('discounts');
+    this.discountArray = getDiscounts?getDiscounts:[];
   }
 
   dismiss(){
@@ -36,7 +37,8 @@ export class ModalDiscountsPage extends ModalPage{
   }
 
   setDiscounts(discounts){
-
+    this.discountArray = discounts;
+    this.viewCtrl.dismiss({discounts:this.discountArray});
   }
 
 }

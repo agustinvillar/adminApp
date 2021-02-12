@@ -10,12 +10,15 @@ export class AdminPayment {
   adminOrder: AdminOrder;
   subTotal: number;
   total: number;
+  totalCutlery?: number;
+  totalArtisticCutlery?: number;
+  totalDiscounts?: number;
   paymentDate: string;
   adminUser: User;
   tip: number;
   payMethod: PayMethod;
+  cutlery?: number;
   artisticCutlery?: number;
-  artisticCutleryNumber?: number;
   discounts?: Array<{
     name: string,
     type: DiscountType,

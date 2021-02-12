@@ -95,7 +95,7 @@ export class ModalManualTablePage extends ModalPage {
   }
 
   payTable() {
-    this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder, this.adminTableOrder.items, this.store);
+    this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder);
     if (this.adminTableOrder.total && this.adminTableOrder.total > 0) {
       let modal = this.modalCtrl.create(ModalPayAdminOrderPage, { adminOrder: this.adminTableOrder },
         { cssClass: 'modal-align-center-larger' });
@@ -135,16 +135,16 @@ export class ModalManualTablePage extends ModalPage {
   }
 
   updateTotals() {
-    // if (this.adminTableOrder.artisticCutleryNumber) this.artisticCutleryTotal = this.store.artisticCutlery * this.adminTableOrder.artisticCutleryNumber;
-    // if (this.adminTableOrder.cutlery) this.cutleryTotal = this.store.culteryPrice * this.adminTableOrder.cutlery;
-    this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder, this.adminTableOrder.items, this.store);
-    if (this.adminTableOrder.discounts) this.discountTotal = this.commonProvider.getDiscountTotal(this.adminTableOrder, this.adminTableOrder.subTotal);
+    this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder);
+    this.artisticCutleryTotal = this.adminTableOrder.totalArtisticCutlery ? this.adminTableOrder.totalArtisticCutlery : null;
+    this.cutleryTotal = this.adminTableOrder.totalCutlery ? this.adminTableOrder.totalCutlery : null;
+    this.discountTotal = this.adminTableOrder.totalDiscounts ? this.adminTableOrder.totalDiscounts : null;
   }
 
   addToAdminOrder() {
     this.loadingProvider.present('guardando orden...')
     this.adminTableOrder.items = this.newList;
-    this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder, this.adminTableOrder.items, this.store);
+    this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder);
     this.adminTableOrder.canClose = false;
     this.adminTableOrder.status = AdminOrderStatus.OPEN;
     this.adminOrderProvider.updateOrder(this.adminTableOrder).then(res => {
