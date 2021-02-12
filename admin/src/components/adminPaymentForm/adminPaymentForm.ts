@@ -63,7 +63,7 @@ export class AdminPaymentFormComponent {
     private adminOrdersProvider: AdminOrdersProvider,
   ) {
     this.store = this.storeProvider.getCurrent();
-    if (!this.store.payMethods || this.store.payMethods.length == 0) this.store.payMethods = [{ cash: true, acquirer: null, method: null }];
+    if (!this.store.payMethods || this.store.payMethods.length == 0) this.store.payMethods = [{ cash: true, acquirer: null, method: null, cardName:null}];
     this.user = this.userProvider.getCurrentUser();
     this.adminForm = formBuilder.group({
       tip: new FormControl(this.tip, Validators.compose([Validators.required, Validators.pattern('^[0-9]+$')])),

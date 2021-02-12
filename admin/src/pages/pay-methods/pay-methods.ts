@@ -30,7 +30,7 @@ export class PayMethodsPage {
     private storeProvider: StoreProvider, private settingsProvider: SettingProvider,
     private commonProvider: CommonCodeProvider, private loadingProvider: LoadingProvider) {
     this.store = this.storeProvider.getCurrent();
-    if (!this.store.payMethods) this.store.payMethods = [{ cash: true }];
+    if (!this.store.payMethods) this.store.payMethods = [{ cash: true, cardName: null, acquirer: null, method: null }];
     this.settingsProvider.getCardAcquirers().then(res => {
       if (res) this.cardAcquirers = res;
     })
