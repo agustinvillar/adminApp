@@ -186,7 +186,7 @@ export class SettingPage {
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       allowBookings: new FormControl(this.restaurant.disableBookings == false ? true : false),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
-      collapseCategories: new FormControl(this.restaurant.collapseCategories),
+      collapseCategories: new FormControl(this.restaurant.collapseCategories!=null&&this.restaurant.collapseCategories!=undefined?this.restaurant.collapseCategories:true),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
