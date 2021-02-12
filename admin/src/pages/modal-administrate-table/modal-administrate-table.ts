@@ -137,10 +137,10 @@ export class ModalAdministrateTablePage extends ModalPage {
       this.loadingProvider.present('guardando...');
       this.validateFields();
       if (!this.manualTable) {
-        await this.tableProvider.updateTableCutlery(this.tableToEvaluate,
+        await this.tableProvider.updateTableCutlery( this.tableToEvaluate,
           this.tableToEvaluate.cutlery ? this.tableToEvaluate.cutlery : null,
           this.tableToEvaluate.artisticCutlery ? this.tableToEvaluate.artisticCutlery : null,
-          this.tableToEvaluate.artisticCutleryNumber ? this.tableToEvaluate.artisticCutleryNumber : null);
+          this.tableToEvaluate.artisticCutleryNumber ? this.tableToEvaluate.artisticCutleryNumber : null, 0);
         if (this.tableToEvaluate.waiter) await this.tableProvider.addWaiter(this.tableToEvaluate);
         if (this.tableToEvaluate.guestQuantity) await this.tableProvider.updateGuestQty(this.tableToEvaluate)
         this.loadingProvider.dismiss();
