@@ -1,10 +1,9 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ViewController, Events, ModalController } from 'ionic-angular';
+import { NavController, NavParams, ViewController, Events, ModalController } from 'ionic-angular';
 import { ModalPage } from '../abstracts/modal';
-import { AdminOrder } from '../../models/adminOrder';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
-import { AdminOrderStatus, AdminOrderType } from '../../app/enums';
+import { AdminOrderStatus } from '../../app/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { UserProvider } from '../../providers/user/user';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
@@ -17,7 +16,6 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { ModalAdministrateTablePage } from '../modal-administrate-table/modal-administrate-table';
 import { ModalPayAdminOrderPage } from '../modal-pay-admin-order/modal-pay-admin-order';
 import { MSG_NO_CONSUMPTION_WARNING } from '../../providers/errors';
-import { ModalAddAdminCustomerPage } from '../modal-add-admin-customer/modal-add-admin-customer';
 import { Subscription } from 'rxjs';
 
 /**
