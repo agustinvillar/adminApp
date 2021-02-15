@@ -505,9 +505,9 @@ export class StoreProvider {
   addItem(category: CategoryStore, item: Item) {
     if (!this.categoryExists(category)) {
       this.addCategoryStore(category);
-      item.storeId = this.storeId;
-      return this.itemProvider.add(item);
     }
+    item.storeId = this.storeId;
+    return this.itemProvider.add(item);
   }
 
   addCategoryStoreWithPendingItem(category: CategoryStore) {
