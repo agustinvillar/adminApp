@@ -186,7 +186,7 @@ export class AdminPaymentFormComponent {
       adminUser: this.user,
       tip: Number(controls.tip.value),
       payMethod: controls.payMethod.value,
-      partialPayment: this.adminOrderTable && this.adminOrderTable.partialPayment,
+      partialPayment: this.adminOrderTable!=undefined && this.adminOrderTable!=null && this.adminOrderTable.partialPayment,
     };
     if (this.adminOrderTable) {
       payment.totalCutlery = this.cutleryTotal;
