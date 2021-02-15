@@ -12,6 +12,7 @@ import { User } from '../../models/user';
 import { StoreProvider } from '../store/store';
 import { AdminOrderStatus, AdminOrderType } from '../../app/enums';
 import { SettingProvider } from '../setting/setting';
+import { CommonCodeProvider } from '../common-code/common-code';
 
 @Injectable()
 export class AdminOrdersProvider {
@@ -23,8 +24,9 @@ export class AdminOrdersProvider {
   public adminTableOrdersSubject: BehaviorSubject<AdminTableOrder[]> = new BehaviorSubject<AdminTableOrder[]>([]);
 
   constructor(
-    public afs: AngularFirestore, private storeProvider: StoreProvider, private settingsProvider: SettingProvider
-  ) { }
+    public afs: AngularFirestore, private storeProvider: StoreProvider, private settingsProvider: SettingProvider,
+    private commonProvider:CommonCodeProvider,
+    ) { }
 
   init(user: User, storeId: string) {
     this.storeId = storeId;
@@ -122,6 +124,16 @@ export class AdminOrdersProvider {
   updateOrder(order: AdminOrder) {
     return this.afs.doc(`adminOrders/${this.storeId}/orders/${order.id}`).update(order)
   }
+
+  addNewItemsToTable(adminTableOrder, list) {
+    adminTableOrder.items = list;
+    this.commonProvider.calculateAdminOrderTotal(adminTableOrder);
+    adminTableOrder.canClose = false;
+    if (adminTableOrder.payments && adminTableOrder.payments.length) adminTableOrder.partialPayment = true;
+    adminTableOrder.status = AdminOrderStatus.OPEN;
+    return this.updateOrder(adminTableOrder)
+  }
+
   updateStatus(orderId, status) {
     return this.afs.doc(`adminOrders/${this.storeId}/orders/${orderId}`).update({
       status: status,

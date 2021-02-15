@@ -141,13 +141,8 @@ export class ModalManualTablePage extends ModalPage {
 
   addToAdminOrder() {
     this.loadingProvider.present('guardando orden...')
-    this.adminTableOrder.items = this.newList;
-    this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder);
-    this.adminTableOrder.canClose = false;
-    if(this.adminTableOrder.payments && this.adminTableOrder.payments.length) this.adminTableOrder.partialPayment = true;
-    this.adminTableOrder.status = AdminOrderStatus.OPEN;
-    this.adminOrderProvider.updateOrder(this.adminTableOrder).then(res => {
-      if (this.adminTableOrder.discounts) this.discountTotal = this.commonProvider.getDiscountTotal(this.adminTableOrder, this.adminTableOrder.subTotal);
+    this.adminOrderProvider.addNewItemsToTable(this.adminTableOrder, this.newList).then(res => {
+      this.updateTotals();
       this.loadingProvider.dismiss();
     })
   }
