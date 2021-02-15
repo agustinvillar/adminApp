@@ -19,6 +19,8 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
+import { AdminTableOrder } from '../../models/adminTableOrder';
 
 @Component({
   selector: 'page-search',
@@ -32,6 +34,7 @@ export class SearchPage {
   dateFrom: Date;
   dateTo: Date;
   tablesCollectionFamily: Array<TableOpeningFamily>;
+  manualTableCollection: Array<AdminTableOrder>;
   until: boolean;
   waiting: boolean;
   hasResults: boolean;
@@ -43,13 +46,15 @@ export class SearchPage {
   toHours: any;
   store: Store;
   notShowNoConsumption: boolean = true;
+  tableType: any = { manual: 'manual', online: 'online' };
+  selectedTableType: string = this.tableType.manual;
 
   constructor(
     public tableMovementsProvider: TableMovementsProvider, public events: Events, public modalCtrl: ModalController,
     public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
     public storeProvider: StoreProvider, private orderProvider: OrderProvider, private bookingProvider: BookingProvider,
-    public settingsProvider: SettingProvider, public loadingProvider: LoadingProvider, 
-    public commonCodeProvider:CommonCodeProvider
+    public settingsProvider: SettingProvider, public loadingProvider: LoadingProvider,
+    public commonCodeProvider: CommonCodeProvider, public adminOrdersProvider: AdminOrdersProvider
   ) {
     this.store = this.storeProvider.getCurrent();
     this.init();
@@ -121,21 +126,12 @@ export class SearchPage {
         }
       }
 
-      this.tableMovementsProvider.getTableMovementsByDates(
-        moment(this.dateFrom).unix(),
-        moment(this.dateTo).unix()
-      ).then(tables => {
-        this.tablesCollectionFamily = this.commonCodeProvider.cloneArray(tables);
-        this.waiting = false;
-        if (this.tablesCollectionFamily.length == 0) {
-          this.hasResults = false;
-        }
-        else {
-          this.hasResults = true;
-        }
-        this.loadingProvider.present('Cargando datos...');
-        this.getBookingTotalWithPreOrders();
-      });
+      if (this.selectedTableType == this.tableType.online) {
+        this.getOnlineTables();
+      } else {
+        this.getManualTables();
+      }
+
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -151,6 +147,45 @@ export class SearchPage {
       this.waiting = false;
     }
   }
+
+  getManualTables() {
+    let from = moment(this.dateFrom).format('YYYY-MM-DD HH:mm')
+    let to = moment(this.dateTo).format('YYYY-MM-DD HH:mm')
+    this.adminOrdersProvider.getTableOrdersByDate(this.store.id, from, to).subscribe(res => {
+      this.waiting = false;
+      this.manualTableCollection = res;
+      if (this.manualTableCollection.length == 0) {
+        this.hasResults = false;
+      }
+      else {
+        this.hasResults = true;
+      }
+    })
+  }
+
+  getOnlineTables() {
+    this.tableMovementsProvider.getTableMovementsByDates(
+      moment(this.dateFrom).unix(),
+      moment(this.dateTo).unix()
+    ).then(tables => {
+      this.tablesCollectionFamily = this.commonCodeProvider.cloneArray(tables);
+      this.waiting = false;
+      if (this.tablesCollectionFamily.length == 0) {
+        this.hasResults = false;
+      }
+      else {
+        this.hasResults = true;
+      }
+      this.loadingProvider.present('Cargando datos...');
+      this.getBookingTotalWithPreOrders();
+    });
+  }
+
+
+  viewManualTable(order){
+
+  }
+
   viewOrder(order) {
     let modal = this.modalCtrl.create(ModalOrderPage, { order: order });
     modal.present();
@@ -177,13 +212,13 @@ export class SearchPage {
                   return to.userId == book.userId;
                 });
                 if (tableOp) {
-                  if(tableOp.paidByOther){
+                  if (tableOp.paidByOther) {
                     ord.isBooking = true;
                     tableOp.orders.push(ord);
                     tableOp = movement.tableOpenings.find(to => {
                       return to.payingForAll;
                     });
-                  }else{
+                  } else {
                     ord.isBooking = true;
                     tableOp.orders.push(ord);
                   }
@@ -221,7 +256,7 @@ export class SearchPage {
     this.loadingProvider.dismiss();
   }
 
-  setPreOrdersToTableOp(tableOp,ord){
+  setPreOrdersToTableOp(tableOp, ord) {
     tableOp.totalToPayWithSurcharge != null && tableOp.totalToPayWithSurcharge != undefined ? tableOp.totalToPayWithSurcharge += ord.total : tableOp.totalToPayWithPropina += ord.total;
     tableOp.totalPaidByClient != null && tableOp.totalPaidByClient != undefined ? tableOp.totalPaidByClient += ord.total : tableOp.totalToPay += ord.total;
   }
@@ -316,5 +351,9 @@ export class SearchPage {
   refreshHours() {
     this.hourFromChange(this.fromHour);
     this.hourToChange(this.toHour);
+  }
+
+  changeSegment() {
+
   }
 }

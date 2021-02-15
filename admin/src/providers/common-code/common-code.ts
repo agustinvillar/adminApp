@@ -722,6 +722,12 @@ export class CommonCodeProvider {
     return true;
   }
 
+  setIsPaid(list: Array<CartItem>) {
+    for (let item of list) {
+      item.isPaid = true;
+    }
+  }
+
   checkIfListIsPaid(list: Array<CartItem>) {
     for (let item of list) {
       if (!item.isPaid) return false;

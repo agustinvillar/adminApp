@@ -552,6 +552,8 @@ export class RestoActivityPage {
         btn2.addEventListener("click", (e: Event) => {
           Swal.close();
         });
+      }else{
+        this.pendingOrCloseSwal();
       }
     }
   }

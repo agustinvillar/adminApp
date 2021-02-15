@@ -93,6 +93,7 @@ export class ModalAddOrderPage extends ModalPage {
       this.wasModified = false;
       this.adminTableOrder.items = this.newList;
       this.adminTableOrder.canClose = false;
+      if(this.adminTableOrder.payments && this.adminTableOrder.payments.length) this.adminTableOrder.partialPayment = true;
       this.adminTableOrder.status = AdminOrderStatus.OPEN;
       this.adminOrderProvider.updateOrder(this.adminTableOrder).then(res => {
         this.loadingProvider.dismiss();

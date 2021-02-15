@@ -83,8 +83,6 @@ export class CartComponent {
     }
   }
 
-
-
   async substractQuantity(i) {
     let itemToModify = this.newItemList[i];
     if (itemToModify.quantity == 1) {

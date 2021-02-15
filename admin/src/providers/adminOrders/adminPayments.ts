@@ -63,7 +63,7 @@ export class AdminPaymentsProvider {
     });
   }
 
-  transactionCreatePaymentMultiple(payment, oldItemList, itemsToPay) {
+  transactionCreatePaymentMultiple(payment, oldItemList, itemsToPay, partial) {
     let paymentRef = this.afs.collection(`adminPayments/${this.storeId}/payments/`).ref.doc();
     payment.id = paymentRef.id;
     return firebase.firestore().runTransaction(t => {
@@ -75,19 +75,27 @@ export class AdminPaymentsProvider {
         paymentToSave.adminOrder = null;
         if (!adminOrder.payments) adminOrder.payments = [];
         adminOrder.payments.push(paymentToSave);
-        let list = this.commonProvider.concatArray(oldItemList, itemsToPay);
-        let canClose = this.commonProvider.checkIfListIsPaid(list);
+        let canClose;
+        let list;
+        if (partial) {
+          list = this.commonProvider.concatArray(oldItemList, itemsToPay);
+          canClose = this.commonProvider.checkIfListIsPaid(list);
+        } else {
+          list = itemsToPay;
+          canClose = true;
+          this.commonProvider.setIsPaid(list);
+        }
         return t.update(orderRef.ref, {
           payments: adminOrder.payments,
           items: list,
-          subTotal: adminOrder.subTotal?adminOrder.subTotal+payment.subTotal:payment.subTotal,
-          total: adminOrder.total?adminOrder.total+payment.total:payment.total,
-          totalDiscounts: adminOrder.totalDiscounts?adminOrder.totalDiscounts+payment.totalDiscounts:payment.totalDiscounts,
-          totalCutlery: adminOrder.totalCutlery?adminOrder.totalCutlery+payment.totalCutlery:payment.totalCutlery,
-          totalArtisticCutlery: adminOrder.totalArtisticCutlery?adminOrder.totalArtisticCutlery+payment.totalArtisticCutlery:payment.totalArtisticCutlery,
+          subTotal: adminOrder.subTotal ? adminOrder.subTotal + payment.subTotal : payment.subTotal,
+          total: adminOrder.total ? adminOrder.total + payment.total : payment.total,
+          totalDiscounts: adminOrder.totalDiscounts ? adminOrder.totalDiscounts + payment.totalDiscounts : payment.totalDiscounts,
+          totalCutlery: adminOrder.totalCutlery ? adminOrder.totalCutlery + payment.totalCutlery : payment.totalCutlery,
+          totalArtisticCutlery: adminOrder.totalArtisticCutlery ? adminOrder.totalArtisticCutlery + payment.totalArtisticCutlery : payment.totalArtisticCutlery,
           status: canClose ? AdminOrderStatus.PAYED : AdminOrderStatus.OPEN,
           canClose: canClose,
-          partialPayment:true,
+          partialPayment: partial,
         });
       }).then(() => {
         return t.set(paymentRef, payment);

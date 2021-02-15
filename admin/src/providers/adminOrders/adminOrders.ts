@@ -69,7 +69,7 @@ export class AdminOrdersProvider {
       });
     });
   }
-  
+
   addItems(id, items) {
     return this.afs.doc(`adminOrders/${this.storeId}/orders/${id}`).update({
       items: items,
@@ -83,6 +83,19 @@ export class AdminOrdersProvider {
       return { id, ...data };
     });
   }
+
+  getTableOrdersByDate(storeId: string, from: string, to: string) {
+    return this.afs.collection<AdminOrder>(`adminOrders/${storeId}/orders`, ref =>
+      ref.where('type', '==', 'Mesa').where('openedAt', '>=', from).where('closed', '==', true).where('openedAt', '<=', to)
+    ).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as AdminTableOrder;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+
 
   async addOrder(order: AdminOrder) {
     order.status = AdminOrderStatus.OPEN;
