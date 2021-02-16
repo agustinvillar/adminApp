@@ -24,7 +24,6 @@ export class AdminPayment {
     type: DiscountType,
     number: number;
   }>;
-  partialPayment?: boolean;
   adminCustomer?: AdminCustomer;
 
   constructor() {

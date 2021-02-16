@@ -77,25 +77,20 @@ export class AdminPaymentsProvider {
         adminOrder.payments.push(paymentToSave);
         let canClose;
         let list;
-        if (partial) {
-          list = this.commonProvider.concatArray(oldItemList, itemsToPay);
-          canClose = this.commonProvider.checkIfListIsPaid(list);
-        } else {
-          list = itemsToPay;
-          canClose = true;
-          this.commonProvider.setIsPaid(list);
-        }
+        if (!partial) this.commonProvider.setIsPaid(itemsToPay);
+        list = this.commonProvider.concatArray(oldItemList, itemsToPay);
+        canClose = partial ? this.commonProvider.checkIfListIsPaid(list) : true;
+        this.commonProvider.calculateAdminOrderTotal(adminOrder);
         return t.update(orderRef.ref, {
           payments: adminOrder.payments,
           items: list,
-          subTotal: adminOrder.subTotal ? adminOrder.subTotal + payment.subTotal : payment.subTotal,
-          total: adminOrder.total ? adminOrder.total + payment.total : payment.total,
-          totalDiscounts: adminOrder.totalDiscounts ? adminOrder.totalDiscounts + payment.totalDiscounts : payment.totalDiscounts,
-          totalCutlery: adminOrder.totalCutlery ? adminOrder.totalCutlery + payment.totalCutlery : payment.totalCutlery,
-          totalArtisticCutlery: adminOrder.totalArtisticCutlery ? adminOrder.totalArtisticCutlery + payment.totalArtisticCutlery : payment.totalArtisticCutlery,
+          subTotal: adminOrder.subTotal,
+          total: adminOrder.total,
+          totalDiscounts: adminOrder.totalDiscounts,
+          totalCutlery: adminOrder.totalCutlery,
+          totalArtisticCutlery: adminOrder.totalArtisticCutlery,
           status: canClose ? AdminOrderStatus.PAYED : AdminOrderStatus.OPEN,
           canClose: canClose,
-          partialPayment: partial,
         });
       }).then(() => {
         return t.set(paymentRef, payment);

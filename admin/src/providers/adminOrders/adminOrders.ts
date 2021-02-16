@@ -129,7 +129,6 @@ export class AdminOrdersProvider {
     adminTableOrder.items = list;
     this.commonProvider.calculateAdminOrderTotal(adminTableOrder);
     adminTableOrder.canClose = false;
-    if (adminTableOrder.payments && adminTableOrder.payments.length) adminTableOrder.partialPayment = true;
     adminTableOrder.status = AdminOrderStatus.OPEN;
     return this.updateOrder(adminTableOrder)
   }
@@ -161,6 +160,8 @@ export class AdminOrdersProvider {
       items: [],
       tableNumberId: table.numberId,
       tableNumberToShow: table.numberToShow ? table.numberToShow : table.numberId,
+      total:0,
+      subTotal:0,
     }
   }
 

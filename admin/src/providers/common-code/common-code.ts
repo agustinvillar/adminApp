@@ -638,7 +638,7 @@ export class CommonCodeProvider {
     let artisticTotal = 0;
     if (items && items.length > 0) {
       for (let item of items) {
-       subTotal += item.total;
+        subTotal += item.total;
       }
     }
     if (store.culteryPrice && cutlery) cutleryTotal = store.culteryPrice * cutlery;
@@ -650,16 +650,20 @@ export class CommonCodeProvider {
       discount += this.getDiscountTotal(discounts, subTotal);
     }
     total = subTotal - discount;
-    return { total: total, 
-      subTotal: subTotal, 
-      discount: discount, 
-      cutleryTotal: cutleryTotal, 
-      artisticTotal: artisticTotal };
+    return {
+      total: total,
+      subTotal: subTotal,
+      discount: discount,
+      cutleryTotal: cutleryTotal,
+      artisticTotal: artisticTotal
+    };
   }
 
   calculateAdminOrderTotal(adminOrder) {
     let subTotal = 0;
     let discount = 0;
+    let cutleryTotal = 0;
+    let artisticTotal = 0;
     if (adminOrder.items && adminOrder.items.length > 0) {
       for (let item of adminOrder.items) {
         if (!item.isPaid) subTotal += item.total;
@@ -673,11 +677,16 @@ export class CommonCodeProvider {
       let adminTableOrder: AdminTableOrder = adminOrder;
       if (adminTableOrder.payments && adminTableOrder.payments.length) {
         for (let payment of adminTableOrder.payments) {
+          cutleryTotal += payment.totalCutlery;
+          artisticTotal += payment.totalArtisticCutlery;
           subTotal += payment.subTotal;
-          discount += payment.totalDiscounts?payment.totalDiscounts:0;
+          discount += payment.totalDiscounts ? payment.totalDiscounts : 0;
         }
       }
     }
+    adminOrder.totalCutlery = cutleryTotal;
+    adminOrder.totalArtisticCutlery = artisticTotal;
+    adminOrder.totalDiscounts = discount;
     adminOrder.subTotal = subTotal;
     adminOrder.total = subTotal - discount;
   }

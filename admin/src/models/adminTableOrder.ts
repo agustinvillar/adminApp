@@ -10,7 +10,6 @@ export class AdminTableOrder extends AdminOrder{
     servicePerson?:User;
     timeOnTable?:string;
     guestQuantity?: number;
-    partialPayment?:boolean;
     canClose?:boolean;
     totalCutlery?: number;
     totalArtisticCutlery?: number;
