@@ -79,7 +79,8 @@ export class AdminPaymentsProvider {
         let list;
         if (!partial) this.commonProvider.setIsPaid(itemsToPay);
         list = this.commonProvider.concatArray(oldItemList, itemsToPay);
-        canClose = partial ? this.commonProvider.checkIfListIsPaid(list) : true;
+        canClose = this.commonProvider.checkIfListIsPaid(list) ;
+        adminOrder.items = list;
         this.commonProvider.calculateAdminOrderTotal(adminOrder);
         return t.update(orderRef.ref, {
           payments: adminOrder.payments,

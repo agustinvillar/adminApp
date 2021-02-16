@@ -202,6 +202,7 @@ export class AdminPaymentFormComponent {
       payment.artisticCutlery = this.artisticCutleryNum;
       payment.totalDiscounts = this.discountTotal;
       payment.discounts = this.discounts;
+      payment.items = this.itemsToPay;
     } else {
       payment.discounts = this.adminOrder.discounts;
       payment.totalDiscounts = this.discountTotal;

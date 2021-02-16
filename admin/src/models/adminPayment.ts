@@ -3,6 +3,7 @@ import { User } from "./user";
 import { PayMethod } from "./payMethod";
 import { AdminCustomer } from "./adminCustomer";
 import { DiscountType } from "../app/enums";
+import { CartItem } from "./cart-item";
 
 
 export class AdminPayment {
@@ -24,6 +25,7 @@ export class AdminPayment {
     type: DiscountType,
     number: number;
   }>;
+  items?:Array<CartItem>;
   adminCustomer?: AdminCustomer;
 
   constructor() {

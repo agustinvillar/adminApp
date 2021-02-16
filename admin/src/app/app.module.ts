@@ -146,7 +146,6 @@ import { AdminOrderPayPage } from '../pages/adminOrderPay/adminOrderPay';
 import { AdminOrderDetailPage } from '../pages/adminOrderDetail/AdminOrderDetail';
 import { ModalCategoryPhotoPickerPage } from '../pages/modal-category-photo-picker/modal-category-photo-picker';
 import { ModalAdministrateTablePage } from '../pages/modal-administrate-table/modal-administrate-table';
-import { ModalManualTablePage } from '../pages/modal-manual-table/modal-manual-table';
 import { PayMethodsPage } from '../pages/pay-methods/pay-methods';
 import { AdminPaymentFormComponent } from '../components/adminPaymentForm/adminPaymentForm';
 import { ModalPayAdminOrderPage } from '../pages/modal-pay-admin-order/modal-pay-admin-order';
@@ -160,6 +159,8 @@ import { AddDiscountsComponent } from '../components/add-discounts/add-discounts
 import { ReviewsModalPage } from '../pages/modal-reviews/modalreviews';
 import { ModalSelectItemsToPayPage } from '../pages/modal-select-items-to-pay/modal-select-items-to-pay';
 import { ModalDiscountsPage } from '../pages/modal-discounts/modal-discounts';
+import { ModalManualDetailsPage } from '../pages/modal-manual-details/modal-manual-details';
+import { ModalManualTablePage } from '../pages/modal-manual-table/modal-manual-table';
 
 
 // export const firebaseConfig = {
@@ -268,6 +269,7 @@ export const firebaseConfig = {
     ReviewsModalPage,
     ModalSelectItemsToPayPage,
     ModalDiscountsPage,
+    ModalManualDetailsPage,
     /* import pages */
   ],
   imports: [
@@ -395,6 +397,7 @@ export const firebaseConfig = {
     ReviewsModalPage,
     ModalSelectItemsToPayPage,
     ModalDiscountsPage,
+    ModalManualDetailsPage,
     /* import pages */
   ],
   providers: [
