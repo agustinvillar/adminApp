@@ -397,7 +397,23 @@ export class MyApp {
 
   setIsAlive() {
     setInterval(() => {
-      if (!this.isSuperUser && this.restaurant) this.storeProvider.setIsAlive(this.restaurant.name);
+      let dateToday = moment(moment.now()).format('DD/MM/YYYY');
+      let arrayAlive = [];
+      if (!this.isSuperUser && this.restaurant){
+       let subscription = this.storeProvider.getAliveArray().subscribe((alive : any)=>{
+          if(alive.daysArray){
+            arrayAlive = alive.daysArray;
+            if(!arrayAlive.find(a=> a == dateToday))
+              arrayAlive.push(dateToday);
+          }
+          else{
+            arrayAlive.push(dateToday);
+          }
+        });
+        this.storeProvider.setIsAlive(this.restaurant.name, arrayAlive).then(()=>{
+          subscription.unsubscribe();
+        });
+      }
     }, 1000 * 60 * 2);
   }
 
