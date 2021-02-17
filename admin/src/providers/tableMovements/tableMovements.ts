@@ -55,9 +55,9 @@ export class TableMovementsProvider {
     });
   }
 
-  addWaiter(tableOpeningFamily) {
+  addWaiter(tableOpeningFamily, waiter) {
     return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
-      waiter: tableOpeningFamily.waiter,
+      waiter: waiter,
     });
   }
 

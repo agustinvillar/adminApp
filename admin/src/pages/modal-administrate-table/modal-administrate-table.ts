@@ -36,11 +36,12 @@ export class ModalAdministrateTablePage extends ModalPage {
   guestQty: any = 0;
   manualTable: boolean;
   createNewManual: boolean;
-  leaveWithoutSaving:boolean;
+  leaveWithoutSaving: boolean;
   loseFocus: boolean = false;
   tableToEvaluate: any;
   store: Store;
   waiters: Array<User>;
+  selectedWaiter: User;
   discountArray: Array<
     {
       name: string,
@@ -91,6 +92,11 @@ export class ModalAdministrateTablePage extends ModalPage {
       if (this.tableToEvaluate.artisticCutleryNumber) this.artisticCutleryNum = this.prevArtisticCutleryNum = this.commonProvider.cloneObject(this.tableToEvaluate.artisticCutleryNumber);
       // if (this.manualTable) this.discountArray = this.tableToEvaluate.discounts ? this.tableToEvaluate.discounts : [];
     }
+    if(this.manualTable){
+      if(this.tableToEvaluate.servicePerson) this.selectedWaiter = this.tableToEvaluate.servicePerson;
+    }else{
+      if(this.tableToEvaluate.waiter) this.selectedWaiter = this.tableToEvaluate.waiter;
+    }
     this.userProvider.getWaitersOnce(this.store.id).then(res => {
       let aux: any = res;
       this.waiters = aux;
@@ -102,10 +108,10 @@ export class ModalAdministrateTablePage extends ModalPage {
       this.commonProvider.validatePositiveNumber(this.guestQty, error.pplQtyText);
       this.tableToEvaluate.guestQuantity = Number(this.guestQty);
     }
-    if (this.store.mandatoryWaiter && !this.tableToEvaluate.waiter && this.waiters && this.waiters.length) {
+    if (this.store.mandatoryWaiter && !this.selectedWaiter && this.waiters && this.waiters.length) {
       throw error.SELECT_WAITER;
     }
-    if(!this.manualTable){
+    if (!this.manualTable) {
       this.commonProvider.validateCutlery(this.store.mandatoryCutlery, this.cutleryNum, error.cutleryNumText);
       this.commonProvider.validateCutlery(this.store.mandatoryArtisticCutlery, this.artisticCutleryNum, error.artisticCutleryNumText);
       if (this.cutleryNum) this.tableToEvaluate.cutlery = Number(this.cutleryNum);
@@ -137,15 +143,16 @@ export class ModalAdministrateTablePage extends ModalPage {
       this.loadingProvider.present('guardando...');
       this.validateFields();
       if (!this.manualTable) {
-        await this.tableProvider.updateTableCutlery( this.tableToEvaluate,
+        await this.tableProvider.updateTableCutlery(this.tableToEvaluate,
           this.tableToEvaluate.cutlery ? this.tableToEvaluate.cutlery : null,
           this.tableToEvaluate.artisticCutlery ? this.tableToEvaluate.artisticCutlery : null,
           this.tableToEvaluate.artisticCutleryNumber ? this.tableToEvaluate.artisticCutleryNumber : null, 0);
-        if (this.tableToEvaluate.waiter) await this.tableProvider.addWaiter(this.tableToEvaluate);
+        if (this.selectedWaiter) await this.tableProvider.addWaiter(this.tableToEvaluate, this.selectedWaiter);
         if (this.tableToEvaluate.guestQuantity) await this.tableProvider.updateGuestQty(this.tableToEvaluate)
         this.loadingProvider.dismiss();
       } else {
-        if (this.tableToEvaluate.waiter != null || this.tableToEvaluate.guestQuantity != null || this.tableToEvaluate.artisticCutlery != null || this.tableToEvaluate.cutlery != null)
+        if (this.selectedWaiter!= null || this.tableToEvaluate.guestQuantity != null || this.tableToEvaluate.artisticCutlery != null || this.tableToEvaluate.cutlery != null)
+        if (this.selectedWaiter) this.tableToEvaluate.servicePerson = this.selectedWaiter;
           if (this.createNewManual) {
             this.loadingProvider.present('abriendo mesa');
             await this.adminOrdersProvider.createOrCloseTableOrder(this.tableToEvaluate.tableNumberId, true, this.tableToEvaluate);

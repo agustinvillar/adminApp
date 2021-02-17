@@ -682,14 +682,14 @@ export class RestoActivityPage {
   takeTable() {
     this.selectedMovement.waiter = this.user;
     this.selectedMovement.waiter.waiterSelectedTable = true;
-    this.tableMovementsProvider.addWaiter(this.selectedMovement);
+    this.tableMovementsProvider.addWaiter(this.selectedMovement,this.selectedMovement.waiter);
     this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
   }
 
   changeWaiter() {
     if (this.selectedWaiter && (!this.selectedMovement.waiter || (this.selectedMovement.waiter && this.selectedMovement.waiter != this.selectedWaiter))) {
       this.selectedMovement.waiter = this.selectedWaiter.waiter;
-      this.tableMovementsProvider.addWaiter(this.selectedMovement);
+      this.tableMovementsProvider.addWaiter(this.selectedMovement,this.selectedMovement.waiter);
       this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
     }
   }

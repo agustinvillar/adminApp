@@ -97,7 +97,7 @@
             <ion-label>Elegir mozo</ion-label>
           </ion-col>
           <ion-col class="admin-select-col">
-            <ion-select class="pull-right text-1xPrimary" [(ngModel)]="tableToEvaluate.waiter" multiple="false"
+            <ion-select class="pull-right text-1xPrimary" [(ngModel)]="selectedWaiter" multiple="false"
               okText="Ok" cancelText="Cancelar">
               <ion-option *ngFor="let waiter of waiters" [value]="{id: waiter.id, email:waiter.email, name:waiter.name}"
                 selected-text="waiter.name">
