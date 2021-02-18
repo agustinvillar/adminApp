@@ -583,8 +583,12 @@ export class StoreProvider {
     });
   }
 
-  setIsAlive(storeName, daysArray) {
-    return this.afs.collection('aliveStatus').doc(this.storeId).set({daysArray: daysArray, lastLog: this.generalProvider.getCalculatedTime().toISOString(), storeName: storeName })
+  setIsAlive(storeName) {
+    return this.afs.collection('aliveStatus').doc(this.storeId).update({ lastLog: this.generalProvider.getCalculatedTime().toISOString(), storeName: storeName })
+  }
+
+  setDaysArray(daysArray){
+    return this.afs.collection('aliveStatus').doc(this.storeId).update({ daysArray: daysArray });
   }
 
   getAliveArray(){
