@@ -14,6 +14,8 @@ import { PopoverController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { CATEGORY_IMAGES_PATH } from '../../providers/constants';
+import { AuditProvider } from '../../providers/audit/audit';
+import { AuditActions } from '../../app/enums';
 
 @Component({
   selector: 'page-categories-admin',
@@ -26,10 +28,10 @@ export class CategoriesAdminPage {
   path = CATEGORY_IMAGES_PATH;
 
   constructor(
-    public userProvider:UserProvider, public storeProvider: StoreProvider, public popoverCtrl: PopoverController,
+    public userProvider: UserProvider, public storeProvider: StoreProvider, public popoverCtrl: PopoverController,
     public customCategoryProvider: CustomCategoryProvider, public toastProvider: ToastProvider,
     public nav: NavController, public actionSheetCtrl: ActionSheetController, public events: Events,
-    public commonCodeProvider: CommonCodeProvider    
+    public commonCodeProvider: CommonCodeProvider, private auditProvider: AuditProvider
   ) {
     this.store = storeProvider.getCurrent();
   }
@@ -51,11 +53,12 @@ export class CategoriesAdminPage {
   }
 
   deleteCategory(customCategory) {
+    this.auditProvider.saveCategoryRecord(this.store,customCategory,null,this.userProvider.getCurrentUser(),AuditActions.DELETE)
     this.customCategoryProvider.remove(customCategory.id).then(() => {
       this.toastProvider.show('¡Categoría eliminada!');
     });
   }
-  
+
   showOptions(customCategory) {
     let actionSheet = this.actionSheetCtrl.create({
       title: 'Acciones',
@@ -79,18 +82,18 @@ export class CategoriesAdminPage {
     let msg = '¿Está seguro que desea eliminar? Esta acción es irreversible.';
     Swal({
       type: 'warning',
-        title: '¡Atención!',
-        html: '<div class="swalButtonContainer">'
-          + '<h6>' + msg + '</h6>'
-          + '<button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">'
-          + 'Confirmar' + '</button>'
-          + '<button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">'
-          + 'Cancelar' + '</button>'
-          + '</div>'
-        ,
-        showCancelButton: false,
-        allowOutsideClick: false,
-        showConfirmButton: false,
+      title: '¡Atención!',
+      html: '<div class="swalButtonContainer">'
+        + '<h6>' + msg + '</h6>'
+        + '<button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">'
+        + 'Confirmar' + '</button>'
+        + '<button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">'
+        + 'Cancelar' + '</button>'
+        + '</div>'
+      ,
+      showCancelButton: false,
+      allowOutsideClick: false,
+      showConfirmButton: false,
     });
     let btn = document.getElementById("btnGiveOptionsAccept");
     btn.addEventListener("click", (e: Event) => {
@@ -120,15 +123,15 @@ export class CategoriesAdminPage {
   async loadResizedImgs() {
     for (let i = 0; i < this.customCategories.length; i++) {
       let customCategory = this.customCategories[i];
-      customCategory.resizedPhoto = await this.commonCodeProvider.getResizedImg(customCategory.photo, 200);        
+      customCategory.resizedPhoto = await this.commonCodeProvider.getResizedImg(customCategory.photo, 200);
     }
   }
 
-  ionViewWillLeave(){
-    if(this.catsSub) this.catsSub.unsubscribe();
+  ionViewWillLeave() {
+    if (this.catsSub) this.catsSub.unsubscribe();
   }
 
-  ionViewWillEnter(){
+  ionViewWillEnter() {
     this.catsSub = this.customCategoryProvider.all().subscribe(async cats => {
       this.customCategories = cats;
       await this.loadResizedImgs();
@@ -140,7 +143,7 @@ export class CategoriesAdminPage {
     popover.present({
       ev: myEvent,
     })
-    this.events.subscribe('CatDeleted', ()=>{
+    this.events.subscribe('CatDeleted', () => {
       popover.dismiss();
     })
   }

@@ -49,7 +49,7 @@ export enum StoreIntegration {
   DELISOFT_1 = "Delisoft 1",
   DELISOFT_2 = "Delisoft 2",
   ICG = "ICG",
-} 
+}
 
 export enum typeOfRestaurant {
   all = 'all',
@@ -107,7 +107,7 @@ export enum ReservationLightStatus {
 }
 
 export enum SoundNotificationType {
-  TABLE_OPENED = 'tableOpening', 
+  TABLE_OPENED = 'tableOpening',
   WAITER_CALLED = 'waiterCalled',
   NEW_ORDER = 'newOrder',
   CANCELED_ORDER = 'canceledOrder',
@@ -126,4 +126,18 @@ export enum Actions {
 export enum UpdateType {
   ADD = 'ADD',
   CANCEL = 'CANCEL'
+}
+
+export enum AuditType {
+  STORE = 'store',
+  CUSTOM_CATEGORY = 'CustomCategory',
+  CATEGORY_STORE = 'categoryStore',
+  ITEM = "Item",
+}
+
+export enum AuditActions {
+  UPDATE = 'Update',
+  ADD = 'Add',
+  DELETE = 'delete',
+  MOVE_CATEGORY = "moveCategory",
 }

@@ -12,6 +12,8 @@ import { Store } from '../../models/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { MSG_MENU_DELTE_CAT_WARNING } from '../../providers/errors';
 import { CategoryProvider } from '../../providers/category/category';
+import { AuditActions } from '../../app/enums';
+import { AuditProvider } from '../../providers/audit/audit';
 
 @Component({
   selector: 'page-customCategoryPopOver',
@@ -28,7 +30,8 @@ export class CustomCategoryPopOverPage {
     public customCategoryProvider: CustomCategoryProvider,
     private itemProvider: ItemProvider,
     private commonProvider: CommonCodeProvider,
-    private categoryProvider:CategoryProvider
+    private categoryProvider: CategoryProvider,
+    private auditProvider: AuditProvider
   ) {
     this.category = this.navParams.get('category');
     this.store = this.storeProvider.getCurrent();
@@ -44,7 +47,7 @@ export class CustomCategoryPopOverPage {
           let items: any = res;
           let i = 0;
           let menu;
-          this.categoryProvider.returnAllCats().then(all=>{
+          this.categoryProvider.returnAllCats().then(all => {
             let categories = all;
             categories = categories.filter(cat => {
               return cat.id != this.category.id;
@@ -105,6 +108,7 @@ export class CustomCategoryPopOverPage {
   }
 
   deleteCategory(allMenus) {
+    this.auditProvider.saveCategoryRecord(this.store, this.category, null, this.userProvider.getCurrentUser(), AuditActions.DELETE)
     this.customCategoryProvider.remove(this.category.id).then(() => {
       if (allMenus) {
         this.storeProvider.updatePreLoadedMenus(allMenus);

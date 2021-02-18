@@ -88,7 +88,7 @@ export class ModalCalendarPage {
         });
         this.storeProvider.updateCalendar(this.restaurant).then(res => {
           let user = this.userProvider.getCurrentUser();
-          this.auditProider.saveRecord(this.prevRestaurant, this.restaurant, user);
+          this.auditProider.saveStoreRecord(this.prevRestaurant, this.restaurant, user);
           this.loadingProvider.dismiss();
           this.dismiss();
         })
