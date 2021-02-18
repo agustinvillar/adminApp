@@ -27,6 +27,7 @@ import { Market } from '../../models/market';
 import { SettingProvider } from '../setting/setting';
 import { Sector } from '../../models/sector';
 import * as uuid from 'uuid';
+import { GrantedGift } from '../../models/grantedGift';
 
 @Injectable()
 export class StoreProvider {
@@ -58,7 +59,7 @@ export class StoreProvider {
   public closedTables: Array<ClosedTables>;
   public closedTablesSubject: BehaviorSubject<Array<ClosedTables>> = new BehaviorSubject<Array<ClosedTables>>([]);
   public marketSubject: BehaviorSubject<Array<Market>> = new BehaviorSubject<Array<Market>>([]);
-  _daysConfig:Array<any>;
+  _daysConfig: Array<any>;
 
   constructor(public afs: AngularFirestore, public itemProvider: ItemProvider,
     public events: Events,
@@ -174,7 +175,7 @@ export class StoreProvider {
 
   removePhoto(photo) {
     return this.generalProvider.getServerIncremental().then(time => {
-      let removeIndex = this.currentStore.photos.map(function(photo) { return photo; })
+      let removeIndex = this.currentStore.photos.map(function (photo) { return photo; })
         .indexOf(photo);
       this.currentStore.photos.splice(removeIndex, 1);
       if (this.currentStore.services == undefined) {
@@ -194,6 +195,32 @@ export class StoreProvider {
   updatePhotos(store) {
     return this.afs.doc('stores/' + store.id).update({
       photos: store.photos,
+    });
+  }
+
+  getGrantedGift(famId){
+    let gift;
+    const db = firebase.firestore();
+    const collection = db.collection('grantedGifts');
+    let query = collection.where('tableFamilyId', '==', famId)
+    return new Promise((resolve) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          gift = doc.data();
+          gift.id = doc.id;
+        });
+        resolve(gift);
+      });
+    });
+  }
+
+  addGrantedGift(grantedGift: GrantedGift) {
+    return this.afs.collection('grantedGifts').add(grantedGift);
+  }
+
+  updateGrantedGift(id, qty) {
+    return this.afs.doc('grantedGifts/'+id).update({
+      amount:qty
     });
   }
 
@@ -251,14 +278,14 @@ export class StoreProvider {
     })
   }
 
-  getLocalities(){
+  getLocalities() {
     let locality;
     let localities = [];
     const db = firebase.firestore();
     const collection = db.collection('localities');
-    return new Promise((resolve)=>{
-      collection.get().then(snapshot=>{
-        snapshot.forEach(doc=>{
+    return new Promise((resolve) => {
+      collection.get().then(snapshot => {
+        snapshot.forEach(doc => {
           locality = doc.data();
           locality.id = doc.data().id;
           localities.push(locality);
@@ -470,15 +497,15 @@ export class StoreProvider {
   }
 
   addItem(category: CategoryStore, item: Item) {
-    if(!this.categoryExists(category)){
+    if (!this.categoryExists(category)) {
       this.addCategoryStore(category);
-      item.storeId = this.storeId;
-      return this.itemProvider.add(item);
     }
+    item.storeId = this.storeId;
+    return this.itemProvider.add(item);
   }
 
-  addCategoryStoreWithPendingItem(category: CategoryStore){
-    if(!this.categoryExists(category)){
+  addCategoryStoreWithPendingItem(category: CategoryStore) {
+    if (!this.categoryExists(category)) {
       this.addedCategoryFirstTime = true;
       this.addCategoryStore(category);
       this.currentStore.categoryStore.push(category);
@@ -510,7 +537,7 @@ export class StoreProvider {
     return this.generalProvider.getServerIncremental().then(time => {
       if (this.currentStore.promotions.length < 2) {
         this.currentStore.updatedAt = time;
-        let removeIndex = this.currentStore.promotions.map(function(promotion) { return promotion.id; })
+        let removeIndex = this.currentStore.promotions.map(function (promotion) { return promotion.id; })
           .indexOf(promotion.id);
         this.currentStore.promotions.splice(removeIndex, 1);
         this.currentStore.hasActivePromotions = false;
@@ -533,7 +560,7 @@ export class StoreProvider {
       }
       else {
         this.currentStore.updatedAt = time;
-        let removeIndex = this.currentStore.promotions.map(function(promotion) { return promotion.id; })
+        let removeIndex = this.currentStore.promotions.map(function (promotion) { return promotion.id; })
           .indexOf(promotion.id);
         this.currentStore.promotions.splice(removeIndex, 1);
         if (this.currentStore.services == undefined) {
@@ -631,30 +658,30 @@ export class StoreProvider {
     })
   }
 
-  async updateStoreSectors(store: Store, sector: Sector, action: Enums.Actions.UPDATE | Enums.Actions.DELETE) {    
+  async updateStoreSectors(store: Store, sector: Sector, action: Enums.Actions.UPDATE | Enums.Actions.DELETE) {
     const newSector: boolean = sector.id ? false : true;
 
     if (action === Enums.Actions.DELETE) {
       store.sectors = store.sectors.filter(storeSector => { return storeSector.id !== sector.id });
     } else if (action === Enums.Actions.UPDATE) {
       if (!store.sectors) store.sectors = [];
-  
+
       newSector ?
         sector.id = uuid.v4() :
         store.sectors = store.sectors.filter(storeSector => { return storeSector.id !== sector.id });
-      
+
       const time = await this.generalProvider.getServerTime();
       sector.updatedAt = moment(time, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
       store.sectors.push(sector);
-    }    
+    }
 
-    let batch = newSector ? 
+    let batch = newSector ?
       this.afs.firestore.batch() :
       this.itemProvider.getItemsSectorBatch(sector, action);
 
     const storeRef = this.afs.doc<Store>('stores/' + store.id);
     batch.update(storeRef.ref, { sectors: store.sectors });
-    
+
     await batch.commit();
     this.setCurrent(store);
   }
@@ -675,7 +702,7 @@ export class StoreProvider {
       extras: store.extras,
     });
   }
-  
+
   updateBlacklist(blacklist: Array<BlacklistedCustomer>) {
     let store = this.getCurrent();
     store.blacklist = blacklist;
@@ -751,7 +778,7 @@ export class StoreProvider {
   }
 
   updateCategoryPending(category: CategoryStore) {
-    if(this.addedCategoryFirstTime){
+    if (this.addedCategoryFirstTime) {
       const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
       // running the transaction
       return firebase.firestore().runTransaction(t => {
@@ -774,7 +801,7 @@ export class StoreProvider {
           });
       })
     }
-    else{
+    else {
       const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
       // running the transaction
       return firebase.firestore().runTransaction(t => {
@@ -939,7 +966,7 @@ export class StoreProvider {
   }
 
   updateRestoMenu(menu) {
-    let restoMenu = { restoMenu: JSON.parse(JSON.stringify(menu))};
+    let restoMenu = { restoMenu: JSON.parse(JSON.stringify(menu)) };
     return this.afs.doc('restoMenu/' + this.currentStore.id).set(restoMenu);
   }
 
@@ -949,10 +976,10 @@ export class StoreProvider {
     const doc = db.collection('restoMenu').doc(this.currentStore.id);
     return new Promise((resolve, reject) => {
       doc.get().then(doc => {
-        if(doc.data()){
+        if (doc.data()) {
           menus = doc.data().restoMenu;
           resolve(menus);
-        }else{
+        } else {
           resolve(null);
         }
       });
@@ -970,10 +997,10 @@ export class StoreProvider {
     const doc = db.collection('preLoadedMenus').doc(this.currentStore.id);
     return new Promise((resolve, reject) => {
       doc.get().then(doc => {
-        if(doc.data()){
+        if (doc.data()) {
           menus = doc.data();
           resolve(menus);
-        }else{
+        } else {
           resolve(null);
         }
       });
