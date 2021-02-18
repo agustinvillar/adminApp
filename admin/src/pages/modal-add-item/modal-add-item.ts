@@ -192,6 +192,13 @@ export class ModalAddItemPage extends ModalPage {
   updatePriceTotal() {
     this.priceTotal = this.item.price;
     this.priceTotal = Number(this.priceTotal);
+    let categoryStore = this.store.categoryStore.find(cs=> cs.id == this.item.categoryId);
+    if(this.item.promotions && this.item.promotions.activated && this.item.promotions.table)
+      this.priceTotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+    else if(categoryStore.promotions && categoryStore.promotions.activated && categoryStore.promotions.table)
+      this.priceTotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+    else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
+      this.priceTotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
     this.itemOptions.forEach(options => {
       if (options.selectMultiple) {
         options.options.forEach(option => {
@@ -260,7 +267,6 @@ export class ModalAddItemPage extends ModalPage {
         this.cartItem.total = this.cartItem.subTotal * this.cartItem.quantity;
         const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
         const increDate = await this.generalProvider.getServerIncrementalAndDate();
-
         const order: Order = await this.orderProvider.add({
           item: this.cartItem,           
           tableOpeningFamilyId: this.tableOpeningFamilyRef, 
@@ -321,21 +327,37 @@ export class ModalAddItemPage extends ModalPage {
     this.optionsToSave = (this.optionsToSave && this.optionsToSave.length) ? this.optionsToSave : null;
 
     let subtotal;
-
+    let itemPriceWithDiscount = this.item.price;
     subtotal = this.item.price;
+    let categoryStore = this.store.categoryStore.find(cs=> cs.id == this.item.categoryId);
+    if(this.item.promotions && this.item.promotions.activated && this.item.promotions.table){
+      subtotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+      itemPriceWithDiscount = subtotal;
+    }
+    else if(categoryStore.promotions && categoryStore.promotions.activated && categoryStore.promotions.table){
+      subtotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+      itemPriceWithDiscount = subtotal;
+    }
+    else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table){
+      subtotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+      itemPriceWithDiscount = subtotal;
+    }
     if (this.optionsToSave && this.optionsToSave.length) {
       this.optionsToSave.forEach(opt => {
         subtotal += (Number(opt.price) * Number(opt.qty));
       });
     }
     let price = this.item.price;
+    let priceTA = this.item.priceTA;
     this.cartItem = {
       id: this.item.id,
       name: this.item.name,
       softId: this.item.softId || '',
-      priceWithDiscount: this.item.priceWithDiscount || null,
+      priceWithDiscount: itemPriceWithDiscount,
       price: price,
-      priceTA: null,
+      priceTA: priceTA,
+      priceWithDiscountTA: this.item.priceTA,
+      priceWithDiscountMarket: this.item.priceTA,
       itemIsTA: false,
       quantity: this.quantity,
       thumbnail: this.item.thumbnail,
