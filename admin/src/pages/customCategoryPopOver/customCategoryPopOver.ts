@@ -12,7 +12,7 @@ import { Store } from '../../models/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { MSG_MENU_DELTE_CAT_WARNING } from '../../providers/errors';
 import { CategoryProvider } from '../../providers/category/category';
-import { AuditActions } from '../../app/enums';
+import * as Enums from '../../app/enums';
 import { AuditProvider } from '../../providers/audit/audit';
 
 @Component({
@@ -108,7 +108,7 @@ export class CustomCategoryPopOverPage {
   }
 
   deleteCategory(allMenus) {
-    this.auditProvider.saveCategoryRecord(this.store, this.category, null, this.userProvider.getCurrentUser(), AuditActions.DELETE)
+    this.auditProvider.saveCategoryRecord(this.store, this.category, null, this.userProvider.getCurrentUser(), Enums.AuditActions.DELETE, Enums.AuditType.CUSTOM_CATEGORY)
     this.customCategoryProvider.remove(this.category.id).then(() => {
       if (allMenus) {
         this.storeProvider.updatePreLoadedMenus(allMenus);

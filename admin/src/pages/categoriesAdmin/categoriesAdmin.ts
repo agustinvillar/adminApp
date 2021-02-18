@@ -15,7 +15,7 @@ import { Store } from '../../models/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { CATEGORY_IMAGES_PATH } from '../../providers/constants';
 import { AuditProvider } from '../../providers/audit/audit';
-import { AuditActions } from '../../app/enums';
+import * as Enums from '../../app/enums';
 
 @Component({
   selector: 'page-categories-admin',
@@ -53,7 +53,7 @@ export class CategoriesAdminPage {
   }
 
   deleteCategory(customCategory) {
-    this.auditProvider.saveCategoryRecord(this.store,customCategory,null,this.userProvider.getCurrentUser(),AuditActions.DELETE)
+    this.auditProvider.saveCategoryRecord(this.store,customCategory,null,this.userProvider.getCurrentUser(),Enums.AuditActions.DELETE, Enums.AuditType.CUSTOM_CATEGORY)
     this.customCategoryProvider.remove(customCategory.id).then(() => {
       this.toastProvider.show('¡Categoría eliminada!');
     });
