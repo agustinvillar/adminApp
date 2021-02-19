@@ -17,6 +17,8 @@ import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { Store } from '../../models/store';
+import { AuditProvider } from '../../providers/audit/audit';
+import * as Enums from '../../app/enums';
 
 
 @Component({
@@ -34,10 +36,11 @@ export class CategoriesPage {
   imageToShow: string = DEFAULT_ITEM_THUMB;
 
   constructor(
-    public nav: NavController, public actionSheetCtrl: ActionSheetController, public newCategoryProvider: NewCategoryProvider, 
+    public nav: NavController, public actionSheetCtrl: ActionSheetController, public newCategoryProvider: NewCategoryProvider,
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public events: Events,
     public userProvider: UserProvider, public categoryProvider: CategoryProvider, public popoverCtrl: PopoverController,
-    public logProvider: LogProvider, public generalProvider:GeneralProvider, public commonCodeProvider: CommonCodeProvider
+    public logProvider: LogProvider, public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider,
+    public auditProvider: AuditProvider
   ) {
     this.store = storeProvider.getCurrent();
     this.categoriesSubscription = this.newCategoryProvider.all().subscribe(cats => {
@@ -48,7 +51,7 @@ export class CategoriesPage {
       this.checkCategories();
     });
   }
-  
+
   checkCategories() {
     this.categoryStore = this.storeProvider.getCategories();
     for (let cat of this.categoryStore) {
@@ -89,6 +92,7 @@ export class CategoriesPage {
           role: 'destructive',
           handler: () => {
             // remove category
+            this.auditProvider.saveCategoryRecord(this.store, category, null, this.userProvider.getCurrentUser(), Enums.AuditActions.DELETE, Enums.AuditType.CATEGORY_STORE);
             this.storeProvider.removeCategory(category).then(() => {
               this.logProvider.addError({
                 newStore: this.storeProvider.getCurrent(),
@@ -97,12 +101,12 @@ export class CategoriesPage {
                 userMail: this.userProvider.getCurrentUser().email,
                 timeStamp: new Date(),
                 page: 'categories eliminar',
-                time:this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+                time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
               });
-              this.itemProvider.removeByCategory(category.id?category.id:category.categoryId);
-              this.categoryProvider.getCategoryById(category.id?category.id:category.categoryId).then(cat => {
+              this.itemProvider.removeByCategory(category, this.store, this.userProvider.getCurrentUser());
+              this.categoryProvider.getCategoryById(category.id ? category.id : category.categoryId).then(cat => {
                 let cate: any = cat;
-                this.categoryProvider.deleteStoreInCategory(category.id?category.id:category.categoryId);
+                this.categoryProvider.deleteStoreInCategory(category.id ? category.id : category.categoryId);
               })
               this.categoryStore = this.storeProvider.getCategories();
             });

@@ -11,6 +11,8 @@ import { CALENDAR_WARNING, ERROR_PERMISSION_CANCEL_PREORDER } from '../../provid
 import { GeneralProvider } from '../../providers/API/general/general';
 import { OrderProvider } from '../../providers/order/order';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { AuditProvider } from '../../providers/audit/audit';
+import { UserProvider } from '../../providers/user/user';
 
 /**
  * Generated class for the ModalCalendarPage page.
@@ -29,13 +31,16 @@ export class ModalCalendarPage {
     from: new Date(),
   };
   restaurant: Store;
+  prevRestaurant: Store;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     private storeProvider: StoreProvider, public viewCtrl: ViewController,
     private loadingProvider: LoadingProvider, public bookingProvider: BookingProvider,
     private generalProvider: GeneralProvider, private orderProvider: OrderProvider,
-    private commonCodeProvider: CommonCodeProvider) {
+    private commonProvider: CommonCodeProvider, private userProvider: UserProvider,
+    private auditProider: AuditProvider) {
     this.restaurant = this.storeProvider.getCurrent();
+    this.prevRestaurant = this.commonProvider.cloneObject(this.restaurant);
     this.getCalendar();
   }
 
@@ -84,11 +89,13 @@ export class ModalCalendarPage {
           return moment(date, 'YYYY-MM-DD').format('YYYY-MM-DD') == this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
         });
         this.storeProvider.updateCalendar(this.restaurant).then(res => {
+          let user = this.userProvider.getCurrentUser();
+          this.auditProider.saveStoreRecord(this.prevRestaurant, this.restaurant, user);
           this.loadingProvider.dismiss();
           this.dismiss();
         })
       }).catch(err => {
-        if (err.status == 500) this.commonCodeProvider.showErrorMsg(ERROR_PERMISSION_CANCEL_PREORDER);
+        if (err.status == 500) this.commonProvider.showErrorMsg(ERROR_PERMISSION_CANCEL_PREORDER);
         this.loadingProvider.dismiss();
       })
     });
