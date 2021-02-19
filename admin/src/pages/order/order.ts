@@ -147,10 +147,25 @@ export class OrderPage {
     }
     this.takeAwaySubscription = this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
       this.takeAwayOrders = res;
-      this.generateSortedOrderListsTakeAway();
-      this.addTimerToTa().then(res=>{
+      if(this.store.autoTakeAway){
+        for (let i = 0; i < this.takeAwayOrders.length; i++) {
+          const taOrder = this.takeAwayOrders[i];
+          if(taOrder.status == Enums.orderStatus.Pendiente){
+            taOrder.status = Enums.orderStatus.Aceptado;
+            this.generalProvider.getServerIncremental().then(async (inc)=>{
+              this.orderProvider.updateStatus(taOrder, Enums.orderStatus.Aceptado, inc, taOrder.userId, true);
+            });
+          }
+        }
+        this.generateSortedOrderListsTakeAway();
         this.segmentChanged();
-      });
+      }
+      else{
+        this.generateSortedOrderListsTakeAway();
+        this.addTimerToTa().then(res=>{
+          this.segmentChanged();
+        });
+      }
     });
     this.bookingSubscription = this.orderProvider.bookingOrdersSubject.subscribe(res => {
       this.bookingOrders = res;
