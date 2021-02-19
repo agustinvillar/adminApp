@@ -37,6 +37,7 @@ import { OrderProvider } from '../../providers/order/order';
 import { Locality } from '../../models/locality';
 import { AuditProvider } from '../../providers/audit/audit';
 import { User } from '../../models/user';
+import { PhotoRestoUploadPage } from '../photo-resto-upload/photo-resto-upload';
 declare var google: any;
 
 @Component({
@@ -181,6 +182,7 @@ export class SettingPage {
       marketTableNum: new FormControl(this.restaurant.marketAskTableNumber),
       isCeliac: new FormControl(this.restaurant.isCeliac),
       isTakeAway: new FormControl(this.restaurant.isTakeAway),
+      autoTakeAway: new FormControl(this.restaurant.autoTakeAway),
       services: new FormControl(this.servicesProvided),
       isDiabetic: new FormControl(this.restaurant.isDiabetic),
       isHyperTense: new FormControl(this.restaurant.isHyperTense),
@@ -423,6 +425,7 @@ export class SettingPage {
       this.restaurant.softId = controls.softId.value;
       this.restaurant.softCutleryId = controls.softCutleryId.value;
       this.restaurant.softFeeId = controls.softFeeId.value;
+      this.restaurant.autoTakeAway = controls.autoTakeAway.value;
 
     } else if (!controls.name.valid)
       throw 'Nombre no es válido';
@@ -729,7 +732,7 @@ export class SettingPage {
   }
 
   goto() {
-    this.nav.push(MultiFileUploadComponent);
+    this.nav.push(PhotoRestoUploadPage);
   }
 
   setMax(number) {
@@ -917,7 +920,8 @@ export class SettingPage {
       this.restaurant.notShowPriceBooking == controls.priceBooking.value &&
       this.prevResto.stay == this.restaurant.stay && this.prevResto.publicInPlace == this.restaurant.publicInPlace &&
       this.arraysAreEqual(this.prevResto.moodInPlace, this.restaurant.moodInPlace) && this.arraysAreEqual(this.prevResto.services, this.restaurant.services) &&
-      JSON.stringify(this.prevResto.daysSchedule) == JSON.stringify(this.restaurant.daysSchedule);
+      JSON.stringify(this.prevResto.daysSchedule) == JSON.stringify(this.restaurant.daysSchedule) &&
+      this.restaurant.autoTakeAway == controls.autoTakeAway.value;
   }
 
   arraysAreEqual(a, b) {
