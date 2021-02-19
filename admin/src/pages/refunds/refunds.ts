@@ -153,36 +153,37 @@ export class RefundsPage {
   }
 
   refund(payment: PaymentDto) {
-     
-        this.userProvider.getCurrent().subscribe(async user => {
+        let sub = this.userProvider.getCurrent().subscribe(async user => {
           try{
             if(user.isSuperUser) await this.checkPassword();
+            this.loading.present('Devolucion en proceso ...');
+            this.paymentProvider.refund(payment.PaymentId).then(response => {
+              this.loading.dismiss();
+              this.storeProvider.updateTakeAwayStatus(payment.EntityFirebaseId, Enums.orderStatus.Cancelado);
+              this.paymentProvider.getPaymentsByStore({to : this.to, from : this.from}).then(payments => {
+                Swal({ title: 'La devolución se ha generado correctamente.', type: 'success', showConfirmButton: true });
+                this.dataSource = new MatTableDataSource(payments);
+              }).catch(error => { throw error; });
+            }).catch(e => {
+              const error: ErrorLog = {
+                error: JSON.stringify(e),
+                userId: this.store.id,
+                page: "RefundsPage",
+                function: "refund L148",
+                module: "adminApp"
+              }
+              this.logProvider.addError(error);
+              this.logProvider.logErrors(error);
+              this.logProvider.sendErrorViaEmail(error);
+              this.loading.dismiss();
+              Swal({ title: 'No se ha generado la devolución.', type: 'warning', showConfirmButton: true });
+            });
           }catch(error) {
             this.loading.dismiss();
-            return this.showErrorMsg(error);
+            if(error != "cancel")
+              return this.showErrorMsg(error);
           }
-          this.loading.present('Devolucion en proceso ...');
-          this.paymentProvider.refund(payment.PaymentId).then(response => {
-            this.loading.dismiss();
-            this.storeProvider.updateTakeAwayStatus(payment.EntityFirebaseId, Enums.orderStatus.Cancelado);
-            this.paymentProvider.getPaymentsByStore({to : this.to, from : this.from}).then(payments => {
-              Swal({ title: 'La devolución se ha generado correctamente.', type: 'success', showConfirmButton: true });
-              this.dataSource = new MatTableDataSource(payments);
-            }).catch(error => { throw error; });
-          }).catch(e => {
-            const error: ErrorLog = {
-              error: JSON.stringify(e),
-              userId: this.store.id,
-              page: "RefundsPage",
-              function: "refund L148",
-              module: "adminApp"
-            }
-            this.logProvider.addError(error);
-            this.logProvider.logErrors(error);
-            this.logProvider.sendErrorViaEmail(error);
-            this.loading.dismiss();
-            Swal({ title: 'No se ha generado la devolución.', type: 'warning', showConfirmButton: true });
-          });
+          sub.unsubscribe();
         });
   }
 
@@ -235,7 +236,7 @@ export class RefundsPage {
     if(!res.dismiss){
       if (!res.value) throw 'Ingrese contraseña';
       return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
-    }
+    }else throw "cancel"
   }
 
   showErrorMsg(error: string) {
