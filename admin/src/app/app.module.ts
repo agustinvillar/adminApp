@@ -141,6 +141,7 @@ import { ModalusertypePage } from '../pages/modalusertype/modalusertype';
 import { FinancialPage } from '../pages/financial/financial';
 import { ModalCategoryPhotoPickerPage } from '../pages/modal-category-photo-picker/modal-category-photo-picker';
 import { ReviewsModalPage } from '../pages/modal-reviews/modalreviews';
+import { AuditProvider } from '../providers/audit/audit';
 import { ImgCropperPage } from '../pages/img-cropper/img-cropper';
 import { PhotoRestoUploadPage } from '../pages/photo-resto-upload/photo-resto-upload';
 
@@ -390,7 +391,8 @@ export const firebaseConfig = {
     PrintProvider,
     MessagesProvider,
     ApiStoreProvider,
-    SRIntegrationProvider
+    SRIntegrationProvider,
+    AuditProvider,
     /* import services */
   ]
 })

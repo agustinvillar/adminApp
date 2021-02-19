@@ -35,6 +35,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { OrderProvider } from '../../providers/order/order';
 import { Locality } from '../../models/locality';
+import { AuditProvider } from '../../providers/audit/audit';
 import { User } from '../../models/user';
 import { PhotoRestoUploadPage } from '../photo-resto-upload/photo-resto-upload';
 declare var google: any;
@@ -85,7 +86,8 @@ export class SettingPage {
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
     public logProvider: LogProvider, public events: Events, public modalCtrl: ModalController,
-    public generalProvider: GeneralProvider, public orderProvider: OrderProvider
+    public generalProvider: GeneralProvider, public orderProvider: OrderProvider,
+    public auditProider: AuditProvider
   ) {
     this.changesSaved = false;
     this.settingProvider.getServicesProvided().subscribe(ser => {
@@ -590,6 +592,8 @@ export class SettingPage {
     }
     this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
     this.storeProvider.update(this.restaurant).then(() => {
+      let user = this.userProvider.getCurrentUser();
+      this.auditProider.saveStoreRecord(this.prevResto, this.restaurant, user);
       this.bookingProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(() => {
         this.storeProvider.setStoreEditing(this.restaurant.id, false);
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
@@ -849,6 +853,8 @@ export class SettingPage {
             );
             this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
             this.storeProvider.update(this.restaurant).then(() => {
+              let user = this.userProvider.getCurrentUser();
+              this.auditProider.saveStoreRecord(this.prevResto, this.restaurant, user);
               this.storeProvider.setStoreEditing(this.restaurant.id, false);
               this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
               this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(() => {

@@ -10,6 +10,9 @@ import Swal from 'sweetalert2'
 import { CALENDAR_WARNING } from '../../providers/errors';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { OrderProvider } from '../../providers/order/order';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { AuditProvider } from '../../providers/audit/audit';
+import { UserProvider } from '../../providers/user/user';
 
 /**
  * Generated class for the ModalCalendarPage page.
@@ -28,12 +31,16 @@ export class ModalCalendarPage {
     from: new Date(),
   };
   restaurant: Store;
+  prevRestaurant: Store;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     private storeProvider: StoreProvider, public viewCtrl: ViewController,
-    private loadingProvider: LoadingProvider, public bookingProvider:BookingProvider,
-    private generalProvider:GeneralProvider, private orderProvider:OrderProvider) {
+    private loadingProvider: LoadingProvider, public bookingProvider: BookingProvider,
+    private generalProvider: GeneralProvider, private orderProvider: OrderProvider,
+    private commonProvider: CommonCodeProvider, private userProvider: UserProvider,
+    private auditProider: AuditProvider) {
     this.restaurant = this.storeProvider.getCurrent();
+    this.prevRestaurant = this.commonProvider.cloneObject(this.restaurant);
     this.getCalendar();
   }
 
@@ -66,7 +73,7 @@ export class ModalCalendarPage {
     Swal({
       title: 'ATENCION',
       type: 'question',
-      html: CALENDAR_WARNING+' <br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
+      html: CALENDAR_WARNING + ' <br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
         '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Proseguir' + '</button><br></div>',
       showCancelButton: false,
       allowOutsideClick: false,
@@ -77,15 +84,17 @@ export class ModalCalendarPage {
       Swal.close();
       this.loadingProvider.present('guardando...');
       this.saveArray();
-      this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, 'El restaurante cerrará').then(res=>{
+      this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, 'El restaurante cerrará').then(res => {
         let closedToday = this.storeProvider.getCurrent().closedDaysCalendar.find(date => {
           return moment(date, 'YYYY-MM-DD').format('YYYY-MM-DD') == this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
         });
         this.storeProvider.updateCalendar(this.restaurant).then(res => {
+          let user = this.userProvider.getCurrentUser();
+          this.auditProider.saveStoreRecord(this.prevRestaurant, this.restaurant, user);
           this.loadingProvider.dismiss();
           this.dismiss();
         })
-      },err=>{
+      }, err => {
         this.loadingProvider.dismiss();
       })
     });
