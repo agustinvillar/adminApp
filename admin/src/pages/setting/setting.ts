@@ -36,6 +36,7 @@ import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { OrderProvider } from '../../providers/order/order';
 import { Locality } from '../../models/locality';
 import { User } from '../../models/user';
+import { PhotoRestoUploadPage } from '../photo-resto-upload/photo-resto-upload';
 declare var google: any;
 
 @Component({
@@ -727,7 +728,7 @@ export class SettingPage {
   }
 
   goto() {
-    this.nav.push(MultiFileUploadComponent);
+    this.nav.push(PhotoRestoUploadPage);
   }
 
   setMax(number) {
