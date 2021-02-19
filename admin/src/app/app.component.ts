@@ -106,6 +106,8 @@ export class MyApp {
   private pinUpMenuState: boolean;
   private homePage: any;
   private isSuperUser: boolean;
+  daysLog: boolean;
+  restoLog: boolean;
   public pageActivity = {
     title: 'Actividad del Lugar',
     icon: ADMIN_PAGES.PAGE_ICON,
@@ -216,6 +218,12 @@ export class MyApp {
   ) {
     platform.ready().then(() => {
       this.intervalsProvider.init();
+      this.settingsProvider.getConstants().then(res=>{
+        this.daysLog = res.daysRestoLog;
+      });
+      this.settingsProvider.getConstants().then(res=>{
+        this.restoLog = res.restoLog;
+      });
       this.generalProvider.getServerTime().then(res => {
         this.generalProvider.setServerTime(res);
         this.firstLoad = true;
@@ -397,9 +405,30 @@ export class MyApp {
 
   setIsAlive() {
     setInterval(() => {
-      if (!this.isSuperUser && this.restaurant) this.storeProvider.setIsAlive(this.restaurant.name);
+      let dateToday = moment(moment.now()).format('DD/MM/YYYY');
+      let arrayAlive = [];
+      if (!this.isSuperUser && this.restaurant){
+       this.storeProvider.getAliveArray().subscribe((alive : any)=>{
+         if(this.daysLog){
+          if(alive.daysArray){
+            arrayAlive = alive.daysArray;
+            if(!arrayAlive.find(a=>{ return a == dateToday }))
+              arrayAlive.push(dateToday);
+          }
+          else{
+            arrayAlive.push(dateToday);
+          }
+          this.storeProvider.setDaysArray(arrayAlive);
+         }
+        });
+        if(this.restoLog){
+          this.storeProvider.setIsAlive(this.restaurant.name);
+         }
+      }
     }, 1000 * 60 * 2);
   }
+
+
 
   checkPendingcashConfirmation() {
     this.confirmationCashOpenings = this.commonCodeProvider.cloneArray(this.storeProvider.getCashConfirmations());
