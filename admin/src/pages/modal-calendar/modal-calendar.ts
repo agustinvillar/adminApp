@@ -7,7 +7,7 @@ import { StoreProvider } from '../../providers/store/store';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { BookingProvider } from '../../providers/booking/booking';
 import Swal from 'sweetalert2'
-import { CALENDAR_WARNING } from '../../providers/errors';
+import { CALENDAR_WARNING, ERROR_PERMISSION_CANCEL_PREORDER } from '../../providers/errors';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { OrderProvider } from '../../providers/order/order';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
@@ -53,7 +53,7 @@ export class ModalCalendarPage {
     let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
     if (this.restaurant.closedDaysCalendar) {
       for (let day of this.restaurant.closedDaysCalendar) {
-        if(now<=day) this.dateMulti.push(day);
+        if (now <= day) this.dateMulti.push(day);
       }
     }
   }
@@ -94,7 +94,8 @@ export class ModalCalendarPage {
           this.loadingProvider.dismiss();
           this.dismiss();
         })
-      }, err => {
+      }).catch(err => {
+        if (err.status == 500) this.commonProvider.showErrorMsg(ERROR_PERMISSION_CANCEL_PREORDER);
         this.loadingProvider.dismiss();
       })
     });

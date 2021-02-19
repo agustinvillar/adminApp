@@ -29,7 +29,7 @@ import { ModalreasonsPage } from '../modalreasons/modalreasons';
 import { MIN_COST_PER_PERSON, DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import { Market } from '../../models/market';
 import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
-import { CANT_CREATE_MARKET } from '../../providers/errors';
+import { CANT_CREATE_MARKET, ERROR_PERMISSION_CANCEL_PREORDER } from '../../providers/errors';
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
@@ -339,7 +339,7 @@ export class SettingPage {
       throw 'Seleccione un mercado'
     }
     if (!controls.paymentProvider.value) {
-      if(this.isSuper) throw 'Debe especificar un procesador de Pagos'
+      if (this.isSuper) throw 'Debe especificar un procesador de Pagos'
       else throw 'Información de procesador de pagos incompleta. Por favor contacte soporte técnico al respecto'
     } else if (controls.paymentProvider.value == 'GEO Pay' && !controls.merchantId.value) {
       throw 'Debe ingresar el código de comercio registrado en GEO Pay'
@@ -608,7 +608,10 @@ export class SettingPage {
             showCancelButton: false,
             showConfirmButton: false,
           });
-        });
+        }).catch(err => {
+          if(err.status == 500)this.commonCodeProvider.showErrorMsg(ERROR_PERMISSION_CANCEL_PREORDER);
+          this.loadingProvider.dismiss();
+        })
       })
     });
   }
@@ -867,7 +870,10 @@ export class SettingPage {
                   showCancelButton: false,
                   showConfirmButton: false,
                 });
-              });
+              }).catch(err => {
+                if(err.status == 500)this.errorSwal(ERROR_PERMISSION_CANCEL_PREORDER);
+                this.loadingProvider.dismiss();
+              })
             }, err => {
               console.log(err);
             })
