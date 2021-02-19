@@ -48,7 +48,7 @@ export class Store {
   feedbackCount?: number;
   hasActivePromotions?: boolean;
   hasAvailability: boolean;
-  generalPromotion: Promotion
+  generalPromotion?: Promotion
   inProduction?:boolean;
   isCeliac?:boolean;
   isDiabetic?:boolean;
