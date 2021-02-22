@@ -23,7 +23,7 @@ import { StoreProvider } from '../store/store';
 import { PaymentProvider } from '../payment/payment';
 import Swal from 'sweetalert2'
 import { SettingProvider } from '../setting/setting';
-import { UserProvider } from '../user/user';
+import { User } from '../../models/user';
 /*
  Generated class for the OrderProvider provider.
 
@@ -45,8 +45,7 @@ export class BookingProvider {
     public notificationBadgesProvider: NotificationBadgesProvider, public generalProvider: GeneralProvider,
     public customerNotificationProvider: CustomerNotificationProvider, public pushProvider: PushNotificationProvider,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
-    public paymentProvider: PaymentProvider, public settingsProvider: SettingProvider, public userProvider: UserProvider) {
-  }
+    public paymentProvider: PaymentProvider, public settingsProvider: SettingProvider) { }
 
   // find orders by userId, sort by created time
   init(storeId) {
@@ -168,6 +167,10 @@ export class BookingProvider {
 
   getCustomerByIdFromBooking(id) {
     return this.afs.doc<Customer>('customers/' + id).valueChanges();
+  }
+
+  getAdminById(id) {
+    return this.afs.doc<User>('admins/' + id).valueChanges();
   }
 
   storeIsOpen(store) {
@@ -720,25 +723,28 @@ export class BookingProvider {
     });
   }
 
-  async refundAndCancel(book) {
-    try{
-      let user = this.userProvider.getCurrentUser();
-      if(user.isSuperUser) await this.checkPassword();
-      return new Promise<any>((resolve, reject) => {
-        this.paymentProvider.refundBooking(book.id).then(res => {
-          this.cancelBooking(book, 'el restaurante estara cerrado').then(res => {
-            resolve();
-          });
+  refundAndCancel(book) {
+    
+    let sub = this.getAdminById(this.userId).take(1).subscribe(async user => {
+      try{
+        if(user.isSuperUser) await this.checkPassword();
+        return new Promise<any>((resolve, reject) => {
+          this.paymentProvider.refundBooking(book.id).then(res => {
+            this.cancelBooking(book, 'el restaurante estara cerrado').then(res => {
+              resolve();
+            });
+          })
         })
-      })
-    } catch (error) {
-      if(error != "cancel")
-        return Swal({
-          type: 'error',
-          title: error,
-          heightAuto: false
-        });
-    }
+      } catch (error) {
+        if(error != "cancel")
+          return Swal({
+            type: 'error',
+            title: error,
+            heightAuto: false
+          });
+      }
+      sub.unsubscribe();
+    });
   }
 
   async checkPassword() {
