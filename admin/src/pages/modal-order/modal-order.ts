@@ -14,6 +14,7 @@ import swal from 'sweetalert2';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
+import { PaymentProvider } from '../../providers/payment/payment';
 
  @Component({
    selector: 'page-modal-order',
@@ -31,7 +32,7 @@ import { StoreProvider } from '../../providers/store/store';
    constructor(public viewCtrl: ViewController, public navParams: NavParams, public tableOpeningProvider: TableMovementsProvider,
     public afs: AngularFirestore, public events:Events, public orderProvider: OrderProvider,
     public generalProvider: GeneralProvider, public loadingProvider: LoadingProvider, public srIntegrationProvider: SRIntegrationProvider,
-    public storeProvider: StoreProvider) {
+    public storeProvider: StoreProvider, public paymentProvider: PaymentProvider) {
       super(viewCtrl, events)
        this.order = navParams.get('order');
        this.userUsername = this.order.userName;
@@ -69,7 +70,7 @@ import { StoreProvider } from '../../providers/store/store';
     async changeOrderStatus(status, order){
       this.loadingProvider.present('cargando...');
       let incremental = await this.generalProvider.getServerIncremental();
-      if(status == 'cancelado'){
+      if(status == Enums.orderStatus.Cancelado){
         swal({
           type: 'warning',
           title: 'cancelar orden',
@@ -81,30 +82,58 @@ import { StoreProvider } from '../../providers/store/store';
         });
         let btn = document.getElementById("btnGiveOptionsAccept");
         btn.addEventListener("click", (e: Event) => {
-          this.cancelTableBookOrderRefactor().then(res => {
-            if (!res.dismiss) {
-              this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, incremental, order.userId, res.value, Enums.cancelSource.restaurant).then(res => {
-                this.srIntegrationProvider.checkCancelSR(this.store, order);
-              })
-            }
-          });
-        });
+          if(order.orderType == Enums.orderType.Mesa || order.orderType == Enums.orderType.Reserva){
+            this.cancelTableBookOrderRefactor().then(res => {
+              if (!res.dismiss) {
+                this.paymentProvider.refundByOrder(order.id).then(()=>{
+                  this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, incremental, order.userId, res.value, Enums.cancelSource.restaurant).then(res => {
+                    this.srIntegrationProvider.checkCancelSR(this.store, order);
+                  });
+                });
+              }
+            });
+          }
+          else{
+            swal({
+              title: 'Ingrese motivo de cancelación',
+              input: 'textarea',
+              allowEnterKey: false,
+              allowEscapeKey: false,
+              showCancelButton: true,
+              inputAttributes: {
+                maxLength: '100'
+              },
+              inputValidator: (value) => {
+                if (!value) {
+                  return 'Debe ingresar un motivo'
+                }
+              }
+            }).then(motive => {
+              this.paymentProvider.refundByOrder(order.id).then(()=>{
+                this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, incremental, order.userId, motive.value, Enums.cancelSource.restaurant).then(res => {
+                  this.srIntegrationProvider.checkCancelSR(this.store, order);
+                });
+              });
+            });
+        }
         let btn2 = document.getElementById("btnGiveOptionsCancel");
         btn2.addEventListener("click", (e: Event) => {
           swal.close();
         });
-      }
-      else{
-        this.orderProvider.updateStatus(order, status, incremental, order.userId, true);
         this.loadingProvider.dismiss();
-        swal({
-          title: 'Estado de orden cambiado con éxito!',
-          timer: 2000,
-          type: 'success'
-        });
-        this.viewCtrl.dismiss();
-      }
+      });
     }
+    else{
+      this.orderProvider.updateStatus(order, status, incremental, order.userId, true);
+      this.loadingProvider.dismiss();
+      swal({
+        title: 'Estado de orden cambiado con éxito!',
+        timer: 2000,
+        type: 'success'
+      });
+      this.viewCtrl.dismiss();
+    }
+  }
 
     cancelTableBookOrderRefactor() {
       return swal({
