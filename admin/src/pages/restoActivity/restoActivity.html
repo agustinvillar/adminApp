@@ -235,17 +235,6 @@
             <ion-item *ngIf="selectedMovement.giftsQty">
               <span ion-text>Platos de regalo: {{ selectedMovement.giftsQty }}</span>
             </ion-item>
-            <button class="right-menu-buttons" ion-button block outline color="primary" (click)="setCutlery()">
-              <span> Cargar
-                <span *ngIf="hasGifts"> regalos </span>
-                <span
-                  *ngIf="hasGifts && ( (store.cutlery && store.culteryPrice) || (store.artisticCutleryFlag && store.artisticCutlery))">
-                  y </span>
-                <span
-                  *ngIf=" (store.cutlery && store.culteryPrice) || (store.artisticCutleryFlag && store.artisticCutlery)">
-                  cubiertos </span>
-              </span>
-            </button>
           </div>
           <button
             *ngIf="!selectedMovement.closed && (store.cutlery || store.artisticCutleryFlag || store.mandatoryGuestQty || store.mandatoryWaiter)"

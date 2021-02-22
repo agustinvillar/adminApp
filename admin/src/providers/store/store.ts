@@ -199,14 +199,14 @@ export class StoreProvider {
   }
 
   getGrantedGift(famId){
-    let gift;
+    let gift: GrantedGift;
     const db = firebase.firestore();
     const collection = db.collection('grantedGifts');
     let query = collection.where('tableFamilyId', '==', famId)
-    return new Promise((resolve) => {
+    return new Promise<GrantedGift>((resolve) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
-          gift = doc.data();
+          gift = doc.data() as GrantedGift
           gift.id = doc.id;
         });
         resolve(gift);

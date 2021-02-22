@@ -92,6 +92,22 @@
           </ion-col>
         </ion-row>
 
+        <ion-row *ngIf="!manualTable && hasGifts">
+          <ion-col class="admin-label-col">
+            <ion-label class="manual-opening-input-label">{{giftNumText}}:</ion-label>
+          </ion-col>
+          <ion-col class="admin-add-col">
+            <img (click)="substractGiftQuantity()" src="assets/icon/substract_icon.svg" tappable>
+          </ion-col>
+          <ion-col class="admin-input-col">
+            <ion-input type="text" [(ngModel)]="giftNum" (keyup)="giftIonChange()" placeholder="Cantidad">
+            </ion-input>
+          </ion-col>
+          <ion-col class="admin-subs-col">
+            <img (click)="addGiftQuantity()" src="assets/icon/add_icon.svg" tappable>
+          </ion-col>
+        </ion-row>
+
         <ion-row *ngIf="waiters && waiters.length > 0">
           <ion-col class="admin-label-col">
             <ion-label>Elegir mozo</ion-label>
