@@ -17,6 +17,7 @@ import { AdminTableOrder } from '../../models/adminTableOrder';
 import { ModalSelectItemsToPayPage } from '../../pages/modal-select-items-to-pay/modal-select-items-to-pay';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import * as error from '../../providers/errors';
+import { AdminCustomer } from '../../models/adminCustomer';
 
 
 @Component({
@@ -25,6 +26,7 @@ import * as error from '../../providers/errors';
 })
 export class AdminPaymentFormComponent {
   @Input() adminOrder: AdminOrder;
+  @Input() adminCustomer: AdminCustomer;
   @Input() discounts: Array<
     {
       name: string,
@@ -110,8 +112,8 @@ export class AdminPaymentFormComponent {
 
   calculateTotals() {
     if (this.adminOrder.type == AdminOrderType.TABLE) {
-      if(this.adminOrderTable){
-        let result = this.commonProvider.calculatePartialPaymentTotal(this.adminForm.controls.parcialPayment.value?this.itemsToPay:this.nonPaidItems, this.store, this.cutleryNum, this.artisticCutleryNum, this.discounts);
+      if (this.adminOrderTable) {
+        let result = this.commonProvider.calculatePartialPaymentTotal(this.adminForm.controls.parcialPayment.value ? this.itemsToPay : this.nonPaidItems, this.store, this.cutleryNum, this.artisticCutleryNum, this.discounts);
         this.total = result.total;
         this.subTotal = result.subTotal;
         this.discountTotal = result.discount;
@@ -157,8 +159,8 @@ export class AdminPaymentFormComponent {
     let partial = controls.parcialPayment.value;
     if (partial) {
       if (!this.itemsToPay || this.itemsToPay.length == 0) throw 'Seleccione items a pagar'
-      if(this.nonPaidItems && this.nonPaidItems.length) this.oldItemList = this.commonProvider.concatArray(this.oldItemList, this.nonPaidItems); 
-    }else{
+      if (this.nonPaidItems && this.nonPaidItems.length) this.oldItemList = this.commonProvider.concatArray(this.oldItemList, this.nonPaidItems);
+    } else {
       this.itemsToPay = this.nonPaidItems;
     }
     this.commonProvider.validateCutlery(this.store.mandatoryCutlery, this.cutleryNum, error.cutleryNumText);
@@ -203,6 +205,7 @@ export class AdminPaymentFormComponent {
       payment.totalDiscounts = this.discountTotal;
       payment.discounts = this.discounts;
       payment.items = this.itemsToPay;
+      if (this.adminCustomer) payment.adminCustomer = this.adminCustomer;
     } else {
       payment.discounts = this.adminOrder.discounts;
       payment.totalDiscounts = this.discountTotal;

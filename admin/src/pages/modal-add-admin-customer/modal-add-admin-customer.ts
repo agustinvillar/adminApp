@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, ViewController, Events } from 'ionic-angular';
 import { ModalPage } from '../abstracts/modal';
-import { AdminOrder } from '../../models/adminOrder';
 import { AdminCustomer } from '../../models/adminCustomer';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
@@ -18,29 +17,24 @@ import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
   templateUrl: 'modal-add-admin-customer.html',
 })
 export class ModalAddAdminCustomerPage extends ModalPage {
-  adminOrder: AdminOrder;
   adminCustomer: AdminCustomer;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public viewCtrl: ViewController, public events: Events, public loadingProvider: LoadingProvider,
     public adminOrderProvider: AdminOrdersProvider) {
     super(viewCtrl, events)
-    let adminOrder = this.navParams.get('adminOrder');
-    if (adminOrder) this.adminCustomer = adminOrder.adminCustomer;
-    this.adminOrder = adminOrder;
+    this.adminCustomer = this.navParams.get('adminCustomer');
   }
 
   setCustomer(adminCustomer: AdminCustomer) {
     this.loadingProvider.dismiss();
-    this.adminOrder.adminCustomer = adminCustomer;
+    this.adminCustomer = adminCustomer;
   }
 
   saveCustomer() {
     this.loadingProvider.present('guardando...');
-    this.adminOrderProvider.updateCustomer(this.adminOrder).then(res => {
-      this.viewCtrl.dismiss({ adminOrder: this.adminOrder });
-      this.loadingProvider.dismiss();
-    })
+    this.viewCtrl.dismiss({ adminCustomer: this.adminCustomer });
+    this.loadingProvider.dismiss();
   }
 
   dismiss() {

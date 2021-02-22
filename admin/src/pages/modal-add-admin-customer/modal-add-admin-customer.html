@@ -19,7 +19,7 @@
 
 
 <ion-content padding>
-  <div *ngIf="adminOrder">
+  <div>
     <adminCustomerForm [adminCustomer]="adminCustomer" (setAdminCustomer)="setCustomer($event)"></adminCustomerForm>
   </div>
   <ion-footer class="add-customer-footer">

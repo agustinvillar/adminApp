@@ -46,10 +46,11 @@
       </ion-col>
       <ion-col>
         <button (click)="addDiscounts()" class="action-buttons" block>
-         AGREGAR DESCUENTOS
+          AGREGAR DESCUENTOS
         </button>
       </ion-col>
     </ion-row>
   </ion-item>
-  <adminPaymentForm [adminOrder]="adminTableOrder" [discounts]="discounts" (payment)="paymentConfirmation($event)"></adminPaymentForm>
+  <adminPaymentForm [adminOrder]="adminTableOrder" [adminCustomer]="adminCustomer" [discounts]="discounts"
+    (payment)="paymentConfirmation($event)"></adminPaymentForm>
 </ion-content>

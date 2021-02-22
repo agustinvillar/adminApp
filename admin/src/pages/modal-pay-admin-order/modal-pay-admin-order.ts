@@ -10,6 +10,7 @@ import { CartItem } from '../../models/cart-item';
 import { DiscountType } from '../../app/enums';
 import { ModalDiscountsPage } from '../modal-discounts/modal-discounts';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { AdminCustomer } from '../../models/adminCustomer';
 
 /**
  * Generated class for the ModalPayAdminOrderPage page.
@@ -23,18 +24,19 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 })
 export class ModalPayAdminOrderPage extends ModalPage {
   adminTableOrder: AdminTableOrder;
+  adminCustomer: AdminCustomer;
   store: Store;
   discounts: Array<
-  {
-    name: string,
-    type: DiscountType,
-    number: number,
-  }> = [];
+    {
+      name: string,
+      type: DiscountType,
+      number: number,
+    }> = [];
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public viewCtrl: ViewController, public events: Events,
-    public loadingProvider: LoadingProvider, private modalCtrl: ModalController, 
-    private commonProvider:CommonCodeProvider) {
+    public loadingProvider: LoadingProvider, private modalCtrl: ModalController,
+    private commonProvider: CommonCodeProvider) {
     super(viewCtrl, events)
     this.adminTableOrder = this.navParams.get('adminOrder');
   }
@@ -48,22 +50,22 @@ export class ModalPayAdminOrderPage extends ModalPage {
     this.viewCtrl.dismiss();
   }
 
-  selectItemsToPay(){
+  selectItemsToPay() {
 
   }
 
   assignCustomer() {
-    let modal = this.modalCtrl.create(ModalAddAdminCustomerPage, { adminOrder: this.adminTableOrder }, { enableBackdropDismiss: true });
+    let modal = this.modalCtrl.create(ModalAddAdminCustomerPage, { adminCustomer: this.adminCustomer }, { enableBackdropDismiss: true });
     modal.onDidDismiss(res => {
-      if (res && res.adminOrder) {
-        this.adminTableOrder = res.adminOrder;
+      if (res && res.adminCustomer) {
+        this.adminCustomer = res.adminCustomer;
       }
     });
     modal.present();
   }
 
-  addDiscounts(){
-    let modal = this.modalCtrl.create(ModalDiscountsPage, {discounts:this.discounts}, { enableBackdropDismiss: true });
+  addDiscounts() {
+    let modal = this.modalCtrl.create(ModalDiscountsPage, { discounts: this.discounts }, { enableBackdropDismiss: true });
     modal.onDidDismiss(res => {
       if (res && res.discounts) {
         this.discounts = this.commonProvider.cloneArray(res.discounts);
