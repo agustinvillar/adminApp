@@ -31,7 +31,7 @@
         </button>
       </ion-col>
     </ion-row>
-    <ion-row *ngIf="adminTableOrder">
+    <ion-row *ngIf="adminTableOrder" class="general-info">
       <ion-col *ngIf="adminTableOrder.tableNumberToShow">
         Mesa #{{adminTableOrder.tableNumberToShow}} <span *ngIf="adminTableOrder.guestQuantity">
           - {{adminTableOrder.guestQuantity}}
@@ -63,9 +63,16 @@
     <ion-card *ngFor="let payment of adminTableOrder.payments; let i=index">
       <ion-card-header class="payment-info">
         <ion-row>
-          <h2>Pago {{i+1}} - {{payment.paymentDate | datePipe: 'DD/MM HH:mm'}} </h2>
+          <span><span class="payment-header">PAGO {{i+1}} </span>
+            <span class="payment-date">- {{payment.paymentDate | datePipe: 'DD/MM HH:mm'}}</span>
+            <span *ngIf="payment.payMethod.cash" class="payment-date">- EFECTIVO </span>
+            <span *ngIf="!payment.payMethod.cash" class="payment-date"> - {{payment.payMethod.method}}
+              {{payment.payMethod.acquirer}} <span *ngIf="payment.payMethod.cardName"></span>
+              {{payment.payMethod.cardName}} </span>
+          </span>
         </ion-row>
-        <ion-row *ngIf="payment.adminCustomer">
+        <ion-row *ngIf="payment.adminCustomer" class="client-info">
+          <br>
           <ion-col>
             <span>Cliente: {{payment.adminCustomer.name}}</span>
           </ion-col>
@@ -133,21 +140,14 @@
           <br>
           <h2 *ngIf="payment.items && payment.items.length">Descuentos:</h2>
           <ion-row *ngFor="let discount of payment.discounts" class="item">
-            <ion-col class="item-name-col">
+            <ion-col class="other-name-col">
               <span class="pull-left">
                 <span ion-text> {{discount.name}} - <span *ngIf="discount.type=='amount'">$</span>{{discount.number}}
                   <span *ngIf="discount.type=='percent'">%</span></span>
               </span>
             </ion-col>
-          </ion-row>
-          <ion-row class="item">
-            <ion-col class="other-name-col">
-              <span class="pull-left">
-                <span ion-text>Total Descuentos: </span>
-              </span>
-            </ion-col>
-            <ion-col class="other-total-col discount">
-              <span class="pull-right">-${{ payment.totalDiscounts }}</span>
+            <ion-col *ngIf="discount.total" class="other-total-col discount">
+              <span class="pull-right">-${{ discount.total }}</span>
             </ion-col>
           </ion-row>
         </div>
