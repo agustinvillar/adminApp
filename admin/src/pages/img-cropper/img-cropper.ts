@@ -31,11 +31,11 @@ export class ImgCropperPage {
   async ngOnInit(){
     this.cropperOptions = {
       dragMode: 'crop',
-      aspectRatio: 1,
       autoCrop: false,
       movable: true,
       zoomable: true,
-      scalable: true
+      scalable: true,
+      viewMode: 1,
     };
     this.myImg = await this.getImgUrl();
   }
