@@ -45,7 +45,7 @@ export class ModalAddItemPage extends ModalPage {
     super(viewCtrl, events)
   }
 
-  ionViewDidLoad() {
+  async ionViewDidLoad() {
     this.item = this.navParams.get('item');
     this.itemOptions = this.commonCodeProvider.cloneArray(this.item.options)
     this.store = this.storeProvider.getCurrent();
@@ -189,16 +189,38 @@ export class ModalAddItemPage extends ModalPage {
       }
     }
   }
-  updatePriceTotal() {
+  async updatePriceTotal() {
+    let categories = null;
+    let itemCategory = null;
+    let menu: any = await this.storeProvider.getRestoMenusOnce();
+    let restoMenu = menu;
+    if(restoMenu){
+      let aux: any = await this.storeProvider.getPreLoadedMenusOnce();
+      categories = aux.menu[0].categories;
+      if(categories){
+        for (let i = 0; i < categories.length; i++) {
+          const cat = categories[i];
+          for (let n = 0; n < cat.items.length; n++) {
+            const item = cat.items[n];
+            if(item.id == this.item.id){
+              itemCategory = cat;
+            }
+          }
+        }
+      }
+    }
     this.priceTotal = this.item.price;
     this.priceTotal = Number(this.priceTotal);
     let categoryStore = this.store.categoryStore.find(cs=> cs.id == this.item.categoryId);
+    console.log(itemCategory);
     if(this.item.promotions && this.item.promotions.activated && this.item.promotions.table)
       this.priceTotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+    else if(itemCategory && itemCategory.promotions && itemCategory.promotions.activated && itemCategory.promotions.table)
+      this.priceTotal = Number((this.item.price - ((Number(itemCategory.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
     else if(categoryStore.promotions && categoryStore.promotions.activated && categoryStore.promotions.table)
-      this.priceTotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+      this.priceTotal = Number((this.item.price - ((Number(categoryStore.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
     else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
-      this.priceTotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+      this.priceTotal = Number((this.item.price - ((Number(this.store.generalPromotion.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
     this.itemOptions.forEach(options => {
       if (options.selectMultiple) {
         options.options.forEach(option => {
@@ -323,25 +345,40 @@ export class ModalAddItemPage extends ModalPage {
     });
   }
 
-  createCartItem() {
+  async createCartItem() {
+    let categories = null;
+    let itemCategory = null;
+    let menu: any = await this.storeProvider.getRestoMenusOnce();
+    let restoMenu = menu;
+    if(restoMenu){
+      let aux: any = await this.storeProvider.getPreLoadedMenusOnce();
+      categories = aux.menu[0].categories;
+      if(categories){
+        for (let i = 0; i < categories.length; i++) {
+          const cat = categories[i];
+          for (let n = 0; n < cat.items.length; n++) {
+            const item = cat.items[n];
+            if(item.id == this.item.id){
+              itemCategory = cat;
+            }
+          }
+        }
+      }
+    }
     this.optionsToSave = (this.optionsToSave && this.optionsToSave.length) ? this.optionsToSave : null;
-
     let subtotal;
     let itemPriceWithDiscount = this.item.price;
     subtotal = this.item.price;
     let categoryStore = this.store.categoryStore.find(cs=> cs.id == this.item.categoryId);
-    if(this.item.promotions && this.item.promotions.activated && this.item.promotions.table){
+    console.log(itemCategory);
+    if(this.item.promotions && this.item.promotions.activated && this.item.promotions.table)
       subtotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
-      itemPriceWithDiscount = subtotal;
-    }
-    else if(categoryStore.promotions && categoryStore.promotions.activated && categoryStore.promotions.table){
-      subtotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
-      itemPriceWithDiscount = subtotal;
-    }
-    else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table){
-      subtotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
-      itemPriceWithDiscount = subtotal;
-    }
+    else if(itemCategory && itemCategory.promotions && itemCategory.promotions.activated && itemCategory.promotions.table)
+      subtotal = Number((this.item.price - ((Number(itemCategory.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+    else if(categoryStore.promotions && categoryStore.promotions.activated && categoryStore.promotions.table)
+      subtotal = Number((this.item.price - ((Number(categoryStore.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+    else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
+      subtotal = Number((this.item.price - ((Number(this.store.generalPromotion.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
     if (this.optionsToSave && this.optionsToSave.length) {
       this.optionsToSave.forEach(opt => {
         subtotal += (Number(opt.price) * Number(opt.qty));
@@ -349,6 +386,7 @@ export class ModalAddItemPage extends ModalPage {
     }
     let price = this.item.price;
     let priceTA = this.item.priceTA;
+    itemPriceWithDiscount = subtotal;
     this.cartItem = {
       id: this.item.id,
       name: this.item.name,
