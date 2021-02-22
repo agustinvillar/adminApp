@@ -72,7 +72,7 @@
     <ion-item text-center>
       <button class="status-btn" *ngIf="order.orderType == 'TakeAway' && (order.status != 'aceptado' && order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado')" ion-button color="aceptado" (click)="changeOrderStatus('aceptado', order)">aceptar orden</button>
       <br>
-      <button class="status-btn" *ngIf="order.orderType == 'TakeAway' && (order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado')" ion-button color="pronto" (click)="changeOrderStatus('pronto', order)">pasar a pronto</button>
+      <button class="status-btn" *ngIf="order.orderType == 'TakeAway' && (order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado' && order.status != 'pendiente')" ion-button color="pronto" (click)="changeOrderStatus('pronto', order)">pasar a pronto</button>
       <br>
       <button class="status-btn" *ngIf="order.orderType != 'TakeAway' && (order.status != 'servido' && order.status != 'cancelado')" ion-button color="servido" (click)="changeOrderStatus('servido', order)">pasar a servido</button>
       <br>
