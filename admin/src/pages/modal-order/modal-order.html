@@ -70,10 +70,10 @@
       <p> {{ order.guestComment }} </p>
     </ion-item>
     <ion-item>
-      <button *ngIf="order.orderType == 'TakeAway' && (order.status != 'aceptado' && order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado')" ion-button (click)="changeOrderStatus('aceptado', order)">aceptar orden</button>
-      <button *ngIf="order.orderType == 'TakeAway' && (order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado')" ion-button (click)="changeOrderStatus('pronto', order)">pasar a pronto</button>
-      <button *ngIf="order.orderType != 'TakeAway' && (order.status != 'servido' && order.status != 'cancelado')" ion-button (click)="changeOrderStatus('servido', order)">pasar a servido</button>
-      <button *ngIf="(order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado')" ion-button (click)="changeOrderStatus('cancelado', order)">cancelar orden</button>
+      <button *ngIf="order.orderType == 'TakeAway' && (order.status != 'aceptado' && order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado')" ion-button color="aceptado" (click)="changeOrderStatus('aceptado', order)">aceptar orden</button>
+      <button *ngIf="order.orderType == 'TakeAway' && (order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado')" ion-button color="pronto" (click)="changeOrderStatus('pronto', order)">pasar a pronto</button>
+      <button *ngIf="order.orderType != 'TakeAway' && (order.status != 'servido' && order.status != 'cancelado')" ion-button color="servido" (click)="changeOrderStatus('servido', order)">pasar a servido</button>
+      <button *ngIf="(order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado')" ion-button color="cancelado" (click)="changeOrderStatus('cancelado', order)">cancelar orden</button>
     </ion-item>
   </ion-list>
 </ion-content>
