@@ -204,7 +204,7 @@ export class OrderPage {
       this.addTimerToTa().then(res => {
         this.segmentChanged();
       });
-    }, 1000 * 60);
+    }, 1000 * 30);
   }
 
   addTimerToTa() {
