@@ -12,11 +12,11 @@
         [ngStyle]="{'background-image': 'url(' + cat.photo + ')'}"
         >
         <div class="bg">
-          <div class="align-top">
+          <!-- <div class="align-top">
             <ion-badge color="primary" style="width:40%;" *ngIf="cat.pendingItems && cat.pendingItems>0">
               {{cat.pendingItems}}
               pendientes </ion-badge>
-          </div>
+          </div> -->
           <div class="align-bottom">
             <ion-badge *ngIf="cat.isActive === false" color="light">Inactivo</ion-badge>
             <h6 ion-text color="white">{{ cat.name }}</h6>

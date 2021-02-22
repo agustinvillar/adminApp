@@ -682,12 +682,14 @@ export class BookingProvider {
         let bookings: any = res;
         let length = bookings.length;
         if (!bookings || length == 0) {
-          resolve();
+          resolve(null);
         }
         for (let book of bookings) {
-          await this.evaluateSpecificBooking(book, resto, reasons);
+          await this.evaluateSpecificBooking(book, resto, reasons).catch(err=>{
+            reject(err);
+          })
         }
-        resolve();
+        resolve(null);
       });
     });
   }
@@ -709,7 +711,7 @@ export class BookingProvider {
       } 
       if (!evaluateIsClosedDay) {
         return this.createBookingTransaction(date, book.guestQuantity, this.storeProvider.getCurrent()).then(res => {
-          resolve();
+          resolve(null);
         }, err => {
           resolve(this.refundAndCancel(book));
         });
@@ -723,8 +725,10 @@ export class BookingProvider {
     return new Promise<any>((resolve, reject) => {
       this.paymentProvider.refundBooking(book.id).then(res => {
         this.cancelBooking(book, 'el restaurante estara cerrado').then(res => {
-          resolve();
+          resolve(null);
         });
+      }).catch(err=>{
+        reject(err);
       })
     })
   }

@@ -163,3 +163,16 @@ export enum AdminModulesIds {
   PEDIDOS = 'PEDIDOS',
   MESAS = 'MESAS'
 }
+export enum AuditType {
+  STORE = 'store',
+  CUSTOM_CATEGORY = 'CustomCategory',
+  CATEGORY_STORE = 'categoryStore',
+  ITEM = "Item",
+}
+
+export enum AuditActions {
+  UPDATE = 'Update',
+  ADD = 'Add',
+  DELETE = 'delete',
+  MOVE_CATEGORY = "moveCategory",
+}

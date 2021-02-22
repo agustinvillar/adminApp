@@ -24,6 +24,7 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatCardModule } from '@angular/material/card';
 import { HttpModule } from '@angular/http';
 import { HttpClientModule } from '@angular/common/http';
+import { AngularCropperjsModule } from 'angular-cropperjs';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -161,6 +162,9 @@ import { ModalSelectItemsToPayPage } from '../pages/modal-select-items-to-pay/mo
 import { ModalDiscountsPage } from '../pages/modal-discounts/modal-discounts';
 import { ModalManualDetailsPage } from '../pages/modal-manual-details/modal-manual-details';
 import { ModalManualTablePage } from '../pages/modal-manual-table/modal-manual-table';
+import { AuditProvider } from '../providers/audit/audit';
+import { ImgCropperPage } from '../pages/img-cropper/img-cropper';
+import { PhotoRestoUploadPage } from '../pages/photo-resto-upload/photo-resto-upload';
 
 
 // export const firebaseConfig = {
@@ -214,6 +218,7 @@ export const firebaseConfig = {
     ModalusertypePage,
     SettingPage,
     ExtraPage,
+    ImgCropperPage,
     PromotionsPage,
     PromotionPopOverPage,
     ModalmanualbookingPage,
@@ -245,6 +250,8 @@ export const firebaseConfig = {
     DiscountsPage,
     CouponsPage,
     ModalSeeCategoriesPage,
+    ModalAddOrderPage,
+    PhotoRestoUploadPage,
     ModalAddItemPage,
     SectorsPage,
     SectorsDetailPage,
@@ -278,6 +285,7 @@ export const firebaseConfig = {
     HttpModule,
     HttpClientModule,
     FileUploadModule,
+    AngularCropperjsModule,
     IonicModule.forRoot(MyApp),
     AngularFireModule.initializeApp(firebaseConfig),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
@@ -317,7 +325,6 @@ export const firebaseConfig = {
   entryComponents: [
     MyApp,
     ItemDetailPage,
-    MultiFileUploadComponent,
     CategoriesPage,
     CategoriesAdminPage,
     CategoryAdminPage,
@@ -330,6 +337,8 @@ export const firebaseConfig = {
     OrderPage,
     ModalreasonsPage,
     PromotionsPage,
+    MultiFileUploadComponent,
+    PhotoRestoUploadPage,
     ModalmessagesPage,
     ModalusertypePage,
     TablepopoverPage,
@@ -342,6 +351,7 @@ export const firebaseConfig = {
     SuperLoginPage,
     RegisterPage,
     RestoActivityPage,
+    ImgCropperPage,
     SettingPage,
     ExtraPage,
     ModalmanualbookingPage,
@@ -442,7 +452,8 @@ export const firebaseConfig = {
     SRIntegrationProvider,
     AdminOrdersProvider,
     AdminCustomersProvider,
-    AdminPaymentsProvider
+    AdminPaymentsProvider,
+    AuditProvider,
     /* import services */
   ]
 })

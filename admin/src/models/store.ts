@@ -23,6 +23,7 @@ export class Store {
   address: string;
   allowNotifications?:boolean;
   allowPrinting?: boolean;
+  autoTakeAway?: boolean;
   availability?:boolean;
   blacklist?:Array<BlacklistedCustomer>;
   bookingGuestQty?:number;

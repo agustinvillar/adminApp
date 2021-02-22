@@ -95,8 +95,11 @@ page-item-detail {
     color: white;
     background-color: color($colors, primary);
     border-radius: 2rem 2rem 2rem 2rem;
-    width:30%;
+    width:40%;
     font-weight: bold;
+    ion-col{
+      float:left;
+    }
   }
 
   .extraSelect ionic-selectable {

@@ -74,3 +74,7 @@ export const WARNING_TABLE_ALREADY_HAS_WAITER = 'La mesa ya tiene un mozo asigna
 
 export const WARNING_NO_SELECTED_ITEMS_TO_PAY = 'No ha agregado ítems a la lista, desea salir?'
 export const ERROR_CANT_PAY_ALL_CART = 'Alguno de los ítems ya fue pago por otro usuario, por favor vuela a seleccionar';
+export const ERROR_PERMISSION_CANCEL_PREORDER ='No se pudieron cancelar las reservas y pre-pedidos pendientes del día por no tener permisos suficiente'
+
+
+
