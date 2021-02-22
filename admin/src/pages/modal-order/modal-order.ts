@@ -7,6 +7,10 @@ import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { TableOpening } from '../../models/tableOpening';
 import * as Enums from '../../app/enums';
 import { ModalPage } from '../abstracts/modal';
+import { OrderProvider } from '../../providers/order/order';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { LoadingProvider } from '../../providers/loading/loading';
+import swal from 'sweetalert2';
 
  @Component({
    selector: 'page-modal-order',
@@ -21,7 +25,8 @@ import { ModalPage } from '../abstracts/modal';
    userUsername: string;
 
    constructor(public viewCtrl: ViewController, public navParams: NavParams, public tableOpeningProvider: TableMovementsProvider,
-    public afs: AngularFirestore, public events:Events) {
+    public afs: AngularFirestore, public events:Events, public orderProvider: OrderProvider,
+    public generalProvider: GeneralProvider, public loadingProvider: LoadingProvider) {
       super(viewCtrl, events)
        this.order = navParams.get('order');
        this.userUsername = this.order.userName;
@@ -54,5 +59,18 @@ import { ModalPage } from '../abstracts/modal';
       let total = 0;
       if (order.extras) { order.extras.forEach(extra => { total += Number(extra.price); }); }
       return total;
+    }
+
+    async changeOrderStatus(status, order){
+      this.loadingProvider.present('cargando...');
+      let incremental = await this.generalProvider.getServerIncremental();
+      this.orderProvider.updateStatus(order, status, incremental, order.userId, true);
+      this.loadingProvider.dismiss();
+      swal({
+        title: 'Estado de orden cambiado con éxito!',
+        timer: 2000,
+        type: 'success'
+      });
+      this.viewCtrl.dismiss();
     }
    }
