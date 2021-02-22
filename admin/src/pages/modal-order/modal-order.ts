@@ -11,6 +11,9 @@ import { OrderProvider } from '../../providers/order/order';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LoadingProvider } from '../../providers/loading/loading';
 import swal from 'sweetalert2';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
+import { Store } from '../../models/store';
+import { StoreProvider } from '../../providers/store/store';
 
  @Component({
    selector: 'page-modal-order',
@@ -23,14 +26,16 @@ import swal from 'sweetalert2';
    tableOpening: Array<TableOpening>;
    closed: boolean;
    userUsername: string;
+   store: Store;
 
    constructor(public viewCtrl: ViewController, public navParams: NavParams, public tableOpeningProvider: TableMovementsProvider,
     public afs: AngularFirestore, public events:Events, public orderProvider: OrderProvider,
-    public generalProvider: GeneralProvider, public loadingProvider: LoadingProvider) {
+    public generalProvider: GeneralProvider, public loadingProvider: LoadingProvider, public srIntegrationProvider: SRIntegrationProvider,
+    public storeProvider: StoreProvider) {
       super(viewCtrl, events)
        this.order = navParams.get('order');
        this.userUsername = this.order.userName;
-       console.log(this.order);
+       this.store = storeProvider.getCurrent();
 
        let subs = this.getCurrentTA(this.order.tableOpeningId).subscribe(res =>{
         subs.unsubscribe();
@@ -64,13 +69,58 @@ import swal from 'sweetalert2';
     async changeOrderStatus(status, order){
       this.loadingProvider.present('cargando...');
       let incremental = await this.generalProvider.getServerIncremental();
-      this.orderProvider.updateStatus(order, status, incremental, order.userId, true);
-      this.loadingProvider.dismiss();
-      swal({
-        title: 'Estado de orden cambiado con éxito!',
-        timer: 2000,
-        type: 'success'
-      });
-      this.viewCtrl.dismiss();
+      if(status == 'cancelado'){
+        swal({
+          type: 'warning',
+          title: 'cancelar orden',
+          html: '¿Seguro de que desea cancelar la orden?' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar Orden' + '</button>' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Volver' + '</button>',
+          showCancelButton: false,
+          showConfirmButton: false,
+        });
+        let btn = document.getElementById("btnGiveOptionsAccept");
+        btn.addEventListener("click", (e: Event) => {
+          this.cancelTableBookOrderRefactor().then(res => {
+            if (!res.dismiss) {
+              this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, incremental, order.userId, res.value, Enums.cancelSource.restaurant).then(res => {
+                this.srIntegrationProvider.checkCancelSR(this.store, order);
+              })
+            }
+          });
+        });
+        let btn2 = document.getElementById("btnGiveOptionsCancel");
+        btn2.addEventListener("click", (e: Event) => {
+          swal.close();
+        });
+      }
+      else{
+        this.orderProvider.updateStatus(order, status, incremental, order.userId, true);
+        this.loadingProvider.dismiss();
+        swal({
+          title: 'Estado de orden cambiado con éxito!',
+          timer: 2000,
+          type: 'success'
+        });
+        this.viewCtrl.dismiss();
+      }
+    }
+
+    cancelTableBookOrderRefactor() {
+      return swal({
+        title: 'Ingrese motivo de cancelación',
+        input: 'textarea',
+        allowEnterKey: false,
+        allowEscapeKey: false,
+        showCancelButton: true,
+        inputAttributes: {
+          maxLength: '100'
+        },
+        inputValidator: (value) => {
+          if (!value) {
+            return 'Debe ingresar un motivo'
+          }
+        }
+      })
     }
    }
