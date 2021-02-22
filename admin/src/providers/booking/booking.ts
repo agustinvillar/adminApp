@@ -7,7 +7,6 @@ import { Events } from 'ionic-angular';
 import firebase from 'firebase';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { SoundsProvider } from '../sounds/sounds';
-import { Table } from '../../models/table';
 import { GeneralProvider } from '../API/general/general';
 import { Customer } from '../../models/customer';
 import { Interval } from '../../models/interval';
@@ -22,6 +21,9 @@ import { CommonCodeProvider } from '../common-code/common-code';
 import { INTERVAL_MINUTES } from "../constants"
 import { StoreProvider } from '../store/store';
 import { PaymentProvider } from '../payment/payment';
+import Swal from 'sweetalert2'
+import { SettingProvider } from '../setting/setting';
+import { UserProvider } from '../user/user';
 /*
  Generated class for the OrderProvider provider.
 
@@ -36,7 +38,6 @@ export class BookingProvider {
   private storeId: string;
   private intervalArray: Array<Interval>;
   private tableArrays: number[];
-  private tableBook: Table;
   dayOpenStatusText: any;
   public bookingsSubject: BehaviorSubject<Array<Bookings>> = new BehaviorSubject<Array<Bookings>>([]);
 
@@ -44,7 +45,7 @@ export class BookingProvider {
     public notificationBadgesProvider: NotificationBadgesProvider, public generalProvider: GeneralProvider,
     public customerNotificationProvider: CustomerNotificationProvider, public pushProvider: PushNotificationProvider,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
-    public paymentProvider: PaymentProvider) {
+    public paymentProvider: PaymentProvider, public settingsProvider: SettingProvider, public userProvider: UserProvider) {
   }
 
   // find orders by userId, sort by created time
@@ -719,14 +720,39 @@ export class BookingProvider {
     });
   }
 
-  refundAndCancel(book) {
-    return new Promise<any>((resolve, reject) => {
-      this.paymentProvider.refundBooking(book.id).then(res => {
-        this.cancelBooking(book, 'el restaurante estara cerrado').then(res => {
-          resolve();
-        });
+  async refundAndCancel(book) {
+    try{
+      let user = this.userProvider.getCurrentUser();
+      if(user.isSuperUser) await this.checkPassword();
+      return new Promise<any>((resolve, reject) => {
+        this.paymentProvider.refundBooking(book.id).then(res => {
+          this.cancelBooking(book, 'el restaurante estara cerrado').then(res => {
+            resolve();
+          });
+        })
       })
-    })
+    } catch (error) {
+      if(error != "cancel")
+        return Swal({
+          type: 'error',
+          title: error,
+          heightAuto: false
+        });
+    }
+  }
+
+  async checkPassword() {
+    const res = await Swal({
+      title: 'Ingrese contraseña',
+      input: 'password',
+      showCancelButton: true,
+      cancelButtonText: 'Cancelar',
+      heightAuto: false
+    });
+    if(!res.dismiss){
+      if (!res.value) throw 'Ingrese contraseña';
+      return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
+    }else throw "cancel"
   }
 
   createBookingTransaction(date, guestQuantity, store) {
