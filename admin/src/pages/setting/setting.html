@@ -69,6 +69,10 @@
               <ion-input [disabled]="!isSuper" maxlength="70" type="text" formControlName="address"></ion-input>
             </ion-item>
             <ion-item>
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Código Postal</ion-label>
+              <ion-input [disabled]="!isSuper" maxlength="70" type="text" formControlName="postalCode"></ion-input>
+            </ion-item>
+            <ion-item>
               <ion-label style="color(0, 0, 0);" stacked>Localidad</ion-label>
               <ionic-selectable item-content formControlName="locality" [(ngModel)]="restaurant.locality" [items]="localitiesArray"
               [hasConfirmButton]="true" [canSearch]="true" confirmButtonText="OK" modalCssClass="searchRestoModal"
