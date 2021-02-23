@@ -420,7 +420,7 @@ export class MyApp {
           if (this.daysLog) {
             if (alive.daysArray) {
               arrayAlive = alive.daysArray;
-              if (!arrayAlive.find(a => { return moment(a).format('YYYY-MM-DD') == moment(serverTime).format('YYYY-MM-DD') }))
+              if (moment(arrayAlive[arrayAlive.length - 1]).format('YYYY-MM-DD') > moment(serverTime).format('YYYY-MM-DD'))
                 arrayAlive.push(time);
             }
             else {
