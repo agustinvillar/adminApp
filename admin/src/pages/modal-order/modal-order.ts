@@ -15,141 +15,221 @@ import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegrati
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { PaymentProvider } from '../../providers/payment/payment';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { UserProvider } from '../../providers/user/user';
+import { User } from '../../models/user';
+import { BookingProvider } from '../../providers/booking/booking';
+import moment from 'moment';
+import { SettingProvider } from '../../providers/setting/setting';
+import { BOOKING_ORDER_SERVE_LIMIT, TAKEAWAY_SERV_TIME } from '../../providers/constants';
+import * as msg from '../../providers/errors';
 
- @Component({
-   selector: 'page-modal-order',
-   templateUrl: 'modal-order.html',
- })
+@Component({
+  selector: 'page-modal-order',
+  templateUrl: 'modal-order.html',
+})
 
- export class ModalOrderPage extends ModalPage{
-   order: Order;
-   takeAwayOpening: Array<TakeAwayOpening>;
-   tableOpening: Array<TableOpening>;
-   closed: boolean;
-   userUsername: string;
-   store: Store;
+export class ModalOrderPage extends ModalPage {
+  order: Order;
+  takeAwayOpening: Array<TakeAwayOpening>;
+  tableOpening: Array<TableOpening>;
+  closed: boolean;
+  userUsername: string;
+  store: Store;
+  user: User
 
-   constructor(public viewCtrl: ViewController, public navParams: NavParams, public tableOpeningProvider: TableMovementsProvider,
-    public afs: AngularFirestore, public events:Events, public orderProvider: OrderProvider,
+  constructor(public viewCtrl: ViewController, public navParams: NavParams, public tableOpeningProvider: TableMovementsProvider,
+    public afs: AngularFirestore, public events: Events, public orderProvider: OrderProvider,
     public generalProvider: GeneralProvider, public loadingProvider: LoadingProvider, public srIntegrationProvider: SRIntegrationProvider,
-    public storeProvider: StoreProvider, public paymentProvider: PaymentProvider) {
-      super(viewCtrl, events)
-       this.order = navParams.get('order');
-       this.userUsername = this.order.userName;
-       this.store = storeProvider.getCurrent();
+    public storeProvider: StoreProvider, public paymentProvider: PaymentProvider,
+    public commonCodeProvider: CommonCodeProvider, public userProvider: UserProvider,
+    public bookingProvider: BookingProvider, public settingsProvider: SettingProvider) {
+    super(viewCtrl, events)
+    this.order = navParams.get('order');
+    this.userUsername = this.order.userName;
+    this.store = storeProvider.getCurrent();
+    this.user = this.userProvider.getCurrentUser();
 
-       let subs = this.getCurrentTA(this.order.tableOpeningId).subscribe(res =>{
-        subs.unsubscribe();
-        this.takeAwayOpening = res;
-      });
-      let subs2 = this.getCurrentTableOpening(this.order.tableOpeningId).subscribe(res =>{
-        subs2.unsubscribe();
-        this.tableOpening = res;
-      })
-       this.closed=false;
-    }
+    let subs = this.getCurrentTA(this.order.tableOpeningId).subscribe(res => {
+      subs.unsubscribe();
+      this.takeAwayOpening = res;
+    });
+    let subs2 = this.getCurrentTableOpening(this.order.tableOpeningId).subscribe(res => {
+      subs2.unsubscribe();
+      this.tableOpening = res;
+    })
+    this.closed = false;
+  }
 
-     getCurrentTA(tableOpeningId){
-       return this.afs.collection<TakeAwayOpening>('takeAwayOpenings', ref=> ref.where('id', '==', tableOpeningId)).valueChanges();
-     }
+  getCurrentTA(tableOpeningId) {
+    return this.afs.collection<TakeAwayOpening>('takeAwayOpenings', ref => ref.where('id', '==', tableOpeningId)).valueChanges();
+  }
 
-     getCurrentTableOpening(tableOpeningId){
-       return this.afs.collection<TableOpening>('tableOpenings', ref=> ref.where('id', '==', tableOpeningId)).valueChanges();
-     }
-     // dismiss modal
-     dismiss() {
-       this.viewCtrl.dismiss();
-     }
+  getCurrentTableOpening(tableOpeningId) {
+    return this.afs.collection<TableOpening>('tableOpenings', ref => ref.where('id', '==', tableOpeningId)).valueChanges();
+  }
+  // dismiss modal
+  dismiss() {
+    this.viewCtrl.dismiss();
+  }
 
-     addExtrasTotal(order: Order) {
-      let total = 0;
-      if (order.extras) { order.extras.forEach(extra => { total += Number(extra.price); }); }
-      return total;
-    }
+  addExtrasTotal(order: Order) {
+    let total = 0;
+    if (order.extras) { order.extras.forEach(extra => { total += Number(extra.price); }); }
+    return total;
+  }
 
-    async changeOrderStatus(status, order){
-      this.loadingProvider.present('cargando...');
-      let incremental = await this.generalProvider.getServerIncremental();
-      if(status == Enums.orderStatus.Cancelado){
-        swal({
-          type: 'warning',
-          title: 'cancelar orden',
-          html: '¿Seguro de que desea cancelar la orden?' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar Orden' + '</button>' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Volver' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
+  cancelOrder(order: Order, incre) {
+    switch (order.orderType) {
+      case Enums.orderType.TakeAway:
+        this.commonCodeProvider.cancelSwalConfirmation().then(cancel => {
+          if (!cancel.dismiss) {
+            this.paymentProvider.refundByOrder(order.id).then(res => {
+              this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, incre, order.userId, cancel.value, Enums.cancelSource.restaurant).then(res => {
+                this.srIntegrationProvider.checkCancelSR(this.store, order);
+                this.finishSucces();
+              })
+            }).catch(error => {
+              this.finishFailure('Error', msg.ERROR_CANT_CANCEL_REFUND_ISSUES);
+            });
+          }
         });
-        let btn = document.getElementById("btnGiveOptionsAccept");
-        btn.addEventListener("click", (e: Event) => {
-          if(order.orderType == Enums.orderType.Mesa || order.orderType == Enums.orderType.Reserva){
-            this.cancelTableBookOrderRefactor().then(res => {
-              if (!res.dismiss) {
-                this.paymentProvider.refundByOrder(order.id).then(()=>{
-                  this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, incremental, order.userId, res.value, Enums.cancelSource.restaurant).then(res => {
-                    this.srIntegrationProvider.checkCancelSR(this.store, order);
-                  });
+        break;
+      case Enums.orderType.Reserva:
+        this.bookingProvider.getBookingById(order.bookingId).take(1).subscribe(book => {
+          let booking: any = book
+          let timenow = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm:ss');
+          let a = moment(booking.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(booking.bookingHour, 'HH:mm:ss').format('HH:mm:ss');
+          let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
+          let dif = moment(ahour).diff(timenow, 'minutes');
+          if (dif > Number(this.settingsProvider.getConstantBookingCancelLimit())) {
+            this.commonCodeProvider.cancelSwalConfirmation().then(cancel => {
+              if (!cancel.dismiss) {
+                this.paymentProvider.refundByOrder(order.id).then(res => {
+                  this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, incre, order.userId, cancel.value, Enums.cancelSource.restaurant).then(res => {
+                    this.finishSucces();
+                  })
+                }).catch(error => {
+                  this.finishFailure('Error', msg.ERROR_CANT_CANCEL_REFUND_ISSUES);
                 });
               }
             });
           }
-          else{
-            swal({
-              title: 'Ingrese motivo de cancelación',
-              input: 'textarea',
-              allowEnterKey: false,
-              allowEscapeKey: false,
-              showCancelButton: true,
-              inputAttributes: {
-                maxLength: '100'
-              },
-              inputValidator: (value) => {
-                if (!value) {
-                  return 'Debe ingresar un motivo'
-                }
-              }
-            }).then(motive => {
-              this.paymentProvider.refundByOrder(order.id).then(()=>{
-                this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, incremental, order.userId, motive.value, Enums.cancelSource.restaurant).then(res => {
-                  this.srIntegrationProvider.checkCancelSR(this.store, order);
-                });
-              });
-            });
-        }
-        let btn2 = document.getElementById("btnGiveOptionsCancel");
-        btn2.addEventListener("click", (e: Event) => {
-          swal.close();
+          else {
+            this.finishFailure(msg.ERROR_CANT_CANCEL_BOOKING_UNTIL, this.settingsProvider.getConstantBookingCancelLimit() + msg.ERROR_CANT_SERVE_BOOKING_UNTIL2);
+          }
         });
-        this.loadingProvider.dismiss();
-      });
+        break;
+      case Enums.orderType.Mesa:
+        this.commonCodeProvider.cancelOrderSwal(() => {
+          this.commonCodeProvider.cancelSwalConfirmation().then(res => {
+            if (!res.dismiss) {
+              this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, incre, order.userId, res.value, Enums.cancelSource.restaurant).then(res => {
+                this.srIntegrationProvider.checkCancelSR(this.store, order);
+                this.finishSucces();
+              })
+            }
+          });
+        }, () => { });
     }
-    else{
-      this.orderProvider.updateStatus(order, status, incremental, order.userId, true);
-      this.loadingProvider.dismiss();
-      swal({
-        title: 'Estado de orden cambiado con éxito!',
-        timer: 2000,
-        type: 'success'
-      });
-      this.viewCtrl.dismiss();
+
+  }
+
+  acceptOrder(order, inc) {
+    this.paymentProvider.confirmPayment(order.id).then(token => {
+      this.orderProvider.updateStatus(order, Enums.orderStatus.Aceptado, inc, order.userId, true).then(res => {
+        this.finishSucces();
+      })
+    }).catch(() => {
+      this.finishFailure(msg.ERROR_CANT_CONFIRM_ORDER, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT);
+    });
+  }
+
+  finishOrder(order, inc) {
+    this.generalProvider.getServerTime().then(time => {
+      let now = moment(time, 'YYYY-MM-DD HH:mm');
+      let taTime = moment(order.orderDate, 'YYYY-MM-DD HH:mm')
+      if (taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME) {
+        this.paymentProvider.confirmPayment(order.id).then(paymentId => {
+          this.orderProvider.updateStatus(order, Enums.orderStatus.Pronto, inc, order.userId, true).then(res => {
+            this.finishSucces();
+            this.events.publish('statusFinished')
+          })
+        }).catch(() => {
+          this.finishFailure(msg.ERROR_CANT_CONFIRM_ORDER, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT);
+        });
+      }
+      else {
+        this.finishFailure(msg.ERROR_CANT_UPDATE_ORDER, msg.ERROR_CANT_SERVE_ORDER_TIME);
+      }
+    })
+  }
+
+  serveOrder(order, inc) {
+    switch (order.orderType) {
+      case Enums.orderType.Reserva:
+        this.bookingProvider.getBookingById(order.bookingId).take(1).subscribe(book => {
+          let booking: any = book
+          let timenow = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm:ss');
+          let a = moment(booking.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(booking.bookingHour, 'HH:mm:ss').format('HH:mm:ss');
+          let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
+          let dif = moment(ahour).diff(timenow, 'minutes');
+          if (dif <= BOOKING_ORDER_SERVE_LIMIT) {
+            this.orderProvider.updateStatus(order, Enums.orderStatus.Servido, inc, order.userId, true).then(res => {
+              this.finishSucces();
+            })
+          } else {
+            this.finishFailure('Error', msg.ERROR_CANT_SERVE_BOOKING_UNTIL + BOOKING_ORDER_SERVE_LIMIT + msg.ERROR_CANT_SERVE_BOOKING_UNTIL2);
+          }
+        });
+        break;
+      case Enums.orderType.Mesa:
+        this.orderProvider.updateStatus(order, Enums.orderStatus.Servido, inc, order.userId, true).then(res=>{
+          this.finishSucces();
+        })
+        break;
     }
   }
 
-    cancelTableBookOrderRefactor() {
-      return swal({
-        title: 'Ingrese motivo de cancelación',
-        input: 'textarea',
-        allowEnterKey: false,
-        allowEscapeKey: false,
-        showCancelButton: true,
-        inputAttributes: {
-          maxLength: '100'
-        },
-        inputValidator: (value) => {
-          if (!value) {
-            return 'Debe ingresar un motivo'
-          }
-        }
-      })
+  async changeOrderStatus(status, order) {
+    this.loadingProvider.present('procesando orden...');
+    let incremental = await this.generalProvider.getServerIncremental();
+    switch (status) {
+      case Enums.orderStatus.Cancelado:
+        this.cancelOrder(order, incremental);
+        break;
+      case Enums.orderStatus.Aceptado:
+        this.acceptOrder(order, incremental);
+        break;
+      case Enums.orderStatus.Pronto:
+        this.finishOrder(order, incremental);
+        break;
+      case Enums.orderStatus.Servido:
+        this.serveOrder(order, incremental);
+        break;
     }
-   }
+  }
+
+  finishSucces() {
+    this.loadingProvider.dismiss();
+    swal({
+      title: 'Estado de orden cambiado con éxito!',
+      timer: 2000,
+      type: 'success'
+    });
+    this.viewCtrl.dismiss();
+  }
+
+  finishFailure(title, html) {
+    this.loadingProvider.dismiss();
+    if (title) {
+      swal({
+        title: title,
+        html: html,
+        type: 'error'
+      });
+    }
+  }
+
+
+}
