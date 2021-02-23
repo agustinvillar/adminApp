@@ -218,10 +218,10 @@ export class MyApp {
   ) {
     platform.ready().then(() => {
       this.intervalsProvider.init();
-      this.settingsProvider.getConstants().then(res=>{
+      this.settingsProvider.getConstants().then(res => {
         this.daysLog = res.daysRestoLog;
       });
-      this.settingsProvider.getConstants().then(res=>{
+      this.settingsProvider.getConstants().then(res => {
         this.restoLog = res.restoLog;
       });
       this.generalProvider.getServerTime().then(res => {
@@ -232,6 +232,7 @@ export class MyApp {
         this.settingsProvider.getConstantsOnce();
         // check auth on init
         afAuth.authState.take(1).subscribe(authData => {
+          console.log("time now");
           this.setIsAlive();
           this.checkInternetConection();
           // if user logged in
@@ -404,28 +405,33 @@ export class MyApp {
   }
 
   setIsAlive() {
+    this.setAliveLogic();
     setInterval(() => {
-      let dateToday = moment(moment.now()).format('DD/MM/YYYY');
-      let arrayAlive = [];
-      if (!this.isSuperUser && this.restaurant){
-       this.storeProvider.getAliveArray().subscribe((alive : any)=>{
-         if(this.daysLog){
-          if(alive.daysArray){
-            arrayAlive = alive.daysArray;
-            if(!arrayAlive.find(a=>{ return a == dateToday }))
-              arrayAlive.push(dateToday);
-          }
-          else{
-            arrayAlive.push(dateToday);
-          }
-          this.storeProvider.setDaysArray(arrayAlive);
-         }
-        });
-        if(this.restoLog){
-          this.storeProvider.setIsAlive(this.restaurant.name);
-         }
-      }
+      this.setAliveLogic();
     }, 1000 * 60 * 2);
+  }
+
+  setAliveLogic() {
+    this.generalProvider.getServerTime().then(serverTime => {
+      let time = moment(serverTime).toISOString();
+      let arrayAlive = [];
+      if (!this.isSuperUser && this.restaurant) {
+        this.storeProvider.getAliveArray().subscribe((alive: any) => {
+          if (this.daysLog) {
+            if (alive.daysArray) {
+              arrayAlive = alive.daysArray;
+              if (!arrayAlive.find(a => { return moment(a).format('YYYY-MM-DD') == moment(serverTime).format('YYYY-MM-DD') }))
+                arrayAlive.push(time);
+            }
+            else {
+              arrayAlive.push(time);
+            }
+            this.storeProvider.setDaysArray(arrayAlive);
+          }
+        });
+        this.storeProvider.setIsAlive(this.restaurant.name, time);
+      }
+    });
   }
 
 
@@ -457,19 +463,19 @@ export class MyApp {
   }
 
   openModal() {
-    if(this.confirmationCashOpenings.length == 0) return;
+    if (this.confirmationCashOpenings.length == 0) return;
     let conf = this.confirmationCashOpenings[0];
     let tableFamily = this.tableMovementsProvider.getFamilyById(conf.tableOpeningFamilyId)
     if (tableFamily) {
-      if(this.user){
-        if(this.user.userType == Enums.userType.waiter){
-          if(tableFamily && tableFamily.waiter && tableFamily.waiter.id == this.user.id){
+      if (this.user) {
+        if (this.user.userType == Enums.userType.waiter) {
+          if (tableFamily && tableFamily.waiter && tableFamily.waiter.id == this.user.id) {
             this.openConfirmationModal(conf);
-          }else{
-            this.confirmationCashOpenings.splice(0,1); 
+          } else {
+            this.confirmationCashOpenings.splice(0, 1);
             this.openModal();
           }
-        }else{
+        } else {
           this.openConfirmationModal(conf);
         }
       }
@@ -478,7 +484,7 @@ export class MyApp {
     }
   }
 
-  openConfirmationModal(conf){
+  openConfirmationModal(conf) {
     if (this.tableMovementsProvider.getFamilyInitiated() && this.tableMovementsProvider.getFamilyInitiated().length > 0) {
       this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: conf });
       this.modal.present();
