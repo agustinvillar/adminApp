@@ -157,7 +157,6 @@ export class SettingPage {
       city: new FormControl(this.restaurant.city, Validators.compose([Validators.required])),
       name: new FormControl(this.restaurant.name, Validators.compose([Validators.required, this.emptyValidator()])),
       address: new FormControl(this.restaurant.address, Validators.compose([Validators.required, this.emptyValidator()])),
-      postalCode: new FormControl(this.restaurant.postalCode,),
       speciality: new FormControl(this.restaurant.speciality, Validators.compose([Validators.required, this.emptyValidator()])),
       description: new FormControl(this.restaurant.description, Validators.compose([Validators.required, this.emptyValidator()])),
       neighborhood: new FormControl(this.restaurant.neighborhood, Validators.compose([Validators.required, this.emptyValidator()])),
@@ -409,7 +408,6 @@ export class SettingPage {
       }
       this.restaurant.collapseCategories = controls.collapseCategories.value;
       this.restaurant.address = controls.address.value;
-      this.restaurant.postalCode = controls.postalCode.value;
       this.restaurant.isCeliac = controls.isCeliac.value;
       this.restaurant.isDiabetic = controls.isDiabetic.value;
       this.restaurant.speciality = controls.speciality.value;
@@ -497,24 +495,18 @@ export class SettingPage {
       if(this.restaurant.city) dirToQuery += ', ' + this.restaurant.city.name;
       else dirToQuery += ', ' + this.restaurant.city;
       if (geocoder) {
-        let postalCode = '';
-        if(this.settingsForm && this.settingsForm.controls && this.settingsForm.controls.postalCode)
-          postalCode = this.settingsForm.controls.postalCode.value;
-        if(postalCode && postalCode != ''){
-          geocoder.geocode({ 'address': dirToQuery, 'country': "uruguay", 'postalCode': postalCode}, (result, status) => {
-            if (status == "OK") {
-              this.restaurant.lat = result[0].geometry.location.lat();
-              this.restaurant.long = result[0].geometry.location.lng();
-            }
-          });
-        }else {
-          geocoder.geocode({ 'address': dirToQuery, 'country': "uruguay"}, (result, status) => {
-            if (status == "OK") {
-              this.restaurant.lat = result[0].geometry.location.lat();
-              this.restaurant.long = result[0].geometry.location.lng();
-            }
-          });
-        }
+        let auxThis = this;
+        geocoder.geocode({
+          'address': dirToQuery,
+          componentRestrictions: {
+            country: 'UY',
+          }
+        }, function(result, status) {
+          if (status == 'OK') {
+            auxThis.restaurant.lat = result[0].geometry.location.lat();
+            auxThis.restaurant.long = result[0].geometry.location.lng();
+          } 
+        });
       }
     } catch (e) {
       const error: ErrorLog = {
