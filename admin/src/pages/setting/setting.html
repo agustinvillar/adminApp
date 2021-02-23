@@ -299,6 +299,14 @@
               </ion-label>
               <ion-toggle formControlName="isTakeAway"></ion-toggle>
             </ion-item>
+            <ion-item>
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Aceptar Take Away Automáticamente
+                <ion-icon
+                  (click)="informationBtn('Aceptar Take Away Automáticamente', 'Si se marca esta opción, al recibir un nuevo Take Away en su restaurante, el mismo será aceptado automáticamente.')"
+                  name="information-circle"></ion-icon>
+              </ion-label>
+              <ion-toggle formControlName="autoTakeAway"></ion-toggle>
+            </ion-item>
             <ion-item *ngIf="settingsForm.controls.isTakeAway.value">
               <ion-label style="color:rgb(0, 0, 0);" stacked>QR de Take Away
                 <ion-icon

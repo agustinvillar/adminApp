@@ -11,6 +11,7 @@ import { Cities } from "./cities";
 import { OfferCupon } from "./offerCupon";
 import { Sector } from "./sector";
 import { Locality } from "./locality";
+import { GiftedProduct } from "./giftedProduct";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -21,6 +22,7 @@ export class Store {
   address: string;
   allowNotifications?:boolean;
   allowPrinting?: boolean;
+  autoTakeAway?: boolean;
   availability?:boolean;
   blacklist?:Array<BlacklistedCustomer>;
   bookingGuestQty?:number;
@@ -93,6 +95,7 @@ export class Store {
   IMMAuthorization?: string;
   class?: string;
   offerCupons?: Array<OfferCupon>;
+  giftedProducts?:Array<GiftedProduct>;
   closedDaysCalendar?: Array<any>;
   sectors?: Array<Sector>;
   notShowPriceBooking?: boolean;

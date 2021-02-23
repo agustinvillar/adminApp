@@ -61,12 +61,13 @@ export class TableMovementsProvider {
     });
   }
 
-  updateTableCutlery(tableOpeningFamily: TableOpeningFamily, cutlery: number, artisticCutlery: number, artisticCutleryNumber: number) {
+  updateTableCutlery(tableOpeningFamily: TableOpeningFamily, cutlery: number, artisticCutlery: number, artisticCutleryNumber: number, giftsQty: number) {
     return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
       cutlery: Number(cutlery),
       artisticCutlery: artisticCutlery,
       artisticCutleryNumber: artisticCutleryNumber,
-    });
+      giftsQty: giftsQty,
+    })
   }
 
   calculateTotalToPay(tableOpening: TableOpening, hasActiveBookOrders: boolean) {
@@ -283,17 +284,17 @@ export class TableMovementsProvider {
     });
   }
 
-  getTableMovementsWithWaiter(){
+  getTableMovementsWithWaiter() {
     return this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
-    ref => ref.where('storeId', '==', this.storeId)
-    .where('closed', '==', false)
-    .orderBy('waiter', 'desc')).snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as TableOpeningFamily;
-        const id = a.payload.doc.id;
-        return { id, ...data };
-      });
-    });
+      ref => ref.where('storeId', '==', this.storeId)
+        .where('closed', '==', false)
+        .orderBy('waiter', 'desc')).snapshotChanges().map(actions => {
+          return actions.map(a => {
+            const data = a.payload.doc.data() as TableOpeningFamily;
+            const id = a.payload.doc.id;
+            return { id, ...data };
+          });
+        });
   }
 
   getRollBackHasWaiter() {
@@ -421,9 +422,9 @@ export class TableMovementsProvider {
               tableOpenings: tableOpeningFamily.tableOpenings,
               totalToPay: tableOpeningFamily.totalToPay,
               totalToPayWithPropina: tableOpeningFamily.totalToPayWithPropina,
-              totalPaidByClient: tableFamily.totalPaidByClient ? tableFamily.totalPaidByClient : tableOpeningFamily.totalToPayWithPropina,
+              totalPaidByClient: tableOpeningFamily.totalPaidByClient ? tableOpeningFamily.totalPaidByClient : tableOpeningFamily.totalToPayWithPropina,
               totalToPayWithSurcharge: tableOpeningFamily.totalToPayWithSurcharge,
-              propina: tableFamily.totalToPayWithPropina - tableFamily.totalToPay,
+              propina: tableOpeningFamily.totalToPayWithPropina - tableOpeningFamily.totalToPay,
             });
           })
         });
@@ -642,7 +643,7 @@ export class TableMovementsProvider {
               if (to.paidByOther) to.paidByOther = false;
             }
           }
-           t.update(tFReference.ref, {
+          t.update(tFReference.ref, {
             tableOpenings: tableFamily.tableOpenings,
           });
           return tableFamily;

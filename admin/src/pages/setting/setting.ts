@@ -29,12 +29,15 @@ import { ModalreasonsPage } from '../modalreasons/modalreasons';
 import { MIN_COST_PER_PERSON, DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import { Market } from '../../models/market';
 import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
-import { CANT_CREATE_MARKET } from '../../providers/errors';
+import { CANT_CREATE_MARKET, ERROR_PERMISSION_CANCEL_PREORDER } from '../../providers/errors';
 import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { OrderProvider } from '../../providers/order/order';
 import { Locality } from '../../models/locality';
+import { AuditProvider } from '../../providers/audit/audit';
+import { User } from '../../models/user';
+import { PhotoRestoUploadPage } from '../photo-resto-upload/photo-resto-upload';
 declare var google: any;
 
 @Component({
@@ -83,7 +86,8 @@ export class SettingPage {
     public settingProvider: SettingProvider, public bookingProvider: BookingProvider, public settingsProvider: SettingProvider,
     public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
     public logProvider: LogProvider, public events: Events, public modalCtrl: ModalController,
-    public generalProvider: GeneralProvider, public orderProvider: OrderProvider
+    public generalProvider: GeneralProvider, public orderProvider: OrderProvider,
+    public auditProider: AuditProvider
   ) {
     this.changesSaved = false;
     this.settingProvider.getServicesProvided().subscribe(ser => {
@@ -179,6 +183,7 @@ export class SettingPage {
       marketTableNum: new FormControl(this.restaurant.marketAskTableNumber),
       isCeliac: new FormControl(this.restaurant.isCeliac),
       isTakeAway: new FormControl(this.restaurant.isTakeAway),
+      autoTakeAway: new FormControl(this.restaurant.autoTakeAway),
       services: new FormControl(this.servicesProvided),
       isDiabetic: new FormControl(this.restaurant.isDiabetic),
       isHyperTense: new FormControl(this.restaurant.isHyperTense),
@@ -186,7 +191,7 @@ export class SettingPage {
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       allowBookings: new FormControl(this.restaurant.disableBookings == false ? true : false),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
-      collapseCategories: new FormControl(this.restaurant.collapseCategories),
+      collapseCategories: new FormControl(this.restaurant.collapseCategories!=null&&this.restaurant.collapseCategories!=undefined?this.restaurant.collapseCategories:true),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
@@ -210,7 +215,7 @@ export class SettingPage {
     this.getCities();
     this.getNeighbourhoods();
   }
-  
+
   ionViewWillEnter() {
     if (this.restaurant.stay == null || this.restaurant.stay == undefined) {
       this.restaurant.stay = 15;
@@ -334,11 +339,12 @@ export class SettingPage {
     if (controls.isMarket.value && !controls.market.value) {
       throw 'Seleccione un mercado'
     }
-    // if (!controls.paymentProvider.value) {
-    //   throw 'Debe especificar un procesador de Pagos'
-    // } else if (controls.paymentProvider.value == 'GEO Pay' && !controls.merchantId.value) {
-    //   throw 'Debe ingresar el código de comercio registrado en GEO Pay'
-    // }
+    if (!controls.paymentProvider.value) {
+      if (this.isSuper) throw 'Debe especificar un procesador de Pagos'
+      else throw 'Información de procesador de pagos incompleta. Por favor contacte soporte técnico al respecto'
+    } else if (controls.paymentProvider.value == 'GEO Pay' && !controls.merchantId.value) {
+      throw 'Debe ingresar el código de comercio registrado en GEO Pay'
+    }
     if (this.settingsForm.valid) {
       this.restaurant.name = controls.name.value;
       this.restaurant.phone = controls.phone.value;
@@ -421,6 +427,7 @@ export class SettingPage {
       this.restaurant.softId = controls.softId.value;
       this.restaurant.softCutleryId = controls.softCutleryId.value;
       this.restaurant.softFeeId = controls.softFeeId.value;
+      this.restaurant.autoTakeAway = controls.autoTakeAway.value;
 
     } else if (!controls.name.valid)
       throw 'Nombre no es válido';
@@ -601,6 +608,8 @@ export class SettingPage {
     }
     this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
     this.storeProvider.update(this.restaurant).then(() => {
+      let user = this.userProvider.getCurrentUser();
+      this.auditProider.saveStoreRecord(this.prevResto, this.restaurant, user);
       this.bookingProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(() => {
         this.storeProvider.setStoreEditing(this.restaurant.id, false);
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
@@ -615,7 +624,10 @@ export class SettingPage {
             showCancelButton: false,
             showConfirmButton: false,
           });
-        });
+        }).catch(err => {
+          if(err.status == 500)this.commonCodeProvider.showErrorMsg(ERROR_PERMISSION_CANCEL_PREORDER);
+          this.loadingProvider.dismiss();
+        })
       })
     });
   }
@@ -739,7 +751,7 @@ export class SettingPage {
   }
 
   goto() {
-    this.nav.push(MultiFileUploadComponent);
+    this.nav.push(PhotoRestoUploadPage);
   }
 
   setMax(number) {
@@ -860,6 +872,8 @@ export class SettingPage {
             );
             this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
             this.storeProvider.update(this.restaurant).then(() => {
+              let user = this.userProvider.getCurrentUser();
+              this.auditProider.saveStoreRecord(this.prevResto, this.restaurant, user);
               this.storeProvider.setStoreEditing(this.restaurant.id, false);
               this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
               this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(() => {
@@ -872,7 +886,10 @@ export class SettingPage {
                   showCancelButton: false,
                   showConfirmButton: false,
                 });
-              });
+              }).catch(err => {
+                if(err.status == 500)this.errorSwal(ERROR_PERMISSION_CANCEL_PREORDER);
+                this.loadingProvider.dismiss();
+              })
             }, err => {
               console.log(err);
             })
@@ -919,14 +936,17 @@ export class SettingPage {
       this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
       this.restaurant.collapseCategories == controls.collapseCategories.value &&
       (controls.artisticCutlery && this.restaurant.artisticCutlery == controls.artisticCutlery.value) &&
-      this.prevResto.locality.id == this.restaurant.locality.id && this.prevResto.city.id == this.restaurant.city.id &&
-      this.prevResto.neighborhood.id == this.restaurant.neighborhood.id && this.restaurant.notShowPriceBooking == controls.priceBooking.value &&
+      ((!this.prevResto.locality && !this.restaurant.locality) || (this.prevResto.locality && this.restaurant.locality && this.prevResto.locality.id == this.restaurant.locality.id)) &&
+      ((!this.prevResto.city && !this.restaurant.city) || (this.prevResto.city && this.restaurant.city && this.prevResto.city.id == this.restaurant.city.id)) &&
+      ((!this.prevResto.neighborhood && !this.restaurant.neighborhood) || (this.prevResto.neighborhood && this.restaurant.neighborhood && this.prevResto.neighborhood.id == this.restaurant.neighborhood.id)) &&
+      this.restaurant.notShowPriceBooking == controls.priceBooking.value &&
       this.prevResto.stay == this.restaurant.stay && this.prevResto.publicInPlace == this.restaurant.publicInPlace &&
       this.arraysAreEqual(this.prevResto.moodInPlace, this.restaurant.moodInPlace) && this.arraysAreEqual(this.prevResto.services, this.restaurant.services) &&
-      JSON.stringify(this.prevResto.daysSchedule) == JSON.stringify(this.restaurant.daysSchedule);
+      JSON.stringify(this.prevResto.daysSchedule) == JSON.stringify(this.restaurant.daysSchedule) &&
+      this.restaurant.autoTakeAway == controls.autoTakeAway.value;
   }
 
-  arraysAreEqual(a,b){
+  arraysAreEqual(a, b) {
     if (a === b) return true;
     if (a == null || b == null) return false;
     if (a.length !== b.length) return false;

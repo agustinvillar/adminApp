@@ -106,6 +106,8 @@ export class MyApp {
   private pinUpMenuState: boolean;
   private homePage: any;
   private isSuperUser: boolean;
+  daysLog: boolean;
+  restoLog: boolean;
   public pageActivity = {
     title: 'Actividad del Lugar',
     icon: ADMIN_PAGES.PAGE_ICON,
@@ -216,6 +218,12 @@ export class MyApp {
   ) {
     platform.ready().then(() => {
       this.intervalsProvider.init();
+      this.settingsProvider.getConstants().then(res=>{
+        this.daysLog = res.daysRestoLog;
+      });
+      this.settingsProvider.getConstants().then(res=>{
+        this.restoLog = res.restoLog;
+      });
       this.generalProvider.getServerTime().then(res => {
         this.generalProvider.setServerTime(res);
         this.firstLoad = true;
@@ -397,12 +405,33 @@ export class MyApp {
 
   setIsAlive() {
     setInterval(() => {
-      if (!this.isSuperUser && this.restaurant) this.storeProvider.setIsAlive(this.restaurant.name);
+      let dateToday = moment(moment.now()).format('DD/MM/YYYY');
+      let arrayAlive = [];
+      if (!this.isSuperUser && this.restaurant){
+       this.storeProvider.getAliveArray().subscribe((alive : any)=>{
+         if(this.daysLog){
+          if(alive.daysArray){
+            arrayAlive = alive.daysArray;
+            if(!arrayAlive.find(a=>{ return a == dateToday }))
+              arrayAlive.push(dateToday);
+          }
+          else{
+            arrayAlive.push(dateToday);
+          }
+          this.storeProvider.setDaysArray(arrayAlive);
+         }
+        });
+        if(this.restoLog){
+          this.storeProvider.setIsAlive(this.restaurant.name);
+         }
+      }
     }, 1000 * 60 * 2);
   }
 
+
+
   checkPendingcashConfirmation() {
-    this.confirmationCashOpenings = this.storeProvider.getCashConfirmations();
+    this.confirmationCashOpenings = this.commonCodeProvider.cloneArray(this.storeProvider.getCashConfirmations());
     if (!this.modalInProcess && this.confirmationCashOpenings && this.confirmationCashOpenings.length > 0) {
       this.openModal();
       this.modalInProcess = true;
@@ -428,15 +457,31 @@ export class MyApp {
   }
 
   openModal() {
+    if(this.confirmationCashOpenings.length == 0) return;
     let conf = this.confirmationCashOpenings[0];
     let tableFamily = this.tableMovementsProvider.getFamilyById(conf.tableOpeningFamilyId)
     if (tableFamily) {
-      if (this.tableMovementsProvider.getFamilyInitiated() && this.tableMovementsProvider.getFamilyInitiated().length > 0) {
-        this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: conf });
-        this.modal.present();
+      if(this.user){
+        if(this.user.userType == Enums.userType.waiter){
+          if(tableFamily && tableFamily.waiter && tableFamily.waiter.id == this.user.id){
+            this.openConfirmationModal(conf);
+          }else{
+            this.confirmationCashOpenings.splice(0,1); 
+            this.openModal();
+          }
+        }else{
+          this.openConfirmationModal(conf);
+        }
       }
     } else {
       this.tableMovementsProvider.deleteBrokenConfirmation(conf.id);
+    }
+  }
+
+  openConfirmationModal(conf){
+    if (this.tableMovementsProvider.getFamilyInitiated() && this.tableMovementsProvider.getFamilyInitiated().length > 0) {
+      this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: conf });
+      this.modal.present();
     }
   }
 
