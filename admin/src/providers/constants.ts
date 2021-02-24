@@ -26,6 +26,7 @@ export const TWENTY_FOUR_NUMBER = 24;
 export const TWELVE_NUMBER = 12;
 export const MIN_COST_PER_PERSON = 100;
 export const CAN_SWITCH_TABLE = false;
+export const TAKE_AWAY_SOUND_TIME = 1000 * 30;
 
 export const QR_ACTION_OPEN_TABLE = 1;
 export const QR_ACTION_JOIN_TABLE = 2;
