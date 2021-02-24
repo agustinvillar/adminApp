@@ -4,7 +4,7 @@ import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentDto, StatusEnum, MethodEnum } from '../../providers/API/model/PaymentDto';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component } from '@angular/core';
-import { AlertController, Events } from 'ionic-angular';
+import { Events } from 'ionic-angular';
 import Swal from 'sweetalert2'
 import { UserProvider } from '../../providers/user/user';
 import { LogProvider } from '../../providers/log/log';
@@ -15,8 +15,6 @@ import * as Enums from '../../app/enums';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { OrderProvider } from '../../providers/order/order';
 import { MatTableDataSource } from '@angular/material';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { SettingProvider } from '../../providers/setting/setting';
 
 @Component({
   selector: 'page-refunds',
@@ -39,8 +37,8 @@ export class RefundsPage {
 
   constructor(
     private paymentProvider: PaymentProvider, private loading: LoadingProvider, public events: Events, public userProvider: UserProvider,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider, public commonProvider:CommonCodeProvider,
-    public tableMovementsProvider: TableMovementsProvider, public orderProvider: OrderProvider, public alertCtrl: AlertController, public settingsProvider: SettingProvider
+    public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider,
+    public tableMovementsProvider: TableMovementsProvider, public orderProvider: OrderProvider
   ) {
     this.store = storeProvider.getCurrent();
     this.from = new Date();
@@ -153,38 +151,44 @@ export class RefundsPage {
   }
 
   refund(payment: PaymentDto) {
-        let sub = this.userProvider.getCurrent().subscribe(async user => {
-          try{
-            if(user.isSuperUser) await this.checkPassword();
-            this.loading.present('Devolucion en proceso ...');
-            this.paymentProvider.refund(payment.PaymentId).then(response => {
-              this.loading.dismiss();
-              this.storeProvider.updateTakeAwayStatus(payment.EntityFirebaseId, Enums.orderStatus.Cancelado);
-              this.paymentProvider.getPaymentsByStore({to : this.to, from : this.from}).then(payments => {
-                Swal({ title: 'La devolución se ha generado correctamente.', type: 'success', showConfirmButton: true });
-                this.dataSource = new MatTableDataSource(payments);
-              }).catch(error => { throw error; });
-            }).catch(e => {
-              const error: ErrorLog = {
-                error: JSON.stringify(e),
-                userId: this.store.id,
-                page: "RefundsPage",
-                function: "refund L148",
-                module: "adminApp"
-              }
-              this.logProvider.addError(error);
-              this.logProvider.logErrors(error);
-              this.logProvider.sendErrorViaEmail(error);
-              this.loading.dismiss();
-              Swal({ title: 'No se ha generado la devolución.', type: 'warning', showConfirmButton: true });
-            });
-          }catch(error) {
-            this.loading.dismiss();
-            if(error != "cancel")
-              return this.showErrorMsg(error);
-          }
-          sub.unsubscribe();
-        });
+    Swal({
+      title: 'Devolución',
+      html: '<p>¿Confirma devolución?</p><div class="swalButtonContainer"><button id="btnCancelRefund" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
+        '<button id="btnConfirmRefund" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Confirmar Devolución' + '</button><br></div>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+
+    let btnCancel = document.getElementById("btnCancelRefund");
+    btnCancel.addEventListener('click', () => {
+      Swal.close();
+    });
+    let btnConfirm = document.getElementById("btnConfirmRefund");
+    btnConfirm.addEventListener('click', () => {
+      this.loading.present('Devolucion en proceso ...');
+      Swal.close();
+      this.paymentProvider.refund(payment.PaymentId).then(response => {
+        this.loading.dismiss();
+        this.storeProvider.updateTakeAwayStatus(payment.EntityFirebaseId, Enums.orderStatus.Cancelado);
+        this.paymentProvider.getPaymentsByStore({to : this.to, from : this.from}).then(payments => {
+          Swal({ title: 'La devolución se ha generado correctamente.', type: 'success', showConfirmButton: true });
+          this.dataSource = new MatTableDataSource(payments);
+        }).catch(error => { throw error; });
+      }).catch(e => {
+        const error: ErrorLog = {
+          error: JSON.stringify(e),
+          userId: this.store.id,
+          page: "RefundsPage",
+          function: "refund L148",
+          module: "adminApp"
+        }
+        this.logProvider.addError(error);
+        this.logProvider.logErrors(error);
+        this.logProvider.sendErrorViaEmail(error);
+        this.loading.dismiss();
+        Swal({ title: 'No se ha generado la devolución.', type: 'warning', showConfirmButton: true });
+      });
+    });
   }
 
   getDiscount(tOpening: any, payment) {
@@ -222,28 +226,6 @@ export class RefundsPage {
       type: 'info',
       showConfirmButton: true,
       confirmButtonText: 'OK'
-    });
-  }
-
-  async checkPassword() {
-    const res = await Swal({
-      title: 'Ingrese contraseña',
-      input: 'password',
-      showCancelButton: true,
-      cancelButtonText: 'Cancelar',
-      heightAuto: false
-    });
-    if(!res.dismiss){
-      if (!res.value) throw 'Ingrese contraseña';
-      return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
-    }else throw "cancel"
-  }
-
-  showErrorMsg(error: string) {
-    Swal({
-      type: 'error',
-      title: error,
-      heightAuto: false
     });
   }
 }

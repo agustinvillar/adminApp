@@ -13,7 +13,6 @@ import { PublicInPlace } from '../../models/publicInPlace';
 import firebase from 'firebase';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { PrintEvent } from '../../models/printEvent';
-import CryptoJS from 'crypto-js';
 
 /*
   Generated class for the SettingProvider provider.
@@ -177,18 +176,6 @@ export class SettingProvider {
       this.afs.collection("settings").doc("constants").snapshotChanges().subscribe(doc => {
         var data = doc.payload.data();
         return resolve({ surcharge: data.surcharge, surchargeEnabled: data.surchargeEnabled, IMMAuthoActive: data.IMMAuthorizationActive, daysRestoLog: data.daysRestoLog, restoLog: data.restoLog });
-      }, error => {
-        return reject(error);
-      })
-    });
-  }
-
-  checkPassword(input: string, password: string) {
-    return new Promise<void>((resolve, reject) => {
-      this.afs.collection("settings").doc("passwords").snapshotChanges().subscribe(doc => {
-        var data = doc.payload.data();
-        const hash = CryptoJS.SHA256(input).toString(CryptoJS.enc.Hex);
-        hash === data[password] ? resolve() : reject('Constraseña incorrecta');
       }, error => {
         return reject(error);
       })
