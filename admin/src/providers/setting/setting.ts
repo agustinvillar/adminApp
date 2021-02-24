@@ -171,6 +171,17 @@ export class SettingProvider {
       });
     });
   }
+  
+  getConstants(): Promise<{ surcharge: number, surchargeEnabled: boolean, IMMAuthoActive: boolean, daysRestoLog: boolean, restoLog: boolean }> {
+    return new Promise((resolve, reject) => {
+      this.afs.collection("settings").doc("constants").snapshotChanges().subscribe(doc => {
+        var data = doc.payload.data();
+        return resolve({ surcharge: data.surcharge, surchargeEnabled: data.surchargeEnabled, IMMAuthoActive: data.IMMAuthorizationActive, daysRestoLog: data.daysRestoLog, restoLog: data.restoLog });
+      }, error => {
+        return reject(error);
+      })
+    });
+  }
 
   checkPassword(input: string, password: string) {
     return new Promise<void>((resolve, reject) => {
