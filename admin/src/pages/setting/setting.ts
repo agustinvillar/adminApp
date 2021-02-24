@@ -491,13 +491,21 @@ export class SettingPage {
     }
     try {
       let geocoder = new google.maps.Geocoder();
-      let dirToQuery = this.restaurant.address + ',' + this.restaurant.city;
+      let dirToQuery = this.restaurant.address.toLowerCase();
+      if(this.restaurant.city) dirToQuery += ', ' + this.restaurant.city.name;
+      else dirToQuery += ', ' + this.restaurant.city;
       if (geocoder) {
-        geocoder.geocode({ 'address': dirToQuery }, (result, status) => {
-          if (status == "OK") {
-            this.restaurant.lat = result[0].geometry.location.lat();
-            this.restaurant.long = result[0].geometry.location.lng();
+        let auxThis = this;
+        geocoder.geocode({
+          'address': dirToQuery,
+          componentRestrictions: {
+            country: 'UY',
           }
+        }, function(result, status) {
+          if (status == 'OK') {
+            auxThis.restaurant.lat = result[0].geometry.location.lat();
+            auxThis.restaurant.long = result[0].geometry.location.lng();
+          } 
         });
       }
     } catch (e) {
