@@ -197,7 +197,7 @@ export class ModalAddItemPage extends ModalPage {
     let restoMenu = menu;
     if(restoMenu){
       let aux: any = await this.storeProvider.getPreLoadedMenusOnce();
-      if(aux){
+      if(aux && aux.menu[0]){
         categories = aux.menu[0].categories;
       }
       if(categories){
@@ -355,7 +355,7 @@ export class ModalAddItemPage extends ModalPage {
     let restoMenu = menu;
     if(restoMenu){
       let aux: any = await this.storeProvider.getPreLoadedMenusOnce();
-      if(aux){
+      if(aux && aux.menu[0]){
         categories = aux.menu[0].categories;
       }
       if(categories){
