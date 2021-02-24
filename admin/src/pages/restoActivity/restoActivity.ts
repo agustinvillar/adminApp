@@ -347,14 +347,16 @@ export class RestoActivityPage {
           this.validateCutlery(this.store.cutlery, inputVal);
           this.validateCutlery(this.store.artisticCutleryFlag, inputVal2);
           this.validateCutlery(this.hasGifts, inputVal3);
+          if (inputVal && inputVal < inputVal3) throw 'La cantidad de regalos no debe superar la de cubiertos'
+          if (!inputVal && inputVal2 && inputVal2 < inputVal3) throw 'La cantidad de regalos no debe superar la de cubiertos'
           this.tableMovementsProvider.updateTableCutlery(this.selectedMovement, Number(inputVal),
             inputVal2 ? this.store.artisticCutlery : null,
             inputVal2 ? inputVal2 : null, inputVal3 ? inputVal3 : null).then(async res => {
               if (inputVal3) {
-                let grantedGift:any = await this.storeProvider.getGrantedGift(this.selectedMovement.id);
-                if(grantedGift){
+                let grantedGift: any = await this.storeProvider.getGrantedGift(this.selectedMovement.id);
+                if (grantedGift) {
                   this.storeProvider.updateGrantedGift(grantedGift.id, inputVal3)
-                }else{
+                } else {
                   grantedGift = {
                     storeId: this.store.id,
                     giftId: this.giftUsed.id,
