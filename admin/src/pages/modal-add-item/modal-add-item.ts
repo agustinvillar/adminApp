@@ -53,6 +53,7 @@ export class ModalAddItemPage extends ModalPage {
     this.priceTotal = this.item.price;
     this.tableOpening = this.navParams.get('tableOpening');
     this.tableOpeningFamilyRef = this.navParams.get('tableOpeningFamilyRef');
+    this.updatePriceTotal();
     this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamilyRef).subscribe(res => {
       this.tableOpening = this.tableMovementsProvider.getTableOpeningFromFamily(res, this.tableOpening.userId);
       if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
@@ -60,7 +61,6 @@ export class ModalAddItemPage extends ModalPage {
         this.viewCtrl.dismiss({ cantAddItem: true });
       }
     });
-    this.updatePriceTotal();
   }
 
   ionViewDidLeave() {
@@ -190,6 +190,7 @@ export class ModalAddItemPage extends ModalPage {
     }
   }
   async updatePriceTotal() {
+    this.loadingProvider.present('cargando...');
     let categories = null;
     let itemCategory = null;
     let menu: any = await this.storeProvider.getRestoMenusOnce();
@@ -240,6 +241,7 @@ export class ModalAddItemPage extends ModalPage {
       }
     });
     this.priceTotal *= Number(this.quantity);
+    this.loadingProvider.dismiss();
   }
 
 
