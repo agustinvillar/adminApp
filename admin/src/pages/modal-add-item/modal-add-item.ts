@@ -212,7 +212,6 @@ export class ModalAddItemPage extends ModalPage {
     this.priceTotal = this.item.price;
     this.priceTotal = Number(this.priceTotal);
     let categoryStore = this.store.categoryStore.find(cs=> cs.id == this.item.categoryId);
-    console.log(itemCategory);
     if(this.item.promotions && this.item.promotions.activated && this.item.promotions.table)
       this.priceTotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
     else if(itemCategory && itemCategory.promotions && itemCategory.promotions.activated && itemCategory.promotions.table)
@@ -262,7 +261,7 @@ export class ModalAddItemPage extends ModalPage {
     try {
       this.updateOptions();
       this.updatePriceTotal();
-      this.createCartItem();
+      await this.createCartItem();
       Swal({
         type: 'warning',
         title: '¡Atención!',
@@ -370,7 +369,6 @@ export class ModalAddItemPage extends ModalPage {
     let itemPriceWithDiscount = this.item.price;
     subtotal = this.item.price;
     let categoryStore = this.store.categoryStore.find(cs=> cs.id == this.item.categoryId);
-    console.log(itemCategory);
     if(this.item.promotions && this.item.promotions.activated && this.item.promotions.table)
       subtotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
     else if(itemCategory && itemCategory.promotions && itemCategory.promotions.activated && itemCategory.promotions.table)
