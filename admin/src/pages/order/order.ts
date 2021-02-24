@@ -20,7 +20,7 @@ import moment from 'moment';
 import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
-import { TAKEAWAY_SERV_TIME, BOOKING_ORDER_SERVE_LIMIT } from '../../providers/constants';
+import { TAKEAWAY_SERV_TIME, BOOKING_ORDER_SERVE_LIMIT, TAKE_AWAY_SOUND_TIME } from '../../providers/constants';
 import { SoundsProvider } from '../../providers/sounds/sounds';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { User } from '../../models/user';
@@ -205,7 +205,7 @@ export class OrderPage {
       this.addTimerToTa().then(res => {
         this.segmentChanged();
       });
-    }, 1000 * 60);
+    }, TAKE_AWAY_SOUND_TIME);
   }
 
   addTimerToTa() {
