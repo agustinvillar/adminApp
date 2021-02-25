@@ -1,0 +1,42 @@
+<ion-header color="primary">
+  <ion-navbar color="primary">
+    <header [pageTitle]="'Reportes'" [showMenuButton]="false"></header>
+  </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+  <ion-col>
+    <ion-item>
+      <ion-label>Tipo de reporte</ion-label>
+      <ion-select [(ngModel)]="reportType">
+        <ion-option selected value=0>Pagos</ion-option>
+        <ion-option value=1>Consumos</ion-option>
+        <ion-option value=2>Stock</ion-option>
+        <ion-option value=3>Personal</ion-option>
+      </ion-select>
+    </ion-item>
+    <br>
+  </ion-col>
+  <page-modal-paymentsinfo *ngIf="reportType==0"></page-modal-paymentsinfo>
+
+  <ion-col *ngIf="reportType!=0">
+    <button ion-button (click)="openCalendar()">Seleccionar fecha</button>
+    <button style=" margin-left: 3em;" ion-button (click)="eraseDate()">Borrar fecha</button>
+    
+    <ion-item style=" width: 25%">
+      <ion-label>Fecha de inicio:</ion-label>
+      <ion-label class="text-1xPrimary">{{selectedDate}}</ion-label>
+    </ion-item>
+    
+    <ion-item style=" width: 25%">
+      <ion-label>Fecha de fin:</ion-label>
+      <ion-label class="text-1xPrimary">{{selectedDate2}}</ion-label>
+    </ion-item>
+  
+  </ion-col>
+
+  <button *ngIf="reportType!=0" style="width: 25%;" ion-button (click)="generatePDF()">Generar PDF</button>
+
+  <h1 *ngIf="reportType!=0">HOLA LU</h1>
+
+</ion-content>

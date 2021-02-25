@@ -144,6 +144,7 @@ import { ReviewsModalPage } from '../pages/modal-reviews/modalreviews';
 import { AuditProvider } from '../providers/audit/audit';
 import { ImgCropperPage } from '../pages/img-cropper/img-cropper';
 import { PhotoRestoUploadPage } from '../pages/photo-resto-upload/photo-resto-upload';
+import { ReportsPage } from '../pages/reports/reports';
 
 
 // export const firebaseConfig = {
@@ -218,6 +219,7 @@ export const firebaseConfig = {
     CategoryPopOverPage,
     ItemPopOverPage,
     ModalPaymentsinfoPage,
+    ReportsPage,
     ConnectionLostPage,
     InvoicesPage,
     PaymentsInvoicePage,
@@ -332,6 +334,7 @@ export const firebaseConfig = {
     CategoryPopOverPage,
     ItemPopOverPage,
     ModalPaymentsinfoPage,
+    ReportsPage,
     ConnectionLostPage,
     InvoicesPage,
     PaymentsInvoicePage,

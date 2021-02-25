@@ -1,116 +1,109 @@
-<ion-header color="primary">
-  <ion-navbar color="primary">
-    <header [pageTitle]="'Listado de pagos'" [showMenuButton]="false"></header>
-  </ion-navbar>
-</ion-header>
 
-<ion-content padding>
-  <ion-row>
-    <ion-col>
-      <ion-item>
-        <ion-label>Cantidad</ion-label>
-        <ion-select [(ngModel)]="paymentQty">
-          <ion-option >15</ion-option>
-          <ion-option>30</ion-option>
-          <ion-option>45</ion-option>
-          <ion-option selected value=-1>Todos</ion-option>
-        </ion-select>
-      </ion-item>
-    </ion-col>
-    <ion-col>
-
-      <ion-item>
-        <ion-label>Tipo de pago</ion-label>
-        <ion-select [(ngModel)]="PaymentTypeFriendly">
-          <ion-option>Tarjeta de crédito</ion-option>
-          <ion-option>Tarjeta de débito</ion-option>
-          <ion-option>Efectivo - POS</ion-option>
-          <ion-option>Dinero en cuenta</ion-option>
-          <ion-option>Todo</ion-option>
-        </ion-select>
-      </ion-item>
-    </ion-col>
-  </ion-row>
-  <ion-row>
-    <ion-col>
-      <ion-item>
-        <ion-label>Estado</ion-label>
-        <ion-select [(ngModel)]="status" >
-          <ion-option>Aprobada</ion-option>
-          <ion-option value = "Pending" >Pendiente</ion-option>
-          <ion-option>Rechazada</ion-option>
-          <ion-option>Reembolsado</ion-option>
-          <ion-option>Todo</ion-option>
-
-        </ion-select>
-      </ion-item>
-    </ion-col>
-
-    <ion-col>
-      <ion-item>
-        <ion-label>Tipo de consumo</ion-label>
-        <ion-select [(ngModel)]="TypeOrder" >
-          <ion-option>Take Away</ion-option>
-          <ion-option>Consumo en mesa</ion-option>
-          <ion-option>Deuda</ion-option>
-          <ion-option>Reserva</ion-option>
-          <ion-option>Todo</ion-option>
-
-        </ion-select>
-      </ion-item>
-    </ion-col>
-
-  </ion-row>
-
-
-
-  <ion-col >
-    <button ion-button (click)="openCalendar()">Seleccionar fecha</button>
-    <button style=" margin-left: 3em;" ion-button (click)="eraseDate()">Borrar fecha</button>
-    
-    <ion-item style=" width: 25%">
-      <ion-label>Fecha de inicio:</ion-label>
-      <ion-label class="text-1xPrimary">{{selectedDate}}</ion-label>
+<ion-row>
+  <ion-col>
+    <ion-item>
+      <ion-label>Cantidad</ion-label>
+      <ion-select [(ngModel)]="paymentQty">
+        <ion-option >15</ion-option>
+        <ion-option>30</ion-option>
+        <ion-option>45</ion-option>
+        <ion-option selected value=-1>Todos</ion-option>
+      </ion-select>
     </ion-item>
-   
-    <ion-item style=" width: 25%">
-      <ion-label>Fecha de fin:</ion-label>
-      <ion-label class="text-1xPrimary">{{selectedDate2}}</ion-label>
-    </ion-item>
+  </ion-col>
+  <ion-col>
 
+    <ion-item>
+      <ion-label>Tipo de pago</ion-label>
+      <ion-select [(ngModel)]="PaymentTypeFriendly">
+        <ion-option>Tarjeta de crédito</ion-option>
+        <ion-option>Tarjeta de débito</ion-option>
+        <ion-option>Efectivo - POS</ion-option>
+        <ion-option>Dinero en cuenta</ion-option>
+        <ion-option>Todo</ion-option>
+      </ion-select>
+    </ion-item>
+  </ion-col>
+</ion-row>
+<ion-row>
+  <ion-col>
+    <ion-item>
+      <ion-label>Estado</ion-label>
+      <ion-select [(ngModel)]="status" >
+        <ion-option>Aprobada</ion-option>
+        <ion-option value = "Pending" >Pendiente</ion-option>
+        <ion-option>Rechazada</ion-option>
+        <ion-option>Reembolsado</ion-option>
+        <ion-option>Todo</ion-option>
+
+      </ion-select>
+    </ion-item>
   </ion-col>
 
-  <button ion-button color="primary" (click)="getPayments(paymentQty)">Mostrar pagos</button>
-  <button style="width: 25%;" ion-button (click)="generatePDF()">Generar PDF</button>
+  <ion-col>
+    <ion-item>
+      <ion-label>Tipo de consumo</ion-label>
+      <ion-select [(ngModel)]="TypeOrder" >
+        <ion-option>Take Away</ion-option>
+        <ion-option>Consumo en mesa</ion-option>
+        <ion-option>Deuda</ion-option>
+        <ion-option>Reserva</ion-option>
+        <ion-option>Todo</ion-option>
+
+      </ion-select>
+    </ion-item>
+  </ion-col>
+
+</ion-row>
 
 
-  <ion-card *ngFor="let payment of filterPayments ">
-    <ion-card-content>
-      <ion-card-header>
-        <ion-card-title>
-          ${{payment.TransactionAmount}}
-        </ion-card-title>
-      </ion-card-header>
-      <ion-row>
-        <ion-col>
-          <ion-label color="primary">Email de cliente:</ion-label>{{payment.CustomerEmail}}
-        </ion-col>
-        <ion-col>
-          <ion-label color="primary">Estado:</ion-label>{{payment.StatusName}}
-        </ion-col>
-        <ion-col *ngIf="payment.Method == paymentMethod.CASH">
-          <ion-label color="primary">Tipo de pago:</ion-label>Efectivo - POS
-        </ion-col>
-        <ion-col *ngIf="payment.Method != paymentMethod.CASH">
-          <ion-label color="primary">Tipo de pago:</ion-label>{{payment.MethodName}}
-        </ion-col>
-        <ion-col>
-          <ion-label color="primary">Tipo de consumo:</ion-label>{{payment.TypeName}}
-        </ion-col>
-        <ion-col>
-          <ion-label color="primary">Fecha:</ion-label>{{payment.DateCreated}}
-        </ion-col>
-      </ion-row>
-    </ion-card-content>
-  </ion-card>
-</ion-content>
+
+<ion-col >
+  <button ion-button (click)="openCalendar()">Seleccionar fecha</button>
+  <button style=" margin-left: 3em;" ion-button (click)="eraseDate()">Borrar fecha</button>
+  
+  <ion-item style=" width: 25%">
+    <ion-label>Fecha de inicio:</ion-label>
+    <ion-label class="text-1xPrimary">{{selectedDate}}</ion-label>
+  </ion-item>
+  
+  <ion-item style=" width: 25%">
+    <ion-label>Fecha de fin:</ion-label>
+    <ion-label class="text-1xPrimary">{{selectedDate2}}</ion-label>
+  </ion-item>
+
+</ion-col>
+
+<button ion-button color="primary" (click)="getPayments(paymentQty)">Mostrar pagos</button>
+<button style="width: 25%;" ion-button (click)="generatePDF()">Generar PDF</button>
+
+
+<ion-card *ngFor="let payment of filterPayments ">
+  <ion-card-content>
+    <ion-card-header>
+      <ion-card-title>
+        ${{payment.TransactionAmount}}
+      </ion-card-title>
+    </ion-card-header>
+    <ion-row>
+      <ion-col>
+        <ion-label color="primary">Email de cliente:</ion-label>{{payment.CustomerEmail}}
+      </ion-col>
+      <ion-col>
+        <ion-label color="primary">Estado:</ion-label>{{payment.StatusName}}
+      </ion-col>
+      <ion-col *ngIf="payment.Method == paymentMethod.CASH">
+        <ion-label color="primary">Tipo de pago:</ion-label>Efectivo - POS
+      </ion-col>
+      <ion-col *ngIf="payment.Method != paymentMethod.CASH">
+        <ion-label color="primary">Tipo de pago:</ion-label>{{payment.MethodName}}
+      </ion-col>
+      <ion-col>
+        <ion-label color="primary">Tipo de consumo:</ion-label>{{payment.TypeName}}
+      </ion-col>
+      <ion-col>
+        <ion-label color="primary">Fecha:</ion-label>{{payment.DateCreated}}
+      </ion-col>
+    </ion-row>
+  </ion-card-content>
+</ion-card>
