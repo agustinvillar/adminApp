@@ -233,7 +233,7 @@ export class MyApp {
         // check auth on init
         afAuth.authState.take(1).subscribe(authData => {
           console.log("time now");
-          this.setIsAlive();
+       
           this.checkInternetConection();
           // if user logged in
           if (authData) {
@@ -365,6 +365,7 @@ export class MyApp {
       this.restaurant = store;
       this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway || (store.isMarket && store.market))
       if (this.firstLoad) {
+        this.setIsAlive();
         this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav });
         this.suscribeToPrinting();
         this.printProvider.init();
@@ -414,17 +415,18 @@ export class MyApp {
   setAliveLogic() {
     this.generalProvider.getServerTime().then(serverTime => {
       let time = moment(serverTime).toISOString();
+      let formatTime =  moment(serverTime).format('YYYY-MM-DD');
       let arrayAlive = [];
       if (!this.isSuperUser && this.restaurant) {
         this.storeProvider.getAliveArray().subscribe((alive: any) => {
           if (this.daysLog) {
-            if (alive.daysArray) {
+            if (alive.daysArray && alive.daysArray.length) {
               arrayAlive = alive.daysArray;
-              if (moment(arrayAlive[arrayAlive.length - 1]).format('YYYY-MM-DD') > moment(serverTime).format('YYYY-MM-DD'))
-                arrayAlive.push(moment(serverTime).format('YYYY-MM-DD'));
+              if (moment(arrayAlive[arrayAlive.length - 1]).format('YYYY-MM-DD') > formatTime)
+                arrayAlive.push(formatTime);
             }
             else {
-              arrayAlive.push(time);
+              arrayAlive.push(formatTime);
             }
             this.storeProvider.setDaysArray(arrayAlive);
           }
