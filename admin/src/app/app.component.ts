@@ -421,7 +421,7 @@ export class MyApp {
             if (alive.daysArray) {
               arrayAlive = alive.daysArray;
               if (moment(arrayAlive[arrayAlive.length - 1]).format('YYYY-MM-DD') > moment(serverTime).format('YYYY-MM-DD'))
-                arrayAlive.push(time);
+                arrayAlive.push(moment(serverTime).format('YYYY-MM-DD'));
             }
             else {
               arrayAlive.push(time);
