@@ -1,43 +1,23 @@
 import { Injectable } from '@angular/core';
+import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import firebase from 'firebase';
+import { Observable } from "rxjs/Observable";
+
 import { Table } from "../../models/table";
 import { Store } from "../../models/store";
-import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import { Observable } from "rxjs/Observable";
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { Order } from '../../models/order';
 import { StoreProvider } from "../store/store";
-import { OrderProvider } from '../order/order';
-import swal from 'sweetalert2';
 
-/*
-  Generated class for the CategoryProvider provider.
-
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 @Injectable()
 export class TableProvider {
-  private storeId: string;
-  private store: Store;
   private tableCollection: AngularFirestoreCollection<Table>;
+  public storeId: string;
+  public store: Store;
   tables: Observable<Table>;
 
-  constructor(public afs: AngularFirestore,public storeProvider: StoreProvider, private orderProvider: OrderProvider) {
+  constructor(public afs: AngularFirestore,public storeProvider: StoreProvider) {
     this.store = storeProvider.getCurrent();
-    // storeProvider.getCurrent().subscribe(snapshot => {
-    //   this.store = snapshot;
-    //   this.tableCollection = this.store.tables;
-    //   });
-
-
-    // storeProvider.all().subscribe(snapshot => {
-    // this.stores = snapshot;
-    //
-    // // convert children categories to array
-    // this.stores.forEach((value, key) => {
-    //   // TODO limit by 6 cats
-    //   categoryProvider.all(value.id).subscribe(cats => this.stores[key].cats = cats);
-    // });
-    console.log("primero constructor de mesas");
-    // this.tableCollection = this.store.tables;
   }
 
   init(storeId) {
@@ -55,11 +35,6 @@ export class TableProvider {
     });
   }
 
-  getNewTableNumber(){
-    // let count = this.tableCollection.length;
-    //  console.log("mesas", this.all());
-  }
-
   // add  table
   add(table: Table) {
     return this.tableCollection.add(table);
@@ -73,27 +48,27 @@ export class TableProvider {
     return this.afs.doc('tables/' + id).delete();
   }
 
-  // checkStoreAvailability(storeId){
-  //   let hasAvailability = false;
-  //   this.tableCollection = this.store.tables;
-  //   for (let i = 0; i < this.tableCollection.length; i++)
-  //   {
-  //     if (!this.tableCollection[i].isBusy){
-  //       hasAvailability = true;
-  //     }
-  //   }
-  //   this.storeProvider.setStoreAvailability(this.store,hasAvailability);
-  //   // this.tables = this.all();
-  //   // this.tables.subscribe(snapshot => {
-  //   //   for (let i = 0; i < snapshot.length; i++)
-  //   //   {
-  //   //     if (!snapshot[i].isBusy){
-  //   //       hasAvailability = true;
-  //   //     }
-  //   //   }
-  //   //   let store = this.storeProvider.getCurrent();
-  //   //   this.storeProvider.setStoreAvailability(store,hasAvailability );
-  //   // });
-  // }
+  async updateOrdersTransaction(order: Order, allOrders: Order[]) {
+    const [ tableFamilyId, tableOpeningId ] = [ order.tableOpeningFamilyId, order.tableOpeningId ];
+    const docRefFam = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableFamilyId);
+    
+    return firebase.firestore().runTransaction(async t => {
+      const docFam = await t.get(docRefFam.ref);
+      let tableOpeningFamily = docFam.data();
+      
+      for (const table of tableOpeningFamily.tableOpenings) {
+        if (table.id === tableOpeningId) {
+          table.orders = [];
+          for (const order of allOrders) {
+            if (order.tableOpeningId === table.id) table.orders.push(order);
+          }
+        }
+      }        
+
+      const docRef = this.afs.collection('tableOpeningFamily').doc(tableOpeningFamily.id);
+      const data = JSON.parse(JSON.stringify(tableOpeningFamily));
+      return t.update(docRef.ref, data);
+    });
+  }
 
 }
