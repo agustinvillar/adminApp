@@ -83,7 +83,6 @@ export class PendingTablesPage {
       for(let pend of this.pendingTables){
         pend.family.pending = false;
         let cash = [];
-  
         for (let to of pend.family.tableOpenings) {
           if (((!to.paymentId) || (to.confirmationCash && !to.cashPaymentConfirmed))) {
             cash.push(to);
@@ -113,6 +112,7 @@ export class PendingTablesPage {
         this.booking = this.bookingProvider.getBookingByIdMemory(pend.family.bookingId);
       }
       this.tableMovementsProvider.evaluateCulteryInFamily(pend.family,null);
+      this.tableMovementsProvider.prepareForCashPayment(toOpenings[0]);
       let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0], pend.family.hasActiveBookOrders);
       if (pay > 0) {
         return this.payWithCash(toOpenings[0], pend).then(() => {
