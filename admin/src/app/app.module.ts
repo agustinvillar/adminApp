@@ -25,7 +25,6 @@ import { MatCardModule } from '@angular/material/card';
 import { HttpModule } from '@angular/http';
 import { HttpClientModule } from '@angular/common/http';
 import { AngularCropperjsModule } from 'angular-cropperjs';
-
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
 import { AngularFireDatabaseModule } from 'angularfire2/database';
@@ -91,7 +90,7 @@ import { ExtraPage } from '../pages/extra/extra';
 import { CommonCodeProvider } from '../providers/common-code/common-code';
 import { ModalmanualbookingPage } from '../pages/modalmanualbooking/modalmanualbooking';
 import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewRestoModal';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
 import { WaitersPage } from './../pages/waiters/waiters';
 import { PendingTablesPage } from './../pages/pendingTables/pendingTables';
@@ -144,6 +143,10 @@ import { ReviewsModalPage } from '../pages/modal-reviews/modalreviews';
 import { AuditProvider } from '../providers/audit/audit';
 import { ImgCropperPage } from '../pages/img-cropper/img-cropper';
 import { PhotoRestoUploadPage } from '../pages/photo-resto-upload/photo-resto-upload';
+import { CondimentosPage } from '../pages/condimentos/condimentos';
+import { CondimentoscreatePage } from '../pages/condimentos/condimentosCreate/condimentoscreate';
+import { CondimentosviewPage } from '../pages/condimentos/condimentosView/condimentosview';
+import { CondimentosService } from '../service/condimentos/condimentos.service';
 
 
 // export const firebaseConfig = {
@@ -173,6 +176,9 @@ export const firebaseConfig = {
     MyApp,
     ItemDetailPage,
     CategoriesPage,
+    CondimentosPage,
+    CondimentoscreatePage,
+    CondimentosviewPage,
     CategoriesAdminPage,
     CategoryAdminPage,
     ModalreasonsPage,
@@ -257,6 +263,7 @@ export const firebaseConfig = {
     CalendarModule,
     BrMaskerModule,
     FormsModule,
+    ReactiveFormsModule,
     MatDatepickerModule,
     MatFormFieldModule,
     MatInputModule,
@@ -286,6 +293,9 @@ export const firebaseConfig = {
     MyApp,
     ItemDetailPage,
     CategoriesPage,
+    CondimentosPage,
+    CondimentoscreatePage,
+    CondimentosviewPage,
     CategoriesAdminPage,
     CategoryAdminPage,
     TablesDetailPage,
@@ -349,10 +359,11 @@ export const firebaseConfig = {
     ModalCalendarPage,
     FinancialPage,
     ModalCategoryPhotoPickerPage,
-    ReviewsModalPage
+    ReviewsModalPage,
     /* import pages */
   ],
   providers: [
+    CondimentosService,
     StatusBar,
     SplashScreen,
     UserProvider,

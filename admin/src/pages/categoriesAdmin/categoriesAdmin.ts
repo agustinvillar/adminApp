@@ -53,7 +53,7 @@ export class CategoriesAdminPage {
   }
 
   deleteCategory(customCategory) {
-    this.auditProvider.saveCategoryRecord(this.store,customCategory,null,this.userProvider.getCurrentUser(),Enums.AuditActions.DELETE, Enums.AuditType.CUSTOM_CATEGORY)
+    this.auditProvider.saveCategoryRecord(this.store, customCategory, null, this.userProvider.getCurrentUser(), Enums.AuditActions.DELETE, Enums.AuditType.CUSTOM_CATEGORY)
     this.customCategoryProvider.remove(customCategory.id).then(() => {
       this.toastProvider.show('¡Categoría eliminada!');
     });

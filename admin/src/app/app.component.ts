@@ -47,7 +47,7 @@ import { SectorsPage } from '../pages/sectors/sectors';
 import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
 import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
 import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
-
+import { CondimentosPage } from '../pages/condimentos/condimentos';
 // import models
 import { User } from "../models/user";
 import { Store } from '../models/store';
@@ -58,6 +58,7 @@ import { TableOpening } from '../models/tableOpening';
 import { Print } from '../models/print';
 
 import * as Enums from '../app/enums';
+
 
 declare var html2canvas: any;
 // end import pages
@@ -174,6 +175,12 @@ export class MyApp {
     count: 0,
     component: CategoriesAdminPage
   };
+  public pageCondimentos = {
+    title: 'Condimentos',
+    icon: ADMIN_PAGES.PAGE_ICON,
+    count: 0,
+    component: CondimentosPage
+  };
   public pageSubExtras = {
     title: 'Extras',
     icon: ADMIN_PAGES.PAGE_ICON,
@@ -205,23 +212,37 @@ export class MyApp {
   private subscriptionsArray: Array<Subscription> = [];
 
   constructor(
-    platform: Platform, statusBar: StatusBar, public events: Events, public afAuth: AngularFireAuth,
-    public notificationProvider: NotificationProvider, public storeProvider: StoreProvider,
-    public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider,
-    public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
-    public settingsProvider: SettingProvider, public toastCtrl: ToastController,
-    public menu: MenuController, public batchesProvider: BatchesProvider, public userProvider: UserProvider,
-    public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
-    public generalProvider: GeneralProvider, private app: App, public commonCodeProvider: CommonCodeProvider,
-    public intervalsProvider: IntervalsProvider, public printProvider: PrintProvider,
+    platform: Platform,
+    statusBar: StatusBar,
+    public events: Events,
+    public afAuth: AngularFireAuth,
+    public notificationProvider: NotificationProvider,
+    public storeProvider: StoreProvider,
+    public orderProvider: OrderProvider,
+    public notificationBadgesProvider: NotificationBadgesProvider,
+    public tableMovementsProvider: TableMovementsProvider,
+    public bookingProvider: BookingProvider,
+    public settingsProvider: SettingProvider,
+    public toastCtrl: ToastController,
+    public menu: MenuController,
+    public batchesProvider: BatchesProvider,
+    public userProvider: UserProvider,
+    public commonProvider: CommonCodeProvider,
+    public modalCtrl: ModalController,
+    public loadingCtrl: LoadingController,
+    public generalProvider: GeneralProvider,
+    private app: App,
+    public commonCodeProvider: CommonCodeProvider,
+    public intervalsProvider: IntervalsProvider,
+    public printProvider: PrintProvider,
     public soundsProvider: SoundsProvider,
   ) {
     platform.ready().then(() => {
       this.intervalsProvider.init();
-      this.settingsProvider.getConstants().then(res=>{
+      this.settingsProvider.getConstants().then(res => {
         this.daysLog = res.daysRestoLog;
       });
-      this.settingsProvider.getConstants().then(res=>{
+      this.settingsProvider.getConstants().then(res => {
         this.restoLog = res.restoLog;
       });
       this.generalProvider.getServerTime().then(res => {
@@ -407,23 +428,23 @@ export class MyApp {
     setInterval(() => {
       let dateToday = moment(moment.now()).format('DD/MM/YYYY');
       let arrayAlive = [];
-      if (!this.isSuperUser && this.restaurant){
-       this.storeProvider.getAliveArray().subscribe((alive : any)=>{
-         if(this.daysLog){
-          if(alive.daysArray){
-            arrayAlive = alive.daysArray;
-            if(!arrayAlive.find(a=>{ return a == dateToday }))
+      if (!this.isSuperUser && this.restaurant) {
+        this.storeProvider.getAliveArray().subscribe((alive: any) => {
+          if (this.daysLog) {
+            if (alive.daysArray) {
+              arrayAlive = alive.daysArray;
+              if (!arrayAlive.find(a => { return a == dateToday }))
+                arrayAlive.push(dateToday);
+            }
+            else {
               arrayAlive.push(dateToday);
+            }
+            this.storeProvider.setDaysArray(arrayAlive);
           }
-          else{
-            arrayAlive.push(dateToday);
-          }
-          this.storeProvider.setDaysArray(arrayAlive);
-         }
         });
-        if(this.restoLog){
+        if (this.restoLog) {
           this.storeProvider.setIsAlive(this.restaurant.name);
-         }
+        }
       }
     }, 1000 * 60 * 2);
   }
@@ -457,19 +478,19 @@ export class MyApp {
   }
 
   openModal() {
-    if(this.confirmationCashOpenings.length == 0) return;
+    if (this.confirmationCashOpenings.length == 0) return;
     let conf = this.confirmationCashOpenings[0];
     let tableFamily = this.tableMovementsProvider.getFamilyById(conf.tableOpeningFamilyId)
     if (tableFamily) {
-      if(this.user){
-        if(this.user.userType == Enums.userType.waiter){
-          if(tableFamily && tableFamily.waiter && tableFamily.waiter.id == this.user.id){
+      if (this.user) {
+        if (this.user.userType == Enums.userType.waiter) {
+          if (tableFamily && tableFamily.waiter && tableFamily.waiter.id == this.user.id) {
             this.openConfirmationModal(conf);
-          }else{
-            this.confirmationCashOpenings.splice(0,1); 
+          } else {
+            this.confirmationCashOpenings.splice(0, 1);
             this.openModal();
           }
-        }else{
+        } else {
           this.openConfirmationModal(conf);
         }
       }
@@ -478,7 +499,7 @@ export class MyApp {
     }
   }
 
-  openConfirmationModal(conf){
+  openConfirmationModal(conf) {
     if (this.tableMovementsProvider.getFamilyInitiated() && this.tableMovementsProvider.getFamilyInitiated().length > 0) {
       this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: conf });
       this.modal.present();
@@ -737,6 +758,7 @@ export class MyApp {
           this.pages.push(this.pageMorose);
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
+        this.submenus.push(this.pageCondimentos);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubUsers);
         this.submenus.push(this.pageSubSectors);
@@ -763,6 +785,7 @@ export class MyApp {
         }
         this.pages.push(this.pageOrder);
         this.submenus.push(this.pageSubCategories);
+        this.submenus.push(this.pageCondimentos);
         this.submenus.push(this.pageSubExtras);
         break;
       case Enums.userType.waiter:
@@ -806,6 +829,7 @@ export class MyApp {
           this.pages.push(this.pageMorose);
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
+        this.submenus.push(this.pageCondimentos);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubUsers);
         this.submenus.push(this.pageSubSectors);
