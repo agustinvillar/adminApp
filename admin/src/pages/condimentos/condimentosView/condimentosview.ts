@@ -35,6 +35,7 @@ export class CondimentosviewPage {
             Cantidad: categoryParam.Cantidad,
             CreatedAt: categoryParam.CreatedAt,
             StoreId: categoryParam.CreatedAt,
+            CondimentoId: categoryParam.CondimentoId
         });
     }
 
@@ -42,6 +43,7 @@ export class CondimentosviewPage {
 
     generarFormulario() {
         return this.formBuilder.group({
+            CondimentoId: [''],
             Nombre: [''],
             Descripcion: [''],
             Cantidad: [0],
@@ -62,12 +64,12 @@ export class CondimentosviewPage {
 
 
     actualizar() {
-        this.mCondimentosSelect.StoreId = 1;
+        this.mCondimentosSelect.StoreId = 26;
         this.mCondimentosSelect.CreatedAt = '2021-02-24';
-        this.service.New(this.mCondimentosSelect).then(data => {
+        this.service.Update(this.mCondimentosSelect).then(data => {
             this.presentToast();
         }).catch(error => {
-
+            this.presentToastError();
         });
     }
 
@@ -86,4 +88,17 @@ export class CondimentosviewPage {
         toast.present();
     }
 
+    presentToastError() {
+        let toast = this.toastr.create({
+            message: 'Error en Condimentos',
+            duration: 3000,
+            position: 'top'
+        });
+
+        toast.onDidDismiss(() => {
+            console.log('Dismissed toast');
+        });
+
+        toast.present();
+    }
 }

@@ -21,6 +21,7 @@ export interface ICondimentos {
     Descripcion?: string;
     Cantidad?: number;
     CreatedAt?: string;
+    CondimentoId?: string;
 }
 
 export class Condimentos {
@@ -31,6 +32,7 @@ export class Condimentos {
             Descripcion: '',
             Cantidad: 0,
             createdAt: '',
+            CondimentoId: '',
         } as ICondimentos;
     }
 }

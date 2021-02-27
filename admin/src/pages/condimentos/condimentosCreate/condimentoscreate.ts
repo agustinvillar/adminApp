@@ -52,7 +52,7 @@ export class CondimentoscreatePage {
 
 
     guardar() {
-        this.mCondimentosSelect.StoreId = 1;
+        this.mCondimentosSelect.StoreId = 26;
         this.service.New(this.mCondimentosSelect).then(data => {
             this.presentToast();
         }).catch(error => {

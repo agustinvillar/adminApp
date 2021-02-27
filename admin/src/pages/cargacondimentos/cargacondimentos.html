@@ -1,0 +1,60 @@
+<ion-header color="primary">
+    <ion-navbar color="primary">
+        <header [pageTitle]="'Carga de Condimentos'"></header>
+    </ion-navbar>
+</ion-header>
+
+<!-- 
+  <ion-list>
+    <button ion-item *ngFor="let Datos of Datos" (click)="itemSelected(item)">
+      {{Datos.Nombre}} {{Datos.Descripcion}} {{Datos.Cantidad}}
+    </button>
+  </ion-list> -->
+
+
+<ion-content padding>
+    <ion-list>
+        <ion-grid>
+            <ion-row className="ion-align-items-end">
+                <ion-col>
+                    <div>
+                        Nombre
+                    </div>
+                </ion-col>
+                <ion-col>
+                    <div>
+                        Descripcion
+                    </div>
+                </ion-col>
+                <ion-col>
+                    <div>
+                        Acciones
+                    </div>
+                </ion-col>
+            </ion-row>
+            <ion-row *ngFor="let Datos of Datos">
+                <ion-col>
+                    <div>
+                        {{Datos.Nombre}}
+                    </div>
+                </ion-col>
+                <ion-col>
+                    <div>
+                        {{Datos.Descripcion}}
+                    </div>
+                </ion-col>
+                <ion-col>
+                    <div>
+                        <ion-icon (click)="viewCat(Datos)" name="ios-eye-outline"></ion-icon>
+                        <ion-icon (click)="Eliminar(Datos.CargaCondimentoId)" name="ios-trash-outline"></ion-icon>
+                    </div>
+                </ion-col>
+            </ion-row>
+        </ion-grid>
+    </ion-list>
+    <ion-fab right bottom>
+        <button ion-fab color="primary" (click)="addCat()">
+            <ion-icon name="add"></ion-icon>
+        </button>
+    </ion-fab>
+</ion-content>

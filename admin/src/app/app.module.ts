@@ -144,10 +144,13 @@ import { AuditProvider } from '../providers/audit/audit';
 import { ImgCropperPage } from '../pages/img-cropper/img-cropper';
 import { PhotoRestoUploadPage } from '../pages/photo-resto-upload/photo-resto-upload';
 import { CondimentosPage } from '../pages/condimentos/condimentos';
+import { CargaCondimentosPage } from '../pages/cargacondimentos/cargacondimentos';
 import { CondimentoscreatePage } from '../pages/condimentos/condimentosCreate/condimentoscreate';
 import { CondimentosviewPage } from '../pages/condimentos/condimentosView/condimentosview';
+import { CargaCondimentoscreatePage } from '../pages/cargacondimentos/cargacondimentosCreate/cargacondimentoscreate';
+import { CargaCondimentosviewPage } from '../pages/cargacondimentos/cargacondimentosView/cargacondimentosview';
 import { CondimentosService } from '../service/condimentos/condimentos.service';
-
+import { CargaCondimentosService } from '../service/cargacondimentos/cargacondimentos.service';
 
 // export const firebaseConfig = {
 //  apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
@@ -177,7 +180,10 @@ export const firebaseConfig = {
     ItemDetailPage,
     CategoriesPage,
     CondimentosPage,
+    CargaCondimentosPage,
     CondimentoscreatePage,
+    CargaCondimentoscreatePage,
+    CargaCondimentosviewPage,
     CondimentosviewPage,
     CategoriesAdminPage,
     CategoryAdminPage,
@@ -294,7 +300,10 @@ export const firebaseConfig = {
     ItemDetailPage,
     CategoriesPage,
     CondimentosPage,
+    CargaCondimentosPage,
     CondimentoscreatePage,
+    CargaCondimentoscreatePage,
+    CargaCondimentosviewPage,
     CondimentosviewPage,
     CategoriesAdminPage,
     CategoryAdminPage,
@@ -364,6 +373,7 @@ export const firebaseConfig = {
   ],
   providers: [
     CondimentosService,
+    CargaCondimentosService,
     StatusBar,
     SplashScreen,
     UserProvider,

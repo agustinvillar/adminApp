@@ -48,6 +48,7 @@ import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/
 import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
 import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
 import { CondimentosPage } from '../pages/condimentos/condimentos';
+import { CargaCondimentosPage } from '../pages/cargacondimentos/cargacondimentos';
 // import models
 import { User } from "../models/user";
 import { Store } from '../models/store';
@@ -180,6 +181,12 @@ export class MyApp {
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: CondimentosPage
+  };
+  public pageCargaCondimentos = {
+    title: 'Carga de Condimentos',
+    icon: ADMIN_PAGES.PAGE_ICON,
+    count: 0,
+    component: CargaCondimentosPage
   };
   public pageSubExtras = {
     title: 'Extras',
@@ -759,6 +766,7 @@ export class MyApp {
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageCondimentos);
+        this.submenus.push(this.pageCargaCondimentos);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubUsers);
         this.submenus.push(this.pageSubSectors);
@@ -786,6 +794,7 @@ export class MyApp {
         this.pages.push(this.pageOrder);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageCondimentos);
+        this.submenus.push(this.pageCargaCondimentos);
         this.submenus.push(this.pageSubExtras);
         break;
       case Enums.userType.waiter:
@@ -830,6 +839,7 @@ export class MyApp {
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageCondimentos);
+        this.submenus.push(this.pageCargaCondimentos);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubUsers);
         this.submenus.push(this.pageSubSectors);

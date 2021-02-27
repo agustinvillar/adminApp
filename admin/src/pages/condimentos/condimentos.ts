@@ -33,8 +33,8 @@ export class CondimentosPage {
     public popoverCtrl: PopoverController,
     private toastr: ToastController
   ) {
-    this.getAll();
     this.idStore = this.storeProvider.getCurrent().id;
+    this.getAll();
   }
 
 
@@ -43,12 +43,12 @@ export class CondimentosPage {
   }
 
 
-  viewCat(Datos) {
+  viewCat(Datos: any) {
     this.nav.push(CondimentosviewPage, { Datos: Datos });
   }
+
   getAll() {
     this.service.AllPage(this.idStore).then(data => {
-      console.log(data)
       this.Datos = data;
     }).catch(error => {
       this.presentToastError();

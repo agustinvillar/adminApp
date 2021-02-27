@@ -28,8 +28,9 @@ export class CondimentosService {
 
 
     AllPage(idStore: string) {
+        console.log(idStore)
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'GetCondimentos/' + 1
+            const url = API_URL + this.mService + 'GetCondimentos/' + idStore
             const options = {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
             }
@@ -52,6 +53,15 @@ export class CondimentosService {
             //     StoreId: 1
             // };
             return this.httpClient.post<any>(url, body, options).toPromise();
+        });
+    }
+
+    Update(Datos: ICondimentos) {
+        return this.getJsonWebToken().then(token => {
+            const url = API_URL + this.mService + 'UpdateCondimento'
+            const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+            const body = JSON.stringify(Datos);
+            return this.httpClient.put<any>(url, body, options).toPromise();
         });
     }
 
