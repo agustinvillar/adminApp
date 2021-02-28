@@ -266,7 +266,6 @@ export class UserProvider {
           this.newCategoryProvider.init(user.storeId);
           this.customCategoryProvider.init(user.storeId);
           this.tableProvider.init(user.storeId);
-          this.tableProvider.init(user.storeId);
           this.tableMovementsProvider.init(user.storeId);
           this.authenticated.next(user);
           this.messagesProvider.init(user.storeId);
