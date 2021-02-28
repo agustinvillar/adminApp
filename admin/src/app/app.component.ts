@@ -11,7 +11,7 @@ import Swal from 'sweetalert2'
 
 // import providers
 import { AngularFireAuth } from "angularfire2/auth/auth";
-import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION, DEPLOY_VERSION, ADMIN_PAGES } from "../providers/constants";
+import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION, DEPLOY_VERSION, ADMIN_PAGES, TAKE_AWAY_SOUND_TIME } from "../providers/constants";
 import { NotificationProvider } from "../providers/notification/notification";
 import { UserProvider } from "../providers/user/user";
 import { StoreProvider } from "../providers/store/store";
@@ -106,6 +106,7 @@ export class MyApp {
   private pinUpMenuState: boolean;
   private homePage: any;
   private isSuperUser: boolean;
+  public takeAwayPendingOrders;
   daysLog: boolean;
   restoLog: boolean;
   public pageActivity = {
@@ -214,7 +215,7 @@ export class MyApp {
     public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
     public generalProvider: GeneralProvider, private app: App, public commonCodeProvider: CommonCodeProvider,
     public intervalsProvider: IntervalsProvider, public printProvider: PrintProvider,
-    public soundsProvider: SoundsProvider,
+    public soundsProvider: SoundsProvider
   ) {
     platform.ready().then(() => {
       this.intervalsProvider.init();
@@ -305,6 +306,14 @@ export class MyApp {
             this.deployVersion = DEPLOY_VERSION;
             this.user = user;
             this.userProvider.setCurrent(user);
+            this.orderProvider.takeAwayOrdersSubject.subscribe(res =>{
+              this.takeAwayPendingOrders = res.filter(ta=>{return ta.status == Enums.orderStatus.Pendiente});
+            })
+            setInterval(() => {
+              if (this.takeAwayPendingOrders && this.takeAwayPendingOrders.length > 0) {
+                this.soundsProvider.playPendingTaSound();
+              }
+            }, TAKE_AWAY_SOUND_TIME);
             //DO CLEAR 
             setInterval(() => {
               this.checkTakeAwayHours();
