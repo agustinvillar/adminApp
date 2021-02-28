@@ -109,7 +109,6 @@ export class ModalFamilyConfirmationPage extends ModalPage {
         }
       }
     })
-
   }
 
   dismiss(confId?) {
