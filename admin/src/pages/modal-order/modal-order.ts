@@ -130,7 +130,9 @@ export class ModalOrderPage extends ModalPage {
               })
             }
           });
-        }, () => { });
+        }, () => { 
+          this.loadingProvider.dismiss();
+        });
     }
 
   }
