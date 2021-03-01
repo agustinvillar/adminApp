@@ -99,12 +99,15 @@ export class ModalBookingPage extends ModalPage{
         })
         Swal.close();
       } catch(error) {
-        if(error != "cancel")
-          return Swal({
-            type: 'error',
-            title: error,
-            heightAuto: false
-          });
+        if(error != "cancel") {
+          this.loadingProvider.dismiss();
+            return Swal({
+              type: 'error',
+              title: error,
+              heightAuto: false
+            });
+          }
+        this.loadingProvider.dismiss();
       }
     });
     });
