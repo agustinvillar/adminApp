@@ -13,56 +13,73 @@
 
 
 <ion-content padding>
-  <ion-list>
-    <ion-grid>
-      <ion-row className="ion-align-items-end">
-        <ion-col>
-          <div>
-            Nombre
-          </div>
-        </ion-col>
-        <ion-col>
-          <div>
-            Descripcion
-          </div>
-        </ion-col>
-        <ion-col>
-          <div>
-            Cantidad
-          </div>
-        </ion-col>
-        <ion-col>
-          <div>
-            Acciones
-          </div>
-        </ion-col>
-      </ion-row>
-      <ion-row *ngFor="let Datos of Datos">
-        <ion-col>
-          <div>
-            {{Datos.Nombre}}
-          </div>
-        </ion-col>
-        <ion-col>
-          <div>
-            {{Datos.Descripcion}}
-          </div>
-        </ion-col>
-        <ion-col>
-          <div>
-            {{Datos.Cantidad}}
-          </div>
-        </ion-col>
 
-        <ion-col>
-          <div>
-            <ion-icon (click)="viewCat(Datos)" name="ios-eye-outline"></ion-icon>
-            <ion-icon (click)="Eliminar(Datos.CondimentoId)" name="ios-trash-outline"></ion-icon>
-          </div>
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-  </ion-list>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="cog" color="primary" style="font-size: 30px;"></ion-icon>
+        Condimentos
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list>
+        <ion-grid>
+          <ion-row className="ion-align-items-end">
+            <ion-col>
+              <h1>
+                Nombre
+              </h1>
+            </ion-col>
+            <ion-col>
+              <h1>
+                Descripcion
+              </h1>
+            </ion-col>
+            <ion-col>
+              <h1>
+                Cantidad
+              </h1>
+            </ion-col>
+            <ion-col class="text-center">
+              <h1>
+                Acciones
+              </h1>
+            </ion-col>
+          </ion-row>
+          <ion-row *ngFor="let Datos of Datos">
+            <ion-col>
+              <h2>
+                {{Datos.Nombre}}
+              </h2>
+            </ion-col>
+            <ion-col>
+              <h2>
+                {{Datos.Descripcion}}
+              </h2>
+            </ion-col>
+            <ion-col>
+              <h2>
+                {{Datos.Cantidad}}
+              </h2>
+            </ion-col>
+
+            <ion-col>
+              <div>
+                <ion-icon style="font-size: 30px;" color="primary" (click)="viewCat(Datos)" name="ios-eye">
+                </ion-icon>
+                <ion-icon style="font-size: 30px;" color="primary" (click)="Eliminar(Datos.CondimentoId)"
+                  name="ios-trash"></ion-icon>
+              </div>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-list>
+
+    </ion-card-content>
+  </ion-card>
+
+
   <ion-fab right bottom>
     <button ion-fab color="primary" (click)="addCat()">
       <ion-icon name="add"></ion-icon>

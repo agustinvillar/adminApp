@@ -144,12 +144,15 @@ import { AuditProvider } from '../providers/audit/audit';
 import { ImgCropperPage } from '../pages/img-cropper/img-cropper';
 import { PhotoRestoUploadPage } from '../pages/photo-resto-upload/photo-resto-upload';
 import { CondimentosPage } from '../pages/condimentos/condimentos';
+import { CargaDetallesPage } from '../pages/cargadetalles/cargadetalles';
 import { CargaCondimentosPage } from '../pages/cargacondimentos/cargacondimentos';
 import { CondimentoscreatePage } from '../pages/condimentos/condimentosCreate/condimentoscreate';
 import { CondimentosviewPage } from '../pages/condimentos/condimentosView/condimentosview';
 import { CargaCondimentoscreatePage } from '../pages/cargacondimentos/cargacondimentosCreate/cargacondimentoscreate';
+import { CargaDetallescreatePage } from '../pages/cargadetalles/cargadetallesCreate/cargadetallescreate';
 import { CargaCondimentosviewPage } from '../pages/cargacondimentos/cargacondimentosView/cargacondimentosview';
 import { CondimentosService } from '../service/condimentos/condimentos.service';
+import { CargaDetallesService } from '../service/cargadetalles/cargadetalles.service';
 import { CargaCondimentosService } from '../service/cargacondimentos/cargacondimentos.service';
 
 // export const firebaseConfig = {
@@ -180,9 +183,11 @@ export const firebaseConfig = {
     ItemDetailPage,
     CategoriesPage,
     CondimentosPage,
+    CargaDetallesPage,
     CargaCondimentosPage,
     CondimentoscreatePage,
     CargaCondimentoscreatePage,
+    CargaDetallescreatePage,
     CargaCondimentosviewPage,
     CondimentosviewPage,
     CategoriesAdminPage,
@@ -300,9 +305,11 @@ export const firebaseConfig = {
     ItemDetailPage,
     CategoriesPage,
     CondimentosPage,
+    CargaDetallesPage,
     CargaCondimentosPage,
     CondimentoscreatePage,
     CargaCondimentoscreatePage,
+    CargaDetallescreatePage,
     CargaCondimentosviewPage,
     CondimentosviewPage,
     CategoriesAdminPage,
@@ -374,6 +381,7 @@ export const firebaseConfig = {
   providers: [
     CondimentosService,
     CargaCondimentosService,
+    CargaDetallesService,
     StatusBar,
     SplashScreen,
     UserProvider,

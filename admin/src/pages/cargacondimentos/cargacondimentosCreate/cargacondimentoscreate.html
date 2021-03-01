@@ -5,18 +5,63 @@
 </ion-header>
 
 <ion-content padding>
-    <form [formGroup]="mForma" (ngSubmit)="onSubmit()" style="align-content: center; margin-top: 100px;">
-        <ion-item>
-            <ion-label>Nombre</ion-label>
-            <ion-input formControlName="Nombre" type="text" name="title"></ion-input>
-        </ion-item>
-        <ion-item>
-            <ion-label>Descripcion</ion-label>
-            <ion-input formControlName="Descripcion" type="text" name="title"></ion-input>
-        </ion-item>
-        <button ion-button style="margin: 5px" block>
-            <i class="fa fa-save"></i>
-            <span> Guardar </span>
-        </button>
-    </form>
+    <ion-card style="width: 50%; height: 60%;">
+        <ion-card-content>
+
+
+            <ion-grid>
+
+                <form [formGroup]="mForma" (ngSubmit)="onSubmit()" style="align-content: center; margin-top: 100px;">
+                    <ion-row>
+                        <ion-col>
+                            <ion-item>
+                                <ion-label stacked>Nombre</ion-label>
+                                <ion-input formControlName="Nombre" type="text" name="title"></ion-input>
+                            </ion-item>
+                        </ion-col>
+                    </ion-row>
+                    <ion-row>
+                        <ion-col>
+                            <ion-item>
+                                <ion-label stacked>Descripcion</ion-label>
+                                <ion-textarea formControlName="Descripcion" type="text" name="title"></ion-textarea>
+                            </ion-item>
+                        </ion-col>
+                    </ion-row>
+                    <ion-row>
+                    </ion-row>
+                    <ion-row>
+                        <ion-col>
+                            <ion-item>
+                                <ion-label stacked>Carga Condimentos</ion-label>
+                                <ion-select formControlName="CondimentoId">
+                                    <ion-option *ngFor="let x of DatosCondimentos" [value]="x.CondimentoId">{{x.Nombre}}
+                                    </ion-option>
+                                </ion-select>
+                            </ion-item>
+                        </ion-col>
+                        <ion-col>
+                            <ion-item>
+                                <ion-label stacked>Totalidad</ion-label>
+                                <ion-input formControlName="Totalidad" type="number" name="title"></ion-input>
+                            </ion-item>
+                        </ion-col>
+                    </ion-row>
+                    <br>
+                    <ion-row>
+                        <ion-col>
+                            <button style="align-content: center;" ion-button style="margin: 5px">
+                                <span> Guardar </span>
+                            </button>
+                        </ion-col>
+                        <ion-col>
+                            <button style="align-content: center;" ion-button style="margin: 5px">
+                                <ion-icon style="font-size: 30px;" name="add"></ion-icon>
+                            </button>
+                        </ion-col>
+                    </ion-row>
+                </form>
+            </ion-grid>
+        </ion-card-content>
+    </ion-card>
 </ion-content>

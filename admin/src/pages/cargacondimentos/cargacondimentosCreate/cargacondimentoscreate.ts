@@ -7,7 +7,8 @@ import { Condimentos, ICondimentos } from '../../../service/condimentos/condimen
 import { ToastController } from 'ionic-angular';
 import { CargaCondimentosService } from '../../../service/cargacondimentos/cargacondimentos.service';
 import { ICargaCondimentos } from '../../../service/cargacondimentos/cargacondimentos.interface';
-
+import { CondimentosService } from '../../../service/condimentos/condimentos.service';
+import { StoreProvider } from '../../../providers/store/store';
 @Component({
     selector: 'page-cargacondimentoscreate',
     templateUrl: 'cargacondimentoscreate.html',
@@ -17,13 +18,18 @@ export class CargaCondimentoscreatePage {
     submitted = false;
     mForma: FormGroup;
     mCargaCondimentosSelect: ICargaCondimentos;
-
+    DatosCondimentos: any;
+    idStore: any
     constructor(
         private formBuilder: FormBuilder,
         private service: CargaCondimentosService,
-        private toastr: ToastController
+        private toastr: ToastController,
+        public storeProvider: StoreProvider,
+        private serviceCondimentos: CondimentosService,
 
     ) {
+        this.idStore = this.storeProvider.getCurrent().id;
+        this.getAllCondimentos();
         this.mCargaCondimentosSelect = Condimentos.empy();
         this.mForma = this.generarFormulario();
     }
@@ -35,6 +41,8 @@ export class CargaCondimentoscreatePage {
             Nombre: [''],
             Descripcion: [''],
             CreatedAt: [''],
+            CondimentoId: [''],
+            Totalidad: 0,
         });
 
     }
@@ -49,7 +57,14 @@ export class CargaCondimentoscreatePage {
         }
     }
 
-
+    getAllCondimentos() {
+        this.serviceCondimentos.AllPage(this.idStore).then(data => {
+            this.DatosCondimentos = data;
+            console.log("condimentos", this.DatosCondimentos)
+        }).catch(error => {
+            this.presentToastError();
+        });
+    }
 
     guardar() {
         this.mCargaCondimentosSelect.StoreId = 26;

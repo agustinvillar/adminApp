@@ -1,0 +1,103 @@
+<ion-header color="primary">
+    <ion-navbar color="primary">
+        <header [pageTitle]="'Carga Detalles'"></header>
+    </ion-navbar>
+</ion-header>
+
+<!-- 
+  <ion-list>
+    <button ion-item *ngFor="let Datos of Datos" (click)="itemSelected(item)">
+      {{Datos.Nombre}} {{Datos.Descripcion}} {{Datos.Cantidad}}
+    </button>
+  </ion-list> -->
+
+
+<ion-content padding>
+    <ion-card>
+        <ion-card-header>
+            <ion-card-title>
+                <ion-icon name="cog" color="primary" style="font-size: 30px;"></ion-icon>
+                Detalles Condimentos
+            </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+            <ion-list>
+                <ion-grid>
+                    <ion-row className="ion-align-items-end">
+                        <ion-col>
+                            <h1>
+                                CargaCondimentoId
+                            </h1>
+                        </ion-col>
+                        <ion-col>
+                            <h1>
+                                CondimentoId
+                            </h1>
+                        </ion-col>
+                        <ion-col>
+                            <h1>
+                                CreatedAt
+                            </h1>
+                        </ion-col>
+                        <ion-col>
+                            <h1>
+                                DetalleCargaCondimentoId
+                            </h1>
+                        </ion-col>
+                        <ion-col>
+                            <h1>
+                                Totalidad
+                            </h1>
+                        </ion-col>
+                        <ion-col class="text-center">
+                            <h1>
+                                Acciones
+                            </h1>
+                        </ion-col>
+                    </ion-row>
+                    <ion-row *ngFor="let Datos of Datos">
+                        <ion-col>
+                            <h2>
+                                {{Datos.CargaCondimentoId}}
+                            </h2>
+                        </ion-col>
+                        <ion-col>
+                            <h2>
+                                {{Datos.CondimentoId}}
+                            </h2>
+                        </ion-col>
+                        <ion-col>
+                            <h2>
+                                {{Datos.CreatedAt | date }}
+                            </h2>
+                        </ion-col>
+                        <ion-col>
+                            <h2>
+                                {{Datos.DetalleCargaCondimentoId}}
+                            </h2>
+                        </ion-col>
+                        <ion-col>
+                            <h2>
+                                {{Datos.Totalidad}}
+                            </h2>
+                        </ion-col>
+                        <ion-col>
+                            <div>
+                                <ion-icon style="font-size: 30px;" color="primary" (click)="viewCat(Datos)"
+                                    name="ios-eye"></ion-icon>
+                                <ion-icon style="font-size: 30px;" color="primary"
+                                    (click)="Eliminar(Datos.CondimentoId)" name="ios-trash"></ion-icon>
+                            </div>
+                        </ion-col>
+                    </ion-row>
+                </ion-grid>
+            </ion-list>
+        </ion-card-content>
+    </ion-card>
+
+    <ion-fab right bottom>
+        <button ion-fab color="primary" (click)="addCat()">
+            <ion-icon name="add"></ion-icon>
+        </button>
+    </ion-fab>
+</ion-content>
