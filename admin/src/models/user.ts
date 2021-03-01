@@ -14,6 +14,8 @@ export class User {
   activeSound?:boolean;
   pinMenu?:boolean;
   waiterSelectedTable?: boolean;
+  marketId?: string;
+  marketName?: string;
   
   constructor() {
   }

@@ -33,7 +33,8 @@ export enum userType {
   cahseer = 'Cajero',
   waiter = 'Mozo',
   admin = 'admin',
-  backoffice = 'backoffice'
+  backoffice = 'backoffice',
+  MARKET = 'market'
 }
 
 export enum cancelSource {

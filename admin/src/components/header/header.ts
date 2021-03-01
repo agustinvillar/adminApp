@@ -7,6 +7,7 @@ import { NotificationBadgesProvider } from '../../providers/notificationBadges/n
 import { MessagesProvider } from '../../providers/messages/messages';
 import { Subscription } from 'rxjs';
 import { ModalmessagesPage } from '../../pages/modalmessages/modalmessages';
+import { userType } from '../../app/enums';
 
 @Component({
   selector: 'header',
@@ -17,7 +18,7 @@ export class HeaderComponent {
   @Input() showMenuButton: boolean = true;
   @Input() submitAction: string = '';
   @Input() submitDisabled: boolean = false;
-  
+
   pinMenu: boolean;
   allBadges: any;
   messageBadge: number = 0;
@@ -26,16 +27,19 @@ export class HeaderComponent {
 
   constructor(
     public menu: MenuController, public userProvider: UserProvider, public events: Events,
-    public storeProvider: StoreProvider,  public notificationsBadgesProvider: NotificationBadgesProvider, 
+    public storeProvider: StoreProvider, public notificationsBadgesProvider: NotificationBadgesProvider,
     public messagesProvider: MessagesProvider, public modalCtrl: ModalController
-  ) { 
+  ) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
-    this.store = this.storeProvider.getCurrent();
-    this.setNotificationsBadge();
-    this.getNewMessages();
+    let user = this.userProvider.getCurrentUser();
+    if (user.userType != userType.MARKET) {
+      this.store = this.storeProvider.getCurrent();
+      this.setNotificationsBadge();
+      this.getNewMessages();
+    }
   }
 
   openMenu() {
@@ -60,7 +64,7 @@ export class HeaderComponent {
   }
 
   submit() {
-    this.events.publish(this.submitAction); 
+    this.events.publish(this.submitAction);
   }
 
   ionViewWillLeave() {
