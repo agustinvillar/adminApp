@@ -92,6 +92,8 @@ export class ModalOrderPage extends ModalPage {
             }).catch(error => {
               this.finishFailure('Error', msg.ERROR_CANT_CANCEL_REFUND_ISSUES);
             });
+          }else{
+            this.loadingProvider.dismiss();
           }
         });
         break;
@@ -112,6 +114,8 @@ export class ModalOrderPage extends ModalPage {
                 }).catch(error => {
                   this.finishFailure('Error', msg.ERROR_CANT_CANCEL_REFUND_ISSUES);
                 });
+              } else {
+                this.loadingProvider.dismiss();
               }
             });
           }
@@ -128,9 +132,11 @@ export class ModalOrderPage extends ModalPage {
                 this.srIntegrationProvider.checkCancelSR(this.store, order);
                 this.finishSucces();
               })
+            } else {
+              this.loadingProvider.dismiss();
             }
           });
-        }, () => { 
+        }, () => {
           this.loadingProvider.dismiss();
         });
     }
@@ -186,7 +192,7 @@ export class ModalOrderPage extends ModalPage {
         });
         break;
       case Enums.orderType.Mesa:
-        this.orderProvider.updateStatus(order, Enums.orderStatus.Servido, inc, order.userId, true).then(res=>{
+        this.orderProvider.updateStatus(order, Enums.orderStatus.Servido, inc, order.userId, true).then(res => {
           this.finishSucces();
         })
         break;
