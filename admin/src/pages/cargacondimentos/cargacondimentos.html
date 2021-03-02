@@ -4,14 +4,6 @@
     </ion-navbar>
 </ion-header>
 
-<!-- 
-  <ion-list>
-    <button ion-item *ngFor="let Datos of Datos" (click)="itemSelected(item)">
-      {{Datos.Nombre}} {{Datos.Descripcion}} {{Datos.Cantidad}}
-    </button>
-  </ion-list> -->
-
-
 <ion-content padding>
     <ion-card>
         <ion-card-header>
@@ -34,6 +26,11 @@
                                 Descripcion
                             </h1>
                         </ion-col>
+                        <ion-col>
+                            <h1>
+                                Estado
+                            </h1>
+                        </ion-col>
                         <ion-col class="text-center">
                             <h1>
                                 Acciones
@@ -49,6 +46,11 @@
                         <ion-col>
                             <h2>
                                 {{Datos.Descripcion}}
+                            </h2>
+                        </ion-col>
+                        <ion-col>
+                            <h2>
+                                {{Datos.Estado}}
                             </h2>
                         </ion-col>
                         <ion-col>

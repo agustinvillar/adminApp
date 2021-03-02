@@ -1,20 +1,19 @@
 import { Component } from '@angular/core';
 import { StoreProvider } from '../../providers/store/store';
-import { ModalController, NavParams } from 'ionic-angular';
+import { ModalController } from 'ionic-angular';
 import { NavController } from 'ionic-angular';
 import { PopoverController } from 'ionic-angular';
 import { ToastController } from 'ionic-angular';
 import { CargaCondimentosService } from '../../service/cargacondimentos/cargacondimentos.service';
 import { CargaCondimentoscreatePage } from './cargacondimentosCreate/cargacondimentoscreate';
 import { CargaCondimentosviewPage } from './cargacondimentosView/cargacondimentosview';
+
 export interface PeriodicElement {
     name: string;
     position: number;
     weight: number;
     symbol: string;
 }
-
-
 
 @Component({
     selector: 'page-cargacondimentos',

@@ -4,13 +4,10 @@
     </ion-navbar>
 </ion-header>
 
-
-
 <ion-content padding>
-
-    <ion-card style="width: 50%; height: 40%;">
+    <ion-card>
         <ion-card-content>
-            <form [formGroup]="mForma" (ngSubmit)="onSubmit()" style="align-content: center; margin-top: 100px;">
+            <form [formGroup]="mForma" (ngSubmit)="onSubmit()" style="align-content: center;">
                 <ion-item>
                     <ion-label>Nombre</ion-label>
                     <ion-input formControlName="Nombre" type="text" name="title"></ion-input>
