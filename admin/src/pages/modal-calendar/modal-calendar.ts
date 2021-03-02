@@ -84,7 +84,7 @@ export class ModalCalendarPage {
       Swal.close();
       this.loadingProvider.present('guardando...');
       this.saveArray();
-      this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, 'El restaurante cerrará').then(res => {
+      this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, 'El restaurante cerrará', this.userProvider.getCurrentUser()).then(res => {
         let closedToday = this.storeProvider.getCurrent().closedDaysCalendar.find(date => {
           return moment(date, 'YYYY-MM-DD').format('YYYY-MM-DD') == this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
         });

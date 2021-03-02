@@ -680,7 +680,7 @@ export class BookingProvider {
     return true;
   }
 
-  checkIfBookingsAreStillValid(resto, reasons) {
+  checkIfBookingsAreStillValid(resto, reasons, user) {
     return new Promise<any>((resolve, reject) => {
       this.getAllFutureBookings(resto.id).then(async res => {
         let bookings: any = res;
@@ -689,7 +689,7 @@ export class BookingProvider {
           resolve(null);
         }
         for (let book of bookings) {
-          await this.evaluateSpecificBooking(book, resto, reasons).catch(err => {
+          await this.evaluateSpecificBooking(book, resto, reasons, user).catch(err => {
             reject(err);
           })
         }
@@ -699,7 +699,7 @@ export class BookingProvider {
   }
   //PROBAR QUE PASA CUANDO MARCO EL DIA CERRADO, DUPLICA EL COSTO DE INTERVALOS 
   //O LO HACE BIEN??? QUE ONDA? 
-  evaluateSpecificBooking(book, resto, reasons) {
+  evaluateSpecificBooking(book, resto, reasons, user) {
     return new Promise<any>((resolve, reject) => {
       let date = moment(book.bookingDate);
       let bookDateSimple = moment(book.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
@@ -717,35 +717,31 @@ export class BookingProvider {
         return this.createBookingTransaction(date, book.guestQuantity, this.storeProvider.getCurrent()).then(res => {
           resolve(null);
         }, err => {
-          resolve(this.refundAndCancel(book));
+          resolve(this.refundAndCancel(book, user));
         });
       } else {
-        resolve(this.refundAndCancel(book));
+        resolve(this.refundAndCancel(book, user));
       }
     });
   }
 
-  refundAndCancel(book) {
-
-    let sub = this.getAdminById(this.userId).take(1).subscribe(async user => {
-      try {
-        if (user && user.isSuperUser) await this.checkPassword();
-        return new Promise<any>((resolve, reject) => {
-          this.paymentProvider.refundBooking(book.id).then(res => {
-            this.cancelBooking(book, 'el restaurante estara cerrado').then(res => {
-              resolve(null);
-            });
-          }).catch(err => {
-            reject(err);
-          })
+  async refundAndCancel(book, user) {
+    try {
+      if (user && user.isSuperUser) await this.checkPassword();
+      return new Promise<any>((resolve, reject) => {
+        this.paymentProvider.refundBooking(book.id).then(res => {
+          this.cancelBooking(book, 'el restaurante estara cerrado').then(res => {
+            resolve(null);
+          });
+        }).catch(err => {
+          reject(err);
         })
-      } catch (error) {
-        if (error != "cancel") {
-          this.commonCodeProvider.showErrorMsg(error);
-        }
+      })
+    } catch (error) {
+      if (error != "cancel") {
+        this.commonCodeProvider.showErrorMsg(error);
       }
-      sub.unsubscribe();
-    });
+    }
   }
 
   async checkPassword() {
