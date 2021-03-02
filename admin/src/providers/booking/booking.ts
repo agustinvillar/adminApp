@@ -689,7 +689,7 @@ export class BookingProvider {
           resolve(null);
         }
         for (let book of bookings) {
-          await this.evaluateSpecificBooking(book, resto, reasons).catch(err=>{
+          await this.evaluateSpecificBooking(book, resto, reasons).catch(err => {
             reject(err);
           })
         }
@@ -709,10 +709,10 @@ export class BookingProvider {
       evaluateIsClosedDay = today == bookDateSimple && !resto.availability
       if (!evaluateIsClosedDay) {
         let aux = this.storeProvider.getCurrent().closedDaysCalendar;
-        if(aux) evaluateIsClosedDay = aux.find(date => {
+        if (aux) evaluateIsClosedDay = aux.find(date => {
           return moment(date, 'YYYY-MM-DD').format('YYYY-MM-DD') == bookDateSimple;
         });
-      } 
+      }
       if (!evaluateIsClosedDay) {
         return this.createBookingTransaction(date, book.guestQuantity, this.storeProvider.getCurrent()).then(res => {
           resolve(null);
@@ -726,26 +726,23 @@ export class BookingProvider {
   }
 
   refundAndCancel(book) {
-    
+
     let sub = this.getAdminById(this.userId).take(1).subscribe(async user => {
-      try{
-        if(user.isSuperUser) await this.checkPassword();
+      try {
+        if (user && user.isSuperUser) await this.checkPassword();
         return new Promise<any>((resolve, reject) => {
           this.paymentProvider.refundBooking(book.id).then(res => {
             this.cancelBooking(book, 'el restaurante estara cerrado').then(res => {
               resolve(null);
             });
-          }).catch(err=>{
+          }).catch(err => {
             reject(err);
           })
         })
       } catch (error) {
-        if(error != "cancel")
-          return Swal({
-            type: 'error',
-            title: error,
-            heightAuto: false
-          });
+        if (error != "cancel") {
+          this.commonCodeProvider.showErrorMsg(error);
+        }
       }
       sub.unsubscribe();
     });
@@ -759,10 +756,10 @@ export class BookingProvider {
       cancelButtonText: 'Cancelar',
       heightAuto: false
     });
-    if(!res.dismiss){
+    if (!res.dismiss) {
       if (!res.value) throw 'Ingrese contraseña';
       return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
-    }else throw "cancel"
+    } else throw "cancel"
   }
 
   createBookingTransaction(date, guestQuantity, store) {
