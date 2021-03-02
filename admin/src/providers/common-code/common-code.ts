@@ -108,21 +108,11 @@ export class CommonCodeProvider {
 
   buildTimeText(open, closes, secondOpen, secondCloses) {
     let text = '24 Horas';
-    if (open && open != this.zeroMoment && closes && closes != this.midnightMoment) {
-      this.formatDateHmm(open) + "h a "
+    if (open != this.zeroMoment && closes != this.midnightMoment) {
+      text = this.formatDateHmm(open) + " a " + this.formatDateHmm(closes);
 
-      if (closes.day() != open.day()) {
-        text += this.formatDateHmm(closes) + "del " + closes.date();
-      } else {
-        text += this.formatDateHmm(closes);
-      }
       if (secondOpen) {
-        text += " y de " + this.formatDateHmm(secondOpen) + "h a "
-        if (secondCloses.day() != secondOpen.day()) {
-          text += this.formatDateHmm(secondCloses) + "del " + secondCloses.date();
-        } else {
-          text += this.formatDateHmm(secondCloses);
-        }
+        text += " y de " + this.formatDateHmm(secondOpen) + " a " + this.formatDateHmm(secondCloses);
       }
     }
     return text;
@@ -176,9 +166,29 @@ export class CommonCodeProvider {
   }
 
   checkIfDateIsWithinStoreTime(store, date) {
+    let i = date.day();
+    if (!store.availability || (store.daysSchedule && store.daysSchedule[i] && !store.daysSchedule[i].open)) {
+      return { text: 'Cerrado hoy', status: false };
+    }
+    let checkDate = this.checkCalendar(store, date);
+    if (!checkDate.status) return checkDate;
+
+    if (!store.daysSchedule || !store.daysSchedule[i]) {
+      return { text: 'Sin horarios', status: false };
+    }
     let result = this.checkShift(store, date);
     let text = this.buildTimeText(result.open, result.closes, result.secondOpen, result.secondCloses);
     return { text: text, status: result.currentOpen != null };
+  }
+
+  checkCalendar(store, date) {
+    if (store.closedDaysCalendar) {
+      let isDayInClosedDays = store.closedDaysCalendar.find(time => {
+        return moment(time).format('YYYY-MM-DD') == date.format('YYYY-MM-DD');
+      });
+      if (isDayInClosedDays) return { text: 'Cerrado por el día', status: false };
+    }
+    return { text: '', status: true };
   }
 
   checkIfDateIsValid(store, date) {

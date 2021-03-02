@@ -24,7 +24,7 @@ export class HeaderComponent {
   messageBadge: number = 0;
   store: Store;
   subscriptionsArray: Array<Subscription> = [];
-
+  isMarket: boolean;
   constructor(
     public menu: MenuController, public userProvider: UserProvider, public events: Events,
     public storeProvider: StoreProvider, public notificationsBadgesProvider: NotificationBadgesProvider,
@@ -35,7 +35,8 @@ export class HeaderComponent {
       this.pinMenu = value;
     });
     let user = this.userProvider.getCurrentUser();
-    if (user.userType != userType.MARKET) {
+    this.isMarket = user.userType == userType.MARKET
+    if (!this.isMarket) {
       this.store = this.storeProvider.getCurrent();
       this.setNotificationsBadge();
       this.getNewMessages();

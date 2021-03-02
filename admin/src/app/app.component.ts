@@ -317,10 +317,10 @@ export class MyApp {
           } else if (user) {
             this.user = user;
             this.userProvider.setCurrent(user);
+            this.deployVersion = DEPLOY_VERSION;
             if (user.userType == Enums.userType.MARKET) {
               this.userLoginMarket();
             } else {
-              this.deployVersion = DEPLOY_VERSION;
               this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
                 this.takeAwayPendingOrders = res.filter(ta => { return ta.status == Enums.orderStatus.Pendiente });
               })

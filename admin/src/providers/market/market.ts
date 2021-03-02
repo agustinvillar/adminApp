@@ -53,4 +53,8 @@ export class MarketProvider {
         });
     }
 
+    getMarket(){
+        return this.market;
+    }
+
 }
