@@ -730,7 +730,7 @@ export class BookingProvider {
       if (user && user.isSuperUser) await this.checkPassword();
       return new Promise<any>((resolve, reject) => {
         this.paymentProvider.refundBooking(book.id).then(res => {
-          this.cancelBooking(book, 'el restaurante estara cerrado').then(res => {
+          this.cancelBooking(book, 'el restaurante estará cerrado').then(res => {
             resolve(null);
           });
         }).catch(err => {
