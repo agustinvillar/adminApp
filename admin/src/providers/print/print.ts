@@ -66,7 +66,7 @@ export class PrintProvider {
         console.log(':::: checkPrinting')
         this.activeSectors = this.storeProvider.getActiveSectors(this.store);
         console.log(':::: this.activeSectors', this.activeSectors)
-        if (this.activeSectors) {   
+        if (this.activeSectors && this.activeSectors.length) {   
             console.log(':::: checkPrinting conditions: ', this.isPrinting, this.printSubscription)
             if (this.printSubscription) console.log(':::: printSubscription closed: ', this.printSubscription.closed)
             else  console.log(':::: !printSubscription')
