@@ -1,9 +1,7 @@
-
 import { Table } from "./table";
 import { Extra } from "./extra";
 import { CategoryStore } from "./categoryStore";
 import { StoreFeedback } from "./storeFeedback";
-import { CustomDate } from "./customDate";
 import { TableOpeningFamily } from "./tableOpeningFamily";
 import { Promotions } from "./promotions";
 import { BlacklistedCustomer } from "./blacklistedCustomer";
@@ -11,7 +9,9 @@ import { DaySchedule } from "./daySchedule";
 import { Market } from "./market";
 import { Cities } from "./cities";
 import { OfferCupon } from "./offerCupon";
+import { Sector } from "./sector";
 import { Locality } from "./locality";
+import { GiftedProduct } from "./giftedProduct";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -20,9 +20,10 @@ export enum PAYMENT_PROVIDER {
 export class Store {
   id?: string;
   address: string;
+  postalCode?: string; 
   allowNotifications?:boolean;
   allowPrinting?: boolean;
-  printer?: string;
+  autoTakeAway?: boolean;
   availability?:boolean;
   blacklist?:Array<BlacklistedCustomer>;
   bookingGuestQty?:number;
@@ -95,13 +96,14 @@ export class Store {
   IMMAuthorization?: string;
   class?: string;
   offerCupons?: Array<OfferCupon>;
-  closedDaysCalendar?:Array<any>;
+  giftedProducts?:Array<GiftedProduct>;
+  closedDaysCalendar?: Array<any>;
+  sectors?: Array<Sector>;
   notShowPriceBooking?: boolean;
   credentials? : any;
   marketAskTableNumber?:boolean;
   collapseCategories?:boolean;
   locality?: Locality;
 
-  constructor() {
-  }
+  constructor() {}
 }

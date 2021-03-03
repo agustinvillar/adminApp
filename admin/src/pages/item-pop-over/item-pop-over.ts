@@ -10,6 +10,8 @@ import { Store } from '../../models/store';
 import { MSG_MENU_DELTE_ITEM_WARNING } from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { CategoryProvider } from '../../providers/category/category';
+import { AuditProvider } from '../../providers/audit/audit';
+import * as Enums from '../../app/enums';
 
 @Component({
   selector: 'page-item-pop-over',
@@ -27,7 +29,7 @@ export class ItemPopOverPage {
     public loadingCtrl: LoadingController, private promotionProvider: PromotionsProvider,
     private storeProvider: StoreProvider, private alertCtrl: AlertController,
     private commonProvider: CommonCodeProvider, private loadingProvider: LoadingProvider,
-    private categoryProvider: CategoryProvider
+    private categoryProvider: CategoryProvider, private auditProvider:AuditProvider
   ) {
     this.item = this.navParams.get('item');
     this.promotion = this.navParams.get('promotion');
@@ -94,6 +96,8 @@ export class ItemPopOverPage {
               this.storeProvider.updateCategoryStore(cat);
               this.itemProvider.removePending(this.item.id);
             }
+            this.viewCtrl.dismiss();
+            this.auditProvider.saveItemRecord(this.store, this.item, null, this.userProvider.getCurrentUser(), Enums.AuditActions.DELETE, Enums.AuditType.ITEM);
             this.itemProvider.remove(this.item.id).then(res => {
               this.loadingProvider.dismiss();
               if (allMenus) {

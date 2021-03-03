@@ -8,14 +8,10 @@ import moment from 'moment';
 import { User } from '../../models/user';
 import * as Enums from "../../app/enums";
 import { PendingItem } from '../../models/pendingItem';
+import { Sector } from '../../models/sector';
 import { CommonCodeProvider } from '../common-code/common-code';
+import { AuditProvider } from '../audit/audit';
 
-/*
- Generated class for the ItemProvider provider.
-
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class ItemProvider {
   private itemCollection: AngularFirestoreCollection<Item>;
@@ -41,7 +37,8 @@ export class ItemProvider {
   public allItems: Array<Item>;
   public currentItem: Item;
 
-  constructor(public afs: AngularFirestore, private commonProvider: CommonCodeProvider) {
+  constructor(public afs: AngularFirestore, private commonCodeProvider: CommonCodeProvider,
+    public auditProvider: AuditProvider) {
     this.currentItem = this.defaultItem;
   }
 
@@ -91,7 +88,7 @@ export class ItemProvider {
   }
 
   getAllItemsWithExtras() {
-    return this.commonProvider.cloneArray(this.allItems).filter(it => {
+    return this.commonCodeProvider.cloneArray(this.allItems).filter(it => {
       return it.options && it.options.length > 0;
     })
   }
@@ -112,6 +109,29 @@ export class ItemProvider {
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
     return this.afs.doc('items/' + id).update(item);
+  }
+
+  updateInBatch(items: Array<Item>, newCat) {
+    let itemRef;
+    let batch = firebase.firestore().batch();
+    for (let i = 0; i < items.length; i++) {
+      this.updateItemCategory(items[i], newCat);
+      items[i] = this.convertPrice(items[i]);
+      items[i] = this.setThumbnail(items[i]);
+      itemRef = this.afs.doc('items/' + items[i].id);
+      batch.update(itemRef.ref, items[i]);
+    }
+    return batch.commit();
+  }
+
+  updateItemCategory(item, newCat) {
+    item.category = newCat.name;
+    item.categoryFilters[0].id = newCat.id;
+    item.categoryFilters[0].name = newCat.name;
+    item.categoryFilters[0].fileName = newCat.photo;
+    item.categoryFilters[0].categoryId = newCat.id;
+    item.categoryFilters[0].group = newCat.group;
+    item.categoryId = newCat.id;
   }
 
   updatePending(id, item: Item, user: User) {
@@ -157,8 +177,9 @@ export class ItemProvider {
     return this.currentItem;
   }
 
-  removeByCategory(catId) {
-    this.findByCategory(catId).take(1).subscribe(items => {
+  removeByCategory(cat, store, user) {
+    this.findByCategory(cat.categoryId ? cat.categoryId : cat.id).take(1).subscribe(async items => {
+      await this.auditProvider.saveItemRecord(store, items, null, user, Enums.AuditActions.DELETE, Enums.AuditType.ITEM, cat);
       items.forEach(item => {
         this.remove(item.id);
       })
@@ -284,6 +305,43 @@ export class ItemProvider {
     })
   }
 
+  getItemsSectorBatch(sector: Sector, action: Enums.Actions.UPDATE | Enums.Actions.DELETE) {
+    let items: Item[] = [];
+    this.allItems.forEach((item: Item) => {
+      if (item.sectors) {
+        for (let i = 0; i < item.sectors.length; i++) {
+          if (item.sectors[i].id === sector.id) {
+            action === Enums.Actions.UPDATE ?
+              item.sectors[i] = this.commonCodeProvider.cloneObject(sector) :
+              item.sectors = item.sectors.filter(itemSector => { return itemSector.id !== sector.id });
+            items.push(item);
+            break;
+          }
+        }
+      }
+    });
+
+    let batch = this.afs.firestore.batch();
+    for (let item of items) {
+      const itemRef = this.afs.doc<Item>('items/' + item.id);
+      batch.update(itemRef.ref, { sectors: item.sectors });
+    }
+    return batch;
+  }
+
+  get(id: string) {
+    let item;
+    const collection = firebase.firestore().doc('items/' + id);
+
+    return new Promise((resolve, reject) => {
+      collection.get().then(doc => {
+        item = doc.data();
+        item.id = doc.id;
+        resolve(item);
+      });
+    });
+  }
+
   cleanDeletedItems(cat, items) {
     let found;
     let cleanItems = [];
@@ -329,9 +387,4 @@ export class ItemProvider {
     menu.categories = cleanCateogries;
     return missingItems;
   }
-
-
-
-
-
 }

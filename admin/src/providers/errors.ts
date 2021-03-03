@@ -52,7 +52,18 @@ export const MY_CATEGORY_TITLE = 'Mis categorías';
 export const SYSTEM_CATEGORY_TITLE = 'Categorías Menoo';
 
 export const CATEGORY_DELETED = 'Una categoría ha sido borrada de platos';
-export const ERROR_PICK_IMAGE ='Por favor elija una imagen para poder guardar'
+export const ERROR_PICK_IMAGE = 'Por favor elija una imagen para poder guardar'
 
 export const ERROR_TABLE_IS_ON_PAY_FLOW = 'Hay un proceso de pago en efectivo pendiente! confirmelo o rechazelo antes de cerrar la mesa';
 export const WARNING_TABLE_ALREADY_HAS_WAITER = 'La mesa ya tiene un mozo asignado. ¿Desea cambiarlo?'
+
+export const ERROR_PERMISSION_CANCEL_PREORDER = 'No se pudieron cancelar las reservas y pre-pedidos pendientes del día por no tener permisos suficiente'
+
+export const ERROR_CANT_CANCEL_REFUND_ISSUES = 'No se puede cancelar, hubo un problema al procesar la devolución';
+export const ERROR_CANT_CONFIRM_CLIENT_PAYMENT = 'No se ha podido confirmar el pago del cliente.'
+export const ERROR_CANT_SERVE_ORDER_TIME = 'Para poder pasar la orden a servido, se debe estar a 15 minutos o menos de la hora de retiro'
+export const ERROR_CANT_SERVE_BOOKING_UNTIL = 'No puede servir la orden de una reserva hasta ';
+export const ERROR_CANT_SERVE_BOOKING_UNTIL2 =' minutos antes de la misma'
+export const ERROR_CANT_CANCEL_BOOKING_UNTIL = 'Solo se puede cancelar la orden de una reserva hasta '
+export const ERROR_CANT_CONFIRM_ORDER = 'Error al confirmar orden'
+export const ERROR_CANT_UPDATE_ORDER = 'Error al actualizar orden'

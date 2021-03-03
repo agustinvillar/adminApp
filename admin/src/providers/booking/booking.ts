@@ -7,7 +7,6 @@ import { Events } from 'ionic-angular';
 import firebase from 'firebase';
 import { TakeAwayOpening } from '../../models/takeAwayOpening';
 import { SoundsProvider } from '../sounds/sounds';
-import { Table } from '../../models/table';
 import { GeneralProvider } from '../API/general/general';
 import { Customer } from '../../models/customer';
 import { Interval } from '../../models/interval';
@@ -22,6 +21,9 @@ import { CommonCodeProvider } from '../common-code/common-code';
 import { INTERVAL_MINUTES } from "../constants"
 import { StoreProvider } from '../store/store';
 import { PaymentProvider } from '../payment/payment';
+import Swal from 'sweetalert2'
+import { SettingProvider } from '../setting/setting';
+import { User } from '../../models/user';
 /*
  Generated class for the OrderProvider provider.
 
@@ -36,7 +38,6 @@ export class BookingProvider {
   private storeId: string;
   private intervalArray: Array<Interval>;
   private tableArrays: number[];
-  private tableBook: Table;
   dayOpenStatusText: any;
   public bookingsSubject: BehaviorSubject<Array<Bookings>> = new BehaviorSubject<Array<Bookings>>([]);
 
@@ -44,8 +45,7 @@ export class BookingProvider {
     public notificationBadgesProvider: NotificationBadgesProvider, public generalProvider: GeneralProvider,
     public customerNotificationProvider: CustomerNotificationProvider, public pushProvider: PushNotificationProvider,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
-    public paymentProvider: PaymentProvider) {
-  }
+    public paymentProvider: PaymentProvider, public settingsProvider: SettingProvider) { }
 
   // find orders by userId, sort by created time
   init(storeId) {
@@ -167,6 +167,10 @@ export class BookingProvider {
 
   getCustomerByIdFromBooking(id) {
     return this.afs.doc<Customer>('customers/' + id).valueChanges();
+  }
+
+  getAdminById(id) {
+    return this.afs.doc<User>('admins/' + id).valueChanges();
   }
 
   storeIsOpen(store) {
@@ -676,24 +680,26 @@ export class BookingProvider {
     return true;
   }
 
-  checkIfBookingsAreStillValid(resto, reasons) {
+  checkIfBookingsAreStillValid(resto, reasons, user) {
     return new Promise<any>((resolve, reject) => {
       this.getAllFutureBookings(resto.id).then(async res => {
         let bookings: any = res;
         let length = bookings.length;
         if (!bookings || length == 0) {
-          resolve();
+          resolve(null);
         }
         for (let book of bookings) {
-          await this.evaluateSpecificBooking(book, resto, reasons);
+          await this.evaluateSpecificBooking(book, resto, reasons, user).catch(err => {
+            reject(err);
+          })
         }
-        resolve();
+        resolve(null);
       });
     });
   }
   //PROBAR QUE PASA CUANDO MARCO EL DIA CERRADO, DUPLICA EL COSTO DE INTERVALOS 
   //O LO HACE BIEN??? QUE ONDA? 
-  evaluateSpecificBooking(book, resto, reasons) {
+  evaluateSpecificBooking(book, resto, reasons, user) {
     return new Promise<any>((resolve, reject) => {
       let date = moment(book.bookingDate);
       let bookDateSimple = moment(book.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
@@ -703,30 +709,53 @@ export class BookingProvider {
       evaluateIsClosedDay = today == bookDateSimple && !resto.availability
       if (!evaluateIsClosedDay) {
         let aux = this.storeProvider.getCurrent().closedDaysCalendar;
-        if(aux) evaluateIsClosedDay = aux.find(date => {
+        if (aux) evaluateIsClosedDay = aux.find(date => {
           return moment(date, 'YYYY-MM-DD').format('YYYY-MM-DD') == bookDateSimple;
         });
-      } 
+      }
       if (!evaluateIsClosedDay) {
         return this.createBookingTransaction(date, book.guestQuantity, this.storeProvider.getCurrent()).then(res => {
-          resolve();
+          resolve(null);
         }, err => {
-          resolve(this.refundAndCancel(book));
+          resolve(this.refundAndCancel(book, user));
         });
       } else {
-        resolve(this.refundAndCancel(book));
+        resolve(this.refundAndCancel(book, user));
       }
     });
   }
 
-  refundAndCancel(book) {
-    return new Promise<any>((resolve, reject) => {
-      this.paymentProvider.refundBooking(book.id).then(res => {
-        this.cancelBooking(book, 'el restaurante estara cerrado').then(res => {
-          resolve();
-        });
+  async refundAndCancel(book, user) {
+    try {
+      if (user && user.isSuperUser) await this.checkPassword();
+      return new Promise<any>((resolve, reject) => {
+        this.paymentProvider.refundBooking(book.id).then(res => {
+          this.cancelBooking(book, 'el restaurante estará cerrado').then(res => {
+            resolve(null);
+          });
+        }).catch(err => {
+          reject(err);
+        })
       })
-    })
+    } catch (error) {
+      if (error != "cancel") {
+        this.commonCodeProvider.showErrorMsg(error);
+      }
+    }
+  }
+
+  async checkPassword() {
+    const res = await Swal({
+      title: 'Ingrese contraseña',
+      input: 'password',
+      showCancelButton: true,
+      cancelButtonText: 'Cancelar',
+      heightAuto: false
+    });
+    if (!res.dismiss) {
+      if (!res.value) throw 'Ingrese contraseña';
+      return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
+    } else throw "cancel"
   }
 
   createBookingTransaction(date, guestQuantity, store) {

@@ -12,6 +12,8 @@ import { PaymentProvider } from '../../providers/payment/payment';
 import { ModalPage } from '../abstracts/modal';
 import { OrderProvider } from '../../providers/order/order';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { UserProvider } from '../../providers/user/user';
+import { SettingProvider } from '../../providers/setting/setting';
 
 @Component({
   selector: 'page-modalBooking',
@@ -30,7 +32,7 @@ export class ModalBookingPage extends ModalPage{
   constructor(
     public viewCtrl: ViewController, public navParams: NavParams, public bookingProvider: BookingProvider, 
     public storeProvider: StoreProvider, public generalProvider: GeneralProvider, private loadingProvider: LoadingProvider,
-    public events:Events, public paymentProvider:PaymentProvider, public orderProvider:OrderProvider    
+    public events:Events, public paymentProvider:PaymentProvider, public orderProvider:OrderProvider, public userProvider:UserProvider, public settingsProvider: SettingProvider
   ) {
     super(viewCtrl, events);
     this.booking = navParams.get('booking');
@@ -75,26 +77,51 @@ export class ModalBookingPage extends ModalPage{
         Swal.close();
       });
       let btn2 = document.getElementById("btnGiveOptionsCancel");
-      btn2.addEventListener("click", (e: Event) => {
-        this.loadingProvider.present('Cancelando reserva ...');
-        this.paymentProvider.refundBooking(booking.id).then(() => {
-        this.bookingProvider.cancelBookingTransaction(date, booking.guestQuantity).then(res => {
-          booking.bookingState = status;
-          this.orderProvider.cancelBookingOrders(booking);
-          this.bookingProvider.cancelBooking(booking, { reason: 'El restaurante la canceló manualmente.' }).then(res => {
+      btn2.addEventListener("click", async (e: Event) => {
+        try{
+          let user = this.userProvider.getCurrentUser();
+          if(user.isSuperUser) await this.checkPassword();
+          this.loadingProvider.present('Cancelando reserva ...');
+          this.paymentProvider.refundBooking(booking.id).then(() => {
+          this.bookingProvider.cancelBookingTransaction(date, booking.guestQuantity).then(res => {
+            booking.bookingState = status;
+            this.orderProvider.cancelBookingOrders(booking);
+            this.bookingProvider.cancelBooking(booking, { reason: 'El restaurante la canceló manualmente.' }).then(res => {
+              this.loadingProvider.dismiss();
+              this.viewCtrl.dismiss();
+            });
+          }, err => {
             this.loadingProvider.dismiss();
             this.viewCtrl.dismiss();
           });
         }, err => {
           this.loadingProvider.dismiss();
-          this.viewCtrl.dismiss();
-        });
-      }, err => {
-        this.loadingProvider.dismiss();
-      })
-      Swal.close();
+        })
+        Swal.close();
+      } catch(error) {
+        if(error != "cancel")
+          return Swal({
+            type: 'error',
+            title: error,
+            heightAuto: false
+          });
+      }
     });
     });
+  }
+
+  async checkPassword() {
+    const res = await Swal({
+      title: 'Ingrese contraseña',
+      input: 'password',
+      showCancelButton: true,
+      cancelButtonText: 'Cancelar',
+      heightAuto: false
+    });
+    if(!res.dismiss){
+      if (!res.value) throw 'Ingrese contraseña';
+      return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
+    }else throw "cancel"
   }
 
   eraseBooking() {

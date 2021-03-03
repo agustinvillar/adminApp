@@ -1,0 +1,41 @@
+<ion-header color="primary">
+  <ion-navbar color="primary">
+    <header [pageTitle]="'Administración de sectores'"></header>
+  </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+  <ion-grid *ngIf="store">
+    <ion-row>
+      <ion-col *ngIf="sectors.length === 0">No hay sectores definidos para el restaurante</ion-col>
+
+      <ion-col col-12 col-sm-6 col-md-4 col-lg-3 
+        class="item-block" 
+        *ngFor="let sector of sectors"
+        [ngStyle]="{'background-image': 'url(' + 'assets/img/Copa-de-vino-Mesa-Restaurante.jpg' + ')'}"
+        (click)="view(sector)" 
+        (press)="showOptions(sector)"
+      >
+        <div class="bg">
+          <div class="align-top">
+            <ion-badge color="cancelado" *ngIf="!sector.allowPrinting">
+              deshabilitado
+            </ion-badge>
+            <ion-badge color="pronto" *ngIf="sector.allowPrinting">
+              habilitado
+            </ion-badge>
+          </div>
+          <div class="align-bottom">
+            <h6 ion-text color="white">{{ sector.name }}</h6>
+          </div>
+        </div>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <ion-fab right bottom>
+    <button ion-fab color="primary" (click)="add()">
+      <ion-icon name="add"></ion-icon>
+    </button>
+  </ion-fab>
+</ion-content>

@@ -87,6 +87,7 @@ export class ItemDetailPage {
       priceTA: new FormControl('', Validators.compose([Validators.pattern(this.onlyNumbers)])),
       category: new FormControl('', Validators.compose([Validators.required])),
       softId: new FormControl('', Validators.compose([Validators.nullValidator])),
+      sectors: new FormControl('', Validators.compose([Validators.nullValidator])),
       recommended: new FormControl('')
     });
 
@@ -107,7 +108,6 @@ export class ItemDetailPage {
         this.hideProm = false;
       }
       this.itemFb = Object.assign({}, this.item);
-      this.items = this.itemProvider.getAllItemsWithExtras();
       this.prevItem = this.commonCodeProvider.cloneObject(this.item);
       this.itemFb = Object.assign({}, this.item);
       if (!this.item.promotions) {
@@ -158,6 +158,7 @@ export class ItemDetailPage {
         this.categoryStore = this.storeProvider.defaultcategoryStore;
       }
     }
+    this.items = this.itemProvider.getAllItemsWithExtras();
 
     this.events.subscribe('saveItemDetail', () => { this.submit(); });
   }
@@ -344,9 +345,9 @@ export class ItemDetailPage {
           }
         });
         let neededNumber;
-        opt.selectMultiple ? opt.fixedQty ? neededNumber = opt.fixedQty : opt.selectMinQty ? neededNumber = opt.selectMinQty : neededNumber = 1 : neededNumber = 1;
+        opt.selectMultiple && !opt.allowsRepetition? opt.fixedQty ? neededNumber = opt.fixedQty : opt.selectMinQty ? neededNumber = opt.selectMinQty : neededNumber = 1 : neededNumber = 1;
         let neededText = neededNumber > 1 ? 'opciones' : 'opción';
-        if (!opt.optionalSelect && !opt.allowsRepetition && neededNumber > zeroAmount) throw 'Por ser de elección obligatoria sin repetición, al menos ' + neededNumber + ' ' + neededText + ' de ' + opt.title + ' debe tener valor cero.';
+        if (!opt.optionalSelect && neededNumber > zeroAmount) throw 'Por ser de elección obligatoria '+ (opt.allowsRepetition?'con repetición':'sin repetición') + ', al menos ' + neededNumber + ' ' + neededText + ' de ' + opt.title + ' debe tener valor cero.';
         if (opt.options.length == 0) {
           throw errors.OPTIONS_AT_LEAST_ONE;
         }
@@ -357,6 +358,7 @@ export class ItemDetailPage {
       if (this.item.promotions) {
         this.validatePromo(this.item.promotions);
       }
+      if (!this.item.sectors && !controls.sectors.value) { this.item.sectors = [] };
     }
   }
 
@@ -610,9 +612,11 @@ export class ItemDetailPage {
     this.setCategoryValues();
     this.setCategoryToItem();
     if (this.user.userType != Enums.userType.backoffice) {
+      this.storeProvider.addCategoryStoreWithPendingItem(this.categoryStore);
       this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE_NEW_CATEGORY).then(res => {
         this.addPendingItemCountToCategory();
         this.loadingProvider.dismiss();
+        this.storeProvider.addedCategoryFirstTime = false;
         this.showSuccessMsg(errors.ITEM_EDITING_SUCCESS_MSG);
       })
     } else {
@@ -730,7 +734,7 @@ export class ItemDetailPage {
 
   getCategoryPhotoByName(catName) {
     let resultAux = this.totalCategories[0];
-    this.totalCategories.forEach(function(value) {
+    this.totalCategories.forEach(function (value) {
       if (value.name == catName) {
         resultAux = value;
       }
@@ -769,7 +773,16 @@ export class ItemDetailPage {
       && this.item.promotions.discount == this.prevItem.promotions.discount
       && this.item.promotions.name == this.prevItem.promotions.name
       && this.item.promotions.activated == this.prevItem.promotions.activated
-    return baseItem ? this.isOptionsSame() : false;
+    return baseItem ? this.isOptionsSame() && this.isSectorsSame() : false;
+  }
+
+  isSectorsSame() {
+    if (this.item.sectors && this.item.sectors.length>0 && (!this.prevItem.sectors || this.item.sectors.length !== this.prevItem.sectors.length)) return false;
+
+    for (let i = 0; i < this.item.sectors.length; i++) {
+      if (this.item.sectors[i].id !== this.prevItem.sectors[i].id) return false;
+    }
+    return true;
   }
 
   isOptionsSame() {
