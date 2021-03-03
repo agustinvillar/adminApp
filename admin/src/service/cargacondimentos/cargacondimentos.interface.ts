@@ -18,6 +18,7 @@ export interface ICargaCondimentosById {
 export interface ICargaCondimentos {
     StoreId: number,
     Nombre?: string;
+    Estado?: string;
     Descripcion?: string;
     CreatedAt?: string;
 }

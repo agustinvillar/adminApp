@@ -52,8 +52,6 @@ export class CondimentoscreatePage {
         } else {
             this.mCondimentosSelect = this.mForma.value as ICondimentos;
             this.guardar();
-            this.nav.push(CondimentosPage);
-
         }
     }
 
@@ -62,6 +60,7 @@ export class CondimentoscreatePage {
     guardar() {
         this.mCondimentosSelect.StoreId = 26;
         this.service.New(this.mCondimentosSelect).then(data => {
+            this.nav.push(CondimentosPage);
             this.presentToast();
         }).catch(error => {
             this.presentToastError();

@@ -7,6 +7,7 @@ import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { JsonWebToken } from '../../models/jwt';
 import { ICargaDetalles } from './cargadetalles.interface';
+import { ICargaCondimentos } from '../cargacondimentos/cargacondimentos.interface';
 
 @Injectable()
 export class CargaDetallesService {
@@ -40,6 +41,7 @@ export class CargaDetallesService {
 
     New(Datos: ICargaDetalles) {
         return this.getJsonWebToken().then(token => {
+           // const url = API_URL + this.mService + 'PostDetalleCarga'
             const url = API_URL + this.mService + 'PostDetalleCarga'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             const body = JSON.stringify(Datos);
@@ -53,6 +55,15 @@ export class CargaDetallesService {
             //     StoreId: 1
             // };
             return this.httpClient.post<any>(url, body, options).toPromise();
+        });
+    }
+
+
+    New2(Datos: any) {
+        return this.getJsonWebToken().then(token => {
+            const url = API_URL +  this.mService +'PostDetalleCargaCondimento'
+            const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+            return this.httpClient.post<any>(url, Datos, options).toPromise();
         });
     }
 

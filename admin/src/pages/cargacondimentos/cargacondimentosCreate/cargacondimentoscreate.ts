@@ -9,10 +9,12 @@ import { CargaCondimentosService } from '../../../service/cargacondimentos/carga
 import { ICargaCondimentos } from '../../../service/cargacondimentos/cargacondimentos.interface';
 import { ICargaDetallesForm } from '../../../service/cargadetalles/cargadetalles.interface';
 import { CondimentosService } from '../../../service/condimentos/condimentos.service';
+import { CargaCondimentosPage } from '../cargacondimentos';
 import { StoreProvider } from '../../../providers/store/store';
 import * as Enums from '../../../app/enums';
 import { Events } from 'ionic-angular';
-
+import { CargaDetallesService } from '../../../service/cargadetalles/cargadetalles.service';
+import { NavController } from 'ionic-angular';
 @Component({
     selector: 'page-cargacondimentoscreate',
     templateUrl: 'cargacondimentoscreate.html',
@@ -31,27 +33,23 @@ export class CargaCondimentoscreatePage {
     constructor(
         private formBuilder: FormBuilder,
         private service: CargaCondimentosService,
+        private servicecargadetalles: CargaDetallesService,
         private toastr: ToastController,
         public storeProvider: StoreProvider,
         private serviceCondimentos: CondimentosService,
         public events: Events,
-
+        public nav: NavController,
 
     ) {
+       
         this.idStore = this.storeProvider.getCurrent().id;
         this.getAllCondimentos();
         this.customExtrasTA = [];
         this.mCargaCondimentosSelect = Condimentos.empy();
         this.mForma = this.generarFormulario();
-        this.events.subscribe('saveExtras', () => {
-            console.log(this.events)
-            this.submit();
-        });
     }
 
-    submit() {
-
-    }
+  
 
     get f() { return this.mForma.controls; }
 
@@ -59,8 +57,8 @@ export class CargaCondimentoscreatePage {
         return this.formBuilder.group({
             Nombre: [''],
             Descripcion: [''],
+            Estado: ['Activo']
         });
-
     }
 
     onSubmit() {
@@ -68,8 +66,8 @@ export class CargaCondimentoscreatePage {
         if (this.mForma.invalid) {
             return;
         } else {
-            this.mCargaCondimentosSelect = this.mForma.value as ICondimentos;
-            this.guardar();
+            this.mCargaCondimentosSelect = this.mForma.value as ICargaCondimentos;
+            this.guardar2();
         }
     }
 
@@ -81,9 +79,18 @@ export class CargaCondimentoscreatePage {
         });
     }
 
-    guardar() {
+ 
+    guardar2() {
         this.mCargaCondimentosSelect.StoreId = 26;
-        this.service.New(this.mCargaCondimentosSelect).then(data => {
+        const body = {
+            Nombre: this.mCargaCondimentosSelect.Nombre,
+            Descripcion: this.mCargaCondimentosSelect.Descripcion,
+            Estado: this.mCargaCondimentosSelect.Estado,
+            StoreId:this.mCargaCondimentosSelect.StoreId,
+            DetalleCargaCondimentos: this.customExtrasTA
+        };
+        this.servicecargadetalles.New2(body).then(data => {
+            this.nav.push(CargaCondimentosPage);
             this.presentToast();
         }).catch(error => {
             this.presentToastError();
