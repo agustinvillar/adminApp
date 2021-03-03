@@ -147,6 +147,7 @@ import { PhotoRestoUploadPage } from '../pages/photo-resto-upload/photo-resto-up
 import { MarketDetailsPage } from '../pages/market-details/market-details';
 import { MarketFinancesPage } from '../pages/market-finances/market-finances';
 import { MarketProvider } from '../providers/market/market';
+import { FinancialComponent } from '../components/financial/financial';
 
 
 // export const firebaseConfig = {
@@ -242,6 +243,7 @@ export const firebaseConfig = {
     ReviewsModalPage,
     MarketDetailsPage,
     MarketFinancesPage,
+    FinancialComponent,
     /* import pages */
   ],
   imports: [
@@ -357,6 +359,7 @@ export const firebaseConfig = {
     ReviewsModalPage,
     MarketDetailsPage,
     MarketFinancesPage,
+    FinancialComponent,
     /* import pages */
   ],
   providers: [
