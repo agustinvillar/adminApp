@@ -12,7 +12,7 @@ import { LogProvider } from '../../providers/log/log';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
- 
+
 @Component({
   selector: 'page-extras',
   templateUrl: 'extra.html',
@@ -32,16 +32,20 @@ export class ExtraPage {
   user: User;
 
   constructor(
-    public extraProvider: ExtraProvider, public storeProvider: StoreProvider,
-    public events: Events, public userProvider:UserProvider, public logProvider:LogProvider, 
-    public generalProvider:GeneralProvider, public commonCodeProvider: CommonCodeProvider
+    public extraProvider: ExtraProvider,
+    public storeProvider: StoreProvider,
+    public events: Events,
+    public userProvider: UserProvider,
+    public logProvider: LogProvider,
+    public generalProvider: GeneralProvider,
+    public commonCodeProvider: CommonCodeProvider
   ) {
     this.extraTab = Enums.extraTab.Table;
-    this.userProvider.getCurrent().subscribe(user =>{
+    this.userProvider.getCurrent().subscribe(user => {
       this.user = user;
     })
 
-    this.restaurant = this.storeProvider.getCurrent();    
+    this.restaurant = this.storeProvider.getCurrent();
     this.storeExtras = [];
     this.customExtras = [];
     this.customExtrasTable = [];
@@ -49,14 +53,14 @@ export class ExtraPage {
     if (this.restaurant.extras !== undefined) {
       this.restaurant.extras.forEach((extra) => (
         extra.custom === true ? this.customExtras : this.storeExtras).push(extra)
-      );  
+      );
       this.customExtras.forEach((customExtra) => (
         customExtra.type === Enums.extraTab.Table ? this.customExtrasTable : this.customExtrasTA).push(customExtra)
-      );    
+      );
     }
 
-    this.extras = []; 
-    this.extrasToShow = [];   
+    this.extras = [];
+    this.extrasToShow = [];
     extraProvider.all().subscribe(snapshot => {
       this.extras = snapshot;
       this.includeChecked();
@@ -90,7 +94,7 @@ export class ExtraPage {
     this.saveChecked();
     this.includeChecked();
     this.filterFixedExtras();
-    this.filterExtrasToShow(); 
+    this.filterExtrasToShow();
   }
 
   filterFixedExtras() {
@@ -110,7 +114,7 @@ export class ExtraPage {
     for (let extra of this.extrasToShow) {
       if (extra.checked) { extras.push(extra); }
     }
-    this.storeExtras = extras;    
+    this.storeExtras = extras;
   }
 
   submit() {
@@ -123,12 +127,12 @@ export class ExtraPage {
         this.createAlertSucess();
       });
       this.logProvider.addError({
-        newStore:this.restaurant,
-        storeId:this.restaurant.id,
-        userMail:this.userProvider.getCurrentUser().email,
-        timeStamp:new Date(),
-        page:'extras.ts',
-        time:this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+        newStore: this.restaurant,
+        storeId: this.restaurant.id,
+        userMail: this.userProvider.getCurrentUser().email,
+        timeStamp: new Date(),
+        page: 'extras.ts',
+        time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
       });
       this.updateExtrasPage();
     } catch (error) {
@@ -141,7 +145,7 @@ export class ExtraPage {
       this.customExtrasTA = [];
       this.customExtras.forEach((customExtra) => (
         customExtra.type === Enums.extraTab.Table ? this.customExtrasTable : this.customExtrasTA).push(customExtra)
-      );   
+      );
     }
   }
 
@@ -150,8 +154,8 @@ export class ExtraPage {
   }
 
   validate() {
-     let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
-     if (invalidNames.length > 0) throw 'No todos los extras tienen un nombre válido.';
+    let invalidNames = this.customExtras.filter(e => !this.validateName(e.name));
+    if (invalidNames.length > 0) throw 'No todos los extras tienen un nombre válido.';
 
     let allExtrasOne = [...this.customExtras, ...this.extrasToShow];
     let repeatedNames = allExtrasOne.filter(e => this.numberOfOcurrencesOfNameInList(e, allExtrasOne) > 1);
@@ -167,7 +171,7 @@ export class ExtraPage {
   numberOfOcurrencesOfNameInList(extra: Extra, list: Extra[]): number {
     let ret = 0;
     list.forEach(e => {
-      if(e.name.trim() == extra.name.trim() && e.type == extra.type) ret++;
+      if (e.name.trim() == extra.name.trim() && e.type == extra.type) ret++;
     });
     return ret;
   }
@@ -180,7 +184,7 @@ export class ExtraPage {
   validatePrice(price: number) {
     return (price !== undefined && (price > 0 || price == 0));
   }
-  
+
   createAlertSucess() {
     this.alert("Su configuración ha sido guardada!");
   }
@@ -200,7 +204,7 @@ export class ExtraPage {
 
   numberOnly(event) {
     return new RegExp(/[0-9]/).test(event.key);
-  }  
+  }
   minus(pos) {
     this.filteredExtrasToShow[pos].price--;
 
@@ -232,7 +236,7 @@ export class ExtraPage {
     };
     (this.extraTab == Enums.extraTab.Table ? this.customExtrasTable : this.customExtrasTA).push(option);
   }
-  removeOption(index) {   
+  removeOption(index) {
     (this.extraTab == Enums.extraTab.Table ? this.customExtrasTable : this.customExtrasTA).splice(index, 1);
   }
 

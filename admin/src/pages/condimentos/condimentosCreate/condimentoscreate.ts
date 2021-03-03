@@ -6,6 +6,8 @@ import {
 import { Condimentos, ICondimentos } from '../../../service/condimentos/condimentos.interface';
 import { CondimentosService } from '../../../service/condimentos/condimentos.service';
 import { ToastController } from 'ionic-angular';
+import { CondimentosPage } from '../condimentos';
+import { NavController } from 'ionic-angular';
 
 @Component({
     selector: 'page-condimentoscreate',
@@ -20,12 +22,16 @@ export class CondimentoscreatePage {
     constructor(
         private formBuilder: FormBuilder,
         private service: CondimentosService,
-        private toastr: ToastController
+        private toastr: ToastController,
+        public nav: NavController,
 
     ) {
         this.mCondimentosSelect = Condimentos.empy();
         this.mForma = this.generarFormulario();
+
     }
+
+
 
     get f() { return this.mForma.controls; }
 
@@ -46,6 +52,8 @@ export class CondimentoscreatePage {
         } else {
             this.mCondimentosSelect = this.mForma.value as ICondimentos;
             this.guardar();
+            this.nav.push(CondimentosPage);
+
         }
     }
 
@@ -86,5 +94,9 @@ export class CondimentoscreatePage {
 
         toast.present();
     }
+
+
+
+
 
 }

@@ -1,23 +1,15 @@
 <ion-header color="primary">
     <ion-navbar color="primary">
-        <header [pageTitle]="'Carga Detalles'"></header>
+        <header [pageTitle]="'Productos y Condimentos'"></header>
     </ion-navbar>
 </ion-header>
-
-<!-- 
-  <ion-list>
-    <button ion-item *ngFor="let Datos of Datos" (click)="itemSelected(item)">
-      {{Datos.Nombre}} {{Datos.Descripcion}} {{Datos.Cantidad}}
-    </button>
-  </ion-list> -->
-
 
 <ion-content padding>
     <ion-card>
         <ion-card-header>
             <ion-card-title>
                 <ion-icon name="cog" color="primary" style="font-size: 30px;"></ion-icon>
-                Detalles Condimentos
+                Productos Condimentos
             </ion-card-title>
         </ion-card-header>
         <ion-card-content>
@@ -26,27 +18,17 @@
                     <ion-row className="ion-align-items-end">
                         <ion-col>
                             <h1>
-                                CargaCondimentoId
+                                Nombre
                             </h1>
                         </ion-col>
                         <ion-col>
                             <h1>
-                                CondimentoId
+                                Descripcion
                             </h1>
                         </ion-col>
                         <ion-col>
                             <h1>
-                                CreatedAt
-                            </h1>
-                        </ion-col>
-                        <ion-col>
-                            <h1>
-                                DetalleCargaCondimentoId
-                            </h1>
-                        </ion-col>
-                        <ion-col>
-                            <h1>
-                                Totalidad
+                                Estado
                             </h1>
                         </ion-col>
                         <ion-col class="text-center">
@@ -58,27 +40,17 @@
                     <ion-row *ngFor="let Datos of Datos">
                         <ion-col>
                             <h2>
-                                {{Datos.CargaCondimentoId}}
+                                {{Datos.Nombre}}
                             </h2>
                         </ion-col>
                         <ion-col>
                             <h2>
-                                {{Datos.CondimentoId}}
+                                {{Datos.Descripcion}}
                             </h2>
                         </ion-col>
                         <ion-col>
                             <h2>
-                                {{Datos.CreatedAt | date }}
-                            </h2>
-                        </ion-col>
-                        <ion-col>
-                            <h2>
-                                {{Datos.DetalleCargaCondimentoId}}
-                            </h2>
-                        </ion-col>
-                        <ion-col>
-                            <h2>
-                                {{Datos.Totalidad}}
+                                {{Datos.Estado}}
                             </h2>
                         </ion-col>
                         <ion-col>
@@ -86,7 +58,8 @@
                                 <ion-icon style="font-size: 30px;" color="primary" (click)="viewCat(Datos)"
                                     name="ios-eye"></ion-icon>
                                 <ion-icon style="font-size: 30px;" color="primary"
-                                    (click)="Eliminar(Datos.CondimentoId)" name="ios-trash"></ion-icon>
+                                    (click)="Eliminar(Datos.CargaCondimentoId)" name="ios-trash">
+                                </ion-icon>
                             </div>
                         </ion-col>
                     </ion-row>
@@ -94,7 +67,6 @@
             </ion-list>
         </ion-card-content>
     </ion-card>
-
     <ion-fab right bottom>
         <button ion-fab color="primary" (click)="addCat()">
             <ion-icon name="add"></ion-icon>

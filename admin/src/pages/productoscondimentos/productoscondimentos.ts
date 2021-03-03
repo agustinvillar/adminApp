@@ -1,12 +1,15 @@
 import { Component } from '@angular/core';
-import { CondimentosService } from '../../service/condimentos/condimentos.service';
 import { StoreProvider } from '../../providers/store/store';
-import { ModalController, NavParams } from 'ionic-angular';
+import { ModalController } from 'ionic-angular';
 import { NavController } from 'ionic-angular';
 import { PopoverController } from 'ionic-angular';
 import { ToastController } from 'ionic-angular';
-import { CargaDetallescreatePage } from './cargadetallesCreate/cargadetallescreate';
-import { CargaDetallesService } from '../../service/cargadetalles/cargadetalles.service';
+import { CargaCondimentosService } from '../../service/cargacondimentos/cargacondimentos.service';
+import { ProductosCondimentoscreatePage } from './productoscondimentosCreate/productoscondimentosCreate';
+// import { CargaCondimentoscreatePage } from './cargacondimentosCreate/cargacondimentoscreate';
+// import { CargaCondimentosviewPage } from './cargacondimentosView/cargacondimentosview';
+
+
 export interface PeriodicElement {
     name: string;
     position: number;
@@ -15,17 +18,17 @@ export interface PeriodicElement {
 }
 
 @Component({
-    selector: 'page-cargadetalles',
-    templateUrl: 'cargadetalles.html',
+    selector: 'page-ProductosCondimentos',
+    templateUrl: 'ProductosCondimentos.html',
 })
 
-export class CargaDetallesPage {
+export class ProductosCondimentosPage {
 
     Datos: any;
     idStore: any
     constructor(
         public modalCtrl: ModalController,
-        private service: CargaDetallesService,
+        private service: CargaCondimentosService,
         public storeProvider: StoreProvider,
         public nav: NavController,
         public popoverCtrl: PopoverController,
@@ -37,12 +40,12 @@ export class CargaDetallesPage {
 
 
     addCat() {
-        this.nav.push(CargaDetallescreatePage);
+        this.nav.push(ProductosCondimentoscreatePage);
     }
 
 
     // viewCat(Datos: any) {
-    //     this.nav.push(CondimentosviewPage, { Datos: Datos });
+    //     this.nav.push(CargaCondimentosviewPage, { Datos: Datos });
     // }
 
     getAll() {
@@ -55,14 +58,14 @@ export class CargaDetallesPage {
 
 
 
-    // Eliminar(CondimentoId: string) {
-    //     this.service.Delete(CondimentoId).then(data => {
-    //         this.presentToastDelete();
-    //         //  this.Datos = this.Datos.filter((object: IPersonas) => object.id !== pKey);
-    //     }).catch(error => {
-    //         this.presentToastError();
-    //     });
-    // }
+    Eliminar(CargaCondimentoId: string) {
+        this.service.Delete(CargaCondimentoId).then(data => {
+            this.presentToastDelete();
+            //  this.Datos = this.Datos.filter((object: IPersonas) => object.id !== pKey);
+        }).catch(error => {
+            this.presentToastError();
+        });
+    }
 
 
 

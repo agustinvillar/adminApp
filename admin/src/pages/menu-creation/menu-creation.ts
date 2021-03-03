@@ -32,10 +32,13 @@ export class MenuCreationPage {
   menuChanged: boolean = false;
 
 
-  constructor(public navCtrl: NavController, public navParams: NavParams,
-    public storeProvider: StoreProvider, public modalCtrl: ModalController,
-    public loadingProvider: LoadingProvider, public commonProvider: CommonCodeProvider) {
-  }
+  constructor(public navCtrl: NavController,
+    public navParams: NavParams,
+    public storeProvider: StoreProvider,
+    public modalCtrl: ModalController,
+    public loadingProvider: LoadingProvider,
+    public commonProvider: CommonCodeProvider
+  ) { }
 
   ionViewDidLoad() {
     this.store = this.storeProvider.getCurrent();

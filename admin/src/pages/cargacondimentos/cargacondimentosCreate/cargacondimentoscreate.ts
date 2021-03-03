@@ -7,8 +7,12 @@ import { Condimentos, ICondimentos } from '../../../service/condimentos/condimen
 import { ToastController } from 'ionic-angular';
 import { CargaCondimentosService } from '../../../service/cargacondimentos/cargacondimentos.service';
 import { ICargaCondimentos } from '../../../service/cargacondimentos/cargacondimentos.interface';
+import { ICargaDetallesForm } from '../../../service/cargadetalles/cargadetalles.interface';
 import { CondimentosService } from '../../../service/condimentos/condimentos.service';
 import { StoreProvider } from '../../../providers/store/store';
+import * as Enums from '../../../app/enums';
+import { Events } from 'ionic-angular';
+
 @Component({
     selector: 'page-cargacondimentoscreate',
     templateUrl: 'cargacondimentoscreate.html',
@@ -20,18 +24,33 @@ export class CargaCondimentoscreatePage {
     mCargaCondimentosSelect: ICargaCondimentos;
     DatosCondimentos: any;
     idStore: any
+    extraTab: Enums.extraTab;
+
+    customExtrasTA: ICargaDetallesForm[];
+
     constructor(
         private formBuilder: FormBuilder,
         private service: CargaCondimentosService,
         private toastr: ToastController,
         public storeProvider: StoreProvider,
         private serviceCondimentos: CondimentosService,
+        public events: Events,
+
 
     ) {
         this.idStore = this.storeProvider.getCurrent().id;
         this.getAllCondimentos();
+        this.customExtrasTA = [];
         this.mCargaCondimentosSelect = Condimentos.empy();
         this.mForma = this.generarFormulario();
+        this.events.subscribe('saveExtras', () => {
+            console.log(this.events)
+            this.submit();
+        });
+    }
+
+    submit() {
+
     }
 
     get f() { return this.mForma.controls; }
@@ -40,9 +59,6 @@ export class CargaCondimentoscreatePage {
         return this.formBuilder.group({
             Nombre: [''],
             Descripcion: [''],
-            CreatedAt: [''],
-            CondimentoId: [''],
-            Totalidad: 0,
         });
 
     }
@@ -60,7 +76,6 @@ export class CargaCondimentoscreatePage {
     getAllCondimentos() {
         this.serviceCondimentos.AllPage(this.idStore).then(data => {
             this.DatosCondimentos = data;
-            console.log("condimentos", this.DatosCondimentos)
         }).catch(error => {
             this.presentToastError();
         });
@@ -100,6 +115,20 @@ export class CargaCondimentoscreatePage {
         });
 
         toast.present();
+    }
+
+
+    addOption() {
+        let option = {
+            CondimentoId: undefined,
+            Totalidad: undefined,
+        };
+
+        this.customExtrasTA.push(option);
+    }
+
+    removeOption(index) {
+        (this.customExtrasTA).splice(index, 1);
     }
 
 }

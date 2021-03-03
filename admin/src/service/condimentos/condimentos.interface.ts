@@ -24,6 +24,7 @@ export interface ICondimentos {
     CondimentoId?: string;
 }
 
+
 export class Condimentos {
     static empy() {
         return {

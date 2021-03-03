@@ -23,6 +23,12 @@ export interface ICargaDetalles {
     CargaCondimentoId?: number;
 }
 
+export interface ICargaDetallesForm {
+    Totalidad: number;
+    CondimentoId?: string;
+
+}
+
 export class CargaDetalles {
     static empy() {
         return {

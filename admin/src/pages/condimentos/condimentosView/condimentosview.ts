@@ -7,7 +7,8 @@ import {
 import { ICondimentos } from '../../../service/condimentos/condimentos.interface';
 import { CondimentosService } from '../../../service/condimentos/condimentos.service';
 import { ToastController } from 'ionic-angular';
-
+import { NavController } from 'ionic-angular';
+import { CondimentosPage } from '../condimentos';
 @Component({
     selector: 'page-condimentosview',
     templateUrl: 'condimentosview.html',
@@ -21,7 +22,8 @@ export class CondimentosviewPage {
         public navParams: NavParams,
         private formBuilder: FormBuilder,
         private service: CondimentosService,
-        private toastr: ToastController
+        private toastr: ToastController,
+        public nav: NavController,
     ) {
         this.mForma = this.generarFormulario();
         this.CondimentosById();
@@ -67,6 +69,7 @@ export class CondimentosviewPage {
         this.mCondimentosSelect.StoreId = 26;
         this.mCondimentosSelect.CreatedAt = '2021-02-24';
         this.service.Update(this.mCondimentosSelect).then(data => {
+            this.nav.push(CondimentosPage);
             this.presentToast();
         }).catch(error => {
             this.presentToastError();

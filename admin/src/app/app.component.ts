@@ -59,7 +59,7 @@ import { TableOpening } from '../models/tableOpening';
 import { Print } from '../models/print';
 
 import * as Enums from '../app/enums';
-import { CargaDetallesPage } from '../pages/cargadetalles/cargadetalles';
+import { ProductosCondimentosPage } from '../pages/productoscondimentos/productoscondimentos';
 
 
 declare var html2canvas: any;
@@ -183,11 +183,11 @@ export class MyApp {
     count: 0,
     component: CondimentosPage
   };
-  public pageCargaDetalles = {
-    title: 'Carga Detalles',
+  public pageProductosCondimentos = {
+    title: 'Productos Condimentos',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
-    component: CargaDetallesPage
+    component: ProductosCondimentosPage
   };
   public pageCargaCondimentos = {
     title: 'Carga de Condimentos',
@@ -773,7 +773,7 @@ export class MyApp {
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageCondimentos);
-        this.submenus.push(this.pageCargaDetalles);
+        this.submenus.push(this.pageProductosCondimentos);
         this.submenus.push(this.pageCargaCondimentos);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubUsers);
@@ -847,7 +847,7 @@ export class MyApp {
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageCondimentos);
-        this.submenus.push(this.pageCargaDetalles);
+        this.submenus.push(this.pageProductosCondimentos);
         this.submenus.push(this.pageCargaCondimentos);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubUsers);
