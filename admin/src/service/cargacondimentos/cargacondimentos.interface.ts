@@ -21,6 +21,7 @@ export interface ICargaCondimentos {
     Estado?: string;
     Descripcion?: string;
     CreatedAt?: string;
+    CargaCondimentoId?:string;
 }
 
 export class CargaCondimentos {

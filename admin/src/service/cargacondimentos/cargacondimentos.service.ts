@@ -33,6 +33,16 @@ export class CargaCondimentosService {
         })
     }
 
+    ConfirmarCarga(CargaCondimentoId: string) {
+        return this.getJsonWebToken().then(token => {
+            const url = API_URL + this.mService + 'ConfirmarCargaCondimento/' + CargaCondimentoId
+            const options = {
+                headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
+            }
+            return this.httpClient.get(url, options).toPromise();
+        })
+    }
+
 
     New(Datos: ICargaCondimentos) {
         return this.getJsonWebToken().then(token => {

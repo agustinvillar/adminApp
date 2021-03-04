@@ -14,7 +14,7 @@
                             <ion-item>
                                 <ion-label stacked>Categorias</ion-label>
                                 <ion-select (ionChange)="productos($event)" formControlName="IdCategoria">
-                                    <ion-option *ngFor="let x of categoryStore" [value]="x">{{x.name}}
+                                    <ion-option *ngFor="let x of categoryStore" [value]="x.categoryId">{{x.name}}
                                     </ion-option>
                                 </ion-select>
                             </ion-item>
@@ -23,7 +23,7 @@
                             <ion-item>
                                 <ion-label stacked>Productos</ion-label>
                                 <ion-select formControlName="IdProducto">
-                                    <ion-option *ngFor="let x of items" [value]="x">{{x.name}}
+                                    <ion-option *ngFor="let x of items" [value]="x.id">{{x.name}}
                                     </ion-option>
                                 </ion-select>
                             </ion-item>

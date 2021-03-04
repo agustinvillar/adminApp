@@ -16,11 +16,12 @@ export interface ICondimentosById {
     response: ICondimentos;
 }
 export interface ICondimentos {
-    StoreId: number,
+    StoreIdAux: string,
     Nombre?: string;
     Descripcion?: string;
     Cantidad?: number;
     CreatedAt?: string;
+    StoreId?: number;
     CondimentoId?: string;
 }
 
@@ -28,6 +29,7 @@ export interface ICondimentos {
 export class Condimentos {
     static empy() {
         return {
+            StoreIdAux: '',
             StoreId: 0,
             Nombre: '',
             Descripcion: '',

@@ -1,0 +1,105 @@
+<ion-header color="primary">
+    <ion-navbar color="primary">
+        <header [pageTitle]="'Detalle de ProductosCondimentos'"></header>
+    </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+    <ion-card>
+        <ion-card-content>
+            <form [formGroup]="mForma" (ngSubmit)="onSubmit()" style="align-content: center;">
+                <ion-grid>
+                    <ion-row>
+                        <ion-item>
+                            <ion-label stacked>Categorias</ion-label>
+                            <ion-select (ionChange)="productos($event)" formControlName="IdCategoria">
+                                <ion-option *ngFor="let x of categoryStore" [value]="x.categoryId">{{x.name}}
+                                </ion-option>
+                            </ion-select>
+                        </ion-item>
+                    </ion-row>
+                    <ion-row>
+                        <ion-item>
+                            <ion-label stacked>Productos</ion-label>
+                            <ion-select formControlName="IdProducto">
+                                <ion-option *ngFor="let x of items" [value]="x.id">{{x.name}}
+                                </ion-option>
+                            </ion-select>
+                        </ion-item>
+                    </ion-row>
+                </ion-grid>
+                <button style="align-content: center;" ion-button style="margin: 5px">
+                    <i class="fa fa-save"></i>
+                    <span> Guardar </span>
+                </button>
+            </form>
+            <ion-item *ngFor="let customExtrados of DatosDetalleProCond.DetalleCondimentoProductos, let i = index">
+                <ion-grid no-padding>
+                    <ion-row>
+                        <ion-col col-8>
+                            <ion-item>
+                                <ion-select [(ngModel)]="customExtrados.CondimentoId">
+                                    <ion-option *ngFor="let x of DatosCondimentos" [value]="x.CondimentoId">{{x.Nombre}}
+                                    </ion-option>
+                                </ion-select>
+                            </ion-item>
+                        </ion-col>
+                        <ion-col col-2>
+                            <ion-item>
+                                <ion-input type="number" [(ngModel)]="customExtrados.Totalidad" placeholder="Totalidad">
+                                </ion-input>
+                            </ion-item>
+                        </ion-col>
+                        <ion-col col-2>
+                            <button ion-button no-margin color="danger"
+                                (click)="Eliminar(customExtrados.DetalleCargaCondimentoId)">
+                                <ion-icon name="close" color="white"></ion-icon>
+                            </button>
+                        </ion-col>
+                    </ion-row>
+                </ion-grid>
+            </ion-item>
+
+
+
+
+
+            <!-- <ion-item *ngFor="let customExtra of customExtrasTA, let i = index">
+                <ion-grid no-padding>
+                    <ion-row>
+                        <ion-col col-8>
+                            <ion-item>
+                                <ion-select [(ngModel)]="customExtra.CondimentoId">
+                                    <ion-option *ngFor="let x of DatosCondimentos" [value]="x.CondimentoId">{{x.Nombre}}
+                                    </ion-option>
+                                </ion-select>
+                            </ion-item>
+                        </ion-col>
+                        <ion-col col-2>
+                            <ion-item>
+                                <ion-input type="number" [(ngModel)]="customExtra.Totalidad" placeholder="Totalidad">
+                                </ion-input>
+                            </ion-item>
+                        </ion-col>
+                        <ion-col col-2>
+                            <button ion-button no-margin color="danger" (click)="removeOption(i)">
+                                <ion-icon name="close" color="white"></ion-icon>
+                            </button>
+                        </ion-col>
+                    </ion-row>
+                </ion-grid>
+            </ion-item> -->
+
+
+
+
+        </ion-card-content>
+    </ion-card>
+
+    <button ion-button no-margin color="primary" (click)="addOption()">
+        <ion-icon name="add" color="white"></ion-icon>
+    </button>
+
+
+
+</ion-content>

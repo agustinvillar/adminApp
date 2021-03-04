@@ -18,17 +18,17 @@
                     <ion-row className="ion-align-items-end">
                         <ion-col>
                             <h1>
-                                Nombre
+                                Categoria
                             </h1>
                         </ion-col>
                         <ion-col>
                             <h1>
-                                Descripcion
+                                Producto
                             </h1>
                         </ion-col>
                         <ion-col>
                             <h1>
-                                Estado
+                                ProductoCategoriaId
                             </h1>
                         </ion-col>
                         <ion-col class="text-center">
@@ -40,17 +40,17 @@
                     <ion-row *ngFor="let Datos of Datos">
                         <ion-col>
                             <h2>
-                                {{Datos.Nombre}}
+                                {{Datos.IdCategoria}}
                             </h2>
                         </ion-col>
                         <ion-col>
                             <h2>
-                                {{Datos.Descripcion}}
+                                {{Datos.IdProducto}}
                             </h2>
                         </ion-col>
                         <ion-col>
                             <h2>
-                                {{Datos.Estado}}
+                                {{Datos.ProductoCategoriaId}}
                             </h2>
                         </ion-col>
                         <ion-col>
@@ -58,7 +58,7 @@
                                 <ion-icon style="font-size: 30px;" color="primary" (click)="viewCat(Datos)"
                                     name="ios-eye"></ion-icon>
                                 <ion-icon style="font-size: 30px;" color="primary"
-                                    (click)="Eliminar(Datos.CargaCondimentoId)" name="ios-trash">
+                                    (click)="Eliminar(Datos.ProductoCategoriaId)" name="ios-trash">
                                 </ion-icon>
                             </div>
                         </ion-col>

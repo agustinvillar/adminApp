@@ -28,7 +28,6 @@ export class CondimentosService {
 
 
     AllPage(idStore: string) {
-        console.log(idStore)
         return this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'GetCondimentos/' + idStore
             const options = {
@@ -44,14 +43,7 @@ export class CondimentosService {
             const url = API_URL + this.mService + 'PostCondimento'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             const body = JSON.stringify(Datos);
-            // console.log('body', body)
-            // const body = {
-            //     Nombre: "Oregano 10",
-            //     Descripcion: "Especia utilizada en hamburguesas",
-            //     Cantidad: 100,
-            //     CreatedAt: "2021-02-24",
-            //     StoreId: 1
-            // };
+            console.log('body', body)
             return this.httpClient.post<any>(url, body, options).toPromise();
         });
     }
@@ -67,7 +59,6 @@ export class CondimentosService {
 
 
     Delete(CondimentoId: string) {
-        console.log("aqui2", CondimentoId)
         return this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'DeleteCondimento/' + CondimentoId
             const options = {

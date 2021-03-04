@@ -149,9 +149,11 @@ import { ProductosCondimentoscreatePage } from '../pages/productoscondimentos/pr
 import { CargaCondimentosPage } from '../pages/cargacondimentos/cargacondimentos';
 import { CondimentoscreatePage } from '../pages/condimentos/condimentosCreate/condimentoscreate';
 import { CondimentosviewPage } from '../pages/condimentos/condimentosView/condimentosview';
+import { ProductosCategoriasviewPage } from '../pages/productoscondimentos/productoscategoriasView/productoscategoriasView';
 import { CargaCondimentoscreatePage } from '../pages/cargacondimentos/cargacondimentosCreate/cargacondimentoscreate';
 import { CargaCondimentosviewPage } from '../pages/cargacondimentos/cargacondimentosView/cargacondimentosview';
 import { CondimentosService } from '../service/condimentos/condimentos.service';
+import { DetallecondimentoProductoService } from '../service/detallecondimentoproducto/detallecondimentoproducto.service';
 import { ProductosCondimentosService } from '../service/productoscondimentos/productoscondimentos.service';
 import { CargaCondimentosService } from '../service/cargacondimentos/cargacondimentos.service';
 import { CargaDetallesService } from '../service/cargadetalles/cargadetalles.service';
@@ -192,6 +194,7 @@ export const firebaseConfig = {
     ProductosCondimentoscreatePage,
     CargaCondimentosviewPage,
     CondimentosviewPage,
+    ProductosCategoriasviewPage,
     CategoriesAdminPage,
     CategoryAdminPage,
     ModalreasonsPage,
@@ -314,6 +317,7 @@ export const firebaseConfig = {
     ProductosCondimentoscreatePage,
     CargaCondimentosviewPage,
     CondimentosviewPage,
+    ProductosCategoriasviewPage,
     CategoriesAdminPage,
     CategoryAdminPage,
     TablesDetailPage,
@@ -383,6 +387,7 @@ export const firebaseConfig = {
   providers: [
     CondimentosService,
     CargaCondimentosService,
+    DetallecondimentoProductoService,
     CargaDetallesService,
     ProductosCondimentosService,
     StatusBar,

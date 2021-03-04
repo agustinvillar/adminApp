@@ -12,6 +12,8 @@ import * as Enums from '../../../app/enums'
 import { ItemProvider } from "../../../providers/item/item";
 import { IProductosCondimentos } from '../../../service/productoscondimentos/productoscondimentos.interface';
 import { ProductosCondimentosService } from '../../../service/productoscondimentos/productoscondimentos.service';
+import { DetallecondimentoProductoService } from '../../../service/detallecondimentoproducto/detallecondimentoproducto.service';
+import { IDetalleCondimentoProducto, DetalleCodimentosProductos } from '../../../service/detallecondimentoproducto/detallecondimentoproducto.interface';
 
 @Component({
     selector: 'page-productoscondimentoscreate',
@@ -21,7 +23,7 @@ import { ProductosCondimentosService } from '../../../service/productoscondiment
 export class ProductosCondimentoscreatePage {
     submitted = false;
     mForma: FormGroup;
-    mProductosCondimentosSelect: IProductosCondimentos;
+    mDetallesCondimentosProductos: IDetalleCondimentoProducto;
     DatosCondimentos: any;
     idStore: any
     extraTab: Enums.extraTab;
@@ -32,6 +34,7 @@ export class ProductosCondimentoscreatePage {
     constructor(
         private formBuilder: FormBuilder,
         private service: ProductosCondimentosService,
+        private serviceDetaConService: DetallecondimentoProductoService,
         private toastr: ToastController,
         public storeProvider: StoreProvider,
         private serviceCondimentos: CondimentosService,
@@ -40,7 +43,7 @@ export class ProductosCondimentoscreatePage {
         this.idStore = this.storeProvider.getCurrent().id;
         this.getAllCondimentos();
         this.customExtrasTA = [];
-        this.mProductosCondimentosSelect = Condimentos.empy();
+        this.mDetallesCondimentosProductos = DetalleCodimentosProductos.empy();
         this.mForma = this.generarFormulario();
         this.checkCategories();
         this.ProductoCategoriaIdTemp = 0;
@@ -52,28 +55,17 @@ export class ProductosCondimentoscreatePage {
         return this.formBuilder.group({
             IdProducto: [''],
             IdCategoria: [''],
-            Producto: [''],
-            Categoria: [''],
+            StoreIdAux: ['']
         });
 
     }
 
     onSubmit() {
-      //  console.log(this.mForma.value)
         this.submitted = true;
         if (this.mForma.invalid) {
             return;
         } else {
-  
-            this.mProductosCondimentosSelect = this.mForma.value as IProductosCondimentos;
-            //this.mProductosCondimentosSelect.IdCategoria=this.mForma.value.IdCategoria.categoryId;
-            //this.mProductosCondimentosSelect.IdProducto=this.mForma.value.IdProducto.id;
-           console.log("categoria",this.mForma.value.IdCategoria.name)
-             console.log("producto",this.mForma.value.IdProducto.name)
-            this.mProductosCondimentosSelect.Categoria=this.mForma.value.IdCategoria.name;
-            this.mProductosCondimentosSelect.Producto=this.mForma.value.IdProducto.name;
-       
-        console.log('ultimo formulario',this.mProductosCondimentosSelect)
+            this.mDetallesCondimentosProductos = this.mForma.value as IDetalleCondimentoProducto;
             this.guardar();
         }
     }
@@ -81,21 +73,19 @@ export class ProductosCondimentoscreatePage {
     getAllCondimentos() {
         this.serviceCondimentos.AllPage(this.idStore).then(data => {
             this.DatosCondimentos = data;
-            // console.log("condimentos", this.DatosCondimentos)
         }).catch(error => {
             this.presentToastError();
         });
     }
 
     guardar() {
-        this.mProductosCondimentosSelect.StoreId = 26;
         const body = {
-            IdCategoria: this.mProductosCondimentosSelect.IdCategoria,
-            IdProducto: this.mProductosCondimentosSelect.IdProducto,
-            StoreId: this.mProductosCondimentosSelect.StoreId,
-            DetalleCargaCondimentos: this.customExtrasTA
+            IdCategoria: this.mDetallesCondimentosProductos.IdCategoria,
+            IdProducto: this.mDetallesCondimentosProductos.IdProducto,
+            StoreIdAux: this.idStore,
+            DetalleCondimentoProductos: this.customExtrasTA
         };
-        this.service.New(body).then(data => {
+        this.serviceDetaConService.New(body).then(data => {
             this.presentToast();
         }).catch(error => {
             this.presentToastError();
@@ -148,9 +138,6 @@ export class ProductosCondimentoscreatePage {
         let option = {
             CondimentoId: undefined,
             Totalidad: undefined,
-            //este id que esta comentaedo lo tiene que meter en la api
-            // ProductoCategoriaId: this.ProductoCategoriaIdTemp,
-            StoreId: 26
         };
 
         this.customExtrasTA.push(option);
@@ -161,9 +148,8 @@ export class ProductosCondimentoscreatePage {
     }
 
     productos(datos: any) {
-         //console.log(datos.categoryId)
-        // let catId = "z29UMe3W09CVA6iDAQIv";
-        this.itemProvider.findByCategory(datos.categoryId).subscribe(async items => {
+        console.log(datos)
+        this.itemProvider.findByCategory(datos).subscribe(async items => {
             this.items = items;
         });
     }
@@ -171,7 +157,6 @@ export class ProductosCondimentoscreatePage {
 
     checkCategories() {
         this.categoryStore = this.storeProvider.getCategories();
-        //console.log("categorias uju",this.categoryStore)
     }
 
 

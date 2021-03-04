@@ -25,6 +25,15 @@ export class CargaDetallesService {
 
     }
 
+    AllxIdCarga(idCarga: string) {
+        return this.getJsonWebToken().then(token => {
+            const url = API_URL + this.mService + 'GetDetallesCondimentos/' + idCarga
+            const options = {
+                headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
+            }
+            return this.httpClient.get(url, options).toPromise();
+        })
+    }
 
 
 
@@ -39,20 +48,11 @@ export class CargaDetallesService {
     }
 
 
-    New(Datos: ICargaDetalles) {
+    New(Datos: any) {
         return this.getJsonWebToken().then(token => {
-            // const url = API_URL + this.mService + 'PostDetalleCarga'
+            const body = JSON.stringify(Datos);
             const url = API_URL + this.mService + 'PostDetalleCarga'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-            const body = JSON.stringify(Datos);
-            // console.log('body', body)
-            // const body = {
-            //     Nombre: "Oregano 10",
-            //     Descripcion: "Especia utilizada en hamburguesas",
-            //     Cantidad: 100,
-            //     CreatedAt: "2021-02-24",
-            //     StoreId: 1
-            // };
             return this.httpClient.post<any>(url, body, options).toPromise();
         });
     }
@@ -67,20 +67,19 @@ export class CargaDetallesService {
         });
     }
 
-    Update(Datos: ICargaDetalles) {
+    Update(Datos: any) {
+        const body = JSON.stringify(Datos);
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'UpdateCondimento'
+            const url = API_URL + this.mService + 'UpdateCargaCondimento'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-            const body = JSON.stringify(Datos);
             return this.httpClient.put<any>(url, body, options).toPromise();
         });
     }
 
 
-    Delete(CondimentoId: string) {
-        console.log("aqui2", CondimentoId)
+    Delete(DetalleCargaCondimentoId: string) {
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'DeleteCondimento/' + CondimentoId
+            const url = API_URL + this.mService + 'DeleteDetalleCarga/' + DetalleCargaCondimentoId
             const options = {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
             }

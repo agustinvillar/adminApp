@@ -8,7 +8,7 @@ import { CondimentosService } from '../../../service/condimentos/condimentos.ser
 import { ToastController } from 'ionic-angular';
 import { CondimentosPage } from '../condimentos';
 import { NavController } from 'ionic-angular';
-
+import { StoreProvider } from '../../../providers/store/store';
 @Component({
     selector: 'page-condimentoscreate',
     templateUrl: 'condimentoscreate.html',
@@ -18,14 +18,16 @@ export class CondimentoscreatePage {
     submitted = false;
     mForma: FormGroup;
     mCondimentosSelect: ICondimentos;
-
+    idStore: any
     constructor(
         private formBuilder: FormBuilder,
         private service: CondimentosService,
         private toastr: ToastController,
         public nav: NavController,
+        public storeProvider: StoreProvider,
 
     ) {
+        this.idStore = this.storeProvider.getCurrent().id;
         this.mCondimentosSelect = Condimentos.empy();
         this.mForma = this.generarFormulario();
 
@@ -40,7 +42,6 @@ export class CondimentoscreatePage {
             Nombre: [''],
             Descripcion: [''],
             Cantidad: [0],
-            CreatedAt: [''],
         });
 
     }
@@ -58,7 +59,7 @@ export class CondimentoscreatePage {
 
 
     guardar() {
-        this.mCondimentosSelect.StoreId = 26;
+        this.mCondimentosSelect.StoreIdAux = this.idStore;
         this.service.New(this.mCondimentosSelect).then(data => {
             this.nav.push(CondimentosPage);
             this.presentToast();

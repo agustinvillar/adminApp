@@ -21,6 +21,7 @@ export interface ICargaDetalles {
     CreatedAt?: string;
     CondimentoId?: string;
     CargaCondimentoId?: number;
+    DetalleCargaCondimentoId: string;
 }
 
 export interface ICargaDetallesForm {
@@ -38,6 +39,7 @@ export interface IDetalleCondimentoProductoForm {
 export class CargaDetalles {
     static empy() {
         return {
+            DetalleCargaCondimentoId: '',
             StoreId: 0,
             Totalidad: 0,
             createdAt: '',

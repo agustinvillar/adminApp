@@ -47,7 +47,7 @@ export class ProductosCondimentosService {
 
     AllPage(idStore: string) {
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'GetCargas/' + idStore
+            const url = API_URL + this.mService + 'GetProductosCategorias/' + idStore
             const options = {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
             }
@@ -72,7 +72,16 @@ export class ProductosCondimentosService {
     //         return this.httpClient.post<any>(url, Datos, options).toPromise();
     //     });
     // }
-
+    AllxIdProducCate(idProdCat: string) {
+        console.log('idprodCat', idProdCat)
+        return this.getJsonWebToken().then(token => {
+            const url = API_URL + this.mService + 'GetProductoCategoriaDetalle/' + idProdCat
+            const options = {
+                headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
+            }
+            return this.httpClient.get(url, options).toPromise();
+        })
+    }
 
     Delete(CargaCondimentoId: string) {
         return this.getJsonWebToken().then(token => {
