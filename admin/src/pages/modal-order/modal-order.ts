@@ -23,6 +23,7 @@ import moment from 'moment';
 import { SettingProvider } from '../../providers/setting/setting';
 import { BOOKING_ORDER_SERVE_LIMIT, TAKEAWAY_SERV_TIME } from '../../providers/constants';
 import * as msg from '../../providers/errors';
+import { PrintProvider } from '../../providers/print/print';
 
 @Component({
   selector: 'page-modal-order',
@@ -43,7 +44,7 @@ export class ModalOrderPage extends ModalPage {
     public generalProvider: GeneralProvider, public loadingProvider: LoadingProvider, public srIntegrationProvider: SRIntegrationProvider,
     public storeProvider: StoreProvider, public paymentProvider: PaymentProvider,
     public commonCodeProvider: CommonCodeProvider, public userProvider: UserProvider,
-    public bookingProvider: BookingProvider, public settingsProvider: SettingProvider) {
+    public bookingProvider: BookingProvider, public settingsProvider: SettingProvider, public printProvider: PrintProvider) {
     super(viewCtrl, events)
     this.order = navParams.get('order');
     this.userUsername = this.order.userName;
@@ -197,6 +198,21 @@ export class ModalOrderPage extends ModalPage {
         })
         break;
     }
+  }
+
+  reprintOrder(order){
+    this.loadingProvider.present('reimprimiendo...');
+    this.printProvider.reprint(order.id).then(()=>{
+      this.loadingProvider.dismiss();
+      swal({
+        title: "Reimpresión exitosa!",
+        type: 'success',
+        timer: 2000
+      });
+    }).catch((e)=>{
+      this.loadingProvider.dismiss();
+      throw(e);
+    });
   }
 
   async changeOrderStatus(status, order) {

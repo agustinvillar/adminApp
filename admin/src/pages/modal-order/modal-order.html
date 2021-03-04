@@ -70,7 +70,7 @@
       <h6>Comentarios sobre la orden</h6>
       <p> {{ order.guestComment }} </p>
     </ion-item>
-    <ion-item text-center>
+    <ion-item text-center class="order-buttons">
       <button class="status-btn"
         *ngIf="order.orderType == 'TakeAway' && (order.status != 'aceptado' && order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado')"
         ion-button color="aceptado" (click)="changeOrderStatus('aceptado', order)">aceptar orden</button>
@@ -86,6 +86,8 @@
       <button class="status-btn"
         *ngIf="(order.status != 'pronto' && (order.status != 'servido'|| order.orderType == 'Reserva') && order.status != 'cancelado')"
         ion-button color="cancelado" (click)="changeOrderStatus('cancelado', order)">cancelar orden</button>
+        <button class="status-btn reprint-button"
+        ion-button color="primary" (click)="reprintOrder(order)">reimprimir orden</button>
     </ion-item>
   </ion-list>
 </ion-content>
