@@ -17,8 +17,8 @@ export interface IProductosCondimentosById {
 }
 export interface IProductosCondimentos {
     StoreId: number,
-    Nombre?: string;
-    Descripcion?: string;
+    IdCategoria?: string;
+    IdProducto?: string;
     CreatedAt?: string;
 }
 
@@ -27,7 +27,7 @@ export class ProductosCondimentos {
         return {
             StoreId: 0,
             Nombre: '',
-            Descripcion: '',
+            IdProducto: '',
             createdAt: '',
         } as IProductosCondimentos;
     }

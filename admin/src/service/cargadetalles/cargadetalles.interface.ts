@@ -26,7 +26,13 @@ export interface ICargaDetalles {
 export interface ICargaDetallesForm {
     Totalidad: number;
     CondimentoId?: string;
+    ProductoCategoriaId?: string;
+}
 
+export interface IDetalleCondimentoProductoForm {
+    Totalidad: number;
+    CondimentoId?: string;
+    ProductoCategoriaId?: string;
 }
 
 export class CargaDetalles {

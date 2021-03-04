@@ -5,7 +5,6 @@ import {
 } from '@angular/forms';
 import { Condimentos, ICondimentos } from '../../../service/condimentos/condimentos.interface';
 import { ToastController } from 'ionic-angular';
-import { CargaCondimentosService } from '../../../service/cargacondimentos/cargacondimentos.service';
 import { ICargaCondimentos } from '../../../service/cargacondimentos/cargacondimentos.interface';
 import { ICargaDetallesForm } from '../../../service/cargadetalles/cargadetalles.interface';
 import { CondimentosService } from '../../../service/condimentos/condimentos.service';
@@ -32,7 +31,6 @@ export class CargaCondimentoscreatePage {
 
     constructor(
         private formBuilder: FormBuilder,
-        private service: CargaCondimentosService,
         private servicecargadetalles: CargaDetallesService,
         private toastr: ToastController,
         public storeProvider: StoreProvider,
@@ -41,7 +39,7 @@ export class CargaCondimentoscreatePage {
         public nav: NavController,
 
     ) {
-       
+
         this.idStore = this.storeProvider.getCurrent().id;
         this.getAllCondimentos();
         this.customExtrasTA = [];
@@ -49,7 +47,7 @@ export class CargaCondimentoscreatePage {
         this.mForma = this.generarFormulario();
     }
 
-  
+
 
     get f() { return this.mForma.controls; }
 
@@ -79,14 +77,14 @@ export class CargaCondimentoscreatePage {
         });
     }
 
- 
+
     guardar2() {
         this.mCargaCondimentosSelect.StoreId = 26;
         const body = {
             Nombre: this.mCargaCondimentosSelect.Nombre,
             Descripcion: this.mCargaCondimentosSelect.Descripcion,
             Estado: this.mCargaCondimentosSelect.Estado,
-            StoreId:this.mCargaCondimentosSelect.StoreId,
+            StoreId: this.mCargaCondimentosSelect.StoreId,
             DetalleCargaCondimentos: this.customExtrasTA
         };
         this.servicecargadetalles.New2(body).then(data => {

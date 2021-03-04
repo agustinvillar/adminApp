@@ -41,11 +41,10 @@ export class CargaDetallesService {
 
     New(Datos: ICargaDetalles) {
         return this.getJsonWebToken().then(token => {
-           // const url = API_URL + this.mService + 'PostDetalleCarga'
+            // const url = API_URL + this.mService + 'PostDetalleCarga'
             const url = API_URL + this.mService + 'PostDetalleCarga'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             const body = JSON.stringify(Datos);
-            console.log(body)
             // console.log('body', body)
             // const body = {
             //     Nombre: "Oregano 10",
@@ -61,7 +60,7 @@ export class CargaDetallesService {
 
     New2(Datos: any) {
         return this.getJsonWebToken().then(token => {
-            const url = API_URL +  this.mService +'PostDetalleCargaCondimento'
+            const url = API_URL + this.mService + 'PostDetalleCargaCondimento'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             return this.httpClient.post<any>(url, Datos, options).toPromise();
         });

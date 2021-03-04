@@ -34,7 +34,7 @@ export class ProductosCondimentosService {
     private serverTime: string;
     store: any;
     idStore: any
-    private mService = 'api/CargaCondimento/';
+    private mService = 'api/ProductoCategoria/';
     constructor(
         private httpClient: HttpClient,
         private storage: Storage,
@@ -56,14 +56,22 @@ export class ProductosCondimentosService {
     }
 
 
-    New(Datos: IProductosCondimentos) {
+    New(Datos: any) {
+        const Datos2 = JSON.stringify(Datos)
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'PostCarga'
+            const url = API_URL + this.mService + 'PostProductoCategoria'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-            const body = JSON.stringify(Datos);
-            return this.httpClient.post<any>(url, body, options).toPromise();
+            return this.httpClient.post<any>(url, Datos, options).toPromise();
         });
     }
+
+    // NewDetaConProducto(Datos: any) {
+    //     return this.getJsonWebToken().then(token => {
+    //         const url = API_URL + 'api/DetalleCondimentoProducto/PostDetalleCondimentoProducto'
+    //         const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+    //         return this.httpClient.post<any>(url, Datos, options).toPromise();
+    //     });
+    // }
 
 
     Delete(CargaCondimentoId: string) {
