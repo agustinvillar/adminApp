@@ -5,6 +5,7 @@ import { NavController, NavParams } from 'ionic-angular';
 import { MatTableDataSource } from '@angular/material';
 import { MarketProvider } from '../../providers/market/market';
 import { Subscription } from 'rxjs';
+import { Store } from '../../models/store';
 
 @Component({
     selector: 'financial',
@@ -22,19 +23,21 @@ export class FinancialComponent {
     cardName: string;
     subscription: Subscription;
     storeIds: Array<string>;
+    stores: Array<Store>;
 
     dataSourcePayments: MatTableDataSource<any>
     displayedColumnsPayments = ['Created', 'CardNumber', 'TypeName', 'Total'];
 
     constructor(public navCtrl: NavController, public navParams: NavParams,
         private paymentProvider: PaymentProvider, private marketProvider: MarketProvider) {
-      
+
     }
 
     ngOnInit() {
         if (this.isMarket) {
             this.subscription = this.marketProvider.storesSubject.subscribe(stores => {
                 this.storeIds = [];
+                this.stores = stores;
                 for (let store of stores) {
                     this.storeIds.push(store.id);
                 }
@@ -73,8 +76,10 @@ export class FinancialComponent {
             status: StatusEnum.APPROVED,
         };
         this.paymentsGroup = await this.paymentProvider.getPaymentsForMarketStores(params);
-        debugger;
         this.paymentsGroup.forEach(p => {
+            p.Key = this.stores.find(store => {
+                return store.id == p.Key;
+            }).name;
             p.Total = this.paymentProvider.toCurrency(p.Total);
         });
         this.dataSource = new MatTableDataSource(this.paymentsGroup);
@@ -89,7 +94,6 @@ export class FinancialComponent {
             groupBy: GroupByField.CardBrand
         };
         this.paymentsGroup = await this.paymentProvider.getPaymentsByStore(params);
-        debugger;
         this.paymentsGroup.forEach(p => {
             p.Total = this.paymentProvider.toCurrency(p.Total);
         });
