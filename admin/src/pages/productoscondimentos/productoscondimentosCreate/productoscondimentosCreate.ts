@@ -52,8 +52,8 @@ export class ProductosCondimentoscreatePage {
         return this.formBuilder.group({
             IdProducto: [''],
             IdCategoria: [''],
-            // Producto: [''],
-            // Categoria: [''],
+            Producto: [''],
+            Categoria: [''],
         });
 
     }
@@ -64,12 +64,15 @@ export class ProductosCondimentoscreatePage {
         if (this.mForma.invalid) {
             return;
         } else {
-            console.log(this.mForma.value.IdCategoria.name)
+  
             this.mProductosCondimentosSelect = this.mForma.value as IProductosCondimentos;
-            this.mProductosCondimentosSelect.IdCategoria=this.mForma.value.IdCategoria.categoryId
-            this.mProductosCondimentosSelect.Categoria=this.mForma.value.IdCategoria.name
-            this.mProductosCondimentosSelect.IdProducto=this.mForma.value.IdProducto.id
-            this.mProductosCondimentosSelect.Producto=this.mForma.value.IdProducto.name
+            //this.mProductosCondimentosSelect.IdCategoria=this.mForma.value.IdCategoria.categoryId;
+            //this.mProductosCondimentosSelect.IdProducto=this.mForma.value.IdProducto.id;
+           console.log("categoria",this.mForma.value.IdCategoria.name)
+             console.log("producto",this.mForma.value.IdProducto.name)
+            this.mProductosCondimentosSelect.Categoria=this.mForma.value.IdCategoria.name;
+            this.mProductosCondimentosSelect.Producto=this.mForma.value.IdProducto.name;
+       
         console.log('ultimo formulario',this.mProductosCondimentosSelect)
             this.guardar();
         }

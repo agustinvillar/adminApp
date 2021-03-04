@@ -7,6 +7,8 @@ import { ToastController } from 'ionic-angular';
 import { CargaCondimentosService } from '../../service/cargacondimentos/cargacondimentos.service';
 import { CargaCondimentoscreatePage } from './cargacondimentosCreate/cargacondimentoscreate';
 import { CargaCondimentosviewPage } from './cargacondimentosView/cargacondimentosview';
+import Swal from 'sweetalert2'
+import { ICargaCondimentos } from '../../service/cargacondimentos/cargacondimentos.interface';
 
 export interface PeriodicElement {
     name: string;
@@ -65,6 +67,32 @@ export class CargaCondimentosPage {
             this.presentToastError();
         });
     }
+
+
+      // confirmar
+      Confirmar(CondimentoId: string) {
+    Swal({
+      title: 'Confirmar',
+      html: '¿Está seguro de que desea confirmar la carga?' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+      showConfirmButton: false
+    });
+    let btn = document.getElementById('btnGiveOptionsAccept');
+    btn.addEventListener('click', () => {
+      Swal.close();
+    //   this.service.Delete(CondimentoId).then(data => {
+    //     this.Datos = this.Datos.filter((object: ICargaCondimentos) => object.CondimentoId !== CondimentoId);
+    //     this.presentToastDelete();
+    //   }).catch(error => {
+    //     this.presentToastError();
+    //   });
+    })
+    let btn2 = document.getElementById('btnGiveOptionsCancel');
+    btn2.addEventListener('click', () => {
+      Swal.close();
+    })
+  }
 
 
 
