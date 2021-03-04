@@ -59,10 +59,11 @@ export class CargaDetallesService {
 
 
     New2(Datos: any) {
+        const Datos2 = JSON.stringify(Datos);
         return this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'PostDetalleCargaCondimento'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-            return this.httpClient.post<any>(url, Datos, options).toPromise();
+            return this.httpClient.post<any>(url, Datos2, options).toPromise();
         });
     }
 

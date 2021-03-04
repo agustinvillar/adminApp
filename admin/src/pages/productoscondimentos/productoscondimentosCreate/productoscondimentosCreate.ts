@@ -52,16 +52,25 @@ export class ProductosCondimentoscreatePage {
         return this.formBuilder.group({
             IdProducto: [''],
             IdCategoria: [''],
+            // Producto: [''],
+            // Categoria: [''],
         });
 
     }
 
     onSubmit() {
+      //  console.log(this.mForma.value)
         this.submitted = true;
         if (this.mForma.invalid) {
             return;
         } else {
+            console.log(this.mForma.value.IdCategoria.name)
             this.mProductosCondimentosSelect = this.mForma.value as IProductosCondimentos;
+            this.mProductosCondimentosSelect.IdCategoria=this.mForma.value.IdCategoria.categoryId
+            this.mProductosCondimentosSelect.Categoria=this.mForma.value.IdCategoria.name
+            this.mProductosCondimentosSelect.IdProducto=this.mForma.value.IdProducto.id
+            this.mProductosCondimentosSelect.Producto=this.mForma.value.IdProducto.name
+        console.log('ultimo formulario',this.mProductosCondimentosSelect)
             this.guardar();
         }
     }
@@ -149,9 +158,9 @@ export class ProductosCondimentoscreatePage {
     }
 
     productos(datos: any) {
-        // console.log(datos)
+         //console.log(datos.categoryId)
         // let catId = "z29UMe3W09CVA6iDAQIv";
-        this.itemProvider.findByCategory(datos).subscribe(async items => {
+        this.itemProvider.findByCategory(datos.categoryId).subscribe(async items => {
             this.items = items;
         });
     }
