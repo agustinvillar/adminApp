@@ -98,7 +98,6 @@ export class CargaCondimentosPage {
     btn.addEventListener('click', () => {
       Swal.close();
       this.service.ConfirmarCarga(CargaCondimentoId).then(data => {
-        console.log("confirmar resp", data)
         this.Datos = this.Datos.map((object: any) => {
           if (object.CargaCondimentoId === CargaCondimentoId) {
             return object = data;

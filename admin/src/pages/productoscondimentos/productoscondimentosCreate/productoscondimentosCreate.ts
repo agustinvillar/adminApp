@@ -14,7 +14,8 @@ import { IProductosCondimentos } from '../../../service/productoscondimentos/pro
 import { ProductosCondimentosService } from '../../../service/productoscondimentos/productoscondimentos.service';
 import { DetallecondimentoProductoService } from '../../../service/detallecondimentoproducto/detallecondimentoproducto.service';
 import { IDetalleCondimentoProducto, DetalleCodimentosProductos } from '../../../service/detallecondimentoproducto/detallecondimentoproducto.interface';
-
+import { NavController } from 'ionic-angular';
+import { ProductosCondimentosPage } from '../productoscondimentos';
 @Component({
     selector: 'page-productoscondimentoscreate',
     templateUrl: 'productoscondimentoscreate.html',
@@ -38,7 +39,8 @@ export class ProductosCondimentoscreatePage {
         private toastr: ToastController,
         public storeProvider: StoreProvider,
         private serviceCondimentos: CondimentosService,
-        public itemProvider: ItemProvider
+        public itemProvider: ItemProvider,
+        public nav: NavController,
     ) {
         this.idStore = this.storeProvider.getCurrent().id;
         this.getAllCondimentos();
@@ -87,24 +89,13 @@ export class ProductosCondimentoscreatePage {
         };
         this.serviceDetaConService.New(body).then(data => {
             this.presentToast();
+            this.nav.push(ProductosCondimentosPage);
         }).catch(error => {
             this.presentToastError();
         });
     }
 
-    //  guardarDetalleCondimentoProducto() {
-    //     this.mProductosCondimentosSelect.StoreId = 26;
 
-    //     const body = {
-    //         DetalleCargaCondimentos: this.customExtrasTA
-    //     };
-    //     console.log("body detacondprodu", body)
-    //     this.service.NewDetaConProducto(body).then(data => {
-    //         this.presentToast();
-    //     }).catch(error => {
-    //         this.presentToastError();
-    //     });
-    // }
 
     presentToast() {
         let toast = this.toastr.create({

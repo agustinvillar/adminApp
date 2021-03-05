@@ -56,11 +56,9 @@ export class ProductosCategoriasviewPage {
 
     checkCategories() {
         this.categoryStore = this.storeProvider.getCategories();
-        console.log('categorias', this.categoryStore)
     }
 
     productos(datos: any) {
-        console.log('change productos', datos)
         this.itemProvider.findByCategory(datos).subscribe(async items => {
             this.items = items;
         });
@@ -81,7 +79,6 @@ export class ProductosCategoriasviewPage {
         let detproconddiParam = this.navParams.get('Datos');
         this.serviceProductoCate.AllxIdProducCate(detproconddiParam.ProductoCategoriaId).then(data => {
             this.DatosDetalleProCond = data;
-            console.log('uff', this.DatosDetalleProCond.DetalleCondimentoProductos)
             this.mForma.setValue({
                 IdCategoria: this.DatosDetalleProCond.IdCategoria,
                 IdProducto: this.DatosDetalleProCond.IdProducto,
@@ -89,7 +86,6 @@ export class ProductosCategoriasviewPage {
                 Estado: ['Activo']
             });
         }).catch(error => {
-            console.log('error aqui 1');
             this.presentToastError();
         });
 
@@ -108,14 +104,13 @@ export class ProductosCategoriasviewPage {
 
 
     actualizar() {
-        this.mDetallesCondimentosProductosSelect.StoreId = 26;
         const body = {
-            // ProductoCategoriaId: this.DatosDetalleProCond[0].CargaCondimento.CargaCondimentoId,
-            //  IdCategoria: this.mForma.value.Nombre,
-            //  IdProducto: this.mForma.value.Descripcion,
-            // DetalleCondimentoProductos: this.DatosDetalleProCond.DetalleCondimentoProductos
+            ProductoCategoriaId: this.DatosDetalleProCond.ProductoCategoriaId,
+            IdCategoria: this.DatosDetalleProCond.IdCategoria,
+            IdProducto: this.DatosDetalleProCond.IdProducto,
+            DetalleCondimentoProductos: this.DatosDetalleProCond.DetalleCondimentoProductos
         };
-        this.serviceDetalleCarga.Update(body).then(data => {
+        this.serviceProductoCate.UpdateArray(body).then(data => {
             this.presentToast();
         }).catch(error => {
             this.presentToastError();
@@ -162,8 +157,8 @@ export class ProductosCategoriasviewPage {
         let option = {
             CondimentoId: this.DatosDetalleProCond.DetalleCondimentoProductos[0].CondimentoId,
             Totalidad: 0,
+            StoreIdAux: this.idStore,
             ProductoCategoriaId: this.DatosDetalleProCond.DetalleCondimentoProductos[0].ProductoCategoriaId,
-            StoreIdAux: this.idStore
         };
         this.servicedetcondproducto.NewSingle(option).then(data => {
             this.DatosDetalleProCond.DetalleCondimentoProductos.push(data);
@@ -182,7 +177,7 @@ export class ProductosCategoriasviewPage {
 
 
 
-    eliminar
+
     Eliminar(DetalleCodimentoProductoId: string) {
         Swal({
             title: 'Eliminar',

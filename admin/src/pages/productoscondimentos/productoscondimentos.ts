@@ -50,7 +50,6 @@ export class ProductosCondimentosPage {
 
     getAll() {
         this.serviceProdCate.AllPage(this.idStore).then(data => {
-            console.log(data)
             this.Datos = data;
         }).catch(error => {
             this.presentToastError();

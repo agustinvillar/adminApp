@@ -43,7 +43,6 @@ export class CondimentosService {
             const url = API_URL + this.mService + 'PostCondimento'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             const body = JSON.stringify(Datos);
-            console.log('body', body)
             return this.httpClient.post<any>(url, body, options).toPromise();
         });
     }

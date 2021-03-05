@@ -77,6 +77,8 @@ export class CargaDetallesService {
     }
 
 
+
+
     Delete(DetalleCargaCondimentoId: string) {
         return this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'DeleteDetalleCarga/' + DetalleCargaCondimentoId

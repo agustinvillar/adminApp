@@ -74,9 +74,7 @@ export class CategoryDetailPage {
       }
       let catId;
       this.categoryStore.id ? catId = this.categoryStore.id : catId = this.categoryStore.categoryId;
-      // console.log("categoria", catId)
       itemProvider.findByCategory(catId).subscribe(async items => {
-        //console.log(items)
         this.items = items;
         await this.loadResizedImgs();
         this.items.sort((a, b) => {

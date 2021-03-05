@@ -65,15 +65,8 @@ export class ProductosCondimentosService {
         });
     }
 
-    // NewDetaConProducto(Datos: any) {
-    //     return this.getJsonWebToken().then(token => {
-    //         const url = API_URL + 'api/DetalleCondimentoProducto/PostDetalleCondimentoProducto'
-    //         const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-    //         return this.httpClient.post<any>(url, Datos, options).toPromise();
-    //     });
-    // }
+
     AllxIdProducCate(idProdCat: string) {
-        console.log('idprodCat', idProdCat)
         return this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'GetProductoCategoriaDetalle/' + idProdCat
             const options = {
@@ -98,6 +91,15 @@ export class ProductosCondimentosService {
             const url = API_URL + this.mService + 'UpdateCarga'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             const body = JSON.stringify(Datos);
+            return this.httpClient.put<any>(url, body, options).toPromise();
+        });
+    }
+
+    UpdateArray(Datos: any) {
+        const body = JSON.stringify(Datos);
+        return this.getJsonWebToken().then(token => {
+            const url = API_URL + this.mService + 'UpdateProductoCategoriaArray'
+            const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             return this.httpClient.put<any>(url, body, options).toPromise();
         });
     }

@@ -51,7 +51,6 @@ export class DetallecondimentoProductoService {
 
     NewSingle(Datos: any) {
         const body = JSON.stringify(Datos);
-        console.log('single', body)
         return this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'PostDetalleCondimento'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
