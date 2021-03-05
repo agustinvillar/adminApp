@@ -285,6 +285,6 @@ export class HomePage {
   }
 
   goToReports(){
-    return this.nav.push(ReportsPage);
+    return this.nav.push(ReportsPage, { store: this.store });
   }
 }

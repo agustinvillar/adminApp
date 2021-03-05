@@ -8,33 +8,79 @@
   <ion-col>
     <ion-item>
       <ion-label>Tipo de reporte</ion-label>
-      <ion-select [(ngModel)]="reportType">
-        <ion-option selected value=0>Pagos</ion-option>
-        <ion-option value=1>Consumos</ion-option>
-        <ion-option value=2>Stock</ion-option>
-        <ion-option value=3>Personal</ion-option>
+      <ion-select [(ngModel)]="reportType" (ionChange)="getWaiters()">
+        <ion-option selected value="pagos">Pagos</ion-option>
+        <ion-option value="consumos">Consumos</ion-option>
+        <ion-option value="stock">Stock</ion-option>
+        <ion-option value="personal">Personal</ion-option>
       </ion-select>
     </ion-item>
     <br>
   </ion-col>
-  <page-modal-paymentsinfo *ngIf="reportType==0"></page-modal-paymentsinfo>
+  <ion-col *ngIf="reportType!='pagos'">
+    <ion-item>
+      <ion-label>Cantidad</ion-label>
+      <ion-select [(ngModel)]="reportQty">
+        <ion-option >15</ion-option>
+        <ion-option>30</ion-option>
+        <ion-option>45</ion-option>
+        <ion-option selected value=-1>Todos</ion-option>
+      </ion-select>
+    </ion-item>
+  </ion-col>
 
-  <ion-col *ngIf="reportType!=0">
+  <!--Reporte de mozos-->
+  <ion-col *ngIf="reportType=='personal'">
+    <ion-item>
+      <ion-label>Tipo de reporte de mozo</ion-label>
+      <ion-select [(ngModel)]="waiterReportType">
+        <ion-option selected value=0>Mesas asignadas por mozos</ion-option>
+        <ion-option value=1>Propinas por mozo</ion-option>
+      </ion-select>
+    </ion-item>
+  </ion-col>
+  <ion-col *ngIf="reportType=='personal' && waiterReportType==0">
+    <ion-item>
+      <ion-label>Seleccione mozo</ion-label>
+      <ion-select [(ngModel)]="waiter">
+        <ion-option *ngFor="let waiter of listOfWaiters" [value]="waiter">{{waiter.name}}</ion-option>
+      </ion-select>
+    </ion-item>
+  </ion-col>
+  <ion-col *ngIf="reportType=='personal' && waiterReportType==1">
+    <ion-item>
+      <ion-label>Seleccione filtro</ion-label>
+      <ion-select [(ngModel)]="tipReportFilter">
+        <ion-option selected value=0>Diario</ion-option>
+        <ion-option value=1>Mensual</ion-option>
+        <ion-option value=2>Acumulado</ion-option>
+      </ion-select>
+    </ion-item>
+  </ion-col>
+
+  
+  <page-modal-paymentsinfo *ngIf="reportType=='pagos'"></page-modal-paymentsinfo>
+
+  <br>
+  <ion-col *ngIf="reportType!='pagos' && (reportType!='personal' || (reportType=='personal' && waiterReportType==0))">
     <button ion-button (click)="openCalendar()">Seleccionar fecha</button>
     <button style=" margin-left: 3em;" ion-button (click)="eraseDate()">Borrar fecha</button>
     
-    <ion-item style=" width: 25%">
+    <ion-item *ngIf="reportType!='pagos' && (reportType!='personal' || (reportType=='personal' && waiterReportType==0))" style=" width: 25%">
       <ion-label>Fecha de inicio:</ion-label>
       <ion-label class="text-1xPrimary">{{selectedDate}}</ion-label>
     </ion-item>
     
-    <ion-item style=" width: 25%">
+    <ion-item *ngIf="reportType!='pagos' && (reportType!='personal' || (reportType=='personal' && waiterReportType==0))" style=" width: 25%">
       <ion-label>Fecha de fin:</ion-label>
       <ion-label class="text-1xPrimary">{{selectedDate2}}</ion-label>
     </ion-item>
   
   </ion-col>
 
-  <button *ngIf="reportType!=0" style="width: 25%;" ion-button (click)="generatePDF()">Generar PDF</button>
+  <br>
+  <button *ngIf="reportType!='pagos'" ion-button color="primary" (click)="getReport(reportQty)">Mostrar Datos</button>
+  <button *ngIf="reportType!='pagos'" style="width: 25%;" ion-button (click)="generatePDF()">Generar PDF</button>
+  <button *ngIf="reportType!='pagos'" style="width: 25%;" ion-button (click)="print()">Imprimir</button>
 
 </ion-content>
