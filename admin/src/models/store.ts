@@ -22,8 +22,10 @@ export enum PAYMENT_PROVIDER {
 export class Store {
   id?: string;
   address: string;
+  postalCode?: string; 
   allowNotifications?:boolean;
   allowPrinting?: boolean;
+  autoTakeAway?: boolean;
   availability?:boolean;
   blacklist?:Array<BlacklistedCustomer>;
   bookingGuestQty?:number;

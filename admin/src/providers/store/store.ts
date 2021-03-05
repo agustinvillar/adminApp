@@ -198,7 +198,7 @@ export class StoreProvider {
     });
   }
 
-  getGrantedGift(famId){
+  getGrantedGift(famId) {
     let gift;
     const db = firebase.firestore();
     const collection = db.collection('grantedGifts');
@@ -219,8 +219,8 @@ export class StoreProvider {
   }
 
   updateGrantedGift(id, qty) {
-    return this.afs.doc('grantedGifts/'+id).update({
-      amount:qty
+    return this.afs.doc('grantedGifts/' + id).update({
+      amount: qty
     });
   }
 
@@ -499,9 +499,9 @@ export class StoreProvider {
   addItem(category: CategoryStore, item: Item) {
     if (!this.categoryExists(category)) {
       this.addCategoryStore(category);
-      item.storeId = this.storeId;
-      return this.itemProvider.add(item);
     }
+    item.storeId = this.storeId;
+    return this.itemProvider.add(item);
   }
 
   addCategoryStoreWithPendingItem(category: CategoryStore) {
@@ -583,8 +583,16 @@ export class StoreProvider {
     });
   }
 
-  setIsAlive(storeName) {
-    return this.afs.collection('aliveStatus').doc(this.storeId).set({ lastLog: this.generalProvider.getCalculatedTime().toISOString(), storeName: storeName })
+  setIsAlive(storeName, time) {
+    return this.afs.collection('aliveStatus').doc(this.storeId).update({ lastLog: time, storeName: storeName })
+  }
+
+  setDaysArray(daysArray) {
+    return this.afs.collection('aliveStatus').doc(this.storeId).update({ daysArray: daysArray });
+  }
+
+  getAliveArray() {
+    return this.afs.collection('aliveStatus').doc(this.storeId).valueChanges().take(1);
   }
 
   updateTable(table: Table) {

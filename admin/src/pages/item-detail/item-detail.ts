@@ -108,7 +108,6 @@ export class ItemDetailPage {
         this.hideProm = false;
       }
       this.itemFb = Object.assign({}, this.item);
-      this.items = this.itemProvider.getAllItemsWithExtras();
       this.prevItem = this.commonCodeProvider.cloneObject(this.item);
       this.itemFb = Object.assign({}, this.item);
       if (!this.item.promotions) {
@@ -159,6 +158,7 @@ export class ItemDetailPage {
         this.categoryStore = this.storeProvider.defaultcategoryStore;
       }
     }
+    this.items = this.itemProvider.getAllItemsWithExtras();
 
     this.events.subscribe('saveItemDetail', () => { this.submit(); });
   }
@@ -345,9 +345,9 @@ export class ItemDetailPage {
           }
         });
         let neededNumber;
-        opt.selectMultiple ? opt.fixedQty ? neededNumber = opt.fixedQty : opt.selectMinQty ? neededNumber = opt.selectMinQty : neededNumber = 1 : neededNumber = 1;
+        opt.selectMultiple && !opt.allowsRepetition? opt.fixedQty ? neededNumber = opt.fixedQty : opt.selectMinQty ? neededNumber = opt.selectMinQty : neededNumber = 1 : neededNumber = 1;
         let neededText = neededNumber > 1 ? 'opciones' : 'opción';
-        if (!opt.optionalSelect && !opt.allowsRepetition && neededNumber > zeroAmount) throw 'Por ser de elección obligatoria sin repetición, al menos ' + neededNumber + ' ' + neededText + ' de ' + opt.title + ' debe tener valor cero.';
+        if (!opt.optionalSelect && neededNumber > zeroAmount) throw 'Por ser de elección obligatoria '+ (opt.allowsRepetition?'con repetición':'sin repetición') + ', al menos ' + neededNumber + ' ' + neededText + ' de ' + opt.title + ' debe tener valor cero.';
         if (opt.options.length == 0) {
           throw errors.OPTIONS_AT_LEAST_ONE;
         }

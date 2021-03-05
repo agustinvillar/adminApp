@@ -9,7 +9,7 @@ import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, RESIZED_IMG_FOLDER } from '.
 import { Order } from '../../models/order';
 import * as Enums from '../../app/enums';
 import { firebaseConfig } from '../../app/app.module';
-import Swal from 'sweetalert2';
+import Swal, { SweetAlertResult } from 'sweetalert2';
 import { LoadingProvider } from '../loading/loading';
 
 @Injectable()
@@ -22,8 +22,8 @@ export class CommonCodeProvider {
   zeroMoment = this.buildDateFromMoment(moment(), ZERO_HOURS);
   midnightMoment = this.buildDateFromMoment(moment(), TWENTY_FOUR);
 
-  constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events, 
-    public loadingProvider:LoadingProvider) {
+  constructor(public afs: AngularFirestore, public generalProvider: GeneralProvider, public events: Events,
+    public loadingProvider: LoadingProvider) {
 
   }
 
@@ -280,12 +280,12 @@ export class CommonCodeProvider {
       requestAnimation = window.requestAnimationFrame,
       start = dateNow(),
       stop,
-      timeoutFunc = function() {
+      timeoutFunc = function () {
         dateNow() - start < delay ? stop || requestAnimation(timeoutFunc) : callback()
       };
     requestAnimation(timeoutFunc);
     return {
-      clear: function() { stop = 1 }
+      clear: function () { stop = 1 }
     }
   }
 
@@ -311,8 +311,8 @@ export class CommonCodeProvider {
           tomorrowBookMin = '00:00';
         }
       }
-      if (day.open ) {
-        if(!day.disableBookings){
+      if (day.open) {
+        if (!day.disableBookings) {
           enteredOnce = true;
           if (day.bookingMinTime || day.bookingMaxTime) {
             if (!day.bookingMinTime || !day.bookingMaxTime) {
@@ -363,7 +363,7 @@ export class CommonCodeProvider {
         }
       }
     }
-    if(!enteredOnce) throw 'Debe habilitar las reservas para al menos un día';
+    if (!enteredOnce) throw 'Debe habilitar las reservas para al menos un día';
   }
 
   public validateForm(restaurant) {
@@ -578,10 +578,54 @@ export class CommonCodeProvider {
       callback();
     });
     let btn2 = document.getElementById("btnCashConfirmationCancel");
-    btn2.addEventListener("click", (e: Event) =>{
+    btn2.addEventListener("click", (e: Event) => {
       Swal.close();
       this.loadingProvider.dismiss();
     });
   }
 
+
+  cancelOrderSwal(acceptCallback, rejectCallback) {
+    Swal({
+      type: 'warning',
+      title: 'cancelar orden',
+      html: '¿Seguro de que desea cancelar la orden?' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar Orden' + '</button>' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Volver' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnGiveOptionsAccept");
+    btn.addEventListener("click", (e: Event) => {
+      acceptCallback();
+    });
+    let btn2 = document.getElementById("btnGiveOptionsCancel");
+    btn2.addEventListener("click", (e: Event) => {
+      rejectCallback();
+      Swal.close();
+    });
+  }
+
+  cancelSwalConfirmation() {
+    return new Promise<SweetAlertResult>(resolve => {
+       Swal({
+        title: 'Ingrese motivo de cancelación',
+        input: 'textarea',
+        allowEnterKey: false,
+        allowEscapeKey: false,
+        showCancelButton: true,
+        inputAttributes: {
+          maxLength: '100'
+        },
+        inputValidator: (value) => {
+          if (!value) {
+            return 'Debe ingresar un motivo'
+          }
+        }
+      }).then(res => {
+        resolve(res);
+      })
+    })
+  }
 }
+

@@ -70,6 +70,15 @@ export class TableMovementsProvider {
     })
   }
 
+  prepareForCashPayment(tableOpening:TableOpening){
+    tableOpening.surcharge = 0; 
+    tableOpening.discounts = [];
+    tableOpening.discountAmmount = 0;
+    tableOpening.propina = 0;
+    tableOpening.tipAmount = null;
+    tableOpening.tipPercentage = null;
+  }
+
   calculateTotalToPay(tableOpening: TableOpening, hasActiveBookOrders: boolean) {
     let totalToPay = 0;
     let totalToPayWithPropina = 0;
@@ -422,9 +431,9 @@ export class TableMovementsProvider {
               tableOpenings: tableOpeningFamily.tableOpenings,
               totalToPay: tableOpeningFamily.totalToPay,
               totalToPayWithPropina: tableOpeningFamily.totalToPayWithPropina,
-              totalPaidByClient: tableFamily.totalPaidByClient ? tableFamily.totalPaidByClient : tableOpeningFamily.totalToPayWithPropina,
+              totalPaidByClient: tableOpeningFamily.totalPaidByClient ? tableOpeningFamily.totalPaidByClient : tableOpeningFamily.totalToPayWithPropina,
               totalToPayWithSurcharge: tableOpeningFamily.totalToPayWithSurcharge,
-              propina: tableFamily.totalToPayWithPropina - tableFamily.totalToPay,
+              propina: tableOpeningFamily.totalToPayWithPropina - tableOpeningFamily.totalToPay,
             });
           })
         });
