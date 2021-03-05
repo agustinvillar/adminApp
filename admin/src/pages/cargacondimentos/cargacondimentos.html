@@ -57,7 +57,7 @@
                             <div>
                                 <ion-icon style="font-size: 30px;" color="primary" (click)="viewCat(Datos)"
                                     name="ios-eye"></ion-icon>
-                                <ion-icon style="font-size: 30px;" color="primary"
+                                <ion-icon *ngIf="Datos.Estado==='Activo'" style="font-size: 30px;" color="primary"
                                     (click)="Eliminar(Datos.CargaCondimentoId)" name="ios-trash">
                                 </ion-icon>
                                 <ion-icon *ngIf="Datos.Estado==='Activo'" style="font-size: 30px;" color="primary"

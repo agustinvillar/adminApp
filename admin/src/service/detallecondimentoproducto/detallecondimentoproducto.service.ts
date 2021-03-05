@@ -49,10 +49,11 @@ export class DetallecondimentoProductoService {
     }
 
 
-    NewSingle(Datos: ay) {
+    NewSingle(Datos: any) {
         const body = JSON.stringify(Datos);
+        console.log('single', body)
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'PostDetalleCondimentoProducto'
+            const url = API_URL + this.mService + 'PostDetalleCondimento'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             return this.httpClient.post<any>(url, body, options).toPromise();
         });
@@ -68,9 +69,9 @@ export class DetallecondimentoProductoService {
     }
 
 
-    Delete(CondimentoId: string) {
+    Delete(DetalleCondimentoProductoId: string) {
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'DeleteCondimento/' + CondimentoId
+            const url = API_URL + this.mService + 'DeleteDetalleCondimentoProducto/' + DetalleCondimentoProductoId
             const options = {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
             }

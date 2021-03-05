@@ -16,6 +16,7 @@ import Swal from 'sweetalert2'
 import { ProductosCondimentosService } from '../../../service/productoscondimentos/productoscondimentos.service';
 import { ItemProvider } from "../../../providers/item/item";
 import { IProductosCondimentos } from '../../../service/productoscondimentos/productoscondimentos.interface';
+import { IDetalleCondimentoProducto, IDetalleCondimentoProductoRs } from '../../../service/detallecondimentoproducto/detallecondimentoproducto.interface';
 @Component({
     selector: 'page-productoscategoriasview',
     templateUrl: 'productoscategoriasview.html',
@@ -109,13 +110,10 @@ export class ProductosCategoriasviewPage {
     actualizar() {
         this.mDetallesCondimentosProductosSelect.StoreId = 26;
         const body = {
-            //CargaCondimentoId: this.DatosDetalleProCond[0].CargaCondimento.CargaCondimentoId,
-            // IdCategoria: this.mForma.value.Nombre,
-            // IdProducto: this.mForma.value.Descripcion,
-            // CreatedAt: "2021-03-03",
-            // Estado: this.mDetallesCondimentosProductosSelect.Estado,
-            // StoreIdAux: this.idStore, este tengo que consumir el aux para traerlo
-            DetalleCondimentoProductos: this.DatosDetalleProCond.DetalleCondimentoProductos
+            // ProductoCategoriaId: this.DatosDetalleProCond[0].CargaCondimento.CargaCondimentoId,
+            //  IdCategoria: this.mForma.value.Nombre,
+            //  IdProducto: this.mForma.value.Descripcion,
+            // DetalleCondimentoProductos: this.DatosDetalleProCond.DetalleCondimentoProductos
         };
         this.serviceDetalleCarga.Update(body).then(data => {
             this.presentToast();
@@ -134,7 +132,7 @@ export class ProductosCategoriasviewPage {
 
     presentToast() {
         let toast = this.toastr.create({
-            message: 'Condimento Actualizado Exitosamente',
+            message: ' Actualizado Exitosamente',
             duration: 3000,
             position: 'top'
         });
@@ -148,7 +146,7 @@ export class ProductosCategoriasviewPage {
 
     presentToastError() {
         let toast = this.toastr.create({
-            message: 'Error en  Carga de Condimentos',
+            message: 'Error ',
             duration: 3000,
             position: 'top'
         });
@@ -165,9 +163,8 @@ export class ProductosCategoriasviewPage {
             CondimentoId: this.DatosDetalleProCond.DetalleCondimentoProductos[0].CondimentoId,
             Totalidad: 0,
             ProductoCategoriaId: this.DatosDetalleProCond.DetalleCondimentoProductos[0].ProductoCategoriaId,
+            StoreIdAux: this.idStore
         };
-
-        //aqui voy
         this.servicedetcondproducto.NewSingle(option).then(data => {
             this.DatosDetalleProCond.DetalleCondimentoProductos.push(data);
             this.presentToast();
@@ -185,35 +182,35 @@ export class ProductosCategoriasviewPage {
 
 
 
-    // eliminar
-    // Eliminar(DetalleCargaCondimentoId: string) {
-    //     Swal({
-    //         title: 'Eliminar',
-    //         html: '¿Está seguro de que desea eliminar la carga condimento?' +
-    //             '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
-    //             '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
-    //         showConfirmButton: false
-    //     });
-    //     let btn = document.getElementById('btnGiveOptionsAccept');
-    //     btn.addEventListener('click', () => {
-    //         Swal.close();
-    //         this.serviceDetalleCarga.Delete(DetalleCargaCondimentoId).then(data => {
-    //             this.DatosDetalleProCond = this.DatosDetalleProCond.filter((object: ICargaDetalles) => object.DetalleCargaCondimentoId !== DetalleCargaCondimentoId);
-    //             this.presentToastDelete();
-    //         }).catch(error => {
-    //             this.presentToastError();
-    //         });
-    //     })
-    //     let btn2 = document.getElementById('btnGiveOptionsCancel');
-    //     btn2.addEventListener('click', () => {
-    //         Swal.close();
-    //     })
-    // }
+    eliminar
+    Eliminar(DetalleCodimentoProductoId: string) {
+        Swal({
+            title: 'Eliminar',
+            html: '¿Está seguro de que desea eliminar ?' +
+                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
+                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+            showConfirmButton: false
+        });
+        let btn = document.getElementById('btnGiveOptionsAccept');
+        btn.addEventListener('click', () => {
+            Swal.close();
+            this.servicedetcondproducto.Delete(DetalleCodimentoProductoId).then(data => {
+                this.DatosDetalleProCond.DetalleCondimentoProductos = this.DatosDetalleProCond.DetalleCondimentoProductos.filter((object: IDetalleCondimentoProducto) => object.DetalleCondimentoProductoId !== DetalleCodimentoProductoId);
+                this.presentToastDelete();
+            }).catch(error => {
+                this.presentToastError();
+            });
+        })
+        let btn2 = document.getElementById('btnGiveOptionsCancel');
+        btn2.addEventListener('click', () => {
+            Swal.close();
+        })
+    }
 
 
     presentToastDelete() {
         let toast = this.toastr.create({
-            message: 'Detalle Carga Eliminado Exitosamente',
+            message: ' Eliminado Exitosamente',
             duration: 3000,
             position: 'top'
         });

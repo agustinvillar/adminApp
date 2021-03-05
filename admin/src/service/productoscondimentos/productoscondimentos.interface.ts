@@ -24,6 +24,7 @@ export interface IProductosCondimentos {
     IdProducto?: string;
     CreatedAt?: string;
     Estado?: string;
+    CargaCondimentoId?: string;
     ProductoCategoriaId?: string;
 }
 

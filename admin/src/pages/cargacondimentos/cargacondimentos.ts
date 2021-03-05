@@ -9,6 +9,7 @@ import { CargaCondimentoscreatePage } from './cargacondimentosCreate/cargacondim
 import { CargaCondimentosviewPage } from './cargacondimentosView/cargacondimentosview';
 import Swal from 'sweetalert2'
 import { ICargaCondimentos } from '../../service/cargacondimentos/cargacondimentos.interface';
+import { IProductosCondimentos } from '../../service/productoscondimentos/productoscondimentos.interface';
 
 export interface PeriodicElement {
   name: string;
@@ -51,7 +52,6 @@ export class CargaCondimentosPage {
   getAll() {
     this.service.AllPage(this.idStore).then(data => {
       this.Datos = data;
-      console.log(this.Datos)
     }).catch(error => {
       this.presentToastError();
     });
@@ -82,14 +82,7 @@ export class CargaCondimentosPage {
       Swal.close();
     })
   }
-  // Eliminar(CargaCondimentoId: string) {
-  //     this.service.Delete(CargaCondimentoId).then(data => {
-  //         this.presentToastDelete();
-  //      //   this.Datos = this.Datos.filter((object: ICargaCondimentos) => object.id !== pKey);
-  //     }).catch(error => {
-  //         this.presentToastError();
-  //     });
-  // }
+
 
 
   // confirmar
@@ -105,7 +98,15 @@ export class CargaCondimentosPage {
     btn.addEventListener('click', () => {
       Swal.close();
       this.service.ConfirmarCarga(CargaCondimentoId).then(data => {
-        // this.Datos = this.Datos.filter((object: ICargaCondimentos) => object.CondimentoId !== CondimentoId);
+        console.log("confirmar resp", data)
+        this.Datos = this.Datos.map((object: any) => {
+          if (object.CargaCondimentoId === CargaCondimentoId) {
+            return object = data;
+          } else {
+            return object;
+          }
+        });
+
         this.presentToastExito();
       }).catch(error => {
         this.presentToastError();

@@ -19,6 +19,7 @@ export interface IDetalleCondimentoProducto {
     CreatedAt?: string;
     IdCategoria?: string;
     IdProducto?: string;
+    DetalleCondimentoProductoId?: string;
     StoreIdAux?: string;
 }
 

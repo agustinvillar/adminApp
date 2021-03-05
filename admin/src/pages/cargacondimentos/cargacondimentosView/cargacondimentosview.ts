@@ -12,6 +12,8 @@ import { CondimentosService } from '../../../service/condimentos/condimentos.ser
 import { StoreProvider } from '../../../providers/store/store';
 import { ICargaDetalles, ICargaDetallesForm } from '../../../service/cargadetalles/cargadetalles.interface';
 import Swal from 'sweetalert2'
+import { CargaCondimentosPage } from '../cargacondimentos';
+import { NavController } from 'ionic-angular';
 @Component({
     selector: 'page-cargacondimentosview',
     templateUrl: 'cargacondimentosview.html',
@@ -34,6 +36,7 @@ export class CargaCondimentosviewPage {
         private toastr: ToastController,
         private serviceCondimentos: CondimentosService,
         public storeProvider: StoreProvider,
+        public nav: NavController,
     ) {
         this.idStore = this.storeProvider.getCurrent().id;
         this.mForma = this.generarFormulario();
@@ -91,6 +94,7 @@ export class CargaCondimentosviewPage {
             DetalleCargaCondimentos: this.DatosDetalleCarga
         };
         this.serviceDetalleCarga.Update(body).then(data => {
+            this.nav.push(CargaCondimentosPage);
             this.presentToast();
         }).catch(error => {
             this.presentToastError();
