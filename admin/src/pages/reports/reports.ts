@@ -5,6 +5,8 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import moment from 'moment';
 import { CalendarModalOptions, CalendarModal } from 'ion2-calendar';
 import { UserProvider } from '../../providers/user/user';
+import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
+import swal from 'sweetalert2';
 
 declare const require: any;
 require('jspdf-autotable');
@@ -30,10 +32,12 @@ export class ReportsPage {
   waiter;
   tipReportFilter = 0;
 
+  waitersTables = [];
+
   subsciptions = [];
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public generalProvider: GeneralProvider, public userProvider: UserProvider,
-    public modalCtrl: ModalController, public viewCtrl: ViewController, public events: Events, public loadingProvider: LoadingProvider) {
+    public modalCtrl: ModalController, public viewCtrl: ViewController, public events: Events, public loadingProvider: LoadingProvider, public tablePrivider: TableMovementsProvider) {
       this.store = navParams.get('store');
   }
 
@@ -48,10 +52,47 @@ export class ReportsPage {
         break;
       }
       case "personal": {
-
+        if(this.waiterReportType == 0){
+          if(this.waiter) {
+            let waiterSub = this.tablePrivider.getTableMovementsFromWaiter(this.waiter.id).subscribe(tables => {
+              tables = this.filterByDate(tables);
+              this.createListTablesFromWaiter(tables);
+            });
+            this.subsciptions.push(waiterSub);
+          }else {
+            swal({
+              title: 'Error',
+              titleText: 'Debe seleccionar un mozo',
+              type: 'error'
+            });
+          }
+        }else if(this.waiterReportType == 1){
+          
+        }
         break;
       }
     }
+  }
+
+  private createListTablesFromWaiter(tables) {
+    tables.forEach(table => {
+      let instance = this.waitersTables.find(t => t.number == table.tableNumberId);
+      if (!instance) {
+        this.waitersTables.push({ 'number': table.tableNumberId, 'occurrences': 1 });
+      } else {
+        this.waitersTables = this.waitersTables.filter(t => t.number != instance.number);
+        instance.occurrences++;
+        this.waitersTables.push(instance);
+      }
+    });
+  }
+
+  private filterByDate(list) {
+    if (this.desde && this.hasta) {
+      list = list.filter(p => moment(p.openedAt, 'DD-MM-YYYY') <= this.hasta
+        && moment(p.openedAt, 'DD-MM-YYYY') >= this.desde);
+    }
+    return list;
   }
 
   getWaiters(){

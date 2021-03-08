@@ -297,6 +297,18 @@ export class TableMovementsProvider {
         });
   }
 
+  getTableMovementsFromWaiter(waiterId) {
+    return this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
+      ref => ref.where('storeId', '==', this.storeId)
+        .where('waiter.id', '==', waiterId)).snapshotChanges().map(actions => {
+          return actions.map(a => {
+            const data = a.payload.doc.data() as TableOpeningFamily;
+            const id = a.payload.doc.id;
+            return { id, ...data };
+          });
+        });
+  }
+
   getRollBackHasWaiter() {
     return this.rollBackHasWaiter;
   }

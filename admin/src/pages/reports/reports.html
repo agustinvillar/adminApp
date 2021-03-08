@@ -59,7 +59,7 @@
   </ion-col>
 
   
-  <page-modal-paymentsinfo *ngIf="reportType=='pagos'"></page-modal-paymentsinfo>
+  <!--<page-modal-paymentsinfo *ngIf="reportType=='pagos'"></page-modal-paymentsinfo>-->
 
   <br>
   <ion-col *ngIf="reportType!='pagos' && (reportType!='personal' || (reportType=='personal' && waiterReportType==0))">
@@ -82,5 +82,23 @@
   <button *ngIf="reportType!='pagos'" ion-button color="primary" (click)="getReport(reportQty)">Mostrar Datos</button>
   <button *ngIf="reportType!='pagos'" style="width: 25%;" ion-button (click)="generatePDF()">Generar PDF</button>
   <button *ngIf="reportType!='pagos'" style="width: 25%;" ion-button (click)="print()">Imprimir</button>
+
+
+  <div *ngIf="reportType=='personal' && waiterReportType==0">
+    <ion-card *ngFor="let table of waitersTables">
+      <ion-card-content>
+        <ion-card-header>
+          <ion-card-title>
+            Mesa numero {{table.number}}
+          </ion-card-title>
+        </ion-card-header>
+        <ion-row>
+          <ion-col>
+            <ion-label color="primary">Cantidad:</ion-label>{{table.occurrences}}
+          </ion-col>
+        </ion-row>
+      </ion-card-content>
+    </ion-card>
+  </div>
 
 </ion-content>
