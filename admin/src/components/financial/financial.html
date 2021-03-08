@@ -85,9 +85,9 @@
             <mat-cell *matCellDef="let element"> {{ element.DateCreated }} </mat-cell>
         </ng-container>
 
-        <ng-container matColumnDef="CardNumber">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Tarjeta</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{ element.CardNumber }} </mat-cell>
+        <ng-container matColumnDef="paymentTypeInfo">
+            <mat-header-cell *matHeaderCellDef mat-sort-header>Método</mat-header-cell>
+            <mat-cell *matCellDef="let element"> {{ element.PaymentInfo }} </mat-cell>
         </ng-container>
 
         <ng-container matColumnDef="TypeName">

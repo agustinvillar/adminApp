@@ -1,4 +1,4 @@
-import { PaymentDto, ProviderEnum, StatusEnum, GroupByField } from './../../providers/API/model/PaymentDto';
+import { PaymentDto, ProviderEnum, StatusEnum, GroupByField, MethodEnum } from './../../providers/API/model/PaymentDto';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component, Input } from '@angular/core';
 import { NavController, NavParams } from 'ionic-angular';
@@ -26,7 +26,7 @@ export class FinancialComponent {
     stores: Array<Store>;
 
     dataSourcePayments: MatTableDataSource<any>
-    displayedColumnsPayments = ['Created', 'CardNumber', 'TypeName', 'Total'];
+    displayedColumnsPayments = ['Created', 'paymentTypeInfo', 'TypeName', 'Total'];
 
     constructor(public navCtrl: NavController, public navParams: NavParams,
         private paymentProvider: PaymentProvider, private marketProvider: MarketProvider) {
@@ -103,7 +103,7 @@ export class FinancialComponent {
     seePayments(payments: any[], cardName: string): void {
         payments.forEach(p => {
             p.TotalCurrency = this.paymentProvider.toCurrency(p.TotalBilled)
-            p.CardNumber = p.FirstSixDigits + '******' + p.LastFourDigits;
+            p.PaymentInfo = p.FirstSixDigits ? p.MethodName + ' (' + p.FirstSixDigits + '******' + p.LastFourDigits + ')' : p.MethodName;
         });
         this.dataSourcePayments = new MatTableDataSource(payments);
         this.cardName = cardName;
