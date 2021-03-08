@@ -23,7 +23,7 @@ export interface PeriodicElement {
 })
 
 export class ProductosCondimentosPage {
-
+    itemCollection: any;
     Datos: any;
     idStore: any
     constructor(
@@ -110,5 +110,7 @@ export class ProductosCondimentosPage {
 
         toast.present();
     }
+
+
 
 }

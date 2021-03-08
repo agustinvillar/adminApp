@@ -9,7 +9,6 @@ import { CargaCondimentoscreatePage } from './cargacondimentosCreate/cargacondim
 import { CargaCondimentosviewPage } from './cargacondimentosView/cargacondimentosview';
 import Swal from 'sweetalert2'
 import { ICargaCondimentos } from '../../service/cargacondimentos/cargacondimentos.interface';
-import { IProductosCondimentos } from '../../service/productoscondimentos/productoscondimentos.interface';
 
 export interface PeriodicElement {
   name: string;

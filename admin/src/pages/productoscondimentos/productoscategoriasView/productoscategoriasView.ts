@@ -32,6 +32,7 @@ export class ProductosCategoriasviewPage {
     DatosCondimentos: any;
     customExtrasTA: ICargaDetallesForm[];
     categoryStore: any;
+    ProductosStores: any;
     constructor(
         public navParams: NavParams,
         private formBuilder: FormBuilder,
@@ -42,20 +43,21 @@ export class ProductosCategoriasviewPage {
         private serviceCondimentos: CondimentosService,
         public storeProvider: StoreProvider,
         public itemProvider: ItemProvider,
+        public storeProviderProducto: ItemProvider,
         public servicedetcondproducto: DetallecondimentoProductoService
     ) {
         this.idStore = this.storeProvider.getCurrent().id;
         this.mForma = this.generarFormulario();
         this.CargaCondimentosById();
-        this.checkCategories();
+        this.checkProducts();
         this.getAllCondimentos();
         this.DatosDetalleProCond = [];
         this.customExtrasTA = [];
 
     }
 
-    checkCategories() {
-        this.categoryStore = this.storeProvider.getCategories();
+    checkProducts() {
+        this.ProductosStores = this.storeProviderProducto.getAllItems();
     }
 
     productos(datos: any) {
@@ -68,7 +70,6 @@ export class ProductosCategoriasviewPage {
     generarFormulario() {
         return this.formBuilder.group({
             IdProducto: [''],
-            IdCategoria: [''],
             StoreIdAux: [''],
             Estado: ['Activo']
         });
@@ -80,7 +81,6 @@ export class ProductosCategoriasviewPage {
         this.serviceProductoCate.AllxIdProducCate(detproconddiParam.ProductoCategoriaId).then(data => {
             this.DatosDetalleProCond = data;
             this.mForma.setValue({
-                IdCategoria: this.DatosDetalleProCond.IdCategoria,
                 IdProducto: this.DatosDetalleProCond.IdProducto,
                 StoreIdAux: [''],
                 Estado: ['Activo']
@@ -106,7 +106,6 @@ export class ProductosCategoriasviewPage {
     actualizar() {
         const body = {
             ProductoCategoriaId: this.DatosDetalleProCond.ProductoCategoriaId,
-            IdCategoria: this.DatosDetalleProCond.IdCategoria,
             IdProducto: this.DatosDetalleProCond.IdProducto,
             DetalleCondimentoProductos: this.DatosDetalleProCond.DetalleCondimentoProductos
         };

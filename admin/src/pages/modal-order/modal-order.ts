@@ -184,7 +184,7 @@ export class ModalOrderPage extends ModalPage {
         });
         break;
       case Enums.orderType.Mesa:
-        this.orderProvider.updateStatus(order, Enums.orderStatus.Servido, inc, order.userId, true).then(res=>{
+        this.orderProvider.updateStatus(order, Enums.orderStatus.Servido, inc, order.userId, true).then(res => {
           this.finishSucces();
         })
         break;
@@ -197,15 +197,19 @@ export class ModalOrderPage extends ModalPage {
     switch (status) {
       case Enums.orderStatus.Cancelado:
         this.cancelOrder(order, incremental);
+        console.log('cancelado', order, incremental)
         break;
       case Enums.orderStatus.Aceptado:
         this.acceptOrder(order, incremental);
+        console.log('aceptado', order, incremental)
         break;
       case Enums.orderStatus.Pronto:
         this.finishOrder(order, incremental);
+        console.log('pronto', order, incremental)
         break;
       case Enums.orderStatus.Servido:
         this.serveOrder(order, incremental);
+        console.log('servido', order, incremental)
         break;
     }
   }

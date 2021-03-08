@@ -41,6 +41,7 @@ export class DetallecondimentoProductoService {
 
     New(Datos: IDetalleCondimentoProducto) {
         const body = JSON.stringify(Datos);
+        console.log('detacondpropost,PostDetalleCondimentoProducto', body)
         return this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'PostDetalleCondimentoProducto'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
@@ -51,6 +52,7 @@ export class DetallecondimentoProductoService {
 
     NewSingle(Datos: any) {
         const body = JSON.stringify(Datos);
+        console.log('detacondpropost,PostDetalleCondimento', body)
         return this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'PostDetalleCondimento'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };

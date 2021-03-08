@@ -97,6 +97,7 @@ export class ProductosCondimentosService {
 
     UpdateArray(Datos: any) {
         const body = JSON.stringify(Datos);
+        console.log('productocondimento,UpdateProductoCategoriaArray', body)
         return this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'UpdateProductoCategoriaArray'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };

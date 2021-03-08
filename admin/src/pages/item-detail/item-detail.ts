@@ -69,12 +69,22 @@ export class ItemDetailPage {
   priceTA: number;
 
   constructor(
-    public nav: NavController, public navParams: NavParams, public navCtrl: NavController, public formBuilder: FormBuilder,
-    public itemProvider: ItemProvider, public storeProvider: StoreProvider, public userProvider: UserProvider,
-    public events: Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
-    public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider,
-    public newCategoryProvider: NewCategoryProvider, public generalProvider: GeneralProvider,
-    public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider
+    public nav: NavController,
+    public navParams: NavParams,
+    public navCtrl: NavController,
+    public formBuilder: FormBuilder,
+    public itemProvider: ItemProvider,
+    public storeProvider: StoreProvider,
+    public userProvider: UserProvider,
+    public events: Events,
+    public toastProvider: ToastProvider,
+    public logProvider: LogProvider,
+    public customCategoryProvider: CustomCategoryProvider,
+    public categoryProvider: CategoryProvider,
+    public newCategoryProvider: NewCategoryProvider,
+    public generalProvider: GeneralProvider,
+    public commonCodeProvider: CommonCodeProvider,
+    public loadingProvider: LoadingProvider
   ) {
     this.store = storeProvider.getCurrent();
     this.user = userProvider.getCurrentUser();
@@ -345,9 +355,9 @@ export class ItemDetailPage {
           }
         });
         let neededNumber;
-        opt.selectMultiple && !opt.allowsRepetition? opt.fixedQty ? neededNumber = opt.fixedQty : opt.selectMinQty ? neededNumber = opt.selectMinQty : neededNumber = 1 : neededNumber = 1;
+        opt.selectMultiple && !opt.allowsRepetition ? opt.fixedQty ? neededNumber = opt.fixedQty : opt.selectMinQty ? neededNumber = opt.selectMinQty : neededNumber = 1 : neededNumber = 1;
         let neededText = neededNumber > 1 ? 'opciones' : 'opción';
-        if (!opt.optionalSelect && neededNumber > zeroAmount) throw 'Por ser de elección obligatoria '+ (opt.allowsRepetition?'con repetición':'sin repetición') + ', al menos ' + neededNumber + ' ' + neededText + ' de ' + opt.title + ' debe tener valor cero.';
+        if (!opt.optionalSelect && neededNumber > zeroAmount) throw 'Por ser de elección obligatoria ' + (opt.allowsRepetition ? 'con repetición' : 'sin repetición') + ', al menos ' + neededNumber + ' ' + neededText + ' de ' + opt.title + ' debe tener valor cero.';
         if (opt.options.length == 0) {
           throw errors.OPTIONS_AT_LEAST_ONE;
         }
@@ -777,7 +787,7 @@ export class ItemDetailPage {
   }
 
   isSectorsSame() {
-    if (this.item.sectors && this.item.sectors.length>0 && (!this.prevItem.sectors || this.item.sectors.length !== this.prevItem.sectors.length)) return false;
+    if (this.item.sectors && this.item.sectors.length > 0 && (!this.prevItem.sectors || this.item.sectors.length !== this.prevItem.sectors.length)) return false;
 
     for (let i = 0; i < this.item.sectors.length; i++) {
       if (this.item.sectors[i].id !== this.prevItem.sectors[i].id) return false;

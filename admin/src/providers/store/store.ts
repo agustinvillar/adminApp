@@ -198,7 +198,7 @@ export class StoreProvider {
     });
   }
 
-  getGrantedGift(famId){
+  getGrantedGift(famId) {
     let gift;
     const db = firebase.firestore();
     const collection = db.collection('grantedGifts');
@@ -219,8 +219,8 @@ export class StoreProvider {
   }
 
   updateGrantedGift(id, qty) {
-    return this.afs.doc('grantedGifts/'+id).update({
-      amount:qty
+    return this.afs.doc('grantedGifts/' + id).update({
+      amount: qty
     });
   }
 
@@ -344,6 +344,7 @@ export class StoreProvider {
   getCategories() {
     return this.currentStore.categoryStore;
   }
+
 
   getCustomCategoryById(categoryId: string) {
     let category: CategoryStore;
@@ -587,11 +588,11 @@ export class StoreProvider {
     return this.afs.collection('aliveStatus').doc(this.storeId).update({ lastLog: this.generalProvider.getCalculatedTime().toISOString(), storeName: storeName })
   }
 
-  setDaysArray(daysArray){
+  setDaysArray(daysArray) {
     return this.afs.collection('aliveStatus').doc(this.storeId).update({ daysArray: daysArray });
   }
 
-  getAliveArray(){
+  getAliveArray() {
     return this.afs.collection('aliveStatus').doc(this.storeId).valueChanges().take(1);
   }
 

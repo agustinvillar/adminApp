@@ -57,6 +57,7 @@ export class ItemProvider {
         const data = a.payload.doc.data() as Item;
         const id = a.payload.doc.id;
         return { id, ...data };
+
       });
     });
   }
