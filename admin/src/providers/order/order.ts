@@ -88,7 +88,7 @@ export class OrderProvider {
   }
   subscribeToTakeAwayOrders() {
     this.takeAwayOrderSubscription = this.getTakeAwaydOrders().subscribe(orders => {
-      this.takeAwayOrders = orders;
+      this.takeAwayOrders = orders.filter(order => this.isTaOrDelivery(order));
       this.takeAwayOrdersSubject.next(this.takeAwayOrders);
     });
   }
@@ -152,7 +152,7 @@ export class OrderProvider {
   getTakeAwaydOrders() {
     let currentDateMinusFour = this.generalProvider.getCalculatedTime().subtract(FOUR_HOURS, 'hours').format('YYYY-MM-DD HH:mm');
     return this.afs.collection<Order>('orders',
-      ref => ref.where('store.id', '==', this.storeId).where('orderType', "==", Enums.orderType.TakeAway).where('orderDate', ">=", currentDateMinusFour).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
+      ref => ref.where('store.id', '==', this.storeId).where('orderDate', ">=", currentDateMinusFour).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as Order;
           const id = a.payload.doc.id;
@@ -517,5 +517,9 @@ export class OrderProvider {
       const allTableOrders: Order[] = await this.getAllFamilyOrdersQuery(order.tableOpeningFamilyId);
       this.tableProvider.updateOrdersTransaction(order, allTableOrders);    
     }
+  }
+
+  isTaOrDelivery(order: Order) {
+    return [Enums.orderType.TakeAway, Enums.orderType.Delivery].indexOf(order.orderType) !== -1;
   }
 }

@@ -8,7 +8,8 @@ export enum promotionStatus {
 export enum orderType {
   TakeAway = "TakeAway",
   Reserva = "Reserva",
-  Mesa = "Mesas"
+  Mesa = "Mesas",
+  Delivery = "Delivery"
 }
 
 export enum bookingStatus {
@@ -68,7 +69,8 @@ export enum PaymentOrderType {
   TAKE_AWAY = 0,
   TABLE_OPENING = 1,
   DEUDA = 2,
-  BOOKING = 3
+  BOOKING = 3,
+  DELIVERY = 4
 }
 
 export enum PaymentType {

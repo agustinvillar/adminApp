@@ -15,6 +15,17 @@ export class User {
   pinMenu?:boolean;
   waiterSelectedTable?: boolean;
   
-  constructor() {
-  }
+  constructor() {}
+}
+export class UserAddress {
+  id: string;
+  street: string;
+  number: string;
+  apartment?: string;
+  streetCorner: string;
+  city: string;
+  neighborhood: string;
+  comments?: string;
+
+  constructor() {}
 }

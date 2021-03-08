@@ -7,7 +7,7 @@ import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { BookingProvider } from '../../providers/booking/booking';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { Store } from "../../models/store";
+import { Store, AdminModule } from "../../models/store";
 import { Events } from 'ionic-angular';
 import { PreviewRestoModalPage } from "../previewRestoModal/previewRestoModal";
 import Swal from 'sweetalert2';
@@ -36,7 +36,6 @@ import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { OrderProvider } from '../../providers/order/order';
 import { Locality } from '../../models/locality';
 import { AuditProvider } from '../../providers/audit/audit';
-import { User } from '../../models/user';
 import { PhotoRestoUploadPage } from '../photo-resto-upload/photo-resto-upload';
 declare var google: any;
 
@@ -48,6 +47,12 @@ export class SettingPage {
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
   get storeIntegration() { return StoreIntegration };
   readonly DEFAULT_ITEM_THUMB = DEFAULT_ITEM_THUMB;
+  readonly allModules: AdminModule[] = [
+    {id: 'DELIVERY_APP', name: 'Delivery'},
+    // {id: 'MESAS', name: 'Mesas'},
+    // {id: 'PEDIDOS', name: 'Pedidos'}
+  ];
+  selectedModules: string;
 
   jsonData: any;
   restaurant: Store;
@@ -120,6 +125,7 @@ export class SettingPage {
       }
     });
     this.restaurant = storeProvider.getCurrent();
+    this.getModules();
     if (this.restaurant.moodInPlace) {
       this.textMood = this.restaurant.moodInPlace.toString();
     }
@@ -196,6 +202,7 @@ export class SettingPage {
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
       class: new FormControl(this.restaurant.class),
       locality: new FormControl(this.restaurant.locality, Validators.compose([Validators.required])),
+      adminModules: new FormControl(this.restaurant.adminModules),
 
       //Delisoft1 Credentials
       ds1_idComercio: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.idComercio : ''),
@@ -426,6 +433,7 @@ export class SettingPage {
       this.restaurant.softCutleryId = controls.softCutleryId.value;
       this.restaurant.softFeeId = controls.softFeeId.value;
       this.restaurant.autoTakeAway = controls.autoTakeAway.value;
+      this.restaurant.adminModules = controls.adminModules.value || [];
 
     } else if (!controls.name.valid)
       throw 'Nombre no es válido';
@@ -822,6 +830,15 @@ export class SettingPage {
     return this.textServices;
   }
 
+  getModules() {
+    if (!this.restaurant.adminModules) return;
+    this.selectedModules = this.restaurant.adminModules.map(module => module.name).join(', ');
+  }
+
+  compareModules(m1: AdminModule, m2: AdminModule) {
+    return m1 && m2 ? m1.id === m2.id : m1 === m2;
+  }
+
   createDishes() {
     this.nav.push(CategoriesPage);
   }
@@ -935,7 +952,8 @@ export class SettingPage {
       this.prevResto.stay == this.restaurant.stay && this.prevResto.publicInPlace == this.restaurant.publicInPlace &&
       this.arraysAreEqual(this.prevResto.moodInPlace, this.restaurant.moodInPlace) && this.arraysAreEqual(this.prevResto.services, this.restaurant.services) &&
       JSON.stringify(this.prevResto.daysSchedule) == JSON.stringify(this.restaurant.daysSchedule) &&
-      this.restaurant.autoTakeAway == controls.autoTakeAway.value;
+      this.restaurant.autoTakeAway == controls.autoTakeAway.value &&       
+      this.commonCodeProvider.equalArrayObjects(this.restaurant.adminModules, this.prevResto.adminModules);      
   }
 
   arraysAreEqual(a, b) {

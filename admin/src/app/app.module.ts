@@ -144,6 +144,7 @@ import { ReviewsModalPage } from '../pages/modal-reviews/modalreviews';
 import { AuditProvider } from '../providers/audit/audit';
 import { ImgCropperPage } from '../pages/img-cropper/img-cropper';
 import { PhotoRestoUploadPage } from '../pages/photo-resto-upload/photo-resto-upload';
+import { UserAddressComponent } from '../components/userData/userAddress';
 
 
 // export const firebaseConfig = {
@@ -236,7 +237,8 @@ export const firebaseConfig = {
     ModalCalendarPage,
     FinancialPage,
     ModalCategoryPhotoPickerPage,
-    ReviewsModalPage
+    ReviewsModalPage,
+    UserAddressComponent
     /* import pages */
   ],
   imports: [
@@ -349,7 +351,8 @@ export const firebaseConfig = {
     ModalCalendarPage,
     FinancialPage,
     ModalCategoryPhotoPickerPage,
-    ReviewsModalPage
+    ReviewsModalPage,
+    UserAddressComponent
     /* import pages */
   ],
   providers: [

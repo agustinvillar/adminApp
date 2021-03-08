@@ -235,6 +235,15 @@
               <ion-label stacked>Código de comercio de GEO Pay</ion-label>
               <ion-input type="text" formControlName="merchantId"></ion-input>
             </ion-item>
+            <ion-item *ngIf="isSuper">
+              <ion-label floating>Módulos</ion-label>
+              <ion-select (ionChange)="getModules()"
+                [selectedText]="selectedModules" [compareWith]="compareModules"
+                formControlName="adminModules" [(ngModel)]="restaurant.adminModules" class="ionSelectMultiple"
+                multiple="true" okText="Ok" cancelText="Cancelar">
+                <ion-option *ngFor="let module of allModules" [value]="module">{{ module.name }}</ion-option>
+              </ion-select>
+            </ion-item>
 
             <hr>
             <ion-item *ngIf="isSuper">

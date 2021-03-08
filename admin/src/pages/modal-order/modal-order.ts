@@ -30,6 +30,7 @@ import * as msg from '../../providers/errors';
 })
 
 export class ModalOrderPage extends ModalPage {
+  readonly orderTypes = Enums.orderType;
   order: Order;
   takeAwayOpening: Array<TakeAwayOpening>;
   tableOpening: Array<TableOpening>;
