@@ -103,7 +103,7 @@ export class FinancialComponent {
     seePayments(payments: any[], cardName: string): void {
         payments.forEach(p => {
             p.TotalCurrency = this.paymentProvider.toCurrency(p.TotalBilled)
-            p.PaymentInfo = p.FirstSixDigits ? p.MethodName + ' (' + p.FirstSixDigits + '******' + p.LastFourDigits + ')' : p.MethodName;
+            p.PaymentInfo = p.MethodName;
         });
         this.dataSourcePayments = new MatTableDataSource(payments);
         this.cardName = cardName;
