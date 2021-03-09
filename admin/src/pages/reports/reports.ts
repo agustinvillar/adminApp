@@ -30,14 +30,14 @@ export class ReportsPage {
   waiterReportType = 0;
   listOfWaiters = [];
   waiter;
-  tipReportFilter = 0;
+  typeReportFilter = 0;
 
   waitersTables = [];
 
   subsciptions = [];
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public generalProvider: GeneralProvider, public userProvider: UserProvider,
-    public modalCtrl: ModalController, public viewCtrl: ViewController, public events: Events, public loadingProvider: LoadingProvider, public tablePrivider: TableMovementsProvider) {
+    public modalCtrl: ModalController, public viewCtrl: ViewController, public events: Events, public loadingProvider: LoadingProvider, public tableProvider: TableMovementsProvider) {
       this.store = navParams.get('store');
   }
 
@@ -54,7 +54,7 @@ export class ReportsPage {
       case "personal": {
         if(this.waiterReportType == 0){
           if(this.waiter) {
-            let waiterSub = this.tablePrivider.getTableMovementsFromWaiter(this.waiter.id).subscribe(tables => {
+            let waiterSub = this.tableProvider.getTableMovementsFromWaiter(this.waiter.id).subscribe(tables => {
               tables = this.filterByDate(tables);
               this.createListTablesFromWaiter(tables);
             });
@@ -67,11 +67,38 @@ export class ReportsPage {
             });
           }
         }else if(this.waiterReportType == 1){
-          
+          let waiterSub = this.tableProvider.getTableMovementsWithWaiter().subscribe(tables =>{
+            tables = this.filterByPeriod(tables);
+            tables.forEach(table => {
+              let instance = this.waitersTables.find(t => t.waiter == table.waiter);
+              if (!instance) {
+                this.waitersTables.push({ 'waiter': table.waiter.name, 'tip': table.propina });
+              } else {
+                let waiterInstance = this.waitersTables.find(t => t.waiter == instance.waiter)
+                this.waitersTables = this.waitersTables.filter(t => t.waiter != instance.waiter);
+                instance.tip += waiterInstance.tip;
+                this.waitersTables.push(instance);
+              }
+            });
+          });
+          this.subsciptions.push(waiterSub);
         }
         break;
       }
     }
+  }
+
+  private filterByPeriod(tables) {
+    this.hasta = moment();
+    if (this.typeReportFilter == 0) {
+      this.desde = moment().startOf('day');
+    } else if (this.typeReportFilter == 1) {
+      this.desde = this.hasta.subtract(1, 'months').date(1);
+    } else {
+      this.desde = null;
+    }
+    tables = this.filterByDate(tables);
+    return tables;
   }
 
   private createListTablesFromWaiter(tables) {
