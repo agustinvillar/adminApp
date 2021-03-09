@@ -26,7 +26,7 @@ export class FinancialComponent {
     stores: Array<Store>;
 
     dataSourcePayments: MatTableDataSource<any>
-    displayedColumnsPayments = ['Created', 'paymentTypeInfo', 'TypeName', 'Total'];
+    displayedColumnsPayments = ['Created', 'paymentTypeInfo', 'TypeName', 'Total', 'restoAmount'];
 
     constructor(public navCtrl: NavController, public navParams: NavParams,
         private paymentProvider: PaymentProvider, private marketProvider: MarketProvider) {
