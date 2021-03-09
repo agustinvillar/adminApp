@@ -45,7 +45,7 @@ export class ModalAddItemPage extends ModalPage {
     super(viewCtrl, events)
   }
 
-  ionViewDidLoad() {
+  async ionViewDidLoad() {
     this.item = this.navParams.get('item');
     this.itemOptions = this.commonCodeProvider.cloneArray(this.item.options)
     this.store = this.storeProvider.getCurrent();
@@ -53,6 +53,7 @@ export class ModalAddItemPage extends ModalPage {
     this.priceTotal = this.item.price;
     this.tableOpening = this.navParams.get('tableOpening');
     this.tableOpeningFamilyRef = this.navParams.get('tableOpeningFamilyRef');
+    this.updatePriceTotal();
     this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamilyRef).subscribe(res => {
       this.tableOpening = this.tableMovementsProvider.getTableOpeningFromFamily(res, this.tableOpening.userId);
       if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
@@ -60,7 +61,6 @@ export class ModalAddItemPage extends ModalPage {
         this.viewCtrl.dismiss({ cantAddItem: true });
       }
     });
-    this.updatePriceTotal();
   }
 
   ionViewDidLeave() {
@@ -189,18 +189,38 @@ export class ModalAddItemPage extends ModalPage {
       }
     }
   }
-  updatePriceTotal() {
-    this.priceTotal = this.item.price;
-    if (this.item.promotions && this.item.promotions.activated) {
-      this.priceTotal = this.item.priceWithDiscount;
-    }
-    else {
-      let cat = this.store.categoryStore.find(c => c.id == this.item.categoryId);
-      if (cat.promotions && cat.promotions.activated) {
-        this.priceTotal = this.item.priceWithDiscount;
+  async updatePriceTotal() {
+    this.loadingProvider.present('cargando...');
+    let categories = null;
+    let itemCategory = null;
+    if(await this.storeProvider.getRestoMenusOnce()){
+      let aux: any = await this.storeProvider.getPreLoadedMenusOnce();
+      if(aux && aux.menu[0]){
+        categories = aux.menu[0].categories;
+      }
+      if(categories){
+        for (let i = 0; i < categories.length; i++) {
+          const cat = categories[i];
+          for (let n = 0; n < cat.items.length; n++) {
+            const item = cat.items[n];
+            if(item.id == this.item.id){
+              itemCategory = cat;
+            }
+          }
+        }
       }
     }
+    this.priceTotal = this.item.price;
     this.priceTotal = Number(this.priceTotal);
+    let categoryStore = this.store.categoryStore.find(cs=> cs.id == this.item.categoryId);
+    if(this.item.promotions && this.item.promotions.activated && this.item.promotions.table)
+      this.priceTotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+    else if(itemCategory && itemCategory.promotions && itemCategory.promotions.activated && itemCategory.promotions.table)
+      this.priceTotal = Number((this.item.price - ((Number(itemCategory.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+    else if(categoryStore.promotions && categoryStore.promotions.activated && categoryStore.promotions.table)
+      this.priceTotal = Number((this.item.price - ((Number(categoryStore.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+    else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
+      this.priceTotal = Number((this.item.price - ((Number(this.store.generalPromotion.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
     this.itemOptions.forEach(options => {
       if (options.selectMultiple) {
         options.options.forEach(option => {
@@ -219,6 +239,7 @@ export class ModalAddItemPage extends ModalPage {
       }
     });
     this.priceTotal *= Number(this.quantity);
+    this.loadingProvider.dismiss();
   }
 
 
@@ -242,7 +263,7 @@ export class ModalAddItemPage extends ModalPage {
     try {
       this.updateOptions();
       this.updatePriceTotal();
-      this.createCartItem();
+      await this.createCartItem();
       Swal({
         type: 'warning',
         title: '¡Atención!',
@@ -269,7 +290,6 @@ export class ModalAddItemPage extends ModalPage {
         this.cartItem.total = this.cartItem.subTotal * this.cartItem.quantity;
         const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
         const increDate = await this.generalProvider.getServerIncrementalAndDate();
-
         const order: Order = await this.orderProvider.add({
           item: this.cartItem,           
           tableOpeningFamilyId: this.tableOpeningFamilyRef, 
@@ -326,42 +346,58 @@ export class ModalAddItemPage extends ModalPage {
     });
   }
 
-  createCartItem() {
-    if (!this.item.priceWithDiscount) {
-      this.item.priceWithDiscount = this.item.price;
-    }
-    if (!this.item.priceWithDiscountTA) {
-      this.item.priceWithDiscountTA = this.item.priceTA;
-    }
-    this.optionsToSave = (this.optionsToSave && this.optionsToSave.length) ? this.optionsToSave : null;
-
-    let subtotal;
-
-    subtotal = this.item.price;
-    if (this.item.promotions && this.item.promotions.activated) {
-      subtotal = this.item.priceWithDiscount;
-    }
-    else {
-      if (this.store && this.store.categoryStore) {
-        let cat = this.store.categoryStore.find(cate => cate.id == this.item.categoryId);
-        if (cat.promotions && cat.promotions.activated) {
-          subtotal = this.item.priceWithDiscount
+  async createCartItem() {
+    let categories = null;
+    let itemCategory = null;
+    let menu: any = await this.storeProvider.getRestoMenusOnce();
+    let restoMenu = menu;
+    if(restoMenu){
+      let aux: any = await this.storeProvider.getPreLoadedMenusOnce();
+      if(aux && aux.menu[0]){
+        categories = aux.menu[0].categories;
+      }
+      if(categories){
+        for (let i = 0; i < categories.length; i++) {
+          const cat = categories[i];
+          for (let n = 0; n < cat.items.length; n++) {
+            const item = cat.items[n];
+            if(item.id == this.item.id){
+              itemCategory = cat;
+            }
+          }
         }
       }
     }
+    this.optionsToSave = (this.optionsToSave && this.optionsToSave.length) ? this.optionsToSave : null;
+    let subtotal;
+    let itemPriceWithDiscount = this.item.price;
+    subtotal = this.item.price;
+    let categoryStore = this.store.categoryStore.find(cs=> cs.id == this.item.categoryId);
+    if(this.item.promotions && this.item.promotions.activated && this.item.promotions.table)
+      subtotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+    else if(itemCategory && itemCategory.promotions && itemCategory.promotions.activated && itemCategory.promotions.table)
+      subtotal = Number((this.item.price - ((Number(itemCategory.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+    else if(categoryStore.promotions && categoryStore.promotions.activated && categoryStore.promotions.table)
+      subtotal = Number((this.item.price - ((Number(categoryStore.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+    else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
+      subtotal = Number((this.item.price - ((Number(this.store.generalPromotion.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
     if (this.optionsToSave && this.optionsToSave.length) {
       this.optionsToSave.forEach(opt => {
         subtotal += (Number(opt.price) * Number(opt.qty));
       });
     }
     let price = this.item.price;
+    let priceTA = this.item.priceTA;
+    itemPriceWithDiscount = subtotal;
     this.cartItem = {
       id: this.item.id,
       name: this.item.name,
       softId: this.item.softId || '',
-      priceWithDiscount: this.item.priceWithDiscount || null,
+      priceWithDiscount: itemPriceWithDiscount,
       price: price,
-      priceTA: null,
+      priceTA: priceTA,
+      priceWithDiscountTA: this.item.priceTA,
+      priceWithDiscountMarket: this.item.priceTA,
       itemIsTA: false,
       quantity: this.quantity,
       thumbnail: this.item.thumbnail,

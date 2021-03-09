@@ -536,6 +536,17 @@ export class CommonCodeProvider {
     });
   }
 
+  showSuccessMsg(success: string){
+    Swal({
+      type: 'success',
+      title: 'Éxito',
+      html: success,
+      showCancelButton: false,
+      showConfirmButton: false,
+      timer: 3000
+    });
+  }
+
   showInfoMsg(warning: string) {
     Swal({
       type: 'warning',

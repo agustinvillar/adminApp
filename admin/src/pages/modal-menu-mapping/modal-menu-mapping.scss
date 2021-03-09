@@ -115,4 +115,12 @@ page-modal-menu-mapping {
     padding: 5%;
     color: color($colors, primary);
   }
+
+  .prom-delete-button{
+    margin-top: -1em !important;
+    height: 1.5em !important;
+  }
+  .prom-delete-icon{
+    font-size: 20px;
+  }
 }
