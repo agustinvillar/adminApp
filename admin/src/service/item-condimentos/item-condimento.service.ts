@@ -6,14 +6,14 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import moment from 'moment';
 import { Events } from 'ionic-angular';
 import { JsonWebToken } from '../../models/jwt';
-import { IProductosCondimentos } from './productoscondimentos.interface';
+import { IItemsCondimentos } from './item-condimento.interface';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { Item } from "../../models/item";
 import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
 import { StoreProvider } from '../../providers/store/store';
 
 @Injectable()
-export class ProductosCondimentosService {
+export class ItemsCondimentosService {
     public defaultItem: Item = {
         storeId: '',
         categoryId: '',

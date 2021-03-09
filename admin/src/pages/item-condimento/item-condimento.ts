@@ -4,11 +4,9 @@ import { ModalController } from 'ionic-angular';
 import { NavController } from 'ionic-angular';
 import { PopoverController } from 'ionic-angular';
 import { ToastController } from 'ionic-angular';
-import { ProductosCondimentoscreatePage } from './productoscondimentosCreate/productoscondimentosCreate';
-import { ProductosCondimentosService } from '../../service/productoscondimentos/productoscondimentos.service';
+import { ItemsCondimentosService } from '../../service/item-condimentos/item-condimento.service';
 import Swal from 'sweetalert2'
-import { IProductosCondimentos } from '../../service/productoscondimentos/productoscondimentos.interface';
-import { ProductosCategoriasviewPage } from './productoscategoriasView/productoscategoriasView';
+import { IItemsCondimentos } from '../../service/item-condimentos/item-condimento.interface';
 
 export interface PeriodicElement {
     name: string;
@@ -18,17 +16,17 @@ export interface PeriodicElement {
 }
 
 @Component({
-    selector: 'page-ProductosCondimentos',
-    templateUrl: 'ProductosCondimentos.html',
+    selector: 'page-itemcondimentos',
+    templateUrl: 'itemcondimentos.html',
 })
 
-export class ProductosCondimentosPage {
+export class ItemCondimentosPage {
     itemCollection: any;
     Datos: any;
     idStore: any
     constructor(
         public modalCtrl: ModalController,
-        private serviceProdCate: ProductosCondimentosService,
+        private serviceProdCate: ItemsCondimentosService,
         public storeProvider: StoreProvider,
         public nav: NavController,
         public popoverCtrl: PopoverController,
@@ -39,14 +37,14 @@ export class ProductosCondimentosPage {
     }
 
 
-    addCat() {
-        this.nav.push(ProductosCondimentoscreatePage);
-    }
+    // addCat() {
+    //     this.nav.push(ProductosCondimentoscreatePage);
+    // }
 
 
-    viewCat(Datos: any) {
-        this.nav.push(ProductosCategoriasviewPage, { Datos: Datos });
-    }
+    // viewCat(Datos: any) {
+    //     this.nav.push(ProductosCategoriasviewPage, { Datos: Datos });
+    // }
 
     getAll() {
         this.serviceProdCate.AllPage(this.idStore).then(data => {
@@ -71,7 +69,7 @@ export class ProductosCondimentosPage {
         btn.addEventListener('click', () => {
             Swal.close();
             this.serviceProdCate.Delete(ProductoCategoriaId).then(data => {
-                this.Datos = this.Datos.filter((object: IProductosCondimentos) => object.ProductoCategoriaId !== ProductoCategoriaId);
+                this.Datos = this.Datos.filter((object: IItemsCondimentos) => object.ProductoCategoriaId !== ProductoCategoriaId);
                 this.presentToastDelete();
             }).catch(error => {
                 this.presentToastError();

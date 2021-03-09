@@ -144,17 +144,14 @@ import { AuditProvider } from '../providers/audit/audit';
 import { ImgCropperPage } from '../pages/img-cropper/img-cropper';
 import { PhotoRestoUploadPage } from '../pages/photo-resto-upload/photo-resto-upload';
 import { CondimentosPage } from '../pages/condimentos/condimentos';
-import { ProductosCondimentosPage } from '../pages/productoscondimentos/productoscondimentos';
-import { ProductosCondimentoscreatePage } from '../pages/productoscondimentos/productoscondimentosCreate/productoscondimentosCreate';
 import { CargaCondimentosPage } from '../pages/cargacondimentos/cargacondimentos';
 import { CondimentoscreatePage } from '../pages/condimentos/condimentosCreate/condimentoscreate';
 import { CondimentosviewPage } from '../pages/condimentos/condimentosView/condimentosview';
-import { ProductosCategoriasviewPage } from '../pages/productoscondimentos/productoscategoriasView/productoscategoriasView';
 import { CargaCondimentoscreatePage } from '../pages/cargacondimentos/cargacondimentosCreate/cargacondimentoscreate';
 import { CargaCondimentosviewPage } from '../pages/cargacondimentos/cargacondimentosView/cargacondimentosview';
 import { CondimentosService } from '../service/condimentos/condimentos.service';
 import { DetallecondimentoProductoService } from '../service/detallecondimentoproducto/detallecondimentoproducto.service';
-import { ProductosCondimentosService } from '../service/productoscondimentos/productoscondimentos.service';
+import { ItemsCondimentosService } from '../service/item-condimentos/item-condimento.service';
 import { CargaCondimentosService } from '../service/cargacondimentos/cargacondimentos.service';
 import { CargaDetallesService } from '../service/cargadetalles/cargadetalles.service';
 
@@ -187,14 +184,11 @@ export const firebaseConfig = {
     ItemDetailPage,
     CategoriesPage,
     CondimentosPage,
-    ProductosCondimentosPage,
     CargaCondimentosPage,
     CondimentoscreatePage,
     CargaCondimentoscreatePage,
-    ProductosCondimentoscreatePage,
     CargaCondimentosviewPage,
     CondimentosviewPage,
-    ProductosCategoriasviewPage,
     CategoriesAdminPage,
     CategoryAdminPage,
     ModalreasonsPage,
@@ -310,14 +304,11 @@ export const firebaseConfig = {
     ItemDetailPage,
     CategoriesPage,
     CondimentosPage,
-    ProductosCondimentosPage,
     CargaCondimentosPage,
     CondimentoscreatePage,
     CargaCondimentoscreatePage,
-    ProductosCondimentoscreatePage,
     CargaCondimentosviewPage,
     CondimentosviewPage,
-    ProductosCategoriasviewPage,
     CategoriesAdminPage,
     CategoryAdminPage,
     TablesDetailPage,
@@ -389,7 +380,7 @@ export const firebaseConfig = {
     CargaCondimentosService,
     DetallecondimentoProductoService,
     CargaDetallesService,
-    ProductosCondimentosService,
+    ItemsCondimentosService,
     StatusBar,
     SplashScreen,
     UserProvider,

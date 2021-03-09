@@ -50,10 +50,10 @@ export class DetallecondimentoProductoService {
     }
 
 
-    NewSingle(Datos: any) {
+    async NewSingle(Datos: any) {
         const body = JSON.stringify(Datos);
         console.log('detacondpropost,PostDetalleCondimento', body)
-        return this.getJsonWebToken().then(token => {
+        return await this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'PostDetalleCondimento'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             return this.httpClient.post<any>(url, body, options).toPromise();

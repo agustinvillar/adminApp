@@ -26,7 +26,11 @@ import * as errors from '../../providers/errors';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { IonicSelectableComponent } from 'ionic-selectable';
-
+import { ItemsCondimentosService } from '../../service/item-condimentos/item-condimento.service';
+import { CondimentosService } from '../../service/condimentos/condimentos.service';
+import { DetallecondimentoProductoService } from '../../service/detallecondimentoproducto/detallecondimentoproducto.service';
+import { IDetalleCondimentoProducto } from '../../service/detallecondimentoproducto/detallecondimentoproducto.interface';
+import { ToastController } from 'ionic-angular';
 @Component({
   selector: 'page-item-detail',
   templateUrl: 'item-detail.html',
@@ -67,8 +71,12 @@ export class ItemDetailPage {
   amDeleting: boolean = false;
   prevItem: Item;
   priceTA: number;
-
+  DatosDetalleProCond: any;
+  mForma: FormGroup;
+  idStore: any
+  DatosCondimentos: any;
   constructor(
+    private serviceProductoCate: ItemsCondimentosService,
     public nav: NavController,
     public navParams: NavParams,
     public navCtrl: NavController,
@@ -77,6 +85,7 @@ export class ItemDetailPage {
     public storeProvider: StoreProvider,
     public userProvider: UserProvider,
     public events: Events,
+    private serviceCondimentos: CondimentosService,
     public toastProvider: ToastProvider,
     public logProvider: LogProvider,
     public customCategoryProvider: CustomCategoryProvider,
@@ -84,8 +93,14 @@ export class ItemDetailPage {
     public newCategoryProvider: NewCategoryProvider,
     public generalProvider: GeneralProvider,
     public commonCodeProvider: CommonCodeProvider,
-    public loadingProvider: LoadingProvider
+    public loadingProvider: LoadingProvider,
+    public servicedetcondproducto: DetallecondimentoProductoService,
+    private toastr: ToastController,
   ) {
+    this.idStore = this.storeProvider.getCurrent().id;
+    this.CargaCondimentosById();
+    this.DatosDetalleProCond = [];
+    this.getAllCondimentos();
     this.store = storeProvider.getCurrent();
     this.user = userProvider.getCurrentUser();
 
@@ -847,4 +862,103 @@ export class ItemDetailPage {
     }
     return true;
   }
+
+
+
+
+  //micodigo
+
+
+
+  CargaCondimentosById() {
+    // console.log('item', this.navParams.get('item'))
+    let detproconddiParam = this.navParams.get('item')
+    console.log('hay', detproconddiParam.id)
+    this.serviceProductoCate.AllxIdProducCate(detproconddiParam.id).then(data => {
+      this.DatosDetalleProCond = data;
+      console.log(this.DatosDetalleProCond.DetalleCondimentoProductos)
+    }).catch(error => {
+      //this.presentToastError();
+    });
+
+  }
+
+  getAllCondimentos() {
+    this.serviceCondimentos.AllPage(this.idStore).then(data => {
+      this.DatosCondimentos = data;
+    }).catch(error => {
+      // this.presentToastError();
+    });
+  }
+
+  addOptionCondimeto() {
+    let option = {
+      CondimentoId: (this.DatosDetalleProCond.length > 0 ? this.DatosDetalleProCond.DetalleCondimentoProductos[0].CondimentoId : -1),
+      Totalidad: 0,
+      StoreIdAux: this.idStore,
+      ProductoCategoriaId: (this.DatosDetalleProCond.length > 0 ? this.DatosDetalleProCond.DetalleCondimentoProductos[0].ProductoCategoriaId : -1),
+    };
+    console.log(option)
+    this.servicedetcondproducto.NewSingle(option).then(data => {
+      this.DatosDetalleProCond.DetalleCondimentoProductos.push(data);
+      // this.presentToast();
+    }).catch(error => {
+      //this.presentToastError();
+    });
+
+  }
+
+
+  Eliminar(DetalleCodimentoProductoId: string) {
+    Swal({
+      title: 'Eliminar',
+      html: '¿Está seguro de que desea eliminar ?' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+      showConfirmButton: false
+    });
+    let btn = document.getElementById('btnGiveOptionsAccept');
+    btn.addEventListener('click', () => {
+      Swal.close();
+      this.servicedetcondproducto.Delete(DetalleCodimentoProductoId).then(data => {
+        this.DatosDetalleProCond.DetalleCondimentoProductos = this.DatosDetalleProCond.DetalleCondimentoProductos.filter((object: IDetalleCondimentoProducto) => object.DetalleCondimentoProductoId !== DetalleCodimentoProductoId);
+        // this.presentToastDelete();
+      }).catch(error => {
+        // this.presentToastError();
+      });
+    })
+    let btn2 = document.getElementById('btnGiveOptionsCancel');
+    btn2.addEventListener('click', () => {
+      Swal.close();
+    })
+  }
+
+
+  actualizar() {
+    const body = {
+      ProductoCategoriaId: this.DatosDetalleProCond.ProductoCategoriaId,
+      IdProducto: this.DatosDetalleProCond.IdProducto,
+      DetalleCondimentoProductos: this.DatosDetalleProCond.DetalleCondimentoProductos
+    };
+    this.serviceProductoCate.UpdateArray(body).then(data => {
+      this.presentToast();
+    }).catch(error => {
+      // this.presentToastError();
+    });
+  }
+
+  presentToast() {
+    let toast = this.toastr.create({
+      message: ' Actualizado Exitosamente',
+      duration: 3000,
+      position: 'top'
+    });
+
+    toast.onDidDismiss(() => {
+      console.log('Dismissed toast');
+    });
+
+    toast.present();
+  }
+
 }

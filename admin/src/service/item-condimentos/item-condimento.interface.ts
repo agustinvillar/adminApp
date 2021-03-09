@@ -1,21 +1,21 @@
-export interface IProductosCondimentosRs {
+export interface IItemsCondimentosRs {
     count: number;
-    rows: IProductosCondimentos[];
+    rows: IItemsCondimentos[];
 }
-export interface IProductosCondimentosResponse {
+export interface IItemsCondimentosResponse {
     success: boolean;
     message: string;
     response: {
         count: number;
-        rows: IProductosCondimentos[];
+        rows: IItemsCondimentos[];
     };
 }
-export interface IProductosCondimentosById {
+export interface IItemsCondimentosById {
     success: boolean;
     message: string;
-    response: IProductosCondimentos;
+    response: IItemsCondimentos;
 }
-export interface IProductosCondimentos {
+export interface IItemsCondimentos {
     StoreIdAux: string;
     StoreId: number,
     Categoria?: string;
@@ -28,7 +28,7 @@ export interface IProductosCondimentos {
     ProductoCategoriaId?: string;
 }
 
-export class ProductosCondimentos {
+export class ItemsCondimentos {
     static empy() {
         return {
             StoreIdAux: '',
@@ -36,7 +36,7 @@ export class ProductosCondimentos {
             Nombre: '',
             IdProducto: '',
             createdAt: '',
-        } as IProductosCondimentos;
+        } as IItemsCondimentos;
     }
 }
 
