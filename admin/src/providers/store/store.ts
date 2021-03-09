@@ -762,8 +762,12 @@ export class StoreProvider {
         .then(doc => {
           const store = doc.data();
           store.id = doc.id;
+          //PREVENT CATEGORY REMOVAL
+          // store.categoryStore = store.categoryStore.filter(cat => {
+          //   return !(category.id == cat.id || category.categoryId == cat.id) && (cat.itemCount > 0 || cat.pendingItems > 0);
+          // });
           store.categoryStore = store.categoryStore.filter(cat => {
-            return !(category.id == cat.id || category.categoryId == cat.id) && (cat.itemCount > 0 || cat.pendingItems > 0);
+            return !(category.id == cat.id || category.categoryId == cat.id);
           });
           store.categoryStore.push(category);
           if (store.services == undefined) {
@@ -795,8 +799,9 @@ export class StoreProvider {
           .then(doc => {
             const store = doc.data();
             store.id = doc.id;
+               //PREVENT CATEGORY REMOVAL
             store.categoryStore = store.categoryStore.filter(cat => {
-              return !((category.id && category.id == cat.id) || category.categoryId == cat.id) && (cat.itemCount > 0 || cat.pendingItems > 0);
+              return !((category.id && category.id == cat.id) || category.categoryId == cat.id);
             });
             category.pendingItems = 1;
             store.categoryStore.push(category);
@@ -818,8 +823,9 @@ export class StoreProvider {
           .then(doc => {
             const store = doc.data();
             store.id = doc.id;
+               //PREVENT CATEGORY REMOVAL
             store.categoryStore = store.categoryStore.filter(cat => {
-              return !((category.id && category.id == cat.id) || category.categoryId == cat.id) && (cat.itemCount > 0 || cat.pendingItems > 0);
+              return !((category.id && category.id == cat.id) || category.categoryId == cat.id);
             });
             category.pendingItems ? category.pendingItems++ : category.pendingItems = 1;
             store.categoryStore.push(category);
