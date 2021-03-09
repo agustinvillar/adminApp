@@ -34,7 +34,7 @@ export class ItemsCondimentosService {
     private serverTime: string;
     store: any;
     idStore: any
-    private mService = 'api/ProductoCategoria/';
+    private mService = 'api/ItemCondimento/';
     constructor(
         private httpClient: HttpClient,
         private storage: Storage,
@@ -57,9 +57,8 @@ export class ItemsCondimentosService {
 
     async NewSingle(Datos: any) {
         const body = JSON.stringify(Datos);
-        console.log('detacondpropost,PostDetalleCondimento', body)
         return await this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'PostDetalleCondimento'
+            const url = API_URL + this.mService + 'PostItemCondimento'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             return this.httpClient.post<any>(url, body, options).toPromise();
         });
@@ -76,9 +75,9 @@ export class ItemsCondimentosService {
     }
 
 
-    AllxIdProducCate(idProdCat: string) {
+    AllxIdDetallesItems(ItemId: string) {
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'GetProductoCategoriaDetalle/' + idProdCat
+            const url = API_URL + this.mService + 'GetItem/' + ItemId
             const options = {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
             }
@@ -86,9 +85,10 @@ export class ItemsCondimentosService {
         })
     }
 
-    Delete(CargaCondimentoId: string) {
+    Delete(ItemCondimentoId: string) {
+        console.log(ItemCondimentoId)
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'DeleteCarga/' + CargaCondimentoId
+            const url = API_URL + this.mService + 'DeleteItemCondimento/' + ItemCondimentoId
             const options = {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
             }
@@ -107,9 +107,9 @@ export class ItemsCondimentosService {
 
     UpdateArray(Datos: any) {
         const body = JSON.stringify(Datos);
-        console.log('productocondimento,UpdateProductoCategoriaArray', body)
+        console.log('UpdateItemCondimento', body)
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'UpdateProductoCategoriaArray'
+            const url = API_URL + this.mService + 'UpdateItemCondimento'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             return this.httpClient.put<any>(url, body, options).toPromise();
         });

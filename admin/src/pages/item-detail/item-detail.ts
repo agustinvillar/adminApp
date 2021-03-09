@@ -28,9 +28,8 @@ import { LoadingProvider } from './../../providers/loading/loading';
 import { IonicSelectableComponent } from 'ionic-selectable';
 import { ItemsCondimentosService } from '../../service/item-condimentos/item-condimento.service';
 import { CondimentosService } from '../../service/condimentos/condimentos.service';
-import { DetallecondimentoProductoService } from '../../service/detallecondimentoproducto/detallecondimentoproducto.service';
-import { IDetalleCondimentoProducto } from '../../service/detallecondimentoproducto/detallecondimentoproducto.interface';
 import { ToastController } from 'ionic-angular';
+import { IItemsCondimentos } from '../../service/item-condimentos/item-condimento.interface';
 @Component({
   selector: 'page-item-detail',
   templateUrl: 'item-detail.html',
@@ -75,8 +74,9 @@ export class ItemDetailPage {
   mForma: FormGroup;
   idStore: any
   DatosCondimentos: any;
+  ItemIdVar: string;
   constructor(
-    private serviceProductoCate: ItemsCondimentosService,
+    private serviceItemsCondimentos: ItemsCondimentosService,
     public nav: NavController,
     public navParams: NavParams,
     public navCtrl: NavController,
@@ -94,13 +94,13 @@ export class ItemDetailPage {
     public generalProvider: GeneralProvider,
     public commonCodeProvider: CommonCodeProvider,
     public loadingProvider: LoadingProvider,
-    public serviceItemsCondimentos: ItemsCondimentosService,
     private toastr: ToastController,
   ) {
     this.idStore = this.storeProvider.getCurrent().id;
-    //this.DetalleItemsById();
+    this.DetalleItemsById();
     this.DatosDetalleItem = [];
     this.getAllCondimentos();
+    this.ItemIdVar = '';
     this.store = storeProvider.getCurrent();
     this.user = userProvider.getCurrentUser();
 
@@ -871,12 +871,9 @@ export class ItemDetailPage {
 
 
   DetalleItemsById() {
-    // console.log('item', this.navParams.get('item'))
-    let detproconddiParam = this.navParams.get('item')
-    console.log('hay', detproconddiParam.id)
-    this.serviceProductoCate.AllxIdProducCate(detproconddiParam.id).then(data => {
+    let ItemId = this.navParams.get('item')
+    this.serviceItemsCondimentos.AllxIdDetallesItems(ItemId.id).then(data => {
       this.DatosDetalleItem = data;
-      console.log(this.DatosDetalleItem.DetalleCondimentoProductos)
     }).catch(error => {
       //this.presentToastError();
     });
@@ -892,17 +889,16 @@ export class ItemDetailPage {
   }
 
   addOptionCondimeto() {
+    let ItemId = this.navParams.get('item')
     let option = {
-      ItemId: (this.DatosDetalleItem.length > 0 ? this.DatosDetalleItem.DetalleCondimentoProductos[0].CondimentoId : -1),
-      Totalidad: 0,
+      ItemId: ItemId.id,
+      CondimentoId: (this.DatosDetalleItem.length > 0 ? this.DatosDetalleItem[0].CondimentoId : -1),
+      Cantidad: 0,
       StoreIdAux: this.idStore,
-      CondimentoId: (this.DatosDetalleItem.length > 0 ? this.DatosDetalleItem.DetalleCondimentoProductos[0].ProductoCategoriaId : -1),
     };
-
-    console.log(option)
     this.serviceItemsCondimentos.NewSingle(option).then(data => {
-      this.DatosDetalleItem.DetalleCondimentoProductos.push(data);
-      // this.presentToast();
+      this.DatosDetalleItem.push(data);
+      this.presentToast();
     }).catch(error => {
       //this.presentToastError();
     });
@@ -910,7 +906,7 @@ export class ItemDetailPage {
   }
 
 
-  Eliminar(DetalleCodimentoProductoId: string) {
+  Eliminar(ItemCondimentoId: string) {
     Swal({
       title: 'Eliminar',
       html: '¿Está seguro de que desea eliminar ?' +
@@ -921,8 +917,8 @@ export class ItemDetailPage {
     let btn = document.getElementById('btnGiveOptionsAccept');
     btn.addEventListener('click', () => {
       Swal.close();
-      this.serviceItemsCondimentos.Delete(DetalleCodimentoProductoId).then(data => {
-        this.DatosDetalleItem.DetalleCondimentoProductos = this.DatosDetalleItem.DetalleCondimentoProductos.filter((object: IDetalleCondimentoProducto) => object.DetalleCondimentoProductoId !== DetalleCodimentoProductoId);
+      this.serviceItemsCondimentos.Delete(ItemCondimentoId).then(data => {
+        this.DatosDetalleItem = this.DatosDetalleItem.filter((object: IItemsCondimentos) => object.ItemCondimentoId !== ItemCondimentoId);
         // this.presentToastDelete();
       }).catch(error => {
         // this.presentToastError();
@@ -936,13 +932,8 @@ export class ItemDetailPage {
 
 
   actualizar() {
-    const body = {
-      ProductoCategoriaId: this.DatosDetalleItem.ProductoCategoriaId,
-      IdProducto: this.DatosDetalleItem.IdProducto,
-      DetalleCondimentoProductos: this.DatosDetalleItem.DetalleCondimentoProductos
-    };
-    this.serviceProductoCate.UpdateArray(body).then(data => {
-      this.presentToast();
+    this.serviceItemsCondimentos.UpdateArray(this.DatosDetalleItem).then(data => {
+      //this.presentToast();
     }).catch(error => {
       // this.presentToastError();
     });

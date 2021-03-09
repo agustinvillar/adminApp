@@ -16,26 +16,20 @@ export interface IItemsCondimentosById {
     response: IItemsCondimentos;
 }
 export interface IItemsCondimentos {
+    ItemCondimentoId: string;
     StoreIdAux: string;
-    StoreId: number,
-    Categoria?: string;
-    Producto?: string;
-    IdCategoria?: string;
-    IdProducto?: string;
-    CreatedAt?: string;
-    Estado?: string;
-    CargaCondimentoId?: string;
-    ProductoCategoriaId?: string;
+    Cantidad: number,
+    CondimentoId?: string;
+    ItemId?: string;
 }
 
 export class ItemsCondimentos {
     static empy() {
         return {
             StoreIdAux: '',
-            StoreId: 0,
-            Nombre: '',
-            IdProducto: '',
-            createdAt: '',
+            Cantidad: 0,
+            CondimentoId: '',
+            ItemId: '',
         } as IItemsCondimentos;
     }
 }
