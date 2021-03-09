@@ -150,7 +150,6 @@ import { CondimentosviewPage } from '../pages/condimentos/condimentosView/condim
 import { CargaCondimentoscreatePage } from '../pages/cargacondimentos/cargacondimentosCreate/cargacondimentoscreate';
 import { CargaCondimentosviewPage } from '../pages/cargacondimentos/cargacondimentosView/cargacondimentosview';
 import { CondimentosService } from '../service/condimentos/condimentos.service';
-import { DetallecondimentoProductoService } from '../service/detallecondimentoproducto/detallecondimentoproducto.service';
 import { ItemsCondimentosService } from '../service/item-condimentos/item-condimento.service';
 import { CargaCondimentosService } from '../service/cargacondimentos/cargacondimentos.service';
 import { CargaDetallesService } from '../service/cargadetalles/cargadetalles.service';
@@ -378,7 +377,6 @@ export const firebaseConfig = {
   providers: [
     CondimentosService,
     CargaCondimentosService,
-    DetallecondimentoProductoService,
     CargaDetallesService,
     ItemsCondimentosService,
     StatusBar,
