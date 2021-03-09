@@ -86,7 +86,7 @@
       <button class="status-btn"
         *ngIf="(order.status != 'pronto' && (order.status != 'servido'|| order.orderType == 'Reserva') && order.status != 'cancelado')"
         ion-button color="cancelado" (click)="changeOrderStatus('cancelado', order)">cancelar orden</button>
-        <button class="status-btn reprint-button"
+        <button *ngIf="!user.isSuperUser" class="status-btn reprint-button"
         ion-button color="primary" (click)="reprintOrder(order)">reimprimir orden</button>
     </ion-item>
   </ion-list>
