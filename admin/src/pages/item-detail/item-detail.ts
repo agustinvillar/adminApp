@@ -71,7 +71,7 @@ export class ItemDetailPage {
   amDeleting: boolean = false;
   prevItem: Item;
   priceTA: number;
-  DatosDetalleProCond: any;
+  DatosDetalleItem: any;
   mForma: FormGroup;
   idStore: any
   DatosCondimentos: any;
@@ -94,12 +94,12 @@ export class ItemDetailPage {
     public generalProvider: GeneralProvider,
     public commonCodeProvider: CommonCodeProvider,
     public loadingProvider: LoadingProvider,
-    public servicedetcondproducto: DetallecondimentoProductoService,
+    public serviceItemsCondimentos: ItemsCondimentosService,
     private toastr: ToastController,
   ) {
     this.idStore = this.storeProvider.getCurrent().id;
-    this.CargaCondimentosById();
-    this.DatosDetalleProCond = [];
+    //this.DetalleItemsById();
+    this.DatosDetalleItem = [];
     this.getAllCondimentos();
     this.store = storeProvider.getCurrent();
     this.user = userProvider.getCurrentUser();
@@ -870,13 +870,13 @@ export class ItemDetailPage {
 
 
 
-  CargaCondimentosById() {
+  DetalleItemsById() {
     // console.log('item', this.navParams.get('item'))
     let detproconddiParam = this.navParams.get('item')
     console.log('hay', detproconddiParam.id)
     this.serviceProductoCate.AllxIdProducCate(detproconddiParam.id).then(data => {
-      this.DatosDetalleProCond = data;
-      console.log(this.DatosDetalleProCond.DetalleCondimentoProductos)
+      this.DatosDetalleItem = data;
+      console.log(this.DatosDetalleItem.DetalleCondimentoProductos)
     }).catch(error => {
       //this.presentToastError();
     });
@@ -893,14 +893,15 @@ export class ItemDetailPage {
 
   addOptionCondimeto() {
     let option = {
-      CondimentoId: (this.DatosDetalleProCond.length > 0 ? this.DatosDetalleProCond.DetalleCondimentoProductos[0].CondimentoId : -1),
+      ItemId: (this.DatosDetalleItem.length > 0 ? this.DatosDetalleItem.DetalleCondimentoProductos[0].CondimentoId : -1),
       Totalidad: 0,
       StoreIdAux: this.idStore,
-      ProductoCategoriaId: (this.DatosDetalleProCond.length > 0 ? this.DatosDetalleProCond.DetalleCondimentoProductos[0].ProductoCategoriaId : -1),
+      CondimentoId: (this.DatosDetalleItem.length > 0 ? this.DatosDetalleItem.DetalleCondimentoProductos[0].ProductoCategoriaId : -1),
     };
+
     console.log(option)
-    this.servicedetcondproducto.NewSingle(option).then(data => {
-      this.DatosDetalleProCond.DetalleCondimentoProductos.push(data);
+    this.serviceItemsCondimentos.NewSingle(option).then(data => {
+      this.DatosDetalleItem.DetalleCondimentoProductos.push(data);
       // this.presentToast();
     }).catch(error => {
       //this.presentToastError();
@@ -920,8 +921,8 @@ export class ItemDetailPage {
     let btn = document.getElementById('btnGiveOptionsAccept');
     btn.addEventListener('click', () => {
       Swal.close();
-      this.servicedetcondproducto.Delete(DetalleCodimentoProductoId).then(data => {
-        this.DatosDetalleProCond.DetalleCondimentoProductos = this.DatosDetalleProCond.DetalleCondimentoProductos.filter((object: IDetalleCondimentoProducto) => object.DetalleCondimentoProductoId !== DetalleCodimentoProductoId);
+      this.serviceItemsCondimentos.Delete(DetalleCodimentoProductoId).then(data => {
+        this.DatosDetalleItem.DetalleCondimentoProductos = this.DatosDetalleItem.DetalleCondimentoProductos.filter((object: IDetalleCondimentoProducto) => object.DetalleCondimentoProductoId !== DetalleCodimentoProductoId);
         // this.presentToastDelete();
       }).catch(error => {
         // this.presentToastError();
@@ -936,9 +937,9 @@ export class ItemDetailPage {
 
   actualizar() {
     const body = {
-      ProductoCategoriaId: this.DatosDetalleProCond.ProductoCategoriaId,
-      IdProducto: this.DatosDetalleProCond.IdProducto,
-      DetalleCondimentoProductos: this.DatosDetalleProCond.DetalleCondimentoProductos
+      ProductoCategoriaId: this.DatosDetalleItem.ProductoCategoriaId,
+      IdProducto: this.DatosDetalleItem.IdProducto,
+      DetalleCondimentoProductos: this.DatosDetalleItem.DetalleCondimentoProductos
     };
     this.serviceProductoCate.UpdateArray(body).then(data => {
       this.presentToast();

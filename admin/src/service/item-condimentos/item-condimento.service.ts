@@ -55,6 +55,16 @@ export class ItemsCondimentosService {
         })
     }
 
+    async NewSingle(Datos: any) {
+        const body = JSON.stringify(Datos);
+        console.log('detacondpropost,PostDetalleCondimento', body)
+        return await this.getJsonWebToken().then(token => {
+            const url = API_URL + this.mService + 'PostDetalleCondimento'
+            const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+            return this.httpClient.post<any>(url, body, options).toPromise();
+        });
+    }
+
 
     New(Datos: any) {
         const Datos2 = JSON.stringify(Datos)
@@ -86,7 +96,7 @@ export class ItemsCondimentosService {
         })
     }
 
-    Update(Datos: IProductosCondimentos) {
+    Update(Datos: any) {
         return this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'UpdateCarga'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
