@@ -78,7 +78,7 @@
                   </ion-item>
                   <button *ngIf="!sect.promotions" pull-right ion-button color="primary" (click)="savePromotion(sect)">Guardar descuento</button>
                   <ion-item *ngIf="sect.promotions">
-                    <span>Promocion: </span>
+                    <span>Promoción: </span>
                     <span>{{sect.promotions.discount}}</span>
                     <span>{{sect.promotions.activated ? 'Activa' : 'Inactiva'}}</span>
                     <span *ngIf="sect.promotions.table">, Mesa</span>

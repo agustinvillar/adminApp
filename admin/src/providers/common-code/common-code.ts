@@ -539,7 +539,7 @@ export class CommonCodeProvider {
   showSuccessMsg(success: string){
     Swal({
       type: 'success',
-      title: 'Exito',
+      title: 'Éxito',
       html: success,
       showCancelButton: false,
       showConfirmButton: false,

@@ -191,12 +191,12 @@ export class ModalMenuMappingPage {
       market: this.market,
       storeId: this.store.id
     }
-    this.commonProvider.showSuccessMsg('Promocion guardada con exito!');
+    this.commonProvider.showSuccessMsg("¡Promoción guardada con éxito!");
   }
 
   deletePromotion(category){
     category.promotions = null;
-    this.commonProvider.showSuccessMsg('Promocion eliminada con éxito');
+    this.commonProvider.showSuccessMsg('¡Promoción eliminada con éxito!');
   }
 
   async ionViewCanLeave() {

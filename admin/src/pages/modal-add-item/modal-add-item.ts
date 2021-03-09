@@ -193,9 +193,7 @@ export class ModalAddItemPage extends ModalPage {
     this.loadingProvider.present('cargando...');
     let categories = null;
     let itemCategory = null;
-    let menu: any = await this.storeProvider.getRestoMenusOnce();
-    let restoMenu = menu;
-    if(restoMenu){
+    if(await this.storeProvider.getRestoMenusOnce()){
       let aux: any = await this.storeProvider.getPreLoadedMenusOnce();
       if(aux && aux.menu[0]){
         categories = aux.menu[0].categories;
