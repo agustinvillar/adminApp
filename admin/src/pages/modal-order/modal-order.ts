@@ -201,18 +201,44 @@ export class ModalOrderPage extends ModalPage {
   }
 
   reprintOrder(order){
-    this.loadingProvider.present('reimprimiendo...');
-    this.printProvider.reprint(order.id).then(()=>{
-      this.loadingProvider.dismiss();
-      swal({
-        title: "Reimpresión exitosa!",
-        type: 'success',
+    let canPrint: boolean = false;
+    if(!this.store.sectors){
+      return swal({
+        title: "No hay sectores de impresión, imposible imprimir",
+        type: 'error',
         timer: 2000
       });
-    }).catch((e)=>{
-      this.loadingProvider.dismiss();
-      throw(e);
-    });
+    }
+    else{
+      for (let i = 0; i < this.store.sectors.length; i++) {
+        const sector = this.store.sectors[i];
+        if(sector.allowPrinting){
+          canPrint = true;
+          break;
+        }
+      }
+    }
+    if(canPrint){
+      this.loadingProvider.present('reimprimiendo...');
+      this.printProvider.reprint(order.id).then(()=>{
+        this.loadingProvider.dismiss();
+        swal({
+          title: "Reimpresión exitosa!",
+          type: 'success',
+          timer: 2000
+        });
+      }).catch((e)=>{
+        this.loadingProvider.dismiss();
+        throw(e);
+      });
+    }
+    else{
+      swal({
+        title: "No se han encontrado sectores de impresión activos",
+        type: 'error',
+        timer: 2000
+      });
+    }
   }
 
   async changeOrderStatus(status, order) {
@@ -254,6 +280,4 @@ export class ModalOrderPage extends ModalPage {
       });
     }
   }
-
-
 }
