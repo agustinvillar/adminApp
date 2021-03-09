@@ -431,7 +431,7 @@ export class MyApp {
           if (this.daysLog) {
             if (alive.daysArray && alive.daysArray.length) {
               arrayAlive = alive.daysArray;
-              if (moment(arrayAlive[arrayAlive.length - 1]).format('YYYY-MM-DD') > formatTime)
+              if (moment(arrayAlive[arrayAlive.length - 1]).format('YYYY-MM-DD') < formatTime)
                 arrayAlive.push(formatTime);
             }
             else {
