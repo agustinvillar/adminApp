@@ -61,7 +61,7 @@ export class OrderProvider {
         if (!ta[0].alertShowed) {
           swal({
             type: 'info',
-            title: 'Nuevo Take Away recibido!'
+            title: 'Nuevo Pedido recibido!'
           })
           this.updateShowedAlert(ta[0]);
         }
@@ -314,7 +314,7 @@ export class OrderProvider {
         title = "orden en preparación!"
         text += " está siendo preparada por el restaurante";
       } else if (status == Enums.orderStatus.Pronto) {
-        title = "Take Away listo para retirar!"
+        title = "Pedido listo para recibir o retirar!"
         text += " está pronta!";
       } else if (status == Enums.orderStatus.Cancelado) {
         title = "Su orden fue cancelada"
