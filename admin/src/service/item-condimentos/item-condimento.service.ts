@@ -55,6 +55,17 @@ export class ItemsCondimentosService {
         })
     }
 
+
+    OndenesDescuento(ItemId: string, idStore: string) {
+        return this.getJsonWebToken().then(token => {
+            const url = API_URL + this.mService + 'OrdenarItemCondimento/' + ItemId + '/' + idStore
+            const options = {
+                headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
+            }
+            return this.httpClient.get(url, options).toPromise();
+        })
+    }
+
     async NewSingle(Datos: any) {
         const body = JSON.stringify(Datos);
         return await this.getJsonWebToken().then(token => {

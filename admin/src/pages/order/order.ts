@@ -27,6 +27,7 @@ import { User } from '../../models/user';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { LoadingProvider } from '../../providers/loading/loading';
 import * as msg from '../../providers/errors';
+import { ItemsCondimentosService } from '../../service/item-condimentos/item-condimento.service';
 const MINUTES_TO_CANCEL_TA_ORDER = 15;
 
 
@@ -81,16 +82,29 @@ export class OrderPage {
   statusUpdateInProgress: boolean = false;
 
   constructor(
-    public modalCtrl: ModalController, public navParams: NavParams, public generalProvider: GeneralProvider,
-    public orderProvider: OrderProvider, private dragulaService: DragulaService, public tableOpeningProvider: TableMovementsProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider, public events: Events, public bookingProvider: BookingProvider,
-    public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
-    private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider,
-    public settingsProvider: SettingProvider, public pushNotificationProvider: PushNotificationProvider, public soundProvider: SoundsProvider,
-    public srIntegrationProvider: SRIntegrationProvider, public loadingProvider: LoadingProvider
+    public modalCtrl: ModalController,
+    public navParams: NavParams, public generalProvider: GeneralProvider,
+    public orderProvider: OrderProvider,
+    private dragulaService: DragulaService,
+    public tableOpeningProvider: TableMovementsProvider,
+    public notificationBadgesProvider: NotificationBadgesProvider,
+    public events: Events,
+    public bookingProvider: BookingProvider,
+    public userProvider: UserProvider,
+    public commonCodeProvider: CommonCodeProvider,
+    public storeProvider: StoreProvider,
+    private paymentProvider: PaymentProvider,
+    public loadingCtrl: LoadingController,
+    public logProvider: LogProvider,
+    public settingsProvider: SettingProvider,
+    public pushNotificationProvider: PushNotificationProvider,
+    public soundProvider: SoundsProvider,
+    public srIntegrationProvider: SRIntegrationProvider,
+    public loadingProvider: LoadingProvider,
+    public serviceItemsCondimentos: ItemsCondimentosService,
   ) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
-
+    this.store = storeProvider.getCurrent();
     this.store = this.storeProvider.getCurrent();
     this.orderTAListPend = new Array<Order>();
     this.orderTOListPrep = new Array<Order>();
@@ -277,6 +291,7 @@ export class OrderPage {
           }
           if (value.target.id == "ServTo") {
             this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId, true).then(res => {
+              this.GetRebajaCondimentos(value.item.items[0].id, this.store.id);
               this.finishSucces(loader);
             })
           }
@@ -389,7 +404,7 @@ export class OrderPage {
               }
               else {
                 swal({
-                  title:msg.ERROR_CANT_UPDATE_ORDER,
+                  title: msg.ERROR_CANT_UPDATE_ORDER,
                   html: msg.ERROR_CANT_SERVE_ORDER_TIME,
                   type: 'error'
                 });
@@ -748,5 +763,15 @@ export class OrderPage {
     let total = 0;
     if (order.extras) { order.extras.forEach(extra => { total += Number(extra.price); }); }
     return total;
+  }
+
+
+
+  GetRebajaCondimentos(ItemId: string, StoreIdAux: string) {
+    this.serviceItemsCondimentos.OndenesDescuento(ItemId, StoreIdAux).then(data => {
+    }).catch(error => {
+      //this.presentToastError();
+    });
+
   }
 }

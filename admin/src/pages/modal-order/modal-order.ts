@@ -23,6 +23,7 @@ import moment from 'moment';
 import { SettingProvider } from '../../providers/setting/setting';
 import { BOOKING_ORDER_SERVE_LIMIT, TAKEAWAY_SERV_TIME } from '../../providers/constants';
 import * as msg from '../../providers/errors';
+import { ItemsCondimentosService } from '../../service/item-condimentos/item-condimento.service';
 
 @Component({
   selector: 'page-modal-order',
@@ -38,18 +39,29 @@ export class ModalOrderPage extends ModalPage {
   store: Store;
   user: User
 
-  constructor(public viewCtrl: ViewController, public navParams: NavParams, public tableOpeningProvider: TableMovementsProvider,
-    public afs: AngularFirestore, public events: Events, public orderProvider: OrderProvider,
-    public generalProvider: GeneralProvider, public loadingProvider: LoadingProvider, public srIntegrationProvider: SRIntegrationProvider,
-    public storeProvider: StoreProvider, public paymentProvider: PaymentProvider,
-    public commonCodeProvider: CommonCodeProvider, public userProvider: UserProvider,
-    public bookingProvider: BookingProvider, public settingsProvider: SettingProvider) {
+  constructor(public viewCtrl: ViewController,
+    public navParams: NavParams,
+    public tableOpeningProvider: TableMovementsProvider,
+    public afs: AngularFirestore,
+    public events: Events,
+    public orderProvider: OrderProvider,
+    public generalProvider: GeneralProvider,
+    public loadingProvider: LoadingProvider,
+    public srIntegrationProvider: SRIntegrationProvider,
+    public storeProvider: StoreProvider,
+    public paymentProvider: PaymentProvider,
+    public commonCodeProvider: CommonCodeProvider,
+    public userProvider: UserProvider,
+    public bookingProvider: BookingProvider,
+    public settingsProvider: SettingProvider,
+    public serviceItemsCondimentos: ItemsCondimentosService,
+  ) {
+
     super(viewCtrl, events)
     this.order = navParams.get('order');
     this.userUsername = this.order.userName;
     this.store = storeProvider.getCurrent();
     this.user = this.userProvider.getCurrentUser();
-
     let subs = this.getCurrentTA(this.order.tableOpeningId).subscribe(res => {
       subs.unsubscribe();
       this.takeAwayOpening = res;
@@ -197,19 +209,16 @@ export class ModalOrderPage extends ModalPage {
     switch (status) {
       case Enums.orderStatus.Cancelado:
         this.cancelOrder(order, incremental);
-        console.log('cancelado', order, incremental)
         break;
       case Enums.orderStatus.Aceptado:
         this.acceptOrder(order, incremental);
-        console.log('aceptado', order, incremental)
         break;
       case Enums.orderStatus.Pronto:
         this.finishOrder(order, incremental);
-        console.log('pronto', order, incremental)
         break;
       case Enums.orderStatus.Servido:
         this.serveOrder(order, incremental);
-        console.log('servido', order, incremental)
+        this.GetRebajaCondimentos(order.items[0].id, this.store.id)
         break;
     }
   }
@@ -235,5 +244,12 @@ export class ModalOrderPage extends ModalPage {
     }
   }
 
+  GetRebajaCondimentos(ItemId: string, StoreIdAux: string) {
+    this.serviceItemsCondimentos.OndenesDescuento(ItemId, StoreIdAux).then(data => {
+    }).catch(error => {
+      //this.presentToastError();
+    });
+
+  }
 
 }

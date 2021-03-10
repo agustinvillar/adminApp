@@ -898,7 +898,7 @@ export class ItemDetailPage {
     };
     this.serviceItemsCondimentos.NewSingle(option).then(data => {
       this.DatosDetalleItem.push(data);
-      this.presentToast();
+      // this.presentToast();
     }).catch(error => {
       //this.presentToastError();
     });
