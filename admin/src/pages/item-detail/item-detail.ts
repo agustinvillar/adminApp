@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { NavController, NavParams, Navbar, Events, Select } from 'ionic-angular';
+import { NavController, NavParams, Navbar, Events, Select, DomController } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import { ItemProvider } from "../../providers/item/item";
 import { StoreProvider } from "../../providers/store/store";
@@ -74,11 +74,11 @@ export class ItemDetailPage {
     public events: Events, public toastProvider: ToastProvider, public logProvider: LogProvider,
     public customCategoryProvider: CustomCategoryProvider, public categoryProvider: CategoryProvider,
     public newCategoryProvider: NewCategoryProvider, public generalProvider: GeneralProvider,
-    public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider
+    public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
+    public domController: DomController
   ) {
     this.store = storeProvider.getCurrent();
     this.user = userProvider.getCurrentUser();
-
     // define form validator
     this.itemForm = formBuilder.group({
       name: new FormControl('', Validators.compose([Validators.required])),
@@ -163,6 +163,11 @@ export class ItemDetailPage {
     this.events.subscribe('saveItemDetail', () => { this.submit(); });
   }
 
+  ionViewWillLoad(){
+    (document.getElementById('kommunicate-widget-iframe') as HTMLElement).style.display = "none";
+    (document.getElementById('kommunicate-widget-iframe') as HTMLElement).style.visibility = "hidden";
+  }
+
   ionViewWillLeave() {
     if (this.itemSubscription) this.itemSubscription.unsubscribe();
     if (this.subjectSubscription) {
@@ -170,6 +175,8 @@ export class ItemDetailPage {
     }
     if (this.catsSub) { this.catsSub.unsubscribe(); }
     this.events.unsubscribe('saveItemDetail');
+    (document.getElementById('kommunicate-widget-iframe') as HTMLElement).style.display = "block";
+    (document.getElementById('kommunicate-widget-iframe') as HTMLElement).style.visibility = "visible";
   }
 
   subscribeIfNecesary(categoryId) {
@@ -499,8 +506,6 @@ export class ItemDetailPage {
     if (this.user.userType != Enums.userType.backoffice && !this.isSame()) {
       this.confirmChangesAlert('¿Está seguro de que los cambios que ingresó son correctos?', () => {
         this.updateItemCategory();
-        this.item.priceWithDiscount = this.calculatePriceIfDiscount();
-        this.item.priceWithDiscountTA = this.calculatePriceIfDiscountTA();
         this.itemProvider.updatePending(this.item.id, this.item, this.user).then(() => {
           this.addPendingItemCountToCategory();
           this.loadingProvider.dismiss();
@@ -534,7 +539,6 @@ export class ItemDetailPage {
 
   evaluateCategoryAndUpdateAccordingly() {
     if (this.selectedCat && this.selectedCat.id == this.item.categoryId) {
-      this.setPriceIfDiscount();
       this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
         this.loadingProvider.dismiss();
         this.showSuccessMsg('¡Plato actualizado!');
@@ -548,7 +552,6 @@ export class ItemDetailPage {
       if (catToChange.itemCount <= 0) {
         this.amDeleting = true;
       }
-      this.setPriceIfDiscount();
       this.storeProvider.updateCategoryStore(catToChange).then(res => {
         this.updateItemCategory();
         this.itemProvider.updateWithoutTime(this.item.id, this.item).then(() => {
@@ -571,35 +574,15 @@ export class ItemDetailPage {
     this.item.categoryId = this.selectedCat.id;
   }
 
-  calculatePriceIfDiscount() {
-    if (this.item.promotions) {
-      if (this.item.promotions.activated) {
-        return (this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100))
-      }
-    }
-    return this.item.price;
-  }
-
-  calculatePriceIfDiscountTA() {
-    if (this.item.promotions) {
-      if (this.item.promotions.activated) {
-        return (this.item.priceTA - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.priceTA) / 100))
-      }
-    }
-    return this.item.priceTA;
-  }
-
   createItem() {
     this.setCategoryToItem();
     if (this.user.userType != Enums.userType.backoffice) {
-      this.setPriceIfDiscount();
       this.itemProvider.addPending(this.item, this.user, Enums.itemAction.CREATE).then(res => {
         this.addPendingItemCountToCategory();
         this.loadingProvider.dismiss();
         this.showSuccessMsg(errors.ITEM_EDITING_SUCCESS_MSG);
       })
     } else {
-      this.setPriceIfDiscount();
       this.itemProvider.add(this.item).then(() => {
         this.loadingProvider.dismiss();
         this.showSuccessMsg('¡Plato creado!');
@@ -608,7 +591,6 @@ export class ItemDetailPage {
   }
 
   createItemAndCategory() {
-    this.setPriceIfDiscount();
     this.setCategoryValues();
     this.setCategoryToItem();
     if (this.user.userType != Enums.userType.backoffice) {
@@ -626,11 +608,6 @@ export class ItemDetailPage {
         this.showSuccessMsg('¡Plato creado!');
       });
     }
-  }
-
-  setPriceIfDiscount() {
-    this.item.priceWithDiscount = this.calculatePriceIfDiscount();
-    this.item.priceWithDiscountTA = this.calculatePriceIfDiscountTA();
   }
 
   setCategoryValues() {
@@ -773,6 +750,8 @@ export class ItemDetailPage {
       && this.item.promotions.discount == this.prevItem.promotions.discount
       && this.item.promotions.name == this.prevItem.promotions.name
       && this.item.promotions.activated == this.prevItem.promotions.activated
+      && this.item.promotions.takeAway == this.prevItem.promotions.takeAway
+      && this.item.promotions.table == this.prevItem.promotions.table
     return baseItem ? this.isOptionsSame() && this.isSectorsSame() : false;
   }
 

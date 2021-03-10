@@ -101,7 +101,7 @@
               </div>
               <div class="pull-right" text-right>
                 <span *ngIf="movement.totalToPayWithSurcharge!= null && movement.totalToPayWithSurcharge!=undefined" class="pull-right price" ion-text color="white">
-                  SubT $ {{movement.totalToPayWithSurcharge.toFixed(2)}}
+                  SubT $ {{(movement.totalToPayWithSurcharge - movement.propina).toFixed(2)}}
                 </span>
                 <span *ngIf="(movement.totalToPayWithSurcharge== null || movement.totalToPayWithSurcharge==undefined) && movement.totalToPay" class="pull-right price" ion-text color="white">
                   SubT $ {{movement.totalToPay.toFixed(2)}}

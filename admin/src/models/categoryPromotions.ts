@@ -1,5 +1,8 @@
 export class CategoryPromotions {
     activated?: boolean;
     discount?: string;
-    name?: string;
+    id?: number;
+    market?: boolean;
+    tableOpening?: boolean;
+    takeAway?: boolean;
 }

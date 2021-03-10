@@ -12,6 +12,8 @@ import { OfferCupon } from "./offerCupon";
 import { Sector } from "./sector";
 import { Locality } from "./locality";
 import { GiftedProduct } from "./giftedProduct";
+import { CategoryPromotions } from "./categoryPromotions";
+import { Promotion } from "./promotion";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -48,6 +50,7 @@ export class Store {
   feedbackCount?: number;
   hasActivePromotions?: boolean;
   hasAvailability: boolean;
+  generalPromotion?: Promotion
   inProduction?:boolean;
   isCeliac?:boolean;
   isDiabetic?:boolean;
