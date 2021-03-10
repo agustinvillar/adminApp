@@ -154,19 +154,33 @@ export class OrderPage {
     }
     this.takeAwaySubscription = this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
       this.takeAwayOrders = res;
-      if (this.store.autoTakeAway) {
-        for (let i = 0; i < this.takeAwayOrders.length; i++) {
-          const taOrder = this.takeAwayOrders[i];
-          if (taOrder.status == Enums.orderStatus.Pendiente) {
-            taOrder.status = Enums.orderStatus.Aceptado;
-            this.generalProvider.getServerIncremental().then(async (inc) => {
-              this.orderProvider.updateStatus(taOrder, Enums.orderStatus.Aceptado, inc, taOrder.userId, true);
-            });
+      if(!this.user.isSuperUser){
+        if (this.store.autoTakeAway) {
+          for (let i = 0; i < this.takeAwayOrders.length; i++) {
+            const taOrder = this.takeAwayOrders[i];
+            if (taOrder.status == Enums.orderStatus.Pendiente) {
+              this.generalProvider.getServerIncremental().then(async (inc) => {
+                this.paymentProvider.confirmPayment(taOrder.id).then(token => {
+                  this.orderProvider.updateStatus(taOrder, Enums.orderStatus.Aceptado, inc, taOrder.userId, true).then(res=>{
+                    this.events.publish('statusFinished')
+                  });
+                }).catch(() => {
+                  swal({
+                    title: msg.ERROR_CANT_CONFIRM_ORDER,
+                    html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
+                    type: 'error'
+                  });
+                  this.orderProvider.updateStatus(taOrder, taOrder.status, inc, taOrder.userId, false).then(res => {
+                    this.events.publish('statusFinished')
+                  })
+                });;
+              });
+            }
           }
-        }
-        if (!this.statusUpdateInProgress) {
-          this.generateSortedOrderListsTakeAway();
-          this.segmentChanged();
+          if (!this.statusUpdateInProgress) {
+            this.generateSortedOrderListsTakeAway();
+            this.segmentChanged();
+          }
         }
       }
       else {
