@@ -297,6 +297,17 @@ export class TableMovementsProvider {
         });
   }
 
+  getAllTableMovements() {
+    return this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
+      ref => ref.where('storeId', '==', this.storeId)).snapshotChanges().map(actions => {
+        return actions.map(a => {
+          const data = a.payload.doc.data() as TableOpeningFamily;
+          const id = a.payload.doc.id;
+          return { id, ...data };
+        });
+    });
+  }
+
   getTableMovementsFromWaiter(waiterId) {
     return this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
       ref => ref.where('storeId', '==', this.storeId)
