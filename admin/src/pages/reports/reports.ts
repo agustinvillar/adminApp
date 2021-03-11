@@ -7,6 +7,8 @@ import { CalendarModalOptions, CalendarModal } from 'ion2-calendar';
 import { UserProvider } from '../../providers/user/user';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import swal from 'sweetalert2';
+import printJS from 'print-js';
+import { table } from 'console';
 
 declare const require: any;
 const jsPDF = require('jspdf');
@@ -58,6 +60,10 @@ export class ReportsPage {
           if(this.waiter) {
             let waiterSub = this.tableProvider.getTableMovementsFromWaiter(this.waiter.id).subscribe(tables => {
               tables = this.filterByDate(tables);
+              if(reportQty!=-1){
+                if(tables.length > reportQty)
+                  tables.length = reportQty;
+              }
               this.createListTablesFromWaiter(tables);
             });
             this.subsciptions.push(waiterSub);
@@ -196,41 +202,52 @@ export class ReportsPage {
         break;
       }
       case "personal": {
-        if(this.waitersTables && this.waitersTables.length != 0){
-          var doc = new jsPDF('p', 'pt');
-          if(this.waiterReportType == 0){
-            if(this.waiter) {
-              columns = this.newMethod(columns, rows);
-              doc.autoTable(columns, rows);
-              doc.save('MesasPorMozo.pdf');
-            }
-            else {
-              swal({
-                title: 'Error',
-                titleText: 'Debe seleccionar un mozo',
-                type: 'error'
-              });
-            }
-          } else if(this.waiterReportType == 1){
-            columns = this.createTableForTips(columns, rows);
-            doc.autoTable(columns, rows);
-            doc.save('PropinasPorMozos.pdf');
-          }
-        }else{
-          swal({
-            title: 'No hay datos para mostrar',
-            type: 'error',
-            timer: 2000,
-            showCloseButton: false,
-            showCancelButton: false,
-            showConfirmButton: false,
-          });
+        let documentName;
+        var doc;
+        ({ documentName, doc, columns } = this.createPersonalPDF(columns, rows));
+
+        if(columns && columns.length!=0 && rows && rows.length!=0 && documentName != ''){
+          doc.autoTable(columns, rows);
+          doc.save(documentName);
         }
       }
     }
   }
 
-  private newMethod(columns: any[], rows: any[]) {
+  private createPersonalPDF(columns: any[], rows: any[]) {
+    let documentName = '';
+    if (this.waitersTables && this.waitersTables.length != 0) {
+      var doc = new jsPDF('p', 'pt');
+      if (this.waiterReportType == 0) {
+        if (this.waiter) {
+          documentName = 'MesasPorMozo.pdf';
+          columns = this.createTablesFromWaiter(columns, rows);
+        }
+        else {
+          swal({
+            title: 'Error',
+            titleText: 'Debe seleccionar un mozo',
+            type: 'error'
+          });
+        }
+      } else if (this.waiterReportType == 1) {
+        documentName = 'PropinasPorMozos.pdf';
+        columns = this.createTableForTips(columns, rows);
+      }
+    } else {
+      swal({
+        title: 'No hay datos para mostrar',
+        type: 'error',
+        timer: 2000,
+        showCloseButton: false,
+        showCancelButton: false,
+        showConfirmButton: false,
+      });
+    }
+    return { documentName, doc, columns };
+  }
+
+  private createTablesFromWaiter(columns: any[], rows: any[]) {
     columns = [
       {
         title: "Número",
@@ -273,7 +290,34 @@ export class ReportsPage {
   }
 
   print() {
-
+    var columns = [];
+    var rows = [];
+    let documentName = '';
+    var doc;
+    ({ documentName, doc, columns } = this.createPersonalPDF(columns, rows));
+    if(columns && columns.length!=0 && rows && rows.length!=0 && documentName != ''){
+      var jsonRows = JSON.parse(JSON.stringify(rows))
+      let properties = [];
+      if(documentName == 'MesasPorMozo.pdf'){
+        properties.push(
+          {field: 'number', displayName: 'Numero'},
+          {field: 'occurrences', displayName: 'Ocurrencias'}
+        );
+      }else if (documentName == 'PropinasPorMozos.pdf'){
+        properties.push(
+          {field: 'waiter', displayName: 'Mozo'},
+          {field: 'tip', displayName: 'Propina'}
+        );
+      }
+      printJS({
+        printable: jsonRows,
+        type: 'json',
+        properties: properties,
+        gridHeaderStyle: 'color: black;  border: 2px solid #3971A5; background-color: #63b3ff',
+	      gridStyle: 'border: 2px solid #3971A5;',
+		    style: '.custom-h3 { color: red; }'
+      });
+    }
   }
 
   ionViewWillLeave() {

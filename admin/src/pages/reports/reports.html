@@ -17,13 +17,13 @@
     </ion-item>
     <br>
   </ion-col>
-  <ion-col *ngIf="reportType!='pagos'">
+  <ion-col *ngIf="reportType!='pagos' && (reportType!='personal' || (reportType=='personal' && waiterReportType==0))">
     <ion-item>
       <ion-label>Cantidad</ion-label>
       <ion-select [(ngModel)]="reportQty">
-        <ion-option >15</ion-option>
-        <ion-option>30</ion-option>
-        <ion-option>45</ion-option>
+        <ion-option value=15>15</ion-option>
+        <ion-option value=30>30</ion-option>
+        <ion-option value=45>45</ion-option>
         <ion-option selected value=-1>Todos</ion-option>
       </ion-select>
     </ion-item>
