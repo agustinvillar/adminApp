@@ -273,11 +273,13 @@ export class OrderPage {
           if (value.target.id == "PrepTo" || value.target.id == "PrepBook") {
             this.orderProvider.updateStatus(value.item, Enums.orderStatus.Preparando, inc, userId, true).then(res => {
               this.finishSucces(loader);
+              this.events.publish('statusFinished')
             })
           }
           if (value.target.id == "ServTo") {
             this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId, true).then(res => {
               this.finishSucces(loader);
+              this.events.publish('statusFinished')
             })
           }
           if (value.target.id == "CancTo") {
@@ -288,15 +290,16 @@ export class OrderPage {
                     this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant).then(res => {
                       this.srIntegrationProvider.checkCancelSR(this.store, value.item);
                       this.finishSucces(loader);
+                      this.events.publish('statusFinished')
                     })
                   } else {
                     this.revertOnSource(value, inc, userId, loader)
+                    this.events.publish('statusFinished');
                   }
                 });
               }, () => {
-                this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId, false).then(res => {
-                  this.finishSucces(loader);
-                })
+                this.revertOnSource(value, inc, userId, loader)
+                this.events.publish('statusFinished');
               });
             } else {
               this.commonCodeProvider.cancelSwalConfirmation().then(res => {
@@ -304,9 +307,11 @@ export class OrderPage {
                   this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant).then(res => {
                     this.srIntegrationProvider.checkCancelSR(this.store, value.item);
                     this.finishSucces(loader);
+                    this.events.publish('statusFinished')
                   })
                 } else {
-                  this.revertOnSource(value, inc, userId, loader)
+                  this.revertOnSource(value, inc, userId, loader);
+                  this.events.publish('statusFinished')
                 }
               });
             }
@@ -334,6 +339,9 @@ export class OrderPage {
                         this.events.publish('statusFinished')
                         swal('Error', msg.ERROR_CANT_CANCEL_REFUND_ISSUES, 'warning');
                       });
+                    } else {
+                      this.revertOnSource(value, inc, userId, loader);
+                      this.events.publish('statusFinished')
                     }
                   });
                 }
@@ -389,7 +397,7 @@ export class OrderPage {
               }
               else {
                 swal({
-                  title:msg.ERROR_CANT_UPDATE_ORDER,
+                  title: msg.ERROR_CANT_UPDATE_ORDER,
                   html: msg.ERROR_CANT_SERVE_ORDER_TIME,
                   type: 'error'
                 });

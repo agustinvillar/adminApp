@@ -605,7 +605,7 @@ export class SettingPage {
       this.bookingProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(() => {
         this.storeProvider.setStoreEditing(this.restaurant.id, false);
         this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-        this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'el restuarante cambió sus horarios' }).then(() => {
+        this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'el restuarante cambió sus horarios' }, this.userProvider.getCurrentUser()).then(() => {
           this.loadingProvider.dismiss();
           this.changesSaved = true;
           Swal({
@@ -868,7 +868,7 @@ export class SettingPage {
               this.auditProider.saveStoreRecord(this.prevResto, this.restaurant, user);
               this.storeProvider.setStoreEditing(this.restaurant.id, false);
               this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-              this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, reasons).then(() => {
+              this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, reasons, this.userProvider.getCurrentUser()).then(() => {
                 this.loadingProvider.dismiss();
                 Swal({
                   title: '¡Cambios Guardados!',

@@ -161,7 +161,7 @@ export class RestoActivityPage {
   ionViewDidEnter() {
     this.nav.viewDidEnter.subscribe((view) => {
       document.addEventListener('visibilitychange', change => {
-        if (view.instance && view.instance.constructor && view.instance.constructor.name != "CategoriesPage" && view.instance.constructor.name != "CategoryDetailPage" && view.instance.constructor.name != "ItemDetailPage" && view.instance.constructor.name != "ModalMenuMappingPage" && view.instance.constructor.name != "MenuCreationPage") {
+        if (view.instance && view.instance.constructor && view.instance.constructor.name != "CategoriesPage" && view.instance.constructor.name != "CategoryDetailPage" && view.instance.constructor.name != "ItemDetailPage" && view.instance.constructor.name != "ModalMenuMappingPage" && view.instance.constructor.name != "MenuCreationPage" && view.instance.constructor.name != "OrderPage" && view.instance.constructor.name != "ModalOrderPage") {
           if (change) {
             if (document.visibilityState === 'hidden') {
               this.setTimer();
@@ -439,6 +439,7 @@ export class RestoActivityPage {
           this.orderProvider.getFamilyOrders(this.selectedMovement);
           for (let to of this.selectedMovement.tableOpenings) {
             if (!this.selectedMovement.pending && ((to.orders && to.orders.length > 0) || this.selectedMovement.hasActiveBookOrders) && !to.paymentId) {
+              this.tableMovementsProvider.prepareForCashPayment(to);
               let pay = this.tableMovementsProvider.calculateTotalToPay(to, this.selectedMovement.hasActiveBookOrders);
               if (pay > 0) {
                 this.payWithCash(to);

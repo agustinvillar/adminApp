@@ -9,7 +9,7 @@ import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, RESIZED_IMG_FOLDER } from '.
 import { Order } from '../../models/order';
 import * as Enums from '../../app/enums';
 import { firebaseConfig } from '../../app/app.module';
-import Swal from 'sweetalert2';
+import Swal, { SweetAlertResult } from 'sweetalert2';
 import { LoadingProvider } from '../loading/loading';
 
 @Injectable()
@@ -536,6 +536,17 @@ export class CommonCodeProvider {
     });
   }
 
+  showSuccessMsg(success: string){
+    Swal({
+      type: 'success',
+      title: 'Éxito',
+      html: success,
+      showCancelButton: false,
+      showConfirmButton: false,
+      timer: 3000
+    });
+  }
+
   showInfoMsg(warning: string) {
     Swal({
       type: 'warning',
@@ -596,22 +607,25 @@ export class CommonCodeProvider {
   }
 
   cancelSwalConfirmation() {
-    return Swal({
-      title: 'Ingrese motivo de cancelación',
-      input: 'textarea',
-      allowEnterKey: false,
-      allowEscapeKey: false,
-      showCancelButton: true,
-      inputAttributes: {
-        maxLength: '100'
-      },
-      inputValidator: (value) => {
-        if (!value) {
-          return 'Debe ingresar un motivo'
+    return new Promise<SweetAlertResult>(resolve => {
+       Swal({
+        title: 'Ingrese motivo de cancelación',
+        input: 'textarea',
+        allowEnterKey: false,
+        allowEscapeKey: false,
+        showCancelButton: true,
+        inputAttributes: {
+          maxLength: '100'
+        },
+        inputValidator: (value) => {
+          if (!value) {
+            return 'Debe ingresar un motivo'
+          }
         }
-      }
+      }).then(res => {
+        resolve(res);
+      })
     })
   }
-
 }
 

@@ -11,7 +11,7 @@ import Swal from 'sweetalert2'
 
 // import providers
 import { AngularFireAuth } from "angularfire2/auth/auth";
-import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION, DEPLOY_VERSION, ADMIN_PAGES } from "../providers/constants";
+import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION, DEPLOY_VERSION, ADMIN_PAGES, TAKE_AWAY_SOUND_TIME } from "../providers/constants";
 import { NotificationProvider } from "../providers/notification/notification";
 import { UserProvider } from "../providers/user/user";
 import { StoreProvider } from "../providers/store/store";
@@ -106,6 +106,7 @@ export class MyApp {
   private pinUpMenuState: boolean;
   private homePage: any;
   private isSuperUser: boolean;
+  public takeAwayPendingOrders;
   daysLog: boolean;
   restoLog: boolean;
   public pageActivity = {
@@ -214,14 +215,14 @@ export class MyApp {
     public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
     public generalProvider: GeneralProvider, private app: App, public commonCodeProvider: CommonCodeProvider,
     public intervalsProvider: IntervalsProvider, public printProvider: PrintProvider,
-    public soundsProvider: SoundsProvider,
+    public soundsProvider: SoundsProvider
   ) {
     platform.ready().then(() => {
       this.intervalsProvider.init();
-      this.settingsProvider.getConstants().then(res=>{
+      this.settingsProvider.getConstants().then(res => {
         this.daysLog = res.daysRestoLog;
       });
-      this.settingsProvider.getConstants().then(res=>{
+      this.settingsProvider.getConstants().then(res => {
         this.restoLog = res.restoLog;
       });
       this.generalProvider.getServerTime().then(res => {
@@ -232,7 +233,8 @@ export class MyApp {
         this.settingsProvider.getConstantsOnce();
         // check auth on init
         afAuth.authState.take(1).subscribe(authData => {
-          this.setIsAlive();
+          console.log("time now");
+       
           this.checkInternetConection();
           // if user logged in
           if (authData) {
@@ -304,6 +306,14 @@ export class MyApp {
             this.deployVersion = DEPLOY_VERSION;
             this.user = user;
             this.userProvider.setCurrent(user);
+            this.orderProvider.takeAwayOrdersSubject.subscribe(res =>{
+              this.takeAwayPendingOrders = res.filter(ta=>{return ta.status == Enums.orderStatus.Pendiente});
+            })
+            setInterval(() => {
+              if (this.takeAwayPendingOrders && this.takeAwayPendingOrders.length > 0) {
+                this.soundsProvider.playPendingTaSound();
+              }
+            }, TAKE_AWAY_SOUND_TIME);
             //DO CLEAR 
             setInterval(() => {
               this.checkTakeAwayHours();
@@ -364,6 +374,7 @@ export class MyApp {
       this.restaurant = store;
       this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway || (store.isMarket && store.market))
       if (this.firstLoad) {
+        this.setIsAlive();
         this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav });
         this.suscribeToPrinting();
         this.printProvider.init();
@@ -404,28 +415,34 @@ export class MyApp {
   }
 
   setIsAlive() {
+    this.setAliveLogic();
     setInterval(() => {
-      let dateToday = moment(moment.now()).format('DD/MM/YYYY');
-      let arrayAlive = [];
-      if (!this.isSuperUser && this.restaurant){
-       this.storeProvider.getAliveArray().subscribe((alive : any)=>{
-         if(this.daysLog){
-          if(alive.daysArray){
-            arrayAlive = alive.daysArray;
-            if(!arrayAlive.find(a=>{ return a == dateToday }))
-              arrayAlive.push(dateToday);
-          }
-          else{
-            arrayAlive.push(dateToday);
-          }
-          this.storeProvider.setDaysArray(arrayAlive);
-         }
-        });
-        if(this.restoLog){
-          this.storeProvider.setIsAlive(this.restaurant.name);
-         }
-      }
+      this.setAliveLogic();
     }, 1000 * 60 * 2);
+  }
+
+  setAliveLogic() {
+    this.generalProvider.getServerTime().then(serverTime => {
+      let time = moment(serverTime).toISOString();
+      let formatTime =  moment(serverTime).format('YYYY-MM-DD');
+      let arrayAlive = [];
+      if (!this.isSuperUser && this.restaurant) {
+        this.storeProvider.getAliveArray().subscribe((alive: any) => {
+          if (this.daysLog) {
+            if (alive.daysArray && alive.daysArray.length) {
+              arrayAlive = alive.daysArray;
+              if (moment(arrayAlive[arrayAlive.length - 1]).format('YYYY-MM-DD') < formatTime)
+                arrayAlive.push(formatTime);
+            }
+            else {
+              arrayAlive.push(formatTime);
+            }
+            this.storeProvider.setDaysArray(arrayAlive);
+          }
+        });
+        this.storeProvider.setIsAlive(this.restaurant.name, time);
+      }
+    });
   }
 
 
@@ -457,19 +474,19 @@ export class MyApp {
   }
 
   openModal() {
-    if(this.confirmationCashOpenings.length == 0) return;
+    if (this.confirmationCashOpenings.length == 0) return;
     let conf = this.confirmationCashOpenings[0];
     let tableFamily = this.tableMovementsProvider.getFamilyById(conf.tableOpeningFamilyId)
     if (tableFamily) {
-      if(this.user){
-        if(this.user.userType == Enums.userType.waiter){
-          if(tableFamily && tableFamily.waiter && tableFamily.waiter.id == this.user.id){
+      if (this.user) {
+        if (this.user.userType == Enums.userType.waiter) {
+          if (tableFamily && tableFamily.waiter && tableFamily.waiter.id == this.user.id) {
             this.openConfirmationModal(conf);
-          }else{
-            this.confirmationCashOpenings.splice(0,1); 
+          } else {
+            this.confirmationCashOpenings.splice(0, 1);
             this.openModal();
           }
-        }else{
+        } else {
           this.openConfirmationModal(conf);
         }
       }
@@ -478,7 +495,7 @@ export class MyApp {
     }
   }
 
-  openConfirmationModal(conf){
+  openConfirmationModal(conf) {
     if (this.tableMovementsProvider.getFamilyInitiated() && this.tableMovementsProvider.getFamilyInitiated().length > 0) {
       this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: conf });
       this.modal.present();
