@@ -329,12 +329,16 @@ export class ReportsPage {
       if(documentName == 'MesasPorMozo.pdf'){
         properties.push(
           {field: 'number', displayName: 'Numero'},
-          {field: 'occurrences', displayName: 'Ocurrencias'}
+          {field: 'occurrences', displayName: 'Ocurrencias'},
+          {field: 'totalPaid', displayName: 'Gasto acumulado'},
+          {field: 'tip', displayName: 'Propina acumulada'}
         );
       }else if (documentName == 'PropinasPorMozos.pdf'){
         properties.push(
           {field: 'waiter', displayName: 'Mozo'},
-          {field: 'tip', displayName: 'Propina'}
+          {field: 'tip', displayName: 'Propina'},
+          {field: 'occurrences', displayName: 'Aperturas de mesa'},
+          {field: 'tipPercentage', displayName: 'Porcentaje de propina'}
         );
       }
       printJS({
