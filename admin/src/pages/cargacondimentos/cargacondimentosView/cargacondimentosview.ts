@@ -27,7 +27,7 @@ export class CargaCondimentosviewPage {
     DatosDetalleCarga: any;
     DatosCondimentos: any;
     customExtrasTA: ICargaDetallesForm[];
-
+    EstadoCarga: boolean;
     constructor(
         public navParams: NavParams,
         private formBuilder: FormBuilder,
@@ -38,16 +38,25 @@ export class CargaCondimentosviewPage {
         public storeProvider: StoreProvider,
         public nav: NavController,
     ) {
+        this.EstadoCarga = false;
         this.idStore = this.storeProvider.getCurrent().id;
         this.mForma = this.generarFormulario();
-        this.CargaCondimentosById();
         this.DatosDetalleCarga = [];
         this.getAllCondimentos();
         this.customExtrasTA = [];
+        this.CargaCondimentosById();
     }
 
     CargaCondimentosById() {
         let cargacondiParam = this.navParams.get('Datos');
+        console.log('cargacondimentoParam', cargacondiParam)
+        if (cargacondiParam.Estado === 'Finalizado') {
+            console.log('1')
+            this.EstadoCarga = true;
+        } else {
+            console.log('2')
+            this.EstadoCarga = false;
+        }
         this.serviceDetalleCarga.AllxIdCarga(cargacondiParam.CargaCondimentoId).then(data => {
             this.DatosDetalleCarga = data;
             this.mForma.setValue({
