@@ -8,7 +8,6 @@ import { UserProvider } from '../../providers/user/user';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import swal from 'sweetalert2';
 import printJS from 'print-js';
-import { table } from 'console';
 
 declare const require: any;
 const jsPDF = require('jspdf');
@@ -93,13 +92,19 @@ export class ReportsPage {
         if(!table.propina) table.propina = 0;
         let instance = this.waitersTables.find(t => t.waiter == table.waiter.name);
         if (!instance) {
-          this.waitersTables.push({ 'waiter': table.waiter.name, 'tip': table.propina });
+          this.waitersTables.push({ 'waiter': table.waiter.name, 'tip': table.propina, 'occurrences': 1, 'totalPaid': (table.totalPaidByClient ? table.totalPaidByClient : 0)});
         } else {
           this.waitersTables = this.waitersTables.filter(t => t.waiter != instance.waiter);
           instance.tip += table.propina;
+          instance.totalPaid += (table.totalPaidByClient ? table.totalPaidByClient : 0);
+          instance.occurrences++;
           this.waitersTables.push(instance);
         }
       }
+    });
+    this.waitersTables.forEach(table => {
+      if(table.tip != 0) table.tipPercentage = ((100 * table.tip)/(table.totalPaid)).toFixed(2);
+      else table.tipPercentage = 0;
     });
   }
 
@@ -120,10 +125,12 @@ export class ReportsPage {
     tables.forEach(table => {
       let instance = this.waitersTables.find(t => t.number == table.tableNumberId);
       if (!instance) {
-        this.waitersTables.push({ 'number': table.tableNumberId, 'occurrences': 1 });
+        this.waitersTables.push({ 'number': table.tableNumberId, 'occurrences': 1 , 'totalPaid': table.totalPaidByClient, 'tip': table.propina});
       } else {
         this.waitersTables = this.waitersTables.filter(t => t.number != instance.number);
         instance.occurrences++;
+        instance.totalPaid += table.totalPaidByClient;
+        instance.tip += table.propina;
         this.waitersTables.push(instance);
       }
     });
@@ -257,12 +264,22 @@ export class ReportsPage {
         title: "Ocurrencias",
         dataKey: "occurrences"
       },
+      {
+        title: "Gasto acumulado",
+        dataKey: "totalPaid"
+      },
+      {
+        title: "Propina acumulada",
+        dataKey: "tip"
+      },
     ];
 
     this.waitersTables.forEach(element => {
       rows.push({
         "number": element.number,
-        "occurrences": element.occurrences
+        "occurrences": element.occurrences,
+        "totalPaid": element.totalPaid,
+        "tip": element.tip
       });
     });
     return columns;
@@ -278,12 +295,23 @@ export class ReportsPage {
         title: "Propina",
         dataKey: "tip"
       },
+      {
+        title: "Aperturas de mesa",
+        dataKey: "occurrences"
+      },
+      {
+        title: "Porcentaje de propina",
+        dataKey: "tipPercentage"
+      },
+      
     ];
 
     this.waitersTables.forEach(element => {
       rows.push({
         "waiter": element.waiter,
-        "tip": "$" + element.tip
+        "tip": "$" + element.tip,
+        "occurrences": element.occurrences,
+        "tipPercentage": element.tipPercentage
       });
     });
     return columns;
@@ -313,8 +341,8 @@ export class ReportsPage {
         printable: jsonRows,
         type: 'json',
         properties: properties,
-        gridHeaderStyle: 'color: black;  border: 2px solid #3971A5; background-color: #63b3ff',
-	      gridStyle: 'border: 2px solid #3971A5;',
+        gridHeaderStyle: 'color: black;  border: 2px solid black',
+	      gridStyle: 'border: 2px solid black;',
 		    style: '.custom-h3 { color: red; }'
       });
     }

@@ -96,6 +96,12 @@
           <ion-col>
             <ion-label color="primary">Cantidad:</ion-label>{{table.occurrences}}
           </ion-col>
+          <ion-col>
+            <ion-label color="primary">Gasto acumulado:</ion-label> $ {{table.totalPaid}}
+          </ion-col>
+          <ion-col>
+            <ion-label color="primary">Propina acumulada:</ion-label> $ {{table.tip}}
+          </ion-col>
         </ion-row>
       </ion-card-content>
     </ion-card>
@@ -111,7 +117,13 @@
         </ion-card-header>
         <ion-row>
           <ion-col>
-            <ion-label color="primary">Propina:</ion-label>{{report.tip}}
+            <ion-label color="primary">Propina:</ion-label> $ {{report.tip}}
+          </ion-col>
+          <ion-col>
+            <ion-label color="primary">Aperturas de mesa:</ion-label>{{report.occurrences}}
+          </ion-col>
+          <ion-col>
+            <ion-label color="primary">Porcentaje de propina:</ion-label>{{report.tipPercentage}} %
           </ion-col>
         </ion-row>
       </ion-card-content>
