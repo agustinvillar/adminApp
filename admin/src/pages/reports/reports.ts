@@ -139,7 +139,7 @@ export class ReportsPage {
   private filterByDate(list) {
     if (this.desde && this.hasta) {
       list = list.filter(p =>{ 
-        let aux = moment(p.openedAt, 'YYYY-MM-DD, h:mm:ss');
+        let aux = moment(p.openedAt, 'YYYY-MM-DD');
         let aux2 = aux <= this.hasta;
          let aux3 = aux >= this.desde;
         return aux2 && aux3
