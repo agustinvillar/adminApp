@@ -151,12 +151,19 @@ export class ReportsPage {
   getWaiters(){
     if(this.reportType=="personal" && this.waiterReportType==0){
       let subWaiters = this.userProvider.getWaiters(this.store.id).subscribe(waiters => {
-        this.listOfWaiters = waiters;
+        if(!waiters || waiters.length <= 0){
+          swal({
+            title: 'Error',
+            titleText: 'El restonar no tiene mozos registrados',
+            type: 'error'
+          });
+          this.reportType = "pagos";
+        }else{
+          this.listOfWaiters = waiters;
+        }
         this.subsciptions.push(subWaiters);
-        return true;
       });
     }else{
-      return false;
     }
   }
 
@@ -265,7 +272,7 @@ export class ReportsPage {
         dataKey: "occurrences"
       },
       {
-        title: "Gasto acumulado",
+        title: "Consumo en mesa",
         dataKey: "totalPaid"
       },
       {
@@ -330,7 +337,7 @@ export class ReportsPage {
         properties.push(
           {field: 'number', displayName: 'Numero'},
           {field: 'occurrences', displayName: 'Ocurrencias'},
-          {field: 'totalPaid', displayName: 'Gasto acumulado'},
+          {field: 'totalPaid', displayName: 'Consumo en mesa'},
           {field: 'tip', displayName: 'Propina acumulada'}
         );
       }else if (documentName == 'PropinasPorMozos.pdf'){
