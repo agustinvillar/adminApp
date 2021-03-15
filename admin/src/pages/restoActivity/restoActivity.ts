@@ -33,6 +33,7 @@ import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegrati
 import { ReviewsModalPage } from '../modal-reviews/modalreviews';
 import { ERROR_TABLE_IS_ON_PAY_FLOW, WARNING_TABLE_ALREADY_HAS_WAITER } from '../../providers/errors';
 import { GiftedProduct } from '../../models/giftedProduct';
+import { Subscription } from 'rxjs';
 
 
 @Component({
@@ -79,7 +80,7 @@ export class RestoActivityPage {
   showFeedback: boolean = false;
   hasGifts: boolean = false;
   giftUsed: GiftedProduct;
-
+  subscriptions: Array<Subscription>;
   selectOptions = {
     title: 'Mozos',
   };
@@ -111,13 +112,13 @@ export class RestoActivityPage {
       position: 'middle'
     });
     this.selectedTable = null;
-
-    this.userProvider.authenticated.subscribe(res => {
+    this.subscriptions = [];
+    let sub1 = this.userProvider.authenticated.subscribe(res => {
       this.user = res;
     });
+    this.subscriptions.push(sub1);
     this.tablesCollectionFamily = this.tableMovementsProvider.getFamilyInitiated();
-
-    this.storeProvider.storeSubject.subscribe((store) => {
+    let sub2 = this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
         this.store = store;
         this.giftUsed = this.checkActiveGiftedProducts();
@@ -143,16 +144,19 @@ export class RestoActivityPage {
         });
       }
     });
-    this.orderProvider.tableOrdersSubject.subscribe(orders => {
+    this.subscriptions.push(sub2);
+    let sub3 = this.orderProvider.tableOrdersSubject.subscribe(orders => {
       this.orders = orders;
       this.getFamilyOrders();
     });
-    this.tableMovementsProvider.tableSubject.subscribe((tableOpeningFamilyArray) => {
+    this.subscriptions.push(sub3);
+    let sub4 = this.tableMovementsProvider.tableSubject.subscribe((tableOpeningFamilyArray) => {
       this.tablesCollectionFamily = tableOpeningFamilyArray;
       if (this.selectedTable && this.listenToSubscription) {
         this.checkIfMovement();
       }
     });
+    this.subscriptions.push(sub4);
     this.initializeFeedback();
 
     // TODO report by most sale item
@@ -641,6 +645,9 @@ export class RestoActivityPage {
 
   ionViewWillLeave() {
     this.events.unsubscribe('foundNewMovement');
+    if (this.subscriptions) {
+      for (let sub of this.subscriptions) sub.unsubscribe();
+    }
   }
 
   selectTable(table) {
