@@ -454,6 +454,12 @@ input[type="file"] {
   padding: 10px 32px;
 }
 
+.modal-order{
+  .modal-wrapper{
+    height: 80% !important;
+  }
+}
+
 .swalButtonContainer {
   flex-wrap: wrap;
   align-items: center;
