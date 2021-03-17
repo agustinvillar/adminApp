@@ -107,6 +107,7 @@ export class Store {
   marketAskTableNumber?:boolean;
   collapseCategories?:boolean;
   locality?: Locality;
+  acceptsCredits?: boolean;
 
   constructor() {}
 }
