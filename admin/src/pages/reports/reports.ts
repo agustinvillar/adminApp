@@ -38,6 +38,8 @@ export class ReportsPage {
 
   subsciptions = [];
 
+  isReportLoaded = false;
+
   constructor(public navCtrl: NavController, public navParams: NavParams, public generalProvider: GeneralProvider, public userProvider: UserProvider,
     public modalCtrl: ModalController, public viewCtrl: ViewController, public events: Events, public loadingProvider: LoadingProvider, public tableProvider: TableMovementsProvider) {
       this.store = navParams.get('store');
@@ -84,6 +86,7 @@ export class ReportsPage {
         break;
       }
     }
+    this.isReportLoaded = true;
   }
 
   private createListTableForTips(tables) {
