@@ -77,7 +77,8 @@ export class MyApp {
   public nav: any;
   public deployVersion: string;
   name: string = 'Administración';
-  shownGroup = null;
+  shownGroupAmd = null;
+  shownGroupIt = null;
   allBadges: number;
   mozoStore: any;
   databononac: string;
@@ -86,7 +87,8 @@ export class MyApp {
   takeAway: Array<TakeAwayOpening>;
   data: string;
   databo: string;
-  submenus: Array<{ title: string, icon: any, count: number, component: any }>;
+  submenusItems: Array<{ title: string, icon: any, count: number, component: any }>;
+  submenusAdm: Array<{ title: string, icon: any, count: number, component: any }>;
   authenticated = new BehaviorSubject(null);
   public notiSubcriber: any;
   public user: User;
@@ -563,15 +565,29 @@ export class MyApp {
       }
     });
   }
-  toggleGroup(group) {
-    if (this.isGroupShown(group)) {
-      this.shownGroup = null;
+
+  toggleGroupAdm(group) {
+    if (this.isGroupShownAdm(group)) {
+      this.shownGroupAmd = null;
     } else {
-      this.shownGroup = group;
+      this.shownGroupAmd = group;
     }
   }
-  isGroupShown(group) {
-    return this.shownGroup === group;
+
+  toggleGroupIt(group){
+    if(this.isGroupShownIt(group)){
+      this.shownGroupIt = null;
+    }
+    else{
+      this.shownGroupIt = group;
+    }
+  }
+
+  isGroupShownAdm(group) {
+    return this.shownGroupAmd === group;
+  }
+  isGroupShownIt(group){
+    return this.shownGroupIt === group;
   }
 
   // returns the index of the menu page
@@ -724,14 +740,15 @@ export class MyApp {
 
   pagesBuilder(type: Enums.userType, isResto: boolean, hasBookings: boolean, hastA: boolean) {
     this.pages = [];
-    this.submenus = [];
+    this.submenusItems = [];
+    this.submenusAdm = []
     switch (type) {
       case Enums.userType.admin:
-        this.submenus.push(this.pageSubMenu);
-        this.submenus.push(this.pageSubMenuCreator);
+        this.submenusItems.push(this.pageSubMenu);
+        this.submenusItems.push(this.pageSubMenuCreator);
         if (isResto) {
           this.pages.push(this.pageActivity);
-          this.submenus.push(this.pageSubTables);
+          this.submenusAdm.push(this.pageSubTables);
           this.pages.push(this.pageOrder);
           if (hasBookings) {
             this.pages.push(this.pageBook);
@@ -755,16 +772,16 @@ export class MyApp {
         if (isResto)
           this.pages.push(this.pageMorose);
         this.pages.push(this.pageSettings);
-        this.submenus.push(this.pageSubCategories);
-        this.submenus.push(this.pageSubExtras);
-        this.submenus.push(this.pageSubUsers);
-        this.submenus.push(this.pageSubSectors);
+        this.submenusItems.push(this.pageSubCategories);
+        this.submenusItems.push(this.pageSubExtras);
+        this.submenusAdm.push(this.pageSubUsers);
+        this.submenusAdm.push(this.pageSubSectors);
         break;
       case Enums.userType.cahseer:
         if (isResto) {
           this.pages.push(this.pageActivity);
-          this.submenus.push(this.pageSubMenu);
-          this.submenus.push(this.pageSubTables);
+          this.submenusItems.push(this.pageSubMenu);
+          this.submenusAdm.push(this.pageSubTables);
           if (hasBookings) {
             this.pages.push(this.pageBook);
             if (hastA) {
@@ -781,8 +798,8 @@ export class MyApp {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
-        this.submenus.push(this.pageSubCategories);
-        this.submenus.push(this.pageSubExtras);
+        this.submenusItems.push(this.pageSubCategories);
+        this.submenusItems.push(this.pageSubExtras);
         break;
       case Enums.userType.waiter:
         if (isResto) {
@@ -796,11 +813,11 @@ export class MyApp {
         this.pages.push(this.pageOrder);
         break;
       default:
-        this.submenus.push(this.pageSubMenu);
-        this.submenus.push(this.pageSubMenuCreator);
+        this.submenusItems.push(this.pageSubMenu);
+        this.submenusItems.push(this.pageSubMenuCreator);
         if (isResto) {
           this.pages.push(this.pageActivity);
-          this.submenus.push(this.pageSubTables);
+          this.submenusAdm.push(this.pageSubTables);
           this.pages.push(this.pageOrder);
           if (hasBookings) {
             this.pages.push(this.pageBook);
@@ -824,10 +841,10 @@ export class MyApp {
         if (isResto)
           this.pages.push(this.pageMorose);
         this.pages.push(this.pageSettings);
-        this.submenus.push(this.pageSubCategories);
-        this.submenus.push(this.pageSubExtras);
-        this.submenus.push(this.pageSubUsers);
-        this.submenus.push(this.pageSubSectors);
+        this.submenusItems.push(this.pageSubCategories);
+        this.submenusItems.push(this.pageSubExtras);
+        this.submenusAdm.push(this.pageSubUsers);
+        this.submenusAdm.push(this.pageSubSectors);
         break;
     }
     switch (this.orderPageNav) {
