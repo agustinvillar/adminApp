@@ -49,10 +49,12 @@ export class ReportsPage {
     switch (this.reportType) {
       case "consumos": {
         //consumos
+        this.waitersTables = [];
         break;
       }
       case "stock": {
         //stock
+        this.waitersTables = [];
         break;
       }
       case "personal": {
@@ -207,27 +209,35 @@ export class ReportsPage {
   }
   
   generatePDF() {
-    var columns = [];
-    var rows = [];
-    switch (this.reportType) {
-      case "consumos": {
-        //consumos
-        break;
-      }
-      case "stock": {
-        //stock
-        break;
-      }
-      case "personal": {
-        let documentName;
-        var doc;
-        ({ documentName, doc, columns } = this.createPersonalPDF(columns, rows));
+    if(this.waitersTables && this.waitersTables.length > 0){
+      var columns = [];
+      var rows = [];
+      switch (this.reportType) {
+        case "consumos": {
+          //consumos
+          break;
+        }
+        case "stock": {
+          //stock
+          break;
+        }
+        case "personal": {
+          let documentName;
+          var doc;
+          ({ documentName, doc, columns } = this.createPersonalPDF(columns, rows));
 
-        if(columns && columns.length!=0 && rows && rows.length!=0 && documentName != ''){
-          doc.autoTable(columns, rows);
-          doc.save(documentName);
+          if(columns && columns.length!=0 && rows && rows.length!=0 && documentName != ''){
+            doc.autoTable(columns, rows);
+            doc.save(documentName);
+          }
         }
       }
+    }else{
+      swal({
+        title: 'Error',
+        titleText: 'No hay datos',
+        type: 'error'
+      });
     }
   }
 
@@ -251,16 +261,7 @@ export class ReportsPage {
         documentName = 'PropinasPorMozos.pdf';
         columns = this.createTableForTips(columns, rows);
       }
-    } else {
-      swal({
-        title: 'No hay datos para mostrar',
-        type: 'error',
-        timer: 2000,
-        showCloseButton: false,
-        showCancelButton: false,
-        showConfirmButton: false,
-      });
-    }
+    } 
     return { documentName, doc, columns };
   }
 
