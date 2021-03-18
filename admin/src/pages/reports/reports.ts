@@ -232,7 +232,7 @@ export class ReportsPage {
           }
         }
       }
-    }else{
+    } else {
       swal({
         title: 'Error',
         titleText: 'No hay datos',
@@ -261,7 +261,13 @@ export class ReportsPage {
         documentName = 'PropinasPorMozos.pdf';
         columns = this.createTableForTips(columns, rows);
       }
-    } 
+    } else{
+      swal({
+        title: 'Error',
+        titleText: 'No hay datos',
+        type: 'error'
+      });
+    }
     return { documentName, doc, columns };
   }
 
