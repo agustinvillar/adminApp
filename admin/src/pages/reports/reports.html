@@ -33,7 +33,7 @@
   <ion-col *ngIf="reportType=='personal'">
     <ion-item>
       <ion-label>Tipo de reporte de mozo</ion-label>
-      <ion-select [(ngModel)]="waiterReportType">
+      <ion-select [(ngModel)]="waiterReportType" (ionChange)="defaultReport()">
         <ion-option selected value=0>Mesas asignadas por mozos</ion-option>
         <ion-option value=1>Propinas por mozo</ion-option>
       </ion-select>
@@ -83,7 +83,7 @@
   <button *ngIf="reportType!='pagos'" style="width: 25%;" ion-button (click)="print()">Imprimir</button>
 
 
-  <div *ngIf="reportType=='personal' && waiterReportType==0">
+  <div *ngIf="reportType=='personal' && waiterReportType==0 && waitersTables && waitersTables.length > 0">
     <ion-card *ngFor="let table of waitersTables">
       <ion-card-content>
         <ion-card-header>
@@ -101,12 +101,17 @@
           <ion-col>
             <ion-label color="primary">Propina acumulada:</ion-label> $ {{table.tip}}
           </ion-col>
+          <ion-col style="text-align: -webkit-center;">
+            <button ion-fab color="primary" (click)="showTableMovements(table.number)">
+              <ion-icon name="add"></ion-icon>
+            </button>
+          </ion-col>
         </ion-row>
       </ion-card-content>
     </ion-card>
   </div>
 
-  <div *ngIf="reportType=='personal' && waiterReportType==1">
+  <div *ngIf="reportType=='personal' && waiterReportType==1 && waitersTables && waitersTables.length > 0">
     <ion-card *ngFor="let report of waitersTables">
       <ion-card-content>
         <ion-card-header>
@@ -123,6 +128,11 @@
           </ion-col>
           <ion-col>
             <ion-label color="primary">Porcentaje de propina:</ion-label>{{report.tipPercentage}} %
+          </ion-col>
+          <ion-col style="text-align: -webkit-center;">
+            <button ion-fab color="primary" (click)="showWaiterMovements(report.waiter)">
+              <ion-icon name="add"></ion-icon>
+            </button>
           </ion-col>
         </ion-row>
       </ion-card-content>

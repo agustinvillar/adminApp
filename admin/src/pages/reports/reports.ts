@@ -154,6 +154,7 @@ export class ReportsPage {
   }
 
   getWaiters(){
+    this.waitersTables = [];
     if(this.reportType=="personal" && this.waiterReportType==0){
       let subWaiters = this.userProvider.getWaiters(this.store.id).subscribe(waiters => {
         if(!waiters || waiters.length <= 0){
@@ -165,11 +166,18 @@ export class ReportsPage {
           this.reportType = "pagos";
         }else{
           this.listOfWaiters = waiters;
+          this.waiter = this.listOfWaiters[0];
+          this.getReport(this.reportQty);
         }
         this.subsciptions.push(subWaiters);
       });
     }else{
     }
+  }
+
+  defaultReport(){
+    this.waitersTables = [];
+    this.isReportLoaded = false;
   }
 
   openCalendar() {
@@ -372,6 +380,65 @@ export class ReportsPage {
   ionViewWillLeave() {
     this.subsciptions.forEach(sub => {
       sub.unsubscribe();
+    });
+  }
+
+  showWaiterMovements(waiter){
+    this.loadingProvider.present("Cargando movimientos");
+    let waiterSub = this.tableProvider.getAllTableMovements().subscribe(tables =>{
+      tables = tables.filter(t => t.waiter && t.waiter.name == waiter);
+      tables = this.filterByPeriod(tables);
+      this.showWaiterDetail(tables);
+      this.loadingProvider.dismiss();
+    });
+    this.subsciptions.push(waiterSub);
+  }
+
+  showWaiterDetail(tables){
+    let html = '<table class="items-table"><tr><th>Mesa</th><th>Consumo</th><th>Propina</th><th>Fecha</th></tr>';
+    for (const table of tables) {
+      html += `<tr>
+                <td>${table.tableNumberId}</td>
+                <td>$ ${table.totalPaidByClient ? table.totalPaidByClient : 0}</td>
+                <td>$ ${table.propina ? table.propina : 0}</td>
+                <td>${table.openedAt}</td>
+              </tr>`
+    }
+    html += '</table>';
+    swal({
+      html: html,
+      width: 500,
+      title: 'Detalle',
+      confirmButtonClass: 'swal-ok'
+    });
+  }
+
+  showTableMovements(tableNumber){
+    this.loadingProvider.present("Cargando movimientos");
+    let waiterSub = this.tableProvider.getTableMovementsFromWaiter(this.waiter.id).subscribe(tables => {
+      tables = tables.filter(t => t.tableNumberId && t.tableNumberId == tableNumber);
+      tables = this.filterByDate(tables);
+      this.showTableDetail(tables, tableNumber);
+      this.loadingProvider.dismiss();
+    });
+    this.subsciptions.push(waiterSub);
+  }
+
+  showTableDetail(tables, tableNumber){
+    let html = '<table class="items-table"><tr><th>Consumo</th><th>Propina</th><th>Fecha</th></tr>';
+    for (const table of tables) {
+      html += `<tr>
+                <td>$ ${table.totalPaidByClient ? table.totalPaidByClient : 0}</td>
+                <td>$ ${table.propina ? table.propina : 0}</td>
+                <td>${table.openedAt}</td>
+              </tr>`
+    }
+    html += '</table>';
+    swal({
+      html: html,
+      width: 500,
+      title: 'Mesa ' + tableNumber,
+      confirmButtonClass: 'swal-ok'
     });
   }
 } 
