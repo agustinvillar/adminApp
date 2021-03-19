@@ -57,7 +57,7 @@
       </a>
       <h5 class="text-sm">v. {{ deployVersion }}</h5>
     </div>
-    <ion-content class="menu-left" overflow-scroll="true" style="margin-top:60%; height: 70%;">
+    <ion-content class="menu-left" overflow-scroll="true" style="margin-top:50%; height: 70%;">
 
       <ion-list class="list-full-border">
         <button ion-item menuClose *ngFor="let page of pages" (click)="openPage(page)">
@@ -103,10 +103,12 @@
           </ion-item>
         </div>
       </ion-list>
-      <button ion-item menuClose (click)="logout()">
-        <!--<ion-icon item-left name="ios-exit-outline"></ion-icon>-->
-        Salir
-      </button>
+      <ion-list>
+        <button ion-item menuClose (click)="logout()">
+          <!--<ion-icon item-left name="ios-exit-outline"></ion-icon>-->
+          Salir
+        </button>
+      </ion-list>
     </ion-content>
 
   </ion-menu>
