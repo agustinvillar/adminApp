@@ -11,26 +11,45 @@
                 <ion-grid>
                     <ion-row>
                         <ion-col>
-                            <ion-item>
-                                <ion-label stacked>Nombre {{this.EstadoCarga}}</ion-label>
-                                <ion-input disabled="{{this.EstadoCarga}}" formControlName="Nombre" type="text"
-                                    name="title"></ion-input>
-                            </ion-item>
+                            <ion-list class="list-no-border list-form">
+                                <ion-item>
+                                    <ion-label color="primary" stacked>Nombre de Carga</ion-label>
+                                    <ion-input disabled formControlName="Nombre" type="text" name="title"></ion-input>
+                                </ion-item>
+                            </ion-list>
                         </ion-col>
                         <ion-col>
-                            <ion-item>
-                                <ion-label stacked>Descripcion</ion-label>
-                                <ion-textarea disabled="{{this.EstadoCarga}}" formControlName="Descripcion" type="text"
-                                    name="title">
-                                </ion-textarea>
-                            </ion-item>
+                            <ion-list class="list-no-border list-form">
+                                <ion-item>
+                                    <ion-label color="primary" stacked>Descripcion</ion-label>
+                                    <ion-input disabled formControlName="Descripcion" type="text" name="title">
+                                    </ion-input>
+                                </ion-item>
+                            </ion-list>
                         </ion-col>
                     </ion-row>
                 </ion-grid>
-                <button *ngIf="!this.EstadoCarga" style="align-content: center;" ion-button style="margin: 5px">
-                    <i class="fa fa-save"></i>
-                    <span> Guardar </span>
-                </button>
+
+
+                <ion-grid>
+                    <ion-row>
+                        <ion-col>
+                            <button *ngIf="!this.EstadoCarga" style="align-content: center;" ion-button
+                                style="margin: 5px">
+                                <i class="fa fa-save"></i>
+                                <span> Guardar </span>
+                            </button>
+                        </ion-col>
+
+                        <ion-col>
+
+                            <ion-button *ngIf="!this.EstadoCarga" ion-button no-margin color="primary"
+                                (click)="addOption()">
+                                <ion-icon name="add" color="white"></ion-icon>
+                            </ion-button>
+                        </ion-col>
+                    </ion-row>
+                </ion-grid>
             </form>
             <ion-item *ngFor="let customExtrados of DatosDetalleCarga, let i = index">
                 <ion-grid no-padding>
@@ -61,44 +80,9 @@
             </ion-item>
 
 
-
-
-
-            <!-- <ion-item *ngFor="let customExtra of customExtrasTA, let i = index">
-                <ion-grid no-padding>
-                    <ion-row>
-                        <ion-col col-8>
-                            <ion-item>
-                                <ion-select [(ngModel)]="customExtra.CondimentoId">
-                                    <ion-option *ngFor="let x of DatosCondimentos" [value]="x.CondimentoId">{{x.Nombre}}
-                                    </ion-option>
-                                </ion-select>
-                            </ion-item>
-                        </ion-col>
-                        <ion-col col-2>
-                            <ion-item>
-                                <ion-input type="number" [(ngModel)]="customExtra.Totalidad" placeholder="Totalidad">
-                                </ion-input>
-                            </ion-item>
-                        </ion-col>
-                        <ion-col col-2>
-                            <button ion-button no-margin color="danger" (click)="removeOption(i)">
-                                <ion-icon name="close" color="white"></ion-icon>
-                            </button>
-                        </ion-col>
-                    </ion-row>
-                </ion-grid>
-            </ion-item> -->
-
-
-
-
         </ion-card-content>
     </ion-card>
 
-    <button *ngIf="!this.EstadoCarga" ion-button no-margin color="primary" (click)="addOption()">
-        <ion-icon name="add" color="white"></ion-icon>
-    </button>
 
 
 

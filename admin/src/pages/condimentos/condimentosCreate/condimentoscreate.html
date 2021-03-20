@@ -4,29 +4,37 @@
     </ion-navbar>
 </ion-header>
 
-<ion-content padding>
-    <ion-card>
-        <ion-card-content>
-            <form [formGroup]="mForma" (ngSubmit)="onSubmit()" style="align-content: center;">
-                <ion-item>
-                    <ion-label>Nombre</ion-label>
-                    <ion-input formControlName="Nombre" type="text" name="title"></ion-input>
-                </ion-item>
-                <ion-item>
-                    <ion-label>Descripcion</ion-label>
-                    <ion-input formControlName="Descripcion" type="text" name="title"></ion-input>
-                </ion-item>
-                <ion-item>
-                    <ion-label>Cantidad</ion-label>
-                    <ion-input disabled formControlName="Cantidad" type="number" name="title"></ion-input>
-                </ion-item>
-                <br>
-                <button style="align-content: center;" ion-button style="margin: 5px">
-                    <i class="fa fa-save"></i>
-                    <span> Guardar </span>
-                </button>
-            </form>
-        </ion-card-content>
-    </ion-card>
+<ion-content>
+
+    <ion-grid>
+        <ion-row>
+            <ion-col col-6 col-lg-6>
+                <ion-list class="list-no-border list-form">
+                    <form [formGroup]="mForma" (ngSubmit)="onSubmit()" style="align-content: center;">
+                        <ion-item>
+                            <ion-label color="primary" stacked>Nombre del Condimento</ion-label>
+                            <ion-input spellcheck=“true” maxlength="25" type="text" formControlName="Nombre"
+                                formControlName="Nombre" placeholder="Nombre de Condimento"></ion-input>
+                        </ion-item>
+                        <ion-item>
+                            <ion-label color="primary" stacked>Descripcion</ion-label>
+                            <ion-input spellcheck=“true” maxlength="25" type="text" formControlName="Descripcion"
+                                placeholder="Descripcion"></ion-input>
+                        </ion-item>
+                        <ion-item>
+                            <ion-label color="primary" stacked>Cantidad</ion-label>
+                            <ion-input spellcheck=“true” maxlength="25" formControlName="Cantidad" disabled
+                                placeholder="Cantidad" type="number" name="Cantidad"></ion-input>
+                        </ion-item>
+                        <br>
+                        <button style="align-content: center;" ion-button style="margin: 5px">
+                            <i class="fa fa-save"></i>
+                            <span> Guardar </span>
+                        </button>
+                    </form>
+                </ion-list>
+            </ion-col>
+        </ion-row>
+    </ion-grid>
 
 </ion-content>

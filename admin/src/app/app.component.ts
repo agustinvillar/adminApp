@@ -81,6 +81,7 @@ export class MyApp {
   public deployVersion: string;
   name: string = 'Administración';
   shownGroup = null;
+  shownGroupStock = null;
   allBadges: number;
   mozoStore: any;
   databononac: string;
@@ -90,6 +91,7 @@ export class MyApp {
   data: string;
   databo: string;
   submenus: Array<{ title: string, icon: any, count: number, component: any }>;
+  submenusStock: Array<{ title: string, icon: any, count: number, component: any }>;
   authenticated = new BehaviorSubject(null);
   public notiSubcriber: any;
   public user: User;
@@ -185,7 +187,7 @@ export class MyApp {
   };
 
   public pageCargaCondimentos = {
-    title: 'Carga de Condimentos',
+    title: 'Ingreso de Compras',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: CargaCondimentosPage
@@ -581,6 +583,20 @@ export class MyApp {
       this.shownGroup = group;
     }
   }
+
+
+  toggleGroupStock(group) {
+    if (this.isGroupShownStock(group)) {
+      this.shownGroupStock = null;
+    } else {
+      this.shownGroupStock = group;
+    }
+  }
+
+  isGroupShownStock(group) {
+    return this.shownGroupStock === group;
+  }
+
   isGroupShown(group) {
     return this.shownGroup === group;
   }
@@ -682,6 +698,21 @@ export class MyApp {
     }
   }
 
+  openPageStock(page) {
+    // Reset the content nav to have just this page
+    // we wouldn't want the back button to show in this scenario
+    if (page == this.pages[this.findIndexOfPage(RestoActivityPage)]) {
+      this.notificationBadgesProvider.resetBadge('tableActivity');
+      page.count = 0;
+    }
+    if (page.component.name == ADMIN_PAGES.ORDER_PAGE || page.component.name == ADMIN_PAGES.WAITERS_PAGE) {
+      this.nav.setRoot(page.component, { restoTypeFormat: this.orderPageNav });
+    } else {
+      this.nav.setRoot(page.component);
+    }
+  }
+
+
   // logout
   logout() {
     Swal({
@@ -736,6 +767,7 @@ export class MyApp {
   pagesBuilder(type: Enums.userType, isResto: boolean, hasBookings: boolean, hastA: boolean) {
     this.pages = [];
     this.submenus = [];
+    this.submenusStock = [];
     switch (type) {
       case Enums.userType.admin:
         this.submenus.push(this.pageSubMenu);
@@ -767,8 +799,8 @@ export class MyApp {
           this.pages.push(this.pageMorose);
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
-        this.submenus.push(this.pageCondimentos);
-        this.submenus.push(this.pageCargaCondimentos);
+        this.submenusStock.push(this.pageCondimentos);
+        this.submenusStock.push(this.pageCargaCondimentos);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubUsers);
         this.submenus.push(this.pageSubSectors);
@@ -795,8 +827,8 @@ export class MyApp {
         }
         this.pages.push(this.pageOrder);
         this.submenus.push(this.pageSubCategories);
-        this.submenus.push(this.pageCondimentos);
-        this.submenus.push(this.pageCargaCondimentos);
+        this.submenusStock.push(this.pageCondimentos);
+        this.submenusStock.push(this.pageCargaCondimentos);
         this.submenus.push(this.pageSubExtras);
         break;
       case Enums.userType.waiter:
@@ -840,8 +872,8 @@ export class MyApp {
           this.pages.push(this.pageMorose);
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
-        this.submenus.push(this.pageCondimentos);
-        this.submenus.push(this.pageCargaCondimentos);
+        this.submenusStock.push(this.pageCondimentos);
+        this.submenusStock.push(this.pageCargaCondimentos);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubUsers);
         this.submenus.push(this.pageSubSectors);

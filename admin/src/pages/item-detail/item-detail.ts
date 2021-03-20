@@ -898,7 +898,7 @@ export class ItemDetailPage {
     };
     this.serviceItemsCondimentos.NewSingle(option).then(data => {
       this.DatosDetalleItem.push(data);
-      // this.presentToast();
+      this.presentToastCondimentoAdd();
     }).catch(error => {
       //this.presentToastError();
     });
@@ -933,15 +933,31 @@ export class ItemDetailPage {
 
   actualizar() {
     this.serviceItemsCondimentos.UpdateArray(this.DatosDetalleItem).then(data => {
-      //this.presentToast();
+      this.presentToast();
     }).catch(error => {
-      // this.presentToastError();
+      //this.presentToastError();
     });
   }
 
   presentToast() {
     let toast = this.toastr.create({
       message: ' Actualizado Exitosamente',
+      duration: 3000,
+      position: 'top'
+    });
+
+    toast.onDidDismiss(() => {
+      console.log('Dismissed toast');
+    });
+
+    toast.present();
+  }
+
+
+
+  presentToastCondimentoAdd() {
+    let toast = this.toastr.create({
+      message: 'Agrego un condimento',
       duration: 3000,
       position: 'top'
     });

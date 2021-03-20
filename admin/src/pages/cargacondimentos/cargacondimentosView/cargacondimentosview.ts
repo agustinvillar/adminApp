@@ -49,12 +49,9 @@ export class CargaCondimentosviewPage {
 
     CargaCondimentosById() {
         let cargacondiParam = this.navParams.get('Datos');
-        console.log('cargacondimentoParam', cargacondiParam)
         if (cargacondiParam.Estado === 'Finalizado') {
-            console.log('1')
             this.EstadoCarga = true;
         } else {
-            console.log('2')
             this.EstadoCarga = false;
         }
         this.serviceDetalleCarga.AllxIdCarga(cargacondiParam.CargaCondimentoId).then(data => {
@@ -64,6 +61,7 @@ export class CargaCondimentosviewPage {
                 Descripcion: this.DatosDetalleCarga[0].CargaCondimento.Descripcion,
                 Estado: 'Activo'
             });
+            console.log(this.mForma.value)
         }).catch(error => {
             this.presentToastError();
         });
