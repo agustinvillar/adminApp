@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
 import {
     FormGroup,
-    FormBuilder
+    FormBuilder,
+    Validators
 } from '@angular/forms';
 import { Condimentos, ICondimentos } from '../../../service/condimentos/condimentos.interface';
 import { CondimentosService } from '../../../service/condimentos/condimentos.service';
@@ -19,6 +20,8 @@ export class CondimentoscreatePage {
     mForma: FormGroup;
     mCondimentosSelect: ICondimentos;
     idStore: any
+    nombrevalidator: boolean;
+    descripcionvalidator: boolean;
     constructor(
         private formBuilder: FormBuilder,
         private service: CondimentosService,
@@ -30,7 +33,8 @@ export class CondimentoscreatePage {
         this.idStore = this.storeProvider.getCurrent().id;
         this.mCondimentosSelect = Condimentos.empy();
         this.mForma = this.generarFormulario();
-
+        this.nombrevalidator = false;
+        this.descripcionvalidator = false;
     }
 
 
@@ -39,14 +43,24 @@ export class CondimentoscreatePage {
 
     generarFormulario() {
         return this.formBuilder.group({
-            Nombre: [''],
-            Descripcion: [''],
+            Nombre: [""],
+            Descripcion: [""],
             Cantidad: [0],
         });
 
     }
 
     onSubmit() {
+        if (this.mForma.value.Nombre === "") {
+            this.nombrevalidator = true;
+            return;
+        } if (this.mForma.value.Descripcion === "") {
+            this.descripcionvalidator = true;
+            return;
+        } else {
+            this.descripcionvalidator = false;
+            this.nombrevalidator = false;
+        }
         this.submitted = true;
         if (this.mForma.invalid) {
             return;

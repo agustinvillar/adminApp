@@ -26,9 +26,9 @@ export class CargaCondimentoscreatePage {
     DatosCondimentos: any;
     idStore: any
     extraTab: Enums.extraTab;
-
     customExtrasTA: ICargaDetallesForm[];
-
+    nombrevalidator: boolean;
+    descripcionvalidator: boolean;
     constructor(
         private formBuilder: FormBuilder,
         private servicecargadetalles: CargaDetallesService,
@@ -39,7 +39,8 @@ export class CargaCondimentoscreatePage {
         public nav: NavController,
 
     ) {
-
+        this.nombrevalidator = false;
+        this.descripcionvalidator = false;
         this.idStore = this.storeProvider.getCurrent().id;
         this.getAllCondimentos();
         this.customExtrasTA = [];
@@ -60,6 +61,16 @@ export class CargaCondimentoscreatePage {
     }
 
     onSubmit() {
+        if (this.mForma.value.Nombre === "") {
+            this.nombrevalidator = true;
+            return;
+        } if (this.mForma.value.Descripcion === "") {
+            this.descripcionvalidator = true;
+            return;
+        } else {
+            this.descripcionvalidator = false;
+            this.nombrevalidator = false;
+        }
         this.submitted = true;
         if (this.mForma.invalid) {
             return;

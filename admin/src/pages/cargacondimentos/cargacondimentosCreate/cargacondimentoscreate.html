@@ -17,6 +17,8 @@
                                     <ion-input formControlName="Nombre" placeholder="Nombre de Carga" type="text"
                                         name="title"></ion-input>
                                 </ion-item>
+                                <ion-label *ngIf="this.nombrevalidator" style="color: red;">Nombre es requerido
+                                </ion-label>
                             </ion-list>
                         </ion-col>
                         <ion-col>
@@ -26,6 +28,9 @@
                                     <ion-input formControlName="Descripcion" placeholder="Descripcion" type="text"
                                         name="title"></ion-input>
                                 </ion-item>
+                                <ion-label *ngIf="this.descripcionvalidator" style="color: red;">Descripcion es
+                                    requerido
+                                </ion-label>
                             </ion-list>
                         </ion-col>
                     </ion-row>

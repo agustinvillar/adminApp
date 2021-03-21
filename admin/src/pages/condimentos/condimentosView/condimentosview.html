@@ -15,11 +15,20 @@
                             <ion-label color="primary" stacked>Nombre</ion-label>
                             <ion-input formControlName="Nombre" placeholder="Nombre de Condimento" type="text">
                             </ion-input>
+
                         </ion-item>
+                        <div *ngIf="submitted && f.Nombre.errors" type="alert" class="invalid-feedback">
+                            <div *ngIf="f.Nombre.errors?.required">
+                                Nombre es requerido</div>
+                        </div>
                         <ion-item>
                             <ion-label color="primary" stacked>Descripcion</ion-label>
                             <ion-input placeholder="Descripcion" formControlName="Descripcion" type="text">
                             </ion-input>
+                            <div *ngIf="submitted && f.Descripcion.errors" type="alert" class="invalid-feedback">
+                                <div *ngIf="f.Descripcion.errors?.required">
+                                    Descripcion es requerido</div>
+                            </div>
                         </ion-item>
                         <ion-item>
                             <ion-label color="primary" stacked>Cantidad</ion-label>

@@ -51,6 +51,7 @@ export class CargaCondimentosviewPage {
         let cargacondiParam = this.navParams.get('Datos');
         if (cargacondiParam.Estado === 'Finalizado') {
             this.EstadoCarga = true;
+            console.log("estadocarga", this.EstadoCarga)
         } else {
             this.EstadoCarga = false;
         }

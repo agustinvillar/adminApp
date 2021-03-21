@@ -14,17 +14,24 @@
                             <ion-list class="list-no-border list-form">
                                 <ion-item>
                                     <ion-label color="primary" stacked>Nombre de Carga</ion-label>
-                                    <ion-input disabled formControlName="Nombre" type="text" name="title"></ion-input>
+                                    <ion-input disabled="this.EstadoCarga" formControlName="Nombre" type="text"
+                                        name="title"></ion-input>
                                 </ion-item>
+                                <ion-label *ngIf="this.nombrevalidator" style="color: red;">Nombre es requerido
+                                </ion-label>
                             </ion-list>
                         </ion-col>
                         <ion-col>
                             <ion-list class="list-no-border list-form">
                                 <ion-item>
                                     <ion-label color="primary" stacked>Descripcion</ion-label>
-                                    <ion-input disabled formControlName="Descripcion" type="text" name="title">
+                                    <ion-input disabled="this.EstadoCarga" formControlName="Descripcion" type="text"
+                                        name="title">
                                     </ion-input>
                                 </ion-item>
+                                <ion-label *ngIf="this.descripcionvalidator" style="color: red;">Descripcion es
+                                    requerido
+                                </ion-label>
                             </ion-list>
                         </ion-col>
                     </ion-row>
